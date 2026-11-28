@@ -73,6 +73,9 @@ class Case:
     # Captured input pages (ADR 0009): page VA -> 4 KiB of bytes observed in the
     # running original process at this function's entry. Mapped for this case only.
     pages: dict[int, bytes] | None = None
+    # Controlled read-only file bytes (ADR 0016), inline in this fixture. Kept
+    # last so existing positional cases retain their exact meaning.
+    file_inputs: list | None = None
 
 
 @dataclass
@@ -408,6 +411,90 @@ class Machine:
         self.pristine[page] = bytes(blob)
         self._case_pages.append(page)
 
+    def _controlled_path(self, address: int) -> bytes | None:
+        """NUL-terminated guest bytes up to the longest controlled path; None if unreadable."""
+        controlled = self.controlled_files
+        if controlled is None or not controlled.max_path:
+            return None
+        raw = bytearray()
+        for offset in range(controlled.max_path + 1):
+            try:
+                byte = bytes(self.uc.mem_read(address + offset, 1))
+            except unicorn.UcError:
+                return None
+            if byte == b"\0":
+                return bytes(raw)
+            raw += byte
+        return None
+
+    def _controlled_output_allowed(self, address: int, size: int) -> bool:
+        """A controlled output byte range wholly inside arena, stack or writable image pages."""
+        if size == 0:
+            return True
+        end = address + size
+        if end > 1 << 32:
+            return False
+        if ARENA <= address and end <= ARENA + self.arena_size:
+            return True
+        if STACK <= address and end <= STACK + STACK_SIZE:
+            return True
+        return any(lo <= address and end <= hi for lo, hi in self._writable_image)
+
+    def _controlled_call(self, name: str, args: tuple):
+        """(result, writes) for a controlled file operation, or None when uncontrolled.
+
+        The only filesystem facts are the fixture's exact paths, declared handles,
+        logical sizes and sparse bytes. Write-like operations are outside that
+        contract and fail the case instead of inventing filesystem behavior.
+        """
+        controlled = self.controlled_files
+        if controlled is None:
+            return None
+        if name == "KERNEL32.dll!CreateFileA":
+            path = self._controlled_path(args[0])
+            if path is None:
+                return None
+            entry = controlled.open(path)
+            return None if entry is None else (entry["handle"], [])
+
+        handle_names = {
+            "KERNEL32.dll!ReadFile", "KERNEL32.dll!WriteFile", "KERNEL32.dll!SetFilePointer",
+            "KERNEL32.dll!GetFileType", "KERNEL32.dll!CloseHandle",
+            "KERNEL32.dll!FlushFileBuffers", "KERNEL32.dll!SetEndOfFile",
+        }
+        if name not in handle_names:
+            return None
+        entry = controlled.opened(args[0])
+        if entry is None:
+            return None
+        if name == "KERNEL32.dll!CloseHandle":
+            controlled.close(entry)
+            return 1, []
+        if name == "KERNEL32.dll!GetFileType":
+            return 1, []  # FILE_TYPE_DISK
+        if name in ("KERNEL32.dll!WriteFile", "KERNEL32.dll!FlushFileBuffers", "KERNEL32.dll!SetEndOfFile"):
+            raise imports.ControlledFileError("write operations on controlled file inputs are unsupported")
+        if name == "KERNEL32.dll!SetFilePointer":
+            return controlled.seek(entry, args[1], args[2], args[3]), []
+
+        buffer, requested, count_ptr, overlapped = args[1], args[2], args[3], args[4]
+        if overlapped:
+            raise imports.ControlledFileError("overlapped controlled file input is unsupported")
+        if count_ptr == 0:
+            raise imports.ControlledFileError("a null byte-count output is unsupported")
+        count = controlled.read_count(entry, requested)
+        if count and count_ptr < buffer + count and buffer < count_ptr + 4:
+            raise imports.ControlledFileError("controlled file output ranges overlap")
+        if not self._controlled_output_allowed(count_ptr, 4):
+            raise imports.ControlledFileError("output range is outside writable test memory")
+        if count and not self._controlled_output_allowed(buffer, count):
+            raise imports.ControlledFileError("output range is outside writable test memory")
+        data = controlled.read(entry, requested)
+        writes = [(count_ptr, count.to_bytes(4, "little"))]
+        if count:
+            writes.append((buffer, data))
+        return 1, writes
+
     def _trap(self, uc, address, size, _):
         if self.x87_runtime and (self.x87_runtime.rejection
                                  or (self.return_runtime and self.return_runtime.rejection)):
@@ -434,7 +521,17 @@ class Machine:
         esp = uc.reg_read(R.UC_X86_REG_ESP)
         args = struct.unpack(f"<{n}I", uc.mem_read(esp + 4, 4 * n)) if n else ()
         self.events.append(("c", name, n, args))
-        if self.transcript is None:
+        try:
+            controlled = self._controlled_call(name, args)
+        except imports.ControlledFileError as exc:
+            self.stop_reason = ('error', f'controlled file input: {exc}', uc.reg_read(R.UC_X86_REG_EIP))
+            uc.emu_stop()
+            return
+        if controlled is not None:
+            value, writes = controlled
+            for output, blob in writes:
+                self._transcript_write(output, blob)
+        elif self.transcript is None:
             value = imports.result(self.import_seed, self.import_count, ARENA, ARENA_SIZE)
             self._stub_outputs(name, args, value)
         else:
@@ -571,8 +668,12 @@ class Machine:
             self.return_runtime.reset()
         if len(case.arena) != self.arena_size:
             raise ValueError("case arena length differs from machine arena capacity")
+        if case.import_transcript is not None and case.file_inputs is not None:
+            raise ValueError("file_inputs cannot be combined with import_transcript")
         self.transcript = (imports.Transcript(case.import_transcript, ARENA, self.arena_size)
                            if case.import_transcript is not None else None)
+        self.controlled_files = (imports.ControlledFiles(case.file_inputs)
+                                 if case.file_inputs is not None else None)
         self.reset()
         uc = self.uc
         for page, blob in sorted((case.pages or {}).items()):

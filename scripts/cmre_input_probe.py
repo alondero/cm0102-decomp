@@ -19,6 +19,8 @@ Spec (JSON object; unknown keys are refused):
                    "template": 0, "zero": [["0x1000", "0x200"]], "dwords": {"0x1004": 5},
                    "bytes": {"0x1010": "01 02 ff"}, "ascii": {"0x1020": "Row"},
                    "globals": {"0x00ae23b4": "A+0x4000"}, "import_seed": 0,
+                   "file_inputs": [{"path_hex": "444154415c412e42494e", "handle": 16660,
+                                    "size": 8, "segments": [{"offset": 0, "data": "aabb"}]}],
                    "vary": [{"field": "stack.1", "values": [0, 1, 2]},
                             {"field": "dwords.0x1004", "range": [0, 8]}]}]}
 
@@ -26,7 +28,9 @@ Values are integers or strings: "0x10", "16", "A" / "A+0x1000" (arena address).
 Arena offsets are relative to the arena base. Unset registers are 0, EFLAGS 0x202,
 the stack is padded with zeros to the function's arg_count, and `vary` expands the
 cartesian product of its fields (fields: regs.NAME, stack.N, dwords.OFF,
-globals.VA, import_seed).
+globals.VA, import_seed). `file_inputs` uses the ADR 0016 controlled-read schema
+directly; expansion validates it and canonicalizes hex and segment order. `vary`
+cannot rewrite file inputs.
 """
 from __future__ import annotations
 
@@ -42,7 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-TOOL_VERSION = 'input-probe/3'
+TOOL_VERSION = 'input-probe/4'
 PROVENANCE_KIND = 'authored-structured-entry-inputs'
 MAX_EXPANDED = 600      # fixtures one spec may expand to; each expansion runs once on the original side
 MAX_SELECTED = 192      # fixtures one gate adds. The gate runs every hinted fixture once before its
@@ -51,7 +55,7 @@ MAX_SELECTED = 192      # fixtures one gate adds. The gate runs every hinted fix
                         # At 48 (input-probe/1) specs reaching 0.91-0.96 kept 0.53-0.55 (27 Nov).
 SPEC_KEYS = {'notes', 'base', 'fixtures'}
 FIXTURE_KEYS = {'name', 'regs', 'stack', 'template', 'zero', 'dwords', 'bytes', 'ascii',
-                'globals', 'import_seed', 'fpcw', 'vary'}
+                'globals', 'import_seed', 'fpcw', 'file_inputs', 'vary'}
 DEFAULT_EFLAGS = 0x202
 
 
@@ -199,6 +203,9 @@ def _encode(compact, arg_count, templates, regs_names, arena):
                'import_seed': value(compact.get('import_seed', 0))}
     if 'fpcw' in compact:
         fixture['fpcw'] = value(compact['fpcw'])
+    if 'file_inputs' in compact:
+        from cmre import imports
+        fixture['file_inputs'] = imports.validate_file_inputs(compact['file_inputs'])
     return fixture
 
 
@@ -353,18 +360,25 @@ def current_hints(va):
     return (json.loads(raw) if raw is not None else {}), raw
 
 
+def input_provenance(spec_bytes, model=None):
+    """Provenance for fixtures expanded by this exact tool and spec byte string."""
+    from cmre import env
+    digest = hashlib.sha256(spec_bytes).hexdigest()
+    return {'id': f'input-lane-{digest[:12]}',
+            'kind': PROVENANCE_KIND, 'tool': TOOL_VERSION, 'target_sha256': env.TARGET_SHA256,
+            'spec_sha256': digest,
+            **({'model': model} if model else {})}
+
+
 def gate_spec(va, spec, spec_bytes, proposal_path, model=None):
     """Write the appended proposal next to the spec and run the unchanged lifted gate on it."""
-    from cmre import difftest, env, recover
+    from cmre import difftest, recover
     current, raw = current_hints(va)
     context = _context(va)
     starts, opts, machine, templates, rows = _run_rows(va, spec, context)
     baseline = baseline_coverage(va, opts, machine, starts)
     picked = select([(n, f, c, o) for n, f, c, o, _ in rows], baseline)
-    provenance = {'id': f'input-lane-{hashlib.sha256(spec_bytes).hexdigest()[:12]}',
-                  'kind': PROVENANCE_KIND, 'tool': TOOL_VERSION, 'target_sha256': env.TARGET_SHA256,
-                  'spec_sha256': hashlib.sha256(spec_bytes).hexdigest(),
-                  **({'model': model} if model else {})}
+    provenance = input_provenance(spec_bytes, model)
     proposal = merge_hints(current, picked_fixtures(spec, picked, opts.arg_count, templates), provenance)
     difftest.validate_hints(proposal)
     if not append_only(current, proposal):

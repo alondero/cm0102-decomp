@@ -143,10 +143,27 @@ def validate_hints(hints: dict, *, worker: bool = False) -> None:
     fixtures = hints.get("fixtures", [])
     if not isinstance(fixtures, list):
         raise ValueError("fixtures must be a list")
+    if ("import_transcript" in hints and any(isinstance(fixture, dict) and fixture.get("file_inputs") is not None
+                                             for fixture in fixtures)):
+        raise ValueError("file_inputs cannot be combined with import_transcript")
     if fixtures:
         templates = (bytes(hints.get("arena_size", emu.ARENA_SIZE)),) * ARENA_TEMPLATES
         for fixture in fixtures:
             _fixture_case(fixture, templates, hints.get("arg_count", DEFAULTS["arg_count"]))
+    if any(isinstance(fixture, dict) and fixture.get("file_inputs") is not None for fixture in fixtures):
+        def sha64(value):
+            return type(value) is str and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+        def controlled_provenance(item):
+            if not isinstance(item, dict) or item.get("target_sha256") != env.TARGET_SHA256:
+                return False
+            if item.get("kind") == "authored-structured-entry-inputs":
+                return item.get("tool") == "input-probe/4" and sha64(item.get("spec_sha256"))
+            return (item.get("kind") == "reviewed-controlled-file-input"
+                    and type(item.get("reviewer")) is str and bool(item["reviewer"])
+                    and type(item.get("reason")) is str and bool(item["reason"]))
+        provenance = hints.get("fixture_provenance", {})
+        if not isinstance(provenance, dict) or not any(controlled_provenance(item) for item in provenance.values()):
+            raise ValueError("file_inputs require input-probe/4 or reviewed controlled-file provenance")
     captures = hints.get("captures", [])
     if (not isinstance(captures, list) or len(captures) > MAX_CAPTURES or len(set(captures)) != len(captures)
             or any(not valid_capture_name(name) for name in captures)):
@@ -231,8 +248,11 @@ def _fixture_case(fixture: dict, templates: list[bytes], arg_count: int) -> emu.
 
     try:
         required = {"regs", "stack", "arena_template", "arena_writes", "globals", "import_seed"}
-        if not isinstance(fixture, dict) or not required.issubset(fixture) or set(fixture) - required - {"fpcw", "import_transcript"}:
+        if (not isinstance(fixture, dict) or not required.issubset(fixture)
+                or set(fixture) - required - {"fpcw", "import_transcript", "file_inputs"}):
             raise ValueError("fixture fields differ from the input fixture schema")
+        if fixture.get("file_inputs") is not None and fixture.get("import_transcript") is not None:
+            raise ValueError("file_inputs cannot be combined with import_transcript")
         fpcw = fixture.get("fpcw")
         if "fpcw" in fixture and (type(fpcw) is not int or not 0 <= fpcw <= 0xFFFF):
             raise ValueError("fixture FPCW must be an unsigned word")
@@ -261,7 +281,10 @@ def _fixture_case(fixture: dict, templates: list[bytes], arg_count: int) -> emu.
         transcript = fixture.get('import_transcript')
         if transcript is not None:
             emu.imports.Transcript(transcript, emu.ARENA, len(arena))
-        return emu.Case(regs, stack, bytes(arena), globals_in, u32(fixture["import_seed"]), fpcw, transcript)
+        file_inputs = (emu.imports.validate_file_inputs(fixture['file_inputs'])
+                       if 'file_inputs' in fixture else None)
+        return emu.Case(regs, stack, bytes(arena), globals_in, u32(fixture["import_seed"]), fpcw,
+                        transcript, file_inputs=file_inputs)
     except (KeyError, TypeError, AttributeError, ValueError, struct.error) as exc:
         raise ValueError(f"invalid input fixture: {exc}") from exc
 
@@ -404,6 +427,13 @@ def make_case(rng: random.Random, opts: Options, global_inputs: list[int], templ
     return _entry_policy(case, opts)
 
 
+def without_controlled_files(case: emu.Case) -> emu.Case:
+    """Composition has not adopted controlled files: keep its pre-ADR-0016 seeded imports."""
+    if getattr(case, 'file_inputs', None) is not None:
+        case.file_inputs = None
+    return case
+
+
 def _hinted_case(opts: Options, chosen, size: int, padded: list[bytes]) -> emu.Case:
     """A hinted input fixture (dict) or local capture (name), without RNG draws."""
     if isinstance(chosen, str):
@@ -413,6 +443,8 @@ def _hinted_case(opts: Options, chosen, size: int, padded: list[bytes]) -> emu.C
 
 def _entry_policy(case: emu.Case, opts: Options) -> emu.Case:
     if "import_transcript" in opts.hints:
+        if case.file_inputs is not None:
+            raise ValueError("file_inputs cannot be combined with import_transcript")
         case.import_transcript = opts.hints["import_transcript"]
     if opts.inputs == "v2":
         # Apply the recorded entry policy to either input source, without new draws.
@@ -785,6 +817,11 @@ def _reads_dead_stack_before(rerun: emu.Result, difference: dict, profile: str) 
                for index, _address, eip in rerun.dead_stack_reads)
 
 
+def _controlled_file_rejection(detail) -> bool:
+    return bool(isinstance(detail, tuple) and detail
+                and isinstance(detail[0], str) and detail[0].startswith('controlled file input:'))
+
+
 def _classify(na, nb, original: emu.Result, amap, region, data_spans, *, fault_mapping=None,
               layout_hazard=None, profile="semantic") -> tuple[str, dict]:
     """equal | code-as-data | stack-layout | mismatch. Relocated code cannot reproduce its own
@@ -793,6 +830,13 @@ def _classify(na, nb, original: emu.Result, amap, region, data_spans, *, fault_m
     difference after the original read dead stack bytes is likewise a hazard: the case depends
     on the compiler's frame layout, not on the function's behaviour. A re-run that does not
     reproduce the first run exactly is ignored."""
+    if _controlled_file_rejection(original.detail) or _controlled_file_rejection(nb[1]):
+        detail = {'field': 'controlled-file-input'}
+        if _controlled_file_rejection(original.detail):
+            detail['original'] = original.detail
+        if _controlled_file_rejection(nb[1]):
+            detail['recovered'] = nb[1]
+        return 'mismatch', detail
     if original.outcome == 'error' and original.detail and str(original.detail[0]).startswith('import transcript'):
         return 'mismatch', {'field': 'import-transcript', 'original': original.detail}
     if nb[0] == 'error' and nb[1] and str(nb[1][0]).startswith('import transcript'):
@@ -888,7 +932,9 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         digest.update(_digest_view(na).encode())
         if compare_fp:
             digest.update(repr(fp_a).encode())
-        if profile in ("abi", "semantic") and "budget" in (a.outcome, b.outcome):
+        controlled_rejection = _controlled_file_rejection(a.detail) or _controlled_file_rejection(nb[1])
+        if (profile in ("abi", "semantic") and "budget" in (a.outcome, b.outcome)
+                and not controlled_rejection):
             covered |= a.covered
             inconclusive += 1
             if a.outcome != b.outcome and len(mismatches) < 5:
@@ -909,7 +955,8 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         verdict, difference = _classify(na, nb, a, amap, region, data_spans, fault_mapping=b.fault_mapping,
                                         layout_hazard=tracked_rerun if profile == "semantic" else None,
                                         profile=profile)
-        if compare_fp and (fp_difference := x87_transport.difference(fp_a, fp_b)):
+        if (compare_fp and difference.get('field') != 'controlled-file-input'
+                and (fp_difference := x87_transport.difference(fp_a, fp_b))):
             verdict, difference = 'mismatch', fp_difference
         if verdict == "stack-layout":
             # Waived: instructions reached only here are not evidence of coverage.

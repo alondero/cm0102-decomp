@@ -122,7 +122,7 @@ def expand_manager_record_copy(
         raise ValueError("reviewed fixture/root/callee/layout/value binding changed")
     required = {"regs", "stack", "arena_template", "arena_writes", "globals", "import_seed"}
     if (not isinstance(fixture, dict) or not required <= fixture.keys()
-            or fixture.keys() - required - {"fpcw", "import_transcript"}):
+            or fixture.keys() - required - {"fpcw", "import_transcript", "file_inputs"}):
         raise ValueError("expected an ordinary input fixture")
     writes = fixture["arena_writes"]
     if not isinstance(writes, dict):

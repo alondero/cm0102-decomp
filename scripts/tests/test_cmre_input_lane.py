@@ -48,6 +48,43 @@ def test_vary_expands_the_cartesian_product_and_names_each_variant():
         (1, s, v) for s in (0, 1) for v in (5, 6, 7)}
 
 
+def test_file_inputs_expand_to_normalized_canonical_fixture_bytes():
+    [(name, fixture)] = expand({'fixtures': [{'name': 'packed', 'file_inputs': [{
+        'path_hex': '44 41 54 41 5C 54 2E 42 49 4E',
+        'handle': 0x4444,
+        'size': 8,
+        'segments': [
+            {'offset': 4, 'data': 'CC DD'},
+            {'offset': 0, 'data': 'AA BB'},
+        ],
+    }]}]})
+    assert name == 'packed'
+    assert fixture['file_inputs'] == [{
+        'path_hex': '444154415c542e42494e',
+        'handle': 0x4444,
+        'size': 8,
+        'segments': [
+            {'offset': 0, 'data': 'aabb'},
+            {'offset': 4, 'data': 'ccdd'},
+        ],
+    }]
+
+
+def test_input_probe_provenance_is_versioned_and_bound_to_spec_bytes():
+    spec_bytes = b'{"fixtures":[{"name":"packed"}]}'
+    provenance = probe.input_provenance(spec_bytes, 'provider/model')
+    assert provenance['tool'] == 'input-probe/4'
+    assert provenance['kind'] == probe.PROVENANCE_KIND
+    assert provenance['spec_sha256'] == hashlib.sha256(spec_bytes).hexdigest()
+    assert provenance['model'] == 'provider/model'
+
+
+def test_vary_cannot_rewrite_file_inputs():
+    with pytest.raises(ValueError, match='unsupported vary field'):
+        expand({'fixtures': [{'file_inputs': [], 'vary': [
+            {'field': 'file_inputs.0.handle', 'values': [1, 2]}]}]})
+
+
 @pytest.mark.parametrize('spec, message', [
     ({'fixtures': [{'stack': [0] * 5}]}, 'arg_count'),
     ({'fixtures': [{'policy': 1}]}, 'unknown fixture fields'),
@@ -172,6 +209,7 @@ def test_a_worker_pass_is_regated_by_the_lane_and_applied_under_the_lease(tmp_pa
     job, prompt, agent = launcher.started[0]
     assert job['model'] == 'p/cheap' and Path(job['spec']).exists()
     assert 'cmre_input_probe.py gate fn_00401000' in prompt
+    assert 'ADR 0016 sparse `file_inputs` bytes inline' in prompt
     assert 'edit", resource: "run/input-lane/specs/fn_00401000-1.json", effect: allow' in agent
     assert 'shell", resource: "py -3.13 -m cmre accept' not in agent
     l.tick()
@@ -1708,4 +1746,4 @@ def test_probe_baseline_counts_every_current_hinted_input():
 
     starts = set(range(1000, 1030))
     assert probe.baseline_coverage(0x0054CFE0, opts, Machine(), starts) == starts
-    assert probe.TOOL_VERSION == 'input-probe/3'
+    assert probe.TOOL_VERSION == 'input-probe/4'

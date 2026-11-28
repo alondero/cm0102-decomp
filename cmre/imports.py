@@ -246,7 +246,173 @@ def search_pattern(read, address: int) -> bytes | None:
     return component or None
 
 
-IO_BUFFER_CAP = 64 * 1024  # largest ReadFile transfer the stub will define
+IO_BUFFER_CAP = 64 * 1024  # largest ReadFile transfer the harness will define
+
+# Controlled file inputs (ADR 0016). These caps bound fixture size and runtime
+# work; they are harness input limits, not claims about Windows or game files.
+MAX_FILE_INPUTS = 8
+MAX_FILE_INPUT_PATH = 260
+MAX_FILE_INPUT_SIZE = 0x04000000       # 64 MiB logical file size
+MAX_FILE_INPUT_SEGMENTS = 256          # total segments in one fixture
+MAX_FILE_INPUT_BYTES = 0x40000         # 256 KiB of inline segment bytes in one fixture
+FILE_INPUT_KEYS = {"path_hex", "handle", "size", "segments"}
+FILE_SEGMENT_KEYS = {"offset", "data"}
+
+
+def _hex_field(text, what: str) -> tuple[bytes, str]:
+    """(bytes, canonical lowercase hex) for an inline hex field."""
+    if not isinstance(text, str):
+        raise ValueError(f"controlled file input {what} must be hex text")
+    compact = "".join(text.split()).lower()
+    if not compact or len(compact) % 2 or any(c not in "0123456789abcdef" for c in compact):
+        raise ValueError(f"invalid controlled file input {what} hex")
+    return bytes.fromhex(compact), compact
+
+
+def validate_file_inputs(file_inputs) -> list[dict]:
+    """Validate and canonicalize fixture-local controlled file inputs.
+
+    The canonical value remains JSON data: hex is lowercase without spaces and
+    segments are sorted by offset. Validation never reads or writes a host file.
+    """
+    if not isinstance(file_inputs, list) or len(file_inputs) > MAX_FILE_INPUTS:
+        raise ValueError(f"file_inputs must be a list of at most {MAX_FILE_INPUTS} files")
+    paths, handles = set(), set()
+    total_segments = total_bytes = 0
+    canonical = []
+    for entry in file_inputs:
+        if not isinstance(entry, dict) or set(entry) != FILE_INPUT_KEYS:
+            raise ValueError("file input entries require exactly path_hex, handle, size and segments")
+        path, path_hex = _hex_field(entry["path_hex"], "path")
+        if len(path) > MAX_FILE_INPUT_PATH or b"\0" in path:
+            raise ValueError("controlled file input path is empty, overlong or NUL-terminated")
+        handle = entry["handle"]
+        if type(handle) is not int or not 1 <= handle <= 0xFFFFFFFE:
+            raise ValueError("controlled file input handle must be a nonzero unsigned dword other than INVALID_HANDLE_VALUE")
+        size = entry["size"]
+        if type(size) is not int or not 0 <= size <= MAX_FILE_INPUT_SIZE:
+            raise ValueError(f"controlled file input size must be between 0 and {MAX_FILE_INPUT_SIZE}")
+        if path in paths or handle in handles:
+            raise ValueError("duplicate controlled file input path or handle")
+        paths.add(path)
+        handles.add(handle)
+        segments_in = entry["segments"]
+        if not isinstance(segments_in, list):
+            raise ValueError("controlled file input segments must be a list")
+        total_segments += len(segments_in)
+        if total_segments > MAX_FILE_INPUT_SEGMENTS:
+            raise ValueError(f"file_inputs may contain at most {MAX_FILE_INPUT_SEGMENTS} segments")
+        intervals, segments = [], []
+        for segment in segments_in:
+            if not isinstance(segment, dict) or set(segment) != FILE_SEGMENT_KEYS:
+                raise ValueError("file input segments require exactly offset and data")
+            offset = segment["offset"]
+            if type(offset) is not int or offset < 0:
+                raise ValueError("controlled file input segment offset must be an unsigned integer")
+            data, data_hex = _hex_field(segment["data"], "segment data")
+            end = offset + len(data)
+            if end > size:
+                raise ValueError("controlled file input segment outside the declared file size")
+            total_bytes += len(data)
+            if total_bytes > MAX_FILE_INPUT_BYTES:
+                raise ValueError(f"file_inputs may contain at most {MAX_FILE_INPUT_BYTES} inline bytes")
+            intervals.append((offset, end))
+            segments.append({"offset": offset, "data": data_hex})
+        ordered = sorted(intervals)
+        for index, (offset, _end) in enumerate(ordered):
+            if index and offset < ordered[index - 1][1]:
+                raise ValueError("controlled file input segments overlap")
+        segments.sort(key=lambda item: item["offset"])
+        canonical.append({"path_hex": path_hex, "handle": handle, "size": size, "segments": segments})
+    return canonical
+
+
+class ControlledFileError(ValueError):
+    """A controlled input state or operation is outside the narrow contract."""
+
+
+class ControlledFiles:
+    """Per-run state for validated controlled file inputs.
+
+    This is not a filesystem. It recognizes only fixture-declared exact paths
+    and currently open fixture-declared handles. Bytes are sparse fixture bytes;
+    holes read as zero. A declared handle used while closed is a controlled-input
+    error, while a handle absent from the fixture remains ordinary seeded
+    scaffolding for the caller to handle.
+    """
+
+    def __init__(self, file_inputs):
+        self.entries = []
+        for item in validate_file_inputs(file_inputs):
+            self.entries.append({
+                "path": bytes.fromhex(item["path_hex"]),
+                "handle": item["handle"],
+                "size": item["size"],
+                "segments": tuple((part["offset"], bytes.fromhex(part["data"]))
+                                  for part in item["segments"]),
+                "open": False,
+                "cursor": 0,
+            })
+        self.max_path = max((len(entry["path"]) for entry in self.entries), default=0)
+
+    def open(self, path: bytes):
+        """Open an exact case-sensitive path, or None when the path is uncontrolled."""
+        entry = next((item for item in self.entries if item["path"] == path), None)
+        if entry is None:
+            return None
+        if entry["open"]:
+            raise ControlledFileError("controlled path reopened before close")
+        entry["open"] = True
+        entry["cursor"] = 0
+        return entry
+
+    def opened(self, handle: int):
+        """The open entry for a controlled handle, or None for an undeclared handle."""
+        entry = next((item for item in self.entries if item["handle"] == handle), None)
+        if entry is None:
+            return None
+        if not entry["open"]:
+            raise ControlledFileError("controlled handle is not open")
+        return entry
+
+    @staticmethod
+    def close(entry) -> None:
+        entry["open"] = False
+        entry["cursor"] = 0
+
+    @staticmethod
+    def read_count(entry, requested: int) -> int:
+        remaining = max(0, entry["size"] - entry["cursor"])
+        return min(requested, remaining, IO_BUFFER_CAP)
+
+    def read(self, entry, requested: int) -> bytes:
+        count = self.read_count(entry, requested)
+        start = entry["cursor"]
+        end = start + count
+        out = bytearray(count)
+        for offset, data in entry["segments"]:
+            overlap_lo = max(start, offset)
+            overlap_hi = min(end, offset + len(data))
+            if overlap_lo < overlap_hi:
+                out[overlap_lo - start:overlap_hi - start] = data[overlap_lo - offset:overlap_hi - offset]
+        entry["cursor"] = end
+        return bytes(out)
+
+    @staticmethod
+    def seek(entry, distance_low: int, high_pointer: int, method: int) -> int:
+        if high_pointer:
+            raise ControlledFileError("high 32-bit file-pointer seeks are unsupported")
+        if method not in (0, 1, 2):
+            raise ControlledFileError("unknown controlled file seek method")
+        distance = distance_low - 0x100000000 if distance_low & 0x80000000 else distance_low
+        base = (0, entry["cursor"], entry["size"])[method]
+        position = base + distance
+        if position < 0:
+            raise ControlledFileError("negative controlled file pointer")
+        if position > 0xFFFFFFFF:
+            raise ControlledFileError("controlled file pointer overflow")
+        entry["cursor"] = position
+        return position
 
 
 def _transfer_count(seed: int, index: int, requested: int) -> int:

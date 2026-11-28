@@ -232,6 +232,8 @@ def diagnostic_seed(va):
         fixture['fpcw'] = case.fpcw
     if case.import_transcript is not None:
         fixture['import_transcript'] = case.import_transcript
+    if case.file_inputs is not None:
+        fixture['file_inputs'] = case.file_inputs
     return fixture
 
 

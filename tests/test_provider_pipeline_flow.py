@@ -443,6 +443,21 @@ def test_generated_seed_passes_the_native_fixture_contract(tmp_path, monkeypatch
     assert patched['arena_writes']['0x4'] == 123
 
 
+def test_controlled_seed_is_stripped_for_provider_native_probe():
+    from cmre import difftest, emu, provider_broker
+    from cmre.pipeline_flow import broker_seed
+    fixture = {'regs': dict.fromkeys(emu.REG_NAMES, 0), 'stack': [], 'arena_template': 0,
+               'arena_writes': {}, 'globals': {}, 'import_seed': 0,
+               'file_inputs': [{'path_hex': '626262', 'handle': 16660, 'size': 1,
+                                'segments': [{'offset': 0, 'data': 'aa'}]}]}
+    seed = broker_seed(fixture)
+    assert seed['file_inputs'] == fixture['file_inputs']
+    native = provider_broker.native_diagnostic_fixture(seed)
+    assert 'file_inputs' not in native
+    assert seed['file_inputs']
+    difftest.validate_hints({'fixtures': [native], 'arg_count': 0}, worker=True)
+
+
 def test_broker_seed_preserves_legacy_hex_addresses(tmp_path, monkeypatch):
     from types import SimpleNamespace as S
     from cmre import difftest, emu, provider_probe
