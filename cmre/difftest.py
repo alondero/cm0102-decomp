@@ -146,6 +146,9 @@ def validate_hints(hints: dict, *, worker: bool = False) -> None:
     if ("import_transcript" in hints and any(isinstance(fixture, dict) and fixture.get("file_inputs") is not None
                                              for fixture in fixtures)):
         raise ValueError("file_inputs cannot be combined with import_transcript")
+    if ("import_transcript" in hints and any(isinstance(fixture, dict) and fixture.get("heap_inputs") is not None
+                                             for fixture in fixtures)):
+        raise ValueError("heap_inputs cannot be combined with import_transcript")
     if fixtures:
         templates = (bytes(hints.get("arena_size", emu.ARENA_SIZE)),) * ARENA_TEMPLATES
         for fixture in fixtures:
@@ -157,13 +160,13 @@ def validate_hints(hints: dict, *, worker: bool = False) -> None:
             if not isinstance(item, dict) or item.get("target_sha256") != env.TARGET_SHA256:
                 return False
             if item.get("kind") == "authored-structured-entry-inputs":
-                return item.get("tool") == "input-probe/4" and sha64(item.get("spec_sha256"))
+                return item.get("tool") in ("input-probe/4", "input-probe/5") and sha64(item.get("spec_sha256"))
             return (item.get("kind") == "reviewed-controlled-file-input"
                     and type(item.get("reviewer")) is str and bool(item["reviewer"])
                     and type(item.get("reason")) is str and bool(item["reason"]))
         provenance = hints.get("fixture_provenance", {})
         if not isinstance(provenance, dict) or not any(controlled_provenance(item) for item in provenance.values()):
-            raise ValueError("file_inputs require input-probe/4 or reviewed controlled-file provenance")
+            raise ValueError("file_inputs require input-probe/4, input-probe/5 or reviewed controlled-file provenance")
     captures = hints.get("captures", [])
     if (not isinstance(captures, list) or len(captures) > MAX_CAPTURES or len(set(captures)) != len(captures)
             or any(not valid_capture_name(name) for name in captures)):
@@ -249,10 +252,12 @@ def _fixture_case(fixture: dict, templates: list[bytes], arg_count: int) -> emu.
     try:
         required = {"regs", "stack", "arena_template", "arena_writes", "globals", "import_seed"}
         if (not isinstance(fixture, dict) or not required.issubset(fixture)
-                or set(fixture) - required - {"fpcw", "import_transcript", "file_inputs"}):
+                or set(fixture) - required - {"fpcw", "import_transcript", "file_inputs", "heap_inputs"}):
             raise ValueError("fixture fields differ from the input fixture schema")
         if fixture.get("file_inputs") is not None and fixture.get("import_transcript") is not None:
             raise ValueError("file_inputs cannot be combined with import_transcript")
+        if fixture.get("heap_inputs") is not None and fixture.get("import_transcript") is not None:
+            raise ValueError("heap_inputs cannot be combined with import_transcript")
         fpcw = fixture.get("fpcw")
         if "fpcw" in fixture and (type(fpcw) is not int or not 0 <= fpcw <= 0xFFFF):
             raise ValueError("fixture FPCW must be an unsigned word")
@@ -283,8 +288,10 @@ def _fixture_case(fixture: dict, templates: list[bytes], arg_count: int) -> emu.
             emu.imports.Transcript(transcript, emu.ARENA, len(arena))
         file_inputs = (emu.imports.validate_file_inputs(fixture['file_inputs'])
                        if 'file_inputs' in fixture else None)
+        heap_inputs = (emu.imports.validate_heap_inputs(fixture['heap_inputs'], len(arena))
+                       if 'heap_inputs' in fixture else None)
         return emu.Case(regs, stack, bytes(arena), globals_in, u32(fixture["import_seed"]), fpcw,
-                        transcript, file_inputs=file_inputs)
+                        transcript, file_inputs=file_inputs, heap_inputs=heap_inputs)
     except (KeyError, TypeError, AttributeError, ValueError, struct.error) as exc:
         raise ValueError(f"invalid input fixture: {exc}") from exc
 
@@ -428,9 +435,11 @@ def make_case(rng: random.Random, opts: Options, global_inputs: list[int], templ
 
 
 def without_controlled_files(case: emu.Case) -> emu.Case:
-    """Composition has not adopted controlled files: keep its pre-ADR-0016 seeded imports."""
+    """Composition has not adopted controlled inputs: keep its pre-release seeded imports."""
     if getattr(case, 'file_inputs', None) is not None:
         case.file_inputs = None
+    if getattr(case, 'heap_inputs', None) is not None:
+        case.heap_inputs = None
     return case
 
 
@@ -445,6 +454,8 @@ def _entry_policy(case: emu.Case, opts: Options) -> emu.Case:
     if "import_transcript" in opts.hints:
         if case.file_inputs is not None:
             raise ValueError("file_inputs cannot be combined with import_transcript")
+        if case.heap_inputs is not None:
+            raise ValueError("heap_inputs cannot be combined with import_transcript")
         case.import_transcript = opts.hints["import_transcript"]
     if opts.inputs == "v2":
         # Apply the recorded entry policy to either input source, without new draws.
@@ -822,6 +833,11 @@ def _controlled_file_rejection(detail) -> bool:
                 and isinstance(detail[0], str) and detail[0].startswith('controlled file input:'))
 
 
+def _controlled_heap_rejection(detail) -> bool:
+    return bool(isinstance(detail, tuple) and detail
+                and isinstance(detail[0], str) and detail[0].startswith('controlled heap input:'))
+
+
 def _classify(na, nb, original: emu.Result, amap, region, data_spans, *, fault_mapping=None,
               layout_hazard=None, profile="semantic") -> tuple[str, dict]:
     """equal | code-as-data | stack-layout | mismatch. Relocated code cannot reproduce its own
@@ -830,6 +846,13 @@ def _classify(na, nb, original: emu.Result, amap, region, data_spans, *, fault_m
     difference after the original read dead stack bytes is likewise a hazard: the case depends
     on the compiler's frame layout, not on the function's behaviour. A re-run that does not
     reproduce the first run exactly is ignored."""
+    if _controlled_heap_rejection(original.detail) or _controlled_heap_rejection(nb[1]):
+        detail = {'field': 'controlled-heap-input'}
+        if _controlled_heap_rejection(original.detail):
+            detail['original'] = original.detail
+        if _controlled_heap_rejection(nb[1]):
+            detail['recovered'] = nb[1]
+        return 'mismatch', detail
     if _controlled_file_rejection(original.detail) or _controlled_file_rejection(nb[1]):
         detail = {'field': 'controlled-file-input'}
         if _controlled_file_rejection(original.detail):
@@ -932,7 +955,8 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         digest.update(_digest_view(na).encode())
         if compare_fp:
             digest.update(repr(fp_a).encode())
-        controlled_rejection = _controlled_file_rejection(a.detail) or _controlled_file_rejection(nb[1])
+        controlled_rejection = (_controlled_file_rejection(a.detail) or _controlled_file_rejection(nb[1])
+                                or _controlled_heap_rejection(a.detail) or _controlled_heap_rejection(nb[1]))
         if (profile in ("abi", "semantic") and "budget" in (a.outcome, b.outcome)
                 and not controlled_rejection):
             covered |= a.covered
@@ -955,7 +979,7 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         verdict, difference = _classify(na, nb, a, amap, region, data_spans, fault_mapping=b.fault_mapping,
                                         layout_hazard=tracked_rerun if profile == "semantic" else None,
                                         profile=profile)
-        if (compare_fp and difference.get('field') != 'controlled-file-input'
+        if (compare_fp and difference.get('field') not in ('controlled-file-input', 'controlled-heap-input')
                 and (fp_difference := x87_transport.difference(fp_a, fp_b))):
             verdict, difference = 'mismatch', fp_difference
         if verdict == "stack-layout":

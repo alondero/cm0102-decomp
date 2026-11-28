@@ -3,6 +3,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -70,10 +71,48 @@ def test_file_inputs_expand_to_normalized_canonical_fixture_bytes():
     }]
 
 
+def test_heap_inputs_expand_to_normalized_canonical_fixture_fields():
+    [(name, fixture)] = probe.expand({'fixtures': [{'name': 'heap', 'heap_inputs': {
+        'handle': 0x140000,
+        'base': '0x40000',
+        'limit': 0x70000,
+    }}]}, 4, templates(0x80000), REGS, ARENA)
+    assert name == 'heap'
+    assert fixture['heap_inputs'] == {'handle': 0x140000, 'base': '0x40000', 'limit': '0x70000'}
+
+
+def test_probe_specified_arena_size_is_validated_and_drives_the_probe_context(monkeypatch):
+    from cmre import capture_expand, difftest, emu, image
+
+    assert probe.declared_arena_size({'arena_size': '0x80000', 'fixtures': [{'name': 'x'}]}) == 0x80000
+    with pytest.raises(ValueError, match='arena_size'):
+        probe.declared_arena_size({'arena_size': '0x80001', 'fixtures': [{'name': 'x'}]})
+
+    opts = difftest.Options(1, 100, 0, 0, 0.0, 0, {}, va=0x401000)
+    monkeypatch.setattr(capture_expand, '_function', lambda va: ({0x401000}, (0x401000, 0x401001)))
+    monkeypatch.setattr(capture_expand, '_machine', lambda va, region: (
+        opts, SimpleNamespace(arena_size=emu.ARENA_SIZE)))
+    monkeypatch.setattr(image, 'primary', lambda: object())
+
+    class Machine:
+        def __init__(self, img, watch=None, escape=False, arena_size=emu.ARENA_SIZE):
+            self.arena_size = arena_size
+
+    monkeypatch.setattr(emu, 'Machine', Machine)
+    _starts, effective, machine, sized = probe._context(0x401000, 0x80000)
+    assert effective.hints['arena_size'] == 0x80000
+    assert machine.arena_size == 0x80000
+    assert len(sized[0]) == 0x80000
+
+    opts.hints['arena_size'] = emu.ARENA_SIZE
+    with pytest.raises(ValueError, match='differs'):
+        probe._context(0x401000, 0x80000)
+
+
 def test_input_probe_provenance_is_versioned_and_bound_to_spec_bytes():
     spec_bytes = b'{"fixtures":[{"name":"packed"}]}'
     provenance = probe.input_provenance(spec_bytes, 'provider/model')
-    assert provenance['tool'] == 'input-probe/4'
+    assert provenance['tool'] == 'input-probe/5'
     assert provenance['kind'] == probe.PROVENANCE_KIND
     assert provenance['spec_sha256'] == hashlib.sha256(spec_bytes).hexdigest()
     assert provenance['model'] == 'provider/model'
@@ -113,6 +152,19 @@ def test_proposals_only_append_fixtures_to_the_current_hints():
     assert not probe.append_only(current, {**proposal, 'fixtures': [{'new': 1}]})
     assert not probe.append_only(current, {**proposal, 'min_coverage': 0.1})
     assert not probe.append_only(current, {**proposal, 'captures': []})
+
+
+def test_a_probe_proposal_may_add_only_a_declared_arena_size_absent_from_current_hints():
+    current = {'arg_count': 4, 'fixtures': []}
+    proposal = probe.merge_hints(current, [{'new': 1}], {'id': 'input-lane-x', 'kind': 'k'},
+                                 arena_size=0x80000)
+    assert proposal['arena_size'] == 0x80000
+    assert probe.append_only(current, proposal)
+
+    current['arena_size'] = 0x80000
+    assert probe.append_only(current, proposal)
+    current['arena_size'] = 0x40000
+    assert not probe.append_only(current, proposal)
 
 
 # --- the lane --------------------------------------------------------------------
@@ -1746,4 +1798,4 @@ def test_probe_baseline_counts_every_current_hinted_input():
 
     starts = set(range(1000, 1030))
     assert probe.baseline_coverage(0x0054CFE0, opts, Machine(), starts) == starts
-    assert probe.TOOL_VERSION == 'input-probe/4'
+    assert probe.TOOL_VERSION == 'input-probe/5'

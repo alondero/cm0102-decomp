@@ -331,6 +331,99 @@ class ControlledFileError(ValueError):
     """A controlled input state or operation is outside the narrow contract."""
 
 
+# Fixture-local controlled heap allocation results. The offsets are arena
+# offsets, never host or original-image addresses. The lower bound keeps these
+# blocks above every seeded pointer and above the nonzero template bytes.
+MIN_HEAP_INPUT_BASE = 0x40000
+HEAP_INPUT_KEYS = {"handle", "base", "limit"}
+
+
+def _heap_offset(value, what: str) -> tuple[int, str]:
+    """(number, canonical hex) for a controlled heap arena offset."""
+    if type(value) is int:
+        number = value
+    elif isinstance(value, str):
+        compact = "".join(value.split()).lower()
+        try:
+            number = int(compact, 0)
+        except ValueError as exc:
+            raise ValueError(f"controlled heap input {what} must be an integer") from exc
+    else:
+        raise ValueError(f"controlled heap input {what} must be an integer")
+    if number < 0 or number > 0xFFFFFFFF:
+        raise ValueError(f"controlled heap input {what} is outside the unsigned dword range")
+    return number, hex(number)
+
+
+def validate_heap_inputs(heap_inputs, arena_size: int) -> dict:
+    """Validate and canonicalize one fixture-local controlled heap range.
+
+    The evidence schema names base and limit as hexadecimal text. Integer input
+    is accepted as a convenience and canonicalized to the same text, so a
+    canonical fixture validates to itself byte for byte.
+    """
+    if type(arena_size) is not int or arena_size < 0:
+        raise ValueError("controlled heap input arena size must be an unsigned integer")
+    if not isinstance(heap_inputs, dict) or set(heap_inputs) != HEAP_INPUT_KEYS:
+        raise ValueError("heap_inputs requires exactly handle, base and limit")
+    handle = heap_inputs["handle"]
+    if type(handle) is not int or not 1 <= handle <= 0xFFFFFFFE:
+        raise ValueError("controlled heap input handle must be a nonzero unsigned dword other than INVALID_HANDLE_VALUE")
+    base, base_hex = _heap_offset(heap_inputs["base"], "base")
+    limit, limit_hex = _heap_offset(heap_inputs["limit"], "limit")
+    if base % 16:
+        raise ValueError("controlled heap input base must be 16-aligned")
+    if not MIN_HEAP_INPUT_BASE <= base < limit <= arena_size:
+        raise ValueError("controlled heap input requires 0x40000 <= base < limit <= arena_size")
+    return {"handle": handle, "base": base_hex, "limit": limit_hex}
+
+
+class ControlledHeapError(ValueError):
+    """A controlled heap operation is outside the narrow allocation-result contract."""
+
+
+class ControlledHeap:
+    """Per-run cursor for one fixture-declared heap handle.
+
+    This is not a Windows heap. It only makes already-mapped arena addresses
+    distinct, size-aware and independent of the import seed. Freeing retires a
+    live pointer; the cursor never reuses it.
+    """
+
+    def __init__(self, heap_inputs, arena: int, arena_size: int):
+        item = validate_heap_inputs(heap_inputs, arena_size)
+        self.handle = item["handle"]
+        self.cursor = arena + int(item["base"], 16)
+        self.limit = arena + int(item["limit"], 16)
+        self.live = set()
+
+    def controls(self, handle: int) -> bool:
+        return handle == self.handle
+
+    def alloc(self, flags: int, size: int, read) -> int:
+        if flags not in (0, 8):
+            raise ControlledHeapError("controlled heap allocation flags are unsupported")
+        stride = (max(size, 1) + 0xF) & ~0xF
+        if self.cursor + stride > self.limit:
+            raise ControlledHeapError("controlled heap is exhausted")
+        pointer = self.cursor
+        if flags == 8 and size:
+            data = read(pointer, size)
+            if data is None or any(data):
+                raise ControlledHeapError("zero-flag controlled heap bytes are not already zero")
+        self.cursor += stride
+        self.live.add(pointer)
+        return pointer
+
+    def free(self, flags: int, pointer: int) -> int:
+        if flags != 0:
+            raise ControlledHeapError("controlled heap free flags are unsupported")
+        if pointer not in self.live:
+            raise ControlledHeapError("unknown controlled heap block")
+        self.live.remove(pointer)
+        return 1
+
+
 class ControlledFiles:
     """Per-run state for validated controlled file inputs.
 

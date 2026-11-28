@@ -234,6 +234,8 @@ def diagnostic_seed(va):
         fixture['import_transcript'] = case.import_transcript
     if case.file_inputs is not None:
         fixture['file_inputs'] = case.file_inputs
+    if case.heap_inputs is not None:
+        fixture['heap_inputs'] = case.heap_inputs
     return fixture
 
 

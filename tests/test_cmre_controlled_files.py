@@ -20,6 +20,10 @@ GETTYPE = 0x402010
 WRITE = 0x402014
 FLUSH = 0x402018
 SETEND = 0x40201C
+HEAP_ALLOC = 0x402020
+HEAP_FREE = 0x402024
+HEAP_REALLOC = 0x402028
+HEAP_SIZE = 0x40202C
 ENTRY = 0x401000
 DATA_PAGE = 0x402000
 RESULTS = 0x402100
@@ -28,6 +32,10 @@ OUT = emu.ARENA + 0x400
 COUNT = emu.ARENA + 0x900
 HANDLE = 0x4444
 PATH_BYTES = b"Data\\test.bin"
+HEAP_HANDLE = 0x140000
+HEAP_BASE = 0x40000
+HEAP_LIMIT = 0x70000
+HEAP_ARENA_SIZE = 0x80000
 
 
 def p32(value):
@@ -62,6 +70,10 @@ def synthetic_image(code=b"", names=None):
         WRITE: "KERNEL32.dll!WriteFile",
         FLUSH: "KERNEL32.dll!FlushFileBuffers",
         SETEND: "KERNEL32.dll!SetEndOfFile",
+        HEAP_ALLOC: "KERNEL32.dll!HeapAlloc",
+        HEAP_FREE: "KERNEL32.dll!HeapFree",
+        HEAP_REALLOC: "KERNEL32.dll!HeapReAlloc",
+        HEAP_SIZE: "KERNEL32.dll!HeapSize",
     }
     if names is not None:
         slots = {slot: name for slot, name in slots.items() if name in names}
@@ -320,6 +332,134 @@ def test_unmatched_paths_and_handles_preserve_the_exact_seeded_behavior():
         c.outcome, c.detail, c.regs, c.events, c.memory)
 
 
+def controlled_heap(**changes):
+    item = {"handle": HEAP_HANDLE, "base": hex(HEAP_BASE), "limit": hex(HEAP_LIMIT)}
+    item.update(changes)
+    return item
+
+
+def heap_case(heap_inputs, seed=17, writes=(), arena_size=HEAP_ARENA_SIZE):
+    arena = bytearray(arena_size)
+    for offset, data in writes:
+        arena[offset:offset + len(data)] = data
+    return emu.Case({"eflags": 0x202}, [], bytes(arena), {}, seed,
+                    heap_inputs=heap_inputs)
+
+
+def run_heap_code(code, heap_inputs, seed=17, writes=(), arena_size=HEAP_ARENA_SIZE):
+    machine = emu.Machine(synthetic_image(code), arena_size=arena_size)
+    case = heap_case(heap_inputs, seed, writes, arena_size)
+    return machine, machine.run(ENTRY, case, 1000)
+
+
+def heap_alloc(flags, size, handle=HEAP_HANDLE):
+    return call_import(HEAP_ALLOC, [handle, flags, size])
+
+
+def test_controlled_heap_allocations_are_aligned_nonoverlapping_and_seed_independent():
+    first, second, third = emu.ARENA + HEAP_BASE, emu.ARENA + HEAP_BASE + 0x10, emu.ARENA + HEAP_BASE + 0x40
+    code = heap_alloc(0, 1) + store_eax(RESULTS)
+    code += heap_alloc(0, 0x21) + store_eax(RESULTS + 4)
+    code += call_import(HEAP_FREE, [HEAP_HANDLE, 0, first]) + store_eax(RESULTS + 8)
+    code += heap_alloc(8, 0x10) + store_eax(RESULTS + 12)
+    code += b"\xc3"
+
+    machine = emu.Machine(synthetic_image(code), arena_size=HEAP_ARENA_SIZE)
+    runs = [machine.run(ENTRY, heap_case(controlled_heap(), seed), 1000)
+            for seed in (0, 1, 0xFFFFFFFF)]
+    assert all(result.outcome == "return" for result in runs)
+    assert [(r.detail, r.regs, r.events, r.memory) for r in runs[1:]] == [
+        (runs[0].detail, runs[0].regs, runs[0].events, runs[0].memory)] * 2
+    results = struct.unpack_from("<4I", runs[0].memory[DATA_PAGE], RESULTS - DATA_PAGE)
+    assert results == (first, second, 1, third)
+    assert len({first, second, third}) == 3
+    assert all((pointer - emu.ARENA) % 16 == 0 for pointer in (first, second, third))
+
+
+def test_controlled_heap_allocations_restart_for_every_machine_run():
+    code = heap_alloc(0, 0x20) + store_eax(RESULTS) + b"\xc3"
+    machine = emu.Machine(synthetic_image(code), arena_size=HEAP_ARENA_SIZE)
+    case = heap_case(controlled_heap())
+    first = machine.run(ENTRY, case, 1000)
+    second = machine.run(ENTRY, case, 1000)
+    assert first.outcome == second.outcome == "return"
+    for result in (first, second):
+        assert struct.unpack_from("<I", result.memory[DATA_PAGE], RESULTS - DATA_PAGE)[0] == emu.ARENA + HEAP_BASE
+
+
+def test_controlled_heap_calls_consume_import_indices_and_other_handles_stay_seeded():
+    seed = 123
+    code = heap_alloc(0, 0x20)
+    code += heap_alloc(0, 0x20, handle=0x9999) + store_eax(RESULTS) + b"\xc3"
+    _, result = run_heap_code(code, controlled_heap(), seed=seed)
+    assert result.outcome == "return"
+    seeded = imports.result(seed, 1, emu.ARENA, emu.ARENA_SIZE)
+    assert struct.unpack_from("<I", result.memory[DATA_PAGE], RESULTS - DATA_PAGE)[0] == seeded
+
+
+def test_controlled_heap_zero_memory_requires_zero_bytes_and_allocation_writes_nothing():
+    nonzero = [(HEAP_BASE, b"\xaa")]
+    code = heap_alloc(0, 4) + b"\xc3"
+    machine, result = run_heap_code(code, controlled_heap(), writes=nonzero)
+    assert result.outcome == "return"
+    assert bytes(machine.uc.mem_read(emu.ARENA + HEAP_BASE, 1)) == b"\xaa"
+
+    code = heap_alloc(8, 4) + b"\xc3"
+    _, result = run_heap_code(code, controlled_heap(), writes=nonzero)
+    assert result.outcome == "error"
+    assert "controlled heap input:" in result.detail[0]
+    assert "zero" in result.detail[0]
+
+
+def test_controlled_heap_exhaustion_is_a_controlled_error_never_a_null_result():
+    heap = controlled_heap(limit=hex(HEAP_BASE + 0x20))
+    code = heap_alloc(0, 0x18) + store_eax(RESULTS)
+    code += heap_alloc(0, 1) + store_eax(RESULTS + 4) + b"\xc3"
+    _, result = run_heap_code(code, heap)
+    assert result.outcome == "error"
+    assert result.detail[0].startswith("controlled heap input:")
+    assert "exhaust" in result.detail[0]
+    assert struct.unpack_from("<I", result.memory[DATA_PAGE], RESULTS - DATA_PAGE)[0] == emu.ARENA + HEAP_BASE
+    assert not any(e[0] == "w" and e[1] == RESULTS + 4 for e in result.events)
+
+
+def test_controlled_heap_free_requires_a_live_block_and_cannot_be_reused():
+    first = emu.ARENA + HEAP_BASE
+    code = call_import(HEAP_FREE, [HEAP_HANDLE, 0, first]) + b"\xc3"
+    _, result = run_heap_code(code, controlled_heap())
+    assert result.outcome == "error" and "unknown" in result.detail[0]
+
+    code = heap_alloc(0, 0x20)
+    code += call_import(HEAP_FREE, [HEAP_HANDLE, 0, first])
+    code += call_import(HEAP_FREE, [HEAP_HANDLE, 0, first]) + b"\xc3"
+    _, result = run_heap_code(code, controlled_heap())
+    assert result.outcome == "error" and "unknown" in result.detail[0]
+
+
+@pytest.mark.parametrize("slot,args,message", [
+    (HEAP_FREE, [HEAP_HANDLE, 1, emu.ARENA + HEAP_BASE], "flags"),
+    (HEAP_REALLOC, [HEAP_HANDLE, 0, emu.ARENA + HEAP_BASE, 0x20], "unsupported"),
+    (HEAP_SIZE, [HEAP_HANDLE, 0, emu.ARENA + HEAP_BASE], "unsupported"),
+])
+def test_controlled_heap_unsupported_operations_fail_closed(slot, args, message):
+    code = heap_alloc(0, 0x20) + call_import(slot, args) + b"\xc3"
+    _, result = run_heap_code(code, controlled_heap())
+    assert result.outcome == "error"
+    assert result.detail[0].startswith("controlled heap input:")
+    assert message in result.detail[0]
+
+
+def test_identical_controlled_heap_failures_on_both_sides_are_still_mismatches():
+    result = emu.Result(
+        "error", ("controlled heap input: controlled heap is exhausted", ENTRY),
+        (0,) * 9, [], {}, set())
+    normalized = difftest._normalize(result, None, "exact")
+    verdict, difference = difftest._classify(
+        normalized, normalized, result, None, (ENTRY, ENTRY + 0x20), ())
+    assert verdict == "mismatch"
+    assert difference["field"] == "controlled-heap-input"
+
+
 def test_identical_controlled_input_failures_on_both_sides_are_still_mismatches():
     result = emu.Result(
         "error", ("controlled file input: output range is not writable", ENTRY),
@@ -343,6 +483,89 @@ def canonical_fixture(file_inputs):
     }
 
 
+def canonical_heap_fixture(heap_inputs):
+    return {
+        "regs": {name: 0 for name in emu.REG_NAMES},
+        "stack": [],
+        "arena_template": 0,
+        "arena_writes": {},
+        "globals": {},
+        "import_seed": 0,
+        "heap_inputs": heap_inputs,
+    }
+
+
+def test_heap_input_schema_accepts_offsets_and_fixture_case_preserves_canonical_form():
+    item = controlled_heap(base="0x40000", limit=0x70000)
+    canonical = imports.validate_heap_inputs(item, HEAP_ARENA_SIZE)
+    assert canonical == controlled_heap()
+    fixture = canonical_heap_fixture(item)
+    case = difftest._fixture_case(fixture, [bytes(HEAP_ARENA_SIZE)], 0)
+    assert case.heap_inputs == canonical
+
+
+@pytest.mark.parametrize("change", [
+    {"handle": 0}, {"handle": 0xFFFFFFFF}, {"handle": True},
+    {"base": "0x30000"}, {"base": "0x40001"}, {"base": "0x70000"},
+    {"limit": "0x40000"}, {"limit": "0x80001"}, {"base": None},
+])
+def test_heap_input_schema_rejects_bad_handles_and_ranges(change):
+    with pytest.raises(ValueError):
+        imports.validate_heap_inputs(controlled_heap(**change), HEAP_ARENA_SIZE)
+
+
+def test_heap_input_limit_need_not_be_aligned():
+    # The contract aligns the base and every returned block. An unaligned limit
+    # simply shortens the usable tail; exhaustion remains a controlled error.
+    assert imports.validate_heap_inputs({"handle": 0x140000, "base": "0x40000", "limit": "0x60001"},
+                                        HEAP_ARENA_SIZE)["limit"] == "0x60001"
+
+
+def test_heap_input_schema_requires_exactly_handle_base_and_limit():
+    valid = controlled_heap()
+    for changed in (
+        {k: v for k, v in valid.items() if k != "base"},
+        {**valid, "extra": 1},
+        [valid],
+    ):
+        with pytest.raises(ValueError):
+            imports.validate_heap_inputs(changed, HEAP_ARENA_SIZE)
+
+
+def test_heap_inputs_are_accepted_alongside_file_inputs():
+    fixture = canonical_heap_fixture(controlled_heap())
+    fixture["file_inputs"] = [controlled_entry()]
+    provenance = {"kind": "authored-structured-entry-inputs", "tool": "input-probe/5",
+                  "target_sha256": difftest.env.TARGET_SHA256, "spec_sha256": "0" * 64}
+    difftest.validate_hints({"arg_count": 0, "arena_size": HEAP_ARENA_SIZE, "fixtures": [fixture],
+                             "fixture_provenance": {"input-lane-test": provenance}})
+
+
+def test_heap_inputs_cannot_be_combined_with_import_transcripts_or_used_top_level():
+    fixture = canonical_heap_fixture(controlled_heap())
+    fixture["import_transcript"] = []
+    with pytest.raises(ValueError, match="import_transcript"):
+        difftest.validate_hints({"arg_count": 0, "fixtures": [fixture]})
+    fixture = canonical_heap_fixture(controlled_heap())
+    with pytest.raises(ValueError, match="import_transcript"):
+        difftest.validate_hints({"arg_count": 0, "fixtures": [fixture], "import_transcript": []})
+    with pytest.raises(ValueError, match="supported fields"):
+        difftest.validate_hints({"heap_inputs": controlled_heap()})
+
+
+def test_composition_random_cases_strip_controlled_heap_inputs():
+    fixture = canonical_heap_fixture(controlled_heap())
+    opts = difftest.Options(1, 100, 0, 0, 0.0, 0,
+                            {"fixtures": [fixture], "args": [], "arena_size": HEAP_ARENA_SIZE})
+    templates = list(difftest.arena_templates())
+
+    import random
+    ordinary = difftest.make_case(random.Random(0), opts, [], templates)
+    composition = difftest.without_controlled_files(difftest.make_case(random.Random(0), opts, [], templates))
+    assert ordinary.heap_inputs is not None
+    assert composition.heap_inputs is None
+
+
 def test_file_input_schema_accepts_a_sparse_fixture_and_fixture_case_preserves_it():
     entry = controlled_entry(size=12, segments=[
         {"offset": 8, "data": "EEFF"},
@@ -361,6 +584,9 @@ def test_file_inputs_require_controlled_input_provenance_in_hints():
 
     probe = {"kind": "authored-structured-entry-inputs", "tool": "input-probe/4",
              "target_sha256": difftest.env.TARGET_SHA256, "spec_sha256": "0" * 64}
+    difftest.validate_hints({"arg_count": 0, "fixtures": [fixture],
+                             "fixture_provenance": {"input-lane-test": probe}})
+    probe["tool"] = "input-probe/5"
     difftest.validate_hints({"arg_count": 0, "fixtures": [fixture],
                              "fixture_provenance": {"input-lane-test": probe}})
 

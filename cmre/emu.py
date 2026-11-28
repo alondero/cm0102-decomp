@@ -74,8 +74,10 @@ class Case:
     # running original process at this function's entry. Mapped for this case only.
     pages: dict[int, bytes] | None = None
     # Controlled read-only file bytes (ADR 0016), inline in this fixture. Kept
-    # last so existing positional cases retain their exact meaning.
+    # near the end so existing positional cases retain their exact meaning.
     file_inputs: list | None = None
+    # Fixture-local controlled allocation results for one opaque heap handle.
+    heap_inputs: dict | None = None
 
 
 @dataclass
@@ -440,6 +442,24 @@ class Machine:
             return True
         return any(lo <= address and end <= hi for lo, hi in self._writable_image)
 
+    def _controlled_heap_call(self, name: str, args: tuple):
+        """(result, writes) for a controlled heap operation, or None when uncontrolled."""
+        controlled = self.controlled_heap
+        if (controlled is None or name not in ("KERNEL32.dll!HeapAlloc", "KERNEL32.dll!HeapFree",
+                                               "KERNEL32.dll!HeapReAlloc", "KERNEL32.dll!HeapSize")
+                or not controlled.controls(args[0])):
+            return None
+        if name == "KERNEL32.dll!HeapAlloc":
+            def read(address, size):
+                try:
+                    return bytes(self.uc.mem_read(address, size))
+                except unicorn.UcError:
+                    return None
+            return controlled.alloc(args[1], args[2], read), []
+        if name == "KERNEL32.dll!HeapFree":
+            return controlled.free(args[1], args[2]), []
+        raise imports.ControlledHeapError(f"{name.split('!', 1)[1]} on a controlled heap is unsupported")
+
     def _controlled_call(self, name: str, args: tuple):
         """(result, writes) for a controlled file operation, or None when uncontrolled.
 
@@ -447,6 +467,9 @@ class Machine:
         logical sizes and sparse bytes. Write-like operations are outside that
         contract and fail the case instead of inventing filesystem behavior.
         """
+        heap = self._controlled_heap_call(name, args)
+        if heap is not None:
+            return heap
         controlled = self.controlled_files
         if controlled is None:
             return None
@@ -523,6 +546,10 @@ class Machine:
         self.events.append(("c", name, n, args))
         try:
             controlled = self._controlled_call(name, args)
+        except imports.ControlledHeapError as exc:
+            self.stop_reason = ('error', f'controlled heap input: {exc}', uc.reg_read(R.UC_X86_REG_EIP))
+            uc.emu_stop()
+            return
         except imports.ControlledFileError as exc:
             self.stop_reason = ('error', f'controlled file input: {exc}', uc.reg_read(R.UC_X86_REG_EIP))
             uc.emu_stop()
@@ -670,10 +697,14 @@ class Machine:
             raise ValueError("case arena length differs from machine arena capacity")
         if case.import_transcript is not None and case.file_inputs is not None:
             raise ValueError("file_inputs cannot be combined with import_transcript")
+        if case.import_transcript is not None and case.heap_inputs is not None:
+            raise ValueError("heap_inputs cannot be combined with import_transcript")
         self.transcript = (imports.Transcript(case.import_transcript, ARENA, self.arena_size)
                            if case.import_transcript is not None else None)
         self.controlled_files = (imports.ControlledFiles(case.file_inputs)
                                  if case.file_inputs is not None else None)
+        self.controlled_heap = (imports.ControlledHeap(case.heap_inputs, ARENA, self.arena_size)
+                                if case.heap_inputs is not None else None)
         self.reset()
         uc = self.uc
         for page, blob in sorted((case.pages or {}).items()):

@@ -99,19 +99,30 @@ original and recovered sides reject in exactly the same way.
 
 ## Input lane
 
-`cmre_input_probe.py` is version `input-probe/4`. Its compact fixture schema
-accepts `file_inputs` in exactly the canonical schema above, validates it, and
-emits normalized inline JSON in the fixture. Probe provenance therefore records
-`input-probe/4`, while the fixture bytes themselves remain in the proposal and
-hint hashes. `vary` cannot rewrite file inputs.
+For the controlled-files release scoped by this ADR, `cmre_input_probe.py` is
+version `input-probe/4`. Its compact fixture schema accepts `file_inputs` in
+exactly the canonical schema above, validates it, and emits normalized inline
+JSON in the fixture. Probe provenance therefore records `input-probe/4`, while
+the fixture bytes themselves remain in the proposal and hint hashes. `vary`
+cannot rewrite file inputs.
 
 A hint containing `file_inputs` is invalid unless its `fixture_provenance` has
-either an `authored-structured-entry-inputs` entry with tool `input-probe/4`,
+either an `authored-structured-entry-inputs` entry with tool `input-probe/4`
+(or `input-probe/5` after [ADR 0017](0017-controlled-allocation-inputs.md)),
 the pinned target hash and a 64-hex spec hash, or a
 `reviewed-controlled-file-input` entry with the pinned target hash, a named
 reviewer and a specific reason. This is a fail-closed provenance check for the
 controlled bytes, not a claim that metadata cannot be copied; the review and
 input-lane receipts remain the evidence for how the entry was produced.
+
+### Relation to input-probe/5
+
+[ADR 0017](0017-controlled-allocation-inputs.md) defines the strict
+`input-probe/5` extension for controlled heap inputs and probe-added
+`arena_size`. That later version also satisfies the structured-entry provenance
+rule for controlled files because it is a strict extension; `input-probe/4`
+provenance remains valid for file-only fixtures. This note does not change the
+controlled-file schema, the ADR 0016 harness transition, or its release scope.
 
 ## Validation evidence
 

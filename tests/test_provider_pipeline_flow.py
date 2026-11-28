@@ -449,12 +449,15 @@ def test_controlled_seed_is_stripped_for_provider_native_probe():
     fixture = {'regs': dict.fromkeys(emu.REG_NAMES, 0), 'stack': [], 'arena_template': 0,
                'arena_writes': {}, 'globals': {}, 'import_seed': 0,
                'file_inputs': [{'path_hex': '626262', 'handle': 16660, 'size': 1,
-                                'segments': [{'offset': 0, 'data': 'aa'}]}]}
+                                'segments': [{'offset': 0, 'data': 'aa'}]}],
+               'heap_inputs': {'handle': 1310720, 'base': '0x40000', 'limit': '0x70000'}}
     seed = broker_seed(fixture)
     assert seed['file_inputs'] == fixture['file_inputs']
+    assert seed['heap_inputs'] == fixture['heap_inputs']
     native = provider_broker.native_diagnostic_fixture(seed)
     assert 'file_inputs' not in native
-    assert seed['file_inputs']
+    assert 'heap_inputs' not in native
+    assert seed['file_inputs'] and seed['heap_inputs']
     difftest.validate_hints({'fixtures': [native], 'arg_count': 0}, worker=True)
 
 
