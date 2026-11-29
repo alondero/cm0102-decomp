@@ -304,3 +304,41 @@ fixture-kit round-trip, end-to-end `arena_size` proposal execution, and an
 `arena_size` hint entering composition. They do not replace the release audit.
 The composition capacity caveat must be fixed before probe-added capacities are
 used in composed-call evidence.
+
+## Release clearance (2026-11-29)
+
+The ADR 0016 + ADR 0017 release (`50d038458936429946039661aad4a58369db4c8f47b67b992a339c9582faccf6`
+in `main`, LF checkout) was cleared without completing the whole-inventory
+audit in item 2. The interrupted audit had re-executed 3,998 of 13,521 tiers
+under this identity with 0 failed and 0 inconclusive; finishing it would have
+held the writer lease for about six more hours. Adam (product owner) agreed to
+stop it.
+
+Item 2 is replaced by a bounded argument with mechanical evidence, reviewed
+independently of the author (verdict: clear with conditions):
+
+- Every shared-path edit in `cmre/emu.py`, `cmre/difftest.py` and
+  `cmre/imports.py` is inert unless a case carries `file_inputs` or
+  `heap_inputs`: the controlled helpers return `None` before any guest read,
+  counter or RNG use; the two rejection prefixes are produced only by the
+  controlled exception handlers; `validate_hints` accepts every existing hint.
+- 3,985 of the 3,998 re-executed tiers have the same source and effective-hints
+  hashes as in the previous full sweep, and match it on outcome, inconclusive
+  verdict and inconclusive-case proportion; the 12 tiers that changed from fail
+  to pass all have changed hints.
+- The 7 canonical hints that carry the new keys (`fn_005ac3b0`, `fn_005e40d0`,
+  `fn_0085ba40`, `fn_0086de70`, `fn_008b0e00`, `fn_009059e0`, `fn_00922810`)
+  were gated fresh at both accepted tiers under this identity: 14 of 14 pass, 0
+  inconclusive tier verdicts. `cmre revalidate` has no per-function selection,
+  so this evidence is `cmre test --fresh` reports, each bound to the identity.
+
+Item 3 follows from the same argument: composition strips controlled inputs
+(`without_controlled_files`), so existing composition evidence is unaffected.
+Item 4 is the session's closing check. The remaining 9,523 tiers were not run.
+The reviewer's nonblocking findings stay open: `heap_inputs` has no provenance
+requirement, and an explicit `"file_inputs": null` is treated inconsistently
+between hint validation and fixture construction.
+
+Future opt-in harness changes should carry evidence forward through a
+mechanical proof instead of this hand-written one; that is work package
+P-COMPAT in [PLAN-TO-100.md](../PLAN-TO-100.md).

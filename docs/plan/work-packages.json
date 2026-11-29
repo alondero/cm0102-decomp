@@ -1,0 +1,234 @@
+{
+ "schema": "cmre-plan/1",
+ "note": "Done-tests are evaluated by scripts/cmre_plan.py check. Lane bytes overlap between lanes; never sum them. Edit packages through review; see docs/PLAN-TO-100.md.",
+ "packages": [
+  {
+   "id": "G-C",
+   "title": "Accepted C/legacy covers every non-compiler-generated inventory byte",
+   "group": "gate",
+   "owner": "coordinator",
+   "done": {
+    "status": "source_body_bytes",
+    "at_least": 4264776
+   }
+  },
+  {
+   "id": "G-LIFT",
+   "title": "Lift-inclusive recovery covers every inventory byte (compiler-generated functions already count as recovered)",
+   "group": "gate",
+   "owner": "coordinator",
+   "done": {
+    "status": "recovered_body_bytes",
+    "at_least": 4310884
+   }
+  },
+  {
+   "id": "G-M4",
+   "title": "First recovered routine runs inside a live original process (M4 entry)",
+   "group": "gate",
+   "owner": "harness engineer",
+   "depends": [
+    "P-M2"
+   ],
+   "done": {
+    "status": "integrated_functions",
+    "at_least": 1
+   }
+  },
+  {
+   "id": "P-LIFT-BODY",
+   "title": "Lift-blocked body-boundary family (decoded bytes exceed the Ghidra body)",
+   "group": "C",
+   "lane": "lift",
+   "owner": "harness engineer",
+   "done": {
+    "accepted": [
+     "fn_006f09f0",
+     "fn_006f6c00",
+     "fn_0087dd80",
+     "fn_0077bc80",
+     "fn_006c9cd0",
+     "fn_0070ec80"
+    ],
+    "tier": "lifted"
+   }
+  },
+  {
+   "id": "P-CAPTURE-A",
+   "title": "Tier-A capture targets reach the 0.6 lift gate",
+   "group": "B",
+   "lane": "lift",
+   "owner": "capture operator",
+   "done": {
+    "accepted": [
+     "fn_0083cb40",
+     "fn_0086cd70",
+     "fn_006e8910",
+     "fn_006b4360",
+     "fn_004b4850",
+     "fn_0045ccf0"
+    ],
+    "tier": "lifted"
+   }
+  },
+  {
+   "id": "P-INPUT-APPLY",
+   "title": "Passing input proposals held only by the writer lease are applied",
+   "group": "A",
+   "lane": "lift",
+   "owner": "input author",
+   "done": {
+    "accepted": [
+     "fn_00738d50",
+     "fn_00528540"
+    ],
+    "tier": "lifted"
+   }
+  },
+  {
+   "id": "P-COMPAT",
+   "title": "Opt-in harness changes carry evidence forward mechanically (no whole-inventory sweep)",
+   "group": "C",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_cmre_validation_compat.py::test_opt_in_branch_transition_reuses_untouched_tiers"
+   }
+  },
+  {
+   "id": "L-OPEN-DEFECT",
+   "title": "Open audit defects fixed or dismissed with evidence (includes the interrupted fn_0084cd10 / fn_007c48b0 fixes)",
+   "group": "A",
+   "lane": "open-defect",
+   "owner": "translator",
+   "done": {
+    "lane": "open-defect",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-SAFEGUARD",
+   "title": "Safeguard blockers (x87 operand, __ftol mutants) resolved",
+   "group": "D",
+   "lane": "safeguard-blocker",
+   "owner": "triage",
+   "done": {
+    "lane": "safeguard-blocker",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-WORKER",
+   "title": "Worker failures retried or reassigned",
+   "group": "A",
+   "lane": "worker-failure",
+   "owner": "coordinator",
+   "done": {
+    "lane": "worker-failure",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-EVIDENCE",
+   "title": "Evidence-needed groups closed, largest group first",
+   "group": "D",
+   "lane": "evidence-needed",
+   "owner": "triage",
+   "done": {
+    "lane": "evidence-needed",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-MISMATCH",
+   "title": "Gate mismatches fixed by hand from the retained candidate",
+   "group": "D",
+   "lane": "gate-mismatch",
+   "owner": "triage",
+   "done": {
+    "lane": "gate-mismatch",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-INPUT",
+   "title": "Input-needed functions get evidenced inputs and re-gate",
+   "group": "B",
+   "lane": "input-needed",
+   "owner": "input author",
+   "done": {
+    "lane": "input-needed",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-HINT",
+   "title": "Private hint proposals reviewed and applied",
+   "group": "B",
+   "lane": "hint-evidence",
+   "owner": "coordinator",
+   "done": {
+    "lane": "hint-evidence",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-HARNESS",
+   "title": "Harness blocker groups released",
+   "group": "C",
+   "lane": "harness-blocker",
+   "owner": "harness engineer",
+   "depends": [
+    "P-COMPAT"
+   ],
+   "done": {
+    "lane": "harness-blocker",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-OTHER",
+   "title": "Other parked work read and routed",
+   "group": "A",
+   "lane": "other",
+   "owner": "coordinator",
+   "done": {
+    "lane": "other",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-CONTRACT",
+   "title": "Contract lane: expert hand translation",
+   "group": "D",
+   "lane": "contract",
+   "owner": "triage",
+   "done": {
+    "lane": "contract",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "L-BOUNDARY",
+   "title": "Explicit-unknown callee boundaries re-audited with consumer evidence (M6 prerequisite; lane has no owner in FARM.md yet)",
+   "group": "E",
+   "lane": "boundary",
+   "owner": "triage",
+   "depends": [
+    "G-C"
+   ],
+   "done": {
+    "lane": "boundary",
+    "at_most": 0
+   }
+  },
+  {
+   "id": "P-M2",
+   "title": "Runtime reference: new game, match, calendar and save/load replay with determinism characterised (M2 gate)",
+   "group": "E",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_runtime_reference.py::test_m2_new_game_match_calendar_save_load_replay"
+   }
+  }
+ ]
+}
