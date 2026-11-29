@@ -265,10 +265,12 @@ def accept(va: int, *args, inference: bool = False, request=None, **kwargs) -> t
     gate runs first (cached by input, so the acceptance that follows reuses it) and the policy
     must bind its result.
     """
-    from . import difftest, recover
+    from . import recover
 
     tier = "c" if request is not None else (args[0] if args else kwargs.get("tier", "lifted"))
-    if difftest.Options.for_function(va, tier=tier).min_coverage < DEFAULT:
+    # The raw top-level hint is the effective bar for both tiers (c_hints cannot carry it);
+    # reading it avoids validating every fixture a second time per acceptance.
+    if hints_of(va).get("min_coverage", DEFAULT) < DEFAULT:
         report = (recover.test_c(va, profile=kwargs.get("profile")) if tier == "c" else recover.test_lifted(va))
         blocked = accept_blocker(va, tier, report)
         if blocked:

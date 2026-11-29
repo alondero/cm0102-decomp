@@ -91,7 +91,8 @@ Two bases:
    the function's region, has any byte offset that reads as a rel32 `call`/`jmp`/`jcc`
    into the region or onto a known function entry, or, when an instruction references
    it, decodes PC-relative control flow. These checks are conservative: a false hit
-   only refuses the policy. The floor is the measured coverage, rounded down.
+   only refuses the policy. Copied code that leaves the run only by rel8 jumps is not
+   detected on its own; it is caught when it holds an in-region address. The floor is the measured coverage, rounded down.
 2. **Reviewed C** (`reviewed-uncovered/1`, floor **0.4**). The C gate fails on coverage
    alone at both optimisation levels. `packet` lists every original block the gate never
    executed, with the marked listing and the numbered C. A reviewer independent of every
