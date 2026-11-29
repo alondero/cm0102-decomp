@@ -4001,12 +4001,55 @@ def test_start_inside_a_job_uses_wmi_even_when_breakaway_raises_nothing(root, mo
     monkeypatch.setattr(farm.subprocess, 'Popen', lambda command, **kw: popened.append(command) or Proc())
     monkeypatch.setattr(farm, '_process_in_job', lambda pid: True, raising=False)
     monkeypatch.setattr(farm, '_wmi_launch', lambda command, cwd: launched.update(command=command) or 777)
+    monkeypatch.setenv('CMRE_TEST_PROVIDER_PATH', 'kept')
+    monkeypatch.setenv('CLAUDE_CODE_SESSION_ID', 'dead-session')
+    monkeypatch.setenv('BUILDMESH_PORT', '1234')
     run = root / 'run'
     assert farm.main(['start', str(run), '--workers', '3']) == 0
-    assert launched['command'][launched['command'].index('supervise') + 1:] == [str(run), '--workers', '3']
+    command = launched['command']
+    env_file = run / 'supervisor.env.json'
+    assert command[command.index('supervise') + 1:] == ['--env-file', str(env_file), str(run), '--workers', '3']
     assert popened == []
     out = capsys.readouterr().out
     assert '777' in out and 'WMI' in out
+    # A WMI process starts with the registry environment: no py launcher, node or git on PATH.
+    env = json.loads(env_file.read_text(encoding='utf-8'))
+    assert env['PATH'] == os.environ['PATH'] and env['CMRE_TEST_PROVIDER_PATH'] == 'kept'
+    assert 'CLAUDE_CODE_SESSION_ID' not in env and 'BUILDMESH_PORT' not in env
+
+
+def test_supervisor_takes_the_starting_callers_environment_and_deletes_the_file(root):
+    path = root / 'supervisor.env.json'
+    path.write_text(json.dumps({'PATH': r'C:\py;C:\node', 'PYTHONUTF8': '1'}), encoding='utf-8')
+    environ = {'PATH': r'C:\Windows', 'STALE': 'x'}
+    farm._apply_env_file(path, environ)
+    assert environ == {'PATH': r'C:\py;C:\node', 'PYTHONUTF8': '1'}
+    assert not path.exists()
+
+
+def test_supervise_cli_applies_the_env_file_before_supervising(root, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(farm, '_apply_env_file', lambda path, environ=None: seen.update(env=str(path)))
+    monkeypatch.setattr(farm, 'supervise', lambda run_dir, run_args: seen.update(run=str(run_dir), args=run_args) or 0)
+    run = root / 'run'
+    assert farm.main(['supervise', '--env-file', str(root / 'e.json'), str(run), '--workers', '3']) == 0
+    assert seen == {'env': str(root / 'e.json'), 'run': str(run), 'args': ['--workers', '3']}
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')
+def test_start_inside_a_job_falls_back_when_wmi_times_out(root, monkeypatch, capsys):
+    class Proc:
+        pid = 4242
+
+    def wmi_hangs(command, cwd):
+        raise farm.subprocess.TimeoutExpired('powershell', 60)
+
+    monkeypatch.setattr(farm.subprocess, 'Popen', lambda command, **kw: Proc())
+    monkeypatch.setattr(farm, '_process_in_job', lambda pid: True, raising=False)
+    monkeypatch.setattr(farm, '_wmi_launch', wmi_hangs)
+    assert farm.main(['start', str(root / 'run')]) == 0
+    out = capsys.readouterr().out
+    assert '4242' in out and 'timed out' in out
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')

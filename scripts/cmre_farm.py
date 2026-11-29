@@ -5013,6 +5013,7 @@ def build_parser():
     st.add_argument('run_dir')
     st.add_argument('run_args', nargs=argparse.REMAINDER)
     sv = sub.add_parser('supervise', help='run the farm in this process tree and relaunch it if it dies')
+    sv.add_argument('--env-file', help='environment written by `start` for a WMI launch; applied, then deleted')
     sv.add_argument('run_dir')
     sv.add_argument('run_args', nargs=argparse.REMAINDER)
     se = sub.add_parser('set', help='change a running farm without a drain or restart (applies on its next tick)')
@@ -5123,6 +5124,8 @@ def main(argv=None):
         return start(run_dir, a.run_args)
     if a.action == 'supervise':
         try:
+            if a.env_file:
+                _apply_env_file(Path(a.env_file))
             return supervise(run_dir, a.run_args)
         except Exception:   # the detached supervisor has no console: leave its failure in the run
             import traceback
@@ -5522,12 +5525,37 @@ def _wmi_launch(command, cwd):
     return int(result.stdout.strip())
 
 
+SESSION_ENV_PREFIXES = ('CLAUDE_CODE_', 'BUILDMESH_')
+SESSION_ENV_NAMES = {'CLAUDECODE', 'CLAUDE_PID'}
+
+
+def _detached_env(environ=None):
+    """The caller's environment minus variables bound to the session that is starting the farm."""
+    environ = os.environ if environ is None else environ
+    return {key: value for key, value in environ.items()
+            if key.upper() not in SESSION_ENV_NAMES and not key.upper().startswith(SESSION_ENV_PREFIXES)}
+
+
+def _apply_env_file(path, environ=None):
+    """A WMI process starts with the registry environment (no py launcher, node or git on PATH),
+    so the supervisor takes the starting caller's environment from `start`, then deletes it."""
+    environ = os.environ if environ is None else environ
+    path = Path(path)
+    env = json.loads(path.read_text(encoding='utf-8'))
+    path.unlink()
+    environ.clear()
+    environ.update(env)
+
+
 def _process_in_job(pid):
     """True/False from IsProcessInJob; None when the process cannot be queried (Windows only)."""
     import ctypes
     from ctypes import wintypes
     kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
     kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel32.IsProcessInJob.argtypes = (wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL))
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
     handle = kernel32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
     if not handle:
         return None
@@ -5592,11 +5620,18 @@ def start(run_dir, run_args):
                                     creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB).pid
 
         if _process_in_job(os.getpid()) is not False:   # in a job, or unknown
+            env_file = run_dir / 'supervisor.env.json'
+            env_file.write_text(json.dumps(_detached_env()), encoding='utf-8')
+            wmi_command = [*command[:command.index('supervise') + 1], '--env-file', str(env_file),
+                           *command[command.index('supervise') + 1:]]
             try:
-                pid, how = _wmi_launch(command, ROOT), 'WMI'
-            except OSError as exc:
+                pid, how = _wmi_launch(wmi_command, ROOT), 'WMI'
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # A timed-out WMI call may still have created a supervisor; the run's supervisor
+                # lock lets only one of the two own the farm.
+                reason = 'WMI timed out' if isinstance(exc, subprocess.TimeoutExpired) else str(exc)
                 pid = breakaway()
-                how = (f'job breakaway after {exc}; it may still be in this job and die with the '
+                how = (f'job breakaway after {reason}; it may still be in this job and die with the '
                        f'shell or session that started it')
         else:
             try:
