@@ -193,6 +193,15 @@ def lifted_coverage(record: dict) -> float | None:
 
 # --- binding rules --------------------------------------------------------------------------
 
+def _includes(dependencies) -> dict | None:
+    """The shared headers a C build read. The translation unit itself is bound by source_sha256;
+    its own entry and the preprocessed digests name it by path, so a candidate reviewed in RUN/src
+    and accepted from recovery/c has the same includes but different raw records."""
+    if not isinstance(dependencies, dict):
+        return None
+    return {k: v for k, v in (dependencies.get("files") or {}).items() if k.startswith("recovery/include/")}
+
+
 def _c_profiles(builds) -> set:
     return {b.get("profile") for b in builds if isinstance(b, dict)}
 
@@ -219,7 +228,7 @@ def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: 
     if tier == "c":
         if entry.get("floor", 0) < C_FLOOR:
             problems.append(f"C policy floor {entry.get('floor')} is below {C_FLOOR}")
-        if dependencies is not None and entry.get("source_dependencies") != dependencies:
+        if dependencies is not None and _includes(entry.get("source_dependencies")) != _includes(dependencies):
             problems.append("C source dependencies changed since the review")
         if profiles is not None and profiles != {entry.get("profile")}:
             problems.append(f"C comparison profile {sorted(map(str, profiles))} differs from the reviewed "

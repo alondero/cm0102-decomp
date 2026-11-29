@@ -7245,3 +7245,17 @@ def test_a_pass_below_the_default_bar_without_a_review_parks_for_inputs(root, mo
     assert [j['model'] for j, _, _ in launcher.started] == ['m/cheap'] and cmre.accepted == []
     assert f.state['parked']['fn_00401000']['detail'].startswith('input-bound')
     assert f.state['input_needed']['fn_00401000']['coverage'] == 0.45
+
+
+def test_a_lowered_bar_park_is_owned_by_the_review_lane(root, monkeypatch):
+    """The input lane skips accepted lifts, so these candidates are review work, counted apart."""
+    from cmre import coverage_policy
+    monkeypatch.setattr(coverage_policy, 'POLICY_DIR', root / 'recovery/coverage-policy')
+    f, cmre, launcher = make(root, [item('fn_00401000')], writes('u32 cm_fn_00401000(u32 a) { return a; }\n'),
+                             workers=1)
+    cmre.test = lambda fn, source=None: lowered_bar_pass_report()
+    drain(f)
+    detail = f.state['parked']['fn_00401000']['detail']
+    assert farm.parked_lane('fn_00401000', detail, f.state) == 'review-needed'
+    assert 'review-needed' in farm.LANES
+    assert farm.parked_lane('fn_00401000', 'input-bound: fail | coverage 0.3', f.state) == 'input-needed'

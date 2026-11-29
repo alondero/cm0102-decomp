@@ -105,8 +105,9 @@ The lowest floor becomes the function's hint bar, so the C gate inherits a struc
 lift's floor; the acceptance rule above still refuses that C below 0.6 without a review.
 Gate coverage counts original instructions the inputs reach, so a translation of a
 structural lift lands at about the lift's coverage. The farm therefore parks such a
-gate-clean candidate as input-bound on its first pass, kept for the input lane (inputs
-that reach 0.6 re-gate it) or for a review packet, and spends no stronger model on it.
+gate-clean candidate on its first pass in the `review-needed` lane, with its source kept
+for a review packet, and spends no stronger model on it. (The input lane skips functions
+that already have an accepted lift, so new inputs are not its route.)
 Inputs added after acceptance leave the accepted evidence standing; the next acceptance
 or refresh of that tier refuses until the policy is re-derived.
 `cmre status` adds test-verified C bytes (C-tier body bytes times gate coverage; coverage

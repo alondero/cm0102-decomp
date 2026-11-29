@@ -786,8 +786,8 @@ policy binds that exact source, harness and gate inputs (`coverage-policy-needed
   checks it (the farm's attempt models count as translators) and lowers the bar.
   Only that exact source is accepted; a fixed source needs a new packet and review.
 - `coverage-policy remove fn_X --tier lifted|c` drops a policy no accepted tier needs.
-- A farm candidate that passes only under a structural lift's lowered bar parks
-  `input-needed` with its source kept in `RUN/src`. Review it with `packet fn_X --source
+- A farm candidate that passes only under a structural lift's lowered bar parks in the
+  `review-needed` lane with its source kept in `RUN/src`. Review it with `packet fn_X --source
   RUN/src/<file>` and `bind ... --source RUN/src/<file>`, then copy that exact file to
   `recovery/c/fn_X.c` and run `cmre accept fn_X --c`.
 
