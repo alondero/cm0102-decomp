@@ -5522,6 +5522,24 @@ def _wmi_launch(command, cwd):
     return int(result.stdout.strip())
 
 
+def _process_in_job(pid):
+    """True/False from IsProcessInJob; None when the process cannot be queried (Windows only)."""
+    import ctypes
+    from ctypes import wintypes
+    kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    handle = kernel32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return None
+    try:
+        result = wintypes.BOOL()
+        if not kernel32.IsProcessInJob(handle, None, ctypes.byref(result)):
+            return None
+        return bool(result.value)
+    finally:
+        kernel32.CloseHandle(handle)
+
+
 def _release_started_settings(run_dir, run_args):
     """Drop live-control keys that this `start` sets explicitly.
 
@@ -5555,8 +5573,9 @@ def start(run_dir, run_args):
     """Launch the supervised farm detached from the caller, with a hidden console that its
     `py -m cmre` children share (a fully detached farm opens a console window per child).
 
-    The farm must outlive the caller's job object. When the job forbids breakaway, a plain
-    child dies silently with the shell or session that started it, so the fallback is WMI."""
+    The farm must outlive the caller's job object. A child left in it dies silently with the
+    shell or session that started it. Under BuildMesh -> claude.exe (29 Nov) breakaway raised
+    nothing yet the child stayed in a job, so a caller inside a job launches through WMI first."""
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     _release_started_settings(run_dir, run_args)
@@ -5566,12 +5585,24 @@ def start(run_dir, run_args):
                                     stderr=subprocess.DEVNULL, start_new_session=True).pid, 'new session'
     else:
         flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
-        try:
-            pid, how = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                        stderr=subprocess.DEVNULL, close_fds=True,
-                                        creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB).pid, 'job breakaway'
-        except OSError:   # the job forbids breakaway
-            pid, how = _wmi_launch(command, ROOT), 'WMI'
+
+        def breakaway():
+            return subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, close_fds=True,
+                                    creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB).pid
+
+        if _process_in_job(os.getpid()) is not False:   # in a job, or unknown
+            try:
+                pid, how = _wmi_launch(command, ROOT), 'WMI'
+            except OSError as exc:
+                pid = breakaway()
+                how = (f'job breakaway after {exc}; it may still be in this job and die with the '
+                       f'shell or session that started it')
+        else:
+            try:
+                pid, how = breakaway(), 'job breakaway'
+            except OSError:   # the job forbids breakaway
+                pid, how = _wmi_launch(command, ROOT), 'WMI'
     print(f'farm started under supervisor pid {pid} ({how}); it restarts the farm if it dies. '
           f'Logs {run_dir}/farm.out and farm.err; farm pid in farm.pid')
     return 0
