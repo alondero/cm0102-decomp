@@ -80,6 +80,55 @@ def test_pager_is_recorder_only_and_supplies_absent_pages():
     assert refused.outcome == 'fault' and asked == [HEAP, HEAP + PAGE] and machine.paged == {}
 
 
+def _straddle_machine():
+    machine = emu.Machine(_image(bytes.fromhex('8b01c3')))  # mov eax,[ecx]; ret
+    live = {HEAP: b'\x11' * PAGE, HEAP + PAGE: b'\x22' * PAGE}
+    machine.pager = lambda page: live.get(page)
+    return machine
+
+
+def test_a_read_straddling_into_a_paged_page_aborts_the_paged_run():
+    machine = _straddle_machine()
+    result = machine.run(0x401000, _case({'ecx': HEAP + PAGE - 2}, {HEAP: b'\x11' * PAGE}), 20)
+    assert result.outcome == 'error' and result.detail[0] == 6
+    assert set(machine.paged) == {HEAP + PAGE}
+
+
+def test_recorder_settles_a_paged_run_with_the_fetched_pages_supplied():
+    from cmre import capture_record
+    machine = _straddle_machine()
+    case = _case({'ecx': HEAP + PAGE - 2}, {HEAP: b'\x11' * PAGE})
+    result, fetched = capture_record.settle(machine, 0x401000, case, 20)
+    assert result.outcome == 'return' and result.regs[0] == 0x22221111
+    assert fetched == {HEAP + PAGE: b'\x22' * PAGE}
+    machine.pager = None
+    replay = machine.run(0x401000, _case({'ecx': HEAP + PAGE - 2},
+                                         {HEAP: b'\x11' * PAGE, **fetched}), 20)
+    assert (replay.outcome, replay.regs) == (result.outcome, result.regs)
+
+
+def test_recorder_settle_accumulates_pages_across_repeated_straddles():
+    from cmre import capture_record
+    # mov eax,[ecx]; mov edx,[ecx+0x1000]; ret
+    machine = emu.Machine(_image(bytes.fromhex('8b01' '8b9100100000' 'c3')))
+    live = {HEAP + n * PAGE: bytes([n + 1]) * PAGE for n in range(3)}
+    machine.pager = lambda page: live.get(page)
+    runs = []
+    case = _case({'ecx': HEAP + PAGE - 2}, {HEAP: live[HEAP]})
+    result, fetched = capture_record.settle(machine, 0x401000, case, 20,
+                                            before_run=lambda: runs.append(None))
+    assert result.outcome == 'return' and (result.regs[0], result.regs[2]) == (0x02020101, 0x03030202)
+    assert fetched == {HEAP + PAGE: live[HEAP + PAGE], HEAP + 2 * PAGE: live[HEAP + 2 * PAGE]}
+    assert len(runs) == 3  # each straddle into a newly paged page costs one rerun
+
+
+def test_recorder_settle_keeps_an_ordinary_paged_fault():
+    from cmre import capture_record
+    machine = _straddle_machine()
+    result, fetched = capture_record.settle(machine, 0x401000, _case({'ecx': HEAP + 2 * PAGE}), 20)
+    assert result.outcome == 'fault' and fetched == {}
+
+
 def test_inputs_without_captures_keep_their_exact_stream():
     plain = difftest.Options(2, 100, 0, 2, .6, 1, {})
     listed = difftest.Options(2, 100, 0, 2, .6, 1, {'captures': []})
