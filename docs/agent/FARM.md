@@ -351,9 +351,13 @@ Coordinator procedure:
    `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder opencode-go/hy4-flash-free,minimax-coding-plan/MiniMax-M3.1-Flash,openai/gpt-6.1-terra`.
    A supervisor (`RUN/supervisor.pid`) runs the farm (`RUN/farm.pid`) in a hidden
    console and relaunches it 30 seconds after an unexpected exit (`farm-restart`
-   event), keeping the original deadline. It leaves the caller's job object, through
-   WMI when the job forbids breakaway, so it outlives the shell, agent session or
-   OpenCode server that started it. Logs: `RUN/farm.out`, `RUN/farm.err`. `run`
+   event), keeping the original deadline. A caller inside a job object launches it
+   through WMI, because breakaway can succeed yet leave the child in the job (BuildMesh,
+   29 Nov), and passes its environment in `RUN/supervisor.env.json` (the supervisor
+   applies and deletes it; a WMI process otherwise lacks `py`, `node` and `git` on PATH).
+   If WMI fails it falls back to breakaway and prints that the farm may die with the
+   session. It then outlives the shell, agent session or OpenCode server that started
+   it. Logs: `RUN/farm.out`, `RUN/farm.err`. `run`
    takes the same options in the foreground without the supervisor.
 
    The run is continuous: with no supply it idles (`supply-empty` event,

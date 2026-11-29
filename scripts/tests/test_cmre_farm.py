@@ -23,6 +23,15 @@ spec.loader.exec_module(farm)
 GOOD = '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { return a + 1; }\n'
 
 
+@pytest.fixture(autouse=True)
+def no_real_detached_launch(monkeypatch):
+    """pytest itself runs inside a job (BuildMesh, Claude Code), so `start` must never reach WMI."""
+    def refuse(command, cwd):
+        raise AssertionError('a test reached the real WMI launcher')
+    monkeypatch.setattr(farm, '_process_in_job', lambda pid: False, raising=False)
+    monkeypatch.setattr(farm, '_wmi_launch', refuse)
+
+
 def bound_automatic_fix(root):
     changed = GOOD.replace('a + 1', 'a + 2') + '// PASS fake gate\n'
     f, cmre, _ = make(root, [], writes(changed), workers=1, audit_workers=0)
@@ -3978,6 +3987,100 @@ def test_start_leaves_a_job_that_forbids_breakaway_through_wmi(root, monkeypatch
     assert farm.main(['start', str(run), '--workers', '3']) == 0
     assert launched['command'][launched['command'].index('supervise') + 1:] == [str(run), '--workers', '3']
     assert '777' in capsys.readouterr().out and 'WMI' not in str(launched['command'])
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')
+def test_start_inside_a_job_uses_wmi_even_when_breakaway_raises_nothing(root, monkeypatch, capsys):
+    # 29 Nov: under BuildMesh -> claude.exe, CREATE_BREAKAWAY_FROM_JOB returned a child that was
+    # still in a job; the farm, its supervisor and the lift drivers died when the session closed.
+    popened, launched = [], {}
+
+    class Proc:
+        pid = 4242
+
+    monkeypatch.setattr(farm.subprocess, 'Popen', lambda command, **kw: popened.append(command) or Proc())
+    monkeypatch.setattr(farm, '_process_in_job', lambda pid: True, raising=False)
+    monkeypatch.setattr(farm, '_wmi_launch', lambda command, cwd: launched.update(command=command) or 777)
+    monkeypatch.setenv('CMRE_TEST_PROVIDER_PATH', 'kept')
+    monkeypatch.setenv('CLAUDE_CODE_SESSION_ID', 'dead-session')
+    monkeypatch.setenv('BUILDMESH_PORT', '1234')
+    run = root / 'run'
+    assert farm.main(['start', str(run), '--workers', '3']) == 0
+    command = launched['command']
+    env_file = run / 'supervisor.env.json'
+    assert command[command.index('supervise') + 1:] == ['--env-file', str(env_file), str(run), '--workers', '3']
+    assert popened == []
+    out = capsys.readouterr().out
+    assert '777' in out and 'WMI' in out
+    # A WMI process starts with the registry environment: no py launcher, node or git on PATH.
+    env = json.loads(env_file.read_text(encoding='utf-8'))
+    assert env['PATH'] == os.environ['PATH'] and env['CMRE_TEST_PROVIDER_PATH'] == 'kept'
+    assert 'CLAUDE_CODE_SESSION_ID' not in env and 'BUILDMESH_PORT' not in env
+
+
+def test_supervisor_takes_the_starting_callers_environment_and_deletes_the_file(root):
+    path = root / 'supervisor.env.json'
+    path.write_text(json.dumps({'PATH': r'C:\py;C:\node', 'PYTHONUTF8': '1'}), encoding='utf-8')
+    environ = {'PATH': r'C:\Windows', 'STALE': 'x'}
+    farm._apply_env_file(path, environ)
+    assert environ == {'PATH': r'C:\py;C:\node', 'PYTHONUTF8': '1'}
+    assert not path.exists()
+
+
+def test_supervise_cli_applies_the_env_file_before_supervising(root, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(farm, '_apply_env_file', lambda path, environ=None: seen.update(env=str(path)))
+    monkeypatch.setattr(farm, 'supervise', lambda run_dir, run_args: seen.update(run=str(run_dir), args=run_args) or 0)
+    run = root / 'run'
+    assert farm.main(['supervise', '--env-file', str(root / 'e.json'), str(run), '--workers', '3']) == 0
+    assert seen == {'env': str(root / 'e.json'), 'run': str(run), 'args': ['--workers', '3']}
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')
+def test_start_inside_a_job_falls_back_when_wmi_times_out(root, monkeypatch, capsys):
+    class Proc:
+        pid = 4242
+
+    def wmi_hangs(command, cwd):
+        raise farm.subprocess.TimeoutExpired('powershell', 60)
+
+    monkeypatch.setattr(farm.subprocess, 'Popen', lambda command, **kw: Proc())
+    monkeypatch.setattr(farm, '_process_in_job', lambda pid: True, raising=False)
+    monkeypatch.setattr(farm, '_wmi_launch', wmi_hangs)
+    assert farm.main(['start', str(root / 'run')]) == 0
+    out = capsys.readouterr().out
+    assert '4242' in out and 'timed out' in out
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')
+def test_start_inside_a_job_warns_when_wmi_fails_and_breakaway_is_the_fallback(root, monkeypatch, capsys):
+    seen = {}
+
+    class Proc:
+        pid = 4242
+
+    def popen(command, **kw):
+        seen['kw'] = kw
+        return Proc()
+
+    def wmi_down(command, cwd):
+        raise OSError('WMI process creation failed: RPC unavailable')
+
+    monkeypatch.setattr(farm.subprocess, 'Popen', popen)
+    monkeypatch.setattr(farm, '_process_in_job', lambda pid: True, raising=False)
+    monkeypatch.setattr(farm, '_wmi_launch', wmi_down)
+    assert farm.main(['start', str(root / 'run')]) == 0
+    assert seen['kw']['creationflags'] & farm.subprocess.CREATE_BREAKAWAY_FROM_JOB
+    out = capsys.readouterr().out
+    assert '4242' in out and 'RPC unavailable' in out and 'session' in out
+    assert not (root / 'run' / 'supervisor.env.json').exists()   # it can hold provider keys
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')
+def test_process_in_job_reads_the_real_job_state(monkeypatch):
+    monkeypatch.undo()   # the real check, not the autouse stand-in
+    assert farm._process_in_job(os.getpid()) in (True, False)
+    assert farm._process_in_job(0x7FFFFFF0) is None   # no such process: unknown, not "free"
 
 
 def test_adopt_request_accepts_a_hand_fix_and_reaudits_it(root):
