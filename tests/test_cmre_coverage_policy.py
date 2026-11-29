@@ -14,8 +14,8 @@ FN = f"fn_{VA:08x}"
 REVIEW = b'{"verdict":"ok"}'
 REAL_INPUTS_DIGEST = cp.inputs_digest
 REAL_ROOT = env.ROOT
-DEPS = {"files": {f"recovery/c/{FN}.c": "c" * 64, "recovery/include/cmre.h": "1" * 64}, "preprocessed": {}}
-DEPS_CHANGED = {"files": {f"recovery/c/{FN}.c": "c" * 64, "recovery/include/cmre.h": "2" * 64}, "preprocessed": {}}
+DEPS = {f"recovery/c/{FN}.c": "c" * 64, "recovery/include/cmre.h": "1" * 64}          # report/ledger shape
+DEPS_CHANGED = {f"recovery/c/{FN}.c": "c" * 64, "recovery/include/cmre.h": "2" * 64}
 
 
 @pytest.fixture(autouse=True)
@@ -413,14 +413,15 @@ def test_a_review_of_a_retained_candidate_binds_its_canonical_copy(dirs):
     for path in (reviewed, canonical):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-    at_review, at_accept = recover.c_dependencies(reviewed), recover.c_dependencies(canonical)
+    # reports and ledger records carry the flat files dict (recover.test_c: dependencies["files"])
+    at_review, at_accept = recover.c_dependencies(reviewed)["files"], recover.c_dependencies(canonical)["files"]
     assert at_review != at_accept                       # the raw records differ by path
     entry = {**c_entry(), "source_dependencies": at_review}
     problems = cp._binding_problems(VA, "c", entry, source_sha256="c" * 64, harness_sha256="h" * 64,
                                     coverage=0.45, dependencies=at_accept, profiles={"semantic"})
     assert problems == []
     (dirs / "recovery/include/cmre.h").write_text("/* changed */\n", encoding="utf-8")
-    changed = recover.c_dependencies(canonical)
+    changed = recover.c_dependencies(canonical)["files"]
     problems = cp._binding_problems(VA, "c", entry, source_sha256="c" * 64, harness_sha256="h" * 64,
                                     coverage=0.45, dependencies=changed, profiles={"semantic"})
     assert any("dependencies changed" in p for p in problems)
@@ -435,3 +436,13 @@ def test_revalidation_reports_a_stale_policy_instead_of_a_pass(dirs, monkeypatch
     assert validation.execute_item(VA, "lifted", False) == (True, "pass")
     policy(lifted=lifted_entry(harness_sha256="x" * 64))
     assert validation.execute_item(VA, "lifted", False) == (False, "policy-stale")
+
+
+def test_cli_revalidation_reports_a_stale_policy(dirs, monkeypatch):
+    from cmre import cli, recover
+    record(lifted=lifted_tier())
+    monkeypatch.setattr(recover, "test_lifted", lambda va, *a, **k: {**lifted_report(0.31), "va": f"{VA:#010x}"})
+    monkeypatch.setattr(recover, "harness_digest", lambda: "h" * 64)
+    policy(lifted=lifted_entry(harness_sha256="x" * 64))
+    va, status = cli._revalidate_one(VA)
+    assert "policy-stale" in status

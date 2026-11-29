@@ -199,7 +199,8 @@ def _includes(dependencies) -> dict | None:
     and accepted from recovery/c has the same includes but different raw records."""
     if not isinstance(dependencies, dict):
         return None
-    return {k: v for k, v in (dependencies.get("files") or {}).items() if k.startswith("recovery/include/")}
+    files = dependencies.get("files", dependencies)   # raw c_dependencies() or the flat report/ledger dict
+    return {k: v for k, v in files.items() if k.startswith("recovery/include/")}
 
 
 def _c_profiles(builds) -> set:

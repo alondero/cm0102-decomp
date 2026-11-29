@@ -573,6 +573,8 @@ def _revalidate_one(va: int, refresh: bool = False) -> tuple[int, str]:
         return va, f"FAIL {r['status']}"
     if r["source_sha256"] != record["lifted"]["source_sha256"]:
         return va, "DRIFT lifter output differs from the accepted source"
+    if not refresh and coverage_policy.accept_blocker(va, "lifted", r):
+        return va, "FAIL policy-stale (ADR 0018: re-derive with coverage-policy lift)"
     if refresh and record.get("c"):
         # The lifted source was checked above. Preserve that baseline and
         # refresh the active C tier only after its own deterministic gate;

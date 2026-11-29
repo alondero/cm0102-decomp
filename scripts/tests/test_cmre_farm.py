@@ -7259,3 +7259,15 @@ def test_a_lowered_bar_park_is_owned_by_the_review_lane(root, monkeypatch):
     assert farm.parked_lane('fn_00401000', detail, f.state) == 'review-needed'
     assert 'review-needed' in farm.LANES
     assert farm.parked_lane('fn_00401000', 'input-bound: fail | coverage 0.3', f.state) == 'input-needed'
+
+
+def test_a_lowered_bar_park_below_the_review_floor_has_no_review_route(root, monkeypatch):
+    from cmre import coverage_policy
+    monkeypatch.setattr(coverage_policy, 'POLICY_DIR', root / 'recovery/coverage-policy')
+    f, cmre, launcher = make(root, [item('fn_00401000')], writes('u32 cm_fn_00401000(u32 a) { return a; }\n'),
+                             workers=1)
+    cmre.test = lambda fn, source=None: lowered_bar_pass_report(0.31)
+    drain(f)
+    detail = f.state['parked']['fn_00401000']['detail']
+    assert farm.parked_lane('fn_00401000', detail, f.state) == 'below-review-floor'
+    assert 'below-review-floor' in farm.LANES

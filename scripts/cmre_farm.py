@@ -3078,6 +3078,9 @@ LANES = {
     'review-needed': ('coordinator + a reviewer who wrote none of the C (ADR 0018)',
                       'coverage-policy packet fn_X --source RUN/src/<file>; bind --source; copy to recovery/c; '
                       'cmre accept fn_X --c'),
+    'below-review-floor': ('none yet: inputs for an accepted lift (the input lane skips those)',
+                           'C passes only under a structural lift bar below 0.4; inputs reaching 0.4 make it '
+                           'reviewable, 0.6 acceptable'),
     'input-needed': ('input lane (farm re-gates by itself when hints change)',
                      'py -3.13 scripts/cmre_farm.py inputs RUN; add evidenced hints'),
     'budget-bound': ('Adam: shared budget hints for accepted lifts',
@@ -3107,7 +3110,10 @@ _FIRST = re.compile(r'first: (\{.*?\})(?: \||$)')
 def parked_lane(fn, detail, state):
     detail = detail or ''
     if detail.startswith('input-bound') and '(ADR 0018)' in detail:
-        return 'review-needed'   # gate-clean below 0.6 under a structural lift's bar
+        # Gate-clean below 0.6 under a structural lift's bar: reviewable only from the C floor up.
+        from cmre import coverage_policy
+        coverage = (state.get('input_needed', {}).get(fn) or {}).get('coverage')
+        return 'review-needed' if coverage is not None and coverage >= coverage_policy.C_FLOOR else 'below-review-floor'
     if fn in state.get('input_needed', {}) or detail.startswith('input-bound'):
         return 'input-needed'
     if detail.startswith('BLOCKER') or detail.startswith('acceptance blocked'):
