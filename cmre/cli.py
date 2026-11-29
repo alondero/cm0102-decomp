@@ -459,15 +459,8 @@ def cmd_trace_check(a) -> int:
     return 0 if summary['trace_evidence']['complete'] else 1
 
 
-def _coverage_blocker(va: int, tier: str, report: dict) -> str | None:
-    """ADR 0018: a gate pass below the default bar needs a policy bound to this exact input."""
-    from . import coverage_policy
-
-    return coverage_policy.accept_blocker(va, tier, report)
-
-
 def cmd_accept(a) -> int:
-    from . import recover, work
+    from . import coverage_policy, work
 
     va = _va(a.va)
     request = getattr(a, "request", None)
@@ -483,19 +476,12 @@ def cmd_accept(a) -> int:
                 record = work.read()['functions'].get(f'fn_{va:08x}', {})
                 if record.get('state') in work.HARD_HOLDS:
                     raise ValueError(f"Function has an acceptance hold: {record['state']}; {record.get('retry_when', '')}")
-            blocked = _coverage_blocker(va, "c", recover.test_c(va, profile=a.profile))
-            if blocked:
-                ok, r = False, {"status": "coverage-policy-needed", "detail": blocked}
-            elif request is not None:
-                ok, r = recover.accept_farm(va, request)
+            if request is not None:
+                ok, r = coverage_policy.accept(va, request=request)
             else:
-                ok, r = recover.accept(va, "c", profile=a.profile)
+                ok, r = coverage_policy.accept(va, "c", profile=a.profile)
     else:
-        blocked = _coverage_blocker(va, "lifted", recover.test_lifted(va))
-        if blocked:
-            ok, r = False, {"status": "coverage-policy-needed", "detail": blocked}
-        else:
-            ok, r = recover.accept_with_inference(va)
+        ok, r = coverage_policy.accept(va, inference=True)
     if r.get("va"):
         _print_report(r, False)
     else:
@@ -530,10 +516,10 @@ def cmd_unblock(a) -> int:
 
 
 def _batch_one(va: int) -> tuple[int, bool, str]:
-    from . import recover
+    from . import coverage_policy, recover
 
     try:
-        ok, r = recover.accept_with_inference(va)
+        ok, r = coverage_policy.accept(va, inference=True)
     except Exception as exc:  # noqa: BLE001 - a crash blocks the item, never the batch
         recover.block(va, f"harness-error: {type(exc).__name__}: {exc}"[:300], by="batch")
         return va, False, f"harness-error {exc}"[:120]
@@ -578,7 +564,7 @@ def cmd_batch(a) -> int:
 def _revalidate_one(va: int, refresh: bool = False) -> tuple[int, str]:
     import json as _json
 
-    from . import ledger, recover
+    from . import coverage_policy, ledger, recover
 
     path = ledger.record_path(va)
     record = _json.loads(path.read_text(encoding="utf-8"))
@@ -592,13 +578,13 @@ def _revalidate_one(va: int, refresh: bool = False) -> tuple[int, str]:
         # refresh the active C tier only after its own deterministic gate;
         # refresh=True also refuses changed accepted C source bytes. Do this
         # even when lifted evidence is current: C identity is independent.
-        ok, result = recover.accept(va, 'c', refresh=True)
+        ok, result = coverage_policy.accept(va, 'c', refresh=True)
         if not ok:
             return va, f"FAIL refresh c {result.get('status')}"
         return va, 'ok'
     if refresh and record["lifted"].get("harness_sha256") != recover.harness_digest():
         # Publish only after validation; interruptions retain the old evidence.
-        ok, result = recover.accept(va, refresh=True)
+        ok, result = coverage_policy.accept(va, refresh=True)
         if not ok:
             return va, f"FAIL refresh {result.get('status')}"
     return va, "ok"

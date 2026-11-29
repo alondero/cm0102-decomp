@@ -769,9 +769,10 @@ instruction VA for every finding:
 ### Coverage below 0.6 (ADR 0018)
 
 The coordinator, never a worker, may lower one function's bar, and only with
-`py -3.13 -m cmre coverage-policy`. `cmre accept` and `farm-accept` refuse a pass
-below 0.6 unless a policy binds that exact source, harness and gate inputs
-(`coverage-policy-needed`), and `cmre verify` reports any policy that stopped binding.
+`py -3.13 -m cmre coverage-policy`. Every acceptance route (`cmre accept`,
+`farm-accept`, batch, refresh, pipeline, task publish) refuses a pass below 0.6 unless a
+policy binds that exact source, harness and gate inputs (`coverage-policy-needed`), and
+`cmre verify` reports any policy that stopped binding.
 
 - **Lifts:** `coverage-policy lift fn_X` checks a `low-coverage` lift (zero
   mismatches) for uncovered rewritten literals, jump-table dispatches, unresolved

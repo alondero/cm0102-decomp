@@ -69,10 +69,14 @@ cannot set it, and `c_hints` cannot carry it) may be lowered for one function on
 `cmre coverage-policy`, which writes a policy record in `recovery/coverage-policy/` (local,
 like the hints and ledger it binds). The rules are enforced on evidence:
 
-- **Acceptance.** `cmre accept` and `farm-accept`, the only routes to the ledger, refuse a
-  gate pass below 0.6 unless the policy for that tier binds the exact input: source
-  digest, harness identity, effective gate inputs with the bar removed, and a floor at or
-  below the measured coverage.
+- **Acceptance.** Every caller of recover's ledger writers goes through
+  `coverage_policy.accept` (`cmre accept`, `farm-accept`, `batch`, `revalidate --refresh`,
+  `pipeline accept`, fixture adoption and `task publish`; a test refuses any other call).
+  It refuses a gate pass below 0.6 unless the policy for that tier binds the exact input:
+  source digest, harness identity, effective gate inputs with the bar removed, a floor at
+  or below the measured coverage, and for C the source dependencies and comparison
+  profile. The check runs just before the leased write, on the same cached gate result;
+  an input that changes in between is caught by `cmre verify`.
 - **Verification.** `cmre verify` refuses an accepted tier below 0.6 whose policy no longer
   binds it, a lowered hint bar without a policy at that floor, and a bar above an accepted
   tier's coverage (revalidation would fail).
@@ -83,13 +87,17 @@ Two bases:
    mismatches and fewer than half the cases inconclusive. An original-only replay of the
    same cases reproduces the gate's coverage and uncovered prefix. No uncovered instruction
    carries a rewritten in-function literal, a jump-table dispatch, an unresolved indirect
-   jump or a `call $+5`; no referenced data run decodes PC-relative control flow; no data
-   run holds an in-region address. The floor is the measured coverage, rounded down.
+   jump or a `call $+5`. No data run (bytes copied verbatim) holds a 4-byte value inside
+   the function's region, has any byte offset that reads as a rel32 `call`/`jmp`/`jcc`
+   into the region or onto a known function entry, or, when an instruction references
+   it, decodes PC-relative control flow. These checks are conservative: a false hit
+   only refuses the policy. The floor is the measured coverage, rounded down.
 2. **Reviewed C** (`reviewed-uncovered/1`, floor **0.4**). The C gate fails on coverage
    alone at both optimisation levels. `packet` lists every original block the gate never
    executed, with the marked listing and the numbered C. A reviewer independent of every
-   translator (the farm's recorded attempt models plus any named; model names compared
-   without provider prefix or variant) marks each block `ok` with its C lines. `bind`
+   translator (the farm's recorded attempt models plus any named; names compared without
+   provider prefix or `#` suffix, so related variants of one family must be named
+   explicitly) marks each block `ok` with its C lines. `bind`
    re-derives the packet, retains the verdict and binds its digest.
 
 The lowest floor becomes the function's hint bar, so the C gate inherits a structural
@@ -106,9 +114,11 @@ basis. Structural lifts count toward lift-inclusive recovery (M3/M5), never towa
 - The structural-lift supply is what the dry run over the 213 candidates admits (recorded
   in the change's notes); its C still needs 0.6 or a review.
 - A policy goes stale when fixtures are appended, a harness release changes identities or
-  the source changes; acceptance then refuses and `cmre verify` reports it until the
-  policy is re-derived or removed (`coverage-policy remove`, refused while an accepted
-  tier depends on it).
+  the source changes. Acceptance and refresh then refuse, and `cmre verify` reports it,
+  until the policy is re-derived (`coverage-policy lift` also accepts a lowered-bar
+  `pass`; C needs a new packet and review) or removed (`coverage-policy remove`, refused
+  while an accepted tier depends on it). A harness release therefore re-derives the
+  structural policies it touches before its revalidation sweep.
 - The data-run gap in 67 accepted lifts is a separate defect (plan package P-LIFT-DATARUN):
   a lift-check release, test-first, then a decision for each affected record.
 - Four lift builds (`fn_0057dab0`, `fn_0085a470`, `fn_00904580`, `fn_0092e940`) are

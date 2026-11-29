@@ -14,7 +14,7 @@ import re
 import time
 import uuid
 
-from . import build, coordination, difftest, env, ledger, queue, recover
+from . import build, coordination, coverage_policy, difftest, env, ledger, queue, recover
 
 SCHEMA = 'cmre-validation/2'
 BUILD_ENVIRONMENT = ('CPATH', 'C_INCLUDE_PATH', 'CPLUS_INCLUDE_PATH', 'GCC_EXEC_PREFIX',
@@ -576,7 +576,7 @@ def toolchain_failure(report: dict) -> str | None:
 def execute_item(va: int, tier: str, refresh: bool) -> tuple[bool, str]:
     record = read(ledger.record_path(va))
     if refresh and (tier == 'c' or not record.get('c')):
-        ok, report = recover.accept(va, tier, refresh=True)
+        ok, report = coverage_policy.accept(va, tier, refresh=True)
         failure = None if ok else toolchain_failure(report)
         if failure:  # accept returns before writing a ledger record on a failed test
             raise ToolchainEnvironmentError(failure)

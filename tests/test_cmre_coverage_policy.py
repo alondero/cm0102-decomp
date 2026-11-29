@@ -15,9 +15,15 @@ REVIEW = b'{"verdict":"ok"}'
 REAL_INPUTS_DIGEST = cp.inputs_digest
 
 
+@pytest.fixture(autouse=True)
+def no_inventory(monkeypatch):
+    monkeypatch.setattr(cp, "_function_entries", lambda: frozenset({0x00500000}))
+
+
 @pytest.fixture
 def dirs(tmp_path, monkeypatch):
     monkeypatch.setattr(env, "LEDGER_DIR", tmp_path / "ledger")
+    monkeypatch.setattr(env, "HINTS_DIR", tmp_path / "hints")
     monkeypatch.setattr(env, "ROOT", tmp_path)
     monkeypatch.setattr(cp, "POLICY_DIR", tmp_path / "coverage-policy")
     monkeypatch.setattr(cp, "inputs_digest", lambda va, tier: f"inputs-{tier}")
@@ -47,9 +53,10 @@ def lifted_tier(coverage=0.31, sha="l" * 64, harness="h" * 64):
     return {"source_sha256": sha, "harness_sha256": harness, "validation": {"coverage": coverage}}
 
 
-def c_tier(coverage=0.45, sha="c" * 64, harness="h" * 64, deps=None):
+def c_tier(coverage=0.45, sha="c" * 64, harness="h" * 64, deps=None, profile="semantic"):
     return {"source_sha256": sha, "harness_sha256": harness, "source_dependencies": deps or {"a.c": sha},
-            "validation": {"-O0": {"coverage": coverage}, "-O2": {"coverage": coverage}}}
+            "validation": {"-O0": {"coverage": coverage, "profile": profile},
+                           "-O2": {"coverage": coverage, "profile": profile}}}
 
 
 def lifted_entry(floor=0.31, **over):
@@ -62,7 +69,7 @@ def c_entry(floor=0.45, **review):
           "blocks": [{"start": "0x00401010", "verdict": "ok", "c_lines": "10-14", "note": "same"}],
           "packet_sha256": "p" * 64, "verdict_sha256": hashlib.sha256(REVIEW).hexdigest(),
           "path": "review.json", **review}
-    return {"basis": cp.REVIEWED, "floor": floor, "coverage": floor, "source_sha256": "c" * 64,
+    return {"basis": cp.REVIEWED, "floor": floor, "coverage": floor, "source_sha256": "c" * 64, "profile": "semantic",
             "harness_sha256": "h" * 64, "inputs_sha256": "inputs-c", "source_dependencies": {"a.c": "c" * 64},
             "blocks": [{"start": "0x00401010", "end": "0x00401020", "insns": 4, "bytes": 16}], "review": rv}
 
@@ -127,6 +134,8 @@ def test_reviewed_c_is_bound_to_source_and_dependencies(dirs):
     assert any("source differs" in p for p in cp.check())
     record(lifted=lifted_tier(0.8), c=c_tier(deps={"a.c": "c" * 64, "h.h": "1" * 64}))
     assert any("dependencies changed" in p for p in cp.check())
+    record(lifted=lifted_tier(0.8), c=c_tier(profile="abi"))
+    assert any("profile" in p for p in cp.check())
 
 
 def test_c_policy_floor_is_at_least_point_four(dirs):
@@ -161,10 +170,10 @@ def lifted_report(coverage, sha="l" * 64):
     return {"status": "pass", "difftest": {"coverage": coverage}, "source_sha256": sha, "harness_sha256": "h" * 64}
 
 
-def c_report(coverage, sha="c" * 64):
+def c_report(coverage, sha="c" * 64, profile="semantic"):
+    dt = {"coverage": coverage, "profile": profile}
     return {"status": "pass", "source_sha256": sha, "harness_sha256": "h" * 64,
-            "source_dependencies": {"a.c": "c" * 64},
-            "builds": {"-O0": {"difftest": {"coverage": coverage}}, "-O2": {"difftest": {"coverage": coverage}}}}
+            "source_dependencies": {"a.c": "c" * 64}, "builds": {"-O0": {"difftest": dt}, "-O2": {"difftest": dt}}}
 
 
 def test_accept_blocker_refuses_unbound_passes_below_the_default(dirs):
@@ -177,6 +186,7 @@ def test_accept_blocker_refuses_unbound_passes_below_the_default(dirs):
     assert cp.accept_blocker(VA, "c", c_report(0.45)) is None
     assert "source differs" in cp.accept_blocker(VA, "c", c_report(0.45, sha="d" * 64))
     assert "source differs" in cp.accept_blocker(VA, "lifted", lifted_report(0.31, sha="m" * 64))
+    assert "profile" in cp.accept_blocker(VA, "c", c_report(0.45, profile="abi"))
 
 
 def test_writer_hints_load_through_the_gate(dirs):
@@ -211,8 +221,9 @@ def insn(va, size=2, kind="plain", target=None, substitutions=None, table_anchor
                            table_anchor=table_anchor, mnemonic="nop", op_str="")
 
 
-def fake_lifted(*insns, problems=(), data=()):
-    return SimpleNamespace(insns={i.va: i for i in insns}, problems=list(problems), data=list(data))
+def fake_lifted(*insns, problems=(), data=(), va=0x10, region_end=0x100):
+    return SimpleNamespace(va=va, region_end=region_end, insns={i.va: i for i in insns}, problems=list(problems),
+                           data=list(data))
 
 
 def test_structural_obstacles_in_uncovered_code():
@@ -234,6 +245,15 @@ def test_code_copied_as_data_is_an_obstacle_even_when_referenced_from_covered_co
     assert cp.structural_obstacles(unreferenced, set()) == []
     pointer = fake_lifted(insn(0x10), data=[SimpleNamespace(va=0x40, raw=(0x10).to_bytes(4, "little"))])
     assert any("in-region address" in o for o in cp.structural_obstacles(pointer, set()))
+    mid_run = fake_lifted(insn(0x10), data=[SimpleNamespace(va=0x40, raw=bytes([0x90]) + (0x47).to_bytes(4, "little"))])
+    assert any("in-region address" in o for o in cp.structural_obstacles(mid_run, set()))
+    # FF FF resynchronises a linear decode onto `call [ebp-0x18]`, hiding the E8 that follows
+    after_junk = bytes([0xFF, 0xFF, 0x55, 0xE8]) + (0x10 - 0x48).to_bytes(4, "little", signed=True)
+    junk = fake_lifted(insn(0x10, substitutions={0x40: "v_40"}), data=[SimpleNamespace(va=0x40, raw=after_junk)])
+    assert any("relative branch to 0x00000010" in o for o in cp.structural_obstacles(junk, set()))
+    to_entry = bytes([0x00, 0xE8]) + (0x00500000 - 0x46).to_bytes(4, "little", signed=True)
+    entry = fake_lifted(insn(0x10), data=[SimpleNamespace(va=0x40, raw=to_entry)])
+    assert any("relative branch to 0x00500000" in o for o in cp.structural_obstacles(entry, set()))
 
 
 def test_blocks_group_contiguous_uncovered_instructions():
@@ -268,13 +288,6 @@ def test_ledger_verify_includes_the_policy_check():
     assert "coverage_policy.check()" in inspect.getsource(ledger.verify)
 
 
-def test_accept_routes_use_the_blocker():
-    import inspect
-    from cmre import cli
-    source = inspect.getsource(cli.cmd_accept)
-    assert source.count("_coverage_blocker(") == 2
-
-
 def test_status_figures():
     rows = [SimpleNamespace(va=1, record={"c": c_tier(0.5)}), SimpleNamespace(va=2, record={"lifted": lifted_tier(0.3)}),
             SimpleNamespace(va=3, record={"lifted": lifted_tier(0.9), "c": c_tier(0.8)})]
@@ -300,3 +313,52 @@ def test_policy_records_are_local_only_like_the_hints_they_bind():
     from cmre import publication
     assert "recovery/coverage-policy/" in publication.LOCAL_RECORDS
     assert "/recovery/coverage-policy/" in (env.ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+
+def test_every_ledger_writer_route_goes_through_the_coverage_gate():
+    """recover's accept entry points are reached only via coverage_policy.accept (ADR 0018)."""
+    import re
+    pattern = re.compile(r"recover\.(accept|accept_farm|accept_with_inference)\(")
+    offenders = [f"{p.name}:{n}" for p in sorted((env.ROOT / "cmre").glob("*.py"))
+                 if p.name not in ("recover.py", "coverage_policy.py")
+                 for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if pattern.search(line)]
+    assert offenders == []
+
+
+def test_accept_wrapper_refuses_before_any_ledger_write(dirs, monkeypatch):
+    from cmre import recover
+    calls = []
+
+    def gate(*a, **k):
+        calls.append("gate")
+        return c_report(0.45)
+
+    monkeypatch.setattr(recover, "test_c", gate)
+    monkeypatch.setattr(recover, "accept", lambda va, *a, **kw: calls.append((a, kw)) or (True, {}))
+    monkeypatch.setattr(recover, "accept_farm", lambda va, request: calls.append(("farm", request)) or (True, {}))
+    assert cp.accept(VA, "c") == (True, {}) and calls == [(("c",), {})]       # default bar: no extra gate run
+    assert cp.accept(VA, refresh=False) == (True, {}) and calls[-1] == ((), {"refresh": False})
+    hint({"min_coverage": 0.45})
+    calls.clear()
+    ok, report = cp.accept(VA, "c")
+    assert not ok and report["status"] == "coverage-policy-needed" and calls == ["gate"]
+    calls.clear()
+    assert cp.accept(VA, request="req.json")[1]["status"] == "coverage-policy-needed" and calls == ["gate"]
+    policy(c=c_entry())
+    calls.clear()
+    assert cp.accept(VA, request="req.json") == (True, {}) and calls == ["gate", ("farm", "req.json")]
+
+
+def test_a_lowered_lift_bar_can_be_rederived(dirs, monkeypatch):
+    """After the bar is lowered the gate reports pass; re-deriving must still work."""
+    from cmre import lift, recover, screen
+    lifted = fake_lifted(insn(0x10), insn(0x12), va=VA, region_end=VA + 0x100)
+    report = {"status": "pass", "source_sha256": "l" * 64, "harness_sha256": "g" * 64,
+              "difftest": {"coverage": 0.5, "mismatches": 0, "inconclusive": 0, "uncovered": ["0x00000012"]}}
+    monkeypatch.setattr(lift, "discover", lambda va: lifted)
+    monkeypatch.setattr(recover, "test_lifted", lambda va: report)
+    monkeypatch.setattr(screen, "observe", lambda va, lifted_, opts: {"coverage": 0.5, "uncovered": ["0x00000012"]})
+    got = cp.lift_policy(VA)
+    assert got["status"] == "eligible" and got["policy"]["harness_sha256"] == "g" * 64
+    report["difftest"]["coverage"] = 0.7
+    assert cp.lift_policy(VA)["status"] == "refused"

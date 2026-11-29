@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from functools import cache
 from pathlib import Path
 
 from . import env
@@ -104,25 +105,46 @@ def structural_obstacles(lifted, uncovered) -> list[str]:
         if why:
             out.append(f"{va:#010x}: {why}")
     refs = {v for i in lifted.insns.values() for v in i.substitutions}
-    starts = set(lifted.insns) | {d.va for d in getattr(lifted, "data", [])}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
-    for run in getattr(lifted, "data", []):
+    md.skipdata = True   # keep decoding past bytes that are not instructions
+    for run in lifted.data:
         raw = bytes(run.raw)
         if run.va in refs:
             for ins in md.disasm(raw, run.va):
-                if ((ins.group(capstone.CS_GRP_CALL) or ins.group(capstone.CS_GRP_JUMP))
-                        and ins.operands and ins.operands[0].type == X.X86_OP_IMM):
+                if ins.id and ((ins.group(capstone.CS_GRP_CALL) or ins.group(capstone.CS_GRP_JUMP))
+                               and ins.operands and ins.operands[0].type == X.X86_OP_IMM):
                     out.append(f"{run.va:#010x}: referenced data run decodes PC-relative control flow "
                                f"at {ins.address:#010x}; it may be code copied verbatim")
                     break
+        for at, target in _rel32_branches(raw, run.va):
+            if lifted.va <= target < lifted.region_end or target in _function_entries():
+                out.append(f"{run.va:#010x}: data run bytes at {at:#010x} decode as a relative branch to "
+                           f"{target:#010x}; it may be code copied verbatim")
+                break
         for k in range(len(raw) - 3):
             value = int.from_bytes(raw[k:k + 4], "little")
-            if value in starts:
+            if lifted.va <= value < lifted.region_end:
                 out.append(f"{run.va + k:#010x}: data run holds in-region address {value:#010x}, "
                            "which relocation does not rewrite")
                 break
     return out
+
+
+def _rel32_branches(raw: bytes, base: int):
+    """Every byte offset that reads as call/jmp/jcc rel32, whatever a linear decode would make of it."""
+    for k in range(len(raw)):
+        if raw[k] in (0xE8, 0xE9) and k + 5 <= len(raw):
+            yield base + k, (base + k + 5 + int.from_bytes(raw[k + 1:k + 5], "little", signed=True)) & 0xFFFFFFFF
+        elif raw[k] == 0x0F and k + 6 <= len(raw) and 0x80 <= raw[k + 1] <= 0x8F:
+            yield base + k, (base + k + 6 + int.from_bytes(raw[k + 2:k + 6], "little", signed=True)) & 0xFFFFFFFF
+
+
+@cache
+def _function_entries() -> frozenset[int]:
+    from . import inventory
+
+    return frozenset(inventory.load().functions)
 
 
 def blocks(lifted, uncovered) -> list[dict]:
@@ -171,8 +193,12 @@ def lifted_coverage(record: dict) -> float | None:
 
 # --- binding rules --------------------------------------------------------------------------
 
+def _c_profiles(builds) -> set:
+    return {b.get("profile") for b in builds if isinstance(b, dict)}
+
+
 def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: str, harness_sha256: str,
-                      coverage: float, dependencies: dict | None = None) -> list[str]:
+                      coverage: float, dependencies: dict | None = None, profiles: set | None = None) -> list[str]:
     """Why `entry` does not admit this tier input at this coverage ([] when it does)."""
     basis = STRUCTURAL if tier == "lifted" else REVIEWED
     if not entry or entry.get("basis") != basis:
@@ -191,6 +217,9 @@ def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: 
             problems.append(f"C policy floor {entry.get('floor')} is below {C_FLOOR}")
         if dependencies is not None and entry.get("source_dependencies") != dependencies:
             problems.append("C source dependencies changed since the review")
+        if profiles is not None and profiles != {entry.get("profile")}:
+            problems.append(f"C comparison profile {sorted(map(str, profiles))} differs from the reviewed "
+                            f"{entry.get('profile')!r}")
         problems.extend(_review_entry_problems(entry))
     return problems
 
@@ -212,19 +241,43 @@ def accept_blocker(va: int, tier: str, report: dict) -> str | None:
     if report.get("status") != "pass":
         return None
     if tier == "lifted":
-        coverage, deps = report["difftest"]["coverage"], None
+        coverage, deps, profiles = report["difftest"]["coverage"], None, None
     else:
         builds = [b.get("difftest") for b in report.get("builds", {}).values()]
         if not builds or any(b is None for b in builds):
             return None
         coverage, deps = min(b["coverage"] for b in builds), report.get("source_dependencies")
+        profiles = _c_profiles(builds)
     if coverage >= DEFAULT:
         return None
     entry = (_load(policy_path(va)) or {}).get(tier)
     problems = _binding_problems(va, tier, entry, source_sha256=report["source_sha256"],
                                  harness_sha256=report["harness_sha256"], coverage=coverage,
-                                 dependencies=deps)
+                                 dependencies=deps, profiles=profiles)
     return ("BLOCKER: " + "; ".join(problems) + " (ADR 0018)") if problems else None
+
+
+def accept(va: int, *args, inference: bool = False, request=None, **kwargs) -> tuple[bool, dict]:
+    """The one route to recover's ledger writers; arguments pass through to `recover.accept` unchanged.
+
+    The gate itself refuses coverage below the hint bar, and only this module lowers that bar, so
+    an unbound pass below the default is possible only when the bar is already lowered. Then the
+    gate runs first (cached by input, so the acceptance that follows reuses it) and the policy
+    must bind its result.
+    """
+    from . import difftest, recover
+
+    tier = "c" if request is not None else (args[0] if args else kwargs.get("tier", "lifted"))
+    if difftest.Options.for_function(va, tier=tier).min_coverage < DEFAULT:
+        report = (recover.test_c(va, profile=kwargs.get("profile")) if tier == "c" else recover.test_lifted(va))
+        blocked = accept_blocker(va, tier, report)
+        if blocked:
+            return False, {"status": "coverage-policy-needed", "detail": blocked}
+    if request is not None:
+        return recover.accept_farm(va, request)
+    if inference:
+        return recover.accept_with_inference(va)
+    return recover.accept(va, *args, **kwargs)
 
 
 def check() -> list[str]:
@@ -261,7 +314,8 @@ def check() -> list[str]:
             problems.extend(f"{name}: {p}" for p in _binding_problems(
                 va, "c", policy.get("c"), source_sha256=c.get("source_sha256"),
                 harness_sha256=c.get("harness_sha256"), coverage=cov,
-                dependencies=c.get("source_dependencies")))
+                dependencies=c.get("source_dependencies"),
+                profiles=_c_profiles((c.get("validation") or {}).values())))
             if bar > cov:
                 problems.append(f"{name}: accepted C coverage {cov} is above its hint bar {bar}; "
                                 "revalidation would fail")
@@ -313,10 +367,11 @@ def lift_policy(va: int, *, write: bool = False) -> dict:
 
     lifted = lift.discover(va)
     report = recover.test_lifted(va)
-    if report["status"] != "low-coverage":
-        return {"status": "refused", "detail": f"lift gate status is {report['status']}; only a low-coverage "
-                "lift with zero mismatches is eligible"}
-    gate = report["difftest"]
+    gate = report.get("difftest") or {}
+    lowered = report["status"] == "pass" and gate.get("coverage", 1) < DEFAULT   # re-deriving a lowered bar
+    if not (report["status"] == "low-coverage" or lowered) or gate.get("mismatches"):
+        return {"status": "refused", "detail": f"lift gate status is {report['status']} at coverage "
+                f"{gate.get('coverage')}; only a lift below {DEFAULT} with zero mismatches is eligible"}
     opts = difftest.Options.for_function(va)
     if gate.get("inconclusive", 0) >= opts.cases / 2:
         return {"status": "refused", "detail": f"{gate['inconclusive']} inconclusive cases"}
@@ -355,6 +410,9 @@ def packet(va: int, *, write: bool = True) -> dict:
     if reasons:
         return {"status": "refused", "detail": sorted(set(reasons))}
     coverage = min(dt["coverage"] for dt in dts)
+    profiles = _c_profiles(dts)
+    if len(profiles) != 1:
+        return {"status": "refused", "detail": f"optimisation levels used different profiles {sorted(map(str, profiles))}"}
     if not C_FLOOR <= coverage < DEFAULT:
         return {"status": "refused", "detail": f"C coverage {coverage} is outside [{C_FLOOR}, {DEFAULT})"}
     _, opts = screen.current_identity(va)
@@ -370,6 +428,7 @@ def packet(va: int, *, write: bool = True) -> dict:
     data = {"schema": "cmre-coverage-review-packet/1", "fn": f"fn_{va:08x}", "source": report["source"],
             "source_sha256": report["source_sha256"], "harness_sha256": report["harness_sha256"],
             "source_dependencies": report["source_dependencies"], "inputs_sha256": inputs_digest(va, "c"),
+            "profile": next(iter(profiles)),
             "coverage": coverage, "floor": floor_of(raw), "uncovered_sha256": digest_vas(uncovered), "blocks": rows}
     if write:
         directory = _packet_dir(va, data)
@@ -446,7 +505,7 @@ def bind(va: int, review_path: Path, *, reviewer: str, translators: list[str]) -
     retained = directory / "review.json"
     entry = {"basis": REVIEWED, "floor": current["floor"], "coverage": current["coverage"],
              **{k: current[k] for k in ("source_sha256", "harness_sha256", "source_dependencies",
-                                        "inputs_sha256", "uncovered_sha256", "blocks")},
+                                        "inputs_sha256", "profile", "uncovered_sha256", "blocks")},
              "review": {"reviewer": reviewer, "translators": every, "verdict": "ok",
                         "blocks": [{k: by_start[b["start"]].get(k) for k in ("start", "verdict", "c_lines", "note")}
                                    for b in current["blocks"]],

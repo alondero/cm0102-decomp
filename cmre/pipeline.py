@@ -301,10 +301,10 @@ def triage(vas: list[int], *, jobs: int = DEFAULT_TRIAGE_JOBS) -> dict:
 
 
 def _accept_one(va: int) -> dict:
-    from . import coordination, recover
+    from . import coordination, coverage_policy
     started = time.time()
     with coordination.writer():
-        ok, result = recover.accept(va, "c")
+        ok, result = coverage_policy.accept(va, "c")
     return {"va": f"{va:#010x}", "accepted": bool(ok),
             "status": result.get("status"), "seconds": round(time.time() - started, 1)}
 

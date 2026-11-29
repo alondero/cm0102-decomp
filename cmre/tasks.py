@@ -12,7 +12,7 @@ import secrets
 import time
 from pathlib import Path
 
-from . import coordination, env, image, inventory, ledger, lift, recover
+from . import coordination, coverage_policy, env, image, inventory, ledger, lift, recover
 
 SCHEMA = "cmre-task/1"
 MAX_ATTEMPTS = 5
@@ -641,7 +641,7 @@ def publish(task_id: str, *, worktree_worker: Path | None = None) -> dict:
             if env.digest_bytes(source_bytes) != manifest["publication"]["candidate_sha256"]:
                 raise ValueError("Candidate changed before publication")
             coordination.atomic_bytes(destination, source_bytes)
-            accepted, report = recover.accept(va, "c")
+            accepted, report = coverage_policy.accept(va, "c")
             manifest["publication"].update(accepted=accepted, result=report)
             save(manifest)
             return _recover_publication(manifest)
