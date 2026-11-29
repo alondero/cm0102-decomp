@@ -80,6 +80,10 @@ def cmd_status(a) -> int:
               f"{s['recovered_body_bytes']}/{s['inventory_body_bytes']} body bytes ({s['recovered_percent']}%)")
         print(f"  legacy {s['legacy_functions']}  lifted {s['lifted_functions']}  c-tier {s['c_tier_functions']}  "
               f"blocked {s['blocked_functions']}  integrated {s['integrated_functions']}")
+        print(f"  test-verified C {s['c_test_verified_body_bytes']} body bytes ({s['c_test_verified_percent']}%: "
+              f"C-tier bytes x gate coverage); reviewed-uncovered C {s['reviewed_c_functions']} fn / "
+              f"{s['reviewed_c_body_bytes']} B; structural lifts {s['structural_lift_functions']} fn / "
+              f"{s['structural_lift_body_bytes']} B (ADR 0018)")
         print(f"  compiler-generated (metadata-proven funclets and import thunks; outside the C queue) "
               f"{s['compiler_generated_functions']} functions, {s['compiler_generated_body_bytes']} bytes")
         if s['source_unmapped_functions']:
@@ -688,6 +692,26 @@ def cmd_revalidate(a) -> int:
     return 1 if run.data['summary']['failed'] or run.data.get('identity_drift') or run.data['state'] != 'finished' else 0
 
 
+def cmd_coverage_policy(a) -> int:
+    from . import coverage_policy as cp
+
+    if a.action == "check":
+        problems = cp.check()
+        for p in problems:
+            print(f"BAD {p}")
+        print("coverage policies verified" if not problems else f"{len(problems)} problem(s)")
+        return 1 if problems else 0
+    va = _va(a.va)
+    if a.action == "lift":
+        result = cp.lift_policy(va, write=a.write)
+    elif a.action == "packet":
+        result = cp.packet(va)
+    else:
+        result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator)
+    print(json.dumps(result, indent=1))
+    return 0 if result["status"] in ("eligible", "written", "packet") else 1
+
+
 def cmd_verify(a) -> int:
     from . import ledger
 
@@ -864,6 +888,20 @@ def main(argv=None) -> int:
     s.add_argument("--batch", action="store_true", help="every function blocked by `batch`")
     s.set_defaults(func=cmd_unblock)
     sub.add_parser("verify", help="integrity of all ledgers (the green gate)").set_defaults(func=cmd_verify)
+    s = sub.add_parser("coverage-policy", help="ADR 0018: evidence-bound coverage bars below the default")
+    cps = s.add_subparsers(dest="action", required=True)
+    p = cps.add_parser("lift", help="structural lift evidence; --write lowers the lifted bar to the measured coverage")
+    p.add_argument("va")
+    p.add_argument("--write", action="store_true")
+    p = cps.add_parser("packet", help="uncovered-block review packet for the current C candidate")
+    p.add_argument("va")
+    p = cps.add_parser("bind", help="bind an independent review verdict and lower the C bar")
+    p.add_argument("va")
+    p.add_argument("--review", required=True)
+    p.add_argument("--reviewer", required=True)
+    p.add_argument("--translator", action="append", default=[])
+    cps.add_parser("check", help="every lowered bar has current evidence")
+    s.set_defaults(func=cmd_coverage_policy)
     s = sub.add_parser("pipeline", help="stage accounting and deterministic conversion lanes")
     stages = s.add_subparsers(dest="action", required=True)
     ps = stages.add_parser("survey", help="supply bands, bytes and blocker families")

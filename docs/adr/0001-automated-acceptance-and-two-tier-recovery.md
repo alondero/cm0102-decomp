@@ -49,3 +49,8 @@ agents, and not reproducible from a fresh clone.
   hazards that M4 hybrid integration must handle.
 - M2 (runtime determinism), M4 (live integration) and M6 (standalone build)
   gates are unchanged by this decision.
+- (Recorded 2026-11-29, [ADR 0018](0018-evidence-bound-coverage-bars.md).) C acceptance
+  needs an accepted lift (`needs-lifted`) because the C tier is stored in the lift's
+  ledger record, which holds the extent, boundaries and identity. The C gate itself runs
+  against the original image and uses only the lift's decode. Coverage bars below 0.6
+  require the evidence ADR 0018 defines.
