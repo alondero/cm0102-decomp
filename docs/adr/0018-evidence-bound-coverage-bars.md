@@ -112,8 +112,12 @@ basis. Structural lifts count toward lift-inclusive recovery (M3/M5), never towa
 
 - No module in `HARNESS_MODULES` changes; accepted evidence and its identities stand, and
   ADR 0007 release rules do not apply.
-- The structural-lift supply is what the dry run over the 213 candidates admits (recorded
-  in the change's notes); its C still needs 0.6 or a review.
+- A dry run of `coverage-policy lift` over the 213 candidates (29 Nov, this code) admits
+  **192 functions, 255,544 body bytes** as structural lifts. It refuses 9 lift-blocked
+  (34 KB), 4 whose gate now fails (7 KB) and the 2 code-as-data lifts (`fn_007798c0`,
+  `fn_0081ce00`); 5 now pass at 0.6 or more and need no policy (17 KB); 1 cannot build
+  on this host (Defender). Each admitted lift becomes farm supply; its C still needs 0.6
+  or a review.
 - A policy goes stale when fixtures are appended, a harness release changes identities or
   the source changes. Acceptance and refresh then refuse, and `cmre verify` reports it,
   until the policy is re-derived (`coverage-policy lift` also accepts a lowered-bar

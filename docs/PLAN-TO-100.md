@@ -65,8 +65,8 @@ another.
 | --- | --- | --- | --- | --- | --- |
 | P-INPUT-APPLY | Input proposals that passed but waited on the writer lease (`fn_00738d50`, `fn_00528540`; both accepted 2026-11-29) | lift | input author | A | |
 | P-LIFT-BODY | Six lift-blocked functions (98 KB) where decoded bytes exceed the Ghidra body | lift | harness engineer | C | |
-| P-STRUCT-LIFT | 213 low-coverage unlifted functions (317 KB) with no unproven uncovered instruction, accepted on structural evidence ([ADR 0018](adr/0018-evidence-bound-coverage-bars.md) rule 1) | lift | coordinator | A | |
-| L-REVIEW-C | 38 parked C candidates (60 KB) failing on coverage alone between 0.4 and 0.6, accepted after an independent uncovered-block review (ADR 0018 rule 2) | input-needed | coordinator + reviewer | D | P-STRUCT-LIFT |
+| P-STRUCT-LIFT | 197 unlifted functions (272 KB): 192 admitted by the 29 Nov dry run of `coverage-policy lift` plus 5 that now pass at 0.6, accepted on structural evidence ([ADR 0018](adr/0018-evidence-bound-coverage-bars.md) rule 1) | lift | coordinator | A | |
+| L-REVIEW-C | 38 parked C candidates (60 KB) that once failed on coverage alone between 0.4 and 0.6 (6 canonical and current on 29 Nov, 3.8 KB; the rest need re-gating), accepted after an independent uncovered-block review (ADR 0018 rule 2) | input-needed | coordinator + reviewer | D | P-STRUCT-LIFT |
 | P-CAPTURE-A | Six capture targets reached in game but under 0.6 coverage | lift | capture operator | B | |
 | P-LIFT-DATARUN | Referenced code copied verbatim as lift data runs: 67 accepted lifts (64 with C, 172 KB), list in `CM0102/Analysis/cmre/diagnostics/coverage-policy-20261129/datarun-accepted-67.json` ([ADR 0018](adr/0018-evidence-bound-coverage-bars.md)) | — | harness engineer | C | |
 | P-COMPAT | Opt-in harness changes carry evidence forward by a mechanical proof | — | harness engineer | C | |
@@ -168,7 +168,7 @@ As of 2026-11-29, ordered by expected bytes per hour of coordinator time:
 
 1. **Group A:** keep the farm running on the same run directory; it redoes the
    interrupted `fn_0084cd10` and `fn_007c48b0` audit fixes.
-2. **P-STRUCT-LIFT then L-REVIEW-C:** up to 317 KB of lift supply and 60 KB of C.
+2. **P-STRUCT-LIFT then L-REVIEW-C:** 272 KB of lift supply, then up to 60 KB of C.
    P-CAPTURE-A only for a target whose caller condition has been read.
 3. **P-LIFT-BODY (group C):** the inventory-or-rule decision above; 98 KB if one
    rule covers the five table cases.
