@@ -2255,6 +2255,19 @@ class Farm:
             # A gate pass is exactly what "must not be accepted" says is not enough: triage it.
             job['_safeguard_blocker'] = True
             return 'BLOCKER: ' + '; '.join(declared) + '; the gate passes'
+        unbound = None
+        if report.get('status') == 'pass' and job['kind'] == 'translate':
+            # ADR 0018: a structural lift lowers the bar for both tiers, so this C passes below 0.6.
+            # Acceptance needs a reviewed policy and no translation raises coverage: keep the
+            # candidate for the input lane or an uncovered-block review, as for input-bound fails.
+            from cmre import coverage_policy
+            unbound = coverage_policy.accept_blocker(int(fn[3:], 16), 'c', report)
+        if unbound:
+            tested = {'c': _read(source), 'hint': self._inputs(fn)['hint']}
+            if tested['c'] != text_bytes or _identity(tested) != self._transaction(job)['identity']:
+                return 'candidate inputs changed during verification'
+            job['_input_bound'] = coverage_policy.pass_coverage('c', report)
+            return 'input-bound: ' + unbound
         if report.get('status') != 'pass':
             coverage = input_bound(report)
             if coverage is not None and job['kind'] == 'translate':

@@ -106,7 +106,6 @@ def test_accepted_low_lift_needs_a_bound_structural_policy(dirs):
 @pytest.mark.parametrize("change,needle", [
     ({"source_sha256": "x" * 64}, "source differs"),
     ({"harness_sha256": "x" * 64}, "harness identity"),
-    ({"inputs_sha256": "stale"}, "gate inputs"),
     ({"floor": 0.4}, "below the policy floor"),
 ])
 def test_structural_policy_is_bound_to_the_accepted_input(dirs, change, needle):
@@ -362,3 +361,37 @@ def test_a_lowered_lift_bar_can_be_rederived(dirs, monkeypatch):
     assert got["status"] == "eligible" and got["policy"]["harness_sha256"] == "g" * 64
     report["difftest"]["coverage"] = 0.7
     assert cp.lift_policy(VA)["status"] == "refused"
+
+
+def test_input_changes_after_acceptance_belong_to_revalidation(dirs):
+    """The input lane may add fixtures to an accepted structural lift; the accepted evidence stays
+    valid, and the next acceptance or refresh refuses until the policy is re-derived."""
+    hint({"min_coverage": 0.31})
+    record(lifted=lifted_tier())
+    policy(lifted=lifted_entry(inputs_sha256="before-new-fixtures"))
+    assert cp.check() == []
+    assert "gate inputs" in cp.accept_blocker(VA, "lifted", lifted_report(0.31))
+
+
+def test_accept_blocker_tolerates_a_report_without_identities(dirs):
+    report = {"status": "pass", "builds": {"-O0": {"difftest": {"coverage": 0.45, "profile": "semantic"}}}}
+    assert "reviewed" in cp.accept_blocker(VA, "c", report)
+
+
+def test_packet_and_bind_review_a_retained_farm_candidate(dirs, monkeypatch):
+    """A candidate parked input-bound lives in RUN/src, not at the canonical path."""
+    from cmre import cli, lift, recover
+    seen = []
+    monkeypatch.setattr(lift, "discover", lambda va: fake_lifted(insn(0x10)))
+    monkeypatch.setattr(recover, "test_c", lambda va, source=None: seen.append(source) or
+                        {"status": "fail", "problems": ["stop here"], "builds": {}})
+    candidate = dirs / "run" / "src" / f"{FN}.n7.c"
+    assert cp.packet(VA, source=candidate)["status"] == "refused" and seen == [candidate]
+    calls = []
+    monkeypatch.setattr(cp, "packet", lambda va, source=None: calls.append(("packet", source)) or {"status": "packet"})
+    monkeypatch.setattr(cp, "bind", lambda va, review, reviewer, translators, source=None:
+                        calls.append(("bind", source)) or {"status": "written"})
+    assert cli.main(["coverage-policy", "packet", FN, "--source", str(candidate)]) == 0
+    assert cli.main(["coverage-policy", "bind", FN, "--review", "r.json", "--reviewer", "x",
+                     "--source", str(candidate)]) == 0
+    assert calls == [("packet", candidate), ("bind", candidate)]

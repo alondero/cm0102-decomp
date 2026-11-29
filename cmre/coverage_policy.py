@@ -198,8 +198,12 @@ def _c_profiles(builds) -> set:
 
 
 def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: str, harness_sha256: str,
-                      coverage: float, dependencies: dict | None = None, profiles: set | None = None) -> list[str]:
-    """Why `entry` does not admit this tier input at this coverage ([] when it does)."""
+                      coverage: float, dependencies: dict | None = None, profiles: set | None = None,
+                      inputs: bool = True) -> list[str]:
+    """Why `entry` does not admit this tier input at this coverage ([] when it does).
+
+    `inputs=False` checks accepted evidence: hints that change after acceptance (the input lane
+    adding fixtures) are revalidation's concern, and the refresh goes through `accept_blocker`."""
     basis = STRUCTURAL if tier == "lifted" else REVIEWED
     if not entry or entry.get("basis") != basis:
         return [f"{tier} coverage {coverage} is below {DEFAULT} without a {basis} policy"]
@@ -208,7 +212,7 @@ def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: 
         problems.append(f"{tier} source differs from the one the policy was derived for")
     if entry.get("harness_sha256") != harness_sha256:
         problems.append(f"{tier} harness identity differs from the policy's; re-derive the policy")
-    if entry.get("inputs_sha256") != inputs_digest(va, tier):
+    if inputs and entry.get("inputs_sha256") != inputs_digest(va, tier):
         problems.append(f"{tier} gate inputs (hints/options) changed since the policy was derived")
     if not isinstance(entry.get("floor"), (int, float)) or entry["floor"] > coverage + 1e-9:
         problems.append(f"{tier} coverage {coverage} is below the policy floor {entry.get('floor')}")
@@ -236,23 +240,28 @@ def _review_entry_problems(entry: dict) -> list[str]:
     return problems
 
 
-def accept_blocker(va: int, tier: str, report: dict) -> str | None:
-    """Refuse a gate pass below the default bar unless a policy binds this exact input."""
+def pass_coverage(tier: str, report: dict) -> float | None:
+    """The coverage a passing gate report was accepted at (lowest build for C), else None."""
     if report.get("status") != "pass":
         return None
     if tier == "lifted":
-        coverage, deps, profiles = report["difftest"]["coverage"], None, None
-    else:
-        builds = [b.get("difftest") for b in report.get("builds", {}).values()]
-        if not builds or any(b is None for b in builds):
-            return None
-        coverage, deps = min(b["coverage"] for b in builds), report.get("source_dependencies")
-        profiles = _c_profiles(builds)
-    if coverage >= DEFAULT:
+        return (report.get("difftest") or {}).get("coverage")
+    builds = [b.get("difftest") for b in (report.get("builds") or {}).values()]
+    if not builds or any(b is None for b in builds):
         return None
+    return min(b["coverage"] for b in builds)
+
+
+def accept_blocker(va: int, tier: str, report: dict) -> str | None:
+    """Refuse a gate pass below the default bar unless a policy binds this exact input."""
+    coverage = pass_coverage(tier, report)
+    if coverage is None or coverage >= DEFAULT:
+        return None
+    deps = report.get("source_dependencies") if tier == "c" else None
+    profiles = _c_profiles(b["difftest"] for b in report["builds"].values()) if tier == "c" else None
     entry = (_load(policy_path(va)) or {}).get(tier)
-    problems = _binding_problems(va, tier, entry, source_sha256=report["source_sha256"],
-                                 harness_sha256=report["harness_sha256"], coverage=coverage,
+    problems = _binding_problems(va, tier, entry, source_sha256=report.get("source_sha256"),
+                                 harness_sha256=report.get("harness_sha256"), coverage=coverage,
                                  dependencies=deps, profiles=profiles)
     return ("BLOCKER: " + "; ".join(problems) + " (ADR 0018)") if problems else None
 
@@ -307,7 +316,7 @@ def check() -> list[str]:
         if lifted and cov is not None and cov < DEFAULT:
             problems.extend(f"{name}: {p}" for p in _binding_problems(
                 va, "lifted", policy.get("lifted"), source_sha256=lifted.get("source_sha256"),
-                harness_sha256=lifted.get("harness_sha256"), coverage=cov))
+                harness_sha256=lifted.get("harness_sha256"), coverage=cov, inputs=False))
             if bar > cov:
                 problems.append(f"{name}: accepted lift coverage {cov} is above its hint bar {bar}; "
                                 "revalidation would fail")
@@ -317,7 +326,7 @@ def check() -> list[str]:
                 va, "c", policy.get("c"), source_sha256=c.get("source_sha256"),
                 harness_sha256=c.get("harness_sha256"), coverage=cov,
                 dependencies=c.get("source_dependencies"),
-                profiles=_c_profiles((c.get("validation") or {}).values())))
+                profiles=_c_profiles((c.get("validation") or {}).values()), inputs=False))
             if bar > cov:
                 problems.append(f"{name}: accepted C coverage {cov} is above its hint bar {bar}; "
                                 "revalidation would fail")
@@ -395,11 +404,12 @@ def _packet_dir(va: int, data: dict) -> Path:
     return env.ANALYSIS / PACKETS / f"fn_{va:08x}" / f"{data['source_sha256'][:12]}-{data['uncovered_sha256'][:12]}"
 
 
-def packet(va: int, *, write: bool = True) -> dict:
+def packet(va: int, *, write: bool = True, source: Path | None = None) -> dict:
+    """Review packet for the canonical C, or for `source` (a candidate the farm kept in RUN/src)."""
     from . import difftest, lift, recover, screen
 
     lifted = lift.discover(va)
-    report = recover.test_c(va)
+    report = recover.test_c(va, source=source)
     builds = report.get("builds") or {}
     reasons = list(report.get("problems") or [])
     dts = [b.get("difftest") for b in builds.values()]
@@ -489,8 +499,8 @@ def farm_translators(va: int) -> set[str]:
     return names
 
 
-def bind(va: int, review_path: Path, *, reviewer: str, translators: list[str]) -> dict:
-    current = packet(va, write=False)
+def bind(va: int, review_path: Path, *, reviewer: str, translators: list[str], source: Path | None = None) -> dict:
+    current = packet(va, write=False, source=source)
     if current["status"] != "packet":
         return current
     directory = _packet_dir(va, current)
