@@ -1,15 +1,27 @@
-"""Per-function coverage bars below the default, each bound to evidence (ADR 0018).
+"""Coverage bars below the default, each bound to the accepted evidence it admits (ADR 0018).
 
-`min_coverage` is a coordinator-only hint field (workers cannot set it). This module is the only
-writer of a lowered bar and `check()` (run by `cmre verify`) refuses any lowered bar without its
-evidence:
+The gate's default bar is 0.6 (`difftest.DEFAULTS`). The top-level `min_coverage` hint is a
+coordinator-only field (workers cannot set it) and applies to both tiers. This module is the
+only writer of a lowered bar, and the rules are enforced on evidence, not on hints:
 
-- lifted tier, basis `structural-lift/1`: the lift round trip already proves every instruction
-  re-encodes to the original; no uncovered instruction may carry what that proof cannot cover
-  (a rewritten in-function literal, a jump-table dispatch, an unresolved indirect jump or a
-  position-dependent call). The dynamic run still needs zero mismatches.
-- C tier, basis `reviewed-uncovered/1`, floor 0.4: an independent reviewer has checked every
-  original block the gate never executed against the exact accepted C source.
+- `accept_blocker` (called by `cmre accept` and `farm-accept`, the only acceptance routes)
+  refuses any tier whose gate coverage is below 0.6 unless a policy binds that exact input.
+- `check` (run by `cmre verify`) refuses any accepted tier below 0.6 without a bound policy,
+  and any lowered hint bar without a policy.
+
+Bases:
+- lifted, `structural-lift/1`: the round trip proves every decoded instruction re-encodes to the
+  original. Refused when an uncovered instruction carries what that proof cannot cover (a
+  rewritten in-function literal, a jump-table dispatch, an unresolved indirect jump, a
+  position-dependent call) or when the region copies bytes verbatim that are evidently code or
+  hold in-region addresses (a referenced data run with PC-relative control flow, an in-region
+  pointer inside a data run).
+- C, `reviewed-uncovered/1`, floor 0.4: an independent reviewer marked every original block the
+  gate never executed as matching the exact C source.
+
+A policy binds the tier's source digest, harness identity and effective gate inputs (options
+and hints with the bar removed), so appended fixtures, a harness release or a new source make
+it stale until it is re-derived.
 """
 from __future__ import annotations
 
@@ -45,13 +57,43 @@ def digest_vas(vas) -> str:
     return hashlib.sha256("\n".join(f"{v:#010x}" for v in sorted(vas)).encode()).hexdigest()
 
 
-def bars(hints: dict) -> tuple[float, float]:
-    """Effective (lifted, C) bars: C inherits the top-level value unless c_hints sets its own."""
-    lifted = hints.get("min_coverage", DEFAULT)
-    return lifted, (hints.get("c_hints") or {}).get("min_coverage", lifted)
+def _digest_json(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
 
+
+def _load(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+def hints_of(va: int) -> dict:
+    return _load(env.HINTS_DIR / f"fn_{va:08x}.json") or {}
+
+
+def inputs_digest(va: int, tier: str) -> str:
+    """Effective gate inputs with the bar removed: what the uncovered set depends on."""
+    from . import difftest, recover
+
+    opts = dict(difftest.Options.for_function(va, tier=tier).__dict__)
+    opts.pop("min_coverage", None)
+    opts["hints"] = {k: v for k, v in opts["hints"].items() if k not in ("min_coverage", "auto", "notes")}
+    if tier == "c":
+        opts["inputs"] = recover.c_inputs(va)
+    return _digest_json(opts)
+
+
+def normalize_model(name: str) -> str:
+    return name.strip().lower().split("#", 1)[0].rsplit("/", 1)[-1]
+
+
+# --- structural evidence --------------------------------------------------------------------
 
 def structural_obstacles(lifted, uncovered) -> list[str]:
+    import capstone
+    from capstone import x86_const as X
+
     out = [f"lift problem: {p}" for p in lifted.problems]
     for va in sorted(uncovered):
         ins = lifted.insns[va]
@@ -61,6 +103,25 @@ def structural_obstacles(lifted, uncovered) -> list[str]:
                "position-dependent call" if ins.kind == "call" and ins.target == ins.va + ins.size else None)
         if why:
             out.append(f"{va:#010x}: {why}")
+    refs = {v for i in lifted.insns.values() for v in i.substitutions}
+    starts = set(lifted.insns) | {d.va for d in getattr(lifted, "data", [])}
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    for run in getattr(lifted, "data", []):
+        raw = bytes(run.raw)
+        if run.va in refs:
+            for ins in md.disasm(raw, run.va):
+                if ((ins.group(capstone.CS_GRP_CALL) or ins.group(capstone.CS_GRP_JUMP))
+                        and ins.operands and ins.operands[0].type == X.X86_OP_IMM):
+                    out.append(f"{run.va:#010x}: referenced data run decodes PC-relative control flow "
+                               f"at {ins.address:#010x}; it may be code copied verbatim")
+                    break
+        for k in range(len(raw) - 3):
+            value = int.from_bytes(raw[k:k + 4], "little")
+            if value in starts:
+                out.append(f"{run.va + k:#010x}: data run holds in-region address {value:#010x}, "
+                           "which relocation does not rewrite")
+                break
     return out
 
 
@@ -87,12 +148,12 @@ def review_problems(packet: dict, review: dict, *, reviewer: str, translators: l
         problems.append(f"review verdict is {review.get('verdict')!r}, not 'ok'")
     if not translators:
         problems.append("name every model or agent that wrote the C (--translator)")
-    if not reviewer or reviewer in translators:
+    if not reviewer or normalize_model(reviewer) in {normalize_model(t) for t in translators}:
         problems.append("the reviewer must be independent of every translator")
     want = {b["start"] for b in packet.get("blocks", [])}
     got = {b.get("start"): b for b in review.get("blocks", [])}
     ok = {s for s, b in got.items() if b.get("verdict") == "ok" and str(b.get("c_lines", "")).strip()}
-    if want != set(got) or want != ok:
+    if not want or want != set(got) or want != ok:
         problems.append("review must mark every uncovered block ok with its C lines "
                         f"(missing or not ok: {sorted(want - ok)[:8]}, unknown: {sorted(set(got) - want)[:8]})")
     return problems
@@ -104,107 +165,136 @@ def tested_fraction(record: dict) -> float | None:
     return min(values) if values else None
 
 
-def _load(path: Path):
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return None
+def lifted_coverage(record: dict) -> float | None:
+    return ((record.get("lifted") or {}).get("validation") or {}).get("coverage")
+
+
+# --- binding rules --------------------------------------------------------------------------
+
+def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: str, harness_sha256: str,
+                      coverage: float, dependencies: dict | None = None) -> list[str]:
+    """Why `entry` does not admit this tier input at this coverage ([] when it does)."""
+    basis = STRUCTURAL if tier == "lifted" else REVIEWED
+    if not entry or entry.get("basis") != basis:
+        return [f"{tier} coverage {coverage} is below {DEFAULT} without a {basis} policy"]
+    problems = []
+    if entry.get("source_sha256") != source_sha256:
+        problems.append(f"{tier} source differs from the one the policy was derived for")
+    if entry.get("harness_sha256") != harness_sha256:
+        problems.append(f"{tier} harness identity differs from the policy's; re-derive the policy")
+    if entry.get("inputs_sha256") != inputs_digest(va, tier):
+        problems.append(f"{tier} gate inputs (hints/options) changed since the policy was derived")
+    if not isinstance(entry.get("floor"), (int, float)) or entry["floor"] > coverage + 1e-9:
+        problems.append(f"{tier} coverage {coverage} is below the policy floor {entry.get('floor')}")
+    if tier == "c":
+        if entry.get("floor", 0) < C_FLOOR:
+            problems.append(f"C policy floor {entry.get('floor')} is below {C_FLOOR}")
+        if dependencies is not None and entry.get("source_dependencies") != dependencies:
+            problems.append("C source dependencies changed since the review")
+        problems.extend(_review_entry_problems(entry))
+    return problems
 
 
 def _review_entry_problems(entry: dict) -> list[str]:
     review = entry.get("review") or {}
-    packet = {"blocks": entry.get("blocks") or []}
-    if not packet["blocks"]:
-        return ["C policy lists no uncovered blocks"]
-    return review_problems(packet, review, reviewer=review.get("reviewer", ""),
-                           translators=list(review.get("translators") or []))
+    problems = review_problems({"blocks": entry.get("blocks") or []}, review,
+                               reviewer=review.get("reviewer", ""), translators=list(review.get("translators") or []))
+    path = env.ROOT / review.get("path", "") if review.get("path") else None
+    if path is None or not path.is_file():
+        problems.append("retained review verdict is missing")
+    elif hashlib.sha256(path.read_bytes()).hexdigest() != review.get("verdict_sha256"):
+        problems.append("retained review verdict changed")
+    return problems
+
+
+def accept_blocker(va: int, tier: str, report: dict) -> str | None:
+    """Refuse a gate pass below the default bar unless a policy binds this exact input."""
+    if report.get("status") != "pass":
+        return None
+    if tier == "lifted":
+        coverage, deps = report["difftest"]["coverage"], None
+    else:
+        builds = [b.get("difftest") for b in report.get("builds", {}).values()]
+        if not builds or any(b is None for b in builds):
+            return None
+        coverage, deps = min(b["coverage"] for b in builds), report.get("source_dependencies")
+    if coverage >= DEFAULT:
+        return None
+    entry = (_load(policy_path(va)) or {}).get(tier)
+    problems = _binding_problems(va, tier, entry, source_sha256=report["source_sha256"],
+                                 harness_sha256=report["harness_sha256"], coverage=coverage,
+                                 dependencies=deps)
+    return ("BLOCKER: " + "; ".join(problems) + " (ADR 0018)") if problems else None
 
 
 def check() -> list[str]:
-    """Every lowered bar has current evidence, and no accepted policy tier lost its bar."""
     problems = []
-    vas = {int(p.stem[3:], 16) for p in env.HINTS_DIR.glob("fn_*.json")}
-    vas |= {int(p.stem[3:], 16) for p in policy_dir().glob("fn_*.json")} if policy_dir().exists() else set()
-    for va in sorted(vas):
-        name = f"fn_{va:08x}"
-        hints = _load(env.HINTS_DIR / f"{name}.json") or {}
-        lift_bar, c_bar = bars(hints)
+    names = {p.stem for p in env.HINTS_DIR.glob("fn_*.json")} | {p.stem for p in env.LEDGER_DIR.glob("fn_*.json")}
+    if policy_dir().exists():
+        names |= {p.stem for p in policy_dir().glob("fn_*.json")}
+    for name in sorted(names):
+        va = int(name[3:], 16)
+        hints = hints_of(va)
+        record = _load(env.LEDGER_DIR / f"{name}.json") or {}
         policy = _load(policy_path(va))
         if policy is not None and (policy.get("schema") != SCHEMA or policy.get("va") != f"{va:#010x}"):
             problems.append(f"{name}: coverage policy has schema {policy.get('schema')!r} / va {policy.get('va')!r}")
             continue
         policy = policy or {}
-        record = _load(env.LEDGER_DIR / f"{name}.json") or {}
-        lifted, c = policy.get("lifted"), policy.get("c")
-        if lift_bar < DEFAULT:
-            if not lifted or lifted.get("basis") != STRUCTURAL:
-                problems.append(f"{name}: lifted bar {lift_bar} is below {DEFAULT} without a structural policy")
-            elif lifted.get("floor") != lift_bar:
-                problems.append(f"{name}: hint bar {lift_bar} differs from the structural policy floor {lifted.get('floor')}")
-            if "min_coverage" not in (hints.get("c_hints") or {}):
-                problems.append(f"{name}: lowered lifted bar must pin the C bar in c_hints.min_coverage")
-        elif lifted and record.get("lifted"):
-            problems.append(f"{name}: structurally accepted lift lost its hint bar {lifted.get('floor')}")
-        if c_bar < DEFAULT and "min_coverage" in (hints.get("c_hints") or {}):
-            if not c or c.get("basis") != REVIEWED:
-                problems.append(f"{name}: C bar {c_bar} is below {DEFAULT} without a reviewed uncovered-block policy")
-                continue
-            if c.get("floor") != c_bar or c_bar < C_FLOOR:
-                problems.append(f"{name}: C bar {c_bar} must equal the policy floor {c.get('floor')} and be >= {C_FLOOR}")
-            problems.extend(f"{name}: {p}" for p in _review_entry_problems(c))
-            accepted = (record.get("c") or {}).get("source_sha256")
-            if accepted and accepted != c.get("source_sha256"):
-                problems.append(f"{name}: accepted C changed since its uncovered-block review")
-        elif c and record.get("c") and record["c"].get("source_sha256") == c.get("source_sha256"):
-            problems.append(f"{name}: reviewed C lost its hint bar {c.get('floor')}")
+        if "min_coverage" in (hints.get("c_hints") or {}):
+            problems.append(f"{name}: c_hints cannot carry min_coverage; the bar is top-level only")
+        bar = hints.get("min_coverage", DEFAULT)
+        floors = [e.get("floor") for e in (policy.get("lifted"), policy.get("c")) if e]
+        if bar < DEFAULT and bar not in floors:
+            problems.append(f"{name}: hint bar {bar} is below {DEFAULT} without a policy at that floor")
+        lifted, c = record.get("lifted"), record.get("c")
+        cov = lifted_coverage(record)
+        if lifted and cov is not None and cov < DEFAULT:
+            problems.extend(f"{name}: {p}" for p in _binding_problems(
+                va, "lifted", policy.get("lifted"), source_sha256=lifted.get("source_sha256"),
+                harness_sha256=lifted.get("harness_sha256"), coverage=cov))
+            if bar > cov:
+                problems.append(f"{name}: accepted lift coverage {cov} is above its hint bar {bar}; "
+                                "revalidation would fail")
+        cov = tested_fraction(record)
+        if c and cov is not None and cov < DEFAULT:
+            problems.extend(f"{name}: {p}" for p in _binding_problems(
+                va, "c", policy.get("c"), source_sha256=c.get("source_sha256"),
+                harness_sha256=c.get("harness_sha256"), coverage=cov,
+                dependencies=c.get("source_dependencies")))
+            if bar > cov:
+                problems.append(f"{name}: accepted C coverage {cov} is above its hint bar {bar}; "
+                                "revalidation would fail")
     return problems
-
-
-def accept_blocker(va: int, source_sha256: str) -> str | None:
-    """Farm pre-acceptance rule: under a lowered C bar only the reviewed source may be accepted."""
-    hints = _load(env.HINTS_DIR / f"fn_{va:08x}.json") or {}
-    _, c_bar = bars(hints)
-    if c_bar >= DEFAULT:
-        return None
-    c = (_load(policy_path(va)) or {}).get("c") or {}
-    if c.get("basis") != REVIEWED or "min_coverage" not in (hints.get("c_hints") or {}):
-        return f"BLOCKER: C bar {c_bar} is below {DEFAULT} without a reviewed uncovered-block policy (ADR 0018)"
-    if c.get("source_sha256") != source_sha256:
-        return ("BLOCKER: candidate differs from the source reviewed under the lowered C bar; "
-                "re-review its uncovered blocks or remove the lowered bar (ADR 0018)")
-    return None
 
 
 # --- writers (coordinator only) -------------------------------------------------------------
 
-def _write_hints(va: int, *, lifted_floor: float | None = None, c_floor: float | None = None) -> dict:
-    from . import difftest, ledger
+def _write(va: int, tier: str, entry: dict | None) -> None:
+    """Write the policy entry and the hint bar together, validating the hint first."""
+    from . import coordination, difftest, ledger
 
-    path = env.HINTS_DIR / f"fn_{va:08x}.json"
-    hints = _load(path) or {}
-    hints.pop("auto", None)   # the coordinator owns this hint now
-    c_hints = dict(hints.get("c_hints") or {})
-    if lifted_floor is not None:
-        hints["min_coverage"] = lifted_floor
-        c_hints.setdefault("min_coverage", DEFAULT)
-    if c_floor is not None:
-        c_hints["min_coverage"] = c_floor
-    if c_hints:
-        hints["c_hints"] = c_hints
-    difftest.validate_hints(hints)
-    ledger.write_json(path, hints)
-    return hints
-
-
-def _write_policy(va: int, tier: str, entry: dict) -> Path:
-    from . import ledger
-
-    path = policy_path(va)
-    data = _load(path) or {"schema": SCHEMA, "va": f"{va:#010x}", "adr": "0018"}
-    data[tier] = entry
-    path.parent.mkdir(parents=True, exist_ok=True)
-    ledger.write_json(path, data)
-    return path
+    path, hint_path = policy_path(va), env.HINTS_DIR / f"fn_{va:08x}.json"
+    with coordination.writer():
+        data = _load(path) or {"schema": SCHEMA, "va": f"{va:#010x}", "adr": "0018"}
+        if entry is None:
+            data.pop(tier, None)
+        else:
+            data[tier] = entry
+        floors = [e["floor"] for e in (data.get("lifted"), data.get("c")) if e]
+        hints = _load(hint_path) or {}
+        hints.pop("auto", None)   # the coordinator owns this hint now
+        if floors:
+            hints["min_coverage"] = min(floors)
+        else:
+            hints.pop("min_coverage", None)
+        difftest.validate_hints(hints)
+        ledger.write_json(hint_path, hints)
+        if data.get("lifted") or data.get("c"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            ledger.write_json(path, data)
+        else:
+            path.unlink(missing_ok=True)
 
 
 def _replay(va: int, lifted, opts, gate: dict) -> tuple[set[int], float]:
@@ -219,7 +309,7 @@ def _replay(va: int, lifted, opts, gate: dict) -> tuple[set[int], float]:
 
 
 def lift_policy(va: int, *, write: bool = False) -> dict:
-    from . import coordination, difftest, lift, recover
+    from . import difftest, lift, recover
 
     lifted = lift.discover(va)
     report = recover.test_lifted(va)
@@ -227,28 +317,29 @@ def lift_policy(va: int, *, write: bool = False) -> dict:
         return {"status": "refused", "detail": f"lift gate status is {report['status']}; only a low-coverage "
                 "lift with zero mismatches is eligible"}
     gate = report["difftest"]
-    uncovered, coverage = _replay(va, lifted, difftest.Options.for_function(va), gate)
+    opts = difftest.Options.for_function(va)
+    if gate.get("inconclusive", 0) >= opts.cases / 2:
+        return {"status": "refused", "detail": f"{gate['inconclusive']} inconclusive cases"}
+    uncovered, coverage = _replay(va, lifted, opts, gate)
     obstacles = structural_obstacles(lifted, uncovered)
     floor = floor_of(coverage)
     if obstacles or floor <= 0:
         return {"status": "refused", "detail": obstacles[:20] or "no instruction executed"}
     entry = {"basis": STRUCTURAL, "floor": floor, "coverage": round(coverage, 6),
-             "uncovered_sha256": digest_vas(uncovered), "uncovered_insns": len(uncovered),
-             "uncovered_bytes": sum(lifted.insns[v].size for v in uncovered),
-             "gate_key": report["key"], "harness_sha256": report["harness_sha256"]}
+             "source_sha256": report["source_sha256"], "harness_sha256": report["harness_sha256"],
+             "inputs_sha256": inputs_digest(va, "lifted"), "uncovered_sha256": digest_vas(uncovered),
+             "uncovered_insns": len(uncovered), "uncovered_bytes": sum(lifted.insns[v].size for v in uncovered)}
     if write:
-        with coordination.writer():
-            _write_policy(va, "lifted", entry)
-            _write_hints(va, lifted_floor=floor)
+        _write(va, "lifted", entry)
     return {"status": "written" if write else "eligible", "policy": entry}
 
 
-def _packet_dir(va: int, packet: dict) -> Path:
-    return env.ANALYSIS / PACKETS / f"fn_{va:08x}" / f"{packet['source_sha256'][:12]}-{packet['uncovered_sha256'][:12]}"
+def _packet_dir(va: int, data: dict) -> Path:
+    return env.ANALYSIS / PACKETS / f"fn_{va:08x}" / f"{data['source_sha256'][:12]}-{data['uncovered_sha256'][:12]}"
 
 
 def packet(va: int, *, write: bool = True) -> dict:
-    from . import lift, recover, screen
+    from . import difftest, lift, recover, screen
 
     lifted = lift.discover(va)
     report = recover.test_c(va)
@@ -257,37 +348,35 @@ def packet(va: int, *, write: bool = True) -> dict:
     dts = [b.get("difftest") for b in builds.values()]
     if len(builds) < 2 or any(dt is None for dt in dts):
         reasons.append("every optimisation level must build and run")
-    _, c_bar = bars(json.loads((env.HINTS_DIR / f"fn_{va:08x}.json").read_text(encoding="utf-8"))
-                    if (env.HINTS_DIR / f"fn_{va:08x}.json").exists() else {})
     for dt in filter(None, dts):
-        if dt["mismatches"] or dt["inconclusive"] >= dt["cases"] / 2 or dt.get("code_as_data_cases", 0) > 0.02 * dt["cases"]:
+        if (dt["mismatches"] or dt["inconclusive"] >= dt["cases"] / 2
+                or dt.get("code_as_data_cases", 0) > difftest.CODE_AS_DATA_LIMIT * dt["cases"]):
             reasons.append("the C gate must fail on coverage alone (mismatch, inconclusive or code-as-data found)")
     if reasons:
         return {"status": "refused", "detail": sorted(set(reasons))}
     coverage = min(dt["coverage"] for dt in dts)
-    if coverage < C_FLOOR:
-        return {"status": "refused", "detail": f"C coverage {coverage} is below the {C_FLOOR} floor"}
+    if not C_FLOOR <= coverage < DEFAULT:
+        return {"status": "refused", "detail": f"C coverage {coverage} is outside [{C_FLOOR}, {DEFAULT})"}
     _, opts = screen.current_identity(va)
-    uncovered = None
+    uncovered = raw = None
     for dt in dts:
         got, raw = _replay(va, lifted, opts, dt)
         if uncovered is not None and got != uncovered:
             raise ValueError("optimisation levels saw different original coverage")
         uncovered = got
     rows = blocks(lifted, uncovered)
-    marked = []
-    for v in sorted(lifted.insns):
-        i = lifted.insns[v]
-        marked.append(f"{'*' if v in uncovered else ' '} {v:#010x}  {i.mnemonic} {i.op_str}".rstrip())
+    listing = [f"{'*' if v in uncovered else ' '} {v:#010x}  {lifted.insns[v].mnemonic} {lifted.insns[v].op_str}".rstrip()
+               for v in sorted(lifted.insns)]
     data = {"schema": "cmre-coverage-review-packet/1", "fn": f"fn_{va:08x}", "source": report["source"],
-            "source_sha256": report["source_sha256"], "gate_key": report["key"], "coverage": coverage,
-            "floor": floor_of(raw), "uncovered_sha256": digest_vas(uncovered), "blocks": rows}
+            "source_sha256": report["source_sha256"], "harness_sha256": report["harness_sha256"],
+            "source_dependencies": report["source_dependencies"], "inputs_sha256": inputs_digest(va, "c"),
+            "coverage": coverage, "floor": floor_of(raw), "uncovered_sha256": digest_vas(uncovered), "blocks": rows}
     if write:
         directory = _packet_dir(va, data)
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "packet.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
         source = (env.ROOT / report["source"]).read_text(encoding="utf-8")
-        (directory / "packet.md").write_text(_brief(data, marked, source), encoding="utf-8")
+        (directory / "packet.md").write_text(_brief(data, listing, source), encoding="utf-8")
         data["path"] = env.rel(directory / "packet.md")
     return {"status": "packet", **data}
 
@@ -324,39 +413,62 @@ Mark the whole review "defect" if any block is wrong or cannot be located in the
 """
 
 
-def bind(va: int, review_path: Path, *, reviewer: str, translators: list[str]) -> dict:
-    from . import coordination
+def farm_translators(va: int) -> set[str]:
+    """Models the farm recorded as attempting this function (any run directory)."""
+    names = set()
+    for state in (env.ANALYSIS / "cmre/farm").glob("*/state.json"):
+        try:
+            attempts = json.loads(state.read_text(encoding="utf-8")).get("attempts", {}).get(f"fn_{va:08x}")
+        except (OSError, ValueError):
+            continue
+        for row in attempts if isinstance(attempts, list) else (attempts or {}).get("history", []) or []:
+            model = row.get("model") if isinstance(row, dict) else None
+            if model:
+                names.add(model)
+    return names
 
+
+def bind(va: int, review_path: Path, *, reviewer: str, translators: list[str]) -> dict:
     current = packet(va, write=False)
     if current["status"] != "packet":
         return current
-    review_raw = Path(review_path).read_bytes()
-    review = json.loads(review_raw)
-    problems = review_problems(current, review, reviewer=reviewer, translators=translators)
     directory = _packet_dir(va, current)
     saved = directory / "packet.json"
+    review_raw = Path(review_path).read_bytes()
+    review = json.loads(review_raw)
+    every = sorted(set(translators) | farm_translators(va))
+    problems = review_problems(current, review, reviewer=reviewer, translators=every)
     if not saved.exists():
         problems.append("no packet for the current C source and uncovered set; run `coverage-policy packet` first")
     if problems:
         return {"status": "refused", "detail": problems}
-    (directory / "review.json").write_bytes(review_raw)
-    blocks_by_start = {b["start"]: b for b in review["blocks"]}
+    by_start = {b["start"]: b for b in review["blocks"]}
+    retained = directory / "review.json"
     entry = {"basis": REVIEWED, "floor": current["floor"], "coverage": current["coverage"],
-             "source_sha256": current["source_sha256"], "gate_key": current["gate_key"],
-             "uncovered_sha256": current["uncovered_sha256"], "blocks": current["blocks"],
-             "review": {"reviewer": reviewer, "translators": sorted(set(translators)), "verdict": "ok",
-                        "blocks": [{k: blocks_by_start[b["start"]].get(k) for k in ("start", "verdict", "c_lines", "note")}
+             **{k: current[k] for k in ("source_sha256", "harness_sha256", "source_dependencies",
+                                        "inputs_sha256", "uncovered_sha256", "blocks")},
+             "review": {"reviewer": reviewer, "translators": every, "verdict": "ok",
+                        "blocks": [{k: by_start[b["start"]].get(k) for k in ("start", "verdict", "c_lines", "note")}
                                    for b in current["blocks"]],
                         "packet_sha256": env.digest(saved), "verdict_sha256": hashlib.sha256(review_raw).hexdigest(),
-                        "path": env.rel(directory / "review.json")}}
-    with coordination.writer():
-        _write_policy(va, "c", entry)
-        _write_hints(va, c_floor=current["floor"])
+                        "path": env.rel(retained)}}
+    retained.write_bytes(review_raw)
+    _write(va, "c", entry)
     return {"status": "written", "policy": env.rel(policy_path(va)), "floor": current["floor"]}
 
 
+def remove(va: int, tier: str) -> dict:
+    """Drop a policy entry; refused while an accepted tier below the default still depends on it."""
+    record = _load(env.LEDGER_DIR / f"fn_{va:08x}.json") or {}
+    coverage = lifted_coverage(record) if tier == "lifted" else tested_fraction(record)
+    if record.get(tier) and coverage is not None and coverage < DEFAULT:
+        return {"status": "refused", "detail": f"accepted {tier} tier at coverage {coverage} depends on this policy"}
+    _write(va, tier, None)
+    return {"status": "written", "removed": tier}
+
+
 def summary(records, body) -> dict:
-    """Status figures: test-verified C bytes and bytes held under each policy basis."""
+    """Status figures: gate-covered C bytes and bytes accepted under each basis."""
     tested = structural = reviewed = 0
     structural_n = reviewed_n = 0
     for e in records:
@@ -364,12 +476,11 @@ def summary(records, body) -> dict:
         fraction = tested_fraction(e.record)
         if fraction is not None:
             tested += round(size * fraction)
-        policy = _load(policy_path(e.va)) or {}
-        if e.record.get("lifted") and (policy.get("lifted") or {}).get("basis") == STRUCTURAL:
+            if fraction < DEFAULT:
+                reviewed, reviewed_n = reviewed + size, reviewed_n + 1
+        cov = lifted_coverage(e.record)
+        if cov is not None and cov < DEFAULT:
             structural, structural_n = structural + size, structural_n + 1
-        c = policy.get("c") or {}
-        if e.record.get("c") and c.get("source_sha256") == e.record["c"].get("source_sha256"):
-            reviewed, reviewed_n = reviewed + size, reviewed_n + 1
     return {"c_test_verified_body_bytes": tested, "structural_lift_functions": structural_n,
             "structural_lift_body_bytes": structural, "reviewed_c_functions": reviewed_n,
             "reviewed_c_body_bytes": reviewed}

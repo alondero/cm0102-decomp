@@ -2574,10 +2574,6 @@ class Farm:
         declared = candidate_disclaimer_problems(text)
         if declared:
             return 'BLOCKER: ' + '; '.join(declared)
-        from cmre import coverage_policy
-        lowered = coverage_policy.accept_blocker(int(fn[3:], 16), hashlib.sha256(raw).hexdigest())
-        if lowered:
-            return lowered
         if _X87_BRIDGE.encode() not in raw:
             return None
         try:

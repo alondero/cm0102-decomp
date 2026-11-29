@@ -459,6 +459,13 @@ def cmd_trace_check(a) -> int:
     return 0 if summary['trace_evidence']['complete'] else 1
 
 
+def _coverage_blocker(va: int, tier: str, report: dict) -> str | None:
+    """ADR 0018: a gate pass below the default bar needs a policy bound to this exact input."""
+    from . import coverage_policy
+
+    return coverage_policy.accept_blocker(va, tier, report)
+
+
 def cmd_accept(a) -> int:
     from . import recover, work
 
@@ -476,17 +483,25 @@ def cmd_accept(a) -> int:
                 record = work.read()['functions'].get(f'fn_{va:08x}', {})
                 if record.get('state') in work.HARD_HOLDS:
                     raise ValueError(f"Function has an acceptance hold: {record['state']}; {record.get('retry_when', '')}")
-            if request is not None:
+            blocked = _coverage_blocker(va, "c", recover.test_c(va, profile=a.profile))
+            if blocked:
+                ok, r = False, {"status": "coverage-policy-needed", "detail": blocked}
+            elif request is not None:
                 ok, r = recover.accept_farm(va, request)
             else:
                 ok, r = recover.accept(va, "c", profile=a.profile)
     else:
-        ok, r = recover.accept_with_inference(va)
+        blocked = _coverage_blocker(va, "lifted", recover.test_lifted(va))
+        if blocked:
+            ok, r = False, {"status": "coverage-policy-needed", "detail": blocked}
+        else:
+            ok, r = recover.accept_with_inference(va)
     if r.get("va"):
         _print_report(r, False)
     else:
         print(json.dumps(r))
-    if request is not None and r.get('status') in ('acceptance-input-drift', 'operand-evidence-needed'):
+    if request is not None and r.get('status') in ('acceptance-input-drift', 'operand-evidence-needed',
+                                                   'coverage-policy-needed'):
         return 3  # The typed entry point refused before writing the ledger.
     return 0 if ok else 1
 
@@ -706,6 +721,8 @@ def cmd_coverage_policy(a) -> int:
         result = cp.lift_policy(va, write=a.write)
     elif a.action == "packet":
         result = cp.packet(va)
+    elif a.action == "remove":
+        result = cp.remove(va, a.tier)
     else:
         result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator)
     print(json.dumps(result, indent=1))
@@ -900,6 +917,9 @@ def main(argv=None) -> int:
     cp_.add_argument("--review", required=True)
     cp_.add_argument("--reviewer", required=True)
     cp_.add_argument("--translator", action="append", default=[])
+    cp_ = cps.add_parser("remove", help="drop a policy entry no accepted tier depends on")
+    cp_.add_argument("va")
+    cp_.add_argument("--tier", choices=("lifted", "c"), required=True)
     cps.add_parser("check", help="every lowered bar has current evidence")
     s.set_defaults(func=cmd_coverage_policy)
     s = sub.add_parser("pipeline", help="stage accounting and deterministic conversion lanes")

@@ -68,6 +68,7 @@ another.
 | P-STRUCT-LIFT | 213 low-coverage unlifted functions (317 KB) with no unproven uncovered instruction, accepted on structural evidence ([ADR 0018](adr/0018-evidence-bound-coverage-bars.md) rule 1) | lift | coordinator | A | |
 | L-REVIEW-C | 38 parked C candidates (60 KB) failing on coverage alone between 0.4 and 0.6, accepted after an independent uncovered-block review (ADR 0018 rule 2) | input-needed | coordinator + reviewer | D | P-STRUCT-LIFT |
 | P-CAPTURE-A | Six capture targets reached in game but under 0.6 coverage | lift | capture operator | B | |
+| P-LIFT-DATARUN | Referenced code copied verbatim as lift data runs: 67 accepted lifts (64 with C, 172 KB), list in `CM0102/Analysis/cmre/diagnostics/coverage-policy-20261129/datarun-accepted-67.json` ([ADR 0018](adr/0018-evidence-bound-coverage-bars.md)) | — | harness engineer | C | |
 | P-COMPAT | Opt-in harness changes carry evidence forward by a mechanical proof | — | harness engineer | C | |
 | L-OPEN-DEFECT | Open audit defects to 0, including the interrupted `fn_0084cd10` store-order and `fn_007c48b0` signed-shift fixes | open-defect | translator | A | |
 | L-WORKER | Worker failures to 0 | worker-failure | coordinator | A | |

@@ -61,6 +61,7 @@ CONTAINERS = {".iso", ".zip", ".cab", ".7z"}
 
 ASSET_ROOTS = {"CM0102", "tools"}
 LOCAL_RECORDS = ("recovery/ledger/", "recovery/lifted/", "recovery/blocked/", "recovery/hints/",
+                 "recovery/coverage-policy/",
                  "recovery/c/tasks/", "local/fixtures/")
 ASSET_SUFFIXES = {".exe", ".dll", ".pdb", ".obj", ".o", ".lib", ".iso", ".cab", ".zip", ".7z", ".lng",
                   ".dat", ".hsr", ".his", ".wav", ".pct", ".rgn", ".fnt", ".t2k", ".mbr", ".bin", ".stackdump"}

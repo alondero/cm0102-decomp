@@ -517,6 +517,15 @@
     "status": "c_test_verified_body_bytes",
     "at_least": 4264776
    }
+  },
+  {
+   "id": "P-LIFT-DATARUN",
+   "title": "Lift check refuses address-referenced code copied as data (67 accepted lifts, 64 with C, 172 KB); then decide each affected record",
+   "group": "C",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_cmre_lift_dataruns.py::test_referenced_data_runs_never_copy_code"
+   }
   }
  ]
 }
