@@ -199,9 +199,13 @@ records and 4,598 C-tier records. That corresponds to 13,521 validation tiers
 before any ledger change. The prior controlled-files plan for the old identity,
 `CM0102/Analysis/cmre/controlled-files-validation-plan.json`, selected all
 13,521 tiers for execution and zero for reuse; it is useful scope evidence but
-is **not** a plan for the new digest. No dependency-aware revalidation plan or
-execution receipt exists for the new digest yet. The actual release plan must be
-generated and inspected after freezing the release inputs.
+is **not** a plan for the new digest. After freezing this release record, the
+new-digest plan was generated as
+`CM0102/Analysis/cmre/allocation-inputs-validation-plan.json` (SHA-256
+`6bdae651169d01065fd809ada4e8c813a00c72a5aae2cd2922e3ccab3ce0af13`). It
+contains 13,521 validation tiers, all marked `execute` with zero reuse, for
+harness digest `c224813977448dfe7ca85141f97614d1f51cadcf85ef0652518cbcc647dbd6db`;
+planning took 516.1 seconds. No dependency-aware execution receipt exists yet.
 
 The generic validation-plan command documented in
 [HARNESS.md](../agent/HARNESS.md#tooling-changes) is
