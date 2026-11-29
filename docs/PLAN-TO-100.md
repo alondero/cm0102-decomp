@@ -65,6 +65,8 @@ another.
 | --- | --- | --- | --- | --- | --- |
 | P-INPUT-APPLY | Input proposals that passed but waited on the writer lease (`fn_00738d50`, `fn_00528540`; both accepted 2026-11-29) | lift | input author | A | |
 | P-LIFT-BODY | Six lift-blocked functions (98 KB) where decoded bytes exceed the Ghidra body | lift | harness engineer | C | |
+| P-STRUCT-LIFT | 213 low-coverage unlifted functions (317 KB) with no unproven uncovered instruction, accepted on structural evidence ([ADR 0018](adr/0018-evidence-bound-coverage-bars.md) rule 1) | lift | coordinator | A | |
+| L-REVIEW-C | 38 parked C candidates (60 KB) failing on coverage alone between 0.4 and 0.6, accepted after an independent uncovered-block review (ADR 0018 rule 2) | input-needed | coordinator + reviewer | D | P-STRUCT-LIFT |
 | P-CAPTURE-A | Six capture targets reached in game but under 0.6 coverage | lift | capture operator | B | |
 | P-COMPAT | Opt-in harness changes carry evidence forward by a mechanical proof | — | harness engineer | C | |
 | L-OPEN-DEFECT | Open audit defects to 0, including the interrupted `fn_0084cd10` store-order and `fn_007c48b0` signed-shift fixes | open-defect | translator | A | |
@@ -103,7 +105,13 @@ What each package needs next:
   that accepts decoded bytes beyond the body only when they are targets of a
   resolved table; either is a harness or inventory change under ADR 0007.
   Separately find why Ghidra drops the `fn_0087dd80` path.
-- **P-CAPTURE-A.** Adam plays about 30 minutes on this host. Callers map to:
+- **P-STRUCT-LIFT.** `py -3.13 -m cmre coverage-policy lift fn_X --write`, then `cmre accept fn_X`,
+  largest first. Each new lift is farm supply; its C still needs 0.6 or rule 2.
+- **L-REVIEW-C.** `coverage-policy packet fn_X`, a reviewer who wrote none of the C, then
+  `coverage-policy bind`. The farm accepts only the reviewed source afterwards.
+- **P-CAPTURE-A.** (Rescoped 2026-11-29: about 100 minutes of play reached every target and
+  moved 0 lift bytes. Capture only after reading the caller condition that reaches the
+  missing branches; prefer rule 1 and rule 2 first.) Adam plays about 30 minutes on this host. Callers map to:
   new-game initialisation and squad assessment (`fn_0083cb40`), transfer
   activity (`fn_0086cd70`, `staff_records.cpp`), match engine (`fn_006e8910`,
   `match_man.cpp`), match-day results (`fn_006b4360`, `match_day.cpp`), cup
@@ -159,7 +167,7 @@ As of 2026-11-29, ordered by expected bytes per hour of coordinator time:
 
 1. **Group A:** keep the farm running on the same run directory; it redoes the
    interrupted `fn_0084cd10` and `fn_007c48b0` audit fixes.
-2. **P-CAPTURE-A (group B):** Adam's targeted half hour, when he chooses; up to
-   48 KB of lift acceptance.
+2. **P-STRUCT-LIFT then L-REVIEW-C:** up to 317 KB of lift supply and 60 KB of C.
+   P-CAPTURE-A only for a target whose caller condition has been read.
 3. **P-LIFT-BODY (group C):** the inventory-or-rule decision above; 98 KB if one
    rule covers the five table cases.
