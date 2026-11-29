@@ -761,6 +761,31 @@ instruction VA for every finding:
     open-defect count and shown as `boundaries N` in `status`. Accepted functions
     audited before this rule are re-judged with `py -3.13 scripts/cmre_farm.py
     reaudit RUN fn_X... --reason "..."`.
+12. Untested code (ADR 0018, measured 29 Nov): most confirmed findings that could be
+    placed cite original instructions the gate never executed. Read the uncovered
+    blocks first; `cmre test fn_X --c` lists the first of them and
+    `cmre coverage-policy packet fn_X` writes the full marked listing.
+
+### Coverage below 0.6 (ADR 0018)
+
+The coordinator, never a worker, may lower one function's bar, and only with
+`py -3.13 -m cmre coverage-policy`. Every acceptance route (`cmre accept`,
+`farm-accept`, batch, refresh, pipeline, task publish) refuses a pass below 0.6 unless a
+policy binds that exact source, harness and gate inputs (`coverage-policy-needed`), and
+`cmre verify` reports any policy that stopped binding.
+
+- **Lifts:** `coverage-policy lift fn_X` checks a `low-coverage` lift (zero
+  mismatches) for uncovered rewritten literals, jump-table dispatches, unresolved
+  indirect jumps and position-dependent calls, and for code or in-region addresses
+  copied as data. With none, `--write` sets the bar to the measured coverage; then
+  `cmre accept fn_X`. Its C still needs 0.6 or a review.
+- **C, floor 0.4:** for a candidate that fails on coverage alone, `coverage-policy
+  packet fn_X` writes the review packet under `CM0102/Analysis/cmre/coverage-policy/`.
+  A reviewer who wrote none of the C returns the JSON verdict it asks for;
+  `coverage-policy bind fn_X --review FILE --reviewer MODEL [--translator MODEL]`
+  checks it (the farm's attempt models count as translators) and lowers the bar.
+  Only that exact source is accepted; a fixed source needs a new packet and review.
+- `coverage-policy remove fn_X --tier lifted|c` drops a policy no accepted tier needs.
 
 Audit workers do not run `cmre mutate` (it outlives the worker shell's 2-minute
 timeout). When triaging an open defect by hand, `cmre mutate fn_X` shows operator

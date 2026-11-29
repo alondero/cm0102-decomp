@@ -107,7 +107,7 @@ def adopt(directory, job_id, executor, output, *, deadline, clock=time.time):
     Failures retain the proposed/previous hints and full gate response; a failed
     native gate restores the previous hints and never clears a work hold.
     """
-    from . import env, ledger, provider_jobs, recover, work
+    from . import coverage_policy, env, ledger, provider_jobs, recover, work
     from .pipeline_flow import acknowledge, pin
     from .provider_runtime import _json, _verified
     directory, output = Path(directory).resolve(), Path(output).resolve()
@@ -167,7 +167,7 @@ def adopt(directory, job_id, executor, output, *, deadline, clock=time.time):
             try:
                 # Refresh an existing lift rather than trusting its old fixture
                 # identity. Both original acceptance executions remain required.
-                ok, result = recover.accept(va, refresh=existing_native)
+                ok, result = coverage_policy.accept(va, refresh=existing_native)
                 coordination.atomic_json(output / 'native-gate.json', result)
                 if not ok:
                     raise ValueError(f"Native acceptance failed: {result.get('status', 'unknown')}")

@@ -221,7 +221,10 @@ instruction are not compared. An indirect call whose target is not a function
 entry stops both runs
 (`interior`/`bad-target`); the target, memory, and the ECX and pushed arguments
 the listing sets up are compared there. Coverage must reach 0.6; low coverage is fixed with
-`recovery/hints/fn_X.json` input hints, never by weakening the comparison.
+`recovery/hints/fn_X.json` input hints, never by weakening the comparison. Between 0.4
+and 0.6 the coordinator may instead bind an independent review of every uncovered block
+([ADR 0018](../adr/0018-evidence-bound-coverage-bars.md); FARM.md "Coverage below 0.6").
+Workers never set `min_coverage`.
 Fixture `arena_template` selects a deterministic random arena, including template
 0. Explicitly set the pointers and record slots needed for the intended path.
 Every fixture requires `regs`, `stack`, `arena_template`, `arena_writes`, `globals`

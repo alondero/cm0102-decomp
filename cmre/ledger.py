@@ -118,4 +118,6 @@ def verify() -> list[str]:
     for va in blocked():
         if record_path(va).exists():
             problems.append(f"fn_{va:08x} is both accepted and blocked; delete the blocked record")
+    from . import coverage_policy
+    problems.extend(coverage_policy.check())
     return problems

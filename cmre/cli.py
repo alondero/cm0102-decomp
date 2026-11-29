@@ -80,6 +80,10 @@ def cmd_status(a) -> int:
               f"{s['recovered_body_bytes']}/{s['inventory_body_bytes']} body bytes ({s['recovered_percent']}%)")
         print(f"  legacy {s['legacy_functions']}  lifted {s['lifted_functions']}  c-tier {s['c_tier_functions']}  "
               f"blocked {s['blocked_functions']}  integrated {s['integrated_functions']}")
+        print(f"  test-verified C {s['c_test_verified_body_bytes']} body bytes ({s['c_test_verified_percent']}%: "
+              f"C-tier bytes x gate coverage); reviewed-uncovered C {s['reviewed_c_functions']} fn / "
+              f"{s['reviewed_c_body_bytes']} B; structural lifts {s['structural_lift_functions']} fn / "
+              f"{s['structural_lift_body_bytes']} B (ADR 0018)")
         print(f"  compiler-generated (metadata-proven funclets and import thunks; outside the C queue) "
               f"{s['compiler_generated_functions']} functions, {s['compiler_generated_body_bytes']} bytes")
         if s['source_unmapped_functions']:
@@ -456,7 +460,7 @@ def cmd_trace_check(a) -> int:
 
 
 def cmd_accept(a) -> int:
-    from . import recover, work
+    from . import coverage_policy, work
 
     va = _va(a.va)
     request = getattr(a, "request", None)
@@ -473,16 +477,17 @@ def cmd_accept(a) -> int:
                 if record.get('state') in work.HARD_HOLDS:
                     raise ValueError(f"Function has an acceptance hold: {record['state']}; {record.get('retry_when', '')}")
             if request is not None:
-                ok, r = recover.accept_farm(va, request)
+                ok, r = coverage_policy.accept(va, request=request)
             else:
-                ok, r = recover.accept(va, "c", profile=a.profile)
+                ok, r = coverage_policy.accept(va, "c", profile=a.profile)
     else:
-        ok, r = recover.accept_with_inference(va)
+        ok, r = coverage_policy.accept(va, inference=True)
     if r.get("va"):
         _print_report(r, False)
     else:
         print(json.dumps(r))
-    if request is not None and r.get('status') in ('acceptance-input-drift', 'operand-evidence-needed'):
+    if request is not None and r.get('status') in ('acceptance-input-drift', 'operand-evidence-needed',
+                                                   'coverage-policy-needed'):
         return 3  # The typed entry point refused before writing the ledger.
     return 0 if ok else 1
 
@@ -511,10 +516,10 @@ def cmd_unblock(a) -> int:
 
 
 def _batch_one(va: int) -> tuple[int, bool, str]:
-    from . import recover
+    from . import coverage_policy, recover
 
     try:
-        ok, r = recover.accept_with_inference(va)
+        ok, r = coverage_policy.accept(va, inference=True)
     except Exception as exc:  # noqa: BLE001 - a crash blocks the item, never the batch
         recover.block(va, f"harness-error: {type(exc).__name__}: {exc}"[:300], by="batch")
         return va, False, f"harness-error {exc}"[:120]
@@ -559,7 +564,7 @@ def cmd_batch(a) -> int:
 def _revalidate_one(va: int, refresh: bool = False) -> tuple[int, str]:
     import json as _json
 
-    from . import ledger, recover
+    from . import coverage_policy, ledger, recover
 
     path = ledger.record_path(va)
     record = _json.loads(path.read_text(encoding="utf-8"))
@@ -573,13 +578,13 @@ def _revalidate_one(va: int, refresh: bool = False) -> tuple[int, str]:
         # refresh the active C tier only after its own deterministic gate;
         # refresh=True also refuses changed accepted C source bytes. Do this
         # even when lifted evidence is current: C identity is independent.
-        ok, result = recover.accept(va, 'c', refresh=True)
+        ok, result = coverage_policy.accept(va, 'c', refresh=True)
         if not ok:
             return va, f"FAIL refresh c {result.get('status')}"
         return va, 'ok'
     if refresh and record["lifted"].get("harness_sha256") != recover.harness_digest():
         # Publish only after validation; interruptions retain the old evidence.
-        ok, result = recover.accept(va, refresh=True)
+        ok, result = coverage_policy.accept(va, refresh=True)
         if not ok:
             return va, f"FAIL refresh {result.get('status')}"
     return va, "ok"
@@ -686,6 +691,28 @@ def cmd_revalidate(a) -> int:
         run.finish()
     print(json.dumps(run.data['summary'], indent=2))
     return 1 if run.data['summary']['failed'] or run.data.get('identity_drift') or run.data['state'] != 'finished' else 0
+
+
+def cmd_coverage_policy(a) -> int:
+    from . import coverage_policy as cp
+
+    if a.action == "check":
+        problems = cp.check()
+        for p in problems:
+            print(f"BAD {p}")
+        print("coverage policies verified" if not problems else f"{len(problems)} problem(s)")
+        return 1 if problems else 0
+    va = _va(a.va)
+    if a.action == "lift":
+        result = cp.lift_policy(va, write=a.write)
+    elif a.action == "packet":
+        result = cp.packet(va)
+    elif a.action == "remove":
+        result = cp.remove(va, a.tier)
+    else:
+        result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator)
+    print(json.dumps(result, indent=1))
+    return 0 if result["status"] in ("eligible", "written", "packet") else 1
 
 
 def cmd_verify(a) -> int:
@@ -864,6 +891,23 @@ def main(argv=None) -> int:
     s.add_argument("--batch", action="store_true", help="every function blocked by `batch`")
     s.set_defaults(func=cmd_unblock)
     sub.add_parser("verify", help="integrity of all ledgers (the green gate)").set_defaults(func=cmd_verify)
+    s = sub.add_parser("coverage-policy", help="ADR 0018: evidence-bound coverage bars below the default")
+    cps = s.add_subparsers(dest="action", required=True)
+    cp_ = cps.add_parser("lift", help="structural lift evidence; --write lowers the lifted bar to the measured coverage")
+    cp_.add_argument("va")
+    cp_.add_argument("--write", action="store_true")
+    cp_ = cps.add_parser("packet", help="uncovered-block review packet for the current C candidate")
+    cp_.add_argument("va")
+    cp_ = cps.add_parser("bind", help="bind an independent review verdict and lower the C bar")
+    cp_.add_argument("va")
+    cp_.add_argument("--review", required=True)
+    cp_.add_argument("--reviewer", required=True)
+    cp_.add_argument("--translator", action="append", default=[])
+    cp_ = cps.add_parser("remove", help="drop a policy entry no accepted tier depends on")
+    cp_.add_argument("va")
+    cp_.add_argument("--tier", choices=("lifted", "c"), required=True)
+    cps.add_parser("check", help="every lowered bar has current evidence")
+    s.set_defaults(func=cmd_coverage_policy)
     s = sub.add_parser("pipeline", help="stage accounting and deterministic conversion lanes")
     stages = s.add_subparsers(dest="action", required=True)
     ps = stages.add_parser("survey", help="supply bands, bytes and blocker families")

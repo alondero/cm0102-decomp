@@ -29,6 +29,7 @@ def decide(tool, **tool_input):
     "recovery/ledger/fn_00450a70.json",
     "recovery/lifted/fn_00450a70.S",
     "recovery/blocked/fn_00450a70.json",
+    "recovery/coverage-policy/fn_00450a70.json",
     "recovery/date/ledger.json",
     "recovery/lang/cm_lang.c",
     "recovery/registry.json",

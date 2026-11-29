@@ -26,6 +26,7 @@ __pycache__/
 /recovery/lifted/
 /recovery/blocked/
 /recovery/hints/
+/recovery/coverage-policy/
 /recovery/c/tasks/
 
 # Local evidence, handoff and frozen byte-bearing legacy records.
