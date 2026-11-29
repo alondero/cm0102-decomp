@@ -191,3 +191,13 @@ def test_summary_reports_test_verified_and_policy_bytes(dirs):
     rec = {"c": {"validation": {"-O0": {"coverage": 0.5}, "-O2": {"coverage": 0.75}}}}
     assert cp.tested_fraction(rec) == 0.5
     assert cp.tested_fraction({"c": {"validation": {}}}) is None
+
+
+def test_cli_check_and_other_commands_still_parse(dirs, capsys):
+    from cmre import cli
+    assert cli.main(["coverage-policy", "check"]) == 0
+    hint({"min_coverage": 0.31, "c_hints": {"min_coverage": 0.6}})
+    assert cli.main(["coverage-policy", "check"]) == 1
+    with pytest.raises(SystemExit):
+        cli.main(["coverage-policy", "bind", "fn_00401000"])      # --review and --reviewer are required
+    assert "structural" in capsys.readouterr().out
