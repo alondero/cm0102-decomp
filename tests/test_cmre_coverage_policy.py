@@ -13,6 +13,9 @@ VA = 0x00401000
 FN = f"fn_{VA:08x}"
 REVIEW = b'{"verdict":"ok"}'
 REAL_INPUTS_DIGEST = cp.inputs_digest
+REAL_ROOT = env.ROOT
+DEPS = {f"recovery/c/{FN}.c": "c" * 64, "recovery/include/cmre.h": "1" * 64}          # report/ledger shape
+DEPS_CHANGED = {f"recovery/c/{FN}.c": "c" * 64, "recovery/include/cmre.h": "2" * 64}
 
 
 @pytest.fixture(autouse=True)
@@ -54,7 +57,7 @@ def lifted_tier(coverage=0.31, sha="l" * 64, harness="h" * 64):
 
 
 def c_tier(coverage=0.45, sha="c" * 64, harness="h" * 64, deps=None, profile="semantic"):
-    return {"source_sha256": sha, "harness_sha256": harness, "source_dependencies": deps or {"a.c": sha},
+    return {"source_sha256": sha, "harness_sha256": harness, "source_dependencies": deps or DEPS,
             "validation": {"-O0": {"coverage": coverage, "profile": profile},
                            "-O2": {"coverage": coverage, "profile": profile}}}
 
@@ -70,7 +73,7 @@ def c_entry(floor=0.45, **review):
           "packet_sha256": "p" * 64, "verdict_sha256": hashlib.sha256(REVIEW).hexdigest(),
           "path": "review.json", **review}
     return {"basis": cp.REVIEWED, "floor": floor, "coverage": floor, "source_sha256": "c" * 64, "profile": "semantic",
-            "harness_sha256": "h" * 64, "inputs_sha256": "inputs-c", "source_dependencies": {"a.c": "c" * 64},
+            "harness_sha256": "h" * 64, "inputs_sha256": "inputs-c", "source_dependencies": DEPS,
             "blocks": [{"start": "0x00401010", "end": "0x00401020", "insns": 4, "bytes": 16}], "review": rv}
 
 
@@ -106,7 +109,6 @@ def test_accepted_low_lift_needs_a_bound_structural_policy(dirs):
 @pytest.mark.parametrize("change,needle", [
     ({"source_sha256": "x" * 64}, "source differs"),
     ({"harness_sha256": "x" * 64}, "harness identity"),
-    ({"inputs_sha256": "stale"}, "gate inputs"),
     ({"floor": 0.4}, "below the policy floor"),
 ])
 def test_structural_policy_is_bound_to_the_accepted_input(dirs, change, needle):
@@ -130,9 +132,9 @@ def test_reviewed_c_is_bound_to_source_and_dependencies(dirs):
     record(lifted=lifted_tier(0.8), c=c_tier())
     policy(c=c_entry())
     assert cp.check() == []
-    record(lifted=lifted_tier(0.8), c=c_tier(sha="d" * 64, deps={"a.c": "c" * 64}))
+    record(lifted=lifted_tier(0.8), c=c_tier(sha="d" * 64, deps=DEPS))
     assert any("source differs" in p for p in cp.check())
-    record(lifted=lifted_tier(0.8), c=c_tier(deps={"a.c": "c" * 64, "h.h": "1" * 64}))
+    record(lifted=lifted_tier(0.8), c=c_tier(deps=DEPS_CHANGED))
     assert any("dependencies changed" in p for p in cp.check())
     record(lifted=lifted_tier(0.8), c=c_tier(profile="abi"))
     assert any("profile" in p for p in cp.check())
@@ -173,7 +175,7 @@ def lifted_report(coverage, sha="l" * 64):
 def c_report(coverage, sha="c" * 64, profile="semantic"):
     dt = {"coverage": coverage, "profile": profile}
     return {"status": "pass", "source_sha256": sha, "harness_sha256": "h" * 64,
-            "source_dependencies": {"a.c": "c" * 64}, "builds": {"-O0": {"difftest": dt}, "-O2": {"difftest": dt}}}
+            "source_dependencies": DEPS, "builds": {"-O0": {"difftest": dt}, "-O2": {"difftest": dt}}}
 
 
 def test_accept_blocker_refuses_unbound_passes_below_the_default(dirs):
@@ -362,3 +364,85 @@ def test_a_lowered_lift_bar_can_be_rederived(dirs, monkeypatch):
     assert got["status"] == "eligible" and got["policy"]["harness_sha256"] == "g" * 64
     report["difftest"]["coverage"] = 0.7
     assert cp.lift_policy(VA)["status"] == "refused"
+
+
+def test_input_changes_after_acceptance_belong_to_revalidation(dirs):
+    """The input lane may add fixtures to an accepted structural lift; the accepted evidence stays
+    valid, and the next acceptance or refresh refuses until the policy is re-derived."""
+    hint({"min_coverage": 0.31})
+    record(lifted=lifted_tier())
+    policy(lifted=lifted_entry(inputs_sha256="before-new-fixtures"))
+    assert cp.check() == []
+    assert "gate inputs" in cp.accept_blocker(VA, "lifted", lifted_report(0.31))
+
+
+def test_accept_blocker_tolerates_a_report_without_identities(dirs):
+    report = {"status": "pass", "builds": {"-O0": {"difftest": {"coverage": 0.45, "profile": "semantic"}}}}
+    assert "reviewed" in cp.accept_blocker(VA, "c", report)
+
+
+def test_packet_and_bind_review_a_retained_farm_candidate(dirs, monkeypatch):
+    """A candidate parked input-bound lives in RUN/src, not at the canonical path."""
+    from cmre import cli, lift, recover
+    seen = []
+    monkeypatch.setattr(lift, "discover", lambda va: fake_lifted(insn(0x10)))
+    monkeypatch.setattr(recover, "test_c", lambda va, source=None: seen.append(source) or
+                        {"status": "fail", "problems": ["stop here"], "builds": {}})
+    candidate = dirs / "run" / "src" / f"{FN}.n7.c"
+    assert cp.packet(VA, source=candidate)["status"] == "refused" and seen == [candidate]
+    calls = []
+    monkeypatch.setattr(cp, "packet", lambda va, source=None: calls.append(("packet", source)) or {"status": "packet"})
+    monkeypatch.setattr(cp, "bind", lambda va, review, reviewer, translators, source=None:
+                        calls.append(("bind", source)) or {"status": "written"})
+    assert cli.main(["coverage-policy", "packet", FN, "--source", str(candidate)]) == 0
+    assert cli.main(["coverage-policy", "bind", FN, "--review", "r.json", "--reviewer", "x",
+                     "--source", str(candidate)]) == 0
+    assert calls == [("packet", candidate), ("bind", candidate)]
+
+
+def test_a_review_of_a_retained_candidate_binds_its_canonical_copy(dirs):
+    """Real dependencies (gcc -E) name the source by path; the same bytes reviewed in RUN/src
+    and accepted from recovery/c must still match (source_sha256 binds the content)."""
+    import shutil
+    from cmre import recover
+    (dirs / "recovery/include").mkdir(parents=True)
+    shutil.copy(REAL_ROOT / "recovery/include/cmre.h", dirs / "recovery/include/cmre.h")
+    text = '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { return a; }\n'
+    reviewed = dirs / "CM0102/Analysis/cmre/farm/RUN/src" / f"{FN}.n7.c"
+    canonical = dirs / "recovery/c" / f"{FN}.c"
+    for path in (reviewed, canonical):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    # reports and ledger records carry the flat files dict (recover.test_c: dependencies["files"])
+    at_review, at_accept = recover.c_dependencies(reviewed)["files"], recover.c_dependencies(canonical)["files"]
+    assert at_review != at_accept                       # the raw records differ by path
+    entry = {**c_entry(), "source_dependencies": at_review}
+    problems = cp._binding_problems(VA, "c", entry, source_sha256="c" * 64, harness_sha256="h" * 64,
+                                    coverage=0.45, dependencies=at_accept, profiles={"semantic"})
+    assert problems == []
+    (dirs / "recovery/include/cmre.h").write_text("/* changed */\n", encoding="utf-8")
+    changed = recover.c_dependencies(canonical)["files"]
+    problems = cp._binding_problems(VA, "c", entry, source_sha256="c" * 64, harness_sha256="h" * 64,
+                                    coverage=0.45, dependencies=changed, profiles={"semantic"})
+    assert any("dependencies changed" in p for p in problems)
+
+
+def test_revalidation_reports_a_stale_policy_instead_of_a_pass(dirs, monkeypatch):
+    """A release-clearance receipt must not count an unbound pass below the default as a pass."""
+    from cmre import recover, validation
+    record(lifted=lifted_tier())
+    monkeypatch.setattr(recover, "test_lifted", lambda va, fresh=False: lifted_report(0.31))
+    policy(lifted=lifted_entry())
+    assert validation.execute_item(VA, "lifted", False) == (True, "pass")
+    policy(lifted=lifted_entry(harness_sha256="x" * 64))
+    assert validation.execute_item(VA, "lifted", False) == (False, "policy-stale")
+
+
+def test_cli_revalidation_reports_a_stale_policy(dirs, monkeypatch):
+    from cmre import cli, recover
+    record(lifted=lifted_tier())
+    monkeypatch.setattr(recover, "test_lifted", lambda va, *a, **k: {**lifted_report(0.31), "va": f"{VA:#010x}"})
+    monkeypatch.setattr(recover, "harness_digest", lambda: "h" * 64)
+    policy(lifted=lifted_entry(harness_sha256="x" * 64))
+    va, status = cli._revalidate_one(VA)
+    assert "policy-stale" in status

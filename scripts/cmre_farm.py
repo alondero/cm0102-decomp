@@ -2255,6 +2255,19 @@ class Farm:
             # A gate pass is exactly what "must not be accepted" says is not enough: triage it.
             job['_safeguard_blocker'] = True
             return 'BLOCKER: ' + '; '.join(declared) + '; the gate passes'
+        unbound = None
+        if report.get('status') == 'pass' and job['kind'] == 'translate':
+            # ADR 0018: a structural lift lowers the bar for both tiers, so this C passes below 0.6.
+            # Acceptance needs a reviewed policy and no translation raises coverage: keep the
+            # candidate for the input lane or an uncovered-block review, as for input-bound fails.
+            from cmre import coverage_policy
+            unbound = coverage_policy.accept_blocker(int(fn[3:], 16), 'c', report)
+        if unbound:
+            tested = {'c': _read(source), 'hint': self._inputs(fn)['hint']}
+            if tested['c'] != text_bytes or _identity(tested) != self._transaction(job)['identity']:
+                return 'candidate inputs changed during verification'
+            job['_input_bound'] = coverage_policy.pass_coverage('c', report)
+            return 'input-bound: ' + unbound
         if report.get('status') != 'pass':
             coverage = input_bound(report)
             if coverage is not None and job['kind'] == 'translate':
@@ -3062,6 +3075,12 @@ LANES = {
     'lift': ('input lane + lift lane (automatic; farm runs scripts/cmre_input_lane.py and cmre_lift_lane.py)',
              'low-coverage: the input lane authors inputs (py -3.13 scripts/cmre_input_lane.py status RUN); '
              'captures (CAPTURE.md) add game-observed ones'),
+    'review-needed': ('coordinator + a reviewer who wrote none of the C (ADR 0018)',
+                      'coverage-policy packet fn_X --source RUN/src/<file>; bind --source; copy to recovery/c; '
+                      'cmre accept fn_X --c'),
+    'below-review-floor': ('none yet: inputs for an accepted lift (the input lane skips those)',
+                           'C passes only under a structural lift bar below 0.4; inputs reaching 0.4 make it '
+                           'reviewable, 0.6 acceptable'),
     'input-needed': ('input lane (farm re-gates by itself when hints change)',
                      'py -3.13 scripts/cmre_farm.py inputs RUN; add evidenced hints'),
     'budget-bound': ('Adam: shared budget hints for accepted lifts',
@@ -3090,6 +3109,11 @@ _FIRST = re.compile(r'first: (\{.*?\})(?: \||$)')
 
 def parked_lane(fn, detail, state):
     detail = detail or ''
+    if detail.startswith('input-bound') and '(ADR 0018)' in detail:
+        # Gate-clean below 0.6 under a structural lift's bar: reviewable only from the C floor up.
+        from cmre import coverage_policy
+        coverage = (state.get('input_needed', {}).get(fn) or {}).get('coverage')
+        return 'review-needed' if coverage is not None and coverage >= coverage_policy.C_FLOOR else 'below-review-floor'
     if fn in state.get('input_needed', {}) or detail.startswith('input-bound'):
         return 'input-needed'
     if detail.startswith('BLOCKER') or detail.startswith('acceptance blocked'):

@@ -573,6 +573,8 @@ def _revalidate_one(va: int, refresh: bool = False) -> tuple[int, str]:
         return va, f"FAIL {r['status']}"
     if r["source_sha256"] != record["lifted"]["source_sha256"]:
         return va, "DRIFT lifter output differs from the accepted source"
+    if not refresh and coverage_policy.accept_blocker(va, "lifted", r):
+        return va, "FAIL policy-stale (ADR 0018: re-derive with coverage-policy lift)"
     if refresh and record.get("c"):
         # The lifted source was checked above. Preserve that baseline and
         # refresh the active C tier only after its own deterministic gate;
@@ -706,11 +708,12 @@ def cmd_coverage_policy(a) -> int:
     if a.action == "lift":
         result = cp.lift_policy(va, write=a.write)
     elif a.action == "packet":
-        result = cp.packet(va)
+        result = cp.packet(va, source=Path(a.source) if a.source else None)
     elif a.action == "remove":
         result = cp.remove(va, a.tier)
     else:
-        result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator)
+        result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator,
+                         source=Path(a.source) if a.source else None)
     print(json.dumps(result, indent=1))
     return 0 if result["status"] in ("eligible", "written", "packet") else 1
 
@@ -898,11 +901,13 @@ def main(argv=None) -> int:
     cp_.add_argument("--write", action="store_true")
     cp_ = cps.add_parser("packet", help="uncovered-block review packet for the current C candidate")
     cp_.add_argument("va")
+    cp_.add_argument("--source", help="review this candidate (e.g. RUN/src/fn_X.nN.c) instead of recovery/c")
     cp_ = cps.add_parser("bind", help="bind an independent review verdict and lower the C bar")
     cp_.add_argument("va")
     cp_.add_argument("--review", required=True)
     cp_.add_argument("--reviewer", required=True)
     cp_.add_argument("--translator", action="append", default=[])
+    cp_.add_argument("--source", help="the candidate the packet was built for")
     cp_ = cps.add_parser("remove", help="drop a policy entry no accepted tier depends on")
     cp_.add_argument("va")
     cp_.add_argument("--tier", choices=("lifted", "c"), required=True)

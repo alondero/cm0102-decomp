@@ -7222,3 +7222,52 @@ def test_input_supply_report_without_lane_rows_does_not_import_the_harness(root,
     monkeypatch.setattr(builtins, '__import__', guarded_import)
     assert farm.main(['input-supply', str(run)]) == 0
     assert '0 functions, 0 B' in capsys.readouterr().out
+
+
+def lowered_bar_pass_report(coverage=0.45):
+    diff = {'cases': 600, 'inconclusive': 0, 'mismatches': [], 'coverage': coverage, 'code_as_data_cases': 0,
+            'profile': 'semantic'}
+    return {'status': 'pass', 'problems': [], 'source_sha256': 'c' * 64, 'harness_sha256': 'h' * 64,
+            'source_dependencies': {}, 'builds': {'-O0': {'status': 'pass', 'difftest': dict(diff)},
+                                                  '-O2': {'status': 'pass', 'difftest': dict(diff)}}}
+
+
+def test_a_pass_below_the_default_bar_without_a_review_parks_for_inputs(root, monkeypatch):
+    """ADR 0018: a structural lift lowers the bar for C too, so the worker gate passes at 0.45.
+    Acceptance would refuse it (coverage-policy-needed) and no translation can raise coverage,
+    so the candidate is kept for the input lane or an uncovered-block review, with no retry."""
+    from cmre import coverage_policy
+    monkeypatch.setattr(coverage_policy, 'POLICY_DIR', root / 'recovery/coverage-policy')
+    f, cmre, launcher = make(root, [item('fn_00401000')], writes('u32 cm_fn_00401000(u32 a) { return a; }\n'),
+                             workers=1)
+    cmre.test = lambda fn, source=None: lowered_bar_pass_report()
+    drain(f)
+    assert [j['model'] for j, _, _ in launcher.started] == ['m/cheap'] and cmre.accepted == []
+    assert f.state['parked']['fn_00401000']['detail'].startswith('input-bound')
+    assert f.state['input_needed']['fn_00401000']['coverage'] == 0.45
+
+
+def test_a_lowered_bar_park_is_owned_by_the_review_lane(root, monkeypatch):
+    """The input lane skips accepted lifts, so these candidates are review work, counted apart."""
+    from cmre import coverage_policy
+    monkeypatch.setattr(coverage_policy, 'POLICY_DIR', root / 'recovery/coverage-policy')
+    f, cmre, launcher = make(root, [item('fn_00401000')], writes('u32 cm_fn_00401000(u32 a) { return a; }\n'),
+                             workers=1)
+    cmre.test = lambda fn, source=None: lowered_bar_pass_report()
+    drain(f)
+    detail = f.state['parked']['fn_00401000']['detail']
+    assert farm.parked_lane('fn_00401000', detail, f.state) == 'review-needed'
+    assert 'review-needed' in farm.LANES
+    assert farm.parked_lane('fn_00401000', 'input-bound: fail | coverage 0.3', f.state) == 'input-needed'
+
+
+def test_a_lowered_bar_park_below_the_review_floor_has_no_review_route(root, monkeypatch):
+    from cmre import coverage_policy
+    monkeypatch.setattr(coverage_policy, 'POLICY_DIR', root / 'recovery/coverage-policy')
+    f, cmre, launcher = make(root, [item('fn_00401000')], writes('u32 cm_fn_00401000(u32 a) { return a; }\n'),
+                             workers=1)
+    cmre.test = lambda fn, source=None: lowered_bar_pass_report(0.31)
+    drain(f)
+    detail = f.state['parked']['fn_00401000']['detail']
+    assert farm.parked_lane('fn_00401000', detail, f.state) == 'below-review-floor'
+    assert 'below-review-floor' in farm.LANES

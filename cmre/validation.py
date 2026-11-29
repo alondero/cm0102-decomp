@@ -589,6 +589,8 @@ def execute_item(va: int, tier: str, refresh: bool) -> tuple[bool, str]:
         return False, report['status']
     if report['source_sha256'] != record[tier]['source_sha256']:
         return False, 'source-drift'
+    if coverage_policy.accept_blocker(va, tier, report):
+        return False, 'policy-stale'   # ADR 0018: a pass below the default bar needs a bound policy
     return True, 'pass'
 
 
