@@ -5627,8 +5627,10 @@ def start(run_dir, run_args):
             try:
                 pid, how = _wmi_launch(wmi_command, ROOT), 'WMI'
             except (OSError, subprocess.TimeoutExpired) as exc:
-                # A timed-out WMI call may still have created a supervisor; the run's supervisor
-                # lock lets only one of the two own the farm.
+                # A timed-out WMI call may still have created a supervisor. Two supervisors can
+                # then coexist, but the run lock admits one farm process; the other's relaunches
+                # fail until it reaches its restart limit. The env file can hold provider keys.
+                env_file.unlink(missing_ok=True)
                 reason = 'WMI timed out' if isinstance(exc, subprocess.TimeoutExpired) else str(exc)
                 pid = breakaway()
                 how = (f'job breakaway after {reason}; it may still be in this job and die with the '

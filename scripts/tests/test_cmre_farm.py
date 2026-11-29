@@ -4073,6 +4073,7 @@ def test_start_inside_a_job_warns_when_wmi_fails_and_breakaway_is_the_fallback(r
     assert seen['kw']['creationflags'] & farm.subprocess.CREATE_BREAKAWAY_FROM_JOB
     out = capsys.readouterr().out
     assert '4242' in out and 'RPC unavailable' in out and 'session' in out
+    assert not (root / 'run' / 'supervisor.env.json').exists()   # it can hold provider keys
 
 
 @pytest.mark.skipif(os.name != 'nt', reason='job objects are a Windows mechanism')
