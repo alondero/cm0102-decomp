@@ -14,11 +14,15 @@ hints, the ledger or the C directory; the input lane applies passing proposals.
 Spec (JSON object; unknown keys are refused):
 
     {"notes": "why these inputs, citing listing VAs",
+     "arena_size": "0x80000",
      "base": {<fixture fields shared by every fixture>},
      "fixtures": [{"name": "...", "regs": {"ecx": "A+0x1000"}, "stack": ["A+0x1000", 1],
                    "template": 0, "zero": [["0x1000", "0x200"]], "dwords": {"0x1004": 5},
                    "bytes": {"0x1010": "01 02 ff"}, "ascii": {"0x1020": "Row"},
                    "globals": {"0x00ae23b4": "A+0x4000"}, "import_seed": 0,
+                   "file_inputs": [{"path_hex": "444154415c412e42494e", "handle": 16660,
+                                    "size": 8, "segments": [{"offset": 0, "data": "aabb"}]}],
+                   "heap_inputs": {"handle": 1310720, "base": "0x60000", "limit": "0x70000"},
                    "vary": [{"field": "stack.1", "values": [0, 1, 2]},
                             {"field": "dwords.0x1004", "range": [0, 8]}]}]}
 
@@ -26,7 +30,12 @@ Values are integers or strings: "0x10", "16", "A" / "A+0x1000" (arena address).
 Arena offsets are relative to the arena base. Unset registers are 0, EFLAGS 0x202,
 the stack is padded with zeros to the function's arg_count, and `vary` expands the
 cartesian product of its fields (fields: regs.NAME, stack.N, dwords.OFF,
-globals.VA, import_seed).
+globals.VA, import_seed). `file_inputs` uses the ADR 0016 controlled-read schema
+directly; expansion validates it and canonicalizes hex and segment order. `vary`
+cannot rewrite file inputs. `heap_inputs` uses the controlled allocation-result
+schema directly; base and limit are arena offsets. A top-level `arena_size` chooses
+the probe arena capacity and, when the current hints do not already declare it,
+is carried into the private gate proposal.
 """
 from __future__ import annotations
 
@@ -42,16 +51,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-TOOL_VERSION = 'input-probe/3'
+TOOL_VERSION = 'input-probe/5'
 PROVENANCE_KIND = 'authored-structured-entry-inputs'
 MAX_EXPANDED = 600      # fixtures one spec may expand to; each expansion runs once on the original side
 MAX_SELECTED = 192      # fixtures one gate adds. The gate runs every hinted fixture once before its
                         # random cases (input-sweep harness), so each pick is one more case in every
                         # later lifted and C gate of the function: the cap bounds gate time.
                         # At 48 (input-probe/1) specs reaching 0.91-0.96 kept 0.53-0.55 (27 Nov).
-SPEC_KEYS = {'notes', 'base', 'fixtures'}
+SPEC_KEYS = {'notes', 'base', 'fixtures', 'arena_size'}
 FIXTURE_KEYS = {'name', 'regs', 'stack', 'template', 'zero', 'dwords', 'bytes', 'ascii',
-                'globals', 'import_seed', 'fpcw', 'vary'}
+                'globals', 'import_seed', 'fpcw', 'file_inputs', 'heap_inputs', 'vary'}
 DEFAULT_EFLAGS = 0x202
 
 
@@ -78,6 +87,22 @@ def value(raw, arena=None):
     if not 0 <= number <= 0xFFFFFFFF:
         raise ValueError(f'value out of dword range: {raw!r}')
     return number
+
+
+def declared_arena_size(spec):
+    """The spec's optional arena capacity, validated against the harness bounds."""
+    if not isinstance(spec, dict) or 'arena_size' not in spec:
+        return None
+    raw = spec['arena_size']
+    try:
+        size = value(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f'invalid arena_size: {raw!r}') from exc
+    from cmre import emu
+    try:
+        return emu.arena_capacity(size)
+    except ValueError as exc:
+        raise ValueError(f'invalid arena_size: {raw!r}') from exc
 
 
 def _offset(raw, size):
@@ -199,6 +224,12 @@ def _encode(compact, arg_count, templates, regs_names, arena):
                'import_seed': value(compact.get('import_seed', 0))}
     if 'fpcw' in compact:
         fixture['fpcw'] = value(compact['fpcw'])
+    if 'file_inputs' in compact:
+        from cmre import imports
+        fixture['file_inputs'] = imports.validate_file_inputs(compact['file_inputs'])
+    if 'heap_inputs' in compact:
+        from cmre import imports
+        fixture['heap_inputs'] = imports.validate_heap_inputs(compact['heap_inputs'], size)
     return fixture
 
 
@@ -262,7 +293,7 @@ def select(rows, baseline, limit=MAX_SELECTED):
     return sorted(picked)
 
 
-def merge_hints(current, fixtures, provenance):
+def merge_hints(current, fixtures, provenance, arena_size=None):
     """Current hints plus appended fixtures; every existing field and fixture is kept."""
     proposal = copy.deepcopy(current)
     proposal.pop('auto', None)  # a claimed hint: automatic inference no longer rewrites it
@@ -270,13 +301,22 @@ def merge_hints(current, fixtures, provenance):
     for fixture in fixtures:
         if fixture not in existing:
             existing.append(fixture)
+    if arena_size is not None:
+        if proposal.get('arena_size', arena_size) != arena_size:
+            raise ValueError('spec arena_size differs from the current hints')
+        proposal['arena_size'] = arena_size
     proposal.setdefault('fixture_provenance', {})[provenance['id']] = {
         k: v for k, v in provenance.items() if k != 'id'}
     return proposal
 
 
 def append_only(current, proposal):
-    """True when the proposal keeps every current field, fixture and capture unchanged."""
+    """True when the proposal keeps current inputs unchanged.
+
+    `arena_size` is the one new input-capacity field the probe may add when the
+    current hints did not declare it. Every other existing or new field remains
+    append-only in the strict sense.
+    """
     current = {k: v for k, v in current.items() if k != 'auto'}
     for key, item in current.items():
         if key == 'fixtures':
@@ -287,7 +327,7 @@ def append_only(current, proposal):
                 return False
         elif proposal.get(key) != item:
             return False
-    extra = set(proposal) - set(current) - {'fixtures', 'fixture_provenance'}
+    extra = set(proposal) - set(current) - {'fixtures', 'fixture_provenance', 'arena_size'}
     return not extra
 
 
@@ -298,17 +338,28 @@ def _templates(size):
     return [t + bytes(size - len(t)) for t in difftest.arena_templates()]
 
 
-def _context(va):
-    from cmre import capture_expand, difftest
+def _context(va, arena_size=None):
+    from dataclasses import replace
+    from cmre import capture_expand, difftest, emu, image
     starts, region = capture_expand._function(va)
     opts, machine = capture_expand._machine(va, region)
+    if arena_size is not None:
+        arena_size = emu.arena_capacity(arena_size)
+        current = opts.hints.get('arena_size')
+        if current is not None and current != arena_size:
+            raise ValueError('spec arena_size differs from the current hints')
+        if machine.arena_size != arena_size:
+            hints = dict(opts.hints)
+            hints['arena_size'] = arena_size
+            opts = replace(opts, hints=hints)
+            machine = emu.Machine(image.primary(), watch=region, arena_size=arena_size)
     templates = _templates(machine.arena_size)
     return starts, opts, machine, templates
 
 
 def _run_rows(va, spec, context=None):
     from cmre import difftest
-    starts, opts, machine, templates = context or _context(va)
+    starts, opts, machine, templates = context or _context(va, declared_arena_size(spec))
     rows = []   # (name, None, covered, outcome, detail): fixtures are regenerated for the picks only
     for name, fixture in iter_expand(spec, opts.arg_count, templates):
         case = difftest._fixture_case(fixture, templates, opts.arg_count)
@@ -353,25 +404,35 @@ def current_hints(va):
     return (json.loads(raw) if raw is not None else {}), raw
 
 
+def input_provenance(spec_bytes, model=None):
+    """Provenance for fixtures expanded by this exact tool and spec byte string."""
+    from cmre import env
+    digest = hashlib.sha256(spec_bytes).hexdigest()
+    return {'id': f'input-lane-{digest[:12]}',
+            'kind': PROVENANCE_KIND, 'tool': TOOL_VERSION, 'target_sha256': env.TARGET_SHA256,
+            'spec_sha256': digest,
+            **({'model': model} if model else {})}
+
+
 def gate_spec(va, spec, spec_bytes, proposal_path, model=None):
     """Write the appended proposal next to the spec and run the unchanged lifted gate on it."""
-    from cmre import difftest, env, recover
+    from cmre import difftest, recover
     current, raw = current_hints(va)
-    context = _context(va)
+    arena_size = declared_arena_size(spec)
+    context = _context(va, arena_size)
     starts, opts, machine, templates, rows = _run_rows(va, spec, context)
     baseline = baseline_coverage(va, opts, machine, starts)
     picked = select([(n, f, c, o) for n, f, c, o, _ in rows], baseline)
-    provenance = {'id': f'input-lane-{hashlib.sha256(spec_bytes).hexdigest()[:12]}',
-                  'kind': PROVENANCE_KIND, 'tool': TOOL_VERSION, 'target_sha256': env.TARGET_SHA256,
-                  'spec_sha256': hashlib.sha256(spec_bytes).hexdigest(),
-                  **({'model': model} if model else {})}
-    proposal = merge_hints(current, picked_fixtures(spec, picked, opts.arg_count, templates), provenance)
+    provenance = input_provenance(spec_bytes, model)
+    proposal = merge_hints(current, picked_fixtures(spec, picked, opts.arg_count, templates), provenance,
+                           arena_size=arena_size)
     difftest.validate_hints(proposal)
     if not append_only(current, proposal):
         raise ValueError('proposal would change existing hints; only appended fixtures are allowed')
     encoded = (json.dumps(proposal, indent=1) + '\n').encode('utf-8')
     Path(proposal_path).write_bytes(encoded)
     result = {'fn': f'fn_{va:08x}', 'tool': TOOL_VERSION, 'expanded': len(rows), 'selected': len(picked),
+              **({'arena_size': arena_size} if arena_size is not None else {}),
               'baseline_coverage': round(len(baseline) / len(starts), 4) if starts else 0.0,
               'proposal': str(proposal_path), 'proposal_sha256': hashlib.sha256(encoded).hexdigest(),
               'prior_sha256': hashlib.sha256(raw).hexdigest() if raw is not None else None}

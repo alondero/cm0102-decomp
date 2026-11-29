@@ -70,6 +70,21 @@ _KIND_BY_NAME = {
 _PROVIDER_PROBE: Any = None
 
 
+def native_diagnostic_fixture(fixture: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Provider/native diagnostic probes have not adopted controlled inputs.
+
+    The seed may carry controlled bytes/allocation bounds as canonical input
+    context. This read-only probe keeps its pre-release seeded-import execution
+    boundary, just as composition does, rather than borrowing unrelated provenance.
+    """
+    if fixture.get("file_inputs") is None and fixture.get("heap_inputs") is None:
+        return fixture
+    stripped = dict(fixture)
+    stripped.pop("file_inputs", None)
+    stripped.pop("heap_inputs", None)
+    return stripped
+
+
 class BrokerError(RuntimeError):
     """Raised for every refusal or validation failure of the broker."""
 
@@ -1180,6 +1195,7 @@ class LocalBackend:
         diagnostics = self._harness("scripts.cmre_paired_diagnostics")
         img = image.primary()
 
+        fixture = native_diagnostic_fixture(fixture)
         stack = list(fixture.get("stack") or [])
         # Match the existing core's canonical C-input arena capacity. The
         # provider cannot choose this through a patch or change the VM policy.

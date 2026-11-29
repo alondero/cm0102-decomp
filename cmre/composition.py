@@ -427,7 +427,7 @@ def _run(va, lifted, built, symbols, opts):
     digest = hashlib.sha256()
     compare_fp = bool(getattr(built.image, 'x87_bindings', ()))
     for index in range(opts.cases):
-        case = difftest.make_case(rng, opts, sorted(inputs), templates)
+        case = difftest.without_controlled_files(difftest.make_case(rng, opts, sorted(inputs), templates))
         own = (difftest._discovery(original, opts, index, (va, lifted[va].region_end))
                if opts.discovery else None)
         a = original.run(va, case, opts.budget)

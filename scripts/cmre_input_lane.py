@@ -239,7 +239,8 @@ def prompt(root, job):
         '- A gate `fail` (mismatch) is a finding about the lift, not an input problem: stop and report it; '
         'never reshape inputs to avoid a mismatch.',
         '- Never invent behaviour. Import results stay seeded scaffolding (vary `import_seed` if a branch '
-        'depends on one).',
+        'depends on one), except that an evidenced fixed-name packed input may use ADR 0016 sparse '
+        '`file_inputs` bytes inline in the fixture. Never use host files or import transcripts.',
         '',
         'End with exactly one final line:',
         'FARM-RESULT: pass | FARM-RESULT: low-coverage <coverage> | FARM-RESULT: mismatch <case> | '

@@ -225,8 +225,11 @@ the listing sets up are compared there. Coverage must reach 0.6; low coverage is
 Fixture `arena_template` selects a deterministic random arena, including template
 0. Explicitly set the pointers and record slots needed for the intended path.
 Every fixture requires `regs`, `stack`, `arena_template`, `arena_writes`, `globals`
-(use `{}` when empty), and `import_seed`. Argument kinds are `any`, `ptr`, `small`
-or `struct`; a rejected fixture or kind still counts as a failed invocation.
+(use `{}` when empty), and `import_seed`. Evidenced fixed-name packed inputs may
+use optional sparse inline `file_inputs` under [ADR 0016](../adr/0016-controlled-file-inputs.md);
+they remain fixture input bytes, never host-file access or proof of filesystem behavior.
+Argument kinds are `any`, `ptr`, `small` or `struct`; a rejected fixture or kind still
+counts as a failed invocation.
 Before testing a new complete hint JSON, run
 `py -3.13 scripts/cmre_hint_check.py PATH` for a read-only schema preflight.
 It reuses the gate's validator without building or executing game code; it does

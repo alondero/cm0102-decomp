@@ -908,9 +908,11 @@ New lifts reach the C translators on the next frontier rescan.
   relaunch (for example after `set --add-hours`). A hand-written
   `input-lane/STOP` pauses the lane until you delete it.
 - Poor targets: functions whose uncovered code lies behind an import result,
-  such as file open or allocation failure. The lane adds no import transcripts,
-  so when the last two no-progress attempts are `no-new-reach` the input plateau
-  carries an `import-transcript` obligation and dispatch stops.
+  such as file open or allocation failure. The lane adds no import transcripts;
+  after ADR 0016 it may carry evidenced sparse `file_inputs` bytes inline for a
+  fixed input path, but it still invents no failure or filesystem behavior. When
+  the last two no-progress attempts are `no-new-reach` the input plateau carries
+  an `import-transcript` obligation and dispatch stops.
 - Watch it with `cmre_farm.py status RUN` (`inputs: running N, accepted K fn /
   B`), `scripts/cmre_input_lane.py status RUN`, and `plan RUN --top 20` for the
   next candidates. Events, specs, proposals and worker logs are local evidence
