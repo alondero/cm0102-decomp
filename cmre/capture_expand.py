@@ -459,19 +459,29 @@ LEASE_POLL_SECONDS = 5
 LEASE_WAIT_SECONDS = 2 * 3600
 
 
-def _write_hints(path, hints: dict) -> None:
+def _accepted(va: int) -> bool:
+    """An accepted cmre record (one ledger file) or a frozen legacy record."""
+    from . import ledger
+    return ((env.LEDGER_DIR / f"fn_{va:08x}.json").exists()
+            or any(entry.va == va for entry in ledger.legacy_entries()))
+
+
+def _write_hints(path, hints: dict, *, unless=None) -> bool:
     """Hints are declared test inputs: write them only under the writer lease, waiting
-    for a session check or accept to finish, so their evidence stays conclusive."""
+    for a session check or accept to finish, so their evidence stays conclusive.
+    `unless` is checked under the lease; when true nothing is written (returns False)."""
     from . import coordination
     import time
     deadline = time.monotonic() + LEASE_WAIT_SECONDS
     while True:
         try:
             with coordination.writer():
+                if unless is not None and unless():
+                    return False
                 temporary = path.with_suffix(".tmp")
                 temporary.write_text(json.dumps(hints, indent=1) + "\n", encoding="utf-8")
                 temporary.replace(path)
-            return
+            return True
         except coordination.BusyError:
             if time.monotonic() >= deadline:
                 raise
@@ -479,8 +489,15 @@ def _write_hints(path, hints: dict) -> None:
 
 
 def apply(va: int, *, test: bool = True) -> dict:
-    """List the selected captures in the function's hints, then run the unchanged lifted gate."""
+    """List the selected captures in the function's hints, then run the unchanged lifted gate.
+
+    An accepted function keeps the hints its acceptance was tested with: a new
+    selection would replace that corpus (CAPTURE.md: accepted lifts take only
+    append-only C additions through the hint applier).
+    """
     from . import difftest, recover
+    if _accepted(va):
+        return {"va": f"{va:#010x}", "status": "accepted"}
     path = env.HINTS_DIR / f"fn_{va:08x}.json"
     hints = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     names = select(va)
@@ -489,7 +506,8 @@ def apply(va: int, *, test: bool = True) -> dict:
     hints.pop("auto", None)  # a claimed hint: automatic inference no longer rewrites it
     hints["captures"] = names
     difftest.validate_hints(hints)
-    _write_hints(path, hints)
+    if not _write_hints(path, hints, unless=lambda: _accepted(va)):
+        return {"va": f"{va:#010x}", "status": "accepted"}  # accepted while apply waited for the lease
     out = {"va": f"{va:#010x}", "captures": len(names)}
     if test:
         report = recover.test_lifted(va)

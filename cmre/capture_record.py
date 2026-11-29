@@ -8,6 +8,7 @@ keeps exactly the pages the call touched.
 from __future__ import annotations
 
 import ctypes
+import dataclasses
 import json
 import struct
 import time
@@ -111,6 +112,31 @@ def _kernel32():
     return k
 
 
+UC_ERR_READ_UNMAPPED = 6  # unicorn.UC_ERR_READ_UNMAPPED; unicorn is imported lazily
+SETTLE_LIMIT = 64
+
+
+def settle(machine, va: int, case, budget: int, *, before_run=None):
+    """Run one paged call until it fetches no new page; return (result, fetched pages).
+
+    A read that straddles into a page the pager supplies mid-instruction ends the
+    run with an unmapped-read error although the pager mapped the page (Unicorn).
+    The replay check would then see a longer run. Supplying the pages fetched so far
+    as case pages lets the next run continue past that access.
+    """
+    pages, fetched = dict(case.pages or {}), {}
+    for _ in range(SETTLE_LIMIT):
+        if before_run is not None:
+            before_run()
+        result = machine.run(va, dataclasses.replace(case, pages=dict(pages)), budget)
+        new = {page: blob for page, blob in machine.paged.items() if page not in pages}
+        fetched.update(new)
+        if not (new and result.outcome == "error" and result.detail[0] == UC_ERR_READ_UNMAPPED):
+            return result, fetched
+        pages.update(new)
+    return result, fetched
+
+
 class Plateau:
     """Ends a round once no new target function has been reached for `seconds`.
     Holiday saturates (two seasons reached little new code), so game time past the
@@ -157,7 +183,8 @@ class Recorder:
         self.rearm_at: dict[int, float] = {}
         self.done: set[int] = set()
         self.threads: dict[int, int] = {}
-        self.stats = {"hits": 0, "kept": 0, "no-new-coverage": 0, "unstable": 0, "seconds_frozen": 0.0}
+        self.stats = {"hits": 0, "kept": 0, "no-new-coverage": 0, "unstable": 0, "settle_reruns": 0,
+                      "seconds_frozen": 0.0}
         self.process = self.k.OpenProcess(0x1F0FFF, False, pid)
         if not self.process:
             raise OSError(ctypes.get_last_error(), "cannot open the game process")
@@ -250,13 +277,19 @@ class Recorder:
                     live[lo + offset] = page
         seed = zlib.crc32(struct.pack("<II", va, self.hits[va]))
         arena = bytes(machine.arena_size)
-        self._blocks = set()
         case = emu.Case(regs, words, arena, {}, seed, fpcw, None, dict(live))
-        result = machine.run(va, case, opts.budget)
+        runs = []
+
+        def before_run():
+            self._blocks.clear()
+            runs.append(None)
+
+        result, fetched = settle(machine, va, case, opts.budget, before_run=before_run)
+        self.stats["settle_reruns"] += len(runs) - 1
         touched = {address & ~(PAGE - 1) for kind, address, size, _ in
                    (e for e in result.events if e[0] != "c")}
         touched |= {(e[1] + e[2] - 1) & ~(PAGE - 1) for e in result.events if e[0] != "c"}
-        pages = dict(machine.paged)
+        pages = dict(fetched)
         pages.update({page: blob for page, blob in live.items() if page in touched})
         end = va + self.inv.functions[va].body_bytes
         own = {b for address, size in self._blocks for b in range(address, address + size) if va <= b < end}
