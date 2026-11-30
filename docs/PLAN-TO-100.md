@@ -45,6 +45,7 @@ full 4,310,884.
 | --- | --- | --- |
 | G-LIFT | `recovered_body_bytes` ≥ 4,310,884 | 3,774,323 |
 | G-C | `source_body_bytes` ≥ 4,264,776 | 3,101,563 |
+| G-READABLE | `readable_c_body_bytes` ≥ 4,193,669 (G-C less legacy; mechanical C excluded, [ADR 0019](adr/0019-mechanical-c-reported-apart.md)) | 2,911,139 (2026-11-30) |
 | P-M2 (M2 runtime reference) | `tests/test_runtime_reference.py::test_m2_new_game_match_calendar_save_load_replay` passes | test not written |
 | G-M4 (M4 hybrid) | `integrated_functions` ≥ 1, after P-M2 | 0 |
 | M5 subsystems | one package per subsystem slice, each an `accepted` list plus a `compose-test` pytest node, added when the slice is selected ([CAMPAIGN.md](agent/CAMPAIGN.md)) | none selected |

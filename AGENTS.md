@@ -40,8 +40,9 @@ transcripts; routine recovery uses `cmre show`, `explain`, and `next`.
 
 For project continuations, maximize accepted C bytes through the farm; composition
 and runtime checkpoints follow [docs/agent/CAMPAIGN.md](docs/agent/CAMPAIGN.md).
-Report accepted C/legacy bytes, test-verified C bytes, lift-inclusive recovery,
-composed calls and live integration separately. Reuse unchanged evidence; add checks
+Report accepted C/legacy bytes, readable and mechanical C bytes
+([ADR 0019](docs/adr/0019-mechanical-c-reported-apart.md)), test-verified C bytes,
+lift-inclusive recovery, composed calls and live integration separately. Reuse unchanged evidence; add checks
 for a named gap.
 
 ## Decision rights

@@ -26,6 +26,8 @@ def test_source_coverage_uses_inventory_bytes_and_unique_accepted_entries(monkey
     assert summary["source_functions"] == 3
     assert summary["source_unmapped_functions"] == 1
     assert summary["lifted_functions"] == 2  # C-tier remains a subset of lifted records.
+    # ADR 0019: the unreadable "c" source path is never counted as readable C.
+    assert summary["mechanical_c_body_bytes"] == 30 and summary["readable_c_body_bytes"] == 0
 
     (tmp_path / "docs").mkdir()
     monkeypatch.setattr(env, "ROOT", tmp_path)
@@ -33,6 +35,7 @@ def test_source_coverage_uses_inventory_bytes_and_unique_accepted_entries(monkey
     output = capsys.readouterr().out
     assert output.index("accepted C/legacy") < output.index("recovered")
     assert "50/100" in output
+    assert "mechanical C 1 fn / 30 B" in output
     document = (tmp_path / "docs/STATUS.md").read_text(encoding="utf-8")
     assert "| source body bytes | 50 |" in document
     assert "portable" in document
