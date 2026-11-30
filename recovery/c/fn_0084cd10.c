@@ -19,8 +19,9 @@ u32 CM_THISCALL cm_fn_0084cd10(u32 self, s8 index, volatile u32 path)
     /* One allocation, L = ESP immediately after the original sub esp,58. */
     u32 storage[0x58/4];
     u32 l=(u32)storage, stream, a, vt, slot, c, n, r;
+    a=D(self+0x28);
     D(l)=0;
-    if (!D(self+0x28)) return 0;
+    if (!a) return 0;
     stream=(u32)cm_fn_00945b00(path,(volatile s8 *)0x0098f928);
     if (!stream) return 0;
     cm_fn_00945bfe(l+0x2c,0x2c,1,stream);
