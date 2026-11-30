@@ -168,6 +168,16 @@ callees as explicit boundaries. C acceptance does not establish composed executi
      target stay cached even when their source register changes inside the loop.
    - Plain C. Inline assembly, naked functions and `CM_ORIGINAL_CALL` belong only
      to legacy `abi` records ([C-BOUNDARIES](C-BOUNDARIES.md)).
+   - Write structured C (typed locals, real control flow). A mechanical
+     transliteration (registers as variables, one stack scratch array, a label
+     per block) is a last resort. Use it only after a structured attempt has
+     failed and the function is too large to finish within the failure budget.
+     It is accepted but reported apart from readable C
+     ([ADR 0019](../adr/0019-mechanical-c-reported-apart.md)). Its header comment
+     carries `cmre-form: mechanical` and the number of failed structured
+     attempts. It stays plain C with no inline assembly, every rule on this page
+     still applies, and a later refactor rewrites it into structured C.
+     Reviewers reject an unmarked transliteration.
    - `fs:[off]` is `CM_FS(type, off)`. An SEH frame is one `volatile`
      `{ prev, handler, state }` struct, linked and unlinked in listing order
      ([ADR 0003](../adr/0003-fs-segment-access-in-plain-c.md)).

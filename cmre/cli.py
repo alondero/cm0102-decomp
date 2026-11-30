@@ -84,6 +84,9 @@ def cmd_status(a) -> int:
               f"C-tier bytes x gate coverage); reviewed-uncovered C {s['reviewed_c_functions']} fn / "
               f"{s['reviewed_c_body_bytes']} B; structural lifts {s['structural_lift_functions']} fn / "
               f"{s['structural_lift_body_bytes']} B (ADR 0018)")
+        print(f"  readable C {s['readable_c_functions']} fn / {s['readable_c_body_bytes']} B; "
+              f"mechanical C {s['mechanical_c_functions']} fn / {s['mechanical_c_body_bytes']} B "
+              "(machine-state transliteration: buildable, not readable; ADR 0019)")
         print(f"  compiler-generated (metadata-proven funclets and import thunks; outside the C queue) "
               f"{s['compiler_generated_functions']} functions, {s['compiler_generated_body_bytes']} bytes")
         if s['source_unmapped_functions']:

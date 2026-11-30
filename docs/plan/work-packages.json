@@ -13,6 +13,16 @@
    }
   },
   {
+   "id": "G-READABLE",
+   "title": "Readable (non-mechanical) C covers every non-generated, non-legacy inventory byte (ADR 0019)",
+   "group": "gate",
+   "owner": "coordinator",
+   "done": {
+    "status": "readable_c_body_bytes",
+    "at_least": 4193669
+   }
+  },
+  {
    "id": "G-LIFT",
    "title": "Lift-inclusive recovery covers every inventory byte (compiler-generated functions already count as recovered)",
    "group": "gate",

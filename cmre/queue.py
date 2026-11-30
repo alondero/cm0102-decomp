@@ -186,10 +186,13 @@ def coverage_summary() -> dict:
     generated = [va for va in inv.functions if compiler_generated(va)]
     body = lambda es: sum(inv.functions[e.va].body_bytes for e in es if e.va in inv.functions)
     percent = lambda size: round(100 * size / total, 3) if total else 0.0
-    from . import coverage_policy
-    policy = coverage_policy.summary(new, lambda e: inv.functions[e.va].body_bytes if e.va in inv.functions else 0)
+    from . import coverage_policy, source_form
+    size = lambda e: inv.functions[e.va].body_bytes if e.va in inv.functions else 0
+    policy = coverage_policy.summary(new, size)
+    form = source_form.summary(c_tier, size)
     return {
         **policy,
+        **form,
         "c_test_verified_percent": percent(policy["c_test_verified_body_bytes"]),
         "input_sha256": env.TARGET_SHA256,
         "inventory_functions": len(inv.functions),
