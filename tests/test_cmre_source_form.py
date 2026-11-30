@@ -87,3 +87,37 @@ def test_unreadable_accepted_source_fails_closed(tmp_path):
     got = source_form.summary(entries, lambda e: 50)
     # An accepted source that cannot be read is never counted as readable.
     assert got["readable_c_body_bytes"] == 0 and got["mechanical_c_body_bytes"] == 50
+
+
+def test_prefixed_and_upper_case_register_locals_are_mechanical():
+    prefixed = "void f(void) { u32 reg_eax, reg_ecx, reg_edx, reg_ebx; u32 *reg_ebp; }"
+    upper = "void f(void) { u32 r_EAX, r_ECX, EDX, EBX, ESI; }"
+    assert source_form.classify(prefixed) == source_form.MECHANICAL
+    assert source_form.classify(upper) == source_form.MECHANICAL
+
+
+def test_cpu_context_member_fields_stay_readable():
+    # An SEH filter reading CONTEXT fields is not register modelling.
+    text = "s32 f(CONTEXT *c) { return c->Eax + c->Ecx + c->Edx + c->Ebx + c->Esi + c->Edi; }"
+    assert source_form.classify(text) == source_form.READABLE
+
+
+def test_marker_counts_only_in_comments():
+    text = 'static const char *doc = "cmre-form: mechanical";\nvoid f(void) { (void)doc; }\n'
+    assert source_form.classify(text) == source_form.READABLE
+
+
+def test_summary_reuses_classification_of_an_unchanged_file(tmp_path, monkeypatch):
+    path = tmp_path / "a.c"
+    path.write_text(STRUCTURED, encoding="utf-8")
+    calls = []
+    real = source_form.classify
+    monkeypatch.setattr(source_form, "classify", lambda text: calls.append(1) or real(text))
+    source_form.cache_clear()
+    entries = [SimpleNamespace(va=1, record={"c": {"source": str(path)}})]
+    first = source_form.summary(entries, lambda e: 10)
+    second = source_form.summary(entries, lambda e: 10)
+    assert first == second and len(calls) == 1
+    path.write_text(TRANSLITERATED + "\n", encoding="utf-8")
+    third = source_form.summary(entries, lambda e: 10)
+    assert third["mechanical_c_functions"] == 1 and len(calls) == 2
