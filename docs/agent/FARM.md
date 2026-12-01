@@ -450,6 +450,12 @@ Coordinator procedure:
    `0x00940000-0x00953000`, the x87
    runtime helpers behind 7 of 10 production defects) is never dispatched.
    `--verify-threads` (default 8) runs gate re-tests beside the dispatcher.
+   `--operand-workers` (default 4, range 1-32) bounds the independent child
+   processes used for one job's x87/`__ftol` mutant batch. The aggregate slot
+   budget is per farm process, not machine-wide. It changes only scheduling,
+   not evidence shape or ordering, and can be changed live with
+   `set RUN --operand-workers N` or for every direct acceptance with
+   `CMRE_OPERAND_WORKERS`.
    Translation jobs read `RUN/bundle/fn_X.md`: the brief with the listing,
    draft, rules and `cmre.h`. Fix/audit/confirmation bundles are immutable per
    dispatch (`fn_X-N.md`); audit/confirmation verdicts are unique

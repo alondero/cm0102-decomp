@@ -62,9 +62,10 @@ def audit(fn, record, census):
     summary = env.RUNS / fn / f"c-{baseline['key']}" / 'ftol-audit' / str(time.time_ns()) / 'summary.json'
     blocker = operand_evidence.generate(
         summary, fn, None, raw, baseline, hints_sha,
-        gate=lambda candidate: recover.test_c(va, source=candidate, profile=baseline['profile']),
+        gate=operand_evidence.RecoverCGate(va, baseline['profile']),
         check_inputs=lambda: None if source.read_bytes() == raw else 'source changed during the audit',
-        report_event=lambda status: None)
+        report_event=lambda status: None,
+        workers=operand_evidence.operand_worker_count())
     return {**row, 'outcome': 'blocked' if blocker else 'killed', 'detail': (blocker or '')[:400],
             'evidence': env.rel(summary) if summary.exists() else None,
             'minutes': round((time.monotonic() - started) / 60, 1)}
@@ -75,7 +76,8 @@ def main(argv=None):
     parser.add_argument('fns', nargs='*', help='limit to these fn_XXXXXXXX (default: every candidate)')
     parser.add_argument('--out', type=Path, required=True, help='directory for results.jsonl')
     parser.add_argument('--census', action='store_true', help='structure only: no gate runs')
-    parser.add_argument('--jobs', type=int, default=1, help='routines audited at once')
+    parser.add_argument('--jobs', type=int, default=1,
+                        help='routines audited at once; each process may use CMRE_OPERAND_WORKERS mutant gates')
     a = parser.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     results = a.out / 'results.jsonl'

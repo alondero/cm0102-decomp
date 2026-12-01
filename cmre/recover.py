@@ -33,7 +33,7 @@ C_OPT_LEVELS = ("-O0", "-O2")
 # change what a run proves, so they do not change the recorded harness identity.
 HARNESS_MODULES = ("__init__.py", "env.py", "image.py", "inventory.py", "lift.py", "build.py", "emu.py",
                    "imports.py", "difftest.py", "recover.py", "return_transport.py", "jump_transport.py", "x87_transport.py",
-                   "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py")
+                   "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py", "operand_gate.py")
 
 
 @functools.cache
@@ -452,6 +452,9 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
     return report
 
 
+_STOCK_TEST_C = test_c
+
+
 def ftol_sites(lifted) -> list[str]:
     """Original call/tail-jump sites of the __ftol helper (ADR 0006 condition 4 census)."""
     return [f"{ins.va:#010x}" for va, ins in sorted(lifted.insns.items())
@@ -617,10 +620,20 @@ def _operand_proof(va, baseline, hints_sha, request):
             return 'canonical hints changed during operand validation'
         return None
 
+    if test_c is _STOCK_TEST_C:
+        try:
+            workers = operand_evidence.operand_worker_count()
+        except ValueError as exc:
+            return None, str(exc)
+        gate = operand_evidence.RecoverCGate(va, baseline['profile'])
+    else:
+        workers = 1
+        gate = lambda candidate: test_c(va, source=candidate, profile=baseline['profile'])
     blocker = operand_evidence.generate(
         path, fn, None, raw, baseline, hints_sha,
-        gate=lambda candidate: test_c(va, source=candidate, profile=baseline['profile']),
+        gate=gate,
         check_inputs=check_inputs, report_event=lambda status: None,
+        workers=workers,
     )
     if blocker or not path.is_file():
         return None, blocker

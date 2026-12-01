@@ -294,6 +294,63 @@ def _overrides(a) -> dict:
     return {k: v for k, v in (("cases", a.cases), ("budget", a.budget)) if v is not None}
 
 
+def validate_diagnostic_source(va: int, source: Path) -> Path:
+    """Validate an explicit diagnostic source while the caller holds the VA fence.
+
+    This is the checking half of _diagnostic_source. It is separate so operand
+    evidence can hold one batch fence around several already-validated mutant
+    subprocesses; every mutant test interval remains inside that per-VA fence.
+    """
+    from . import work
+
+    lexical = Path(os.path.abspath(source))
+    resolved = Path(source).resolve()
+    with work.locked():
+        task_root = env.C_DIR / 'tasks'
+        if (lexical.is_relative_to(Path(os.path.abspath(task_root)))
+                or resolved.is_relative_to(task_root.resolve())):
+            raise ValueError('Explicit diagnostics cannot test staged task sources; use task submit')
+        canonical = env.C_DIR / f'fn_{va:08x}.c'
+        if resolved == canonical.resolve() or (resolved.exists() and canonical.exists()
+                                                 and resolved.samefile(canonical)):
+            raise ValueError('Use the canonical command without --source to record its result')
+        protected_files = list(task_root.glob(f'c-{va:08x}-*/fn_{va:08x}.c'))
+        for binding in (env.ANALYSIS / 'cmre/worktrees').glob('*.json'):
+            try:
+                data = json.loads(binding.read_text(encoding='utf-8'))
+                if (data.get('schema') != 'cmre-worktree/1'
+                        or Path(data['coordinator']).resolve() != env.ROOT.resolve()
+                        or not Path(data['worker']).is_absolute()):
+                    raise ValueError('invalid worktree binding')
+                worker_c = Path(data['worker']).resolve() / 'recovery/c'
+            except (KeyError, TypeError, OSError, json.JSONDecodeError) as exc:
+                raise ValueError(f'Cannot check retained worker binding: {binding}') from exc
+            if lexical.is_relative_to(worker_c) or resolved.is_relative_to(worker_c.resolve()):
+                raise ValueError('Explicit diagnostics cannot test worker-bound sources; use worktree test')
+            protected_files.append(worker_c / f'fn_{va:08x}.c')
+        if resolved.exists() and any(p.is_file() and resolved.samefile(p) for p in protected_files):
+            raise ValueError('Explicit diagnostics cannot test a hard link to a task or worker source')
+        # The claim owner (CMRE_CLAIM_OWNER, set by the farm for its workers)
+        # tests scratch sources under its own claim; everyone else is fenced.
+        claim = work.claims().get(f'fn_{va:08x}')
+        if claim and claim.get('owner') != os.environ.get('CMRE_CLAIM_OWNER'):
+            raise ValueError('Explicit diagnostics cannot run while a shared claim is live')
+        for path in (env.ANALYSIS / 'cmre/tasks').glob(f'c-{va:08x}-*/task.json'):
+            try:
+                manifest = json.loads(path.read_text(encoding='utf-8'))
+                if int(manifest['va'], 16) != va:
+                    raise ValueError('task VA mismatch')
+                lease = manifest.get('lease')
+                expires = lease['expires_at'] if lease is not None else 0
+                if type(expires) not in (int, float) or not math.isfinite(expires):
+                    raise ValueError('invalid task lease expiration')
+            except (KeyError, TypeError, OSError, json.JSONDecodeError) as exc:
+                raise ValueError(f'Cannot check retained task claim: {path}') from exc
+            if expires > time.time():
+                raise ValueError('Explicit diagnostics cannot run while a task lease is live')
+    return resolved
+
+
 @contextmanager
 def _diagnostic_source(va: int, source: Path):
     """Fence explicit diagnostics from staged/worker sources and live claims.
@@ -303,52 +360,8 @@ def _diagnostic_source(va: int, source: Path):
     """
     from . import work
 
-    lexical = Path(os.path.abspath(source))
-    resolved = Path(source).resolve()
     with work.attempt_fence(va):
-        with work.locked():
-            task_root = env.C_DIR / 'tasks'
-            if (lexical.is_relative_to(Path(os.path.abspath(task_root)))
-                    or resolved.is_relative_to(task_root.resolve())):
-                raise ValueError('Explicit diagnostics cannot test staged task sources; use task submit')
-            canonical = env.C_DIR / f'fn_{va:08x}.c'
-            if resolved == canonical.resolve() or (resolved.exists() and canonical.exists()
-                                                     and resolved.samefile(canonical)):
-                raise ValueError('Use the canonical command without --source to record its result')
-            protected_files = list(task_root.glob(f'c-{va:08x}-*/fn_{va:08x}.c'))
-            for binding in (env.ANALYSIS / 'cmre/worktrees').glob('*.json'):
-                try:
-                    data = json.loads(binding.read_text(encoding='utf-8'))
-                    if (data.get('schema') != 'cmre-worktree/1'
-                            or Path(data['coordinator']).resolve() != env.ROOT.resolve()
-                            or not Path(data['worker']).is_absolute()):
-                        raise ValueError('invalid worktree binding')
-                    worker_c = Path(data['worker']).resolve() / 'recovery/c'
-                except (KeyError, TypeError, OSError, json.JSONDecodeError) as exc:
-                    raise ValueError(f'Cannot check retained worker binding: {binding}') from exc
-                if lexical.is_relative_to(worker_c) or resolved.is_relative_to(worker_c.resolve()):
-                    raise ValueError('Explicit diagnostics cannot test worker-bound sources; use worktree test')
-                protected_files.append(worker_c / f'fn_{va:08x}.c')
-            if resolved.exists() and any(p.is_file() and resolved.samefile(p) for p in protected_files):
-                raise ValueError('Explicit diagnostics cannot test a hard link to a task or worker source')
-            # The claim owner (CMRE_CLAIM_OWNER, set by the farm for its workers)
-            # tests scratch sources under its own claim; everyone else is fenced.
-            claim = work.claims().get(f'fn_{va:08x}')
-            if claim and claim.get('owner') != os.environ.get('CMRE_CLAIM_OWNER'):
-                raise ValueError('Explicit diagnostics cannot run while a shared claim is live')
-            for path in (env.ANALYSIS / 'cmre/tasks').glob(f'c-{va:08x}-*/task.json'):
-                try:
-                    manifest = json.loads(path.read_text(encoding='utf-8'))
-                    if int(manifest['va'], 16) != va:
-                        raise ValueError('task VA mismatch')
-                    lease = manifest.get('lease')
-                    expires = lease['expires_at'] if lease is not None else 0
-                    if type(expires) not in (int, float) or not math.isfinite(expires):
-                        raise ValueError('invalid task lease expiration')
-                except (KeyError, TypeError, OSError, json.JSONDecodeError) as exc:
-                    raise ValueError(f'Cannot check retained task claim: {path}') from exc
-                if expires > time.time():
-                    raise ValueError('Explicit diagnostics cannot run while a task lease is live')
+        resolved = validate_diagnostic_source(va, source)
         # The same per-VA attempt fence must also cover claim acquisition. It is
         # kept until testing completes, preventing a new worker from starting.
         yield resolved

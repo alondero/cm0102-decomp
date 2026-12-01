@@ -67,7 +67,7 @@ NOTABLE_EVENTS = ('farm-exit', 'open-defect', 'model-unavailable', 'model-limite
 CONTROL_KEYS = ('workers', 'audit_workers', 'min_bytes', 'max_bytes', 'ladder', 'audit_model',
                 'confirm_model', 'include_held', 'skip_ranges', 'attempt_minutes', 'stall_minutes',
                 'lift_lane_minutes', 'input_lane_workers', 'defect_lane_workers', 'defect_lane_model',
-                'model_caps')
+                'model_caps', 'operand_workers')
 SUPPLY_KEYS = ('min_bytes', 'max_bytes', 'include_held', 'skip_ranges')   # changes that reselect the frontier
 DASHBOARD_PORT = 8042           # FARM.md "Live pipeline dashboard"; `run --dashboard-port 0` disables
 DASHBOARD_CHECK_SECONDS = 60    # how often a running farm checks that the page is served
@@ -224,6 +224,7 @@ class FarmConfig:
     only: tuple = ()               # restrict the frontier to these functions (trial runs); () takes all
     dashboard_port: int = 0        # serve the live dashboard here while the farm runs; 0: never
     model_caps: dict = field(default_factory=dict)  # provider or model -> max concurrent running jobs
+    operand_workers: int = operand_evidence.DEFAULT_OPERAND_WORKERS  # mutant gate subprocesses per job batch
 
 
 def parse_ranges(text):
@@ -239,6 +240,13 @@ def parse_ranges(text):
 def _skipped(fn, ranges):
     va = int(fn[3:], 16)
     return any(lo <= va < hi for lo, hi in ranges)
+
+
+def _operand_workers_arg(text):
+    try:
+        return operand_evidence.operand_worker_count(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
 
 
 def parse_queue(text):
@@ -1393,6 +1401,12 @@ class Farm:
                 value = tuple(tuple(pair) for pair in value)
             elif key == 'model_caps' and isinstance(value, str):
                 value = parse_model_caps(value)
+            elif key == 'operand_workers':
+                try:
+                    value = operand_evidence.operand_worker_count(value)
+                except ValueError as exc:
+                    self._event('config-rejected', key=key, value=value, detail=str(exc))
+                    continue
             if value != getattr(self.config, key):
                 changes[key] = [getattr(self.config, key), value]
                 setattr(self.config, key, value)
@@ -2569,12 +2583,21 @@ class Farm:
                 return 'canonical hints changed during execution (hints drift)'
             return None
 
+        process_gate = getattr(self.cmre, 'operand_gate', lambda *args: None)(
+            fn, baseline.get('profile', 'semantic'))
+        if process_gate is None:
+            gate = lambda source: self.cmre.test(fn, str(source))
+            workers = 1
+        else:
+            gate = process_gate
+            workers = self.config.operand_workers
         return operand_evidence.generate(
             path, fn, job['n'], raw, baseline, hints_sha,
-            gate=lambda source: self.cmre.test(fn, str(source)),
+            gate=gate,
             check_inputs=check_inputs,
             report_event=lambda status: self._event(
                 'x87-mutant-evidence', fn=fn, n=job['n'], path=str(path), status=status),
+            workers=workers,
         )
 
     def _pre_accept_blocker(self, job, data):
@@ -4294,6 +4317,12 @@ class CmreAdapter:
         except ValueError:
             return {'status': 'error', 'problems': [(err or out)[-800:]]}
 
+    def operand_gate(self, fn, profile):
+        """The production mutant gate when this adapter uses the checkout's own harness."""
+        if self.root.resolve() != ROOT.resolve():
+            return None
+        return operand_evidence.RecoverCGate(int(fn[3:], 16), profile)
+
     def accept(self, fn, *, request: Path):
         code, out, err = self._cli('farm-accept', fn, '--request', str(request))
         if code != 0 and 'Writer active' in (err + out):
@@ -4993,6 +5022,8 @@ def build_parser():
     r.add_argument('--skip-ranges', default=','.join(f'0x{lo:08x}-0x{hi:08x}' for lo, hi in DEFAULT_SKIP_RANGES),
                    help="VA ranges never dispatched (default: x87 runtime helpers); '' disables")
     r.add_argument('--verify-threads', type=int, default=8, help='parallel gate re-tests')
+    r.add_argument('--operand-workers', type=_operand_workers_arg, default=operand_evidence.DEFAULT_OPERAND_WORKERS,
+                   help='parallel x87/__ftol mutant child gates per job batch (1-32)')
     r.add_argument('--exit-when-empty', action='store_true',
                    help='end the run when supply is exhausted (default: idle, rescan and take new supply)')
     r.add_argument('--rescan-minutes', type=float, default=2, help='how often an empty queue is fetched again')
@@ -5020,6 +5051,7 @@ def build_parser():
     se.add_argument('run_dir')
     se.add_argument('--workers', type=int)
     se.add_argument('--audit-workers', type=int)
+    se.add_argument('--operand-workers', type=_operand_workers_arg, help='parallel mutant child gates per job batch (1-32)')
     se.add_argument('--min-bytes', type=int)
     se.add_argument('--max-bytes', type=int, help='0 removes the ceiling')
     se.add_argument('--ladder')
@@ -5387,6 +5419,11 @@ def main(argv=None):
         s['running'] = running_from_events(run_dir / 'events.jsonl')
         print(json.dumps(s, indent=1) if a.json else status_line(s))
         return 0
+    try:
+        operand_workers = operand_evidence.operand_worker_count(a.operand_workers)
+    except ValueError as exc:
+        parser = build_parser()
+        parser.error(str(exc))
     config = FarmConfig(workers=a.workers, ladder=parse_ladder(a.ladder),
                         audit_workers=a.audit_workers, audit_model=a.audit_model,
                         attempt_minutes=a.attempt_minutes, hours=a.hours or None, min_bytes=a.min_bytes,
@@ -5398,7 +5435,8 @@ def main(argv=None):
                         defect_lane_workers=a.defect_lane_workers, defect_lane_model=a.defect_lane_model,
                         only=tuple(fn.strip() for fn in (a.only or '').split(',') if fn.strip()),
                         dashboard_port=a.dashboard_port,
-                        model_caps=parse_model_caps(a.model_cap))
+                        model_caps=parse_model_caps(a.model_cap),
+                        operand_workers=operand_workers)
     from concurrent.futures import ThreadPoolExecutor
     with RunLock(run_dir), ThreadPoolExecutor(max_workers=max(1, a.verify_threads)) as verifier:
         (run_dir / 'STOP').unlink(missing_ok=True)
@@ -5427,6 +5465,12 @@ def set_control(run_dir, a):
         values['skip_ranges'] = parse_ranges(values['skip_ranges'])
     if 'model_caps' in values:
         values['model_caps'] = parse_model_caps(values['model_caps'])
+    if 'operand_workers' in values:
+        try:
+            values['operand_workers'] = operand_evidence.operand_worker_count(values['operand_workers'])
+        except ValueError as exc:
+            print(f'set: {exc}', file=sys.stderr)
+            return 2
     if not values and a.add_hours is None:
         print('set: nothing to change', file=sys.stderr)
         return 2
