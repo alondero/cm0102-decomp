@@ -5900,6 +5900,66 @@ def test_real_adapter_current_execution_identity_uses_live_local_provider(monkey
     assert len(calls) == 2
 
 
+def test_real_adapter_exposes_a_process_operand_gate_only_for_this_checkout(tmp_path):
+    from cmre import operand_evidence
+
+    gate = farm.CmreAdapter().operand_gate('fn_00401000', 'semantic')
+    assert gate == operand_evidence.RecoverCGate(0x00401000, 'semantic')
+    assert farm.CmreAdapter(tmp_path).operand_gate('fn_00401000', 'semantic') is None
+
+
+def test_x87_check_uses_the_process_gate_on_the_real_adapter_branch(root, monkeypatch):
+    from cmre import operand_evidence
+
+    f, _, _ = make(root, [], writes(BRIDGED), workers=1, ladder=['m/cheap'], operand_workers=3)
+    monkeypatch.setattr(farm, 'ROOT', root)
+    f.cmre = farm.CmreAdapter(root)
+    source = root / 'candidate.c'
+    raw = BRIDGED.encode()
+    source.write_bytes(raw)
+    job = {'fn': 'fn_00401000', 'n': 7, 'source': str(source)}
+    captured = {}
+
+    def fake_generate(*args, **kwargs):
+        captured.update(kwargs)
+        return None
+
+    monkeypatch.setattr(farm.operand_evidence, 'generate', fake_generate)
+    assert f._x87_operand_check(job, raw, {'profile': 'semantic'}) is None
+    assert captured['gate'] == operand_evidence.RecoverCGate(0x00401000, 'semantic')
+    assert captured['workers'] == 3
+
+
+def test_operand_workers_is_a_live_control_setting(tmp_path):
+    args = farm.build_parser().parse_args(['set', str(tmp_path), '--operand-workers', '3'])
+    assert farm.set_control(tmp_path, args) == 0
+    assert json.loads((tmp_path / 'control.json').read_text(encoding='utf-8'))['operand_workers'] == 3
+
+
+def test_operand_workers_control_is_range_validated(tmp_path):
+    for invalid in ('0', '33'):
+        with pytest.raises(SystemExit):
+            farm.build_parser().parse_args(['set', str(tmp_path), '--operand-workers', invalid])
+    args = farm.build_parser().parse_args(['set', str(tmp_path), '--operand-workers', '3'])
+    args.operand_workers = 0   # programmatic callers get the same validation as argparse
+    assert farm.set_control(tmp_path, args) == 2
+    assert not (tmp_path / 'control.json').exists()
+
+
+def test_operand_workers_live_control_is_applied_and_invalid_control_is_rejected(root):
+    f, _, _ = make(root, [], writes(GOOD), workers=0)
+    control = f.run_dir / 'control.json'
+    control.write_text(json.dumps({'operand_workers': 3}), encoding='utf-8')
+    f._control()
+    assert f.config.operand_workers == 3
+    control.write_text(json.dumps({'operand_workers': 0}), encoding='utf-8')
+    f._control()
+    assert f.config.operand_workers == 3
+    events, _ = farm._read_events(f.run_dir / 'events.jsonl', 0)
+    assert any(event['event'] == 'config-rejected' and event.get('key') == 'operand_workers'
+               for event in events)
+
+
 @pytest.mark.parametrize('change', [
     'summary-source', 'duplicate-row', 'duplicate-only', 'malformed-row', 'missing-row',
     'missing-report', 'changed-report', 'bad-report-json', 'changed-baseline',

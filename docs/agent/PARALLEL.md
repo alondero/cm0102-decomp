@@ -57,6 +57,12 @@ Group diagnostic commands by function VA: run each group's commands serially
 and parallelize different VAs. The per-VA fence also covers private source
 copies. Retain rejected-stage receipts and resume only unexecuted stages;
 administrative fence rejections are separate from canonical test failures.
+The one supported same-VA exception is the ADR 0010/ADR 0006 mutant batch:
+the parent holds the batch fence for the whole execution, validates every
+mutant source before launch, runs only bounded child gate processes, and
+publishes the retained evidence in source order. That mechanism is internal
+to operand evidence, not permission to parallelize ordinary diagnostics for
+one VA.
 
 Controller changes need focused deterministic tests before wider dispatch. Cover
 encoding rejection before launch, stale or missing evidence, changed hashes and

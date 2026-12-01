@@ -127,6 +127,10 @@ callees as explicit boundaries. C acceptance does not establish composed executi
      hold or repair the source, and re-run mutants after that repair. Batch one
      function's fixture additions into one append-only proposal: acceptance
      computes every uncached mutant while holding the serial writer lease.
+     Mutant gates may run as bounded independent child processes in parallel;
+     that is scheduling only. The parent validates every mutant source inside
+     one per-VA batch fence, retains every report, checks input drift before,
+     during and after execution, and publishes rows in mutant order.
    - A call to `0x00945934` (CRT `exit`) or `0x00945945` (`_exit`) does not return
      ([ADR 0014](../adr/0014-crt-exit-does-not-return.md)): it ends in `ExitProcess`.
      Write `cm_fn_00945934(status);` (or `cm_fn_00945945(status);`) as the last

@@ -1,9 +1,16 @@
 """Retained ADR 0010 operand evidence shared by farm and direct C acceptance."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
+from dataclasses import dataclass
 import hashlib
 import json
+import os
+from pathlib import Path
 import re
+import subprocess
+import threading
 
 from . import coordination
 
@@ -673,8 +680,129 @@ def valid_execution_identity(identity):
     return True
 
 
+DEFAULT_OPERAND_WORKERS = 4
+MAX_OPERAND_WORKERS = 32
+OPERAND_WORKERS_ENV = 'CMRE_OPERAND_WORKERS'
+OPERAND_GATE_TIMEOUT = 1800
+
+
+def operand_worker_count(configured=None) -> int:
+    """Resolve the scheduling-only mutant subprocess count."""
+    if configured is None:
+        raw = os.environ.get(OPERAND_WORKERS_ENV)
+        if raw is None or raw == '':
+            return max(1, min(DEFAULT_OPERAND_WORKERS, os.cpu_count() or 1))
+        configured = raw
+    try:
+        count = int(configured)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f'{OPERAND_WORKERS_ENV} must be an integer from 1 to {MAX_OPERAND_WORKERS}') from exc
+    if isinstance(configured, bool) or str(configured).strip() != str(count) or not 1 <= count <= MAX_OPERAND_WORKERS:
+        raise ValueError(f'{OPERAND_WORKERS_ENV} must be an integer from 1 to {MAX_OPERAND_WORKERS}')
+    return count
+
+
+@dataclass(frozen=True)
+class RecoverCGate:
+    """One bounded child process running the production C gate for one mutant."""
+
+    va: int
+    profile: str
+    timeout: float = OPERAND_GATE_TIMEOUT
+
+    def command(self, source):
+        return ['py', '-3.13', '-m', 'cmre.operand_gate', f'{self.va:08x}', str(Path(source)), self.profile]
+
+    def __call__(self, source):
+        from . import env
+        result = subprocess.run(self.command(source), cwd=env.ROOT, capture_output=True,
+                                text=True, encoding='utf-8', errors='replace', timeout=self.timeout)
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout)[-800:] or f'operand gate child exited {result.returncode}'
+            return {'status': 'error', 'problems': [detail]}
+        try:
+            return json.loads(result.stdout)
+        except ValueError:
+            return {'status': 'error', 'problems': [(result.stderr or result.stdout)[-800:]]}
+
+    @contextmanager
+    def batch_fence(self, sources):
+        """Hold the per-VA fence and yield the validated paths used for execution."""
+        from . import cli, work
+        with work.attempt_fence(self.va):
+            resolved = [cli.validate_diagnostic_source(self.va, Path(source)) for source in sources]
+            yield resolved
+
+
+_OPERAND_GATE_ACTIVE = 0
+_OPERAND_GATE_CONDITION = threading.Condition()
+
+
+@contextmanager
+def operand_execution_slot(limit):
+    global _OPERAND_GATE_ACTIVE
+    with _OPERAND_GATE_CONDITION:
+        while _OPERAND_GATE_ACTIVE >= limit:
+            _OPERAND_GATE_CONDITION.wait()
+        _OPERAND_GATE_ACTIVE += 1
+    try:
+        yield
+    finally:
+        with _OPERAND_GATE_CONDITION:
+            _OPERAND_GATE_ACTIVE -= 1
+            _OPERAND_GATE_CONDITION.notify_all()
+
+
+def _exception_report(exc):
+    return {'status': 'error', 'problems': [f'{type(exc).__name__}: {exc}']}
+
+
+def _gate_worker(gate, source, workers):
+    try:
+        with operand_execution_slot(workers):
+            return gate(Path(source))
+    except (Exception, SystemExit) as exc:
+        return _exception_report(exc)
+
+
+def _parallel_gate_reports(gate, sources, workers, receive):
+    """Run independent gates concurrently; receive(index, report) stays in the parent."""
+    try:
+        pool = ThreadPoolExecutor(max_workers=min(workers, len(sources)))
+    except Exception as exc:
+        report = _exception_report(exc)
+        for index in range(len(sources)):
+            receive(index, report)
+        return
+
+    futures = {}
+    submit_error = None
+    unsubmitted = len(sources)
+    try:
+        for index, source in enumerate(sources):
+            try:
+                futures[pool.submit(_gate_worker, gate, str(source), workers)] = index
+            except Exception as exc:
+                submit_error = exc
+                unsubmitted = index
+                break
+        for future in as_completed(futures):
+            index = futures[future]
+            try:
+                report = future.result()
+            except Exception as exc:
+                report = _exception_report(exc)
+            receive(index, report)
+        if submit_error is not None:
+            report = _exception_report(submit_error)
+            for index in range(unsubmitted, len(sources)):
+                receive(index, report)
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+
+
 def generate(summary_path, fn, job_number, text_bytes, baseline, hints_sha, *, gate, check_inputs, report_event,
-             probe=None):
+             probe=None, workers=1):
     """ADR 0010 condition 3 before any canonical install or acceptance.
 
     Each cm_x87_CIpow call is copied twice, once with +1.0L on the base and
@@ -685,7 +813,11 @@ def generate(summary_path, fn, job_number, text_bytes, baseline, hints_sha, *, g
     are BLOCKERs, and all received evidence stays under RUN/x87-mutants/.
 
     ADR 0006 condition 4 adds one mutant per floating (long long) cast when the original
-    calls __ftol (operand + 1.0L), under the same kill rule."""
+    calls __ftol (operand + 1.0L), under the same kill rule.
+
+    `workers` is scheduling only. Retention, ordering, identity binding and drift
+    checks remain in the parent process."""
+    workers = operand_worker_count(workers)
     if not operand_proof_needed(text_bytes, baseline):
         return None
     encoded = text_bytes
@@ -738,16 +870,33 @@ def generate(summary_path, fn, job_number, text_bytes, baseline, hints_sha, *, g
         'report': baseline_report.name,
         'report_sha256': hashlib.sha256(baseline_report.read_bytes()).hexdigest(),
         'gate_key': baseline.get('key')}
+    artifact_paths = []
     for row in mutants:
         stem = mutant_stem(row)
         mutant_path = directory / f'{stem}.c'
         report_path = directory / f'{stem}.json'
         coordination.atomic_bytes(mutant_path, row['source'].encode('utf-8'))
-        gate_report = {'status': 'error', 'problems': ['gate did not return a report']}
-        try:
-            gate_report = gate(mutant_path)
-        except (Exception, SystemExit) as exc:
-            gate_report = {'status': 'error', 'problems': [f'{type(exc).__name__}: {exc}']}
+        artifact_paths.append((mutant_path, report_path))
+
+    completed = {}
+    retained_indices = set()
+    next_to_publish = 0
+    first_drift = None
+
+    def publish_ready():
+        nonlocal next_to_publish
+        changed = False
+        while next_to_publish in completed:
+            summary['mutants'].append(completed.pop(next_to_publish))
+            next_to_publish += 1
+            changed = True
+        if changed:
+            coordination.atomic_json(summary_path, summary)
+
+    def retain_row(index, gate_report):
+        nonlocal first_drift
+        row = mutants[index]
+        mutant_path, report_path = artifact_paths[index]
         outcome, reason = bridge_mutant_outcome(gate_report, baseline)
         source_sha = hashlib.sha256(mutant_path.read_bytes()).hexdigest()
         identity_problems = bridge_report_identity_problems(
@@ -760,10 +909,49 @@ def generate(summary_path, fn, job_number, text_bytes, baseline, hints_sha, *, g
                    report_sha256=hashlib.sha256(report_path.read_bytes()).hexdigest(),
                    gate_key=gate_report.get('key') if isinstance(gate_report, dict) else None,
                    outcome=outcome, reason=reason)
-        summary['mutants'].append(row)
-        coordination.atomic_json(summary_path, summary)
+        retained_indices.add(index)
+        completed[index] = row
+        publish_ready()
         if detail := check_inputs():
-            return retained(f'BLOCKER: x87 operand mutant evidence invalid: {detail}; evidence {summary_path}')
+            if first_drift is None:
+                first_drift = detail
+
+    if detail := check_inputs():
+        return retained(f'BLOCKER: x87 operand mutant evidence invalid: {detail}; evidence {summary_path}')
+    mutant_paths = [mutant_path for mutant_path, _ in artifact_paths]
+
+    def execute_gates():
+        if workers == 1 or len(mutants) == 1:
+            for index, mutant_path in enumerate(mutant_paths):
+                try:
+                    with operand_execution_slot(workers):
+                        gate_report = gate(mutant_path)
+                except (Exception, SystemExit) as exc:
+                    gate_report = _exception_report(exc)
+                retain_row(index, gate_report)
+                if first_drift is not None:
+                    break
+        else:
+            _parallel_gate_reports(gate, mutant_paths, workers, retain_row)
+
+    batch_fence = getattr(gate, 'batch_fence', None)
+    try:
+        if batch_fence is None:
+            execute_gates()
+        else:
+            with batch_fence(mutant_paths) as resolved_sources:
+                if resolved_sources is not None:
+                    mutant_paths = list(resolved_sources)
+                execute_gates()
+    except (coordination.BusyError, ValueError) as exc:
+        report = _exception_report(exc)
+        for index in range(len(mutant_paths)):
+            if index not in retained_indices:
+                retain_row(index, report)
+    if first_drift is None and (detail := check_inputs()):
+        first_drift = detail
+    if first_drift is not None:
+        return retained(f'BLOCKER: x87 operand mutant evidence invalid: {first_drift}; evidence {summary_path}')
     blocked = [row for row in summary['mutants'] if row['outcome'] != 'killed']
     if blocked:
         row = blocked[0]
