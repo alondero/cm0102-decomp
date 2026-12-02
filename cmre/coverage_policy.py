@@ -21,7 +21,9 @@ Bases:
 
 A policy binds the tier's source digest, harness identity and effective gate inputs (options
 and hints with the bar removed), so appended fixtures, a harness release or a new source make
-it stale until it is re-derived.
+it stale until it is re-derived. Once accepted C supersedes a lift, the lift ledger entry is a
+preserved baseline: verify permits its historical harness to differ from the re-derived policy,
+while revalidation still binds the current execution.
 """
 from __future__ import annotations
 
@@ -209,7 +211,7 @@ def _c_profiles(builds) -> set:
 
 def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: str, harness_sha256: str,
                       coverage: float, dependencies: dict | None = None, profiles: set | None = None,
-                      inputs: bool = True) -> list[str]:
+                      inputs: bool = True, harness: bool = True) -> list[str]:
     """Why `entry` does not admit this tier input at this coverage ([] when it does).
 
     `inputs=False` checks accepted evidence: hints that change after acceptance (the input lane
@@ -220,7 +222,7 @@ def _binding_problems(va: int, tier: str, entry: dict | None, *, source_sha256: 
     problems = []
     if entry.get("source_sha256") != source_sha256:
         problems.append(f"{tier} source differs from the one the policy was derived for")
-    if entry.get("harness_sha256") != harness_sha256:
+    if harness and entry.get("harness_sha256") != harness_sha256:
         problems.append(f"{tier} harness identity differs from the policy's; re-derive the policy")
     if inputs and entry.get("inputs_sha256") != inputs_digest(va, tier):
         problems.append(f"{tier} gate inputs (hints/options) changed since the policy was derived")
@@ -326,7 +328,8 @@ def check() -> list[str]:
         if lifted and cov is not None and cov < DEFAULT:
             problems.extend(f"{name}: {p}" for p in _binding_problems(
                 va, "lifted", policy.get("lifted"), source_sha256=lifted.get("source_sha256"),
-                harness_sha256=lifted.get("harness_sha256"), coverage=cov, inputs=False))
+                harness_sha256=lifted.get("harness_sha256"), coverage=cov, inputs=False,
+                harness=c is None))
             if bar > cov:
                 problems.append(f"{name}: accepted lift coverage {cov} is above its hint bar {bar}; "
                                 "revalidation would fail")
