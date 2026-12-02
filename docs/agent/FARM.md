@@ -782,7 +782,9 @@ The coordinator, never a worker, may lower one function's bar, and only with
 `py -3.13 -m cmre coverage-policy`. Every acceptance route (`cmre accept`,
 `farm-accept`, batch, refresh, pipeline, task publish) refuses a pass below 0.6 unless a
 policy binds that exact source, harness and gate inputs (`coverage-policy-needed`), and
-`cmre verify` reports any policy that stopped binding.
+`cmre verify` reports any policy that stopped binding. For a lifted baseline superseded by
+accepted C, verify permits the documented historical/current harness split described in
+ADR 0018; revalidation enforces the current binding.
 
 - **Lifts:** `coverage-policy lift fn_X` checks a `low-coverage` lift (zero
   mismatches) for uncovered rewritten literals, jump-table dispatches, unresolved

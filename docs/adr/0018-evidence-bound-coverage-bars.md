@@ -79,7 +79,11 @@ like the hints and ledger it binds). The rules are enforced on evidence:
   an input that changes in between is caught by `cmre verify`.
 - **Verification.** `cmre verify` refuses an accepted tier below 0.6 whose policy no longer
   binds its source, harness identity, floor (and for C its dependencies, profile and review), a lowered hint bar without a policy at that floor, and a bar above an accepted
-  tier's coverage (revalidation would fail).
+  tier's coverage (revalidation would fail). When accepted C supersedes a lifted tier,
+  the lifted ledger entry is a preserved historical baseline and cannot be refresh-accepted;
+  verify still checks its source and floor but does not compare that historical harness with
+  the current policy harness. Current harness currency for that superseded lift is enforced
+  whenever revalidation executes it through `accept_blocker`, not by verify alone.
 
 Two bases:
 
@@ -130,7 +134,10 @@ basis. Structural lifts count toward lift-inclusive recovery (M3/M5), never towa
   until the policy is re-derived (`coverage-policy lift` also accepts a lowered-bar
   `pass`; C needs a new packet and review) or removed (`coverage-policy remove`, refused
   while an accepted tier depends on it). A harness release therefore re-derives the
-  structural policies it touches before its revalidation sweep.
+  structural policies it touches before its revalidation sweep. For a lift superseded by
+  accepted C, the re-derived policy intentionally uses the current harness while the
+  preserved lift ledger entry keeps its acceptance harness; verify permits that documented
+  split, while revalidation remains the enforcement point for the current execution.
 - The data-run gap in 67 accepted lifts is a separate defect (plan package P-LIFT-DATARUN):
   a lift-check release, test-first, then a decision for each affected record.
 - Four lift builds (`fn_0057dab0`, `fn_0085a470`, `fn_00904580`, `fn_0092e940`) are

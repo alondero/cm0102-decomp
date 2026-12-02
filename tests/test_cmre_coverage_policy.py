@@ -127,6 +127,17 @@ def test_bar_above_accepted_coverage_would_fail_revalidation(dirs):
     assert any("revalidation would fail" in p for p in cp.check())
 
 
+def test_superseded_lift_baseline_may_keep_its_accepted_harness(dirs):
+    old = "o" * 64
+    new = "n" * 64
+    hint({"min_coverage": 0.31})
+    record(lifted=lifted_tier(harness=old), c=c_tier(harness=new))
+    centry = c_entry()
+    centry["harness_sha256"] = new
+    policy(lifted=lifted_entry(harness_sha256=new), c=centry)
+    assert cp.check() == []
+
+
 def test_reviewed_c_is_bound_to_source_and_dependencies(dirs):
     hint({"min_coverage": 0.45})
     record(lifted=lifted_tier(0.8), c=c_tier())
@@ -445,4 +456,14 @@ def test_cli_revalidation_reports_a_stale_policy(dirs, monkeypatch):
     monkeypatch.setattr(recover, "harness_digest", lambda: "h" * 64)
     policy(lifted=lifted_entry(harness_sha256="x" * 64))
     va, status = cli._revalidate_one(VA)
+    assert "policy-stale" in status
+
+
+def test_cli_refresh_with_c_still_binds_the_lifted_execution(dirs, monkeypatch):
+    from cmre import cli, recover
+    record(lifted=lifted_tier(), c=c_tier())
+    monkeypatch.setattr(recover, "test_lifted", lambda va, *a, **k: {**lifted_report(0.31), "va": f"{VA:#010x}"})
+    monkeypatch.setattr(cp, "accept", lambda *a, **k: (True, {"status": "pass"}))
+    policy(lifted=lifted_entry(harness_sha256="x" * 64))
+    va, status = cli._revalidate_one(VA, refresh=True)
     assert "policy-stale" in status

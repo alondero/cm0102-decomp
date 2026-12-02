@@ -238,7 +238,9 @@ Tiers accepted below 0.6 ([ADR 0018](../adr/0018-evidence-bound-coverage-bars.md
 refuse refresh until their policy binds the new harness: re-run
 `coverage-policy lift fn_X --write` for each structural lift in scope, and rebuild the
 packet and review for reviewed C, before the sweep. `cmre verify` reports those tiers
-until the sweep refreshes them.
+until the sweep refreshes them, except that a lifted baseline superseded by accepted C keeps
+its historical acceptance harness; ADR 0018 documents that split and revalidation enforces
+the current binding.
 The compatibility receipt pins both harness versions, all global identities,
 complete selection, original evidence, test receipt and justification. Creation
 rechecks every proposed unaffected tier's effective inputs and compiler-selected
