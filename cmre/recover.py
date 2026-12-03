@@ -407,6 +407,7 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
     builds = {}
     status = "pass"
     with tempfile.TemporaryDirectory(prefix="cmre-") as tmp:
+        built_by_opt = {}
         for opt in C_OPT_LEVELS:
             work = Path(tmp) / opt.strip("-")
             work.mkdir()
@@ -423,18 +424,25 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
                 builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": exc.stderr[-2000:]}
                 status = "fail"
                 continue
-            result = difftest.run(va, (lifted.va, lifted.region_end), set(lifted.insns), built, {}, opts, profile,
-                                  data_spans=_data_spans(lifted), returns=returns, indirect=_indirect_calls(lifted))
-            ok = (not result["mismatches"] and result["inconclusive"] < opts.cases / 2
-                  and result["coverage"] >= opts.min_coverage
-                  and result["code_as_data_cases"] <= difftest.CODE_AS_DATA_LIMIT * opts.cases)
-            builds[opt] = {"status": "pass" if ok else "fail", "difftest": result,
-                           "return_transport": return_transport.report(built.image.return_bindings),
-                           "jump_transport": jump_transport.report(built.image.jump_bindings),
-                           "x87_transport": x87_transport.report(built.image.x87_bindings),
-                           "cipow_calls": _cipow_calls(built)}
-            if not ok:
-                status = "fail"
+            built_by_opt[opt] = built
+        if built_by_opt:
+            paired = difftest.run_many(va, (lifted.va, lifted.region_end), set(lifted.insns), built_by_opt,
+                                       {opt: {} for opt in built_by_opt}, opts, profile,
+                                       data_spans=_data_spans(lifted), returns=returns,
+                                       indirect=_indirect_calls(lifted))
+            for opt, built in built_by_opt.items():
+                result = paired[opt]
+                ok = (not result["mismatches"] and result["inconclusive"] < opts.cases / 2
+                      and result["coverage"] >= opts.min_coverage
+                      and result["code_as_data_cases"] <= difftest.CODE_AS_DATA_LIMIT * opts.cases)
+                builds[opt] = {"status": "pass" if ok else "fail", "difftest": result,
+                               "return_transport": return_transport.report(built.image.return_bindings),
+                               "jump_transport": jump_transport.report(built.image.jump_bindings),
+                               "x87_transport": x87_transport.report(built.image.x87_bindings),
+                               "cipow_calls": _cipow_calls(built)}
+                if not ok:
+                    status = "fail"
+    builds = {opt: builds[opt] for opt in C_OPT_LEVELS if opt in builds}
     if contract_problems:
         status = "fail"
     report = {"harness_version": HARNESS_VERSION, "va": f"{va:#010x}", "name": lifted.name, "tier": "c", "execution_identity": identity,

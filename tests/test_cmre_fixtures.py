@@ -93,13 +93,13 @@ def test_c_explanation_uses_the_same_tier_hints_as_c_validation(monkeypatch):
     path.write_text(json.dumps({'c_hints': {'ecx': 'struct', 'struct_size': 128}}))
     expected = difftest.Options.for_function(va, tier='c').hints
     seen = []
-    original_run = difftest.run
-    def run(*args, **kwargs):
+    original_run_many = difftest.run_many
+    def run_many(*args, **kwargs):
         seen.append(args[5].hints)
-        return original_run(*args, **kwargs)
-    monkeypatch.setattr(difftest, 'run', run)
+        return original_run_many(*args, **kwargs)
+    monkeypatch.setattr(difftest, 'run_many', run_many)
     assert recover.test_c(va, {'cases': 10}, fresh=True)['status'] == 'pass'
-    assert seen == [expected, expected]
+    assert seen == [expected]
     def explain(*args, **kwargs):
         return args[5].hints
     monkeypatch.setattr(difftest, 'explain', explain)
