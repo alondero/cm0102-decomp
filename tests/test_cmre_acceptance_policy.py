@@ -35,8 +35,9 @@ def test_c_rejects_insufficient_evidence(tmp_path, monkeypatch, coverage, exclud
                                                                           insns={va: ret}, tables={}, data=[], name="test"))
     monkeypatch.setattr(recover.build, "build", lambda *args: SimpleNamespace(
         symbols={}, image=SimpleNamespace(return_bindings=(), jump_bindings=(), x87_bindings=())))
-    monkeypatch.setattr(difftest, "run", lambda *args, **kwargs: {"mismatches": [], "inconclusive": 0,
-                                                                 "coverage": coverage, "code_as_data_cases": excluded})
+    monkeypatch.setattr(difftest, "run_many", lambda va, region, insns, builds, *args, **kwargs: {
+        label: {"mismatches": [], "inconclusive": 0, "coverage": coverage, "code_as_data_cases": excluded}
+        for label in builds})
     report = recover.test_c(0x004671b0, {"cases": 100}, fresh=True, profile=profile)
     assert report["problems"] == [] and report["status"] == "fail"
 
