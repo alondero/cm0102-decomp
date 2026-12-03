@@ -600,6 +600,7 @@ def execute(item: dict, identity: dict | str, refresh: bool) -> dict:
     differential_executions = 0
     inconclusive_cases = 0
     original_run = difftest.run
+    original_run_many = difftest.run_many
 
     def counted(*args, **kwargs):
         nonlocal differential_executions, inconclusive_cases
@@ -607,6 +608,13 @@ def execute(item: dict, identity: dict | str, refresh: bool) -> dict:
         result = original_run(*args, **kwargs)
         inconclusive_cases += result.get('inconclusive', 0)
         return result
+
+    def counted_many(va, region, insn_starts, builds, *args, **kwargs):
+        nonlocal differential_executions, inconclusive_cases
+        differential_executions += len(builds)
+        results = original_run_many(va, region, insn_starts, builds, *args, **kwargs)
+        inconclusive_cases += sum(result.get('inconclusive', 0) for result in results.values())
+        return results
 
     try:
         if digest(worker_identity()) != identity_hash or snapshot(item['va'], item['tier'], item['dependencies']) != item['dependencies']:
@@ -616,6 +624,7 @@ def execute(item: dict, identity: dict | str, refresh: bool) -> dict:
         # Each process executes items serially. Instrument calls without changing
         # case generation, results, acceptance or the harness's own cache keys.
         difftest.run = counted
+        difftest.run_many = counted_many
         ok, detail = execute_item(item['va'], item['tier'], refresh)
         after = snapshot(item['va'], item['tier'], item['dependencies'])
         # Refresh may update only acceptance evidence, not the tested inputs.
@@ -633,6 +642,7 @@ def execute(item: dict, identity: dict | str, refresh: bool) -> dict:
                 'differential_executions': differential_executions, 'inconclusive_cases': inconclusive_cases}
     finally:
         difftest.run = original_run
+        difftest.run_many = original_run_many
 
 
 class Run:

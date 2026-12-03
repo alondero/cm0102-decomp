@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from cmre import env, ledger, queue, recover, validation as v, validation_compat as compat
+from cmre import difftest, env, ledger, queue, recover, validation as v, validation_compat as compat
 
 
 @pytest.fixture
@@ -630,6 +630,25 @@ def test_invalid_tier_keys_are_rejected(value):
 
 
 # Environmental toolchain failures (memory or disk exhaustion) must not become verdicts.
+
+def test_execute_counts_each_paired_c_optimization_comparison(monkeypatch):
+    monkeypatch.setattr(v, 'worker_identity', lambda: {})
+    monkeypatch.setattr(v, 'snapshot', lambda va, t, deps: {'x': 1})
+
+    def fake_many(*args, **kwargs):
+        return {'-O0': {'inconclusive': 1}, '-O2': {'inconclusive': 2}}
+
+    def exercise(va, tier, refresh):
+        difftest.run_many(None, None, set(), {'-O0': object(), '-O2': object()}, {}, None, 'semantic')
+        return True, 'pass'
+
+    monkeypatch.setattr(difftest, 'run_many', fake_many)
+    monkeypatch.setattr(v, 'execute_item', exercise)
+    result = v.execute(_item('c'), v.digest({}), False)
+    assert result['ok'] is True
+    assert result['differential_executions'] == 2
+    assert result['inconclusive_cases'] == 3
+
 
 def _item(tier):
     return {'va': 1, 'tier': tier, 'dependencies': {'x': 1}}
