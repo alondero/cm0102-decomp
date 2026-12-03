@@ -898,6 +898,181 @@ def _run_recovered(recovered, entry, case, budget, original_outcome, profile, al
 CODE_AS_DATA_LIMIT = 0.02  # fraction of cases; above it the function is blocked for review
 
 
+def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: dict[str, object],
+             call_returns: dict[str, dict[int, int]], opts: Options, profile: str,
+             data_spans=(), returns: str = "int", indirect: dict | None = None) -> dict[str, dict]:
+    """Run one original corpus and compare it with several recovered builds.
+
+    The original-side inputs, execution, normalization and digest are properties of
+    the function and options, not of an optimization level. Every recovered build
+    still receives every case and keeps independent mismatch, coverage, budget and
+    waiver state.
+    """
+    if not builds:
+        raise ValueError("at least one recovered build is required")
+    img = image.primary()
+    original = emu.Machine(img, watch=region, arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE))
+    machines = {}
+    amaps = {}
+    for label, built in builds.items():
+        machines[label] = emu.Machine(img, built.image, watch=region, escape=True,
+                                      arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE))
+        text = built.image.text
+        amaps[label] = emu.AddressMap(built.symbols, call_returns[label], text.va, text.end)
+    if profile == "semantic" and indirect is not None:
+        words = max((shape.args or 0 for shape in indirect.values()), default=0)
+        original.stop_indirect(indirect, _entries(), (region,), words)
+        for label, built in builds.items():
+            text = built.image.text
+            sites = {site: None for site in semantic.indirect_sites(text.raw, text.va)} | indirect
+            machines[label].stop_indirect(sites, _entries(), (region, (text.va, text.end)), words)
+    templates = arena_templates()
+    outcomes: dict[str, int] = {}
+    global_inputs: set[int] = set()
+    digests = {label: hashlib.sha256() for label in builds}
+    input_cases = 0
+    states = {}
+    for label, built in builds.items():
+        states[label] = {
+            "reported": {True: [], False: []},
+            "inconclusive": 0,
+            "extended_cases": 0,
+            "extension_failed": False,
+            "covered": set(),
+            "code_as_data": [],
+            "stack_layout": [],
+            "mapping_faults": [],
+            "compare_fp": bool(getattr(built.image, 'x87_bindings', ())),
+        }
+    for index, case, discovering in gate_cases(opts, global_inputs, templates):
+        hinted = index >= opts.cases
+        input_cases += hinted
+        own = _attribute(original, opts, discovering, region)
+        a = original.run(va, case, opts.budget)
+        fp_a = x87_transport.snapshot(original.uc) if any(state["compare_fp"] for state in states.values()) else None
+        sem_a = semantic_fp(original.uc, returns) if profile == "semantic" else ()
+        if discovering:
+            global_inputs |= _global_reads(a, img, own)
+        outcomes[a.outcome] = outcomes.get(a.outcome, 0) + 1
+        na = _normalize(a, None, profile, returns, sem_a)
+        digest_text = _digest_view(na).encode()
+        fp_text = repr(fp_a).encode() if fp_a is not None else None
+        for label, digest in digests.items():
+            digest.update(digest_text)
+            if fp_text is not None and states[label]["compare_fp"]:
+                digest.update(fp_text)
+        import_calls_case = sum(1 for e in a.events if e[0] == "c")
+        tracked_result = []
+
+        def tracked_rerun(case=case):
+            # Deterministic: the same case on the same machine. Only differing cases pay for tracking.
+            if not tracked_result:
+                original.track_dead_stack_reads = True
+                try:
+                    tracked_result.append(original.run(va, case, opts.budget))
+                finally:
+                    original.track_dead_stack_reads = False
+            return tracked_result[0]
+
+        for label, built in builds.items():
+            state = states[label]
+            machine = machines[label]
+            amap = amaps[label]
+            mismatches = state["reported"][hinted]
+            b, extended = _run_recovered(machine, built.entry, case, opts.budget, a.outcome, profile,
+                                         allow=not state["extension_failed"])
+            state["extended_cases"] += extended
+            state["extension_failed"] = state["extension_failed"] or (extended and b.outcome == "budget")
+            fp_b = x87_transport.snapshot(machine.uc) if state["compare_fp"] else None
+            sem_b = semantic_fp(machine.uc, returns) if profile == "semantic" else ()
+            state.setdefault("import_calls", 0)
+            state["import_calls"] += import_calls_case
+            nb = _normalize(b, amap, profile, returns, sem_b, stop_shape(a))
+            if b.fault_mapping is not None:
+                state["mapping_faults"].append({'case': index, 'proof': b.fault_mapping,
+                                                'relation_used': a.outcome == b.outcome == 'fault'
+                                                and _mapping_fault_pair(na[1], nb[1], b.fault_mapping)})
+            controlled_rejection = (_controlled_file_rejection(a.detail) or _controlled_file_rejection(nb[1])
+                                    or _controlled_heap_rejection(a.detail) or _controlled_heap_rejection(nb[1]))
+            if (profile in ("abi", "semantic") and "budget" in (a.outcome, b.outcome)
+                    and not controlled_rejection):
+                state["covered"] |= a.covered
+                state["inconclusive"] += 1
+                if a.outcome != b.outcome and len(mismatches) < 5:
+                    mismatches.append({"case": index, "kind": "budget-asymmetry",
+                                       "original": a.outcome, "recovered": b.outcome,
+                                       **({"recovered_budget": opts.budget * RECOVERED_BUDGET_FACTOR}
+                                          if extended else {}),
+                                       "note": "Unresolved execution budget; investigate or raise the budget for both runs."})
+                continue
+
+            verdict, difference = _classify(na, nb, a, amap, region, data_spans, fault_mapping=b.fault_mapping,
+                                            layout_hazard=tracked_rerun if profile == "semantic" else None,
+                                            profile=profile)
+            if (state["compare_fp"] and difference.get('field') not in ('controlled-file-input', 'controlled-heap-input')
+                    and (fp_difference := x87_transport.difference(fp_a, fp_b))):
+                verdict, difference = 'mismatch', fp_difference
+            if verdict == "stack-layout":
+                state["stack_layout"].append((index, difference))
+                continue
+            state["covered"] |= a.covered
+            if verdict == "code-as-data":
+                state["code_as_data"].append(index)
+                continue
+            if verdict == "mismatch":
+                if len(mismatches) < 5:
+                    mismatches.append({"case": index, **difference})
+                elif len(mismatches) == 5:
+                    mismatches.append({"case": index, "note": "further mismatches omitted"})
+    results = {}
+    for label, built in builds.items():
+        state = states[label]
+        excess_layout = len(state["stack_layout"]) > STACK_LAYOUT_LIMIT * opts.cases
+        inconclusive = state["inconclusive"]
+        reported = state["reported"]
+        if excess_layout:
+            # Too many cases lean on dead stack to call them hazards: they stay mismatches.
+            for hinted, mismatches in reported.items():
+                rows = [(i, d) for i, d in state["stack_layout"] if (i >= opts.cases) == hinted]
+                for index, difference in rows[:max(0, 5 - len(mismatches))]:
+                    mismatches.append({"case": index, "kind": "stack-layout-excess", **difference})
+        else:
+            inconclusive += len(state["stack_layout"])
+        coverage = len(state["covered"] & insn_starts) / len(insn_starts) if insn_starts else 0.0
+        machine = machines[label]
+        results[label] = {
+            "profile": profile,
+            **({"returns": returns} if profile == "semantic" else {}),
+            **({"inputs": opts.inputs} if opts.inputs != "v1" else {}),
+            "cases": opts.cases,
+            "input_cases": input_cases,
+            "seed": opts.seed,
+            "budget": opts.budget,
+            **({'budget_policy': 'original-instructions/1',
+                'native_step_guard': max(32, 4 * opts.budget + 16)}
+               if getattr(machine, 'logical_budget', False) else {}),
+            "outcomes": dict(sorted(outcomes.items())),
+            "inconclusive": inconclusive,
+            **({"recovered_budget_factor": RECOVERED_BUDGET_FACTOR,
+                "recovered_budget_extended": state["extended_cases"]}
+               if state["extended_cases"] else {}),
+            "mismatches": reported[True] + reported[False],
+            "coverage": round(coverage, 4),
+            "uncovered": sorted(f"{x:#010x}" for x in insn_starts - state["covered"])[:40],
+            "global_inputs": len(global_inputs),
+            "import_calls": state.get("import_calls", 0),
+            "code_as_data_cases": len(state["code_as_data"]),
+            "code_as_data_examples": state["code_as_data"][:5],
+            **({"stack_layout_cases": len(state["stack_layout"]),
+                "stack_layout_examples": [i for i, _ in state["stack_layout"][:5]]}
+               if state["stack_layout"] else {}),
+            **({'mapping_faults': state["mapping_faults"]} if state["mapping_faults"] else {}),
+            "result_digest": digests[label].hexdigest(),
+            "fp_registers_compared": list(x87_transport.FP_REGISTERS) if state["compare_fp"] else [],
+        }
+    return results
+
+
 def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_returns: dict[int, int],
         opts: Options, profile: str, data_spans=(), returns: str = "int", indirect: dict | None = None) -> dict:
     img = image.primary()

@@ -39,7 +39,10 @@ def test_c_forwards_known_data_spans_without_hiding_changed_return(tmp_path,monk
   nb=difftest._normalize(b,None,profile)
   verdict,difference=difftest._classify(na,nb,a,None,region,data_spans)
   return {'mismatches':[difference] if verdict=='mismatch' else [],'code_as_data_cases':int(verdict=='code-as-data'),'coverage':1.0,'inconclusive':0}
- monkeypatch.setattr(difftest,'run',run)
+ def run_many(va,region,insns,builds,call_returns,opts,profile,data_spans=(),**kwargs):
+  return {opt: run(va,region,insns,built,call_returns[opt],opts,profile,data_spans=data_spans,**kwargs)
+          for opt,built in builds.items()}
+ monkeypatch.setattr(difftest,'run_many',run_many)
  report=recover.test_c(VA,{'cases':100},fresh=True,source=source,profile=profile)
  assert report['status']==expected
  assert all(b['difftest']['code_as_data_cases']==excluded for b in report['builds'].values())
