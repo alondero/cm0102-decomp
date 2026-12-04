@@ -416,8 +416,9 @@ re-checked once (`difftest._stale_replay`):
    therefore never supplies a value the function under test fed to the writer
    (an argument or a register): only where the same leftover lands. One writer
    class is layout: a callee's save of a callee-saved register (`push
-   ebx/ebp/esi/edi`, `enter n,0`) needs only the same save at the same frame offset
-   and occurrence, whatever value it saved. Those registers' contents at a call are
+   ebx/ebp/esi/edi`, `enter n,0`) pushing the value it held when that callee started
+   needs only the same save at the same frame offset and occurrence, whatever value
+   it saved; a push of a register the callee already changed stays a value. Those registers' contents at a call are
    the caller's register allocation, which C does not define and faithful C must not
    steer. ECX (thiscall receiver), EAX/EDX and `pushad` remain values.
    Host import emulation reads stack buffers without the read hook, so a stale

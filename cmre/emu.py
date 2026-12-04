@@ -116,13 +116,20 @@ def _is_near_call(code: bytes) -> bool:
     return code[i] == 0xFF and i + 1 < len(code) and (code[i + 1] >> 3) & 7 == 2
 
 
-def _saves_callee_saved_register(uc, eip: int) -> bool:
-    """push ebx/ebp/esi/edi (53/55/56/57) or enter imm16,0 (C8 xx xx 00)."""
+_SAVE_OPCODES = {0x53: R.UC_X86_REG_EBX, 0x55: R.UC_X86_REG_EBP, 0x56: R.UC_X86_REG_ESI,
+                 0x57: R.UC_X86_REG_EDI}
+_CALLEE_SAVED = tuple(_SAVE_OPCODES.values())
+
+
+def _pushed_callee_saved_register(uc, eip: int):
+    """The register `push ebx/ebp/esi/edi` (53/55/56/57) or `enter imm16,0` (EBP) pushes."""
     try:
         code = bytes(uc.mem_read(eip, 4))
     except unicorn.UcError:
-        return False
-    return code[0] in (0x53, 0x55, 0x56, 0x57) or (code[0] == 0xC8 and code[3] == 0)
+        return None
+    if code[0] == 0xC8:
+        return R.UC_X86_REG_EBP if code[3] == 0 else None
+    return _SAVE_OPCODES.get(code[0])
 
 
 class _StaleStack:
@@ -169,6 +176,7 @@ class _StaleStack:
         self.writer: dict[int, tuple] = {}      # stack offset -> (tag or False, byte)
         self.produced: dict[tuple, int] = {}    # tag -> byte, this run's eligible writes
         self.occurrences: dict[tuple, int] = {}
+        self.entry_registers: dict[tuple, dict] = {}   # activation -> EBX/EBP/ESI/EDI at entry
         self.seq = 0
         self.activations = [(STACK_TOP, 0)]  # (entry ESP, sequence at start); the root never ends
         self.call_entry = None
@@ -177,6 +185,9 @@ class _StaleStack:
         esp = uc.reg_read(R.UC_X86_REG_ESP)
         if self.call_entry is not None:
             self.activations.append((self.call_entry, self.seq))
+            # A save is a push of the value the register held when the callee started
+            # (review round 2: `mov ebx,ecx; push ebx` must stay a value).
+            self.entry_registers[self.activations[-1]] = {r: uc.reg_read(r) for r in _CALLEE_SAVED}
             self.call_entry = None
         while len(self.activations) > 1 and esp > self.activations[-1][0]:
             self.activations.pop()
@@ -188,12 +199,15 @@ class _StaleStack:
             self.call_entry = (esp - 4) & 0xFFFFFFFF
 
     def wrote(self, eip: int, address: int, size: int, value: int, host: bool = False,
-              saved: bool = False) -> None:
+              pushed=None) -> None:
         lo, hi = max(address, STACK), min(address + size, STACK_TOP)
         if lo >= hi:
             return
         self.seq += 1
         eligible = not host and self._eligible(eip)
+        at_entry = self.entry_registers.get(self.activations[-1], {})
+        saved = (pushed is not None and size == 4
+                 and at_entry.get(pushed) == value & 0xFFFFFFFF)
         entry = self.activations[-1][0]
         for b in range(lo, hi):
             byte = (value >> (8 * (b - address))) & 0xFF
@@ -537,7 +551,7 @@ class Machine:
             if self._stale is not None:
                 eip = uc.reg_read(R.UC_X86_REG_EIP)
                 self._stale.wrote(eip, address, size, value, self._host_writing,
-                                  not self._host_writing and _saves_callee_saved_register(uc, eip))
+                                  None if self._host_writing else _pushed_callee_saved_register(uc, eip))
             self.events.append(("w", address, size, value & ((1 << (8 * size)) - 1)))
         else:
             if self._stale is not None:

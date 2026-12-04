@@ -235,11 +235,13 @@ def test_a_get_eip_call_does_not_turn_the_callees_own_slots_into_leftovers():
     assert result.regs[0] == 0x7b and result.stale_reads == ()
 
 
-def _saved_register_case(writer: bytes, set_register: bytes, original: int, recovered: int):
-    """F2/G2 set a register to different values, call `writer` (which saves it), then B."""
+def _saved_register_case(writer: bytes, set_register: bytes, original: int, recovered: int,
+                         reader: int = B):
+    """F2/G2 set a register to different values, call `writer` (which saves it), then `reader`."""
     load = lambda value: set_register + value.to_bytes(4, 'little')
-    machine = _machine({F2: _body(F2, load(original), ('call', 0x2c0), ('call', B)),
-                        G2: _body(G2, load(recovered), ('call', 0x2c0), ('call', B)), 0x2c0: writer})
+    machine = _machine({F2: _body(F2, load(original), ('call', 0x2c0), ('call', reader)),
+                        G2: _body(G2, load(recovered), ('call', 0x2c0), ('call', reader)), 0x2c0: writer,
+                        0x340: READ_SECOND_SLOT})
     records = _record(machine, CODE + F2, F2_REGION).stale_reads
     assert records and records[0][4] == original.to_bytes(4, 'little')
     return machine, records
@@ -247,6 +249,7 @@ def _saved_register_case(writer: bytes, set_register: bytes, original: int, reco
 
 ENTER_WRITER = bytes.fromhex('c8080000' 'c745fc7b000000' 'c9' 'c3')   # enter 8,0; mov [ebp-4],0x7b; leave; ret
 PUSH_ESI_WRITER = bytes.fromhex('56' '83ec04' '83c404' '5e' 'c3')     # push esi; sub esp,4; add esp,4; pop esi; ret
+READ_SECOND_SLOT = bytes.fromhex('83ec08' '8b0424' '83c408' 'c3')   # sub esp,8; mov eax,[esp]; add esp,8; ret
 PUSH_ECX_WRITER = bytes.fromhex('51' '83ec04' '83c404' '59' 'c3')     # push ecx; ...; pop ecx; ret
 
 
@@ -266,6 +269,35 @@ def test_an_enter_saved_ebp_replays_like_layout():
 
 def test_a_saved_ecx_is_still_a_value_because_it_carries_the_thiscall_receiver():
     machine, records = _saved_register_case(PUSH_ECX_WRITER, b'\xb9', 0x1111, 0x2222)
+    assert _replay(machine, CODE + G2, G2_REGION, records).stale_replay['complete'] is False
+
+
+def test_a_push_of_a_changed_callee_saved_register_is_still_a_value():
+    # Review round 2 (2026-12-04): push ebx; mov ebx,ecx; push ebx; add esp,4; pop ebx; ret.
+    # The second push carries ECX (an argument) and must not count as a save.
+    laundering = bytes.fromhex('53' '89cb' '53' '83c404' '5b' 'c3')
+    machine, records = _saved_register_case(laundering, b'\xb9', 0x7b, 0x55, reader=0x340)
+    replayed = _replay(machine, CODE + G2, G2_REGION, records)
+    assert replayed.stale_replay['complete'] is False and replayed.regs[0] == 0x55
+
+
+def test_enter_with_a_nesting_level_is_not_a_save():
+    enter_level = bytes.fromhex('c8080001' 'c9' 'c3')   # enter 8,1; leave; ret
+    machine = _machine({F2: _body(F2, b'\xbd' + (0x1111).to_bytes(4, 'little'), ('call', 0x2c0), ('call', B)),
+                        G2: _body(G2, b'\xbd' + (0x2222).to_bytes(4, 'little'), ('call', 0x2c0), ('call', B)),
+                        0x2c0: enter_level})
+    records = _record(machine, CODE + F2, F2_REGION).stale_reads
+    assert _replay(machine, CODE + G2, G2_REGION, records).stale_replay['complete'] is False
+
+
+def test_pushad_is_still_a_value():
+    pushad_writer = bytes.fromhex('60' '61' 'c3')   # pushad; popad; ret
+    machine = _machine({F2: _body(F2, _mov_ecx(0x7b), ('call', 0x2c0), ('call', 0x300)),
+                        G2: _body(G2, _mov_ecx(0x55), ('call', 0x2c0), ('call', 0x300)),
+                        0x2c0: pushad_writer,
+                        0x300: bytes.fromhex('83ec20' '8b442418' '83c420' 'c3')})   # reads the saved ECX
+    records = _record(machine, CODE + F2, F2_REGION).stale_reads
+    assert records
     assert _replay(machine, CODE + G2, G2_REGION, records).stale_replay['complete'] is False
 
 

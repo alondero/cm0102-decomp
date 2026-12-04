@@ -49,8 +49,10 @@ re-checked with the original's leftovers replayed
    frame, same occurrence) wrote the same byte. Bytes written by the function under
    test, by excluded code or by host import emulation are never replayed.
    Exception: a callee's save of a callee-saved register (`push ebx/ebp/esi/edi`,
-   `enter n,0`) is layout. It needs only the same save to have run, whatever value
-   it saved. Those registers' contents at a call are the caller's register
+   `enter n,0`) that pushes the value the register held when that callee started is
+   layout. It needs only the same save to have run, whatever value it saved. A push
+   of a register the callee already changed (for example `mov ebx,ecx; push ebx`)
+   stays a value (second review, 2026-12-04). Those registers' contents at a call are the caller's register
    allocation. C does not define them, the fidelity rules forbid steering them, and
    the gate compares them only at the function's own return. ECX (thiscall
    receiver), EAX and EDX (custom-convention arguments) and `pushad` stay values.
@@ -77,6 +79,16 @@ the harness gives random register and arena contents. They are not waived.
   run's writer produces a different byte, and replay is refused. The first review
   (2026-12-04) reproduced this false pass in a version without writer provenance:
   `mov ecx,0x55` instead of `0x7b` before a callee that parks ECX in a dead slot.
+- Accepted loss from the save exception. A wrong value in a callee-saved register
+  that is dead after the call shows nowhere else. If original code copies that
+  saved register into compared memory, replay hides the C's different register
+  value there. This is the bug-preservation case: the original's output then
+  depends on its register allocation, which faithful C cannot reproduce. A register
+  that is live after the call is still compared at its later use and at the
+  function's own return. A callee that reads ESI/EDI as an input still shows a
+  defect through its compared outputs, because replay changes only the stack copy.
+- A replayed saved EBP is the original's stack address. A reader that dereferences
+  it reads the C run's stack at that address, which normally mismatches.
 - Remaining blind spot: in the root frame, offsets are not compared, so a C that
   hands a callee a different slot of its own frame still passes, provided that slot
   also holds a leftover of the same writer with the same value. Both slots are then
