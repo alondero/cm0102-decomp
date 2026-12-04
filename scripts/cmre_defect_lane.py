@@ -36,7 +36,8 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 PY = 'py -3.13'
 LANE_VERSION = 'defect-lane/1'
-DEFAULT_MODEL = 'openai/gpt-6.2-sol'   # Adam, 2026-11-22
+# Sol (Adam, 2026-11-22) is retired with the OpenAI account (2026-12-04); OpenCode MiniMax plan.
+DEFAULT_MODEL = 'minimax-coding-plan/MiniMax-M3.1-Flash'
 MAX_ATTEMPTS = 2            # per open-defect identity: a failed adopt gets one more look, as in FARM.md
 ATTEMPT_MINUTES = 40
 STALL_MINUTES = 15
