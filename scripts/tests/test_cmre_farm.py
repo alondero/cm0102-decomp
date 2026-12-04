@@ -4550,8 +4550,9 @@ RETIRED_PROVIDERS = ('openai/', 'xai/')   # Adam has no OpenAI or Grok account (
 
 
 def test_no_default_or_generated_agent_names_a_retired_provider():
+    import cmre_defect_lane
     defaults = [*farm.DEFAULT_LADDER, farm.DEFAULT_AUDIT_MODEL, farm.DEFAULT_CONFIRM_MODEL,
-                farm.COORDINATOR_MODEL, farm.DEFECT_AGENT_MODEL]
+                farm.COORDINATOR_MODEL, farm.DEFECT_AGENT_MODEL, cmre_defect_lane.DEFAULT_MODEL]
     agents = farm.coordinator_agent() + farm.defect_agent()
     models = defaults + re.findall(r'^model: (\S+)', agents, re.M)
     probe = farm.build_parser().parse_args(['probe']).ladder.split(',')
@@ -4603,10 +4604,10 @@ def test_equivalent_flash_provider_remains_available(root, monkeypatch, provider
 
 @pytest.mark.parametrize('confirm', [False, True])
 @pytest.mark.parametrize('failure', ['limited', 'auth'])
-def test_audit_and_confirmation_fall_back_to_terra(root, monkeypatch, confirm, failure):
+def test_audit_and_confirmation_fall_back_to_the_last_rung(root, monkeypatch, confirm, failure):
     monkeypatch.setattr(farm.time, 'time', lambda: 1000.0)
     preferred = 'opencode-go/deepseek-v4.1-flash'
-    terra = 'devin/swe-2-1-high'
+    fallback = 'devin/swe-2-1-high'
 
     def plan(job):
         if job['model'] == preferred:
@@ -4616,7 +4617,7 @@ def test_audit_and_confirmation_fall_back_to_terra(root, monkeypatch, confirm, f
         return ScriptedHandle(code=0)
 
     f, cmre, launcher = scripted_farm(root, plan, lambda: 0.0, workers=0,
-                                      ladder=[preferred, terra], audit_workers=1,
+                                      ladder=[preferred, fallback], audit_workers=1,
                                       audit_model=preferred, confirm_model=preferred)
     fn = 'fn_00401000'
     (root / 'recovery/c' / f'{fn}.c').write_text(GOOD)
@@ -4631,12 +4632,12 @@ def test_audit_and_confirmation_fall_back_to_terra(root, monkeypatch, confirm, f
         f.state['limited_providers']['opencode-go'] = {'until': 4600, 'message': 'usage limit'}
     drain(f)
     models = [j['model'] for j, _, _ in launcher.started]
-    assert models == ([terra] if failure == 'limited' else [preferred, terra])
+    assert models == ([fallback] if failure == 'limited' else [preferred, fallback])
     assert bool(launcher.started[-1][0].get('confirm')) == confirm
     assert f.state['audits'][fn]['verdict'] == 'ok'
     assert f.config.audit_model == preferred and f.config.confirm_model == preferred
     assert cmre.accepted == [] and cmre.tests == []
-    assert all(row['model'] == terra for row in f.state['attempts'][fn][prior_attempts:])
+    assert all(row['model'] == fallback for row in f.state['attempts'][fn][prior_attempts:])
 
 
 def test_a_limited_audit_waits_for_the_reset_instead_of_erroring(root, monkeypatch):

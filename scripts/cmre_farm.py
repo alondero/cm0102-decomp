@@ -2461,7 +2461,7 @@ class Farm:
             self._defect(fn, findings)
 
     def _defect(self, fn, findings):
-        """A defect that stands: one fix attempt with the strongest rung, then an open defect."""
+        """A defect that stands: one fix attempt with the last ladder rung, then an open defect."""
         self.state['defects'][fn] = findings
         rounds = self.state['fix_rounds'].get(fn, 0)
         if rounds < MAX_FIX_ROUNDS and not self.stopping():

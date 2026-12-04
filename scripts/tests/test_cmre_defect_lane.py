@@ -89,6 +89,17 @@ def drain(l, ticks=4):
         l.tick()
 
 
+def test_the_default_model_is_an_opencode_provider_not_a_retired_one():
+    # Adam has no OpenAI or Grok account (2026-12-04); the lane launches through OpenCode only.
+    assert not lane.DEFAULT_MODEL.startswith(('openai/', 'xai/'))
+    assert not farm.is_devin_model(lane.DEFAULT_MODEL)
+
+
+def test_a_devin_model_is_refused_because_the_lane_only_launches_opencode():
+    with pytest.raises(SystemExit):
+        lane.main(['run', 'RUN', '--model', 'devin/swe-2-1-high'])
+
+
 # --- planning and parsing ----------------------------------------------------------
 
 def test_plan_takes_the_largest_defect_first_and_honours_attempts_and_pending_submissions():

@@ -16,8 +16,10 @@ OpenAI (`openai/*`, including GPT-6.1 Terra and GPT-6.2 Sol) and xAI
 (`xai/*`, Grok) models are retired permanently: Adam has neither account
 (2026-12-04). Never put them on a ladder, an audit or confirm setting, or a
 probe. The default auditor is Devin SWE-2.1 medium and the confirmation worker
-Devin SWE-2.1 high (free, auto permission mode); the `cm-defect` agent and the
-defect lane run on the MiniMax plan, because they are OpenCode agents.
+Devin SWE-2.1 high (no charge on Adam's Devin plan; auto permission mode); the
+`cm-defect` agent and the defect lane run on the MiniMax plan, because they are
+OpenCode agents (the lane refuses a `devin/` model). An automatic fix uses the
+last ladder rung, now Hy4 Flash via Go (Terra before 2026-12-04).
 Confirmation remains a separate worker run, including when both auditors use
 the same model. Translation outside the farm uses Claude subagents in the
 session: Haiku for small or simple functions, Sonnet for harder ones, two or
@@ -348,9 +350,10 @@ Coordinator procedure:
 
 1. `py -3.13 scripts/cmre_session.py start` (once per session).
 2. `py -3.13 scripts/cmre_farm.py probe` sends one trivial prompt to each model.
-   It uses the same OpenCode build as `run` (`--opencode`, default v2). An
-   `UNAVAILABLE` line with an expired key or `Token refresh failed` needs Adam
-   (OpenCode console for OpenCode Go keys, `opencode auth login` for OpenAI). The farm also retires a model on its first auth
+   OpenCode models use the same OpenCode build as `run` (`--opencode`, default
+   v2); `devin/` models use the Devin CLI. An `UNAVAILABLE` line with an expired
+   key or `Token refresh failed` needs Adam (OpenCode console for OpenCode Go
+   keys, `devin auth login` for Devin). The farm also retires a model on its first auth
    error and moves to the next rung, without spending an attempt.
 3. Start the farm detached and leave it running:
    `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.

@@ -669,6 +669,9 @@ def main(argv=None):
     p.add_argument('run_dir', type=Path)
     p.add_argument('--top', type=int, default=20)
     a = parser.parse_args(argv)
+    import cmre_farm
+    if a.action == 'run' and cmre_farm.is_devin_model(a.model):
+        parser.error(f'--model {a.model}: the defect lane launches OpenCode agents only')
     if a.action == 'status':
         print(json.dumps(Lane(a.run_dir, None, None).summary()))
         return 0
