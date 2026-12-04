@@ -65,9 +65,15 @@ CMPXCHG, ENTER), no later pop, a JMP or LOOP back-edge to the push, an unexplain
 label, a later indirect JMP, a register the prologue saved, and a second push of
 the same register.
 
+The scan script and its result are retained locally (they read the supplied
+executable) under `CM0102/Analysis/cmre/harness-releases/adr0021-delayed-saves/`:
+`delayed_impact.py` (SHA-256 fb264a90…b021e1) and `impact2.json` (9afac526…7eb56).
+
 An independent review (Sonnet subagent, 2026-12-04) accepted the rule with
 changes: LOOP back-edges and ENTER's EBP write were missed, and the ECX claim was
-overstated. All three are fixed above; the scan result is unchanged.
+overstated. `_direct_target` now treats LOOP as a branch, `_writes` adds ENTER's
+EBP write, and the ECX paragraph above replaces the claim. The scan result is
+unchanged, and a confirmation review accepted the fixes.
 
 ## Consequences
 

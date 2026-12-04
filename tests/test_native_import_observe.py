@@ -124,6 +124,19 @@ def test_fault_ending_accepts_either_exit_order_windows_reports(order):
     assert ended_by_process_termination(report, report["invocations"][0])
 
 
+def test_fault_ending_rejects_another_threads_exit_as_the_terminal_event():
+    obs = observer()
+    obs.thread_start(20)
+    enter(obs)
+    ack_all(obs)
+    obs.thread_exit(10, generation=1, exit_code=0xc0000005)
+    obs.process_exit(exit_code=0xc0000005)
+    report = obs.report()
+    record = report["invocations"][0]
+    next(e for e in report["events"] if e["sequence"] == record["terminal_sequence"])["tid"] = 20
+    assert not ended_by_process_termination(report, record)
+
+
 def test_fault_ending_rejects_a_thread_exit_without_process_exit():
     obs = observer()
     obs.thread_start(20)
