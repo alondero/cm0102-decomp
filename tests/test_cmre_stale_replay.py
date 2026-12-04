@@ -281,6 +281,13 @@ def test_a_push_of_a_changed_callee_saved_register_is_still_a_value():
     assert replayed.stale_replay['complete'] is False and replayed.regs[0] == 0x55
 
 
+def test_only_the_first_push_of_a_register_per_activation_is_a_save():
+    # Review round 3: push esi; push esi (still the entry value) - the second is an input copy.
+    twice = bytes.fromhex('56' '56' '83c404' '5e' 'c3')
+    machine, records = _saved_register_case(twice, b'\xbe', 0x1111, 0x2222, reader=0x340)
+    assert _replay(machine, CODE + G2, G2_REGION, records).stale_replay['complete'] is False
+
+
 def test_enter_with_a_nesting_level_is_not_a_save():
     enter_level = bytes.fromhex('c8080001' 'c9' 'c3')   # enter 8,1; leave; ret
     machine = _machine({F2: _body(F2, b'\xbd' + (0x1111).to_bytes(4, 'little'), ('call', 0x2c0), ('call', B)),

@@ -206,8 +206,9 @@ class _StaleStack:
         self.seq += 1
         eligible = not host and self._eligible(eip)
         at_entry = self.entry_registers.get(self.activations[-1], {})
+        # Only the first push of each register per activation saves it (review round 3).
         saved = (pushed is not None and size == 4
-                 and at_entry.get(pushed) == value & 0xFFFFFFFF)
+                 and at_entry.pop(pushed, None) == value & 0xFFFFFFFF)
         entry = self.activations[-1][0]
         for b in range(lo, hi):
             byte = (value >> (8 * (b - address))) & 0xFF
