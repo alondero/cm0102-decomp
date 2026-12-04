@@ -269,6 +269,64 @@ def test_indirect_call_shape_comes_from_the_listing(hexcode, site, labels, ecx, 
     assert shape_at(hexcode, site, labels) == semantic.IndirectCall(ecx, args)
 
 
+# push esi; mov esi, ecx; push 0x10; call rel; add esp, 4 | push ebx | mov eax, [esi];
+# push 0; push 1; push 2; push 3; mov ecx, esi; call [eax+0x3c] | mov ebx, eax; pop ebx;
+# pop esi; ret. EBX still holds the caller's value at the push and is popped later, so
+# the push is a delayed save (fn_00426720 at 0x00426785), not a fifth argument.
+DELAYED_PRE, DELAYED_SAVE = "568bf16a10e80000000083c404", "53"
+DELAYED_CALL = "8b066a006a016a026a038bceff503c"
+DELAYED_POST = "8bd85b5ec3"
+
+
+def delayed(pre=DELAYED_PRE, save=DELAYED_SAVE, call=DELAYED_CALL, post=DELAYED_POST):
+    return pre + save + call + post
+
+
+def delayed_site(hexcode):
+    return next(n for n, (_, raw) in enumerate(listing(hexcode)) if raw == bytes.fromhex("ff503c"))
+
+
+def test_delayed_save_of_an_unwritten_callee_saved_register_is_not_an_argument():
+    code = delayed()
+    assert shape_at(code, delayed_site(code)) == semantic.IndirectCall(True, 4)
+
+
+@pytest.mark.parametrize("code, labels, args", [
+    # mov ebx, eax before the push: EBX carries a value, so the push passes it.
+    (delayed(pre=DELAYED_PRE + "8bd8"), (), 5),
+    # mov bl, 1 before the push: a partial write is a write.
+    (delayed(pre=DELAYED_PRE + "b301"), (), 5),
+    # No `pop ebx` follows: nothing restores the pushed value.
+    (delayed(post="8bd85ec3"), (), 5),
+    # jmp 0x00450A7D (the push) from after the call: a later pass pushes the new EBX.
+    (delayed(post="8bd8ebec5b5ec3"), (), 5),
+    # A label at or before the push that no forward branch explains (a jump-table case).
+    (delayed(), (0x00450A71,), 5),
+    # Only the first push of the register can be its save: the second passes it.
+    (delayed(save="5353", call="8b066a006a016a028bceff503c"), (), 4),
+    # loop 0x00450A7D (the push) from after the call: capstone keeps LOOP out of its
+    # jump group, but it is a back-edge.
+    (delayed(post="8bd8e2ec5b5ec3"), (), 5),
+    # cmpxchg ebx, ecx before the push writes EBX.
+    (delayed(pre=DELAYED_PRE + "0fb1cb"), (), 5),
+    # enter 4, 0 before push ebp writes EBP, although capstone reports no write.
+    (delayed(pre=DELAYED_PRE + "c8040000", save="55", post="8bd85d5ec3"), (), 5),
+    # jmp eax after the push: an indirect JMP could enter at or before it.
+    (delayed(post="8bd8ffe05b5ec3"), (), 5),
+    # push ebx in the prologue already saved EBX, so the later push passes it.
+    (delayed(pre="53" + DELAYED_PRE), (), 5),
+])
+def test_delayed_save_near_misses_stay_arguments(code, labels, args):
+    assert shape_at(code, delayed_site(code), labels) == semantic.IndirectCall(True, args)
+
+
+def test_delayed_save_after_the_ecx_load_keeps_ecx_the_object():
+    # mov eax, [esi]; push 0; mov ecx, esi; push ebx; call [eax+0x3c]: the save is no
+    # argument, so the last argument push precedes the ECX load.
+    code = delayed(call="8b066a008bce53ff503c", post="5b5ec3", save="")
+    assert shape_at(code, delayed_site(code)) == semantic.IndirectCall(True, 1)
+
+
 @pytest.mark.parametrize("hexcode, site", [
     ("516a00ffd0c3", 2),          # push ecx (unwritten scratch: a local reservation); push 0; call eax
     ("6a0183ec08ffd0c3", 2),      # push 1; sub esp, 8; call eax: arguments stored, not pushed

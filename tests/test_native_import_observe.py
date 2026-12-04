@@ -6,6 +6,7 @@ import pytest
 
 from native_debug_fixture import ROOT, Unavailable, build_fixture
 from native_import_observer import observe_calls
+from test_cmre_import_observe import ack_all, enter, observer
 
 
 @pytest.fixture(scope="module")
@@ -94,13 +95,68 @@ def test_native_recursive_shared_threaded_and_unreadable_calls(external_fixture,
             assert deferred["rewound_ip"] == deferred["address"]
 
 
+def ended_by_process_termination(report: dict, record: dict) -> bool:
+    """An unhandled fault terminates every thread at once. Windows reports EXIT_PROCESS
+    on whichever thread dies last (here the faulting thread or the loader's worker), so
+    the faulting call may end with its own thread's exit, followed by the process exit."""
+    if "process-exit" in record["gaps"]:
+        return True
+    events = {event["sequence"]: event for event in report["events"]}
+    terminal = events.get(record.get("terminal_sequence"), {})
+    return (record["gaps"][-1:] == ["thread-exit"] and terminal.get("kind") == "thread-exit"
+            and terminal.get("tid") == record["tid"] and report["process_exited"] is True
+            and any(event["kind"] == "process-exit" and sequence > terminal["sequence"]
+                    for sequence, event in events.items()))
+
+
+@pytest.mark.parametrize("order", ["process-last", "faulting-thread-first"])
+def test_fault_ending_accepts_either_exit_order_windows_reports(order):
+    obs = observer()
+    obs.thread_start(20)
+    enter(obs)
+    ack_all(obs)
+    if order == "faulting-thread-first":
+        obs.thread_exit(10, generation=1, exit_code=0xc0000005)
+    else:
+        obs.thread_exit(20, generation=1, exit_code=0xc0000005)
+    obs.process_exit(exit_code=0xc0000005)
+    report = obs.report()
+    assert ended_by_process_termination(report, report["invocations"][0])
+
+
+def test_fault_ending_rejects_another_threads_exit_as_the_terminal_event():
+    obs = observer()
+    obs.thread_start(20)
+    enter(obs)
+    ack_all(obs)
+    obs.thread_exit(10, generation=1, exit_code=0xc0000005)
+    obs.process_exit(exit_code=0xc0000005)
+    report = obs.report()
+    record = report["invocations"][0]
+    next(e for e in report["events"] if e["sequence"] == record["terminal_sequence"])["tid"] = 20
+    assert not ended_by_process_termination(report, record)
+
+
+def test_fault_ending_rejects_a_thread_exit_without_process_exit():
+    obs = observer()
+    obs.thread_start(20)
+    enter(obs)
+    ack_all(obs)
+    obs.thread_exit(10, generation=1, exit_code=0)
+    report = obs.report()
+    assert not ended_by_process_termination(report, report["invocations"][0])
+
+
 @pytest.mark.parametrize("scenario,ending", [("thread-exit", "thread-exit"), ("fault", "process-exit")])
 def test_native_nonreturning_calls_stay_incomplete(external_fixture, scenario, ending):
     result = observe_calls(external_fixture, scenario)
     records = result["protocol"]["invocations"]
     assert len(records) == 1
     assert records[0]["state"] == "incomplete"
-    assert ending in records[0]["gaps"]
+    if scenario == "fault":
+        assert ended_by_process_termination(result["protocol"], records[0])
+    else:
+        assert ending in records[0]["gaps"]
     assert "return" not in records[0]
     if scenario == "fault":
         faults = [event for event in result["protocol"]["events"] if event["kind"] == "exception"]
