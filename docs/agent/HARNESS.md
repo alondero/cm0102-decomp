@@ -400,14 +400,28 @@ re-checked once (`difftest._stale_replay`):
    activation never make a byte stale, whatever ESP did in between.
 2. Only reads by original image code outside the function under test and outside
    `STACK_PROBE_CODE` are recorded: code that executes identically in both builds.
-   Each record is the reader EIP, read size, offset from the owning activation's
-   entry (none for the root frame, whose layout is the function under test's),
-   the stale-byte mask and the bytes read. The re-run must reproduce the first run
-   exactly and record at least one read.
+   Each record is the reader EIP, read size, each stale byte's offset from its own
+   owning activation's entry (none for the root frame, whose layout is the
+   function under test's), the stale-byte mask, the bytes read and each stale
+   byte's last writer: never written, a non-replayable writer (the function under
+   test, excluded code or host import emulation), or the tag writer EIP, offset from
+   the writer's own activation entry and occurrence. The re-run must reproduce the
+   first run exactly and record at least one read.
 3. The recovered build re-runs with `Machine.stale_replay`: at each eligible stale
-   read the next record must match EIP, size, offset and mask, and its stale bytes
-   are written before the read executes. A read that does not match, a stale read
-   with no record left, or an unconsumed record makes the replay incomplete.
+   read the next record must match EIP, size, offsets and mask, and every stale
+   byte must be never written or carry a writer tag that the recovered run's own
+   writes produced with the same byte. Its stale bytes are then written before the
+   read executes. A read that does not match, a writer that differs, a stale read
+   with no record left, or an unconsumed record makes the replay incomplete. Replay
+   therefore never supplies a value the function under test fed to the writer
+   (an argument or a register): only where the same leftover lands. One writer
+   class is layout: a callee's save of a callee-saved register (`push
+   ebx/ebp/esi/edi`, `enter n,0`) needs only the same save at the same frame offset
+   and occurrence, whatever value it saved. Those registers' contents at a call are
+   the caller's register allocation, which C does not define and faithful C must not
+   steer. ECX (thiscall receiver), EAX/EDX and `pushad` remain values.
+   Host import emulation reads stack buffers without the read hook, so a stale
+   buffer handed to an import is never replayed and stays a mismatch.
 4. A complete replay whose normalized result (and x87 state when compared) equals
    the original's passes. The case counts as compared: its coverage counts and it
    is listed under `stale_replay_cases` / `stale_replay_examples` (kept in the C

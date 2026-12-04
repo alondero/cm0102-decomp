@@ -84,7 +84,7 @@ def test_a_callee_read_of_an_earlier_callees_leftover_is_recorded():
     result = _record(machine, CODE + F, F_REGION)
     assert result.regs[0] == 0x7b
     [(eip, size, rel, mask, value)] = [r[:5] for r in result.stale_reads]
-    assert (eip, size, rel, mask, value) == (B_READ, 4, -4, 0xF, (0x7b).to_bytes(4, 'little'))
+    assert (eip, size, rel, mask, value) == (B_READ, 4, (-4, -3, -2, -1), 0xF, (0x7b).to_bytes(4, 'little'))
 
 
 def test_a_slot_written_and_reread_inside_one_activation_is_not_stale():
@@ -101,7 +101,7 @@ def test_bytes_a_live_caller_wrote_before_the_callee_started_are_leftovers_in_it
                         0x200: reader})
     result = _record(machine, CODE + F, F_REGION)
     assert result.regs[0] == 0x55
-    assert [(r[0], r[2], r[4]) for r in result.stale_reads] == [(CODE + 0x203, -4, (0x55).to_bytes(4, 'little'))]
+    assert [(r[0], r[2], r[4]) for r in result.stale_reads] == [(CODE + 0x203, (-4, -3, -2, -1), (0x55).to_bytes(4, 'little'))]
 
 
 def test_reads_by_the_function_under_test_are_not_recorded():
@@ -146,14 +146,158 @@ G_REGION = F_REGION
 
 
 def test_replay_supplies_the_original_leftover_to_the_same_callee_read():
-    machine = _machine({F: _f(F, A, B), G: _f(G, Z, B)})
+    machine = _machine({F: _f(F, A, B), G: _body(G, ('call', A), SHIFT_IN, ('call', B), SHIFT_OUT)})
     records = _record(machine, CODE + F, F_REGION).stale_reads
-    assert machine.run(CODE + G, _case(), 200).regs[0] == 0x99
-    replayed = _replay(machine, CODE + G, G_REGION, records)
-    assert replayed.regs[0] == 0x7b
-    assert replayed.stale_replay == {'records': 1, 'consumed': 1, 'complete': True}
+    replayed = _replay(machine, CODE + G, (CODE + G, CODE + G + 0x40), records)
     # the read event reports the replayed value
     assert [e for e in replayed.events if e[0] == 'r' and e[2] == 4 and e[3] == 0x7b]
+
+
+A2 = 0x240  # writer of a caller-supplied value: sub esp,8; mov [esp+4],ecx; add esp,8; ret
+STORE_ECX = bytes.fromhex('83ec08' '894c2404' '83c408' 'c3')
+F2, G2 = 0x080, 0x0c0
+F2_REGION, G2_REGION = (CODE + F2, CODE + F2 + 0x40), (CODE + G2, CODE + G2 + 0x40)
+
+
+def _body(offset: int, *parts) -> bytes:
+    """Concatenate raw bytes and ('call', target) parts at CODE + offset, then ret."""
+    body = bytearray()
+    for part in parts:
+        body += _call(CODE + offset + len(body), CODE + part[1]) if isinstance(part, tuple) else part
+    return bytes(body + b'\xc3')
+
+
+def _mov_ecx(value: int) -> bytes:
+    return b'\xb9' + value.to_bytes(4, 'little')
+
+
+SHIFT_IN, SHIFT_OUT = bytes.fromhex('83ec04'), bytes.fromhex('83c404')
+
+
+def test_replay_passes_when_the_same_writer_wrote_the_same_bytes_in_a_different_layout():
+    # Original: call A; call B (B reads A's leftover). C: call A; sub esp,4; call B; add esp,4,
+    # so B's frame sits 4 bytes lower and reads a slot A never wrote.
+    machine = _machine({F: _f(F, A, B), G: _body(G, ('call', A), SHIFT_IN, ('call', B), SHIFT_OUT)})
+    records = _record(machine, CODE + F, F_REGION).stale_reads
+    assert machine.run(CODE + G, _case(), 200).regs[0] == 0
+    replayed = _replay(machine, CODE + G, (CODE + G, CODE + G + 0x40), records)
+    assert replayed.regs[0] == 0x7b
+    assert replayed.stale_replay == {'records': 1, 'consumed': 1, 'complete': True}
+
+
+def test_replay_refuses_leftovers_from_a_writer_the_recovered_run_never_ran():
+    # Review 2026-12-04: a C calling Z instead of A must not inherit A's leftover.
+    machine = _machine({F: _f(F, A, B), G: _f(G, Z, B)})
+    records = _record(machine, CODE + F, F_REGION).stale_reads
+    assert _replay(machine, CODE + G, (CODE + G, CODE + G + 0x40), records).stale_replay['complete'] is False
+
+
+def test_replay_refuses_a_leftover_whose_writer_got_a_different_value_from_the_c():
+    # Review 2026-12-04 false pass: the C feeds the earlier callee 0x55 instead of 0x7b.
+    machine = _machine({F2: _body(F2, _mov_ecx(0x7b), ('call', A2), ('call', B)),
+                        G2: _body(G2, _mov_ecx(0x55), ('call', A2), ('call', B)), A2: STORE_ECX})
+    records = _record(machine, CODE + F2, F2_REGION).stale_reads
+    assert machine.run(CODE + G2, _case(), 200).regs[0] == 0x55
+    replayed = _replay(machine, CODE + G2, G2_REGION, records)
+    assert replayed.stale_replay['complete'] is False and replayed.regs[0] == 0x55
+
+
+def test_replay_accepts_a_caller_supplied_value_the_c_supplies_identically():
+    machine = _machine({F2: _body(F2, _mov_ecx(0x7b), ('call', A2), ('call', B)),
+                        G2: _body(G2, _mov_ecx(0x7b), ('call', A2), SHIFT_IN, ('call', B), SHIFT_OUT),
+                        A2: STORE_ECX})
+    records = _record(machine, CODE + F2, F2_REGION).stale_reads
+    replayed = _replay(machine, CODE + G2, G2_REGION, records)
+    assert replayed.stale_replay['complete'] is True and replayed.regs[0] == 0x7b
+
+
+def test_replay_refuses_a_leftover_the_function_under_test_wrote_itself():
+    # The function's own dead-stack write read by a callee: its value is the C's job.
+    reader = bytes.fromhex('83ec04' '8b0424' '83c404' 'c3')
+    own = _f(F, 0x200, prologue=bytes.fromhex('83ec08' 'c7042455000000' '83c408'))
+    machine = _machine({F: own, 0x200: reader})
+    records = _record(machine, CODE + F, F_REGION).stale_reads
+    assert records
+    assert _replay(machine, CODE + F, F_REGION, records).stale_replay['complete'] is False
+
+
+def test_a_record_keys_every_stale_byte_by_its_own_owner_offset():
+    machine = _machine({F: _f(F, A, B)})
+    [record] = _record(machine, CODE + F, F_REGION).stale_reads
+    assert record[2] == (-4, -3, -2, -1)
+
+
+def test_a_get_eip_call_does_not_turn_the_callees_own_slots_into_leftovers():
+    # callee: call $+5; pop eax; sub esp,4; mov [esp],0x7b; mov eax,[esp]; add esp,4; ret
+    getter = bytes.fromhex('e800000000' '58' '83ec04' 'c704247b000000' '8b0424' '83c404' 'c3')
+    machine = _machine({F: _f(F, 0x280), 0x280: getter})
+    result = _record(machine, CODE + F, F_REGION)
+    assert result.regs[0] == 0x7b and result.stale_reads == ()
+
+
+def _saved_register_case(writer: bytes, set_register: bytes, original: int, recovered: int):
+    """F2/G2 set a register to different values, call `writer` (which saves it), then B."""
+    load = lambda value: set_register + value.to_bytes(4, 'little')
+    machine = _machine({F2: _body(F2, load(original), ('call', 0x2c0), ('call', B)),
+                        G2: _body(G2, load(recovered), ('call', 0x2c0), ('call', B)), 0x2c0: writer})
+    records = _record(machine, CODE + F2, F2_REGION).stale_reads
+    assert records and records[0][4] == original.to_bytes(4, 'little')
+    return machine, records
+
+
+ENTER_WRITER = bytes.fromhex('c8080000' 'c745fc7b000000' 'c9' 'c3')   # enter 8,0; mov [ebp-4],0x7b; leave; ret
+PUSH_ESI_WRITER = bytes.fromhex('56' '83ec04' '83c404' '5e' 'c3')     # push esi; sub esp,4; add esp,4; pop esi; ret
+PUSH_ECX_WRITER = bytes.fromhex('51' '83ec04' '83c404' '59' 'c3')     # push ecx; ...; pop ecx; ret
+
+
+def test_a_callee_saved_register_save_replays_like_layout():
+    # 2026-12-04 measurement: every blocked byte of fn_0078a5b0 was callee 0x0078ac90's
+    # `push esi`. Callee-saved register contents at a call are register allocation, which
+    # faithful C must not steer; the same save at the same frame offset still must run.
+    machine, records = _saved_register_case(PUSH_ESI_WRITER, b'\xbe', 0x1111, 0x2222)
+    replayed = _replay(machine, CODE + G2, G2_REGION, records)
+    assert replayed.stale_replay['complete'] is True and replayed.regs[0] == 0x1111
+
+
+def test_an_enter_saved_ebp_replays_like_layout():
+    machine, records = _saved_register_case(ENTER_WRITER, b'\xbd', 0x1111, 0x2222)
+    assert _replay(machine, CODE + G2, G2_REGION, records).stale_replay['complete'] is True
+
+
+def test_a_saved_ecx_is_still_a_value_because_it_carries_the_thiscall_receiver():
+    machine, records = _saved_register_case(PUSH_ECX_WRITER, b'\xb9', 0x1111, 0x2222)
+    assert _replay(machine, CODE + G2, G2_REGION, records).stale_replay['complete'] is False
+
+
+def test_a_saved_register_replay_still_needs_the_same_save_to_run():
+    machine, records = _saved_register_case(PUSH_ESI_WRITER, b'\xbe', 0x1111, 0x2222)
+    machine2 = _machine({G2: _body(G2, b'\xbe' + (0x2222).to_bytes(4, 'little'), ('call', A), ('call', B))})
+    assert _replay(machine2, CODE + G2, G2_REGION, records).stale_replay['complete'] is False
+
+
+class _FakeUc:
+    def __init__(self, eip):
+        self.eip, self.memory = eip, {}
+
+    def reg_read(self, _register):
+        return self.eip
+
+    def mem_read(self, address, size):
+        return bytes(self.memory.get(address + i, 0) for i in range(size))
+
+    def mem_write(self, address, blob):
+        for i, value in enumerate(blob):
+            self.memory[address + i] = value
+
+
+def test_host_import_writes_are_never_replayable_provenance():
+    stale = emu._StaleStack([(CODE, CODE + PAGE)], (), None)
+    slot = emu.STACK_TOP - 0x100
+    stale.wrote(CODE + 0x10, slot, 4, 0x7b, host=True)
+    stale.activations.append((slot + 0x40, stale.seq))   # a later callee owns the slot
+    stale.read(_FakeUc(CODE + 0x20), slot, 4)
+    [record] = stale.records
+    assert record[5] == (False, False, False, False)
 
 
 def test_replay_with_an_extra_stale_read_is_incomplete():
@@ -193,7 +337,7 @@ def _result(eax, *, stale=(), replay=None, covered=(), events=None):
                       stale_reads=tuple(stale), stale_replay=replay)
 
 
-RECORD = (CODE + 0x143, 4, -4, 0xF, b'\x7b\0\0\0')
+RECORD = (CODE + 0x143, 4, (-4, -3, -2, -1), 0xF, b'\x7b\0\0\0', (None,) * 4)
 
 
 class _Machine:

@@ -38,11 +38,23 @@ re-checked with the original's leftovers replayed
 2. **Only shared code is recorded.** Reads by original image code outside the
    function under test and outside the CRT stack probe are recorded on a re-run of
    the original that must reproduce its first run exactly.
-3. **Replay is strict.** The C re-run must meet the same reads (EIP, size, offset
-   from the owning frame, stale-byte mask) in the same order. It receives their
-   stale bytes before each read executes. Every record must be consumed and no other
-   stale read may occur.
-4. **Full comparison, full coverage.** The case passes only if the complete
+3. **Replay is strict.** The C re-run must meet the same reads (EIP, size, each
+   stale byte's offset from its owning frame, stale-byte mask) in the same order.
+   It receives their stale bytes before each read executes. Every record must be
+   consumed and no other stale read may occur.
+4. **Only layout is replayed, never values.** Each recorded stale byte carries its
+   last writer. A byte is replayable only if it was never written in the run, or if
+   an original instruction outside the function under test wrote it and the C run's
+   own execution of that instruction (same EIP, same offset from that writer's
+   frame, same occurrence) wrote the same byte. Bytes written by the function under
+   test, by excluded code or by host import emulation are never replayed.
+   Exception: a callee's save of a callee-saved register (`push ebx/ebp/esi/edi`,
+   `enter n,0`) is layout. It needs only the same save to have run, whatever value
+   it saved. Those registers' contents at a call are the caller's register
+   allocation. C does not define them, the fidelity rules forbid steering them, and
+   the gate compares them only at the function's own return. ECX (thiscall
+   receiver), EAX and EDX (custom-convention arguments) and `pushad` stay values.
+5. **Full comparison, full coverage.** The case passes only if the complete
    normalized result, and x87 state when compared, then equals the original's. It
    then counts toward coverage and is reported as `stale_replay_cases`.
 
@@ -60,11 +72,16 @@ the harness gives random register and arena contents. They are not waived.
   replay exactly as before. Leftovers that change control flow or arguments are
   replayed into the same callee code, so an observable difference introduced by the C
   still shows.
-- Remaining blind spot: a value that reaches a later callee only through a leftover
-  of an earlier callee's frame is no longer compared. A C defect in the earlier
-  call's arguments that has no other observable effect is hidden. The dead-stack
-  waiver already hides the whole case for the same class; replay hides only the
-  leftover channel.
+- A value the C feeds an earlier callee (an argument or an argument register) is
+  not hidden. If the C supplies a different value, the C
+  run's writer produces a different byte, and replay is refused. The first review
+  (2026-12-04) reproduced this false pass in a version without writer provenance:
+  `mov ecx,0x55` instead of `0x7b` before a callee that parks ECX in a dead slot.
+- Remaining blind spot: in the root frame, offsets are not compared, so a C that
+  hands a callee a different slot of its own frame still passes, provided that slot
+  also holds a leftover of the same writer with the same value. Both slots are then
+  uninitialized storage whose content the same original instruction produced. Any
+  later use of either slot by the function itself is compared as usual.
 
 ## Release scope
 
@@ -81,9 +98,14 @@ Measured 2026-12-04 with the candidate harness against the main checkout's
 local data, on 16 unaccepted C candidates whose first mismatch was in memory,
 registers or events after an original callee. The main harness fails all 16.
 
-- Passes at -O0 and -O2 with replay: `fn_00493ee0` (46 replayed cases),
-  `fn_008f9a20` (115), `fn_00796340` (-O2 only, 104; -O0 already passed),
-  about 8.9 KB.
+- Passes at -O0 and -O2 with replay: `fn_00493ee0` (2,236 B, 46 replayed cases;
+  leftover from callee 0x007ff270's `push ebp`) and `fn_0078a5b0` (458 B, 15;
+  callee 0x0078ac90's `push esi`).
+- The first, unchecked version also passed `fn_008f9a20` and `fn_00796340`.
+  Under writer provenance their leftovers come from CRT formatting code (0x00948429
+  `push [esp+0x1c]` and 0x00947eb3 `mov [ebp-8],ecx`). Those writes store values
+  that differ between runs, probably stack addresses that follow layout. They stay
+  mismatches, the same stack-address family as below.
 - Replay applied but other mismatches remain: `fn_00755860`, `fn_00738d50`,
   where the HeapAlloc size argument is derived from a stack address, which is
   a different family.

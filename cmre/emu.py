@@ -116,6 +116,15 @@ def _is_near_call(code: bytes) -> bool:
     return code[i] == 0xFF and i + 1 < len(code) and (code[i + 1] >> 3) & 7 == 2
 
 
+def _saves_callee_saved_register(uc, eip: int) -> bool:
+    """push ebx/ebp/esi/edi (53/55/56/57) or enter imm16,0 (C8 xx xx 00)."""
+    try:
+        code = bytes(uc.mem_read(eip, 4))
+    except unicorn.UcError:
+        return False
+    return code[0] in (0x53, 0x55, 0x56, 0x57) or (code[0] == 0xC8 and code[3] == 0)
+
+
 class _StaleStack:
     """Activation-aware leftover tracking for one run.
 
@@ -129,11 +138,25 @@ class _StaleStack:
     reallocates its own slot reads back its own value (review of tooling/stale-stack-waiver).
 
     Only reads by original code outside `exclude` are eligible: code that runs identically
-    in the original and recovered runs. Recording keeps (EIP, size, offset, mask, bytes) per
-    eligible stale read; `offset` is relative to the owner's entry, or None for the root
-    activation, whose layout is the function under test's and differs by construction.
-    Replay must meet the same keys in the same order; it then writes the recorded stale
-    bytes before the read executes. Any other read, or a record left over, is a divergence.
+    in the original and recovered runs. Recording keeps (EIP, size, offsets, mask, bytes,
+    provenance) per eligible stale read; `offsets` holds each stale byte's offset from its
+    own owner's entry, or None for the root activation, whose layout is the function under
+    test's and differs by construction. Replay must meet the same keys in the same order.
+
+    Provenance (review 2026-12-04): a leftover may carry a value the function supplied, so
+    replay must not stand in for it. Each stale byte records its last writer: None if never
+    written in the run (shared case input), False if written by the function under test,
+    excluded code or host import emulation, else the tag (writer EIP, byte offset from the
+    writer's own activation entry, occurrence of that pair in the run). A replayed byte
+    needs None, or a tag the recovered run's own writes produced with the same byte value:
+    the same original instruction wrote the same value in both runs, and only the layout
+    that decides where the reader finds it differs. Anything else is a divergence.
+
+    One writer class is layout, not value: a callee's save of a callee-saved register
+    (`push ebx/ebp/esi/edi`, `enter n,0`). What those registers hold at a call is the
+    caller's register allocation, which C does not define and faithful C must not steer.
+    Such a tag (last field True) needs only that the same save ran in the recovered run.
+    ECX (thiscall receiver), EAX/EDX (custom-convention arguments) and `pushad` stay values.
     """
 
     def __init__(self, executable, exclude, replay):
@@ -143,6 +166,9 @@ class _StaleStack:
         self.consumed, self.diverged = 0, False
         self.touched: set[int] = set()  # pages replay wrote outside the write hook
         self.last = array('Q', bytes(8 * (STACK_TOP - STACK)))
+        self.writer: dict[int, tuple] = {}      # stack offset -> (tag or False, byte)
+        self.produced: dict[tuple, int] = {}    # tag -> byte, this run's eligible writes
+        self.occurrences: dict[tuple, int] = {}
         self.seq = 0
         self.activations = [(STACK_TOP, 0)]  # (entry ESP, sequence at start); the root never ends
         self.call_entry = None
@@ -161,12 +187,26 @@ class _StaleStack:
         if _is_near_call(code):
             self.call_entry = (esp - 4) & 0xFFFFFFFF
 
-    def wrote(self, address: int, size: int) -> None:
+    def wrote(self, eip: int, address: int, size: int, value: int, host: bool = False,
+              saved: bool = False) -> None:
         lo, hi = max(address, STACK), min(address + size, STACK_TOP)
-        if lo < hi:
-            self.seq += 1
-            for b in range(lo - STACK, hi - STACK):
-                self.last[b] = self.seq
+        if lo >= hi:
+            return
+        self.seq += 1
+        eligible = not host and self._eligible(eip)
+        entry = self.activations[-1][0]
+        for b in range(lo, hi):
+            byte = (value >> (8 * (b - address))) & 0xFF
+            self.last[b - STACK] = self.seq
+            if not eligible:
+                self.writer[b - STACK] = (False, byte)
+                continue
+            pair = (eip, b - entry)
+            n = self.occurrences.get(pair, 0)
+            self.occurrences[pair] = n + 1
+            tag = pair + (n, saved)
+            self.writer[b - STACK] = (tag, byte)
+            self.produced[tag] = byte
 
     def _owner(self, b: int):
         for index in range(len(self.activations) - 1, -1, -1):
@@ -186,28 +226,36 @@ class _StaleStack:
         eip = uc.reg_read(R.UC_X86_REG_EIP)
         if not self._eligible(eip):
             return
-        index, entry, _start = self._owner(address if address >= STACK else lo)
-        mask = 0
+        mask, offsets, provenance = 0, [], []
         for b in range(lo, hi):
-            if self.last[b - STACK] <= self._owner(b)[2]:
+            index, entry, start = self._owner(b)
+            if self.last[b - STACK] <= start:
                 mask |= 1 << (b - address)
+                offsets.append(None if index == 0 else b - entry)
+                provenance.append(self.writer.get(b - STACK, (None,))[0])
         if not mask:
             return
-        key = (eip, size, None if index == 0 else address - entry, mask)
+        key = (eip, size, tuple(offsets), mask)
         if self.replay is None:
-            self.records.append(key + (bytes(uc.mem_read(address, size)),))
+            self.records.append(key + (bytes(uc.mem_read(address, size)), tuple(provenance)))
             return
         if self.diverged:
             return
-        if self.consumed < len(self.replay) and tuple(self.replay[self.consumed][:4]) == key:
-            blob = self.replay[self.consumed][4]
-            for i in range(size):
-                if mask >> i & 1:
-                    uc.mem_write(address + i, blob[i:i + 1])
-                    self.touched.add((address + i) & ~(PAGE - 1))
-            self.consumed += 1
-        else:
+        if not (self.consumed < len(self.replay) and tuple(self.replay[self.consumed][:4]) == key):
             self.diverged = True
+            return
+        record = self.replay[self.consumed]
+        blob, sources = record[4], record[5]
+        stale = [i for i in range(size) if mask >> i & 1]
+        if any(tag is False or (tag is not None and (tag not in self.produced if tag[3]
+                                                       else self.produced.get(tag) != blob[i]))
+               for i, tag in zip(stale, sources)):
+            self.diverged = True
+            return
+        for i in stale:
+            uc.mem_write(address + i, blob[i:i + 1])
+            self.touched.add((address + i) & ~(PAGE - 1))
+        self.consumed += 1
 
     def replay_state(self) -> dict:
         return {'records': len(self.replay), 'consumed': self.consumed,
@@ -293,6 +341,7 @@ class Machine:
         self.stale_replay: list | None = None
         self.stale_exclude: tuple = ()
         self._stale = None
+        self._host_writing = False
         # The public binding allocates both a ctypes buffer and a bytearray per
         # read. Reuse only host scratch; each hook still reads guest memory at
         # the same point and appends its own immutable integer observation.
@@ -486,7 +535,9 @@ class Machine:
                     self.dirty.add(page)
                     self.written.add(page)
             if self._stale is not None:
-                self._stale.wrote(address, size)
+                eip = uc.reg_read(R.UC_X86_REG_EIP)
+                self._stale.wrote(eip, address, size, value, self._host_writing,
+                                  not self._host_writing and _saves_callee_saved_register(uc, eip))
             self.events.append(("w", address, size, value & ((1 << (8 * size)) - 1)))
         else:
             if self._stale is not None:
@@ -719,8 +770,12 @@ class Machine:
         # Host writes do not trigger Unicorn memory hooks. Retain final-memory
         # comparison and the same ordered write observations as guest writes.
         self.uc.mem_write(address, blob)
-        for offset, value in enumerate(blob):
-            self._access(self.uc, unicorn.UC_MEM_WRITE, address + offset, 1, value, None)
+        self._host_writing = True
+        try:
+            for offset, value in enumerate(blob):
+                self._access(self.uc, unicorn.UC_MEM_WRITE, address + offset, 1, value, None)
+        finally:
+            self._host_writing = False
 
     def _cover(self, uc, address, size, _):
         # An instruction counts as covered once the next watched one starts, or the
