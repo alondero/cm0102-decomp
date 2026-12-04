@@ -100,6 +100,13 @@ def test_a_devin_model_is_refused_because_the_lane_only_launches_opencode():
         lane.main(['run', 'RUN', '--model', 'devin/swe-2-1-high'])
 
 
+def test_a_devin_model_set_live_through_control_is_ignored(tmp_path):
+    l, _, _ = make(tmp_path, {}, lambda job: '')
+    (l.run_dir / 'control.json').write_text(json.dumps({'defect_lane_model': 'devin/swe-2-1-high'}))
+    l.tick()
+    assert l.model == 'openai/m'
+
+
 # --- planning and parsing ----------------------------------------------------------
 
 def test_plan_takes_the_largest_defect_first_and_honours_attempts_and_pending_submissions():

@@ -4549,7 +4549,8 @@ def test_a_generic_provider_limit_still_pauses_free_models(root, monkeypatch):
 RETIRED_PROVIDERS = ('openai/', 'xai/')   # Adam has no OpenAI or Grok account (2026-12-04)
 
 
-def test_no_default_or_generated_agent_names_a_retired_provider():
+def test_no_default_or_generated_agent_names_a_retired_provider(monkeypatch):
+    monkeypatch.syspath_prepend(str(MODULE.parent))
     import cmre_defect_lane
     defaults = [*farm.DEFAULT_LADDER, farm.DEFAULT_AUDIT_MODEL, farm.DEFAULT_CONFIRM_MODEL,
                 farm.COORDINATOR_MODEL, farm.DEFECT_AGENT_MODEL, cmre_defect_lane.DEFAULT_MODEL]

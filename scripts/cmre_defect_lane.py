@@ -269,8 +269,13 @@ class Lane:
             return
         if isinstance(control.get('defect_lane_workers'), int):
             self.workers = max(0, control['defect_lane_workers'])
-        if isinstance(control.get('defect_lane_model'), str) and control['defect_lane_model']:
-            self.model = control['defect_lane_model']
+        model = control.get('defect_lane_model')
+        if isinstance(model, str) and model and model != self.model:
+            import cmre_farm
+            if cmre_farm.is_devin_model(model):   # the lane launches OpenCode agents only
+                self.event('control-refused', model=model)
+            else:
+                self.model = model
 
     def _available(self, model):
         import cmre_farm
