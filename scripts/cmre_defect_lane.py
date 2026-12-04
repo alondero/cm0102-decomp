@@ -273,7 +273,9 @@ class Lane:
         if isinstance(model, str) and model and model != self.model:
             import cmre_farm
             if cmre_farm.is_devin_model(model):   # the lane launches OpenCode agents only
-                self.event('control-refused', model=model)
+                if model != getattr(self, '_refused_model', None):
+                    self._refused_model = model
+                    self.event('control-refused', model=model)
             else:
                 self.model = model
 

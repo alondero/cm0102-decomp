@@ -104,7 +104,10 @@ def test_a_devin_model_set_live_through_control_is_ignored(tmp_path):
     l, _, _ = make(tmp_path, {}, lambda job: '')
     (l.run_dir / 'control.json').write_text(json.dumps({'defect_lane_model': 'devin/swe-2-1-high'}))
     l.tick()
+    l.tick()
     assert l.model == 'openai/m'
+    events = (l.dir / 'events.jsonl').read_text(encoding='utf-8')
+    assert events.count('control-refused') == 1
 
 
 # --- planning and parsing ----------------------------------------------------------
