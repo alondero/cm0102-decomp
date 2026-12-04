@@ -12,11 +12,18 @@ fidelity rules in AGENTS.md are unchanged. Why: per-function serial review
 and an LLM coordinator cut throughput from 100–230 KB/day (19–28 Oct) to
 ~7 KB/day (8–13 Nov), with 8 overhead tasks per authored function.
 
-Adam added `openai/gpt-6.1-terra` on 2026-11-15 as an ordinary farm lane,
-alongside MiniMax and DeepSeek. It uses the same worker permissions, mechanical
-checks, differential gates and serial acceptance. Terra is also the default
-auditor, confirmation worker and defect fixer while the other quotas are scarce.
-Confirmation remains a separate worker run, including when both auditors use Terra.
+OpenAI (`openai/*`, including GPT-6.1 Terra and GPT-6.2 Sol) and xAI
+(`xai/*`, Grok) models are retired permanently: Adam has neither account
+(2026-12-04). Never put them on a ladder, an audit or confirm setting, or a
+probe. The default auditor is Devin SWE-2.1 medium and the confirmation worker
+Devin SWE-2.1 high (no charge on Adam's Devin plan; auto permission mode); the
+`cm-defect` agent and the defect lane run on the MiniMax plan, because they are
+OpenCode agents (the lane refuses a `devin/` model). An automatic fix uses the
+last ladder rung, now Hy4 Flash via Go (Terra before 2026-12-04).
+Confirmation remains a separate worker run, including when both auditors use
+the same model. Translation outside the farm uses Claude subagents in the
+session: Haiku for small or simple functions, Sonnet for harder ones, two or
+three at a time.
 
 ## Live pipeline dashboard
 
@@ -63,7 +70,7 @@ handoff. Reports expire automatically after 30 minutes by default and appear
 across all runs. Use a short label with function IDs or a blocker family.
 
 ```powershell
-py -3.13 scripts/cmre_farm_dashboard.py report fixture-worker --model gpt-6.2-sol --work "Author fixtures for x87-live-stack" --minutes 45
+py -3.13 scripts/cmre_farm_dashboard.py report fixture-worker --model claude-sonnet --work "Author fixtures for x87-live-stack" --minutes 45
 py -3.13 scripts/cmre_farm_dashboard.py finish fixture-worker
 ```
 
@@ -200,7 +207,7 @@ Coordinator procedure:
 2. Use the run named in `docs/NEXT-SESSION-PROMPT.md`: leave it alone when its
    `status` shows it running, otherwise start it again with the same directory
    (a first run uses `RUN` = `CM0102/Analysis/cmre/farm/<UTC yyyymmddThhmmZ>`):
-   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder opencode-go/hy4-flash-free,minimax-coding-plan/MiniMax-M3.1-Flash,openai/gpt-6.1-terra`.
+   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.
    `--hours 0` keeps it running across sessions; a deadline left it idle for hours
    between sessions (20 Nov: exit 04:00, restart 07:49). Run 20261115T1250Z
    translate pass rates: Hy4 Flash 32%, MiniMax plan 23%, Terra 9% (later rung,
@@ -273,7 +280,7 @@ Coordinator procedure:
 
 ## Defect subagent
 
-`cm-defect` (GPT-6.1 Terra, 40 steps) resolves one open defect. It gets `RUN fn_X`.
+`cm-defect` (MiniMax M3.1 Flash, 40 steps) resolves one open defect. It gets `RUN fn_X`.
 
 1. Explicitly claim the inputs you will review:
    `py -3.13 scripts/cmre_farm.py review RUN fn_X --claim NAME`, with a new unique
@@ -343,12 +350,13 @@ Coordinator procedure:
 
 1. `py -3.13 scripts/cmre_session.py start` (once per session).
 2. `py -3.13 scripts/cmre_farm.py probe` sends one trivial prompt to each model.
-   It uses the same OpenCode build as `run` (`--opencode`, default v2). An
-   `UNAVAILABLE` line with an expired key or `Token refresh failed` needs Adam
-   (OpenCode console for OpenCode Go keys, `opencode auth login` for OpenAI). The farm also retires a model on its first auth
+   OpenCode models use the same OpenCode build as `run` (`--opencode`, default
+   v2); `devin/` models use the Devin CLI. An `UNAVAILABLE` line with an expired
+   key or `Token refresh failed` needs Adam (OpenCode console for OpenCode Go
+   keys, `devin auth login` for Devin). The farm also retires a model on its first auth
    error and moves to the next rung, without spending an attempt.
 3. Start the farm detached and leave it running:
-   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder opencode-go/hy4-flash-free,minimax-coding-plan/MiniMax-M3.1-Flash,openai/gpt-6.1-terra`.
+   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.
    A supervisor (`RUN/supervisor.pid`) runs the farm (`RUN/farm.pid`) in a hidden
    console and relaunches it 30 seconds after an unexpected exit (`farm-restart`
    event), keeping the original deadline. A caller inside a job object launches it
@@ -417,14 +425,14 @@ Coordinator procedure:
    queue. `--ladder` is the model escalation order
    (default MiniMax M3.1 Flash → DeepSeek v4.1 Flash `#low` via Go → `#low` via
    Command Code → default effort via Go → default effort via Command Code →
-   GPT-6.1 Terra via OpenAI;
+   Hy4 Flash via Go;
    MiniMax M3 passed 3 of 13 on 2026-11-13 and is off the ladder).
    A rung may mix providers with `|`, e.g. `--ladder a/x|b/y,c/strong`: each job
    takes the available member with the fewest running jobs (ties by order), a
    limited or retired member's share goes to the others, and the rung counts as
    paused by a usage limit only when every live member is limited. The input lane
    gets the same groups. Job records keep the concrete model. DeepSeek runs
-   use v4.1 Flash. `--audit-model` defaults to `openai/gpt-6.1-terra`; when the
+   use v4.1 Flash. `--audit-model` defaults to `devin/swe-2-1-medium`; when the
    preferred auditor is limited or retired, the last available ladder rung audits.
    `--stall-minutes` (default 15) kills a worker whose transcript stops growing.
    OpenCode 2.x writes nothing while a step thinks, so a shorter limit kills real
@@ -445,7 +453,7 @@ Coordinator procedure:
    256k output ceiling and the current credentials. `--opencode v1` runs the
    Chocolatey 1.x `opencode` on PATH, which caps output at 32k unless raised and
    reported the OpenCode Go key as expired on 2026-11-13 while 2.x worked.
-   `--confirm-model` (default `openai/gpt-6.1-terra`) is the second auditor, with
+   `--confirm-model` (default `devin/swe-2-1-high`) is the second auditor, with
    the same availability fallback; `''` disables it. `--skip-ranges` (default
    `0x00940000-0x00953000`, the x87
    runtime helpers behind 7 of 10 production defects) is never dispatched.
@@ -462,11 +470,9 @@ Coordinator procedure:
    per job, including `fn_X-N.md` and `fn_X-N[.confirm].json`; the supported
    defect lookup is `review RUN fn_X`, not a stable-name alias.
 
-   To conserve MiniMax/OpenCode Go quota, select Terra for all farm workers:
-   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 10 --ladder openai/gpt-6.1-terra --audit-model openai/gpt-6.1-terra --confirm-model openai/gpt-6.1-terra`.
    Explicit `--ladder` settings replace the defaults, including on resumed runs;
-   add Terra to an older explicit list to enable its lane. Re-run `install-agents`
-   to update the local `cm-defect` model. Model discovery is not a successful
+   remove retired models from an older explicit list with `set RUN --ladder ...`.
+   Re-run `install-agents` to update the local `cm-defect` model. Model discovery is not a successful
    inference/authentication probe; the normal pre-run probe still checks that.
 
 4. Run `py -3.13 scripts/cmre_farm.py wait RUN --minutes 60` (it returns early on
@@ -814,7 +820,7 @@ is a weak test, not a defect by itself.
 procedure headless, one open defect per job, largest accepted function first.
 The farm keeps it running while `--defect-lane-workers` is above 0 (default 0;
 `set RUN --defect-lane-workers 2` turns it on live, `--defect-lane-model` picks
-the model; the lane's default is `openai/gpt-6.2-sol`). Each job's claim name
+the model; the lane's default is `minimax-coding-plan/MiniMax-M3.1-Flash`). Each job's claim name
 (`defect-lane-N-…`), review receipt and hand-source path are fixed before
 dispatch. A final `ADOPT` or `DISMISS` line naming exactly those paths becomes
 the farm's checked `adopt`/`dismiss` request; anything else is recorded as

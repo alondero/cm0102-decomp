@@ -40,21 +40,24 @@ from cmre.operand_evidence import bridge_call_sites, bridge_mutant_sources, brid
 # MiniMax M3 3/13 (dropped), DeepSeek v4.1 Flash #low 4/12 then default effort 2/4; DeepSeek
 # solved functions MiniMax failed. All arms ~1 KB/h per worker, bounded by reasoning tokens.
 # DeepSeek runs use v4.1 Flash (Adam's choice); fix jobs use the top rung.
-# Adam added Terra as an ordinary farm lane on 2026-11-15 after provider quotas ran low.
-TERRA_MODEL = 'openai/gpt-6.1-terra'
+# OpenAI (`openai/*`) and xAI (`xai/*`) models are retired permanently: Adam has neither
+# account (2026-12-04). Never default to them.
 COMMANDCODE_FLASH_MODEL = 'commandcode/deepseek/deepseek-v4.1-flash'
 HY4_FLASH_MODEL = 'opencode-go/hy4-flash-free'
 # Same capability/effort tiers as Go, with independent provider availability. Not Flash Fast.
 DEFAULT_LADDER = ('minimax-coding-plan/MiniMax-M3.1-Flash', 'opencode-go/deepseek-v4.1-flash#low',
                   COMMANDCODE_FLASH_MODEL + '#low', 'opencode-go/deepseek-v4.1-flash',
-                  COMMANDCODE_FLASH_MODEL, HY4_FLASH_MODEL, TERRA_MODEL)
-DEFAULT_AUDIT_MODEL = TERRA_MODEL
+                  COMMANDCODE_FLASH_MODEL, HY4_FLASH_MODEL)
+# Free Devin SWE-2.1 audits in auto mode (scoped read rules plus one verdict file).
+DEFAULT_AUDIT_MODEL = 'devin/swe-2-1-medium'
 # A defect needs a second auditor before any fix: the MiniMax M3 auditor flagged 8 of 8 functions
 # with false positives, DeepSeek #low passed real defects (cross-audits, 2026-11-13). The second
 # opinion is a separate worker run that must prove each finding from the listing.
-DEFAULT_CONFIRM_MODEL = TERRA_MODEL
+DEFAULT_CONFIRM_MODEL = 'devin/swe-2-1-high'
 # The coordinator must outlive an OpenCode Go usage limit, so it runs on the MiniMax plan.
 COORDINATOR_MODEL = 'minimax-coding-plan/MiniMax-M3.1-Flash'
+# The defect agent is an OpenCode agent file, so it needs an OpenCode provider.
+DEFECT_AGENT_MODEL = COORDINATOR_MODEL
 # Runtime-library x87 helpers: 7 of 10 production audit defects (control word, ST0, caller
 # slots the gate cannot see), 99 functions / 18 KB of supply (2026-11-13).
 DEFAULT_SKIP_RANGES = ((0x00940000, 0x00953000),)
@@ -2458,7 +2461,7 @@ class Farm:
             self._defect(fn, findings)
 
     def _defect(self, fn, findings):
-        """A defect that stands: one fix attempt with the strongest rung, then an open defect."""
+        """A defect that stands: one fix attempt with the last ladder rung, then an open defect."""
         self.state['defects'][fn] = findings
         rounds = self.state['fix_rounds'].get(fn, 0)
         if rounds < MAX_FIX_ROUNDS and not self.stopping():
@@ -3612,7 +3615,7 @@ def defect_agent():
     body = DEFECT_AGENT_BODY
     body += '\n' + '\n'.join(AUDIT_AUTHORITY)
     return _agent_file('CM0102 defect fixer: checks one open audit defect against the listing, then fixes or dismisses it',
-                       'subagent', DEFAULT_CONFIRM_MODEL, rules, body, steps=40)
+                       'subagent', DEFECT_AGENT_MODEL, rules, body, steps=40)
 
 
 def install_agents(root=ROOT):
