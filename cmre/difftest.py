@@ -878,6 +878,43 @@ def _classify(na, nb, original: emu.Result, amap, region, data_spans, *, fault_m
     return "mismatch", difference
 
 
+REPLAY_SKIPPED_FIELDS = ('controlled-file-input', 'controlled-heap-input', 'import-transcript')
+
+
+def _stale_replay(original, recovered, va, entry, case, budget_a, budget_b, region, first, cache,
+                  amap, profile, returns, fp_a, na, compare_fp) -> bool:
+    """A mismatching semantic case agrees once original callees see the same leftover stack.
+
+    The original re-runs once per case (cached in `cache` across builds) recording every
+    read that original code outside the function under test makes of stale stack bytes
+    (emu._StaleStack). The re-run must reproduce the first run exactly. The recovered
+    build then re-runs with those bytes supplied to the same reads, in the same order;
+    every record must be consumed and no other stale read may occur. The case passes only
+    when everything compared then agrees, including x87 state when it is compared."""
+    if 'rerun' not in cache:
+        original.track_stale_reads, original.stale_exclude = True, (region,) + STACK_PROBE_CODE
+        try:
+            cache['rerun'] = original.run(va, case, budget_a)
+        finally:
+            original.track_stale_reads, original.stale_exclude = False, ()
+    rerun = cache['rerun']
+    if not rerun.stale_reads or ((rerun.outcome, rerun.detail, rerun.regs, rerun.events)
+                                 != (first.outcome, first.detail, first.regs, first.events)):
+        return False
+    recovered.stale_replay, recovered.stale_exclude = list(rerun.stale_reads), (region,) + STACK_PROBE_CODE
+    try:
+        replayed = recovered.run(entry, case, budget_b)
+    finally:
+        recovered.stale_replay, recovered.stale_exclude = None, ()
+    if not (replayed.stale_replay or {}).get('complete'):
+        return False
+    sem_r = semantic_fp(recovered.uc, returns)
+    if compare_fp and x87_transport.difference(fp_a, x87_transport.snapshot(recovered.uc)):
+        return False
+    nr = _normalize(replayed, amap, profile, returns, sem_r, stop_shape(first))
+    return not _diff(na, nr, amap, fault_mapping=replayed.fault_mapping)
+
+
 # ADR 0012: the shared budget stops code that never finishes; it is not a speed contest.
 # When the C exhausts it on a case the original finished, that C case runs once more with
 # this many times the budget. Results are then compared as usual; C still running is a
@@ -941,6 +978,7 @@ def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: di
             "covered": set(),
             "code_as_data": [],
             "stack_layout": [],
+            "stale_replay": [],
             "mapping_faults": [],
             "compare_fp": bool(getattr(built.image, 'x87_bindings', ())),
         }
@@ -963,6 +1001,7 @@ def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: di
                 digest.update(fp_text)
         import_calls_case = sum(1 for e in a.events if e[0] == "c")
         tracked_result = []
+        stale_cache = {}
 
         def tracked_rerun(case=case):
             # Deterministic: the same case on the same machine. Only differing cases pay for tracking.
@@ -1012,6 +1051,16 @@ def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: di
             if (state["compare_fp"] and difference.get('field') not in ('controlled-file-input', 'controlled-heap-input')
                     and (fp_difference := x87_transport.difference(fp_a, fp_b))):
                 verdict, difference = 'mismatch', fp_difference
+            if (verdict == "mismatch" and profile == "semantic"
+                    and difference.get('field') not in REPLAY_SKIPPED_FIELDS
+                    and _stale_replay(original, machine, va, built.entry, case, opts.budget,
+                                      opts.budget * RECOVERED_BUDGET_FACTOR if extended else opts.budget,
+                                      region, a, stale_cache, amap, profile, returns, fp_a, na,
+                                      state["compare_fp"])):
+                # Fully compared with the original's leftover stack replayed: coverage counts.
+                state["stale_replay"].append(index)
+                state["covered"] |= a.covered
+                continue
             if verdict == "stack-layout":
                 state["stack_layout"].append((index, difference))
                 continue
@@ -1066,6 +1115,9 @@ def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: di
             **({"stack_layout_cases": len(state["stack_layout"]),
                 "stack_layout_examples": [i for i, _ in state["stack_layout"][:5]]}
                if state["stack_layout"] else {}),
+            **({"stale_replay_cases": len(state["stale_replay"]),
+                "stale_replay_examples": state["stale_replay"][:5]}
+               if state["stale_replay"] else {}),
             **({'mapping_faults': state["mapping_faults"]} if state["mapping_faults"] else {}),
             "result_digest": digests[label].hexdigest(),
             "fp_registers_compared": list(x87_transport.FP_REGISTERS) if state["compare_fp"] else [],
@@ -1095,6 +1147,7 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
     import_calls = 0
     code_as_data = []
     stack_layout = []
+    stale_replay = []
     mapping_faults = []
     global_inputs: set[int] = set()
     digest = hashlib.sha256()
@@ -1157,6 +1210,14 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         if (compare_fp and difference.get('field') not in ('controlled-file-input', 'controlled-heap-input')
                 and (fp_difference := x87_transport.difference(fp_a, fp_b))):
             verdict, difference = 'mismatch', fp_difference
+        if (verdict == "mismatch" and profile == "semantic" and difference.get('field') not in REPLAY_SKIPPED_FIELDS
+                and _stale_replay(original, recovered, va, built.entry, case, opts.budget,
+                                  opts.budget * RECOVERED_BUDGET_FACTOR if extended else opts.budget,
+                                  region, a, {}, amap, profile, returns, fp_a, na, compare_fp)):
+            # Fully compared with the original's leftover stack replayed: coverage counts.
+            stale_replay.append(index)
+            covered |= a.covered
+            continue
         if verdict == "stack-layout":
             # Waived: instructions reached only here are not evidence of coverage.
             stack_layout.append((index, difference))
@@ -1204,6 +1265,8 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         "code_as_data_examples": code_as_data[:5],
         **({"stack_layout_cases": len(stack_layout), "stack_layout_examples": [i for i, _ in stack_layout[:5]]}
            if stack_layout else {}),
+        **({"stale_replay_cases": len(stale_replay), "stale_replay_examples": stale_replay[:5]}
+           if stale_replay else {}),
         **({'mapping_faults': mapping_faults} if mapping_faults else {}),
         "result_digest": digest.hexdigest(),
         "fp_registers_compared": list(x87_transport.FP_REGISTERS) if compare_fp else [],
