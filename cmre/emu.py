@@ -10,6 +10,7 @@ from __future__ import annotations
 import bisect
 import ctypes
 import struct
+from array import array
 from dataclasses import dataclass, field
 
 import capstone
@@ -93,6 +94,124 @@ class Result:
     fault_mapping: dict | None = None  # proof for a candidate extra-PE environment relation
     # (read event index, address, EIP) for each stack read wholly below the live ESP, when tracking is on
     dead_stack_reads: tuple = ()
+    # Stale-stack recording (track_stale_reads): one (EIP, size, offset, mask, bytes) per eligible
+    # read of leftover stack bytes; see Machine._stale_read.
+    stale_reads: tuple = ()
+    # Stale-stack replay (stale_replay set): {'records', 'consumed', 'complete'}.
+    stale_replay: dict | None = None
+
+
+_PREFIXES = frozenset((0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65, 0x66, 0x67, 0xF2, 0xF3))
+
+
+def _is_near_call(code: bytes) -> bool:
+    """CALL rel32 or CALL r/m32 (FF /2); a far call (9A, FF /3) never occurs in a flat image."""
+    i = 0
+    while i < len(code) and code[i] in _PREFIXES:
+        i += 1
+    if i >= len(code):
+        return False
+    if code[i] == 0xE8:
+        return True
+    return code[i] == 0xFF and i + 1 < len(code) and (code[i + 1] >> 3) & 7 == 2
+
+
+class _StaleStack:
+    """Activation-aware leftover tracking for one run.
+
+    An activation starts at the first instruction after a near CALL (entry = the ESP that
+    holds its return address) and ends once ESP rises above its entry. Every stack write
+    takes the next sequence number. A stack byte belongs to the innermost live activation
+    whose entry lies above it; it is *stale* when its last write happened before that
+    activation started (or never in this run): a leftover of an earlier, finished frame,
+    or of the caller's dead stack below the call. A byte written during its owner's
+    lifetime is never stale, however ESP moved in between, so a frame that frees and
+    reallocates its own slot reads back its own value (review of tooling/stale-stack-waiver).
+
+    Only reads by original code outside `exclude` are eligible: code that runs identically
+    in the original and recovered runs. Recording keeps (EIP, size, offset, mask, bytes) per
+    eligible stale read; `offset` is relative to the owner's entry, or None for the root
+    activation, whose layout is the function under test's and differs by construction.
+    Replay must meet the same keys in the same order; it then writes the recorded stale
+    bytes before the read executes. Any other read, or a record left over, is a divergence.
+    """
+
+    def __init__(self, executable, exclude, replay):
+        self.executable, self.exclude = executable, tuple(exclude)
+        self.replay = None if replay is None else list(replay)
+        self.records: list = []
+        self.consumed, self.diverged = 0, False
+        self.touched: set[int] = set()  # pages replay wrote outside the write hook
+        self.last = array('Q', bytes(8 * (STACK_TOP - STACK)))
+        self.seq = 0
+        self.activations = [(STACK_TOP, 0)]  # (entry ESP, sequence at start); the root never ends
+        self.call_entry = None
+
+    def step(self, uc, address, size, _):
+        esp = uc.reg_read(R.UC_X86_REG_ESP)
+        if self.call_entry is not None:
+            self.activations.append((self.call_entry, self.seq))
+            self.call_entry = None
+        while len(self.activations) > 1 and esp > self.activations[-1][0]:
+            self.activations.pop()
+        try:
+            code = bytes(uc.mem_read(address, min(size, 15)))
+        except unicorn.UcError:
+            return
+        if _is_near_call(code):
+            self.call_entry = (esp - 4) & 0xFFFFFFFF
+
+    def wrote(self, address: int, size: int) -> None:
+        lo, hi = max(address, STACK), min(address + size, STACK_TOP)
+        if lo < hi:
+            self.seq += 1
+            for b in range(lo - STACK, hi - STACK):
+                self.last[b] = self.seq
+
+    def _owner(self, b: int):
+        for index in range(len(self.activations) - 1, -1, -1):
+            entry, start = self.activations[index]
+            if b < entry:
+                return index, entry, start
+        return 0, self.activations[0][0], self.activations[0][1]
+
+    def _eligible(self, eip: int) -> bool:
+        return (any(lo <= eip < hi for lo, hi in self.executable)
+                and not any(lo <= eip < hi for lo, hi in self.exclude))
+
+    def read(self, uc, address: int, size: int) -> None:
+        lo, hi = max(address, STACK), min(address + size, STACK_TOP)
+        if lo >= hi:
+            return
+        eip = uc.reg_read(R.UC_X86_REG_EIP)
+        if not self._eligible(eip):
+            return
+        index, entry, _start = self._owner(address if address >= STACK else lo)
+        mask = 0
+        for b in range(lo, hi):
+            if self.last[b - STACK] <= self._owner(b)[2]:
+                mask |= 1 << (b - address)
+        if not mask:
+            return
+        key = (eip, size, None if index == 0 else address - entry, mask)
+        if self.replay is None:
+            self.records.append(key + (bytes(uc.mem_read(address, size)),))
+            return
+        if self.diverged:
+            return
+        if self.consumed < len(self.replay) and tuple(self.replay[self.consumed][:4]) == key:
+            blob = self.replay[self.consumed][4]
+            for i in range(size):
+                if mask >> i & 1:
+                    uc.mem_write(address + i, blob[i:i + 1])
+                    self.touched.add((address + i) & ~(PAGE - 1))
+            self.consumed += 1
+        else:
+            self.diverged = True
+
+    def replay_state(self) -> dict:
+        return {'records': len(self.replay), 'consumed': self.consumed,
+                'complete': not self.diverged and self.consumed == len(self.replay)}
 
 
 class Machine:
@@ -167,6 +286,13 @@ class Machine:
         # C comparison only; it costs a register read per stack read).
         self.track_dead_stack_reads = False
         self.dead_stack_reads: list[tuple[int, int, int]] = []
+        # Stale-stack recording and replay (C tier, mismatching cases only; difftest).
+        # Readers in `stale_exclude` ranges (the function under test, stack probes) and
+        # code outside the original image are never recorded or replayed.
+        self.track_stale_reads = False
+        self.stale_replay: list | None = None
+        self.stale_exclude: tuple = ()
+        self._stale = None
         # The public binding allocates both a ctypes buffer and a bytearray per
         # read. Reuse only host scratch; each hook still reads guest memory at
         # the same point and appends its own immutable integer observation.
@@ -359,8 +485,12 @@ class Machine:
                 if page in self.pristine:
                     self.dirty.add(page)
                     self.written.add(page)
+            if self._stale is not None:
+                self._stale.wrote(address, size)
             self.events.append(("w", address, size, value & ((1 << (8 * size)) - 1)))
         else:
+            if self._stale is not None:
+                self._stale.read(uc, address, size)
             observed = self._read_value(address, size)
             if self.attribute_reads:
                 self.read_sites[len(self.events)] = uc.reg_read(R.UC_X86_REG_EIP)
@@ -732,6 +862,10 @@ class Machine:
         self.import_seed, self.import_count = case.import_seed, 0
         self.find_patterns = {}  # FindFirstFileA handle -> search pattern, this case only
         self._budget_limit, self._budget_steps, self._budget_exhausted = budget, 0, False
+        stale_hook = None
+        if self.track_stale_reads or self.stale_replay is not None:
+            self._stale = _StaleStack(self._executable, self.stale_exclude, self.stale_replay)
+            stale_hook = uc.hook_add(unicorn.UC_HOOK_CODE, self._stale.step)
         error = None
         try:
             # At most three owned redirect arrivals can surround one executed
@@ -741,6 +875,10 @@ class Machine:
             uc.emu_start(entry, STOP, count=native_limit)
         except unicorn.UcError as exc:
             error = exc.errno
+        stale, self._stale = self._stale, None
+        if stale_hook is not None:
+            uc.hook_del(stale_hook)
+            self.dirty |= stale.touched
         eip = uc.reg_read(R.UC_X86_REG_EIP)
         if self.pending is not None and not ((self.fault is not None or error is not None) and eip == self.pending):
             self.covered.add(self.pending)
@@ -779,7 +917,9 @@ class Machine:
             if blob != self._initial_page(p):
                 memory[p] = blob
         return Result(outcome, detail, regs, self.events, memory, self.covered,
-                      self.pristine, self.read_sites, fault_mapping, tuple(self.dead_stack_reads))
+                      self.pristine, self.read_sites, fault_mapping, tuple(self.dead_stack_reads),
+                      tuple(stale.records) if stale is not None and stale.replay is None else (),
+                      stale.replay_state() if stale is not None and stale.replay is not None else None)
 
 
 class AddressMap:

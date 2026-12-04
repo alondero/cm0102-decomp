@@ -166,9 +166,12 @@ class _Original:
 
     def __init__(self, cases):
         self.cases, self.calls, self.track_dead_stack_reads, self.seen = cases, 0, False, []
+        self.track_stale_reads, self.stale_exclude = False, ()
         self.uc = None
 
     def run(self, *args):
+        if self.track_stale_reads:  # stale-stack recording re-run: no stale reads here
+            return self.cases[self.calls - 1][0]
         if not self.track_dead_stack_reads:
             self.seen.append((self.calls, False))
             self.calls += 1

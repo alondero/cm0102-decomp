@@ -380,6 +380,45 @@ instruction coverage. Above `STACK_LAYOUT_LIMIT` (2% of cases) the differences s
 mismatches (`kind: stack-layout-excess`). Cases without a difference are
 unaffected, and lifted and `abi` runs do not use the rule.
 
+### Stale-stack replay in C comparisons
+
+The dead-stack rule covers reads below the live ESP. Original callees also read
+slots inside their own live frame that they never wrote: the bytes are leftovers
+of an earlier, finished call (for example a date routine at 0x0054bef0 reading a
+slot that a previous callee filled). Their values follow the frame layout of the
+function under test, so a faithful C build hands the same callee different
+leftovers ([ADR 0020](../adr/0020-stale-stack-replay.md)).
+
+A semantic-profile case that is still a mismatch after every other rule is
+re-checked once (`difftest._stale_replay`):
+
+1. The original re-runs with `Machine.track_stale_reads`. `emu._StaleStack` starts
+   an activation at the first instruction after each near CALL and ends it when ESP
+   rises above its entry. Every stack write takes a sequence number. A byte is
+   *stale* when its last write precedes the start of the innermost live activation
+   whose entry lies above it, or when it was never written. Writes inside the same
+   activation never make a byte stale, whatever ESP did in between.
+2. Only reads by original image code outside the function under test and outside
+   `STACK_PROBE_CODE` are recorded: code that executes identically in both builds.
+   Each record is the reader EIP, read size, offset from the owning activation's
+   entry (none for the root frame, whose layout is the function under test's),
+   the stale-byte mask and the bytes read. The re-run must reproduce the first run
+   exactly and record at least one read.
+3. The recovered build re-runs with `Machine.stale_replay`: at each eligible stale
+   read the next record must match EIP, size, offset and mask, and its stale bytes
+   are written before the read executes. A read that does not match, a stale read
+   with no record left, or an unconsumed record makes the replay incomplete.
+4. A complete replay whose normalized result (and x87 state when compared) equals
+   the original's passes. The case counts as compared: its coverage counts and it
+   is listed under `stale_replay_cases` / `stale_replay_examples` (kept in the C
+   acceptance record). Anything else stays the original mismatch.
+
+Bytes the C writes where the original left a leftover, or leaves stale where the
+original wrote, change the mask or the sequence, so the replay is incomplete and
+the mismatch stays. Reads made by the function under test itself, by import stubs
+or by host-side import emulation are never replayed. Lifted and `abi` runs, and
+cases that already agree, never record or replay.
+
 ## Codex preservation hook
 
 `.codex/hooks.json` runs `cmre/guard.py --codex` for canonical `Bash` and
