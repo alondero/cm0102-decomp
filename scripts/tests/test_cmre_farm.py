@@ -4546,32 +4546,35 @@ def test_a_generic_provider_limit_still_pauses_free_models(root, monkeypatch):
     assert f._limited_until('go/hy4-flash-free') == 4600
 
 
-@pytest.mark.parametrize('source, accepted', [(GOOD, True), (GOOD.replace('a + 1', 'a + 2'), False)])
-def test_default_terra_lane_works_when_other_providers_are_limited(root, monkeypatch, source, accepted):
-    monkeypatch.setattr(farm.time, 'time', lambda: 1000.0)
-    f, cmre, launcher = make(root, [item('fn_00401000')], writes(source), workers=1,
-                             ladder=list(farm.DEFAULT_LADDER), audit_workers=1,
-                             audit_model=farm.DEFAULT_AUDIT_MODEL,
-                             confirm_model=farm.DEFAULT_CONFIRM_MODEL)
-    f.state['limited_providers'] = {
-        provider: {'until': 4600, 'message': 'quota exhausted'}
-        for provider in ('opencode-go', 'minimax-coding-plan', 'commandcode')}
-    drain(f)
-    assert launcher.started and all(j['model'] == 'openai/gpt-6.1-terra'
-                                    for j, _, _ in launcher.started)
-    assert cmre.accepted == (['fn_00401000'] if accepted else [])
-    assert len(cmre.tests) == (2 if accepted else 1)
-    if accepted:
-        assert f.state['audits']['fn_00401000']['verdict'] == 'ok'
-    else:
-        assert 'fn_00401000' in f.state['parked']
+RETIRED_PROVIDERS = ('openai/', 'xai/')   # Adam has no OpenAI or Grok account (2026-12-04)
+
+
+def test_no_default_or_generated_agent_names_a_retired_provider(monkeypatch):
+    monkeypatch.syspath_prepend(str(MODULE.parent))
+    import cmre_defect_lane
+    defaults = [*farm.DEFAULT_LADDER, farm.DEFAULT_AUDIT_MODEL, farm.DEFAULT_CONFIRM_MODEL,
+                farm.COORDINATOR_MODEL, farm.DEFECT_AGENT_MODEL, cmre_defect_lane.DEFAULT_MODEL]
+    agents = farm.coordinator_agent() + farm.defect_agent()
+    models = defaults + re.findall(r'^model: (\S+)', agents, re.M)
+    probe = farm.build_parser().parse_args(['probe']).ladder.split(',')
+    run = farm.run_parser_defaults()
+    named = models + probe + run['ladder'].split(',') + [run['audit_model'], run['confirm_model']]
+    assert not [m for m in named if m.startswith(RETIRED_PROVIDERS)], named
+
+
+def test_default_audits_run_on_devin_and_the_defect_agent_on_opencode():
+    assert farm.DEFAULT_AUDIT_MODEL == 'devin/swe-2-1-medium'
+    assert farm.DEFAULT_CONFIRM_MODEL == 'devin/swe-2-1-high'
+    # The defect agent is an OpenCode agent file: its model must be an OpenCode provider.
+    assert f'model: {farm.DEFECT_AGENT_MODEL}' in farm.defect_agent()
+    assert not farm.is_devin_model(farm.DEFECT_AGENT_MODEL)
 
 
 def test_commandcode_flash_matches_go_effort_tiers_not_fast():
     go = 'opencode-go/deepseek-v4.1-flash'
     commandcode = 'commandcode/deepseek/deepseek-v4.1-flash'
     assert farm.COMMANDCODE_FLASH_MODEL == commandcode
-    assert farm.DEFAULT_LADDER[1:-2] == (
+    assert farm.DEFAULT_LADDER[1:-1] == (
         go + '#low', commandcode + '#low', go, commandcode)
     assert not any('flash-fast' in model for model in farm.DEFAULT_LADDER)
 
@@ -4579,7 +4582,7 @@ def test_commandcode_flash_matches_go_effort_tiers_not_fast():
 def test_default_worker_ladder_includes_free_hy4_and_separate_minimax_plan():
     assert farm.DEFAULT_LADDER[0] == 'minimax-coding-plan/MiniMax-M3.1-Flash'
     assert farm.HY4_FLASH_MODEL == 'opencode-go/hy4-flash-free'
-    assert farm.DEFAULT_LADDER[-2:] == (farm.HY4_FLASH_MODEL, farm.TERRA_MODEL)
+    assert farm.DEFAULT_LADDER[-1] == farm.HY4_FLASH_MODEL
     assert 'opencode-go/minimax-m3.1-flash' not in farm.DEFAULT_LADDER
 
 
@@ -4602,10 +4605,10 @@ def test_equivalent_flash_provider_remains_available(root, monkeypatch, provider
 
 @pytest.mark.parametrize('confirm', [False, True])
 @pytest.mark.parametrize('failure', ['limited', 'auth'])
-def test_audit_and_confirmation_fall_back_to_terra(root, monkeypatch, confirm, failure):
+def test_audit_and_confirmation_fall_back_to_the_last_rung(root, monkeypatch, confirm, failure):
     monkeypatch.setattr(farm.time, 'time', lambda: 1000.0)
     preferred = 'opencode-go/deepseek-v4.1-flash'
-    terra = 'openai/gpt-6.1-terra'
+    fallback = 'devin/swe-2-1-high'
 
     def plan(job):
         if job['model'] == preferred:
@@ -4615,7 +4618,7 @@ def test_audit_and_confirmation_fall_back_to_terra(root, monkeypatch, confirm, f
         return ScriptedHandle(code=0)
 
     f, cmre, launcher = scripted_farm(root, plan, lambda: 0.0, workers=0,
-                                      ladder=[preferred, terra], audit_workers=1,
+                                      ladder=[preferred, fallback], audit_workers=1,
                                       audit_model=preferred, confirm_model=preferred)
     fn = 'fn_00401000'
     (root / 'recovery/c' / f'{fn}.c').write_text(GOOD)
@@ -4630,12 +4633,12 @@ def test_audit_and_confirmation_fall_back_to_terra(root, monkeypatch, confirm, f
         f.state['limited_providers']['opencode-go'] = {'until': 4600, 'message': 'usage limit'}
     drain(f)
     models = [j['model'] for j, _, _ in launcher.started]
-    assert models == ([terra] if failure == 'limited' else [preferred, terra])
+    assert models == ([fallback] if failure == 'limited' else [preferred, fallback])
     assert bool(launcher.started[-1][0].get('confirm')) == confirm
     assert f.state['audits'][fn]['verdict'] == 'ok'
     assert f.config.audit_model == preferred and f.config.confirm_model == preferred
     assert cmre.accepted == [] and cmre.tests == []
-    assert all(row['model'] == terra for row in f.state['attempts'][fn][prior_attempts:])
+    assert all(row['model'] == fallback for row in f.state['attempts'][fn][prior_attempts:])
 
 
 def test_a_limited_audit_waits_for_the_reset_instead_of_erroring(root, monkeypatch):

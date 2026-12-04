@@ -36,7 +36,8 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 PY = 'py -3.13'
 LANE_VERSION = 'defect-lane/1'
-DEFAULT_MODEL = 'openai/gpt-6.2-sol'   # Adam, 2026-11-22
+# Sol (Adam, 2026-11-22) is retired with the OpenAI account (2026-12-04); OpenCode MiniMax plan.
+DEFAULT_MODEL = 'minimax-coding-plan/MiniMax-M3.1-Flash'
 MAX_ATTEMPTS = 2            # per open-defect identity: a failed adopt gets one more look, as in FARM.md
 ATTEMPT_MINUTES = 40
 STALL_MINUTES = 15
@@ -268,8 +269,15 @@ class Lane:
             return
         if isinstance(control.get('defect_lane_workers'), int):
             self.workers = max(0, control['defect_lane_workers'])
-        if isinstance(control.get('defect_lane_model'), str) and control['defect_lane_model']:
-            self.model = control['defect_lane_model']
+        model = control.get('defect_lane_model')
+        if isinstance(model, str) and model and model != self.model:
+            import cmre_farm
+            if cmre_farm.is_devin_model(model):   # the lane launches OpenCode agents only
+                if model != getattr(self, '_refused_model', None):
+                    self._refused_model = model
+                    self.event('control-refused', model=model)
+            else:
+                self.model = model
 
     def _available(self, model):
         import cmre_farm
@@ -668,6 +676,9 @@ def main(argv=None):
     p.add_argument('run_dir', type=Path)
     p.add_argument('--top', type=int, default=20)
     a = parser.parse_args(argv)
+    import cmre_farm
+    if a.action == 'run' and cmre_farm.is_devin_model(a.model):
+        parser.error(f'--model {a.model}: the defect lane launches OpenCode agents only')
     if a.action == 'status':
         print(json.dumps(Lane(a.run_dir, None, None).summary()))
         return 0
