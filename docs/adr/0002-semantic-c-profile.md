@@ -108,7 +108,9 @@ the function's own code. The outcome is `interior` (executable original code) or
   use ECX;
 - the dwords the listing pushes for the call. They are counted back to the
   previous transfer, label, `add esp`/`pop` cleanup or prologue, excluding
-  saved-register pushes (`semantic.indirect_calls`).
+  saved-register pushes, including saves MSVC delays past the prologue
+  ([ADR 0021](0021-delayed-saves-in-indirect-call-shapes.md);
+  `semantic.indirect_calls`).
 
 The count can fall short, never over: it omits pushes made before a nested call
 or on another path. A count the listing does not show is not compared. Examples

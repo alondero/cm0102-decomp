@@ -191,6 +191,54 @@ def _pushed_register(ins) -> int | None:
     return op.reg if op is not None and op.type == X.X86_OP_REG else None
 
 
+_FAMILY = {
+    X.X86_REG_EBX: {X.X86_REG_EBX, X.X86_REG_BX, X.X86_REG_BL, X.X86_REG_BH},
+    X.X86_REG_ESI: {X.X86_REG_ESI, X.X86_REG_SI},
+    X.X86_REG_EDI: {X.X86_REG_EDI, X.X86_REG_DI},
+    X.X86_REG_EBP: {X.X86_REG_EBP, X.X86_REG_BP},
+}
+
+
+def _delayed_saves(code, prologue: set, prologue_saved: set, labels: set) -> set[int]:
+    """Non-prologue pushes that save a callee-saved register (ADR 0021).
+
+    MSVC sometimes delays a save until just before a call's argument pushes. Such a
+    push is a save when the register still holds the caller's value on every path to
+    it and a matching pop follows: no lower address writes the register, no branch
+    from the push or later reaches the push or earlier, no unexplained label (a
+    jump-table case) or later indirect JMP could enter from elsewhere, and it is the
+    register's first push outside the prologue."""
+    direct, back_from = set(), {}
+    for ins in code:
+        if ins.group(capstone.CS_GRP_JUMP) and ins.operands[0].type == X.X86_OP_IMM:
+            target = ins.operands[0].imm
+            direct.add(target)
+            back_from[ins.address] = target
+    unexplained = [t for t in labels if t not in direct]
+    late_jumps = [ins.address for ins in code if ins.mnemonic == "jmp" and _is_indirect(ins)]
+    out, written, seen = set(), set(), set()
+    for k, ins in enumerate(code):
+        reg = _pushed_register(ins)
+        if (ins.mnemonic == "push" and reg in _FAMILY and ins.address not in prologue
+                and reg not in prologue_saved and reg not in seen and not _FAMILY[reg] & written):
+            seen.add(reg)
+            at = ins.address
+            if (any(s >= at and t <= at for s, t in back_from.items())
+                    or any(t <= at for t in unexplained)
+                    or any(j >= at for j in late_jumps)):
+                continue
+            if any(_popped_register(later) == reg
+                   for later in code[k + 1:]):
+                out.add(at)
+        written |= set(ins.regs_access()[1])
+    return out
+
+
+def _popped_register(ins) -> int | None:
+    op = ins.operands[0] if ins.mnemonic == "pop" and ins.operands else None
+    return op.reg if op is not None and op.type == X.X86_OP_REG else None
+
+
 def indirect_sites(code: bytes, va: int) -> list[int]:
     """Indirect CALL/JMP instructions in compiled code, by linear sweep."""
     md = _cs()
@@ -204,7 +252,8 @@ def indirect_calls(insns, entry: int, labels: set[int]) -> dict[int, IndirectCal
     `insns` are (va, bytes) pairs; `labels` are branch and jump-table targets. Pushes
     are counted back to the previous transfer, label, `add esp`/`pop` cleanup or the
     entry, so a count can only fall short: pushes for an enclosing call or another
-    path are never claimed. Prologue saves of callee-saved registers are not arguments.
+    path are never claimed. Prologue saves of callee-saved registers are not arguments,
+    nor are delayed saves (`_delayed_saves`, ADR 0021).
     A prologue push of an unwritten scratch register reserves a local, and a non-prologue
     `sub esp`-style adjustment means stored arguments: both make the count unknown. ECX
     is the object when the window's last ECX write is followed by no push and the
@@ -224,6 +273,8 @@ def indirect_calls(insns, entry: int, labels: set[int]) -> dict[int, IndirectCal
             break  # the first argument push ends the prologue
         prologue.add(ins.address)
         written |= set(ins.regs_access()[1])
+    prologue_saved = {_pushed_register(ins) for ins in code if ins.address in saves}
+    saves |= _delayed_saves(code, prologue, prologue_saved, labels)
     out = {}
     for k, site in enumerate(code):
         if not _is_indirect(site):
