@@ -191,12 +191,32 @@ def _pushed_register(ins) -> int | None:
     return op.reg if op is not None and op.type == X.X86_OP_REG else None
 
 
-_FAMILY = {
+_FAMILY = {  # each callee-saved register with the sub-registers that write it
     X.X86_REG_EBX: {X.X86_REG_EBX, X.X86_REG_BX, X.X86_REG_BL, X.X86_REG_BH},
     X.X86_REG_ESI: {X.X86_REG_ESI, X.X86_REG_SI},
     X.X86_REG_EDI: {X.X86_REG_EDI, X.X86_REG_DI},
     X.X86_REG_EBP: {X.X86_REG_EBP, X.X86_REG_BP},
 }
+_LOOPS = ("loop", "loope", "loopne")
+
+
+def _popped_register(ins) -> int | None:
+    op = ins.operands[0] if ins.mnemonic == "pop" and ins.operands else None
+    return op.reg if op is not None and op.type == X.X86_OP_REG else None
+
+
+def _direct_target(ins) -> int | None:
+    """Target of a direct JMP, Jcc or LOOP (capstone leaves LOOP out of its jump group)."""
+    if ((ins.group(capstone.CS_GRP_JUMP) or ins.mnemonic in _LOOPS)
+            and ins.operands and ins.operands[0].type == X.X86_OP_IMM):
+        return ins.operands[0].imm
+    return None
+
+
+def _writes(ins) -> set[int]:
+    """Registers an instruction writes; capstone reports none for ENTER."""
+    regs = set(ins.regs_access()[1])
+    return regs | {X.X86_REG_EBP, X.X86_REG_ESP} if ins.mnemonic == "enter" else regs
 
 
 def _delayed_saves(code, prologue: set, prologue_saved: set, labels: set) -> set[int]:
@@ -207,36 +227,25 @@ def _delayed_saves(code, prologue: set, prologue_saved: set, labels: set) -> set
     it and a matching pop follows: no lower address writes the register, no branch
     from the push or later reaches the push or earlier, no unexplained label (a
     jump-table case) or later indirect JMP could enter from elsewhere, and it is the
-    register's first push outside the prologue."""
-    direct, back_from = set(), {}
-    for ins in code:
-        if ins.group(capstone.CS_GRP_JUMP) and ins.operands[0].type == X.X86_OP_IMM:
-            target = ins.operands[0].imm
-            direct.add(target)
-            back_from[ins.address] = target
-    unexplained = [t for t in labels if t not in direct]
+    register's first push outside the prologue, which did not save it."""
+    branches = [(ins.address, t) for ins in code if (t := _direct_target(ins)) is not None]
+    explained = {t for _, t in branches}
+    unexplained = [t for t in labels if t not in explained]
     late_jumps = [ins.address for ins in code if ins.mnemonic == "jmp" and _is_indirect(ins)]
     out, written, seen = set(), set(), set()
     for k, ins in enumerate(code):
         reg = _pushed_register(ins)
-        if (ins.mnemonic == "push" and reg in _FAMILY and ins.address not in prologue
-                and reg not in prologue_saved and reg not in seen and not _FAMILY[reg] & written):
+        if (reg in _FAMILY and ins.address not in prologue and reg not in prologue_saved
+                and reg not in seen and not _FAMILY[reg] & written):
             seen.add(reg)
             at = ins.address
-            if (any(s >= at and t <= at for s, t in back_from.items())
-                    or any(t <= at for t in unexplained)
-                    or any(j >= at for j in late_jumps)):
-                continue
-            if any(_popped_register(later) == reg
-                   for later in code[k + 1:]):
+            entered = (any(s >= at >= t for s, t in branches) or any(t <= at for t in unexplained)
+                       or any(j >= at for j in late_jumps))
+            if not entered and any(_popped_register(later) == reg for later in code[k + 1:]):
                 out.add(at)
-        written |= set(ins.regs_access()[1])
+        written |= _writes(ins)
     return out
 
-
-def _popped_register(ins) -> int | None:
-    op = ins.operands[0] if ins.mnemonic == "pop" and ins.operands else None
-    return op.reg if op is not None and op.type == X.X86_OP_REG else None
 
 
 def indirect_sites(code: bytes, va: int) -> list[int]:
