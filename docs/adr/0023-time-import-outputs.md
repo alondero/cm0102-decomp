@@ -58,14 +58,15 @@ hint file on 2026-12-05 contains it. Every carried-forward tier therefore execut
 previous code path; only its harness digest changes. This repeats the ADR 0016/0017
 clearance argument; the mechanical form of it is plan package P-COMPAT.
 
-- `tests/test_cmre_time_outputs.py`, 16 tests. Against the pre-release harness 11
+- `tests/test_cmre_time_outputs.py`, 17 tests. Against the pre-release harness 12
   fail; the other 5 are guards that hold before and after (no output without the
   key, three refused hint shapes, worker refusal). They cover: valid seeded outputs
   at the first argument; no other import changes; hint validation (boolean, worker
   refusal, top-level and fixture transcript conflict); cases carry the key,
   `_entry_policy` refuses a transcript case and composition strips it; a machine
   writes the outputs only for an opted-in run and the switch is not sticky;
-  Machine-shaped test doubles without the attribute still work.
+  Machine-shaped test doubles without the attribute still work; every composition
+  runner builds its corpus through `composition.composition_case`.
 - Retained candidates gated under the release harness with coordinator data
   (`-O0` and `-O2`, fresh):
   - `fn_0068d370`: key off fail, key on pass.
@@ -77,7 +78,9 @@ clearance argument; the mechanical form of it is plan package P-COMPAT.
   flag propagation to both sides of every gate case and the API sizes, and found
   two defects: a fixture-level transcript escaped the exclusion, and
   `_stub_outputs` broke two Machine-shaped test doubles. Both are fixed with
-  regression tests. The evidence is in
+  regression tests. Round 2 approved, noting that the paired composition
+  diagnostic built cases without composition's stripping; one shared builder now
+  serves all three runners, and round 3 approved that fix. The evidence is in
   `CM0102/Analysis/cmre/harness-releases/adr0023-time-outputs/` (local).
 
 ## Out of scope
