@@ -24,9 +24,10 @@ static s32 limit(u32 b) { u32 x=M(b), a=M(0xae23bc)+x*110, y=M(b+4), c=M(0xae23b
 u32 cm_fn_004e39c0(s16 p) {
  volatile struct {u32 prev,handler,state;} frame;
  u8 scratch[516]; u32 b,g,r=0,v,selector,ui; s16 d,f,k; s32 idx,n; unsigned long long q; u32 i;
- frame.prev=CM_FS(u32,0); frame.handler=0x9572a6; frame.state=0xffffffff; CM_FS(u32,0)=(u32)&frame;
+ { u32 chain=CM_FS(u32,0); frame.state=0xffffffff; frame.handler=0x9572a6; frame.prev=chain; } CM_FS(u32,0)=(u32)&frame; /* 0x004e39c0..ce listing order */
+ /* scratch = stable esp+0x10: the object dword, then buffers at esp+0x14 and esp+0x114 (0x004e3a00/0x004e3a04). */
  b=cm_fn_007ff010(UI,2); g=cm_fn_005fd930(M(0xb63c98),0);
- if(!g) { cm_fn_00944cff(0x9afc8c,0,0,scratch+256,scratch); v=(u32)cm_fn_0090d130(); cm_fn_00944c9f(0xae24d0,0x9870e8,v,scratch+256,scratch,0xecb); cm_fn_005e8290((char*)0x9870e0,(char*)0xae24d0,0); M(0xb67a34)=0; cm_fn_005cc7d0(); cm_fn_005a8f60(); cm_fn_00945934(0xffffffff); }
+ if(!g) { cm_fn_00944cff(0x9afc8c,0,0,scratch+260,scratch+4); v=(u32)cm_fn_0090d130(); cm_fn_00944c9f(0xae24d0,0x9870e8,v,scratch+260,scratch+4,0xecb); cm_fn_005e8290((char*)0x9870e0,(char*)0xae24d0,0); M(0xb67a34)=0; cm_fn_005cc7d0(); cm_fn_005a8f60(); cm_fn_00945934(0xffffffff); }
  d=CM_GLOBAL(volatile s16,0xb77c7a); v=p==-1?0:M(rec(p,d)+0xba966); f=CM_GLOBAL(volatile s16,0xdd6bde); k=(s16)v?(s16)v:f;
  if(k>=42 && kind(p,d,&f)<=45) {
   v=0;
