@@ -76,6 +76,7 @@ def _split_params(text: str) -> list[str]:
 _SCALAR = {"char": 1, "u8": 1, "s8": 1, "short": 2, "u16": 2, "s16": 2,
            "u64": 8, "s64": 8, "double": 8}
 _AGGREGATE = re.compile(r"\b(struct|union)\b")
+_UNSIZED = re.compile(r"\blong\s+double\b|\b_*[Cc]omplex\b|\b__int128\b|\b_Float\d+x?\b")
 _KEYWORDS = {"int", "long", "unsigned", "signed", "const", "volatile", "void", "float", "struct", "union", "enum"}
 
 
@@ -83,7 +84,7 @@ def _scalar_size(text: str, known: dict[str, int | None] | None = None) -> int |
     """Size of a scalar type written as text; typedef names resolve through known."""
     if "*" in text:
         return 4
-    if _AGGREGATE.search(text):
+    if _AGGREGATE.search(text) or _UNSIZED.search(text):
         return None
     if re.search(r"\blong\s+long\b", text):
         return 8
@@ -127,14 +128,20 @@ _SCALAR_LAYOUT = re.compile(r"\b_*(vector_size|mode)_*\b")  # aligned() on a sca
 def _declarator_sizes(declarators: str, base: int | None, sizes: dict[str, int | None]) -> None:
     """Record each `*name`, `name` or `name[...]` of a typedef declarator list over a base size."""
     for declarator in _split_params(declarators):
-        form = (re.fullmatch(r"\(\s*(\**)\s*(\w+)\s*\)\s*(\(.*\)|\[.*\])?", declarator, re.S)
-                or re.fullmatch(r"(\**)\s*(\w+)\s*(\(.*\)|\[.*\])?", declarator, re.S))
+        form = re.fullmatch(r"(\**)\s*\(\s*(\**)\s*(\w+)\s*\)\s*(\(.*\)|\[.*\])?", declarator, re.S)
         if form:
-            pointer, name, suffix = form.groups()
-            if pointer or (suffix or "").startswith("("):
-                sizes[name] = 4  # a pointer, or a function type (a parameter of it decays to a pointer)
+            outer, inner, name, suffix = form.groups()
+        else:
+            form = re.fullmatch(r"(\**)\s*(\w+)\s*(\(.*\)|\[.*\])?", declarator, re.S)
+            if form:
+                (outer, name, suffix), inner = form.groups(), ""
+        if form:
+            if inner or (suffix or "").startswith("("):
+                sizes[name] = 4  # a pointer to anything, or a function type (decays to a pointer)
+            elif suffix:
+                sizes[name] = None  # an array
             else:
-                sizes[name] = None if suffix else base
+                sizes[name] = 4 if outer else base
             continue
         for name in re.findall(r"\b[A-Za-z_]\w*\b", declarator):
             if name not in sizes and name not in _SCALAR and name not in _KEYWORDS:
@@ -184,6 +191,10 @@ def _type_sizes(preprocessed: str) -> dict[str, int | None]:
             last = re.search(r"(\w+)\s*$", first[:at])
             if last and last.group(1) not in sizes and last.group(1) not in _SCALAR and last.group(1) not in _KEYWORDS:
                 at = last.start()
+            else:
+                stars = re.search(r"\*[\s*]*$", first[:at])  # `T *(P)`: the star belongs to P
+                if stars:
+                    at = stars.start()
             unsized = any(_SCALAR_LAYOUT.search(inner) for _, _, inner in _attributes(raw))
             base = None if unsized or not first[:at].strip() else _scalar_size(first[:at], sizes)
             _declarator_sizes(",".join([first[at:]] + rest), base, sizes)
@@ -202,6 +213,8 @@ def _param_size(text: str, types: dict[str, int | None] | None = None) -> int | 
         return 4
     if _AGGREGATE.search(text):
         return None  # a by-value struct or union written with its tag
+    if _UNSIZED.search(text):
+        return None  # long double, complex and wider types: not modelled
     for word in re.findall(r"\w+", text):
         if types and word in types:
             size = types[word]
@@ -227,39 +240,57 @@ def _strip_attributes(text: str) -> str:
     return text
 
 
-def _specifiers(prefix: str) -> str | None:
-    """Declaration specifiers (with attributes) before a cm_fn_ declarator, or None if not a declaration.
+_NOT_DECLARATION = re.compile(r"\b(return|sizeof|typedef|typeof|__typeof__|_Alignof|__alignof__)\b")
 
-    prefix runs from the statement start to the declarator name. A later declarator of a
-    shared `extern T f(...), g(...);` has earlier declarators in its prefix: those must be
-    complete parenthesised declarators separated by top-level commas."""
-    attrs = _attributes(prefix)
-    inside = lambda k: any(s <= k < e for s, e, _ in attrs)
-    first = next((m for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\(", prefix)
-                  if not inside(m.start()) and m.group(1) != "__attribute__"), None)
-    if first is None:
-        specifiers, rest = prefix, ""
-    else:
-        specifiers, rest = prefix[:first.start()], _strip_attributes(prefix[first.start():])
-        level = 0
-        for ch in rest:
-            level += {"(": 1, ")": -1}.get(ch, 0)
-            if level < 0:
-                return None
-        # Earlier declarators (function, object, pointer, array or parenthesised) hold only names,
-        # punctuation of declarators and parameter lists; the list must end at this declarator's comma.
-        if level or not re.search(r",\s*\**\s*$", rest) or not re.fullmatch(r"[\w\s*()\[\],.]*", rest):
-            return None
-    bare = _strip_attributes(specifiers).rstrip(" \t\n*")
-    if re.search(r"[=()]|\breturn\b", bare):
+
+def _specifiers(prefix: str) -> str | None:
+    """Specifiers and attributes that apply to the cm_fn_ declarator after prefix, or None.
+
+    prefix runs from the statement start to the declarator name. Whole-prefix rule: with
+    attributes removed, a declaration prefix holds only names and declarator punctuation,
+    starts with a word, balances its brackets and never contains sizeof, typedef or return.
+    In a shared declaration (`extern T a, (*b)(int), cm_fn_X(...)`), the shared attributes are
+    those before the first declarator, plus any between the last comma and this name."""
+    bare = _strip_attributes(prefix)
+    if not re.fullmatch(r"[\w\s*()\[\],.]*", bare) or _NOT_DECLARATION.search(bare):
         return None
-    if first is not None and not re.search(r"\w", bare):
-        return None  # a comma expression of calls, not a declarator list
-    if first is not None:
-        # Attributes between the last comma and the name belong to this declarator alone.
-        own = prefix[prefix.rfind(",") + 1:]
-        specifiers += " " + " ".join(own[s:e] for s, e, _ in _attributes(own))
-    return specifiers
+    level = 0
+    for ch in bare:
+        level += {"(": 1, ")": -1, "[": 1, "]": -1}.get(ch, 0)
+        if level < 0:
+            return None
+    if level or not re.match(r"\s*[A-Za-z_]", bare):
+        return None
+    spans = [(s, e) for s, e, _ in _attributes(prefix)]
+    inside = lambda k: any(s <= k < e for s, e in spans)
+    commas, level = [], 0
+    for k, ch in enumerate(prefix):
+        if inside(k):
+            continue
+        level += {"(": 1, ")": -1, "[": 1, "]": -1}.get(ch, 0)
+        if ch == "," and level == 0:
+            commas.append(k)
+    if not commas:
+        return prefix
+    own = prefix[commas[-1] + 1:]
+    if _strip_attributes(own).strip(" \t\n*"):
+        return None
+    first_piece = prefix[:commas[0]]
+    start = None
+    for k, ch in enumerate(first_piece):
+        if inside(k) or ch not in "(*":
+            continue
+        if ch == "(" and not re.match(r"\s*\*", first_piece[k + 1:]):
+            name = re.search(r"\b\w+\s*$", first_piece[:k])  # `f(...)`: the declarator starts at f
+            start = name.start() if name else k
+        else:
+            start = k
+        break
+    if start is None:
+        name = re.search(r"\b\w+\s*$", first_piece)  # an object declarator: `extern int x, ...`
+        start = name.start() if name else len(first_piece)
+    shared = first_piece[:start]
+    return shared + " " + " ".join(own[s:e] for s, e, _ in _attributes(own))
 
 
 def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]:

@@ -300,12 +300,15 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     pe = pefile.PE(data=original, fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     restored = bytearray(hybrid[:len(original)])
-    section_va = int(manifest["section"]["va"], 16)
+    # Bounds come from the file's own last section: manifest ranges only narrow them.
+    last = pefile.PE(data=hybrid, fast_load=True).sections[-1]
+    section_va = base + last.VirtualAddress
+    section_end = section_va + last.Misc_VirtualSize
     for row in manifest["replaced"]:
         va = int(row["va"], 16)
         compiled = int(row["compiled_va"], 16)
         low, high = (int(x, 16) for x in row.get("compiled_text", ("0", "0")))
-        if not (section_va <= low <= compiled < high):
+        if not (section_va <= low <= compiled < high <= section_end):
             problems.append(f"{row['va']}: compiled_va {row['compiled_va']} is outside its compiled range "
                             f"in {SECTION_NAME.decode()}")
         offset = pe.get_offset_from_rva(va - base)

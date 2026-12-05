@@ -129,6 +129,11 @@ def test_any_cmre_edit_is_denied_while_a_writer_holds_the_lease(tmp_path, path):
     ("Bash", "R=cmre && sed -i s/a/b/ $R/hybrid.py"),
     ("PowerShell", "$t = 'cmre\\hybrid.py'; Set-Content -Path $t -Value x"),
     ("Bash", "sed -i s/a/b/ $CMRE_GUARD_TEST_UNSET_VARIABLE/hybrid.py"),
+    # Review round 4.
+    ("Bash", "git worktree add cmre/wt"),
+    ("Bash", "git checkout-index -f -a"),
+    ("Bash", "git bisect start"),
+    ("PowerShell", "Copy-Item -Dest cmre/hybrid.py C:/tmp/new.py"),
 ])
 def test_shell_writes_into_cmre_are_denied_while_a_writer_holds_the_lease(tmp_path, tool, command):
     # 2026-12-05: an Edit was refused under the lease, then `sed -i` changed the same file.
@@ -148,7 +153,10 @@ def test_shell_writes_into_cmre_are_denied_while_a_writer_holds_the_lease(tmp_pa
                                      "git reset HEAD cmre/hybrid.py", "git restore --staged cmre/hybrid.py",
                                      "git stash list", "git status", "git diff cmre/",
                                      "robocopy cmre C:\\tmp\\backup /E", "git checkout -- docs/HISTORY.md",
-                                     "R=CM0102/Runtime/x && mkdir -p $R && cp -r cmre $R/original"])
+                                     "R=CM0102/Runtime/x && mkdir -p $R && cp -r cmre $R/original",
+                                     "git clean -n", "git clean --dry-run -d",
+                                     "cat <<'EOF'\r\nrm cmre/hybrid.py\r\nEOF",
+                                     "$s = @'\r\nrm cmre/hybrid.py\r\n'@; $s | Out-Null"])
 def test_shell_reads_of_cmre_are_allowed_while_a_writer_holds_the_lease(tmp_path, command):
     from cmre import coordination
     lease = tmp_path / "command.lock"
@@ -164,6 +172,21 @@ def test_relative_shell_writes_resolve_from_the_hook_cwd(monkeypatch):
     assert guard.decide("Bash", {"command": "sed -i s/a/b/ cmre/x.py"}, cwd=str(env.ROOT / "docs"))[0] == "allow"
     assert guard.decide("Bash", {"command": "git reset --hard"}, cwd=str(env.ROOT.parent))[0] == "allow"
     assert guard.decide("Bash", {"command": "cd .. && git reset --hard"}, cwd=str(env.ROOT / "cmre"))[0] == "deny"
+    # Review round 4: a cwd outside the checkout is still a place relative cd can leave.
+    into = f"cd {env.ROOT.name} && sed -i s/a/b/ cmre/hybrid.py"
+    assert guard.decide("Bash", {"command": into}, cwd=str(env.ROOT.parent))[0] == "deny"
+
+
+def test_shell_writes_through_a_link_into_cmre_are_denied(tmp_path, monkeypatch):
+    # Review round 4: relative paths were normalised lexically only.
+    from cmre import guard
+    monkeypatch.setattr(guard, "writer_active", lambda: True)
+    link = tmp_path / "up"
+    try:
+        os.symlink(env.ROOT, link, target_is_directory=True)
+    except OSError:
+        pytest.skip("symbolic links need privileges on this host")
+    assert guard.decide("Bash", {"command": "sed -i s/a/b/ up/cmre/hybrid.py"}, cwd=str(tmp_path))[0] == "deny"
 
 
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):

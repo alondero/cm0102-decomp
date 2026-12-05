@@ -109,6 +109,22 @@ def test_verify_rejects_a_jump_outside_the_compiled_code():
 
 
 @needs_target
+def test_verify_rejects_a_jump_past_the_end_of_the_section():
+    # Review round 4: the bound must come from the section, not from manifest-supplied ranges.
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    row = manifest["replaced"][0]
+    beyond = base + 0x100000
+    row["compiled_text"] = [f"{base:#010x}", f"{beyond + 16:#010x}"]
+    row["compiled_va"], row["patch_bytes"] = f"{beyond:#010x}", hybrid.jmp_rel32(0x005D6250, beyond).hex()
+    tampered = bytearray(data)
+    tampered[offset:offset + 5] = hybrid.jmp_rel32(0x005D6250, beyond)
+    manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
+    problems = hybrid.verify(original, bytes(tampered), manifest)
+    assert any("outside its compiled range" in p for p in problems), problems
+
+
+@needs_target
 def test_verify_rejects_a_manifest_for_another_target():
     original = env.target_bytes()
     data, manifest, offset, base = _splice_one(original, 0x005D6250)

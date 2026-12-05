@@ -196,6 +196,26 @@ def test_a_pragma_before_a_declaration_does_not_hide_it():
     assert rows[0x008B4CD0].callee_pop == 4
 
 
+def test_review_round4_declaration_forms():
+    text = """
+typedef unsigned int u32;
+typedef long long *(P), X;
+typedef long double LD;
+typedef int T[sizeof cm_fn_00409000(1, 2, 3)];
+extern void *(*hook)(int), __attribute__((stdcall)) cm_fn_00401000(u32);
+extern void __attribute__((stdcall)) cm_fn_00402000(P p, X x);
+extern void __attribute__((stdcall)) cm_fn_00403000(LD a);
+extern void __attribute__((stdcall)) cm_fn_00404000(long double a);
+extern void __attribute__((stdcall)) cm_fn_00409000(u32);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x00401000].callee_pop == 4
+    assert rows[0x00402000].callee_pop == 4 + 8
+    assert rows[0x00403000].callee_pop is None
+    assert rows[0x00404000].callee_pop is None
+    assert (rows[0x00409000].convention, rows[0x00409000].callee_pop) == ("stdcall", 4)
+
+
 def test_unparsed_extern_declarations_are_reported_unknown(tmp_path):
     # A declaration form the parser does not understand must surface, not vanish.
     source = tmp_path / "fn_00406000.c"

@@ -130,10 +130,27 @@ accept path, with a regression test.
     link in the output or work directory. The runner stays attached if a
     thread cannot be suspended or a detach call fails.
 
-  Replaying the session's 627 distinct shell commands flags exactly the
-  five real `cmre/` writes. The audit reads 26,233 declarations: 26,123
-  consistent, 108 unknown (import thunks and jump-table bodies), and the
-  two of the pinned `fn_0072c1f0` pair.
+  Round 4 found all 13 earlier items fixed or partly fixed, and eleven
+  narrower findings. These were fixed test-first:
+  - `verify` now bounds jump targets by the file's own section end.
+  - The guard tracks a `cwd` outside the checkout and follows links.
+  - Git `worktree`, `checkout-index`, `bisect`, `sparse-checkout`,
+    `submodule` and `read-tree -u` count as writes; `clean -n` does not.
+  - Abbreviated `-Dest` and CRLF here-documents are handled.
+  - The declaration rule now looks at the whole prefix. With attributes
+    removed, a declaration prefix holds only names and declarator
+    punctuation, never `sizeof`, `typedef` or `return`.
+  - `long double` and complex types are unknown.
+
+  Decision (2026-12-05, under ADR 0011): the guard's shell analysis
+  defends against mistakes by a cooperative agent, not against an
+  adversary. No lexical analysis can see writes made by arbitrary
+  programs, so later reviews judge it against that threat model (now in
+  the guard's docstring), not against unbounded shell syntax. Replaying
+  the session's 697 distinct shell commands flags exactly the five real
+  `cmre/` writes. The audit reads 26,233 declarations: 26,123 consistent,
+  108 unknown (import thunks and jump-table bodies), and the two of the
+  pinned `fn_0072c1f0` pair.
 - Open defect class, not audited yet: register inputs. `regparm` callees
   such as the widget constructors `fn_0055f990` and `fn_0055fba0` return
   part of the incoming EAX on their table-full path, and hundreds of
