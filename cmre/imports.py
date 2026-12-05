@@ -206,6 +206,15 @@ def find_data(seed: int, index: int, pattern: bytes | None = None) -> bytes:
     return out + bytes(FIND_DATA_SIZE - len(out))
 
 
+TIME_OUTPUT_IMPORTS = ("KERNEL32.dll!GetSystemTimeAsFileTime", "KERNEL32.dll!GetSystemTime",
+                       "KERNEL32.dll!GetLocalTime")
+
+
+def seeded_filetime(seed: int, index: int) -> int:
+    """A valid FILETIME chosen only by (seed, call index), as find_data's times are: test scaffolding, not a clock."""
+    return 0x01C00000_00000000 + (_mix(seed, index, 16) << 20) + _mix(seed, index, 17)
+
+
 def systemtime(filetime: int) -> bytes | None:
     """SYSTEMTIME for a FILETIME, or None where FileTimeToSystemTime documents failure."""
     if not 0 <= filetime <= _FILETIME_MAX:
@@ -552,14 +561,21 @@ def _file_io_outputs(name, args, value, seed, index, read):
 
 
 def outputs(name: str, args: tuple, value: int, seed: int, index: int, read,
-            patterns: dict | None = None) -> list[tuple[int, bytes]]:
+            patterns: dict | None = None, *, time_outputs: bool = False) -> list[tuple[int, bytes]]:
     """Documented out-parameter writes for a successful call: [(address, bytes)].
 
     `read(address, size)` returns bytes, or None when unmapped. A failed file-search/file-time call
     writes nothing (the API leaves its output unspecified). Only the file-search
     file-time and ReadFile/WriteFile imports are covered; every other stub writes nothing.
     `patterns` maps a successful FindFirstFileA handle to its search pattern for
-    this case, so FindNextFileA continues the same search."""
+    this case, so FindNextFileA continues the same search. With `time_outputs`
+    (an opt-in hint, ADR 0023) the time imports, which cannot fail, also fill their
+    FILETIME/SYSTEMTIME; local time has a zero bias, as FileTimeToLocalFileTime."""
+    if time_outputs and name in TIME_OUTPUT_IMPORTS:
+        filetime = seeded_filetime(seed, index)
+        if name == "KERNEL32.dll!GetSystemTimeAsFileTime":
+            return [(args[0], filetime.to_bytes(8, "little"))]
+        return [(args[0], systemtime(filetime))]
     if name in ("KERNEL32.dll!ReadFile", "KERNEL32.dll!WriteFile"):
         return _file_io_outputs(name, args, value, seed, index, read)
     if name == "KERNEL32.dll!FindFirstFileA":

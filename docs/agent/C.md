@@ -269,6 +269,9 @@ replace each named field as a whole, including `fixtures` and `globals`. They
 cannot change coverage thresholds, case counts, budgets, seeds or lift bindings.
 Remove `auto` when claiming the file. After changing shared hints, test both the
 lift and any accepted C tier; a C pass alone does not renew lifted evidence.
+When a mismatch traces to a buffer that `GetSystemTimeAsFileTime`, `GetSystemTime`
+or `GetLocalTime` should have filled, set `"c_hints": {"time_outputs": true}`
+([ADR 0023](../adr/0023-time-import-outputs.md)); task workers cannot set it.
 
 Asymmetric instruction-budget exhaustion blocks acceptance, including when the
 original returns and C exhausts its budget. The gate first re-runs such a C case
