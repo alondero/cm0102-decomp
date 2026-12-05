@@ -5,7 +5,8 @@ extern u32 CM_CDECL cm_fn_00441c10(u32,u32,u32,u32,u32),cm_fn_00944cff(u32,u32,u
 extern char *cm_fn_0090d130(void);
 extern void cm_fn_005e8290(const char *,const char *,int),cm_fn_005a8f60(void),cm_fn_00945934(u32);
 extern unsigned long long cm_fn_005cc7d0(void);
-extern u32 CM_STDCALL cm_fn_00800580(u32,u32,u32,u16,u32),cm_fn_00801c70(u32,u32,u32,u16,u32);
+/* 0x00800580 and 0x00801c70 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_00800580(u32,u32,u32,u16,u32),cm_fn_00801c70(u32,u32,u32,u16,u32);
 extern void CM_THISCALL cm_fn_00801350(u32,u16,u32),cm_fn_00801fc0(u32,u16,u32),cm_fn_008022d0(u32,u16,u32),cm_fn_00802d00(u32,int,int);
 extern u32 CM_THISCALL cm_fn_0085f7d0(u32,u32,u32),cm_fn_0085f7f0(u32,u32);
 #define M(a) CM_GLOBAL(volatile u32,(a))

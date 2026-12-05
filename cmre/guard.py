@@ -1,14 +1,22 @@
 """PreToolUse guard for Claude Code and Codex (`--codex`).
 
-Reads {"tool_name", "tool_input"} on stdin. Exit 2 + stderr denies with a reason
+Reads {"tool_name", "tool_input", "cwd"} on stdin. Exit 2 + stderr denies with a reason
 the agent sees; a JSON "ask" defers to the user in Claude Code; silence allows.
 Codex does not support "ask", so that mode blocks until the launcher supplies
 the session's authorized paths. Standard library only, so it starts fast.
+
+Threat model: a cooperative agent that makes mistakes, not an adversary. Shell
+analysis is lexical: it recognises the write commands, redirections, copy
+destinations, directory changes and Git working-tree operations agents use,
+follows links, and fails closed on paths it cannot resolve. It cannot see writes
+made by arbitrary programs (`py -c`, compilers, scripts); review and the
+mechanical gates remain the control for those (ADR 0011, ADR 0022).
 """
 from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -46,7 +54,7 @@ PROTECTED_WORDS = ("CM0102/Game", "CM0102\\Game", "Original-3.9.60", "InstallMed
                    "CM0102\\Inspection", "recovery/ledger", "recovery\\ledger", "recovery/lifted", "recovery\\lifted")
 MUTATING = re.compile(r"\b(rm|mv|del|rmdir|Remove-Item|Move-Item|Set-Content|Clear-Content|Add-Content|Out-File|sed\s+-i|truncate)\b")
 # Output redirection is judged by its target: `2>&1`, `>/dev/null` and `2>$null` write nothing protected.
-REDIRECT = re.compile(r"(?<![<>&-])\d?>>?(?!&)\s*([^\s;|&<>()]+)")
+REDIRECT = re.compile(r"(?<![<>&-])(?:[&*]|\d)?>>?(?!&)\s*([^\s;|&<>()]+)")  # &> and *>: all streams
 DISCARD = {"/dev/null", "$null", "nul"}
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*\"""")
 BARE_PYTHON = re.compile(r"(^|[;&|(]\s*|\bthen\s+|\bdo\s+)python3?(\.exe)?\s")
@@ -55,6 +63,246 @@ GIT_PULL_OR_PUSH = re.compile(r"\bgit\s+(push|pull)\b")
 PUSH = re.compile(r"^\s*(?:rtk\s+)?git\s+push\s+origin\s+([A-Za-z0-9][\w./-]*):(?:refs/heads/)?([A-Za-z0-9][\w./-]*)\s*$")
 PUSH_RULE = ("push only `git push origin <branch>:main` or `<branch>:<branch>` after "
              "`py -3.13 -m cmre publication scan --commit <branch>` passes for that exact commit")
+
+
+# Shell write analysis: which paths a command writes, by command word, per segment.
+WRITE_VERBS = {"rm", "del", "erase", "rmdir", "rd", "unlink", "remove-item", "ri", "mv", "move", "move-item", "mi",
+               "ren", "rename-item", "rni", "set-content", "sc", "add-content", "ac", "clear-content", "clc",
+               "out-file", "tee", "tee-object", "truncate", "touch", "new-item", "ni", "mkdir", "md", "ln", "chmod"}
+COPY_VERBS = {"cp", "copy", "copy-item", "cpi", "install", "xcopy", "robocopy", "rsync"}
+CD_VERBS = {"cd", "chdir", "pushd", "set-location", "sl", "push-location"}
+PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
+SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
+
+
+def _mask_quotes(cmd: str) -> str:
+    """cmd with quoted contents replaced by NULs of the same length (quote marks kept)."""
+    return QUOTED.sub(lambda m: m.group(0)[0] + "\0" * (len(m.group(0)) - 2) + m.group(0)[-1], cmd)
+
+
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1[^\n]*\n(.*?\n)?[ \t]*\2[ \t]*(?=\n|$)", re.S)
+HERESTRING = re.compile(r"@(['\"])\n.*?\n\1@", re.S)
+WINDOWS_OPTION = re.compile(r"^/[A-Za-z]+(:\S*)?$")
+# Git subcommands that rewrite working-tree files; their exceptions are handled in _git_writes.
+GIT_TREE = {"checkout", "switch", "restore", "reset", "stash", "clean", "merge", "pull", "rebase", "cherry-pick",
+            "revert", "am", "apply", "rm", "mv", "worktree", "checkout-index", "bisect", "sparse-checkout",
+            "submodule", "read-tree"}
+UNKNOWN = "?"  # a directory the guard cannot resolve (a variable, `cd -`): relative writes there fail closed
+
+
+def _strip_heredocs(cmd: str) -> str:
+    """cmd without here-document and PowerShell here-string bodies: they are data, not commands."""
+    cmd = HEREDOC.sub(lambda m: m.group(0).split("\n", 1)[0], cmd)
+    return HERESTRING.sub("''", cmd)
+
+
+def _absolute(path: str, cwd: str) -> str:
+    """path made absolute against cwd (an absolute directory or UNKNOWN); UNKNOWN if it cannot be."""
+    path = re.sub(r"^/([A-Za-z])/", r"\1:/", path.strip())
+    if path.startswith(("$", "%")) or "$" in path:
+        return UNKNOWN
+    if path.startswith("~"):
+        return os.path.expanduser(path)
+    if re.match(r"^([A-Za-z]:|[\\/])", path):
+        return path
+    return UNKNOWN if cwd == UNKNOWN else os.path.join(cwd, path)
+
+
+def _resolve(path: str, cwd: str) -> str | None:
+    """Checkout-relative POSIX path, UNKNOWN, or None outside the checkout.
+
+    Links are followed (`os.path.realpath`); the lexical path is the fallback for a target that
+    resolves outside the checkout (CM0102 may be a linked local folder in a clone)."""
+    full = _absolute(path, cwd)
+    if full == UNKNOWN:
+        return UNKNOWN
+    found = None
+    for candidate, root in ((os.path.realpath(full), os.path.realpath(ROOT)),
+                            (os.path.normpath(os.path.abspath(full)), os.path.normpath(os.path.abspath(ROOT)))):
+        try:
+            rel = Path(candidate).relative_to(root).as_posix()
+        except ValueError:
+            continue
+        found = "" if rel == "." else rel
+        break
+    return found
+
+
+def _git_writes(args: list[str], cwd: str, tree: str | None = None) -> tuple[list[str], bool, str, str]:
+    """(paths written, whole tree?, cwd after -C, working tree) for one git invocation's arguments.
+
+    The working tree is --work-tree (or GIT_WORK_TREE, passed in as tree), else the cwd's checkout."""
+    while args and args[0].startswith("-"):
+        option = args.pop(0)
+        if option == "-C" and args:
+            cwd = _absolute(args.pop(0), cwd)
+        elif option == "--work-tree" and args:
+            tree = _absolute(args.pop(0), cwd)
+        elif option.startswith("--work-tree="):
+            tree = _absolute(option.split("=", 1)[1], cwd)
+        elif option in ("-c", "--git-dir", "--namespace") and args:
+            args.pop(0)
+    tree = cwd if tree is None else tree
+    if not args or args[0] not in GIT_TREE:
+        return [], False, cwd, tree
+    paths, whole = _git_subcommand(args[0], args[1:], cwd)
+    return paths, whole, cwd, tree
+
+
+def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], bool]:
+    """(paths written, whole tree?) for one working-tree Git subcommand."""
+    flags = {a for a in rest if a.startswith("-")}
+    short = "".join(f[1:] for f in flags if re.match(r"^-[A-Za-z]+$", f))  # combined short options
+    if "--" in rest:
+        paths = rest[rest.index("--") + 1:]
+    else:
+        paths = [a for a in rest if not a.startswith("-")]
+    if sub == "reset":
+        return [], bool(flags & {"--hard", "--merge", "--keep"})
+    if sub == "restore":
+        staged, worktree = "--staged" in flags or "S" in short, "--worktree" in flags or "W" in short
+        return ([] if staged and not worktree else paths), False
+    if sub in ("rm", "mv"):
+        return ([] if "--cached" in flags else paths), False
+    if sub == "apply" and flags & {"--cached", "--check", "--stat", "--numstat", "--summary"}:
+        return [], False
+    if sub == "stash":
+        return [], not paths or paths[0] not in ("list", "show", "drop", "clear", "create", "store")
+    if sub == "clean":
+        if "--dry-run" in flags or "n" in short:
+            return [], False
+        return paths or ["."], False
+    if sub == "worktree":
+        return (paths[1:] if paths[:1] in (["add"], ["move"], ["remove"]) else []), False
+    if sub == "checkout-index":
+        whole = bool(flags & {"-a", "--all"}) or "a" in short or any(f.startswith("--prefix") for f in flags)
+        return ([] if whole else paths), whole
+    if sub in ("bisect", "sparse-checkout", "submodule"):
+        reads = {"bisect": ("log", "visualize", "view", "terms"), "sparse-checkout": ("list",),
+                 "submodule": ("status", "summary")}[sub]
+        return [], bool(paths) and paths[0] not in reads
+    if sub == "read-tree":
+        return [], bool(flags & {"-u", "--reset"}) or "u" in short
+    if sub == "checkout":
+        if "--" in rest:
+            return paths, False
+        if flags & {"-b", "-B", "--orphan"} and len(paths) <= 1:
+            return [], False  # a new branch at HEAD keeps the tree
+        if paths and cwd != UNKNOWN and all(os.path.exists(os.path.join(cwd, p)) for p in paths):
+            return paths, False
+        return [], bool(paths)  # a branch or commit: the whole tree may change
+    if sub == "switch" and flags & {"-c", "-C", "--create", "--force-create"} and len(paths) <= 1:
+        return [], False
+    return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
+
+
+def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
+    """(raw path, checkout-relative path, recursive) for every path a shell command writes.
+
+    cwd is the shell's absolute directory (default: the checkout root). A whole-tree Git write
+    is reported as the root of the checkout it runs in ("", recursive) when that is this one."""
+    cwd = str(ROOT) if cwd is None else cwd
+    cmd = _strip_heredocs(cmd.replace("\r\n", "\n"))
+    masked = _mask_quotes(cmd)
+    out: list[tuple[str, str | None, bool]] = []
+    start = 0
+    variables: dict[str, str] = {}
+    stack: list[str] = []  # pushd / Push-Location history
+
+    def expand(word: str) -> str:
+        """Expand $NAME, ${NAME} and $env:NAME from this command's assignments, then the environment."""
+        def value(m: re.Match) -> str:
+            name = m.group(1) or m.group(2)
+            found = variables.get(name, os.environ.get(name))
+            return m.group(0) if found is None else found
+        return re.sub(r"\$(?:env:)?(?:\{(\w+)\}|(\w+))", value, word)
+
+    bounds = [m.span() for m in SEGMENT_BREAK.finditer(masked)] + [(len(masked), len(masked))]
+    for stop, nxt in bounds:
+        seg, segmask = cmd[start:stop], masked[start:stop]
+        start = nxt
+        clean = lambda a, b: seg[a:b].replace('"', "").replace("'", "")
+        for m in REDIRECT.finditer(segmask):
+            target = expand(clean(*m.span(1)))
+            if target.lower() not in DISCARD:
+                out.append((target, _resolve(target, cwd), False))
+        segmask = REDIRECT.sub(lambda m: " " * len(m.group(0)), segmask)
+        words = [expand(clean(*m.span())) for m in re.finditer(r"\S+", segmask)]
+        if words and all(re.match(r"^\w+=", w) for w in words):
+            variables.update(w.split("=", 1) for w in words)  # NAME=value with no command
+            continue
+        if len(words) == 3 and re.match(r"^\$\w+$", words[0]) and words[1] == "=":
+            variables[words[0][1:]] = words[2]  # PowerShell $name = value
+            continue
+        scoped: dict[str, str] = {}  # `NAME=value command`: this command's environment only
+        while words and (words[0].lower() in PREFIX_WORDS or re.match(r"^\w+=", words[0])):
+            word = words.pop(0)
+            if "=" in word and re.match(r"^\w+=", word):
+                scoped.update([word.split("=", 1)])
+        if not words:
+            continue
+        verb, args = words[0].lower().rsplit("\\", 1)[-1].rsplit("/", 1)[-1], words[1:]
+        verb = re.sub(r"\.exe$", "", verb)
+        windows = verb in ("xcopy", "robocopy", "rmdir", "rd", "del", "erase", "copy", "move")
+        option = lambda a: a.startswith("-") or (windows and WINDOWS_OPTION.match(a) is not None)
+        positional = [a for a in args if not option(a)]
+        recursive = any(re.match(r"^-[a-zA-Z]*[rR]", a) or a.lower() in ("--recursive", "-recurse", "/s")
+                        for a in args)
+        if verb == "pushd" and not positional:
+            if stack:  # a bare pushd swaps the top two directories
+                cwd, stack[-1] = stack[-1], cwd
+            else:
+                cwd = UNKNOWN
+            continue
+        if verb in CD_VERBS:
+            if verb in ("pushd", "push-location"):
+                stack.append(cwd)
+                if not positional:
+                    continue  # Push-Location with no path stays where it is
+            if positional[:1] == ["-"] or (verb == "pushd" and re.match(r"^[+-]\d", positional[0])):
+                cwd = UNKNOWN
+            else:
+                cwd = _absolute(positional[0] if positional else "~", cwd)
+            continue
+        if verb in ("popd", "pop-location"):
+            cwd = stack.pop() if stack else UNKNOWN
+            continue
+        if verb == "git":
+            work_tree = scoped.get("GIT_WORK_TREE", variables.get("GIT_WORK_TREE"))
+            paths, whole, git_cwd, tree = _git_writes(
+                list(args), cwd, None if work_tree is None else _absolute(work_tree, cwd))
+            if whole:
+                inside = _resolve(".", tree)
+                out.append(("<git working tree>", inside if inside in (None, UNKNOWN) else "", True))
+            out += [(p, _resolve(p, git_cwd), True) for p in paths]
+            continue
+        if verb in WRITE_VERBS or (verb in {"sed", "perl"} and any(re.match(r"^(-i|--in-place)", a) for a in args)):
+            out += [(a, _resolve(a, cwd), recursive) for a in positional]
+        elif verb in ("xcopy", "robocopy"):
+            out += [(a, _resolve(a, cwd), True) for a in positional[1:2]]
+        elif verb == "rsync" and any(a == "--dry-run" or re.match(r"^-[a-zA-Z]*n", a) for a in args):
+            pass  # a dry run writes nothing
+        elif verb in COPY_VERBS:
+            if verb in ("cp", "rsync") and any(a == "--archive" or re.match(r"^-[a-zA-Z]*a", a) for a in args):
+                recursive = True  # archive mode copies trees
+            # PowerShell binds any unambiguous prefix of -Destination (-Des, -Dest, ...).
+            dest = [args[i + 1] for i, a in enumerate(args[:-1])
+                    if (len(a) >= 4 and "-destination".startswith(a.lower())) or a in ("--target-directory", "-t")]
+            dest += [a.split("=", 1)[1] for a in args if a.startswith("--target-directory=")]
+            dest += [a.split(":", 1)[1] for a in args  # PowerShell -Destination:value
+                     if ":" in a and len(a.split(":", 1)[0]) >= 4 and "-destination".startswith(a.split(":", 1)[0].lower())]
+            out += [(a, _resolve(a, cwd), recursive) for a in (dest or positional[-1:])]
+    return out
+
+
+def _engine_write(rel: str | None, recursive: bool) -> bool:
+    """Whether a resolved write lands in cmre/ (a recursive write to the checkout root contains it)."""
+    if rel == UNKNOWN:
+        return True
+    if rel is None:
+        return False
+    rel = rel.lower()
+    return rel == "cmre" or rel.startswith("cmre/") or (recursive and rel == "")
 
 
 def _rel(path: str) -> str:
@@ -156,7 +404,8 @@ def writer_active() -> bool:
     return False
 
 
-def decide(tool: str, tool_input: dict) -> tuple[str, str]:
+def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, str]:
+    """Verdict for one tool call; cwd is the hook's working directory (default: the checkout root)."""
     tool = tool.rsplit('.', 1)[-1]
     if tool == 'exec_command':
         tool, tool_input = 'PowerShell', {'command': tool_input.get('cmd', '')}
@@ -210,6 +459,13 @@ def decide(tool: str, tool_input: dict) -> tuple[str, str]:
         mutates = MUTATING.search(cmd) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", cmd)
         if mutates and names(cmd):
             return "deny", "command would modify a protected or generated path; use cmre commands"
+        writes = _shell_writes(cmd, cwd)
+        if any(names(raw) or names(rel or "") for raw, rel, _ in writes):
+            return "deny", "command would write a protected or generated path; use cmre commands"
+        # The writer lease covers shell writes into engine code exactly as it covers Edit/Write.
+        if any(_engine_write(rel, recursive) for _, rel, recursive in writes) and writer_active():
+            return "deny", ("cmre/: a recovery writer (revalidate, batch, check or accept) holds the command lease; "
+                            "wait for it to finish, or make the change in a separate worktree")
     return "allow", ""
 
 
@@ -218,7 +474,7 @@ def main() -> int:
         payload = json.loads(sys.stdin.read() or "{}")
     except json.JSONDecodeError:
         return 0
-    verdict, reason = decide(payload.get("tool_name", ""), payload.get("tool_input") or {})
+    verdict, reason = decide(payload.get("tool_name", ""), payload.get("tool_input") or {}, payload.get("cwd"))
     if verdict == "ask" and "--codex" in sys.argv[1:]:
         verdict = "deny"
         reason += "; launcher must provide already-authorized paths in CMRE_AUTHORIZED_PATHS"

@@ -40,7 +40,8 @@ extern u32 CM_THISCALL cm_fn_0055d270(u32 self, volatile u32 person, u32 club_ke
 extern u32 CM_THISCALL cm_fn_0055d360(u32 self, u32 person, u32 key);
 extern void cm_fn_005e8290(const char *param_1, const char *param_2, int param_3);
 extern u8 CM_THISCALL cm_fn_0062c400(u32 self, u32 person);
-extern unsigned long long CM_STDCALL cm_fn_0062c590(u32 in_EAX, u32 in_EDX, u32 self, u32 person, u32 optional);
+/* 0x0062c590 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern unsigned long long CM_STDCALL __attribute__((regparm(3))) cm_fn_0062c590(u32 in_EAX, u32 in_EDX, u32 self, u32 person, u32 optional);
 extern u32 CM_STDCALL cm_fn_00631550(u32 arg);
 extern u32 CM_THISCALL cm_fn_0068d020(u32 self);
 extern u32 CM_THISCALL cm_fn_0068d040(u32 self);
@@ -79,7 +80,7 @@ union cm_90d130_ptr {
 typedef unsigned long long (CM_THISCALL *cm_62c590_fn)(u32 self, u32 person, u32 optional);
 
 union cm_62c590_ptr {
-    unsigned long long (*std5)(u32, u32, u32, u32, u32) CM_STDCALL;
+    unsigned long long (*std5)(u32, u32, u32, u32, u32) CM_STDCALL __attribute__((regparm(3)));
     cm_62c590_fn tc3;
 };
 

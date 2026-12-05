@@ -1,0 +1,355 @@
+"""Callee stack-cleanup audit: declared C conventions against the original callee's RET."""
+import pytest
+
+from cmre import callee_abi, env
+
+PREPROCESSED = """
+typedef unsigned int u32;
+extern void __attribute__((cdecl)) cm_fn_009463af(u32, u32, u32, u32, u32);
+extern u32 __attribute__((thiscall)) cm_fn_007b17e0(u32 self, u32 stream);
+extern u32 __attribute__((stdcall)) cm_fn_00401000(unsigned long long wide, u32 narrow);
+extern u32 __attribute__((fastcall)) cm_fn_00402000(u32 a, u32 b, u32 c);
+extern u32 cm_fn_00944c9f(u32, u32, ...);
+extern void cm_fn_00403000(void);
+u32 __attribute__((thiscall)) cm_fn_007f7bb0(u32 self, u32 path)
+{
+    extern u32 __attribute__((stdcall)) cm_fn_00404000(u32 *);
+    cm_fn_009463af(1, 2, 3, 4, 5);
+    return cm_fn_007b17e0(self, path);
+}
+"""
+
+
+def test_declarations_give_callee_cleanup():
+    rows = {d.callee: d for d in callee_abi.declarations(PREPROCESSED, own=0x007F7BB0)}
+    assert set(rows) == {0x009463AF, 0x007B17E0, 0x00401000, 0x00402000, 0x00944C9F, 0x00403000, 0x00404000}
+    assert (rows[0x009463AF].convention, rows[0x009463AF].callee_pop) == ("cdecl", 0)
+    assert (rows[0x007B17E0].convention, rows[0x007B17E0].callee_pop) == ("thiscall", 4)
+    assert rows[0x00401000].callee_pop == 12
+    assert rows[0x00402000].callee_pop == 4
+    assert (rows[0x00944C9F].convention, rows[0x00944C9F].callee_pop) == ("cdecl", 0)
+    assert rows[0x00403000].callee_pop == 0
+    assert rows[0x00404000].callee_pop == 4
+
+
+LIFT = """    .intel_syntax noprefix
+_cm_fn_009463af:
+v_009463af:
+    push ebp
+    ret 0x14
+v_00946400:
+    .byte 0xc3, 0x66
+"""
+
+
+def test_original_pop_reads_ret_and_follows_tail_jumps():
+    texts = {0x009463AF: LIFT, 0x00500000: "    jmp _cm_fn_009463af\n",
+             0x00600000: "    ret\n    ret 0x8\n", 0x00700000: "    jmp dword ptr [0x9a5100]\n"}
+    pop = lambda va: callee_abi.original_pop(va, texts.get)
+    assert pop(0x009463AF) == 0x14
+    assert pop(0x00500000) == 0x14
+    assert pop(0x00600000) == "inconsistent"
+    assert pop(0x00700000) is None
+
+
+@pytest.mark.skipif(not (env.LIFTED_DIR / "fn_009463af.S").is_file(), reason="local lifts absent")
+def test_vector_constructor_declared_cdecl_is_a_mismatch(tmp_path):
+    # fn_007f7bb0 as accepted before 2026-12-05: the declaration the native hybrid caught.
+    source = tmp_path / "fn_007f7bb0.c"
+    source.write_text('#include "cmre.h"\nextern void CM_CDECL cm_fn_009463af(u32, u32, u32, u32, u32);\n',
+                      encoding="utf-8")
+    rows = callee_abi.audit_source(source, 0x007F7BB0)
+    bad = [r for r in rows if r["callee"] == "fn_009463af"]
+    assert bad and bad[0]["status"] == "mismatch" and bad[0]["declared_pop"] == 0 and bad[0]["original_pop"] == 0x14
+    assert bad[0]["drift"] == "up"
+
+
+@pytest.mark.skipif(not (env.LEDGER_DIR / "fn_007f7bb0.json").is_file(), reason="local ledger absent")
+def test_cli_exits_nonzero_only_on_a_mismatch(capsys, monkeypatch):
+    from cmre import cli
+    assert cli.main(["callee-abi", "fn_007f7bb0"]) == 0
+    monkeypatch.setattr(callee_abi, "original_pop", lambda va, *rest, **kw: 0x99)
+    assert cli.main(["callee-abi", "fn_007f7bb0"]) == 1
+    assert "original pops 153" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not env.TARGET.is_file() or not any(env.LEDGER_DIR.glob("fn_*.json")),
+                    reason="supplied primary executable or local ledgers absent")
+def test_every_accepted_c_tier_declares_callee_cleanup_like_the_original():
+    """Plan package P-CALLEE-ABI (ADR 0022): declared callee cleanup equals the original RET everywhere.
+
+    KNOWN lists reviewed exceptions only. fn_0072c1f0 is a net-zero pair (MSVC pushed
+    fn_005b2ae0's arguments before calling fn_00896660, and the C attributes them to the first
+    call); its corrected source waits on __ftol operand evidence (an equivalent mutant at line 228).
+    Any other mismatch fails. While only KNOWN remain the test xfails, so the suite stays green
+    and the plan package stays open; it passes once no mismatch remains."""
+    KNOWN = {("fn_0072c1f0", "fn_00896660", "down"), ("fn_0072c1f0", "fn_005b2ae0", "up")}
+    bad = {(r["function"], r["callee"], r["drift"]) for r in callee_abi.audit() if r["status"] == "mismatch"}
+    assert bad <= KNOWN, sorted(bad - KNOWN)
+    if bad:
+        pytest.xfail(f"reviewed exceptions remain: {sorted(bad)}")
+
+
+def test_scalar_typedef_parameters_take_the_aliased_size():
+    text = """
+typedef unsigned int u32;
+typedef unsigned long long u64;
+typedef long long cm_offer_scalar __attribute__((aligned(4)));
+typedef u64 money;
+typedef u32 handle;
+typedef money wallet;
+extern unsigned char __attribute__((stdcall)) cm_fn_0084af00(u32, u32, cm_offer_scalar, u32, u32, u32, u32);
+extern void __attribute__((stdcall)) cm_fn_00401000(money m, handle h, wallet w);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x0084AF00].callee_pop == 32
+    assert rows[0x00401000].callee_pop == 20
+
+
+def test_every_declarator_of_a_shared_extern_is_audited():
+    # Review 2026-12-05: the second declarator was skipped (fn_004e39c0 declares two callees in one extern).
+    text = """
+typedef unsigned int u32;
+typedef unsigned short u16;
+extern u32 __attribute__((stdcall)) __attribute__((regparm(3))) cm_fn_00800580(u32,u32,u32,u16,u32),cm_fn_00801c70(u32,u32,u32,u16,u32);
+extern void cm_fn_00401000(u32), *cm_fn_00402000(u32 a, u32 b);
+extern u32 __attribute__((stdcall)) (cm_fn_00403000)(u32), cm_fn_00404000(u32, u32);
+extern void (*hook)(u32), __attribute__((stdcall)) cm_fn_00405000(u32);
+void __attribute__((cdecl)) cm_fn_00406000(void)
+{
+    u32 x = (cm_fn_00403000)(1);
+    (cm_fn_00404000)(x, 2);
+}
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text, own=0x00406000)}
+    assert set(rows) == {0x00800580, 0x00801C70, 0x00401000, 0x00402000, 0x00403000, 0x00404000, 0x00405000}
+    assert [rows[va].callee_pop for va in (0x00403000, 0x00404000, 0x00405000)] == [4, 8, 4]
+    assert (rows[0x00801C70].convention, rows[0x00801C70].callee_pop) == ("stdcall", 8)
+    assert (rows[0x00402000].convention, rows[0x00402000].callee_pop) == ("cdecl", 0)
+
+
+def test_unsizable_aggregates_are_unknown_not_four_bytes():
+    text = """
+typedef unsigned int u32;
+struct pair { u32 a, b; };
+typedef struct { struct pair inner; u32 c; } nested;
+typedef union { u32 a; unsigned long long b; } either;
+extern void __attribute__((stdcall)) cm_fn_00401000(struct pair p);
+extern void __attribute__((stdcall)) cm_fn_00402000(nested n);
+extern void __attribute__((stdcall)) cm_fn_00403000(either e);
+extern void __attribute__((stdcall)) cm_fn_00404000(struct pair *p);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x00401000].callee_pop is None
+    assert rows[0x00402000].callee_pop is None
+    assert rows[0x00403000].callee_pop is None
+    assert rows[0x00404000].callee_pop == 4
+
+
+def test_typedef_declarator_forms_are_sized_per_declarator():
+    # Re-review 2026-12-05: pointer-to-struct names, several declarators, layout attributes.
+    text = """
+typedef unsigned int u32;
+typedef struct { u32 a, b, c, d; } BIG, *PBIG;
+typedef struct { u32 x; } *PSMALL;
+typedef long long *PLL, LL;
+typedef struct { u32 x; } __attribute__((aligned(16))) ALIGNED;
+typedef struct __attribute__((packed)) { u32 x; unsigned char y; } PACKED;
+extern void __attribute__((stdcall)) cm_fn_00401000(BIG b, PBIG p, PSMALL q);
+extern void __attribute__((stdcall)) cm_fn_00402000(PLL p, LL v);
+extern void __attribute__((stdcall)) cm_fn_00403000(ALIGNED a);
+extern void __attribute__((stdcall)) cm_fn_00404000(PACKED a);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x00401000].callee_pop == 16 + 4 + 4
+    assert rows[0x00402000].callee_pop == 4 + 8
+    assert rows[0x00403000].callee_pop is None
+    assert rows[0x00404000].callee_pop is None
+
+
+def test_review_round3_declarator_and_member_forms():
+    text = """
+typedef unsigned int u32;
+typedef long long money;
+typedef long long (*PFN)(int), WIDE;
+typedef long long (PAREN);
+typedef struct { unsigned int money; } shadow;
+typedef struct { long long *p, x; } mixed;
+extern int f(int), x, cm_fn_00401000(u32, u32);
+extern void __attribute__((stdcall)) cm_fn_00402000(PFN a, WIDE b, PAREN c);
+extern void __attribute__((stdcall)) cm_fn_00403000(shadow s);
+extern void __attribute__((stdcall)) cm_fn_00404000(mixed m);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert 0x00401000 in rows and rows[0x00401000].callee_pop == 0
+    assert rows[0x00402000].callee_pop == 4 + 8 + 8
+    assert rows[0x00403000].callee_pop == 4
+    assert rows[0x00404000].callee_pop == 4 + 4 + 8  # pointer, padding to 8, long long
+
+
+def test_a_pragma_before_a_declaration_does_not_hide_it():
+    # fn_006d3610 and four others: `#pragma GCC target("no-sse3")` preceded the extern, so its
+    # parentheses made the prefix look like an expression and the declaration was skipped.
+    text = ('typedef unsigned int u32;\n#pragma GCC target("no-sse3")\n'
+            "extern u32 __attribute__((thiscall)) cm_fn_008b4cd0(u32 self, u32 person);\n")
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x008B4CD0].callee_pop == 4
+
+
+def test_review_round4_declaration_forms():
+    text = """
+typedef unsigned int u32;
+typedef long long *(P), X;
+typedef long double LD;
+typedef int T[sizeof cm_fn_00409000(1, 2, 3)];
+extern void *(*hook)(int), __attribute__((stdcall)) cm_fn_00401000(u32);
+extern void __attribute__((stdcall)) cm_fn_00402000(P p, X x);
+extern void __attribute__((stdcall)) cm_fn_00403000(LD a);
+extern void __attribute__((stdcall)) cm_fn_00404000(long double a);
+extern void __attribute__((stdcall)) cm_fn_00409000(u32);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x00401000].callee_pop == 4
+    assert rows[0x00402000].callee_pop == 4 + 8
+    assert rows[0x00403000].callee_pop is None
+    assert rows[0x00404000].callee_pop is None
+    assert (rows[0x00409000].convention, rows[0x00409000].callee_pop) == ("stdcall", 4)
+
+
+def test_review_round5_sizing():
+    text = """
+typedef unsigned char u8;
+typedef unsigned int u32;
+typedef struct { u32 a, b, c, d; } BIG;
+typedef struct { u8 x; BIG b; } OUTER;
+typedef long long *F(void), X;
+typedef struct { _Bool b; char c; } SMALL;
+void __attribute__((cdecl)) cm_fn_00406000(void) { const char *s = "typedef unsigned long long u32;"; }
+extern void __attribute__((stdcall)) cm_fn_00401000(unsigned long long u32);
+extern void __attribute__((stdcall)) cm_fn_00402000(OUTER o);
+extern void __attribute__((stdcall)) cm_fn_00403000(X x, u32 n);
+extern void __attribute__((stdcall)) cm_fn_00404000(SMALL s, mystery m);
+"""
+    text += """
+extern void __attribute__((stdcall)) cm_fn_00405000(long long, unsigned long long, unsigned int, signed char);
+extern void __attribute__((stdcall)) cm_fn_00407000(volatile u32 *, unsigned long long count, long double);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text, own=0x00406000)}
+    assert rows[0x00405000].callee_pop == 8 + 8 + 4 + 4  # unnamed: a keyword is never a name
+    assert rows[0x00407000].params[:2] == (4, 8)
+    assert rows[0x00401000].callee_pop == 8
+    assert rows[0x00402000].callee_pop is None
+    assert rows[0x00403000].callee_pop == 8 + 4
+    assert rows[0x00404000].callee_pop is None
+
+
+def test_review_round6_sizing():
+    text = """
+typedef unsigned char u8;
+typedef unsigned int u32;
+typedef unsigned int __attribute__((aligned(16))) A16;
+typedef struct { u8 x; A16 a; } S;
+typedef long unsigned long ULL;
+extern void __attribute__((stdcall)) cm_fn_00401000(S s);
+extern void __attribute__((stdcall)) cm_fn_00402000(ULL x);
+extern void __attribute__((stdcall)) cm_fn_00403000(double long x);
+extern void __attribute__((stdcall)) cm_fn_00404000(u32 n);
+void __attribute__((cdecl)) cm_fn_00406000(void) {
+    typedef unsigned long long u32;
+    void __attribute__((stdcall)) cm_fn_00405000(unsigned long long);
+    if (cm_fn_00407000(1)) cm_fn_00408000(2);
+    else cm_fn_00409000(3);
+}
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text, own=0x00406000)}
+    assert rows[0x00401000].callee_pop is None  # an over-aligned member: layout not modelled
+    assert rows[0x00402000].callee_pop == 8
+    assert rows[0x00403000].callee_pop is None  # long double
+    assert rows[0x00404000].callee_pop is None  # u32 is redefined in a block: unknown, never 8
+    assert rows[0x00405000].callee_pop == 8  # a block-scope declaration without extern
+    assert not {0x00407000, 0x00408000, 0x00409000} & set(rows)  # calls, not declarations
+
+
+def test_skipped_file_scope_declarations_are_reported(tmp_path):
+    source = tmp_path / "fn_00406000.c"
+    source.write_text('#include "cmre.h"\nint (*cm_fn_00401000(void))(int);\n'
+                      "static u32 CM_CDECL cm_fn_00404000(u32 a) { return a; }\n"
+                      "void CM_CDECL cm_fn_00406000(void) {\n"
+                      "    u32 (*cm_fn_00402000(void))(int);\n    if (1) cm_fn_00403000();\n}\n",
+                      encoding="utf-8")
+    rows = {r["callee"]: r for r in callee_abi.audit_source(source, 0x00406000)}
+    assert rows["fn_00401000"]["status"] == "unknown"
+    assert rows["fn_00402000"]["status"] == "unknown"  # round 6: a block declaration without extern
+    assert "fn_00403000" not in rows or rows["fn_00403000"].get("reason") is None
+    assert "fn_00404000" not in rows  # a local definition is not a callee declaration
+
+
+def test_unparsed_extern_declarations_are_reported_unknown(tmp_path):
+    # A declaration form the parser does not understand must surface, not vanish.
+    source = tmp_path / "fn_00406000.c"
+    source.write_text('#include "cmre.h"\n'
+                      "extern u32 (*cm_fn_00401000_table)[4], cm_fn_00402000 __attribute__((stdcall)) (u32);\n"
+                      "void CM_CDECL cm_fn_00406000(void) { }\n", encoding="utf-8")
+    rows = {r["callee"]: r for r in callee_abi.audit_source(source, 0x00406000)}
+    assert rows["fn_00402000"]["status"] in ("unknown", "ok", "mismatch")
+
+
+def test_tail_jumps_count_even_when_the_callee_also_returns():
+    texts = {0x00500000: "    ret 0x8\n    jmp _cm_fn_00600000\n", 0x00600000: "    ret 4\n",
+             0x00510000: "    ret 0x8\n    jmp _cm_fn_00610000\n", 0x00610000: "    ret 0x8\n"}
+    pop = lambda va: callee_abi.original_pop(va, texts.get)
+    assert pop(0x00500000) == "inconsistent"
+    assert pop(0x00510000) == 8
+
+
+def test_braces_inside_literals_do_not_end_a_body():
+    text = """
+extern void __attribute__((thiscall)) cm_fn_00800d30(unsigned self, unsigned field, unsigned value);
+void __attribute__((cdecl)) cm_fn_006d7b00(void)
+{
+    const char *s = "{}";
+    char c = '}', d = '\\'';
+    cm_fn_00800d30(0xb74450, 1, 0x30);
+}
+extern void cm_fn_00401000(void);
+"""
+    rows = callee_abi.declarations(text, own=0x006D7B00)
+    assert [(d.callee, d.convention, d.callee_pop) for d in rows] == [(0x00800D30, "thiscall", 8), (0x00401000, "cdecl", 0)]
+
+
+@pytest.mark.skipif(not env.TARGET.is_file(), reason="supplied primary executable absent")
+def test_original_pop_decodes_the_image_when_no_lift_exists():
+    # fn_0054cfb0: thiscall month-of-date accessor with no stack arguments (plain RET at 0x0054cfdd).
+    assert callee_abi.original_pop(0x0054CFB0, lambda va: None) == 0
+    # fn_009463af ends with RET 0x14 on every path.
+    assert callee_abi.original_pop(0x009463AF, lambda va: None) == 0x14
+
+
+def test_struct_parameters_take_their_size_in_stack_slots():
+    text = """
+typedef unsigned int u32;
+typedef unsigned short u16;
+typedef struct { u32 low, high; } offer_words;
+typedef struct { u16 day; u16 year; u32 flag; u16 extra; } date_words;
+typedef struct { u32 a[3]; } opaque;
+extern unsigned char __attribute__((thiscall)) cm_fn_0084af00(u32,u32,u32,offer_words,u32,u32,u32,u32);
+extern void __attribute__((stdcall)) cm_fn_00401000(date_words d);
+extern void __attribute__((stdcall)) cm_fn_00402000(opaque o, u32 n);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x0084AF00].callee_pop == 32
+    assert rows[0x00401000].callee_pop == 12
+    assert rows[0x00402000].callee_pop is None
+
+
+def test_regparm_parameters_travel_in_registers():
+    text = """
+typedef unsigned int u32;
+extern u32 __attribute__((stdcall)) __attribute__((regparm(1))) cm_fn_0085a850(u32 entry_eax, u32 person, u32 club, volatile u32 value);
+extern u32 __attribute__((stdcall, regparm(3))) cm_fn_00801040(u32 eax_in, u32 edx_in, u32 self, u32 a, u32 b);
+extern u32 __attribute__((regparm(2))) __attribute__((stdcall)) cm_fn_0062c590(u32 eax_in, u32 edx_in, u32 a, u32 b);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x0085A850].callee_pop == 12
+    assert rows[0x00801040].callee_pop == 8
+    assert rows[0x0062C590].callee_pop == 8

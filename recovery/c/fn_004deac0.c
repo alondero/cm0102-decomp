@@ -87,7 +87,8 @@ extern u32 CM_CDECL cm_fn_0053b640(u32 club, u8 kind, u32 first, u32 second);
 extern u32 CM_CDECL cm_fn_0053dba0(u32 person, u32 output, u32 capacity, u32 selector);
 extern u32 CM_THISCALL cm_fn_0054c8e0(short *param_1,u32 *param_2,int param_3);
 extern int CM_FASTCALL cm_fn_0054cfb0(short *param_1);
-extern u32 CM_STDCALL cm_fn_0055f990( u32 incoming_eax, u32 incoming_edx, u32 self, volatile u32 a0, volatile u32 a1, volatile u32 a2, volatile u32 a3, volatile u32 a4, volatile u32 a5, volatile u32 a6, volatile u32 a7, volatile u32 a8, volatile u32 a9, volatile u32 a10, volatile u32 a11, volatile u32 a12, volatile u32 a13, volatile u32 a14, volatile u32 a15, volatile u32 a16, volatile u32 a17);
+/* 0x0055f990 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_0055f990( u32 incoming_eax, u32 incoming_edx, u32 self, volatile u32 a0, volatile u32 a1, volatile u32 a2, volatile u32 a3, volatile u32 a4, volatile u32 a5, volatile u32 a6, volatile u32 a7, volatile u32 a8, volatile u32 a9, volatile u32 a10, volatile u32 a11, volatile u32 a12, volatile u32 a13, volatile u32 a14, volatile u32 a15, volatile u32 a16, volatile u32 a17);
 extern u32 CM_THISCALL cm_fn_0055fba0(u32 self, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10);
 extern void cm_fn_005a53c0(void);
 extern u32 CM_CDECL cm_fn_005e5cd0(s16 index);

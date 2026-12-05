@@ -21,7 +21,9 @@ extern void CM_THISCALL cm_fn_006cda20(char *param_1,char *param_2,char param_3)
 extern u32 CM_THISCALL cm_fn_006ce110(volatile u8 *self, s8 selector);
 extern void CM_THISCALL cm_fn_006d6f70(char *param_1,u16 param_2,char *param_3,char param_4,u8 param_5,char param_6, char param_7,u32 param_8);
 extern void CM_THISCALL cm_fn_006e1090(int param_1,char param_2);
-extern char CM_THISCALL cm_fn_006e1a40(int param_1, int mode);
+/* 0x006e1a40 reads EAX and ECX and returns with a plain RET; the ECX pushed before
+   the call at 006d168e is argument 3 of 0x00897760. */
+extern u32 CM_CDECL __attribute__((regparm(3))) cm_fn_006e1a40(u32 incoming_eax, u32 unused_edx, u32 self);
 extern void CM_FASTCALL cm_fn_006e1aa0(int param_1);
 extern void CM_THISCALL cm_fn_006ea4e0(int param_1,int param_2,int param_3,char *param_4,u8 param_5,char param_6, char param_7,float *param_8,char param_9);
 extern void CM_THISCALL cm_fn_00716450(int param_1,float param_2);
@@ -197,7 +199,7 @@ LAB_006d163b:
               uVar7 = *(u32 *)(iVar5 + 0x20);
             }
             iVar5 = (int)(cVar3 == '\0');
-            uVar8 = cm_fn_006e1a40(param_1 + (int)(s8)local_10 * 0xd0 + 0x9032,iVar5);
+            uVar8 = cm_fn_006e1a40((u32)iVar5, 0, param_1 + (int)(s8)local_10 * 0xd0 + 0x9032);
             cm_fn_00897760(CM_GLOBAL(int, 0x00de1d08), uVar7, uVar8, iVar5);
             if ((char)local_10 == '\0') {
               *(u32 *)(param_1 + 0xf59e) = 0;

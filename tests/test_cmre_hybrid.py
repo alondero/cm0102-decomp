@@ -1,0 +1,394 @@
+"""Native hybrid executable: splice, verification and execution through a patched entry."""
+import hashlib
+import os
+import struct
+
+import pefile
+import pytest
+import unicorn
+from unicorn import x86_const as X
+
+from cmre import env, hybrid
+
+needs_target = pytest.mark.skipif(not env.TARGET.is_file(), reason="supplied primary executable absent")
+needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_005d6250.json").is_file(), reason="local ledger absent")
+
+STACK, STACK_SIZE, SENTINEL = 0x00200000, 0x10000, 0x00300000
+
+
+def test_jmp_rel32_targets_compiled_entry():
+    assert hybrid.jmp_rel32(0x00401000, 0x00DE7000) == b"\xe9" + struct.pack("<i", 0x00DE7000 - 0x00401005)
+    assert hybrid.jmp_rel32(0x00DE8000, 0x00401000)[1:] == struct.pack("<i", 0x00401000 - 0x00DE8005)
+
+
+def test_vm_only_sources_are_named():
+    assert hybrid.vm_only_reason('__asm__(CM_ORIGINAL_CALL(00401000, 00401005, 00402000));') == "original-call transport"
+    assert hybrid.vm_only_reason('__asm__("nop");') == "inline assembly"
+    assert hybrid.vm_only_reason("#include \"cmre_x87.h\"") == "x87 transport"
+    assert hybrid.vm_only_reason("u32 CM_CDECL cm_fn_00401000(void) { return 1; }") is None
+
+
+def test_patch_window_conflicts():
+    c = lambda va: hybrid.Candidate(va, None, "", 16)
+    entries = [0x1000, 0x1003, 0x2000, 0x3000]
+    targets = {0x2002: {0x3000}, 0x3001: {0x3000}}
+    out = hybrid.patch_conflicts([c(0x1000), c(0x2000), c(0x3000)], entries, targets)
+    assert "next inventory entry" in out[0x1000]
+    assert "branches to 0x00002002" in out[0x2000]
+    assert 0x3000 not in out  # a function's own branch into its window dies with its body
+
+
+def _splice_one(original, va, blob=b"\xc3" * 16):
+    pe = pefile.PE(data=original, fast_load=True)
+    base = hybrid.image_end(pe)
+    data = hybrid.splice(original, blob, {va: base})
+    offset = pe.get_offset_from_rva(va - pe.OPTIONAL_HEADER.ImageBase)
+    manifest = {"replaced": [{"va": f"{va:#010x}", "compiled_va": f"{base:#010x}",
+                              "compiled_text": [f"{base:#010x}", f"{base + len(blob):#010x}"],
+                              "original_bytes": original[offset:offset + 5].hex(),
+                              "patch_bytes": hybrid.jmp_rel32(va, base).hex()}],
+                "section": {"va": f"{base:#010x}", "sha256": hashlib.sha256(blob).hexdigest()},
+                "target_sha256": hashlib.sha256(original).hexdigest(),
+                "output_sha256": hashlib.sha256(data).hexdigest()}
+    return data, manifest, offset, base
+
+
+@needs_target
+def test_splice_adds_one_section_and_changes_only_the_window():
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    assert hybrid.verify(original, data, manifest) == []
+    new = pefile.PE(data=data, fast_load=True)
+    old = pefile.PE(data=original, fast_load=True)
+    assert new.FILE_HEADER.NumberOfSections == old.FILE_HEADER.NumberOfSections + 1
+    section = new.sections[-1]
+    assert section.Name.rstrip(b"\0") == hybrid.SECTION_NAME
+    assert new.OPTIONAL_HEADER.ImageBase + section.VirtualAddress == base == 0x00DE7000
+    assert new.OPTIONAL_HEADER.SizeOfImage == base - 0x00400000 + 0x1000
+    assert new.OPTIONAL_HEADER.SizeOfStackCommit == old.OPTIONAL_HEADER.SizeOfStackReserve
+    assert data[offset] == 0xE9
+    tampered = bytearray(data)
+    tampered[offset + 0x40] ^= 0xFF
+    manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
+    assert any("outside patch windows" in p for p in hybrid.verify(original, bytes(tampered), manifest))
+
+
+@needs_target
+@pytest.mark.parametrize("where", ["header", "dos-stub", "overlay"])
+def test_verify_rejects_a_change_outside_sections_and_patch_fields(where):
+    # Review 2026-12-05: verify compared only section raw ranges.
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    tampered = bytearray(data)
+    pe = pefile.PE(data=original, fast_load=True)
+    if where == "header":
+        tampered[pe.OPTIONAL_HEADER.get_file_offset() + 4] ^= 0x01  # MajorLinkerVersion
+    elif where == "dos-stub":
+        tampered[0x40] ^= 0xFF
+    else:
+        tampered += b"overlay"
+    manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
+    problems = hybrid.verify(original, bytes(tampered), manifest)
+    assert any("differs from a fresh splice" in p for p in problems), problems
+
+
+@needs_target
+def test_verify_rejects_a_jump_outside_the_compiled_code():
+    # Review round 3: a consistently retargeted patch (manifest, patch bytes and file hash all
+    # updated) re-splices identically, so verify must bound compiled_va itself.
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    row = manifest["replaced"][0]
+    elsewhere = 0x00401000
+    row["compiled_va"], row["patch_bytes"] = f"{elsewhere:#010x}", hybrid.jmp_rel32(0x005D6250, elsewhere).hex()
+    tampered = bytearray(data)
+    tampered[offset:offset + 5] = hybrid.jmp_rel32(0x005D6250, elsewhere)
+    manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
+    problems = hybrid.verify(original, bytes(tampered), manifest)
+    assert any("outside its compiled range" in p for p in problems), problems
+
+
+@needs_target
+def test_verify_rejects_a_jump_past_the_end_of_the_section():
+    # Review round 4: the bound must come from the section, not from manifest-supplied ranges.
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    row = manifest["replaced"][0]
+    beyond = base + 0x100000
+    row["compiled_text"] = [f"{base:#010x}", f"{beyond + 16:#010x}"]
+    row["compiled_va"], row["patch_bytes"] = f"{beyond:#010x}", hybrid.jmp_rel32(0x005D6250, beyond).hex()
+    tampered = bytearray(data)
+    tampered[offset:offset + 5] = hybrid.jmp_rel32(0x005D6250, beyond)
+    manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
+    problems = hybrid.verify(original, bytes(tampered), manifest)
+    assert any("outside its compiled range" in p for p in problems), problems
+
+
+@needs_target
+def test_verify_rejects_rows_that_claim_the_same_compiled_code():
+    # Review round 5: retargeting one entry into another's code passed every per-row check.
+    original = env.target_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    base, blob = hybrid.image_end(pe), b"\xc3" * 32
+    first, second = 0x005D6250, 0x0054CFB0
+    data = hybrid.splice(original, blob, {first: base, second: base})
+    rows = []
+    for va in (first, second):
+        offset = pe.get_offset_from_rva(va - pe.OPTIONAL_HEADER.ImageBase)
+        rows.append({"va": f"{va:#010x}", "compiled_va": f"{base:#010x}",
+                     "compiled_text": [f"{base:#010x}", f"{base + 16:#010x}"],
+                     "original_bytes": original[offset:offset + 5].hex(),
+                     "patch_bytes": hybrid.jmp_rel32(va, base).hex()})
+    manifest = {"replaced": rows, "section": {"va": f"{base:#010x}", "sha256": hashlib.sha256(blob).hexdigest()},
+                "target_sha256": hashlib.sha256(original).hexdigest(),
+                "output_sha256": hashlib.sha256(data).hexdigest()}
+    assert any("overlap" in p for p in hybrid.verify(original, data, manifest))
+    # Review round 6: section.bytes and section.ranges were never read.
+    manifest["replaced"] = rows[:1]
+    manifest["section"]["bytes"] = 1
+    assert any("section size" in p for p in hybrid.verify(original, data, manifest))
+    manifest["section"]["bytes"] = len(blob)
+    manifest["section"]["ranges"] = [[f"{base + 16:#010x}", f"{base + 32:#010x}"]]
+    assert any("linked .text range" in p for p in hybrid.verify(original, data, manifest))
+
+
+@needs_target
+def test_verify_rejects_a_manifest_for_another_target():
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    manifest["target_sha256"] = "00" * 32
+    assert any("target" in p for p in hybrid.verify(original, data, manifest))
+
+
+def test_build_refuses_a_link_in_the_output_that_leads_into_a_protected_tree(tmp_path, monkeypatch):
+    # Review round 3: check_output resolved only the directory; a planted cm0102.exe link was followed.
+    guarded = tmp_path / "guarded"
+    guarded.mkdir()
+    (guarded / "victim.exe").write_bytes(b"MZ")
+    monkeypatch.setattr(hybrid, "PROTECTED", (str(guarded),))
+    out = tmp_path / "out"
+    out.mkdir()
+    try:
+        os.symlink(guarded / "victim.exe", out / "cm0102.exe")
+    except OSError:
+        pytest.skip("symbolic links need privileges on this host")
+    with pytest.raises(hybrid.HybridError, match="protected"):
+        hybrid.check_tree(out)
+    assert (guarded / "victim.exe").read_bytes() == b"MZ"
+
+
+@needs_target
+def test_build_refuses_protected_output(tmp_path):
+    with pytest.raises(hybrid.HybridError, match="protected"):
+        hybrid.build(env.ROOT / "CM0102/Game/hybrid-out", only=set())
+
+
+@needs_target
+def test_build_refuses_a_protected_workdir(tmp_path, monkeypatch):
+    # Review 2026-12-05: objects, scripts, maps and the linked image go to workdir. An unchecked
+    # workdir under CM0102/Game created a directory there, so this test protects a scratch tree.
+    guarded = tmp_path / "guarded"
+    monkeypatch.setattr(hybrid, "PROTECTED", (*hybrid.PROTECTED, str(guarded)))
+    with pytest.raises(hybrid.HybridError, match="protected"):
+        hybrid.build(tmp_path / "out", only=set(), workdir=guarded / "work")
+    assert not guarded.exists()
+
+
+class _FailingWrites:
+    """Stands in for the debuggee: writes to `bad` fail."""
+
+    def __init__(self, bad):
+        self.bad, self.written = bad, []
+
+    def __call__(self, address, data):
+        self.written.append(address)
+        return address not in self.bad
+
+
+def test_runner_keeps_the_game_attached_when_a_breakpoint_cannot_be_restored():
+    # Review 2026-12-05: disarm_all ignored write failures, so detaching could leave 0xCC in the game.
+    from cmre import hybrid_run
+    runner = object.__new__(hybrid_run.Runner)
+    runner.saved = {0x401000: b"\x55", 0x402000: b"\x8b"}
+    runner.write = _FailingWrites({0x402000})
+    runner.threads, runner.detach, runner.pid, runner.start = {}, True, 1234, 0.0
+    calls = []
+
+    class K:
+        def __getattr__(self, name):
+            return lambda *a: calls.append(name) or 1
+    runner.k = K()
+    runner.finish_detached()
+    assert runner.saved == {0x402000: b"\x8b"}
+    assert "DebugActiveProcessStop" not in calls
+    assert runner.outcome["kind"] == "not-detached" and runner.outcome["unrestored"] == ["0x00402000"]
+
+
+def _runner_with(results):
+    """A Runner whose kernel32 calls return results[name] (default 1) and are recorded."""
+    from cmre import hybrid_run
+    runner = object.__new__(hybrid_run.Runner)
+    runner.saved = {0x401000: b"\x55"}
+    runner.write = _FailingWrites(set())
+    runner.threads, runner.detach, runner.pid, runner.start = {1: 11, 2: 22}, True, 1234, 0.0
+    calls = []
+
+    class K:
+        def __getattr__(self, name):
+            return lambda *a: calls.append((name, a)) or results.get(name, 1)
+    runner.k = K()
+    return runner, calls
+
+
+def test_runner_restores_nothing_when_a_thread_cannot_be_suspended():
+    # Review round 3: a failed Wow64SuspendThread let that thread run during restoration.
+    runner, calls = _runner_with({"Wow64SuspendThread": 0xFFFFFFFF})
+    runner.finish_detached()
+    assert runner.write.written == [] and runner.saved == {0x401000: b"\x55"}
+    assert all(name != "DebugActiveProcessStop" for name, _ in calls)
+    assert runner.outcome["kind"] == "not-detached" and "suspend" in runner.outcome["reason"]
+
+
+def test_runner_reports_a_failed_detach():
+    runner, calls = _runner_with({"DebugActiveProcessStop": 0})
+    runner.finish_detached()
+    assert runner.outcome["kind"] == "not-detached" and "DebugActiveProcessStop" in runner.outcome["reason"]
+
+
+def test_runner_keeps_threads_suspended_when_a_restore_fails():
+    # Review round 6: threads were resumed before the failed-restore check, so the game ran on
+    # with 0xCC bytes while the runner had stopped consuming debug events.
+    runner, calls = _runner_with({})
+    runner.write = _FailingWrites({0x401000})
+    runner.finish_detached()
+    assert runner.outcome["kind"] == "not-detached"
+    assert all(name != "ResumeThread" for name, _ in calls)
+
+def _machine(exe):
+    pe = pefile.PE(data=exe, fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    for s in pe.sections:
+        start = base + s.VirtualAddress
+        size = (max(s.Misc_VirtualSize, s.SizeOfRawData) + 0xFFF) & ~0xFFF
+        uc.mem_map(start, size)
+        uc.mem_write(start, s.get_data()[:size])
+    uc.mem_map(STACK, STACK_SIZE)
+    uc.mem_map(SENTINEL, 0x1000)
+    return uc
+
+
+def _call(exe, va, args, watch=None):
+    uc = _machine(exe)
+    entered = []
+    if watch:
+        uc.hook_add(unicorn.UC_HOOK_CODE, lambda u, a, s, d: entered.append(a), begin=watch[0], end=watch[1] - 1)
+    esp = STACK + STACK_SIZE - 0x100
+    frame = struct.pack("<I", SENTINEL) + b"".join(struct.pack("<I", a) for a in args)
+    uc.mem_write(esp, frame)
+    uc.reg_write(X.UC_X86_REG_ESP, esp)
+    uc.emu_start(va, SENTINEL, count=1_000_000)
+    assert uc.reg_read(X.UC_X86_REG_EIP) == SENTINEL
+    return uc.reg_read(X.UC_X86_REG_EAX), bool(entered)
+
+
+@needs_target
+@needs_ledger
+def test_replaced_functions_execute_through_the_patched_entry(tmp_path):
+    original = env.target_bytes()
+    manifest = hybrid.build(tmp_path / "out", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work")
+    assert manifest["replaced_functions"] == 2, manifest["excluded"]
+    exe = (tmp_path / "out/cm0102.exe").read_bytes()
+    assert hybrid.verify(original, exe, manifest) == []
+    section = int(manifest["section"]["va"], 16)
+    watch = (section, section + manifest["section"]["bytes"])
+    for value in (0, 1, 0x50, 0xAD, 0xFA, 0xFB, 0xFFFF):
+        expected, _ = _call(original, 0x005D6250, [value])
+        got, entered = _call(exe, 0x005D6250, [value], watch)
+        assert entered and got & 0xFF == expected & 0xFF, value
+    table = pefile.PE(data=original, fast_load=True)
+    for index in (0, 7, 34):
+        # The table is runtime-filled .data beyond the raw bytes, so it reads as zero here.
+        key = table.get_dword_at_rva(0x00B63D60 + index * 72 - 0x00400000) or 0
+        for value in (key, 0xDEADBEEF):
+            expected, _ = _call(original, 0x00669340, [value])
+            got, entered = _call(exe, 0x00669340, [value], watch)
+            assert entered and got & 0xFF == expected & 0xFF, (index, value)
+
+
+# ---- debugger runner -------------------------------------------------------
+
+PROBE_SOURCE = """
+int probe_a(int x) { return x + 1; }
+int probe_b(int x) { return x * 2; }
+void probe_start(void) {
+    volatile int r = probe_b(probe_a(3));
+    if (r == 8) *(volatile int *)0 = r;
+}
+"""
+
+
+def _probe_exe(tmp_path):
+    source, obj, exe = tmp_path / "probe.c", tmp_path / "probe.o", tmp_path / "probe.exe"
+    source.write_text(PROBE_SOURCE, encoding="utf-8")
+    assert env.run_tool([env.tool("gcc"), "-m32", "-O0", "-ffreestanding", "-fno-asynchronous-unwind-tables",
+                         "-c", str(source), "-o", str(obj)]).returncode == 0
+    assert env.run_tool([env.tool("ld"), "-mi386pe", "--image-base", "0x400000", "--subsystem", "windows",
+                         "--disable-dynamicbase", "--disable-reloc-section",
+                         "--entry", "_probe_start", "-o", str(exe), str(obj)]).returncode == 0
+    symbols = {}
+    for line in env.run_tool([env.tool("nm"), str(exe)]).stdout.splitlines():
+        parts = line.split()
+        if len(parts) == 3:
+            symbols[parts[2]] = int(parts[0], 16)
+    return exe, symbols
+
+
+@pytest.mark.skipif(not env.Path(env.tool("ld")).is_file(), reason="toolchain absent")
+def test_runner_reports_reach_caller_and_unhandled_fault(tmp_path):
+    from cmre import hybrid_run
+    exe, symbols = _probe_exe(tmp_path)
+    a, b, start = symbols["_probe_a"], symbols["_probe_b"], symbols["_probe_start"]
+    attribution = hybrid_run.Attribution([], sorted((a, b, start)), (0x400000, 0x410000))
+    runner = hybrid_run.Runner(exe, [], attribution, [a, b], seconds=30, sample_ms=5)
+    report = runner.run()
+    assert report["outcome"]["kind"] == "exited" and report["outcome"]["exit_code"] == "0xc0000005"
+    reached = {r["fn"]: r for r in report["reach"]["reached"]}
+    assert set(reached) == {f"fn_{a:08x}", f"fn_{b:08x}"}
+    assert reached[f"fn_{b:08x}"]["caller_where"]["fn"] == f"fn_{start:08x}"
+    fault = next(f for f in report["faults"] if f["chance"] == "second")
+    assert fault["name"] == "access violation" and fault["access"] == "write" and fault["data_address"] == "0x00000000"
+    assert fault["where"]["fn"] == f"fn_{start:08x}"
+
+
+def test_attribution_names_recovered_and_original_code():
+    from cmre import hybrid_run
+    at = hybrid_run.Attribution([(0xDE7000, 0xDE7040, 0x401000), (0xDE7040, 0xDE7100, 0x402000)],
+                                [0x401000, 0x402000, 0x403000], (0x400000, 0xDE7000), (0xDE7000, 0xDE8000),
+                                {0x401000: "replaced", 0x402000: "replaced", 0x403000: "lifted"}, (0x401000, 0x500000))
+    assert at.where(0xDE7044) == {"region": "recovered-c", "fn": "fn_00402000", "offset": 4}
+    assert at.where(0xDE7200) == {"region": "hybrid-data"}
+    assert at.where(0x403010)["status"] == "lifted"
+    assert at.where(0x77000000) == {"region": "outside"}
+    assert at.where(0x00DBBD4C) == {"region": "original-data"}
+    assert hybrid_run.reach_targets(at, (0x401000, 0x500000)) == [0x403000]
+    manifest = {"replaced": [{"compiled_va": "0x00de7000"}, {"compiled_va": "0x00de7040"}]}
+    assert hybrid_run.reach_targets(at, (0x401000, 0x500000), manifest) == [0x403000, 0xDE7000, 0xDE7040]
+
+
+@needs_target
+@needs_ledger
+def test_variant_restores_original_entries_without_relinking(tmp_path):
+    original = env.target_bytes()
+    hybrid.build(tmp_path / "full", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work")
+    derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x005D6250})
+    exe = (tmp_path / "less/cm0102.exe").read_bytes()
+    assert hybrid.verify(original, exe, derived) == []
+    assert [r["va"] for r in derived["replaced"]] == ["0x00669340"]
+    assert derived["excluded"]["0x005d6250"] == "kept original by variant"
+    section = int(derived["section"]["va"], 16)
+    watch = (section, section + derived["section"]["bytes"])
+    _, entered = _call(exe, 0x005D6250, [0x50], watch)
+    assert not entered
+    _, entered = _call(exe, 0x00669340, [0], watch)
+    assert entered

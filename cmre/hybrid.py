@@ -1,0 +1,500 @@
+"""Native hybrid executable: accepted C spliced into a copy of the primary (M4 tooling).
+
+Tooling, not harness: it never decides a test result or writes a ledger. It
+compiles accepted C tiers with the gate's own flags, links them into one image
+placed directly after the original image, appends that image to a copied
+executable as a new section, and writes a 5-byte JMP at each replaced function's
+entry. Every `cm_fn_<va>` reference binds to the original VA, so a call always
+enters through the original entry: a replaced function forwards to its C, an
+unreplaced one runs the original instructions. Original bytes outside the patch
+windows stay identical; the manifest lists each window's original and new bytes.
+
+Native execution needs no emulator transport. Sources that use the VM-only
+original-CALL, indirect-CALL, jump or x87 transports, or inline assembly, are
+excluded with that reason. The original loader maps the copy at its preferred
+base (no relocations, no dynamic base), which the absolute VAs in recovered C
+require. The stack commit is raised to the reserve because the gate builds C
+without stack probes (`-mno-stack-arg-probe`).
+"""
+from __future__ import annotations
+
+import bisect
+import hashlib
+import json
+import re
+import struct
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import capstone
+import pefile
+
+from . import env, inventory
+
+SCHEMA = "cmre-hybrid/1"
+SECTION_NAME = b".cmre"
+SECTION_FLAGS = 0xE0000060  # code | initialised data | execute | read | write
+PATCH_SIZE = 5
+ENTRY_PREFIX = "_cmre_hybrid_"
+DECORATED = re.compile(r"^[_@]?cm_fn_([0-9a-f]{8})(@\d+)?$")
+# Native execution cannot use these: each needs the emulator's owned EIP dispatch.
+VM_ONLY = {
+    "original-call transport": re.compile(r"CM_ORIGINAL_CALL\s*\("),
+    "indirect-call transport": re.compile(r"CM_ORIGINAL_INDIRECT_CALL\s*\("),
+    "x87 transport": re.compile(r"cmre_x87_|cmre_x87\.h"),
+    "jump transport": re.compile(r"cmre_jump_"),
+    "inline assembly": re.compile(r"__asm__|\basm\s*\("),
+}
+PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
+
+
+class HybridError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Candidate:
+    va: int
+    source: Path
+    source_sha256: str
+    body_bytes: int
+
+
+@dataclass
+class Selection:
+    candidates: list[Candidate] = field(default_factory=list)
+    excluded: dict[int, str] = field(default_factory=dict)
+
+
+def vm_only_reason(text: str) -> str | None:
+    for reason, pattern in VM_ONLY.items():
+        if pattern.search(text):
+            return reason
+    return None
+
+
+def select(only: set[int] | None = None, exclude: set[int] | None = None) -> Selection:
+    """Accepted C tiers whose current source matches the ledger and needs no VM transport."""
+    out = Selection()
+    for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        tier = record.get("c")
+        if not tier:
+            continue
+        va = int(record["va"], 16)
+        if only is not None and va not in only:
+            continue
+        if exclude and va in exclude:
+            out.excluded[va] = "excluded by request"
+            continue
+        source = env.ROOT / tier["source"]
+        if not source.is_file():
+            out.excluded[va] = "accepted source missing"
+            continue
+        data = source.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest != tier["source_sha256"]:
+            out.excluded[va] = "source differs from the accepted hash"
+            continue
+        reason = vm_only_reason(data.decode("utf-8", errors="replace"))
+        if reason:
+            out.excluded[va] = reason
+            continue
+        out.candidates.append(Candidate(va, source, digest, int(record["extent"]["bytes"])))
+    if only is not None:
+        for va in sorted(only - {c.va for c in out.candidates} - set(out.excluded)):
+            out.excluded[va] = "no accepted C tier"
+    return out
+
+
+def external_branch_targets(text_bytes: bytes, text_va: int, entries: list[int], text_end: int) -> dict[int, set[int]]:
+    """Direct branch/call targets, keyed by target, holding the entries of the functions that branch there.
+
+    Each function is decoded linearly from its entry to the next entry. Data
+    embedded in code can decode as spurious branches; that only adds conflicts,
+    so it errs towards leaving an entry unpatched."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.skipdata = True
+    out: dict[int, set[int]] = {}
+    for i, entry in enumerate(entries):
+        end = entries[i + 1] if i + 1 < len(entries) else text_end
+        if not (text_va <= entry < text_end):
+            continue
+        blob = text_bytes[entry - text_va:min(end, text_end) - text_va]
+        for _, _, mnemonic, op_str in md.disasm_lite(blob, entry):
+            if (mnemonic.startswith("j") or mnemonic == "call" or mnemonic.startswith("loop")) and op_str.startswith("0x"):
+                try:
+                    target = int(op_str, 16)
+                except ValueError:
+                    continue
+                out.setdefault(target, set()).add(entry)
+    return out
+
+
+def patch_conflicts(candidates: list[Candidate], entries: list[int], targets: dict[int, set[int]]) -> dict[int, str]:
+    """Entries whose 5-byte window another function enters or overlaps."""
+    out = {}
+    for c in candidates:
+        i = bisect.bisect_right(entries, c.va)
+        following = entries[i] if i < len(entries) else None
+        if following is not None and following < c.va + PATCH_SIZE:
+            out[c.va] = f"next inventory entry {following:#010x} inside the patch window"
+            continue
+        for offset in range(1, PATCH_SIZE):
+            sources = targets.get(c.va + offset, set()) - {c.va}
+            if sources:
+                out[c.va] = f"{min(sources):#010x} branches to {c.va + offset:#010x} inside the patch window"
+                break
+    return out
+
+
+def gate_c_flags(opt: str) -> list[str]:
+    """The C flags of cmre.build.build, so the hybrid compiles the gated translation."""
+    return ["-m32", "-c", "-Wall", "-Wextra", "-Werror", opt, "-mno-sse3", "-mno-stack-arg-probe",
+            "-fno-asynchronous-unwind-tables", "-ffreestanding", "-fno-builtin",
+            f"-I{env.ROOT / 'recovery/include'}"]
+
+
+def _symbols(obj: Path) -> list[tuple[str, str]]:
+    result = env.run_tool([env.tool("nm"), str(obj)])
+    if result.returncode:
+        raise HybridError(f"nm failed for {obj.name}: {result.stderr.strip()[:300]}")
+    return [(line.split()[-2], line.split()[-1]) for line in result.stdout.splitlines() if len(line.split()) >= 2]
+
+
+def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set[str], str | None]:
+    """(object with a renamed private entry, undefined original-boundary names, refusal reason)."""
+    obj = workdir / f"fn_{c.va:08x}.o"
+    result = env.run_tool([env.tool("gcc"), *gate_c_flags(opt), str(c.source), "-o", str(obj)])
+    if result.returncode:
+        return None, set(), f"compile failed: {result.stderr.strip()[:300]}"
+    entry, undefined = None, set()
+    for kind, name in _symbols(obj):
+        match = DECORATED.match(name)
+        if kind == "U":
+            if not match:
+                return None, set(), f"undefined non-boundary symbol {name}"
+            undefined.add(name)
+        elif match and int(match.group(1), 16) == c.va and kind.upper() == "T":
+            entry = name
+    if entry is None:
+        return None, set(), f"no definition of cm_fn_{c.va:08x}"
+    private = f"{ENTRY_PREFIX}{c.va:08x}"
+    final = workdir / f"fn_{c.va:08x}.hybrid.o"
+    # Rename first, then localise every other definition so file-local helpers cannot collide.
+    for command in ([env.tool("objcopy"), f"--redefine-sym={entry}={private}", str(obj), str(final)],
+                    [env.tool("objcopy"), f"--keep-global-symbol={private}", str(final)]):
+        result = env.run_tool(command)
+        if result.returncode:
+            return None, set(), f"objcopy failed: {result.stderr.strip()[:300]}"
+    return final, undefined, None
+
+
+def image_end(pe: pefile.PE) -> int:
+    o = pe.OPTIONAL_HEADER
+    align = o.SectionAlignment
+    return o.ImageBase + (o.SizeOfImage + align - 1) // align * align
+
+
+_MAP_TEXT = re.compile(r"^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+\S*fn_([0-9a-f]{8})\.hybrid\.o\s*$")
+
+
+def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
+    """Per-object .text placement from an ld map: original VA -> [start, end) of its compiled code."""
+    out = {}
+    for line in map_text.splitlines():
+        match = _MAP_TEXT.match(line)
+        if match and int(match.group(2), 16):
+            start = int(match.group(1), 16)
+            out[int(match.group(3), 16)] = (start, start + int(match.group(2), 16))
+    return out
+
+
+def link(objects: list[Path], undefined: set[str], base_va: int, workdir: Path) -> tuple[bytes, dict[str, int], list[tuple[int, int]]]:
+    """Link objects so the first section starts at base_va; return (bytes from base_va, symbols, section ranges).
+
+    The ld map is left in workdir as hybrid-image.map."""
+    script = workdir / "boundaries.ld"
+    script.write_text("".join(f'"{name}" = {int(DECORATED.match(name).group(1), 16):#x};\n'
+                              for name in sorted(undefined)), encoding="utf-8", newline="\n")
+    response = workdir / "objects.rsp"
+    response.write_text("\n".join(o.as_posix() for o in objects) + "\n", encoding="utf-8", newline="\n")
+    out = workdir / "hybrid-image.exe"
+    first = f"{ENTRY_PREFIX}{objects[0].name[3:11]}"
+    command = [env.tool("ld"), "-mi386pe", "--image-base", hex(base_va - 0x1000), "--section-alignment", "0x1000",
+               "--file-alignment", "0x200", "--disable-reloc-section", "--entry", first,
+               "-Map", str(workdir / "hybrid-image.map"), "-o", str(out), f"@{response.as_posix()}", str(script)]
+    result = env.run_tool(command)
+    if result.returncode:
+        raise HybridError(f"link failed: {result.stderr.strip()[:2000]}")
+    pe = pefile.PE(str(out), fast_load=True)
+    image_base = pe.OPTIONAL_HEADER.ImageBase
+    ranges, chunks = [], {}
+    for s in pe.sections:
+        start = image_base + s.VirtualAddress
+        size = max(s.Misc_VirtualSize, s.SizeOfRawData)
+        if size == 0:
+            continue
+        data = s.get_data()[:size]
+        chunks[start] = data + bytes(size - len(data))
+        ranges.append((start, start + size))
+    if not ranges or min(r[0] for r in ranges) != base_va:
+        raise HybridError(f"linked image does not start at {base_va:#x}")
+    end = max(r[1] for r in ranges)
+    blob = bytearray(end - base_va)
+    for start, data in chunks.items():
+        blob[start - base_va:start - base_va + len(data)] = data
+    symbols = {}
+    for line in env.run_tool([env.tool("nm"), str(out)]).stdout.splitlines():
+        parts = line.split()
+        if len(parts) == 3:
+            symbols[parts[2]] = int(parts[0], 16)
+    return bytes(blob), symbols, sorted(ranges)
+
+
+def jmp_rel32(source_va: int, target_va: int) -> bytes:
+    return b"\xe9" + struct.pack("<i", target_va - (source_va + PATCH_SIZE))
+
+
+def splice(original: bytes, blob: bytes, patches: dict[int, int]) -> bytes:
+    """Append blob as a new RWX section after the original image and write entry JMPs.
+
+    patches maps an original entry VA to its compiled target VA."""
+    pe = pefile.PE(data=original, fast_load=True)
+    o = pe.OPTIONAL_HEADER
+    if o.DllCharacteristics & 0x40 or o.DATA_DIRECTORY[5].Size:
+        raise HybridError("the original image is relocatable; recovered C needs its preferred base")
+    base = image_end(pe)
+    data = bytearray(original)
+    file_align, sect_align = o.FileAlignment, o.SectionAlignment
+    count = pe.FILE_HEADER.NumberOfSections
+    header_at = pe.sections[-1].get_file_offset() + 40
+    first_raw = min(s.PointerToRawData for s in pe.sections if s.PointerToRawData)
+    if header_at + 40 > min(o.SizeOfHeaders, first_raw):
+        raise HybridError("no room for another section header")
+    raw_at = (len(data) + file_align - 1) // file_align * file_align
+    raw_size = (len(blob) + file_align - 1) // file_align * file_align
+    header = struct.pack("<8sIIIIIIHHI", SECTION_NAME, len(blob), base - o.ImageBase, raw_size, raw_at,
+                         0, 0, 0, 0, SECTION_FLAGS)
+    data[header_at:header_at + 40] = header
+    struct.pack_into("<H", data, pe.FILE_HEADER.get_file_offset() + 2, count + 1)
+    opt_at = o.get_file_offset()
+    new_size = (base - o.ImageBase) + (len(blob) + sect_align - 1) // sect_align * sect_align
+    struct.pack_into("<I", data, opt_at + 56, new_size)  # SizeOfImage
+    struct.pack_into("<I", data, opt_at + 76, o.SizeOfStackReserve)  # SizeOfStackCommit
+    data.extend(bytes(raw_at - len(data)))
+    data.extend(blob + bytes(raw_size - len(blob)))
+    for va, target in patches.items():
+        offset = pe.get_offset_from_rva(va - o.ImageBase)
+        data[offset:offset + PATCH_SIZE] = jmp_rel32(va, target)
+    return bytes(data)
+
+
+def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
+    """Problems found re-reading a spliced image against its original and manifest."""
+    problems = []
+    if manifest.get("target_sha256") != hashlib.sha256(original).hexdigest():
+        problems.append("manifest target_sha256 is not the pinned original")
+    pe = pefile.PE(data=original, fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    restored = bytearray(hybrid[:len(original)])
+    # Bounds come from the file's own last section: manifest ranges only narrow them.
+    last = pefile.PE(data=hybrid, fast_load=True).sections[-1]
+    section_va = base + last.VirtualAddress
+    section_end = section_va + last.Misc_VirtualSize
+    # Each replaced function owns its compiled range: two rows sharing code means one entry was
+    # retargeted into another function. (A wholesale rewritten manifest needs a rebuild to
+    # detect: builds are deterministic, so compare a fresh build's output_sha256.)
+    spans = sorted((int(r["compiled_text"][0], 16), int(r["compiled_text"][1], 16), r["va"])
+                   for r in manifest["replaced"] if "compiled_text" in r)
+    for (_, end_a, va_a), (start_b, _, va_b) in zip(spans, spans[1:]):
+        if start_b < end_a:
+            problems.append(f"{va_a} and {va_b}: compiled ranges overlap")
+    if "bytes" in manifest["section"] and manifest["section"]["bytes"] != last.Misc_VirtualSize:
+        problems.append("manifest section size differs from the file's section")
+    linked = [(int(a, 16), int(b, 16)) for a, b in manifest["section"].get("ranges", [])]
+    for row in manifest["replaced"]:
+        va = int(row["va"], 16)
+        compiled = int(row["compiled_va"], 16)
+        if linked and "compiled_text" in row:
+            low, high = (int(x, 16) for x in row["compiled_text"])
+            if not any(a <= low and high <= b for a, b in linked):
+                problems.append(f"{row['va']}: compiled range is not inside a linked .text range")
+        low, high = (int(x, 16) for x in row.get("compiled_text", ("0", "0")))
+        if not (section_va <= low <= compiled < high <= section_end):
+            problems.append(f"{row['va']}: compiled_va {row['compiled_va']} is outside its compiled range "
+                            f"in {SECTION_NAME.decode()}")
+        offset = pe.get_offset_from_rva(va - base)
+        restored[offset:offset + PATCH_SIZE] = original[offset:offset + PATCH_SIZE]
+        if original[offset:offset + PATCH_SIZE].hex() != row["original_bytes"]:
+            problems.append(f"{row['va']}: manifest original bytes differ from the target")
+        if hybrid[offset:offset + PATCH_SIZE].hex() != row["patch_bytes"]:
+            problems.append(f"{row['va']}: patch bytes differ from the manifest")
+        if jmp_rel32(va, int(row["compiled_va"], 16)).hex() != row["patch_bytes"]:
+            problems.append(f"{row['va']}: patch does not jump to the compiled entry")
+    for s in pe.sections:
+        start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
+        if restored[start:end] != original[start:end]:
+            problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
+    new = pefile.PE(data=hybrid, fast_load=True)
+    section = new.sections[-1]
+    if section.Name.rstrip(b"\0") != SECTION_NAME or base + section.VirtualAddress != int(manifest["section"]["va"], 16):
+        problems.append("hybrid section missing or misplaced")
+    elif hashlib.sha256(section.get_data()[:section.Misc_VirtualSize]).hexdigest() != manifest["section"]["sha256"]:
+        problems.append("hybrid section bytes differ from the manifest")
+    if new.OPTIONAL_HEADER.SizeOfStackCommit != new.OPTIONAL_HEADER.SizeOfStackReserve:
+        problems.append("stack commit is below the reserve")
+    else:
+        # splice writes only the header fields, the new section header and data, and the
+        # manifest's windows: a fresh splice must reproduce every byte of the file.
+        blob = section.get_data()[:section.Misc_VirtualSize]
+        patches = {int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest["replaced"]}
+        try:
+            expected = splice(original, blob, patches)
+        except HybridError as exc:
+            problems.append(f"cannot re-splice: {exc}")
+        else:
+            if expected != hybrid:
+                at = next((k for k in range(min(len(expected), len(hybrid))) if expected[k] != hybrid[k]),
+                          min(len(expected), len(hybrid)))
+                problems.append(f"file differs from a fresh splice at offset 0x{at:x}")
+    if hashlib.sha256(hybrid).hexdigest() != manifest["output_sha256"]:
+        problems.append("output hash differs from the manifest")
+    return problems
+
+
+def variant(source: Path, output: Path, keep_original: set[int], reason: str = "kept original by variant") -> dict:
+    """Copy a built hybrid with the original entry bytes restored for keep_original; no relink.
+
+    The compiled code stays in the section, unreferenced; only the restored
+    entries change, so a variant is a byte-exact subset of its source build."""
+    check_tree(output)
+    manifest = json.loads((source / "hybrid-manifest.json").read_text(encoding="utf-8"))
+    original = env.target_bytes()
+    data = bytearray((source / "cm0102.exe").read_bytes())
+    if verify(original, bytes(data), manifest):
+        raise HybridError(f"{source} fails verification; rebuild it before deriving variants")
+    pe = pefile.PE(data=original, fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    kept, restored = [], {}
+    for row in manifest["replaced"]:
+        va = int(row["va"], 16)
+        if va in keep_original:
+            offset = pe.get_offset_from_rva(va - base)
+            data[offset:offset + PATCH_SIZE] = original[offset:offset + PATCH_SIZE]
+            restored[row["va"]] = reason
+        else:
+            kept.append(row)
+    unknown = keep_original - {int(r["va"], 16) for r in manifest["replaced"]}
+    derived = dict(manifest, replaced=kept, replaced_functions=len(kept),
+                   replaced_body_bytes=sum(r["body_bytes"] for r in kept),
+                   excluded={**manifest["excluded"], **restored},
+                   derived_from={"output_sha256": manifest["output_sha256"], "restored": len(restored),
+                                 "not_replaced_in_source": sorted(f"{va:#010x}" for va in unknown)},
+                   output_sha256=hashlib.sha256(data).hexdigest())
+    problems = verify(original, bytes(data), derived)
+    if problems:
+        raise HybridError("variant failed verification: " + "; ".join(problems[:10]))
+    output.mkdir(parents=True, exist_ok=True)
+    check_tree(output)  # nothing was linked in while the build ran
+    (output / "cm0102.exe").write_bytes(bytes(data))
+    (output / "hybrid-manifest.json").write_text(json.dumps(derived, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return derived
+
+
+def check_output(path: Path) -> None:
+    resolved = path.resolve()
+    for protected in PROTECTED:
+        root = (env.ROOT / protected).resolve()
+        if resolved == root or root in resolved.parents:
+            raise HybridError(f"refusing to write into protected {protected}")
+
+
+def check_tree(directory: Path) -> None:
+    """check_output for a directory and every entry already in it (a planted link is followed on write)."""
+    check_output(directory)
+    if directory.is_dir():
+        for entry in directory.iterdir():
+            check_output(entry)
+
+
+def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
+          jobs: int = 8, workdir: Path | None = None) -> dict:
+    """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest."""
+    check_tree(output)
+    if workdir:
+        check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
+    original = env.target_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+    image_base = pe.OPTIONAL_HEADER.ImageBase
+    text_va = image_base + text.VirtualAddress
+    text_bytes = text.get_data()[:text.Misc_VirtualSize]
+    entries = sorted(inventory.load().functions)
+    selection = select(only, exclude)
+    targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
+    selection.excluded.update(patch_conflicts(selection.candidates, entries, targets))
+    candidates = [c for c in selection.candidates if c.va not in selection.excluded]
+    scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
+    scratch.mkdir(parents=True, exist_ok=True)
+    check_tree(scratch)
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        results = list(pool.map(lambda c: compile_one(c, scratch, opt), candidates))
+    objects, undefined, kept = [], set(), []
+    for c, (obj, names, refusal) in zip(candidates, results):
+        if refusal:
+            selection.excluded[c.va] = refusal
+            continue
+        objects.append(obj)
+        undefined |= names
+        kept.append(c)
+    if not objects:
+        raise HybridError("no function can be replaced")
+    base = image_end(pe)
+    blob, symbols, ranges = link(objects, undefined, base, scratch)
+    placed = text_ranges((scratch / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
+    patches, rows = {}, []
+    for c in kept:
+        target = symbols.get(f"{ENTRY_PREFIX}{c.va:08x}")
+        if target is None or not (base <= target < base + len(blob)):
+            selection.excluded[c.va] = "compiled entry missing from the linked image"
+            continue
+        if c.va not in placed or not (placed[c.va][0] <= target < placed[c.va][1]):
+            selection.excluded[c.va] = "compiled entry outside its object's mapped .text"
+            continue
+        patches[c.va] = target
+        offset = pe.get_offset_from_rva(c.va - image_base)
+        rows.append({"va": f"{c.va:#010x}", "body_bytes": c.body_bytes, "source": env.rel(c.source),
+                     "source_sha256": c.source_sha256, "compiled_va": f"{target:#010x}",
+                     "compiled_text": [f"{placed[c.va][0]:#010x}", f"{placed[c.va][1]:#010x}"],
+                     "original_bytes": original[offset:offset + PATCH_SIZE].hex(),
+                     "patch_bytes": jmp_rel32(c.va, target).hex()})
+    hybrid = splice(original, blob, patches)
+    manifest = {
+        "schema": SCHEMA,
+        "address_convention": env.ADDRESS_CONVENTION,
+        "target_sha256": hashlib.sha256(original).hexdigest(),
+        "output_sha256": hashlib.sha256(hybrid).hexdigest(),
+        "opt": opt,
+        "c_flags": gate_c_flags(opt),
+        "toolchain": env.toolchain_identity(),
+        "section": {"name": SECTION_NAME.decode(), "va": f"{base:#010x}", "bytes": len(blob),
+                    "sha256": hashlib.sha256(blob).hexdigest(),
+                    "ranges": [[f"{a:#010x}", f"{b:#010x}"] for a, b in ranges]},
+        "stack_commit": pe.OPTIONAL_HEADER.SizeOfStackReserve,
+        "replaced_functions": len(rows),
+        "replaced_body_bytes": sum(r["body_bytes"] for r in rows),
+        "original_boundaries": len(undefined),
+        "replaced": rows,
+        "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
+    }
+    problems = verify(original, hybrid, manifest)
+    if problems:
+        raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))
+    output.mkdir(parents=True, exist_ok=True)
+    check_tree(output)  # nothing was linked in while the build ran
+    (output / "cm0102.exe").write_bytes(hybrid)
+    (output / "hybrid-manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return manifest

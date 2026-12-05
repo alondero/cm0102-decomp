@@ -8,7 +8,8 @@ extern void CM_CDECL cm_fn_0041bfb0(void);
    the preferred-image VAs 0x006b039d and 0x006b03aa supply two stack
    arguments, and 0x006b03ac sets the receiver. The code at
    0x006b03b5–0x006b03c1 forwards both halves of the result. */
-extern unsigned long long CM_THISCALL cm_fn_0043f460(u32, u32, u32);
+/* 0x0043f460 returns with RET 4: one stack argument. */
+extern unsigned long long CM_THISCALL cm_fn_0043f460(u32, u32);
 extern u32 CM_CDECL cm_fn_00441c10(u32, u32, u32, u32, u32);
 extern u32 CM_THISCALL cm_fn_00448170(u32, u32);
 extern u32 CM_CDECL cm_fn_0053dba0(u32, u32, u32, u32);
@@ -461,7 +462,8 @@ club_done:
             u32 slot = fee_state == 3 ? S(0x3c) : S(0x20);
             D(slot) = a;
             seh.state = fee_state;
-            unsigned long long price = cm_fn_0043f460(slot,5,5);
+            /* 006b039d pushes argument 5 of 0x00441c10 before this call. */
+            unsigned long long price = cm_fn_0043f460(slot,5);
             cm_fn_00441c10(TEXT,2000,(u32)price,(u32)(price>>32),5);
             seh.state = 0xffffffffu;
             break;

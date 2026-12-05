@@ -46,7 +46,8 @@ extern u32 cm_fn_005edcc0(int param_1, int param_2);
 extern char * cm_fn_0066f4e0(int param_1,char *param_2);
 extern void cm_fn_0075db00(char param_1,int param_2);
 extern u16 CM_THISCALL cm_fn_0079d1f0(u32 self, u32 object, u32 destination);
-extern u32 CM_STDCALL cm_fn_0079d300(u32 incoming_eax, u32 unused_edx, u32 self, u32 arg1);
+/* 0x0079d300 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_0079d300(u32 incoming_eax, u32 unused_edx, u32 self, u32 arg1);
 extern u32 CM_FASTCALL cm_fn_007febb0(int param_1);
 extern u32 CM_THISCALL cm_fn_007fec60(u32 self, u32 optional);
 extern u32 CM_THISCALL cm_fn_007ff010(u32 self, u32 a0);
