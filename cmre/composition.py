@@ -40,6 +40,11 @@ _LEGACY_FILES = {
 }
 
 
+def composition_case(rng, opts, inputs, templates):
+    """One composition corpus case: the gate's case without inputs composition has not adopted."""
+    return difftest.without_controlled_files(difftest.make_case(rng, opts, sorted(inputs), templates))
+
+
 def composition_c_options(va, overrides=None):
     """Use identical per-entry C policy snapshot at start and drift check."""
     opts = difftest.Options.for_function(va, overrides, tier='c')
@@ -427,7 +432,7 @@ def _run(va, lifted, built, symbols, opts):
     digest = hashlib.sha256()
     compare_fp = bool(getattr(built.image, 'x87_bindings', ()))
     for index in range(opts.cases):
-        case = difftest.without_controlled_files(difftest.make_case(rng, opts, sorted(inputs), templates))
+        case = composition_case(rng, opts, inputs, templates)
         own = (difftest._discovery(original, opts, index, (va, lifted[va].region_end))
                if opts.discovery else None)
         a = original.run(va, case, opts.budget)

@@ -63,6 +63,13 @@ extern unsigned long long CM_CDECL cm_fn_00945333(u32 eax_in, u32 edx_in, volati
 void cm_fn_0079a530(int *param_1, u32 param_2, u32 param_3)
 {
     volatile u32 *arg3_home = (volatile u32 *)((u32)__builtin_frame_address(0) + 16u);
+    /* The three incoming homes are consecutive in the caller's frame, so the
+       home of the first incoming argument (entry+4) sits eight bytes below the
+       third incoming argument's home (entry+0xc): two u32 elements, not
+       eight. The original stores there at 0x0079a5f8 (ESP entry-0x20,
+       "mov dword ptr [esp + 0x24], eax") and reloads there at 0x0079a621
+       (ESP entry-0x24, "mov ecx, dword ptr [esp + 0x28]"). */
+    volatile u32 *arg1_home = arg3_home - 2;
     u8  local_10[7];
     u32 edi;
     u32 esi;
@@ -71,6 +78,8 @@ void cm_fn_0079a530(int *param_1, u32 param_2, u32 param_3)
     u32 uVar5;
     u32 base;
     u32 arg;
+    u32 g_ae23d0;
+    u32 arg1_reload;
     u16 init_res;
     unsigned long long tmp64;
     u32 divisor;
@@ -117,15 +126,18 @@ void cm_fn_0079a530(int *param_1, u32 param_2, u32 param_3)
     esi = param_2 + 0x28u;
 
     if (ebp_val == 0) {
-        base = edi * 0x6bu;
-        arg = base + (u32)DAT_00ae23d0;
+        g_ae23d0 = (u32)DAT_00ae23d0;  /* 0x0079a5ea */
+        base = edi * 0x6bu;            /* 0x0079a5e7..0x0079a5f6 */
+        *arg1_home = base;             /* 0x0079a5f8: caller-owned home */
+        arg = base + g_ae23d0;         /* 0x0079a5fc */
         bx_val = (s16)cm_fn_0079d300(arg, 0u, DAT_00b74340, arg);
         if (bx_val != 0) {
             edi = (u32)(s32)bx_val;
             tmp64 = cm_fn_00944e46((u32)((s32)edi * 17));
-            ebp_val = (u32)tmp64;
+            arg1_reload = *arg1_home;  /* 0x0079a621: reload that home */
+            ebp_val = (u32)tmp64;       /* 0x0079a625 */
             init_res = cm_fn_0079d1f0(DAT_00b74340,
-                                      base + (u32)DAT_00ae23d0,
+                                      arg1_reload + (u32)DAT_00ae23d0,
                                       ebp_val);
             cm_fn_00945333((u32)init_res, (u32)(tmp64 >> 32), ebp_val,
                            (u32)(s32)(s16)bx_val, 0x11u,
@@ -181,6 +193,9 @@ void cm_fn_0079a530(int *param_1, u32 param_2, u32 param_3)
     if ((s32)cnt > 0) {
         i = 1;
         pval = ebp_val + 0xfu;
+        /* 0x0079a86e: the original keeps the row counter in the
+           caller-owned home of the third incoming argument (entry+0xc). */
+        *arg3_home = cnt;
         do {
             u32 rec_idx;
             u32 rec_base;
@@ -251,10 +266,12 @@ void cm_fn_0079a530(int *param_1, u32 param_2, u32 param_3)
                            (u32)DAT_00ae3192, 0xcu, 1u,
                            (u32)DAT_00aebdec, (u32)&DAT_00de1f64);
 
-            i = i + 1;
-            pval = pval + 0x11u;
-            cnt = cnt - 1;
-        } while (cnt != 0);
+            cnt = *arg3_home;       /* 0x0079aa9e: reload the home */
+            i = i + 1;              /* 0x0079aaa2 */
+            pval = pval + 0x11u;    /* 0x0079aaa3 */
+            cnt = cnt - 1;          /* 0x0079aaa6 */
+            *arg3_home = cnt;       /* 0x0079aaa7: store it back */
+        } while (cnt != 0);         /* 0x0079aaab */
     }
 
     uVar7 = cm_fn_007ff010(CM_B74450, 0x2cu);
@@ -287,6 +304,20 @@ no_stats:
 epilogue:
     ret7feb = cm_fn_007febb0((int)CM_B74450);
     bool13 = (ret7feb == 0) ? 1u : 0u;
+    /* 0079ab78 pushes bool13 before the cm_fn_007fec60 call; that callee pops
+       only its own zero argument (0079ab79 push 0, 007fed16 "ret 4"), so the
+       word stays on the stack and becomes cm_fn_005edcc0's second argument at
+       0079ab86, whose "add esp, 8" (0079ab8b) clears both words. The same
+       value is handed to cm_fn_005edcc0 below, the way this project resolves
+       the same shape elsewhere (fn_004849f0: "The same values are handed to
+       the formatter so its stack view is unchanged"; fn_0046e360: the word
+       pushed before the call "survives as the trailing argument" of the later
+       call). C cannot leave a word across a call: declaring the residue as an
+       extra argument of cm_fn_007fec60 would make the compiler's stack model
+       disagree with the callee's "ret 4" and shift this frame by four bytes.
+       The callee never reads the slot above its argument (007fecfc reads only
+       [esp+0x204], its own argument at entry+4), so its stack view is
+       unchanged. */
     ret7fec = cm_fn_007fec60(CM_B74450, 0u);
     bool2 = (ret7fec == 0) ? 1u : 0u;
     cm_fn_005edcc0((int)bool2, (int)bool13);

@@ -225,7 +225,7 @@ def collect(report_path, entry, through, shape_path, output):
     plain = emu.Machine(image.primary(),watch=(entry,lifted[entry].region_end),arena_size=opts.hints.get('arena_size',emu.ARENA_SIZE))
     for index in range(through+1):
         rng_before, inputs_before = rng.getstate(), sorted(inputs)
-        case = difftest.make_case(rng,opts,inputs_before,templates)
+        case = composition.composition_case(rng,opts,inputs_before,templates)
         own = difftest._discovery(plain,opts,index,(entry,lifted[entry].region_end)) if opts.discovery else None
         original = plain.run(entry,case,opts.budget)
         if index < opts.discovery:

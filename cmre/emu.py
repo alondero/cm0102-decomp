@@ -79,6 +79,8 @@ class Case:
     file_inputs: list | None = None
     # Fixture-local controlled allocation results for one opaque heap handle.
     heap_inputs: dict | None = None
+    # Opt-in hint (ADR 0023): the time imports fill their FILETIME/SYSTEMTIME.
+    time_outputs: bool = False
 
 
 @dataclass
@@ -287,6 +289,7 @@ class Machine:
         self._original_pages: set[int] = set()
         self._common_pages: set[int] = set()
         self.find_patterns: dict[int, bytes] = {}  # FindFirstFileA handle -> search pattern (reset per run)
+        self.time_outputs = False  # set per run from the case (ADR 0023)
         self._recovered_pages: dict[int, dict] = {}
         # Real PE protections: a store into .text/.rdata faults, as it would in the process.
         self._map(original.base, original.headers, perms=unicorn.UC_PROT_READ, origin='original')
@@ -775,7 +778,7 @@ class Machine:
             except unicorn.UcError:
                 return None
         for address, blob in imports.outputs(name, args, value, self.import_seed, self.import_count, read,
-                                             self.find_patterns):
+                                             self.find_patterns, time_outputs=getattr(self, 'time_outputs', False) is True):
             try:
                 self._transcript_write(address, blob)
             except unicorn.UcError:
@@ -931,6 +934,7 @@ class Machine:
         self.dead_stack_reads = []
         self.import_seed, self.import_count = case.import_seed, 0
         self.find_patterns = {}  # FindFirstFileA handle -> search pattern, this case only
+        self.time_outputs = getattr(case, 'time_outputs', False) is True
         self._budget_limit, self._budget_steps, self._budget_exhausted = budget, 0, False
         stale_hook = None
         if self.track_stale_reads or self.stale_replay is not None:

@@ -81,12 +81,21 @@ def validate_hints(hints: dict, *, worker: bool = False) -> None:
     """Validate inputs before execution; task workers cannot change test policy."""
     metadata = {"notes", "fixture_provenance", "input_probe", "input_probe_sha256", "fixture_evidence"}
     policy = set(DEFAULTS) | {"seed"}
-    input_fields = set(emu.REG_NAMES[:8]) | metadata | {"args", "arg_count", "struct_size", "globals", "fixtures", "arena_size", "import_transcript", "captures"}
+    input_fields = set(emu.REG_NAMES[:8]) | metadata | {"args", "arg_count", "struct_size", "globals", "fixtures", "arena_size", "import_transcript", "captures", "time_outputs"}
     allowed = policy | input_fields | {"auto", "lift_jump_tables", "original_x87", "lift_original_calls", "c_hints"}
     if not isinstance(hints, dict) or set(hints) - allowed:
         raise ValueError("hints must be an object containing only supported fields")
     if worker and set(hints) & (policy - {"arg_count"}):
         raise ValueError("worker hints cannot change acceptance policy")
+    if "time_outputs" in hints:
+        if type(hints["time_outputs"]) is not bool:
+            raise ValueError("time_outputs must be boolean")
+        if worker:
+            raise ValueError("worker hints cannot opt in to time outputs")
+        if hints["time_outputs"] and ("import_transcript" in hints or any(
+                isinstance(fixture, dict) and fixture.get("import_transcript") is not None
+                for fixture in hints.get("fixtures", []) or [])):
+            raise ValueError("time_outputs cannot be combined with import_transcript")
     if 'lift_jump_tables' in hints:
         if worker:
             raise ValueError('worker hints cannot change lift bindings')
@@ -440,6 +449,8 @@ def without_controlled_files(case: emu.Case) -> emu.Case:
         case.file_inputs = None
     if getattr(case, 'heap_inputs', None) is not None:
         case.heap_inputs = None
+    if getattr(case, 'time_outputs', False):
+        case.time_outputs = False
     return case
 
 
@@ -457,6 +468,10 @@ def _entry_policy(case: emu.Case, opts: Options) -> emu.Case:
         if case.heap_inputs is not None:
             raise ValueError("heap_inputs cannot be combined with import_transcript")
         case.import_transcript = opts.hints["import_transcript"]
+    if opts.hints.get("time_outputs") is True:
+        if case.import_transcript is not None:
+            raise ValueError("time_outputs cannot be combined with import_transcript")
+        case.time_outputs = True
     if opts.inputs == "v2":
         # Apply the recorded entry policy to either input source, without new draws.
         case.regs["eflags"] &= ~EFLAGS_DF
