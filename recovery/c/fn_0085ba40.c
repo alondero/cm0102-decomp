@@ -79,7 +79,12 @@ u32 CM_THISCALL cm_fn_0085ba40(u32 *this_)
 
     /* 0x85bb9d */
     if (this_[1] != 0) {
-        if (cm_fn_00945bfe(this_[0], 12, this_[1], file) != this_[1]) {
+        n = cm_fn_00945bfe(this_[0], 12, this_[1], file);
+        /* 0x85bbaf: the original reloads this[1] from memory after the
+           call (ebx = this + 1) and compares the read count against that
+           reloaded value at 0x85bbb4.  The reload is explicit here so the
+           comparison cannot use a value cached across the call. */
+        if (n != (u32)*(volatile u32 *)&this_[1]) {
             REPORT(BUF0, BUF1, 0x113);
             goto lab_tail_close;
         }

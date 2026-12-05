@@ -150,6 +150,7 @@ failing case for mismatches). Work the lane with the most bytes that you own:
 | `worker-failure` | coordinator | `retry RUN fn_X --reason ...` |
 | `open-defect` | defect lane | [Defect lane](#defect-lane) (`--defect-lane-workers`), or the [defect subagent](#defect-subagent) by hand |
 | `boundary` | none | explicit unknown; a defect only with consumer evidence |
+| `accepted-elsewhere` | none | a parked row whose function already has accepted C (hand accept or re-gate) whose `recovery/c` source still matches the ledger; not work. A live work hold, an acceptance quarantine or an audit defect keeps its own lane |
 
 ### Lift lane
 

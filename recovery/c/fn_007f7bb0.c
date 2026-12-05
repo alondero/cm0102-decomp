@@ -22,9 +22,12 @@ u32 CM_THISCALL cm_fn_007f7bb0(u32 self, u32 path)
     u8 *a = scratch, *b = scratch + 256;
     u32 stream, n, p, i, off, line, text, result = 0;
     int close_stream = 0;
-    frame.prev = CM_FS(u32, 0);
-    frame.handler = 0x960f7e;
-    frame.state = 0xffffffff;
+    {
+        u32 chain = CM_FS(u32, 0);   /* 0x007f7bb0 */
+        frame.state = 0xffffffff;    /* 0x007f7bb6 push -1 */
+        frame.handler = 0x960f7e;    /* 0x007f7bb8 */
+        frame.prev = chain;          /* 0x007f7bbd push eax */
+    }
     CM_FS(u32, 0) = (u32)&frame;
     if (!path) {
         cm_fn_00944cff(0xa7b094, 0, 0, b, a);

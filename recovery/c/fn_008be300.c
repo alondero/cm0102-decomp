@@ -305,24 +305,31 @@ void CM_THISCALL cm_fn_008be300(u8 *self, u8 *rec, u32 arg2)
   *(u8 *)(esi + 0x40) = *(u8 *)(rec + 0x40);   /* 0x008be65d */
 
   {
-    u32 ix = *l_230; /* 0x008be665 */
-    *(u32 *)(((u32 *)*(u32 *)(self + 0x00))[ix] + 0x20) = ix; /* 0x008be669..6c */
-    *(u32 *)(rec + 0x20) = ix;                                /* 0x008be673 */
+    u32 base = *(u32 *)(self + 0x00);                         /* 0x008be663 */
+    u32 ix = *l_230;                                          /* 0x008be665 */
+    *(u32 *)(((u32 *)base)[ix] + 0x20) = ix;                  /* 0x008be669..6c */
   }
-  edi = 0xffffffffu; /* 0x008be678 */
   {
-    u32 ix = *l_230;
-    u32 nr = ((u32 *)*(u32 *)(self + 0x00))[ix];
+    u32 ix = *l_230;                                          /* 0x008be66f */
+    u32 nr;
+    *(u32 *)(rec + 0x20) = ix;                                /* 0x008be673 */
+    nr = ((u32 *)*(u32 *)(self + 0x00))[ix];                  /* 0x008be676..7b */
+    edi = 0xffffffffu;                                        /* 0x008be678 */
     *(u32 *)(nr + 0x28) = edi;                                /* 0x008be67e */
-    *(u8 *)(((u32 *)*(u32 *)(self + 0x00))[ix] + 0x2c) = 0;   /* 0x008be68a */
-    *(u8 *)(((u32 *)*(u32 *)(self + 0x00))[ix] + 0x10) = 0;   /* 0x008be697 */
-    nr = ((u32 *)*(u32 *)(self + 0x00))[ix];
-    if (*(u8 *)(nr + 0x2d) == 2) *(u8 *)(nr + 0x2d) = 1; /* 0x008be6a4..aa */
-    nr = ((u32 *)*(u32 *)(self + 0x00))[ix];                  /* 0x008be6ae */
-    *(u32 *)(nr + 0x24) = *(u32 *)(self + 0x85a);             /* 0x008be6b7..bd */
-    *(u32 *)(rec + 0x24) = *(u32 *)(nr + 0x24);               /* 0x008be6c9..cc */
-    *(u32 *)(self + 0x85a) = *(u32 *)(self + 0x85a) + 1;      /* 0x008be6cf..d6 */
   }
+  *(u8 *)(((u32 *)*(u32 *)(self + 0x00))[*l_230] + 0x2c) = 0; /* 0x008be681..8a */
+  *(u8 *)(((u32 *)*(u32 *)(self + 0x00))[*l_230] + 0x10) = 0; /* 0x008be68e..97 */
+  {
+    u32 nr = ((u32 *)*(u32 *)(self + 0x00))[*l_230];          /* 0x008be69b..a1 */
+    if (*(u8 *)(nr + 0x2d) == 2) *(u8 *)(nr + 0x2d) = 1;      /* 0x008be6a4..aa */
+  }
+  {
+    u32 nr = ((u32 *)*(u32 *)(self + 0x00))[*l_230];          /* 0x008be6ae..b4 */
+    *(u32 *)(nr + 0x24) = *(u32 *)(self + 0x85a);             /* 0x008be6b7..bd */
+  }
+  *(u32 *)(rec + 0x24) =
+      *(u32 *)(((u32 *)*(u32 *)(self + 0x00))[*l_230] + 0x24); /* 0x008be6c0..cc */
+  *(u32 *)(self + 0x85a) = *(u32 *)(self + 0x85a) + 1;        /* 0x008be6cf..d6 */
 
   /* 0x008be6dc: optional 0xe-byte companion object */
   if (*(u32 *)(rec + 0x04) != 0) {
@@ -335,11 +342,15 @@ void CM_THISCALL cm_fn_008be300(u8 *self, u8 *rec, u32 arg2)
     } else {
       o = cm_fn_0068d020(a); /* 0x008be700..707 */
     }
-    seh.state = edi; /* 0x008be711 */
     {
-      u32 nr = ((u32 *)*(u32 *)(self + 0x00))[*l_230];
-      *(u32 *)(nr + 0x04) = o; /* 0x008be71b */
-      cm_fn_0068d2f0(*(u32 *)(nr + 0x04), *(u32 *)(rec + 0x04)); /* 0x008be72e */
+      u32 base = *(u32 *)(self + 0x00); /* 0x008be70b */
+      u32 ix = *l_230;                  /* 0x008be70d */
+      u32 arg, nr;
+      seh.state = edi;                  /* 0x008be711 */
+      *(u32 *)(((u32 *)base)[ix] + 0x04) = o;            /* 0x008be718..1b */
+      arg = *(u32 *)(rec + 0x04);                        /* 0x008be71e */
+      nr = ((u32 *)*(u32 *)(self + 0x00))[*l_230];       /* 0x008be721..28 */
+      cm_fn_0068d2f0(*(u32 *)(nr + 0x04), arg);          /* 0x008be72b..2e */
     }
   }
 
