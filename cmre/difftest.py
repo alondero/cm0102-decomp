@@ -92,7 +92,9 @@ def validate_hints(hints: dict, *, worker: bool = False) -> None:
             raise ValueError("time_outputs must be boolean")
         if worker:
             raise ValueError("worker hints cannot opt in to time outputs")
-        if hints["time_outputs"] and "import_transcript" in hints:
+        if hints["time_outputs"] and ("import_transcript" in hints or any(
+                isinstance(fixture, dict) and fixture.get("import_transcript") is not None
+                for fixture in hints.get("fixtures", []) or [])):
             raise ValueError("time_outputs cannot be combined with import_transcript")
     if 'lift_jump_tables' in hints:
         if worker:
@@ -467,6 +469,8 @@ def _entry_policy(case: emu.Case, opts: Options) -> emu.Case:
             raise ValueError("heap_inputs cannot be combined with import_transcript")
         case.import_transcript = opts.hints["import_transcript"]
     if opts.hints.get("time_outputs") is True:
+        if case.import_transcript is not None:
+            raise ValueError("time_outputs cannot be combined with import_transcript")
         case.time_outputs = True
     if opts.inputs == "v2":
         # Apply the recorded entry policy to either input source, without new draws.

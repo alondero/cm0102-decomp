@@ -1,15 +1,16 @@
-"""Opt-in time-import outputs (proposal docs/adr/0023-time-import-outputs.md).
+"""Opt-in time-import outputs (docs/adr/0023-time-import-outputs.md).
 
 GetSystemTimeAsFileTime, GetSystemTime and GetLocalTime cannot fail, so Windows
 always fills the caller's buffer. With `time_outputs` the stubs write a seeded
 FILETIME/SYSTEMTIME; without it they write nothing, byte for byte as before."""
 import random
 import struct
+from types import SimpleNamespace
 
 import pytest
 
 from cmre import difftest, emu, imports
-from test_cmre_controlled_files import ENTRY, OUT, call_import, synthetic_image
+from test_cmre_controlled_files import ENTRY, OUT, call_import, canonical_fixture, synthetic_image
 
 K = "KERNEL32.dll!"
 TIME_IMPORTS = (K + "GetSystemTimeAsFileTime", K + "GetSystemTime", K + "GetLocalTime")
@@ -58,6 +59,42 @@ def test_hints_accept_a_boolean_key(hints):
 def test_hints_refuse_a_bad_key_or_a_transcript(hints):
     with pytest.raises(ValueError):
         difftest.validate_hints(hints)
+
+
+def _transcript_fixture():
+    fixture = canonical_fixture([])
+    fixture.pop("file_inputs")
+    fixture["import_transcript"] = []
+    return fixture
+
+
+def test_hints_refuse_a_fixture_transcript_with_the_key():
+    difftest.validate_hints({"fixtures": [_transcript_fixture()], "arg_count": 0})
+    difftest.validate_hints({"fixtures": [_transcript_fixture()], "arg_count": 0, "time_outputs": False})
+    with pytest.raises(ValueError, match="time_outputs"):
+        difftest.validate_hints({"fixtures": [_transcript_fixture()], "arg_count": 0, "time_outputs": True})
+    with pytest.raises(ValueError, match="time_outputs"):
+        difftest.validate_hints({"fixtures": [_transcript_fixture()], "arg_count": 0,
+                                 "c_hints": {"time_outputs": True}})
+
+
+def test_entry_policy_refuses_a_transcript_case_with_the_key():
+    opts = difftest.Options(1, 100, 0, 0, 0.0, 0, {"args": [], "time_outputs": True})
+    case = emu.Case({"eflags": 0x202}, [], bytes(emu.ARENA_SIZE), {}, 1, None, [])
+    with pytest.raises(ValueError, match="time_outputs"):
+        difftest._entry_policy(case, opts)
+
+
+def test_stub_outputs_tolerates_a_machine_without_the_switch():
+    """Machine-shaped doubles predate the switch (test_cmre_find_pattern, test_cmre_file_io_outputs)."""
+    writes = []
+    fake = SimpleNamespace(uc=None, import_seed=3, import_count=4, find_patterns={},
+                           _transcript_write=lambda address, blob: writes.append((address, blob)))
+    emu.Machine._stub_outputs(fake, K + "GetSystemTimeAsFileTime", (0x2000,), 0)
+    assert writes == []
+    fake.time_outputs = True
+    emu.Machine._stub_outputs(fake, K + "GetSystemTimeAsFileTime", (0x2000,), 0)
+    assert writes == [(0x2000, struct.pack("<Q", imports.seeded_filetime(3, 4)))]
 
 
 def test_worker_hints_cannot_opt_in():

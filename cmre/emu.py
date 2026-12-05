@@ -778,7 +778,7 @@ class Machine:
             except unicorn.UcError:
                 return None
         for address, blob in imports.outputs(name, args, value, self.import_seed, self.import_count, read,
-                                             self.find_patterns, time_outputs=self.time_outputs):
+                                             self.find_patterns, time_outputs=getattr(self, 'time_outputs', False) is True):
             try:
                 self._transcript_write(address, blob)
             except unicorn.UcError:

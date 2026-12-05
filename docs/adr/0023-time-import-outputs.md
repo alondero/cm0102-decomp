@@ -35,7 +35,8 @@ Observed on the pinned 3.9.68 image (SHA-256
 1. A boolean hint key, `"time_outputs"`, accepted at the top level or in
    `c_hints`. Absent or `false`, every case runs the previous stubs byte for byte.
    Task-worker hints cannot set it, and it cannot be combined with an
-   `import_transcript` (a transcript already supplies every output).
+   `import_transcript`, at the top level or inside a fixture (a transcript
+   already supplies every output); `_entry_policy` refuses such a case as well.
 2. With the key set, `imports.outputs` writes, at the call's first argument:
    - for `GetSystemTimeAsFileTime`, the 8-byte FILETIME `seeded_filetime(seed, index)`,
      built like `find_data`'s times (`0x01C0000000000000 + (mix << 20) + mix`);
@@ -57,15 +58,27 @@ hint file on 2026-12-05 contains it. Every carried-forward tier therefore execut
 previous code path; only its harness digest changes. This repeats the ADR 0016/0017
 clearance argument; the mechanical form of it is plan package P-COMPAT.
 
-- `tests/test_cmre_time_outputs.py` (13 tests, failing before the change): the
-  stubs write nothing without the key; with it, valid seeded outputs at the first
-  argument; no other import changes; hint validation (boolean, worker refusal,
-  transcript conflict); cases carry the key and composition strips it; a machine
-  writes the outputs only for an opted-in run and the switch is not sticky.
+- `tests/test_cmre_time_outputs.py`, 16 tests. Against the pre-release harness 11
+  fail; the other 5 are guards that hold before and after (no output without the
+  key, three refused hint shapes, worker refusal). They cover: valid seeded outputs
+  at the first argument; no other import changes; hint validation (boolean, worker
+  refusal, top-level and fixture transcript conflict); cases carry the key,
+  `_entry_policy` refuses a transcript case and composition strips it; a machine
+  writes the outputs only for an opted-in run and the switch is not sticky;
+  Machine-shaped test doubles without the attribute still work.
 - Retained candidates gated under the release harness with coordinator data
   (`-O0` and `-O2`, fresh):
   - `fn_0068d370`: key off fail, key on pass.
-  - `fn_006b4360` and `fn_007fc7e0`: see the release record.
+  - `fn_006b4360`: key off fail, key on pass.
+  - `fn_007fc7e0`: the key removes every 0x00b67000 mismatch; the cases then reach
+    an indirect-call stop at 0x0068d5b6 whose call shape differs (0x00ad9000 page),
+    which is translation work, not part of this release.
+- Independent review (Devin swe-2-1-xhigh, read-only). Round 1 confirmed inertness,
+  flag propagation to both sides of every gate case and the API sizes, and found
+  two defects: a fixture-level transcript escaped the exclusion, and
+  `_stub_outputs` broke two Machine-shaped test doubles. Both are fixed with
+  regression tests. The evidence is in
+  `CM0102/Analysis/cmre/harness-releases/adr0023-time-outputs/` (local).
 
 ## Out of scope
 
