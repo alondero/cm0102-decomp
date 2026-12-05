@@ -99,7 +99,7 @@ def _run(va, bodies, built, symbols, opts, returns):
     inconclusive, code_as_data = 0, 0
     digest, abi_digest = hashlib.sha256(), hashlib.sha256()
     for index in range(opts.cases):
-        case = difftest.without_controlled_files(difftest.make_case(rng, opts, sorted(inputs), templates))
+        case = composition.composition_case(rng, opts, inputs, templates)
         own = (difftest._discovery(original, opts, index, (va, bodies[va].region_end))
                if opts.discovery else None)
         a = original.run(va, case, opts.budget)

@@ -146,3 +146,19 @@ def test_machine_writes_outputs_only_for_an_opted_in_case():
     plain = _run(machine, False)  # the same machine: the switch is per run, never sticky
     assert plain.outcome == "return"
     assert (_arena(plain, 0, 0x30) or bytes(0x30)) == bytes(0x30)
+
+
+def test_composition_cases_strip_the_key_in_every_composition_runner():
+    import inspect
+    from cmre import composition, composition_diagnostic
+    from scripts import cmre_paired_diagnostics as paired
+    opts = difftest.Options(1, 100, 0, 0, 0.0, 0, {"args": [], "time_outputs": True})
+    case = composition.composition_case(random.Random(0), opts, [], list(difftest.arena_templates()))
+    assert case.time_outputs is False
+    # The canonical composition, its diagnostic and the paired collector build one corpus.
+    assert inspect.getsource(composition).count("difftest.make_case(") == 1  # inside composition_case only
+    assert "difftest.make_case(" in inspect.getsource(composition.composition_case)
+    for module in (composition, composition_diagnostic, paired):
+        assert "composition_case(rng" in inspect.getsource(module)
+    for module in (composition_diagnostic, paired):
+        assert "difftest.make_case(" not in inspect.getsource(module)
