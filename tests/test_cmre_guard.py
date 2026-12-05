@@ -96,9 +96,13 @@ def test_any_cmre_edit_is_denied_while_a_writer_holds_the_lease(tmp_path, path):
         assert decide_with_lease(lease, "Write", file_path=path, content="x")[0] == "deny"
 
 
+# The checkout root as Git Bash writes it (/d/a/repo), wherever the tests run.
+_BASH_ROOT = "/" + str(env.ROOT)[0].lower() + str(env.ROOT)[2:].replace(chr(92), "/")
+
+
 @pytest.mark.parametrize("tool, command", [
     ("Bash", "sed -i 's/a/b/' cmre/callee_abi.py"),
-    ("Bash", "cd /f/src/cm0102-decompiled && sed -i 's/a/b/' cmre/callee_abi.py"),
+    ("Bash", f"cd {_BASH_ROOT} && sed -i 's/a/b/' cmre/callee_abi.py"),
     ("Bash", "echo x > cmre/new_module.py"),
     ("Bash", "cat a.txt >> cmre\\cli.py"),
     ("PowerShell", "Set-Content -Path cmre/cli.py -Value x"),
