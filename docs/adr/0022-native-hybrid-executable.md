@@ -1,9 +1,12 @@
 # ADR 0022: Native hybrid executable as integration oracle
 
-Status: proposed (2026-12-05). Engineering change under
-[ADR 0011](0011-engineering-decision-rights.md); tooling, not a harness
+Status: accepted (2026-12-05) after six independent review rounds; every
+finding of the last round is fixed with a regression test. Engineering change
+under [ADR 0011](0011-engineering-decision-rights.md); tooling, not a harness
 release: no module in `recover.HARNESS_MODULES` changes and no gate result,
-ledger or acceptance depends on it. Pending independent review.
+ledger or acceptance depends on it. Later reviews judge the guard against the
+threat model below and the audit against its rule: an unsupported form is
+unknown or reported, never sized.
 
 ## Context
 
@@ -146,11 +149,40 @@ accept path, with a regression test.
   defends against mistakes by a cooperative agent, not against an
   adversary. No lexical analysis can see writes made by arbitrary
   programs, so later reviews judge it against that threat model (now in
-  the guard's docstring), not against unbounded shell syntax. Replaying
-  the session's 697 distinct shell commands flags exactly the five real
-  `cmre/` writes. The audit reads 26,233 declarations: 26,123 consistent,
-  108 unknown (import thunks and jump-table bodies), and the two of the
-  pinned `fn_0072c1f0` pair.
+  the guard's docstring), not against unbounded shell syntax.
+
+  Round 5 was scoped that way. It confirmed 14 of 18 items fixed and found
+  in-scope defects, all fixed test-first:
+  - A parameter named like a typedef took that typedef's size, while a
+    keyword-only `long long` must not lose a word. A keyword is never a
+    name.
+  - Nested typedef aggregates and unknown scalar names (`_Bool`, any
+    identifier that is not a typedef) are now unknown, not 4 bytes.
+  - `typedef` text inside string literals is ignored, and non-`extern`
+    file-scope declarations are reported if unparsed.
+  - The guard models `popd`, `git --work-tree`, `-Dest:value` and
+    `restore -S`.
+  - `verify` rejects rows whose compiled ranges overlap.
+
+  Round 6 confirmed 14 of those 15 fixed and found ten narrower defects,
+  all fixed test-first:
+  - Parser: specifiers are read in any order (`long unsigned long`,
+    `double long`). Over-aligned scalar typedefs make an enclosing struct
+    unknown. A name that a block-scope typedef redefines is unknown.
+    Declarations inside a function without `extern` are parsed, or
+    reported if they cannot be.
+  - Guard: `&>`/`*>` redirections, `cp -a`/`rsync -a` as tree copies, a
+    bare `pushd` swap, and `rsync --dry-run` as a read.
+  - Runner: threads stay suspended when a restore fails.
+  - `verify`: the section size and the linked `.text` ranges are checked.
+
+  `verify` proves that a file matches its manifest and that each jump stays
+  inside its own compiled code. Catching a wholesale-rewritten manifest
+  takes a rebuild: builds are deterministic, so compare `output_sha256`.
+  Replaying the session's 792 distinct shell commands flags exactly the
+  seven that really wrote `cmre/`. The audit reads 26,233 declarations: 26,123
+  consistent, 108 unknown (import thunks and jump-table bodies), and the
+  two of the pinned `fn_0072c1f0` pair.
 - Open defect class, not audited yet: register inputs. `regparm` callees
   such as the widget constructors `fn_0055f990` and `fn_0055fba0` return
   part of the incoming EAX on their table-full path, and hundreds of

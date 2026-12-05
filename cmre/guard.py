@@ -54,7 +54,7 @@ PROTECTED_WORDS = ("CM0102/Game", "CM0102\\Game", "Original-3.9.60", "InstallMed
                    "CM0102\\Inspection", "recovery/ledger", "recovery\\ledger", "recovery/lifted", "recovery\\lifted")
 MUTATING = re.compile(r"\b(rm|mv|del|rmdir|Remove-Item|Move-Item|Set-Content|Clear-Content|Add-Content|Out-File|sed\s+-i|truncate)\b")
 # Output redirection is judged by its target: `2>&1`, `>/dev/null` and `2>$null` write nothing protected.
-REDIRECT = re.compile(r"(?<![<>&-])\d?>>?(?!&)\s*([^\s;|&<>()]+)")
+REDIRECT = re.compile(r"(?<![<>&-])(?:[&*]|\d)?>>?(?!&)\s*([^\s;|&<>()]+)")  # &> and *>: all streams
 DISCARD = {"/dev/null", "$null", "nul"}
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*\"""")
 BARE_PYTHON = re.compile(r"(^|[;&|(]\s*|\bthen\s+|\bdo\s+)python3?(\.exe)?\s")
@@ -128,60 +128,72 @@ def _resolve(path: str, cwd: str) -> str | None:
     return found
 
 
-def _git_writes(args: list[str], cwd: str) -> tuple[list[str], bool, str]:
-    """(paths written, whole tree?, cwd after -C) for one git invocation's arguments."""
+def _git_writes(args: list[str], cwd: str, tree: str | None = None) -> tuple[list[str], bool, str, str]:
+    """(paths written, whole tree?, cwd after -C, working tree) for one git invocation's arguments.
+
+    The working tree is --work-tree (or GIT_WORK_TREE, passed in as tree), else the cwd's checkout."""
     while args and args[0].startswith("-"):
         option = args.pop(0)
         if option == "-C" and args:
             cwd = _absolute(args.pop(0), cwd)
-        elif option in ("-c", "--git-dir", "--work-tree") and args:
+        elif option == "--work-tree" and args:
+            tree = _absolute(args.pop(0), cwd)
+        elif option.startswith("--work-tree="):
+            tree = _absolute(option.split("=", 1)[1], cwd)
+        elif option in ("-c", "--git-dir", "--namespace") and args:
             args.pop(0)
+    tree = cwd if tree is None else tree
     if not args or args[0] not in GIT_TREE:
-        return [], False, cwd
-    sub, rest = args[0], args[1:]
+        return [], False, cwd, tree
+    paths, whole = _git_subcommand(args[0], args[1:], cwd)
+    return paths, whole, cwd, tree
+
+
+def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], bool]:
+    """(paths written, whole tree?) for one working-tree Git subcommand."""
     flags = {a for a in rest if a.startswith("-")}
+    short = "".join(f[1:] for f in flags if re.match(r"^-[A-Za-z]+$", f))  # combined short options
     if "--" in rest:
         paths = rest[rest.index("--") + 1:]
     else:
         paths = [a for a in rest if not a.startswith("-")]
     if sub == "reset":
-        return [], bool(flags & {"--hard", "--merge", "--keep"}), cwd
+        return [], bool(flags & {"--hard", "--merge", "--keep"})
     if sub == "restore":
-        if "--staged" in flags and not flags & {"--worktree", "-W"}:
-            return [], False, cwd
-        return paths, False, cwd
+        staged, worktree = "--staged" in flags or "S" in short, "--worktree" in flags or "W" in short
+        return ([] if staged and not worktree else paths), False
     if sub in ("rm", "mv"):
-        return ([] if "--cached" in flags else paths), False, cwd
+        return ([] if "--cached" in flags else paths), False
     if sub == "apply" and flags & {"--cached", "--check", "--stat", "--numstat", "--summary"}:
-        return [], False, cwd
+        return [], False
     if sub == "stash":
-        return [], not paths or paths[0] not in ("list", "show", "drop", "clear", "create", "store"), cwd
+        return [], not paths or paths[0] not in ("list", "show", "drop", "clear", "create", "store")
     if sub == "clean":
-        if "--dry-run" in flags or any(re.match(r"^-[a-zA-Z]*n", f) for f in flags):
-            return [], False, cwd
-        return paths or ["."], False, cwd
+        if "--dry-run" in flags or "n" in short:
+            return [], False
+        return paths or ["."], False
     if sub == "worktree":
-        return (paths[1:] if paths[:1] in (["add"], ["move"], ["remove"]) else []), False, cwd
+        return (paths[1:] if paths[:1] in (["add"], ["move"], ["remove"]) else []), False
     if sub == "checkout-index":
-        whole = bool(flags & {"-a", "--all"}) or any(f.startswith("--prefix") for f in flags)
-        return ([] if whole else paths), whole, cwd
+        whole = bool(flags & {"-a", "--all"}) or "a" in short or any(f.startswith("--prefix") for f in flags)
+        return ([] if whole else paths), whole
     if sub in ("bisect", "sparse-checkout", "submodule"):
         reads = {"bisect": ("log", "visualize", "view", "terms"), "sparse-checkout": ("list",),
                  "submodule": ("status", "summary")}[sub]
-        return [], bool(paths) and paths[0] not in reads, cwd
+        return [], bool(paths) and paths[0] not in reads
     if sub == "read-tree":
-        return [], bool(flags & {"-u", "--reset"}), cwd
+        return [], bool(flags & {"-u", "--reset"}) or "u" in short
     if sub == "checkout":
         if "--" in rest:
-            return paths, False, cwd
+            return paths, False
         if flags & {"-b", "-B", "--orphan"} and len(paths) <= 1:
-            return [], False, cwd  # a new branch at HEAD keeps the tree
+            return [], False  # a new branch at HEAD keeps the tree
         if paths and cwd != UNKNOWN and all(os.path.exists(os.path.join(cwd, p)) for p in paths):
-            return paths, False, cwd
-        return [], bool(paths), cwd  # a branch or commit: the whole tree may change
+            return paths, False
+        return [], bool(paths)  # a branch or commit: the whole tree may change
     if sub == "switch" and flags & {"-c", "-C", "--create", "--force-create"} and len(paths) <= 1:
-        return [], False, cwd
-    return [], True, cwd  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
+        return [], False
+    return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
 
 
 def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
@@ -195,6 +207,7 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
     out: list[tuple[str, str | None, bool]] = []
     start = 0
     variables: dict[str, str] = {}
+    stack: list[str] = []  # pushd / Push-Location history
 
     def expand(word: str) -> str:
         """Expand $NAME, ${NAME} and $env:NAME from this command's assignments, then the environment."""
@@ -221,8 +234,11 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
         if len(words) == 3 and re.match(r"^\$\w+$", words[0]) and words[1] == "=":
             variables[words[0][1:]] = words[2]  # PowerShell $name = value
             continue
+        scoped: dict[str, str] = {}  # `NAME=value command`: this command's environment only
         while words and (words[0].lower() in PREFIX_WORDS or re.match(r"^\w+=", words[0])):
-            words.pop(0)
+            word = words.pop(0)
+            if "=" in word and re.match(r"^\w+=", word):
+                scoped.update([word.split("=", 1)])
         if not words:
             continue
         verb, args = words[0].lower().rsplit("\\", 1)[-1].rsplit("/", 1)[-1], words[1:]
@@ -232,16 +248,31 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
         positional = [a for a in args if not option(a)]
         recursive = any(re.match(r"^-[a-zA-Z]*[rR]", a) or a.lower() in ("--recursive", "-recurse", "/s")
                         for a in args)
+        if verb == "pushd" and not positional:
+            if stack:  # a bare pushd swaps the top two directories
+                cwd, stack[-1] = stack[-1], cwd
+            else:
+                cwd = UNKNOWN
+            continue
         if verb in CD_VERBS:
-            if positional[:1] == ["-"]:
+            if verb in ("pushd", "push-location"):
+                stack.append(cwd)
+                if not positional:
+                    continue  # Push-Location with no path stays where it is
+            if positional[:1] == ["-"] or (verb == "pushd" and re.match(r"^[+-]\d", positional[0])):
                 cwd = UNKNOWN
             else:
                 cwd = _absolute(positional[0] if positional else "~", cwd)
             continue
+        if verb in ("popd", "pop-location"):
+            cwd = stack.pop() if stack else UNKNOWN
+            continue
         if verb == "git":
-            paths, whole, git_cwd = _git_writes(list(args), cwd)
+            work_tree = scoped.get("GIT_WORK_TREE", variables.get("GIT_WORK_TREE"))
+            paths, whole, git_cwd, tree = _git_writes(
+                list(args), cwd, None if work_tree is None else _absolute(work_tree, cwd))
             if whole:
-                inside = _resolve(".", git_cwd)
+                inside = _resolve(".", tree)
                 out.append(("<git working tree>", inside if inside in (None, UNKNOWN) else "", True))
             out += [(p, _resolve(p, git_cwd), True) for p in paths]
             continue
@@ -249,11 +280,17 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
         elif verb in ("xcopy", "robocopy"):
             out += [(a, _resolve(a, cwd), True) for a in positional[1:2]]
+        elif verb == "rsync" and any(a == "--dry-run" or re.match(r"^-[a-zA-Z]*n", a) for a in args):
+            pass  # a dry run writes nothing
         elif verb in COPY_VERBS:
+            if verb in ("cp", "rsync") and any(a == "--archive" or re.match(r"^-[a-zA-Z]*a", a) for a in args):
+                recursive = True  # archive mode copies trees
             # PowerShell binds any unambiguous prefix of -Destination (-Des, -Dest, ...).
             dest = [args[i + 1] for i, a in enumerate(args[:-1])
                     if (len(a) >= 4 and "-destination".startswith(a.lower())) or a in ("--target-directory", "-t")]
             dest += [a.split("=", 1)[1] for a in args if a.startswith("--target-directory=")]
+            dest += [a.split(":", 1)[1] for a in args  # PowerShell -Destination:value
+                     if ":" in a and len(a.split(":", 1)[0]) >= 4 and "-destination".startswith(a.split(":", 1)[0].lower())]
             out += [(a, _resolve(a, cwd), recursive) for a in (dest or positional[-1:])]
     return out
 

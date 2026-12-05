@@ -348,8 +348,9 @@ class Runner:
             suspended.append(h)
         else:
             unrestored = self.disarm_all()
-        for h in suspended:
-            self.k.ResumeThread(h)
+        if len(suspended) == len(self.threads) and not unrestored:
+            for h in suspended:
+                self.k.ResumeThread(h)
         if len(suspended) < len(self.threads):
             self.outcome = {"kind": "not-detached", "ms": self.elapsed_ms(),
                             "reason": "a thread could not be suspended; breakpoints left armed"}

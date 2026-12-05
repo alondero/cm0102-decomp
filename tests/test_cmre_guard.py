@@ -134,6 +134,17 @@ def test_any_cmre_edit_is_denied_while_a_writer_holds_the_lease(tmp_path, path):
     ("Bash", "git checkout-index -f -a"),
     ("Bash", "git bisect start"),
     ("PowerShell", "Copy-Item -Dest cmre/hybrid.py C:/tmp/new.py"),
+    # Review round 5.
+    ("Bash", "cd cmre && pushd /tmp && popd && sed -i s/a/b/ hybrid.py"),
+    ("PowerShell", "Set-Location cmre; Push-Location C:\\tmp; Pop-Location; Set-Content hybrid.py x"),
+    ("Bash", "cd /tmp && git --git-dir=F:/x/.git --work-tree=" + str(env.ROOT).replace("\\", "/") + " reset --hard"),
+    ("PowerShell", "Copy-Item C:/tmp/new.py -Dest:cmre/hybrid.py"),
+    # Review round 6.
+    ("Bash", "echo x &> cmre/hybrid.py"),
+    ("Bash", "echo x &>> cmre/hybrid.py"),
+    ("Bash", "cp -a /tmp/payload/. ."),
+    ("Bash", "rsync -a /tmp/payload/ ."),
+    ("Bash", "pushd /tmp && pushd && sed -i s/a/b/ cmre/hybrid.py"),
 ])
 def test_shell_writes_into_cmre_are_denied_while_a_writer_holds_the_lease(tmp_path, tool, command):
     # 2026-12-05: an Edit was refused under the lease, then `sed -i` changed the same file.
@@ -154,7 +165,8 @@ def test_shell_writes_into_cmre_are_denied_while_a_writer_holds_the_lease(tmp_pa
                                      "git stash list", "git status", "git diff cmre/",
                                      "robocopy cmre C:\\tmp\\backup /E", "git checkout -- docs/HISTORY.md",
                                      "R=CM0102/Runtime/x && mkdir -p $R && cp -r cmre $R/original",
-                                     "git clean -n", "git clean --dry-run -d",
+                                     "git clean -n", "git clean --dry-run -d", "git restore -S cmre/hybrid.py",
+                                     "rsync --dry-run /tmp/hybrid.py cmre/hybrid.py", "rsync -an /tmp/x/ cmre/",
                                      "cat <<'EOF'\r\nrm cmre/hybrid.py\r\nEOF",
                                      "$s = @'\r\nrm cmre/hybrid.py\r\n'@; $s | Out-Null"])
 def test_shell_reads_of_cmre_are_allowed_while_a_writer_holds_the_lease(tmp_path, command):

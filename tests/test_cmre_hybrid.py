@@ -125,6 +125,34 @@ def test_verify_rejects_a_jump_past_the_end_of_the_section():
 
 
 @needs_target
+def test_verify_rejects_rows_that_claim_the_same_compiled_code():
+    # Review round 5: retargeting one entry into another's code passed every per-row check.
+    original = env.target_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    base, blob = hybrid.image_end(pe), b"\xc3" * 32
+    first, second = 0x005D6250, 0x0054CFB0
+    data = hybrid.splice(original, blob, {first: base, second: base})
+    rows = []
+    for va in (first, second):
+        offset = pe.get_offset_from_rva(va - pe.OPTIONAL_HEADER.ImageBase)
+        rows.append({"va": f"{va:#010x}", "compiled_va": f"{base:#010x}",
+                     "compiled_text": [f"{base:#010x}", f"{base + 16:#010x}"],
+                     "original_bytes": original[offset:offset + 5].hex(),
+                     "patch_bytes": hybrid.jmp_rel32(va, base).hex()})
+    manifest = {"replaced": rows, "section": {"va": f"{base:#010x}", "sha256": hashlib.sha256(blob).hexdigest()},
+                "target_sha256": hashlib.sha256(original).hexdigest(),
+                "output_sha256": hashlib.sha256(data).hexdigest()}
+    assert any("overlap" in p for p in hybrid.verify(original, data, manifest))
+    # Review round 6: section.bytes and section.ranges were never read.
+    manifest["replaced"] = rows[:1]
+    manifest["section"]["bytes"] = 1
+    assert any("section size" in p for p in hybrid.verify(original, data, manifest))
+    manifest["section"]["bytes"] = len(blob)
+    manifest["section"]["ranges"] = [[f"{base + 16:#010x}", f"{base + 32:#010x}"]]
+    assert any("linked .text range" in p for p in hybrid.verify(original, data, manifest))
+
+
+@needs_target
 def test_verify_rejects_a_manifest_for_another_target():
     original = env.target_bytes()
     data, manifest, offset, base = _splice_one(original, 0x005D6250)
@@ -226,6 +254,15 @@ def test_runner_reports_a_failed_detach():
     runner.finish_detached()
     assert runner.outcome["kind"] == "not-detached" and "DebugActiveProcessStop" in runner.outcome["reason"]
 
+
+def test_runner_keeps_threads_suspended_when_a_restore_fails():
+    # Review round 6: threads were resumed before the failed-restore check, so the game ran on
+    # with 0xCC bytes while the runner had stopped consuming debug events.
+    runner, calls = _runner_with({})
+    runner.write = _FailingWrites({0x401000})
+    runner.finish_detached()
+    assert runner.outcome["kind"] == "not-detached"
+    assert all(name != "ResumeThread" for name, _ in calls)
 
 def _machine(exe):
     pe = pefile.PE(data=exe, fast_load=True)

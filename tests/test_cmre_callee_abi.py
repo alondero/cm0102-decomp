@@ -216,6 +216,74 @@ extern void __attribute__((stdcall)) cm_fn_00409000(u32);
     assert (rows[0x00409000].convention, rows[0x00409000].callee_pop) == ("stdcall", 4)
 
 
+def test_review_round5_sizing():
+    text = """
+typedef unsigned char u8;
+typedef unsigned int u32;
+typedef struct { u32 a, b, c, d; } BIG;
+typedef struct { u8 x; BIG b; } OUTER;
+typedef long long *F(void), X;
+typedef struct { _Bool b; char c; } SMALL;
+void __attribute__((cdecl)) cm_fn_00406000(void) { const char *s = "typedef unsigned long long u32;"; }
+extern void __attribute__((stdcall)) cm_fn_00401000(unsigned long long u32);
+extern void __attribute__((stdcall)) cm_fn_00402000(OUTER o);
+extern void __attribute__((stdcall)) cm_fn_00403000(X x, u32 n);
+extern void __attribute__((stdcall)) cm_fn_00404000(SMALL s, mystery m);
+"""
+    text += """
+extern void __attribute__((stdcall)) cm_fn_00405000(long long, unsigned long long, unsigned int, signed char);
+extern void __attribute__((stdcall)) cm_fn_00407000(volatile u32 *, unsigned long long count, long double);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text, own=0x00406000)}
+    assert rows[0x00405000].callee_pop == 8 + 8 + 4 + 4  # unnamed: a keyword is never a name
+    assert rows[0x00407000].params[:2] == (4, 8)
+    assert rows[0x00401000].callee_pop == 8
+    assert rows[0x00402000].callee_pop is None
+    assert rows[0x00403000].callee_pop == 8 + 4
+    assert rows[0x00404000].callee_pop is None
+
+
+def test_review_round6_sizing():
+    text = """
+typedef unsigned char u8;
+typedef unsigned int u32;
+typedef unsigned int __attribute__((aligned(16))) A16;
+typedef struct { u8 x; A16 a; } S;
+typedef long unsigned long ULL;
+extern void __attribute__((stdcall)) cm_fn_00401000(S s);
+extern void __attribute__((stdcall)) cm_fn_00402000(ULL x);
+extern void __attribute__((stdcall)) cm_fn_00403000(double long x);
+extern void __attribute__((stdcall)) cm_fn_00404000(u32 n);
+void __attribute__((cdecl)) cm_fn_00406000(void) {
+    typedef unsigned long long u32;
+    void __attribute__((stdcall)) cm_fn_00405000(unsigned long long);
+    if (cm_fn_00407000(1)) cm_fn_00408000(2);
+    else cm_fn_00409000(3);
+}
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text, own=0x00406000)}
+    assert rows[0x00401000].callee_pop is None  # an over-aligned member: layout not modelled
+    assert rows[0x00402000].callee_pop == 8
+    assert rows[0x00403000].callee_pop is None  # long double
+    assert rows[0x00404000].callee_pop is None  # u32 is redefined in a block: unknown, never 8
+    assert rows[0x00405000].callee_pop == 8  # a block-scope declaration without extern
+    assert not {0x00407000, 0x00408000, 0x00409000} & set(rows)  # calls, not declarations
+
+
+def test_skipped_file_scope_declarations_are_reported(tmp_path):
+    source = tmp_path / "fn_00406000.c"
+    source.write_text('#include "cmre.h"\nint (*cm_fn_00401000(void))(int);\n'
+                      "static u32 CM_CDECL cm_fn_00404000(u32 a) { return a; }\n"
+                      "void CM_CDECL cm_fn_00406000(void) {\n"
+                      "    u32 (*cm_fn_00402000(void))(int);\n    if (1) cm_fn_00403000();\n}\n",
+                      encoding="utf-8")
+    rows = {r["callee"]: r for r in callee_abi.audit_source(source, 0x00406000)}
+    assert rows["fn_00401000"]["status"] == "unknown"
+    assert rows["fn_00402000"]["status"] == "unknown"  # round 6: a block declaration without extern
+    assert "fn_00403000" not in rows or rows["fn_00403000"].get("reason") is None
+    assert "fn_00404000" not in rows  # a local definition is not a callee declaration
+
+
 def test_unparsed_extern_declarations_are_reported_unknown(tmp_path):
     # A declaration form the parser does not understand must surface, not vanish.
     source = tmp_path / "fn_00406000.c"

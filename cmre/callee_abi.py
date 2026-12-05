@@ -25,7 +25,6 @@ _CALLEE = re.compile(r"\bcm_fn_([0-9a-f]{8})\s*\(")
 _PARENTHESISED = re.compile(r"\(\s*(cm_fn_[0-9a-f]{8})\s*\)\s*\(")
 _RET = re.compile(r"^\s*ret\s*(0x[0-9a-fA-F]+|\d+)?\s*$")
 _TAIL = re.compile(r"^\s*jmp\s+_cm_fn_([0-9a-f]{8})\s*$")
-_WIDE = re.compile(r"\blong\s+long\b|\bdouble\b|\b[us]64\b")
 
 
 @dataclass(frozen=True)
@@ -78,25 +77,62 @@ _SCALAR = {"char": 1, "u8": 1, "s8": 1, "short": 2, "u16": 2, "s16": 2,
 _AGGREGATE = re.compile(r"\b(struct|union)\b")
 _UNSIZED = re.compile(r"\blong\s+double\b|\b_*[Cc]omplex\b|\b__int128\b|\b_Float\d+x?\b")
 _KEYWORDS = {"int", "long", "unsigned", "signed", "const", "volatile", "void", "float", "struct", "union", "enum"}
+# The only spellings sized without a typedef; any other unknown name is unsized (None).
+_BASE = {"char": 1, "_Bool": 1, "bool": 1, "short": 2, "int": 4, "long": 4, "signed": 4, "unsigned": 4,
+         "float": 4, "double": 8, "enum": 4}
+_QUALIFIERS = {"const", "volatile", "register", "restrict", "__restrict", "__restrict__", "static", "extern",
+               "inline", "__inline", "__inline__", "__extension__"}
+_LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+
+
+def _blank_literals(text: str) -> str:
+    """text with string and character literal contents replaced by spaces (offsets kept)."""
+    return _LITERAL.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
+
+
+def _type_words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[A-Za-z_]\w*", text) if w not in _QUALIFIERS]
 
 
 def _scalar_size(text: str, known: dict[str, int | None] | None = None) -> int | None:
-    """Size of a scalar type written as text; typedef names resolve through known."""
+    """Size of a type written as text (no declarator name); None when it is not a known scalar."""
     if "*" in text:
         return 4
     if _AGGREGATE.search(text) or _UNSIZED.search(text):
         return None
-    if re.search(r"\blong\s+long\b", text):
+    words = _type_words(text)
+    if not words:
+        return None
+    if "enum" in words:
+        return 4
+    if len(words) == 1 and known and words[0] in known:
+        return known[words[0]]  # a typedef name stands alone
+    if len(words) == 1 and words[0] in _SCALAR:
+        return _SCALAR[words[0]]
+    if not all(w in _BASE for w in words):
+        return None
+    # Specifiers may come in any order: `long unsigned long`, `double long`.
+    if "long" in words and "double" in words:
+        return None
+    if words.count("long") >= 2:
         return 8
-    for word in reversed(re.findall(r"\w+", text)):
-        if known and word in known:
-            return known[word]
-        if word in _SCALAR:
-            return _SCALAR[word]
+    for name, size in (("char", 1), ("_Bool", 1), ("bool", 1), ("short", 2), ("double", 8)):
+        if name in words:
+            return size
     return 4
 
 
-def _struct_size(body: str, known: dict[str, int | None]) -> int | None:
+def _without_name(text: str, known: dict[str, int | None] | None) -> str:
+    """A declaration's type text without its trailing declarator name, if it has one."""
+    words = _type_words(text)
+    if words and words[-1] in _BASE:
+        return text  # a keyword is never a declarator name: `long long`, `unsigned int`
+    if len(words) >= 2 and any(w in _BASE or w in _SCALAR or (known and w in known) for w in words[:-1]):
+        return text[:text.rfind(words[-1])]
+    return text
+
+
+def _struct_size(body: str, known: dict[str, int | None], aggregates: set[str] = frozenset()) -> int | None:
     """Natural-alignment size of a struct body with scalar members; None for anything else."""
     offset, align = 0, 1
     for field in filter(None, (f.strip() for f in body.split(";"))):
@@ -106,6 +142,8 @@ def _struct_size(body: str, known: dict[str, int | None]) -> int | None:
         named = re.fullmatch(r"(.*?)(\**)\s*\b(\w+)\s*", first, re.S)
         if not named or not named.group(1).strip():
             return None
+        if any(w in aggregates for w in _type_words(named.group(1))) and not named.group(2):
+            return None  # a nested aggregate: its alignment is not its size
         base = _scalar_size(named.group(1), known)  # the member's name is not part of its type
         if base is None:
             return None
@@ -125,8 +163,11 @@ _AGGREGATE_LAYOUT = re.compile(r"\b_*(aligned|packed|ms_struct|gcc_struct|vector
 _SCALAR_LAYOUT = re.compile(r"\b_*(vector_size|mode)_*\b")  # aligned() on a scalar keeps its sizeof
 
 
-def _declarator_sizes(declarators: str, base: int | None, sizes: dict[str, int | None]) -> None:
-    """Record each `*name`, `name` or `name[...]` of a typedef declarator list over a base size."""
+def _declarator_sizes(declarators: str, base: int | None, sizes: dict[str, int | None],
+                      aggregates: set[str] | None = None) -> None:
+    """Record each `*name`, `name` or `name[...]` of a typedef declarator list over a base size.
+
+    With aggregates given, plain (non-pointer) names of an aggregate base are added to it."""
     for declarator in _split_params(declarators):
         form = re.fullmatch(r"(\**)\s*\(\s*(\**)\s*(\w+)\s*\)\s*(\(.*\)|\[.*\])?", declarator, re.S)
         if form:
@@ -142,6 +183,8 @@ def _declarator_sizes(declarators: str, base: int | None, sizes: dict[str, int |
                 sizes[name] = None  # an array
             else:
                 sizes[name] = 4 if outer else base
+                if aggregates is not None and not outer:
+                    aggregates.add(name)
             continue
         for name in re.findall(r"\b[A-Za-z_]\w*\b", declarator):
             if name not in sizes and name not in _SCALAR and name not in _KEYWORDS:
@@ -154,7 +197,9 @@ def _type_sizes(preprocessed: str) -> dict[str, int | None]:
     Sized per declarator: pointers are 4, arrays None. Scalar aliases resolve through earlier
     typedefs; `typedef struct {...}` with scalar members takes natural alignment. Unions,
     nested or tagged aggregates and aggregates with a layout attribute are None."""
+    preprocessed = _blank_literals(preprocessed)
     sizes: dict[str, int | None] = {}
+    aggregates: set[str] = set()
     for match in re.finditer(r"\btypedef\b", preprocessed):
         i = match.end()
         end = preprocessed.find(";", i)
@@ -172,15 +217,17 @@ def _type_sizes(preprocessed: str) -> dict[str, int | None]:
             whole = preprocessed[i:tail]
             kind = _strip_attributes(preprocessed[i:brace])
             body = _strip_attributes(preprocessed[brace + 1:j - 1])
+            enum = re.search(r"\benum\b", kind) is not None
             if any(_AGGREGATE_LAYOUT.search(inner) for _, _, inner in _attributes(whole)):
                 base = None
-            elif re.search(r"\benum\b", kind):
+            elif enum:
                 base = 4
             elif re.search(r"\bstruct\b", kind) and "{" not in body:
-                base = _struct_size(body, sizes)
+                base = _struct_size(body, sizes, aggregates)
             else:
                 base = None
-            _declarator_sizes(_strip_attributes(preprocessed[j:tail]), base, sizes)
+            _declarator_sizes(_strip_attributes(preprocessed[j:tail]), base, sizes,
+                              None if enum else aggregates)
             continue
         raw = preprocessed[i:end]
         declaration = _strip_attributes(raw)
@@ -191,10 +238,9 @@ def _type_sizes(preprocessed: str) -> dict[str, int | None]:
             last = re.search(r"(\w+)\s*$", first[:at])
             if last and last.group(1) not in sizes and last.group(1) not in _SCALAR and last.group(1) not in _KEYWORDS:
                 at = last.start()
-            else:
-                stars = re.search(r"\*[\s*]*$", first[:at])  # `T *(P)`: the star belongs to P
-                if stars:
-                    at = stars.start()
+            stars = re.search(r"\*[\s*]*$", first[:at])  # `T *(P)`, `T *F(...)`: the star belongs to it
+            if stars:
+                at = stars.start()
             unsized = any(_SCALAR_LAYOUT.search(inner) for _, _, inner in _attributes(raw))
             base = None if unsized or not first[:at].strip() else _scalar_size(first[:at], sizes)
             _declarator_sizes(",".join([first[at:]] + rest), base, sizes)
@@ -204,22 +250,25 @@ def _type_sizes(preprocessed: str) -> dict[str, int | None]:
             continue
         unsized = any(_SCALAR_LAYOUT.search(inner) for _, _, inner in _attributes(raw))
         base = None if unsized else _scalar_size(alias.group(1), sizes)
-        _declarator_sizes(",".join([first[len(alias.group(1)):]] + rest), base, sizes)
+        # aggregates also holds types whose alignment is not their size: an aligned() scalar
+        # keeps its sizeof as a parameter, but its layout inside a struct is not modelled.
+        aligned = any(re.search(r"\b_*aligned_*\b", inner) for _, _, inner in _attributes(raw))
+        alias_of_aggregate = aligned or any(w in aggregates for w in _type_words(alias.group(1)))
+        _declarator_sizes(",".join([first[len(alias.group(1)):]] + rest), base, sizes,
+                          aggregates if alias_of_aggregate else None)
     return sizes
 
 
 def _param_size(text: str, types: dict[str, int | None] | None = None) -> int | None:
+    text = _strip_attributes(text)
     if "*" in text or "[" in text:
         return 4
     if _AGGREGATE.search(text):
         return None  # a by-value struct or union written with its tag
     if _UNSIZED.search(text):
         return None  # long double, complex and wider types: not modelled
-    for word in re.findall(r"\w+", text):
-        if types and word in types:
-            size = types[word]
-            return None if size is None else (size + 3) // 4 * 4
-    return 8 if _WIDE.search(text) else 4
+    size = _scalar_size(_without_name(text, types), types)
+    return None if size is None else (size + 3) // 4 * 4
 
 
 def _attributes(text: str) -> list[tuple[int, int, str]]:
@@ -293,14 +342,50 @@ def _specifiers(prefix: str) -> str | None:
     return shared + " " + " ".join(own[s:e] for s, e, _ in _attributes(own))
 
 
+def _scoped_type_sizes(text: str, depth_at: list[int]) -> dict[str, int | None]:
+    """File-scope typedef sizes, with any name a block-scope typedef also defines unknown.
+
+    Typedef scanning is not scoped, so a block typedef could resize an earlier file-scope
+    declaration; rather than model scopes, a name defined differently in a block is unsized."""
+    spans = []
+    for m in re.finditer(r"\btypedef\b", text):
+        if not depth_at[m.start()]:
+            continue
+        level, k = 0, m.end()
+        while k < len(text) and not (level == 0 and text[k] == ";"):
+            level += {"{": 1, "}": -1}.get(text[k], 0)
+            k += 1
+        spans.append((m.start(), k + 1))
+    if not spans:
+        return _type_sizes(text)
+    blanked = text
+    for s, e in reversed(spans):
+        blanked = blanked[:s] + re.sub(r"[^\n]", " ", blanked[s:e]) + blanked[e:]
+    file_scope, everything = _type_sizes(blanked), _type_sizes(text)
+    for name, size in everything.items():
+        if name not in file_scope or file_scope[name] != size:
+            file_scope[name] = None
+    return file_scope
+
+
+def _block_declaration(prefix: str, types: dict[str, int | None]) -> bool:
+    """Whether a block-scope prefix starts a declaration (a type or storage word), not a statement."""
+    first = re.search(r"[A-Za-z_]\w*", _strip_attributes(prefix))
+    if not first:
+        return False
+    word = first.group(0)
+    return word in _BASE or word in _SCALAR or word in _QUALIFIERS or word in _KEYWORDS or word in types
+
+
 def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]:
-    """Function declarations of cm_fn_ callees: file scope, or block-scope `extern`."""
+    """Function declarations of cm_fn_ callees: file scope, or a declaration in a block."""
     # `(cm_fn_X)(...)` declares (or calls) exactly what `cm_fn_X(...)` does; blank the
     # parentheses in place so every offset below still indexes the original text.
     preprocessed = _PARENTHESISED.sub(lambda m: " " + m.group(1) + " " * (len(m.group(0)) - len(m.group(1)) - 2) + "(",
                                       preprocessed)
     # Directive lines left by the preprocessor (#pragma, line markers) are not declaration text.
     preprocessed = re.sub(r"(?m)^[ \t]*#.*$", lambda m: " " * len(m.group(0)), preprocessed)
+    preprocessed = _blank_literals(preprocessed)
     depth_at, depth, quote, escaped = [], 0, None, False
     for ch in preprocessed:
         depth_at.append(depth)
@@ -317,7 +402,7 @@ def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]
             depth += 1
         elif ch == "}":
             depth -= 1
-    types = _type_sizes(preprocessed)
+    types = _scoped_type_sizes(preprocessed, depth_at)
     out = {}
     for match in _CALLEE.finditer(preprocessed):
         va = int(match.group(1), 16)
@@ -327,7 +412,7 @@ def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]
         prefix = _specifiers(preprocessed[start:match.start()])
         if prefix is None:
             continue
-        if depth_at[match.start()] and not re.search(r"\bextern\b", prefix):
+        if depth_at[match.start()] and not _block_declaration(prefix, types):
             continue
         level, i = 1, match.end()
         while i < len(preprocessed) and level:
@@ -475,11 +560,46 @@ def preprocess(source: Path) -> str:
     return result.stdout
 
 
+_STATEMENT_WORDS = {"if", "else", "while", "do", "for", "switch", "return", "goto", "case", "default"}
+
+
+def _file_scope(text: str) -> str:
+    """text outside every brace pair (bodies dropped, braces kept as statement boundaries)."""
+    out, level, last = [], 0, 0
+    for m in re.finditer(r"[{}]", text):
+        if level == 0:
+            out.append(text[last:m.start()])
+        level += 1 if m.group(0) == "{" else -1
+        if level == 0:
+            out.append("{}")
+        last = m.end()
+    if level == 0:
+        out.append(text[last:])
+    return "".join(out)
+
+
 def unparsed(preprocessed: str, parsed: set[int], own: int | None = None) -> set[int]:
-    """cm_fn_ callees named in an `extern` statement that produced no declaration."""
+    """cm_fn_ callees declared (a file-scope statement, or a block-scope `extern`) without a parse."""
+    text = _blank_literals(re.sub(r"(?m)^[ \t]*#.*$", "", preprocessed))
+    statements = [m.group(0) for m in re.finditer(r"\bextern\b[^;{}]*;", text)]
+    # Split, not a regex scan: blanked bodies are long runs without ';' (a scan is quadratic there).
+    for piece in _file_scope(text).split(";")[:-1]:
+        statement = piece[max(piece.rfind("{"), piece.rfind("}")) + 1:]
+        if "=" not in statement:
+            statements.append(statement)
+    # A declaration in a block, `extern` or not: type words and stars before the name.
+    for whole in re.finditer(r"[^{};]*[{};]", text):
+        piece = whole.group(0)
+        if piece.endswith("{"):
+            continue  # a definition's head, not a declaration
+        for m in re.finditer(r"\bcm_fn_[0-9a-f]{8}\b", piece):
+            before = _strip_attributes(piece[:m.start()])
+            first = re.match(r"\s*([A-Za-z_]\w*)[\w\s*]*(\(\s*\*[\s*]*)?$", before)  # `T (*name(...))`
+            if first and first.group(1) not in _STATEMENT_WORDS:
+                statements.append(piece)
     names = set()
-    for statement in re.finditer(r"\bextern\b[^;{}]*;", preprocessed):
-        names |= {int(m.group(1), 16) for m in re.finditer(r"\bcm_fn_([0-9a-f]{8})\b", statement.group(0))}
+    for statement in statements:
+        names |= {int(m.group(1), 16) for m in re.finditer(r"\bcm_fn_([0-9a-f]{8})\b", statement)}
     return names - parsed - {own}
 
 

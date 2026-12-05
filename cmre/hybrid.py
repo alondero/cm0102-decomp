@@ -304,9 +304,24 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     last = pefile.PE(data=hybrid, fast_load=True).sections[-1]
     section_va = base + last.VirtualAddress
     section_end = section_va + last.Misc_VirtualSize
+    # Each replaced function owns its compiled range: two rows sharing code means one entry was
+    # retargeted into another function. (A wholesale rewritten manifest needs a rebuild to
+    # detect: builds are deterministic, so compare a fresh build's output_sha256.)
+    spans = sorted((int(r["compiled_text"][0], 16), int(r["compiled_text"][1], 16), r["va"])
+                   for r in manifest["replaced"] if "compiled_text" in r)
+    for (_, end_a, va_a), (start_b, _, va_b) in zip(spans, spans[1:]):
+        if start_b < end_a:
+            problems.append(f"{va_a} and {va_b}: compiled ranges overlap")
+    if "bytes" in manifest["section"] and manifest["section"]["bytes"] != last.Misc_VirtualSize:
+        problems.append("manifest section size differs from the file's section")
+    linked = [(int(a, 16), int(b, 16)) for a, b in manifest["section"].get("ranges", [])]
     for row in manifest["replaced"]:
         va = int(row["va"], 16)
         compiled = int(row["compiled_va"], 16)
+        if linked and "compiled_text" in row:
+            low, high = (int(x, 16) for x in row["compiled_text"])
+            if not any(a <= low and high <= b for a, b in linked):
+                problems.append(f"{row['va']}: compiled range is not inside a linked .text range")
         low, high = (int(x, 16) for x in row.get("compiled_text", ("0", "0")))
         if not (section_va <= low <= compiled < high <= section_end):
             problems.append(f"{row['va']}: compiled_va {row['compiled_va']} is outside its compiled range "
