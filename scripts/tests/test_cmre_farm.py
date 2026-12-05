@@ -6297,6 +6297,56 @@ def test_lanes_keeps_quarantined_acceptance_out_of_retry_lanes():
     assert 'cmre work show' in result['acceptance-quarantined']['next']
 
 
+def test_parked_rows_of_functions_accepted_outside_the_farm_are_not_work():
+    # 2026-12-05: fn_00939fc0 and seven gate-mismatch parks already had accepted C (hand accepts
+    # and ADR 0021 re-gates), so the board sent a coordinator to re-review and re-accept them.
+    accepted = {'fn_00401000', 'fn_00408000'}
+    board = farm.lanes_board(lanes_state(), lambda _: 10, accepted_c=accepted.__contains__)
+    assert board['gate-mismatch']['count'] == 0
+    stale = board['accepted-elsewhere']
+    assert sorted(row['fn'] for row in stale['top']) == sorted(accepted)
+    assert 'stale' in stale['next']
+    assert board['open-defect']['count'] == 1  # audits of accepted C stay work
+
+
+def test_live_holds_and_quarantine_outrank_an_accepted_c_tier():
+    # Review of the first cut: a hold recorded after the accept (harness release, triage), an
+    # acceptance quarantine and an audit defect on the accepted function are all still work.
+    s = lanes_state()
+    s['quarantined'] = {'fn_00408000': {'reason': 'accept exited unknown after the ledger write'}}
+    s['defects']['fn_00401000'] = [{'detail': 'audit'}]
+    s['parked']['fn_00406000'] = {'detail': 'fail | -O0 fail: 1 mismatches, coverage 0.8, first: {"case": 3}'}
+    accepted = {'fn_00401000', 'fn_00406000', 'fn_00408000'}
+    records = {'fn_00406000': {'state': 'evidence-needed', 'blocker': 're-gate-after-release'}}
+    for actionable in (False, True):
+        board = farm.lanes_board(s, lambda _: 10, work_of=records.get, actionable=actionable,
+                                 accepted_c=accepted.__contains__)
+        assert [row['fn'] for row in board['accepted-elsewhere']['top']] == ['fn_00401000']
+        assert board['evidence-needed']['groups'] == {'re-gate-after-release': [1, 10]}
+        assert 'fn_00401000' in [row['fn'] for row in board['open-defect']['top']]
+        lane = 'acceptance-quarantined' if actionable else 'gate-mismatch'
+        assert 'fn_00408000' in [row['fn'] for row in board[lane]['top']]
+
+
+def test_accepted_c_counts_legacy_and_c_tiers_whose_source_is_unchanged(tmp_path):
+    class Entry:
+        def __init__(self, legacy=False, record=None):
+            self.legacy, self.record = legacy, record or {}
+
+    (tmp_path / 'recovery/c').mkdir(parents=True)
+    kept, drifted = tmp_path / 'recovery/c/fn_00402000.c', tmp_path / 'recovery/c/fn_00403000.c'
+    kept.write_bytes(b'void f(void) {}\n')
+    drifted.write_bytes(b'void g(void) { /* edited after accept */ }\n')
+    tier = lambda path, data: {'c': {'source': path, 'source_sha256': hashlib.sha256(data).hexdigest()}}
+    entries = {0x401000: Entry(legacy=True),
+               0x402000: Entry(record=tier('recovery/c/fn_00402000.c', b'void f(void) {}\n')),
+               0x403000: Entry(record=tier('recovery/c/fn_00403000.c', b'void g(void) {}\n')),
+               0x404000: Entry(record=tier('recovery/c/fn_00404000.c', b'missing\n')),
+               0x405000: Entry(record={'lifted': {'source': 'recovery/lifted/fn_00405000.json'}}),
+               0x406000: object()}
+    assert farm.accepted_c_functions(entries, tmp_path) == {'fn_00401000', 'fn_00402000'}
+
+
 def test_recorded_blockers_route_parked_mismatches_to_harness_and_evidence_lanes():
     records = {'fn_00401000': {'state': 'harness-blocker', 'blocker': 'x87-live-stack'},
                'fn_00408000': {'state': 'evidence-needed', 'blocker': 'unproved-format'},

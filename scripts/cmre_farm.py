@@ -3129,6 +3129,8 @@ LANES = {
                                'py -3.13 -m cmre work show fn_X; reconcile the retained acceptance before retry'),
     'boundary': ('none: explicit unknown (unproven callee consumption)',
                  'becomes a defect only when a consumer is shown to read the bits'),
+    'accepted-elsewhere': ('none: C was accepted outside the farm (hand accept or re-gate)',
+                           'the parked row is stale; nothing to translate, review or accept'),
 }
 _FIRST = re.compile(r'first: (\{.*?\})(?: \||$)')
 
@@ -3169,10 +3171,39 @@ def _lift_function_rows(lift_state):
             if re.fullmatch(r'fn_[0-9a-f]{8}', fn) and isinstance(row, dict)} if isinstance(functions, dict) else {}
 
 
-def lanes_board(state, size_of, lift_state=None, top=10, work_of=None, *, actionable=False):
+LIVE_WORK_STATES = ('harness-blocker', 'evidence-needed', 'translation-defect')
+
+
+def accepted_c_functions(entries, root):
+    """fn ids whose recovery is settled: a legacy entry, or a C tier whose recovery/c source
+    still hashes to the accepted bytes (an edited source is drift, not an accept)."""
+    out = set()
+    for va, entry in entries.items():
+        if getattr(entry, 'legacy', False):
+            out.add(f'fn_{va:08x}')
+            continue
+        tier = (getattr(entry, 'record', None) or {}).get('c')
+        if not isinstance(tier, dict) or not tier.get('source') or not tier.get('source_sha256'):
+            continue
+        try:
+            current = hashlib.sha256((Path(root) / tier['source']).read_bytes()).hexdigest()
+        except OSError:
+            continue
+        if current == tier['source_sha256']:
+            out.add(f'fn_{va:08x}')
+    return out
+
+
+def lanes_board(state, size_of, lift_state=None, top=10, work_of=None, *, actionable=False, accepted_c=None):
     """work_of(fn) -> the function's `cmre work` record or None. A recorded harness or evidence
     blocker owns a parked gate failure: on 19 Nov 185 of 196 parked mismatches (260 KB) carried
-    one, in 81 groups, so hand translation was the wrong lane for nearly all of them."""
+    one, in 81 groups, so hand translation was the wrong lane for nearly all of them.
+
+    accepted_c(fn) -> whether the ledger holds an accepted C tier. The farm's parked rows are
+    its own history: a hand accept or a later re-gate leaves them behind, so such a row goes
+    to `accepted-elsewhere` instead of a work lane (2026-12-05: 8 such rows were re-worked).
+    A live work hold or an acceptance quarantine outranks the accepted tier: both are recorded
+    after (or around) the accept and still need an owner."""
     board = {name: {'owner': owner, 'next': nxt, 'count': 0, 'bytes': 0, 'top': [], 'groups': {}}
              for name, (owner, nxt) in LANES.items() if actionable or name != 'acceptance-quarantined'}
     if actionable:
@@ -3199,8 +3230,13 @@ def lanes_board(state, size_of, lift_state=None, top=10, work_of=None, *, action
             continue
         detail = row.get('detail') or ''
         first = _FIRST.search(detail)
-        lane, group = parked_lane(fn, detail, state), None
         record = (work_of(fn) if work_of else None) or {}
+        live = isinstance(record, dict) and record.get('state') in LIVE_WORK_STATES
+        if (accepted_c is not None and not live and fn not in state.get('quarantined', {})
+                and accepted_c(fn)):
+            add('accepted-elsewhere', fn, first=first.group(1) if first else detail[:120])
+            continue
+        lane, group = parked_lane(fn, detail, state), None
         if (lane in ('gate-mismatch', 'contract') and isinstance(record, dict)
                 and record.get('state') in ('harness-blocker', 'evidence-needed')):
             blocker = record.get('blocker')
@@ -5183,10 +5219,15 @@ def main(argv=None):
             lift = json.loads((ROOT / 'CM0102/Analysis/cmre/lift-lane/state.json').read_text(encoding='utf-8'))
         except (OSError, ValueError):
             lift = None
-        from cmre import work
+        from cmre import ledger, work
         records = work.read()['functions']
+        try:
+            accepted = accepted_c_functions(ledger.recovered(), ROOT)
+        except OSError:
+            accepted = set()  # no ledgers (a test tree): fewer rows are called stale, never more
         board = lanes_board(state, lambda fn: getattr(functions.get(int(fn[3:], 16)), 'body_bytes', 0), lift,
-                            top=3 if a.actionable else 10, work_of=records.get, actionable=a.actionable)
+                            top=3 if a.actionable else 10, work_of=records.get, actionable=a.actionable,
+                            accepted_c=accepted.__contains__)
         if a.actionable:
             view = actionable_lanes(run_dir, board, functions, lift, records, state)
             if a.json:
