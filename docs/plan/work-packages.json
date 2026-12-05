@@ -232,6 +232,15 @@
    }
   },
   {
+   "id": "P-CALLEE-ABI",
+   "title": "Every accepted C tier declares callee stack cleanup as the original RET pops (cmre callee-abi, ADR 0022)",
+   "group": "D",
+   "owner": "triage",
+   "done": {
+    "pytest": "tests/test_cmre_callee_abi.py::test_every_accepted_c_tier_declares_callee_cleanup_like_the_original"
+   }
+  },
+  {
    "id": "P-M2",
    "title": "Runtime reference: new game, match, calendar and save/load replay with determinism characterised (M2 gate)",
    "group": "E",

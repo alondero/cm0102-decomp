@@ -57,6 +57,72 @@ PUSH_RULE = ("push only `git push origin <branch>:main` or `<branch>:<branch>` a
              "`py -3.13 -m cmre publication scan --commit <branch>` passes for that exact commit")
 
 
+# Shell write analysis: which paths a command writes, by command word, per segment.
+WRITE_VERBS = {"rm", "del", "erase", "rmdir", "rd", "unlink", "remove-item", "ri", "mv", "move", "move-item", "mi",
+               "ren", "rename-item", "rni", "set-content", "sc", "add-content", "ac", "clear-content", "clc",
+               "out-file", "tee", "tee-object", "truncate", "touch", "new-item", "ni", "mkdir", "md", "ln", "chmod"}
+COPY_VERBS = {"cp", "copy", "copy-item", "cpi", "install", "xcopy", "robocopy", "rsync"}
+CD_VERBS = {"cd", "chdir", "pushd", "set-location", "sl", "push-location"}
+PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
+SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
+
+
+def _mask_quotes(cmd: str) -> str:
+    """cmd with quoted contents replaced by NULs of the same length (quote marks kept)."""
+    return QUOTED.sub(lambda m: m.group(0)[0] + "\0" * (len(m.group(0)) - 2) + m.group(0)[-1], cmd)
+
+
+def _shell_writes(cmd: str) -> list[tuple[str, bool]]:
+    """(path, cwd_is_engine) for every path a shell command writes; quotes are removed from paths."""
+    masked = _mask_quotes(cmd)
+    out: list[tuple[str, bool]] = []
+    in_engine, start = False, 0
+    bounds = [m.span() for m in SEGMENT_BREAK.finditer(masked)] + [(len(masked), len(masked))]
+    for stop, nxt in bounds:
+        seg, segmask = cmd[start:stop], masked[start:stop]
+        start = nxt
+        clean = lambda a, b: seg[a:b].replace('"', "").replace("'", "")
+        for m in REDIRECT.finditer(segmask):
+            target = clean(*m.span(1))
+            if target.lower() not in DISCARD:
+                out.append((target, in_engine))
+        segmask = REDIRECT.sub(lambda m: " " * len(m.group(0)), segmask)
+        words = [clean(*m.span()) for m in re.finditer(r"\S+", segmask)]
+        while words and (words[0].lower() in PREFIX_WORDS or re.match(r"^\w+=", words[0])):
+            words.pop(0)
+        if not words:
+            continue
+        verb, args = words[0].lower().rsplit("\\", 1)[-1].rsplit("/", 1)[-1], words[1:]
+        verb = re.sub(r"\.exe$", "", verb)
+        positional = [a for a in args if not a.startswith("-")]
+        if verb in CD_VERBS:
+            if positional:
+                in_engine = _engine_path(positional[0], in_engine)
+            continue
+        if verb in WRITE_VERBS or (verb in {"sed", "perl"} and any(re.match(r"^(-i|--in-place)", a) for a in args)) \
+                or (verb == "git" and positional[:1] and positional[0] in {"rm", "mv", "checkout", "restore",
+                                                                           "reset", "clean"}):
+            out += [(a, in_engine) for a in positional]
+        elif verb in COPY_VERBS:
+            dest = [args[i + 1] for i, a in enumerate(args[:-1])
+                    if a.lower() in {"-destination", "--target-directory", "-t"}]
+            out += [(a, in_engine) for a in (dest or positional[-1:])]
+    return out
+
+
+def _engine_path(path: str, cwd_is_engine: bool) -> bool:
+    """Whether path names cmre/ in this checkout (relative paths resolve from ROOT, or from cmre/)."""
+    path = re.sub(r"^/([A-Za-z])/", r"\1:/", path.strip())
+    absolute = re.match(r"^([A-Za-z]:|[\\/]|~)", path) is not None
+    if cwd_is_engine and not absolute and not path.startswith(".."):
+        return True
+    try:
+        rel = _rel(path) if absolute else path.replace("\\", "/").lstrip("./") if not path.startswith("..") else ""
+    except (OSError, ValueError):
+        return True  # an unreadable path counts as engine code (fail closed; matters only under the lease)
+    return rel.lower() == "cmre" or rel.lower().startswith("cmre/")
+
+
 def _rel(path: str) -> str:
     p = Path(path)
     if not p.is_absolute():
@@ -210,6 +276,13 @@ def decide(tool: str, tool_input: dict) -> tuple[str, str]:
         mutates = MUTATING.search(cmd) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", cmd)
         if mutates and names(cmd):
             return "deny", "command would modify a protected or generated path; use cmre commands"
+        writes = _shell_writes(cmd)
+        if any(names(path) for path, _ in writes):
+            return "deny", "command would write a protected or generated path; use cmre commands"
+        # The writer lease covers shell writes into engine code exactly as it covers Edit/Write.
+        if any(_engine_path(path, cwd) for path, cwd in writes) and writer_active():
+            return "deny", ("cmre/: a recovery writer (revalidate, batch, check or accept) holds the command lease; "
+                            "wait for it to finish, or make the change in a separate worktree")
     return "allow", ""
 
 

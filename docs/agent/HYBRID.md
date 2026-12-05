@@ -1,0 +1,80 @@
+# Native hybrid: run accepted C inside the real game
+
+Policy is [ADR 0022](../adr/0022-native-hybrid-executable.md). A hybrid run is
+integration evidence. It never accepts or retracts a ledger; a defect it reveals
+goes through the normal fix, gate and accept path with a regression test.
+
+## Build
+
+```powershell
+py -3.13 -m cmre hybrid build CM0102/Analysis/cmre/hybrid/DATE-all --jobs 12 --workdir CM0102/Analysis/cmre/hybrid/DATE-all/work
+py -3.13 -m cmre hybrid verify CM0102/Analysis/cmre/hybrid/DATE-all
+```
+
+About 3 minutes for every eligible accepted C tier. The manifest lists each
+replaced entry, its compiled range and every exclusion with its reason. The
+build is deterministic: the same ledgers and sources give the same SHA-256.
+
+To keep functions original without relinking (seconds):
+
+```powershell
+py -3.13 -m cmre hybrid variant OUT --from BUILT --exclude-file list.txt
+```
+
+## Run
+
+The game opens a window, so desktop use is Adam's call: ask whether he is away
+([CAPTURE.md](CAPTURE.md) rules apply). Mount `CM0102/InstallMedia/CM0102.iso`
+read-only, copy a prepared runtime (never `CM0102/Game`), put the hybrid
+`cm0102.exe` in it and run:
+
+```powershell
+py -3.13 -m cmre hybrid run GAME_DIR --manifest OUT/hybrid-manifest.json --seconds 900 --report run.json --watch 0x00ae2c88:16
+```
+
+Omit `--manifest` to run the pinned original under the same instrumentation.
+Launch with `__COMPAT_LAYER=HighDpiAware`: a DPI-virtualised DirectDraw window
+can show other applications inside its client area, so a screen capture is
+taken only when the client area is exactly 800x600 and every sampled point
+belongs to the game. The report holds faults attributed to `fn_XXXXXXXX`, the
+original and replaced functions reached with their first caller, sampled EIP
+regions, and the watched bytes (`0x00AE2C90` is the current-date object).
+
+## Compare and bisect
+
+The original is event-deterministic for a restored save under identical
+inputs (2026-12-05: two runs gave the same news on the same days; only headline
+wording and background photos varied). Compare game state, not pixels: the date
+object after a fixed click script, then news, then saves. Drive a scenario with
+`CM0102/Runtime/hybrid-20261205/scenario.py` and a steps file; every click
+checks the user has been idle for two minutes.
+
+A Continue runs days until news needs attention, so the date it stops on is a
+sensitive oracle: on 2026-12-05 the original stopped on Wed 18 July and the
+hybrid on Mon 16 July, on the same transfer-bid news item. Use the `continue`
+step (it re-clicks when the first click is swallowed and waits until the
+date settles) and also watch the bounded PRNG (`0x00DE1F5C`: mixer, then the
+table cursor, which moves 4 bytes per draw) to see at which step the draw
+count first differs.
+
+When the hybrid differs, bisect over the replaced functions the scenario
+executed (`status: replaced` in the reach list), using variants:
+`CM0102/Runtime/hybrid-20261205/hybrid_bisect.py`. Each test is one game run
+(about 7 minutes), so expect 15 to 30 tests for one culprit among ~1,200.
+The reach lists also give a quick frontier: functions the original reached
+that the hybrid did not, with the original caller, which names the
+replaced function whose branch went differently.
+
+## Audit callee conventions
+
+```powershell
+py -3.13 -m cmre callee-abi            # every accepted C tier; exit 1 on a mismatch
+py -3.13 -m cmre callee-abi fn_XXXXXXXX --all-sources --all-rows
+```
+
+A declared callee cleanup that differs from the original callee's `ret N`
+moves ESP. At -O0 `leave` hides it from the gate, but later pushes can land on
+live locals. Review each row against the original call site: MSVC sometimes
+pushes a later call's arguments before an earlier call that computes the
+receiver, and a translation can split those pushes across two wrong prototypes
+that net out.

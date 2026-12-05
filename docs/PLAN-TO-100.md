@@ -81,6 +81,7 @@ another.
 | L-EVIDENCE | Evidence-needed groups to 0, largest first | evidence-needed | triage | D | |
 | L-MISMATCH | Gate mismatches to 0 | gate-mismatch | triage | D | |
 | L-CONTRACT | Contract lane to 0 | contract | triage | D | |
+| P-CALLEE-ABI | Declared callee cleanup equals the original RET in every accepted C tier (`cmre callee-abi`, [ADR 0022](adr/0022-native-hybrid-executable.md)). Open on one reviewed pair: `fn_0072c1f0`'s fix needs `__ftol` operand evidence | — | triage | D | |
 | P-M2 | M2 runtime reference | — | harness engineer | E | |
 | L-BOUNDARY | Explicit-unknown boundaries re-audited with consumer evidence; the lane has no FARM.md owner yet | boundary | triage | E | G-C |
 
@@ -123,6 +124,21 @@ What each package needs next:
   ([agent/CAPTURE.md](agent/CAPTURE.md)), then expand and apply.
   `fn_00702050` already has hundreds of captures under `local/captures/`; find
   its controlling global before capturing again.
+- **P-CALLEE-ABI and the native hybrid (group E).** `cmre hybrid build` runs
+  every eligible accepted C tier inside a copy of the real game
+  ([agent/HYBRID.md](agent/HYBRID.md)). It found a defect class the per-function
+  gate cannot see (callee stack cleanup), now audited mechanically. With the
+  user away, drive the same scripted scenario on the original and the hybrid,
+  compare the date object and news, and bisect any divergence with
+  `hybrid variant`. On 2026-12-05 the hybrid ran a restored save to the first
+  Continue but stopped advancing a day earlier than the original, with no
+  fault. None of the ABI-fixed functions ran as C in that run, so the cause
+  is elsewhere among the 1,223 replaced functions it executed; the bisection
+  was interrupted. Rebuild and repeat the bisection. The reach
+  list of such runs is the M4 residual-dependency list, and the scenario pair
+  is the natural P-M2 driver. Next audit: register inputs of `regparm`
+  callees, where the caller must supply the original EAX/EDX whenever the
+  input reaches an output the caller consumes (ADR 0022 lists the scope).
 - **P-COMPAT.** Extend `validation-compatibility` with an opt-in-branch proof:
   every carried-forward tier's effective hints lack the new keys, and the AST
   diff of `HARNESS_MODULES` is limited to additions guarded by those keys. Write

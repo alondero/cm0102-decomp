@@ -96,6 +96,44 @@ def test_any_cmre_edit_is_denied_while_a_writer_holds_the_lease(tmp_path, path):
         assert decide_with_lease(lease, "Write", file_path=path, content="x")[0] == "deny"
 
 
+@pytest.mark.parametrize("tool, command", [
+    ("Bash", "sed -i 's/a/b/' cmre/callee_abi.py"),
+    ("Bash", "cd /f/src/cm0102-decompiled && sed -i 's/a/b/' cmre/callee_abi.py"),
+    ("Bash", "echo x > cmre/new_module.py"),
+    ("Bash", "cat a.txt >> cmre\\cli.py"),
+    ("PowerShell", "Set-Content -Path cmre/cli.py -Value x"),
+    ("PowerShell", "'x' | Out-File cmre\\hybrid.py"),
+    # Re-review 2026-12-05: quoted paths, Windows case, writes after cd, copies.
+    ("Bash", "sed -i s/a/b/ \"cmre/hybrid.py\""),
+    ("Bash", "echo x > \"cmre/x.py\""),
+    ("PowerShell", "Set-Content -Path CMRE\\hybrid.py -Value x"),
+    ("Bash", "cd cmre && sed -i s/a/b/ hybrid.py"),
+    ("PowerShell", "Set-Location cmre; 'x' | Out-File hybrid.py"),
+    ("Bash", "cp /tmp/new.py cmre/hybrid.py"),
+    ("PowerShell", "Copy-Item C:\\tmp\\new.py cmre\\hybrid.py"),
+    ("Bash", "echo x | tee cmre/hybrid.py"),
+])
+def test_shell_writes_into_cmre_are_denied_while_a_writer_holds_the_lease(tmp_path, tool, command):
+    # 2026-12-05: an Edit was refused under the lease, then `sed -i` changed the same file.
+    from cmre import coordination
+    lease = tmp_path / "command.lock"
+    with coordination.lock(lease):
+        verdict, reason = decide_with_lease(lease, tool, command=command)
+    assert verdict == "deny", reason
+    assert "writer" in reason.lower()
+
+
+@pytest.mark.parametrize("command", ["sed -n 1,5p cmre/cli.py", "grep -n x cmre/cli.py > out.txt",
+                                     "py -3.13 -m pytest tests/test_cmre_guard.py -q",
+                                     "grep rm cmre/hybrid.py", "grep -n 'Out-File' cmre/guard.py",
+                                     "cp cmre/hybrid.py /tmp/hybrid-copy.py"])
+def test_shell_reads_of_cmre_are_allowed_while_a_writer_holds_the_lease(tmp_path, command):
+    from cmre import coordination
+    lease = tmp_path / "command.lock"
+    with coordination.lock(lease):
+        assert decide_with_lease(lease, "Bash", command=command)[0] == "allow"
+
+
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):
     from cmre import coordination
     lease = tmp_path / "command.lock"

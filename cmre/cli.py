@@ -785,6 +785,83 @@ def cmd_job(a) -> int:
     return 0
 
 
+def cmd_callee_abi(a) -> int:
+    from . import callee_abi
+    functions = {_va(f) for f in a.functions} if a.functions else None
+    rows = callee_abi.audit(accepted_only=not a.all_sources, functions=functions)
+    shown = rows if a.all_rows else [r for r in rows if r['status'] == 'mismatch']
+    if a.json:
+        print(json.dumps(shown, indent=1))
+    else:
+        for r in shown:
+            print(f"{r['function']} -> {r['callee']} {r['convention']} declares {r['declared_pop']}, "
+                  f"original pops {r['original_pop']} ({r.get('drift', r['status'])})")
+        counts = {}
+        for r in rows:
+            counts[r['status']] = counts.get(r['status'], 0) + 1
+        print(f"declarations {counts}; mismatching functions {len({r['function'] for r in rows if r['status'] == 'mismatch'})}")
+    return 1 if any(r['status'] == 'mismatch' for r in rows) else 0
+
+
+def cmd_hybrid(a) -> int:
+    from . import hybrid
+    if a.action == 'run':
+        import hashlib, shlex
+        from . import hybrid_run, image
+        exe = a.output if a.output.suffix.lower() == '.exe' else a.output / 'cm0102.exe'
+        digest = hashlib.sha256(exe.read_bytes()).hexdigest()
+        manifest = json.loads(a.manifest.read_text(encoding='utf-8')) if a.manifest else None
+        expected = manifest['output_sha256'] if manifest else env.TARGET_SHA256
+        if digest != expected:
+            print(f'hybrid run: {exe} has SHA-256 {digest}, expected {expected}', file=sys.stderr)
+            return 1
+        hybrid.check_output(exe.parent)
+        attribution = hybrid_run.attribution_for(manifest)
+        text = image.primary().text
+        targets = [] if a.no_reach else hybrid_run.reach_targets(attribution, (text.va, text.end), manifest)
+        runner = hybrid_run.Runner(exe, shlex.split(a.game_args), attribution, targets, seconds=a.seconds,
+                                   status_path=a.report, detach=not a.no_detach,
+                                   watch=[(int(w.split(':')[0], 16), int(w.split(':')[1], 0)) for w in a.watch or ()])
+        report = runner.run()
+        print(json.dumps({'outcome': report['outcome'], 'faults': len(report['faults']),
+                          'reached': report['reach']['by_status'], 'samples': report['samples']['regions']}, indent=1))
+        return 0
+    if a.action == 'variant':
+        if not a.source:
+            print('hybrid variant: --from SOURCE_DIR is required', file=sys.stderr)
+            return 2
+        keep = {_va(f) for f in a.functions}
+        for path in a.exclude_file or ():
+            keep |= {_va(line.split()[0]) for line in path.read_text(encoding='utf-8').splitlines()
+                     if line.strip() and not line.startswith('#')}
+        try:
+            manifest = hybrid.variant(a.source, a.output, keep)
+        except hybrid.HybridError as exc:
+            print(f'hybrid: {exc}', file=sys.stderr)
+            return 1
+        print(f"ok  {manifest['replaced_functions']} entries ({manifest['derived_from']['restored']} restored), {manifest['output_sha256']}")
+        return 0
+    if a.action == 'verify':
+        manifest = json.loads((a.output / 'hybrid-manifest.json').read_text(encoding='utf-8'))
+        problems = hybrid.verify(env.target_bytes(), (a.output / 'cm0102.exe').read_bytes(), manifest)
+        print('\n'.join(problems) or f"ok  {manifest['replaced_functions']} entries, {manifest['output_sha256']}")
+        return 1 if problems else 0
+    only = {_va(f) for f in a.functions} if a.functions else None
+    exclude = set()
+    for path in a.exclude_file or ():
+        exclude |= {_va(line.split()[0]) for line in path.read_text(encoding='utf-8').splitlines()
+                    if line.strip() and not line.startswith('#')}
+    try:
+        manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir)
+    except hybrid.HybridError as exc:
+        print(f'hybrid: {exc}', file=sys.stderr)
+        return 1
+    print(json.dumps({k: manifest[k] for k in ('output_sha256', 'replaced_functions', 'replaced_body_bytes',
+                                               'original_boundaries', 'section')}, indent=1))
+    print(f"excluded {len(manifest['excluded'])}; manifest {env.rel(a.output / 'hybrid-manifest.json')}")
+    return 0
+
+
 def main(argv=None) -> int:
     env.check_python()
     p = argparse.ArgumentParser(prog="cmre", description=__doc__)
@@ -812,6 +889,29 @@ def main(argv=None) -> int:
     s.add_argument('--no-test', action='store_true', help='apply: write hints without running the lifted gate')
     s.add_argument('--output', type=Path, help='expand/apply: per-function JSON results')
     s.set_defaults(func=cmd_capture)
+    s = sub.add_parser('callee-abi', help='audit declared callee stack cleanup against the original RET (ADR 0022)')
+    s.add_argument('functions', nargs='*', help='fn_XXXXXXXX sources to audit (default: every accepted C tier)')
+    s.add_argument('--all-sources', action='store_true', help='every recovery/c source, accepted or not')
+    s.add_argument('--all-rows', action='store_true', help='show ok and unknown declarations too')
+    s.add_argument('--json', action='store_true')
+    s.set_defaults(func=cmd_callee_abi)
+    s = sub.add_parser('hybrid', help='native hybrid executable: accepted C spliced into a copied primary (M4 tooling)')
+    s.add_argument('action', choices=('build', 'verify', 'run', 'variant'))
+    s.add_argument('output', type=Path, help='build/verify: output directory; run: game directory or exe')
+    s.add_argument('functions', nargs='*', help='build: only these fn_XXXXXXXX IDs (default: every eligible C tier); variant: keep these original')
+    s.add_argument('--exclude-file', type=Path, action='append', help='build/variant: file of fn IDs to keep original, one per line')
+    s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
+    s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles')
+    s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
+    s.add_argument('--from', dest='source', type=Path, help='variant: built hybrid directory to derive from')
+    s.add_argument('--manifest', type=Path, help='run: hybrid manifest (omit to run the pinned original)')
+    s.add_argument('--seconds', type=float, default=600, help='run: detach after this long')
+    s.add_argument('--report', type=Path, help='run: live JSON report path')
+    s.add_argument('--game-args', default='-windowed -seed 1', help='run: game command-line arguments')
+    s.add_argument('--watch', action='append', metavar='VA:SIZE', help='run: report these game memory bytes live')
+    s.add_argument('--no-reach', action='store_true', help='run: no INT3 reach breakpoints on original entries')
+    s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
+    s.set_defaults(func=cmd_hybrid)
     sub.add_parser("doctor", help="check environment, pins and ledgers").set_defaults(func=cmd_doctor)
     s = sub.add_parser("status", help="coverage summary")
     s.add_argument("--json", action="store_true")
