@@ -76,6 +76,7 @@ def _split_params(text: str) -> list[str]:
 _SCALAR = {"char": 1, "u8": 1, "s8": 1, "short": 2, "u16": 2, "s16": 2,
            "u64": 8, "s64": 8, "double": 8}
 _AGGREGATE = re.compile(r"\b(struct|union)\b")
+_KEYWORDS = {"int", "long", "unsigned", "signed", "const", "volatile", "void", "float", "struct", "union", "enum"}
 
 
 def _scalar_size(text: str, known: dict[str, int | None] | None = None) -> int | None:
@@ -100,13 +101,22 @@ def _struct_size(body: str, known: dict[str, int | None]) -> int | None:
     for field in filter(None, (f.strip() for f in body.split(";"))):
         if any(c in field for c in "[:({"):
             return None
-        type_text, *more = _split_params(field)
-        size = _scalar_size(type_text, known)
-        if size is None:
+        first, *more = _split_params(field)
+        named = re.fullmatch(r"(.*?)(\**)\s*\b(\w+)\s*", first, re.S)
+        if not named or not named.group(1).strip():
             return None
-        for _ in range(1 + len(more)):
+        base = _scalar_size(named.group(1), known)  # the member's name is not part of its type
+        if base is None:
+            return None
+        members = [4 if named.group(2) else base]
+        for declarator in more:
+            other = re.fullmatch(r"(\**)\s*(\w+)\s*", declarator)
+            if not other:
+                return None
+            members.append(4 if other.group(1) else base)
+        for size in members:
             offset = (offset + size - 1) // size * size + size
-        align = max(align, size)
+            align = max(align, size)
     return (offset + align - 1) // align * align
 
 
@@ -117,14 +127,18 @@ _SCALAR_LAYOUT = re.compile(r"\b_*(vector_size|mode)_*\b")  # aligned() on a sca
 def _declarator_sizes(declarators: str, base: int | None, sizes: dict[str, int | None]) -> None:
     """Record each `*name`, `name` or `name[...]` of a typedef declarator list over a base size."""
     for declarator in _split_params(declarators):
-        if "(" in declarator:
-            pointer = re.match(r"\(\s*\*+\s*(\w+)\s*\)", declarator)
-            if pointer:
-                sizes[pointer.group(1)] = 4  # function pointer; a bare function type is left out
+        form = (re.fullmatch(r"\(\s*(\**)\s*(\w+)\s*\)\s*(\(.*\)|\[.*\])?", declarator, re.S)
+                or re.fullmatch(r"(\**)\s*(\w+)\s*(\(.*\)|\[.*\])?", declarator, re.S))
+        if form:
+            pointer, name, suffix = form.groups()
+            if pointer or (suffix or "").startswith("("):
+                sizes[name] = 4  # a pointer, or a function type (a parameter of it decays to a pointer)
+            else:
+                sizes[name] = None if suffix else base
             continue
-        named = re.match(r"(\**)\s*(\w+)\s*(\[.*)?$", declarator, re.S)
-        if named:
-            sizes[named.group(2)] = 4 if named.group(1) else (None if named.group(3) else base)
+        for name in re.findall(r"\b[A-Za-z_]\w*\b", declarator):
+            if name not in sizes and name not in _SCALAR and name not in _KEYWORDS:
+                sizes[name] = None  # a declarator form not modelled: its size is unknown
 
 
 def _type_sizes(preprocessed: str) -> dict[str, int | None]:
@@ -165,7 +179,14 @@ def _type_sizes(preprocessed: str) -> dict[str, int | None]:
         declaration = _strip_attributes(raw)
         first, *rest = _split_params(declaration)
         if "(" in first:
-            _declarator_sizes(",".join([first[first.find("("):]] + rest), 4, sizes)
+            # `T (*P)(...)` or `T (X)`: the declarator starts at the parenthesis; `T fn(...)`: at fn.
+            at = first.find("(")
+            last = re.search(r"(\w+)\s*$", first[:at])
+            if last and last.group(1) not in sizes and last.group(1) not in _SCALAR and last.group(1) not in _KEYWORDS:
+                at = last.start()
+            unsized = any(_SCALAR_LAYOUT.search(inner) for _, _, inner in _attributes(raw))
+            base = None if unsized or not first[:at].strip() else _scalar_size(first[:at], sizes)
+            _declarator_sizes(",".join([first[at:]] + rest), base, sizes)
             continue
         alias = re.match(r"(.*?)(\**)\s*\b(\w+)\s*(\[.*)?$", first, re.S)
         if not alias or not alias.group(1).strip():
@@ -225,7 +246,9 @@ def _specifiers(prefix: str) -> str | None:
             level += {"(": 1, ")": -1}.get(ch, 0)
             if level < 0:
                 return None
-        if level or not re.search(r"\)\s*,\s*\**\s*$", rest) or "=" in rest:
+        # Earlier declarators (function, object, pointer, array or parenthesised) hold only names,
+        # punctuation of declarators and parameter lists; the list must end at this declarator's comma.
+        if level or not re.search(r",\s*\**\s*$", rest) or not re.fullmatch(r"[\w\s*()\[\],.]*", rest):
             return None
     bare = _strip_attributes(specifiers).rstrip(" \t\n*")
     if re.search(r"[=()]|\breturn\b", bare):
@@ -245,6 +268,8 @@ def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]
     # parentheses in place so every offset below still indexes the original text.
     preprocessed = _PARENTHESISED.sub(lambda m: " " + m.group(1) + " " * (len(m.group(0)) - len(m.group(1)) - 2) + "(",
                                       preprocessed)
+    # Directive lines left by the preprocessor (#pragma, line markers) are not declaration text.
+    preprocessed = re.sub(r"(?m)^[ \t]*#.*$", lambda m: " " * len(m.group(0)), preprocessed)
     depth_at, depth, quote, escaped = [], 0, None, False
     for ch in preprocessed:
         depth_at.append(depth)
@@ -419,9 +444,23 @@ def preprocess(source: Path) -> str:
     return result.stdout
 
 
+def unparsed(preprocessed: str, parsed: set[int], own: int | None = None) -> set[int]:
+    """cm_fn_ callees named in an `extern` statement that produced no declaration."""
+    names = set()
+    for statement in re.finditer(r"\bextern\b[^;{}]*;", preprocessed):
+        names |= {int(m.group(1), 16) for m in re.finditer(r"\bcm_fn_([0-9a-f]{8})\b", statement.group(0))}
+    return names - parsed - {own}
+
+
 def audit_source(source: Path, own: int, text_for: Callable[[int], str | None] = _lift_text) -> list[dict]:
     rows = []
-    for d in declarations(preprocess(source), own):
+    text = preprocess(source)
+    found = declarations(text, own)
+    for callee in sorted(unparsed(text, {d.callee for d in found}, own)):
+        rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{callee:08x}", "convention": None,
+                     "declared_pop": None, "original_pop": original_pop(callee, text_for),
+                     "status": "unknown", "reason": "declaration form not parsed"})
+    for d in found:
         actual = original_pop(d.callee, text_for)
         row = {"function": f"fn_{own:08x}", "callee": f"fn_{d.callee:08x}", "convention": d.convention,
                "declared_pop": d.callee_pop, "original_pop": actual}

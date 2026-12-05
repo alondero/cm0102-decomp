@@ -1,5 +1,6 @@
 """Native hybrid executable: splice, verification and execution through a patched entry."""
 import hashlib
+import os
 import struct
 
 import pefile
@@ -43,9 +44,11 @@ def _splice_one(original, va, blob=b"\xc3" * 16):
     data = hybrid.splice(original, blob, {va: base})
     offset = pe.get_offset_from_rva(va - pe.OPTIONAL_HEADER.ImageBase)
     manifest = {"replaced": [{"va": f"{va:#010x}", "compiled_va": f"{base:#010x}",
+                              "compiled_text": [f"{base:#010x}", f"{base + len(blob):#010x}"],
                               "original_bytes": original[offset:offset + 5].hex(),
                               "patch_bytes": hybrid.jmp_rel32(va, base).hex()}],
                 "section": {"va": f"{base:#010x}", "sha256": hashlib.sha256(blob).hexdigest()},
+                "target_sha256": hashlib.sha256(original).hexdigest(),
                 "output_sha256": hashlib.sha256(data).hexdigest()}
     return data, manifest, offset, base
 
@@ -87,6 +90,47 @@ def test_verify_rejects_a_change_outside_sections_and_patch_fields(where):
     manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
     problems = hybrid.verify(original, bytes(tampered), manifest)
     assert any("differs from a fresh splice" in p for p in problems), problems
+
+
+@needs_target
+def test_verify_rejects_a_jump_outside_the_compiled_code():
+    # Review round 3: a consistently retargeted patch (manifest, patch bytes and file hash all
+    # updated) re-splices identically, so verify must bound compiled_va itself.
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    row = manifest["replaced"][0]
+    elsewhere = 0x00401000
+    row["compiled_va"], row["patch_bytes"] = f"{elsewhere:#010x}", hybrid.jmp_rel32(0x005D6250, elsewhere).hex()
+    tampered = bytearray(data)
+    tampered[offset:offset + 5] = hybrid.jmp_rel32(0x005D6250, elsewhere)
+    manifest["output_sha256"] = hashlib.sha256(tampered).hexdigest()
+    problems = hybrid.verify(original, bytes(tampered), manifest)
+    assert any("outside its compiled range" in p for p in problems), problems
+
+
+@needs_target
+def test_verify_rejects_a_manifest_for_another_target():
+    original = env.target_bytes()
+    data, manifest, offset, base = _splice_one(original, 0x005D6250)
+    manifest["target_sha256"] = "00" * 32
+    assert any("target" in p for p in hybrid.verify(original, data, manifest))
+
+
+def test_build_refuses_a_link_in_the_output_that_leads_into_a_protected_tree(tmp_path, monkeypatch):
+    # Review round 3: check_output resolved only the directory; a planted cm0102.exe link was followed.
+    guarded = tmp_path / "guarded"
+    guarded.mkdir()
+    (guarded / "victim.exe").write_bytes(b"MZ")
+    monkeypatch.setattr(hybrid, "PROTECTED", (str(guarded),))
+    out = tmp_path / "out"
+    out.mkdir()
+    try:
+        os.symlink(guarded / "victim.exe", out / "cm0102.exe")
+    except OSError:
+        pytest.skip("symbolic links need privileges on this host")
+    with pytest.raises(hybrid.HybridError, match="protected"):
+        hybrid.check_tree(out)
+    assert (guarded / "victim.exe").read_bytes() == b"MZ"
 
 
 @needs_target
@@ -134,6 +178,37 @@ def test_runner_keeps_the_game_attached_when_a_breakpoint_cannot_be_restored():
     assert runner.saved == {0x402000: b"\x8b"}
     assert "DebugActiveProcessStop" not in calls
     assert runner.outcome["kind"] == "not-detached" and runner.outcome["unrestored"] == ["0x00402000"]
+
+
+def _runner_with(results):
+    """A Runner whose kernel32 calls return results[name] (default 1) and are recorded."""
+    from cmre import hybrid_run
+    runner = object.__new__(hybrid_run.Runner)
+    runner.saved = {0x401000: b"\x55"}
+    runner.write = _FailingWrites(set())
+    runner.threads, runner.detach, runner.pid, runner.start = {1: 11, 2: 22}, True, 1234, 0.0
+    calls = []
+
+    class K:
+        def __getattr__(self, name):
+            return lambda *a: calls.append((name, a)) or results.get(name, 1)
+    runner.k = K()
+    return runner, calls
+
+
+def test_runner_restores_nothing_when_a_thread_cannot_be_suspended():
+    # Review round 3: a failed Wow64SuspendThread let that thread run during restoration.
+    runner, calls = _runner_with({"Wow64SuspendThread": 0xFFFFFFFF})
+    runner.finish_detached()
+    assert runner.write.written == [] and runner.saved == {0x401000: b"\x55"}
+    assert all(name != "DebugActiveProcessStop" for name, _ in calls)
+    assert runner.outcome["kind"] == "not-detached" and "suspend" in runner.outcome["reason"]
+
+
+def test_runner_reports_a_failed_detach():
+    runner, calls = _runner_with({"DebugActiveProcessStop": 0})
+    runner.finish_detached()
+    assert runner.outcome["kind"] == "not-detached" and "DebugActiveProcessStop" in runner.outcome["reason"]
 
 
 def _machine(exe):

@@ -339,19 +339,32 @@ class Runner:
             self.outcome = {"kind": "deadline", "ms": self.elapsed_ms()}
             return
         # Stop every thread before restoring bytes so no thread runs a half-restored entry.
-        handles = list(self.threads.values())
-        for h in handles:
-            self.k.Wow64SuspendThread(h)
-        unrestored = self.disarm_all()
-        for h in handles:
+        # Any failure keeps the game attached: kill-on-exit then ends it with the runner, so it
+        # never runs on with 0xCC bytes or with a thread that ran through a half-restored entry.
+        suspended = []
+        for h in self.threads.values():
+            if self.k.Wow64SuspendThread(h) in (-1, 0xFFFFFFFF):
+                break
+            suspended.append(h)
+        else:
+            unrestored = self.disarm_all()
+        for h in suspended:
             self.k.ResumeThread(h)
-        if unrestored:
-            # A detached game would run into 0xCC: stay attached, so kill-on-exit ends it with the runner.
+        if len(suspended) < len(self.threads):
             self.outcome = {"kind": "not-detached", "ms": self.elapsed_ms(),
+                            "reason": "a thread could not be suspended; breakpoints left armed"}
+            return
+        if unrestored:
+            self.outcome = {"kind": "not-detached", "ms": self.elapsed_ms(), "reason": "breakpoint restore failed",
                             "unrestored": [f"0x{va:08x}" for va in unrestored]}
             return
-        self.k.DebugSetProcessKillOnExit(False)
-        self.k.DebugActiveProcessStop(self.pid)
+        if not self.k.DebugSetProcessKillOnExit(False):
+            self.outcome = {"kind": "not-detached", "ms": self.elapsed_ms(),
+                            "reason": "DebugSetProcessKillOnExit failed"}
+            return
+        if not self.k.DebugActiveProcessStop(self.pid):
+            self.outcome = {"kind": "not-detached", "ms": self.elapsed_ms(), "reason": "DebugActiveProcessStop failed"}
+            return
         self.outcome = {"kind": "detached", "ms": self.elapsed_ms(), "pid": self.pid}
 
     def report(self) -> dict:

@@ -111,10 +111,29 @@ accept path, with a regression test.
   attribute mis-sized; and a lease rule that quoting, `CMRE\`, `cd cmre` or
   `cp` bypassed while `grep rm cmre/...` was refused. The guard now reads
   each shell segment's command word, its redirections and the copy
-  destination. Replaying the session's 526 distinct shell commands flagged
-  exactly the five real `cmre/` writes. The audit reads 26,228 declarations:
-  26,118 consistent, 108 unknown (import thunks and jump-table bodies), and
-  the two of the pinned `fn_0072c1f0` pair.
+  destination. Round 3 confirmed those fixes and rejected on ten more
+  edge cases, all fixed test-first:
+  - Guard: paths are now normalised from the hook's `cwd`, through `cd`,
+    `git -C` and variables assigned in the same command. Git subcommands
+    are classified by what they write, so `reset --hard`, `restore .`, a
+    branch checkout, stash and pull all count as whole-tree writes, while
+    `reset HEAD <file>` and `restore --staged` do not. `xcopy` and
+    `robocopy` destinations are read correctly, and heredoc bodies are
+    treated as data.
+  - Parser: an unsupported declarator or typedef form now yields unknown
+    rather than a guess, and any `cm_fn_` named in an `extern` that
+    produced no declaration is reported as unknown. That rule surfaced
+    five declarations that every earlier version had skipped silently,
+    hidden by a preceding `#pragma`; all five are consistent.
+  - Hybrid: `verify` bounds every jump target to its compiled range in
+    `.cmre` and checks the manifest's target hash. Builds refuse a planted
+    link in the output or work directory. The runner stays attached if a
+    thread cannot be suspended or a detach call fails.
+
+  Replaying the session's 627 distinct shell commands flags exactly the
+  five real `cmre/` writes. The audit reads 26,233 declarations: 26,123
+  consistent, 108 unknown (import thunks and jump-table bodies), and the
+  two of the pinned `fn_0072c1f0` pair.
 - Open defect class, not audited yet: register inputs. `regparm` callees
   such as the widget constructors `fn_0055f990` and `fn_0055fba0` return
   part of the incoming EAX on their table-full path, and hundreds of

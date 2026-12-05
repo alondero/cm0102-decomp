@@ -295,11 +295,19 @@ def splice(original: bytes, blob: bytes, patches: dict[int, int]) -> bytes:
 def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     """Problems found re-reading a spliced image against its original and manifest."""
     problems = []
+    if manifest.get("target_sha256") != hashlib.sha256(original).hexdigest():
+        problems.append("manifest target_sha256 is not the pinned original")
     pe = pefile.PE(data=original, fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     restored = bytearray(hybrid[:len(original)])
+    section_va = int(manifest["section"]["va"], 16)
     for row in manifest["replaced"]:
         va = int(row["va"], 16)
+        compiled = int(row["compiled_va"], 16)
+        low, high = (int(x, 16) for x in row.get("compiled_text", ("0", "0")))
+        if not (section_va <= low <= compiled < high):
+            problems.append(f"{row['va']}: compiled_va {row['compiled_va']} is outside its compiled range "
+                            f"in {SECTION_NAME.decode()}")
         offset = pe.get_offset_from_rva(va - base)
         restored[offset:offset + PATCH_SIZE] = original[offset:offset + PATCH_SIZE]
         if original[offset:offset + PATCH_SIZE].hex() != row["original_bytes"]:
@@ -344,7 +352,7 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
 
     The compiled code stays in the section, unreferenced; only the restored
     entries change, so a variant is a byte-exact subset of its source build."""
-    check_output(output)
+    check_tree(output)
     manifest = json.loads((source / "hybrid-manifest.json").read_text(encoding="utf-8"))
     original = env.target_bytes()
     data = bytearray((source / "cm0102.exe").read_bytes())
@@ -372,6 +380,7 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
     if problems:
         raise HybridError("variant failed verification: " + "; ".join(problems[:10]))
     output.mkdir(parents=True, exist_ok=True)
+    check_tree(output)  # nothing was linked in while the build ran
     (output / "cm0102.exe").write_bytes(bytes(data))
     (output / "hybrid-manifest.json").write_text(json.dumps(derived, indent=1) + "\n", encoding="utf-8", newline="\n")
     return derived
@@ -385,12 +394,20 @@ def check_output(path: Path) -> None:
             raise HybridError(f"refusing to write into protected {protected}")
 
 
+def check_tree(directory: Path) -> None:
+    """check_output for a directory and every entry already in it (a planted link is followed on write)."""
+    check_output(directory)
+    if directory.is_dir():
+        for entry in directory.iterdir():
+            check_output(entry)
+
+
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest."""
-    check_output(output)
+    check_tree(output)
     if workdir:
-        check_output(Path(workdir))  # objects, scripts, map and linked image are written there
+        check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
     original = env.target_bytes()
     pe = pefile.PE(data=original, fast_load=True)
     text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
@@ -404,6 +421,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]
     scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
     scratch.mkdir(parents=True, exist_ok=True)
+    check_tree(scratch)
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         results = list(pool.map(lambda c: compile_one(c, scratch, opt), candidates))
     objects, undefined, kept = [], set(), []
@@ -458,6 +476,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))
     output.mkdir(parents=True, exist_ok=True)
+    check_tree(output)  # nothing was linked in while the build ran
     (output / "cm0102.exe").write_bytes(hybrid)
     (output / "hybrid-manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
     return manifest

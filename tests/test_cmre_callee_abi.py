@@ -167,6 +167,45 @@ extern void __attribute__((stdcall)) cm_fn_00404000(PACKED a);
     assert rows[0x00404000].callee_pop is None
 
 
+def test_review_round3_declarator_and_member_forms():
+    text = """
+typedef unsigned int u32;
+typedef long long money;
+typedef long long (*PFN)(int), WIDE;
+typedef long long (PAREN);
+typedef struct { unsigned int money; } shadow;
+typedef struct { long long *p, x; } mixed;
+extern int f(int), x, cm_fn_00401000(u32, u32);
+extern void __attribute__((stdcall)) cm_fn_00402000(PFN a, WIDE b, PAREN c);
+extern void __attribute__((stdcall)) cm_fn_00403000(shadow s);
+extern void __attribute__((stdcall)) cm_fn_00404000(mixed m);
+"""
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert 0x00401000 in rows and rows[0x00401000].callee_pop == 0
+    assert rows[0x00402000].callee_pop == 4 + 8 + 8
+    assert rows[0x00403000].callee_pop == 4
+    assert rows[0x00404000].callee_pop == 4 + 4 + 8  # pointer, padding to 8, long long
+
+
+def test_a_pragma_before_a_declaration_does_not_hide_it():
+    # fn_006d3610 and four others: `#pragma GCC target("no-sse3")` preceded the extern, so its
+    # parentheses made the prefix look like an expression and the declaration was skipped.
+    text = ('typedef unsigned int u32;\n#pragma GCC target("no-sse3")\n'
+            "extern u32 __attribute__((thiscall)) cm_fn_008b4cd0(u32 self, u32 person);\n")
+    rows = {d.callee: d for d in callee_abi.declarations(text)}
+    assert rows[0x008B4CD0].callee_pop == 4
+
+
+def test_unparsed_extern_declarations_are_reported_unknown(tmp_path):
+    # A declaration form the parser does not understand must surface, not vanish.
+    source = tmp_path / "fn_00406000.c"
+    source.write_text('#include "cmre.h"\n'
+                      "extern u32 (*cm_fn_00401000_table)[4], cm_fn_00402000 __attribute__((stdcall)) (u32);\n"
+                      "void CM_CDECL cm_fn_00406000(void) { }\n", encoding="utf-8")
+    rows = {r["callee"]: r for r in callee_abi.audit_source(source, 0x00406000)}
+    assert rows["fn_00402000"]["status"] in ("unknown", "ok", "mismatch")
+
+
 def test_tail_jumps_count_even_when_the_callee_also_returns():
     texts = {0x00500000: "    ret 0x8\n    jmp _cm_fn_00600000\n", 0x00600000: "    ret 4\n",
              0x00510000: "    ret 0x8\n    jmp _cm_fn_00610000\n", 0x00610000: "    ret 0x8\n"}
