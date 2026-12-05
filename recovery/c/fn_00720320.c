@@ -34,7 +34,8 @@ extern u32 CM_THISCALL cm_fn_00801c70(u32 self,u32 identifier_arg,u32 string_arg
 extern void CM_THISCALL cm_fn_00801fc0(u32 self, u16 arg1, u32 arg2);
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, ...);
 extern unsigned long long CM_CDECL cm_fn_00944cf1(u32 size);
-extern void cm_fn_009463af(u32 param_1,u32 param_2,int param_3,void *param_4,void *param_5);
+/* 0x009463af returns with RET 0x14 and its callers do not clean up: stdcall. */
+extern void CM_STDCALL cm_fn_009463af(u32 param_1,u32 param_2,int param_3,void *param_4,void *param_5);
 /* NEEDS-REVIEW: ._0_1_, ._1_3_ */
 
 void cm_fn_00720320(void)

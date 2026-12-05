@@ -12,7 +12,8 @@ extern unsigned long long CM_CDECL cm_fn_00944cf1(u32);
 extern u32 CM_CDECL cm_fn_00944cff(u32, u32, u32, void *, void *);
 extern unsigned long long CM_CDECL cm_fn_00944e46(u32);
 extern void CM_CDECL cm_fn_00945934(u32);
-extern void CM_CDECL cm_fn_009463af(u32, u32, u32, u32, u32);
+/* 0x009463af returns with RET 0x14 and its callers do not clean up: stdcall. */
+extern void CM_STDCALL cm_fn_009463af(u32, u32, u32, u32, u32);
 
 u32 CM_THISCALL cm_fn_007f7bb0(u32 self, u32 path)
 {

@@ -15,7 +15,8 @@ extern s32 CM_CDECL cm_fn_00540130(u32 p, u32 q);
 extern u32 CM_CDECL cm_fn_00540a50(u32 club, u32 direction, u32 require_flag);
 extern u32 CM_CDECL cm_fn_00600a50(u32 club, u32 skip_status, u8 flag, u32 person, u32 force);
 extern u32 cm_fn_006e2000(int *param_1,char param_2,u8 *param_3,char param_4,u32 param_5,int *param_6, u32 param_7,int param_8,int param_9,u32 param_10,u32 param_11, u32 *param_12,u8 *param_13,u32 param_14,int param_15);
-extern void cm_fn_0085a470(u32 param_1,int *param_2);
+/* 0x0085a470 is thiscall (ECX = this object) with RET 8. */
+extern void CM_THISCALL cm_fn_0085a470(u32 self, u32 param_1, int *param_2);
 extern u8 CM_STDCALL cm_fn_0085a760(int *param_1, int *param_2);
 extern u32 CM_STDCALL cm_fn_0085a850(u32 person, u32 club, volatile u32 value);
 extern unsigned long long CM_CDECL cm_fn_00945333(volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
@@ -221,7 +222,7 @@ LAB_0085a31c:
            ((iVar5 = cm_fn_004cf5f0(SEL_00ae1050,*piVar6,param_1), iVar5 != 0 &&
             (((bVar2 = *(u8 *)(iVar5 + 0x4f) & 0xf0, bVar2 != 0x60 && (bVar2 != 0x70)) &&
              (cVar7 = cm_fn_0085a760((int *)(*piVar6),(int *)(param_1)), cVar7 == '\0')))))) {
-          cm_fn_0085a470(param_1,(int *)(*piVar6));
+          cm_fn_0085a470(self,param_1,(int *)(*piVar6));
         }
         uVar11 = (u32)(uVar9 >> 8);
         cVar7 = (char)uVar9 + '\x01';

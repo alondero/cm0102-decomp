@@ -33,8 +33,10 @@ extern u32 *CM_CDECL cm_fn_00945a60(u32 *, char *);
  * by this caller listing alone; do not reuse the draft's FASTCALL prototype
  * (it has no stack argument) as proof.
  */
-extern u32 CM_THISCALL cm_fn_0054cfb0(u32, u32);
-extern u32 CM_THISCALL cm_fn_0058d710(u32, u32, u32, u32, u32);
+/* 0x0054cfb0 reads only the date object in ECX and returns with a plain RET. */
+extern u32 CM_THISCALL cm_fn_0054cfb0(u32);
+/* 0x0058d710 returns with RET 0x14: five stack arguments. */
+extern u32 CM_THISCALL cm_fn_0058d710(u32, u32, u32, u32, u32, u32);
 /*
  * RNG boundary: the caller pushes exactly the bound at 008C7BB7,
  * 008C7D6D, 008C7D7C, 008C7D97, 008C7DA3.
@@ -190,12 +192,15 @@ after_names:
         *(volatile cm_alias_u16 *)&other = year;
         *(volatile cm_alias_u16 *)&person_home = year;
         esi = D(a + 0x1c);
-        a = cm_fn_0054cfb0(0x00ae2c90, other);
+        /* 008c7ce9..008c7d0e: the year, a month, year - 2 and a month are pushed
+           around the two calls as arguments 5..2 of 0x0058d710. */
+        p = other;
+        a = cm_fn_0054cfb0(0x00ae2c90);
         b = person_home - 2;
-        b = cm_fn_0054cfb0(0x00ae2c90, b);
+        c = cm_fn_0054cfb0(0x00ae2c90);
         /* EBP retains the pre-write person pointer in the original. */
         q = D(person + 0x1a);
-        c = cm_fn_0058d710(esi, q, b, a, other);
+        c = cm_fn_0058d710(esi, q, c, b, a, p);
         if ((s16)c <= 16) limit = (s16)c;
     }
     count = 0;

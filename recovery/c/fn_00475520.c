@@ -196,7 +196,8 @@ extern void cm_fn_005e8290(const char * param_1,const char * param_2,int param_3
 extern u32 CM_CDECL cm_fn_00600c90(u32 club, u32 skip_status, u8 flag);
 /* Receiver for cm_fn_0062c400: the club object at 0xb63d28, loaded into ECX before the call. */
 extern u8 CM_THISCALL cm_fn_0062c400(u32 self, u32 person);
-extern unsigned long long CM_STDCALL cm_fn_0062c590(u32 in_EAX, u32 in_EDX, u32 self, u32 person, u32 optional);
+/* 0x0062c590 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern unsigned long long CM_STDCALL __attribute__((regparm(3))) cm_fn_0062c590(u32 in_EAX, u32 in_EDX, u32 self, u32 person, u32 optional);
 extern char * cm_fn_0066f4e0(int param_1,char *param_2,...);
 /* Receiver for cm_fn_0068d020: the screen's list object, whose address is loaded into ECX before the call. */
 extern u32 CM_THISCALL cm_fn_0068d020(u32 self);

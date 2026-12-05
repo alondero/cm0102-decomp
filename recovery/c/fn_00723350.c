@@ -36,9 +36,12 @@ extern u32 CM_THISCALL cm_fn_007ff010(u32 self, int param);
 /* ECX = 0xb74450 before the call; three stack args. */
 extern void CM_THISCALL cm_fn_007ff270(u32 self, int param_1, int param_2, int param_3);
 extern void CM_THISCALL cm_fn_00800d30(u32 self, u16 field, u32 value);
-extern u32 CM_STDCALL cm_fn_00801040( u32 eax_in,u32 edx_in,u32 self,volatile u16 identifier_arg, volatile u16 value_arg);
-extern u32 CM_STDCALL cm_fn_00801960( u32 eax_in,u32 edx_in,u32 self,volatile u16 identifier_arg, volatile u16 value_arg);
-extern u32 CM_STDCALL cm_fn_00801c70( u32 eax_in,u32 edx_in,u32 self,volatile u16 identifier_arg, volatile u32 string_arg);
+/* 0x00801040 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_00801040( u32 eax_in,u32 edx_in,u32 self,volatile u16 identifier_arg, volatile u16 value_arg);
+/* 0x00801960 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_00801960( u32 eax_in,u32 edx_in,u32 self,volatile u16 identifier_arg, volatile u16 value_arg);
+/* 0x00801c70 takes EAX, EDX and ECX in registers (regparm(3), as its accepted definition). */
+extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_00801c70( u32 eax_in,u32 edx_in,u32 self,volatile u16 identifier_arg, volatile u32 string_arg);
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, u32 value);
 extern unsigned long long CM_CDECL cm_fn_00944cf1(u32 size);
 /* 0x007238b7 followed by no caller add esp, five pushes => stdcall five args. */

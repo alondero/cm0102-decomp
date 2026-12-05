@@ -1,6 +1,7 @@
 #include "cmre.h"
 extern u32 CM_THISCALL cm_fn_0077bbe0(void *,u32,u32);
-extern u32 CM_THISCALL cm_fn_00785830(void *,u32,u32);
+/* 0x00785830 returns with RET 4: one stack argument. */
+extern u32 CM_THISCALL cm_fn_00785830(void *,u32);
 extern u32 CM_THISCALL cm_fn_00786b70(u32,u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_007fe600(u32,u32,u32,u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_007ff270(u32,u32,u32,u32);
@@ -47,7 +48,8 @@ u32 CM_CDECL cm_fn_009064a0(u32 person,u32 type)
                 if (eax) {
                     p = *(volatile u32 *)person;
                     cm_fn_007ff270(0xb74450,0,p,0);
-                    v = cm_fn_00785830(scratch,1,0);
+                    /* 009065b9 pushes argument 3 of the next 0x007ff270 call before this one. */
+                    v = cm_fn_00785830(scratch,1);
                     cm_fn_007ff270(0xb74450,1,v,0);
                     p = *(volatile u32 *)(person+0x39);
                     v = *(volatile u32 *)p;

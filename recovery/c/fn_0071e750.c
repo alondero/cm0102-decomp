@@ -17,7 +17,8 @@ extern u32 CM_THISCALL cm_fn_00801c70(u32 self, u32 identifier_arg, u32 string_a
 #define cm_fn_00801c70(eax, edx, self, id, text) cm_fn_00801c70(self, id, text)
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, ...);
 extern unsigned long long CM_CDECL cm_fn_00944cf1(u32 size);
-extern void CM_CDECL cm_fn_009463af(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
+/* 0x009463af returns with RET 0x14 and its callers do not clean up: stdcall. */
+extern void CM_STDCALL cm_fn_009463af(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
 struct cmre_frame { void *prev; void *handler; u32 state; };
 
