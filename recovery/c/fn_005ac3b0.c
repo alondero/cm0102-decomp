@@ -58,6 +58,7 @@ void CM_FASTCALL cm_fn_005ac3b0(u8 *this)
     s32 se;
     s32 f244, f240, f250, f24c;
     u32 resultA, resultB, resultC, resultD;
+    u32 base_ae23b4;
 
     name_ptr = this + 0x1133;
     cm_fn_00944c9f((u32)name_ptr, (u32)0x009cc238, (u32)*(u16 *)(this + 0x1130));
@@ -89,7 +90,12 @@ void CM_FASTCALL cm_fn_005ac3b0(u8 *this)
                                    scratch + 0x54, scratch + 0x154, 0x74b);
                         FATAL();
                     }
-                    resultA = (u32)DAT_00ae23b4 + (u32)f244 * 0x245u;
+                    /* 005ac491 mov ecx, dword ptr [0xae23b4]: the original loads
+                       this global once per iteration and reuses that value for
+                       both results (005ac49f add eax, ecx and 005ac4b8
+                       add ecx, eax) without reloading it. */
+                    base_ae23b4 = (u32)DAT_00ae23b4;
+                    resultA = base_ae23b4 + (u32)f244 * 0x245u;
                     *(u32 *)(scratch + 0x20) = resultA;
                     f240 = *(s32 *)(scratch + 0x14);
                     if (f240 == -1) {
@@ -97,7 +103,7 @@ void CM_FASTCALL cm_fn_005ac3b0(u8 *this)
                                    scratch + 0x54, scratch + 0x154, 0x751);
                         FATAL();
                     }
-                    resultB = (u32)DAT_00ae23b4 + (u32)f240 * 0x245u;
+                    resultB = base_ae23b4 + (u32)f240 * 0x245u;
                     *(u32 *)(scratch + 0x24) = resultB;
                     f250 = *(s32 *)(scratch + 4);
                     if (f250 == -1) {

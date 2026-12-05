@@ -49,16 +49,30 @@ void CM_THISCALL cm_fn_00859fe0(u32 self, u32 param_1, u32 param_2)
      15=0x2e local_262, 16=0x30 local_260, 17=0x32 local_25e,
      18=0x34 local_25c, 19=0x36 local_25a. */
   u16 cfg_block[20];
-  int local_c8 [50];
-  int aiStack_194 [51];
-  int local_258 [50];
+  /* The original keeps three tables in one stack frame (base = esp after the
+     four saved-register pushes): the candidate list at base+0x48 (50 dwords,
+     0085a00d), the magnitude region at base+0x10c (51 dwords, 0085a002 zeroes
+     base+0x110..base+0x1d7) and the person list at base+0x1d8 (50 dwords,
+     0085a042). 0085a293 reads and 0085a328 writes base+0x10c+4*BL with no
+     range check, so a magnitude of 0x33 reaches the person list and the
+     regions alias; one allocation keeps that aliasing. */
+  int frame[150];
+  int *local_258 = frame;         /* base+0x48 */
+  int *aiStack_194 = frame + 49;  /* base+0x10c */
+  int *local_c8 = frame + 100;    /* base+0x1d8 */
 
   uVar9 = 0;
+  /* 0085a002: rep stosd at esp+0x110 with ecx=0x32 zeroes exactly
+     base+0x110..base+0x1d4 (frame[50]..frame[99]); base+0x10c (frame[49])
+     and base+0x1d8 (frame[100]) are not cleared by the original.  The loop
+     condition pre-increments piVar6 before each store, so the pointer starts
+     one below the first cleared slot (frame[49]) and the last store lands on
+     frame[99]. */
   piVar6 = aiStack_194;
   for (iVar5 = 0x32; piVar6 = piVar6 + 1, iVar5 != 0; iVar5 = iVar5 + -1) {
     *piVar6 = 0;
   }
-  piVar6 = local_258;
+  piVar6 = local_258;  /* 0085a00d: rep stosd at esp+0x48, 50 dwords */
   for (iVar5 = 0x32; iVar5 != 0; iVar5 = iVar5 + -1) {
     *piVar6 = 0;
     piVar6 = piVar6 + 1;
