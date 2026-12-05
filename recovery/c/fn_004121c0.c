@@ -1,7 +1,24 @@
-/* WIP: canonical case0 virtual boundary infers a fifth argument from saved
-   incoming EBX, though the original pushes four. Coverage .5038/inc0;
-   one failed invocation. Do not invent a fifth source argument. */
+/* Original-instruction authority: preferred-image VAs, CM0102 3.9.68,
+   SHA-256 0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86.
+   At 00412254 the virtual thiscall has FOUR stack arguments, not five:
+   00412225 pushes 0; 0041224e pushes L+4; 0041224f pushes L;
+   00412250 pushes 1; 00412252 supplies ECX=self.
+   The earlier push EBX at 00412224 is a delayed nonvolatile save:
+   its matching pop is 004122ca, after the virtual call and allocation,
+   construction and schedule release. It is not a fifth argument.
+   Correct the boundary descriptor, not the C ABI or compiler frame.
+    No source-level incoming-EBX transport is justified by these instructions.
+    Stack accounting: with L immediately after 004121d5, ESP is L-16
+    after 00412225. Thus 00412241 forms L+4 and 0041224a forms L.
+    The four arguments occupy L-28 through L-16; saved EBX is L-12.
+    After four-argument cleanup ESP is L-12, which 004122ca pops.
+    A five-argument boundary consumes that save and is a harness blocker,
+    not an additional source argument. */
 #include "cmre.h"
+/* VA 00412224 saves EBX; 00412225, 0041224e-00412250 push four
+   arguments, not five, for the indirect call at 00412254. The word
+   beyond them is the saved incoming EBX, not an argument.
+   Pinned SHA-256: 0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86. */
 #define D(a) CM_GLOBAL(volatile u32, (a))
 #define W(a) CM_GLOBAL(volatile u16, (a))
 extern unsigned long long CM_CDECL cm_fn_00944e46(u32);
@@ -50,7 +67,6 @@ u32 CM_THISCALL cm_fn_004121c0(u32 self)
     allocated = (u32)cm_fn_00944cf1(0xb2);
     D((u32)scratch + 8) = allocated;
     frame.state = 0;
-    child = 0;
     if (allocated != 0) {
         flag = D((u32)scratch + 4);
         year = W(self + 0x40);
@@ -58,6 +74,8 @@ u32 CM_THISCALL cm_fn_004121c0(u32 self)
         rounds = D((u32)scratch);
         child = cm_fn_00522e00(allocated, self, 2, clubs, (s16)rounds,
             competition, schedule, (u16)year, 1, 1, (u16)flag, 0x14, 0, 0, 0, 0);
+    } else {
+        child = 0; /* 004122a8: xor eax,eax */
     }
     holder = D(self + 0xc);
     frame.state = 0xffffffffu;
