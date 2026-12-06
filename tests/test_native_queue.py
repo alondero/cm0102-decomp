@@ -446,6 +446,19 @@ def test_f01_spawn_same_brief_real_lock_contention(tmp_path, monkeypatch):
     first reserve collides. Its one retry waits for the holder's actual commit.
     This is deterministic contention, not a claim of overlapping native jobs.
     """
+    _spawn_contention(tmp_path, monkeypatch, contender_delay=0)
+
+
+def test_f01_spawn_contender_that_starts_late_still_meets_the_barrier(tmp_path, monkeypatch):
+    """A loaded host can start the second spawn child well after the first.
+
+    The holder waits at the barrier for the contender, so a contender that starts
+    after the old 12 s child timeout must still rendezvous rather than break it.
+    """
+    _spawn_contention(tmp_path, monkeypatch, contender_delay=13)
+
+
+def _spawn_contention(tmp_path, monkeypatch, contender_delay):
     import multiprocessing
     import time
 
@@ -465,13 +478,16 @@ def test_f01_spawn_same_brief_real_lock_contention(tmp_path, monkeypatch):
     results = []
     try:
         for role in ('holder', 'contender'):
+            if role == 'contender':
+                time.sleep(contender_delay)
             process = ctx.Process(target=reserve_child, args=(
                 role, str(Path(module.__file__).resolve()), str(queue.root),
                 brief, barrier, contended, committed, reports))
             processes.append(process)
             process.start()
             started.append(process)
-        deadline = time.monotonic() + 45
+        # Covers the holder's two rendezvous waits (each CHILD_WAIT_SECONDS) plus start-up.
+        deadline = time.monotonic() + 90
         # Drain while children are alive: joining before reading can deadlock a
         # multiprocessing.Queue feeder on Windows when a report fills its pipe.
         results = [reports.get(timeout=max(0, deadline - time.monotonic()))
