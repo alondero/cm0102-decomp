@@ -414,6 +414,8 @@ def v2_agent(root, job):
     shell = [f'{PY} -m cmre {command} *' for command in WORKER_COMMANDS]
     shell += [f'{PY} scripts/cmre_hint_check.py *', *READ_ONLY_SHELL]
     rules += [('shell', command, 'allow') for command in shell]
+    # A job may hide named files (the model eval's accepted answer); the last matching rule wins.
+    rules += [(action, path, 'deny') for path in job.get('deny_read', ()) for action in ('read', 'grep')]
     lines = ['---', f"description: CM0102 farm {job['kind']} {fn}", 'mode: primary', 'permissions:']
     lines += [f'  - {{ action: "{a}", resource: "{r}", effect: {e} }}' for a, r, e in rules]
     lines += ['---', 'You are a CM0102 farm worker. Follow the user message exactly.', '']
@@ -432,7 +434,8 @@ def devin_config(root, job):
     exec_patterns += [f'{PY} scripts/cmre_hint_check.py',
                       *(rule[:-2] if rule.endswith(' *') else rule for rule in READ_ONLY_SHELL)]
     allow += [f'Exec({pattern})' for pattern in exec_patterns]
-    return {'permissions': {'allow': allow, 'deny': ['Exec(sudo)', 'Exec(rm)', 'Exec(del)'], 'ask': []}}
+    deny = ['Exec(sudo)', 'Exec(rm)', 'Exec(del)', *(f'Read({path})' for path in job.get('deny_read', ()))]
+    return {'permissions': {'allow': allow, 'deny': deny, 'ask': []}}
 
 
 def _hold_text(hold):

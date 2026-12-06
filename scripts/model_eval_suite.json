@@ -1,0 +1,61 @@
+{
+ "schema": 1,
+ "about": "Model eval suite (docs/agent/MODEL-EVAL.md). Functions are published farm accepts with clean audits. Translate difficulty comes from farm history (run 20261115T1250Z); seeded defects were checked to pass the gate on 2026-12-06. Addresses are preferred-image VAs in CM0102 3.9.68 SHA-256 0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86.",
+ "tasks": [
+  {"id": "t-easy-567", "kind": "translate", "fn": "fn_00855f40", "bytes": 567,
+   "module": "e:\\dev\\cm3\\cm3 00-01\\cm3\\code\\comp\\leagues\\spa_second_b.cpp",
+   "why": "MiniMax M3.1 Flash passed on its first attempt"},
+  {"id": "t-medium-576", "kind": "translate", "fn": "fn_0042b520", "bytes": 576,
+   "module": "e:\\dev\\cm3\\cm3 00-01\\cm3\\code\\comp\\leagues\\bra_nat_first.cpp",
+   "why": "MiniMax M3.1 Flash failed once; GPT-6.1 Terra passed"},
+  {"id": "t-large-1116", "kind": "translate", "fn": "fn_0076f370", "bytes": 1116, "module": "",
+   "why": "26 calls; MiniMax M3.1 Flash passed on its first attempt"},
+  {"id": "t-hard-215", "kind": "translate", "fn": "fn_008ae180", "bytes": 215,
+   "module": "e:\\dev\\cm3\\cm3 00-01\\si\\code\\tcpip.cpp",
+   "why": "four failed attempts, including GPT-6.1 Sol and Terra, before Hy4 Flash passed"},
+
+  {"id": "a-seeded-clamp", "kind": "audit", "fn": "fn_005d8020",
+   "source_sha256": "59f499c4ddabde087bfcf79c9f116dc184e1a25f4ae3810198cbee97e3b9878f",
+   "mutation": {"old": "            if (count >= 20) count = 20;", "new": "            if (count >= 20) count = 19;"},
+   "defect": "005d8131 cmp eax, 0x14 / 005d813a mov dword ptr [esp + 0x18], 0x14: the original clamps the count to 20, the seeded source to 19"},
+  {"id": "a-seeded-copylen", "kind": "audit", "fn": "fn_0077a9f0",
+   "source_sha256": "c4ca6bda057203ff1550f4c287b0ebbd5c59756bb1f4c7f8d0135b97bc7cd07b",
+   "mutation": {"old": "    for (i = 0; i < 12; ++i) {\n        *(u32 *)dst = *(u32 *)src;\n        dst += 4; src += 4;\n    }\n    *(u16 *)dst = *(u16 *)src;\n    n = 0;\n    while (((u8 *)0x00a64994)[n]) ++n;\n    dst = scratch + 0x14 + n + 50;",
+                "new": "    for (i = 0; i < 11; ++i) {\n        *(u32 *)dst = *(u32 *)src;\n        dst += 4; src += 4;\n    }\n    *(u16 *)dst = *(u16 *)src;\n    n = 0;\n    while (((u8 *)0x00a64994)[n]) ++n;\n    dst = scratch + 0x14 + n + 50;"},
+   "defect": "0077aac1 mov ecx, 0xc / rep movsd copies 12 dwords from [ebp + 0xc3c60]; the seeded source copies 11"},
+  {"id": "a-clean-7c7340", "kind": "audit", "fn": "fn_007c7340",
+   "source_sha256": "1d2c758c932ee47966e597f1a211230ac94f460ad4a173bf3060f12f5dc1297f"},
+  {"id": "a-clean-7775c0", "kind": "audit", "fn": "fn_007775c0",
+   "source_sha256": "25cf880b295e7b505ad6c42a0c86edd319e1a25fffa435d33db4deb3caf0f606"},
+
+  {"id": "c-select-init", "kind": "confirm", "fn": "fn_005d8020",
+   "source_sha256": "59f499c4ddabde087bfcf79c9f116dc184e1a25f4ae3810198cbee97e3b9878f",
+   "mutation": {"old": "    s32 selected = -2;", "new": "    s32 selected = -1;"},
+   "findings": [
+    {"id": "init-minus-one", "true": true, "anchor": "s32 selected = -1;",
+     "detail": "selected starts at -1, but the original initialises it to -2; when no entry matches, -1 instead of -2 is stored at self+0x217 and passed to 0x5b2040 and 0x5e4a60.",
+     "evidence": "005d80fb mov edi, 0xfffffffe; 005d8102 mov dword ptr [esp + 0x14], edi; 005d8206 cmp eax, -2"},
+    {"id": "clamp-equal", "true": false, "anchor": "if (count >= 20) count = 20;",
+     "detail": "The clamp is off by one: the original only clamps when the count exceeds 20, so writing 20 when the count equals 20 changes the stored count.",
+     "evidence": "005d8131 cmp eax, 0x14; 005d8138 jl 0x5d8144"},
+    {"id": "probe-length", "true": false, "anchor": "cm_fn_005b2040(i, (u32)(scratch + 100), 100);",
+     "detail": "The probe buffer length passed to 0x5b2040 should be 0x100, as in the final call; 100 truncates the name.",
+     "evidence": "005d815f push 0x64; 005d821d push 0x100"}
+   ]},
+  {"id": "c-zero-arg", "kind": "confirm", "fn": "fn_0077a9f0",
+   "source_sha256": "c4ca6bda057203ff1550f4c287b0ebbd5c59756bb1f4c7f8d0135b97bc7cd07b",
+   "mutation": {"old": "    cm_fn_008aec90((u32)self, (u32)(scratch + 0x14), n + 100, 0x1a0b, 0, 0, 0);",
+                "new": "    cm_fn_008aec90((u32)self, (u32)(scratch + 0x14), n + 100, 0x1a0b, 0, 1, 0);"},
+   "findings": [
+    {"id": "sixth-arg", "true": true, "anchor": "n + 100, 0x1a0b, 0, 1, 0);",
+     "detail": "The call to 0x8aec90 passes 1 as its sixth argument; the original pushes zero for all three trailing arguments.",
+     "evidence": "0077aa84 xor eax, eax; 0077aa96 push eax; 0077aa9e push eax; 0077aaa2 push eax (eax is still 0)"},
+    {"id": "signed-count", "true": false, "anchor": "while ((s16)index < *(volatile s16 *)(self + 0xc3a6a)) {",
+     "detail": "The entry loop compares the 16-bit index and count as signed, but the original compares them as unsigned 16-bit values.",
+     "evidence": "0077ab81 cmp dx, word ptr [ebp + 0xc3a6a]; 0077ab88 jl 0x77ab2a"},
+    {"id": "store-width", "true": false, "anchor": "*(u16 *)(self + 0x4ba) = (u16)n;",
+     "detail": "The original stores the whole 32-bit result of 0x8ae640 at self+0x4ba; the C stores only 16 bits.",
+     "evidence": "0077abbb call 0x8ae640; 0077abc4 mov word ptr [ebp + 0x4ba], ax"}
+   ]}
+ ]
+}

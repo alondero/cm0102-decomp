@@ -23,7 +23,8 @@ last ladder rung, now Hy4 Flash via Go (Terra before 2026-12-04).
 Confirmation remains a separate worker run, including when both auditors use
 the same model. Translation outside the farm uses Claude subagents in the
 session: Haiku for small or simple functions, Sonnet for harder ones, two or
-three at a time.
+three at a time. Measure a model with the [model eval](MODEL-EVAL.md) before
+giving it a ladder rung or a role default.
 
 ## Live pipeline dashboard
 
