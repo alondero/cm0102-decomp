@@ -168,6 +168,12 @@ the emulator cases of the same gate run.
   be), another thread's own INT3 during a sample, and an unrecorded lift
   identity (now in the report's inputs); all fixed. The review loop stopped
   there: what remains is listed below and belongs to P-NATIVE-LIVE.
+- The first live run after the merge (2026-12-06) crashed the game the same
+  way twice: a sample of `fn_00564080` whose original called `PeekMessageA`
+  ended in phase A, and the runner restored the return site's byte without
+  moving the thread back onto it, so `fn_00802f80` resumed one byte into
+  `pop edi`. Every phase-A ending at the return trap now resumes on the return
+  site, with a regression test.
 - Known limits, open before acceptance: layout and mapped-memory checks
   compare the endpoints of a phase, so a region committed and released, or a
   mapped byte written and restored, within one phase is not seen; the stack

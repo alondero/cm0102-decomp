@@ -767,6 +767,8 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     self.disable("a candidate changed the memory layout in phase B")
                 self.zero_new_stack_pages(p)
                 self.set_ctx(handle, p["ctxA"])
+            elif "ctxA" in p:  # ended at the return trap in A: the thread stands one byte past the restored byte
+                self.set_ctx(handle, p["ctxA"])
             if how == "external":
                 self.external[reason] = self.external.get(reason, 0) + 1
             tally(res, self.covered[fva], how, diffs, p["cov"], reason)

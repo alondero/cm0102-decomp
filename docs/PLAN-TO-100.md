@@ -246,7 +246,7 @@ for the fix lane. It works for lifts as well as C.
 | ID | Package | Group | Depends |
 | --- | --- | --- | --- |
 | P-NATIVE-AB | Native A/B tool: `cmre native build` and `run`, comparison under the gate's semantic contract (`cmre/native_ab.py`, tests in `tests/test_native_ab.py`) | E | |
-| P-NATIVE-LIVE | Hardened live runs: a hash-bound run receipt in which every accepted control matches; import record/replay, guard-page detection of COM calls, dirty-page tracking, the C-runtime-range start crash, scenario steps keyed on game state | E | P-NATIVE-AB |
+| P-NATIVE-LIVE | Hardened live runs: a hash-bound run receipt in which every accepted control matches; import record/replay, guard-page detection of COM calls, dirty-page tracking, the C-runtime-range start crash, scenario steps keyed on game state, a native `cm_x87_*` transport so ADR 0010 bridged sources build (the 2026-12-06 run saw `fn_006eecb0`'s confirmed dropped-`_CIpow` defect on real data, but its bridged fix is refused as "x87 transport") | E | P-NATIVE-AB |
 | P-NATIVE-ACCEPT | ADR 0025 reviewed and accepted; accept reads native cases | C | P-NATIVE-LIVE |
 
 Alongside them, in order of bytes per hour:
