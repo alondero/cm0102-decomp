@@ -529,6 +529,39 @@
    "done": {
     "pytest": "tests/test_cmre_lift_dataruns.py::test_referenced_data_runs_never_copy_code"
    }
+  },
+  {
+   "id": "P-NATIVE-AB",
+   "title": "Native in-situ A/B tool: candidate C compared with the original inside the running game under the gate's semantic contract (ADR 0025)",
+   "group": "E",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_native_ab.py::test_native_comparison_covers_every_gate_rule"
+   }
+  },
+  {
+   "id": "P-NATIVE-LIVE",
+   "title": "Hardened native live runs: a hash-bound run receipt in which every accepted control matches (ADR 0025)",
+   "group": "E",
+   "owner": "harness engineer",
+   "depends": [
+    "P-NATIVE-AB"
+   ],
+   "done": {
+    "pytest": "tests/test_native_ab.py::test_live_run_receipt_binds_matching_controls"
+   }
+  },
+  {
+   "id": "P-NATIVE-ACCEPT",
+   "title": "Acceptance reads native cases: coverage is the union of passing emulator and native cases, any native mismatch fails (ADR 0025 accepted)",
+   "group": "C",
+   "owner": "harness engineer",
+   "depends": [
+    "P-NATIVE-LIVE"
+   ],
+   "done": {
+    "pytest": "tests/test_native_ab.py::test_accept_counts_the_union_of_emulator_and_native_coverage"
+   }
   }
  ]
 }
