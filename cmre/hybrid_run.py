@@ -174,6 +174,9 @@ class Runner:
         ctx.ContextFlags = WOW64_CONTEXT_ALL
         return ctx if self.k.Wow64GetThreadContext(handle, ctypes.byref(ctx)) else None
 
+    def on_thread_created(self, tid: int, handle) -> None:
+        """Hook for subclasses: a thread the debuggee just created (before it first runs)."""
+
     # instrumentation --------------------------------------------------------
     def arm(self) -> None:
         unarmed = 0
@@ -317,6 +320,7 @@ class Runner:
                 self.arm()
             elif code == CREATE_THREAD_DEBUG_EVENT:
                 self.threads[event.dwThreadId] = event.u.CreateThread.hThread
+                self.on_thread_created(event.dwThreadId, event.u.CreateThread.hThread)
             elif code == EXIT_THREAD_DEBUG_EVENT:
                 self.threads.pop(event.dwThreadId, None)
             elif code == LOAD_DLL_DEBUG_EVENT:

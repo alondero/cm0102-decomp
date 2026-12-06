@@ -1,0 +1,158 @@
+# ADR 0025: Native in-situ differential cases as gate evidence
+
+Status: proposed (2026-12-06). Engineering change under
+[ADR 0011](0011-engineering-decision-rights.md); it changes what acceptance
+reads, so it needs an independent review and a harness-release decision
+([ADR 0007](0007-harness-releases.md)) before any ledger depends on it.
+Until then native results are diagnostics only.
+
+## Context
+
+On 2026-12-06 the C gap was 591 functions (953 KB of inventory body bytes,
+`cmre pipeline survey`). Almost none of it is limited by translation: the
+per-function Unicorn gate cannot reproduce the environment those functions
+run in, or cannot reach enough of them.
+
+- 315 held functions (417 KB) carry about 70 named blocker families. Most
+  describe the emulated environment, not the C: CD and drive checks,
+  file-search and ReadFile outputs, missing real virtual entries, nested
+  callee faults on synthesized state, execution budgets, live x87 state at
+  entry, incoming register values.
+- Big dispatcher and screen functions stay far below 0.6 coverage on
+  synthesized and captured inputs. Captured inputs replay with stubbed import
+  results, so they lose the paths that follow an import (ADR 0009).
+- 49 functions of 4 KB or more hold 59% of the gap.
+
+The native hybrid tooling ([ADR 0022](0022-native-hybrid-executable.md))
+already runs compiled C inside a copy of the real game under a debugger.
+Two measurements on 2026-12-06 (local evidence in
+`CM0102/Runtime/native-cov-20261206/` and `native-ab-20261206/`):
+
+1. **Reach and coverage.** One-shot INT3s on all 288,269 decoded
+   instructions of the gap functions, during a scripted run that loads the
+   reference save and presses Continue for two to four game days: 272 gap
+   functions (460 KB) executed; 143 (162 KB) reached 0.6 of their
+   instructions natively; 46 (46 KB) of those are below 0.6 in every
+   emulator record. Examples: `fn_0082a9c0` 0.02 emulated, 0.44 native;
+   `fn_005cccd0` 0.03 vs 0.70; lift-blocked `fn_006f09f0` 0.67 native.
+2. **In-situ A/B.** At a sampled entry the debugger stops the other threads,
+   snapshots every committed writable byte (about 200 MB) and the thread
+   context, runs the original to the caller's return address, restores the
+   snapshot, runs the candidate C from the same state, compares, and
+   continues the game from the original's post state. About 1 s per sample;
+   the game played on normally. `fn_006c54a0` (held by the emulator on an
+   original-stack-address artefact) matched on 17 of 17 real calls; two other
+   candidates showed genuine semantic differences (`fn_004c7ac0` draws a
+   different number of random numbers; `fn_008dc370` writes different heap
+   bytes); `fn_00564080` returns a different upper half on its error path.
+
+## Decision (proposed)
+
+A **native case** is one sampled real call of a function inside the pinned
+original game, compared by the in-situ A/B protocol below. Native cases join
+the emulator cases of the same gate run.
+
+1. **Protocol.** Original first, then candidate, from a byte-identical
+   snapshot of all committed writable memory and the full thread context
+   (integer, x87, debug and extended registers), with every other thread
+   suspended, including any created during the sample. The candidate image is
+   the pinned executable plus a `.cmre` section holding only the candidate's
+   compiled code (gate flags, no entry patch); callees are always original
+   instructions. After the comparison the game continues from the original's
+   post state, so later samples see only original behaviour. A sample whose
+   committed writable layout changes during the original's run (heap growth,
+   `VirtualAlloc`, decommit), whose original run stores to writable mapped
+   (file or shared) memory, or whose snapshot cannot be taken or restored, is
+   not a case. Mapped views are watched, never restored, since writing them
+   back would itself be an external effect; a candidate-only store to one is a
+   difference. A layout change in the candidate cannot be rolled back, so it
+   stops sampling for the run; a restore that leaves memory in neither the
+   original's state nor a recoverable one ends the run, and nothing after it
+   counts.
+2. **Comparison.** The gate's semantic contract
+   (`difftest._normalize_semantic`): declared return registers with the
+   int8/int16 masks, callee-saved registers, FPU control word, stack depth and
+   ST(0) for float returns, the ordered import-call events with stack-address
+   arguments canonicalised, the sequence of exceptions raised, including the
+   game's own INT3s (with the gate's fault detail for access violations:
+   access kind, canonical data address and access size decoded from the
+   faulting instruction), and every
+   writable byte except the dead stack below the final ESP and the callee's own
+   incoming argument slots (sized from the candidate's declared convention).
+   Dwords that point into the sampled thread's stack are canonicalised as the
+   gate's STACK_MARK. Caller frames above ESP are compared, which is stricter
+   than the emulator (it has none). A layout change, a fault, a timeout or an
+   exception the original did not raise in the candidate is a mismatch.
+3. **Imports.** Every import is trapped during a sample, and calls made from
+   game code form the event stream of rule 2. Only imports whose effects and
+   results stay inside process memory (heap, strings, code pages, process
+   facts; the tool's `REPEATABLE` list) run in a compared sample: the snapshot
+   makes them repeat exactly. A sample whose original run calls any other
+   import is not a case unless that import's results are recorded in the
+   original run and replayed to the candidate, with arguments checked. A
+   candidate that reaches a non-repeatable import is stopped before the import
+   runs and the sample is a mismatch, so its effect is never duplicated. Calls
+   into DLL code by other routes (COM vtables, pointers from `GetProcAddress`)
+   bypass the import traps; acceptance requires detecting them (for example
+   with guard pages on DLL code during a sample) and treating them the same
+   way. Until then the tool keeps `GetProcAddress` and `LoadLibraryA` out of
+   the repeatable list and its results stay diagnostics.
+4. **Coverage.** A passing native case covers the original instructions its
+   phase A executed (one-shot INT3 per decoded instruction of the function,
+   including the lift's exact-byte instructions, armed only during phase A);
+   failing and non-comparable samples cover nothing. The tier's coverage is the union over passing
+   emulator cases and passing native cases, against the same instruction set
+   and bar (0.6, or the function's ADR 0018 bar).
+5. **Mismatches.** Any native mismatch fails the tier. An emulator mismatch
+   still fails it, except where the work registry holds the function under a
+   blocker family that this ADR's review lists as an emulation artefact; the
+   cases of such a family are then excluded and count for nothing, so native
+   cases must supply the coverage they would have given.
+6. **Records.** Native cases contain game memory: they stay local like
+   captures (ADR 0009) and are bound by SHA-256 of the pinned executable, the
+   candidate build, the scenario steps and the reference save (`cmre native
+   run --bind`; a report without them is marked unbound and backs nothing). A
+   tier accepted with native cases is revalidated by re-running its scenario.
+7. **Lifts.** The same protocol applies to a lift (assembled to the same
+   `.cmre` section), so native cases can also give lift coverage. The tool
+   builds C candidates only; the lift input path is open.
+
+## Consequences
+
+- The emulator stays the primary gate: it is reproducible, cheap and reaches
+  error paths that real play never does. Native cases add what it cannot see:
+  real callers, real imports, real data and real stack residue.
+- Native cases are realistic, not adversarial. Rule 4 keeps the coverage bar,
+  and the x87 operand and mutant proofs (ADR 0010) are unchanged; a native
+  mutant run is a separate later decision.
+- Stale-stack reads compare honestly: the original's residue is real, and a
+  C translation with a different frame reads different residue, so it shows
+  as a mismatch instead of being waived.
+- Revalidation now depends on a scenario runner and the user's game copy, as
+  captures already do. Missing native inputs make a revalidation
+  unavailable, never passing.
+- Open before acceptance: import record/replay (rule 3; until then samples
+  that reach file, time or window imports are not cases), guard-page detection
+  of COM calls, dirty-page tracking (the full snapshot costs about 1 s), a
+  hash-bound live-run receipt in which every accepted control matches
+  (P-NATIVE-LIVE), and a mechanical list of emulation-artefact families for
+  rule 5.
+- Review round 1 (Devin SWE-2.1, 2026-12-06) found the import list,
+  phase-B import effects, context flags, layout changes, unreadable pages,
+  exception handling, failing-sample coverage, byte-fallback instructions,
+  timeout races and new threads; the protocol above and `cmre/native_ab.py`
+  address each, with tests for the pure rules. Round 2 (SWE-2.1 at xhigh)
+  confirmed nine of those fixed and four partly fixed, and found the
+  unsigned x87 byte read, fault details, unreadable snapshot regions, failed
+  thread suspends, stale queued breakpoints, a partial restore before phase B,
+  coverage traps left in phase B and unbound scenario inputs (now fixed:
+  the run records `--bind` inputs by SHA-256). Still open from round 2:
+  non-IAT calls into DLL code (rule 3) and the lift path (rule 7). Round 3
+  confirmed six of round 2's fixes and found the fault access size, mapped
+  memory, the game's own INT3s, return sites shared with coverage traps, an
+  unchecked rollback and unavailable coverage for unlifted candidates (now
+  fixed); COM calls and code read as data remain open.
+- Known limit: the one-byte INT3 traps change the code bytes the original
+  sees while a sample runs, so a function that reads its own instructions as
+  data would see different input. No such function is known in the pinned
+  binary; a native case of one would need traps that do not patch code.

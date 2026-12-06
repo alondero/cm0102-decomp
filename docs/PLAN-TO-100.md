@@ -178,9 +178,113 @@ otherwise; product scope and money stay with Adam (ADR 0011).
 | An accepted-evidence defect (retraction or failing revalidation) | revalidation receipt, `cmre retract-c` | coordinator; pause accepts of the same family |
 | A milestone gate's definition changes | ROADMAP.md diff | Adam (scope) |
 
+## Replan 2026-12-06: the native differential lane
+
+**Where we are.** G-C 3,381,197 of 4,264,776 bytes (79.3%) on 5 Dec, up
+about 44 KB a day since 29 Nov, so roughly 20 days at the current rate, and
+the rate falls as the easy work runs out. `cmre pipeline survey` counts 591
+functions (953 KB of inventory body bytes) without accepted C:
+
+| Band | Functions | Bytes | What it is |
+| --- | --- | --- | --- |
+| authored | 150 | 243 KB | C exists; the gate cannot accept it |
+| lifted | 328 | 440 KB | lift accepted, no accepted C |
+| unlifted | 113 | 270 KB | no accepted lift |
+
+**What blocks them.** Not translation capacity, for most of it:
+
+1. *Evidence the emulator cannot produce* (the largest share). 315 held
+   functions (417 KB) carry about 70 named blocker families, most of which
+   describe the emulated environment rather than the C: CD and drive checks,
+   file-search and ReadFile outputs, missing real virtual entries, faults in
+   nested callees on synthesized state, execution budgets, live x87 state and
+   register values at entry. Big screen and dispatcher functions also stay
+   below 0.6 coverage: 15 C candidates (78 KB) pass every case they run but
+   cover 2–13% of the original, and captured inputs lose the paths after an
+   import because replay stubs its results.
+2. *Translation capacity for hard functions.* 61 functions (101 KB) are parked
+   with no model left on the ladder.
+3. *Lift and inventory.* 15 lift-blocked functions (100 KB, P-LIFT-BODY); 70
+   unlifted functions (82 KB) that no lane owns, including `fn_006701f0`
+   (49 KB), whose `lift.discover` does not finish.
+4. *Size.* 49 functions of 4 KB or more hold 59% of the gap.
+
+**What the native hybrid showed (2026-12-06).** The hybrid tooling (ADR 0022)
+can do more than whole-game parity runs. It can test one function at a time
+inside the real game, with real callers, imports, data and stack. Local
+evidence is in `CM0102/Runtime/native-cov-20261206/` and `native-ab-20261206/`.
+
+- *Reach.* A scripted run that loads the reference save and presses Continue
+  for two to four game days executes 272 of the 591 functions (460 KB, 48%
+  of the gap); the earlier hybrid runs together reached 279 (555 KB).
+- *Coverage.* With one-shot breakpoints on all 288,269 decoded instructions of
+  the gap functions, 143 of them (162 KB) reached 0.6 coverage natively, 46
+  (46 KB) of which stay below 0.6 in every emulator record. The two sources
+  complement each other: `fn_0082a9c0` 0.02 emulated vs 0.44 native,
+  `fn_005cccd0` 0.03 vs 0.70, lift-blocked `fn_006f09f0` 0.67 native.
+- *A/B cases.* A prototype stops the game at a sampled call, snapshots all
+  writable memory (about 200 MB) and the thread context, runs the original
+  to the caller's return address, restores, runs the candidate C from the same
+  state and compares; the game then continues from the original's result.
+  About 0.1–1 s per sample. A candidate the emulator holds on a stack-address
+  artefact (`fn_006c54a0`) matched on 17 of 17 real calls. Two candidates
+  showed genuine differences the emulator had not located (`fn_004c7ac0` draws
+  a different number of random numbers; `fn_008dc370` writes different heap
+  bytes). Accepted controls showed that the comparison needs the gate's own
+  rules: the declared return contract (a void function's EAX is residue) and
+  the stack-address canonicalisation, both now in the prototype.
+
+**The lever.** Make native cases a second evidence source beside the emulator
+([ADR 0025](adr/0025-native-differential-evidence.md), proposed): coverage is
+the union of passing emulator and native cases, any native mismatch fails.
+This removes the environment families as a class rather than one harness
+release each, and it turns a native mismatch into an exact address-level diff
+for the fix lane. It works for lifts as well as C.
+
+**Packages.**
+
+| ID | Package | Group | Depends |
+| --- | --- | --- | --- |
+| P-NATIVE-AB | Native A/B tool: `cmre native build` and `run`, comparison under the gate's semantic contract (`cmre/native_ab.py`, tests in `tests/test_native_ab.py`) | E | |
+| P-NATIVE-LIVE | Hardened live runs: a hash-bound run receipt in which every accepted control matches; import record/replay, guard-page detection of COM calls, dirty-page tracking, the C-runtime-range start crash, scenario steps keyed on game state | E | P-NATIVE-AB |
+| P-NATIVE-ACCEPT | ADR 0025 reviewed and accepted; accept reads native cases | C | P-NATIVE-LIVE |
+
+Alongside them, in order of bytes per hour:
+
+1. **Scenario breadth (group B, nightly).** A season-length unattended run
+   (holiday mode needs the right menu clicks for the reference save, which
+   stops on a transfer bid that needs a reply) and screen tours that open every
+   menu. Screen grabs of the DirectDraw window can be stale, so steps must key
+   on game state (the date object, screen IDs in memory), not on pixels.
+   Adam's 30-minute sessions cover the interactive routes (transfers,
+   contracts, watched matches). Each run reports reach and native coverage per
+   gap function.
+2. **Native triage of held C (group D, now).** Even before ADR 0025, a native
+   run of every reached held candidate tells the fix lane which emulator
+   mismatches are artefacts and gives real diffs for the rest: 66 reached
+   authored candidates (86 KB) on 6 Dec.
+3. **Hard translations (group D).** Claude Sonnet workers on the 61
+   ladder-exhausted functions, largest first; mechanical C (ADR 0019) for
+   giants, now testable on real calls.
+4. **P-LIFT-BODY and unowned unlifted functions (group C).** One inventory
+   rule for the table cases (98 KB), route the 70 unowned functions, bound
+   `lift.discover` for `fn_006701f0`.
+5. **The farm (group A)** keeps working its lanes; open defects count against
+   correctness, not G-C.
+
+Expected reach: if native cases admit the 143 functions that already reach
+0.6 natively and their candidates match, that is about 160 KB; longer
+scenarios raise both reach and coverage. The functions real play never
+reaches (error paths, the editor, rare screens) stay with the emulator and
+ADR 0018 rule 2 reviews. Replan when the first season-length run reports.
+
 ## Immediate next actions
 
 Dated state lives in the generated `TRACKER.md` and the local session handoff.
+As of 2026-12-06: P-NATIVE-AB has landed (diagnostic tooling only, no ledger
+reads it). Next: P-NATIVE-LIVE with a run of the accepted controls, ADR 0025
+independent review, and scenario breadth every unattended night. The
+2026-11-29 list below still applies to the farm and lift lanes.
 As of 2026-11-29, ordered by expected bytes per hour of coordinator time:
 
 1. **Group A:** keep the farm running on the same run directory; it redoes the
