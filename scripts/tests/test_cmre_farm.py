@@ -3529,6 +3529,21 @@ def test_v2_agent_scopes_edit_to_own_files_and_shell_to_the_allowlist(root):
     assert 'recovery/hints' not in audit and 'audit/fn_0000beef.json' in audit
 
 
+def test_a_job_can_deny_reading_named_files_after_the_read_allowance(root):
+    # The model eval hides the accepted answer; OpenCode applies the last matching rule.
+    job = dict(_job(root), deny_read=['recovery/c/fn_0000beef.c'])
+    lines = farm.v2_agent(root, job).splitlines()
+    allow = lines.index('  - { action: "read", resource: "*", effect: allow }')
+    deny = lines.index('  - { action: "read", resource: "recovery/c/fn_0000beef.c", effect: deny }')
+    assert deny > allow
+    grep_allow = lines.index('  - { action: "grep", resource: "*", effect: allow }')
+    assert lines.index('  - { action: "grep", resource: "recovery/c/fn_0000beef.c", effect: deny }') > grep_allow
+    assert 'deny_read' not in farm.v2_agent(root, _job(root)) and 'recovery/c/' not in farm.v2_agent(root, _job(root))
+    devin = farm.devin_config(root, job)['permissions']
+    assert 'Read(recovery/c/fn_0000beef.c)' in devin['deny']
+    assert not any(rule.startswith('Read(') for rule in farm.devin_config(root, _job(root))['permissions']['deny'])
+
+
 def test_v2_launcher_runs_the_job_agent_and_removes_it_when_done(root, monkeypatch):
     started = {}
 

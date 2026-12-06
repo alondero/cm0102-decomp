@@ -33,6 +33,7 @@ First matching row selects the task workflow; an explicit user task outranks the
 | --- | --- |
 | Continue / make progress / decompile / use DeepSeek, MiniMax or other model credits (default) | [Recovery farm](FARM.md) |
 | Translate one named function by hand, or a farm worker's rules | [C translation](C.md) |
+| Choosing models for farm roles or subagents; trying a new model | [Model eval](MODEL-EVAL.md) |
 | Agent instructions, skills, scripts, guard, CLI, queue, harness | [Tooling](HARNESS.md) |
 | Failing baseline tests | [Tooling](HARNESS.md) |
 | One named blocked function | [Triage](TRIAGE.md) |
