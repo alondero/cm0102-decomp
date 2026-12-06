@@ -757,8 +757,9 @@ def regrade(run_dir, tasks, root=ROOT):
     return changed
 
 
-def collect(job, handle, started, ended, timed_out, root, ctx, gate=run_gate, code=None):
-    """Turn a finished worker into a cell result."""
+def collect(job, handle, started, ended, timed_out, root, ctx, gate=run_gate, code=None, stalled=False):
+    """Turn a finished worker into a cell result. timed_out: killed at the kind's time limit;
+    stalled: killed for showing no activity."""
     kind = log_kind(job['model'])
     log = Path(handle.log)
     text = log.read_text(encoding='utf-8', errors='replace') if log.is_file() else ''
@@ -770,7 +771,7 @@ def collect(job, handle, started, ended, timed_out, root, ctx, gate=run_gate, co
             export = None
     parsed = parse_log(kind, text, export)
     result = {'model': job['model'], 'fn': job['fn'], 'minutes': round((ended - started) / 60, 2),
-              'timed_out': timed_out, 'exit_code': code, 'usage': parsed['usage'],
+              'timed_out': timed_out, 'stalled': stalled, 'exit_code': code, 'usage': parsed['usage'],
               'gate_runs': parsed['gate_runs'], 'denials': parsed['denials'], 'result_line': parsed['result'],
               'model_reported': parsed['model_reported'], 'log': str(log)}
     after = fingerprint(ctx.get('guarded', {}))
@@ -788,7 +789,10 @@ def collect(job, handle, started, ended, timed_out, root, ctx, gate=run_gate, co
         result.update(status='limited', detail=limit[0])
     elif infra and not parsed['result']:
         result.update(status='infra', detail=infra)
-    elif not parsed['calls'] and not parsed['result'] and not parsed['usage']['steps']:
+    elif not timed_out and not parsed['calls'] and not parsed['result'] and not parsed['usage']['steps']:
+        # A worker killed at its time limit is graded on what it left (the farm counts a timeout
+        # as a failed job); Devin writes no export when killed, so its empty log proves nothing.
+        # A stall kill of a worker that printed nothing is a client hung at launch: retried.
         result.update(status='error', detail=f'worker produced nothing (exit {code}): {text[-300:]}')
     elif code not in (None, 0) and not parsed['result']:
         # The client exited with an error before the model finished: a harness failure, retried.
@@ -845,14 +849,18 @@ def run(run_dir, models, tasks, *, repeats=1, jobs=6, caps=None, redo=False, roo
             code = handle.poll()
             idle = handle.last_activity()
             timed_out = now - started > minutes[cell['task']['kind']] * 60
-            stalled = idle is not None and now - idle > STALL_MINUTES * 60
+            # Devin writes its log at start-up and its export at exit, so its files show no
+            # progress while it works: only the time limit applies (run eval-20261206).
+            stalled = (idle is not None and log_kind(cell['model']) != 'devin'
+                       and now - idle > STALL_MINUTES * 60)
             if code is None and not timed_out and not stalled:
                 continue
             if code is None:
                 handle.kill()
             running.remove(item)
-            grading.append((cell, executor.submit(collect, job, handle, started, now, code is None, root, ctx,
-                                                  gate, code)))
+            killed = code is None
+            grading.append((cell, executor.submit(collect, job, handle, started, now, killed and timed_out, root,
+                                                  ctx, gate, code, killed and not timed_out and stalled)))
         busy = [c for c, *_ in running] + [c for c, _ in grading]
         for cell in list(queue):
             if len(running) >= jobs:
