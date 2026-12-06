@@ -110,7 +110,8 @@ def test_only_process_local_imports_are_repeatable():
     for name in ("KERNEL32.dll!GetSystemTimeAsFileTime", "KERNEL32.dll!ReadFile", "WSOCK32.dll!send",
                  "ADVAPI32.dll!RegQueryValueExA", "DSOUND.dll!#1", "KERNEL32.dll!VirtualAlloc",
                  "USER32.dll!PeekMessageA", "KERNEL32.dll!NotAnImport",
-                 "KERNEL32.dll!GetProcAddress", "KERNEL32.dll!LoadLibraryA"):  # resolved pointers bypass traps
+                 "KERNEL32.dll!GetProcAddress", "KERNEL32.dll!LoadLibraryA",  # resolved pointers bypass traps
+                 "KERNEL32.dll!IsBadWritePtr", "KERNEL32.dll!IsBadReadPtr"):  # probes consume guard-page state
         assert not native_ab.repeatable(name), name
     # Every repeatable name is a real import of the pinned primary with a known argument count.
     assert native_ab.REPEATABLE <= set(imports.STDCALL_ARGS)
@@ -139,6 +140,15 @@ def test_exception_sequences_must_match_with_fault_details():
     assert compare(side(exceptions=[read_heap]), side(exceptions=[(0xC0000005, "read", 0x02000010, 1)]))
     on_stack = side(exceptions=[(0xC0000005, "write", 0x0019C000, 2)])
     assert compare(on_stack, side(exceptions=[(0xC0000005, "write", 0x0019D000, 2)])) == []
+    # Execute-fault targets are locations, not data: never stack-canonicalised (difftest DATA_FAULTS).
+    run_stack = side(exceptions=[(0xC0000005, "execute", 0x0019C000, None)])
+    assert compare(run_stack, side(exceptions=[(0xC0000005, "execute", 0x0019D000, None)]))
+
+
+def test_bindings_must_name_the_scenario_steps_and_the_save():
+    assert native_ab.binding_gap({}) == ["save", "steps"]
+    assert native_ab.binding_gap({"unrelated": "ab"}) == ["save", "steps"]
+    assert native_ab.binding_gap({"steps": "ab", "save": "cd"}) == []
 
 
 def test_fault_access_size_comes_from_the_faulting_instruction():
@@ -175,9 +185,14 @@ def test_native_comparison_covers_every_gate_rule():
         "mem": side(regs(Eax=0x0019C000), events=base.events, exceptions=base.exceptions,
                     pages={heap: page_with({0: 0x0019C030, 8: 1}), live: page_with({4: 9})}),
     }
+    kinds["fpu"] = side(regs(Eax=0x0019C000), fpu=native_ab.Fpu(control=0x037F, top=0, st0=bytes(10)),
+                        events=base.events, exceptions=base.exceptions, pages=base.pages)
     for kind, other in kinds.items():
         diff = compare(base, other, arg_slots=(ESP + 4, ESP + 8))
-        assert [k for k in ("reg", "events", "exceptions", "mem") if any(k in d for d in diff)] == [kind]
+        assert [k for k in ("reg", "fpu", "events", "exceptions", "mem") if any(k in d for d in diff)] == [kind]
+    unreadable = side(regs(Eax=0x0019C000), events=base.events, exceptions=base.exceptions,
+                      pages={heap: None, live: page_with({4: 9})})
+    assert compare(base, unreadable, arg_slots=(ESP + 4, ESP + 8)) == [{"mem": "0x02000000", "unreadable": "B"}]
 
 
 def test_post_state_reads_x87_bytes_unsigned_from_a_thread_context():

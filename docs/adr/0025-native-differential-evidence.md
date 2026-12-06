@@ -61,12 +61,15 @@ the emulator cases of the same gate run.
    instructions. After the comparison the game continues from the original's
    post state, so later samples see only original behaviour. A sample whose
    committed writable layout changes during the original's run (heap growth,
-   `VirtualAlloc`, decommit), whose original run stores to writable mapped
+   `VirtualAlloc`, decommit, stack growth), whose original run stores to writable mapped
    (file or shared) memory, or whose snapshot cannot be taken or restored, is
    not a case. Mapped views are watched, never restored, since writing them
    back would itself be an external effect; a candidate-only store to one is a
-   difference. A layout change in the candidate cannot be rolled back, so it
-   stops sampling for the run; a restore that leaves memory in neither the
+   difference and, being irreversible, stops sampling for the run. Mapped
+   stores are detected by net byte change, so a store that restores the old
+   value is not seen. A layout change in the candidate outside its own stack
+   cannot be rolled back, so it also stops sampling for the run (stack pages
+   the candidate commits lie below the restored ESP and stay dead stack); a restore that leaves memory in neither the
    original's state nor a recoverable one ends the run, and nothing after it
    counts.
 2. **Comparison.** The gate's semantic contract
@@ -151,7 +154,14 @@ the emulator cases of the same gate run.
   confirmed six of round 2's fixes and found the fault access size, mapped
   memory, the game's own INT3s, return sites shared with coverage traps, an
   unchecked rollback and unavailable coverage for unlifted candidates (now
-  fixed); COM calls and code read as data remain open.
+  fixed); COM calls and code read as data remain open. Round 4 found stack
+  growth in phase A, irreversible candidate stores to mapped memory, the
+  game's own INT3s between samples, coverage credited at the outer return
+  site, a match kept after a failed restore, execute-fault targets
+  canonicalised as data, short code reads near a page end, the `IsBad*Ptr`
+  probes, an unsuspendable new thread, single-steps dropped by a timeout and
+  bindings that did not name the steps and the save (now fixed; `--bind
+  steps=... --bind save=...` are required for a bound report).
 - Known limit: the one-byte INT3 traps change the code bytes the original
   sees while a sample runs, so a function that reads its own instructions as
   data would see different input. No such function is known in the pinned

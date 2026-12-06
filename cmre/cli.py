@@ -830,8 +830,8 @@ def cmd_native(a) -> int:
     for bind in a.bind or ():
         name, _, path = bind.partition('=')
         inputs[name] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    if not inputs:
-        print('native run: no --bind inputs; the report is marked unbound and cannot back a native case',
+    if gap := native_ab.binding_gap(inputs):
+        print(f'native run: --bind lacks {", ".join(gap)}; the report is marked unbound and cannot back a native case',
               file=sys.stderr)
     runner = native_ab.make_runner(exe, manifest, insns, seconds=a.seconds, status_path=a.report, limit=a.samples,
                                    watch=[(int(w.split(':')[0], 16), int(w.split(':')[1], 0)) for w in a.watch or ()],

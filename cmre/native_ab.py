@@ -45,9 +45,10 @@ REPEATABLE = frozenset("KERNEL32.dll!" + n for n in (
     "GetEnvironmentStrings", "GetEnvironmentStringsW", "GetEnvironmentVariableA", "GetLastError",
     "GetModuleFileNameA", "GetModuleHandleA", "GetOEMCP", "GetStartupInfoA", "GetStdHandle",
     "GetStringTypeA", "GetStringTypeW", "GetVersion", "GetVersionExA", "GlobalAlloc", "GlobalFree", "HeapAlloc",
-    "HeapFree", "HeapReAlloc", "HeapSize", "IsBadCodePtr", "IsBadReadPtr", "IsBadWritePtr", "LCMapStringA",
+    "HeapFree", "HeapReAlloc", "HeapSize", "LCMapStringA",
     "LCMapStringW", "MultiByteToWideChar", "RtlUnwind", "SetHandleCount", "WideCharToMultiByte",
 )) | {"WSOCK32.dll!htons"}
+# The IsBad*Ptr probes are absent: they can consume one-shot guard-page state the snapshot does not hold.
 # GetProcAddress is deliberately absent: a resolved pointer reaches DLL code without passing an IAT trap, and
 # calls through such pointers or COM vtables are not detected yet (ADR 0025 rule 3, open).
 # WOW64_CONTEXT_ALL plus debug registers (0x10) and extended registers (0x20: FXSAVE area, XMM and MXCSR).
@@ -149,8 +150,11 @@ def compare(a: Side, b: Side, *, returns: str, stack: tuple[int, int], snapshot_
         i = next((i for i, (x, y) in enumerate(zip(ea, eb)) if x != y), min(len(ea), len(eb)))
         diffs.append({"events": f"call {i}", "A": _event_text(ea[i:i + 3]), "B": _event_text(eb[i:i + 3]),
                       "counts": [len(ea), len(eb)]})
-    xa = [(code, access, None if data is None else canon(data), size) for code, access, data, size in a.exceptions]
-    xb = [(code, access, None if data is None else canon(data), size) for code, access, data, size in b.exceptions]
+    def fault(row):  # data-fault addresses canonicalise; execute targets are locations (difftest DATA_FAULTS)
+        code, access, data, size = row
+        return code, access, data if data is None or access == "execute" else canon(data), size
+
+    xa, xb = [fault(r) for r in a.exceptions], [fault(r) for r in b.exceptions]
     if xa != xb:
         i = next((i for i, (x, y) in enumerate(zip(xa, xb)) if x != y), min(len(xa), len(xb)))
         diffs.append({"exceptions": f"exception {i}", "A": [_exception_text(x) for x in xa],
@@ -198,6 +202,14 @@ def access_size(code: bytes, address: int) -> int | None:
         return None
     sizes = [op.size for op in insn.operands if op.type == x86_const.X86_OP_MEM]
     return max(sizes) if sizes else None
+
+
+REQUIRED_INPUTS = ("save", "steps")
+
+
+def binding_gap(inputs: dict) -> list[str]:
+    """Required run inputs (ADR 0025 rule 6) missing from `inputs`; a report with a gap backs no native case."""
+    return [name for name in REQUIRED_INPUTS if name not in inputs]
 
 
 def mapped_verdict(*, a_wrote: bool, b_wrote: bool) -> str | None:
@@ -497,9 +509,13 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             return va in self.entry_saved and not (p is not None and va == p["fva"])
 
         # state --------------------------------------------------------------------------------
-        def layout(self, stack):
+        def layout(self, stack=None):
+            """Committed writable regions; with `stack`, those outside the sampled thread's stack allocation."""
+            regions = writable_regions(self.k, self.process)
+            if stack is None:
+                return tuple(regions)
             lo, hi = stack
-            return tuple(r for r in writable_regions(self.k, self.process) if not lo <= r[0] < hi)
+            return tuple(r for r in regions if not lo <= r[0] < hi)
 
         def snapshot(self):
             """(process-private regions, mapped views) of committed writable memory, or None when any region
@@ -571,8 +587,9 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 return
             if self.k.Wow64SuspendThread(handle) != 0xFFFFFFFF:
                 p["others"].append(handle)
-            else:
+            else:  # it runs while state is rolled back and forth: nothing after this point is original
                 p["tainted"] = "a thread created during the sample could not be suspended"
+                self.disable(p["tainted"])
 
         def on_breakpoint(self, event, address):
             tid = event.dwThreadId
@@ -587,6 +604,8 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 if stale_trap(self.read(address, 1)):
                     ctx.Eip = address
                     self.set_ctx(handle, ctx)
+                elif self.armed_at is not None:  # past the loader breakpoints: the game's own INT3 is its own
+                    return hybrid_run.DBG_EXCEPTION_NOT_HANDLED
                 return DBG_CONTINUE
             trap = p["traps"].get(address)
             if trap is None:
@@ -602,11 +621,11 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 return DBG_CONTINUE
             kind, old = trap
             if kind == "ret":
-                if p["stage"] == "A" and tid == p["tid"] and address in self.insn_sets[p["fva"]]:
-                    p["cov"].add(address)  # a return site inside the function is also one of its instructions
                 if tid == p["tid"] and ctx.Esp > p["esp0"]:
                     ctx.Eip = address
                     return self.on_return(handle, ctx)
+                if p["stage"] == "A" and tid == p["tid"] and address in self.insn_sets[p["fva"]]:
+                    p["cov"].add(address)  # a nested frame's return site inside the function runs within A
                 self.step_over(tid, handle, ctx, address, old)  # a deeper frame returning to the same address
                 return DBG_CONTINUE
             if kind.startswith("imp:"):
@@ -653,7 +672,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     else:
                         unsuspended += 1
             stack = allocation_range(self.k, self.process, ctx.Esp)
-            layout0 = self.layout(stack)
+            layout0, full0 = self.layout(stack), self.layout()
             shot = None if unsuspended else self.snapshot()
             word = self.read(ctx.Esp, 4)
             if shot is None or word is None:  # not comparable: run this call as the original, untouched
@@ -672,7 +691,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             self.phase = {"fva": fva, "tid": tid, "handle": handle, "others": others, "snap": snap, "mapsnap": mapsnap,
                           "ctx0": self.copy_ctx(ctx), "esp0": ctx.Esp, "ret": ret, "stage": "A", "cov": set(),
                           "traps": self.sample_traps(fva, ret), "t0": t0, "deadline": time.monotonic() + PHASE_SECONDS,
-                          "stack": stack, "layout0": layout0, "eventsA": [], "eventsB": [], "excA": [], "excB": [],
+                          "stack": stack, "layout0": layout0, "full0": full0, "eventsA": [], "eventsB": [], "excA": [], "excB": [],
                           "arg_slots": (ctx.Esp + 4, ctx.Esp + 4 + arg) if arg is not None else None}
             return DBG_CONTINUE
 
@@ -686,7 +705,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     return self.finish(handle, "aborted", reason=p["tainted"])
                 if mapped_verdict(a_wrote=bool(self.changed_pages(p["mapsnap"])), b_wrote=False):
                     return self.finish(handle, "external", reason="stored to mapped (file or shared) memory")
-                if self.layout(p["stack"]) != p["layout0"]:
+                if self.layout() != p["full0"]:  # including stack growth: B must start from identical pages
                     return self.finish(handle, "aborted", reason="memory layout changed in A")
                 if self.restore(p["snap"], p["memA"]):
                     # Some pages hold entry bytes, some A's: put A's post state back and stop sampling.
@@ -722,6 +741,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                                 snapshot_page=lambda page: self.page_of(p["snap"], page))
                 if mapped_verdict(a_wrote=False, b_wrote=bool(self.changed_pages(p["mapsnap"]))):
                     diffs.append({"mapped": "candidate stored to mapped (file or shared) memory"})
+                    self.disable("a candidate stored to mapped memory, which cannot be rolled back")
             elif how == "fault":
                 diffs = [fault]
             if p["stage"] == "B":  # the candidate ran: the game continues from the original's post state
@@ -730,6 +750,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     diffs.append({"layout": "memory layout changed in B"})
                 if self.restore(p["snap"], set(p["memA"]) | set(p.get("memB") or {}), post=p["memA"]):
                     self.corrupt("restore of the original's post state failed")
+                    how, reason, diffs = "aborted", "restore of the original's post state failed", []
                 elif layout_changed:  # new regions cannot be rolled back safely: stop before they matter
                     self.disable("a candidate changed the memory layout in phase B")
                 self.set_ctx(handle, p["ctxA"])
@@ -738,9 +759,9 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             tally(res, self.covered[fva], how, diffs, p["cov"], reason)
             for va, (_, old) in list(p["traps"].items()):
                 self.write(va, old)
-            for tid, va in list(self.step_rearm.items()):
-                if va in p["traps"]:
-                    del self.step_rearm[tid]
+            # Pending single-steps stay owned: once the traps are gone should_rearm() is false for them, so a step
+            # that arrives after a timeout teardown is still consumed here instead of reaching the game.
+            p["traps"] = {}
             if fva in self.entry_saved:
                 self.write(fva, b"\xcc")
             for h in p["others"]:
@@ -773,6 +794,14 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     return status
             return super().on_exception(event)
 
+        def code_at(self, address):
+            """Up to 15 instruction bytes at `address`, shortened where the next page is unreadable."""
+            for n in (15, PAGE - (address & (PAGE - 1))):
+                data = self.read(address, min(n, 15))
+                if data:
+                    return data
+            return b""
+
         def phase_exception(self, event, code, address):
             """Record an exception of the sampled thread. None lets the game's own handler run (always in A; in B
             only for the exception A raised at the same point); otherwise the candidate's sample ends as a fault."""
@@ -782,7 +811,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             row = (code, None, None, None)
             if code == 0xC0000005 and record.NumberParameters >= 2:
                 access = {0: "read", 1: "write", 8: "execute"}.get(record.ExceptionInformation[0], "?")
-                size = None if access == "execute" else access_size(self.read(address, 16) or b"", address)
+                size = None if access == "execute" else access_size(self.code_at(address), address)
                 row = (code, access, record.ExceptionInformation[1] & 0xFFFFFFFF, size)
             if p["stage"] == "A":
                 p["excA"].append(row)
@@ -830,7 +859,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             return {"schema": SCHEMA, "address_convention": env.ADDRESS_CONVENTION, "exe_sha256": self.exe_sha256,
                     "manifest_output_sha256": manifest["output_sha256"], "pid": self.pid,
                     "outcome": self.outcome or {"kind": "running", "ms": self.elapsed_ms()},
-                    "inputs": dict(inputs or {}), "unbound": not inputs, "armed_at_ms": self.armed_at,
+                    "inputs": dict(inputs or {}), "unbound": binding_gap(inputs or {}), "armed_at_ms": self.armed_at,
                     "disabled": self.disabled, "corrupted": self.corrupted,
                     "restore_failures": self.restore_failures, "faults": self.faults,
                     "exceptions": self.first_chance, "external": self.external, "results": results,
