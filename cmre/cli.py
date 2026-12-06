@@ -803,10 +803,51 @@ def cmd_callee_abi(a) -> int:
     return 1 if any(r['status'] == 'mismatch' for r in rows) else 0
 
 
+def cmd_native(a) -> int:
+    """ADR 0025 (proposed): native in-situ A/B diagnostics. Never accepts or retracts a ledger."""
+    from . import native_ab
+    if a.action == 'build':
+        if not a.functions:
+            print('native build: name the candidate fn_XXXXXXXX IDs', file=sys.stderr)
+            return 2
+        sources = {int(fn[3:], 16): env.C_DIR / f'{fn}.c' for fn in a.functions}
+        manifest = native_ab.build(a.output, sources)
+        print(json.dumps({'candidates': len(manifest['candidates']), 'refused': manifest['refused'],
+                          'output_sha256': manifest['output_sha256']}, indent=1))
+        return 0
+    import hashlib
+    exe = a.output / 'cm0102.exe'
+    manifest = json.loads((a.output / 'native-ab-manifest.json').read_text(encoding='utf-8'))
+    if hashlib.sha256(exe.read_bytes()).hexdigest() != manifest['output_sha256']:
+        print(f'native run: {exe} does not match its native-ab-manifest.json', file=sys.stderr)
+        return 1
+    insns, inputs = {}, {}
+    for row in manifest['candidates']:
+        lifted = env.ROOT / 'recovery/lifted' / f"{row['fn']}.S"
+        if lifted.is_file():  # without a lift native coverage is unavailable (None), not empty
+            insns[row['fn']] = native_ab.lifted_instruction_starts(lifted.read_text(encoding='utf-8'))
+            inputs[f"lift:{row['fn']}"] = hashlib.sha256(lifted.read_bytes()).hexdigest()  # the denominator's identity
+    for bind in a.bind or ():
+        name, _, path = bind.partition('=')
+        inputs[name] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    if gap := native_ab.binding_gap(inputs):
+        print(f'native run: --bind lacks {", ".join(gap)}; the report is marked unbound and cannot back a native case',
+              file=sys.stderr)
+    runner = native_ab.make_runner(exe, manifest, insns, seconds=a.seconds, status_path=a.report, limit=a.samples,
+                                   watch=[(int(w.split(':')[0], 16), int(w.split(':')[1], 0)) for w in a.watch or ()],
+                                   inputs=inputs)
+    report = runner.run()
+    print(json.dumps({'outcome': report['outcome'], 'results': {
+        fn: {k: r[k] for k in ('calls', 'compared', 'match', 'mismatch', 'external', 'native_insns')}
+        for fn, r in report['results'].items() if r['calls']}}, indent=1))
+    return 0
+
+
 def cmd_hybrid(a) -> int:
     from . import hybrid
     if a.action == 'run':
-        import hashlib, shlex
+        import hashlib
+        import shlex
         from . import hybrid_run, image
         exe = a.output if a.output.suffix.lower() == '.exe' else a.output / 'cm0102.exe'
         digest = hashlib.sha256(exe.read_bytes()).hexdigest()
@@ -912,6 +953,17 @@ def main(argv=None) -> int:
     s.add_argument('--no-reach', action='store_true', help='run: no INT3 reach breakpoints on original entries')
     s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
     s.set_defaults(func=cmd_hybrid)
+    s = sub.add_parser('native', help='ADR 0025 (proposed): candidate C compared with the original inside the running game')
+    s.add_argument('action', choices=('build', 'run'))
+    s.add_argument('output', type=Path, help='build: output directory; run: game directory holding the built exe and manifest')
+    s.add_argument('functions', nargs='*', help='build: candidate fn_XXXXXXXX IDs (recovery/c sources)')
+    s.add_argument('--seconds', type=float, default=3600, help='run: end the game after this long')
+    s.add_argument('--report', type=Path, help='run: live JSON report path')
+    s.add_argument('--samples', type=int, default=40, help='run: compared samples per function')
+    s.add_argument('--bind', action='append', metavar='NAME=PATH',
+                   help='run: record this input (scenario steps, reference save) by SHA-256 in the report')
+    s.add_argument('--watch', action='append', metavar='VA:SIZE', help='run: report these game memory bytes live')
+    s.set_defaults(func=cmd_native)
     sub.add_parser("doctor", help="check environment, pins and ledgers").set_defaults(func=cmd_doctor)
     s = sub.add_parser("status", help="coverage summary")
     s.add_argument("--json", action="store_true")
