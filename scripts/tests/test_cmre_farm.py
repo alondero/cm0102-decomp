@@ -3347,6 +3347,38 @@ def test_stalled_worker_is_killed_before_the_attempt_timeout(root):
     assert 'stalled' in json.dumps(f.state['parked'])
 
 
+def test_a_quiet_devin_worker_is_not_killed_as_stalled(root):
+    # Model eval 2026-12-06: Devin writes its log at start-up and its export at exit, so a working
+    # Devin translate looked idle and was killed at 15 of its 30 minutes; rerun, it passed at 16.7.
+    now = [0.0]
+    f, cmre, launcher = scripted_farm(root, lambda job: ScriptedHandle(code=None, activity=0.0),
+                                      lambda: now[0], ladder=['devin/swe-2-1-medium'])
+    f.tick()
+    now[0] = 20 * 60
+    f.tick()
+    assert not launcher.handles[0].killed
+    now[0] = 31 * 60
+    f.tick()
+    assert launcher.handles[0].killed                    # the attempt limit still applies
+
+
+def test_model_eval_defaults(root):
+    # Model eval eval-20261206 (docs/agent/MODEL-EVAL.md): Iceman was the only auditor with no
+    # false alarm on either clean control; Devin SWE-2.1 alone solved the translate every other
+    # model failed, so it is the first escalation rung. Adam: keep Devin parallelism low.
+    assert farm.DEFAULT_LADDER[:2] == ('minimax-coding-plan/MiniMax-M3.1-Flash', 'devin/swe-2-1-medium')
+    assert farm.parse_model_caps(farm.DEFAULT_MODEL_CAPS) == {'devin': 2, 'devin/swe-2-1-medium': 1}
+    run = farm.build_parser().parse_args(['run', 'r'])
+    assert farm.parse_model_caps(run.model_cap) == {'devin': 2, 'devin/swe-2-1-medium': 1}
+
+
+def test_a_busy_devin_rung_is_skipped_not_waited_for(root):
+    f, cmre, launcher = make(root, [item('fn_00401000'), item('fn_00402000')], writes(GOOD), workers=2,
+                             ladder=['devin/swe-2-1-medium', 'm/cheap'], model_caps={'devin/swe-2-1-medium': 1})
+    f.tick()
+    assert sorted(job['model'] for job, _, _ in f.running) == ['devin/swe-2-1-medium', 'm/cheap']
+
+
 def test_probe_reports_each_model(monkeypatch, capsys):
     import subprocess as sp
 
@@ -4577,8 +4609,8 @@ def test_no_default_or_generated_agent_names_a_retired_provider(monkeypatch):
     assert not [m for m in named if m.startswith(RETIRED_PROVIDERS)], named
 
 
-def test_default_audits_run_on_devin_and_the_defect_agent_on_opencode():
-    assert farm.DEFAULT_AUDIT_MODEL == 'devin/swe-2-1-medium'
+def test_default_audits_run_on_iceman_confirms_on_devin_and_the_defect_agent_on_opencode():
+    assert farm.DEFAULT_AUDIT_MODEL == 'opencode-go/iceman-contributor-free'   # model eval 2026-12-06
     assert farm.DEFAULT_CONFIRM_MODEL == 'devin/swe-2-1-high'
     # The defect agent is an OpenCode agent file: its model must be an OpenCode provider.
     assert f'model: {farm.DEFECT_AGENT_MODEL}' in farm.defect_agent()
@@ -4589,7 +4621,7 @@ def test_commandcode_flash_matches_go_effort_tiers_not_fast():
     go = 'opencode-go/deepseek-v4.1-flash'
     commandcode = 'commandcode/deepseek/deepseek-v4.1-flash'
     assert farm.COMMANDCODE_FLASH_MODEL == commandcode
-    assert farm.DEFAULT_LADDER[1:-1] == (
+    assert farm.DEFAULT_LADDER[2:-1] == (
         go + '#low', commandcode + '#low', go, commandcode)
     assert not any('flash-fast' in model for model in farm.DEFAULT_LADDER)
 
@@ -4611,7 +4643,7 @@ def test_equivalent_flash_provider_remains_available(root, monkeypatch, provider
                              ladder=list(farm.DEFAULT_LADDER))
     f.state['limited_providers'] = {
         name: {'until': 4600, 'message': 'quota exhausted'}
-        for name in ('minimax-coding-plan', provider)}
+        for name in ('minimax-coding-plan', 'devin', provider)}
     drain(f)
     assert [job['model'] for job, _, _ in launcher.started] == [expected]
     assert cmre.accepted == ['fn_00401000']
@@ -4654,6 +4686,32 @@ def test_audit_and_confirmation_fall_back_to_the_last_rung(root, monkeypatch, co
     assert f.config.audit_model == preferred and f.config.confirm_model == preferred
     assert cmre.accepted == [] and cmre.tests == []
     assert all(row['model'] == fallback for row in f.state['attempts'][fn][prior_attempts:])
+
+
+def test_a_confirm_waits_for_its_capped_model_while_other_audits_run(root, monkeypatch):
+    # Review 2026-12-06: with devin=2 shared by translate and confirm, a capped Devin confirm fell
+    # back to the last ladder rung (Hy4 Flash), whose dispute could dismiss a real defect.
+    monkeypatch.setattr(farm.time, 'time', lambda: 1000.0)
+    strong, weak, auditor = 'devin/swe-2-1-high', 'm/weak', 'm/auditor'
+    f, cmre, launcher = scripted_farm(root, lambda job: ScriptedHandle(code=None), lambda: 0.0, workers=0,
+                                      ladder=['m/cheap', weak], audit_workers=3, audit_model=auditor,
+                                      confirm_model=strong, model_caps={'devin': 1})
+    for fn in ('fn_00401000', 'fn_00402000'):
+        (root / 'recovery/c' / f'{fn}.c').write_text(GOOD)
+        f.state['accepted'][fn] = {'bytes': 200, 'model': 'm/cheap', 'kind': 'translate', 'at': 0,
+                                   'identity': farm._identity(f._inputs(fn))}
+    seed_unconfirmed_audit(f, 'fn_00401000', [B], auditor)
+    f.audit_queue[:] = ['fn_00401000', 'fn_00402000']
+    f.running.append(({'kind': 'translate', 'fn': 'fn_00409000', 'model': 'devin/swe-2-1-medium'},
+                      ScriptedHandle(code=None), 0.0))
+    f._dispatch()
+    started = [(j['fn'], j['model'], bool(j.get('confirm'))) for j, _, _ in launcher.started]
+    assert started == [('fn_00402000', auditor, False)]      # the confirm waits; the plain audit runs
+    assert 'fn_00401000' in f.audit_queue
+    f.running = [r for r in f.running if r[0]['kind'] != 'translate']
+    f._dispatch()
+    assert ('fn_00401000', strong, True) in [(j['fn'], j['model'], bool(j.get('confirm')))
+                                             for j, _, _ in launcher.started]
 
 
 def test_a_limited_audit_waits_for_the_reset_instead_of_erroring(root, monkeypatch):

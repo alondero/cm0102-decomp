@@ -282,6 +282,17 @@ class InlineGates:
         return _Done(fn, *args)
 
 
+def _opencode_rungs(ladder):
+    """The ladder without Devin models: the lane launches only `opencode run`, and the farm's
+    default ladder carries a Devin rung (model eval 2026-12-06). Emptied rungs are dropped."""
+    rungs = []
+    for entry in ladder:
+        kept = [m.strip() for m in str(entry).split('|') if m.strip() and not m.strip().startswith('devin/')]
+        if kept:
+            rungs.append('|'.join(kept))
+    return rungs
+
+
 class Lane:
     def __init__(self, run_dir, ops, launcher, workers=4, ladder=(), clock=time.time,
                  attempt_minutes=ATTEMPT_MINUTES, stall_minutes=STALL_MINUTES, root=ROOT, only=None,
@@ -293,7 +304,7 @@ class Lane:
         self.state.setdefault('functions', {})
         self.state.setdefault('limited', {})
         self.state.setdefault('counter', 0)
-        self.workers, self.ladder = workers, list(ladder)
+        self.workers, self.ladder = workers, _opencode_rungs(ladder)
         self.attempt_seconds, self.stall_seconds = attempt_minutes * 60, stall_minutes * 60
         self.root = Path(root)
         self.only = set(only) if only else None   # restrict to these functions (smoke runs)
@@ -326,7 +337,7 @@ class Lane:
         if isinstance(control.get('input_lane_workers'), int):
             self.workers = max(0, control['input_lane_workers'])
         if isinstance(control.get('ladder'), list) and control['ladder']:
-            self.ladder = list(control['ladder'])
+            self.ladder = _opencode_rungs(control['ladder'])
 
     def _available(self, model):
         """A provider limit pauses every tier; provider:paid only paid models; provider:free only free."""

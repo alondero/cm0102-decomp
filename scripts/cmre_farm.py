@@ -45,11 +45,17 @@ from cmre.operand_evidence import bridge_call_sites, bridge_mutant_sources, brid
 COMMANDCODE_FLASH_MODEL = 'commandcode/deepseek/deepseek-v4.1-flash'
 HY4_FLASH_MODEL = 'opencode-go/hy4-flash-free'
 # Same capability/effort tiers as Go, with independent provider availability. Not Flash Fast.
-DEFAULT_LADDER = ('minimax-coding-plan/MiniMax-M3.1-Flash', 'opencode-go/deepseek-v4.1-flash#low',
-                  COMMANDCODE_FLASH_MODEL + '#low', 'opencode-go/deepseek-v4.1-flash',
-                  COMMANDCODE_FLASH_MODEL, HY4_FLASH_MODEL)
-# Free Devin SWE-2.1 audits in auto mode (scoped read rules plus one verdict file).
-DEFAULT_AUDIT_MODEL = 'devin/swe-2-1-medium'
+# Model eval eval-20261206 (docs/agent/MODEL-EVAL.md): free Devin SWE-2.1 alone passed the translate
+# every other model failed, so it is the first escalation rung; a busy rung is skipped, not awaited.
+DEFAULT_LADDER = ('minimax-coding-plan/MiniMax-M3.1-Flash', 'devin/swe-2-1-medium',
+                  'opencode-go/deepseek-v4.1-flash#low', COMMANDCODE_FLASH_MODEL + '#low',
+                  'opencode-go/deepseek-v4.1-flash', COMMANDCODE_FLASH_MODEL, HY4_FLASH_MODEL)
+# Free Iceman audits: the only model in the eval with no false alarm on either clean control
+# (4/4 audits, about 6 minutes each); SWE-2.1 took about 13 and once hit the 15-minute limit.
+DEFAULT_AUDIT_MODEL = 'opencode-go/iceman-contributor-free'
+# Devin's free tier is shared with Adam's interactive Devin sessions (Adam, 2026-12-06: keep Devin
+# parallelism low): one translate rung job, two Devin jobs in all (translate plus confirm).
+DEFAULT_MODEL_CAPS = 'devin=2,devin/swe-2-1-medium=1'
 # A defect needs a second auditor before any fix: the MiniMax M3 auditor flagged 8 of 8 functions
 # with false positives, DeepSeek #low passed real defects (cross-audits, 2026-11-13). The second
 # opinion is a separate worker run that must prove each finding from the listing.
@@ -1901,9 +1907,11 @@ class Farm:
         self.state['idle_slots'] = max(0, self.config.workers - len(translators))
         self.state['queue'] = len(self.frontier or [])
         audits = [j for j, _, _ in self.running if j['kind'] == 'audit']
+        waiting = set()   # audits whose chosen auditor is only at its cap: they wait for it
         while len(audits) < self.config.audit_workers and self.audit_queue and self.config.audit_model:
             index = next((i for i, fn in enumerate(self.audit_queue)
-                          if not self._writer_busy(fn) and all(j['fn'] != fn for j in audits)), None)
+                          if fn not in waiting and not self._writer_busy(fn)
+                          and all(j['fn'] != fn for j in audits)), None)
             if index is None:
                 break
             fn = self.audit_queue[index]
@@ -1918,7 +1926,12 @@ class Farm:
                     self._reset_audit(fn)
                     prior = self.state['audits'][fn]
             confirm = prior.get('verdict') == 'unconfirmed' and self.config.confirm_model
-            model = self._audit_model(self.config.confirm_model if confirm else self.config.audit_model)
+            preferred = self.config.confirm_model if confirm else self.config.audit_model
+            if self._available(preferred) and self._at_cap(preferred):
+                # Busy, not limited: a weaker stand-in's dispute could dismiss a real defect.
+                waiting.add(fn)
+                continue
+            model = self._audit_model(preferred)
             if model is None:
                 break   # every audit lane is paused or retired; retain the queue
             self.audit_queue.pop(index)
@@ -2485,7 +2498,9 @@ class Farm:
             code = handle.poll()
             now = self.clock()
             timed_out = code is None and now - started > self.config.attempt_minutes * 60
-            activity = getattr(handle, 'last_activity', lambda: None)()
+            # Devin writes its log at start-up and its export at exit, so its files show no progress
+            # while it works: only the attempt limit applies (model eval 2026-12-06).
+            activity = None if is_devin_model(job['model']) else getattr(handle, 'last_activity', lambda: None)()
             stalled = (code is None and not timed_out and activity is not None
                        and now - max(activity, started) > self.config.stall_minutes * 60)
             if code is None and not timed_out and not stalled:
@@ -5080,7 +5095,7 @@ def build_parser():
     r.add_argument('--only', help='comma-separated fn_XXXXXXXX: translate only these (trial runs)')
     r.add_argument('--dashboard-port', type=int, default=DASHBOARD_PORT,
                    help='serve the live dashboard on this loopback port while the farm runs; 0 disables')
-    r.add_argument('--model-cap', default='',
+    r.add_argument('--model-cap', default=DEFAULT_MODEL_CAPS,
                    help='comma-separated provider=N or model=N concurrency caps, e.g. devin=6')
     st = sub.add_parser('start', help='run the farm detached under a restart supervisor; args as for run')
     st.add_argument('run_dir')

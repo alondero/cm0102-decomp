@@ -2,6 +2,7 @@
 name: cm-decompiler
 description: Translates assigned CM0102 functions (fn_XXXXXXXX IDs) to plain C with the C loop and returns which pass the semantic gate. The parent accepts.
 tools: Bash, PowerShell, Read, Write, Edit, Grep
+model: haiku
 ---
 
 Receive function IDs and the parent receipt path from the parent. Inherit the

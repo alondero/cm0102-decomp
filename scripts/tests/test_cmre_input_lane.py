@@ -1002,6 +1002,17 @@ def test_a_mixed_rung_spreads_jobs_by_running_count_and_skips_limited_members(tm
     assert l._model(0) is None
 
 
+def test_the_lane_drops_devin_models_it_cannot_launch(tmp_path):
+    # Review 2026-12-06: the farm's default ladder gained a Devin rung, but the lane launches only
+    # `opencode run`; its attempt 1 would have spent itself on `opencode run -m devin/...`.
+    (tmp_path / 'run').mkdir()
+    l = lane.Lane(tmp_path / 'run', None, None, ladder=['p/cheap', 'devin/swe-2-1-medium', 'q/a|devin/x', 'r/s'])
+    assert l.ladder == ['p/cheap', 'q/a', 'r/s']
+    (l.run_dir / 'control.json').write_text(json.dumps({'ladder': ['devin/x', 'p/cheap']}))
+    l._control()
+    assert l.ladder == ['p/cheap']
+
+
 def test_the_lane_reads_grouped_ladders_from_control_and_dispatches_concrete_models(tmp_path):
     l, _, launcher, _ = make_lane(tmp_path, {'fn_00401000': candidate(700), 'fn_00401100': candidate(600)})
     (l.run_dir / 'control.json').write_text(json.dumps({'ladder': ['p/a|q/b', 'r/strong']}))
