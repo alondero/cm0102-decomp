@@ -340,12 +340,13 @@ class FakeHandle:
 
     def poll(self):
         self.polls += 1
-        if self.code is None and self.polls >= 2:
-            self.code = self.behaviour(self.job, self) or 0
+        if self.code is None and self.polls == 2:
+            code = self.behaviour(self.job, self)
+            self.code = None if code == 'hang' else code or 0
         return self.code
 
     def last_activity(self):
-        return self.clock()
+        return 0.0 if getattr(self, 'stale', False) else self.clock()
 
     def kill(self):
         self.code = -1
@@ -462,6 +463,34 @@ def test_a_worker_that_changes_a_guarded_file_is_flagged(root, tmp_path):
     results = _run(root, tmp_path / 'run', ['a/one'], vandal, {}, tasks=tasks)
     assert results[('a/one', 'a2')]['status'] == 'tampered'
     assert 'A worker changed a guarded file' in ev.report_text(list(results.values()))
+
+
+def test_a_worker_killed_at_its_time_limit_is_graded_not_retried(root, tmp_path):
+    # Run eval-20261206: a Devin audit had two tool calls rejected, hung for 15 minutes and, killed,
+    # wrote no export. The farm counts a timeout as a failed job; retrying it would favour the model.
+    def hang(job, handle):
+        handle.log.write_text('warning: rejected a tool call that requires confirmation.\n')
+        return 'hang'
+
+    tasks = [t for t in _tasks() if t['id'] == 'a2']
+    result = _run(root, tmp_path / 'run', ['a/one'], hang, {}, tasks=tasks)[('a/one', 'a2')]
+    assert result['status'] == 'graded' and result['outcome'] == 'no-verdict' and result['timed_out']
+
+
+@pytest.mark.parametrize('model, minutes, status', [('devin/x', 30, 'graded'), ('a/one', 15, 'error')])
+def test_devin_workers_are_not_killed_as_stalled_and_a_silent_stall_is_retried(root, tmp_path, model, minutes,
+                                                                                status):
+    # Run eval-20261206: a Devin worker writes its log at start-up and its export at exit, so a
+    # working Devin translate looked idle and was killed at 15 of its 30 minutes. A stall kill of a
+    # worker that printed nothing is a client hung at launch, not the model's failure (review 5).
+    def quiet(job, handle):
+        handle.stale = True
+        return 'hang'
+
+    tasks = [t for t in _tasks() if t['id'] == 't1']
+    result = _run(root, tmp_path / 'run', [model], quiet, {}, tasks=tasks)[(model, 't1')]
+    assert minutes <= result['minutes'] < minutes + 1 and result['status'] == status
+    assert result['timed_out'] == (model == 'devin/x') and result['stalled'] == (model == 'a/one')
 
 
 def test_a_worker_that_crashes_partway_is_a_harness_error(root, tmp_path):

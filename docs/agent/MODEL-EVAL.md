@@ -42,8 +42,15 @@ Searches that only list unchanged lines of the file are recorded under
 segments; a shell glob can still reach the file unnamed, which the content
 rules above catch only when the worker prints it. Not grades, and retried by
 a later `run`: `limited` and `infra` (usage limits, logins) and `error` (the
-worker produced nothing, or its client exited non-zero without a result line;
-the exit code is kept). `tampered` means the function's accepted source, hints,
+worker exited by itself having produced nothing, or its client exited non-zero
+without a result line; the exit code is kept).
+
+A worker killed at its time limit is graded on what it left, as the farm
+counts a timeout as a failed job. A worker killed for showing no activity is
+graded the same way if it produced anything, and retried as `error` if not
+(a client hung at launch).
+
+`tampered` means the function's accepted source, hints,
 ledger record or the suite changed while the cell ran: farm shell allowances
 are not airtight, so check the files before trusting anything from that run.
 
@@ -70,7 +77,8 @@ kept, `--redo` repeats them, `--repeats N` adds samples. Default concurrency is
 `--jobs 6` with per-provider and per-model caps (`--cap devin=1,...`); a job
 counts toward both. MiniMax-M4 runs at most one job, inside the MiniMax plan's
 two slots, because it drains the shared plan window. Time limits:
-translate 30 minutes, audit and confirm 15, stall 15.
+translate 30 minutes, audit and confirm 15, stall 15. Devin workers get no
+stall limit: their log and export do not change while they work.
 
 `claude/<model>` runs through the Claude Code CLI on Adam's Claude plan with no
 setting sources (project and local settings allow broad `py` commands), only
