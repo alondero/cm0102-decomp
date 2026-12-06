@@ -15,15 +15,17 @@ and an LLM coordinator cut throughput from 100–230 KB/day (19–28 Oct) to
 OpenAI (`openai/*`, including GPT-6.1 Terra and GPT-6.2 Sol) and xAI
 (`xai/*`, Grok) models are retired permanently: Adam has neither account
 (2026-12-04). Never put them on a ladder, an audit or confirm setting, or a
-probe. The default auditor is Devin SWE-2.1 medium and the confirmation worker
-Devin SWE-2.1 high (no charge on Adam's Devin plan; auto permission mode); the
+probe. The default auditor is the free Iceman model via OpenCode Go and the
+confirmation worker Devin SWE-2.1 high (no charge on Adam's Devin plan; auto
+permission mode), chosen by the [model eval](MODEL-EVAL.md) of 2026-12-06; the
 `cm-defect` agent and the defect lane run on the MiniMax plan, because they are
 OpenCode agents (the lane refuses a `devin/` model). An automatic fix uses the
 last ladder rung, now Hy4 Flash via Go (Terra before 2026-12-04).
 Confirmation remains a separate worker run, including when both auditors use
 the same model. Translation outside the farm uses Claude subagents in the
-session: Haiku for small or simple functions, Sonnet for harder ones, two or
-three at a time. Measure a model with the [model eval](MODEL-EVAL.md) before
+session: Haiku by default (3 of 4 eval translates, about 5 minutes each; the
+`cm-decompiler` agent defaults to it), Sonnet for harder ones, two or three at a
+time. Measure a model with the [model eval](MODEL-EVAL.md) before
 giving it a ladder rung or a role default.
 
 ## Live pipeline dashboard
@@ -425,26 +427,36 @@ Coordinator procedure:
    Options: `--include-held` also takes held functions (each prompt carries
    the hold reason; the audit checks it). `--min-bytes/--max-bytes` bound the
    queue. `--ladder` is the model escalation order
-   (default MiniMax M3.1 Flash → DeepSeek v4.1 Flash `#low` via Go → `#low` via
-   Command Code → default effort via Go → default effort via Command Code →
-   Hy4 Flash via Go;
-   MiniMax M3 passed 3 of 13 on 2026-11-13 and is off the ladder).
+   (default MiniMax M3.1 Flash → Devin SWE-2.1 medium → DeepSeek v4.1 Flash
+   `#low` via Go → `#low` via Command Code → default effort via Go → default
+   effort via Command Code → Hy4 Flash via Go;
+   MiniMax M3 passed 3 of 13 on 2026-11-13 and is off the ladder). In the model
+   eval of 2026-12-06 SWE-2.1 alone passed the translate every other model
+   failed; a rung at its cap is skipped, not awaited. The input lane launches only
+   OpenCode, so it drops Devin rungs from the ladder it inherits. Rung numbers
+   shifted by one on 2026-12-06: `retry --rung 1` now means SWE-2.1, not DeepSeek `#low`.
    A rung may mix providers with `|`, e.g. `--ladder a/x|b/y,c/strong`: each job
    takes the available member with the fewest running jobs (ties by order), a
    limited or retired member's share goes to the others, and the rung counts as
    paused by a usage limit only when every live member is limited. The input lane
    gets the same groups. Job records keep the concrete model. DeepSeek runs
-   use v4.1 Flash. `--audit-model` defaults to `devin/swe-2-1-medium`; when the
-   preferred auditor is limited or retired, the last available ladder rung audits.
+   use v4.1 Flash. `--audit-model` defaults to `opencode-go/iceman-contributor-free`
+   (free; the only model in the eval with no false alarm on either clean control);
+   when the preferred auditor is limited or retired, the last available ladder rung audits;
+   when it is only at its concurrency cap, that audit or confirm waits for it while
+   other queued audits run, so a weaker stand-in never disputes a confirmed defect.
    `--stall-minutes` (default 15) kills a worker whose transcript stops growing.
    OpenCode 2.x writes nothing while a step thinks, so a shorter limit kills real
-   work. DeepSeek models take an effort variant (`opencode-go/deepseek-v4.1-flash#low`).
+   work. Devin workers get no stall limit: their log and export change only at
+   start-up and exit, so only `--attempt-minutes` applies. DeepSeek models take an effort variant (`opencode-go/deepseek-v4.1-flash#low`).
    Command Code uses exactly `commandcode/deepseek/deepseek-v4.1-flash`
    (not `deepseek-v4.1-flash-fast`), at the same capability/effort tiers as Go.
    Its provider quota/availability is independent of Go. Workers use the same
    permissions, gate tests and serial acceptance; no separate installed agent is needed.
-    `devin/<model>` routes through the headless Devin CLI. Use `--model-cap
-    devin/<model>=5` (or `--model-cap devin=5`) to bound its concurrency. The
+    `devin/<model>` routes through the headless Devin CLI. `--model-cap` defaults
+    to `devin=2,devin/swe-2-1-medium=1`: Devin's free tier is shared with Adam's
+    interactive Devin sessions, so keep its parallelism low (Adam, 2026-12-06).
+    A job counts toward every cap key it matches. The
     non-interactive launcher uses `--permission-mode auto` with scoped per-job
     allow/deny rules. Devin `Exec(...)` rules are command prefixes, not globs;
     unmatched writes and non-read-only commands still require confirmation and
