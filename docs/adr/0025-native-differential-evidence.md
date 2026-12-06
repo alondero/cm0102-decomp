@@ -161,7 +161,20 @@ the emulator cases of the same gate run.
   canonicalised as data, short code reads near a page end, the `IsBad*Ptr`
   probes, an unsuspendable new thread, single-steps dropped by a timeout and
   bindings that did not name the steps and the save (now fixed; `--bind
-  steps=... --bind save=...` are required for a bound report).
+  steps=... --bind save=...` are required for a bound report). Round 5
+  confirmed nine of those fixed and found implicit stack-access fault sizes,
+  coverage credited to a faulting instruction, stack pages committed by the
+  candidate keeping its residue (now zero-filled, as a fresh commit would
+  be), another thread's own INT3 during a sample, and an unrecorded lift
+  identity (now in the report's inputs); all fixed. The review loop stopped
+  there: what remains is listed below and belongs to P-NATIVE-LIVE.
+- Known limits, open before acceptance: layout and mapped-memory checks
+  compare the endpoints of a phase, so a region committed and released, or a
+  mapped byte written and restored, within one phase is not seen; the stack
+  guard page position after a candidate's deeper frame is not restored; the
+  game's own INT3s before entries are armed are not delivered; the runner's
+  debugger choreography is covered by the live-run receipt, not by unit
+  tests.
 - Known limit: the one-byte INT3 traps change the code bytes the original
   sees while a sample runs, so a function that reads its own instructions as
   data would see different input. No such function is known in the pinned

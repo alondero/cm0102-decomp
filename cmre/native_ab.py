@@ -8,7 +8,8 @@ committed writable memory, runs the ORIGINAL instructions to the caller's return
 post state, restores the snapshot, runs the compiled candidate from the same state (phase B) and compares the two
 post states under the gate's semantic contract (`difftest._normalize_semantic`). The game then continues from A's
 post state, so later samples only ever see original behaviour. The candidate image is the pinned executable plus a
-`.cmre` section holding only the candidates' compiled code, with no entry patch: callees are always original code.
+`.cmre` section holding only the candidates' compiled code, with no entry patch: callees are original code, except
+the candidate's own recursion, which stays inside the compiled candidate as it does under the emulator gate.
 
 Every import is trapped during a sample. Calls made from game code form an ordered event stream, compared like
 the gate's import events. Only imports whose effects and results stay inside process memory (REPEATABLE) may run
@@ -201,7 +202,16 @@ def access_size(code: bytes, address: int) -> int | None:
     if insn is None:
         return None
     sizes = [op.size for op in insn.operands if op.type == x86_const.X86_OP_MEM]
-    return max(sizes) if sizes else None
+    if sizes:
+        return max(sizes)
+    # Implicit stack accesses: push/pop move their operand's width (pushfw/popfw 2), calls and returns 4.
+    if insn.mnemonic.startswith(("push", "pop")):
+        if insn.operands:
+            return insn.operands[0].size
+        return 2 if insn.mnemonic.endswith("w") else 4
+    if insn.mnemonic.startswith(("call", "ret", "leave", "enter")):
+        return 4
+    return None
 
 
 REQUIRED_INPUTS = ("save", "steps")
@@ -618,6 +628,8 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
                     status = self.phase_exception(event, code, address)
                     return hybrid_run.DBG_EXCEPTION_NOT_HANDLED if status is None else status
+                else:  # another thread's own INT3, queued before it was suspended: it belongs to the game
+                    return hybrid_run.DBG_EXCEPTION_NOT_HANDLED
                 return DBG_CONTINUE
             kind, old = trap
             if kind == "ret":
@@ -753,6 +765,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     how, reason, diffs = "aborted", "restore of the original's post state failed", []
                 elif layout_changed:  # new regions cannot be rolled back safely: stop before they matter
                     self.disable("a candidate changed the memory layout in phase B")
+                self.zero_new_stack_pages(p)
                 self.set_ctx(handle, p["ctxA"])
             if how == "external":
                 self.external[reason] = self.external.get(reason, 0) + 1
@@ -794,6 +807,20 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     return status
             return super().on_exception(event)
 
+        def zero_new_stack_pages(self, p):
+            """Stack pages the candidate committed hold its residue; the original would later find them freshly
+            committed, i.e. zero-filled, so zero them (the stack guard page position is not restored)."""
+            lo, hi = p["stack"]
+
+            def pages(regions):
+                return {base + o for base, size, _ in regions if lo <= base < hi for o in range(0, size, PAGE)}
+
+            before = pages(p["full0"])
+            for page in sorted(pages(writable_regions(self.k, self.process)) - before):
+                if not self.write(page, bytes(PAGE)):
+                    self.corrupt("a stack page committed by the candidate could not be cleared")
+                    return
+
         def code_at(self, address):
             """Up to 15 instruction bytes at `address`, shortened where the next page is unreadable."""
             for n in (15, PAGE - (address & (PAGE - 1))):
@@ -815,6 +842,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 row = (code, access, record.ExceptionInformation[1] & 0xFFFFFFFF, size)
             if p["stage"] == "A":
                 p["excA"].append(row)
+                p["cov"].discard(address)  # a faulting instruction did not complete (the gate's coverage rule)
                 return None
             p["excB"].append(row)
             if first and len(p["excB"]) <= len(p["excA"]) and p["excA"][len(p["excB"]) - 1][0] == code:

@@ -821,12 +821,12 @@ def cmd_native(a) -> int:
     if hashlib.sha256(exe.read_bytes()).hexdigest() != manifest['output_sha256']:
         print(f'native run: {exe} does not match its native-ab-manifest.json', file=sys.stderr)
         return 1
-    insns = {}
+    insns, inputs = {}, {}
     for row in manifest['candidates']:
         lifted = env.ROOT / 'recovery/lifted' / f"{row['fn']}.S"
-        if lifted.is_file():  # without a validated lift native coverage is unavailable (None), not empty
+        if lifted.is_file():  # without a lift native coverage is unavailable (None), not empty
             insns[row['fn']] = native_ab.lifted_instruction_starts(lifted.read_text(encoding='utf-8'))
-    inputs = {}
+            inputs[f"lift:{row['fn']}"] = hashlib.sha256(lifted.read_bytes()).hexdigest()  # the denominator's identity
     for bind in a.bind or ():
         name, _, path = bind.partition('=')
         inputs[name] = hashlib.sha256(Path(path).read_bytes()).hexdigest()

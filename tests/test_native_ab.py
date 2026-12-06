@@ -158,6 +158,15 @@ def test_fault_access_size_comes_from_the_faulting_instruction():
     assert native_ab.access_size(bytes.fromhex("dd00"), 0x00401000) == 8        # fld qword [eax]
     assert native_ab.access_size(bytes.fromhex("90"), 0x00401000) is None       # nop: no memory operand
     assert native_ab.access_size(b"", 0x00401000) is None
+    # Implicit stack and string accesses.
+    assert native_ab.access_size(bytes.fromhex("50"), 0x00401000) == 4          # push eax
+    assert native_ab.access_size(bytes.fromhex("6650"), 0x00401000) == 2        # push ax
+    assert native_ab.access_size(bytes.fromhex("58"), 0x00401000) == 4          # pop eax
+    assert native_ab.access_size(bytes.fromhex("e800000000"), 0x00401000) == 4  # call rel32
+    assert native_ab.access_size(bytes.fromhex("c3"), 0x00401000) == 4          # ret
+    assert native_ab.access_size(bytes.fromhex("aa"), 0x00401000) == 1          # stosb
+    assert native_ab.access_size(bytes.fromhex("66a5"), 0x00401000) == 2        # movsw
+    assert native_ab.access_size(bytes.fromhex("a5"), 0x00401000) == 4          # movsd
 
 
 def test_mapped_writes_are_external_and_never_restored():
