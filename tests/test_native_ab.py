@@ -265,3 +265,40 @@ def test_a_breakpoint_at_a_restored_byte_was_ours():
     assert native_ab.stale_trap(b"\x55")
     assert not native_ab.stale_trap(b"\xcc")
     assert not native_ab.stale_trap(None)
+
+
+RET = 0x00803192  # fn_00802f80's return site after its call of fn_00564080: `pop edi` (1 byte)
+
+
+def _runner_at_return(monkeypatch, stage_a_end):
+    """A runner whose phase-A sample of fn_00564080 just hit its return trap (no game process or game files)."""
+    from pathlib import Path
+
+    from cmre import hybrid_run
+    monkeypatch.setattr(hybrid_run, "attribution_for", lambda manifest: None)
+    manifest = {"section_va": "0x00b00000", "section_bytes": 0x100, "output_sha256": "0" * 64,
+                "candidates": [{"fn": "fn_00564080", "compiled_va": "0x00b00000", "returns": "int",
+                                "stack_arg_bytes": 0}]}
+    runner = native_ab.make_runner(Path("cm0102.exe"), manifest, {}, seconds=1, status_path=None)
+    memory, contexts = {RET: b"\xcc"}, []
+    runner.write = lambda va, data: memory.__setitem__(va, data) or True
+    runner.read = lambda va, n: memory.get(va)
+    runner.changed_pages = lambda snap: {}
+    runner.layout = lambda stack=None: ()
+    runner.set_ctx = lambda handle, ctx: contexts.append(ctx.Eip)
+    ctx = hybrid_run._Wow64Context()
+    ctx.Eip, ctx.Esp = RET, 0x0019F004  # on_breakpoint has already moved Eip back onto the trap
+    runner.phase = {"fva": 0x00564080, "tid": 1, "handle": 7, "others": [], "snap": {}, "mapsnap": {},
+                    "ctx0": runner.copy_ctx(ctx), "esp0": 0x0019F000, "ret": RET, "stage": "A", "cov": set(),
+                    "traps": {RET: ("ret", b"\x5f")}, "t0": 0.0, "stack": (0, 1), "layout0": (), "full0": (),
+                    "eventsA": [], "eventsB": [], "excA": [], "excB": [], "arg_slots": None, **stage_a_end}
+    return runner, ctx, memory, contexts
+
+
+def test_a_sample_that_ends_in_phase_a_resumes_the_game_on_the_return_site(monkeypatch):
+    """Run 2026-12-06 (native1/native2): an external sample left Eip one byte past the restored `pop edi`."""
+    for stage_a_end in ({"external": "USER32.dll!PeekMessageA"}, {"tainted": "a new thread ran"}):
+        runner, ctx, memory, contexts = _runner_at_return(monkeypatch, stage_a_end)
+        runner.on_return(7, ctx)
+        assert memory[RET] == b"\x5f" and runner.phase is None
+        assert contexts and contexts[-1] == RET, stage_a_end
