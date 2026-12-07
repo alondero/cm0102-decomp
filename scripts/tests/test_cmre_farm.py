@@ -3457,11 +3457,17 @@ def test_parse_model_minutes_and_live_set_control(root):
 
 
 def test_subq_savant_defaults_allow_its_slow_first_request():
-    assert farm.parse_model_minutes(farm.DEFAULT_MODEL_STALL_MINUTES) == {'subq': 30.0}
-    assert farm.parse_model_minutes(farm.DEFAULT_MODEL_ATTEMPT_MINUTES) == {'subq': 45.0}
+    cc = 'commandcode/subquadratic/subq-savant-1.4'
+    assert farm.COMMANDCODE_SAVANT_MODEL == cc
+    stall, attempt = {'subq': 30.0, cc: 30.0}, {'subq': 45.0, cc: 45.0}
+    assert farm.parse_model_minutes(farm.DEFAULT_MODEL_STALL_MINUTES) == stall
+    assert farm.parse_model_minutes(farm.DEFAULT_MODEL_ATTEMPT_MINUTES) == attempt
     run = farm.build_parser().parse_args(['run', 'r'])
-    assert farm.parse_model_minutes(run.model_stall_minutes) == {'subq': 30.0}
-    assert farm.parse_model_minutes(run.model_attempt_minutes) == {'subq': 45.0}
+    assert farm.parse_model_minutes(run.model_stall_minutes) == stall
+    assert farm.parse_model_minutes(run.model_attempt_minutes) == attempt
+    # The Command Code route resolves to its own minimum, not the farm-wide stall kill.
+    assert farm.model_minutes(cc, stall, 15.0) == 30.0
+    assert farm.model_minutes(cc + '#low', attempt, 15.0) == 45.0
 
 
 def test_model_eval_defaults(root):
@@ -5189,6 +5195,25 @@ def test_retry_at_a_named_rung_skips_the_rungs_that_already_failed(root):
     again = launcher.started[2][0]
     assert again['model'] == 'm/strong' and again['rung'] == 1
     assert 'case 7 eax' in again['prior']['detail']
+
+
+def test_retry_at_a_rung_at_its_cap_waits_instead_of_parking(root):
+    # 7 Dec: 101 functions retried at the SubQ/SWE-2.1 rung (caps 3 + 1); the first four
+    # dispatched and the other 73 re-parked "no available model" without a model call.
+    wrong = writes(lambda job: f"u32 cm_fn_{job['fn'][3:]}(u32 a) {{ return a * {job['n']} + 7; }}\n")
+    fns = ['fn_00401000', 'fn_00402000']
+    f, cmre, launcher = make(root, [item(fn) for fn in fns], wrong, workers=2, continuous=True,
+                             rescan_seconds=0)
+    drain(f)
+    assert all(fn in f.state['parked'] for fn in fns)
+    f.config.model_caps = {'m/strong': 1}
+    assert farm.main(['retry', str(f.run_dir), *fns, '--reason', 'strong rung only', '--rung', '1']) == 0
+    started = len(launcher.started)
+    launcher.behaviour = writes(passing)
+    drain(f)
+    retried = launcher.started[started:]
+    assert [job['model'] for job, *_ in retried] == ['m/strong', 'm/strong']
+    assert sorted(cmre.accepted) == fns and not f.state['parked']
 
 
 def test_retry_rung_beyond_the_ladder_is_refused(root, capsys):
