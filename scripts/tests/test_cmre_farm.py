@@ -1071,6 +1071,7 @@ def test_production_private_hint_lane_requires_parent_without_touching_canonical
     assert not any('recovery/hints' in name.replace('\\', '/') for name in allowed)
     assert job['hint_source'].replace('\\', '/') in [name.replace('\\', '/') for name in allowed]
     assert 'Canonical recovery/hints is read-only' in f.launcher.started[0][1]
+    assert 'c_hints.fixtures REPLACES the top-level' in f.launcher.started[0][1]
     f._reap()
     f._collect()
     f._accept()
@@ -1080,6 +1081,36 @@ def test_production_private_hint_lane_requires_parent_without_touching_canonical
     assert retained['dispatch_identity'] == farm._identity(before)
     assert json.loads(bytes.fromhex(retained['proposal'])) == proposal
     assert any(e['event'] == 'hint-evidence-needed' for e in events(f.run_dir))
+
+
+def test_a_reformatted_but_identical_hint_copy_is_not_a_proposal(root):
+    # 2026-12-07: 13 retained "proposals" only re-indented the dispatch hints; each parked
+    # its translation as hint-evidence-needed and the candidate was never gated.
+    hint = root / 'recovery/hints/fn_00401000.json'
+    hint.write_bytes(b'{"arg_count": 2, "c_hints": {"fixtures": []}}\n')
+    before = hint.read_bytes()
+    def worker(job, r):
+        Path(job['source']).write_text(GOOD)
+        Path(job['hint_source']).write_text(json.dumps(json.loads(before), indent=2))
+    f, cmre, _ = make(root, [], worker, workers=0)
+    job = f._new_job('translate', 'fn_00401000', 'm/worker', bytes=200)
+    f._launch(job)
+    f._reap()
+    f._collect()
+    f._accept()
+    assert hint.read_bytes() == before
+    assert 'fn_00401000' not in f.state.get('hint_proposals', {})
+    assert not any(e['event'] == 'hint-evidence-needed' for e in events(f.run_dir))
+    assert cmre.accepted == ['fn_00401000']
+
+
+@pytest.mark.parametrize('copy', [b'{"arg_count": 2.0}', b'{"arg_count": 2, "arg_count": 3}',
+                                  b'{"arg_count": true}'])
+def test_same_json_is_type_sensitive_and_reads_duplicate_keys_as_json_does(copy):
+    assert farm._same_json(b'{"arg_count":2}', b'{ "arg_count" : 2 }\n')
+    assert not farm._same_json(b'{"arg_count":2}', copy)
+    assert not farm._same_json(b'{"arg_count":2}', None)
+    assert not farm._same_json(b'{"arg_count":2}', b'{not json')
 
 
 def test_supervised_legacy_reaudit_preserves_open_backlog_in_memory_and_on_disk(root):

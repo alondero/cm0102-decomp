@@ -590,6 +590,10 @@ def _hint_steps(root, job):
     proposal = job.get('hint_source', str(Path(job['source']).with_suffix('.hints.json')))
     return [f'Private c_hints proposals go ONLY in {_rel(root, proposal)} (initialized from dispatch hints).',
             'Canonical recovery/hints is read-only. Tests use current canonical hints, not your proposal.',
+            'A proposal may only APPEND: keep every existing fixture, capture and provenance entry unchanged '
+            'and in order, and add new fixtures after them. c_hints.fixtures REPLACES the top-level '
+            'fixtures for C, so when you create it, copy the existing fixtures into it first. '
+            'Do not change arg_count, arena_size, globals or notes; do not reformat the file.',
             'If your proposal changes, finish FARM-RESULT: evidence-needed <why>; the controller retains it '
             'for parent validation/application at an authorized stopped boundary. A proposal is not gate evidence.']
 
@@ -781,6 +785,20 @@ def confirm_prompt(root, job):
 def _read(path):
     path = Path(path)
     return path.read_bytes() if path.exists() else None
+
+
+def _same_json(left, right):
+    """True when both byte strings parse to the same JSON value (type-sensitive: 1 is not true).
+
+    A worker that re-indents its private hint copy has proposed nothing; the gate still runs on
+    the canonical bytes, which it never touched."""
+    if left is None or right is None:
+        return False
+    try:
+        return (json.dumps(json.loads(left), sort_keys=True)
+                == json.dumps(json.loads(right), sort_keys=True))
+    except (ValueError, UnicodeError, RecursionError):
+        return False
 
 
 def _replace(tmp, target, attempts=50, delay=0.1):
@@ -1379,8 +1397,10 @@ class Farm:
         now, tick = time.time(), self.clock()
 
         def row(job, stage, since=None):
+            # A recheck keeps its candidate's author as `model` but makes no model call.
+            recheck = {'recheck': True} if job.get('_recheck') else {}
             return {key: job[key] for key in ('n', 'fn', 'kind', 'model', 'confirm', 'module', 'bytes')
-                    if key in job} | {'stage': stage, 'since': since}
+                    if key in job} | recheck | {'stage': stage, 'since': since}
 
         jobs = [row(job, 'model', now - (tick - started)) for job, _, started in self.running]
         jobs += [row(job, 'gate complete' if future.done() else 'gating' if future.running() else 'gate queue')
@@ -2305,7 +2325,7 @@ class Farm:
             job['_late'] = late
         if job.get('_hint_dispatched'):
             proposal = _read(job['hint_source'])
-            if proposal != job['_snap']['hint']:
+            if proposal != job['_snap']['hint'] and not _same_json(proposal, job['_snap']['hint']):
                 try:
                     _validate_worker_hints(job['_snap']['hint'], proposal)
                 except (ValueError, TypeError, UnicodeError) as exc:
@@ -2620,7 +2640,9 @@ class Farm:
         left = self.config.attempt_for(job['model']) * 60 - (self.clock() - started)
         if left < CONTINUE_MIN_SECONDS or self.stopping():
             return False
-        if job.get('_hint_dispatched') and _read(job['hint_source']) != job['_snap']['hint']:
+        proposal = _read(job['hint_source']) if job.get('_hint_dispatched') else None
+        if (job.get('_hint_dispatched') and proposal != job['_snap']['hint']
+                and not _same_json(proposal, job['_snap']['hint'])):
             return False   # a private input proposal is the worker's result
         resume = getattr(self.launcher, 'resume', None)
         if resume is None:
