@@ -7944,6 +7944,15 @@ def test_a_fix_job_on_an_accepted_function_never_auto_applies(root):
     assert 'hint-evidence-needed' in [e['event'] for e in events(f.run_dir)]
 
 
+def test_a_proposal_row_from_before_automatic_application_stays_with_the_parent(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root)
+    row = {'receipt': 'x.json', 'dispatch_identity': {'hint': None}, 'n': 1}
+    f._offer_hint_proposal('fn_00401000', row)
+    assert applier.calls == []
+    refused = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    assert refused and refused[0]['reason'] == 'accepted-function'
+
+
 def test_a_busy_row_whose_function_is_accepted_falls_back_to_the_parent(root):
     f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root, script=['BusyError'])
     now = [0.0]

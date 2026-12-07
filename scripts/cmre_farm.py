@@ -2233,8 +2233,9 @@ class Farm:
             self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=[], reason=reason)
             return 'refused'
 
-        if fn in self.state['accepted'] or row.get('kind', 'translate') != 'translate':
+        if fn in self.state['accepted'] or row.get('kind') != 'translate':
             # Accepted C: the applier's scope refuses it and nothing would re-gate the fix.
+            # A row without a kind predates automatic application: the parent keeps it.
             return refuse('accepted-function')
         evidence_root = self.run_dir / 'hint-apply'
         if not evidence_root.resolve().is_relative_to((self.root / 'CM0102/Analysis').resolve()):
