@@ -152,5 +152,5 @@ with universal newlines, so those modules behaved identically to the committed
 LF files; that evidence needs no revalidation beyond what any identity change
 already leaves pending. The committed bytes were restored before the closing
 check, so the live identity after this release is `d2cdb8ce…`, as recorded
-above. A follow-up change makes `cmre doctor` fail when a harness module holds
-CRLF line endings.
+above. The change that adds this note also makes `cmre doctor` fail when a
+harness module holds CRLF line endings or is missing.

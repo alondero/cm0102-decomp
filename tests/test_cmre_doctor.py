@@ -50,7 +50,7 @@ def test_harness_line_ending_drift_names_the_crlf_module(tmp_path):
     (tmp_path / "b.py").write_bytes(b"x = 1\r\ny = 2\r\n")
     assert cli.harness_crlf(tmp_path, ("a.py", "b.py")) == ["b.py"]
     assert cli.harness_crlf(tmp_path, ("a.py",)) == []
-    assert cli.harness_crlf(tmp_path, ("a.py", "missing.py")) == []   # other checks report absence
+    assert cli.harness_crlf(tmp_path, ("a.py", "missing.py")) == ["missing.py (missing)"]
 
 
 def test_doctor_fails_when_a_harness_module_has_crlf_endings(doctor_inputs, monkeypatch, capsys):

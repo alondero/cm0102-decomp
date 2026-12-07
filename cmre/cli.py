@@ -31,7 +31,7 @@ def _shard(text: str) -> tuple[int, int]:
 
 
 def harness_crlf(directory: Path | None = None, names=None) -> list[str]:
-    """Harness modules whose bytes on disk hold CRLF line endings.
+    """Harness modules whose bytes on disk hold CRLF line endings, or that are missing.
 
     .gitattributes keeps cmre/** LF, so git shows such a file clean, but the harness identity
     hashes the bytes on disk: evidence accepted then matches no committed tree.
@@ -41,7 +41,8 @@ def harness_crlf(directory: Path | None = None, names=None) -> list[str]:
         directory = Path(recover.__file__).parent if directory is None else directory
         names = recover.HARNESS_MODULES if names is None else names
     paths = [(n, Path(directory) / n) for n in names]
-    return [n for n, p in paths if p.is_file() and b"\r\n" in p.read_bytes()]
+    return [n if p.is_file() else f"{n} (missing)" for n, p in paths
+            if not p.is_file() or b"\r\n" in p.read_bytes()]
 
 
 def cmd_doctor(a) -> int:
@@ -72,8 +73,8 @@ def cmd_doctor(a) -> int:
         line(False, "toolchain", f"{env.TOOLCHAIN}: {exc}")
     crlf = harness_crlf()
     line(not crlf, "harness line endings",
-         ", ".join(crlf) + " (convert these files to LF line endings; the harness identity hashes"
-         " bytes on disk)" if crlf else "LF")
+         ", ".join(crlf) + " (restore missing files and convert CRLF files to LF; the harness"
+         " identity hashes bytes on disk)" if crlf else "LF")
     line(env.TARGET.exists() and env.digest(env.TARGET) == env.TARGET_SHA256, "target", env.rel(env.TARGET))
     for path, want in env.INVENTORY_SHA256.items():
         line(path.exists() and env.digest(path) == want, "inventory", env.rel(path))
