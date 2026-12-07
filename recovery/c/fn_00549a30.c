@@ -24,8 +24,8 @@
    EAX = L+4 and EDX = the probe pointer after the 50-iteration fill loop
    (arg1 + 0xd7 + 50*4 = arg1 + 0x19f) at the moment of the call. */
 /* regparm(2) carries the two register inputs without shifting the four
-   stack operands: 0x549a90 sets EAX=L+4, and the last 0x549a83 increment
-   leaves EDX=arg1+0x19f. */
+   stack operands: at 0x549a90 EAX holds L+4, and after the last increment
+   at 0x549a83 EDX holds arg1+0x19f. */
 extern unsigned long long CM_CDECL __attribute__((regparm(2)))
 cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg,
                                                   volatile u32 count_arg,
@@ -79,90 +79,85 @@ u8 CM_CDECL cm_fn_00549a30(u32 arg1, u32 arg2)
   s16 delta;
   u8 level;
 
-  /* 0x549a45: mov dword ptr [esp + 8], edi (edi = 0) -> sum home = 0 */
+  /* 0x549a45 */
   frame[0] = 0u;
-  /* 0x549a43 / 0x549a49: cmp edx, edi ; jne 0x549a56 */
+  /* 0x549a43 / 0x549a49 */
   if (arg1 == 0u) {
-    /* 0x549a4b..0x549a55: pop edi ; mov al,3 ; pop esi ; add esp,0xcc ; ret */
+    /* 0x549a4b..0x549a55 */
     return 3u;
   }
 
-  /* 0x549a58: mov ebp, dword ptr [0xae2364] (limit, hoisted out of the loop) */
+  /* 0x549a58 */
   limit = DAT_00ae2364;
-  /* 0x549a62: add edx, 0xd7 */
+  /* 0x549a62 */
   probe = arg1 + 0xd7u;
-  /* 0x549a68: mov ebx, 0x32 (50 slots) */
+  /* 0x549a68 */
   slots = 0x32;
-  /* 0x549a41: xor esi, esi */
+  /* 0x549a41 */
   count = 0u;
   do {
-    /* 0x549a6d: mov eax, dword ptr [edx] */
+    /* 0x549a6d */
     entry = *(volatile u32 *)probe;
-    /* 0x549a6f: test eax, eax ; je 0x549a83 */
+    /* 0x549a6f */
     if (entry != 0u) {
-      /* 0x549a73: cmp dword ptr [eax + 0x61], 0 ; je 0x549a83 */
+      /* 0x549a73 */
       if (*(volatile u32 *)(entry + 0x61u) != 0u) {
-        /* 0x549a79: cmp dword ptr [eax], ebp ; jge 0x549a83 (signed) */
+        /* 0x549a79 */
         if ((s32)*(volatile u32 *)entry < limit) {
-          /* 0x549a7d: mov dword ptr [ecx], eax ; 0x549a7f inc esi ;
-             0x549a80 add ecx, 4 */
+          /* 0x549a7d */
           frame[1u + count] = entry;
           count = count + 1u;
         }
       }
     }
-    /* 0x549a83: add edx, 4 ; 0x549a86 dec ebx ; 0x549a87 jne 0x549a6d */
+    /* 0x549a83 */
     probe = probe + 4u;
     slots = slots - 1;
   } while (slots != 0);
 
-  /* 0x549a89..0x549a9b: the four pushed arguments plus EAX/EDX inputs, then
-     `add esp, 0x10`.  The call is kept: it orders the selected pointers in
-     place through the comparator at 0x00549c30. All four stack inputs
-     are retained at this explicit original-code boundary. */
+  /* 0x549a89..0x549a9b */
    cm_fn_00945333((u32)(&frame[1]), probe, (u32)(&frame[1]), count, 4u,
                   (u32)cm_fn_00549c30);
 
-  /* 0x549a9e: xor eax, eax (i = 0) */
+  /* 0x549a9e */
   i = 0;
-  /* 0x549aa0: lea edx, [esi - 1] (count - 1, computed before esi is reused) */
+  /* 0x549aa0 */
   bound = (s32)(count - 1u);
-  /* 0x549abd: edi counts the iterations actually taken. */
+  /* 0x549abd */
   iterations = 0;
   for (;;) {
-    /* 0x549aa7: cmp eax, edx ; jge 0x549ac8 */
+    /* 0x549aa7 */
     if (i >= bound) {
       break;
     }
-    /* 0x549aab: mov esi, dword ptr [ecx] (ecx walks L+4 in steps of 4) */
+    /* 0x549aab */
     record = frame[1u + (u32)i];
-    /* 0x549aad: mov ebx, dword ptr [esp + 0x10] - the sum is reloaded from
-       its home on every iteration */
+    /* 0x549aad */
     sum = (s32)frame[0];
-    /* 0x549ab4: mov esi, dword ptr [esi + 0x61] */
+    /* 0x549ab4 */
     detail = *(volatile u32 *)(record + 0x61u);
-    /* 0x549ab7: movsx esi, word ptr [esi + 5] */
+    /* 0x549ab7 */
     rating = *(volatile s16 *)(detail + 5u);
-    /* 0x549abb: add ebx, esi */
+    /* 0x549abb */
     sum = sum + (s32)rating;
-    /* 0x549abd: inc edi */
+    /* 0x549abd */
     iterations = iterations + 1;
-    /* 0x549abe: inc eax */
+    /* 0x549abe */
     i = i + 1;
-    /* 0x549abf: mov dword ptr [esp + 0x10], ebx */
+    /* 0x549abf */
     frame[0] = (u32)sum;
-    /* 0x549ac3: cmp eax, 0x10 ; jl 0x549aa7 (signed, at most 16 iterations) */
+    /* 0x549ac3 */
     if (i < 0x10) {
       continue;
     }
     break;
   }
 
-  /* 0x549ac8: test edi, edi ; jne 0x549b0c */
+  /* 0x549ac8 */
   if (iterations != 0) {
-    /* 0x549b0c: mov eax, dword ptr [esp + 0x10] ; cdq ; idiv edi */
+    /* 0x549b0c */
     quotient = sum / iterations;
-    /* 0x549b13: cmp eax, 0x9b ; jle ... (signed ladder) */
+    /* 0x549b13 */
     if (quotient > 0x9b) {
       level = 6u;
     }
@@ -179,15 +174,14 @@ u8 CM_CDECL cm_fn_00549a30(u32 arg1, u32 arg2)
       level = 2u;
     }
     else {
-       /* 0x549b44: cmp eax, 0x28 ; setg al (no increment on this path). */
+       /* 0x549b44 */
        level = (u8)(quotient > 0x28);
     }
   }
   else {
-    /* 0x549acc: mov ecx, dword ptr [esp + 0xe0] (arg1 home)
-       0x549ad3: mov ax, word ptr [ecx + 0x80] */
+    /* 0x549acc */
     other = *(volatile s16 *)(arg1 + 0x80u);
-    /* 0x549ada: cmp ax, 0x1c52 ; jle ... (signed word ladder) */
+    /* 0x549ada */
     if (other > 0x1c52) {
       level = 6u;
     }
@@ -201,87 +195,85 @@ u8 CM_CDECL cm_fn_00549a30(u32 arg1, u32 arg2)
       level = 3u;
     }
     else {
-      /* 0x549b02: cmp ax, 0x8ca ; setg al ; inc eax */
+      /* 0x549b02 */
       level = (u8)((other > 0x8ca) + 1);
     }
   }
 
-  /* 0x549b4a: mov edi, dword ptr [esp + 0xe4] (arg2 home) ; test ; je */
+  /* 0x549b4a */
   if (arg2 != 0u) {
-    /* 0x549b59: mov cx, word ptr [edi + 0x80] */
+    /* 0x549b59 */
     rating = *(volatile s16 *)(arg2 + 0x80u);
-    /* 0x549b60: cmp cx, 0x1c52 ; jle 0x549b91 */
+    /* 0x549b60 */
     if (rating > 0x1c52) {
-      /* 0x549b67: mov ebx, dword ptr [esp + 0xe0]
-         0x549b6e: mov dx, word ptr [ebx + 0x80] */
+      /* 0x549b67 */
       delta = *(volatile s16 *)(arg1 + 0x80u);
-      /* 0x549b75: cmp dx, 0x109a ; jge 0x549b82 */
+      /* 0x549b75 */
       if (!(delta >= 0x109a)) {
-        /* 0x549b7c: cmp al, 2 ; jle 0x549b82 */
+        /* 0x549b7c */
         if (!((s8)level <= 2)) {
-          /* 0x549b80: add al, 0xfe */
+          /* 0x549b80 */
           level = (u8)(level + 0xfeu);
         }
       }
-      /* 0x549b82: cmp dx, 0x1c52 ; jge 0x549ba5 */
+      /* 0x549b82 */
       if (!(delta >= 0x1c52)) {
-        /* 0x549b89: test al, al ; jle 0x549ba5 */
+        /* 0x549b89 */
         if ((s8)level > 0) {
-          /* 0x549b8d: dec al */
+          /* 0x549b8d */
           level = (u8)(level - 1u);
         }
       }
     }
     else {
-      /* 0x549b91: cmp cx, 0x109a ; jge 0x549b9e */
+      /* 0x549b91 */
       if (!(rating >= 0x109a)) {
-        /* 0x549b96: cmp al, 5 ; jge 0x549b9e */
+        /* 0x549b96 */
         if ((s8)level < 5) {
-          /* 0x549b9c: inc al */
+          /* 0x549b9c */
           level = (u8)(level + 1u);
         }
       }
     }
 
-    /* 0x549ba5: mov edx, dword ptr [edi + 0x57] ;
-       0x549ba8: mov esi, dword ptr [ebx + 0x57] ; cmp ; jne 0x549c0a */
-    if (*(volatile u32 *)(arg2 + 0x57u) == *(volatile u32 *)(arg1 + 0x57u)) {
-      /* 0x549baf: sub cx, word ptr [ebx + 0x80] (16-bit, then signed cmp) */
+    /* 0x549ba5 */
+    detail = *(volatile u32 *)(arg2 + 0x57u);
+    record = *(volatile u32 *)(arg1 + 0x57u);
+    if (detail == record) {
+      /* 0x549baf */
       delta = (s16)(rating - *(volatile s16 *)(arg1 + 0x80u));
-      /* 0x549bb6: mov edx, dword ptr [0xae2d14] */
+      /* 0x549bb6 */
       table = DAT_00ae2d14;
-      /* 0x549bbc: cmp cx, 0x4e2 ; jle 0x549be3 */
+      /* 0x549bbc */
       if (delta > 0x4e2) {
-        /* 0x549bc3: test al, al ; jle 0x549be3 */
+        /* 0x549bc3 */
         if ((s8)level > 0) {
-          /* 0x549bc7: mov esi, [edi] ; lea esi,[esi+esi*2] ; [edx+esi*2+4] */
+          /* 0x549bc7 */
           idx = (*(volatile u32 *)arg2) * 6u;
-          /* 0x549bcc: cmp byte ptr [edx + esi*2 + 4], 0 ; jl 0x549be3 */
+          /* 0x549bcc */
           if (!(*(volatile s8 *)(table + idx + 4u) < 0)) {
-            /* 0x549bd3: mov esi, [ebx] ; lea esi,[esi+esi*2] */
+            /* 0x549bd3 */
             idx = (*(volatile u32 *)arg1) * 6u;
-            /* 0x549bd8: cmp byte ptr [edx + esi*2 + 4], 0 ; jg 0x549be3 */
+            /* 0x549bd8 */
             if (!(*(volatile s8 *)(table + idx + 4u) > 0)) {
-              /* 0x549bdf: dec al ; jmp 0x549c0a */
+              /* 0x549bdf */
               level = (u8)(level - 1u);
               goto finished;
             }
           }
         }
       }
-      /* 0x549be3: cmp cx, 0x4e2 ; jge 0x549c0a */
+      /* 0x549be3 */
       if (!(delta >= 0x4e2)) {
-        /* 0x549bea: cmp al, 5 ; jge 0x549c0a */
+        /* 0x549bea */
         if ((s8)level < 5) {
-          /* 0x549bee: mov ecx, [ebx] ; lea ecx,[ecx+ecx*2]
-             0x549bf3: mov bl, byte ptr [edx + ecx*2 + 4] ; test bl,bl ; jl */
+          /* 0x549bee .. 0x549bf3 */
           idx = (*(volatile u32 *)arg1) * 6u;
           if (!(*(volatile s8 *)(table + idx + 4u) < 0)) {
-            /* 0x549bfb: mov ecx, [edi] ; lea ecx,[ecx+ecx*2]
-               0x549c00: mov bl, byte ptr [edx + ecx*2 + 4] ; test bl,bl ; jg */
+            /* 0x549bfb .. 0x549c00 */
             idx = (*(volatile u32 *)arg2) * 6u;
             if (!(*(volatile s8 *)(table + idx + 4u) > 0)) {
-              /* 0x549c08: inc al */
+              /* 0x549c08 */
               level = (u8)(level + 1u);
             }
           }
@@ -291,16 +283,15 @@ u8 CM_CDECL cm_fn_00549a30(u32 arg1, u32 arg2)
   }
 
 finished:
-  /* 0x549c0a: pop ebp ; 0x549c0b: pop ebx
-     0x549c0c: test al, al ; jge 0x549c1b */
+  /* 0x549c0a */
   if ((s8)level < 0) {
-    /* 0x549c10..0x549c1a: pop edi ; xor al,al ; pop esi ; add esp,0xcc ; ret */
+    /* 0x549c10..0x549c1a */
     return 0u;
   }
-  /* 0x549c1b: cmp al, 6 ; jle 0x549c21 ; 0x549c1f: mov al, 6 */
+  /* 0x549c1b */
   if ((s8)level > 6) {
     level = 6u;
   }
-  /* 0x549c21..0x549c29: pop edi ; pop esi ; add esp,0xcc ; ret (AL) */
+  /* 0x549c21..0x549c29 */
   return level;
 }

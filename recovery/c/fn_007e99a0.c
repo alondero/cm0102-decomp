@@ -127,10 +127,10 @@ u32 CM_FASTCALL cm_fn_007e99a0(int param_1)
     ebx_ = ebx_ + base;                      /* 0x007e9a00 */
     f.v920 = G_009cf920 * 107u + base;       /* 0x007e99fb .. 0x007e9a12 */
     f.v924 = G_009cf924 * 107u + base;       /* 0x007e9a16 .. 0x007e9a29 */
-    f.v92c = G_009cf92c * 107u + base;       /* 0x007e9a38 .. 0x007e9a40 */
-    *(volatile u16 *)(self + 0x3e) = 0x30;   /* 0x007e9a57 */
-    f.v928 = G_009cf928 * 107u + base;       /* 0x007e9a44 .. 0x007e9a5d */
+    f.v928 = G_009cf928 * 107u + base;       /* 0x007e9a21 .. 0x007e9a40 */
+    f.v92c = G_009cf92c * 107u + base;       /* 0x007e9a38 .. 0x007e9a5d */
     f.v930 = G_009cf930 * 107u + base;       /* 0x007e9a4f .. 0x007e9a6e */
+    *(volatile u16 *)(self + 0x3e) = 0x30;   /* 0x007e9a57 */
 
     hp = (u32)cm_fn_00944e46(0x120);         /* 0x007e9a72 */
     *(volatile u32 *)(self + 0xa7) = hp;     /* 0x007e9a7a */
@@ -157,7 +157,7 @@ u32 CM_FASTCALL cm_fn_007e99a0(int param_1)
         do {
             fld = *(volatile u32 *)(p + 0x57); /* 0x007e9b24 */
             if (fld == edi_ || fld == ebp_ || fld == ebx_ ||
-                fld == f.v920 || fld == f.v924 || fld == f.v92c) {
+                fld == f.v920 || fld == f.v924 || fld == f.v928) {
                 if ((s32)(s8)f.pooln < 0x64) { /* 0x007e9b49 `cmp al,0x64; jge` */
                     idx = (s32)(s8)f.pooln;    /* 0x007e9b4d `movsx edx,al` */
                     edxv = (u32)idx;           /* EDX left by that movsx */
@@ -187,7 +187,7 @@ u32 CM_FASTCALL cm_fn_007e99a0(int param_1)
     n = (s32)((u32)G_00ae235c - 2u * (u32)G_00ae2350);
     if (n > 0) {
         do {
-            if (*(volatile u32 *)(p + 0x57) == f.v928) {  /* 0x007e9ba8 */
+            if (*(volatile u32 *)(p + 0x57) == f.v92c) {  /* 0x007e9ba8 */
                 f.count = (u8)(f.count + 1);              /* 0x007e9bb3..0x7e9bbe */
                 idx = (s32)(s8)f.count;                   /* 0x007e9bbb */
                 rec = (u32)((0x20 - idx) * 6);            /* 0x007e9bc2..0x7e9bc9 */
