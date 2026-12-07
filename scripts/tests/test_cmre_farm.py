@@ -1063,7 +1063,7 @@ def test_production_private_hint_lane_requires_parent_without_touching_canonical
     def worker(job, r):
         Path(job['source']).write_text(GOOD)
         Path(job['hint_source']).write_text(json.dumps(proposal))
-    f, cmre, _ = make(root, [], worker, workers=0)
+    f, cmre, _ = make(root, [], worker, workers=0, hint_auto_apply=False)
     job = seed_bound_fix(f) if kind == 'fix' else f._new_job(kind, 'fn_00401000', 'm/worker', bytes=200)
     f._launch(job)
     cfg = farm.worker_config(root, job)
@@ -2398,7 +2398,8 @@ def make(root, items, behaviour, holds=None, accept_codes=None, **cfg):
     cmre.root = root
     launcher = FakeLauncher(root, behaviour)
     options = dict(workers=2, ladder=['m/cheap', 'm/strong'], audit_workers=0, audit_model='m/strong',
-                   attempt_minutes=30, hours=1, min_bytes=0, max_bytes=None, include_held=False, owner='farm-t')
+                   attempt_minutes=30, hours=1, min_bytes=0, max_bytes=None, include_held=False, owner='farm-t',
+                   hint_auto_apply=False)   # the real applier needs live recovery; tests inject one
     options.update(cfg)
     run = root / 'run'
     f = farm.Farm(run, root, cmre, launcher, farm.FarmConfig(**options), clock=lambda: 0.0)
@@ -7729,3 +7730,202 @@ def test_a_lowered_bar_park_below_the_review_floor_has_no_review_route(root, mon
     detail = f.state['parked']['fn_00401000']['detail']
     assert farm.parked_lane('fn_00401000', detail, f.state) == 'below-review-floor'
     assert 'below-review-floor' in farm.LANES
+
+
+# --- automatic application of private hint proposals (2026-12-07) -----------------------
+# 65 functions sat in the hint-evidence lane because nobody ran the parent step; 53 were then
+# applied by hand, 16 only after salvaging a replaced C fixture list.
+
+class FakeApplier:
+    """Stands in for scripts/cmre_hint_apply.py: `script` lists outcomes ('apply' or an error_type)."""
+
+    def __init__(self, root, script=()):
+        self.root, self.script, self.calls = root, list(script), []
+
+    def __call__(self, fn, proposal, expected, evidence):
+        raw = Path(proposal).read_bytes()
+        self.calls.append({'fn': fn, 'proposal': raw, 'expected': expected, 'evidence': Path(evidence)})
+        outcome = self.script.pop(0) if self.script else 'apply'
+        if outcome != 'apply':
+            return {'status': 'refused', 'error_type': outcome, 'acceptance': 'not-checked'}
+        (self.root / 'recovery/hints' / f'{fn}.json').write_bytes(raw)
+        return {'status': 'applied', 'function': fn, 'evidence_dir': str(evidence),
+                'sha256': hashlib.sha256(raw).hexdigest(), 'scope': 'accepted-lifted-c-only',
+                'c_fixtures_added': 1}
+
+
+def park_auto_proposal(root, script=(), proposal_for=None, **cfg):
+    hint = root / 'recovery/hints/fn_00401000.json'
+    shared = {'arg_count': 2, 'fixtures': [hint_fixture(7)]}
+    hint.write_text(json.dumps(shared))
+    proposal = (proposal_for or (lambda s: {**s, 'c_hints': {'fixtures': [*s['fixtures'], hint_fixture(9)]}}))(shared)
+
+    def behaviour(job, r):
+        Path(job['hint_source']).write_text(json.dumps(proposal))
+        writes(GOOD)(job, r)
+
+    options = dict(workers=1, continuous=True, rescan_seconds=0, hint_auto_apply=True)
+    options.update(cfg)
+    f, cmre, launcher = make(root, [item('fn_00401000')], behaviour, **options)
+    applier = FakeApplier(root, script)
+    f.hint_apply = applier
+    return f, cmre, launcher, applier, shared, proposal
+
+
+def test_an_append_only_hint_proposal_is_applied_and_the_candidate_regated(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root)
+    drain(f)
+    assert len(applier.calls) == 1
+    call = applier.calls[0]
+    assert json.loads(call['proposal']) == proposal
+    assert call['expected'] == hashlib.sha256(json.dumps(shared).encode()).hexdigest()
+    assert call['evidence'] == f.run_dir / 'hint-apply' / 'fn_00401000-1'
+    assert cmre.accepted == ['fn_00401000']
+    assert len(launcher.started) == 1             # the re-gate cost no model attempt
+    names = [e['event'] for e in events(f.run_dir)]
+    assert 'hint-auto-applied' in names and 'hint-evidence-needed' not in names
+    assert names.count('input-arrived') == 1 and names.count('recheck') == 1
+    applied = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-applied'][0]
+    assert applied['salvage'] is False and applied['fn'] == 'fn_00401000'
+    assert applied['evidence_dir'].endswith('fn_00401000-1') and applied['c_fixtures_added'] == 1
+    assert f.state['hint_proposals']['fn_00401000']['state'] == 'applied'
+    assert f.state['hint_auto_applied']['fn_00401000'] == 1
+
+
+def replaced_c_fixtures(shared):
+    return {**shared, 'c_hints': {'fixtures': [hint_fixture(9)]}}
+
+
+def test_a_replaced_c_fixture_list_is_salvaged_into_an_append_and_applied(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(
+        root, script=['ValueError'], proposal_for=replaced_c_fixtures)
+    drain(f)
+    assert len(applier.calls) == 2
+    first, second = applier.calls
+    assert json.loads(first['proposal']) == proposal
+    assert second['evidence'] == f.run_dir / 'hint-apply' / 'fn_00401000-1-salvage'
+    salvaged = json.loads(second['proposal'])
+    assert salvaged == {**shared, 'c_hints': {'fixtures': [hint_fixture(7), hint_fixture(9)]}}
+    assert cmre.accepted == ['fn_00401000']
+    applied = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-applied'][0]
+    assert applied['salvage'] is True
+    assert f.state['hint_proposals']['fn_00401000']['state'] == 'applied'
+
+
+def test_a_refused_proposal_stays_parked_for_the_parent_with_error_types_only(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(
+        root, script=['ValueError', 'ValueError'], proposal_for=replaced_c_fixtures)
+    drain(f)
+    assert len(applier.calls) == 2
+    assert cmre.accepted == []
+    row = f.state['hint_proposals']['fn_00401000']
+    assert row['state'] == 'pending' and 'fn_00401000' in f.state['parked']
+    names = [e['event'] for e in events(f.run_dir)]
+    assert 'hint-evidence-needed' in names and 'hint-auto-applied' not in names
+    refused = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    assert len(refused) == 1 and refused[0]['error_types'] == ['ValueError', 'ValueError']
+    assert f.state['hint_auto_applied'].get('fn_00401000', 0) == 0
+
+
+def test_a_policy_change_is_never_salvaged(root):
+    def policy(shared):
+        return {**shared, 'arg_count': 3, 'c_hints': {'fixtures': [hint_fixture(9)]}}
+    assert farm._salvage_hint_proposal(
+        json.dumps({'arg_count': 2}).encode(), json.dumps(policy({'arg_count': 2})).encode()) is None
+    assert farm._salvage_hint_proposal(
+        json.dumps({'arg_count': 2, 'c_hints': {'arena_size': 8}}).encode(),
+        json.dumps({'arg_count': 2, 'c_hints': {'arena_size': 16, 'fixtures': [hint_fixture(9)]}}).encode()) is None
+    # nothing new to append
+    assert farm._salvage_hint_proposal(
+        json.dumps({'arg_count': 2, 'fixtures': [hint_fixture(9)]}).encode(),
+        json.dumps({'arg_count': 2, 'c_hints': {'fixtures': [hint_fixture(9)]}}).encode()) is None
+
+
+def test_salvage_keeps_existing_c_fixtures_dedupes_and_merges_provenance():
+    old = {'arg_count': 2, 'auto': True, 'fixtures': [hint_fixture(1)],
+           'c_hints': {'fixtures': [hint_fixture(2)], 'arena_size': 8,
+                       'fixture_provenance': {'a': {'by': 'x'}}, 'notes': 'keep'}}
+    new = {'arg_count': 2, 'fixtures': [hint_fixture(1)],
+           'c_hints': {'fixtures': [hint_fixture(2), hint_fixture(5)], 'arena_size': 8,
+                       'fixture_provenance': {'a': {'by': 'y'}, 'b': {'by': 'w'}}, 'notes': 'worker'}}
+    got = json.loads(farm._salvage_hint_proposal(json.dumps(old).encode(), json.dumps(new).encode()))
+    assert 'auto' not in got
+    assert got['fixtures'] == [hint_fixture(1)]
+    assert got['c_hints']['fixtures'] == [hint_fixture(2), hint_fixture(5)]
+    assert got['c_hints']['arena_size'] == 8 and got['c_hints']['notes'] == 'keep'
+    assert got['c_hints']['fixture_provenance'] == {'a': {'by': 'x'}, 'b': {'by': 'w'}}
+
+
+def test_a_writer_lease_conflict_is_retried_on_a_later_tick(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root, script=['BusyError'])
+    now = [0.0]
+    f.clock = lambda: now[0]
+    drain(f, 5)
+    assert len(applier.calls) == 1 and cmre.accepted == []
+    names = [e['event'] for e in events(f.run_dir)]
+    assert 'hint-evidence-needed' not in names and 'hint-auto-apply-refused' not in names
+    assert f.state['hint_proposals']['fn_00401000']['state'] == 'pending'
+    now[0] = farm.HINT_AUTO_APPLY_RETRY_SECONDS + 1
+    drain(f)
+    assert len(applier.calls) == 2
+    assert cmre.accepted == ['fn_00401000']
+    assert applier.calls[1]['evidence'] != applier.calls[0]['evidence']
+    assert 'hint-auto-applied' in [e['event'] for e in events(f.run_dir)]
+
+
+def test_a_persistent_lease_conflict_falls_back_to_the_parent(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(
+        root, script=['BusyError'] * (farm.HINT_AUTO_APPLY_RETRIES + 2))
+    now = [0.0]
+    f.clock = lambda: now[0]
+    for _ in range(farm.HINT_AUTO_APPLY_RETRIES + 3):
+        now[0] += farm.HINT_AUTO_APPLY_RETRY_SECONDS + 1
+        drain(f, 2)
+    assert len(applier.calls) == farm.HINT_AUTO_APPLY_RETRIES
+    names = [e['event'] for e in events(f.run_dir)]
+    assert names.count('hint-evidence-needed') == 1
+    refused = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    assert len(refused) == 1 and 'BusyError' in refused[0]['error_types']
+
+
+def test_the_per_function_cap_leaves_further_proposals_to_the_parent(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root)
+    f.state['hint_auto_applied'] = {'fn_00401000': farm.HINT_AUTO_APPLY_CAP}
+    drain(f)
+    assert applier.calls == [] and cmre.accepted == []
+    assert f.state['hint_proposals']['fn_00401000']['state'] == 'pending'
+    skipped = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    assert skipped and 'cap' in skipped[0]['reason']
+    assert 'hint-evidence-needed' in [e['event'] for e in events(f.run_dir)]
+
+
+def test_the_setting_off_leaves_proposals_to_the_parent_and_is_live(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root, hint_auto_apply=False)
+    drain(f)
+    assert applier.calls == [] and cmre.accepted == []
+    assert 'hint-evidence-needed' in [e['event'] for e in events(f.run_dir)]
+    assert not [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    (f.run_dir / 'control.json').write_text(json.dumps({'hint_auto_apply': True}))
+    drain(f)
+    assert f.config.hint_auto_apply is True
+
+
+def test_hint_auto_apply_is_a_live_setting_defaulting_on():
+    assert 'hint_auto_apply' in farm.CONTROL_KEYS
+    parser = farm.build_parser()
+    assert parser.parse_args(['run', 'RUN']).hint_auto_apply is True
+    assert parser.parse_args(['run', 'RUN', '--no-hint-auto-apply']).hint_auto_apply is False
+    assert parser.parse_args(['set', 'RUN']).hint_auto_apply is None
+    assert parser.parse_args(['set', 'RUN', '--no-hint-auto-apply']).hint_auto_apply is False
+
+
+def test_the_real_applier_command_line_binds_proposal_hash_and_evidence(root, tmp_path):
+    f, cmre, launcher = make(root, [], writes(GOOD), workers=0)
+    command = f._hint_apply_command('fn_00401000', tmp_path / 'p.json', 'a' * 64, tmp_path / 'ev')
+    assert command[:3] == ['py', '-3.13', str(Path(farm.__file__).resolve().parent / 'cmre_hint_apply.py')]
+    assert command[3] == 'fn_00401000'
+    assert command[command.index('--proposal') + 1] == str(tmp_path / 'p.json')
+    assert command[command.index('--expected-sha256') + 1] == 'a' * 64
+    assert command[command.index('--evidence-dir') + 1] == str(tmp_path / 'ev')
+    absent = f._hint_apply_command('fn_00401000', tmp_path / 'p.json', None, tmp_path / 'ev')
+    assert absent[absent.index('--expected-sha256') + 1] == 'absent'
