@@ -77,7 +77,13 @@ NOTABLE_EVENTS = ('farm-exit', 'open-defect', 'model-unavailable', 'model-limite
 CONTROL_KEYS = ('workers', 'audit_workers', 'min_bytes', 'max_bytes', 'ladder', 'audit_model',
                 'confirm_model', 'include_held', 'skip_ranges', 'attempt_minutes', 'stall_minutes',
                 'lift_lane_minutes', 'input_lane_workers', 'defect_lane_workers', 'defect_lane_model',
-                'model_caps', 'operand_workers', 'model_attempt_minutes', 'model_stall_minutes')
+                'model_caps', 'operand_workers', 'model_attempt_minutes', 'model_stall_minutes',
+                'hint_auto_apply')
+HINT_AUTO_APPLY_CAP = 3        # automatic applications per function per run; beyond it the parent decides
+HINT_AUTO_APPLY_RETRIES = 5    # writer-lease conflicts retried before the parent path
+HINT_AUTO_APPLY_RETRY_SECONDS = 30
+HINT_AUTO_APPLY_TIMEOUT = 300
+HINT_APPLY_RETRY_ERRORS = ('BusyError', 'Timeout')   # transient: retried, never a final refusal
 MINUTE_MAPS = ('model_attempt_minutes', 'model_stall_minutes')
 LIMIT_KEYS = ('attempt_minutes', 'stall_minutes')   # farm-wide; the input lane follows them live
 # Model eval 2026-12-06: SubQ Savant's first long request (~20-25k tokens) took 5-14 min, twice
@@ -287,6 +293,7 @@ class FarmConfig:
     operand_workers: int = operand_evidence.DEFAULT_OPERAND_WORKERS  # mutant gate subprocesses per job batch
     model_attempt_minutes: dict = field(default_factory=dict)  # provider or model -> attempt limit
     model_stall_minutes: dict = field(default_factory=dict)    # provider or model -> stall limit
+    hint_auto_apply: bool = True   # apply append-only private hint proposals (scripts/cmre_hint_apply.py)
 
     def attempt_for(self, model):
         return model_minutes(model, self.model_attempt_minutes, self.attempt_minutes)
@@ -801,6 +808,63 @@ def _same_json(left, right):
         return False
 
 
+SALVAGE_C_KEYS = ('fixtures', 'fixture_provenance', 'notes', 'fixture_evidence')
+
+
+def _salvage_hint_proposal(dispatch, proposal):
+    """Rebuild an append-only proposal from one whose C fixture list REPLACES the existing one.
+
+    c_hints.fixtures overrides the top-level list for C, so a worker that wrote only its new
+    fixtures dropped every existing one (16 of 65 proposals on 2026-12-07). The salvage is the
+    dispatch hints with effective C fixtures = existing + the worker's fixtures not already
+    present, existing provenance kept (new keys added), and `auto` removed. Only the c_hints
+    fixture/provenance/notes keys may differ; a shared-policy change or nothing new to add
+    returns None. Returns bytes."""
+    def dumps(value):
+        return json.dumps(value, sort_keys=True)
+    try:
+        old = json.loads(dispatch) if dispatch is not None else {}
+        new = json.loads(proposal)
+    except (ValueError, UnicodeError, RecursionError, TypeError):
+        return None
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return None
+    old_c, new_c = old.get('c_hints', {}), new.get('c_hints', {})
+    if not isinstance(old_c, dict) or not isinstance(new_c, dict):
+        return None
+    ignore = {'c_hints', 'auto'}
+    if dumps({k: v for k, v in old.items() if k not in ignore}) != dumps({k: v for k, v in new.items() if k not in ignore}):
+        return None
+    for key in set(old_c) | set(new_c):
+        if key not in SALVAGE_C_KEYS and (key not in old_c or key not in new_c or dumps(old_c[key]) != dumps(new_c[key])):
+            return None
+    old_fixtures = old_c.get('fixtures', old.get('fixtures', []))
+    new_fixtures = new_c.get('fixtures', new.get('fixtures', []))
+    if not isinstance(old_fixtures, list) or not isinstance(new_fixtures, list):
+        return None
+    present = {dumps(fixture) for fixture in old_fixtures}
+    added = []
+    for fixture in new_fixtures:
+        if dumps(fixture) not in present:
+            present.add(dumps(fixture))
+            added.append(fixture)
+    if not added:
+        return None
+    merged = {**old_c, 'fixtures': [*old_fixtures, *added]}
+    old_prov = old_c.get('fixture_provenance', old.get('fixture_provenance', {}))
+    new_prov = new_c.get('fixture_provenance', new.get('fixture_provenance', {}))
+    if isinstance(old_prov, dict) and isinstance(new_prov, dict):
+        prov = {**old_prov, **{k: v for k, v in new_prov.items() if k not in old_prov}}
+        if prov != old_prov:
+            merged['fixture_provenance'] = prov
+    for key in ('notes', 'fixture_evidence'):
+        if key not in old_c and key in new_c:
+            merged[key] = new_c[key]
+    salvage = {k: v for k, v in old.items() if k not in ignore}
+    salvage['c_hints'] = merged
+    return (json.dumps(salvage, indent=1) + '\n').encode('utf-8')
+
+
 def _replace(tmp, target, attempts=50, delay=0.1):
     """os.replace that waits up to ~5 s for readers: on Windows an open handle denies it."""
     for attempt in range(attempts):
@@ -952,6 +1016,8 @@ class Farm:
         self.state.setdefault('unavailable_models', {})
         self.state.setdefault('limited_providers', {})
         self.state.setdefault('hint_proposals', {})
+        self.state.setdefault('hint_auto_applied', {})   # fn -> automatic applications this run
+        self.hint_apply = None     # callable(fn, proposal, expected, evidence_dir) -> applier JSON; None: subprocess
         self.deadline = None if config.hours is None else clock() + config.hours * 3600
         self.running = []          # (job, handle, started)
         self.pending = []          # requeued translate/fix jobs, highest priority first
@@ -2059,12 +2125,12 @@ class Farm:
             # Pending until the inputs move on: the row binds the retained candidate so an
             # input arrival (applied or superseded) re-gates it without a model call.
             tested = self._transaction(job)['identity'] if '_transaction' in job else {}
-            self.state.setdefault('hint_proposals', {})[fn] = {
+            row = self.state.setdefault('hint_proposals', {})[fn] = {
                 'state': 'pending', 'bytes': job.get('bytes', 0), 'source': job.get('source'),
                 'model': job['model'], 'source_sha256': tested.get('c'), 'at': time.time(),
-                **job['_hint_evidence_needed']}
-            self._event('hint-evidence-needed', fn=fn, n=job['n'], **job['_hint_evidence_needed'])
+                'n': job['n'], 'kind': job['kind'], **job['_hint_evidence_needed']}
             self._park(fn, detail)
+            self._offer_hint_proposal(fn, row)
             return
         if not safe:
             # Do not turn identity loss into a fresh retry based on somebody
@@ -2126,6 +2192,143 @@ class Farm:
         self.seen.discard(fn)
         self.frontier, self.last_scan = None, None
         self._event(event_name, fn=fn, **data)
+
+    # -- automatic application of private hint proposals
+    def _hint_apply_command(self, fn, proposal, expected, evidence):
+        return ['py', '-3.13', str(Path(__file__).resolve().parent / 'cmre_hint_apply.py'), fn,
+                '--proposal', str(proposal), '--expected-sha256', expected or 'absent',
+                '--evidence-dir', str(evidence)]
+
+    def _run_hint_applier(self, fn, proposal, expected, evidence):
+        """The applier's one JSON line: status applied, or refused with an error_type only."""
+        if self.hint_apply is not None:
+            return self.hint_apply(fn, proposal, expected, evidence)
+        try:
+            done = subprocess.run(self._hint_apply_command(fn, proposal, expected, evidence), cwd=self.root,
+                                  capture_output=True, text=True, encoding='utf-8', errors='replace',
+                                  timeout=HINT_AUTO_APPLY_TIMEOUT, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            return {'status': 'refused', 'error_type': 'Timeout'}
+        except OSError as exc:
+            return {'status': 'refused', 'error_type': type(exc).__name__}
+        lines = [line for line in done.stdout.splitlines() if line.strip()]
+        try:
+            result = json.loads(lines[-1])
+        except (IndexError, ValueError):
+            return {'status': 'refused', 'error_type': 'ApplierOutput'}
+        if done.returncode == 0 and isinstance(result, dict) and result.get('status') == 'applied':
+            return result
+        error = result.get('error_type') if isinstance(result, dict) else None
+        return {'status': 'refused', 'error_type': error if isinstance(error, str) else 'ApplierRefused'}
+
+    def _auto_apply_hint(self, fn, row):
+        """Try the applier on a pending proposal: 'applied', 'busy' (retry later), 'refused' or 'off'."""
+        if not self.config.hint_auto_apply:
+            return 'off'
+        auto = row.setdefault('auto_apply', {'attempts': 0})
+        applied = self.state.setdefault('hint_auto_applied', {})
+
+        def refuse(reason):
+            auto['state'] = 'refused'
+            self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=[], reason=reason)
+            return 'refused'
+
+        if fn in self.state['accepted'] or row.get('kind') != 'translate':
+            # Accepted C: the applier's scope refuses it and nothing would re-gate the fix.
+            # A row without a kind predates automatic application: the parent keeps it.
+            return refuse('accepted-function')
+        evidence_root = self.run_dir / 'hint-apply'
+        if not evidence_root.resolve().is_relative_to((self.root / 'CM0102/Analysis').resolve()):
+            return refuse('evidence-outside-analysis')   # the applier accepts evidence only there
+        if applied.get(fn, 0) >= HINT_AUTO_APPLY_CAP:
+            return refuse(f'cap: {HINT_AUTO_APPLY_CAP} automatic applications for this function this run')
+        receipt = Path(row['receipt'])
+        try:
+            raw = bytes.fromhex(json.loads(receipt.read_text(encoding='utf-8'))['proposal'])
+        except (OSError, ValueError, KeyError, TypeError):
+            raw = None
+        dispatch = (row.get('dispatch_identity') or {}).get('hint')
+        canonical = _read(self.root / 'recovery/hints' / f'{fn}.json')
+        base = receipt.name.removesuffix('.proposal.json')
+        tag = f'{base}' if auto['attempts'] == 0 else f'{base}-r{auto["attempts"] + 1}'
+        if raw is None:
+            return refuse('receipt unreadable')
+        landed = self._landed_hint(fn, receipt, base)
+        if landed is not None:   # an earlier attempt timed out after the applier had written
+            return self._hint_auto_applied(fn, row, auto, landed[0], landed[1], evidence_root / f'{tag}{landed[2]}', {})
+        if _identity({'hint': canonical})['hint'] != dispatch:
+            return refuse('canonical hints moved since dispatch')
+        auto['attempts'] += 1
+        attempts, errors, result, salvage = [('', raw)], [], None, False
+        while attempts:
+            suffix, data = attempts.pop(0)
+            proposal = receipt.parent / f'{base}{suffix}.apply.json'
+            proposal.write_bytes(data)
+            result = self._run_hint_applier(fn, proposal, dispatch or 'absent', evidence_root / f'{tag}{suffix}')
+            if result.get('status') == 'applied':
+                salvage = bool(suffix)
+                break
+            errors.append(str(result.get('error_type', 'ApplierRefused')))
+            result = None
+            landed = self._landed_hint(fn, receipt, base) if errors[-1] == 'Timeout' else None
+            if landed is not None:   # subprocess.run killed the launcher, not necessarily the applier
+                return self._hint_auto_applied(fn, row, auto, landed[0], landed[1],
+                                               evidence_root / f'{tag}{landed[2]}', {})
+            if not suffix and errors[-1] not in HINT_APPLY_RETRY_ERRORS:
+                rebuilt = _salvage_hint_proposal(canonical, raw)
+                if rebuilt is not None:
+                    attempts.append(('-salvage', rebuilt))
+        if result is not None:
+            counts = {k: v for k, v in result.items() if isinstance(v, int) and not isinstance(v, bool)}
+            return self._hint_auto_applied(fn, row, auto, result.get('sha256'), salvage,
+                                           result.get('evidence_dir', evidence_root / tag), counts)
+        if any(e in HINT_APPLY_RETRY_ERRORS for e in errors) and auto['attempts'] < HINT_AUTO_APPLY_RETRIES:
+            auto['state'] = 'busy'
+            auto['next_at'] = self.clock() + HINT_AUTO_APPLY_RETRY_SECONDS
+            return 'busy'
+        auto['state'] = 'refused'
+        self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=errors,
+                    reason=f'refused after {auto["attempts"]} attempt(s)')
+        return 'refused'
+
+    def _landed_hint(self, fn, receipt, base):
+        """(sha256, salvage, suffix) when canonical hints already equal bytes an attempt would have written."""
+        canonical = _read(self.root / 'recovery/hints' / f'{fn}.json')
+        if canonical is None:
+            return None
+        for suffix in ('', '-salvage'):
+            written = _read(receipt.parent / f'{base}{suffix}.apply.json')
+            if written is not None and written == canonical:
+                return hashlib.sha256(canonical).hexdigest(), bool(suffix), suffix
+        return None
+
+    def _hint_auto_applied(self, fn, row, auto, sha256, salvage, evidence, counts):
+        applied = self.state.setdefault('hint_auto_applied', {})
+        applied[fn] = applied.get(fn, 0) + 1
+        auto['state'] = 'applied'
+        if isinstance(sha256, str):
+            row['sha256'] = sha256   # the applied bytes: reconciliation closes it `applied`
+        self._event('hint-auto-applied', fn=fn, n=row.get('n'), salvage=salvage,
+                    evidence_dir=str(evidence), **counts)
+        return 'applied'
+
+    def _offer_hint_proposal(self, fn, row):
+        """A new or retried proposal: apply it by itself, else hand it to the parent."""
+        outcome = self._auto_apply_hint(fn, row)
+        if outcome in ('applied', 'busy'):
+            return
+        self._event('hint-evidence-needed', fn=fn, n=row.get('n'), receipt=row.get('receipt'),
+                    dispatch_identity=row.get('dispatch_identity'), sha256=row.get('sha256'))
+
+    def _retry_hint_auto_apply(self):
+        """Proposals whose automatic application met a writer-lease conflict are tried again."""
+        for fn, row in list(self.state.get('hint_proposals', {}).items()):
+            auto = row.get('auto_apply') or {}
+            if row.get('state', 'pending') != 'pending' or auto.get('state') != 'busy':
+                continue
+            if self.clock() < auto.get('next_at', 0) or self._writer_busy(fn):
+                continue
+            self._offer_hint_proposal(fn, row)
 
     def _reconcile_hint_proposals(self):
         """Terminal states for private hint proposals, and input-needed rows for their candidates.
@@ -2992,6 +3195,7 @@ class Farm:
         self._collect()
         self._accept()
         self._requests()  # admit requests unblocked by acceptance before deciding the run drained
+        self._retry_hint_auto_apply()
         self._input_arrivals()
         self._lift_lane()
         self._input_lane()
@@ -3232,7 +3436,7 @@ LANES = {
     'contract': ('expert hand translation (cm-decompile skill)',
                  'fix the declared return width or build/preprocessing problem, then retry RUN fn_X'),
     'safeguard-blocker': ('triage (cm-triage skill)', 'resolve the declared blocker; then retry RUN fn_X'),
-    'hint-evidence': ('parent input lane', 'review RUN/hints proposal; scripts/cmre_hint_apply.py'),
+    'hint-evidence': ('parent (refusals only)', 'the farm applies append-only proposals itself; review the refusal, then policy changes via scripts/cmre_hint_apply.py'),
     'harness-blocker': ('harness release (worktree and independent review)',
                         'Follow docs/agent/HARNESS.md for the blocker group holding most bytes'),
     'evidence-needed': ('triage (cm-triage skill): largest blocker group first',
@@ -3707,7 +3911,7 @@ acceptance requires manual/current cmre ledger review, not another adoption.
 The defect worker explicitly claims its actual reviewed inputs with
 `review RUN fn_X --claim NAME`. Pass its immutable review_receipt on every
 adopt/dismiss as --review-receipt PATH. Never mint a new claim to rebase an older
-hand fix. A hint-evidence-needed event belongs to the parent input lane, which
+hand fix. A hint-evidence-needed event means the automatic application was refused: the parent
 validates and applies it while the farm runs; workers have no canonical hint-write
 permission.
 Direct cmre auto-grants are read-only status/survey/work-show/family/show/job-status
@@ -4307,7 +4511,7 @@ def input_supply_queue(state, lane_rows=None, hint_identity=None, lane_harness=N
     """One ordered queue of all input-supply work, largest bytes first (2026-11-27).
 
     Three supplies reconcile here: parked input-needed candidates the farm re-gates when
-    inputs arrive, pending private hint proposals awaiting the parent input lane, and
+    inputs arrive, pending private hint proposals awaiting the parent (or an automatic retry), and
     unlifted input-lane rows. Every item carries its disposition: a recheck pending or in
     progress, or the explicit reason it is deferred. Terminal rows (accepted functions,
     applied/superseded proposals with their recheck done, terminal lift states) leave the
@@ -5168,6 +5372,9 @@ def build_parser():
     r.add_argument('--min-bytes', type=int, default=0)
     r.add_argument('--max-bytes', type=int)
     r.add_argument('--include-held', action='store_true', help='also take held functions; prompts carry the hold')
+    r.add_argument('--hint-auto-apply', action=argparse.BooleanOptionalAction, default=True,
+                   help='apply append-only private hint proposals by itself (default on); '
+                        '--no-hint-auto-apply leaves every proposal to the parent')
     r.add_argument('--owner')
     r.add_argument('--poll', type=float, default=10)
     r.add_argument('--opencode', choices=('v2', 'v1'), default='v2',
@@ -5217,6 +5424,8 @@ def build_parser():
     se.add_argument('--audit-model')
     se.add_argument('--confirm-model', help="'' disables the second auditor")
     se.add_argument('--include-held', action=argparse.BooleanOptionalAction, default=None)
+    se.add_argument('--hint-auto-apply', action=argparse.BooleanOptionalAction, default=None,
+                    help='automatic append-only application of private hint proposals')
     se.add_argument('--skip-ranges')
     se.add_argument('--attempt-minutes', type=float)
     se.add_argument('--stall-minutes', type=float)
@@ -5604,7 +5813,8 @@ def main(argv=None):
                         model_caps=parse_model_caps(a.model_cap),
                         operand_workers=operand_workers,
                         model_attempt_minutes=parse_model_minutes(a.model_attempt_minutes),
-                        model_stall_minutes=parse_model_minutes(a.model_stall_minutes))
+                        model_stall_minutes=parse_model_minutes(a.model_stall_minutes),
+                        hint_auto_apply=a.hint_auto_apply)
     from concurrent.futures import ThreadPoolExecutor
     with RunLock(run_dir), ThreadPoolExecutor(max_workers=max(1, a.verify_threads)) as verifier:
         (run_dir / 'STOP').unlink(missing_ok=True)

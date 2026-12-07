@@ -103,9 +103,10 @@ drained eight times in 19 hours and then sat idle for nine.
    its largest lane you own in the same turn. Supply work runs in parallel with
    the queue from the first minute, not after the queue empties.
 4. **Apply fixes and inputs while the farm runs.** `adopt`, `dismiss` and `retry`
-   are requests the running farm applies. A reviewed hint proposal is applied
-   with `scripts/cmre_hint_apply.py` once its function is parked (no job in
-   flight for it); the farm then re-gates the candidate it already holds.
+   are requests the running farm applies. The farm applies append-only hint
+   proposals itself (below); the parent applies a refused one with
+   `scripts/cmre_hint_apply.py` once its function is parked (no job in
+   flight for it), and the farm then re-gates the candidate it already holds.
 5. **Resume the same RUN directory** across sessions. It remembers what is
    parked and which candidates wait for inputs; a new directory dispatches the
    whole held queue again.
@@ -147,7 +148,8 @@ failing case for mismatches). Work the lane with the most bytes that you own:
 |---|---|---|
 | `lift` | input lane + lift lane (automatic) | farm runs both; low coverage gets authored inputs and captures |
 | `gate-mismatch`, `contract` | expert session | `cm-decompile` from the retained `RUN/src` candidate, then `cmre accept fn_X --c` |
-| `input-needed`, `hint-evidence` | input lane | evidenced hints; the farm re-gates by itself |
+| `input-needed` | input lane | evidenced hints; the farm re-gates by itself |
+| `hint-evidence` | parent, refusals only | the farm already tried `hint-auto-apply`; handle policy changes (`arg_count`, `arena_size`, globals, shared policy) with `scripts/cmre_hint_apply.py` |
 | `budget-bound` | Adam | C exhausts the 200k budget; a raised budget changes shared hints of an accepted lift |
 | `safeguard-blocker` | `cm-triage` | resolve the `BLOCKER:` the candidate declares, then `retry` |
 | `worker-failure` | coordinator | `retry RUN fn_X --reason ...` |
@@ -235,11 +237,14 @@ Coordinator procedure:
    - `request-failed fn_X`: the hand fix failed the gate. One more `cm-defect`
      with the failure detail, then leave it open. A missing/stale review receipt
      requires a fresh claimed review, not resubmission against a new baseline.
-   - `hint-evidence-needed fn_X`: the worker retained a private input proposal and
-     the function is parked. Give its receipt to the parent input lane for
-     validation; an accepted proposal is applied with `scripts/cmre_hint_apply.py`
-     while the farm runs, then `retry RUN fn_X --reason "<what was applied>"`.
-     The farm has not applied or accepted it.
+   - `hint-evidence-needed fn_X`: the worker retained a private input proposal,
+     the function is parked, and the farm's own application was refused (see
+     `hint-auto-apply-refused` for the applier's `error_type`s and the reason: a
+     policy change, the per-function cap, or a writer lease held past five
+     tries) or is switched off. Review the receipt; apply a validated proposal
+     with `scripts/cmre_hint_apply.py` while the farm runs. The farm re-gates the
+     retained candidate by itself once the canonical hints move, so no `retry`
+     is needed. The farm has not accepted it.
    - `fix-evidence-needed fn_X`: the origin review or automatic-fix dispatch
      inputs are missing/drifted. Preserve the concern and raw evidence; the farm
      requeues fresh review instead of accepting a stale fix. This is an evidence
@@ -598,13 +603,34 @@ checks proposal shape/shared-policy restrictions and retains changed proposals,
 their bytes/hashes, and dispatch source/hints identity in a `.proposal.json`
 receipt. A copy that differs only in formatting (it parses to the same JSON value)
 is not a proposal: the candidate is gated on the canonical hints as usual.
-A valid proposal produces `hint-evidence-needed`, not automatic canonical
-application or acceptance. Worker tests still use canonical hints and do not
-validate the private proposal. The parent validates it and applies it with
-`scripts/cmre_hint_apply.py` while the farm runs (the function is parked, so no
-job holds its inputs). An input-bound candidate with a retained-candidate
-binding is then re-gated automatically; do not write a manual `retry` for that
-arrival. There is
+A valid proposal is applied automatically (default on; `run --no-hint-auto-apply`
+or `set RUN --no-hint-auto-apply` switches it off, live). On the main loop, where
+the result is recorded, the farm runs `scripts/cmre_hint_apply.py` with the dispatch
+hint hash and an immutable evidence directory `RUN/hint-apply/fn_X-N`: the same schema
+and append-only checks and writer lease the parent uses, never acceptance. If the
+applier refuses and the only differences from the dispatch hints are c_hints
+fixtures/provenance/notes/fixture_evidence (a worker that wrote only its new
+`c_hints.fixtures` REPLACED the effective C list), the farm builds a salvage
+proposal: dispatch hints with effective C fixtures = existing + the worker's
+fixtures not already present, `auto` removed, evidence dir suffix `-salvage`, and
+runs the unchanged applier on it. Salvage covers the `c_hints` shape only; a
+function without accepted C scope whose applier refuses c_hints changes goes to
+the parent. A writer-lease conflict (`BusyError`) or timeout is retried every 30 s
+up to five times, never final; a timed-out applier may still have written, so
+canonical hints equal to the proposal or salvage bytes count as applied. A
+retried row whose function became ineligible falls back to the parent with an
+event. Automatic application applies to translation jobs only: a fix job or an
+accepted function (accepted C) goes to the parent (`hint-auto-apply-refused`,
+reason `accepted-function`). The applier accepts evidence only under
+`CM0102/Analysis` and git-ignored, so a RUN outside it skips automatic
+application up front (reason `evidence-outside-analysis`). At most three automatic applications per function
+per run; beyond that, or on refusal (policy changes such as `arg_count`,
+`arena_size`, globals), the proposal stays `hint-evidence-needed` for the parent.
+Events: `hint-auto-applied` (fn, evidence_dir, applier counts, salvage) and
+`hint-auto-apply-refused` (error types only, never payloads). Worker tests still
+use canonical hints and do not validate the private proposal. After application the
+existing input-arrival path re-gates the retained candidate (`input-arrived`,
+`recheck`); do not write a manual `retry` for that arrival. There is
 no claimed real-worker mutation-provenance adapter. Unrelated canonical changes
 are preserved and parked; provider/auth paths never restore canonical hints.
 Private drafts replaced on redispatch are retained with their dispatch metadata.
