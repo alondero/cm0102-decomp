@@ -2401,7 +2401,7 @@ def make(root, items, behaviour, holds=None, accept_codes=None, **cfg):
                    attempt_minutes=30, hours=1, min_bytes=0, max_bytes=None, include_held=False, owner='farm-t',
                    hint_auto_apply=False)   # the real applier needs live recovery; tests inject one
     options.update(cfg)
-    run = root / 'run'
+    run = options.pop('run', root / 'run')
     f = farm.Farm(run, root, cmre, launcher, farm.FarmConfig(**options), clock=lambda: 0.0)
     return f, cmre, launcher
 
@@ -7764,7 +7764,9 @@ def park_auto_proposal(root, script=(), proposal_for=None, **cfg):
         Path(job['hint_source']).write_text(json.dumps(proposal))
         writes(GOOD)(job, r)
 
-    options = dict(workers=1, continuous=True, rescan_seconds=0, hint_auto_apply=True)
+    # the applier accepts evidence only under CM0102/Analysis
+    options = dict(workers=1, continuous=True, rescan_seconds=0, hint_auto_apply=True,
+                   run=root / 'CM0102/Analysis/farm-run')
     options.update(cfg)
     f, cmre, launcher = make(root, [item('fn_00401000')], behaviour, **options)
     applier = FakeApplier(root, script)
@@ -7929,3 +7931,69 @@ def test_the_real_applier_command_line_binds_proposal_hash_and_evidence(root, tm
     assert command[command.index('--evidence-dir') + 1] == str(tmp_path / 'ev')
     absent = f._hint_apply_command('fn_00401000', tmp_path / 'p.json', None, tmp_path / 'ev')
     assert absent[absent.index('--expected-sha256') + 1] == 'absent'
+
+
+def test_a_fix_job_on_an_accepted_function_never_auto_applies(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root)
+    row = {'receipt': 'x.json', 'dispatch_identity': {'hint': None}, 'kind': 'fix', 'n': 1}
+    f.state['accepted']['fn_00401000'] = {'bytes': 200}
+    f._offer_hint_proposal('fn_00401000', row)
+    assert applier.calls == []
+    refused = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    assert refused and refused[0]['reason'] == 'accepted-function'
+    assert 'hint-evidence-needed' in [e['event'] for e in events(f.run_dir)]
+
+
+def test_a_busy_row_whose_function_is_accepted_falls_back_to_the_parent(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root, script=['BusyError'])
+    now = [0.0]
+    f.clock = lambda: now[0]
+    drain(f, 3)
+    row = f.state['hint_proposals']['fn_00401000']
+    assert row['auto_apply']['state'] == 'busy'
+    f.state['accepted']['fn_00401000'] = {'bytes': 200}
+    now[0] = farm.HINT_AUTO_APPLY_RETRY_SECONDS + 1
+    f._retry_hint_auto_apply()
+    assert len(applier.calls) == 1
+    assert row['auto_apply']['state'] == 'refused'
+    names = [e['event'] for e in events(f.run_dir)]
+    assert 'hint-auto-apply-refused' in names and 'hint-evidence-needed' in names
+
+
+def test_evidence_outside_analysis_skips_auto_apply_up_front(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root, run=root / 'run')
+    drain(f)
+    assert applier.calls == []
+    refused = [e for e in events(f.run_dir) if e['event'] == 'hint-auto-apply-refused']
+    assert len(refused) == 1 and refused[0]['reason'] == 'evidence-outside-analysis'
+    assert 'hint-evidence-needed' in [e['event'] for e in events(f.run_dir)]
+
+
+def test_a_timed_out_applier_that_did_write_counts_as_applied(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root)
+    def landing_timeout(fn, proposal_path, expected, evidence):
+        applier.calls.append({'evidence': Path(evidence)})
+        (root / 'recovery/hints' / f'{fn}.json').write_bytes(Path(proposal_path).read_bytes())
+        return {'status': 'refused', 'error_type': 'Timeout'}
+    f.hint_apply = landing_timeout
+    drain(f)
+    assert len(applier.calls) == 1
+    names = [e['event'] for e in events(f.run_dir)]
+    assert 'hint-auto-applied' in names and 'hint-evidence-needed' not in names
+    assert f.state['hint_proposals']['fn_00401000']['state'] == 'applied'
+    assert cmre.accepted == ['fn_00401000']
+
+
+def test_a_write_that_landed_before_a_retry_is_recognised_not_called_moved(root):
+    f, cmre, launcher, applier, shared, proposal = park_auto_proposal(root, script=['BusyError'])
+    now = [0.0]
+    f.clock = lambda: now[0]
+    drain(f, 3)
+    receipt = Path(f.state['hint_proposals']['fn_00401000']['receipt'])
+    raw = bytes.fromhex(json.loads(receipt.read_text())['proposal'])
+    (root / 'recovery/hints/fn_00401000.json').write_bytes(raw)   # an earlier attempt landed late
+    now[0] = farm.HINT_AUTO_APPLY_RETRY_SECONDS + 1
+    f._retry_hint_auto_apply()
+    assert len(applier.calls) == 1
+    assert 'hint-auto-applied' in [e['event'] for e in events(f.run_dir)]
+    assert f.state['hint_auto_applied']['fn_00401000'] == 1

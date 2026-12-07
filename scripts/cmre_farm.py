@@ -2128,7 +2128,7 @@ class Farm:
             row = self.state.setdefault('hint_proposals', {})[fn] = {
                 'state': 'pending', 'bytes': job.get('bytes', 0), 'source': job.get('source'),
                 'model': job['model'], 'source_sha256': tested.get('c'), 'at': time.time(),
-                'n': job['n'], **job['_hint_evidence_needed']}
+                'n': job['n'], 'kind': job['kind'], **job['_hint_evidence_needed']}
             self._park(fn, detail)
             self._offer_hint_proposal(fn, row)
             return
@@ -2227,11 +2227,20 @@ class Farm:
             return 'off'
         auto = row.setdefault('auto_apply', {'attempts': 0})
         applied = self.state.setdefault('hint_auto_applied', {})
-        if applied.get(fn, 0) >= HINT_AUTO_APPLY_CAP:
+
+        def refuse(reason):
             auto['state'] = 'refused'
-            self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=[],
-                        reason=f'cap: {HINT_AUTO_APPLY_CAP} automatic applications for this function this run')
+            self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=[], reason=reason)
             return 'refused'
+
+        if fn in self.state['accepted'] or row.get('kind', 'translate') != 'translate':
+            # Accepted C: the applier's scope refuses it and nothing would re-gate the fix.
+            return refuse('accepted-function')
+        evidence_root = self.run_dir / 'hint-apply'
+        if not evidence_root.resolve().is_relative_to((self.root / 'CM0102/Analysis').resolve()):
+            return refuse('evidence-outside-analysis')   # the applier accepts evidence only there
+        if applied.get(fn, 0) >= HINT_AUTO_APPLY_CAP:
+            return refuse(f'cap: {HINT_AUTO_APPLY_CAP} automatic applications for this function this run')
         receipt = Path(row['receipt'])
         try:
             raw = bytes.fromhex(json.loads(receipt.read_text(encoding='utf-8'))['proposal'])
@@ -2239,15 +2248,16 @@ class Farm:
             raw = None
         dispatch = (row.get('dispatch_identity') or {}).get('hint')
         canonical = _read(self.root / 'recovery/hints' / f'{fn}.json')
-        if raw is None or _identity({'hint': canonical})['hint'] != dispatch:
-            auto['state'] = 'refused'
-            self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=[],
-                        reason='receipt unreadable' if raw is None else 'canonical hints moved since dispatch')
-            return 'refused'
-        auto['attempts'] += 1
         base = receipt.name.removesuffix('.proposal.json')
-        tag = f'{base}' if auto['attempts'] == 1 else f'{base}-r{auto["attempts"]}'
-        evidence_root = self.run_dir / 'hint-apply'
+        tag = f'{base}' if auto['attempts'] == 0 else f'{base}-r{auto["attempts"] + 1}'
+        if raw is None:
+            return refuse('receipt unreadable')
+        landed = self._landed_hint(fn, receipt, base)
+        if landed is not None:   # an earlier attempt timed out after the applier had written
+            return self._hint_auto_applied(fn, row, auto, landed[0], landed[1], evidence_root / f'{tag}{landed[2]}', {})
+        if _identity({'hint': canonical})['hint'] != dispatch:
+            return refuse('canonical hints moved since dispatch')
+        auto['attempts'] += 1
         attempts, errors, result, salvage = [('', raw)], [], None, False
         while attempts:
             suffix, data = attempts.pop(0)
@@ -2259,19 +2269,18 @@ class Farm:
                 break
             errors.append(str(result.get('error_type', 'ApplierRefused')))
             result = None
+            landed = self._landed_hint(fn, receipt, base) if errors[-1] == 'Timeout' else None
+            if landed is not None:   # subprocess.run killed the launcher, not necessarily the applier
+                return self._hint_auto_applied(fn, row, auto, landed[0], landed[1],
+                                               evidence_root / f'{tag}{landed[2]}', {})
             if not suffix and errors[-1] not in HINT_APPLY_RETRY_ERRORS:
                 rebuilt = _salvage_hint_proposal(canonical, raw)
                 if rebuilt is not None:
                     attempts.append(('-salvage', rebuilt))
         if result is not None:
-            applied[fn] = applied.get(fn, 0) + 1
-            auto['state'] = 'applied'
-            if isinstance(result.get('sha256'), str):
-                row['sha256'] = result['sha256']   # the applied bytes: reconciliation closes it `applied`
             counts = {k: v for k, v in result.items() if isinstance(v, int) and not isinstance(v, bool)}
-            self._event('hint-auto-applied', fn=fn, n=row.get('n'), salvage=salvage,
-                        evidence_dir=str(result.get('evidence_dir', evidence_root / tag)), **counts)
-            return 'applied'
+            return self._hint_auto_applied(fn, row, auto, result.get('sha256'), salvage,
+                                           result.get('evidence_dir', evidence_root / tag), counts)
         if any(e in HINT_APPLY_RETRY_ERRORS for e in errors) and auto['attempts'] < HINT_AUTO_APPLY_RETRIES:
             auto['state'] = 'busy'
             auto['next_at'] = self.clock() + HINT_AUTO_APPLY_RETRY_SECONDS
@@ -2280,6 +2289,27 @@ class Farm:
         self._event('hint-auto-apply-refused', fn=fn, n=row.get('n'), error_types=errors,
                     reason=f'refused after {auto["attempts"]} attempt(s)')
         return 'refused'
+
+    def _landed_hint(self, fn, receipt, base):
+        """(sha256, salvage, suffix) when canonical hints already equal bytes an attempt would have written."""
+        canonical = _read(self.root / 'recovery/hints' / f'{fn}.json')
+        if canonical is None:
+            return None
+        for suffix in ('', '-salvage'):
+            written = _read(receipt.parent / f'{base}{suffix}.apply.json')
+            if written is not None and written == canonical:
+                return hashlib.sha256(canonical).hexdigest(), bool(suffix), suffix
+        return None
+
+    def _hint_auto_applied(self, fn, row, auto, sha256, salvage, evidence, counts):
+        applied = self.state.setdefault('hint_auto_applied', {})
+        applied[fn] = applied.get(fn, 0) + 1
+        auto['state'] = 'applied'
+        if isinstance(sha256, str):
+            row['sha256'] = sha256   # the applied bytes: reconciliation closes it `applied`
+        self._event('hint-auto-applied', fn=fn, n=row.get('n'), salvage=salvage,
+                    evidence_dir=str(evidence), **counts)
+        return 'applied'
 
     def _offer_hint_proposal(self, fn, row):
         """A new or retried proposal: apply it by itself, else hand it to the parent."""
@@ -2295,7 +2325,7 @@ class Farm:
             auto = row.get('auto_apply') or {}
             if row.get('state', 'pending') != 'pending' or auto.get('state') != 'busy':
                 continue
-            if self.clock() < auto.get('next_at', 0) or fn in self.state['accepted'] or self._writer_busy(fn):
+            if self.clock() < auto.get('next_at', 0) or self._writer_busy(fn):
                 continue
             self._offer_hint_proposal(fn, row)
 

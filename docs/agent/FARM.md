@@ -616,7 +616,14 @@ fixtures not already present, `auto` removed, evidence dir suffix `-salvage`, an
 runs the unchanged applier on it. Salvage covers the `c_hints` shape only; a
 function without accepted C scope whose applier refuses c_hints changes goes to
 the parent. A writer-lease conflict (`BusyError`) or timeout is retried every 30 s
-up to five times, never final. At most three automatic applications per function
+up to five times, never final; a timed-out applier may still have written, so
+canonical hints equal to the proposal or salvage bytes count as applied. A
+retried row whose function became ineligible falls back to the parent with an
+event. Automatic application applies to translation jobs only: a fix job or an
+accepted function (accepted C) goes to the parent (`hint-auto-apply-refused`,
+reason `accepted-function`). The applier accepts evidence only under
+`CM0102/Analysis` and git-ignored, so a RUN outside it skips automatic
+application up front (reason `evidence-outside-analysis`). At most three automatic applications per function
 per run; beyond that, or on refusal (policy changes such as `arg_count`,
 `arena_size`, globals), the proposal stays `hint-evidence-needed` for the parent.
 Events: `hint-auto-applied` (fn, evidence_dir, applier counts, salvage) and
