@@ -161,7 +161,9 @@ hashes bytes on disk. The file equalled the committed blob once CRLF was
 converted to LF (no lone CR), and `27fd473b…` is the digest of the `2551276`
 harness with that one file in CRLF; recent ledger records with a known identity
 carry it. Python reads source with universal newlines, so that evidence behaved
-as the committed code. The committed bytes were restored at this stop.
+as the committed code. The committed bytes were restored at this stop, and
+`cmre doctor` now fails when a harness module holds CRLF line endings or is
+missing.
 
 ## Correction (2026-12-07)
 
