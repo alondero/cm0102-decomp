@@ -1,7 +1,7 @@
 # ADR 0026: Packed gate events and a bounded stale-replay tag table
 
-Status: proposed harness release (2026-12-07). Independent adversarial review
-verdict: APPROVE (inert). Not deployed. The application step is below.
+Status: reverted before deployment (2026-12-07); see "Revert" at the end. The
+code change is withdrawn from `main`; a corrected release will amend this ADR.
 
 ## Context
 
@@ -134,3 +134,30 @@ revalidation; the plan cannot separate the two.
 Merge the branch; stop the farm at a batch boundary; run the full pytest and
 `cmre verify` through `scripts/cmre_session.py check`; restart the farm. No
 recovery writer may hold the command lease when the change is applied.
+
+## Revert (2026-12-07)
+
+The application check (`cmre_session.py check`, farm stopped, receipt
+`CM0102/Analysis/cmre/sessions/20261207T134521302350Z-76960-check`) failed 5
+game-dependent tests that CI cannot run and the focused runs above did not
+include: `PackedEvents` had no `index`, its `repr` was `PackedEvents(N events)`
+instead of the list's (a golden digest in `test_cmre_controlled_files.py` hashes
+`repr(result.events)`), and a test that assigns a plain list to `Machine.events`
+hit the new `add` method. Gate digests were unaffected (the normalisers build
+lists, and the 22-function sample matched), but the sequence was not a full
+drop-in, and a length-only `repr` would let two different event logs hash alike
+anywhere raw events are rendered. The farm stayed stopped; the change was
+reverted and the farm restarted on the previous harness. A corrected release
+must make `PackedEvents` a complete sequence with a list-identical `repr`, and
+its focused tests must include every game-dependent test file that touches
+`Machine.events`.
+
+Separately, the main checkout's live identity before this attempt was
+`27fd473b…`, not `8cd4f0b8…`: `cmre/operand_evidence.py` had held CRLF line
+endings on disk since 2026-12-01 14:34, while `.gitattributes`
+(`cmre/** text eol=lf`) kept `git status` clean and `recover.harness_digest()`
+hashes bytes on disk. The file equalled the committed blob once CRLF was
+converted to LF (no lone CR), and `27fd473b…` is the digest of the `2551276`
+harness with that one file in CRLF; recent ledger records with a known identity
+carry it. Python reads source with universal newlines, so that evidence behaved
+as the committed code. The committed bytes were restored at this stop.
