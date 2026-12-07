@@ -2004,7 +2004,10 @@ class Farm:
                     break
                 item = self._next_item(recheck_only=model is None)
                 if item is None:
-                    if not self.supply_empty and not self.pending:
+                    # Retries waiting for a capped or paused rung are work the farm lacks
+                    # capacity for, not missing supply.
+                    if (not self.supply_empty and not self.pending and not deferred
+                            and not self.state.get('retry_waiting')):
                         self.supply_empty = True
                         self.state['supply_empty_since'] = time.time()
                         self._event('supply-empty', running=len(translators),
