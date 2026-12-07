@@ -186,67 +186,73 @@ void cm_fn_0071e750(void)
 
     /* Signed word-percentage blocks. */
     if (dst == 0 || *(volatile u16 *)(src + 0x130) != *(volatile u16 *)(dst + 0x130)) {
-        if (*(volatile u16 *)(src + 0x130) == 0) {
+        s16 divisor_130 = *(volatile s16 *)(src + 0x130);
+        if (divisor_130 == 0) {
             COPY_EMPTY();
         } else {
             (void)cm_fn_00944c9f((u32)&DAT_00de1f64, (u32)&DAT_0098e8d4,
                         (u32)(((s32)*(volatile s16 *)(src + 0x132) * 100) /
-                              (s32)*(volatile s16 *)(src + 0x130)));
+                              (s32)divisor_130));
         }
         (void)cm_fn_00801c70(0, 0, 0x00b74450u,
                              (volatile u16)(id + 0x18), (volatile u32)&DAT_00de1f64);
     }
     if (dst == 0 || *(volatile u16 *)(src + 0x755) != *(volatile u16 *)(dst + 0x755)) {
-        if (*(volatile u16 *)(src + 0x755) == 0) {
+        s16 divisor_755 = *(volatile s16 *)(src + 0x755);
+        if (divisor_755 == 0) {
             COPY_EMPTY();
         } else {
             (void)cm_fn_00944c9f((u32)&DAT_00de1f64, (u32)&DAT_0098e8d4,
                         (u32)(((s32)*(volatile s16 *)(src + 0x757) * 100) /
-                              (s32)*(volatile s16 *)(src + 0x755)));
+                              (s32)divisor_755));
         }
         (void)cm_fn_00801c70(0, 0, 0x00b74450u,
                              (volatile u16)(id + 0x1a), (volatile u32)&DAT_00de1f64);
     }
     if (dst == 0 || *(volatile u16 *)(src + 0x134) != *(volatile u16 *)(dst + 0x134)) {
-        if (*(volatile u16 *)(src + 0x134) == 0) {
+        s16 divisor_134 = *(volatile s16 *)(src + 0x134);
+        if (divisor_134 == 0) {
             COPY_EMPTY();
         } else {
             (void)cm_fn_00944c9f((u32)&DAT_00de1f64, (u32)&DAT_0098e8d4,
                         (u32)(((s32)*(volatile s16 *)(src + 0x136) * 100) /
-                              (s32)*(volatile s16 *)(src + 0x134)));
+                              (s32)divisor_134));
         }
         (void)cm_fn_00801c70(0, 0, 0x00b74450u,
                              (volatile u16)(id + 0x1b), (volatile u32)&DAT_00de1f64);
     }
     if (dst == 0 || *(volatile u16 *)(src + 0x759) != *(volatile u16 *)(dst + 0x759)) {
-        if (*(volatile u16 *)(src + 0x759) == 0) {
+        s16 divisor_759 = *(volatile s16 *)(src + 0x759);
+        if (divisor_759 == 0) {
             COPY_EMPTY();
         } else {
             (void)cm_fn_00944c9f((u32)&DAT_00de1f64, (u32)&DAT_0098e8d4,
                         (u32)(((s32)*(volatile s16 *)(src + 0x75b) * 100) /
-                              (s32)*(volatile s16 *)(src + 0x759)));
+                              (s32)divisor_759));
         }
         (void)cm_fn_00801c70(0, 0, 0x00b74450u,
                              (volatile u16)(id + 0x1d), (volatile u32)&DAT_00de1f64);
     }
     if (dst == 0 || *(volatile u16 *)(src + 0x138) != *(volatile u16 *)(dst + 0x138)) {
-        if (*(volatile u16 *)(src + 0x138) == 0) {
+        s16 divisor_138 = *(volatile s16 *)(src + 0x138);
+        if (divisor_138 == 0) {
             COPY_EMPTY();
         } else {
             (void)cm_fn_00944c9f((u32)&DAT_00de1f64, (u32)&DAT_0098e8d4,
                         (u32)(((s32)*(volatile s16 *)(src + 0x13a) * 100) /
-                              (s32)*(volatile s16 *)(src + 0x138)));
+                              (s32)divisor_138));
         }
         (void)cm_fn_00801c70(0, 0, 0x00b74450u,
                              (volatile u16)(id + 0x1e), (volatile u32)&DAT_00de1f64);
     }
     if (dst == 0 || *(volatile u16 *)(src + 0x75d) != *(volatile u16 *)(dst + 0x75d)) {
-        if (*(volatile u16 *)(src + 0x138) == 0) {
+        s16 divisor_138 = *(volatile s16 *)(src + 0x138);
+        if (divisor_138 == 0) {
             COPY_EMPTY();
         } else {
             (void)cm_fn_00944c9f((u32)&DAT_00de1f64, (u32)&DAT_0098e8d4,
                         (u32)(100 - (((s32)*(volatile s16 *)(src + 0x13a) * 100) /
-                                     (s32)*(volatile s16 *)(src + 0x138))));
+                                     (s32)divisor_138)));
         }
         (void)cm_fn_00801c70(0, 0, 0x00b74450u,
                              (volatile u16)(id + 0x20), (volatile u32)&DAT_00de1f64);
