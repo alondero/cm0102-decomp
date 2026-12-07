@@ -489,3 +489,19 @@ def test_the_acceptance_record_keeps_the_replayed_cases(tmp_path):
     record = recover._tier_record(report, source)
     assert record['validation']['-O0']['stale_replay_cases'] == 2
     assert record['validation']['-O0']['stale_replay_examples'] == [5, 9]
+
+
+def test_writes_inside_a_long_run_do_not_grow_the_replay_tag_table():
+    # `produced` answers "did the recovered run make this tag?" for tags a replay record names;
+    # keeping every tag of every write made memory grow with the instructions executed.
+    slot = emu.STACK_TOP - 0x100
+    recording = emu._StaleStack([(CODE, CODE + PAGE)], (), None)
+    for _ in range(2000):
+        recording.wrote(CODE + 0x10, slot, 4, 0x7b)
+    assert len(recording.produced) == 0
+    wanted = (CODE + 0x10, slot - emu.STACK_TOP, 5, False)
+    replay = emu._StaleStack([(CODE, CODE + PAGE)], (),
+                             [(CODE + 0x20, 4, (None,) * 4, 15, bytes(4), (wanted,) * 4)])
+    for _ in range(2000):
+        replay.wrote(CODE + 0x10, slot, 4, 0x7b)
+    assert set(replay.produced) == {wanted}
