@@ -596,7 +596,9 @@ Each translation/fix job may edit only its scratch C and private
 `RUN/hints/fn_X-N.json`, initialized from the dispatch hint bytes. The controller
 checks proposal shape/shared-policy restrictions and retains changed proposals,
 their bytes/hashes, and dispatch source/hints identity in a `.proposal.json`
-receipt. A valid proposal produces `hint-evidence-needed`, not automatic canonical
+receipt. A copy that differs only in formatting (it parses to the same JSON value)
+is not a proposal: the candidate is gated on the canonical hints as usual.
+A valid proposal produces `hint-evidence-needed`, not automatic canonical
 application or acceptance. Worker tests still use canonical hints and do not
 validate the private proposal. The parent validates it and applies it with
 `scripts/cmre_hint_apply.py` while the farm runs (the function is parked, so no

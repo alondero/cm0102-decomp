@@ -783,6 +783,20 @@ def _read(path):
     return path.read_bytes() if path.exists() else None
 
 
+def _same_json(left, right):
+    """True when both byte strings parse to the same JSON value (type-sensitive: 1 is not true).
+
+    A worker that re-indents its private hint copy has proposed nothing; the gate still runs on
+    the canonical bytes, which it never touched."""
+    if left is None or right is None:
+        return False
+    try:
+        return (json.dumps(json.loads(left), sort_keys=True)
+                == json.dumps(json.loads(right), sort_keys=True))
+    except (ValueError, UnicodeError, RecursionError):
+        return False
+
+
 def _replace(tmp, target, attempts=50, delay=0.1):
     """os.replace that waits up to ~5 s for readers: on Windows an open handle denies it."""
     for attempt in range(attempts):
@@ -2305,7 +2319,7 @@ class Farm:
             job['_late'] = late
         if job.get('_hint_dispatched'):
             proposal = _read(job['hint_source'])
-            if proposal != job['_snap']['hint']:
+            if proposal != job['_snap']['hint'] and not _same_json(proposal, job['_snap']['hint']):
                 try:
                     _validate_worker_hints(job['_snap']['hint'], proposal)
                 except (ValueError, TypeError, UnicodeError) as exc:
