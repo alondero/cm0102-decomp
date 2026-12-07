@@ -44,11 +44,17 @@ from pathlib import Path
 
 import pefile
 
-from . import env, hybrid, inventory
+from . import env, generated, hybrid, inventory
 
 SCHEMA = "cmre-source-image/1"
 CLASSES = ("lift", "reencoded", "stub", "shadowed", "padding", "residue")
 PADDING = frozenset((0xCC, 0x90))
+# Who a byte belongs to (ADR 0027 decision 4); every byte has one class and one category.
+CATEGORIES = ("game_logic", "library", "compiler_support", "unowned")
+# A filler run in a gap that also holds code is padding only at an edge and only this long:
+# shorter runs, and filler anywhere else, may be operand bytes (`83 c0 cc` is add eax, -0x34).
+MIN_FILLER_RUN = 4
+EH_STUB_BYTES = 10  # mov eax, FuncInfo; jmp frame handler
 LIFT_FLAGS = ("-m32", "-c")
 # COFF pads .text to its alignment, so an object's section size can exceed the lift. A wrapper
 # includes the unchanged lift and ends it with this label; its value is the true extent.
@@ -222,30 +228,62 @@ class Attribution:
     totals: dict[str, int]
     functions: dict[int, dict]
     problems: list[str] = field(default_factory=list)
+    by_category: dict[str, dict[str, int]] = field(default_factory=dict)
+    reencoded: list[tuple[int, int]] = field(default_factory=list)
+    residue_by_cause: dict[str, int] = field(default_factory=dict)
+
+
+def filler_edges(gap: bytes) -> tuple[int, int]:
+    """(leading, trailing) bytes of a gap that count as padding.
+
+    A gap starts at an instruction boundary (a lift's end or .text's start) and ends at an entry.
+    All of an all-filler gap is padding; in a gap that also holds code, only a CC/90 run of
+    MIN_FILLER_RUN or more at either edge is. Everything else is residue."""
+    if all(b in PADDING for b in gap):
+        return len(gap), 0
+    lead = next(i for i, b in enumerate(gap) if b not in PADDING)
+    trail = next(i for i, b in enumerate(reversed(gap)) if b not in PADDING)
+    return (lead if lead >= MIN_FILLER_RUN else 0), (trail if trail >= MIN_FILLER_RUN else 0)
 
 
 def attribute(text_va: int, original: bytes, built: bytes, placed: dict[int, int], entries: list[int],
               c_entries: set[int], reasons: dict[int, str] | None = None,
-              labels: dict[int, list[int]] | None = None) -> Attribution:
+              labels: dict[int, list[int]] | None = None, categories: dict[int, str] | None = None,
+              support: list[tuple[int, int]] = ()) -> Attribution:
     """Classify every .text byte and compose .text from the placed lifts, padding and named residue.
 
     placed maps a lift's entry to its assembled .text size; built holds the in-place link;
     labels maps it to the VAs of its v_ labels as linked. c_entries are entries that receive a
-    stub. A placed lift is used when it fits before the next entry and either reproduces the
-    original bytes or differs only by equivalent re-encodings (reencoded_items); otherwise its
-    whole region is residue and keeps the original bytes."""
+    stub, whether or not their lift is placed. A placed lift is used when it fits before the next
+    entry and either reproduces the original bytes or differs only by equivalent re-encodings
+    (reencoded_items); otherwise its whole region is residue and keeps the original bytes.
+    categories maps entries to a CATEGORIES name (default game_logic); support lists (VA, bytes)
+    ranges proven compiler-generated outside every entry, such as C++ EH handler stubs."""
     reasons = reasons or {}
     labels = labels or {}
+    categories = categories or {}
     n = len(original)
     text = bytearray(original)
-    totals = dict.fromkeys(CLASSES, 0)
+    code = bytearray(n)  # per byte: class index + 8 * category index
     functions: dict[int, dict] = {}
     problems: list[str] = []
+    reencoded_all: list[tuple[int, int]] = []
+    causes: Counter = Counter()
+
+    def mark(a: int, b: int, cls: str, cat: str) -> None:
+        if b > a:
+            code[a:b] = bytes((CLASSES.index(cls) + 8 * CATEGORIES.index(cat),)) * (b - a)
+
+    def gap(a: int, b: int, cat: str) -> int:
+        lead, trail = filler_edges(original[a:b])
+        mark(a, b, "residue", cat)
+        mark(a, a + lead, "padding", cat)
+        mark(b - trail, b, "padding", cat)
+        return (b - a) - lead - trail
+
     inside = sorted(va for va in entries if text_va <= va < text_va + n)
     if inside and inside[0] > text_va:
-        lead = original[:inside[0] - text_va]
-        totals["padding"] += sum(b in PADDING for b in lead)
-        totals["residue"] += sum(b not in PADDING for b in lead)
+        causes["before the first entry"] += gap(0, inside[0] - text_va, "unowned")
     for i, va in enumerate(inside):
         end = inside[i + 1] if i + 1 < len(inside) else text_va + n
         a, b = va - text_va, end - text_va
@@ -260,31 +298,112 @@ def attribute(text_va: int, original: bytes, built: bytes, placed: dict[int, int
             if differing is None:
                 at = next(k for k in range(size) if built[a + k] != original[a + k])
                 reason = f"reassembled bytes differ at {va + at:#010x}"
+        cat = categories.get(va, "game_logic")
+        stub = min(hybrid.PATCH_SIZE, b - a) if va in c_entries else 0
         if reason:
-            totals["residue"] += b - a
-            functions[va] = {"layer": "residue", "reason": reason, "bytes": b - a}
+            row = {"layer": "residue", "reason": reason, "bytes": b - a}
+            mark(a, b, "residue", cat)
+            if stub:  # the C stub still overwrites the region's first bytes
+                mark(a, a + stub, "stub", cat)
+                row["stub"] = stub
+            causes[_reason_family(reason)] += b - a - stub
+            functions[va] = row
             continue
         text[a:a + size] = built[a:a + size]
         row = {"layer": "c" if va in c_entries else "lift", "bytes": b - a, "lift_bytes": size}
-        reencoded = sum(n for _, n in differing) if size and built[a:a + size] != original[a:a + size] else 0
+        reencoded = sum(k for _, k in differing)
         if reencoded:
             row["reencoded_bytes"] = reencoded
-        if va in c_entries:
-            stub = min(hybrid.PATCH_SIZE, b - a)
-            totals["stub"] += stub
-            totals["shadowed"] += max(0, size - stub)
-            tail = original[a + max(size, stub):b]
+            reencoded_all.extend(differing)
+        if stub:
+            mark(a, a + size, "shadowed", cat)
+            mark(a, a + stub, "stub", cat)
+            tail = a + max(size, stub)
         else:
-            totals["lift"] += size - reencoded
-            totals["reencoded"] += reencoded
-            tail = original[a + size:b]
-        filler = sum(x in PADDING for x in tail)
-        totals["padding"] += filler
-        if filler != len(tail):
-            totals["residue"] += len(tail) - filler
-            row["tail_residue"] = len(tail) - filler
+            mark(a, a + size, "lift", cat)
+            for start, k in differing:
+                mark(start - text_va, start - text_va + k, "reencoded", cat)
+            tail = a + size
+        residue = gap(tail, b, cat)
+        if residue:
+            row["tail_residue"] = residue
+            causes["region tail"] += residue
         functions[va] = row
-    return Attribution(bytes(text), totals, functions, problems)
+    support_index = 8 * CATEGORIES.index("compiler_support")
+    for start, k in support:
+        for j in range(max(0, start - text_va), min(n, start - text_va + k)):
+            code[j] = code[j] % 8 + support_index
+    by_category = {cat: {cls: code.count(c + 8 * k) for c, cls in enumerate(CLASSES)}
+                   for k, cat in enumerate(CATEGORIES)}
+    totals = {cls: sum(by_category[cat][cls] for cat in CATEGORIES) for cls in CLASSES}
+    return Attribution(bytes(text), totals, functions, problems, by_category, reencoded_all,
+                       {cause: count for cause, count in sorted(causes.items()) if count})
+
+
+def unexplained_differences(text_va: int, original: bytes, image: bytes, reencoded: list[tuple[int, int]],
+                            stubs: set[int]) -> list[int]:
+    """VAs where the image's .text differs from the original outside every reencoded item and stub window."""
+    allowed = bytearray(len(original))
+    for start, k in reencoded:
+        allowed[start - text_va:start - text_va + k] = b"\1" * k
+    for va in stubs:
+        allowed[va - text_va:va - text_va + hybrid.PATCH_SIZE] = b"\1" * hybrid.PATCH_SIZE
+    return [text_va + i for i, (x, y) in enumerate(zip(original, image)) if x != y and not allowed[i]]
+
+
+def categorize(entries: list[int], kinds: dict[int, str], application: set[int]) -> dict[int, str]:
+    """CATEGORIES name per entry, from image metadata and link order alone.
+
+    compiler_support: the image's metadata proves the entry compiler- or linker-generated
+    (cmre.generated: C++ EH unwind funclets, SEH termination handlers, import thunks).
+    library: every other entry after the last one that names an application source file. MSVC
+    links command-line objects before library members, so this tail holds the C runtime and any
+    other static library; it is not proven to be only the C runtime.
+    game_logic: the rest."""
+    last = max(application, default=None)
+    out = {}
+    for va in entries:
+        if va in kinds:
+            out[va] = "compiler_support"
+        elif last is not None and va > last:
+            out[va] = "library"
+        else:
+            out[va] = "game_logic"
+    return out
+
+
+def growth_over_baseline(manifest: dict, baseline: dict) -> list[str]:
+    """Residue causes and references into residue that exceed the recorded baseline."""
+    now, before = manifest["residue_bytes_by_cause"], baseline["bytes_by_cause"]
+    out = [f"{cause}: {now[cause]} bytes, baseline {before.get(cause, 0)}"
+           for cause in sorted(now) if now[cause] > before.get(cause, 0)]
+    refs = len(manifest["references_into_residue"])
+    if refs > baseline["references_into_residue"]:
+        out.append(f"references into residue: {refs}, baseline {baseline['references_into_residue']}")
+    return out
+
+
+def input_identity() -> str:
+    """Digest of everything a whole-image build reads: target, inventory pins, toolchain, ledger,
+    accepted sources, shared headers and this build's own code."""
+    h = hashlib.sha256()
+    h.update(json.dumps([SCHEMA, env.digest_bytes(env.target_bytes()), sorted(env.INVENTORY_SHA256.items()),
+                         env.toolchain_identity()], sort_keys=True, default=str).encode())
+    folders = ((env.LEDGER_DIR, "*.json"), (env.RECOVERY / "lifted", "*.S"), (env.RECOVERY / "c", "*.c"),
+               (env.RECOVERY / "include", "*.h"))
+    files = [p for folder, pattern in folders for p in sorted(folder.glob(pattern))]
+    files += [Path(__file__), Path(hybrid.__file__)]
+    for p in files:
+        h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def cached_manifest(path: Path) -> dict | None:
+    """The manifest at path when it was built from exactly the current inputs, else None."""
+    if not Path(path).is_file():
+        return None
+    manifest = json.loads(Path(path).read_text(encoding="utf-8"))
+    return manifest if manifest.get("input_identity") == input_identity() else None
 
 
 _DECODER = None
@@ -417,6 +536,7 @@ def build(output: Path, jobs: int = 8, workdir: Path | None = None, opt: str = "
     hybrid.check_tree(output)
     scratch = Path(workdir) if workdir else output / "work"
     hybrid.check_tree(scratch)
+    identity = input_identity()
     original = env.target_bytes()
     pe = pefile.PE(data=original, fast_load=True)
     if pe.OPTIONAL_HEADER.DllCharacteristics & 0x40 or pe.OPTIONAL_HEADER.DATA_DIRECTORY[5].Size:
@@ -466,7 +586,10 @@ def build(output: Path, jobs: int = 8, workdir: Path | None = None, opt: str = "
             owner = entries[max(0, bisect.bisect_right(entries, address) - 1)]
             if owner in placeable and owner not in drifted:
                 labels.setdefault(owner, []).append(address)
-    result = attribute(text_va, text, built, sizes, entries, set(patches), reasons, labels)
+    categories = categorize(entries, {va: kind for va in entries if (kind := generated.kind(va))},
+                            {va for va, paths in inv.modules.items() if paths})
+    support = sorted((stub, EH_STUB_BYTES) for stub, _ in generated._cxx().values())
+    result = attribute(text_va, text, built, sizes, entries, set(patches), reasons, labels, categories, support)
     unresolved = references_into_residue(references, result.functions)
     problems = list(result.problems)
     composed = bytearray(original)
@@ -493,7 +616,12 @@ def build(output: Path, jobs: int = 8, workdir: Path | None = None, opt: str = "
                  "built_sha256": hashlib.sha256(built).hexdigest(),
                  "composed_sha256": hashlib.sha256(result.text).hexdigest()},
         "composed_sha256": hashlib.sha256(composed).hexdigest(),
+        "input_identity": identity if input_identity() == identity else None,  # None: inputs moved mid-build
         "totals": result.totals,
+        "totals_by_category": result.by_category,
+        "residue_bytes_by_cause": result.residue_by_cause,
+        "categories": dict(Counter(categories.values())),
+        "reencoded_items": [[f"{va:#010x}", k] for va, k in result.reencoded],
         "functions_by_layer": dict(Counter(row["layer"] for row in result.functions.values())),
         "residue_reasons": dict(Counter(_reason_family(row["reason"]) for row in result.functions.values()
                                         if row["layer"] == "residue")),
@@ -538,9 +666,9 @@ def _reason_family(reason: str) -> str:
 
 
 def summary(manifest: dict) -> dict:
-    keys = ("output_sha256", "totals", "functions_by_layer", "residue_reasons", "label_drift_functions",
-            "replaced_functions", "problems", "verify")
-    out = {k: manifest[k] for k in keys}
+    keys = ("output_sha256", "totals", "totals_by_category", "residue_bytes_by_cause", "functions_by_layer",
+            "residue_reasons", "label_drift_functions", "replaced_functions", "problems", "verify")
+    out = {k: manifest.get(k) for k in keys}  # manifests from before a key existed show it as null
     out["references_into_residue"] = len(manifest["references_into_residue"])
     return out
 

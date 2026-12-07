@@ -1,6 +1,11 @@
 """Source-first image (proposed ADR 0027): .text regenerated from accepted sources, every byte attributed."""
+import hashlib
+import json
+import os
 import struct
+from pathlib import Path
 
+import pefile
 import pytest
 
 from cmre import env, source_image as si
@@ -102,6 +107,94 @@ def test_a_lift_overrunning_the_next_entry_is_residue():
     assert out.problems == []
 
 
+@pytest.mark.parametrize("tail, padding, residue", [
+    ("cc", 1, 0),                                   # a gap that is all filler is padding at any length
+    ("90 90 90 90 90 90 90 90 64 a1 00 00", 8, 4),  # a leading run of 4 or more before unlisted code
+    ("55 8b ec 83 c0 cc c3 cc cc cc cc", 4, 7),     # a trailing run of 4 or more before the next entry
+    ("55 8b ec 83 c0 cc", 0, 6),                    # `83 c0 cc` (add eax, -0x34) is code, not padding
+    ("55 cc cc cc cc 5d c3", 0, 7),                 # filler inside code is never padding
+])
+def test_only_edge_runs_of_filler_in_a_gap_are_padding(tail, padding, residue):
+    gap = bytes.fromhex(tail)
+    original = bytes.fromhex("c3") + gap
+    out = _attribute(original, original, {TEXT_VA: 1}, [TEXT_VA])
+    assert (out.totals["padding"], out.totals["residue"]) == (padding, residue)
+    assert out.functions[TEXT_VA].get("tail_residue", 0) == residue
+
+
+def test_bytes_before_the_first_entry_follow_the_same_edge_rule():
+    original = bytes.fromhex("cc cc cc cc 55 cc cc c3") + bytes.fromhex("c3")
+    out = si.attribute(TEXT_VA, original, original, {TEXT_VA + 8: 1}, [TEXT_VA + 8], set())
+    assert (out.totals["padding"], out.totals["residue"]) == (4, 4)
+
+
+def test_a_stub_over_a_residue_function_is_counted_as_stub():
+    original = bytes.fromhex("55 8b ec 83 ec 10 c9 c3")
+    out = _attribute(original, bytes(8), {}, [TEXT_VA], c_entries={TEXT_VA})
+    assert (out.totals["stub"], out.totals["residue"]) == (5, 3)
+    assert out.functions[TEXT_VA] == {"layer": "residue", "reason": "no lift placed in place", "bytes": 8,
+                                      "stub": 5}
+
+
+def test_attribution_is_split_by_category():
+    original = bytes.fromhex("c3 cc cc cc" "c3 cc cc cc")
+    out = si.attribute(TEXT_VA, original, original, {TEXT_VA: 1, TEXT_VA + 4: 1}, [TEXT_VA, TEXT_VA + 4], set(),
+                       categories={TEXT_VA + 4: "compiler_support"})
+    assert out.by_category["game_logic"] == {"lift": 1, "reencoded": 0, "stub": 0, "shadowed": 0, "padding": 3,
+                                             "residue": 0}
+    assert out.by_category["compiler_support"]["lift"] == 1
+    assert sum(sum(c.values()) for c in out.by_category.values()) == len(original)
+
+
+def test_categories_come_from_generation_proofs_and_link_order():
+    entries = [0x401000, 0x402000, 0x403000, 0x404000, 0x405000]
+    out = si.categorize(entries, {0x402000: "unwind-funclet", 0x405000: "import-thunk"}, {0x401000, 0x403000})
+    assert out == {0x401000: "game_logic", 0x402000: "compiler_support", 0x403000: "game_logic",
+                   0x404000: "library", 0x405000: "compiler_support"}
+
+
+def test_proven_support_ranges_outside_entries_are_compiler_support():
+    original = bytes.fromhex("c3 b8 78 56 34 12 e9 00 00 00 00 cc cc cc cc")  # ret; EH handler stub; padding
+    out = si.attribute(TEXT_VA, original, original, {TEXT_VA: 1}, [TEXT_VA], set(), support=[(TEXT_VA + 1, 10)])
+    assert out.by_category["compiler_support"]["residue"] == 10
+    assert out.by_category["game_logic"] == {"lift": 1, "reencoded": 0, "stub": 0, "shadowed": 0, "padding": 4,
+                                             "residue": 0}
+
+
+def test_composed_text_may_differ_only_in_reencoded_items_and_stub_windows():
+    original = bytes.fromhex("8b f1 c3 cc 55 8b ec 5d c3 cc cc cc")
+    image = bytearray(original)
+    image[0:2] = bytes.fromhex("89 ce")                      # a reencoded item
+    image[4:9] = bytes.fromhex("e9 00 00 00 00")             # a stub window
+    assert si.unexplained_differences(TEXT_VA, original, bytes(image), [(TEXT_VA, 2)], {TEXT_VA + 4}) == []
+    image[10] = 0x90
+    assert si.unexplained_differences(TEXT_VA, original, bytes(image), [(TEXT_VA, 2)], {TEXT_VA + 4}) == [TEXT_VA + 10]
+    out = si.attribute(TEXT_VA, original[:4], bytes.fromhex("89 ce c3 00"), {TEXT_VA: 3}, [TEXT_VA], set(),
+                       labels={TEXT_VA: [TEXT_VA, TEXT_VA + 2]})
+    assert out.reencoded == [(TEXT_VA, 2)]
+
+
+def test_residue_never_grows_past_the_recorded_baseline():
+    baseline = {"bytes_by_cause": {"region tail": 10, "not in the ledger": 5}, "references_into_residue": 2}
+    ok = {"residue_bytes_by_cause": {"region tail": 9}, "references_into_residue": {"0x1": [], "0x2": []}}
+    assert si.growth_over_baseline(ok, baseline) == []
+    worse = {"residue_bytes_by_cause": {"region tail": 11, "lift overruns the next entry": 1},
+             "references_into_residue": {"0x1": [], "0x2": [], "0x3": []}}
+    assert si.growth_over_baseline(worse, baseline) == [
+        "lift overruns the next entry: 1 bytes, baseline 0", "region tail: 11 bytes, baseline 10",
+        "references into residue: 3, baseline 2"]
+
+
+def test_the_whole_image_manifest_is_reused_only_for_identical_inputs(tmp_path, monkeypatch):
+    path = tmp_path / "source-image-manifest.json"
+    monkeypatch.setattr(si, "input_identity", lambda: "a" * 64)
+    assert si.cached_manifest(path) is None
+    path.write_text('{"input_identity": "' + "b" * 64 + '"}', encoding="utf-8")
+    assert si.cached_manifest(path) is None
+    path.write_text('{"input_identity": "' + "a" * 64 + '"}', encoding="utf-8")
+    assert si.cached_manifest(path) == {"input_identity": "a" * 64}
+
+
 def test_c_cache_key_changes_with_every_input():
     base = si.c_cache_key("a" * 64, "-O0", "b" * 64, "c" * 64)
     assert base == si.c_cache_key("a" * 64, "-O0", "b" * 64, "c" * 64)
@@ -176,10 +269,25 @@ LIFT_FAMILIES = ("reassembled bytes differ", "lift extent", "assembler failed", 
                  "bytes outside .text", "undefined non-boundary symbol")
 
 
+OUT = env.ANALYSIS / "cmre/source-image/done-test"
+BUILD_VARIABLE = "CMRE_SOURCE_IMAGE"
+# Residue bytes per cause and references into residue at the last recorded build; growth fails.
+BASELINE = Path(__file__).parent / "fixtures/source_image_residue_baseline.json"
+
+
 @pytest.fixture(scope="module")
 def whole_image():
-    """One source-first build per session; objects are cached by content under CM0102/Analysis."""
-    return si.build(env.ANALYSIS / "cmre/source-image/done-test", jobs=12, workdir=env.ANALYSIS / "cmre/source-image/work")
+    """The whole-image manifest, reused when it was built from identical inputs (si.input_identity).
+
+    A build takes 16-28 minutes and about 4,700 compiles, so the baseline pytest and the closing
+    check never start one: without a current manifest these tests skip, which the plan tracker
+    counts as not passing. Set CMRE_SOURCE_IMAGE=build to build."""
+    manifest = si.cached_manifest(OUT / "source-image-manifest.json")
+    if manifest is None:
+        if os.environ.get(BUILD_VARIABLE) != "build":
+            pytest.skip(f"no source-first manifest from the current inputs; set {BUILD_VARIABLE}=build (16-28 min)")
+        manifest = si.build(OUT, jobs=12, workdir=env.ANALYSIS / "cmre/source-image/work")
+    return manifest
 
 
 @needs_game
@@ -196,6 +304,8 @@ def test_whole_image_links_with_every_code_byte_attributed(whole_image):
     assert manifest["problems"] == [], manifest["problems"][:20]
     assert manifest["verify"] == []
     assert sum(manifest["totals"].values()) == manifest["text"]["bytes"]
+    assert sum(sum(c.values()) for c in manifest["totals_by_category"].values()) == manifest["text"]["bytes"]
+    assert si.growth_over_baseline(manifest, json.loads(BASELINE.read_text(encoding="utf-8"))) == []
     open_items = {"residue_bytes": manifest["totals"]["residue"],
                   "residue_functions": manifest["residue_reasons"],
                   "references_into_residue": len(manifest["references_into_residue"])}
@@ -224,3 +334,23 @@ def test_every_region_tail_is_lifted_or_proven_unreferenced(whole_image):
     if tails:
         pytest.xfail(f"{sum(tails.values())} tail bytes in {len(tails)} regions, largest "
                      f"{sorted(tails.items(), key=lambda kv: -kv[1])[:5]}")
+
+
+@needs_game
+def test_composed_text_differs_from_the_original_only_in_reencoded_items_and_stubs(whole_image):
+    """Residue and padding keep the original bytes and lifts reproduce them, so the built image's .text
+    may differ from the original only inside a reencoded item or a C stub window."""
+    image = (OUT / "cm0102.exe").read_bytes()
+    assert hashlib.sha256(image).hexdigest() == whole_image["output_sha256"]
+
+    def text_of(data: bytes) -> bytes:
+        pe = pefile.PE(data=data, fast_load=True)
+        section = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+        return section.get_data()[:section.Misc_VirtualSize]
+
+    original, built = text_of(env.target_bytes()), text_of(image)
+    assert len(built) == len(original) == whole_image["text"]["bytes"]
+    reencoded = [(int(va, 16), k) for va, k in whole_image["reencoded_items"]]
+    stubs = {int(row["va"], 16) for row in whole_image["replaced"]}
+    differences = si.unexplained_differences(int(whole_image["text"]["va"], 16), original, built, reencoded, stubs)
+    assert differences == [], [f"{va:#010x}" for va in differences[:20]]
