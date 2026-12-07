@@ -562,6 +562,36 @@
    "done": {
     "pytest": "tests/test_native_ab.py::test_accept_counts_the_union_of_emulator_and_native_coverage"
    }
+  },
+  {
+   "id": "P-TRANSLIT",
+   "title": "Deterministic lift-to-mechanical-C transliterator in cmre (ADR 0019): jump tables, indirect calls and tail jumps, imports, then x87",
+   "group": "C",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_cmre_translit.py::test_translit_handles_jump_tables_indirect_calls_and_imports"
+   }
+  },
+  {
+   "id": "P-TRANSLIT-ACCEPT",
+   "title": "Acceptance route for marked transliterations, decided by ADR (same gate or translation validation on the lift's cases)",
+   "group": "C",
+   "owner": "harness engineer + independent reviewer",
+   "depends": [
+    "P-TRANSLIT"
+   ],
+   "done": {
+    "pytest": "tests/test_cmre_translit.py::test_accept_admits_marked_transliteration_by_its_route"
+   }
+  },
+  {
+   "id": "P-SOURCE-FIRST",
+   "title": "Source-first executable: whole-image link with every code byte attributed to accepted C, mechanical C or a named lift, every data reference resolved",
+   "group": "E",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_source_first.py::test_whole_image_links_with_every_code_byte_attributed"
+   }
   }
  ]
 }

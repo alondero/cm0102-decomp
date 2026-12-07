@@ -278,7 +278,73 @@ scenarios raise both reach and coverage. The functions real play never
 reaches (error paths, the editor, rare screens) stay with the emulator and
 ADR 0018 rule 2 reviews. Replan when the first season-length run reports.
 
+## Replan 2026-12-07: from translating functions to validating tools
+
+**Trigger.** G-C moved 19.8 KB between 5 Dec 19:19 and 7 Dec 21:00 (about
+10 KB a day, down from 44 KB a day), so the first reassessment trigger fired.
+The farm reported `SUPPLY EMPTY` with an empty queue and 11 idle workers.
+
+**Shape of the gap** (`cmre pipeline survey`, 7 Dec: 564 functions, 935 KB).
+By count the tail is small functions; by bytes it is large ones:
+
+| Size | Functions | Bytes | Share |
+| --- | --- | --- | --- |
+| under 512 B | 265 | 54 KB | 6% |
+| 512 B to 4 KB | 250 | 310 KB | 34% |
+| 4 KB and over | 49 | 546 KB | 60% |
+
+Neither end is limited by translation. Blocker groups average about 1.3
+functions (evidence-needed: 51 groups over 68 functions; harness-blocker: 29
+over 43), so each harness release now unlocks about one function. G-C is also
+not the critical path to M6: 0 functions are integrated, 110 accepted
+functions have open audit defects, and the native hybrid stopped a game day
+early.
+
+**Decisions (Adam, 2026-12-07).** M6 may close with mechanical C
+([ADR 0019](adr/0019-mechanical-c-reported-apart.md)) for some functions;
+readable rewrites follow and are checked against the whole-game parity suite.
+Unattended overnight native runs on Adam's machine are approved whenever he
+hands over the desktop. Four to six Claude agents may run continuously on the
+packages below.
+
+**Levers, in order of expected bytes per hour.**
+
+1. *Transliterator (P-TRANSLIT).* A deterministic lift-to-mechanical-C tool
+   is validated once and then applied to hundreds of functions without a
+   model. Machine-state C keeps the original stack and registers, so it
+   should avoid the C-specific blocker families (stale stack, saved-register
+   aliasing, register pass-through). Prototype (2 Dec): 17 of 24 integer
+   functions pass the unchanged gate.
+2. *Native evidence (P-NATIVE-LIVE, P-NATIVE-ACCEPT).* Removes environment
+   blocker families as a class; scenario breadth becomes the supply. ADR 0025
+   was reviewed on 7 Dec (approve with conditions; rule 5's waiver removed).
+3. *Source-first executable (P-SOURCE-FIRST).* A new image built from all
+   accepted and mechanical C, with lifted original instructions for the
+   residue and the original data, run against the M2 parity scenario. It is
+   the M6 skeleton and finds composition defects the per-function gate
+   cannot.
+4. *Defects with strong models.* Claude works the open-defect lane by the
+   "Defect subagent" procedure; the coordinator adopts.
+
+**Stop doing.** New farm features (leave it running on its supply); harness
+releases for blocker groups of one or two functions (route them to native
+evidence or the transliterator); coverage-bar work for functions under 256 B.
+
+| ID | Package | Group | Depends |
+| --- | --- | --- | --- |
+| P-TRANSLIT | Transliterator in `cmre`: jump tables, indirect calls and tail jumps, imports, then x87 | C | |
+| P-TRANSLIT-ACCEPT | Acceptance route for marked transliterations, decided by ADR | C | P-TRANSLIT |
+| P-SOURCE-FIRST | Whole-image link with every code byte attributed to accepted C, mechanical C or a named lift | E | |
+
+Nightly unattended native runs (A/B, then coverage) are operations, not a
+package: their output is measured through P-NATIVE-ACCEPT and G-C.
+
 ## Immediate next actions
+
+As of 2026-12-07 evening: first unattended night run (native A/B of the
+authored and input-bound candidates, then a coverage pass); agents on
+P-TRANSLIT, P-NATIVE-LIVE (with the review conditions), P-SOURCE-FIRST
+design and the open-defect lane. The farm keeps running untouched.
 
 Dated state lives in the generated `TRACKER.md` and the local session handoff.
 As of 2026-12-06: P-NATIVE-AB has landed (diagnostic tooling only, no ledger

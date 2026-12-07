@@ -106,11 +106,13 @@ the emulator cases of the same gate run.
    failing and non-comparable samples cover nothing. The tier's coverage is the union over passing
    emulator cases and passing native cases, against the same instruction set
    and bar (0.6, or the function's ADR 0018 bar).
-5. **Mismatches.** Any native mismatch fails the tier. An emulator mismatch
-   still fails it, except where the work registry holds the function under a
-   blocker family that this ADR's review lists as an emulation artefact; the
-   cases of such a family are then excluded and count for nothing, so native
-   cases must supply the coverage they would have given.
+5. **Mismatches.** Any native mismatch fails the tier, and so does any
+   emulator mismatch: native cases only add coverage, they never cancel an
+   emulator failure. Excluding an emulator blocker family as an artefact
+   needs its own ADR with a mechanical test per family (for example, the
+   same inputs replayed natively match). A native mismatch is cleared only
+   by a named fix with a regression test and a rerun that reproduces the
+   sample, never by rerunning until the call is not sampled.
 6. **Records.** Native cases contain game memory: they stay local like
    captures (ADR 0009) and are bound by SHA-256 of the pinned executable, the
    candidate build, the scenario steps and the reference save (`cmre native
@@ -138,8 +140,7 @@ the emulator cases of the same gate run.
   that reach file, time or window imports are not cases), guard-page detection
   of COM calls, dirty-page tracking (the full snapshot costs about 1 s), a
   hash-bound live-run receipt in which every accepted control matches
-  (P-NATIVE-LIVE), and a mechanical list of emulation-artefact families for
-  rule 5.
+  (P-NATIVE-LIVE).
 - Review round 1 (Devin SWE-2.1, 2026-12-06) found the import list,
   phase-B import effects, context flags, layout changes, unreadable pages,
   exception handling, failing-sample coverage, byte-fallback instructions,
@@ -181,6 +182,27 @@ the emulator cases of the same gate run.
   game's own INT3s before entries are armed are not delivered; the runner's
   debugger choreography is covered by the live-run receipt, not by unit
   tests.
+- Independent review, 2026-12-07 (Claude Sonnet, author of none of the
+  code): approve with conditions. Rule 5's artefact waiver is removed above.
+  Before P-NATIVE-ACCEPT: detect non-IAT calls into DLL code (rule 3); persist
+  each case's covered instruction addresses with a hash of the denominator,
+  which must equal the gate's `insn_starts`; bind every candidate source
+  hash, the manifest file hash, the harness digest, compiler flags, the
+  runner hash and the supplied game's data and DLL hashes in the receipt,
+  number every case, and void a run that ends `corrupted` or `disabled`.
+  Before any tier is accepted on native coverage alone: canonicalise stack
+  addresses only within the live frame region, not the whole stack
+  reservation, and require a floor of distinct cases (an entry-state digest
+  per case). Also: compare or declare internal callee calls; record
+  lock-timeout aborts as their own reason; pin the sampling schedule in the
+  receipt. The x87 operand proof (ADR 0010) and the per-site `__ftol` proof
+  (ADR 0006) stay emulator proofs and remain mandatory; native coverage never
+  replaces them. `native_ab` joins `HARNESS_MODULES` when accept reads native
+  cases (an ADR 0007 release); revalidating a native-backed tier re-verifies
+  its retained receipt against current hashes, and a rerun is needed only
+  when the comparator changes. Receipts hold game memory (diff examples,
+  watched bytes): they stay under `CM0102/`, outside publication; ledger
+  entries hold only hashes, counts and addresses.
 - Known limit: the one-byte INT3 traps change the code bytes the original
   sees while a sample runs, so a function that reads its own instructions as
   data would see different input. No such function is known in the pinned

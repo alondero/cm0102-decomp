@@ -76,6 +76,12 @@ and M7's native modern port. Routine counts support these gates but do not close
 them. Report accepted lifts, readable C, subsystem dependency closure and live
 integration separately; use live `cmre status` for the supported counters.
 
+Product decision (Adam, 2026-12-07): M6 may close with mechanical C
+([ADR 0019](adr/0019-mechanical-c-reported-apart.md)) for some functions.
+It is source and executes no original code. Readable rewrites follow and
+are validated against the M6 parity suite. Mechanical C stays reported apart
+from readable C.
+
 Use [subsystem recovery](agent/SUBSYSTEM.md) to select connected source slices
 with observed layouts and explicit original-code/data/API dependencies. Apply
 [evidence review](agent/REVIEW.md) before claiming a wider gate. M2's consumed-input
