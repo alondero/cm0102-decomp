@@ -108,11 +108,16 @@ the emulator cases of the same gate run.
    and bar (0.6, or the function's ADR 0018 bar).
 5. **Mismatches.** Any native mismatch fails the tier, and so does any
    emulator mismatch: native cases only add coverage, they never cancel an
-   emulator failure. Excluding an emulator blocker family as an artefact
+   emulator failure. "Emulator mismatch" means what the gate reports as one
+   today: its existing rules, such as the dead-stack read rule
+   ([HARNESS.md](../agent/HARNESS.md#dead-stack-reads-in-c-comparisons),
+   with ADR 0015's 2% cap on stack-layout waivers) and stale-stack replay
+   (ADR 0020), are unchanged, and this ADR
+   adds no exclusion. Excluding an emulator blocker family as an artefact
    needs its own ADR with a mechanical test per family (for example, the
    same inputs replayed natively match). A native mismatch is cleared only
-   by a named fix with a regression test and a rerun that reproduces the
-   sample, never by rerunning until the call is not sampled.
+   by a named fix with a regression test and a later run that samples the
+   same call and matches, never by rerunning until the call is not sampled.
 6. **Records.** Native cases contain game memory: they stay local like
    captures (ADR 0009) and are bound by SHA-256 of the pinned executable, the
    candidate build, the scenario steps and the reference save (`cmre native
