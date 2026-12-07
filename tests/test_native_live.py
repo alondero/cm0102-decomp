@@ -165,6 +165,12 @@ def result(**kw):
     base = {"calls": 10, "compared": 5, "match": 5, "mismatch": 0, "external": 0, "aborted": 0, "examples": [],
             "not_compared": {}, "returns": "int", "native_insns": [3, 10]}
     base.update(kw)
+    if "cases" not in base:  # one distinct call per sample, passing first
+        passed = [{"seq": i + 1, "call": i + 1, "entry": f"d{i}", "how": "compare", "passed": True, "reason": None}
+                  for i in range(base["match"])]
+        failed = [{"seq": 100 + i, "call": 100 + i, "entry": f"x{i}", "how": "compare", "passed": False,
+                   "reason": None} for i in range(base["mismatch"])]
+        base["cases"] = passed + failed
     return base
 
 
@@ -231,6 +237,140 @@ def test_a_run_with_no_exercised_control_proves_nothing(tmp_path):
     assert native_receipt.build(*(lambda m, r: (r, m))(*fixture(tmp_path, control=result(calls=0, compared=0, match=0))),
                                 manifest_sha256="f" * 64, harness="h1", run_report_sha256="9" * 64,
                                 min_controls=0)["valid"]
+
+
+def test_a_control_needs_enough_matched_samples_and_distinct_calls_to_count(tmp_path):
+    few = result(match=2, compared=2)
+    assert "no control" in " ".join(receipt_for(tmp_path, control=few)[0]["reasons"])
+    same = result(match=5, cases=[{"seq": i, "call": i, "entry": "same", "how": "compare", "passed": True,
+                                   "reason": None} for i in range(5)])
+    reasons = " ".join(receipt_for(tmp_path, control=same)[0]["reasons"])
+    assert "no control" in reasons and "distinct" in reasons
+    manifest, report = fixture(tmp_path, control=few)
+    relaxed = native_receipt.build(report, manifest, manifest_sha256="f" * 64, harness="h1",
+                                   run_report_sha256="9" * 64, min_control_samples=2, min_control_digests=2)
+    assert relaxed["valid"] and relaxed["min_control_samples"] == 2 and relaxed["min_control_digests"] == 2
+    assert native_receipt.build(report, manifest, manifest_sha256="f" * 64, harness="h1",
+                                run_report_sha256="9" * 64)["min_control_samples"] == 3
+
+
+def test_a_control_must_be_bound_to_the_source_that_was_accepted(tmp_path):
+    manifest, report = fixture(tmp_path)
+    manifest["candidates"][1].pop("accepted_source_sha256")
+    receipt = native_receipt.build(report, manifest, manifest_sha256="f" * 64, harness="h1", run_report_sha256="9" * 64)
+    assert not receipt["valid"] and "accepted" in " ".join(receipt["reasons"])
+    manifest["candidates"][1]["accepted_source_sha256"] = "1" * 64  # a swapped source
+    receipt = native_receipt.build(report, manifest, manifest_sha256="f" * 64, harness="h1", run_report_sha256="9" * 64)
+    assert not receipt["valid"] and "fn_00000020" in " ".join(receipt["reasons"])
+
+
+def test_restore_failures_and_unbound_inputs_are_in_the_receipt_so_a_verifier_rejudges(tmp_path):
+    receipt, _, _ = receipt_for(tmp_path, restore_failures=["0x1000"], unbound=["steps"])
+    assert receipt["restore_failures"] == ["0x1000"] and receipt["unbound"] == ["steps"] and not receipt["valid"]
+    forged = copy.deepcopy(receipt)
+    forged["valid"], forged["reasons"] = True, []
+    forged["receipt_sha256"] = native_receipt.seal(forged)
+    assert any("valid" in p for p in native_receipt.verify(forged, harness="h1"))
+
+
+def test_empty_scenario_inputs_are_not_bindings(tmp_path):
+    empty = sha(b"")
+    receipt, _, _ = receipt_for(tmp_path, inputs={"save": empty, "steps": "b" * 64})
+    assert not receipt["valid"] and "save" in " ".join(receipt["reasons"])
+
+
+def test_verify_recomputes_the_files_a_receipt_names(tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    for name, data in (("native-ab-manifest.json", b"m"), ("native-run-report.json", b"r"),
+                       ("native-coverage.json", b"c"), ("native-denominators.json", b"d"), ("cm0102.exe", b"x")):
+        (run / name).write_bytes(data)
+    (run / "ddraw.dll").write_bytes(b"dll")
+    driver = tmp_path / "driver.py"
+    driver.write_bytes(b"print(1)")
+    manifest, report = fixture(tmp_path)
+    report["inputs"]["denominators"] = sha(b"d")
+    receipt = native_receipt.build(report, manifest, manifest_sha256=sha(b"m"), harness="h1",
+                                   run_report_sha256=sha(b"r"), coverage_sha256=sha(b"c"),
+                                   drivers={str(driver): sha(b"print(1)")}, game=native_receipt.game_files(run))
+    assert native_receipt.verify(receipt, harness="h1", directory=run) == []
+    for name, data, word in (("native-ab-manifest.json", b"m2", "manifest"), ("native-run-report.json", b"r2", "run report"),
+                             ("native-coverage.json", b"c2", "coverage"), ("native-denominators.json", b"d2", "denominators"),
+                             ("ddraw.dll", b"dll2", "game file")):
+        (run / name).write_bytes(data)
+        assert any(word in p for p in native_receipt.verify(receipt, harness="h1", directory=run)), name
+        (run / name).write_bytes({"native-ab-manifest.json": b"m", "native-run-report.json": b"r",
+                                  "native-coverage.json": b"c", "native-denominators.json": b"d",
+                                  "ddraw.dll": b"dll"}[name])
+    driver.write_bytes(b"print(2)")
+    assert any("driver" in p for p in native_receipt.verify(receipt, harness="h1", directory=run))
+
+
+def test_a_receipt_names_the_runner_code_it_ran_and_verify_notices_a_change(tmp_path):
+    receipt, _, _ = receipt_for(tmp_path)
+    assert receipt["runner_digest"] == native_ab.runner_digest()
+    assert native_receipt.verify(receipt, harness="h1", runner="other") == [
+        "runner changed: receipt " + receipt["runner_digest"] + ", now other"]
+
+
+def test_the_runner_digest_covers_every_runner_module(tmp_path):
+    names = ("native_ab", "native_receipt", "native_coverage", "native_guard", "hybrid", "hybrid_run")
+    (tmp_path / "cmre").mkdir()
+    for n in names:
+        (tmp_path / "cmre" / f"{n}.py").write_text(n, encoding="utf-8")
+    base = native_ab.runner_digest(tmp_path)
+    for n in names:
+        (tmp_path / "cmre" / f"{n}.py").write_text(n + "!", encoding="utf-8")
+        assert native_ab.runner_digest(tmp_path) != base, n
+        (tmp_path / "cmre" / f"{n}.py").write_text(n, encoding="utf-8")
+    assert native_ab.runner_digest(tmp_path) == base
+
+
+# --- control binding through the manifest and the selection ---------------------------------------
+
+def test_a_manifest_row_carries_the_accepted_hash_of_a_control(tmp_path):
+    source = tmp_path / "fn_00000020.c"
+    source.write_text('#include "cmre.h"\nint CM_CDECL cm_fn_00000020(void) { return 1; }\n', encoding="utf-8")
+    c = hybrid.Candidate(0x20, source, sha(source.read_bytes()), 0)
+    row = native_ab.manifest_row(c, symbols={"_cmre_hybrid_00000020": 0x1500000}, placed={0x20: (0x1500000, 0x1500010)},
+                                 roles={0x20: "control"}, accepted={0x20: "a" * 64})
+    assert row["role"] == "control" and row["accepted_source_sha256"] == "a" * 64
+    plain = native_ab.manifest_row(c, symbols={"_cmre_hybrid_00000020": 0x1500000},
+                                   placed={0x20: (0x1500000, 0x1500010)}, roles={}, accepted={})
+    assert plain["role"] == "candidate" and plain["accepted_source_sha256"] is None
+
+
+def test_selection_files_carry_the_accepted_hashes_into_the_build(tmp_path):
+    (tmp_path / "fn_00000900.c").write_bytes(b"int y;\n")
+    selection = native_select.make_selection(
+        accepted={0x900: {"source": str(tmp_path / "fn_00000900.c"), "source_sha256": sha(b"int y;\n")}},
+        authored_sources={}, farm_state=None, root=tmp_path, controls=1, bodies={})
+    path = tmp_path / "selection.json"
+    path.write_text(json.dumps(selection), encoding="utf-8")
+    assert native_ab.load_selection_accepted(path) == {0x900: sha(b"int y;\n")}
+
+
+def test_extra_sources_cannot_replace_a_selected_control(tmp_path):
+    sources, roles = {0x20: Path("a/fn_00000020.c"), 0x10: Path("a/fn_00000010.c")}, {0x20: "control", 0x10: "candidate"}
+    merged = native_ab.combine_sources(sources, roles, {0x30: Path("b/fn_00000030.c"), 0x10: Path("b/fn_00000010.c")})
+    assert merged[0x10] == Path("b/fn_00000010.c") and merged[0x30] == Path("b/fn_00000030.c")
+    with pytest.raises(ValueError, match="fn_00000020"):
+        native_ab.combine_sources(sources, roles, {0x20: Path("b/fn_00000020.c")})
+
+
+# --- thunk placement ----------------------------------------------------------------------------
+
+def test_bridge_thunks_that_the_linker_places_apart_are_listed_not_merged_into_the_text_range():
+    one, two = r"C:\w\fn_005d5a20.hybrid.o", r"C:\w\fn_00444930.hybrid.o"
+    text = (" .text          0x01500000       0x4c " + one + "\n"
+            " .text          0x0150004c       0x30 " + two + "\n"
+            " *(SORT_BY_NAME(.text$*))\n"
+            " .text$cm_x87_CIpow\n"
+            "                0x0150007c       0x10 " + one + "\n"
+            " .text$cm_x87_CIpow\n"
+            "                0x0150008c       0x10 " + two + "\n")
+    assert hybrid.text_ranges(text) == {0x5d5a20: (0x01500000, 0x0150004c), 0x444930: (0x0150004c, 0x0150007c)}
+    assert hybrid.text_pieces(text) == {0x5d5a20: [(0x0150007c, 0x0150008c)], 0x444930: [(0x0150008c, 0x0150009c)]}
 
 
 def test_a_candidate_mismatch_is_a_finding_not_an_invalid_run(tmp_path):

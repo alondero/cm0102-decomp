@@ -67,8 +67,10 @@ def game_files(directory: Path, patterns=("*.dll", "*.exe")) -> dict[str, str]:
 
 
 def build(report: dict, manifest: dict, *, manifest_sha256: str, harness: str, run_report_sha256: str,
-          defects: dict[str, str] | None = None, min_controls: int = 1, drivers: dict[str, str] | None = None,
-          game: dict[str, str] | None = None, coverage_sha256: str | None = None, now: str | None = None) -> dict:
+          defects: dict[str, str] | None = None, min_controls: int = 1, min_control_samples: int = 3,
+          min_control_digests: int = 2, drivers: dict[str, str] | None = None, game: dict[str, str] | None = None,
+          coverage_sha256: str | None = None, runner: str | None = None, now: str | None = None) -> dict:
+    from . import native_ab
     defects = dict(defects or {})
     rows = {c["fn"]: c for c in manifest["candidates"]}
     functions = []
@@ -94,9 +96,12 @@ def build(report: dict, manifest: dict, *, manifest_sha256: str, harness: str, r
         "x87_bridge_header_sha256": manifest.get("x87_bridge_header_sha256"),
         "drivers": dict(drivers or {}), "game_files": dict(game or {}), "inputs": dict(report.get("inputs", {})),
         "dll_guard": bool(report.get("dll_guard")), "outcome": report["outcome"], "disabled": report.get("disabled"),
-        "corrupted": report.get("corrupted"), "accepted_defects": defects, "min_controls": min_controls,
+        "corrupted": report.get("corrupted"), "restore_failures": list(report.get("restore_failures") or ()),
+        "unbound": list(report.get("unbound") or ()), "accepted_defects": defects, "min_controls": min_controls,
+        "min_control_samples": min_control_samples, "min_control_digests": min_control_digests,
+        "runner_digest": runner or native_ab.runner_digest(), "build_runner_digest": manifest.get("runner_digest"),
         "functions": functions}
-    receipt["valid"], receipt["reasons"] = judge(receipt, report)
+    receipt["valid"], receipt["reasons"] = judge(receipt)
     receipt["acceptance_eligible"] = bool(receipt["valid"] and receipt["dll_guard"]
                                           and all(f["denominator_sha256"] for f in functions
                                                   if f["role"] == "candidate" and f["compared"]))
@@ -104,8 +109,11 @@ def build(report: dict, manifest: dict, *, manifest_sha256: str, harness: str, r
     return receipt
 
 
-def judge(receipt: dict, report: dict | None = None) -> tuple[bool, list[str]]:
-    """(valid, reasons). Re-derived by the verifier from the receipt's own fields."""
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+
+
+def judge(receipt: dict) -> tuple[bool, list[str]]:
+    """(valid, reasons), derived only from the receipt's own fields so the verifier can re-judge it."""
     reasons = []
     if receipt["manifest_output_sha256"] != receipt["exe_sha256"]:
         reasons.append("the run's exe is not the built exe")
@@ -115,29 +123,40 @@ def judge(receipt: dict, report: dict | None = None) -> tuple[bool, list[str]]:
         reasons.append(f"run corrupted: {receipt['corrupted']}")
     if receipt.get("disabled"):  # sampling stopped mid-run: a run that did not finish as planned is void
         reasons.append(f"run disabled mid-run: {receipt['disabled']}")
-    if report is not None:
-        if report.get("restore_failures"):
-            reasons.append("memory restore failures")
-        if report.get("unbound"):
-            reasons.append("unbound inputs: " + ", ".join(report["unbound"]))
+    if receipt.get("restore_failures"):
+        reasons.append("memory restore failures")
+    if receipt.get("unbound"):
+        reasons.append("unbound inputs: " + ", ".join(receipt["unbound"]))
     for name in ("save", "steps"):
-        if name not in receipt["inputs"]:
+        digest = receipt["inputs"].get(name)
+        if digest is None:
             reasons.append(f"input {name} is not bound")
+        elif len(str(digest)) != 64 or digest == EMPTY_SHA256:
+            reasons.append(f"input {name} has no real SHA-256 (empty or malformed)")
     defects = receipt.get("accepted_defects", {})
+    floor_samples, floor_digests = receipt.get("min_control_samples", 3), receipt.get("min_control_digests", 2)
     exercised = 0
     for f in receipt["functions"]:
         if f["role"] != "control":
             continue
+        accepted = f.get("accepted_source_sha256")
+        if not accepted:
+            reasons.append(f"control {f['fn']} has no accepted source hash")
+        elif accepted != f["source_sha256"]:
+            reasons.append(f"control {f['fn']} ran a source that is not the accepted one")
         if f["mismatch"] and f["fn"] not in defects:
             reasons.append(f"control {f['fn']} mismatched on {f['mismatch']} of {f['compared']} compared samples")
-        elif f["match"]:
+        digests = {c.get("entry") for c in f.get("cases", ()) if c.get("passed")}
+        if f["match"] >= floor_samples and len(digests) >= floor_digests:
             exercised += 1
     if exercised < receipt.get("min_controls", 1):
-        reasons.append(f"no control exercised enough: {exercised} matched, {receipt.get('min_controls', 1)} required")
+        reasons.append(f"no control exercised enough: {exercised} of {receipt.get('min_controls', 1)} required had "
+                       f">= {floor_samples} matched samples on >= {floor_digests} distinct entry states")
     return not reasons, reasons
 
 
-def verify(receipt: dict, *, harness: str, exe: Path | None = None, root: Path | None = None) -> list[str]:
+def verify(receipt: dict, *, harness: str, exe: Path | None = None, root: Path | None = None,
+           directory: Path | None = None, runner: str | None = None) -> list[str]:
     """Problems with a receipt: tampering, a changed source, hints, exe or harness, or an inconsistent verdict."""
     problems = []
     if receipt.get("schema") != SCHEMA:
@@ -167,6 +186,26 @@ def verify(receipt: dict, *, harness: str, exe: Path | None = None, root: Path |
         problems.append(f"harness digest changed: receipt {receipt['harness_digest']}, now {harness}")
     if exe is not None and _sha_file(exe) != receipt["exe_sha256"]:
         problems.append("exe differs from the receipt")
+    from . import native_ab
+    now = runner if runner is not None else native_ab.runner_digest()
+    if receipt.get("runner_digest") != now:
+        problems.append(f"runner changed: receipt {receipt.get('runner_digest')}, now {now}")
+    for path, expected in sorted((receipt.get("drivers") or {}).items()):
+        if _sha_file(_resolve(path)) != expected:
+            problems.append(f"driver {path} differs from the receipt")
+    if directory is not None:
+        directory = Path(directory)
+        for label, name, expected in (
+                ("manifest file", "native-ab-manifest.json", receipt.get("manifest_sha256")),
+                ("run report", "native-run-report.json", receipt.get("run_report_sha256")),
+                ("coverage file", "native-coverage.json", receipt.get("coverage_sha256")),
+                ("denominators file", "native-denominators.json", receipt["inputs"].get("denominators"))):
+            if expected is not None and _sha_file(directory / name) != expected:
+                problems.append(f"{label} {name} differs from the receipt")
+        now_files = game_files(directory)
+        for name in sorted(set(now_files) | set(receipt.get("game_files") or {})):
+            if now_files.get(name) != (receipt.get("game_files") or {}).get(name):
+                problems.append(f"game file {name} differs from the receipt")
     return problems
 
 

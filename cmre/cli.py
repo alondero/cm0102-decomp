@@ -840,24 +840,30 @@ def cmd_native(a) -> int:
         from . import recover
         receipt = native_receipt.read(a.output)
         exe = Path(a.exe) if a.exe else None
-        problems = native_receipt.verify(receipt, harness=recover.harness_digest(), exe=exe)
+        directory = Path(a.dir) if a.dir else Path(a.output).resolve().parent
+        problems = native_receipt.verify(receipt, harness=recover.harness_digest(), exe=exe, directory=directory)
         print(json.dumps({'valid': receipt['valid'], 'acceptance_eligible': receipt.get('acceptance_eligible'),
                           'reasons': receipt['reasons'], 'problems': problems}, indent=1))
         return 0 if receipt['valid'] and not problems else 1
     if a.action == 'build':
-        sources, roles = {}, {}
+        sources, roles, accepted = {}, {}, {}
         if a.selection:
             sources, roles = native_ab.load_selection(a.selection)
-        if a.sources_json:
-            sources.update(native_ab.load_sources_json(a.sources_json))
-        sources.update(native_ab.parse_source_args(a.source))
+            accepted = native_ab.load_selection_accepted(a.selection)
+        extra = native_ab.load_sources_json(a.sources_json) if a.sources_json else {}
+        extra.update(native_ab.parse_source_args(a.source))
+        try:
+            sources = native_ab.combine_sources(sources, roles, extra)
+        except ValueError as exc:
+            print(f'native build: {exc}', file=sys.stderr)
+            return 2
         for fn in a.functions:
             sources.setdefault(int(fn[3:], 16), env.C_DIR / f'{fn}.c')
         if not sources:
             print('native build: name candidates (fn_XXXXXXXX IDs, --source, --sources-json or --selection)',
                   file=sys.stderr)
             return 2
-        manifest = native_ab.build(a.output, sources, roles=roles)
+        manifest = native_ab.build(a.output, sources, roles=roles, accepted=accepted)
         fns = [row['fn'] for row in manifest['candidates']]
 
         def lifted_text(fn):
@@ -916,7 +922,8 @@ def cmd_native(a) -> int:
         report, manifest, manifest_sha256=sha(manifest_path), harness=recover.harness_digest(),
         run_report_sha256=sha(run_report), coverage_sha256=sha(coverage_path) if coverage is not None else None,
         defects=dict(d.split('=', 1) for d in a.defect or ()), min_controls=a.min_controls,
-        drivers={Path(d).name: sha(d) for d in a.driver or ()}, game=native_receipt.game_files(a.output))
+        min_control_samples=a.min_control_samples, min_control_digests=a.min_control_digests,
+        drivers={d: sha(d) for d in a.driver or ()}, game=native_receipt.game_files(a.output))
     receipt_path = a.receipt or a.output / 'native-receipt.json'
     native_receipt.write(receipt, receipt_path)
     print(json.dumps({'outcome': report['outcome'], 'receipt': str(receipt_path), 'valid': receipt['valid'],
@@ -1056,6 +1063,9 @@ def main(argv=None) -> int:
     s.add_argument('--defect', action='append', metavar='FN=NOTE', help='run: a confirmed open defect a control may mismatch on')
     s.add_argument('--min-controls', type=int, default=1, help='run: controls that must have matched for a valid run')
     s.add_argument('--exe', type=Path, help='verify: also check this exe against the receipt')
+    s.add_argument('--dir', type=Path, help="verify: the run directory (default: the receipt's directory)")
+    s.add_argument('--min-control-samples', type=int, default=3, help='run: matched samples a control needs to count')
+    s.add_argument('--min-control-digests', type=int, default=2, help='run: distinct entry states a control needs to count')
     s.add_argument('--seconds', type=float, default=3600, help='run: end the game after this long')
     s.add_argument('--report', type=Path, help='run: live JSON report path')
     s.add_argument('--samples', type=int, default=40, help='run: compared samples per function')

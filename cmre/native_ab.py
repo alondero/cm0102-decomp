@@ -464,8 +464,50 @@ def _sha(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
 
+RUNNER_MODULES = ("native_ab", "native_receipt", "native_coverage", "native_guard", "hybrid", "hybrid_run")
+
+
+def runner_digest(root: Path | None = None) -> str:
+    """SHA-256 over the runner's own code (the modules a native run executes), named in the manifest and receipt."""
+    base = Path(root) if root is not None else env.ROOT
+    h = hashlib.sha256()
+    for name in RUNNER_MODULES:
+        path = base / "cmre" / f"{name}.py"
+        h.update(f"{name}:{_sha(path)}\n".encode())
+    return h.hexdigest()
+
+
+def load_selection_accepted(path: Path) -> dict[int, str]:
+    """Accepted-source hashes of a selection's controls: what each control's current source must still equal."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {int(r["fn"][3:], 16): r["accepted_source_sha256"] for r in data.get("controls", ())
+            if r.get("accepted_source_sha256")}
+
+
+def combine_sources(sources: dict[int, Path], roles: dict[int, str], extra: dict[int, Path]) -> dict[int, Path]:
+    """`sources` (a selection) plus extra --source entries; a control's source cannot be replaced."""
+    for va in extra:
+        if roles.get(va) == "control":
+            raise ValueError(f"fn_{va:08x} is a control; its source cannot be replaced by --source or --sources-json")
+    return {**sources, **extra}
+
+
+def manifest_row(c, *, symbols: dict, placed: dict, roles: dict, accepted: dict, pieces: dict | None = None) -> dict:
+    from . import hybrid
+    text = c.source.read_text(encoding="utf-8")
+    hints = env.HINTS_DIR / f"fn_{c.va:08x}.json"
+    return {"fn": f"fn_{c.va:08x}", "role": roles.get(c.va, "candidate"), "source": env.rel(c.source),
+            "source_sha256": c.source_sha256, "accepted_source_sha256": accepted.get(c.va),
+            "hints": env.rel(hints) if hints.is_file() else None, "hints_sha256": _sha(hints),
+            "x87_bridge": "cmre_x87.h" in text, "returns": semantic.declared_return(text, c.va),
+            "stack_arg_bytes": stack_arg_bytes(text, c.va),
+            "compiled_va": f"{symbols[hybrid.ENTRY_PREFIX + f'{c.va:08x}']:#010x}",
+            "compiled_text": [f"{a:#010x}" for a in placed[c.va]],
+            "bridge_pieces": [[f"{a:#010x}", f"{b:#010x}"] for a, b in (pieces or {}).get(c.va, ())]}
+
+
 def build(out: Path, sources: dict[int, Path], *, opt: str = "-O0", roles: dict[int, str] | None = None,
-          jobs: int = 8) -> dict:
+          accepted: dict[int, str] | None = None, jobs: int = 8) -> dict:
     """out/cm0102.exe = pinned primary + `.cmre` with the candidates compiled by the gate's flags, no entry patch."""
     import pefile
 
@@ -479,24 +521,18 @@ def build(out: Path, sources: dict[int, Path], *, opt: str = "-O0", roles: dict[
     blob, symbols, _ = hybrid.link(objects, undefined, base, work)
     placed = hybrid.text_ranges((work / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
     data = hybrid.splice(original, blob, {})
-    roles = roles or {}
+    roles, accepted = roles or {}, accepted or {}
     bridge_header = env.ROOT / "recovery/include/cmre_x87.h"
+    pieces = hybrid.text_pieces((work / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
 
     def row(c):
-        text = c.source.read_text(encoding="utf-8")
-        hints = env.HINTS_DIR / f"fn_{c.va:08x}.json"
-        return {"fn": f"fn_{c.va:08x}", "role": roles.get(c.va, "candidate"), "source": env.rel(c.source),
-                "source_sha256": c.source_sha256, "hints": env.rel(hints) if hints.is_file() else None,
-                "hints_sha256": _sha(hints), "x87_bridge": "cmre_x87.h" in text,
-                "returns": semantic.declared_return(text, c.va), "stack_arg_bytes": stack_arg_bytes(text, c.va),
-                "compiled_va": f"{symbols[hybrid.ENTRY_PREFIX + f'{c.va:08x}']:#010x}",
-                "compiled_text": [f"{a:#010x}" for a in placed[c.va]]}
+        return manifest_row(c, symbols=symbols, placed=placed, roles=roles, accepted=accepted, pieces=pieces)
 
     manifest = {
         "schema": SCHEMA, "address_convention": env.ADDRESS_CONVENTION,
         "target_sha256": hashlib.sha256(original).hexdigest(), "output_sha256": hashlib.sha256(data).hexdigest(),
         "opt": opt, "c_flags": hybrid.gate_c_flags(opt), "toolchain": env.toolchain_identity(),
-        "harness_digest": recover.harness_digest(), "x87_bridge_header_sha256": _sha(bridge_header),
+        "harness_digest": recover.harness_digest(), "runner_digest": runner_digest(), "x87_bridge_header_sha256": _sha(bridge_header),
         "section_va": f"{base:#010x}", "section_bytes": len(blob),
         "refused": refused, "candidates": [row(c) for c in kept]}
     out.mkdir(parents=True, exist_ok=True)

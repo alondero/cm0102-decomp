@@ -212,6 +212,19 @@ _MAP_TEXT = re.compile(r"^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+\S*fn_([0-9a
 _MAP_PIECE = re.compile(r"^\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+\S*fn_([0-9a-f]{8})\.hybrid\.o\s*$")
 
 
+def text_pieces(map_text: str) -> dict[int, list[tuple[int, int]]]:
+    """Per-object `.text$name` input sections (ADR 0010 bridge thunks): original VA -> [(start, end)]. The linker
+    places them after every object's `.text`, so with several bridge sources they sit apart from their owner's
+    range; a manifest lists them next to `compiled_text` instead of widening it."""
+    out: dict[int, list[tuple[int, int]]] = {}
+    lines = map_text.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        if line.startswith(" .text$") and (match := _MAP_PIECE.match(lines[i + 1])) and int(match.group(2), 16):
+            start = int(match.group(1), 16)
+            out.setdefault(int(match.group(3), 16), []).append((start, start + int(match.group(2), 16)))
+    return out
+
+
 def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
     """Per-object .text placement from an ld map: original VA -> [start, end) of its compiled code."""
     out = {}
