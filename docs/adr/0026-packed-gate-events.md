@@ -1,7 +1,8 @@
 # ADR 0026: Packed gate events and a bounded stale-replay tag table
 
-Status: proposed harness release (2026-12-07). Independent adversarial review
-verdict: APPROVE (inert). Not deployed. The application step is below.
+Status: accepted harness release (2026-12-07). Independent adversarial review
+verdict: APPROVE (inert). Deployed at the 2026-12-07 farm stop; see the
+deployment note.
 
 ## Context
 
@@ -142,8 +143,14 @@ main checkout's live identity was `27fd473b…`, not `8cd4f0b8…`:
 `cmre/operand_evidence.py` had held CRLF line endings on disk since 2026-12-01
 14:34, 18 minutes before commit `9de66a3` stored it as LF. `.gitattributes`
 (`cmre/** text eol=lf`) kept `git status` clean, but `recover.harness_digest()`
-hashes the bytes on disk. Farm accepts from then until this release therefore
-record `27fd473b…`, whose files differ from the committed tree only in that
-file's line endings. The committed bytes were restored before the closing check,
-so the live identity after this release is `d2cdb8ce…`, as recorded above.
-`cmre doctor` now fails when a harness module holds CRLF line endings.
+hashes the bytes on disk. The on-disk file equalled the committed blob once its
+CRLF pairs were converted to LF (no lone CR), and `27fd473b…` is the digest of
+the committed harness at `2551276` with that one file in CRLF; the most recent
+ledger records that carry a known identity all carry it. Farm accepts from
+2026-12-01 until this release therefore record `27fd473b…`. Python reads source
+with universal newlines, so those modules behaved identically to the committed
+LF files; that evidence needs no revalidation beyond what any identity change
+already leaves pending. The committed bytes were restored before the closing
+check, so the live identity after this release is `d2cdb8ce…`, as recorded
+above. A follow-up change makes `cmre doctor` fail when a harness module holds
+CRLF line endings.

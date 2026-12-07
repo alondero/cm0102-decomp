@@ -18,6 +18,7 @@ def doctor_inputs(monkeypatch, tmp_path):
     monkeypatch.setattr(image, "primary", lambda: None)
     monkeypatch.setattr(inventory, "load", lambda: None)
     monkeypatch.setattr(ledger, "verify", list)
+    monkeypatch.setattr(cli, "harness_crlf", lambda *a, **k: [])
 
 
 def test_doctor_labels_installed_distribution_and_different_binding_version(doctor_inputs, monkeypatch, capsys):
@@ -49,6 +50,7 @@ def test_harness_line_ending_drift_names_the_crlf_module(tmp_path):
     (tmp_path / "b.py").write_bytes(b"x = 1\r\ny = 2\r\n")
     assert cli.harness_crlf(tmp_path, ("a.py", "b.py")) == ["b.py"]
     assert cli.harness_crlf(tmp_path, ("a.py",)) == []
+    assert cli.harness_crlf(tmp_path, ("a.py", "missing.py")) == []   # other checks report absence
 
 
 def test_doctor_fails_when_a_harness_module_has_crlf_endings(doctor_inputs, monkeypatch, capsys):
