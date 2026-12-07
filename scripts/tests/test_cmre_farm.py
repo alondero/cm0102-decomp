@@ -5286,6 +5286,31 @@ def test_retries_waiting_for_a_capped_rung_are_not_reported_as_supply_empty(root
     assert sorted(cmre.accepted) == fns
 
 
+@pytest.mark.parametrize('exclude', ['skip_ranges', 'only', 'claim-refused'])
+def test_a_retry_that_can_never_dispatch_does_not_hide_supply_empty(root, exclude):
+    # Review: a retry_rungs entry leaves only on dispatch and survives restarts, so one the
+    # dispatch filters never let through must not count as waiting or suppress supply-empty.
+    wrong = writes(lambda job: f"u32 cm_fn_{job['fn'][3:]}(u32 a) {{ return a * {job['n']} + 7; }}\n")
+    target = 'fn_badbad00' if exclude == 'claim-refused' else 'fn_00402000'   # the fake refuses its claim
+    f, cmre, _ = make(root, [item('fn_00401000'), item(target)], wrong, workers=2,
+                      continuous=True, rescan_seconds=0)
+    if exclude == 'claim-refused':
+        f.state['retry_rungs'] = {target: {'rung': 1}}
+    else:
+        drain(f)
+        assert farm.main(['retry', str(f.run_dir), target, '--reason', 'r', '--rung', '1']) == 0
+        f._requests()
+    if exclude == 'skip_ranges':
+        f.config.skip_ranges = [[0x402000, 0x402001]]
+    elif exclude == 'only':
+        f.config.only = {'fn_00401000'}
+    f.supply_empty = False   # the first drain may already have declared it; it must be declared again
+    f.state.pop('supply_empty_since', None)
+    drain(f)
+    assert f.summary()['retry_waiting'] == 0
+    assert f.supply_empty and f.summary()['supply_empty_since'] is not None
+
+
 def test_a_waiting_retry_accepted_outside_the_farm_is_not_counted(root):
     # Review of the status count: retry_rungs entries leave only on dispatch, so a function
     # accepted by `cmre accept` or another run must not count as waiting once it leaves the frontier.
