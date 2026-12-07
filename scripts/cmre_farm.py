@@ -1659,7 +1659,9 @@ class Farm:
             self.last_scan = self.clock()
             items = self.cmre.frontier(FRONTIER_LIMIT, self.config.min_bytes, self.config.max_bytes,
                                        include_held, self.config.owner)
-            self.offerable = {i.fn for i in items}
+            # What dispatch could ever offer: the frontier after the run's selection filters.
+            self.offerable = {i.fn for i in items if not _skipped(i.fn, self.config.skip_ranges)
+                              and (not self.config.only or i.fn in self.config.only)}
             items = [i for i in items if (i.fn not in self.seen or i.fn in self.recheck_ready)
                      and not _skipped(i.fn, self.config.skip_ranges)
                      and (not self.config.only or i.fn in self.config.only)]
@@ -2004,7 +2006,10 @@ class Farm:
                     break
                 item = self._next_item(recheck_only=model is None)
                 if item is None:
-                    if not self.supply_empty and not self.pending:
+                    # Retries waiting for a capped or paused rung are work the farm lacks
+                    # capacity for, not missing supply.
+                    if (not self.supply_empty and not self.pending and not deferred
+                            and not self.state.get('retry_waiting')):
                         self.supply_empty = True
                         self.state['supply_empty_since'] = time.time()
                         self._event('supply-empty', running=len(translators),
@@ -2071,7 +2076,7 @@ class Farm:
         # retry_rungs entries leave only on dispatch; one accepted elsewhere leaves the frontier.
         # Without a scan yet (a restart during a rung-0 pause), keep the last stored count.
         if self.offerable is not None:
-            self.state['retry_waiting'] = sum(fn in self.offerable
+            self.state['retry_waiting'] = sum(fn in self.offerable and fn not in self.state['skipped']
                                               for fn in self.state.get('retry_rungs', {}))
         audits = [j for j, _, _ in self.running if j['kind'] == 'audit']
         waiting = set()   # audits whose chosen auditor is only at its cap: they wait for it

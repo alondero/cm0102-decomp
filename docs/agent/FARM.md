@@ -379,7 +379,12 @@ Coordinator procedure:
 
    The run is continuous: with no supply it idles (`supply-empty` event,
    `SUPPLY EMPTY` in `status`), fetches the queue again every `--rescan-minutes`
-   (default 2) and dispatches what appears (`supply-resumed`). It ends on `stop`
+   (default 2) and dispatches what appears (`supply-resumed`). Operator retries
+   waiting for a capped or paused rung (`retries waiting N` in `status`) are
+   capacity, not supply: while any wait, the farm does not report
+   `supply-empty`. Only retries the run could still dispatch count: not those
+   recovered elsewhere, outside the skip ranges or `--only`, or refused at claim.
+   It ends on `stop`
    or the `--hours` deadline (`--hours 0`: no deadline). `--exit-when-empty`
    restores the old run-once behaviour for smoke tests. `run --only fn_A,fn_B`
    limits a trial run's frontier to the named functions; use your own `RUN` and
