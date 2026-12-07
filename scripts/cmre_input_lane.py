@@ -296,7 +296,7 @@ def _opencode_rungs(ladder):
 class Lane:
     def __init__(self, run_dir, ops, launcher, workers=4, ladder=(), clock=time.time,
                  attempt_minutes=ATTEMPT_MINUTES, stall_minutes=STALL_MINUTES, root=ROOT, only=None,
-                 gates=None):
+                 gates=None, model_attempt_minutes=None, model_stall_minutes=None):
         self.run_dir, self.ops, self.launcher, self.clock = Path(run_dir), ops, launcher, clock
         self.dir = self.run_dir / 'input-lane'
         self.state_path = self.dir / 'state.json'
@@ -306,6 +306,9 @@ class Lane:
         self.state.setdefault('counter', 0)
         self.workers, self.ladder = workers, _opencode_rungs(ladder)
         self.attempt_seconds, self.stall_seconds = attempt_minutes * 60, stall_minutes * 60
+        # Per-provider or per-model overrides, as the farm's --model-attempt/stall-minutes.
+        self.model_attempt_minutes = dict(model_attempt_minutes or {})
+        self.model_stall_minutes = dict(model_stall_minutes or {})
         self.root = Path(root)
         self.only = set(only) if only else None   # restrict to these functions (smoke runs)
         # Gates (up to a few minutes each) run beside dispatch, never inside it.
@@ -338,6 +341,23 @@ class Lane:
             self.workers = max(0, control['input_lane_workers'])
         if isinstance(control.get('ladder'), list) and control['ladder']:
             self.ladder = _opencode_rungs(control['ladder'])
+        import cmre_farm
+        # The farm's live farm-wide limits (`set --attempt-minutes/--stall-minutes`) apply here too.
+        for key, attr in (('attempt_minutes', 'attempt_seconds'), ('stall_minutes', 'stall_seconds')):
+            if cmre_farm.valid_minutes(control.get(key)):
+                setattr(self, attr, control[key] * 60)
+        for key in cmre_farm.MINUTE_MAPS:
+            if isinstance(control.get(key), dict):
+                try:
+                    setattr(self, key, cmre_farm.parse_model_minutes(cmre_farm.format_model_minutes(control[key])))
+                except ValueError:
+                    pass   # the farm rejects and reports a bad value; keep the current limits
+
+    def _limits(self, model):
+        """(attempt, stall) seconds for a worker on this model."""
+        import cmre_farm
+        return (cmre_farm.model_minutes(model, self.model_attempt_minutes, self.attempt_seconds / 60) * 60,
+                cmre_farm.model_minutes(model, self.model_stall_minutes, self.stall_seconds / 60) * 60)
 
     def _available(self, model):
         """A provider limit pauses every tier; provider:paid only paid models; provider:free only free."""
@@ -649,9 +669,10 @@ class Lane:
                     handle.kill()   # waiting out a provider limit: pause the model now, no attempt
                     self._worker_done(job, handle, None)
                     continue
+                attempt_seconds, stall_seconds = self._limits(job['model'])
                 activity = handle.last_activity() if hasattr(handle, 'last_activity') else None
-                stalled = activity is not None and time.monotonic() - activity > self.stall_seconds
-                if self.clock() - started > self.attempt_seconds or stalled:
+                stalled = activity is not None and time.monotonic() - activity > stall_seconds
+                if self.clock() - started > attempt_seconds or stalled:
                     handle.kill()
                     self._worker_done(job, handle, 'stalled' if stalled else 'timeout')
                 else:
@@ -1086,7 +1107,8 @@ class LaneLock:
         self.handle.close()
 
 
-def main(argv=None):
+def build_parser():
+    import cmre_farm
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest='action', required=True)
     r = sub.add_parser('run', help='author, gate and accept inputs until RUN/STOP')
@@ -1094,13 +1116,22 @@ def main(argv=None):
     r.add_argument('--workers', type=int, default=4)
     r.add_argument('--ladder', default='', help='comma-separated models, cheapest first')
     r.add_argument('--attempt-minutes', type=float, default=ATTEMPT_MINUTES)
+    r.add_argument('--stall-minutes', type=float, default=STALL_MINUTES)
+    r.add_argument('--model-attempt-minutes', default=cmre_farm.DEFAULT_MODEL_ATTEMPT_MINUTES,
+                   help="provider=MIN or model=MIN minimum attempt limits; '' clears")
+    r.add_argument('--model-stall-minutes', default=cmre_farm.DEFAULT_MODEL_STALL_MINUTES,
+                   help="provider=MIN or model=MIN minimum stall limits; '' clears")
     r.add_argument('--only', default='', help='comma-separated fn_X: work only these (smoke runs)')
     s = sub.add_parser('status', help='lane counts, accepted bytes and running jobs')
     s.add_argument('run_dir', type=Path)
     p = sub.add_parser('plan', help='the next functions the lane would work (read-only)')
     p.add_argument('run_dir', type=Path)
     p.add_argument('--top', type=int, default=20)
-    a = parser.parse_args(argv)
+    return parser
+
+
+def main(argv=None):
+    a = build_parser().parse_args(argv)
     if a.action == 'status':
         lane = Lane(a.run_dir, None, None)
         print(json.dumps(lane.summary()))
@@ -1114,16 +1145,17 @@ def main(argv=None):
             print(f"{fn} {info['bytes']:>7} B coverage {info.get('coverage')}")
         print(f'{len(lane.queue)} functions, {sum(lane.candidates[f]["bytes"] for f in lane.queue)} B')
         return 0
+    import cmre_farm
     ladder = [m for m in a.ladder.split(',') if m]
     if not ladder:
-        import cmre_farm
         ladder = list(cmre_farm.DEFAULT_LADDER)
     lane_dir = a.run_dir / 'input-lane'
     from concurrent.futures import ThreadPoolExecutor
     with LaneLock(lane_dir), ThreadPoolExecutor(max_workers=max(2, a.workers)) as gates:
         lane = Lane(a.run_dir, ops, Launcher(ROOT, a.run_dir), workers=a.workers, ladder=ladder,
-                    attempt_minutes=a.attempt_minutes, only=[f for f in a.only.split(',') if f] or None,
-                    gates=gates)
+                    attempt_minutes=a.attempt_minutes, stall_minutes=a.stall_minutes, only=[f for f in a.only.split(',') if f] or None,
+                    gates=gates, model_attempt_minutes=cmre_farm.parse_model_minutes(a.model_attempt_minutes),
+                    model_stall_minutes=cmre_farm.parse_model_minutes(a.model_stall_minutes))
         lane.run()
     return 0
 

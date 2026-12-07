@@ -1013,6 +1013,70 @@ def test_the_lane_drops_devin_models_it_cannot_launch(tmp_path):
     assert l.ladder == ['p/cheap']
 
 
+@pytest.mark.parametrize('model, stalled', [('s/slow', False), ('p/cheap', True)])
+def test_a_slow_model_gets_its_own_input_lane_limits(tmp_path, model, stalled):
+    # Model eval 2026-12-06: SubQ Savant's first long request took 5-14 min (farm: 30/45 min).
+    l, _, _, clock = make_lane(tmp_path, {'fn_00401000': candidate(700)}, workers=1)
+    l.launcher = ControlledLauncher(tmp_path)
+    l.ladder = [model]
+    l.model_stall_minutes, l.model_attempt_minutes = {'s': 30.0}, {'s/slow': 45.0}
+    l.tick()
+    handle = l.launcher.handles[0]
+    handle.last_activity = lambda: time.monotonic() - 16 * 60
+    l.tick()
+    assert handle.killed == stalled
+    if not stalled:
+        handle.last_activity = lambda: time.monotonic()
+        clock['now'] += 31 * 60
+        l.tick()
+        assert not handle.killed
+        clock['now'] += 15 * 60
+        l.tick()
+        assert handle.killed
+
+
+def test_the_lane_takes_per_model_limits_from_arguments_and_control(tmp_path):
+    (tmp_path / 'run').mkdir()
+    l = lane.Lane(tmp_path / 'run', None, None, model_stall_minutes={'subq': 30.0})
+    assert l.model_stall_minutes == {'subq': 30.0} and l.model_attempt_minutes == {}
+    (l.run_dir / 'control.json').write_text(json.dumps({'model_stall_minutes': {'subq': 40.0},
+                                                        'model_attempt_minutes': {'subq': 50.0}}))
+    l._control()
+    assert l.model_stall_minutes == {'subq': 40.0} and l.model_attempt_minutes == {'subq': 50.0}
+    parsed = lane.build_parser().parse_args(['run', 'r', '--model-stall-minutes', 's=3',
+                                             '--model-attempt-minutes', 's=4'])
+    assert (parsed.model_stall_minutes, parsed.model_attempt_minutes) == ('s=3', 's=4')
+    # Review 2026-12-07: a lane run on its own gets the farm's documented defaults.
+    import cmre_farm
+    parsed = lane.build_parser().parse_args(['run', 'r'])
+    assert parsed.model_stall_minutes == cmre_farm.DEFAULT_MODEL_STALL_MINUTES
+    assert parsed.model_attempt_minutes == cmre_farm.DEFAULT_MODEL_ATTEMPT_MINUTES
+
+
+def test_the_lane_follows_the_farm_wide_limits_live(tmp_path):
+    # Review 2026-12-07: the farm's live attempt 60 / stall 55 never reached the lane's workers.
+    (tmp_path / 'run').mkdir()
+    l = lane.Lane(tmp_path / 'run', None, None, model_attempt_minutes={'subq': 45.0},
+                  model_stall_minutes={'subq': 30.0})
+    (l.run_dir / 'control.json').write_text(json.dumps({'attempt_minutes': 60.0, 'stall_minutes': 55.0}))
+    l._control()
+    assert l._limits('subq/subq-savant-1.4') == (3600, 3300)
+    assert l._limits('p/cheap') == (3600, 3300)
+    for bad in (0, -1, 'x', None, float('inf')):
+        (l.run_dir / 'control.json').write_text(json.dumps({'attempt_minutes': bad, 'stall_minutes': bad}))
+        l._control()
+        assert l._limits('p/cheap') == (3600, 3300)
+    parsed = lane.build_parser().parse_args(['run', 'r', '--stall-minutes', '55'])
+    assert parsed.stall_minutes == 55.0
+
+
+def test_a_per_model_lane_limit_never_shortens_the_lane_limit(tmp_path):
+    (tmp_path / 'run').mkdir()
+    l = lane.Lane(tmp_path / 'run', None, None, attempt_minutes=60, stall_minutes=55,
+                  model_attempt_minutes={'subq': 45.0}, model_stall_minutes={'subq': 30.0})
+    assert l._limits('subq/subq-savant-1.4') == (3600, 3300)
+
+
 def test_the_lane_reads_grouped_ladders_from_control_and_dispatches_concrete_models(tmp_path):
     l, _, launcher, _ = make_lane(tmp_path, {'fn_00401000': candidate(700), 'fn_00401100': candidate(600)})
     (l.run_dir / 'control.json').write_text(json.dumps({'ladder': ['p/a|q/b', 'r/strong']}))
