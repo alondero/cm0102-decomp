@@ -1027,6 +1027,7 @@ class Farm:
         self.audit_queue = [fn for fn in self.state['accepted']
                             if config.audit_workers and self._needs_audit(self.state['audits'].get(fn, {}))]
         self.frontier = None
+        self.offerable = None      # every function the last frontier fetch returned, before filtering
         self.last_scan = None      # clock() of the last frontier fetch
         self.last_input_check = None
         self.lift_launch = None     # callable(command) -> process with poll(); None: subprocess.Popen
@@ -1613,6 +1614,7 @@ class Farm:
                 'pending': len(self.pending), 'parked': len(self.state['parked']),
                 'skipped': len(self.state['skipped']),
                 'queue': self.state.get('queue', 0), 'idle': self.state.get('idle_slots', 0),
+                'retry_waiting': self.state.get('retry_waiting', 0),
                 'supply_empty_since': self.state.get('supply_empty_since'),
                 'input_needed': len(self.state.get('input_needed', {})),
                 'audits_ok': audits.count('ok'),
@@ -1657,6 +1659,7 @@ class Farm:
             self.last_scan = self.clock()
             items = self.cmre.frontier(FRONTIER_LIMIT, self.config.min_bytes, self.config.max_bytes,
                                        include_held, self.config.owner)
+            self.offerable = {i.fn for i in items}
             items = [i for i in items if (i.fn not in self.seen or i.fn in self.recheck_ready)
                      and not _skipped(i.fn, self.config.skip_ranges)
                      and (not self.config.only or i.fn in self.config.only)]
@@ -2065,6 +2068,11 @@ class Farm:
         self.seen.difference_update(deferred)
         self.state['idle_slots'] = max(0, self.config.workers - len(translators))
         self.state['queue'] = len(self.frontier or [])
+        # retry_rungs entries leave only on dispatch; one accepted elsewhere leaves the frontier.
+        # Without a scan yet (a restart during a rung-0 pause), keep the last stored count.
+        if self.offerable is not None:
+            self.state['retry_waiting'] = sum(fn in self.offerable
+                                              for fn in self.state.get('retry_rungs', {}))
         audits = [j for j, _, _ in self.running if j['kind'] == 'audit']
         waiting = set()   # audits whose chosen auditor is only at its cap: they wait for it
         while len(audits) < self.config.audit_workers and self.audit_queue and self.config.audit_model:
@@ -4591,7 +4599,8 @@ def status_line(s):
     return (f"accepted {s['accepted_functions']} fn / {s['accepted_bytes']} B in {s['hours']} h "
             f"({s['bytes_per_hour']} B/h) | running {len(s['running'])} | queue {s.get('queue', 0)} "
             f"idle {s.get('idle', 0)} | pending {s['pending']} | "
-            f"parked {s['parked']} (input-needed {s.get('input_needed', 0)}) skipped {s['skipped']} | "
+            + (f"retries waiting {s['retry_waiting']} | " if s.get('retry_waiting') else '')
+            + f"parked {s['parked']} (input-needed {s.get('input_needed', 0)}) skipped {s['skipped']} | "
             f"audits ok {s['audits_ok']} defect {s['audits_defect']} "
             f"error {s.get('audit_errors', 0)} unconfirmed {s.get('audits_unconfirmed', 0)} "
             f"disputed {s.get('audits_disputed', 0)} "
