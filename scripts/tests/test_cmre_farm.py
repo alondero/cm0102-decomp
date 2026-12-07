@@ -5248,6 +5248,25 @@ def test_retry_at_a_rung_at_its_cap_waits_instead_of_parking(root):
     assert sorted(cmre.accepted) == fns and not f.state['parked']
 
 
+def test_retries_waiting_for_their_rung_show_in_status(root):
+    # 7 Dec: 63 retries waited for rung-1 slots while status said "queue 0".
+    wrong = writes(lambda job: f"u32 cm_fn_{job['fn'][3:]}(u32 a) {{ return a * {job['n']} + 7; }}\n")
+    fns = ['fn_00401000', 'fn_00402000']
+    f, cmre, launcher = make(root, [item(fn) for fn in fns], wrong, workers=2, continuous=True,
+                             rescan_seconds=0)
+    drain(f)
+    f.config.model_caps = {'m/strong': 1}
+    assert farm.main(['retry', str(f.run_dir), *fns, '--reason', 'strong rung only', '--rung', '1']) == 0
+    f._requests()
+    summary = f.summary()
+    assert summary['retry_waiting'] == 2
+    assert 'retries waiting 2' in farm.status_line(summary)
+    launcher.behaviour = writes(passing)
+    drain(f)
+    assert sorted(cmre.accepted) == fns and f.summary()['retry_waiting'] == 0
+    assert 'retries waiting' not in farm.status_line(f.summary())
+
+
 def test_retry_rung_beyond_the_ladder_is_refused(root, capsys):
     f, _, _ = make(root, [], writes(GOOD), workers=0)
     f.state['parked']['fn_00401000'] = {'detail': 'x', 'models': ['m/cheap']}

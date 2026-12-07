@@ -1613,6 +1613,7 @@ class Farm:
                 'pending': len(self.pending), 'parked': len(self.state['parked']),
                 'skipped': len(self.state['skipped']),
                 'queue': self.state.get('queue', 0), 'idle': self.state.get('idle_slots', 0),
+                'retry_waiting': len(self.state.get('retry_rungs', {})),
                 'supply_empty_since': self.state.get('supply_empty_since'),
                 'input_needed': len(self.state.get('input_needed', {})),
                 'audits_ok': audits.count('ok'),
@@ -4591,7 +4592,8 @@ def status_line(s):
     return (f"accepted {s['accepted_functions']} fn / {s['accepted_bytes']} B in {s['hours']} h "
             f"({s['bytes_per_hour']} B/h) | running {len(s['running'])} | queue {s.get('queue', 0)} "
             f"idle {s.get('idle', 0)} | pending {s['pending']} | "
-            f"parked {s['parked']} (input-needed {s.get('input_needed', 0)}) skipped {s['skipped']} | "
+            + (f"retries waiting {s['retry_waiting']} | " if s.get('retry_waiting') else '')
+            + f"parked {s['parked']} (input-needed {s.get('input_needed', 0)}) skipped {s['skipped']} | "
             f"audits ok {s['audits_ok']} defect {s['audits_defect']} "
             f"error {s.get('audit_errors', 0)} unconfirmed {s.get('audits_unconfirmed', 0)} "
             f"disputed {s.get('audits_disputed', 0)} "
