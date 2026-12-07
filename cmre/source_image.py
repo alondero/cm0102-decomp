@@ -14,6 +14,9 @@ Every .text byte is attributed to one class:
 
 - ``lift``: produced by an accepted lift reassembled in place, byte-identical
   to the original;
+- ``reencoded``: produced by an accepted lift with every label at its
+  original VA, differing only by an equivalent encoding of the same
+  instruction (MSVC ``8B F1`` vs GAS ``89 CE`` for ``mov esi, ecx``);
 - ``stub``: the entry JMP of a C-replaced function;
 - ``shadowed``: lift bytes behind a stub (kept because data or code may still
   point inside the body; dropping them needs interior-reference evidence);
@@ -44,7 +47,7 @@ import pefile
 from . import env, hybrid, inventory
 
 SCHEMA = "cmre-source-image/1"
-CLASSES = ("lift", "stub", "shadowed", "padding", "residue")
+CLASSES = ("lift", "reencoded", "stub", "shadowed", "padding", "residue")
 PADDING = frozenset((0xCC, 0x90))
 LIFT_FLAGS = ("-m32", "-c")
 # COFF pads .text to its alignment, so an object's section size can exceed the lift. A wrapper
@@ -222,13 +225,17 @@ class Attribution:
 
 
 def attribute(text_va: int, original: bytes, built: bytes, placed: dict[int, int], entries: list[int],
-              c_entries: set[int], reasons: dict[int, str] | None = None) -> Attribution:
+              c_entries: set[int], reasons: dict[int, str] | None = None,
+              labels: dict[int, list[int]] | None = None) -> Attribution:
     """Classify every .text byte and compose .text from the placed lifts, padding and named residue.
 
-    placed maps a lift's entry to its assembled .text size; built holds the in-place link.
-    c_entries are entries that receive a stub. A placed lift is used only when it fits before
-    the next entry and reproduces the original bytes; otherwise its whole region is residue."""
+    placed maps a lift's entry to its assembled .text size; built holds the in-place link;
+    labels maps it to the VAs of its v_ labels as linked. c_entries are entries that receive a
+    stub. A placed lift is used when it fits before the next entry and either reproduces the
+    original bytes or differs only by equivalent re-encodings (reencoded_items); otherwise its
+    whole region is residue and keeps the original bytes."""
     reasons = reasons or {}
+    labels = labels or {}
     n = len(original)
     text = bytearray(original)
     totals = dict.fromkeys(CLASSES, 0)
@@ -243,27 +250,33 @@ def attribute(text_va: int, original: bytes, built: bytes, placed: dict[int, int
         end = inside[i + 1] if i + 1 < len(inside) else text_va + n
         a, b = va - text_va, end - text_va
         size = placed.get(va)
-        reason = None
+        reason, differing = None, []
         if size is None:
             reason = reasons.get(va, "no lift placed in place")
         elif va + size > end:
             reason = f"lift extent {size} bytes overruns the next entry {end:#010x}"
         elif built[a:a + size] != original[a:a + size]:
-            at = next(k for k in range(size) if built[a + k] != original[a + k])
-            reason = f"reassembled bytes differ at {va + at:#010x}"
+            differing = reencoded_items(va, original[a:a + size], built[a:a + size], labels.get(va, ()))
+            if differing is None:
+                at = next(k for k in range(size) if built[a + k] != original[a + k])
+                reason = f"reassembled bytes differ at {va + at:#010x}"
         if reason:
             totals["residue"] += b - a
             functions[va] = {"layer": "residue", "reason": reason, "bytes": b - a}
             continue
         text[a:a + size] = built[a:a + size]
         row = {"layer": "c" if va in c_entries else "lift", "bytes": b - a, "lift_bytes": size}
+        reencoded = sum(n for _, n in differing) if size and built[a:a + size] != original[a:a + size] else 0
+        if reencoded:
+            row["reencoded_bytes"] = reencoded
         if va in c_entries:
             stub = min(hybrid.PATCH_SIZE, b - a)
             totals["stub"] += stub
             totals["shadowed"] += max(0, size - stub)
             tail = original[a + max(size, stub):b]
         else:
-            totals["lift"] += size
+            totals["lift"] += size - reencoded
+            totals["reencoded"] += reencoded
             tail = original[a + size:b]
         filler = sum(x in PADDING for x in tail)
         totals["padding"] += filler
@@ -272,6 +285,35 @@ def attribute(text_va: int, original: bytes, built: bytes, placed: dict[int, int
             row["tail_residue"] = len(tail) - filler
         functions[va] = row
     return Attribution(bytes(text), totals, functions, problems)
+
+
+_DECODER = None
+
+
+def reencoded_items(va: int, original: bytes, built: bytes, labels) -> list[tuple[int, int]] | None:
+    """[(item VA, bytes)] where built differs from original only by equivalent encodings, else None.
+
+    Items run from one lift label to the next. Each differing item must decode, in both, as one
+    instruction filling the item with the same mnemonic and operands (capstone text at the same
+    VA, so relative targets compare as absolute ones). Labels at the original VAs are a
+    precondition: a label that moved changes some item's length and fails here."""
+    global _DECODER
+    if _DECODER is None:
+        import capstone
+        _DECODER = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    cuts = sorted({va, va + len(original), *(x for x in labels if va <= x <= va + len(original))})
+    out = []
+    for start, stop in zip(cuts, cuts[1:]):
+        a, b = start - va, stop - va
+        if original[a:b] == built[a:b]:
+            continue
+        left = next(_DECODER.disasm(original[a:b], start, 1), None)
+        right = next(_DECODER.disasm(built[a:b], start, 1), None)
+        if (left is None or right is None or left.size != b - a or right.size != b - a
+                or (left.mnemonic, left.op_str) != (right.mnemonic, right.op_str)):
+            return None
+        out.append((start, b - a))
+    return out
 
 
 def references_into_residue(references: dict[int, set[int]], functions: dict[int, dict]) -> dict[int, list[int]]:
@@ -416,17 +458,27 @@ def build(output: Path, jobs: int = 8, workdir: Path | None = None, opt: str = "
     for va, obj in placeable.items():
         for name in obj.undefined:
             references.setdefault(int(BOUNDARY.match(name).group(1), 16), set()).add(va)
-    result = attribute(text_va, text, built, sizes, entries, set(patches), reasons)
+    # Equivalence needs every label of the lift at its original VA; a drifted lift gets no cuts.
+    labels: dict[int, list[int]] = {}
+    drifted = {entries[max(0, bisect.bisect_right(entries, va) - 1)] for va in drift}
+    for name, address in symbols.items():
+        if name.startswith("v_") and len(name) == 10:
+            owner = entries[max(0, bisect.bisect_right(entries, address) - 1)]
+            if owner in placeable and owner not in drifted:
+                labels.setdefault(owner, []).append(address)
+    result = attribute(text_va, text, built, sizes, entries, set(patches), reasons, labels)
     unresolved = references_into_residue(references, result.functions)
     problems = list(result.problems)
-    if result.text != text:
-        problems.append("composed .text differs from the original outside the stub windows")
     composed = bytearray(original)
     composed[section.PointerToRawData:section.PointerToRawData + len(text)] = result.text
     tail = original[section.PointerToRawData + len(text):section.PointerToRawData + section.SizeOfRawData]
     if any(tail):
         problems.append(".text raw tail beyond its virtual size is not zero")
-    image = hybrid.splice(bytes(composed), c_blob, patches) if patches else bytes(composed)
+    composed = bytes(composed)
+    for row in rows:  # stub windows record the composed bytes they replace
+        offset = pe.get_offset_from_rva(int(row["va"], 16) - pe.OPTIONAL_HEADER.ImageBase)
+        row["original_bytes"] = composed[offset:offset + hybrid.PATCH_SIZE].hex()
+    image = hybrid.splice(composed, c_blob, patches) if patches else composed
     base = hybrid.image_end(pe)
     manifest = {
         "schema": SCHEMA,
@@ -438,7 +490,9 @@ def build(output: Path, jobs: int = 8, workdir: Path | None = None, opt: str = "
         "c_flags": hybrid.gate_c_flags(opt),
         "lift_flags": list(LIFT_FLAGS),
         "text": {"va": f"{text_va:#010x}", "bytes": len(text),
-                 "built_sha256": hashlib.sha256(built).hexdigest()},
+                 "built_sha256": hashlib.sha256(built).hexdigest(),
+                 "composed_sha256": hashlib.sha256(result.text).hexdigest()},
+        "composed_sha256": hashlib.sha256(composed).hexdigest(),
         "totals": result.totals,
         "functions_by_layer": dict(Counter(row["layer"] for row in result.functions.values())),
         "residue_reasons": dict(Counter(_reason_family(row["reason"]) for row in result.functions.values()
@@ -459,8 +513,12 @@ def build(output: Path, jobs: int = 8, workdir: Path | None = None, opt: str = "
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(excluded.items())},
     }
-    manifest["verify"] = hybrid.verify(original, image, manifest) if patches else (
-        [] if image == original else ["image without C differs from the original"])
+    # The splice is verified against the composed image (original sections, .text from sources):
+    # attribute() already bounds how composed .text may differ from the original.
+    if patches:
+        manifest["verify"] = hybrid.verify(composed, image, dict(manifest, target_sha256=manifest["composed_sha256"]))
+    else:
+        manifest["verify"] = [] if image == composed else ["image without C differs from the composed image"]
     output.mkdir(parents=True, exist_ok=True)
     hybrid.check_tree(output)
     (output / "cm0102.exe").write_bytes(image)

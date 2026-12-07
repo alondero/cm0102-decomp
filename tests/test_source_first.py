@@ -58,7 +58,7 @@ def test_attribution_classes_every_text_byte():
     out = _attribute(original, bytes(built), {0x00401000: 4, 0x00401008: 5}, [0x00401000, 0x00401008, 0x00401010],
                      c_entries={0x00401008})
     assert out.problems == []
-    assert out.totals == {"lift": 4, "stub": 5, "shadowed": 0, "padding": 7, "residue": 8}
+    assert out.totals == {"lift": 4, "reencoded": 0, "stub": 5, "shadowed": 0, "padding": 7, "residue": 8}
     assert out.functions[0x00401000]["layer"] == "lift"
     assert out.functions[0x00401008]["layer"] == "c"
     assert out.functions[0x00401010] == {"layer": "residue", "reason": "no lift placed in place", "bytes": 8}
@@ -72,6 +72,26 @@ def test_a_lift_that_reassembles_differently_is_residue_not_a_silent_substitutio
     assert out.totals["residue"] == 8 and out.totals["lift"] == 0  # a refused lift leaves its whole region
     assert out.functions[0x00401000]["reason"] == "reassembled bytes differ at 0x00401000"
     assert out.text == original
+
+
+def test_an_equivalent_reencoding_at_every_original_label_is_attributed_apart():
+    # mov esi, ecx: MSVC 8B F1, GAS 89 CE. Same length, same instruction, every label in place.
+    original = bytes.fromhex("8b f1 c3 cc")
+    built = bytes.fromhex("89 ce c3 00")
+    out = si.attribute(TEXT_VA, original, built, {TEXT_VA: 3}, [TEXT_VA], set(),
+                       labels={TEXT_VA: [TEXT_VA, TEXT_VA + 2]})
+    assert out.totals == {"lift": 1, "reencoded": 2, "stub": 0, "shadowed": 0, "padding": 1, "residue": 0}
+    assert out.functions[TEXT_VA]["reencoded_bytes"] == 2
+    assert out.text == bytes.fromhex("89 ce c3 cc")  # the image carries what the source assembles to
+
+
+def test_a_reencoding_that_changes_the_instruction_or_a_label_is_residue():
+    original = bytes.fromhex("8b f1 c3 cc")
+    for built, labels in ((bytes.fromhex("89 cf c3"), [TEXT_VA, TEXT_VA + 2]),  # mov edi, ecx
+                          (bytes.fromhex("89 ce c3"), [TEXT_VA, TEXT_VA + 1])):  # a label inside the item
+        out = si.attribute(TEXT_VA, original, built + b"\0", {TEXT_VA: 3}, [TEXT_VA], set(), labels={TEXT_VA: labels})
+        assert out.functions[TEXT_VA]["reason"] == "reassembled bytes differ at 0x00401000"
+        assert out.text == original
 
 
 def test_a_lift_overrunning_the_next_entry_is_residue():
@@ -92,7 +112,7 @@ def test_c_cache_key_changes_with_every_input():
 def test_shadowed_lift_bytes_behind_a_stub_are_counted_apart():
     original = bytes.fromhex("55 8b ec 83 ec 10 8b 45 08 c9 c3 cc")
     out = _attribute(original, original, {0x00401000: 11}, [0x00401000], c_entries={0x00401000})
-    assert out.totals == {"lift": 0, "stub": 5, "shadowed": 6, "padding": 1, "residue": 0}
+    assert out.totals == {"lift": 0, "reencoded": 0, "stub": 5, "shadowed": 6, "padding": 1, "residue": 0}
 
 
 def test_references_must_land_on_attributed_code():
@@ -192,3 +212,15 @@ def test_every_accepted_lift_reassembles_in_place(whole_image):
             if row["layer"] == "residue" and row["reason"].startswith(LIFT_FAMILIES)}
     if rows:
         pytest.xfail(f"{len(rows)} accepted lifts do not reassemble in place, e.g. {sorted(rows.items())[:5]}")
+
+
+@needs_game
+def test_every_region_tail_is_lifted_or_proven_unreferenced(whole_image):
+    """Plan package P-TEXT-TAILS (proposed ADR 0027): bytes after a lift's last item and before the next
+    inventory entry that are not 0xCC/0x90 filler (753,387 bytes in 2,323 regions on 2026-12-07; many
+    begin with ordinary prologues and some are referenced nowhere). Each must become an inventory entry
+    with an accepted lift, or be proven unreferenced and attributed as dropped."""
+    tails = {va: row["tail_residue"] for va, row in whole_image["functions"].items() if row.get("tail_residue")}
+    if tails:
+        pytest.xfail(f"{sum(tails.values())} tail bytes in {len(tails)} regions, largest "
+                     f"{sorted(tails.items(), key=lambda kv: -kv[1])[:5]}")
