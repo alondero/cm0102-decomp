@@ -80,17 +80,37 @@ preferred-image VAs):
    place, byte-identical), `reencoded` (lift bytes that differ only by an
    equivalent encoding of the same instruction, every label in place), `stub`, `shadowed` (lift bytes behind a stub, kept
    because a data pointer or a branch may still land inside the body),
-   `padding` (0xCC/0x90 between a lift's end and the next entry) and
-   `residue` (original bytes no accepted source reproduces, copied with a
-   reason so the image runs). Every boundary referenced by a lift or a C
-   object must land on an attributed function (`references_into_residue`).
+   `padding` and `residue` (original bytes no accepted source reproduces,
+   copied with a reason so the image runs). A gap (between a lift's end and
+   the next entry, or before the first entry) starts at an instruction
+   boundary; all of it is padding when every byte is 0xCC/0x90, otherwise
+   only a 0xCC/0x90 run of at least 4 bytes at either edge is, because filler
+   values inside code are operands (`83 C0 CC` is `add eax, -0x34`). A C
+   stub over a residue region counts as `stub`. Every boundary referenced
+   by a lift or a C object must land on an attributed function
+   (`references_into_residue`); immediates a lift renders as plain numbers
+   are not boundaries and need the tail audit (risk 5). Residue is also
+   reported per cause, and a recorded baseline
+   (`tests/fixtures/source_image_residue_baseline.json`) fails any growth.
    `cmre source-image build` writes the manifest; the M4/M5 done-test is
    residue 0 and no reference into residue.
-4. **The M6 residue audit.** "No original executable code at runtime" is,
-   operationally, a manifest of the same build in which `lift`, `shadowed`
-   and `residue` are 0 for game logic, with compiler support (statically
-   linked CRT, `Unwind@` funclets, `__ehhandler` thunks) reported as its own
-   class until it too is C. Shadowed bodies are dropped (filled with INT3)
+4. **The M6 residue audit.** Each byte also has a category, assigned
+   mechanically (`source_image.categorize`):
+   - `compiler_support`: entries whose kind the image's metadata proves
+     (`cmre.generated`: C++ EH unwind funclets, SEH termination handlers,
+     import thunks), plus the `__ehhandler` stubs (`mov eax, FuncInfo; jmp`,
+     10 bytes each) that `generated` proves from FuncInfo magic and a single
+     registration, which lie outside every inventory entry;
+   - `library`: every other entry after the last entry that names an
+     application source file (0x00933860 on 2026-12-07). MSVC links
+     command-line objects before library members, so this tail holds the
+     statically linked C runtime and any other library; the rule does not
+     prove that all of it is the C runtime;
+   - `game_logic`: every other entry; `unowned`: bytes before the first entry.
+   The manifest reports `totals_by_category`. "No original executable code
+   at runtime" is, operationally, a manifest of the same build in which
+   `lift`, `shadowed` and `residue` are 0 for `game_logic`, with `library`
+   and `compiler_support` reported apart until they too are C. Shadowed bodies are dropped (filled with INT3)
    when their function has C and no interior reference is known; a wrong
    drop faults loudly at the dropped address instead of diverging silently,
    and the parity suite plus native reach runs (ADR 0022) find it. The stub
@@ -136,31 +156,46 @@ preferred-image VAs):
 ## Consequences
 
 - First measurement (2026-12-07, 9,129 accepted lifts, 4,780 accepted C
-  tiers; output SHA-256 `9bcd7986…ec11`, local manifest under
+  tiers; output SHA-256 `50391480…e7d5`, local manifest under
   `CM0102/Analysis/cmre/source-image/done-test/`). Of 5,656,805 `.text`
-  bytes: lift 810,314; reencoded 40,484 (4,560 lifts); stub 21,910;
-  shadowed 3,007,777 (4,382 functions run as C); padding 59,962; residue
-  1,716,358. `hybrid verify` of the splice is clean and no tooling problem
-  is reported. Residue by cause:
-  - 753,387 bytes in 2,323 region tails: bytes after a lift's last item and
-    before the next inventory entry that are not 0xCC/0x90. The largest
-    begin with ordinary prologues (32,659 bytes after fn_00830520's 248-byte
-    lift begin `mov eax, fs:[0]; push -1; push 0x00961882`). 0x00830618
-    occurs nowhere in the file as a 4-byte value and no `E8` call reaches
-    it, so some of this is code the MSVC 6 linker kept but nothing calls.
-    It is outside the inventory, so no lane owns it.
+  bytes: lift 810,314; reencoded 40,484 (4,560 lifts); stub 23,170 (4,634
+  C functions, 252 of them over residue regions); shadowed 3,007,777
+  (4,382 functions run as C over a placed lift); padding 52,454; residue
+  1,722,606. By category, residue is 1,681,483 bytes of game logic
+  (4,869 entries), 25,429 of library (475 entries) and 15,694 of compiler
+  support (3,898 entries and 1,550 EH handler stubs). `hybrid verify` of
+  the splice is clean, no tooling problem is reported, and the image's
+  `.text` differs from the original only inside reencoded items and stub
+  windows. Residue by cause:
+  - 760,895 bytes in 2,323 region tails: bytes after a lift's last item and
+    before the next inventory entry that are not edge padding. The largest
+    begin with ordinary prologues. After fn_00830520's 248-byte lift come 8
+    bytes of 0x90 padding at 0x00830618, then a function at 0x00830620
+    (`mov eax, fs:[0]; push -1; push 0x00961882`) that no inventory entry
+    owns. No `E8`/`E9` reaches it, and its address occurs once in the file,
+    at file offset 0x26722B: the immediate of `mov dword ptr [0x00B63D68],
+    0x00830620` in fn_00667150, which stores it as a callback. So this tail
+    is live code reached through data, invisible to direct-call scans and to
+    `references_into_residue`, which sees only `_cm_fn_` boundaries. It is
+    outside the inventory, so no lane owns it.
   - 362,880 bytes in 113 regions with no accepted lift (62 unrecovered
     functions, 51 legacy hand-built records).
-  - 446,982 bytes in 77 lifts that overrun the next entry (overlapping jump
-    tables), and 153,109 bytes in 215 lifts whose labels drift (`[esp+0]`).
+  - 446,677 bytes in 77 lifts that overrun the next entry (overlapping jump
+    tables), and 152,154 bytes in 215 lifts whose labels drift (`[esp+0]`),
+    stub bytes excluded.
   - 332 referenced entries are residue, referenced from 2,989 functions.
   Cold build 28 minutes (one assemble and one link per lift, 4,700 C
-  compiles), warm 16 minutes with objects cached by content.
+  compiles), warm 16 minutes with objects cached by content. The manifest
+  records an `input_identity` (digest of the target, inventory pins,
+  toolchain, ledger, lifts, C sources, headers and the build code), and the
+  tests reuse a manifest only when it matches, so the baseline pytest and
+  closing check never build; `CMRE_SOURCE_IMAGE=build` opts in.
 - The first step is static and needs no game window: a whole-image build
   with every byte attributed, done-tested by
   `tests/test_source_first.py::test_whole_image_links_with_every_code_byte_attributed`
   (xfail while residue remains, so the suite stays green and P-SOURCE-FIRST
-  stays open).
+  stays open; it fails outright on a tooling problem, a verify finding or
+  residue above the baseline).
 - The gate accepts lifts by semantic round trip, so many reassemble to other
   bytes in place. Three families, measured on the first whole-image build:
   - *Same-length re-encodings* (MSVC `8B F1` vs GAS `89 CE` for
@@ -208,38 +243,32 @@ preferred-image VAs):
      INT3 fill (loud), reach runs and the stub table.
   5. Code outside the inventory (753 KB of region tails). Each run needs a
      reference audit: no absolute reference at any alignment in any
-     section, no direct branch, no computed target. Proven-unreferenced
+     section, including immediates inside lifted code (0x00830620 above),
+     no direct branch, no computed target. Proven-unreferenced
      bytes become INT3 fill (loud if wrong); the rest become inventory
      entries with lifts. The audit is static, but if much of it is live the
      recovery work grows by up to 17% of the current inventory.
-  6. Compiler support (CRT, EH funclets and thunks) needs C or mechanical C
-     before M6, reported apart.
+  6. `library` and `compiler_support` bytes (C runtime, EH funclets and
+     handler stubs, import thunks) need C, mechanical C or a regenerating
+     toolchain step before M6; they are reported apart from game logic.
   7. Data sections, headers and imports remain extracted from the user's
      executable. M6 permits this; generating them from source is M7 work.
 
 ## Work packages
 
-In the form of [plan/work-packages.json](../plan/work-packages.json), to merge
-after the 2026-12-07 replan branch (which already declares P-SOURCE-FIRST with
-the same done-test). Each done-test is red when added: the first three exist
-and xfail while their open items remain (an xfail is not a pass for
-`cmre_plan.py`); the fourth does not exist yet. P-SOURCE-FIRST closes only
-when the other two, the 62 unrecovered functions and the 51 legacy records
-are attributed, so it lists them as dependencies in effect, not by `depends`.
+Declared in [plan/work-packages.json](../plan/work-packages.json) (the
+2026-12-07 replan declared P-SOURCE-FIRST with the same done-test; this ADR
+adds the other three and P-SOURCE-FIRST's `depends`). Each done-test is red
+when added: the first three exist and xfail while their open items remain,
+or skip without a current manifest (neither is a pass for `cmre_plan.py`);
+the fourth does not exist yet. P-SOURCE-FIRST also needs the 62 unrecovered
+functions and the 51 legacy records attributed, which no package here owns.
 
 ```json
 [
- {"id": "P-SOURCE-FIRST", "title": "Source-first executable: whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift, and every referenced entry attributed (ADR 0027)",
-  "group": "E", "owner": "harness engineer",
-  "done": {"pytest": "tests/test_source_first.py::test_whole_image_links_with_every_code_byte_attributed"}},
- {"id": "P-INPLACE-LIFTS", "title": "Every accepted lift links at its own VA with every label in place: the renderer keeps zero displacements ({disp8}) and emits overlapping jump-table slots once (292 lifts, 600 KB; ADR 0007 release and re-acceptance)",
-  "group": "C", "owner": "harness engineer",
-  "done": {"pytest": "tests/test_source_first.py::test_every_accepted_lift_reassembles_in_place"}},
- {"id": "P-TEXT-TAILS", "title": "Region tails outside every lift (753 KB in 2,323 regions) become inventory entries with lifts or are proven unreferenced and dropped",
-  "group": "C", "owner": "harness engineer + independent reviewer",
-  "done": {"pytest": "tests/test_source_first.py::test_every_region_tail_is_lifted_or_proven_unreferenced"}},
- {"id": "P-PARITY-S1", "title": "Parity suite tier S1: two original runs of the reference save plus two Continues give identical checkpoints, and the source-first image reproduces them (ADR 0027 decision 5)",
-  "group": "E", "owner": "harness engineer + capture operator",
-  "done": {"pytest": "tests/test_parity.py::test_source_first_image_reproduces_reference_scenario_s1"}}
+ {"id": "P-SOURCE-FIRST", "title": "Source-first executable: whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift (lift residue is M4/M5, not M6), every data reference resolved", "group": "E", "owner": "harness engineer", "depends": ["P-INPLACE-LIFTS", "P-TEXT-TAILS"], "done": {"pytest": "tests/test_source_first.py::test_whole_image_links_with_every_code_byte_attributed"}},
+ {"id": "P-INPLACE-LIFTS", "title": "Every accepted lift links at its own VA with every label in place: the renderer keeps zero displacements ({disp8}) and emits overlapping jump-table slots once (292 lifts, 600 KB on 2026-12-07; ADR 0007 release and re-acceptance; ADR 0027)", "group": "C", "owner": "harness engineer", "done": {"pytest": "tests/test_source_first.py::test_every_accepted_lift_reassembles_in_place"}},
+ {"id": "P-TEXT-TAILS", "title": "Region tails outside every lift (761 KB in 2,323 regions on 2026-12-07) become inventory entries with lifts or are proven unreferenced, immediates in lifted code included, and dropped (ADR 0027)", "group": "C", "owner": "harness engineer + independent reviewer", "done": {"pytest": "tests/test_source_first.py::test_every_region_tail_is_lifted_or_proven_unreferenced"}},
+ {"id": "P-PARITY-S1", "title": "Parity suite tier S1: two original runs of the reference save plus two Continues give identical checkpoints, and the source-first image reproduces them (ADR 0027 decision 5)", "group": "E", "owner": "harness engineer + capture operator", "depends": ["P-M2"], "done": {"pytest": "tests/test_parity.py::test_source_first_image_reproduces_reference_scenario_s1"}}
 ]
 ```
