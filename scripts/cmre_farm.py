@@ -1906,6 +1906,7 @@ class Farm:
             return
         translators = [j for j, _, _ in self.running if j['kind'] != 'audit']
         translators.extend(job for job, _ in self.verifying if job.get('_recheck'))
+        deferred = []   # named-rung retries waiting for a slot; offered again from the next pass on
         while len(translators) < self.config.workers:
             job = self._next_pending()
             if job is None:
@@ -1939,8 +1940,9 @@ class Farm:
                     if stronger is None:
                         if self._paused_from(wanted['rung']) or self._capped_from(wanted['rung']):
                             # Wait for the named rung (usage limit or concurrency cap); a later
-                            # scan offers the function again.
-                            self.seen.discard(item.fn)
+                            # pass offers the function again. Still seen in this pass, so a
+                            # rescan within it cannot re-offer it in a loop.
+                            deferred.append(item.fn)
                             self.cmre.release(self.config.owner, [item.fn])
                             continue
                         self.state['retry_rungs'].pop(item.fn)
@@ -1974,6 +1976,7 @@ class Farm:
                     continue
             if self._launch(job):
                 translators.append(job)
+        self.seen.difference_update(deferred)
         self.state['idle_slots'] = max(0, self.config.workers - len(translators))
         self.state['queue'] = len(self.frontier or [])
         audits = [j for j, _, _ in self.running if j['kind'] == 'audit']
