@@ -3362,6 +3362,108 @@ def test_a_quiet_devin_worker_is_not_killed_as_stalled(root):
     assert launcher.handles[0].killed                    # the attempt limit still applies
 
 
+class ActiveHandle(ScriptedHandle):
+    """A worker whose output is always fresh: only the attempt limit can end it."""
+
+    def __init__(self, clock):
+        super().__init__(code=None)
+        self.clock = clock
+
+    def last_activity(self):
+        return self.clock()
+
+
+def test_a_slow_model_gets_its_own_stall_and_attempt_limits(root):
+    # Model eval 2026-12-06: SubQ Savant's first long request took 5-14 min and twice passed
+    # 15 min, while later steps returned in seconds; translates finished in 16-30 min.
+    now = [0.0]
+    f, cmre, launcher = scripted_farm(root, lambda job: ScriptedHandle(code=None, activity=0.0),
+                                      lambda: now[0], ladder=['s/slow'], stall_minutes=5,
+                                      model_stall_minutes=farm.parse_model_minutes('s=20'),
+                                      model_attempt_minutes=farm.parse_model_minutes('s/slow=45'))
+    f.tick()
+    now[0] = 10 * 60
+    f.tick()
+    assert not launcher.handles[0].killed                # past the 5-minute farm stall limit
+    now[0] = 21 * 60
+    f.tick()
+    assert launcher.handles[0].killed
+    assert 'stalled: no worker output for 20.0 min' in json.dumps(f.state['parked'])
+
+
+def test_a_per_model_limit_never_shortens_a_longer_farm_limit(root):
+    # The 2026-11-15 RUN set attempt 60 / stall 55 live; the subq=45/30 defaults must not cut it.
+    config = farm.FarmConfig(workers=1, ladder=['subq/subq-savant-1.4'], audit_workers=0, audit_model=None,
+                             attempt_minutes=60.0, hours=1, min_bytes=0, max_bytes=None, include_held=False,
+                             owner='t', stall_minutes=55.0, model_attempt_minutes={'subq': 45.0},
+                             model_stall_minutes={'subq': 30.0})
+    assert (config.attempt_for('subq/subq-savant-1.4'), config.stall_for('subq/subq-savant-1.4')) == (60.0, 55.0)
+    config.attempt_minutes, config.stall_minutes = 30.0, 15.0
+    assert (config.attempt_for('subq/subq-savant-1.4'), config.stall_for('subq/subq-savant-1.4')) == (45.0, 30.0)
+    assert (config.attempt_for('m/other'), config.stall_for('m/other')) == (30.0, 15.0)
+
+
+def test_a_slow_model_gets_its_own_attempt_limit(root):
+    now = [0.0]
+    clock = lambda: now[0]
+    f, cmre, launcher = scripted_farm(root, lambda job: ActiveHandle(clock), clock,
+                                      ladder=['s/slow#high'], model_attempt_minutes=farm.parse_model_minutes('s/slow=45'))
+    f.tick()
+    now[0] = 31 * 60
+    f.tick()
+    assert not launcher.handles[0].killed                # past the 30-minute farm attempt limit
+    now[0] = 46 * 60
+    f.tick()
+    assert launcher.handles[0].killed
+    assert 'timeout after 45.0 min' in json.dumps(f.state['parked'])
+
+
+def test_other_models_keep_the_farm_limits(root):
+    now = [0.0]
+    f, cmre, launcher = scripted_farm(root, lambda job: ScriptedHandle(code=None, activity=0.0),
+                                      lambda: now[0], ladder=['m/cheap'], stall_minutes=5,
+                                      model_stall_minutes={'s': 20})
+    f.tick()
+    now[0] = 6 * 60
+    f.tick()
+    assert launcher.handles[0].killed
+
+
+def test_parse_model_minutes_and_live_set_control(root):
+    assert farm.parse_model_minutes('subq=30, s/x#high=7.5') == {'subq': 30.0, 's/x#high': 7.5}
+    assert farm.parse_model_minutes('') == {}
+    for bad in ('subq', 'subq=0', 'subq=-1', '=3', 'subq=inf', 'subq=nan'):
+        with pytest.raises(ValueError):
+            farm.parse_model_minutes(bad)
+    assert farm.model_minutes('s/x#high', {'s/x': 9.0, 's': 8.0}, 1.0) == 9.0
+    assert farm.model_minutes('s/y', {'s/x': 9.0, 's': 8.0}, 1.0) == 8.0
+    assert farm.model_minutes('t/y', {'s': 8.0}, 1.0) == 1.0
+    f, _, _ = make(root, [], writes(GOOD), workers=0)
+    assert farm.main(['set', str(f.run_dir), '--model-stall-minutes', 'subq=40',
+                      '--model-attempt-minutes', 'subq=50']) == 0
+    f.tick()
+    assert f.config.model_stall_minutes == {'subq': 40.0}
+    assert f.config.model_attempt_minutes == {'subq': 50.0}
+    # Review 2026-12-07: farm-wide limits the input lane would ignore are refused, by `set` and live.
+    for bad in ('inf', 'nan', '0', '-5'):
+        assert farm.main(['set', str(f.run_dir), '--stall-minutes', bad]) == 2
+        assert farm.main(['set', str(f.run_dir), '--attempt-minutes', bad]) == 2
+    control = json.loads((f.run_dir / 'control.json').read_text())
+    (f.run_dir / 'control.json').write_text(json.dumps({**control, 'stall_minutes': 0, 'attempt_minutes': True}))
+    before = (f.config.attempt_minutes, f.config.stall_minutes)
+    f.tick()
+    assert (f.config.attempt_minutes, f.config.stall_minutes) == before
+    assert not farm.valid_minutes(10 ** 400)            # too large for a float: refused, not raised
+
+
+def test_subq_savant_defaults_allow_its_slow_first_request():
+    assert farm.parse_model_minutes(farm.DEFAULT_MODEL_STALL_MINUTES) == {'subq': 30.0}
+    assert farm.parse_model_minutes(farm.DEFAULT_MODEL_ATTEMPT_MINUTES) == {'subq': 45.0}
+    run = farm.build_parser().parse_args(['run', 'r'])
+    assert farm.parse_model_minutes(run.model_stall_minutes) == {'subq': 30.0}
+    assert farm.parse_model_minutes(run.model_attempt_minutes) == {'subq': 45.0}
+
+
 def test_model_eval_defaults(root):
     # Model eval eval-20261206 (docs/agent/MODEL-EVAL.md): Iceman was the only auditor with no
     # false alarm on either clean control; Devin SWE-2.1 alone solved the translate every other
@@ -7094,6 +7196,17 @@ def test_the_input_lane_receives_grouped_rungs_intact(root):
     f.tick()
     arg = procs[0].command[procs[0].command.index('--ladder') + 1]
     assert arg == 'a/x|b/y,c/strong'
+
+
+def test_the_input_lane_gets_the_per_model_limits(root):
+    f, clock, procs = input_farm(root)
+    f.config.model_stall_minutes = {'subq': 30.0}
+    f.config.model_attempt_minutes = {'subq': 45.0, 's/x': 7.5}
+    f.tick()
+    command = procs[0].command
+    assert command[command.index('--model-stall-minutes') + 1] == 'subq=30.0'
+    assert command[command.index('--model-attempt-minutes') + 1] == 'subq=45.0,s/x=7.5'
+    assert command[command.index('--stall-minutes') + 1] == str(f.config.stall_minutes)
 
 
 LISTING_LINES_TEXT = ''.join(f' *   {0x00401000 + 2 * i:08x}  mov eax, dword ptr [esp + {4 * i}]\n' for i in range(9))

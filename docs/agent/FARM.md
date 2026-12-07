@@ -448,7 +448,16 @@ Coordinator procedure:
    `--stall-minutes` (default 15) kills a worker whose transcript stops growing.
    OpenCode 2.x writes nothing while a step thinks, so a shorter limit kills real
    work. Devin workers get no stall limit: their log and export change only at
-   start-up and exit, so only `--attempt-minutes` applies. DeepSeek models take an effort variant (`opencode-go/deepseek-v4.1-flash#low`).
+   start-up and exit, so only `--attempt-minutes` applies.
+   `--model-stall-minutes` and `--model-attempt-minutes` (`provider=MIN` or
+   `model=MIN`, exact model then model without effort then provider) give a model
+   at least that long, in the farm and the input lane; a longer farm-wide limit
+   still wins. `set` changes them live; the input lane also follows the farm's
+   live `--attempt-minutes` and `--stall-minutes`. They default to `subq=30` and `subq=45`: in the 2026-12-06 eval, SubQ
+   Savant's first long request took 5-14 minutes, twice past 15, and its
+   translates took 16-30 minutes. Use `subq/subq-savant-1.4` (the SubQ API) rather
+   than `opencode-go/subq-savant-1.4-free`, which answered a one-line probe 25 times
+   slower and hung the same way. DeepSeek models take an effort variant (`opencode-go/deepseek-v4.1-flash#low`).
    Command Code uses exactly `commandcode/deepseek/deepseek-v4.1-flash`
    (not `deepseek-v4.1-flash-fast`), at the same capability/effort tiers as Go.
    Its provider quota/availability is independent of Go. Workers use the same

@@ -20,6 +20,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass, field
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 from typing import Protocol
@@ -76,7 +77,13 @@ NOTABLE_EVENTS = ('farm-exit', 'open-defect', 'model-unavailable', 'model-limite
 CONTROL_KEYS = ('workers', 'audit_workers', 'min_bytes', 'max_bytes', 'ladder', 'audit_model',
                 'confirm_model', 'include_held', 'skip_ranges', 'attempt_minutes', 'stall_minutes',
                 'lift_lane_minutes', 'input_lane_workers', 'defect_lane_workers', 'defect_lane_model',
-                'model_caps', 'operand_workers')
+                'model_caps', 'operand_workers', 'model_attempt_minutes', 'model_stall_minutes')
+MINUTE_MAPS = ('model_attempt_minutes', 'model_stall_minutes')
+LIMIT_KEYS = ('attempt_minutes', 'stall_minutes')   # farm-wide; the input lane follows them live
+# Model eval 2026-12-06: SubQ Savant's first long request (~20-25k tokens) took 5-14 min, twice
+# past 15 min, while later steps returned in seconds; its translates took 16-30 min.
+DEFAULT_MODEL_STALL_MINUTES = 'subq=30'
+DEFAULT_MODEL_ATTEMPT_MINUTES = 'subq=45'
 SUPPLY_KEYS = ('min_bytes', 'max_bytes', 'include_held', 'skip_ranges')   # changes that reselect the frontier
 DASHBOARD_PORT = 8042           # FARM.md "Live pipeline dashboard"; `run --dashboard-port 0` disables
 DASHBOARD_CHECK_SECONDS = 60    # how often a running farm checks that the page is served
@@ -120,6 +127,48 @@ def is_devin_model(model):
 def devin_model_name(model):
     """Strip the `devin/` prefix and any `#effort` suffix for `devin --model`."""
     return str(model).split('/', 1)[1].split('#', 1)[0]
+
+
+def valid_minutes(value):
+    """A usable time limit: a finite number of minutes above zero (not a bool)."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value) and value > 0
+    except OverflowError:   # an int beyond float range (review 2026-12-07)
+        return False
+
+
+def parse_model_minutes(text):
+    """Parse `key=MINUTES,...` per-provider or per-model time limits into `{key: minutes}`."""
+    limits = {}
+    for entry in (p.strip() for p in (text or '').split(',')):
+        if not entry:
+            continue
+        key, sep, raw = entry.partition('=')
+        key = key.strip()
+        if not sep or not key:
+            raise ValueError(f'model time limit must be key=MINUTES, got {entry!r}')
+        minutes = float(raw.strip())
+        if not (math.isfinite(minutes) and minutes > 0):
+            raise ValueError(f'model time limit for {key!r} must be a finite number > 0, got {raw.strip()}')
+        limits[key] = minutes
+    return limits
+
+
+def format_model_minutes(limits):
+    return ','.join(f'{key}={minutes}' for key, minutes in (limits or {}).items())
+
+
+def model_minutes(model, limits, default):
+    """A model's limit: its minimum (exact `p/m#effort`, then without effort, then provider) or
+    the farm-wide default, whichever is longer. A per-model value only gives a slow model more
+    time; it never shortens a longer farm-wide limit set live."""
+    bare = str(model).split('#', 1)[0]
+    for key in (model, bare, bare.split('/', 1)[0]):
+        if key in (limits or {}):
+            return max(default, limits[key])
+    return default
 
 
 def parse_model_caps(text):
@@ -234,6 +283,14 @@ class FarmConfig:
     dashboard_port: int = 0        # serve the live dashboard here while the farm runs; 0: never
     model_caps: dict = field(default_factory=dict)  # provider or model -> max concurrent running jobs
     operand_workers: int = operand_evidence.DEFAULT_OPERAND_WORKERS  # mutant gate subprocesses per job batch
+    model_attempt_minutes: dict = field(default_factory=dict)  # provider or model -> attempt limit
+    model_stall_minutes: dict = field(default_factory=dict)    # provider or model -> stall limit
+
+    def attempt_for(self, model):
+        return model_minutes(model, self.model_attempt_minutes, self.attempt_minutes)
+
+    def stall_for(self, model):
+        return model_minutes(model, self.model_stall_minutes, self.stall_minutes)
 
 
 def parse_ranges(text):
@@ -1413,6 +1470,16 @@ class Farm:
                 value = tuple(tuple(pair) for pair in value)
             elif key == 'model_caps' and isinstance(value, str):
                 value = parse_model_caps(value)
+            elif key in LIMIT_KEYS and not valid_minutes(value):
+                self._event('config-rejected', key=key, value=str(value), detail='must be a finite number > 0')
+                continue
+            elif key in MINUTE_MAPS:
+                try:
+                    value = parse_model_minutes(value) if isinstance(value, str) else parse_model_minutes(
+                        format_model_minutes(value))
+                except (ValueError, TypeError, AttributeError) as exc:
+                    self._event('config-rejected', key=key, value=value, detail=str(exc))
+                    continue
             elif key == 'operand_workers':
                 try:
                     value = operand_evidence.operand_worker_count(value)
@@ -2221,8 +2288,8 @@ class Farm:
             return detail
         if job.get('_unowned_hint'):
             return 'canonical hints changed since dispatch; read-only input conflict'
-        late = (f'stalled: no worker output for {self.config.stall_minutes} min' if job.get('_stalled')
-                else f'timeout after {self.config.attempt_minutes} min' if timed_out else None)
+        late = (f'stalled: no worker output for {self.config.stall_for(job["model"])} min' if job.get('_stalled')
+                else f'timeout after {self.config.attempt_for(job["model"])} min' if timed_out else None)
         if late:
             # 22 Nov: workers wrote gate-passing sources and then ran out of time. A translation the
             # worker changed is gated like any other; the gate, safeguards and audit still decide.
@@ -2497,12 +2564,12 @@ class Farm:
         for job, handle, started in self.running:
             code = handle.poll()
             now = self.clock()
-            timed_out = code is None and now - started > self.config.attempt_minutes * 60
+            timed_out = code is None and now - started > self.config.attempt_for(job['model']) * 60
             # Devin writes its log at start-up and its export at exit, so its files show no progress
             # while it works: only the attempt limit applies (model eval 2026-12-06).
             activity = None if is_devin_model(job['model']) else getattr(handle, 'last_activity', lambda: None)()
             stalled = (code is None and not timed_out and activity is not None
-                       and now - max(activity, started) > self.config.stall_minutes * 60)
+                       and now - max(activity, started) > self.config.stall_for(job['model']) * 60)
             if code is None and not timed_out and not stalled:
                 waiting = getattr(handle, 'pending_limit', lambda: None)()
                 if waiting:
@@ -2544,7 +2611,7 @@ class Farm:
         The continued worker keeps the attempt's original deadline."""
         if job['kind'] not in ('translate', 'fix') or job.get('_nudged'):
             return False
-        left = self.config.attempt_minutes * 60 - (self.clock() - started)
+        left = self.config.attempt_for(job['model']) * 60 - (self.clock() - started)
         if left < CONTINUE_MIN_SECONDS or self.stopping():
             return False
         if job.get('_hint_dispatched') and _read(job['hint_source']) != job['_snap']['hint']:
@@ -2978,7 +3045,10 @@ class Farm:
             return
         command = [sys.executable, str(Path(__file__).resolve().parent / 'cmre_input_lane.py'), 'run',
                    str(self.run_dir), '--workers', str(workers), '--ladder', ','.join(self.config.ladder),
-                   '--attempt-minutes', str(self.config.attempt_minutes)]
+                   '--attempt-minutes', str(self.config.attempt_minutes),
+                   '--stall-minutes', str(self.config.stall_minutes),
+                   '--model-attempt-minutes', format_model_minutes(self.config.model_attempt_minutes),
+                   '--model-stall-minutes', format_model_minutes(self.config.model_stall_minutes)]
         (self.run_dir / 'input-lane').mkdir(parents=True, exist_ok=True)
         self.input_proc = (self.input_launch or self._popen_input)(command)
         self.last_input_launch = self.clock()
@@ -5097,6 +5167,10 @@ def build_parser():
                    help='serve the live dashboard on this loopback port while the farm runs; 0 disables')
     r.add_argument('--model-cap', default=DEFAULT_MODEL_CAPS,
                    help='comma-separated provider=N or model=N concurrency caps, e.g. devin=6')
+    r.add_argument('--model-attempt-minutes', default=DEFAULT_MODEL_ATTEMPT_MINUTES,
+                   help="provider=MIN or model=MIN: at least this attempt limit for that model; '' clears")
+    r.add_argument('--model-stall-minutes', default=DEFAULT_MODEL_STALL_MINUTES,
+                   help="provider=MIN or model=MIN: at least this stall limit for that model; '' clears")
     st = sub.add_parser('start', help='run the farm detached under a restart supervisor; args as for run')
     st.add_argument('run_dir')
     st.add_argument('run_args', nargs=argparse.REMAINDER)
@@ -5124,6 +5198,8 @@ def build_parser():
     se.add_argument('--defect-lane-model', help='defect-lane model for new jobs')
     se.add_argument('--model-cap', dest='model_caps',
                     help="comma-separated provider=N or model=N concurrency caps; '' clears")
+    se.add_argument('--model-attempt-minutes', help="provider=MIN or model=MIN minimum attempt limits; '' clears")
+    se.add_argument('--model-stall-minutes', help="provider=MIN or model=MIN minimum stall limits; '' clears")
     se.add_argument('--add-hours', type=float, help='extend the deadline')
     ln = sub.add_parser('lanes', help='every state the farm cannot leave by itself: owner, bytes, next action')
     ln.add_argument('run_dir')
@@ -5498,7 +5574,9 @@ def main(argv=None):
                         only=tuple(fn.strip() for fn in (a.only or '').split(',') if fn.strip()),
                         dashboard_port=a.dashboard_port,
                         model_caps=parse_model_caps(a.model_cap),
-                        operand_workers=operand_workers)
+                        operand_workers=operand_workers,
+                        model_attempt_minutes=parse_model_minutes(a.model_attempt_minutes),
+                        model_stall_minutes=parse_model_minutes(a.model_stall_minutes))
     from concurrent.futures import ThreadPoolExecutor
     with RunLock(run_dir), ThreadPoolExecutor(max_workers=max(1, a.verify_threads)) as verifier:
         (run_dir / 'STOP').unlink(missing_ok=True)
@@ -5527,6 +5605,17 @@ def set_control(run_dir, a):
         values['skip_ranges'] = parse_ranges(values['skip_ranges'])
     if 'model_caps' in values:
         values['model_caps'] = parse_model_caps(values['model_caps'])
+    for key in MINUTE_MAPS:
+        if key in values:
+            try:
+                values[key] = parse_model_minutes(values[key])
+            except ValueError as exc:
+                print(f'set: {exc}', file=sys.stderr)
+                return 2
+    for key in LIMIT_KEYS:
+        if key in values and not valid_minutes(values[key]):
+            print(f'set: --{key.replace("_", "-")} must be a finite number > 0, got {values[key]}', file=sys.stderr)
+            return 2
     if 'operand_workers' in values:
         try:
             values['operand_workers'] = operand_evidence.operand_worker_count(values['operand_workers'])
