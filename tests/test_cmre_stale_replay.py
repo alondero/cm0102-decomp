@@ -505,3 +505,26 @@ def test_writes_inside_a_long_run_do_not_grow_the_replay_tag_table():
     for _ in range(2000):
         replay.wrote(CODE + 0x10, slot, 4, 0x7b)
     assert set(replay.produced) == {wanted}
+
+
+def _tagged_replay(written_value):
+    """A replay whose only record names the tag the first write of byte 0 produces."""
+    slot = emu.STACK_TOP - 0x100
+    tag = (CODE + 0x10, slot - emu.STACK_TOP, 0, False)
+    record = (CODE + 0x20, 1, (-0x40,), 1, bytes([0x7b]), (tag,))
+    replay = emu._StaleStack([(CODE, CODE + PAGE)], (), [record])
+    replay.wrote(CODE + 0x10, slot, 1, written_value)
+    replay.activations.append((slot + 0x40, replay.seq))   # a later callee owns the slot
+    replay.read(_FakeUc(CODE + 0x20), slot, 1)
+    return replay
+
+
+def test_replay_consumes_a_tag_the_recovered_run_produced_with_the_same_byte():
+    replay = _tagged_replay(0x7b)
+    assert replay.produced == {(CODE + 0x10, emu.STACK_TOP - 0x100 - emu.STACK_TOP, 0, False): 0x7b}
+    assert replay.replay_state() == {'records': 1, 'consumed': 1, 'complete': True}
+
+
+def test_replay_diverges_when_the_produced_tag_carries_another_byte():
+    replay = _tagged_replay(0x55)
+    assert replay.replay_state() == {'records': 1, 'consumed': 0, 'complete': False}
