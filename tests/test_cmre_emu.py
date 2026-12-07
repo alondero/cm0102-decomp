@@ -314,3 +314,77 @@ def test_failed_find_next_leaves_the_buffer_alone(machine):
     r = machine.run(entry, emu.Case({"eflags": 0x202}, [0] * 4, arena, import_seed=seed), 100)
     assert r.regs[0] == 0
     assert (emu.ARENA + 0x100) & ~0xFFF not in r.memory  # nothing written, so no dirty page
+
+
+def test_packed_events_behave_like_the_tuple_list_they_replace():
+    events = emu.PackedEvents()
+    expected = [("w", 0x1000, 4, 0xDEADBEEF), ("r", 0x1004, 1, 0), ("c", "Sleep", 1, (5,)),
+                ("w", 0x2000, 10, (1 << 79) + 3), ("r", 0x3000, 8, (1 << 64) - 1)]
+    for event in expected:
+        events.append(event)
+    assert len(events) == len(expected)
+    assert list(events) == expected
+    assert events[3] == expected[3] and events[-1] == expected[-1]
+    assert events[1:4] == expected[1:4]
+    assert events == expected and expected == list(events)
+    other = emu.PackedEvents()
+    for event in expected:
+        other.append(event)
+    assert events == other
+    other.append(("r", 0, 1, 0))
+    assert events != other
+    assert not emu.PackedEvents() and events
+
+
+def _mixed_events():
+    items = [("w", 0x1000, 4, 0xDEADBEEF), ("r", 0x1004, 1, 0), ("c", "Sleep", 1, (5,)),
+             ("w", 0x2000, 10, (1 << 79) + 3), ("r", 0x1004, 1, 0), ("r", 0x3000, 8, (1 << 64) - 1)]
+    events = emu.PackedEvents()
+    for item in items:
+        events.append(item)
+    return events, items
+
+
+def test_packed_events_index_count_contains_and_reversed_match_the_list():
+    events, items = _mixed_events()
+    for item in items + [("r", 9, 9, 9)]:
+        assert (item in events) == (item in items)
+        assert events.count(item) == items.count(item)
+    assert events.index(("r", 0x1004, 1, 0)) == 1
+    assert events.index(("r", 0x1004, 1, 0), 2) == 4
+    assert events.index(("c", "Sleep", 1, (5,)), 0, 3) == 2
+    assert events.index(("r", 0x3000, 8, (1 << 64) - 1), -1) == 5
+    for args in ((("r", 0x1004, 1, 0), 5), (("c", "Sleep", 1, (5,)), 0, 2), (("x", 0, 0, 0),)):
+        with pytest.raises(ValueError):
+            events.index(*args)
+    assert list(reversed(events)) == list(reversed(items))
+
+
+def test_packed_events_repr_and_str_equal_the_list_repr():
+    events, items = _mixed_events()
+    assert repr(events) == repr(items) and str(events) == str(items)
+    assert repr(emu.PackedEvents()) == "[]"
+
+
+def test_a_long_loop_keeps_event_memory_bounded_per_event(machine):
+    import tracemalloc
+    machine.uc.mem_map(SCRATCH + 0x30000, 0x1000)
+    # L: mov [eax], ecx; dec ecx; jnz L; ret
+    machine.uc.mem_write(SCRATCH + 0x30000, bytes.fromhex("8908" "49" "75fb" "c3"))
+
+    def retained(iterations):
+        machine.run(SCRATCH + 0x30000, case(eax=emu.ARENA, ecx=1), 100)  # drop the previous run's events
+        tracemalloc.start()
+        try:
+            before = tracemalloc.get_traced_memory()[0]
+            r = machine.run(SCRATCH + 0x30000, case(eax=emu.ARENA, ecx=iterations), 1_000_000)
+            grown = tracemalloc.get_traced_memory()[1] - before
+        finally:
+            tracemalloc.stop()
+        assert r.outcome == "return" and r.events[0] == ("w", emu.ARENA, 4, iterations)
+        return grown, len(r.events)
+
+    small, small_events = retained(10000)
+    large, large_events = retained(40000)
+    # A tuple of four with two boxed ints costs over 100 bytes; the packed form stays small.
+    assert (large - small) / (large_events - small_events) < 40

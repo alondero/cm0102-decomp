@@ -1,7 +1,8 @@
 # ADR 0026: Packed gate events and a bounded stale-replay tag table
 
-Status: reverted before deployment (2026-12-07); see "Revert" at the end. The
-code change is withdrawn from `main`; a corrected release will amend this ADR.
+Status: proposed harness release (corrected) (2026-12-07); see "Correction"
+after "Revert". The first release (3ab6531) was reverted before deployment;
+this branch re-applies it and fixes the gaps the revert recorded.
 
 ## Context
 
@@ -161,3 +162,41 @@ converted to LF (no lone CR), and `27fd473b…` is the digest of the `2551276`
 harness with that one file in CRLF; recent ledger records with a known identity
 carry it. Python reads source with universal newlines, so that evidence behaved
 as the committed code. The committed bytes were restored at this stop.
+
+## Correction (2026-12-07)
+
+What changed against 3ab6531 (re-applied unchanged in the first commit of
+`tooling/packed-events-v2-20261207`, corrections in the second):
+
+- `PackedEvents` subclasses `collections.abc.Sequence`, so `index(x, start,
+  stop)`, `count`, `in` and `reversed` behave as on a list, and `repr`/`str`
+  equal `repr(list(self))` (the controlled-files golden digest hashes that
+  repr). Tests: `test_packed_events_index_count_contains_and_reversed_match_the_list`
+  and `test_packed_events_repr_and_str_equal_the_list_repr`, written first and
+  seen failing (`no attribute 'count'`; repr was `PackedEvents(6 events)`).
+- The hot path still calls `events.add`. Production assigns `Machine.events`
+  only in `Machine.__init__`, as `PackedEvents()`; `tests/test_cmre_read_buffers.py`
+  reset the log with a list, so it now assigns `emu.PackedEvents()` instead.
+
+New harness identity (SHA-256, `recover.harness_digest()` construction over the
+committed LF blobs of `HARNESS_MODULES`, `git show HEAD:cmre/<n>`):
+
+| | digest |
+|---|---|
+| `origin/main` (reverted, ae5310f) | `8cd4f0b88e24b29ea2e383f473bdb6ee7b6428d9b183884b97542f0432177748` |
+| 3ab6531 release | `d2cdb8ce3f695ca36685d313709ae122f432069f8d3e6031c0616b135ef5397e` |
+| corrected | `715839907e0328452c90246f69d7c8b234fec53386f509165169c7050f942dbf` |
+
+The identity differs from 3ab6531's because `emu.py` changed again. The 22
+function digest-equality sample of the first release is not repeated: the
+change since then adds only list methods and a `repr`, none of which the gate
+digest paths use (they compare lists and tuples built from the events).
+
+Full pytest with game access (read-only junctions to the main checkout's
+`CM0102/` and `local/`, no local-only recovery records): 30 failed, 4867
+passed, 7 skipped. The 30 failures are the same set on a detached
+`origin/main` worktree set up identically (30 failed, 0 passed on those ids):
+missing local-only `recovery/registry.json` and `recovery/ledger/*`
+(`FileNotFoundError`, derived report-identity failures) and
+`invalid worktree binding` in the operand-parallel tests. The five tests the
+reverted release broke now pass.

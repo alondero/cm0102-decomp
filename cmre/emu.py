@@ -11,6 +11,7 @@ import bisect
 import ctypes
 import struct
 from array import array
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import capstone
@@ -88,7 +89,7 @@ class Result:
     outcome: str  # return|fault|import|budget|escape|error
     detail: tuple
     regs: tuple
-    events: list
+    events: PackedEvents | list
     memory: dict  # page -> bytes, for pages whose content changed
     covered: set
     pristine: dict = field(default_factory=dict, repr=False)  # page -> initial bytes
@@ -176,7 +177,11 @@ class _StaleStack:
         self.touched: set[int] = set()  # pages replay wrote outside the write hook
         self.last = array('Q', bytes(8 * (STACK_TOP - STACK)))
         self.writer: dict[int, tuple] = {}      # stack offset -> (tag or False, byte)
-        self.produced: dict[tuple, int] = {}    # tag -> byte, this run's eligible writes
+        # tag -> byte of this run's eligible writes that a replay record names. Tags nobody asks
+        # about are not kept: the table would otherwise grow with every write of a long run.
+        self.produced: dict[tuple, int] = {}
+        self.wanted = (None if self.replay is None else
+                       {tag for record in self.replay for tag in record[5] if tag})
         self.occurrences: dict[tuple, int] = {}
         self.entry_registers: dict[tuple, dict] = {}   # activation -> EBX/EBP/ESI/EDI at entry
         self.seq = 0
@@ -223,7 +228,8 @@ class _StaleStack:
             self.occurrences[pair] = n + 1
             tag = pair + (n, saved)
             self.writer[b - STACK] = (tag, byte)
-            self.produced[tag] = byte
+            if self.wanted is not None and tag in self.wanted:
+                self.produced[tag] = byte
 
     def _owner(self, b: int):
         for index in range(len(self.activations) - 1, -1, -1):
@@ -277,6 +283,83 @@ class _StaleStack:
     def replay_state(self) -> dict:
         return {'records': len(self.replay), 'consumed': self.consumed,
                 'complete': not self.diverged and self.consumed == len(self.replay)}
+
+
+class PackedEvents(Sequence):
+    """The ordered ("r"|"w", address, size, value) / ("c", name, n, args) access log of one run.
+
+    Behaves as the list of tuples it replaces (len, getitem, slice, iteration, index, count,
+    membership, reversed, equality, repr) but keeps
+    16 bytes per access instead of a boxed tuple, so a long-running case costs memory in
+    proportion to its accesses at about a tenth of the former rate. Anything outside the packed
+    shape (wide value, odd kind) is kept verbatim, so every event reads back identical."""
+
+    __slots__ = ("_head", "_value", "_odd")
+    _ODD = 3 << 40
+
+    def __init__(self):
+        self._head = array("Q")
+        self._value = array("Q")
+        self._odd: dict[int, tuple] = {}
+
+    def add(self, kind: int, address: int, size: int, value: int) -> None:
+        """Record a read (kind 0) or write (kind 1) without building a tuple."""
+        if 0 <= value < 1 << 64 and 0 <= address < 1 << 32 and 0 <= size < 256:
+            self._head.append(address | size << 32 | kind << 40)
+            self._value.append(value)
+        else:
+            self._add_odd((("r", "w")[kind], address, size, value))
+
+    def _add_odd(self, event: tuple) -> None:
+        self._odd[len(self._head)] = event
+        self._head.append(self._ODD)
+        self._value.append(0)
+
+    def append(self, event: tuple) -> None:
+        kind, address, size, value = event
+        if kind in ("r", "w") and type(address) is int and type(size) is int and type(value) is int:
+            self.add(kind == "w", address, size, value)
+        else:
+            self._add_odd(event)
+
+    def _at(self, i: int) -> tuple:
+        head = self._head[i]
+        if head >> 40 == 3:
+            return self._odd[i]
+        return ("w" if head >> 40 else "r", head & 0xFFFFFFFF, head >> 32 & 0xFF, self._value[i])
+
+    def __len__(self) -> int:
+        return len(self._head)
+
+    def __bool__(self) -> bool:
+        return bool(self._head)
+
+    def __iter__(self):
+        return (self._at(i) for i in range(len(self._head)))
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return [self._at(i) for i in range(*index.indices(len(self._head)))]
+        if index < 0:
+            index += len(self._head)
+        if not 0 <= index < len(self._head):
+            raise IndexError("event index out of range")
+        return self._at(index)
+
+    def __eq__(self, other):
+        if isinstance(other, PackedEvents):
+            return (self._head == other._head and self._value == other._value
+                    and self._odd == other._odd)
+        if isinstance(other, (list, tuple)):
+            return len(self) == len(other) and all(a == b for a, b in zip(self, other))
+        return NotImplemented
+
+    __hash__ = None
+
+    def __repr__(self) -> str:
+        return repr(list(self))
+
+    __str__ = __repr__
 
 
 class Machine:
@@ -340,7 +423,7 @@ class Machine:
         self.written: set[int] = set()
         self.initial: dict[int, bytes] = {}
         self.case_arena = b""
-        self.events: list = []
+        self.events = PackedEvents()
         self.fault = None
         self.stop_reason = None
         self.covered: set[int] = set()
@@ -556,7 +639,7 @@ class Machine:
                 eip = uc.reg_read(R.UC_X86_REG_EIP)
                 self._stale.wrote(eip, address, size, value, self._host_writing,
                                   None if self._host_writing else _pushed_callee_saved_register(uc, eip))
-            self.events.append(("w", address, size, value & ((1 << (8 * size)) - 1)))
+            self.events.add(1, address, size, value & ((1 << (8 * size)) - 1))
         else:
             if self._stale is not None:
                 self._stale.read(uc, address, size)
@@ -566,7 +649,7 @@ class Machine:
             if (self.track_dead_stack_reads and STACK <= address < STACK + STACK_SIZE
                     and address + size <= uc.reg_read(R.UC_X86_REG_ESP)):
                 self.dead_stack_reads.append((len(self.events), address, uc.reg_read(R.UC_X86_REG_EIP)))
-            self.events.append(("r", address, size, observed))
+            self.events.add(0, address, size, observed)
             if self.jump_runtime:
                 self.jump_runtime.observe_read(address, size, observed)
 
@@ -929,7 +1012,7 @@ class Machine:
         uc.reg_write(R.UC_X86_REG_ESP, STACK_TOP)
         if case.fpcw is not None:
             uc.reg_write(R.UC_X86_REG_FPCW, case.fpcw)
-        self.events, self.fault, self.stop_reason, self.covered, self.pending = [], None, None, set(), None
+        self.events, self.fault, self.stop_reason, self.covered, self.pending = PackedEvents(), None, None, set(), None
         self.read_sites = {}
         self.dead_stack_reads = []
         self.import_seed, self.import_count = case.import_seed, 0

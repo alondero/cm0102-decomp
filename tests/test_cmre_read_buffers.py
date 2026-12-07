@@ -27,7 +27,7 @@ def test_read_hook_does_not_allocate_a_host_buffer_for_every_access(reader, monk
         return create(*args, **kwargs)
 
     monkeypatch.setattr(ctypes, "create_string_buffer", counted)
-    reader.events = []
+    reader.events = emu.PackedEvents()  # the only type production assigns (Machine.__init__)
     widths = (1, 2, 4, 8) * 25
     for width in widths:
         reader._access(reader.uc, unicorn.UC_MEM_READ, emu.ARENA, width, 0, None)
