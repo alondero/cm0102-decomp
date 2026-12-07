@@ -5248,6 +5248,51 @@ def test_retry_at_a_rung_at_its_cap_waits_instead_of_parking(root):
     assert sorted(cmre.accepted) == fns and not f.state['parked']
 
 
+def test_retries_waiting_for_their_rung_show_in_status(root):
+    # 7 Dec: 63 retries waited for rung-1 slots while status said "queue 0".
+    wrong = writes(lambda job: f"u32 cm_fn_{job['fn'][3:]}(u32 a) {{ return a * {job['n']} + 7; }}\n")
+    fns = ['fn_00401000', 'fn_00402000']
+    f, cmre, launcher = make(root, [item(fn) for fn in fns], wrong, workers=2, continuous=True,
+                             rescan_seconds=0)
+    drain(f)
+    f.config.model_caps = {'m/strong': 1}
+    assert farm.main(['retry', str(f.run_dir), *fns, '--reason', 'strong rung only', '--rung', '1']) == 0
+    launcher.behaviour = writes(passing)
+    f.tick()   # one retry takes the strong rung's only slot; the other waits for it
+    summary = f.summary()
+    assert summary['retry_waiting'] == 1
+    assert 'retries waiting 1' in farm.status_line(summary)
+    drain(f)
+    assert sorted(cmre.accepted) == fns and f.summary()['retry_waiting'] == 0
+    assert 'retries waiting' not in farm.status_line(f.summary())
+
+
+def test_a_waiting_retry_accepted_outside_the_farm_is_not_counted(root):
+    # Review of the status count: retry_rungs entries leave only on dispatch, so a function
+    # accepted by `cmre accept` or another run must not count as waiting once it leaves the frontier.
+    wrong = writes(lambda job: f"u32 cm_fn_{job['fn'][3:]}(u32 a) {{ return a * {job['n']} + 7; }}\n")
+    fns = ['fn_00401000', 'fn_00402000']
+    f, cmre, launcher = make(root, [item(fn) for fn in fns], wrong, workers=2, continuous=True,
+                             rescan_seconds=0)
+    drain(f)
+    f.config.model_caps = {'m/strong': 1}
+    assert farm.main(['retry', str(f.run_dir), *fns, '--reason', 'strong rung only', '--rung', '1']) == 0
+    cmre.items = [i for i in cmre.items if i.fn != 'fn_00402000']   # accepted elsewhere
+    f.tick()
+    assert 'fn_00402000' in f.state['retry_rungs']
+    assert f.summary()['retry_waiting'] == 0
+
+
+def test_a_dispatch_pass_without_a_frontier_scan_keeps_the_stored_retry_count(root):
+    # A restart during a rung-0 usage pause dispatches without scanning; the raw retry_rungs
+    # length would bring back entries for functions accepted elsewhere.
+    f, _, _ = make(root, [], writes(GOOD), workers=0)
+    f.state['retry_rungs'] = {'fn_00401000': {'rung': 1}, 'fn_00402000': {'rung': 1}}
+    f.state['retry_waiting'] = 0
+    f._dispatch()
+    assert f.offerable is None and f.summary()['retry_waiting'] == 0
+
+
 def test_retry_rung_beyond_the_ladder_is_refused(root, capsys):
     f, _, _ = make(root, [], writes(GOOD), workers=0)
     f.state['parked']['fn_00401000'] = {'detail': 'x', 'models': ['m/cheap']}
