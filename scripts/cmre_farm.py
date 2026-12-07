@@ -2069,10 +2069,11 @@ class Farm:
         self.state['idle_slots'] = max(0, self.config.workers - len(translators))
         self.state['queue'] = len(self.frontier or [])
         # retry_rungs entries leave only on dispatch; one accepted elsewhere leaves the frontier.
-        waiting = self.state.get('retry_rungs', {})
-        self.state['retry_waiting'] = (len(waiting) if self.offerable is None
-                                       else sum(fn in self.offerable for fn in waiting))
-        audits =[j for j, _, _ in self.running if j['kind'] == 'audit']
+        # Without a scan yet (a restart during a rung-0 pause), keep the last stored count.
+        if self.offerable is not None:
+            self.state['retry_waiting'] = sum(fn in self.offerable
+                                              for fn in self.state.get('retry_rungs', {}))
+        audits = [j for j, _, _ in self.running if j['kind'] == 'audit']
         waiting = set()   # audits whose chosen auditor is only at its cap: they wait for it
         while len(audits) < self.config.audit_workers and self.audit_queue and self.config.audit_model:
             index = next((i for i, fn in enumerate(self.audit_queue)

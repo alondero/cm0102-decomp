@@ -5283,6 +5283,16 @@ def test_a_waiting_retry_accepted_outside_the_farm_is_not_counted(root):
     assert f.summary()['retry_waiting'] == 0
 
 
+def test_a_dispatch_pass_without_a_frontier_scan_keeps_the_stored_retry_count(root):
+    # A restart during a rung-0 usage pause dispatches without scanning; the raw retry_rungs
+    # length would bring back entries for functions accepted elsewhere.
+    f, _, _ = make(root, [], writes(GOOD), workers=0)
+    f.state['retry_rungs'] = {'fn_00401000': {'rung': 1}, 'fn_00402000': {'rung': 1}}
+    f.state['retry_waiting'] = 0
+    f._dispatch()
+    assert f.offerable is None and f.summary()['retry_waiting'] == 0
+
+
 def test_retry_rung_beyond_the_ladder_is_refused(root, capsys):
     f, _, _ = make(root, [], writes(GOOD), workers=0)
     f.state['parked']['fn_00401000'] = {'detail': 'x', 'models': ['m/cheap']}
