@@ -336,6 +336,36 @@ def test_packed_events_behave_like_the_tuple_list_they_replace():
     assert not emu.PackedEvents() and events
 
 
+def _mixed_events():
+    items = [("w", 0x1000, 4, 0xDEADBEEF), ("r", 0x1004, 1, 0), ("c", "Sleep", 1, (5,)),
+             ("w", 0x2000, 10, (1 << 79) + 3), ("r", 0x1004, 1, 0), ("r", 0x3000, 8, (1 << 64) - 1)]
+    events = emu.PackedEvents()
+    for item in items:
+        events.append(item)
+    return events, items
+
+
+def test_packed_events_index_count_contains_and_reversed_match_the_list():
+    events, items = _mixed_events()
+    for item in items + [("r", 9, 9, 9)]:
+        assert (item in events) == (item in items)
+        assert events.count(item) == items.count(item)
+    assert events.index(("r", 0x1004, 1, 0)) == 1
+    assert events.index(("r", 0x1004, 1, 0), 2) == 4
+    assert events.index(("c", "Sleep", 1, (5,)), 0, 3) == 2
+    assert events.index(("r", 0x3000, 8, (1 << 64) - 1), -1) == 5
+    for args in ((("r", 0x1004, 1, 0), 5), (("c", "Sleep", 1, (5,)), 0, 2), (("x", 0, 0, 0),)):
+        with pytest.raises(ValueError):
+            events.index(*args)
+    assert list(reversed(events)) == list(reversed(items))
+
+
+def test_packed_events_repr_and_str_equal_the_list_repr():
+    events, items = _mixed_events()
+    assert repr(events) == repr(items) and str(events) == str(items)
+    assert repr(emu.PackedEvents()) == "[]"
+
+
 def test_a_long_loop_keeps_event_memory_bounded_per_event(machine):
     import tracemalloc
     machine.uc.mem_map(SCRATCH + 0x30000, 0x1000)
