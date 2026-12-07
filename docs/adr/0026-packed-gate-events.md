@@ -1,8 +1,8 @@
 # ADR 0026: Packed gate events and a bounded stale-replay tag table
 
-Status: accepted harness release (2026-12-07). Independent adversarial review
-verdict: APPROVE (inert). Deployed at the 2026-12-07 farm stop; see the
-deployment note.
+Status: proposed harness release (corrected) (2026-12-07); see "Correction"
+after "Revert". The first release (3ab6531) was reverted before deployment;
+this branch re-applies it and fixes the gaps the revert recorded.
 
 ## Context
 
@@ -136,21 +136,69 @@ Merge the branch; stop the farm at a batch boundary; run the full pytest and
 `cmre verify` through `scripts/cmre_session.py check`; restart the farm. No
 recovery writer may hold the command lease when the change is applied.
 
-## Deployment note (2026-12-07)
+## Revert (2026-12-07)
 
-Applied at a farm stop on 2026-12-07 (main `1c2f47e`). Before the restart the
-main checkout's live identity was `27fd473b…`, not `8cd4f0b8…`:
-`cmre/operand_evidence.py` had held CRLF line endings on disk since 2026-12-01
-14:34, 18 minutes before commit `9de66a3` stored it as LF. `.gitattributes`
-(`cmre/** text eol=lf`) kept `git status` clean, but `recover.harness_digest()`
-hashes the bytes on disk. The on-disk file equalled the committed blob once its
-CRLF pairs were converted to LF (no lone CR), and `27fd473b…` is the digest of
-the committed harness at `2551276` with that one file in CRLF; the most recent
-ledger records that carry a known identity all carry it. Farm accepts from
-2026-12-01 until this release therefore record `27fd473b…`. Python reads source
-with universal newlines, so those modules behaved identically to the committed
-LF files; that evidence needs no revalidation beyond what any identity change
-already leaves pending. The committed bytes were restored before the closing
-check, so the live identity after this release is `d2cdb8ce…`, as recorded
-above. The change that adds this note also makes `cmre doctor` fail when a
-harness module holds CRLF line endings or is missing.
+The application check (`cmre_session.py check`, farm stopped, receipt
+`CM0102/Analysis/cmre/sessions/20261207T134521302350Z-76960-check`) failed 5
+game-dependent tests that CI cannot run and the focused runs above did not
+include: `PackedEvents` had no `index`, its `repr` was `PackedEvents(N events)`
+instead of the list's (a golden digest in `test_cmre_controlled_files.py` hashes
+`repr(result.events)`), and a test that assigns a plain list to `Machine.events`
+hit the new `add` method. Gate digests were unaffected (the normalisers build
+lists, and the 22-function sample matched), but the sequence was not a full
+drop-in, and a length-only `repr` would let two different event logs hash alike
+anywhere raw events are rendered. The farm stayed stopped; the change was
+reverted and the farm restarted on the previous harness. A corrected release
+must make `PackedEvents` a complete sequence with a list-identical `repr`, and
+its focused tests must include every game-dependent test file that touches
+`Machine.events`.
+
+Separately, the main checkout's live identity before this attempt was
+`27fd473b…`, not `8cd4f0b8…`: `cmre/operand_evidence.py` had held CRLF line
+endings on disk since 2026-12-01 14:34, while `.gitattributes`
+(`cmre/** text eol=lf`) kept `git status` clean and `recover.harness_digest()`
+hashes bytes on disk. The file equalled the committed blob once CRLF was
+converted to LF (no lone CR), and `27fd473b…` is the digest of the `2551276`
+harness with that one file in CRLF; recent ledger records with a known identity
+carry it. Python reads source with universal newlines, so that evidence behaved
+as the committed code. The committed bytes were restored at this stop, and
+`cmre doctor` now fails when a harness module holds CRLF line endings or is
+missing.
+
+## Correction (2026-12-07)
+
+What changed against 3ab6531 (re-applied unchanged in the first commit of
+`tooling/packed-events-v2-20261207`, corrections in the second):
+
+- `PackedEvents` subclasses `collections.abc.Sequence`, so `index(x, start,
+  stop)`, `count`, `in` and `reversed` behave as on a list, and `repr`/`str`
+  equal `repr(list(self))` (the controlled-files golden digest hashes that
+  repr). Tests: `test_packed_events_index_count_contains_and_reversed_match_the_list`
+  and `test_packed_events_repr_and_str_equal_the_list_repr`, written first and
+  seen failing (`no attribute 'count'`; repr was `PackedEvents(6 events)`).
+- The hot path still calls `events.add`. Production assigns `Machine.events`
+  only in `Machine.__init__`, as `PackedEvents()`; `tests/test_cmre_read_buffers.py`
+  reset the log with a list, so it now assigns `emu.PackedEvents()` instead.
+
+New harness identity (SHA-256, `recover.harness_digest()` construction over the
+committed LF blobs of `HARNESS_MODULES`, `git show HEAD:cmre/<n>`):
+
+| | digest |
+|---|---|
+| `origin/main` (reverted, ae5310f) | `8cd4f0b88e24b29ea2e383f473bdb6ee7b6428d9b183884b97542f0432177748` |
+| 3ab6531 release | `d2cdb8ce3f695ca36685d313709ae122f432069f8d3e6031c0616b135ef5397e` |
+| corrected | `715839907e0328452c90246f69d7c8b234fec53386f509165169c7050f942dbf` |
+
+The identity differs from 3ab6531's because `emu.py` changed again. The 22
+function digest-equality sample of the first release is not repeated: the
+change since then adds only list methods and a `repr`, none of which the gate
+digest paths use (they compare lists and tuples built from the events).
+
+Full pytest with game access (read-only junctions to the main checkout's
+`CM0102/` and `local/`, no local-only recovery records): 30 failed, 4867
+passed, 7 skipped. The 30 failures are the same set on a detached
+`origin/main` worktree set up identically (30 failed, 0 passed on those ids):
+missing local-only `recovery/registry.json` and `recovery/ledger/*`
+(`FileNotFoundError`, derived report-identity failures) and
+`invalid worktree binding` in the operand-parallel tests. The five tests the
+reverted release broke now pass.

@@ -11,6 +11,7 @@ import bisect
 import ctypes
 import struct
 from array import array
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import capstone
@@ -284,10 +285,11 @@ class _StaleStack:
                 'complete': not self.diverged and self.consumed == len(self.replay)}
 
 
-class PackedEvents:
+class PackedEvents(Sequence):
     """The ordered ("r"|"w", address, size, value) / ("c", name, n, args) access log of one run.
 
-    Behaves as the list of tuples it replaces (len, index, slice, iteration, equality) but keeps
+    Behaves as the list of tuples it replaces (len, getitem, slice, iteration, index, count,
+    membership, reversed, equality, repr) but keeps
     16 bytes per access instead of a boxed tuple, so a long-running case costs memory in
     proportion to its accesses at about a tenth of the former rate. Anything outside the packed
     shape (wide value, odd kind) is kept verbatim, so every event reads back identical."""
@@ -355,7 +357,9 @@ class PackedEvents:
     __hash__ = None
 
     def __repr__(self) -> str:
-        return f"PackedEvents({len(self)} events)"
+        return repr(list(self))
+
+    __str__ = __repr__
 
 
 class Machine:
