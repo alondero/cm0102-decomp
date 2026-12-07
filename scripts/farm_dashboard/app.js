@@ -181,8 +181,11 @@ function renderAssignments() {
           [detail, job.bytes != null ? bytes(job.bytes) : ""].filter(Boolean).join(" · ")));
         return el("tr", {},
           el("td", {}, titleCase(role(job)), el("span", { class: "subline" }, stage)),
-          el("td", {}, el("span", { class: "assignment" }, job.model || "—"),
-            el("span", { class: "subline" }, job.id || ("Job #" + job.n))),
+          job.recheck
+            ? el("td", {}, el("span", { class: "assignment" }, "Re-test (no model call)"),
+              el("span", { class: "subline" }, "candidate by " + (job.model || "—") + " · Job #" + job.n))
+            : el("td", {}, el("span", { class: "assignment" }, job.model || "—"),
+              el("span", { class: "subline" }, job.id || ("Job #" + job.n))),
           el("td", {}, assignment),
           el("td", {}, age(job.since, overview.at)));
       }))));

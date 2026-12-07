@@ -37,6 +37,26 @@ def test_farm_observation_projects_each_stage_without_mutating_inputs(tmp_path, 
     assert not (tmp_path / 'state.json').exists()
 
 
+def test_a_recheck_is_marked_so_its_author_model_is_not_read_as_a_model_call(tmp_path, monkeypatch):
+    # 2026-12-07: re-gates of retained candidates showed their author, openai/gpt-6.2-sol, as if
+    # the farm were calling a retired provider; a recheck runs the gate with no model call.
+    monkeypatch.setenv('CMRE_CLAIM_OWNER', 'test')
+    config = cmre_farm.FarmConfig(4, ['test/model'], 2, 'test/review', 10, None, 0, None, False, 'test')
+    farm = cmre_farm.Farm(tmp_path, tmp_path, None, None, config, reconcile=False)
+    farm.monitor = {'poll_seconds': 10, 'verifier_slots': 2}
+    gating = Future()
+    gating.set_running_or_notify_cancel()
+    recheck = dict(n=7, fn='fn_00407000', kind='translate', model='old/author', _recheck=True)
+    fresh = dict(n=8, fn='fn_00408000', kind='translate', model='test/model')
+    farm.verifying = [(recheck, gating), (fresh, gating)]
+    farm.observe()
+    snap = json.loads((tmp_path / 'live.json').read_bytes())
+    rows = {row['n']: row for row in snap['jobs']}
+    assert rows[7]['recheck'] is True and rows[7]['model'] == 'old/author'
+    assert 'recheck' not in rows[8]
+    assert 'Re-test (no model call)' in (cmre_farm.ROOT / 'scripts/farm_dashboard/app.js').read_text(encoding='utf-8')
+
+
 def test_observer_follows_lifecycle_and_expires_reported_supply(tmp_path, monkeypatch):
     now = 4_800_000
     monkeypatch.setattr(dashboard.time, 'time', lambda: now)
