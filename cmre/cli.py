@@ -30,6 +30,19 @@ def _shard(text: str) -> tuple[int, int]:
     return k, n
 
 
+def harness_crlf(directory: Path | None = None, names=None) -> list[str]:
+    """Harness modules whose bytes on disk hold CRLF line endings.
+
+    .gitattributes keeps cmre/** LF, so git shows such a file clean, but the harness identity
+    hashes the bytes on disk: evidence accepted then matches no committed tree.
+    """
+    if directory is None or names is None:
+        from . import recover
+        directory = Path(recover.__file__).parent if directory is None else directory
+        names = recover.HARNESS_MODULES if names is None else names
+    return [n for n in names if b"\r\n" in (Path(directory) / n).read_bytes()]
+
+
 def cmd_doctor(a) -> int:
     from . import image, inventory, ledger
 
@@ -56,6 +69,9 @@ def cmd_doctor(a) -> int:
         line(True, "toolchain", tc["gcc"]["version"])
     except Exception as exc:  # noqa: BLE001
         line(False, "toolchain", f"{env.TOOLCHAIN}: {exc}")
+    crlf = harness_crlf()
+    line(not crlf, "harness line endings",
+         ", ".join(crlf) + " (restore LF: `git show HEAD:cmre/<file>` bytes)" if crlf else "LF")
     line(env.TARGET.exists() and env.digest(env.TARGET) == env.TARGET_SHA256, "target", env.rel(env.TARGET))
     for path, want in env.INVENTORY_SHA256.items():
         line(path.exists() and env.digest(path) == want, "inventory", env.rel(path))

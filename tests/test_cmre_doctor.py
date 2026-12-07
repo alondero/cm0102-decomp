@@ -40,3 +40,26 @@ def test_doctor_fails_if_a_loaded_dependency_has_no_distribution_identity(doctor
     monkeypatch.setattr(metadata, "version", version)
     assert cli.cmd_doctor(None) == 1
     assert "BAD packages:" in capsys.readouterr().out
+
+
+def test_harness_line_ending_drift_names_the_crlf_module(tmp_path):
+    # 2026-12-07: operand_evidence.py had sat on disk with CRLF endings since 1 Dec while git
+    # (eol=lf) showed it clean, so the live harness identity matched no committed tree.
+    (tmp_path / "a.py").write_bytes(b"x = 1\n")
+    (tmp_path / "b.py").write_bytes(b"x = 1\r\ny = 2\r\n")
+    assert cli.harness_crlf(tmp_path, ("a.py", "b.py")) == ["b.py"]
+    assert cli.harness_crlf(tmp_path, ("a.py",)) == []
+
+
+def test_doctor_fails_when_a_harness_module_has_crlf_endings(doctor_inputs, monkeypatch, capsys):
+    monkeypatch.setattr(metadata, "version", lambda name: "1.2.3")
+    monkeypatch.setattr(cli, "harness_crlf", lambda *a, **k: ["operand_evidence.py"])
+    assert cli.cmd_doctor(None) == 1
+    assert "BAD harness line endings: operand_evidence.py" in capsys.readouterr().out
+
+
+def test_doctor_passes_with_lf_harness_modules(doctor_inputs, monkeypatch, capsys):
+    monkeypatch.setattr(metadata, "version", lambda name: "1.2.3")
+    monkeypatch.setattr(cli, "harness_crlf", lambda *a, **k: [])
+    assert cli.cmd_doctor(None) == 0
+    assert "ok  harness line endings" in capsys.readouterr().out

@@ -134,3 +134,16 @@ revalidation; the plan cannot separate the two.
 Merge the branch; stop the farm at a batch boundary; run the full pytest and
 `cmre verify` through `scripts/cmre_session.py check`; restart the farm. No
 recovery writer may hold the command lease when the change is applied.
+
+## Deployment note (2026-12-07)
+
+Applied at a farm stop on 2026-12-07 (main `1c2f47e`). Before the restart the
+main checkout's live identity was `27fd473b…`, not `8cd4f0b8…`:
+`cmre/operand_evidence.py` had held CRLF line endings on disk since 2026-12-01
+14:34, 18 minutes before commit `9de66a3` stored it as LF. `.gitattributes`
+(`cmre/** text eol=lf`) kept `git status` clean, but `recover.harness_digest()`
+hashes the bytes on disk. Farm accepts from then until this release therefore
+record `27fd473b…`, whose files differ from the committed tree only in that
+file's line endings. The committed bytes were restored before the closing check,
+so the live identity after this release is `d2cdb8ce…`, as recorded above.
+`cmre doctor` now fails when a harness module holds CRLF line endings.
