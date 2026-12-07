@@ -432,7 +432,11 @@ Coordinator procedure:
    effort via Command Code → Hy4 Flash via Go;
    MiniMax M3 passed 3 of 13 on 2026-11-13 and is off the ladder). In the model
    eval of 2026-12-06 SWE-2.1 alone passed the translate every other model
-   failed; a rung at its cap is skipped, not awaited. The input lane launches only
+   failed; a rung at its cap is skipped, not awaited. An operator `retry --rung N`
+   is different: it skips the rungs below N, so when every rung from N up is
+   at its cap or usage-limited the function waits for a free slot instead of
+   parking (on 2026-12-07, 73 of 101 retried functions re-parked "no available
+   model" with no model call because the retry path ignored caps). The input lane launches only
    OpenCode, so it drops Devin rungs from the ladder it inherits. Rung numbers
    shifted by one on 2026-12-06: `retry --rung 1` now means SWE-2.1, not DeepSeek `#low`.
    A rung may mix providers with `|`, e.g. `--ladder a/x|b/y,c/strong`: each job
@@ -453,11 +457,19 @@ Coordinator procedure:
    `model=MIN`, exact model then model without effort then provider) give a model
    at least that long, in the farm and the input lane; a longer farm-wide limit
    still wins. `set` changes them live; the input lane also follows the farm's
-   live `--attempt-minutes` and `--stall-minutes`. They default to `subq=30` and `subq=45`: in the 2026-12-06 eval, SubQ
+   live `--attempt-minutes` and `--stall-minutes`. They default to 30 and 45 minutes for `subq` and for
+   `commandcode/subquadratic/subq-savant-1.4`: in the 2026-12-06 eval, SubQ
    Savant's first long request took 5-14 minutes, twice past 15, and its
-   translates took 16-30 minutes. Use `subq/subq-savant-1.4` (the SubQ API) rather
+   translates took 16-30 minutes. Use `subq/subq-savant-1.4` (the SubQ API) and
+   `commandcode/subquadratic/subq-savant-1.4` (Command Code, a separate quota)
+   as members of one rung group, rather
    than `opencode-go/subq-savant-1.4-free`, which answered a one-line probe 25 times
-   slower and hung the same way. DeepSeek models take an effort variant (`opencode-go/deepseek-v4.1-flash#low`).
+   slower and hung the same way. Command Code's own model list
+   (`https://api.commandcode.ai/provider/v1/models`) names it
+   `subquadratic/subq-savant-1.4`; OpenCode's catalog does not list it yet, so add
+   that key to the `commandcode` provider's `models` in the user OpenCode config
+   (`~/.config/opencode/opencode.jsonc`) or OpenCode answers `provider.no-route`.
+   The Command Code route counts toward `commandcode` caps and limits, not `subq`. DeepSeek models take an effort variant (`opencode-go/deepseek-v4.1-flash#low`).
    Command Code uses exactly `commandcode/deepseek/deepseek-v4.1-flash`
    (not `deepseek-v4.1-flash-fast`), at the same capability/effort tiers as Go.
    Its provider quota/availability is independent of Go. Workers use the same

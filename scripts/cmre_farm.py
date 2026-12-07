@@ -82,8 +82,10 @@ MINUTE_MAPS = ('model_attempt_minutes', 'model_stall_minutes')
 LIMIT_KEYS = ('attempt_minutes', 'stall_minutes')   # farm-wide; the input lane follows them live
 # Model eval 2026-12-06: SubQ Savant's first long request (~20-25k tokens) took 5-14 min, twice
 # past 15 min, while later steps returned in seconds; its translates took 16-30 min.
-DEFAULT_MODEL_STALL_MINUTES = 'subq=30'
-DEFAULT_MODEL_ATTEMPT_MINUTES = 'subq=45'
+# Command Code serves the same model (7 Dec) under its own provider, so it needs its own key.
+COMMANDCODE_SAVANT_MODEL = 'commandcode/subquadratic/subq-savant-1.4'
+DEFAULT_MODEL_STALL_MINUTES = f'subq=30,{COMMANDCODE_SAVANT_MODEL}=30'
+DEFAULT_MODEL_ATTEMPT_MINUTES = f'subq=45,{COMMANDCODE_SAVANT_MODEL}=45'
 SUPPLY_KEYS = ('min_bytes', 'max_bytes', 'include_held', 'skip_ranges')   # changes that reselect the frontier
 DASHBOARD_PORT = 8042           # FARM.md "Live pipeline dashboard"; `run --dashboard-port 0` disables
 DASHBOARD_CHECK_SECONDS = 60    # how often a running farm checks that the page is served
@@ -1904,6 +1906,7 @@ class Farm:
             return
         translators = [j for j, _, _ in self.running if j['kind'] != 'audit']
         translators.extend(job for job, _ in self.verifying if job.get('_recheck'))
+        deferred = []   # named-rung retries waiting for a slot; offered again from the next pass on
         while len(translators) < self.config.workers:
             job = self._next_pending()
             if job is None:
@@ -1935,9 +1938,11 @@ class Farm:
                     # An operator retry that names a rung skips the rungs that already failed it.
                     stronger, rung = self._rung_model(wanted['rung'])
                     if stronger is None:
-                        if self._paused_from(wanted['rung']):
-                            # Wait for the named rung; a later scan offers the function again.
-                            self.seen.discard(item.fn)
+                        if self._paused_from(wanted['rung']) or self._capped_from(wanted['rung']):
+                            # Wait for the named rung (usage limit or concurrency cap); a later
+                            # pass offers the function again. Still seen in this pass, so a
+                            # rescan within it cannot re-offer it in a loop.
+                            deferred.append(item.fn)
                             self.cmre.release(self.config.owner, [item.fn])
                             continue
                         self.state['retry_rungs'].pop(item.fn)
@@ -1971,6 +1976,7 @@ class Farm:
                     continue
             if self._launch(job):
                 translators.append(job)
+        self.seen.difference_update(deferred)
         self.state['idle_slots'] = max(0, self.config.workers - len(translators))
         self.state['queue'] = len(self.frontier or [])
         audits = [j for j, _, _ in self.running if j['kind'] == 'audit']
