@@ -346,6 +346,7 @@ def _binary_facts(va):
     dec = decode(l)
     order = sorted(dec)
     inner = {}
+    refused = set()
     if va in _in_progress:
         refuse(f"recursive callee analysis at {va:#010x}")
     _in_progress.add(va)
@@ -358,14 +359,14 @@ def _binary_facts(va):
                 try:
                     inner[a] = callee_info(t, va) if t != va else Callee(t, "cdecl", None)
                 except Refuse:
-                    pass  # unknown inner callee: its ecx use cannot be seen from here
+                    refused.add(a)  # unknown inner callee: its ecx use cannot be seen from here
     finally:
         _in_progress.discard(va)
     li, _ = reg_liveness(order, dec, l.insns, inner, "void")
     regs = {x.split(".")[0] for x in li[order[0]]}
     saved = regs & {"ebx", "esi", "edi"}
     if saved:
-        observed, _ = reg_liveness(order, dec, l.insns, inner, "void", demand=True)
+        observed, _ = reg_liveness(order, dec, l.insns, inner, "void", demand=True, opaque=refused)
         regs -= saved - {x.split(".")[0] for x in observed[order[0]]}
     return (rets[0] if rets else 0), sorted(regs), l
 
@@ -1935,8 +1936,13 @@ def _demanded_reads(ins, rec, callee, reads, live_out):
     register read the source whole, because the ordinary analysis does not follow those registers into
     pushes, inner callees or jump-table cases. A return, and any call or jump with no analysed callee,
     reads EAX, ECX and EDX whole. reg_liveness makes every lane live after an instruction from which
-    control can reach an address that was not decoded (_leaves_decoded_body), and drops the early
-    `push ecx` exemption in this mode."""
+    control can reach an address that was not decoded (_leaves_decoded_body), drops the early
+    `push ecx` exemption, counts a push of EBX/ESI/EDI/EBP as a read unless it is an entry save
+    (_entry_saves), and makes a call whose callee analysis was refused read every lane.
+
+    Limits shared with the ordinary analysis: an inner callee that was not analysed at all (nesting
+    depth) is assumed to read only what its convention says, and a read of a saved register's stack
+    slot (`mov eax, [esp]` after `push esi`) is not followed."""
     ops = ins.operands
     if ins.mnemonic == "mov" and len(ops) == 2 and all(o.type == X.X86_OP_REG and o.size == 4 for o in ops):
         dst, src = (SUBREG.get(ins.reg_name(o.reg), ("",))[0] for o in ops)
@@ -1973,11 +1979,36 @@ def _leaves_decoded_body(ins, rec, targets, decoded):
     return False
 
 
-def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False):
+def _entry_saves(order, insns):
+    """Addresses of `push ebx/esi/edi/ebp` that can only push the register's entry value: no instruction
+    at a lower address writes the register or transfers control, and no decoded jump lands at or before
+    the push. Any later push of such a register may carry a partly written value into a stack slot."""
+    first_label = min((op.imm & 0xFFFFFFFF for i in insns.values() if i.group(X.X86_GRP_JUMP)
+                       for op in i.operands[:1] if op.type == X.X86_OP_IMM), default=1 << 32)
+    saves, written = set(), set()
+    for a in order:
+        i = insns[a]
+        if a >= first_label or i.group(X.X86_GRP_JUMP) or i.group(X.X86_GRP_CALL) or i.group(X.X86_GRP_RET):
+            break
+        if i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG:
+            full = SUBREG.get(i.reg_name(i.operands[0].reg), ("",))[0]
+            if full in ("ebx", "esi", "edi", "ebp") and full not in written:
+                saves.add(a)
+        written |= {x.split(".")[0] for x in reg_effect(i)[1]}
+    return saves
+
+
+def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False, opaque=()):
     eff = {}
+    saves = _entry_saves(order, insns) if demand else ()
     for pos, a in enumerate(order):
         eff[a] = reg_effect(insns[a], callee_at.get(a), ret_kind)
         i = insns[a]
+        if demand and a in opaque:
+            eff[a] = (eff[a][0] | _ALL_LANES, eff[a][1])
+        if demand and a not in saves and i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG:
+            eff[a] = (eff[a][0] | {x for x in lanes_of(i.reg_name(i.operands[0].reg)) if not x.startswith("esp")},
+                      eff[a][1])
         # `push ecx` / `push edx` in the first instructions reserves a stack slot (MSVC idiom), not a use
         if not demand and pos < 4 and i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG and                 i.reg_name(i.operands[0].reg) in ("ecx", "edx") and pos + 1 < len(order) and                 insns[order[pos + 1]].mnemonic != "call":
             eff[a] = (eff[a][0] - lanes_of(i.reg_name(i.operands[0].reg)), eff[a][1])

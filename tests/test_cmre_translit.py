@@ -637,6 +637,21 @@ def test_copied_register_half_that_leaves_through_an_unclassified_exit_still_rea
     assert "reads nonstandard register input esi" in why, name
 
 
+_MASKED = "56" + _WORD + "8bce" "81e1ffff0000"
+
+
+@pytest.mark.parametrize("name, funcs", [
+    ("register pushed as an argument after it was partly written",
+     {CALLEE: bytes.fromhex(_MASKED + "56" "e8" + _rel(CALLEE + 22, INNER) + "83c404" "5e" "c3"),
+      INNER: bytes.fromhex("c3")}),
+    ("inner callee that was itself refused for reading the register",
+     {CALLEE: bytes.fromhex(_MASKED + "e8" + _rel(CALLEE + 21, INNER) + "5e" "c3"),
+      INNER: bytes.fromhex("8bc6" "c3")}),
+])
+def test_register_whose_entry_half_escapes_beside_a_masked_copy_still_reads_that_register(name, funcs):
+    assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs=funcs), name
+
+
 def test_copied_register_half_stored_by_a_jump_table_case_still_reads_that_register():
     table = 0x00B03000
     body = bytes.fromhex("56" "57" + _WORD + "8bfe" "ff2485" + struct.pack("<I", table).hex() +
