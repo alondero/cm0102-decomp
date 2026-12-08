@@ -287,3 +287,12 @@ existing aggregate limit still applies.
 After five failed iterations, leave `/* WIP: <field> mismatch, case N */` at the
 top of the file, report `fn_X wip: <detail>`, and take the next ID. A worker
 returns `fn_X c-accepted|wip: <detail>`; the parent owns the session gate.
+
+## Mechanical C generator
+
+`py -3.13 -m cmre translit fn_X --out PATH` writes a deterministic instruction-level
+transliteration of the lifted function (ADR 0019 form, marker included, plain C).
+It refuses, with the reason on stderr, rather than guess: unknown indirect jumps,
+callees reading EBX/ESI/EDI, ECX read after a call that clobbers it, unbalanced
+stacks. Test the result with `cmre test fn_X --c --source PATH`. The output is
+scratch evidence until an acceptance route for generated sources is decided.
