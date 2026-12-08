@@ -261,7 +261,7 @@ Alongside them, in order of bytes per hour:
    gap function.
 2. **Native triage of held C (group D, now).** Even before ADR 0025, a native
    run of every reached held candidate tells the fix lane which emulator
-   mismatches are artefacts and gives real diffs for the rest: 66 reached
+   mismatches it suspects are artefacts and gives real diffs for the rest: 66 reached
    authored candidates (86 KB) on 6 Dec.
 3. **Hard translations (group D).** Claude Sonnet workers on the 61
    ladder-exhausted functions, largest first; mechanical C (ADR 0019) for
@@ -278,7 +278,88 @@ scenarios raise both reach and coverage. The functions real play never
 reaches (error paths, the editor, rare screens) stay with the emulator and
 ADR 0018 rule 2 reviews. Replan when the first season-length run reports.
 
+## Replan 2026-12-07: from translating functions to validating tools
+
+**Trigger.** G-C moved 19,756 bytes between the tracker entry of 5 Dec
+19:19 (3,381,197) and `cmre status` on 7 Dec at 21:00 (3,400,953): about
+10 KB a day, down from 44 KB a day between 29 Nov and 5 Dec. That is one
+24-hour window under the first trigger's 20,000 bytes; the second is due on
+8 Dec, and this replan does not wait for it. `cmre_farm.py status RUN` at
+20:55 on 7 Dec showed `queue 0 idle 11` and `SUPPLY EMPTY`.
+
+**Shape of the gap** (`cmre pipeline survey`, 7 Dec 21:00: 564 functions,
+934,930 bytes = 913 KiB). By count the tail is small functions; by bytes it
+is large ones:
+
+| Size | Functions | KiB | Share |
+| --- | --- | --- | --- |
+| under 512 B | 265 | 55 | 6% |
+| 512 B to 4 KiB | 250 | 311 | 34% |
+| 4 KiB and over | 49 | 547 | 60% |
+
+Neither end is limited by translation. Blocker groups average 1.3 to 1.5
+functions (`lanes RUN`, 7 Dec 21:00: evidence-needed 69 functions in 52
+groups; harness-blocker 43 in 29), so each harness release now unlocks about
+one function. G-C is also not the critical path to M6: 0 functions are
+integrated, 110 accepted functions have open audit defects, and the native
+hybrid stopped on an earlier game date than the original
+([agent/HYBRID.md](agent/HYBRID.md), "Compare and bisect").
+
+**Decisions (Adam, 2026-12-07).** M6 may close with mechanical C
+([ADR 0019](adr/0019-mechanical-c-reported-apart.md)) for some functions;
+readable rewrites follow and are checked against the whole-game parity suite.
+Unattended overnight native runs on Adam's machine are approved whenever he
+hands over the desktop. Four to six Claude agents may run continuously on the
+packages below.
+
+**Levers, in order of expected bytes per hour.**
+
+1. *Transliterator (P-TRANSLIT, P-TRANSLIT-X87).* A deterministic
+   lift-to-mechanical-C tool is validated once and then applied to hundreds
+   of functions without a model. Machine-state C keeps the original stack and
+   registers, so it should avoid the C-specific blocker families (stale stack,
+   saved-register aliasing, register pass-through). The 2 Dec prototype
+   (local: `CM0102/Analysis/cmre/diagnostics/translit-20261202/`) passed the
+   unchanged gate on 17 of 24 integer functions.
+2. *Native evidence (P-NATIVE-LIVE, P-NATIVE-ACCEPT).* Intended to remove
+   environment blocker families as a class, once ADR 0025 is accepted;
+   scenario breadth then becomes the supply. ADR 0025 was reviewed on 7 Dec
+   (approve with conditions; rule 5's waiver removed).
+3. *Source-first executable (P-SOURCE-FIRST).* A new image built from all
+   accepted and mechanical C, with lifted original instructions for the
+   residue and the original data. The lifted residue is an interim M4/M5
+   state, not M6, which needs it gone. Its parity run needs P-M2's scenario
+   test; its first done-test, a static link audit, does not. It is the M6
+   skeleton and finds composition defects the per-function gate cannot.
+4. *Defects with strong models.* Claude works the open-defect lane by the
+   "Defect subagent" procedure; the coordinator adopts.
+
+**Stop doing.** New farm features (leave it running on its supply); harness
+releases for blocker groups of one or two functions (route them to native
+evidence or the transliterator); coverage-bar work on the smallest functions.
+
+| ID | Package | Group | Depends |
+| --- | --- | --- | --- |
+| P-TRANSLIT | Transliterator in `cmre`: jump tables, indirect calls and tail jumps, imports | C | |
+| P-TRANSLIT-X87 | Transliterator x87 support that passes the ADR 0010 operand and ADR 0006 `__ftol` proofs | C | P-TRANSLIT |
+| P-TRANSLIT-ACCEPT | Acceptance route for marked transliterations, decided by ADR | C | P-TRANSLIT |
+| P-SOURCE-FIRST | Whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift | E | P-INPLACE-LIFTS, P-TEXT-TAILS |
+| P-INPLACE-LIFTS | Every accepted lift reassembles in place: zero displacements kept, overlapping jump-table slots emitted once (ADR 0027) | C | |
+| P-TEXT-TAILS | Region tails outside every lift become inventory entries with lifts or are proven unreferenced and dropped (ADR 0027) | C | |
+| P-PARITY-S1 | Parity suite tier S1: the source-first image reproduces the reference save plus two Continues (ADR 0027) | E | P-M2 |
+
+Done-tests that are not written yet read as not passing until they land; the
+source-first tests xfail while residue remains (ADR 0027).
+
+Nightly unattended native runs (A/B, then coverage) are operations, not a
+package: their output is measured through P-NATIVE-ACCEPT and G-C.
+
 ## Immediate next actions
+
+As of 2026-12-07 evening: first unattended night run (native A/B of the
+authored and input-bound candidates, then a coverage pass); agents on
+P-TRANSLIT, P-NATIVE-LIVE (with the review conditions), P-SOURCE-FIRST
+design and the open-defect lane. The farm keeps running untouched.
 
 Dated state lives in the generated `TRACKER.md` and the local session handoff.
 As of 2026-12-06: P-NATIVE-AB has landed (diagnostic tooling only, no ledger

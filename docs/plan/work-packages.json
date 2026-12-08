@@ -562,6 +562,82 @@
    "done": {
     "pytest": "tests/test_native_ab.py::test_accept_counts_the_union_of_emulator_and_native_coverage"
    }
+  },
+  {
+   "id": "P-TRANSLIT",
+   "title": "Deterministic lift-to-mechanical-C transliterator in cmre (ADR 0019): jump tables, indirect calls and tail jumps, imports",
+   "group": "C",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_cmre_translit.py::test_translit_handles_jump_tables_indirect_calls_tail_jumps_and_imports"
+   }
+  },
+  {
+   "id": "P-TRANSLIT-X87",
+   "title": "Transliterator x87 support whose output passes the ADR 0010 operand and ADR 0006 __ftol proofs",
+   "group": "C",
+   "owner": "harness engineer",
+   "depends": [
+    "P-TRANSLIT"
+   ],
+   "done": {
+    "pytest": "tests/test_cmre_translit.py::test_translit_x87_output_passes_operand_and_ftol_proofs"
+   }
+  },
+  {
+   "id": "P-TRANSLIT-ACCEPT",
+   "title": "Acceptance route for marked transliterations, decided by ADR (same gate or translation validation on the lift's cases)",
+   "group": "C",
+   "owner": "harness engineer + independent reviewer",
+   "depends": [
+    "P-TRANSLIT"
+   ],
+   "done": {
+    "pytest": "tests/test_cmre_translit.py::test_accept_admits_marked_transliteration_by_its_route"
+   }
+  },
+  {
+   "id": "P-SOURCE-FIRST",
+   "title": "Source-first executable: whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift (lift residue is M4/M5, not M6), every data reference resolved",
+   "group": "E",
+   "owner": "harness engineer",
+   "depends": [
+    "P-INPLACE-LIFTS",
+    "P-TEXT-TAILS"
+   ],
+   "done": {
+    "pytest": "tests/test_source_first.py::test_whole_image_links_with_every_code_byte_attributed"
+   }
+  },
+  {
+   "id": "P-INPLACE-LIFTS",
+   "title": "Every accepted lift links at its own VA with every label in place: the renderer keeps zero displacements ({disp8}) and emits overlapping jump-table slots once (292 lifts, 600 KB on 2026-12-07; ADR 0007 release and re-acceptance; ADR 0027)",
+   "group": "C",
+   "owner": "harness engineer",
+   "done": {
+    "pytest": "tests/test_source_first.py::test_every_accepted_lift_reassembles_in_place"
+   }
+  },
+  {
+   "id": "P-TEXT-TAILS",
+   "title": "Region tails outside every lift (761 KB in 2,323 regions on 2026-12-07) become inventory entries with lifts or are proven unreferenced, immediates in lifted code included, and dropped (ADR 0027)",
+   "group": "C",
+   "owner": "harness engineer + independent reviewer",
+   "done": {
+    "pytest": "tests/test_source_first.py::test_every_region_tail_is_lifted_or_proven_unreferenced"
+   }
+  },
+  {
+   "id": "P-PARITY-S1",
+   "title": "Parity suite tier S1: two original runs of the reference save plus two Continues give identical checkpoints, and the source-first image reproduces them (ADR 0027 decision 5)",
+   "group": "E",
+   "owner": "harness engineer + capture operator",
+   "depends": [
+    "P-M2"
+   ],
+   "done": {
+    "pytest": "tests/test_parity.py::test_source_first_image_reproduces_reference_scenario_s1"
+   }
   }
  ]
 }
