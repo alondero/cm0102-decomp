@@ -343,10 +343,13 @@ evidence or the transliterator); coverage-bar work on the smallest functions.
 | P-TRANSLIT | Transliterator in `cmre`: jump tables, indirect calls and tail jumps, imports | C | |
 | P-TRANSLIT-X87 | Transliterator x87 support that passes the ADR 0010 operand and ADR 0006 `__ftol` proofs | C | P-TRANSLIT |
 | P-TRANSLIT-ACCEPT | Acceptance route for marked transliterations, decided by ADR | C | P-TRANSLIT |
-| P-SOURCE-FIRST | Whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift | E | |
+| P-SOURCE-FIRST | Whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift | E | P-INPLACE-LIFTS, P-TEXT-TAILS |
+| P-INPLACE-LIFTS | Every accepted lift reassembles in place: zero displacements kept, overlapping jump-table slots emitted once (ADR 0027) | C | |
+| P-TEXT-TAILS | Region tails outside every lift become inventory entries with lifts or are proven unreferenced and dropped (ADR 0027) | C | |
+| P-PARITY-S1 | Parity suite tier S1: the source-first image reproduces the reference save plus two Continues (ADR 0027) | E | P-M2 |
 
-The done-test nodes of these four packages are not written yet, so they read
-as not passing until their tests land.
+Done-tests that are not written yet read as not passing until they land; the
+source-first tests xfail while residue remains (ADR 0027).
 
 Nightly unattended native runs (A/B, then coverage) are operations, not a
 package: their output is measured through P-NATIVE-ACCEPT and G-C.

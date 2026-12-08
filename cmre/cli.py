@@ -922,6 +922,20 @@ def cmd_hybrid(a) -> int:
     return 0
 
 
+def cmd_source_image(a) -> int:
+    from . import hybrid, source_image
+    if a.action == 'show':
+        manifest = json.loads((a.output / 'source-image-manifest.json').read_text(encoding='utf-8'))
+    else:
+        try:
+            manifest = source_image.build(a.output, jobs=a.jobs, workdir=a.workdir, opt=a.opt, include_c=not a.no_c)
+        except (source_image.SourceImageError, hybrid.HybridError) as exc:
+            print(f'source-image: {exc}', file=sys.stderr)
+            return 1
+    print(json.dumps(source_image.summary(manifest), indent=1))
+    return 1 if manifest['problems'] or manifest['verify'] else 0
+
+
 def main(argv=None) -> int:
     env.check_python()
     p = argparse.ArgumentParser(prog="cmre", description=__doc__)
@@ -972,6 +986,14 @@ def main(argv=None) -> int:
     s.add_argument('--no-reach', action='store_true', help='run: no INT3 reach breakpoints on original entries')
     s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
     s.set_defaults(func=cmd_hybrid)
+    s = sub.add_parser('source-image', help='proposed ADR 0027: .text rebuilt from accepted lifts in place plus accepted C; residue report')
+    s.add_argument('action', choices=('build', 'show'))
+    s.add_argument('output', type=Path, help='output directory (cm0102.exe, source-image-manifest.json)')
+    s.add_argument('--jobs', type=int, default=8, help='build: parallel assemble/link/compile processes')
+    s.add_argument('--workdir', type=Path, help='build: object cache and link scratch (default OUTPUT/work)')
+    s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level for C')
+    s.add_argument('--no-c', action='store_true', help='build: lifts only (the image must equal the original)')
+    s.set_defaults(func=cmd_source_image)
     s = sub.add_parser('native', help='ADR 0025 (proposed): candidate C compared with the original inside the running game')
     s.add_argument('action', choices=('build', 'run'))
     s.add_argument('output', type=Path, help='build: output directory; run: game directory holding the built exe and manifest')

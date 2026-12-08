@@ -1,0 +1,13 @@
+{
+ "schema": "cmre-source-image-residue-baseline/1",
+ "recorded": "2026-12-08",
+ "manifest_schema": "cmre-source-image/1",
+ "note": "Ceiling for tests/test_source_first.py: residue may only shrink. Checked only when a manifest built from the current inputs exists (CMRE_SOURCE_IMAGE=build). Lower these numbers when a build shows less residue; raising one needs an explained regression in the commit message.",
+ "bytes_by_cause": {
+  "lift overruns the next entry": 446181,
+  "not in the ledger": 362195,
+  "reassembled bytes differ": 150824,
+  "region tail": 760895
+ },
+ "references_into_residue": 332
+}
