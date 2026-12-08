@@ -97,9 +97,8 @@ cleanup-group miscount in the generator, and it stays a refusal.
    and allowed. An ESP restore (`leave`, `mov/lea esp` from EBP or from a register that captured the entry ESP,
    such as `lea esp,[ecx-4]` in a realigned frame) is allowed only in the epilogue (pops and plain moves, then
    `ret`, in a straight line); a `ret` reached without one is reported. A plain stdcall/thiscall/fastcall callee's
-   own pop is taken from its declaration (`declared_callee_pops`), so ESP stays exact after it. Limits: indirect
-   jumps (jump tables) are reported rather than followed, and a plain call is taken to read only the first slot of
-   its arguments. The assertion holds **per toolchain identity** (`translit.tool_inputs()["toolchain"]`, already
+   own pop is taken from its declaration (`declared_callee_pops`), so ESP stays exact after it, and every argument
+   slot of a plain call counts as a read. Remaining limits are listed under "Known limits of the checks". The assertion holds **per toolchain identity** (`translit.tool_inputs()["toolchain"]`, already
    part of `TOOL_DIGEST`): a new compiler needs the tests rerun. Enforcement is by `translit.check_bridged_build`
    only where it is called (tests, the oracle suite's build step, the scratch gate script); `cmre accept`,
    `cmre test` and the planner do not call it (see "Release route").
@@ -251,10 +250,27 @@ the scratch gate script. **It is not called by `cmre accept`, `cmre test` or the
 accepted-by-hand bridged source whose build violates the layout. Wiring it into acceptance is a harness change
 (step c's release) and is not done.
 
-Known limits of the checks. The layout check simulates ESP in instruction order, so a build with branch-dependent
-stack depth is judged on its straight-line order, and a call to anything but the bridge is assumed to leave only
-dead argument bytes. The x87 depth rule (`binary_x87_returns`) walks the callee's own instructions only: values left
-on the x87 stack by the callee's own callees are not seen.
+Known limits of the checks.
+- The layout walk is path-sensitive (control-flow graph, joins must agree on the depth below the block) but fails
+  closed on what it cannot follow: an indirect jump (a jump table) is reported, not followed, so a bridged function
+  that compiles to one fails the check.
+- A plain callee's pop is read from its declared convention. An **indirect** callee's convention is unknown; the
+  bytes it pops are inferred from the cleanup that follows the call (`add esp, N` or pops; none means it popped every
+  argument byte pushed since the last stable depth). A wrong inference shows as a depth mismatch at a join or an ESP
+  above the block, never as a pass.
+- A plain call reads **every** argument slot: the declared stack-argument bytes (`declared_callee_stack_args`), or,
+  for a callee whose count is unknown (indirect, variadic, undeclared), every byte stored below the block before a
+  bridge call. A callee that reads fewer slots than declared would be a false alarm, not a miss.
+- An address of ESP-relative storage below the block (`lea reg,[esp+k]` or `mov reg,esp` with the result below the
+  block's low end) fails closed, whenever it is taken: a pointer could read or write the area unseen. The block
+  pointer itself (`lea reg,[esp+0xf]` right after the allocation) lies above the low end and is allowed.
+- The check assumes the compiler output of one function and one toolchain identity; it says nothing about code
+  outside the function's own `.text`.
+- Setting `CPATH` by hand would let the gate build a bridged source against the staged header, but the planner
+  records `CPATH` as a build-environment override (`validation.py:20`, `BUILD_ENVIRONMENT`), so such a run is a
+  diagnostic only. It is not the release route; the route is the move into `recovery/include` with the compat kind.
+- The x87 depth rule (`binary_x87_returns`) walks the callee's own instructions only: values left on the x87 stack by
+  the callee's own callees are not seen.
 
 ## Consequences
 

@@ -1616,3 +1616,61 @@ def test_a_functions_own_entry_address_gets_the_pops_of_its_definition():
     text = ("extern u32 CM_CDECL cm_fn_00944c94(u32);\n"
             "unsigned long long CM_THISCALL cm_fn_005aa680(u32 arg1, u32 arg2, u32 arg3)\n{\n    return 0;\n}\n")
     assert translit.pops_by_address(symbols, text) == {0x6E5D1000: 8, 0x5ACEE0: 8, 0x944C94: 0}
+
+
+A1 = "sub esp, 8\nmov dword ptr [esp+4], ebx\nCALL\nmov dword ptr [esp], 5\nPLAIN\nadd esp, 8\n"
+
+
+def test_a_plain_call_reads_every_argument_slot_not_only_the_first(tmp_path):
+    text = GOOD_LAYOUT.replace("CALL\n", A1)
+    found = _layout(text, tmp_path)                                    # argument count unknown: every stored byte counts
+    assert any("below the block" in p for p in found), found
+    found = _layout(text, tmp_path, callee_args={0x600000: 8})         # a declared two-slot callee reads the second slot
+    assert any("below the block" in p for p in found), found
+
+
+def test_a_plain_callee_that_pops_eight_bytes_still_reads_its_second_slot(tmp_path):
+    text = GOOD_LAYOUT.replace("CALL\n", A1.replace("add esp, 8\n", ""))
+    found = _layout(text, tmp_path, callee_pops={0x600000: 8})
+    assert any("below the block" in p for p in found), found
+
+
+def test_a_declared_one_slot_callee_does_not_read_the_stale_second_slot(tmp_path):
+    text = GOOD_LAYOUT.replace("CALL\n", A1)
+    assert _layout(text, tmp_path, callee_args={0x600000: 4}) == []
+
+
+@pytest.mark.parametrize("name, addr", [
+    ("lea of a below-block address", "lea eax, [esp]"),
+    ("lea with a displacement below the block", "lea eax, [esp+2]"),
+    ("mov of esp into a register", "mov eax, esp"),
+])
+def test_an_address_of_a_below_block_location_fails_closed(tmp_path, name, addr):
+    text = GOOD_LAYOUT.replace("CALL\n", "sub esp, 4\nmov dword ptr [esp], ebx\nCALL\n" + addr + "\nmov ebx, dword ptr [eax]\nadd esp, 4\n")
+    found = _layout(text, tmp_path)
+    assert any("address of a location below the block" in p for p in found), (name, found)
+
+
+def test_an_address_taken_before_the_store_also_fails_closed(tmp_path):
+    text = GOOD_LAYOUT.replace("CALL\n", "sub esp, 4\nlea eax, [esp]\nmov dword ptr [eax], ebx\nCALL\nmov ebx, dword ptr [esp]\nadd esp, 4\n")
+    assert any("address of a location below the block" in p for p in _layout(text, tmp_path))
+
+
+def test_the_block_pointer_lea_above_the_block_is_not_an_address_below_it(tmp_path):
+    text = GOOD_LAYOUT.replace("sub esp, eax\n", "sub esp, eax\nlea ebx, [esp+0xf]\nand ebx, -16\n")
+    assert _layout(text, tmp_path) == []
+
+
+def test_the_stack_argument_bytes_a_plain_callee_reads_come_from_its_declaration():
+    text = ("extern u32 CM_STDCALL cm_fn_005acee0(u32, u32);\n"
+            "extern unsigned long long CM_THISCALL cm_fn_007ff270(u32, u32, u32, u32);\n"
+            "extern u32 CM_FASTCALL cm_fn_00700000(u32, u32, u32, u32);\n"
+            "extern u32 CM_FASTCALL cm_fn_00700010(u32);\n"
+            "extern u32 CM_CDECL cm_fn_00944c94(u32, double);\n"
+            "extern u32 CM_CDECL cm_fn_00944c9f(...);\n"
+            "extern u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_005b59a0(u32, u32, u32);\n"
+            "unsigned long long CM_THISCALL cm_fn_005aa680(u32 arg1, u32 arg2, u32 arg3)\n{\n    return 0;\n}\n")
+    assert translit.declared_callee_stack_args(text) == {
+        0x5acee0: 8, 0x7ff270: 12, 0x700000: 8, 0x700010: 0, 0x944c94: 12, 0x5b59a0: 0, 0x5aa680: 8}
+    symbols = {"_cm_fn_005aa680": 0x6E5D1000, "_cm_fn_005acee0@8": 0x5ACEE0}
+    assert translit.args_by_address(symbols, text)[0x6E5D1000] == 8

@@ -1547,7 +1547,7 @@ def bridge_call(ins, c, fd, live):
     return out
 
 
-def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=None):
+def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=None, callee_args=None):
     """Problems with the machine-stack layout of a BUILT bridged function (ADR 0030 item 3); [] when sound.
 
     cm_regcall runs the callee on the virtual stack, whose block the function takes with alloca, and takes its three
@@ -1566,10 +1566,12 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
     - a `ret` or tail jump reached without that restore, and jumps the walk cannot follow.
     A store into padding or into a finished call's area that is never read or popped afterwards is dead and allowed.
     `thunk_va` is the bridge's address or a collection of them. `callee_pops` maps a plain callee's address to the
-    bytes it pops itself (stdcall `ret N`), so ESP stays exact after such a call.
+    bytes it pops itself (stdcall `ret N`), so ESP stays exact after such a call; `callee_args` maps it to the bytes
+    of stack arguments it reads (every argument slot counts as a read; a callee not listed reads every stored byte
+    below the block). An `lea` or `mov reg, esp` that yields an address below the block fails closed.
 
     Limits: asserted on the compiler output of one function, so it holds per toolchain identity; indirect jumps
-    (jump tables) are reported, not followed; a plain call reads only the first slot of its arguments.
+    (jump tables) are reported, not followed; an indirect callee's pop is inferred from the cleanup after it.
 
     This function only reports. `check_bridged_build` runs it on built sources, and it is enforced only where that
     function is called: the tests, the oracle suite's build step and the scratch gate script. The acceptance tooling
@@ -1580,6 +1582,7 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
     at = {i.address: k for k, i in enumerate(insns)}
     thunks = {thunk_va} if isinstance(thunk_va, int) else set(thunk_va)
     callee_pops = callee_pops or {}
+    callee_args = callee_args or {}
     problems = {}
 
     def problem(text):
@@ -1691,6 +1694,12 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
         d, W, T, base = states[k]
         m, nxt = i.mnemonic, k + 1
         here = f"at {i.address:#x}: {m} {i.op_str}"
+        if m == "lea" and esp_mem(i) or (m == "mov" and len(i.operands) == 2 and reg_at(i, 0) not in (None, "esp")
+                                         and i.operands[1].type == X.X86_OP_REG and i.reg_name(i.operands[1].reg) == "esp"):
+            # an address of ESP-relative storage: below the block it could be read or written unseen, so it fails closed
+            where = -d + (i.operands[1].mem.disp if m == "lea" else 0)
+            if m == "lea" and i.operands[1].mem.index or where < 0:
+                problem(f"address of a location below the block is taken {here}")
         if m != "lea":
             for n, o in esp_mem(i):
                 if o.mem.index:
@@ -1749,7 +1758,10 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
             if target in thunks:
                 T = T | frozenset(b for b in W if -d <= b < 0)
             else:
-                if frozenset(range(-d, -d + 4)) & T:
+                # every argument slot is a read: the declared stack-argument bytes, or every stored byte when unknown
+                slots = (frozenset(range(-d, -d + callee_args[target])) if target in callee_args
+                         else frozenset(range(-d, 0)))
+                if slots & T:
                     problem(f"a value stored below the block is passed to a call {here}, after it lived across a "
                             f"bridge call")
                 popped = callee_pops.get(target, 0)
@@ -1821,20 +1833,42 @@ def check_bridged_build(source, entry_symbol, workdir, opts=("-O0", "-O2")):
     return found
 
 
-def declared_callee_pops(source_text):
-    """{callee address: bytes it pops itself} from the `extern ... CM_<conv> cm_fn_<va>(params);` declarations of a
-    generated source: stdcall pops every argument, thiscall all but the first, fastcall all but the first two,
-    cdecl none. The layout check needs it to keep ESP exact after a plain call."""
-    pops = {}
-    for m in re.finditer(r"^(?:extern\s+)?[\w\s]+?\bCM_(STDCALL|THISCALL|FASTCALL|CDECL)\s+(__attribute__\(\(regparm\(3\)\)\)\s+)?"
-                         r"cm_fn_([0-9a-f]{8})\(([^)]*)\)\s*[;{]", source_text, re.MULTILINE):
+def _declared_shapes(source_text):
+    """(va, convention, stack-argument bytes, bytes the callee pops, variadic) for every `cm_fn_<va>` declaration or
+    definition in a generated source. stdcall pops every stack argument, thiscall all but the first, fastcall all but
+    the first two, cdecl none; `__attribute__((regparm(3)))` passes the first three in registers."""
+    for m in re.finditer(r"^(?:extern\s+)?[\w\s]+?" + chr(92) + r"bCM_(STDCALL|THISCALL|FASTCALL|CDECL)\s+"
+                         r"(__attribute__\(\(regparm\(3\)\)\)\s+)?cm_fn_([0-9a-f]{8})\(([^)]*)\)\s*[;{]",
+                         source_text, re.MULTILINE):
         params = [p.strip() for p in m[4].split(",") if p.strip() and p.strip() != "void"]
+        variadic = "..." in params
+        params = [p for p in params if p != "..."]
         sizes = [8 if ("long long" in p or "double" in p) else 4 for p in params]
         total = sum(sizes)
         in_regs = sum(sizes[:3]) if m[2] else 0          # regparm(3) passes the first three in EAX, EDX, ECX
-        pops[int(m[3], 16)] = {"STDCALL": total - in_regs, "THISCALL": max(total - sizes[0], 0) if sizes else 0,
-                               "FASTCALL": max(total - sum(sizes[:2]), 0), "CDECL": 0}[m[1]]
-    return pops
+        stack = {"STDCALL": total - in_regs, "THISCALL": max(total - sizes[0], 0) if sizes else 0,
+                 "FASTCALL": max(total - sum(sizes[:2]), 0), "CDECL": total}[m[1]]
+        yield int(m[3], 16), m[1], stack, (0 if m[1] == "CDECL" else stack), variadic
+
+
+def declared_callee_pops(source_text):
+    """{callee address: bytes it pops itself} from the declarations of a generated source (see _declared_shapes).
+    The layout check needs it to keep ESP exact after a plain call."""
+    return {va: pops for va, _, _, pops, _ in _declared_shapes(source_text)}
+
+
+def declared_callee_stack_args(source_text):
+    """{callee address: bytes of stack arguments it reads}; a variadic callee is left out (its count is unknown)."""
+    return {va: stack for va, _, stack, _, variadic in _declared_shapes(source_text) if not variadic}
+
+
+def _by_address(symbols, declared):
+    out = {}
+    for n, a in symbols.items():
+        m = re.fullmatch(r"[_@]?cm_fn_([0-9a-f]{8})(?:@\d+)?", n)
+        if m and int(m[1], 16) in declared:
+            out[a] = declared[int(m[1], 16)]
+    return out
 
 
 def pops_by_address(symbols, source_text):
@@ -1842,12 +1876,13 @@ def pops_by_address(symbols, source_text):
     of every `cm_fn_<va>` the source mentions, placed at the address the build gave that symbol (so the function's
     own entry, which a self call reaches, is covered by its definition)."""
     pops = {a: int(m[1]) for n, a in symbols.items() if (m := re.fullmatch(r"_?cm_fn_[0-9a-f]{8}@(\d+)", n))}
-    declared = declared_callee_pops(source_text)
-    for n, a in symbols.items():
-        m = re.fullmatch(r"[_@]?cm_fn_([0-9a-f]{8})(?:@\d+)?", n)
-        if m and int(m[1], 16) in declared:
-            pops[a] = declared[int(m[1], 16)]
+    pops.update(_by_address(symbols, declared_callee_pops(source_text)))
     return pops
+
+
+def args_by_address(symbols, source_text):
+    """{address in the build: bytes of stack arguments the callee reads}, from the declarations."""
+    return _by_address(symbols, declared_callee_stack_args(source_text))
 
 
 def built_layout_problems(built, require_call=True, source_text=None):
@@ -1860,7 +1895,8 @@ def built_layout_problems(built, require_call=True, source_text=None):
     if not thunks:
         return ["bridge symbol missing from the build"]
     pops = pops_by_address(built.symbols, source_text or "")
-    return bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops)
+    args = args_by_address(built.symbols, source_text or "")
+    return bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops, callee_args=args)
 
 
 # ---------------------------------------------------------------- main generator
