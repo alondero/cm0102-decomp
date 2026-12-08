@@ -404,3 +404,15 @@ def test_receipts_round_trip_through_a_file(tmp_path):
     native_receipt.write(receipt, path)
     assert json.loads(path.read_text(encoding="utf-8"))["receipt_sha256"] == receipt["receipt_sha256"]
     assert native_receipt.verify(native_receipt.read(path), harness="h1") == []
+
+
+def test_entry_trap_is_disarmed_once_the_function_can_never_be_sampled_again():
+    # A capped function's entry trap would otherwise cost two debug events on every later call.
+    assert native_ab.entry_action(1, done=0, limit=40) == "sample"
+    assert native_ab.entry_action(9, done=8, limit=40) == "step"
+    assert native_ab.entry_action(16, done=8, limit=40) == "sample"
+    assert native_ab.entry_action(5000, done=40, limit=40) == "disarm"
+    assert native_ab.entry_action(3, done=0, limit=40, disabled=True) == "disarm"
+    for n in range(1, 3000):
+        action = native_ab.entry_action(n, done=min(n, 40), limit=40)
+        assert (action == "sample") == native_ab.should_sample(n, done=min(n, 40), limit=40)

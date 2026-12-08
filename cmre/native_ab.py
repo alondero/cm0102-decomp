@@ -353,6 +353,16 @@ def should_sample(n: int, *, done: int, limit: int) -> bool:
     return done < limit and (n <= 8 or n & (n - 1) == 0 or n % 97 == 0)
 
 
+def entry_action(n: int, *, done: int, limit: int, disabled: bool = False) -> str:
+    """What an entry trap does on call `n`: sample it, step over it, or remove the trap for good.
+
+    Once the function has `limit` samples (or sampling is disabled for the run) no later call can be
+    sampled, so the trap only slows the game: two debug events per call on hot functions."""
+    if disabled or done >= limit:
+        return "disarm"
+    return "sample" if should_sample(n, done=done, limit=limit) else "step"
+
+
 def new_result() -> dict:
     return {"calls": 0, "compared": 0, "match": 0, "mismatch": 0, "external": 0, "aborted": 0, "examples": [],
             "not_compared": {}, "ms": []}
@@ -918,7 +928,14 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             res = self.results[f"fn_{fva:08x}"]
             res["calls"] += 1
             done = res["compared"] + res["external"] + res["aborted"]
-            if self.disabled or not should_sample(res["calls"], done=done, limit=limit):
+            action = entry_action(res["calls"], done=done, limit=limit, disabled=bool(self.disabled))
+            if action == "disarm":  # restore the original entry byte permanently; calls stop being counted
+                self.write(fva, self.entry_saved[fva])
+                ctx.Eip = fva
+                self.set_ctx(handle, ctx)
+                res["disarmed_at_call"] = res["calls"]
+                return DBG_CONTINUE
+            if action == "step":
                 self.step_over(tid, handle, ctx, fva, self.entry_saved[fva])
                 return DBG_CONTINUE
             self.seq += 1
