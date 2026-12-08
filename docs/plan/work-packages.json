@@ -597,6 +597,30 @@
    }
   },
   {
+   "id": "P-TRANSLIT-LOCKSTEP",
+   "title": "Block lockstep: every call-free block of a generated function is compared with its original bytes from identical random state, with a per-function receipt (evidence for a coverage route that needs no inputs)",
+   "group": "C",
+   "owner": "harness engineer + independent reviewer",
+   "depends": [
+    "P-TRANSLIT"
+   ],
+   "done": {
+    "pytest": "tests/test_cmre_translit_lockstep.py::test_every_block_of_a_generated_function_is_compared_with_its_original_bytes"
+   }
+  },
+  {
+   "id": "P-TRANSLIT-CALLS",
+   "title": "Register-exact call bridge: transliterated calls carry every general register in and out and observe the callee's stack effect (removes the register-input, ECX-residue and argument-count refusals)",
+   "group": "C",
+   "owner": "harness engineer + independent reviewer",
+   "depends": [
+    "P-TRANSLIT"
+   ],
+   "done": {
+    "pytest": "tests/test_cmre_translit.py::test_bridged_call_carries_every_register_and_the_measured_stack_effect"
+   }
+  },
+  {
    "id": "P-SOURCE-FIRST",
    "title": "Source-first executable: whole-image link with every code byte attributed to accepted C, mechanical C or a named interim lift (lift residue is M4/M5, not M6), every data reference resolved",
    "group": "E",
