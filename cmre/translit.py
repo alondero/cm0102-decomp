@@ -1934,8 +1934,9 @@ def _demanded_reads(ins, rec, callee, reads, live_out):
     not read a lane the immediate clears (the result lane is zero whatever it held). Copies into any other
     register read the source whole, because the ordinary analysis does not follow those registers into
     pushes, inner callees or jump-table cases. A return, and any call or jump with no analysed callee,
-    reads EAX, ECX and EDX whole. reg_liveness makes every lane live after an instruction whose successor
-    lies outside the decoded body, and drops the early `push ecx` exemption in this mode."""
+    reads EAX, ECX and EDX whole. reg_liveness makes every lane live after an instruction from which
+    control can reach an address that was not decoded (_leaves_decoded_body), and drops the early
+    `push ecx` exemption in this mode."""
     ops = ins.operands
     if ins.mnemonic == "mov" and len(ops) == 2 and all(o.type == X.X86_OP_REG and o.size == 4 for o in ops):
         dst, src = (SUBREG.get(ins.reg_name(o.reg), ("",))[0] for o in ops)
@@ -1951,6 +1952,25 @@ def _demanded_reads(ins, rec, callee, reads, live_out):
     if rec.kind == "ret" or (rec.kind not in ("plain", "jmp", "jcc") and callee is None):
         reads = reads | _SCRATCH_LANES
     return reads
+
+
+def _leaves_decoded_body(ins, rec, targets, decoded):
+    """True when control can pass from this instruction to an address that was not decoded.
+
+    The instruction itself is asked, not only its lifted kind or its listed successors: the callee
+    discoverer leaves a direct jump to an address outside the body as kind "plain", and successors()
+    omits a fall-through that was not decoded."""
+    if rec.kind == "ret":
+        return False
+    if not targets or any(t not in decoded for t in targets):
+        return True
+    if ins.group(X.X86_GRP_JUMP):
+        op = ins.operands[0] if ins.operands else None
+        if op is None or op.type != X.X86_OP_IMM or (op.imm & 0xFFFFFFFF) not in decoded:
+            return True
+    if ins.mnemonic != "jmp" and ins.address + ins.size not in decoded:
+        return True
+    return False
 
 
 def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False):
@@ -1974,7 +1994,7 @@ def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False):
                     s |= li[t]
             rd, wr = eff[a]
             if demand:
-                if any(t not in li for t in targets) or (not targets and recs[a].kind != "ret"):
+                if _leaves_decoded_body(insns[a], recs[a], targets, li):
                     s |= _ALL_LANES
                 rd = _demanded_reads(insns[a], recs[a], callee_at.get(a), rd, s)
             n = rd | (s - wr)

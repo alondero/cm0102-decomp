@@ -56,8 +56,9 @@ class FakeFacts:
     """Stands in for translit.Facts: lifts a byte string the way lift.discover classifies it."""
 
     def __init__(self, code, base=BASE, funcs=None, tables=None, imports=None, protos=None, noreturn=(),
-                 edx_readers=False, dwords=None):
+                 edx_readers=False, dwords=None, exits_plain=False):
         self.code, self.base = code, base
+        self.exits_plain = exits_plain  # Facts._light_discover leaves a direct jump out of the body "plain"
         self.funcs = dict(funcs or {})
         self.table_slots = dict(tables or {})
         self.imports = dict(imports or {})
@@ -112,7 +113,7 @@ class FakeFacts:
             if not isinstance(body, bytes):
                 raise AssertionError(f"callee {va:#x} has no body")
             return FakeFacts(body, va, self.funcs, self.table_slots, self.imports, self.protos,
-                             self.noreturn_set, self.edx, self.dwords).discover(va)
+                             self.noreturn_set, self.edx, self.dwords, self.exits_plain).discover(va)
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         md.detail = True
         end = self.base + len(self.code)
@@ -135,6 +136,8 @@ class FakeFacts:
                     elif t in self.funcs and t != self.base:
                         rec.kind = "tail_jmp" if m == "jmp" else "tail_jcc"
                         callees.add(t)
+                    elif self.exits_plain and not self.base <= t < end:
+                        pass
                     else:
                         rec.kind = "jmp" if m == "jmp" else "jcc"
                 elif op.type == X.X86_OP_MEM and op.mem.base == 0 and op.mem.index == 0 and \
@@ -619,6 +622,27 @@ def _rel(at, target):
 ])
 def test_copied_register_half_that_escapes_the_analysed_body_still_reads_that_register(name, funcs):
     assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs=funcs), name
+
+
+@pytest.mark.parametrize("name, body", [
+    ("conditional exit with the copy live, fall-through clears it",
+     "56" + _WORD + "8bce" "7540" "33c9" "33c0" "33d2" "5e" "c3"),
+    ("conditional exit, short form", "56" + _WORD + "8bce" "7540" "33c9" "5e" "c3"),
+    ("unconditional exit reached on one branch only",
+     "56" + _WORD + "85c0" "7404" "8bce" "eb40" "33c9" "33c0" "33d2" "5e" "c3"),
+    ("loop whose fall-through was never decoded", "56" + _WORD + "8bce" "75fc"),
+])
+def test_copied_register_half_that_leaves_through_an_unclassified_exit_still_reads_that_register(name, body):
+    why = refusal(callee_call_site(), funcs={CALLEE: bytes.fromhex(body)}, exits_plain=True)
+    assert "reads nonstandard register input esi" in why, name
+
+
+def test_copied_register_half_stored_by_a_jump_table_case_still_reads_that_register():
+    table = 0x00B03000
+    body = bytes.fromhex("56" "57" + _WORD + "8bfe" "ff2485" + struct.pack("<I", table).hex() +
+                         "893d0420b000" "5f" "5e" "c3")
+    why = refusal(callee_call_site(), funcs={CALLEE: body}, tables={table: [CALLEE + 18]})
+    assert "reads nonstandard register input esi" in why
 
 
 def test_ambiguous_indirect_call_arity_is_refused_even_when_the_push_count_balances():
