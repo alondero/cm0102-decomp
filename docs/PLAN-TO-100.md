@@ -382,16 +382,20 @@ Two limits follow, and neither is a model or a worker.
    inputs: the source has one label per original branch target, so each
    call-free block can be started from the same random machine state in the
    original bytes and in the generated C and compared at its end.
-2. *Refusals are one boundary problem.* Of the refused bytes, 393 KB name a
-   value that crosses a call in a way a C prototype cannot carry: `ecx live
-   after call` (139 KB), `callee reads nonstandard register input` (202 KB)
-   and `implausible argument count` (52 KB); unknown indirect-call arity adds
-   27 KB. Narrowing one rule does not help much: after the 8 Dec fix that
-   stopped counting a masked register half as a callee input
-   (`mov ecx, esi; and ecx, 0xffff`), 4 of 190 refused functions generated
-   (13.5 KB), because large functions meet the next rule. The sampled
-   `ecx live` sites are real: `mov cl, al; push ecx` pushes the previous
-   callee's upper 24 bits as part of a byte argument.
+2. *Most refusals are one boundary problem.* Of the refused bytes, 392 KB
+   name a value that crosses a call in a way a C prototype cannot carry:
+   `ecx live after call` (138 KB), `callee reads nonstandard register input`
+   (202 KB) and `implausible argument count` (52 KB). Unknown argument counts
+   add 30 KB (indirect calls 21 KB, cdecl callees with no cleanup 8 KB).
+   Lift problems (61 KB) and about 60 KB of other classes are separate.
+   Narrowing one rule helped little: a scratch rerun of the 190 functions
+   refused for a reason other than a lift problem, with the 8 Dec fix that
+   stops counting a masked register half as a callee input
+   (`mov ecx, esi; and ecx, 0xffff`), generated 4 of them (13,524 bytes;
+   session scratch, not retained evidence), because large functions met
+   another rule. The sampled `ecx live` sites are real:
+   `mov cl, al; push ecx` pushes the previous callee's upper 24 bits as part
+   of a byte argument.
 
 **Levers, in order.**
 
@@ -411,7 +415,8 @@ Two limits follow, and neither is a model or a worker.
    register, calls the target, stores every register back, copies the window
    back and returns the measured stack-pointer change. Register inputs,
    register residue and callee-popped argument counts are then observed
-   rather than inferred, so those refusal classes disappear together. It
+   rather than inferred, so those refusal classes are expected to go
+   together; the yield is unmeasured until the bridge exists. It
    needs an ADR (composition: what the bridge binds to in the standalone
    build) and a harness release for the header.
 3. *The denominator (P-TEXT-TAILS, P-INPLACE-LIFTS, P-SOURCE-FIRST).* Code
