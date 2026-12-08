@@ -1940,9 +1940,10 @@ def _demanded_reads(ins, rec, callee, reads, live_out):
     `push ecx` exemption, counts a push of EBX/ESI/EDI/EBP as a read unless it is an entry save
     (_entry_saves), and makes a call whose callee analysis was refused read every lane.
 
-    Limits shared with the ordinary analysis: an inner callee that was not analysed at all (nesting
-    depth) is assumed to read only what its convention says, and a read of a saved register's stack
-    slot (`mov eax, [esp]` after `push esi`) is not followed."""
+    Limits shared with the ordinary analysis: an inner callee that was not analysed (nesting depth, an
+    indirect target, an import) is assumed to read only what its convention says, and the stack slot
+    of an entry save is not followed, whoever reads it (`mov eax, [esp]`, a `pop` into another
+    register, an inner callee taking the slot as its argument)."""
     ops = ins.operands
     if ins.mnemonic == "mov" and len(ops) == 2 and all(o.type == X.X86_OP_REG and o.size == 4 for o in ops):
         dst, src = (SUBREG.get(ins.reg_name(o.reg), ("",))[0] for o in ops)
