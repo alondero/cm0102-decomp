@@ -404,7 +404,10 @@ def build_case(case: Case, tmp: Path, opt: str):
         text = translit.generate(0x00401000, oracle=frozenset(flag_letters(case.mask)))
     src = tmp / "cm_fn_00401000.c"
     src.write_text(text, encoding="utf-8")
-    return code, build.build(src, "cm_fn_00401000", tmp, opt)
+    built = build.build(src, "cm_fn_00401000", tmp, opt)
+    bad = translit.check_bridged_build(src, "cm_fn_00401000", tmp, (opt,))
+    assert not bad, f"bridged build violates the stack layout the bridge relies on: {bad}"
+    return code, built
 
 
 def flag_letters(mask):

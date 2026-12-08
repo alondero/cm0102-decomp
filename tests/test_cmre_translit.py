@@ -1406,21 +1406,72 @@ def _layout(text, tmp_path, thunk=0x00500000):
     return translit.bridged_layout_problems(code, BASE, thunk)
 
 
-GOOD_LAYOUT = "push ebp\nmov ebp, esp\nsub esp, 0x20\nsub esp, eax\nsub esp, 4\npush 1\npush 2\nCALL\nadd esp, 12\nleave\nret\n"
+GOOD_LAYOUT = ("push ebp\nmov ebp, esp\nsub esp, 0x20\nsub esp, eax\nsub esp, 4\npush 1\npush 2\npush 3\nCALL\n"
+               "add esp, 16\nleave\nret\n")
 
 
 def test_the_layout_check_accepts_the_shape_gcc_gives(tmp_path):
     assert _layout(GOOD_LAYOUT, tmp_path) == []
 
 
+def test_the_layout_check_accepts_outgoing_argument_slots_written_through_esp(tmp_path):
+    plain = "sub esp, 8\nmov dword ptr [esp], eax\nmov dword ptr [esp+4], ecx\nPLAIN\nadd esp, 8\n"
+    text = GOOD_LAYOUT.replace("sub esp, 4\n", plain + "sub esp, 4\n").replace("PLAIN", call_abs(0x600000, BASE))
+    assert _layout(text, tmp_path) == []
+
+
+def test_the_layout_check_accepts_the_realigned_frame_that_also_saved_a_register(tmp_path):
+    text = ("lea edi, [esp+8]\nand esp, -16\npush dword ptr [edi-4]\npush ebp\nmov ebp, esp\npush edi\nmov edi, ecx\n"
+            "push esi\nsub esp, 0x20\nsub esp, eax\nsub esp, 4\npush 1\npush 2\npush 3\nCALL\nadd esp, 16\n"
+            "lea esp, [ebp-8]\npop esi\npop edi\npop ebp\nlea esp, [edi-8]\npop edi\nret 4\n")
+    assert _layout(text, tmp_path) == []
+
+
+def test_the_layout_check_accepts_an_outgoing_argument_written_into_a_finished_call_area(tmp_path):
+    text = GOOD_LAYOUT.replace("add esp, 16\n", "mov dword ptr [esp], eax\nPLAIN\nadd esp, 16\n").replace(
+        "PLAIN", call_abs(0x600000, BASE))
+    assert _layout(text, tmp_path) == []
+
+
+def test_the_layout_check_follows_an_epilogue_with_an_instruction_between_the_restore_and_the_pops(tmp_path):
+    text = GOOD_LAYOUT.replace("leave\nret\n", "lea esp, [ebp-4]\nmov eax, 5\npop ebx\nret\n")
+    assert _layout(text, tmp_path) == []
+    assert any("epilogue" in p for p in _layout(text.replace("lea esp, [ebp-4]\n", ""), tmp_path))
+
+
+def test_a_build_where_the_compiler_removed_the_bridge_call_has_nothing_to_check(tmp_path):
+    code = assemble_at(GOOD_LAYOUT.replace("CALL\n", "").replace("add esp, 16\n", ""), BASE, tmp_path)
+    assert translit.bridged_layout_problems(code, BASE, 0x00500000, require_call=False) == []
+    assert translit.bridged_layout_problems(code, BASE, 0x00500000) == ["no call to the bridge"]
+
+
+def test_the_layout_check_accepts_the_second_call_after_a_delayed_cleanup(tmp_path):
+    two = GOOD_LAYOUT.replace("add esp, 16\n", "").replace("leave", "push 1\npush 2\npush 3\nCALL\nadd esp, 32\nleave")
+    assert _layout(two, tmp_path) == []
+
+
 @pytest.mark.parametrize("name, text, problem", [
     ("two allocations", GOOD_LAYOUT.replace("sub esp, 4\n", "sub esp, ecx\n"), "dynamic stack allocation"),
     ("no allocation", GOOD_LAYOUT.replace("sub esp, eax\n", ""), "dynamic stack allocation"),
     ("another adjustment before the call", GOOD_LAYOUT.replace("push 2\n", "lea esp, [esp-8]\n"), "writes ESP"),
-    ("local through esp after the allocation", GOOD_LAYOUT.replace("push 2\n", "mov eax, dword ptr [esp+4]\n"),
+    ("local through esp after the allocation", GOOD_LAYOUT.replace("push 2\n", "mov eax, dword ptr [esp+0x30]\n"),
      "ESP-relative"),
     ("epilogue from esp", GOOD_LAYOUT.replace("leave\n", "pop ebp\n"), "epilogue"),
     ("no bridged call", GOOD_LAYOUT.replace("CALL\n", ""), "no call to the bridge"),
+    ("a spill stored in the padding and read after the bridge call",
+     GOOD_LAYOUT.replace("sub esp, 4\n", "sub esp, 4\nmov dword ptr [esp], ebx\n")
+     .replace("add esp, 16\n", "mov ebx, dword ptr [esp+12]\nadd esp, 16\n"), "ESP-relative"),
+    ("live push below the block",
+     GOOD_LAYOUT.replace("sub esp, 4\n", "push ebx\nsub esp, 4\n").replace("add esp, 16\n", "add esp, 16\npop ebx\n"),
+     "below the block"),
+    ("constant-size object below the block",
+     GOOD_LAYOUT.replace("sub esp, 4\n", "sub esp, 0x40\nmov dword ptr [ebp-0x30], 5\nsub esp, 4\n")
+     .replace("add esp, 16\n", "add esp, 0x50\n"), "below the block"),
+    ("a fourth push", GOOD_LAYOUT.replace("push 1\n", "push 0\npush 1\n").replace("add esp, 16\n", "add esp, 20\n"),
+     "below the block"),
+    ("only two arguments", GOOD_LAYOUT.replace("push 3\n", "").replace("add esp, 16\n", "add esp, 12\n"), "below the block"),
+    ("padding over twelve bytes", GOOD_LAYOUT.replace("sub esp, 4\n", "sub esp, 16\n").replace("add esp, 16\n", "add esp, 28\n"),
+     "below the block"),
 ])
 def test_the_layout_check_names_each_violation(tmp_path, name, text, problem):
     found = _layout(text, tmp_path)
@@ -1431,7 +1482,8 @@ def test_the_layout_check_names_each_violation(tmp_path, name, text, problem):
 def test_a_bridged_callee_that_leaves_two_x87_values_is_refused_not_modelled(tmp_path):
     callee = assemble_at("mov eax, ebx\nfld1\nfld1\nret\n", CALLEE, tmp_path)
     caller = assemble_at("mov ebx, 1\nCALL\nret\n".replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
-    assert "nonstandard register input" in refusal(caller, funcs={CALLEE: callee})
+    text = refusal(caller, funcs={CALLEE: callee})
+    assert "nonstandard register input" in text and "x87 depth at its returns is [2]" in text
 
 
 def test_a_bridged_callee_that_leaves_one_x87_value_is_float_returning(tmp_path):
@@ -1477,3 +1529,33 @@ def test_a_generated_bridged_function_whose_callee_calls_another_generated_bridg
         generated = run_machine(generated_maps, built.entry, args, seeded)
         for key in ("eax", "esp") + SAVED:
             assert generated[key] == original[key], (opt, args, key)
+
+
+# ---------------------------------------------------------------- the build-level layout check
+def _bridged_source(tmp_path, name="registers and pop"):
+    caller_text, callee_text, _ = LAYOUT_FIXTURES[name]
+    callee = assemble_at(callee_text, CALLEE, tmp_path)
+    caller = assemble_at(caller_text.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    with translit.use_facts(FakeFacts(caller, funcs={CALLEE: callee})):
+        text = translit.generate(BASE, "u32")
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    return src
+
+
+@pytest.mark.parametrize("name", ["registers and pop", "float", "two bridged calls"])
+def test_check_bridged_build_passes_the_built_bridged_sources(tmp_path, name):
+    assert translit.check_bridged_build(_bridged_source(tmp_path, name), "cm_fn_00401000", tmp_path) == {}
+
+
+def test_check_bridged_build_reports_a_violating_build_per_optimisation_level(tmp_path, monkeypatch):
+    src = _bridged_source(tmp_path)
+    monkeypatch.setattr(translit, "bridged_layout_problems", lambda *a, **k: ["live push below the block"])
+    assert translit.check_bridged_build(src, "cm_fn_00401000", tmp_path) == {
+        "-O0": ["live push below the block"], "-O2": ["live push below the block"]}
+
+
+def test_check_bridged_build_ignores_a_source_without_the_bridge(tmp_path):
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text("int x;\n", encoding="utf-8")
+    assert translit.check_bridged_build(src, "cm_fn_00401000", tmp_path) == {}

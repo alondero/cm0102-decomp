@@ -507,8 +507,12 @@ def _bridge_clone(e):
     if e.ret_imm % 4:
         return None
     c = Callee(e.va, "stdcall" if e.ret_imm else "cdecl", e.ret_imm // 4 if e.ret_imm else None, e.noreturn, "bridged")
-    if binary_x87_returns(e.lifted) not in ({0}, {1}):
-        return None       # the bridge returns ST0 for one value; any other x87 effect of the callee is not modelled
+    depths = binary_x87_returns(e.lifted)
+    if depths not in ({0}, {1}):
+        # the bridge returns ST0 for one value; any other x87 effect of the callee is not modelled
+        shown = "cannot be walked" if depths is None else f"is {sorted(depths)}"
+        raise CallBoundary(f"{e} (not bridged: its own x87 depth at its returns {shown}; the bridge models 0 or 1)",
+                           e.va, e.ret_imm, e.regs, e.lifted, e.noreturn)
     c.regparm = True
     c.reads = tuple(r for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r in e.regs)
     acc = facts().accepted_prototype(e.va)
@@ -1521,14 +1525,27 @@ def bridge_call(ins, c, fd, live):
     return out
 
 
-def bridged_layout_problems(code, va, thunk_va):
+PURE_STORES = frozenset({"mov", "movq", "movd", "movaps", "movups", "movdqa", "movdqu", "movss", "movsd", "fst",
+                        "fstp", "fistp", "fist", "fisttp"})
+
+
+def bridged_layout_problems(code, va, thunk_va, require_call=True):
     """Problems with the machine-stack layout of a BUILT bridged function (ADR 0030 item 3); [] when sound.
 
     cm_regcall runs the callee on the virtual stack, whose block the function takes with alloca. That is safe only
     if (1) the function makes exactly one dynamic stack allocation, (2) after it ESP changes only by pushes, pops and
-    constant adjustments (the call's own argument area and its cleanup), (3) no local is reached through ESP after it
-    (locals go through EBP), and (4) every `ret` is preceded by an ESP restore from EBP. Asserted on the compiler
-    output, so it holds per toolchain identity; a build that violates it must fail the acceptance tooling."""
+    constant adjustments, (3) no local is reached through ESP after it (locals go through EBP), (4) every `ret` is
+    preceded by an ESP restore from EBP, and (5) at each call to the bridge the machine stack below the block holds
+    only dead argument areas of earlier calls, at most 12 bytes of alignment padding, and the bridge's three argument
+    pushes. `thunk_va` is the bridge's address or a collection of them (cm_regcall and cm_regcall_st0).
+
+    Limits: asserted on the compiler output of one function, so it holds per toolchain identity; ESP is simulated in
+    instruction order, so a build whose stack depth differs between branches is judged on its straight-line order;
+    a call to anything but the bridge is assumed to leave only dead argument bytes.
+
+    This function only reports. `check_bridged_build` runs it on built sources, and it is enforced only where that
+    function is called: the tests, the oracle suite's build step and the scratch gate script. The acceptance tooling
+    and the planner do not call it yet (ADR 0030, Release route)."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     insns = list(md.disasm(code, va))
@@ -1547,12 +1564,16 @@ def bridged_layout_problems(code, va, thunk_va):
     allocas = [k for k, i in enumerate(insns) if i.mnemonic == "sub" and reg_at(i, 0) == "esp" and reg_at(i, 1)]
     if len(allocas) != 1:
         problems.append(f"{len(allocas)} dynamic stack allocation(s), expected exactly one")
+    thunks = {thunk_va} if isinstance(thunk_va, int) else set(thunk_va)
     calls = [k for k, i in enumerate(insns) if i.mnemonic == "call" and i.operands[0].type == X.X86_OP_IMM
-             and i.operands[0].imm == thunk_va]
-    if not calls:
+             and i.operands[0].imm in thunks]
+    if not calls and require_call:
         problems.append("no call to the bridge")
+    realigned = any(i.mnemonic == "and" and reg_at(i, 0) == "esp" for i in insns)
+
     def restores_esp(p, popped):
-        """`leave`, or a mov/lea of ESP from EBP, or from the entry ESP a realigned frame pushed (`lea esp,[ecx-4]`)."""
+        """`leave`, or a mov/lea of ESP from EBP, or from the entry ESP a realigned frame pushed (`lea esp,[ecx-4]`,
+        `lea esp,[edi-8]` when the frame also saved a register)."""
         if p is None:
             return False
         if p.mnemonic == "leave":
@@ -1565,16 +1586,56 @@ def bridged_layout_problems(code, va, thunk_va):
         if o.type != X.X86_OP_MEM or not o.mem.base:
             return False
         base = p.reg_name(o.mem.base)
-        return base == "ebp" or (base in popped and o.mem.disp == -4)
+        return base == "ebp" or (base in popped and realigned and -16 <= o.mem.disp < 0)
+
+    def touches_esp(ins):
+        return writes_esp(ins) or ins.mnemonic in ("push", "call", "ret") or any(
+            o.type == X.X86_OP_REG and ins.reg_name(o.reg) == "esp" for o in ins.operands)
+
+    def imm_of(ins):
+        return ins.operands[1].imm if len(ins.operands) > 1 and ins.operands[1].type == X.X86_OP_IMM else None
 
     if len(allocas) == 1:
         cleanup_due = False       # a call's argument cleanup (`add esp, imm`) may follow it, possibly scheduled later
+        below = []                # (kind, bytes) below the block, lowest address last: pad, push or dead (a finished call's area)
         for k in range(allocas[0] + 1, len(insns)):
             i = insns[k]
+            m, n = i.mnemonic, imm_of(i)
+            if m == "push":
+                below.append(["push", 4])
+            elif m == "sub" and reg_at(i, 0) == "esp" and n is not None:
+                below.append(["pad", n])
+            elif (m == "add" and reg_at(i, 0) == "esp" and n is not None) or m == "pop":
+                take = n if m == "add" else 4
+                while take > 0 and below:
+                    if take >= below[-1][1]:
+                        take -= below.pop()[1]
+                    else:
+                        below[-1][1] -= take
+                        take = 0
+            elif m == "leave" or (m in ("mov", "lea") and reg_at(i, 0) == "esp"
+                                  and restores_esp(i, {"ecx", "edx", "esi", "edi", "ebx"})):
+                below = []
+            if m == "call" and i.operands[0].type == X.X86_OP_IMM and i.operands[0].imm in thunks:
+                shape = re.fullmatch(r"(dead )*(pad )*push push push ", "".join(e[0] + " " for e in below))
+                pads = sum(e[1] for e in below if e[0] == "pad")
+                if not shape or pads > 12:
+                    problems.append(f"live or extra data below the block at the bridge call {i.address:#x}: "
+                                    f"{[tuple(e) for e in below]} (expected only dead call areas, padding of at most 12 bytes "
+                                    f"and the three argument pushes)")
+                below = [["dead", sum(e[1] for e in below)]]
+            elif m == "call":
+                below = [["dead", sum(e[1] for e in below)]] if below else []
             if i.mnemonic != "lea":
-                for o in i.operands:
+                fresh = sum(e[1] for e in below if e[0] != "dead")
+                total = sum(e[1] for e in below)
+                for oi, o in enumerate(i.operands):
                     if o.type == X.X86_OP_MEM and o.mem.base and i.reg_name(o.mem.base) == "esp":
-                        problems.append(f"ESP-relative access after the allocation at {i.address:#x}: {i.mnemonic} {i.op_str}")
+                        # an outgoing argument slot is not a local: a read must lie inside the area grown since the last
+                        # call, a pure store may also reuse a finished call's area (gcc delays the cleanup)
+                        store = oi == 0 and i.mnemonic in PURE_STORES
+                        if o.mem.index or not 0 <= o.mem.disp or o.mem.disp + o.size > (total if store else fresh):
+                            problems.append(f"ESP-relative access after the allocation at {i.address:#x}: {i.mnemonic} {i.op_str}")
             if writes_esp(i):
                 imm = len(i.operands) > 1 and i.operands[1].type == X.X86_OP_IMM
                 ok = (i.mnemonic == "sub" and imm) or (i.mnemonic == "add" and imm and cleanup_due) or \
@@ -1589,12 +1650,35 @@ def bridged_layout_problems(code, va, thunk_va):
         if i.mnemonic != "ret":
             continue
         j = k - 1
-        while j >= 0 and insns[j].mnemonic == "pop":
+        while j >= 0 and (insns[j].mnemonic == "pop" or not touches_esp(insns[j])) and k - j <= 16:
             j -= 1
         popped = {reg_at(x, 0) for x in insns[max(0, j - 8):k] if x.mnemonic == "pop"}
         if not restores_esp(insns[j] if j >= 0 else None, popped):
             problems.append(f"epilogue at {i.address:#x} does not restore ESP from EBP")
     return problems
+
+
+def check_bridged_build(source, entry_symbol, workdir, opts=("-O0", "-O2")):
+    """Build `source` (a generated .c path) at each optimisation level and return its layout problems.
+
+    Returns {} for a source that does not use the register-exact call bridge, else {opt: [problems]} for every
+    level with problems. Used by the oracle suite's build step, the tests and the scratch gate script; nothing in
+    the acceptance tooling calls it yet, so a bridged source that violates the layout is stopped only there."""
+    from . import build
+    source = Path(source)
+    if "cm_regcall" not in source.read_text(encoding="utf-8"):
+        return {}
+    found = {}
+    for opt in opts:
+        built = build.build(source, entry_symbol, Path(workdir), opt)
+        entry = built.entry
+        after = sorted(a for a in built.symbols.values() if a > entry)
+        code = built.image.read_upto(entry, (after[0] if after else entry + 8000) - entry)
+        thunks = {a for n, a in built.symbols.items() if n.lstrip("_") in ("cm_regcall", "cm_regcall_st0")}
+        problems = bridged_layout_problems(code, entry, thunks, require_call=False) if thunks else ["bridge symbol missing from the build"]
+        if problems:
+            found[opt] = problems
+    return found
 
 
 # ---------------------------------------------------------------- main generator

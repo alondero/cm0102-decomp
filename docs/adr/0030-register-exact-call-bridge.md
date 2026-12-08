@@ -89,9 +89,12 @@ cleanup-group miscount in the generator, and it stays a refusal.
    realignment). `tests/test_cmre_translit.py::test_a_built_bridged_function_has_the_layout_the_thunk_relies_on`
    builds seven bridged fixtures at both levels and fails on any violation; six negative tests show the check names
    each violation. The assertion holds **per toolchain identity** (`translit.tool_inputs()["toolchain"]`, already part
-   of `TOOL_DIGEST`): a new compiler needs the tests rerun, and acceptance tooling for a bridged source must call
-   `bridged_layout_problems` on the source's own build before accepting it (wiring that into `cmre accept` is a
-   follow-up through the harness release, as ADR 0028 item 6 did for its check).
+   of `TOOL_DIGEST`): a new compiler needs the tests rerun. Enforcement is by `translit.check_bridged_build` only where
+   it is called (tests, oracle build step, the scratch gate script); `cmre accept`, `cmre test` and the planner do not
+   call it (see "Release route"). The simulation also requires that, at every call to the bridge, the machine stack
+   below the block holds only dead argument areas of earlier calls, at most 12 bytes of alignment padding and the
+   three argument pushes; a live push or a constant-size object there (a second allocation of fixed size, a pushed
+   register) is reported.
 
 4. **Carried.** The seven general registers in and out; EFLAGS out; the callee's argument-slot stores and
    pointer stores into the argument area (they are the same memory); the callee's dead frame in the virtual
@@ -162,10 +165,10 @@ valid for hybrid executables was unsupported and is withdrawn.
 ## Harness consequences
 
 - `recover.HARNESS_MODULES` lists `.py` files only; `cmre/hybrid.py` and `cmre/callee_abi.py` are not in it.
-  The header does not change `harness_digest`. It does change `execution_identity()`, which digests every file
-  under `recovery/include` (`cmre/recover.py:58`), and `validation.snapshot` records `include_members`
-  (`cmre/validation.py:164-170`): a new include file makes every tier plan as `execute` unless a compat or
-  inertness route is used (ADR 0017/0026/0023 pattern). The release condition below covers this.
+  The header does not change `harness_digest`, and `global_identity()` drops `headers` (`cmre/validation.py:92`), so
+  the whole-identity comparison does not move. It does change `include_members` in every C tier snapshot
+  (`cmre/validation.py:161-171`), which flips each C tier to `execute` under the plain comparison; the Release route
+  below gives the minimal route.
 - `source_policy.inline_assembly_lines` (`cmre/source_policy.py:5-25`) scans the authored text, which has no
   `asm`; the header is a dependency under `recovery/include` (`cmre/recover.py:220`), as `cmre_x87.h` is.
 - `translit.TOOL_DIGEST` hashes `recovery/include` and the package, so a **new oracle receipt** is required.
@@ -175,58 +178,73 @@ valid for hybrid executables was unsupported and is withdrawn.
 
 ## Release route
 
-Adding `recovery/include/cmre_regcall.h` is an identity change, not a harness-module change. Findings, then steps.
+Adding `recovery/include/cmre_regcall.h` changes no harness module, but it does change what the planner sees.
+Findings, checked against the code, then the minimal route.
 
 Findings (file:line in this worktree):
 
 - `recover.HARNESS_MODULES` (`cmre/recover.py:34-36`) lists 18 `.py` modules; `translit.py`, `hybrid.py`,
-  `callee_abi.py`, `validation.py` and the `*_compat.py` modules are not in it, so no harness digest changes
-  (`recover.py:40-43`). ADR 0007's harness-release procedure is therefore not triggered by this change.
-- `execution_identity()` hashes every file under `recovery/include` into `"headers"` (`cmre/recover.py:58`).
-  `validation.plan` compares the whole identity (`cmre/validation.py:263`, `same = identity == prior.get('identity')`);
-  a different identity plans every tier as execute unless it lies in a compatibility scope (`validation.py:266-284`,
-  `308-309`: "global execution/harness identity changed or unavailable").
-- `validation.snapshot` records `include_members` (`validation.py:164,170`); a new member makes it re-run
-  `recover.c_dependencies` for each tier instead of reusing the stored preprocessing.
-- `source_image._include_digest` (`cmre/source_image.py:488`) feeds `c_cache_key` (`:482`), so cached C objects for
-  the source-first image are rebuilt once. The per-tier run key reads only `cmre.h` (`recover.py:392`), so accepted
-  run keys do not change.
-- Precedent: ADR 0017 cleared its release by a hand-written inertness argument (docs/adr/0017, "Release clearance
-  (2026-11-29)"); `cmre/observation_compat.py` and `cmre/known_data_compat.py` (schemas at `observation_compat.py:117`,
-  `known_data_compat.py:7`) carry evidence forward through a receipt that `validation.plan` loads
-  (`validation.py:269-284`) and `validation_compat.check` verifies; `known_data_compat.execution()`
-  (`known_data_compat.py:76-79`) already rebuilds an identity with the current headers. Plan package P-COMPAT
-  (`docs/PLAN-TO-100.md:142`) asks for the mechanical form.
+  `callee_abi.py`, `validation.py` and the `*_compat.py` modules are not in it, so the harness digest does not move
+  (`recover.py:40-43`) from the header alone.
+- The whole-identity comparison does **not** move on a new header: `global_identity()` removes `headers`
+  (`cmre/validation.py:92`), and `validation.plan` compares that identity (`validation.py:263`).
+- Each C tier does move. `snapshot` records `include_members`, the sorted listing of `recovery/include`
+  (`validation.py:161-171`), and the plain comparison `unchanged = current == before` (`validation.py:325`) sees the
+  new member, so every C tier plans as `execute` with reason "changed include_members". Both existing compat kinds
+  compare `include_members` too (`observation_compat.same_inputs`, `observation_compat.py:16`;
+  `known_data_compat.same_inputs`, `known_data_compat.py:27`), so neither can carry the tiers over.
+- `source_image._include_digest` (`cmre/source_image.py:488`) feeds `c_cache_key` (`:482`): cached C objects for the
+  source-first image rebuild once. The per-tier run key reads only `cmre.h` (`recover.py:392`).
+- Editing `validation.py` or `validation_compat.py` changes `identity['planner']` (the digest of `validation.py`,
+  `validation.py:95`) and so the whole identity: that is the harness release under ADR 0007, with its own
+  compatibility receipt, as ADR 0017 (release clearance 2026-11-29) did. The compat precedents are
+  `observation_compat.py` (schema line 117) and `known_data_compat.py` (schema line 14); P-COMPAT is
+  `docs/PLAN-TO-100.md:142`.
 
-Steps (none changes a `HARNESS_MODULES` file):
+Minimal route:
 
-1. Review and merge this branch with the header present and unused. No accepted source includes it, so no accepted
-   object changes. (Merging alone leaves every tier planned as execute until step 4.)
-2. Write `cmre/include_compat.py`, a compatibility kind `cmre-include-addition/1` modelled on
-   `known_data_compat.py` (`transition`, `execution`, schema constant, `create`, `check`), with a pytest file first
-   (`tests/test_cmre_include_compat.py`, patterned on `tests/test_cmre_known_data_compat.py`). Its `transition(before,
-   after)` accepts exactly one difference between the two identities: `headers` gains
-   `recovery/include/cmre_regcall.h` with the current digest; `target`, `inventory`, `harness`, `python`,
-   `dependencies`, `toolchain` are equal.
-3. Its per-tier proof, over every accepted C tier: recompute `recover.c_dependencies(source)` with the header present
-   and require the recorded `preprocessed_sha256` and `source_dependencies` (`validation.py:129-131`) to be equal, and
-   that the list does not name the new header. Equal preprocessed text with the same compiler and flags means equal
-   object code; any tier that mentions `cm_regcall`/`cmre_regcall.h` fails the proof. This is a preprocess pass over
-   the inventory, not an execution sweep; its cost is unmeasured.
-4. Register the kind in the compat dispatch (`validation.py:269-284`, which names the two existing schemas) and in
-   `validation_compat.check`, then run `cmre revalidate --plan --compatibility <receipt>`; expect 0 tiers planned as
-   execute. Keep the receipt with an independent review (ADR 0011) and the plan output as the evidence.
-5. Write a new oracle receipt for the new `TOOL_DIGEST` (done in this branch for the digest at commit time; redo
-   after any further `cmre/` or `recovery/include` change).
-6. Before any bridged source is accepted: run at least one bridged source through the unchanged gate
-   (`cmre test fn_X --c --source FILE`, no ledger writes) and review a first batch; wire
-   `bridged_layout_problems` into acceptance.
-7. Keep bridged sources out of M6 evidence until the binding above is chosen.
+a. Merge the header unused, with the translit tooling. Until (d) is done a plan run shows every C tier as execute;
+   no accepted object changes.
+b. A new compat kind, `cmre/include_compat.py`, whose `same_inputs(before, after)` compares everything in the tier
+   dependencies except `include_members`, and requires `build.files` and `preprocessed_sha256` to be unchanged and
+   that `build.files` names neither `cmre_regcall.h` nor any `cm_regcall` use. Equal preprocessed text under the same
+   compiler and flags means equal object code. Test file first (`tests/test_cmre_include_compat.py`, patterned on
+   `tests/test_cmre_known_data_compat.py`).
+c. Register it in the `validation.py` dispatch (`validation.py:278-284`, which names the two existing schemas, and
+   the `same_inputs` choice at `validation.py:318-325`) and in `validation_compat.check` (`validation_compat.py:131-138`). This
+   changes the planner digest, so it is a harness release under ADR 0007 with an independent review (ADR 0011).
+d. `cmre revalidate --plan --compatibility <receipt>` must show 0 tiers planned as execute; keep the receipt and
+   the plan output as the evidence.
+e. A new oracle receipt for the new `TOOL_DIGEST` (this branch records one; redo after any further `cmre/` or
+   `recovery/include` change); the layout check wired as below; one real-gate run (`cmre test fn_X --c --source FILE`,
+   no ledger writes) of a reviewed first batch of bridged sources before any of them is accepted.
+f. Keep bridged sources out of M6 evidence until the binding above is chosen.
+
+Where the layout check is enforced, and where it is not. `translit.check_bridged_build(source, entry_symbol,
+workdir)` builds a generated source at `-O0` and `-O2` and returns `bridged_layout_problems` for each level. It is
+called by the tests, by the oracle suite's `build_case` (which fails a bridged build that violates the layout) and by
+the scratch gate script. **It is not called by `cmre accept`, `cmre test` or the planner**: nothing stops an
+accepted-by-hand bridged source whose build violates the layout. Wiring it into acceptance is a harness change
+(step c's release) and is not done.
+
+Known limits of the checks. The layout check simulates ESP in instruction order, so a build with branch-dependent
+stack depth is judged on its straight-line order, and a call to anything but the bridge is assumed to leave only
+dead argument bytes. The x87 depth rule (`binary_x87_returns`) walks the callee's own instructions only: values left
+on the x87 stack by the callee's own callees are not seen.
 
 ## Consequences
 
 - Of the 190 refused targets (544 KB over 210 targets, 483 KB without the 20 lift problems), 60 now generate
   (164 KB), 56 of them through the bridge; 4 generated before.
+- Run on the 56 bridged sources generated for those targets (`check_bridged_build`, `-O0` and `-O2`), 53 pass the
+  layout check. Three fail at `-O2` with data live below the block at a bridge call: `fn_004b0b80` (two pending
+  outgoing pushes of an enclosing call), `fn_008e9760` and `fn_008f9a20` (a fourth push beside the three argument
+  pushes). They stay out of the real-gate batch until reviewed. A bridge call the compiler removed as dead code (seen
+  in `fn_008a7440`) leaves nothing to check and is not a violation.
+- Four targets that the bridge took in an earlier round are refused again by the x87 depth rule. The refusal text now
+  names it: `fn_0041a360` (callee `0x0062bd10` returns x87 depth {0,1}: float on some paths only), `fn_008c8090` and
+  `fn_007b62a0` (callee `0x004d1600`) and `fn_006be710` (callee `0x00714d40`), where the walk of the callee's x87
+  depths fails (`x87 stack depth inconsistent at 0x004d424e: 0 vs 6`; `x87 stack depth -1 at 0x00715b63`).
 - Calls become opaque to the optimizer: the C is correct at `-O0` and `-O2` but no more readable.
 - The `pop` trap and the `cmre-unknown` markers keep a wrong model visible rather than silent.
 
