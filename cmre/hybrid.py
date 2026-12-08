@@ -45,6 +45,9 @@ VM_ONLY = {
     "indirect-call transport": re.compile(r"CM_ORIGINAL_INDIRECT_CALL\s*\("),
     "x87 transport": re.compile(r"cmre_x87_|cmre_x87\.h"),
     "jump transport": re.compile(r"cmre_jump_"),
+    # ADR 0030: the bridge reaches the callee through the original VA with all registers; once the callee is
+    # replaced by plain C it cannot read EBX/ESI/EDI or leave flags, and the anchor is not thread-safe
+    "register-exact call bridge": re.compile(r"cmre_regcall\.h|\bcm_regcall(?:_st0)?\s*\("),
     "inline assembly": re.compile(r"__asm__|\basm\s*\("),
 }
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")

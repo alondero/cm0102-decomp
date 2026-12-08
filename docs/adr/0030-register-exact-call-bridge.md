@@ -1,0 +1,301 @@
+# ADR 0030: A register-exact bridge for calls a plain C call cannot carry
+
+Status: proposed (2026-12-08, revised after the independent review of 561c042). An engineering change under
+[ADR 0011](0011-engineering-decision-rights.md); it needs the release conditions below before any generated
+source that uses it is accepted.
+
+Addresses are preferred-image VAs (base `0x00400000`) in the primary binary,
+SHA-256 `0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86`.
+
+## Context
+
+`cmre translit` ([ADR 0028](0028-mechanical-c-from-a-validated-tool-digest.md)) writes a plain C call for
+every original `CALL`. A C call carries stack arguments and, through `regparm`, EAX/EDX/ECX in, and one value
+out (EAX, EDX:EAX or ST0). The generator refuses every call where the listing relies on more than that:
+
+- the caller reads ECX after a callee that leaves its own value there ("ecx live after call");
+- the callee reads EBX, ESI or EDI that the caller set ("reads nonstandard register input");
+- the callee leaves EBX, ESI or EDI changed ("changes ebx without restoring it");
+- the caller branches on flags the callee set ("flags live across call");
+- the caller reads EAX/EDX after a float-returning callee;
+- the number of argument words is not shown by the listing ("argument count unknown").
+
+"Implausible argument count" (a count below 0 or above 40) is **not** in this list. It is the symptom of a
+cleanup-group miscount in the generator, and it stays a refusal.
+
+## Decision
+
+1. **One reviewed thunk, `recovery/include-staged/cmre_regcall.h`** (staged outside `recovery/include`, see "Release
+   route"), on the [ADR 0010](0010-x87-register-argument-bridges.md) pattern: a file-scope asm block in
+   `.text$cm_regcall`, `.linkonce discard`, that computes nothing. Inline assembly stays forbidden in `recovery/c`
+   sources; the generated text contains no `asm` token.
+
+   ```c
+   struct cm_regs { u32 eax, ecx, edx, ebx, esi, edi, ebp, eflags, pop;
+                    u32 vsp, ret, esp, sebx, sesi, sedi, sebp, prev; /* the thunk's own state */ };
+   /* regparm(3): target in EAX, regs in EDX, vsp in ECX; nothing is pushed for the call */
+   void        CM_REGCALL_ARGS cm_regcall    (u32 target, struct cm_regs *regs, u32 vsp);
+   long double CM_REGCALL_ARGS cm_regcall_st0(u32 target, struct cm_regs *regs, u32 vsp);
+   ```
+
+   The arguments travel in registers so that nothing is pushed below the caller's virtual-stack block at a bridged
+   call: the layout rule below becomes "zero net ESP change, or dead alignment padding". The thunk is 52
+   instructions, pinned in `tests/test_cmre_regcall_bridge.py`.
+
+2. **Design: the callee runs on the virtual stack itself.** The first version copied a 256-byte window of the
+   virtual stack to the machine stack and copied differences back. The review showed that this is silently
+   wrong beyond the window (a callee reading argument dword 64 saw the snapshot), unfaithful for pointers into
+   the argument area, and it kept the callee's dead frames out of the virtual stack. The thunk now:
+
+   - saves the C caller's EBX, ESI, EDI, EBP, ESP and return address, and the previous anchor, into the
+     `struct cm_regs` record (a local of the generated function, above its virtual stack);
+   - checks that the machine ESP at entry is below `vsp` and that the record is above `vsp` (`ud2` otherwise);
+   - sets ESP to `vsp`, loads the seven registers, and `call`s the target there: arguments sit at their
+     true virtual addresses, with no size limit, and the callee's frame and dead data land in the virtual
+     stack below `vsp` exactly as in the original;
+   - after the return stores the seven registers and EFLAGS (`pushfd` onto the record, never onto the
+     virtual stack) and `pop = ESP - vsp` into the record, restores the caller's registers and stack and
+     returns to the saved return address.
+
+   The thunk keeps nothing on the machine stack below `vsp` across the call. Its global state is one 12-byte
+   linkonce object: word 0 the open record (restored last-in first-out so a nested bridged call works),
+   words 1 and 2 scratch used between adjacent instructions. `tests/test_cmre_regcall_bridge.py` pins the whole
+   sequence at `-O0` and `-O2` and checks every reference to that object stays inside it. (Writing the three
+   names as three globals in one section produced absolute addresses that were off by the symbol's offset: gas
+   emits an in-place addend and the linker adds the symbol value again. They are now one symbol plus `+4`/`+8`.)
+
+3. **Layout guarantee, verified and not assumed.** The callee's frames extend below `vsp`, through the unused
+   low part of the virtual stack and then through free stack, as in the original. That is safe only if nothing
+   the C function needs after the call lives below the virtual stack block. A bridged function therefore takes
+   its block with `__builtin_alloca` after all other locals (`volatile u8 *frame`). Evidence, from the gate's
+   own flags (`cmre/build.py`) on a sample bridged function (`BRIDGE_CALLEE_A`/`BRIDGE_CALLER_A` of
+   `tests/test_cmre_translit.py`):
+
+   - `-O0`: `push ebp; mov ebp,esp; sub esp,0xc8` (fixed frame, the record at `[ebp-0x..]`), then
+     `sub esp,eax` (the alloca block), then the three register arguments and `call`, with no push and no
+     cleanup. Nothing the function needs lives below the block.
+   - `-O2`: `push ebp; mov ebp,esp; push edi/esi/ebx; sub esp,0x5c` (fixed frame, the record at `ebp-0x60`),
+     then `sub esp,eax` (the block), then the register arguments and `call`. The epilogue is
+     `lea esp,[ebp-0xc]`: ESP is restored from EBP, which the thunk restores.
+
+   GCC gives no written guarantee that a dynamic alloca is the lowest object; the guarantee is that the
+   fixed frame is allocated in the prologue and every dynamic allocation lies below it. The size is read from a
+   `volatile` so GCC cannot fold the alloca into the fixed frame. The thunk's entry check (entry ESP below `vsp`,
+   record above `vsp`) catches the layouts it can see; `tests/test_cmre_translit.py` runs generated bridged
+   functions against the original in Unicorn at both levels, and `tests/test_cmre_regcall_bridge.py` runs a
+   callee that uses 12 KB of stack through the driver's own frame.
+
+   The layout is also **asserted on the compiler output**, not only observed. `translit.bridged_layout_problems`
+   disassembles a built bridged function and walks its **control-flow graph** (not address order) from the single
+   dynamic allocation (`sub esp, reg`), carrying per path the bytes ESP lies below the block, the bytes stored there
+   and the bytes that were stored there before some bridge call. It reports a second or missing allocation, ESP
+   written other than by constant `sub`/`add`, push, pop, a plain call's own pop and an epilogue restore, an
+   ESP-relative access at or above the block or through an index, and different depths where paths join. A
+   **live** value is one stored below the block before a bridge call and read, popped or passed to a plain call
+   afterwards: that is reported (`push ebx; call bridge; pop ebx`, a spill in padding read back, a push reached only
+   by a jump placed after the call). Padding or a finished call's area that is stored and never read again is dead
+   and allowed. An ESP restore (`leave`, `mov/lea esp` from EBP or from a register that captured the entry ESP,
+   such as `lea esp,[ecx-4]` in a realigned frame) is allowed only in the epilogue (pops and plain moves, then
+   `ret`, in a straight line); a `ret` reached without one is reported. A plain stdcall/thiscall/fastcall callee's
+   own pop is taken from its declaration (`declared_callee_pops`), so ESP stays exact after it, and every argument
+   slot of a plain call counts as a read. Remaining limits are listed under "Known limits of the checks". The assertion holds **per toolchain identity** (`translit.tool_inputs()["toolchain"]`, already
+   part of `TOOL_DIGEST`): a new compiler needs the tests rerun. Enforcement is by `translit.check_bridged_build`
+   only where it is called (tests, the oracle suite's build step, the scratch gate script); `cmre accept`,
+   `cmre test` and the planner do not call it (see "Release route").
+
+4. **Carried.** The seven general registers in and out; EFLAGS out; the callee's argument-slot stores and
+   pointer stores into the argument area (they are the same memory); the callee's dead frame in the virtual
+   stack, so a later read of stale stack finds what the original left (the "stale-stack" mismatch family goes
+   away for **bridged** calls: `test_a_stale_stack_slot_the_callee_frame_wrote_is_read_back_as_the_original_does`;
+   plain calls still run their callee on the machine stack and are not changed); the callee's measured
+   stack effect. `cm_regcall_st0` is the same code under a second name: a callee that leaves its result in ST0
+   leaves it there, and the `long double` return makes the C caller read it.
+
+5. **Not carried, and what happens instead.**
+   - EFLAGS **in**: the callee starts with the flags of the thunk's last compare (`cmp eax,ecx`). The
+     generator treats flags as dead before a call, as for a plain call.
+   - A live x87 stack into the callee: the generator's x87 values are C `long double` locals the thunk
+     cannot load into the register stack. A bridged call with any x87 value live (depth above zero) is
+     **refused** ("bridged call ... x87 value(s) live"). A bridged callee whose own instructions leave one x87 value at every return is float-returning (`cm_regcall_st0`); one that leaves any other
+     depth (two values, or depths that cannot be walked) is **refused**, because the bridge would leave the extra values on the real FPU stack. Values its callees leave are not seen.
+   - Argument size: **no limit**. A known cleanup count above 40 or below 0 is refused. A call with no cleanup
+     reached is bridged and the source carries a `cmre-unknown` line naming the call.
+   - Threads: the anchor is global. An unwind (SEH, longjmp) that skips a return leaves it at a dead record
+     until the next bridged call overwrites it. Per-thread state through `fs:[0x14]` is mechanically possible
+     (the gate maps a TEB page, `cmre/emu.py:398-421`) and is **not adopted**: a store into the TEB would be
+     visible to the gate's memory comparison, and whether the original image uses that slot is unverified.
+   - Tail jumps and imports, `__chkstk`, `__ftol` and self calls never bridge. A callee bridged at one site is
+     bridged at all its sites in the function; if it is also tail-called the function is refused.
+   - The callee must be a function entry the inventory lists (or an indirect call). The gate stops at an
+     indirect call whose target is not an inventory entry (`cmre/emu.py:494` `stop_indirect`, hooked at
+     `cmre/emu.py:527`; recovered-side sites come from `semantic.indirect_sites`, `cmre/difftest.py:649`),
+     which would otherwise hide the callee's behaviour.
+
+6. **Where the generator uses it** (`cmre/translit.py`): only where the plain call is refused for the reasons in
+   the Context, as a per-site clone. The statement set per site is `struct cm_regs rg`, seven assignments in,
+   one call, seven assignments out, the flags the consumers read, `if (rg.pop != K) __builtin_trap();` and
+   `esp += rg.pop;`, where K is the static pop derived from the callee's own `ret N` (0 for cdecl).
+   Output for a function with no bridged call is byte-identical to before: `tests/test_cmre_translit.py::gen`
+   asserts that for every generated fixture. The callee is declared with an ordinary prototype
+   (`extern u32 CM_STDCALL cm_fn_X(u32, ...)`, or `(...)` for cdecl) and its address is taken for the call, so
+   the callee-ABI audit (`cmre/callee_abi.py`, not a harness module) parses it and checks the declared pop against
+   the original `ret N`. A callee that changes EBX/ESI/EDI is bridged with a `cmre-unknown` line (named review
+   required, ADR 0028 item 5). A bridged cdecl call whose count the listing does not show is credited to no
+   cleanup group, because none was reached; one whose count is known goes through the ordinary accounting
+   unchanged. This ADR changes nothing in the cleanup-group accounting: a miscount there refuses (negative or
+   above-40 counts) or passes plain, and the bridge neither hides nor repairs it.
+
+   A function that reads EAX at entry and calls itself is now refused ("self recursion: the entry reads eax,
+   which the recursive call does not pass"): the recursive call was emitted with too few arguments (found on
+   `fn_006d6f70` while generating bridged sources; the function was previously refused for another reason).
+
+## What `cm_regcall` binds to in the M6 standalone build
+
+Unresolved. In the recovery build `cm_fn_<va>` is bound by the linker script to the original VA, so the thunk
+calls original code. At M6 no original code runs. A replaced callee is plain C that cannot read EBX/ESI/EDI,
+leave flags or reproduce an ECX residue, so a bridged call cannot simply be repointed. Two routes exist and
+neither is chosen here: re-lower each bridged callee with its register inputs and outputs as an explicit
+convention (a per-callee shim generated from the facts that justified the bridge), or keep `cm_regcall` as a
+registered convention adaptor over callees that supply a register-in, register-out entry. Until one is chosen
+bridged sources are valid only for the recovery gate, count as mechanical C (ADR 0019), and are **not evidence
+for the standalone gate (M6)**.
+
+## Hybrid executables
+
+`cmre/hybrid.py` splices accepted C into a running native image, replacing callees with their C. A bridged
+source is correct only while its callee is the original code, and the anchor is not thread-safe, so
+`hybrid.VM_ONLY` now excludes any source that uses `cmre_regcall.h` or `cm_regcall`
+("register-exact call bridge", `cmre/hybrid.py:50`). `hybrid.py` is not in `recover.HARNESS_MODULES`
+(`cmre/recover.py:34-36`), so the exclusion changes no harness digest. The earlier claim that bridged sources were
+valid for hybrid executables was unsupported and is withdrawn.
+
+## Harness consequences
+
+- `recover.HARNESS_MODULES` lists `.py` files only; `cmre/hybrid.py` and `cmre/callee_abi.py` are not in it.
+  The header changes no `harness_digest`, and `global_identity()` drops `headers` (`cmre/validation.py:92`), so the
+  whole-identity comparison does not move. Inside `recovery/include` it would change `include_members` in every C
+  tier snapshot (`cmre/validation.py:161-171`) and flip each C tier to `execute`; that is why it is staged outside
+  it until the compat kind exists (Release route).
+- `source_policy.inline_assembly_lines` (`cmre/source_policy.py:5-25`) scans the authored text, which has no
+  `asm`; once moved into `recovery/include` the header is a dependency there (`cmre/recover.py:220`), as `cmre_x87.h` is.
+- `translit.TOOL_DIGEST` hashes `recovery/include`, the staged header and the package, so a **new oracle receipt** is required.
+  The oracle suite refuses calls (fragment mode) and does not exercise the bridge; the Unicorn tests do.
+- Not yet run: the unchanged semantic gate on a bridged source. The worktree has no game data. The gate sees the
+  thunk as recovered-side code and the callee as original code in Unicorn.
+
+## Release route
+
+Adding `cmre_regcall.h` to `recovery/include` changes no harness module, but it does change what the planner sees;
+so the header is staged (below) and moves in with the compat kind. Findings, checked against the code, then the route.
+
+Findings (file:line in this worktree):
+
+- `recover.HARNESS_MODULES` (`cmre/recover.py:34-36`) lists 18 `.py` modules; `translit.py`, `hybrid.py`,
+  `callee_abi.py`, `validation.py` and the `*_compat.py` modules are not in it, so the harness digest does not move
+  (`recover.py:40-43`) from the header alone.
+- The whole-identity comparison does **not** move on a new header: `global_identity()` removes `headers`
+  (`cmre/validation.py:92`), and `validation.plan` compares that identity (`validation.py:263`).
+- Each C tier does move. `snapshot` records `include_members`, the sorted listing of `recovery/include`
+  (`validation.py:161-171`), and the plain comparison `unchanged = current == before` (`validation.py:325`) sees the
+  new member, so every C tier plans as `execute` with reason "changed include_members". Both existing compat kinds
+  compare `include_members` too (`observation_compat.same_inputs`, `observation_compat.py:16`;
+  `known_data_compat.same_inputs`, `known_data_compat.py:27`), so neither can carry the tiers over.
+- `source_image._include_digest` (`cmre/source_image.py:488`) feeds `c_cache_key` (`:482`): cached C objects for the
+  source-first image rebuild once. The per-tier run key reads only `cmre.h` (`recover.py:392`).
+- Editing `validation.py` or `validation_compat.py` changes `identity['planner']` (the digest of `validation.py`,
+  `validation.py:95`) and so the whole identity: that is the harness release under ADR 0007, with its own
+  compatibility receipt, as ADR 0017 (release clearance 2026-11-29) did. The compat precedents are
+  `observation_compat.py` (schema line 117) and `known_data_compat.py` (schema line 14); P-COMPAT is
+  `docs/PLAN-TO-100.md:142`.
+
+Staging, so that merging is inert. The header lives in `recovery/include-staged/`, a directory nothing enumerates:
+`recover.execution_identity()` (`cmre/recover.py:58`) and `c_dependencies` (`recover.py:225`), `validation.snapshot`'s
+`include_members` (`validation.py:161`) and the plan's `execution['headers']` (`validation.py:259`),
+`source_image._include_digest` (`source_image.py:489`), `evidence.py:27`, `worktrees.py:46` and the
+`recovery/include/` prefix filter in `coverage_policy.py:205` all walk `recovery/include` only (the trailing slash
+keeps `include-staged` out of the prefix). `tests/test_cmre_regcall_bridge.py::test_the_header_is_staged_outside_every_directory_the_planner_enumerates`
+asserts that the header is absent from those listings, and
+`test_the_tool_digest_covers_the_staged_header` that `translit.tool_inputs()["staged-include"]` (and so `TOOL_DIGEST` and
+the oracle receipt) changes when the header does. Translit's own builds find the header through `CPATH`
+(`translit.staged_build_env()`: tests, `check_bridged_build`, the oracle build step) and `callee_abi.preprocess` adds
+`-I recovery/include-staged`; `hybrid.VM_ONLY` still excludes any source that mentions `cmre_regcall.h` or `cm_regcall`
+(`test_hybrid_selection_leaves_out_a_source_that_uses_the_bridge`). **Not possible before the release:** the harness
+build helpers pass only `-I recovery/include` (`cmre/build.py:122`) and `c_dependencies` refuses any dependency
+outside `recovery/include` (`recover.py:242`), so `cmre test --c --source` of a bridged source cannot run against the
+staged header. Its first real-gate run is part of step (e), in a throwaway worktree, never in the main checkout.
+
+Minimal route:
+
+a. Merge this branch (header staged, translit tooling, tests). The plan is unchanged for every accepted tier.
+b. A new compat kind, `cmre/include_compat.py`, whose `same_inputs(before, after)` compares everything in the tier
+   dependencies except `include_members`, and requires `build.files` and `preprocessed_sha256` to be unchanged and
+   that `build.files` names neither `cmre_regcall.h` nor any `cm_regcall` use. Equal preprocessed text under the same
+   compiler and flags means equal object code. Test file first (`tests/test_cmre_include_compat.py`, patterned on
+   `tests/test_cmre_known_data_compat.py`).
+c. Register it in the `validation.py` dispatch (`validation.py:278-284`, which names the two existing schemas, and
+   the `same_inputs` choice at `validation.py:318-325`) and in `validation_compat.check` (`validation_compat.py:131-138`).
+   This changes the planner digest, so it is a harness release under ADR 0007 with an independent review (ADR 0011).
+d. In that same release, move the header into `recovery/include` (one harness release: compat kind and header
+   together). Then `cmre revalidate --plan --compatibility <receipt>` must show 0 tiers planned as execute; keep the
+   receipt and the plan output as the evidence.
+e. A new oracle receipt for the new `TOOL_DIGEST`; the layout check wired as below; one real-gate run
+   (`cmre test fn_X --c --source FILE`, no ledger writes) of a reviewed first batch of bridged sources before any of
+   them is accepted.
+f. Keep bridged sources out of M6 evidence until the binding above is chosen.
+
+Where the layout check is enforced, and where it is not. `translit.check_bridged_build(source, entry_symbol,
+workdir)` builds a generated source at `-O0` and `-O2` and returns `bridged_layout_problems` for each level. It is
+called by the tests, by the oracle suite's `build_case` (which fails a bridged build that violates the layout) and by
+the scratch gate script. **It is not called by `cmre accept`, `cmre test` or the planner**: nothing stops an
+accepted-by-hand bridged source whose build violates the layout. Wiring it into acceptance is a harness change
+(step c's release) and is not done.
+
+Known limits of the checks.
+- The layout walk is path-sensitive (control-flow graph, joins must agree on the depth below the block) but fails
+  closed on what it cannot follow: an indirect jump (a jump table) is reported, not followed, so a bridged function
+  that compiles to one fails the check.
+- A plain callee's pop is read from its declared convention. An **indirect** callee's convention is unknown; the
+  bytes it pops are inferred from the cleanup that follows the call (`add esp, N` or pops; none means it popped every
+  argument byte pushed since the last stable depth). A wrong inference shows as a depth mismatch at a join or an ESP
+  above the block, never as a pass.
+- A plain call reads **every** argument slot: the declared stack-argument bytes (`declared_callee_stack_args`), or,
+  for a callee whose count is unknown (indirect, variadic, undeclared), every byte stored below the block before a
+  bridge call. A callee that reads fewer slots than declared would be a false alarm, not a miss.
+- An address of ESP-relative storage below the block (`lea reg,[esp+k]` or `mov reg,esp` with the result below the
+  block's low end) fails closed, whenever it is taken: a pointer could read or write the area unseen. The block
+  pointer itself (`lea reg,[esp+0xf]` right after the allocation) lies above the low end and is allowed.
+- The check assumes the compiler output of one function and one toolchain identity; it says nothing about code
+  outside the function's own `.text`.
+- Setting `CPATH` by hand would let the gate build a bridged source against the staged header, but the planner
+  records `CPATH` as a build-environment override (`validation.py:20`, `BUILD_ENVIRONMENT`), so such a run is a
+  diagnostic only. It is not the release route; the route is the move into `recovery/include` with the compat kind.
+- The x87 depth rule (`binary_x87_returns`) walks the callee's own instructions only: values left on the x87 stack by
+  the callee's own callees are not seen.
+
+## Consequences
+
+- Of the 190 refused targets (544 KB over 210 targets, 483 KB without the 20 lift problems), 60 now generate
+  (164 KB), 56 of them through the bridge; 4 generated before.
+- Run on the 56 bridged sources generated for those targets (`check_bridged_build`, `-O0` and `-O2`), the
+  register-argument thunk with the control-flow layout check gives 56 passes at each level. Before it, with the
+  argument pushes, `-O2` builds showed pushes below the block at a bridge call (`fn_004b0b80`, `fn_008e9760`,
+  `fn_008f9a20`); passing the arguments in registers removed them, so no generated call form needed changing. The
+  sweep's other early failures were all false positives of the ESP accounting, each fixed and tested: a plain call's
+  own pop that the first model did not know (thiscall, regparm(3) stdcall, the function's own entry reached by a
+  self call, and indirect calls whose callee pops some arguments, read from the cleanup that follows). A bridge call
+  the compiler removed as dead code (seen in `fn_008a7440`) leaves nothing to check and is not a violation.
+- Four targets that the bridge took in an earlier round are refused again by the x87 depth rule. The refusal text now
+  names it: `fn_0041a360` (callee `0x0062bd10` returns x87 depth {0,1}: float on some paths only), `fn_008c8090` and
+  `fn_007b62a0` (callee `0x004d1600`) and `fn_006be710` (callee `0x00714d40`), where the walk of the callee's x87
+  depths fails (`x87 stack depth inconsistent at 0x004d424e: 0 vs 6`; `x87 stack depth -1 at 0x00715b63`).
+- Calls become opaque to the optimizer: the C is correct at `-O0` and `-O2` but no more readable.
+- The `pop` trap and the `cmre-unknown` markers keep a wrong model visible rather than silent.
+
+## Alternatives considered
+
+- **Copy a window of the virtual stack** (the first version): limited, unfaithful for pointers into the
+  argument area, and leaves the callee's frame out of the virtual stack. Replaced.
+- **Per-register thunks (one per refusal class).** Many reviewed listings; this one covers the lot.
+- **Widen plain C (`regparm` plus structure returns).** GCC cannot take EBX/ESI/EDI as call-clobbered inputs
+  or return flags; any such C needs inline assembly.
+- **Refuse and wait for authored C.** Authored C has not reached these bytes.

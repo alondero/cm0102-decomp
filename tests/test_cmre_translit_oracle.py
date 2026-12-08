@@ -20,6 +20,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 
 from cmre import build, env, translit  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def staged_include():
+    """cmre_regcall.h is staged outside recovery/include (ADR 0030); builds here add its directory with CPATH."""
+    with translit.staged_build_env():
+        yield
 from test_cmre_translit import BASE, FakeFacts  # noqa: E402
 
 unicorn = pytest.importorskip("unicorn")
@@ -404,7 +411,10 @@ def build_case(case: Case, tmp: Path, opt: str):
         text = translit.generate(0x00401000, oracle=frozenset(flag_letters(case.mask)))
     src = tmp / "cm_fn_00401000.c"
     src.write_text(text, encoding="utf-8")
-    return code, build.build(src, "cm_fn_00401000", tmp, opt)
+    built = build.build(src, "cm_fn_00401000", tmp, opt)
+    bad = translit.check_bridged_build(src, "cm_fn_00401000", tmp, (opt,))
+    assert not bad, f"bridged build violates the stack layout the bridge relies on: {bad}"
+    return code, built
 
 
 def flag_letters(mask):
