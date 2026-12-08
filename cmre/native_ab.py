@@ -353,12 +353,12 @@ def should_sample(n: int, *, done: int, limit: int) -> bool:
     return done < limit and (n <= 8 or n & (n - 1) == 0 or n % 97 == 0)
 
 
-def entry_action(n: int, *, done: int, limit: int, disabled: bool = False) -> str:
+def entry_action(n: int, *, done: int, limit: int) -> str:
     """What an entry trap does on call `n`: sample it, step over it, or remove the trap for good.
 
-    Once the function has `limit` samples (or sampling is disabled for the run) no later call can be
-    sampled, so the trap only slows the game: two debug events per call on hot functions."""
-    if disabled or done >= limit:
+    Once the function has `limit` samples no later call can be sampled, so the trap only slows the game: two
+    debug events per call on hot functions. (A run that disables sampling restores every entry at once.)"""
+    if done >= limit:
         return "disarm"
     return "sample" if should_sample(n, done=done, limit=limit) else "step"
 
@@ -642,6 +642,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             self.results = {f"fn_{va:08x}": new_result() for va in self.cands}
             self.covered = {va: set() for va in self.cands}
             self.entry_saved, self.step_rearm, self.external = {}, {}, {}
+            self.disarmed = set()
             self.phase, self.armed_at, self.disabled, self.corrupted = None, None, None, None
             self.restore_failures = []
             self.seq = 0
@@ -721,7 +722,14 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             p = self.phase
             if p is not None and va in p["traps"]:
                 return True
-            return va in self.entry_saved and not (p is not None and va == p["fva"])
+            return (va in self.entry_saved and va not in self.disarmed
+                    and not (p is not None and va == p["fva"]))
+
+        def disarm(self, fva, res):
+            """Remove an entry trap for good: `calls` stops counting at `disarmed_at_call`."""
+            self.write(fva, self.entry_saved[fva])
+            self.disarmed.add(fva)
+            res.setdefault("disarmed_at_call", res["calls"])
 
         # state --------------------------------------------------------------------------------
         def layout(self, stack=None):
@@ -928,12 +936,11 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             res = self.results[f"fn_{fva:08x}"]
             res["calls"] += 1
             done = res["compared"] + res["external"] + res["aborted"]
-            action = entry_action(res["calls"], done=done, limit=limit, disabled=bool(self.disabled))
-            if action == "disarm":  # restore the original entry byte permanently; calls stop being counted
-                self.write(fva, self.entry_saved[fva])
+            action = entry_action(res["calls"], done=done, limit=limit)
+            if action == "disarm":  # a queued INT3 from before the disarm also lands here
+                self.disarm(fva, res)
                 ctx.Eip = fva
                 self.set_ctx(handle, ctx)
-                res["disarmed_at_call"] = res["calls"]
                 return DBG_CONTINUE
             if action == "step":
                 self.step_over(tid, handle, ctx, fva, self.entry_saved[fva])
@@ -1059,8 +1066,12 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             # Pending single-steps stay owned: once the traps are gone should_rearm() is false for them, so a step
             # that arrives after a timeout teardown is still consumed here instead of reaching the game.
             p["traps"] = {}
-            if fva in self.entry_saved:
-                self.write(fva, b"\xcc")
+            if fva in self.entry_saved and fva not in self.disarmed:
+                done = res["compared"] + res["external"] + res["aborted"]
+                if entry_action(res["calls"] + 1, done=done, limit=limit) == "disarm":
+                    self.disarm(fva, res)
+                else:
+                    self.write(fva, b"\xcc")
             for h in p["others"]:
                 self.k.ResumeThread(h)
             res["ms"].append(int((time.monotonic() - p["t0"]) * 1000))

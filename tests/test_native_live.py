@@ -412,7 +412,25 @@ def test_entry_trap_is_disarmed_once_the_function_can_never_be_sampled_again():
     assert native_ab.entry_action(9, done=8, limit=40) == "step"
     assert native_ab.entry_action(16, done=8, limit=40) == "sample"
     assert native_ab.entry_action(5000, done=40, limit=40) == "disarm"
-    assert native_ab.entry_action(3, done=0, limit=40, disabled=True) == "disarm"
-    for n in range(1, 3000):
-        action = native_ab.entry_action(n, done=min(n, 40), limit=40)
-        assert (action == "sample") == native_ab.should_sample(n, done=min(n, 40), limit=40)
+
+
+@pytest.mark.parametrize("limit", [1, 8, 40])
+def test_disarming_keeps_the_sampled_call_numbers_of_the_always_armed_runner(limit):
+    def replay(rule, calls=20000):
+        sampled, done, n, disarmed_at = [], 0, 0, None
+        for _ in range(calls):
+            if disarmed_at is not None:  # the trap is gone: the call is neither seen nor counted
+                continue
+            n += 1
+            action = rule(n, done)
+            if action == "disarm":
+                disarmed_at = n
+            elif action == "sample":
+                sampled.append(n)
+                done += 1
+        return sampled, disarmed_at
+
+    old, _ = replay(lambda n, done: "sample" if native_ab.should_sample(n, done=done, limit=limit) else "step")
+    new, disarmed_at = replay(lambda n, done: native_ab.entry_action(n, done=done, limit=limit))
+    assert new == old and len(new) == limit
+    assert disarmed_at == old[-1] + 1
