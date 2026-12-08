@@ -735,7 +735,10 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     and not (p is not None and va == p["fva"]))
 
         def disarm(self, fva, res):
-            """Remove an entry trap for good: `calls` stops counting at `disarmed_at_call`."""
+            """Remove an entry trap for good: `calls` stops counting at `disarmed_at_call`.
+
+            `calls` counts the calls that reached the armed trap and were sampled or stepped over; the call that
+            finds the quota already full disarms the trap and is not counted, so it is not a total of all calls."""
             if fva in self.entry_saved:  # disable() clears them after restoring the bytes
                 self.write(fva, self.entry_saved[fva])
             self.disarmed.add(fva)
