@@ -403,6 +403,13 @@ def cmd_test(a) -> int:
     return 0 if r["status"] == "pass" else 1
 
 
+def cmd_translit(a) -> int:
+    from . import translit
+
+    argv = [a.va, "--out", str(a.out)] + (["--ret", a.ret] if a.ret else [])
+    return translit.main(argv)
+
+
 def cmd_mutate(a) -> int:
     from . import mutate
     va = _va(a.va)
@@ -1166,6 +1173,11 @@ def main(argv=None) -> int:
             s.add_argument("--cases", type=int)
             s.add_argument("--budget", type=int)
         s.set_defaults(func=func, cases=None, budget=None)
+    s = sub.add_parser("translit", help="generate mechanical C from the lifted instructions (scratch; not accepted)")
+    s.add_argument("va")
+    s.add_argument("--out", type=Path, required=True)
+    s.add_argument("--ret", choices=("u8", "u16", "u32", "u64", "void"))
+    s.set_defaults(func=cmd_translit)
     s = sub.add_parser("farm-accept", help="accept C from a bound local farm request")
     s.add_argument("va")
     s.add_argument("--request", type=Path, required=True)
