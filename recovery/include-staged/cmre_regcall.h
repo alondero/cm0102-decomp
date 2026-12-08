@@ -8,6 +8,8 @@
    assembly lives only here, as one file-scope thunk on the ADR 0010 pattern.
 
    Contract (the listing below is the whole implementation):
+   - Call: the three arguments (target, regs, vsp) arrive in EAX, EDX and ECX (regparm(3)); the stack holds only the
+     return address, and the thunk pops nothing.
    - In: EAX, ECX, EDX, EBX, ESI, EDI and EBP load from *regs. EFLAGS are not
      loaded: the callee starts with the flags of the thunk's last compare, so a
      caller that needs flags as a callee input cannot use this bridge (the
@@ -59,8 +61,11 @@ struct cm_regs {
     u32 vsp, ret, esp, sebx, sesi, sedi, sebp, prev;    /* the thunk's own state; not for callers */
 };
 
-void CM_CDECL cm_regcall(u32 target, struct cm_regs *regs, u32 vsp);
-long double CM_CDECL cm_regcall_st0(u32 target, struct cm_regs *regs, u32 vsp);
+/* regparm(3): target in EAX, regs in EDX, vsp in ECX, so nothing is pushed for the call and nothing but alignment
+   filler can lie below the caller's block at a bridged call (cmre.translit.bridged_layout_problems checks it). */
+#define CM_REGCALL_ARGS __attribute__((regparm(3)))
+void CM_REGCALL_ARGS cm_regcall(u32 target, struct cm_regs *regs, u32 vsp);
+long double CM_REGCALL_ARGS cm_regcall_st0(u32 target, struct cm_regs *regs, u32 vsp);
 
 __asm__(
     "\t.section .data$cm_regcall_state,\"w\"\n"
@@ -73,8 +78,8 @@ __asm__(
     "\t.globl _cm_regcall_st0\n"
     "_cm_regcall:\n"
     "_cm_regcall_st0:\n"
-    "\tmovl 8(%esp), %eax\n"
-    "\tmovl 12(%esp), %ecx\n"
+    "\tmovl %eax, _cm_regcall_cur+4\n"
+    "\tmovl %edx, %eax\n"
     "\tmovl %ebx, 48(%eax)\n"
     "\tmovl %esi, 52(%eax)\n"
     "\tmovl %edi, 56(%eax)\n"
@@ -83,8 +88,6 @@ __asm__(
     "\tmovl (%esp), %edx\n"
     "\tmovl %edx, 40(%eax)\n"
     "\tmovl %esp, 44(%eax)\n"
-    "\tmovl 4(%esp), %edx\n"
-    "\tmovl %edx, _cm_regcall_cur+4\n"
     "\tmovl _cm_regcall_cur, %edx\n"
     "\tmovl %edx, 64(%eax)\n"
     "\tmovl %eax, _cm_regcall_cur\n"

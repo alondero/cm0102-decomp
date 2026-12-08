@@ -20,6 +20,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 
 from cmre import build, env, translit  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def staged_include():
+    """cmre_regcall.h is staged outside recovery/include (ADR 0030); builds here add its directory with CPATH."""
+    with translit.staged_build_env():
+        yield
 from test_cmre_translit import BASE, FakeFacts  # noqa: E402
 
 unicorn = pytest.importorskip("unicorn")

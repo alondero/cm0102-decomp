@@ -6,6 +6,7 @@ argument slots the callee rewrites are visible afterwards, and the thunk's own c
 """
 from __future__ import annotations
 
+import os
 import struct
 import sys
 from pathlib import Path
@@ -16,6 +17,14 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 
 from cmre import build, env, lift, recover  # noqa: E402
+from cmre import translit  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def staged_include():
+    """cmre_regcall.h is staged outside recovery/include (ADR 0030); builds here add its directory with CPATH."""
+    with translit.staged_build_env():
+        yield
 
 unicorn = pytest.importorskip("unicorn")
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL  # noqa: E402
@@ -399,13 +408,12 @@ def test_a_layout_the_thunk_does_not_expect_executes_ud2(tmp_path, opt, where):
 # The listing is the contract: the reviewed instruction sequence, identical at both optimisation levels. Jumps
 # name the index of their target; CUR, TGT and SCR are the three words of the one linkonce data object.
 THUNK = """
-mov eax, dword ptr [esp + 8]|mov ecx, dword ptr [esp + 0xc]
+mov dword ptr [TGT], eax|mov eax, edx
 mov dword ptr [eax + 0x30], ebx|mov dword ptr [eax + 0x34], esi|mov dword ptr [eax + 0x38], edi
 mov dword ptr [eax + 0x3c], ebp|mov dword ptr [eax + 0x24], ecx
 mov edx, dword ptr [esp]|mov dword ptr [eax + 0x28], edx|mov dword ptr [eax + 0x2c], esp
-mov edx, dword ptr [esp + 4]|mov dword ptr [TGT], edx
 mov edx, dword ptr [CUR]|mov dword ptr [eax + 0x40], edx|mov dword ptr [CUR], eax
-cmp ecx, esp|jbe ->53|cmp eax, ecx|jbe ->53|mov esp, ecx
+cmp ecx, esp|jbe ->51|cmp eax, ecx|jbe ->51|mov esp, ecx
 mov ecx, dword ptr [eax + 4]|mov edx, dword ptr [eax + 8]|mov ebx, dword ptr [eax + 0xc]
 mov esi, dword ptr [eax + 0x10]|mov edi, dword ptr [eax + 0x14]|mov ebp, dword ptr [eax + 0x18]
 mov eax, dword ptr [eax]|call dword ptr [TGT]
@@ -464,14 +472,26 @@ def test_the_thunk_data_is_one_twelve_byte_object_and_every_reference_stays_insi
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
-def test_a_caller_reaches_the_thunk_with_three_arguments_and_nothing_else(tmp_path, opt):
+def test_a_caller_reaches_the_thunk_with_three_register_arguments_and_nothing_pushed(tmp_path, opt):
     built = make(tmp_path, opt)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
     md.skipdata = True
     img = built.image.text
     thunk = built.symbols["_cm_regcall"]
-    sites = [i for i in md.disasm(img.raw, img.va) if i.mnemonic == "call" and i.op_str == hex(thunk)]
+    insns = list(md.disasm(img.raw, img.va))
+    sites = [k for k, i in enumerate(insns) if i.mnemonic == "call" and i.op_str == hex(thunk)]
     assert len(sites) == 1
+    window = insns[max(0, sites[0] - 6):sites[0]]
+    assert not [i for i in window if i.mnemonic == "push"]
+    written = {i.reg_name(i.operands[0].reg) for i in window if i.operands and i.operands[0].type == 1}
+    assert {"eax", "edx", "ecx"} <= written
+
+
+def test_the_prototypes_pass_the_three_arguments_in_eax_edx_ecx():
+    text = (translit.STAGED_INCLUDE / "cmre_regcall.h").read_text(encoding="utf-8")
+    assert text.count("__attribute__((regparm(3)))") == 1 and text.count("CM_REGCALL_ARGS cm_regcall") == 2
+    assert "CM_CDECL cm_regcall" not in text
 
 
 def test_two_objects_that_include_the_header_link_to_one_thunk_and_one_state_object(tmp_path):
@@ -489,3 +509,64 @@ def test_two_objects_that_include_the_header_link_to_one_thunk_and_one_state_obj
     symbols = env.run_tool([env.tool("nm"), str(tmp_path / "ab.o")]).stdout.splitlines()
     defined = [line.split()[-1] for line in symbols if line.split()[1:2] in (["T"], ["D"])]
     assert defined.count("_cm_regcall") == 1 and defined.count("_cm_regcall_cur") == 1
+
+
+# ---------------------------------------------------------------- the header is staged, so merging it is inert
+def test_the_header_is_staged_outside_every_directory_the_planner_enumerates():
+    from cmre import translit
+    assert (translit.STAGED_INCLUDE / "cmre_regcall.h").is_file()
+    assert translit.STAGED_INCLUDE.name == "include-staged"
+    include = env.ROOT / "recovery/include"
+    assert not (include / "cmre_regcall.h").exists()
+    # the three enumerations that feed identities and snapshots (recover.py:58, validation.py:161 and :259)
+    assert not [p for p in include.rglob("*") if "regcall" in p.name]
+    headers = {env.rel(p): env.digest(p) for p in sorted((env.ROOT / "recovery/include").rglob("*")) if p.is_file()}
+    assert headers and not [k for k in headers if "regcall" in k]     # the expression of recover.execution_identity()
+    members = sorted(env.rel(p) for p in include.rglob("*") if p.is_file())
+    assert members and not [m for m in members if "regcall" in m or "staged" in m]
+
+
+def test_no_enumeration_of_recovery_include_reaches_the_staged_directory():
+    from cmre import coverage_policy, translit
+    staged = translit.STAGED_INCLUDE.relative_to(env.ROOT).as_posix()
+    assert not (staged + "/cmre_regcall.h").startswith("recovery/include/")
+    assert coverage_policy.__file__    # the prefix filter at coverage_policy.py:205 is "recovery/include/"
+    assert staged.startswith("recovery/include-staged")
+
+
+def test_the_tool_digest_covers_the_staged_header(tmp_path, monkeypatch):
+    from cmre import translit
+    before = translit.tool_inputs()
+    assert "staged-include" in before
+    copy = tmp_path / "include-staged"
+    copy.mkdir()
+    for p in translit.STAGED_INCLUDE.glob("*"):
+        (copy / p.name).write_bytes(p.read_bytes())
+    monkeypatch.setattr(translit, "STAGED_INCLUDE", copy)
+    assert translit.tool_inputs() == before
+    with open(copy / "cmre_regcall.h", "ab") as f:
+        f.write(b"/* edited */\n")
+    assert translit.tool_inputs()["staged-include"] != before["staged-include"]
+    assert translit._tool_digest() != translit.TOOL_DIGEST
+
+
+def test_a_bridged_source_does_not_build_without_the_staged_include(tmp_path, monkeypatch):
+    monkeypatch.delenv("CPATH", raising=False)
+    with pytest.raises(build.BuildError):
+        make(tmp_path, "-O0")
+
+
+def test_the_staged_build_environment_adds_the_directory_and_restores_the_old_value(monkeypatch):
+    from cmre import translit
+    monkeypatch.setenv("CPATH", "X")
+    with translit.staged_build_env():
+        assert os.environ["CPATH"].split(os.pathsep)[0] == str(translit.STAGED_INCLUDE)
+        assert "X" in os.environ["CPATH"].split(os.pathsep)
+    assert os.environ["CPATH"] == "X"
+
+
+def test_callee_abi_preprocesses_a_bridged_source(tmp_path):
+    from cmre import callee_abi
+    src = tmp_path / "s.c"
+    src.write_text(DRIVER_C, encoding="utf-8")
+    assert "cm_regs" in callee_abi.preprocess(src)

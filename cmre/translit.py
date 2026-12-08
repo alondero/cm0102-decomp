@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import os
 import re
 import sys
 from contextlib import contextmanager
@@ -28,6 +29,26 @@ def _tree_digest(paths):
     return h.hexdigest()
 
 
+# cmre_regcall.h waits here until the include-compat release moves it into recovery/include (ADR 0030, Release route):
+# no identity, snapshot or scan enumerates this directory, so merging it changes no accepted tier's plan.
+STAGED_INCLUDE = Path(__file__).resolve().parents[1] / "recovery" / "include-staged"
+
+
+@contextmanager
+def staged_build_env():
+    """Build environment in which `#include "cmre_regcall.h"` resolves: CPATH names the staged directory (the
+    harness build helpers pass only recovery/include). Restores the previous value."""
+    old = os.environ.get("CPATH")
+    os.environ["CPATH"] = os.pathsep.join([str(STAGED_INCLUDE)] + ([old] if old else []))
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("CPATH", None)
+        else:
+            os.environ["CPATH"] = old
+
+
 def tool_inputs():
     """Everything whose change must invalidate an oracle receipt: the whole cmre package (so every module
     the generator imports, directly or not, including lift, semantic, build and the harness it runs on),
@@ -42,6 +63,7 @@ def tool_inputs():
         "cmre-package": _tree_digest(here.parent.glob("*.py")),
         "include": _tree_digest((root / "recovery" / "include").glob("*")) if (root / "recovery" / "include").is_dir()
         else "absent",
+        "staged-include": _tree_digest(STAGED_INCLUDE.glob("*")) if STAGED_INCLUDE.is_dir() else "absent",
         "oracle-suite": hashlib.sha256(suite.read_bytes()).hexdigest() if suite.is_file() else "absent",
     }
     try:
@@ -1525,23 +1547,29 @@ def bridge_call(ins, c, fd, live):
     return out
 
 
-PURE_STORES = frozenset({"mov", "movq", "movd", "movaps", "movups", "movdqa", "movdqu", "movss", "movsd", "fst",
-                        "fstp", "fistp", "fist", "fisttp"})
-
-
-def bridged_layout_problems(code, va, thunk_va, require_call=True):
+def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=None):
     """Problems with the machine-stack layout of a BUILT bridged function (ADR 0030 item 3); [] when sound.
 
-    cm_regcall runs the callee on the virtual stack, whose block the function takes with alloca. That is safe only
-    if (1) the function makes exactly one dynamic stack allocation, (2) after it ESP changes only by pushes, pops and
-    constant adjustments, (3) no local is reached through ESP after it (locals go through EBP), (4) every `ret` is
-    preceded by an ESP restore from EBP, and (5) at each call to the bridge the machine stack below the block holds
-    only dead argument areas of earlier calls, at most 12 bytes of alignment padding, and the bridge's three argument
-    pushes. `thunk_va` is the bridge's address or a collection of them (cm_regcall and cm_regcall_st0).
+    cm_regcall runs the callee on the virtual stack, whose block the function takes with alloca, and takes its three
+    arguments in EAX, EDX and ECX, so nothing is pushed for it. The function is safe only if the block is the lowest
+    live object of its machine frame. The check walks the control-flow graph from the single dynamic allocation
+    (`sub esp, reg`) carrying, per path, the bytes ESP lies below the block, the bytes stored there (W) and the
+    bytes that were stored there before some bridge call (T). It reports:
+    - not exactly one dynamic allocation, or ESP written after it other than by constant `sub`/`add`, push, pop,
+      a call's own pop, or an epilogue restore;
+    - an ESP-relative access at or above the block, or through an index;
+    - a read, pop or plain call's first argument slot that touches a byte of T (a value stored below the block that
+      lived across a bridge call);
+    - different depths below the block where paths join, a pop or `add esp` above the block;
+    - an ESP restore (`leave`, `mov/lea esp` from EBP or from a register that captured the entry ESP) that is not in
+      the epilogue, meaning pops and plain moves then `ret` in a straight line;
+    - a `ret` or tail jump reached without that restore, and jumps the walk cannot follow.
+    A store into padding or into a finished call's area that is never read or popped afterwards is dead and allowed.
+    `thunk_va` is the bridge's address or a collection of them. `callee_pops` maps a plain callee's address to the
+    bytes it pops itself (stdcall `ret N`), so ESP stays exact after such a call.
 
-    Limits: asserted on the compiler output of one function, so it holds per toolchain identity; ESP is simulated in
-    instruction order, so a build whose stack depth differs between branches is judged on its straight-line order;
-    a call to anything but the bridge is assumed to leave only dead argument bytes.
+    Limits: asserted on the compiler output of one function, so it holds per toolchain identity; indirect jumps
+    (jump tables) are reported, not followed; a plain call reads only the first slot of its arguments.
 
     This function only reports. `check_bridged_build` runs it on built sources, and it is enforced only where that
     function is called: the tests, the oracle suite's build step and the scratch gate script. The acceptance tooling
@@ -1549,113 +1577,227 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     insns = list(md.disasm(code, va))
+    at = {i.address: k for k, i in enumerate(insns)}
+    thunks = {thunk_va} if isinstance(thunk_va, int) else set(thunk_va)
+    callee_pops = callee_pops or {}
+    problems = {}
+
+    def problem(text):
+        problems.setdefault(text, None)
 
     def reg_at(ins, i):
         o = ins.operands
         return ins.reg_name(o[i].reg) if len(o) > i and o[i].type == X.X86_OP_REG else None
 
-    def writes_esp(ins):
-        m = ins.mnemonic
-        if m in ("push", "pop", "call", "ret", "leave", "pushfd", "popfd"):
-            return m in ("pop", "leave", "popfd")
-        return reg_at(ins, 0) == "esp" and m not in ("cmp", "test")
-
-    problems = []
-    allocas = [k for k, i in enumerate(insns) if i.mnemonic == "sub" and reg_at(i, 0) == "esp" and reg_at(i, 1)]
-    if len(allocas) != 1:
-        problems.append(f"{len(allocas)} dynamic stack allocation(s), expected exactly one")
-    thunks = {thunk_va} if isinstance(thunk_va, int) else set(thunk_va)
-    calls = [k for k, i in enumerate(insns) if i.mnemonic == "call" and i.operands[0].type == X.X86_OP_IMM
-             and i.operands[0].imm in thunks]
-    if not calls and require_call:
-        problems.append("no call to the bridge")
-    realigned = any(i.mnemonic == "and" and reg_at(i, 0) == "esp" for i in insns)
-
-    def restores_esp(p, popped):
-        """`leave`, or a mov/lea of ESP from EBP, or from the entry ESP a realigned frame pushed (`lea esp,[ecx-4]`,
-        `lea esp,[edi-8]` when the frame also saved a register)."""
-        if p is None:
-            return False
-        if p.mnemonic == "leave":
-            return True
-        if p.mnemonic not in ("mov", "lea") or reg_at(p, 0) != "esp":
-            return False
-        o = p.operands[1]
-        if o.type == X.X86_OP_REG:
-            return p.reg_name(o.reg) == "ebp"
-        if o.type != X.X86_OP_MEM or not o.mem.base:
-            return False
-        base = p.reg_name(o.mem.base)
-        return base == "ebp" or (base in popped and realigned and -16 <= o.mem.disp < 0)
-
-    def touches_esp(ins):
-        return writes_esp(ins) or ins.mnemonic in ("push", "call", "ret") or any(
-            o.type == X.X86_OP_REG and ins.reg_name(o.reg) == "esp" for o in ins.operands)
-
     def imm_of(ins):
         return ins.operands[1].imm if len(ins.operands) > 1 and ins.operands[1].type == X.X86_OP_IMM else None
 
-    if len(allocas) == 1:
-        cleanup_due = False       # a call's argument cleanup (`add esp, imm`) may follow it, possibly scheduled later
-        below = []                # (kind, bytes) below the block, lowest address last: pad, push or dead (a finished call's area)
-        for k in range(allocas[0] + 1, len(insns)):
-            i = insns[k]
-            m, n = i.mnemonic, imm_of(i)
-            if m == "push":
-                below.append(["push", 4])
-            elif m == "sub" and reg_at(i, 0) == "esp" and n is not None:
-                below.append(["pad", n])
-            elif (m == "add" and reg_at(i, 0) == "esp" and n is not None) or m == "pop":
-                take = n if m == "add" else 4
-                while take > 0 and below:
-                    if take >= below[-1][1]:
-                        take -= below.pop()[1]
-                    else:
-                        below[-1][1] -= take
-                        take = 0
-            elif m == "leave" or (m in ("mov", "lea") and reg_at(i, 0) == "esp"
-                                  and restores_esp(i, {"ecx", "edx", "esi", "edi", "ebx"})):
-                below = []
-            if m == "call" and i.operands[0].type == X.X86_OP_IMM and i.operands[0].imm in thunks:
-                shape = re.fullmatch(r"(dead )*(pad )*push push push ", "".join(e[0] + " " for e in below))
-                pads = sum(e[1] for e in below if e[0] == "pad")
-                if not shape or pads > 12:
-                    problems.append(f"live or extra data below the block at the bridge call {i.address:#x}: "
-                                    f"{[tuple(e) for e in below]} (expected only dead call areas, padding of at most 12 bytes "
-                                    f"and the three argument pushes)")
-                below = [["dead", sum(e[1] for e in below)]]
-            elif m == "call":
-                below = [["dead", sum(e[1] for e in below)]] if below else []
-            if i.mnemonic != "lea":
-                fresh = sum(e[1] for e in below if e[0] != "dead")
-                total = sum(e[1] for e in below)
-                for oi, o in enumerate(i.operands):
-                    if o.type == X.X86_OP_MEM and o.mem.base and i.reg_name(o.mem.base) == "esp":
-                        # an outgoing argument slot is not a local: a read must lie inside the area grown since the last
-                        # call, a pure store may also reuse a finished call's area (gcc delays the cleanup)
-                        store = oi == 0 and i.mnemonic in PURE_STORES
-                        if o.mem.index or not 0 <= o.mem.disp or o.mem.disp + o.size > (total if store else fresh):
-                            problems.append(f"ESP-relative access after the allocation at {i.address:#x}: {i.mnemonic} {i.op_str}")
-            if writes_esp(i):
-                imm = len(i.operands) > 1 and i.operands[1].type == X.X86_OP_IMM
-                ok = (i.mnemonic == "sub" and imm) or (i.mnemonic == "add" and imm and cleanup_due) or \
-                    i.mnemonic == "pop" or restores_esp(i, {"ecx", "edx", "esi", "edi", "ebx"})
-                if i.mnemonic == "add" and imm:
-                    cleanup_due = False
-                if not ok:
-                    problems.append(f"writes ESP after the allocation at {i.address:#x}: {i.mnemonic} {i.op_str}")
-            if i.mnemonic == "call":
-                cleanup_due = True
-    for k, i in enumerate(insns):
-        if i.mnemonic != "ret":
+    def target_of(ins):
+        return ins.operands[0].imm if ins.operands and ins.operands[0].type == X.X86_OP_IMM else None
+
+    def writes_esp(ins):
+        m = ins.mnemonic
+        if m in ("push", "call", "ret", "pushfd", "pushal"):
+            return False
+        if m in ("pop", "leave", "popfd", "popal"):
+            return m != "pop" or reg_at(ins, 0) == "esp"
+        return reg_at(ins, 0) == "esp" and m not in ("cmp", "test")
+
+    allocas = [k for k, i in enumerate(insns) if i.mnemonic == "sub" and reg_at(i, 0) == "esp" and reg_at(i, 1)]
+    if len(allocas) != 1:
+        problem(f"{len(allocas)} dynamic stack allocation(s), expected exactly one")
+    calls = [k for k, i in enumerate(insns) if i.mnemonic == "call" and target_of(i) in thunks]
+    if not calls and require_call:
+        problem("no call to the bridge")
+    if len(allocas) != 1:
+        return list(problems)
+    start = allocas[0]
+    entry_regs = {"ebp"}
+    for i in insns[:start]:
+        if i.mnemonic in ("lea", "mov") and reg_at(i, 0) and reg_at(i, 0) != "esp":
+            o = i.operands[1]
+            if (i.mnemonic == "lea" and o.type == X.X86_OP_MEM and o.mem.base and i.reg_name(o.mem.base) == "esp") or \
+                    (i.mnemonic == "mov" and o.type == X.X86_OP_REG and i.reg_name(o.reg) == "esp"):
+                entry_regs.add(reg_at(i, 0))
+
+    def restore_source_ok(ins):
+        if ins.mnemonic == "leave":
+            return True
+        o = ins.operands[1]
+        if o.type == X.X86_OP_REG:
+            return ins.reg_name(o.reg) in entry_regs and ins.mnemonic == "mov"
+        return o.type == X.X86_OP_MEM and ins.mnemonic == "lea" and not o.mem.index and o.mem.base and \
+            ins.reg_name(o.mem.base) in entry_regs
+
+    def is_restore(ins):
+        return ins.mnemonic == "leave" or (ins.mnemonic in ("mov", "lea") and reg_at(ins, 0) == "esp"
+                                           and restore_source_ok(ins))
+
+    def esp_mem(ins):
+        return [(n, o) for n, o in enumerate(ins.operands) if o.type == X.X86_OP_MEM and o.mem.base
+                and ins.reg_name(o.mem.base) == "esp"]
+
+    def epilogue_from(k):
+        """True when the instructions after the restore at `k` are pops, plain moves and further restores, then `ret`."""
+        for j in range(k + 1, min(k + 24, len(insns))):
+            i = insns[j]
+            if i.mnemonic == "ret":
+                return True
+            if is_restore(i):
+                continue
+            if i.mnemonic == "pop" and reg_at(i, 0) != "esp":
+                continue
+            if writes_esp(i) or i.mnemonic in ("push", "call", "jmp", "ud2") or i.mnemonic.startswith("j") or esp_mem(i) \
+                    or any(o.type == X.X86_OP_REG and i.reg_name(o.reg) == "esp" for o in i.operands):
+                return False
+        return False
+
+    def span(d, lo_disp, size):
+        lo = -d + lo_disp
+        return lo, lo + size
+
+    def prune(st, d):
+        return frozenset(b for b in st if b >= -d)
+
+    states = {}
+    work = []
+
+    def flow(k, state, frm):
+        if k is None or not 0 <= k < len(insns):
+            problem(f"control flow leaves the function after {frm:#x}")
+            return
+        old = states.get(k)
+        if old is None:
+            states[k] = state
+            work.append(k)
+            return
+        if old[0] != state[0]:
+            problem(f"depth below the block differs where paths join at {insns[k].address:#x}: {old[0]} vs {state[0]}")
+            return
+        merged = (old[0], old[1] | state[1], old[2] | state[2], min(old[3], state[3]))
+        if merged != old:
+            states[k] = merged
+            work.append(k)
+
+    flow(start + 1, (0, frozenset(), frozenset(), 0), insns[start].address)
+    steps = 0
+    while work:
+        steps += 1
+        if steps > 400000:
+            problem("layout walk did not converge")
+            break
+        k = work.pop()
+        i = insns[k]
+        d, W, T, base = states[k]
+        m, nxt = i.mnemonic, k + 1
+        here = f"at {i.address:#x}: {m} {i.op_str}"
+        if m != "lea":
+            for n, o in esp_mem(i):
+                if o.mem.index:
+                    problem(f"ESP-relative access through an index {here}")
+                    continue
+                lo, hi = span(d, o.mem.disp, o.size)
+                if hi > 0:
+                    problem(f"ESP-relative access at or above the block {here}")
+                    continue
+                bytes_ = frozenset(range(lo, hi))
+                acc = o.access or 3
+                if acc & 1 and bytes_ & T:
+                    problem(f"a value stored below the block is read {here}, after it lived across a bridge call")
+                if acc & 2:
+                    W, T = W | bytes_, T - bytes_
+        if m == "ret":
+            problem(f"epilogue {here} does not restore ESP from EBP")
             continue
-        j = k - 1
-        while j >= 0 and (insns[j].mnemonic == "pop" or not touches_esp(insns[j])) and k - j <= 16:
-            j -= 1
-        popped = {reg_at(x, 0) for x in insns[max(0, j - 8):k] if x.mnemonic == "pop"}
-        if not restores_esp(insns[j] if j >= 0 else None, popped):
-            problems.append(f"epilogue at {i.address:#x} does not restore ESP from EBP")
-    return problems
+        if m in ("ud2", "hlt", "int3"):
+            continue
+        if is_restore(i) and writes_esp(i):
+            if not epilogue_from(k):
+                problem(f"ESP restore outside an epilogue {here}")
+            continue
+        if writes_esp(i):
+            n = imm_of(i)
+            if m == "sub" and n is not None:
+                d += n
+            elif m == "add" and n is not None:
+                d -= n
+                if d < 0:
+                    problem(f"ESP moved above the block {here}")
+                    continue
+                W, T = prune(W, d), prune(T, d)
+                base = d
+            else:
+                problem(f"writes ESP after the allocation {here}")
+                continue
+        elif m == "push":
+            if i.operands and i.operands[0].type == X.X86_OP_MEM and not esp_mem(i):
+                pass
+            bytes_ = frozenset(range(-d - 4, -d))
+            W, T = W | bytes_, T - bytes_
+            d += 4
+        elif m == "pop":
+            if frozenset(range(-d, -d + 4)) & T:
+                problem(f"a value stored below the block is popped {here}, after it lived across a bridge call")
+            d -= 4
+            if d < 0:
+                problem(f"ESP moved above the block {here}")
+                continue
+            W, T = prune(W, d), prune(T, d)
+            base = min(base, d)
+        elif m == "call":
+            target = target_of(i)
+            if target in thunks:
+                T = T | frozenset(b for b in W if -d <= b < 0)
+            else:
+                if frozenset(range(-d, -d + 4)) & T:
+                    problem(f"a value stored below the block is passed to a call {here}, after it lived across a "
+                            f"bridge call")
+                popped = callee_pops.get(target, 0)
+                if target is None:
+                    # an indirect callee's convention is unknown: take the bytes it pops from the cleanup that follows
+                    # (the compiler frees what the callee left), or all argument bytes when there is none
+                    pushed, cleanup = d - base, None
+                    for j in range(k + 1, min(k + 7, len(insns))):
+                        n2 = insns[j]
+                        if n2.mnemonic == "add" and reg_at(n2, 0) == "esp" and imm_of(n2) is not None:
+                            cleanup = (cleanup or 0) + imm_of(n2)
+                            break
+                        if n2.mnemonic == "pop" and reg_at(n2, 0) != "esp":          # gcc frees 4 or 8 bytes with pops
+                            cleanup = (cleanup or 0) + 4
+                            continue
+                        if n2.mnemonic in ("call", "push", "ret") or n2.mnemonic.startswith("j") or writes_esp(n2):
+                            break
+                    popped = pushed if cleanup is None else pushed - cleanup
+                    popped = popped if 0 <= popped <= pushed else 0
+                if popped:
+                    d -= popped
+                    if d < 0:
+                        problem(f"ESP moved above the block {here}")
+                        continue
+                    W, T = prune(W, d), prune(T, d)
+                base = d
+        elif m in ("pushfd", "popfd", "pushal", "popal"):
+            problem(f"writes ESP after the allocation {here}")
+            continue
+        state = (d, W, T, base)
+        if m == "jmp":
+            t = target_of(i)
+            if t is None:
+                problem(f"indirect jump the layout walk cannot follow {here}")
+            elif t in at:
+                flow(at[t], state, i.address)
+            else:
+                problem(f"jump out of the function without an ESP restore {here}")
+        elif m.startswith("j") or m in ("loop", "loope", "loopne", "jecxz", "jcxz"):
+            t = target_of(i)
+            if t is None or t not in at:
+                problem(f"conditional jump the layout walk cannot follow {here}")
+            else:
+                flow(at[t], state, i.address)
+            flow(nxt, state, i.address)
+        else:
+            flow(nxt, state, i.address)
+    return list(problems)
 
 
 def check_bridged_build(source, entry_symbol, workdir, opts=("-O0", "-O2")):
@@ -1669,16 +1811,56 @@ def check_bridged_build(source, entry_symbol, workdir, opts=("-O0", "-O2")):
     if "cm_regcall" not in source.read_text(encoding="utf-8"):
         return {}
     found = {}
-    for opt in opts:
-        built = build.build(source, entry_symbol, Path(workdir), opt)
-        entry = built.entry
-        after = sorted(a for a in built.symbols.values() if a > entry)
-        code = built.image.read_upto(entry, (after[0] if after else entry + 8000) - entry)
-        thunks = {a for n, a in built.symbols.items() if n.lstrip("_") in ("cm_regcall", "cm_regcall_st0")}
-        problems = bridged_layout_problems(code, entry, thunks, require_call=False) if thunks else ["bridge symbol missing from the build"]
-        if problems:
-            found[opt] = problems
+    with staged_build_env():
+        for opt in opts:
+            problems = built_layout_problems(
+                build.build(source, entry_symbol, Path(workdir), opt), require_call=False,
+                source_text=source.read_text(encoding="utf-8"))
+            if problems:
+                found[opt] = problems
     return found
+
+
+def declared_callee_pops(source_text):
+    """{callee address: bytes it pops itself} from the `extern ... CM_<conv> cm_fn_<va>(params);` declarations of a
+    generated source: stdcall pops every argument, thiscall all but the first, fastcall all but the first two,
+    cdecl none. The layout check needs it to keep ESP exact after a plain call."""
+    pops = {}
+    for m in re.finditer(r"^(?:extern\s+)?[\w\s]+?\bCM_(STDCALL|THISCALL|FASTCALL|CDECL)\s+(__attribute__\(\(regparm\(3\)\)\)\s+)?"
+                         r"cm_fn_([0-9a-f]{8})\(([^)]*)\)\s*[;{]", source_text, re.MULTILINE):
+        params = [p.strip() for p in m[4].split(",") if p.strip() and p.strip() != "void"]
+        sizes = [8 if ("long long" in p or "double" in p) else 4 for p in params]
+        total = sum(sizes)
+        in_regs = sum(sizes[:3]) if m[2] else 0          # regparm(3) passes the first three in EAX, EDX, ECX
+        pops[int(m[3], 16)] = {"STDCALL": total - in_regs, "THISCALL": max(total - sizes[0], 0) if sizes else 0,
+                               "FASTCALL": max(total - sum(sizes[:2]), 0), "CDECL": 0}[m[1]]
+    return pops
+
+
+def pops_by_address(symbols, source_text):
+    """{address in the build: bytes the callee pops}: a stdcall symbol's `@N` decoration, and the declared convention
+    of every `cm_fn_<va>` the source mentions, placed at the address the build gave that symbol (so the function's
+    own entry, which a self call reaches, is covered by its definition)."""
+    pops = {a: int(m[1]) for n, a in symbols.items() if (m := re.fullmatch(r"_?cm_fn_[0-9a-f]{8}@(\d+)", n))}
+    declared = declared_callee_pops(source_text)
+    for n, a in symbols.items():
+        m = re.fullmatch(r"[_@]?cm_fn_([0-9a-f]{8})(?:@\d+)?", n)
+        if m and int(m[1], 16) in declared:
+            pops[a] = declared[int(m[1], 16)]
+    return pops
+
+
+def built_layout_problems(built, require_call=True, source_text=None):
+    """bridged_layout_problems for the entry function of a `build.Built`: its code runs to the next symbol, the
+    bridge is every `cm_regcall` symbol, and a plain stdcall callee's `@N` decoration gives the bytes it pops."""
+    entry = built.entry
+    text = built.image.text
+    code = text.raw[entry - text.va:]       # to the end of .text: the compiler places cold paths (traps) after later code
+    thunks = {a for n, a in built.symbols.items() if n.lstrip("_") in ("cm_regcall", "cm_regcall_st0")}
+    if not thunks:
+        return ["bridge symbol missing from the build"]
+    pops = pops_by_address(built.symbols, source_text or "")
+    return bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops)
 
 
 # ---------------------------------------------------------------- main generator
