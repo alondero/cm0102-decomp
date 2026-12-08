@@ -1908,11 +1908,11 @@ class SelfCall(Exception):
         self.conv = conv
 
 
-def generate(va, ret_override=None, oracle=None):
+def generate(va, ret_override=None, oracle=None, trace=None):
     guess = None
     for _ in range(3):
         try:
-            return _generate(va, ret_override, guess, oracle)
+            return _generate(va, ret_override, guess, oracle, trace)
         except SelfCall as e:
             if e.conv == guess:
                 break
@@ -1920,7 +1920,7 @@ def generate(va, ret_override=None, oracle=None):
     refuse("self recursion: entry convention not stable")
 
 
-def _generate(va, ret_override, selfconv, oracle=None):
+def _generate(va, ret_override, selfconv, oracle=None, trace=None):
     l = facts().discover(va)
     if l.problems:
         refuse("lift problem: " + l.problems[0])
@@ -2330,8 +2330,13 @@ def _generate(va, ret_override, selfconv, oracle=None):
                    "long doubles that the bridge cannot load into the register stack")
 
     fpu = (fpu_before, fpu_ret, maxfp, xcache)
+    if trace is not None:
+        # Read-only view for cmre.translit_lockstep: the production analysis results this emission used.
+        trace.clear()
+        trace.update(order=order, insns=insns, recs=recs, callee_at=callee_at, flags_in=live_in_f,
+                     flags_out=live_out_f, fpu_before=fpu_before, stmts={})
     return emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged))
+                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged), trace)
 
 
 def stack_depths(va, order, insns, recs, callee_at, nstack_at, ret_depths=None):
@@ -2628,7 +2633,7 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
 
 
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset()):
+         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None):
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
     for a in order:
@@ -3061,6 +3066,10 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         else:
             refuse(f"unsupported instruction '{m} {ins.op_str}'")
         body.extend(st)
+        if trace is not None:
+            trace["stmts"][a] = list(st)
+    if trace is not None:
+        trace.update(helpers=set(helpers), maxfp=maxfp, targets=set(targets))
 
     # entry
     hdr = []
