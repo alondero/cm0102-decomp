@@ -159,16 +159,32 @@ class FakeFacts:
 def gen(code, **kw):
     facts = FakeFacts(code, **kw)
     with translit.use_facts(facts):
-        return translit.generate(facts.base, kw.get("ret"))
+        text = translit.generate(facts.base, kw.get("ret"))
+        if "cm_regcall" not in text:      # ADR 0030: a function that needs no bridge is generated exactly as before
+            with translit.bridge_disabled():
+                assert translit.generate(facts.base, kw.get("ret")) == text
+    return text
 
 
-def refusal(code, bridge=False, **kw):
-    """The refusal the plain-call analysis gives; `bridge=True` keeps the ADR 0030 bridge on, so only the refusals
-    it leaves in place are seen."""
+def refusal(code, bridge=True, **kw):
+    """The refusal the generator gives. `bridge=False` is for tests of the plain-call analysis itself: the shape
+    refuses without the bridge and a test says so by name; the default is the production setting."""
     guard = contextlib.nullcontext() if bridge else translit.bridge_disabled()
     with guard, pytest.raises(translit.Refuse) as e:
         gen(code, **kw)
     return str(e.value)
+
+
+def plain_refusal(code, now, **kw):
+    """The refusal of the plain-call analysis (bridge off), and what the production generator does with the same
+    shape: `now="bridged"` (a call through cm_regcall) or `now="refused"`. A shape that changes side fails."""
+    why = refusal(code, bridge=False, **kw)
+    if now == "bridged":
+        assert "cm_regcall" in gen(code, **kw), "the shape no longer bridges"
+    else:
+        assert now == "refused"
+        refusal(code, bridge=True, **kw)
+    return why
 
 
 def gcc_syntax_ok(text, tmp_path):
@@ -300,7 +316,7 @@ def test_ecx_survives_a_call_to_a_callee_that_never_writes_it(tmp_path):
 
 
 def test_ecx_read_after_a_call_that_clobbers_it_is_refused():
-    assert "ecx live after call" in refusal(CALLER, funcs={CALLEE: bytes.fromhex("33c9c3")})
+    assert "ecx live after call" in plain_refusal(CALLER, now="bridged", funcs={CALLEE: bytes.fromhex("33c9c3")})
 
 
 def test_self_recursive_cdecl_function_calls_its_own_entry(tmp_path):
@@ -553,7 +569,7 @@ def callee_call_site():
 
 
 def test_callee_that_changes_ebx_without_restoring_it_is_refused():
-    assert "changes ebx without restoring" in refusal(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
+    assert "changes ebx without restoring" in plain_refusal(callee_call_site(), now="bridged", funcs={CALLEE: bytes.fromhex("bb01000000c3")})
 
 
 def test_callee_that_saves_and_restores_is_accepted_and_one_that_cannot_be_shown_is_marked():
@@ -571,7 +587,7 @@ def test_callee_that_returns_in_esi_is_refused_through_a_nested_call():
     mid = 0x00403000
     outer = bytes.fromhex("e8") + struct.pack("<i", mid - (BASE + 5)) + bytes.fromhex("c3")
     middle = bytes.fromhex("e8") + struct.pack("<i", CALLEE - (mid + 5)) + bytes.fromhex("c3")
-    assert "changes esi" in refusal(outer, funcs={mid: middle, CALLEE: bytes.fromhex("be07000000c3")})
+    assert "changes esi" in plain_refusal(outer, now="bridged", funcs={mid: middle, CALLEE: bytes.fromhex("be07000000c3")})
 
 
 def widened_word_callee(mask_insn):
@@ -596,7 +612,7 @@ def test_callee_that_masks_away_the_unwritten_half_of_a_saved_register_takes_no_
         "56" "668b350020b000" "8bce" "3bca" "7401" "90" "81e1ffff0000" "8bc1" "5e" "c3")),
 ])
 def test_callee_whose_unwritten_register_half_can_be_observed_still_reads_that_register(name, body):
-    assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs={CALLEE: body}), name
+    assert "reads nonstandard register input esi" in plain_refusal(callee_call_site(), now="refused", funcs={CALLEE: body}), name
 
 
 INNER = 0x00403000
@@ -626,7 +642,7 @@ def _rel(at, target):
      {CALLEE: bytes.fromhex("56" + _WORD + "8bce" "8bd1" "81e1ffff0000" "5e" "c3")}),
 ])
 def test_copied_register_half_that_escapes_the_analysed_body_still_reads_that_register(name, funcs):
-    assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs=funcs), name
+    assert "reads nonstandard register input esi" in plain_refusal(callee_call_site(), now="refused", funcs=funcs), name
 
 
 @pytest.mark.parametrize("name, body", [
@@ -638,7 +654,7 @@ def test_copied_register_half_that_escapes_the_analysed_body_still_reads_that_re
     ("loop whose fall-through was never decoded", "56" + _WORD + "8bce" "75fc"),
 ])
 def test_copied_register_half_that_leaves_through_an_unclassified_exit_still_reads_that_register(name, body):
-    why = refusal(callee_call_site(), funcs={CALLEE: bytes.fromhex(body)}, exits_plain=True)
+    why = plain_refusal(callee_call_site(), now="refused", funcs={CALLEE: bytes.fromhex(body)}, exits_plain=True)
     assert "reads nonstandard register input esi" in why, name
 
 
@@ -654,14 +670,14 @@ _MASKED = "56" + _WORD + "8bce" "81e1ffff0000"
       INNER: bytes.fromhex("8bc6" "c3")}),
 ])
 def test_register_whose_entry_half_escapes_beside_a_masked_copy_still_reads_that_register(name, funcs):
-    assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs=funcs), name
+    assert "reads nonstandard register input esi" in plain_refusal(callee_call_site(), now="refused", funcs=funcs), name
 
 
 def test_copied_register_half_stored_by_a_jump_table_case_still_reads_that_register():
     table = 0x00B03000
     body = bytes.fromhex("56" "57" + _WORD + "8bfe" "ff2485" + struct.pack("<I", table).hex() +
                          "893d0420b000" "5f" "5e" "c3")
-    why = refusal(callee_call_site(), funcs={CALLEE: body}, tables={table: [CALLEE + 18]})
+    why = plain_refusal(callee_call_site(), now="refused", funcs={CALLEE: body}, tables={table: [CALLEE + 18]})
     assert "reads nonstandard register input esi" in why
 
 
@@ -713,7 +729,7 @@ def test_constant_register_dereference_compiles_with_the_gate_flags_at_o2(tmp_pa
 def test_callee_that_overwrites_its_saved_register_slot_is_a_violation():
     # push ebx ; mov dword ptr [esp], 5 ; pop ebx ; ret : the pop restores the constant, not the caller's EBX
     body = bytes.fromhex("53" "c7042405000000" "5b" "c3")
-    assert "changes ebx without restoring" in refusal(callee_call_site(), funcs={CALLEE: body})
+    assert "changes ebx without restoring" in plain_refusal(callee_call_site(), now="bridged", funcs={CALLEE: body})
 
 
 def test_callees_beyond_the_analysis_depth_are_not_taken_as_proved():
@@ -827,6 +843,7 @@ def run_machine(maps, entry, args, regs, stop_at=HALT_VA):
             pass
         uc.mem_write(va, blob)
     uc.mem_map(DATA_VA, 0x2000)
+    uc.mem_map(stop_at & ~0xFFF, 0x1000)
     uc.mem_map(STACK_LO, STACK_HI - STACK_LO)
     for n, v in regs.items():
         uc.reg_write(URN[n], v)
@@ -841,9 +858,10 @@ def run_machine(maps, entry, args, regs, stop_at=HALT_VA):
     return out
 
 
-def differential(tmp_path, opt, caller, funcs, args_list, ret="u32", protos=None):
+def differential(tmp_path, opt, caller, funcs, args_list, ret="u32", protos=None, noreturn=(),
+                 compare=("eax", "esp") + SAVED):
     """The original caller and callee bytes against the generated C, in Unicorn, on each argument list."""
-    facts = FakeFacts(caller, funcs=funcs, protos=protos or {})
+    facts = FakeFacts(caller, funcs=funcs, protos=protos or {}, noreturn=noreturn)
     with translit.use_facts(facts):
         text = translit.generate(BASE, ret)
     src = tmp_path / "cm_fn_00401000.c"
@@ -856,7 +874,7 @@ def differential(tmp_path, opt, caller, funcs, args_list, ret="u32", protos=None
         original = run_machine([(BASE, caller, len(caller))] + code, BASE, args, seeded)
         gen_maps = [(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code
         generated = run_machine(gen_maps, built.entry, args, seeded)
-        for key in ("eax", "esp") + SAVED:
+        for key in compare:
             assert generated[key] == original[key], (opt, args, key, hex(generated[key]), hex(original[key]), text)
         assert generated["data"] == original["data"], (opt, args, "memory")
     return text
@@ -914,7 +932,8 @@ def test_bridged_call_carries_every_register_and_the_measured_stack_effect(tmp_p
     text = differential(tmp_path, opt, caller, {CALLEE: callee}, ARGS_A)
     assert "cmre_regcall.h" in text and "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
     assert "if (rg.pop != 8u) __builtin_trap();" in text
-    assert "__asm__" not in text and "extern u8 cm_fn_00402000[];" in text
+    assert "__asm__" not in text and "extern u32 CM_STDCALL cm_fn_00402000(u32, u32);" in text
+    assert "volatile u8 *frame;" in text and "__builtin_alloca" in text
     ok = gcc_syntax_ok(text, tmp_path)
     assert ok is None or ok[0], ok
 
@@ -1031,7 +1050,8 @@ def test_a_cdecl_callee_with_no_cleanup_reached_is_bridged_where_its_count_is_un
     assert "if (rg.pop != 0u) __builtin_trap();" in text
 
 
-def test_a_cleanup_that_belongs_to_a_later_call_does_not_make_the_count_implausible():
+def test_a_cleanup_that_belongs_to_a_later_call_stays_a_refusal_not_a_bridge():
+    # a negative argument count is the symptom of a cleanup-group miscount: it is refused, never bridged
     # call F0 (no arguments, count not visible) ; push esi ; push eax ; call G ; pop ecx ; pop esi ; ret
     f0, g = 0x00402000, 0x00403000
     a = Asm()
@@ -1041,9 +1061,7 @@ def test_a_cleanup_that_belongs_to_a_later_call_does_not_make_the_count_implausi
     funcs = {f0: bytes.fromhex("e8") + struct.pack("<i", 0x00404000 - (f0 + 5)) + b"\xc3", 0x00404000:
              bytes.fromhex("ff10" "c3"), g: bytes.fromhex("8b442404" "c3")}
     assert "implausible argument count" in refusal_of_prior_rules(a.build(), funcs)
-    text = gen(a.build(), funcs=funcs)
-    assert "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
-    assert "cm_regcall" in text and "cm_fn_00403000(M32(esp + 0u))" in text   # the later call stays a plain call
+    assert "implausible argument count" in refusal(a.build(), funcs=funcs)
 
 
 def test_self_recursive_function_that_reads_eax_at_entry_is_refused_not_emitted_with_a_short_call():
@@ -1104,16 +1122,197 @@ def test_every_callee_in_a_function_that_is_bridged_once_is_bridged_everywhere_i
     a.raw("6a00" "e8").raw(struct.pack("<i", CALLEE - (a.here() + 4)).hex()).raw("83c404" "c3")
     text = gen(a.build(), funcs={CALLEE: callee})
     assert text.count("cm_regcall((u32)cm_fn_00402000") == 2
-    assert text.count("extern u8 cm_fn_00402000[];") == 1 and "CM_CDECL cm_fn_00402000(" not in text
+    assert text.count("extern u32 CM_CDECL cm_fn_00402000(...);") == 1 and "u32 CM_STDCALL cm_fn_00402000" not in text
 
 
-def test_a_bridged_function_reserves_the_window_above_its_entry_stack():
+def test_a_bridged_function_takes_its_virtual_stack_from_the_machine_stack_last():
     text = gen(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
-    import re
-    size = int(re.search(r"volatile u8 frame\[(\d+)\]", text).group(1))
-    top = int(re.search(r"esp = \(u32\)frame \+ (\d+)u;", text).group(1))
-    assert size - top >= 256 + 20           # a window read from the entry ESP stays inside the array
+    assert "volatile u8 *frame;" in text and text.count("__builtin_alloca") == 1
+    assert "volatile u8 frame[" not in text
     plain = gen(CALLER, funcs={CALLEE: bytes.fromhex("8b442404c3")})
-    size = int(re.search(r"volatile u8 frame\[(\d+)\]", plain).group(1))
-    top = int(re.search(r"esp = \(u32\)frame \+ (\d+)u;", plain).group(1))
-    assert size - top < 256 + 20            # an unbridged function keeps its frame as before
+    assert "volatile u8 frame[" in plain and "__builtin_alloca" not in plain   # unbridged output is unchanged
+
+
+# ---------------------------------------------------------------- differential tests for every shape that bridges
+def _push_run(n, base=0x1000):
+    return "\n".join("push %d" % (base + i) for i in range(n - 1, -1, -1))
+
+
+UNKNOWN_COUNT_CALLER_66 = "push ebp\nmov ebp, esp\npush ebx\nmov ebx, 3\n" + _push_run(66) + \
+    "\nCALL\nmov ebx, dword ptr [ebp-4]\nmov esp, ebp\npop ebp\nret\n"
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("index", [10, 63, 64, 65])
+def test_a_callee_reading_deep_arguments_of_a_call_with_no_cleanup_sees_the_original_slot(tmp_path, opt, index):
+    # H1: with 66 argument dwords the callee reads dword `index` (probe A of the review); no copy window to fall off
+    callee = assemble_at("mov eax, dword ptr [esp+%d]\nadd eax, ebx\nret\n" % (4 + 4 * index), CALLEE, tmp_path)
+    caller = assemble_at(UNKNOWN_COUNT_CALLER_66.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [()])
+    assert "cm_regcall" in text
+    unknown = translit.unknown_lines(text)
+    assert len(unknown) == 1 and "argument count of the cdecl call at 0x" in unknown[0]
+
+
+def test_a_known_count_above_the_plausible_limit_is_refused_not_bridged(tmp_path):
+    callee = assemble_at("mov eax, dword ptr [esp+260]\nadd eax, ebx\nret\n", CALLEE, tmp_path)
+    caller_text = "push ebx\nmov ebx, 3\n" + _push_run(66) + "\nCALL\nadd esp, 264\npop ebx\nret\n"
+    caller = assemble_at(caller_text.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    assert "implausible argument count 66" in refusal(caller, funcs={CALLEE: callee})
+
+
+POINTER_CALLER = """
+    push ebx
+    mov ebx, 3
+    push 5
+    lea eax, [esp]
+    push eax
+    CALL
+    add esp, 8
+    pop ebx
+    ret
+"""
+POINTER_CALLEE = """
+    mov eax, dword ptr [esp+4]
+    mov dword ptr [eax], 7
+    mov ecx, dword ptr [esp+8]
+    add ecx, ebx
+    mov eax, ecx
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_store_through_a_pointer_to_the_argument_area_is_seen_by_the_next_slot_read(tmp_path, opt):
+    # M4 (probe B of the review): the original reads 10; a copy of the arguments gave 8
+    callee = assemble_at(POINTER_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(POINTER_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [()])
+    assert "cm_regcall" in text
+
+
+STALE_CALLER = """
+    push ebx
+    mov ebx, 5
+    CALL
+    mov ecx, dword ptr [esp-8]
+    mov eax, ecx
+    pop ebx
+    ret
+"""
+STALE_CALLEE = "push 0x1234\npop ecx\nmov eax, ebx\nret\n"
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_stale_stack_slot_the_callee_frame_wrote_is_read_back_as_the_original_does(tmp_path, opt):
+    callee = assemble_at(STALE_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(STALE_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [()])
+    assert "cm_regcall" in text
+
+
+CHANGE_CALLER = """
+    push ebx
+    mov ebx, 1
+    push dword ptr [esp+8]
+    CALL
+    add esp, 4
+    mov eax, ebx
+    pop ebx
+    ret
+"""
+CHANGE_CALLEE = "mov ebx, dword ptr [esp+4]\nadd ebx, 5\nret\n"
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_callee_that_changes_ebx_hands_the_changed_value_to_its_caller(tmp_path, opt):
+    callee = assemble_at(CHANGE_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(CHANGE_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0x10,), (0xFFFFFFFF,)])
+    assert "changes ebx without restoring it" in "".join(translit.unknown_lines(text))
+
+
+NORETURN_CALLER = """
+    mov ebx, dword ptr [esp+4]
+    CALL
+"""
+NORETURN_CALLEE = "mov eax, ebx\nadd eax, 1\npush 0xdead00\nret\n"
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_bridged_callee_that_never_returns_ends_the_run_with_its_registers(tmp_path, opt):
+    callee = assemble_at(NORETURN_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(NORETURN_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(7,), (0xFFFFFFFF,)], noreturn={CALLEE},
+                        compare=("eax",))
+    assert "cm_regcall" in text
+
+
+INDIRECT_CALLER = """
+    push dword ptr [esp+4]
+    mov eax, 0x402000
+    call eax
+    mov cl, al
+    push ecx
+    pop eax
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_an_indirect_call_to_a_callee_with_ret_n_and_an_ecx_residue_is_bridged(tmp_path, opt):
+    callee = assemble_at("mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n", CALLEE, tmp_path)
+    caller = assemble_at(INDIRECT_CALLER, BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0x12345678,), (0,)], compare=("eax",) + SAVED)
+    assert "cm_regcall" in text and "u32 tg =" in text
+
+
+X87_CALLER = """
+    mov ebx, 1
+    fld dword ptr [esp+4]
+    push ebx
+    CALL
+    pop ebx
+    fstp dword ptr [0xb02000]
+    ret
+"""
+
+
+def test_a_bridged_call_with_a_live_x87_value_is_refused(tmp_path):
+    callee = assemble_at("mov eax, ebx\nret\n", CALLEE, tmp_path)
+    caller = assemble_at(X87_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    assert "x87 value(s) live" in refusal(caller, funcs={CALLEE: callee})
+
+
+X87_CALLEE_CALLER = """
+    push ebx
+    mov ebx, 2
+    CALL
+    fstp dword ptr [0xb02000]
+    add eax, ebx
+    pop ebx
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_float_returning_callee_that_reads_ebx_is_bridged_and_st0_arrives(tmp_path, opt):
+    callee = assemble_at("mov dword ptr [0xb02004], ebx\nfild dword ptr [0xb02004]\nmov eax, 9\nret\n", CALLEE, tmp_path)
+    caller = assemble_at(X87_CALLEE_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [()])
+    assert "cm_regcall_st0(" in text
+
+
+def test_a_bridged_callee_is_declared_with_a_prototype_the_callee_abi_audit_parses():
+    from cmre import callee_abi
+    text = gen(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
+    found = callee_abi.declarations(text, BASE)
+    assert [d.callee for d in found] == [CALLEE]
+    assert callee_abi.unparsed(text, {d.callee for d in found}, BASE) == set()
+
+
+def test_hybrid_selection_leaves_out_a_source_that_uses_the_bridge():
+    from cmre import hybrid
+    text = gen(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
+    assert hybrid.vm_only_reason(text) == "register-exact call bridge"
+    assert hybrid.vm_only_reason(gen(CALLER, funcs={CALLEE: bytes.fromhex("8b442404c3")})) is None

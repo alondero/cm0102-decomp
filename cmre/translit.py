@@ -1797,15 +1797,17 @@ def _generate(va, ret_override, selfconv, oracle=None):
         if kc is None:
             if cu is None:
                 if take_bridge(a):
-                    cdecl_count[a] = None      # the bridge copies a window: no count is needed, and none is shown
+                    # the bridge runs the callee on the virtual stack and measures its pop: no count is needed,
+                    # and the source says that the listing showed none
+                    c = callee_at[a] = copy.copy(callee_at[a])
+                    c.unknown = (f"argument count of the cdecl call at {a:#010x} to {c.describe()} is not shown by "
+                                 "the listing (no cleanup reached); the bridge measures the pop")
+                    cdecl_count[a] = None
                     continue
                 refuse(f"cdecl {callee_at[a].describe()} argument count unknown at {a:#010x} (no cleanup reached)")
             base = depth_at[cu[0]] - 4 * cu[1]
             k = (depth_at[a] - base) // 4 - cons.get(cu[0], 0)
             if k < 0 or k > 40:
-                if take_bridge(a):
-                    cdecl_count[a] = None      # a cleanup that belongs to another call gives no count for this one
-                    continue
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
         else:
             k = kc
@@ -1936,6 +1938,10 @@ def _generate(va, ret_override, selfconv, oracle=None):
                 if recs[a].kind != "call":
                     refuse(f"callee {c.va:#010x} is entered by a tail jump and bridged at a call")
                 bridged.add(a)
+    for a in sorted(bridged):
+        if fpu_before[a] > 0:
+            refuse(f"bridged call at {a:#010x} with {fpu_before[a]} x87 value(s) live: the generator's values are C "
+                   "long doubles that the bridge cannot load into the register stack")
 
     fpu = (fpu_before, fpu_ret, maxfp, xcache)
     return emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
@@ -2246,7 +2252,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     body = []
     helpers = set()
     externs = {}
-    bridge_externs = set()
+    bridge_externs = {}
     ctr = [0]
 
     def uniq():
@@ -2308,7 +2314,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
             elif a in bridged:
                 st.extend(bridge_call(ins, c, fpu_before[a], live))
                 if c.kind == "direct":
-                    bridge_externs.add(c.va)
+                    bridge_externs[c.va] = (f"extern u32 CM_STDCALL cm_fn_{c.va:08x}({', '.join(['u32'] * c.nstack) or 'void'});"
+                                            if c.pops else f"extern u32 CM_CDECL cm_fn_{c.va:08x}(...);")
                 if c.noreturn:
                     st.append(retstmt())
             else:
@@ -2688,8 +2695,6 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     rtype = "long double" if fpu_ret else {"u32": "u32", "u64": "unsigned long long", "u16": "u16", "u8": "u8",
                                            "void": "void"}[ret_kind]
     size = (maxdepth + 4 * narg + 4 + 256 + 15) & ~15
-    window = REGCALL_WINDOW if bridged else 0     # cm_regcall reads this many bytes above the call's ESP
-    size += window
     if oracle:
         size += 160
     out = []
@@ -2724,7 +2729,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     out.append("#define M16(a) (*(vu16 *)(u32)(a))")
     out.append("#define M32(a) (*(vu32 *)(u32)(a))")
     for cva in sorted(bridge_externs):
-        out.append(f"extern u8 cm_fn_{cva:08x}[];")
+        out.append(bridge_externs[cva])
     for cva in sorted(externs):
         protos = sorted(externs[cva])
         if len(protos) > 1:
@@ -2735,7 +2740,12 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
             out.append(f"extern {rt} {attr_c} cm_fn_{cva:08x}({pt});")
     out.append(f"{rtype} {attr} cm_fn_{va:08x}({', '.join(params) or 'void'})")
     out.append("{")
-    out.append(f"  volatile u8 frame[{size}] __attribute__((aligned(16)));")
+    if bridged:
+        # cm_regcall runs the callee on this stack, so the block is taken from the machine stack last: it is the
+        # lowest live object of the frame and the callee's frames grow down through it (cmre_regcall.h)
+        out.append("  volatile u8 *frame;")
+    else:
+        out.append(f"  volatile u8 frame[{size}] __attribute__((aligned(16)));")
     out.append("  u32 eax __attribute__((unused)) = 0, ecx __attribute__((unused)) = 0, edx __attribute__((unused)) = 0, "
                "ebx __attribute__((unused)) = 0, esi __attribute__((unused)) = 0, edi __attribute__((unused)) = 0, "
                "ebp __attribute__((unused)) = 0, esp;")
@@ -2746,13 +2756,15 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     if maxfp or fpu_ret:
         out.append("  u32 fsw __attribute__((unused)) = 0;")
         out.append("  long double " + ", ".join(f"fp{i} __attribute__((unused)) = 0.0L" for i in range(max(maxfp, 1))) + ";")
+    if bridged:
+        out.append(f"  {{ volatile u32 fsz = {size + 16}u; frame = (volatile u8 *)(((u32)__builtin_alloca(fsz) + 15u) & ~15u); }}")
     out.append(f"  {{ u32 zi; for (zi = 0; zi < {size}u; zi++) frame[zi] = 0; }}")
     if oracle:
         out.append(f"  esp = (u32)frame + {size - 160}u;")
         out.append("  esp_entry = esp;")
         out.append(ORACLE_LOAD)
     else:
-        out.append(f"  esp = (u32)frame + {size - window - 16 - 4 * narg - 4}u;")
+        out.append(f"  esp = (u32)frame + {size - 16 - 4 * narg - 4}u;")
     if not oracle:
         out.append("  M32(esp) = (u32)__builtin_return_address(0);")
     for k in range(narg):

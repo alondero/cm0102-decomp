@@ -24,10 +24,11 @@ from unicorn import x86_const as R  # noqa: E402
 DRIVER = 0x00401000
 CALLEE = 0x00402000
 DATA = 0x00B02000
-REGS = DATA + 0x100          # struct cm_regs: eax ecx edx ebx esi edi ebp eflags pop
-VS = DATA + 0x1000           # the virtual stack
 SCRATCH = DATA + 0x2000      # callee-written evidence
-STACK_BASE, STACK_TOP = 0x01000000, 0x01010000
+STACK_BASE, STACK_TOP = 0x01000000, 0x01020000
+DRIVER_TOP = STACK_BASE + 0x6000   # the driver's own frame: below the virtual stack, as in a generated function
+VS = STACK_BASE + 0x8000           # the virtual stack: callee frames grow down from here through the driver's frame
+REGS = STACK_BASE + 0x10000        # struct cm_regs record: above the virtual stack, as in the C function's frame
 HALT = 0x00DEAD00
 NAMES = ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp", "eflags", "pop")
 UC = {n: getattr(R, f"UC_X86_REG_{n.upper()}") for n in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp", "esp")}
@@ -98,7 +99,6 @@ class Rig:
             uc.mem_map(va, 0x1000, UC_PROT_ALL)
             uc.mem_write(va, code)
         uc.mem_map(DATA, 0x1000)
-        uc.mem_map(DATA + 0x1000, (map_vs + 0xFFF) & ~0xFFF)
         uc.mem_map(SCRATCH, 0x1000)
         uc.mem_map(STACK_BASE, STACK_TOP - STACK_BASE)
         init = {"eax": 0x11111111, "ecx": 0x22222222, "edx": 0x33333333, "ebx": 0x44444444, "esi": 0x55555555,
@@ -113,12 +113,12 @@ class Rig:
         caller.update(caller_regs or {})
         for n, v in caller.items():
             uc.reg_write(UC[n], v)
-        top = STACK_TOP - 0x100
+        top = DRIVER_TOP
         uc.mem_write(top - 12, struct.pack("<III", HALT, REGS, VS))   # return address, r, vsp
         uc.reg_write(UC["esp"], top - 12)
         uc.emu_start(self.built.entry, HALT, count=count)
         res = {n: struct.unpack("<I", bytes(uc.mem_read(REGS + 4 * i, 4)))[0] for i, n in enumerate(NAMES)}
-        res["vs"] = [struct.unpack("<I", bytes(uc.mem_read(VS + 4 * i, 4)))[0] for i in range(64)]
+        res["vs"] = [struct.unpack("<I", bytes(uc.mem_read(VS + 4 * i, 4)))[0] for i in range(128)]
         res["scratch"] = [struct.unpack("<I", bytes(uc.mem_read(SCRATCH + 4 * i, 4)))[0] for i in range(16)]
         res["machine"] = {n: uc.reg_read(UC[n]) for n in UC}
         res["return"] = res["machine"]["eax"]
@@ -158,7 +158,7 @@ def test_every_register_arrives_at_the_callee_and_comes_back(tmp_path, opt):
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
-@pytest.mark.parametrize("pop, ret", [(0, "ret"), (4, "ret 4"), (12, "ret 12"), (256, "ret 256")])
+@pytest.mark.parametrize("pop, ret", [(0, "ret"), (4, "ret 4"), (12, "ret 12"), (256, "ret 256"), (1024, "ret 1024")])
 def test_the_callee_stack_pop_is_measured(tmp_path, opt, pop, ret):
     rig = Rig(make(tmp_path, opt), assemble(ret, tmp_path), vs_words=range(1, 65))
     res = rig.run()
@@ -176,7 +176,7 @@ def test_the_callee_sees_the_virtual_stack_one_return_address_down(tmp_path, opt
     words[63] = 0xAAAA00FF
     res = Rig(make(tmp_path, opt), callee, vs_words=words).run()
     assert (res["eax"], res["ecx"]) == (0xAAAA0001, 0xAAAA0002)
-    assert res["edx"] == 0xAAAA00FF       # the last window dword is [esp+4+252]
+    assert res["edx"] == 0xAAAA00FF       # dword 63 of the arguments
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
@@ -201,25 +201,6 @@ def test_a_store_through_a_pointer_into_the_virtual_stack_survives_the_copy_back
     ret""", tmp_path)
     res = Rig(make(tmp_path, opt), callee, vs_words=[VS + 8, 0xFFFFFFFF, 0x0BADF00D, 4]).run()
     assert res["vs"][:4] == [VS + 8, 0x9ABCDEF0, 0x12345678, 4]
-
-
-@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
-def test_the_thunk_never_reads_past_its_window(tmp_path, opt):
-    # exactly 256 mapped bytes at the end of the page: a read of vsp+256 would fault
-    callee = assemble("ret", tmp_path)
-    rig = Rig(make(tmp_path, opt), callee, map_vs=0x1000)
-    rig.uc.mem_unmap(VS, 0x1000)
-    rig.uc.mem_map(VS, 0x1000)
-    base = VS + 0x1000 - 256
-    rig.uc.mem_write(REGS + 0, struct.pack("<I", 0))
-    rig.uc.mem_write(STACK_TOP - 0x100 - 4, struct.pack("<I", base))
-    # run through the standard driver but with vsp pointing at the last 256 bytes of the mapping
-    uc = rig.uc
-    top = STACK_TOP - 0x100
-    uc.mem_write(top - 12, struct.pack("<III", HALT, REGS, base))
-    uc.reg_write(UC["esp"], top - 12)
-    uc.emu_start(rig.built.entry, HALT, count=100000)
-    assert struct.unpack("<I", bytes(uc.mem_read(REGS + 32, 4)))[0] == 0
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
@@ -340,55 +321,102 @@ def test_the_thunk_is_reentrant(tmp_path, opt):
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
-@pytest.mark.parametrize("ret", ["ret 260", "ret 512"])
-def test_a_pop_larger_than_the_window_executes_ud2(tmp_path, opt, ret):
-    rig = Rig(make(tmp_path, opt), assemble(ret, tmp_path), vs_words=range(64))
-    with pytest.raises(unicorn.UcError) as e:
-        rig.run()
-    assert e.value.errno == unicorn.UC_ERR_INSN_INVALID
+@pytest.mark.parametrize("index", [63, 64, 65, 100])
+def test_an_argument_at_any_depth_is_the_virtual_stack_dword_not_a_copy(tmp_path, opt, index):
+    # H1: the callee runs on the virtual stack itself, so there is no window to fall off
+    callee = assemble(f"mov eax, dword ptr [esp+{4 + 4 * index}]\nret", tmp_path)
+    res = Rig(make(tmp_path, opt), callee, vs_words=[0x1000 + i for i in range(128)]).run()
+    assert res["eax"] == 0x1000 + index
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
-def test_a_callee_that_returns_with_its_stack_lower_than_it_found_it_executes_ud2(tmp_path, opt):
+def test_a_callee_may_write_argument_dwords_far_past_any_copy(tmp_path, opt):
+    callee = assemble("mov dword ptr [esp+404], 0xfeedf00d\nmov eax, dword ptr [esp+404]\nret", tmp_path)
+    res = Rig(make(tmp_path, opt), callee, vs_words=[7] * 128).run()
+    assert res["eax"] == 0xFEEDF00D and res["vs"][100] == 0xFEEDF00D and res["vs"][99] == 7
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_reads_a_slot_after_storing_through_its_address_sees_the_store(tmp_path, opt):
+    # M4: the first argument is the address of the second; the store goes through the pointer, the read through esp
     callee = assemble("""
-    pop eax
-    sub esp, 8
-    push eax
+    mov eax, dword ptr [esp+4]
+    mov dword ptr [eax], 7
+    mov eax, dword ptr [esp+8]
+    add eax, ebx
+    ret""", tmp_path)
+    res = Rig(make(tmp_path, opt), callee, vs_words=[VS + 4, 5], regs={"ebx": 3}).run()
+    assert res["eax"] == 10 and res["vs"][1] == 7
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_the_callee_frame_lands_in_the_virtual_stack_below_its_return_address(tmp_path, opt):
+    # the dead frame the original callee leaves under ESP is where a later read of stale stack finds it
+    callee = assemble("push 0x1234\npush 0x5678\npop eax\npop eax\nret", tmp_path)
+    rig = Rig(make(tmp_path, opt), callee)
+    rig.run()
+    stale = struct.unpack("<II", bytes(rig.uc.mem_read(VS - 12, 8)))
+    assert stale == (0x5678, 0x1234)
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_deep_callee_stack_runs_through_the_driver_frame_and_the_driver_still_returns(tmp_path, opt):
+    callee = assemble("""
+    sub esp, 0x3000
+    mov dword ptr [esp], 0x11
+    mov dword ptr [esp+0x2ffc], 0x22
+    add esp, 0x3000
+    mov eax, 5
     ret""", tmp_path)
     rig = Rig(make(tmp_path, opt), callee)
+    res = rig.run()
+    assert res["eax"] == 5 and res["machine"]["ebx"] == 0xB0B0B0B0 and res["caller_esp_after"] == 4
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_returns_with_its_stack_lower_than_it_found_it_reports_a_negative_pop(tmp_path, opt):
+    callee = assemble("pop eax\nsub esp, 8\npush eax\nret", tmp_path)
+    res = Rig(make(tmp_path, opt), callee).run()
+    assert res["pop"] == 0xFFFFFFF8
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+@pytest.mark.parametrize("where", ["vsp below the entry stack pointer", "record below vsp"])
+def test_a_layout_the_thunk_does_not_expect_executes_ud2(tmp_path, opt, where):
+    rig = Rig(make(tmp_path, opt), assemble("ret", tmp_path))
+    uc = rig.uc
+    uc.mem_write(DRIVER_TOP - 12, struct.pack("<III", HALT, REGS, VS))
+    if where.startswith("vsp"):
+        uc.mem_write(DRIVER_TOP - 4, struct.pack("<I", STACK_BASE + 0x100))
+    else:
+        uc.mem_write(DRIVER_TOP - 8, struct.pack("<I", VS - 0x100))
+    uc.reg_write(UC["esp"], DRIVER_TOP - 12)
     with pytest.raises(unicorn.UcError) as e:
-        rig.run()
+        uc.emu_start(rig.built.entry, HALT, count=100000)
     assert e.value.errno == unicorn.UC_ERR_INSN_INVALID
 
 
 # The listing is the contract: the reviewed instruction sequence, identical at both optimisation levels. Jumps
-# name the index of their target; SP and AFTER are the two data words the thunk owns.
+# name the index of their target; CUR, TGT and SCR are the three words of the one linkonce data object.
 THUNK = """
-push ebp|push ebx|push esi|push edi|push dword ptr [SP]|mov ebp, esp|sub esp, 0x200
-mov esi, dword ptr [ebp + 0x20]|xor ecx, ecx
-mov eax, dword ptr [esi + ecx*4]|mov dword ptr [esp + ecx*4], eax|mov dword ptr [esp + ecx*4 + 0x100], eax
-inc ecx|cmp ecx, 0x40|jb ->9
-mov dword ptr [SP], esp|mov eax, dword ptr [ebp + 0x1c]
+mov eax, dword ptr [esp + 8]|mov ecx, dword ptr [esp + 0xc]
+mov dword ptr [eax + 0x30], ebx|mov dword ptr [eax + 0x34], esi|mov dword ptr [eax + 0x38], edi
+mov dword ptr [eax + 0x3c], ebp|mov dword ptr [eax + 0x24], ecx
+mov edx, dword ptr [esp]|mov dword ptr [eax + 0x28], edx|mov dword ptr [eax + 0x2c], esp
+mov edx, dword ptr [esp + 4]|mov dword ptr [TGT], edx
+mov edx, dword ptr [CUR]|mov dword ptr [eax + 0x40], edx|mov dword ptr [CUR], eax
+cmp ecx, esp|jbe ->53|cmp eax, ecx|jbe ->53|mov esp, ecx
 mov ecx, dword ptr [eax + 4]|mov edx, dword ptr [eax + 8]|mov ebx, dword ptr [eax + 0xc]
 mov esi, dword ptr [eax + 0x10]|mov edi, dword ptr [eax + 0x14]|mov ebp, dword ptr [eax + 0x18]
-mov eax, dword ptr [eax]|call dword ptr [esp + 0x218]
-mov dword ptr [AFTER], esp|mov esp, dword ptr [SP]
-pushfd|push ebp|push edi|push esi|push ebx|push edx|push ecx|push eax
-mov edx, dword ptr [esp + 0x23c]
-mov ecx, dword ptr [esp]|mov dword ptr [edx], ecx
-mov ecx, dword ptr [esp + 4]|mov dword ptr [edx + 4], ecx
-mov ecx, dword ptr [esp + 8]|mov dword ptr [edx + 8], ecx
-mov ecx, dword ptr [esp + 0xc]|mov dword ptr [edx + 0xc], ecx
-mov ecx, dword ptr [esp + 0x10]|mov dword ptr [edx + 0x10], ecx
-mov ecx, dword ptr [esp + 0x14]|mov dword ptr [edx + 0x14], ecx
-mov ecx, dword ptr [esp + 0x18]|mov dword ptr [edx + 0x18], ecx
-mov ecx, dword ptr [esp + 0x1c]|mov dword ptr [edx + 0x1c], ecx
-mov eax, dword ptr [AFTER]|sub eax, esp|sub eax, 0x20|cmp eax, 0x100|ja ->77
-mov dword ptr [edx + 0x20], eax|mov esi, dword ptr [esp + 0x240]|lea edi, [esp + 0x20]|xor ecx, ecx
-mov eax, dword ptr [edi + ecx*4]|cmp eax, dword ptr [edi + ecx*4 + 0x100]|je ->65
-mov dword ptr [esi + ecx*4], eax|inc ecx|cmp ecx, 0x40|jb ->61
-mov eax, dword ptr [esp + 0x220]|mov dword ptr [SP], eax|lea esp, [esp + 0x220]
-pop eax|pop edi|pop esi|pop ebx|pop ebp|ret|ud2
+mov eax, dword ptr [eax]|call dword ptr [TGT]
+mov dword ptr [SCR], eax|mov eax, dword ptr [CUR]
+mov dword ptr [eax + 0xc], ebx|mov dword ptr [eax + 4], ecx|mov dword ptr [eax + 8], edx
+mov dword ptr [eax + 0x10], esi|mov dword ptr [eax + 0x14], edi|mov dword ptr [eax + 0x18], ebp
+mov ecx, dword ptr [SCR]|mov dword ptr [eax], ecx
+mov ecx, esp|lea esp, [eax + 0x20]|pushfd|sub ecx, dword ptr [eax + 0x24]|mov dword ptr [eax + 0x20], ecx
+mov ebx, dword ptr [eax + 0x30]|mov esi, dword ptr [eax + 0x34]|mov edi, dword ptr [eax + 0x38]
+mov ebp, dword ptr [eax + 0x3c]|mov edx, dword ptr [eax + 0x40]|mov dword ptr [CUR], edx
+mov ecx, dword ptr [eax + 0x28]|mov esp, dword ptr [eax + 0x2c]|add esp, 4|jmp ecx|ud2
 """
 THUNK = [x for line in THUNK.strip().splitlines() for x in line.split("|")]
 
@@ -405,14 +433,34 @@ def test_the_emitted_thunk_is_the_reviewed_sequence(tmp_path, opt):
         if ins.mnemonic == "ud2":
             break
     index = {i.address: n for n, i in enumerate(insns)}
-    sp, after = built.symbols["_cm_regcall_sp"], built.symbols["_cm_regcall_after"]
+    cur = built.symbols["_cm_regcall_cur"]
+    names = {cur: "CUR", cur + 4: "TGT", cur + 8: "SCR"}
     got = []
     for i in insns:
-        op = i.op_str.replace(hex(sp), "SP").replace(hex(after), "AFTER")
-        if i.mnemonic.startswith("j"):
+        op = i.op_str
+        for address, name in names.items():
+            op = op.replace(hex(address), name)
+        if i.mnemonic.startswith("j") and i.mnemonic != "jmp" or i.op_str.startswith("0x") and i.mnemonic == "jbe":
             op = f"->{index[int(i.op_str, 16)]}"
         got.append(f"{i.mnemonic} {op}".strip())
     assert got == THUNK
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_the_thunk_data_is_one_twelve_byte_object_and_every_reference_stays_inside_it(tmp_path, opt):
+    built = make(tmp_path, opt)
+    cur = built.symbols["_cm_regcall_cur"]
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    start = built.symbols["_cm_regcall"]
+    refs = set()
+    for ins in md.disasm(built.image.read_upto(start, 700), start):
+        for op in ins.operands:
+            if op.type == capstone.x86.X86_OP_MEM and not op.mem.base and not op.mem.index:
+                refs.add(op.mem.disp & 0xFFFFFFFF)
+    assert refs == {cur, cur + 4, cur + 8}
+    data = [s for s in built.image.sections if s.va <= cur < s.va + s.virtual_size][0]
+    assert cur + 12 <= data.va + data.virtual_size
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
@@ -424,3 +472,20 @@ def test_a_caller_reaches_the_thunk_with_three_arguments_and_nothing_else(tmp_pa
     thunk = built.symbols["_cm_regcall"]
     sites = [i for i in md.disasm(img.raw, img.va) if i.mnemonic == "call" and i.op_str == hex(thunk)]
     assert len(sites) == 1
+
+
+def test_two_objects_that_include_the_header_link_to_one_thunk_and_one_state_object(tmp_path):
+    for name in ("a", "b"):
+        (tmp_path / f"{name}.c").write_text(
+            '#include "cmre.h"\n#include "cmre_regcall.h"\n'
+            f"u32 CM_CDECL {name}1(struct cm_regs *r) {{ cm_regcall(0x401000, r, 0); return r->pop; }}\n",
+            encoding="utf-8")
+        r = env.run_tool([env.tool("gcc"), "-m32", "-c", "-O2", "-ffreestanding", f"-I{env.ROOT / 'recovery/include'}",
+                          str(tmp_path / f"{name}.c"), "-o", str(tmp_path / f"{name}.o")])
+        assert r.returncode == 0, r.stderr
+    r = env.run_tool([env.tool("ld"), "-m", "i386pe", "-r", str(tmp_path / "a.o"), str(tmp_path / "b.o"), "-o",
+                      str(tmp_path / "ab.o")])
+    assert r.returncode == 0, r.stderr
+    symbols = env.run_tool([env.tool("nm"), str(tmp_path / "ab.o")]).stdout.splitlines()
+    defined = [line.split()[-1] for line in symbols if line.split()[1:2] in (["T"], ["D"])]
+    assert defined.count("_cm_regcall") == 1 and defined.count("_cm_regcall_cur") == 1
