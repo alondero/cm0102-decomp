@@ -249,6 +249,13 @@ def binding_gap(inputs: dict) -> list[str]:
     return [name for name in REQUIRED_INPUTS if name not in inputs]
 
 
+def layout_diff(before, after, limit: int = 8) -> dict:
+    """The (base, size, mapped) regions only in `before` ("gone") and only in `after` ("new"), for diagnosis."""
+    row = lambda r: [f"{r[0]:#010x}", r[1], r[2]]  # noqa: E731
+    b, a = set(before), set(after)
+    return {"gone": [row(r) for r in sorted(b - a)][:limit], "new": [row(r) for r in sorted(a - b)][:limit]}
+
+
 def mapped_verdict(*, a_wrote: bool, b_wrote: bool) -> str | None:
     """Writable mapped (file or shared) memory is outside the process: a store there is an external effect. If
     the original stored there the sample is not comparable; a candidate-only store is a difference. Mapped pages
@@ -1000,7 +1007,10 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     return self.finish(handle, "aborted", reason=p["tainted"])
                 if mapped_verdict(a_wrote=bool(self.changed_pages(p["mapsnap"])), b_wrote=False):
                     return self.finish(handle, "external", reason="stored to mapped (file or shared) memory")
-                if self.layout() != p["full0"]:  # including stack growth: B must start from identical pages
+                if (full := self.layout()) != p["full0"]:  # including stack growth: B must start from identical pages
+                    diag = self.results[f"fn_{p['fva']:08x}"].setdefault("layout_a", [])
+                    if len(diag) < 6:
+                        diag.append(layout_diff(p["full0"], full))
                     return self.finish(handle, "aborted", reason="memory layout changed in A")
                 if self.restore(p["snap"], p["memA"]):
                     # Some pages hold entry bytes, some A's: put A's post state back and stop sampling.
@@ -1042,20 +1052,24 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                                 snapshot_page=lambda page: self.page_of(p["snap"], page),
                                 live_low=live_stack_low(esp0=p["esp0"], esps=(p["ctxA"].Esp, p["ctxB"].Esp),
                                                         pages=(p["memA"], p["memB"]), stack=p["stack"]))
-                if mapped_verdict(a_wrote=False, b_wrote=bool(self.changed_pages(p["mapsnap"]))):
-                    diffs.append({"mapped": "candidate stored to mapped (file or shared) memory"})
-                    self.disable("a candidate stored to mapped memory, which cannot be rolled back")
+                mapped_b = self.changed_pages(p["mapsnap"])
+                if mapped_verdict(a_wrote=False, b_wrote=bool(mapped_b)):
+                    diffs.append({"mapped": "candidate stored to mapped (file or shared) memory",
+                                  "pages": [f"{a:#010x}" + ("" if d is not None else " unreadable")
+                                            for a, d in sorted(mapped_b.items())][:8]})
+                    self.disable(f"a candidate stored to mapped memory, which cannot be rolled back (fn_{fva:08x})")
             elif how == "fault":
                 diffs = [fault]
             if p["stage"] == "B":  # the candidate ran: the game continues from the original's post state
-                layout_changed = self.layout(p["stack"]) != p["layout0"]
+                layout_b = self.layout(p["stack"])
+                layout_changed = layout_b != p["layout0"]
                 if layout_changed and how == "compare":
-                    diffs.append({"layout": "memory layout changed in B"})
+                    diffs.append({"layout": "memory layout changed in B", **layout_diff(p["layout0"], layout_b)})
                 if self.restore(p["snap"], set(p["memA"]) | set(p.get("memB") or {}), post=p["memA"]):
                     self.corrupt("restore of the original's post state failed")
                     how, reason, diffs = "aborted", "restore of the original's post state failed", []
                 elif layout_changed:  # new regions cannot be rolled back safely: stop before they matter
-                    self.disable("a candidate changed the memory layout in phase B")
+                    self.disable(f"a candidate changed the memory layout in phase B (fn_{fva:08x})")
                 self.zero_new_stack_pages(p)
                 self.set_ctx(handle, p["ctxA"])
             elif "ctxA" in p:  # ended at the return trap in A: the thread stands one byte past the restored byte

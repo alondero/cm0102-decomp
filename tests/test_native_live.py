@@ -510,3 +510,12 @@ def test_receipts_carry_the_disarm_point_or_none(tmp_path):
     receipt, _, _ = receipt_for(tmp_path, candidate=result(disarmed_at_call=7), control=base)
     row = {r["fn"]: r for r in receipt["functions"]}
     assert row["fn_00000010"]["disarmed_at_call"] == 7 and row["fn_00000020"]["disarmed_at_call"] is None
+
+
+def test_layout_diff_names_the_regions_that_appeared_and_disappeared():
+    before = ((0x1000, 0x4000, False), (0x9000, 0x1000, True))
+    after = ((0x1000, 0x1000, False), (0x2000, 0x3000, False), (0x9000, 0x1000, True))
+    d = native_ab.layout_diff(before, after)
+    assert d == {"gone": [["0x00001000", 0x4000, False]],
+                 "new": [["0x00001000", 0x1000, False], ["0x00002000", 0x3000, False]]}
+    assert native_ab.layout_diff(before, before) == {"gone": [], "new": []}
