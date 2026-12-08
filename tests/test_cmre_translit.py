@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import shutil
 import sys
 import struct
@@ -1316,3 +1317,163 @@ def test_hybrid_selection_leaves_out_a_source_that_uses_the_bridge():
     text = gen(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
     assert hybrid.vm_only_reason(text) == "register-exact call bridge"
     assert hybrid.vm_only_reason(gen(CALLER, funcs={CALLEE: bytes.fromhex("8b442404c3")})) is None
+
+
+# ---------------------------------------------------------------- N1: golden text from main (48ee8f1)
+def golden_fixtures():
+    a, targets = table_function()
+    tail = 0x00402000
+    return {
+        "straight": (bytes.fromhex("8b442404" "83c001" "c3"), {}),
+        "jump table": (a.build(), {"tables": {IAT + 0x100: targets}}),
+        "indirect call with cleanup": (bytes.fromhex("6a05" "8b4c2408" "ff5108" "83c404" "c3"), {}),
+        "indirect thiscall": (bytes.fromhex("8b4c2404" "6a05" "ff5108" "c2" "0400"), {}),
+        "import call": (bytes.fromhex("ff742404" "ff1500719600" "c2" "0400"), {"imports": {IAT: "KERNEL32.dll!GetStdHandle"}}),
+        "tail jump": (b"\xe9" + struct.pack("<i", tail - (BASE + 5)),
+                      {"funcs": {tail: b"\xc2\x04\x00"}, "protos": {tail: "u32 CM_STDCALL cm_fn_00402000(u32 a)"}}),
+        "plain callee": (CALLER, {"funcs": {CALLEE: bytes.fromhex("8b442404c3")}}),
+        "ecx residue constant": (CALLER, {"funcs": {CALLEE: bytes.fromhex("6a0159c3")}}),
+        "ecx residue argument": (CALLER, {"funcs": {CALLEE: bytes.fromhex("ff74240459c3")}}),
+        "regparm callee": (bytes.fromhex("8b442404" "6a01" "e8") + struct.pack("<i", CALLEE - (BASE + 11)) +
+                           bytes.fromhex("83c404" "c3"), {"funcs": {CALLEE: bytes.fromhex("03442404c3")}}),
+        "saved registers restored": (callee_call_site(), {"funcs": {CALLEE: bytes.fromhex("53" "bb01000000" "5b" "c3")}}),
+        "x87 load and store": (bytes.fromhex("d9442404" "d95c2408" "c3"), {}),
+    }
+
+
+GOLDEN_SHA256 = {
+    "ecx residue argument": "126aff6e6e8c3bcde99068b2677a611551fc8e07f701958e9fc326649d2f607d",
+    "ecx residue constant": "382a31d77b0282e1989f0baef39129578dacf0b2d500a1437e8b3ba0372bb80e",
+    "import call": "8a6e08ad49e46c6c0b26fea7fb6c6d1a4ef10309307e403b9dad55427546e760",
+    "indirect call with cleanup": "9c6f334c0d8765dc6538439b8443cde196df8b00d1f80dee5a08046f184e99ae",
+    "indirect thiscall": "e4ea8ab4051896e428f7c3f2200acd19be5f9811a4d67027ed8600b9aef453ed",
+    "jump table": "407fea310e59ab7fdc329e0be7354712793a4faef51de8b3ce58726c82ef7293",
+    "plain callee": "eca150af55596ce2001ee10efa31c203a9a098ff0c78cfd5f5999adfffa0ab68",
+    "regparm callee": "b25d0bdb93ef6952a4a857041129738c902dd9912c95e829a2d4d4438d0b4420",
+    "saved registers restored": "1ebf61dd15e6c70c3acad864e148b59ee495d07fea460b107f7b95897252e170",
+    "straight": "416b4748425e31356fedaf5e0a31e49ab9a9765aae7d46c0df06f151f8588be0",
+    "tail jump": "21a29465d66768bd35984100990d87f4b0f09f53e7980eba642457b2fe14820d",
+    "x87 load and store": "e7f2153c46a84ba7cbe80543e7eb72917b4da6c567da5e53492ff90a82fc55b4",
+}
+
+
+@pytest.mark.parametrize("name", sorted(golden_fixtures()))
+def test_a_function_that_needs_no_bridge_is_generated_byte_for_byte_as_on_main(name):
+    # the hashes were produced by 48ee8f1's translit.py (digest line normalised), not by this branch
+    import hashlib
+    code, kw = golden_fixtures()[name]
+    text = re.sub(r"translit [0-9a-f]{16}", "translit X", gen(code, **kw))
+    assert hashlib.sha256(text.encode("utf-8")).hexdigest() == GOLDEN_SHA256[name]
+
+
+# ---------------------------------------------------------------- N2: the layout the thunk relies on, asserted on the build
+LAYOUT_FIXTURES = {
+    "registers and pop": (BRIDGE_CALLER_A, BRIDGE_CALLEE_A, {}),
+    "slot rewrite": (BRIDGE_CALLER_B, BRIDGE_CALLEE_B, {}),
+    "pointer alias": (POINTER_CALLER, POINTER_CALLEE, {}),
+    "stale stack": (STALE_CALLER, STALE_CALLEE, {}),
+    "flags": (FLAGS_CALLER, FLAGS_CALLEE, {}),
+    "float": (X87_CALLEE_CALLER, "mov dword ptr [0xb02004], ebx\nfild dword ptr [0xb02004]\nmov eax, 9\nret\n", {}),
+    "two bridged calls": ("push ebx\nmov ebx, 1\nCALL\nCALL\nmov eax, ebx\npop ebx\nret\n",
+                          "mov eax, ebx\nadd eax, 3\nmov ebx, eax\nret\n", {}),
+}
+
+
+def layout_build(tmp_path, opt, caller_text, callee_text):
+    callee = assemble_at(callee_text, CALLEE, tmp_path)
+    caller = assemble_at(caller_text.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    facts = FakeFacts(caller, funcs={CALLEE: callee})
+    with translit.use_facts(facts):
+        text = translit.generate(BASE, "u32")
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    built = build.build(src, "cm_fn_00401000", tmp_path, opt)
+    symbols = sorted(a for a in built.symbols.values() if a > built.entry)
+    end = symbols[0] if symbols else built.entry + 8000
+    return built, built.image.read_upto(built.entry, end - built.entry)
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("name", sorted(LAYOUT_FIXTURES))
+def test_a_built_bridged_function_has_the_layout_the_thunk_relies_on(tmp_path, opt, name):
+    caller_text, callee_text, _ = LAYOUT_FIXTURES[name]
+    built, code = layout_build(tmp_path, opt, caller_text, callee_text)
+    assert translit.bridged_layout_problems(code, built.entry, built.symbols["_cm_regcall"]) == []
+
+
+def _layout(text, tmp_path, thunk=0x00500000):
+    code = assemble_at(text.replace("CALL", call_abs(thunk, BASE)), BASE, tmp_path)
+    return translit.bridged_layout_problems(code, BASE, thunk)
+
+
+GOOD_LAYOUT = "push ebp\nmov ebp, esp\nsub esp, 0x20\nsub esp, eax\nsub esp, 4\npush 1\npush 2\nCALL\nadd esp, 12\nleave\nret\n"
+
+
+def test_the_layout_check_accepts_the_shape_gcc_gives(tmp_path):
+    assert _layout(GOOD_LAYOUT, tmp_path) == []
+
+
+@pytest.mark.parametrize("name, text, problem", [
+    ("two allocations", GOOD_LAYOUT.replace("sub esp, 4\n", "sub esp, ecx\n"), "dynamic stack allocation"),
+    ("no allocation", GOOD_LAYOUT.replace("sub esp, eax\n", ""), "dynamic stack allocation"),
+    ("another adjustment before the call", GOOD_LAYOUT.replace("push 2\n", "lea esp, [esp-8]\n"), "writes ESP"),
+    ("local through esp after the allocation", GOOD_LAYOUT.replace("push 2\n", "mov eax, dword ptr [esp+4]\n"),
+     "ESP-relative"),
+    ("epilogue from esp", GOOD_LAYOUT.replace("leave\n", "pop ebp\n"), "epilogue"),
+    ("no bridged call", GOOD_LAYOUT.replace("CALL\n", ""), "no call to the bridge"),
+])
+def test_the_layout_check_names_each_violation(tmp_path, name, text, problem):
+    found = _layout(text, tmp_path)
+    assert any(problem in p for p in found), (name, found)
+
+
+# ---------------------------------------------------------------- N3: nested generated bridges and x87 effects
+def test_a_bridged_callee_that_leaves_two_x87_values_is_refused_not_modelled(tmp_path):
+    callee = assemble_at("mov eax, ebx\nfld1\nfld1\nret\n", CALLEE, tmp_path)
+    caller = assemble_at("mov ebx, 1\nCALL\nret\n".replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    assert "nonstandard register input" in refusal(caller, funcs={CALLEE: callee})
+
+
+def test_a_bridged_callee_that_leaves_one_x87_value_is_float_returning(tmp_path):
+    callee = assemble_at("mov eax, ebx\nfld1\nret\n", CALLEE, tmp_path)
+    caller = assemble_at("mov ebx, 1\nCALL\nfstp dword ptr [0xb02000]\nret\n".replace("CALL", call_abs(CALLEE, BASE)),
+                         BASE, tmp_path)
+    assert "cm_regcall_st0(" in gen(caller, funcs={CALLEE: callee})
+
+
+NEST_K = 0x00401500
+NEST_J = 0x00403000
+NEST_F = "push ebx\nmov ebx, dword ptr [esp+8]\npush ebx\nCALL\nadd esp, 4\npop ebx\nret\n"
+NEST_H = "mov eax, ebx\npush eax\ncall KCALL\nadd esp, 4\nadd eax, ebx\nret\n"
+NEST_K_TEXT = "push ebx\nmov ebx, dword ptr [esp+8]\nadd ebx, 5\npush ebx\nCALL\nadd esp, 4\npop ebx\nret\n"
+NEST_J_TEXT = "mov eax, ebx\nadd eax, eax\nadd eax, dword ptr [esp+4]\nret\n"
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_generated_bridged_function_whose_callee_calls_another_generated_bridged_function(tmp_path, opt):
+    # F (generated, bridges original H) -> H (original, reads ebx) -> K (generated, bridges original J, reads ebx)
+    j = assemble_at(NEST_J_TEXT, NEST_J, tmp_path)
+    k = assemble_at(NEST_K_TEXT.replace("CALL", call_abs(NEST_J, NEST_K)), NEST_K, tmp_path)
+    h = assemble_at(NEST_H.replace("KCALL", "0x%x" % NEST_K).replace("call 0x%x" % NEST_K, call_abs(NEST_K, CALLEE)),
+                    CALLEE, tmp_path)
+    f = assemble_at(NEST_F.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    funcs = {CALLEE: h, NEST_K: k, NEST_J: j}
+    texts = []
+    for code, base, fs in ((f, BASE, {CALLEE: h, NEST_K: k, NEST_J: j}), (k, NEST_K, {NEST_J: j})):
+        facts = FakeFacts(code, base=base, funcs=fs)
+        with translit.use_facts(facts):
+            texts.append(translit.generate(base, "u32"))
+    assert all("cm_regcall" in t for t in texts)
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text(texts[0] + texts[1].replace('#include "cmre.h"\n', ""), encoding="utf-8")
+    built = build.build(src, "cm_fn_00401000", tmp_path, opt)
+    stub = b"\xe9" + struct.pack("<i", built.symbols["_cm_fn_00401500"] - (NEST_K + 5))
+    seeded = {"ebx": 0xB0B0B0B0, "esi": 0x51515151, "edi": 0xD1D1D1D1, "ebp": 0xBEBEBEBE}
+    original_maps = [(BASE, f, len(f)), (CALLEE, h, len(h)), (NEST_K, k, len(k)), (NEST_J, j, len(j))]
+    generated_maps = [(s.va, s.raw, s.virtual_size) for s in built.image.sections] + \
+        [(CALLEE, h, len(h)), (NEST_K, stub, len(stub)), (NEST_J, j, len(j))]
+    for args in ((3,), (0x7FFFFFFF,), (0xFFFFFFFF,)):
+        original = run_machine(original_maps, BASE, args, seeded)
+        generated = run_machine(generated_maps, built.entry, args, seeded)
+        for key in ("eax", "esp") + SAVED:
+            assert generated[key] == original[key], (opt, args, key)

@@ -507,6 +507,8 @@ def _bridge_clone(e):
     if e.ret_imm % 4:
         return None
     c = Callee(e.va, "stdcall" if e.ret_imm else "cdecl", e.ret_imm // 4 if e.ret_imm else None, e.noreturn, "bridged")
+    if binary_x87_returns(e.lifted) not in ({0}, {1}):
+        return None       # the bridge returns ST0 for one value; any other x87 effect of the callee is not modelled
     c.regparm = True
     c.reads = tuple(r for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r in e.regs)
     acc = facts().accepted_prototype(e.va)
@@ -523,10 +525,16 @@ def _bridge_clone(e):
 
 def binary_fret(l):
     """True when the callee's own x87 instructions leave one value on the stack at every return."""
+    return binary_x87_returns(l) == {1}
+
+
+def binary_x87_returns(l):
+    """The x87 depths the callee's own instructions leave at its returns ({0} when it has none); None when they
+    cannot be walked. Values left by its callees are not seen."""
     try:
         insns = decode(l)
         if not any(0xD8 <= i.bytes[0] <= 0xDF for i in insns.values()):
-            return False
+            return {0}
         cache = {}
 
         def effect(a, d):
@@ -537,8 +545,8 @@ def binary_fret(l):
 
         _, rets = fpu_walk(sorted(insns), insns, l.insns, effect)
     except Refuse:
-        return False
-    return rets == {1}
+        return None
+    return rets
 
 
 # ---------------------------------------------------------------- decoding
@@ -1511,6 +1519,82 @@ def bridge_call(ins, c, fd, live):
     out.append("esp += rg.pop;")
     out.append("}")
     return out
+
+
+def bridged_layout_problems(code, va, thunk_va):
+    """Problems with the machine-stack layout of a BUILT bridged function (ADR 0030 item 3); [] when sound.
+
+    cm_regcall runs the callee on the virtual stack, whose block the function takes with alloca. That is safe only
+    if (1) the function makes exactly one dynamic stack allocation, (2) after it ESP changes only by pushes, pops and
+    constant adjustments (the call's own argument area and its cleanup), (3) no local is reached through ESP after it
+    (locals go through EBP), and (4) every `ret` is preceded by an ESP restore from EBP. Asserted on the compiler
+    output, so it holds per toolchain identity; a build that violates it must fail the acceptance tooling."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    insns = list(md.disasm(code, va))
+
+    def reg_at(ins, i):
+        o = ins.operands
+        return ins.reg_name(o[i].reg) if len(o) > i and o[i].type == X.X86_OP_REG else None
+
+    def writes_esp(ins):
+        m = ins.mnemonic
+        if m in ("push", "pop", "call", "ret", "leave", "pushfd", "popfd"):
+            return m in ("pop", "leave", "popfd")
+        return reg_at(ins, 0) == "esp" and m not in ("cmp", "test")
+
+    problems = []
+    allocas = [k for k, i in enumerate(insns) if i.mnemonic == "sub" and reg_at(i, 0) == "esp" and reg_at(i, 1)]
+    if len(allocas) != 1:
+        problems.append(f"{len(allocas)} dynamic stack allocation(s), expected exactly one")
+    calls = [k for k, i in enumerate(insns) if i.mnemonic == "call" and i.operands[0].type == X.X86_OP_IMM
+             and i.operands[0].imm == thunk_va]
+    if not calls:
+        problems.append("no call to the bridge")
+    def restores_esp(p, popped):
+        """`leave`, or a mov/lea of ESP from EBP, or from the entry ESP a realigned frame pushed (`lea esp,[ecx-4]`)."""
+        if p is None:
+            return False
+        if p.mnemonic == "leave":
+            return True
+        if p.mnemonic not in ("mov", "lea") or reg_at(p, 0) != "esp":
+            return False
+        o = p.operands[1]
+        if o.type == X.X86_OP_REG:
+            return p.reg_name(o.reg) == "ebp"
+        if o.type != X.X86_OP_MEM or not o.mem.base:
+            return False
+        base = p.reg_name(o.mem.base)
+        return base == "ebp" or (base in popped and o.mem.disp == -4)
+
+    if len(allocas) == 1:
+        cleanup_due = False       # a call's argument cleanup (`add esp, imm`) may follow it, possibly scheduled later
+        for k in range(allocas[0] + 1, len(insns)):
+            i = insns[k]
+            if i.mnemonic != "lea":
+                for o in i.operands:
+                    if o.type == X.X86_OP_MEM and o.mem.base and i.reg_name(o.mem.base) == "esp":
+                        problems.append(f"ESP-relative access after the allocation at {i.address:#x}: {i.mnemonic} {i.op_str}")
+            if writes_esp(i):
+                imm = len(i.operands) > 1 and i.operands[1].type == X.X86_OP_IMM
+                ok = (i.mnemonic == "sub" and imm) or (i.mnemonic == "add" and imm and cleanup_due) or \
+                    i.mnemonic == "pop" or restores_esp(i, {"ecx", "edx", "esi", "edi", "ebx"})
+                if i.mnemonic == "add" and imm:
+                    cleanup_due = False
+                if not ok:
+                    problems.append(f"writes ESP after the allocation at {i.address:#x}: {i.mnemonic} {i.op_str}")
+            if i.mnemonic == "call":
+                cleanup_due = True
+    for k, i in enumerate(insns):
+        if i.mnemonic != "ret":
+            continue
+        j = k - 1
+        while j >= 0 and insns[j].mnemonic == "pop":
+            j -= 1
+        popped = {reg_at(x, 0) for x in insns[max(0, j - 8):k] if x.mnemonic == "pop"}
+        if not restores_esp(insns[j] if j >= 0 else None, popped):
+            problems.append(f"epilogue at {i.address:#x} does not restore ESP from EBP")
+    return problems
 
 
 # ---------------------------------------------------------------- main generator

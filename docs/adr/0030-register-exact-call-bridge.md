@@ -80,6 +80,19 @@ cleanup-group miscount in the generator, and it stays a refusal.
    functions against the original in Unicorn at both levels, and `tests/test_cmre_regcall_bridge.py` runs a
    callee that uses 12 KB of stack through the driver's own frame.
 
+   The layout is also **asserted on the compiler output**, not only observed: `translit.bridged_layout_problems`
+   disassembles a built bridged function and requires exactly one dynamic stack allocation (`sub esp, reg`); after it
+   no ESP change except pushes, pops, constant `sub`/`add` (a call's argument area and its cleanup, which GCC may
+   schedule a few instructions late) and an ESP restore; no ESP-relative memory access (locals go through EBP or the
+   block pointer); and every `ret` preceded by an ESP restore from EBP (`leave`, `mov/lea esp,[ebp...]`) or, in a
+   realigned frame, from the entry ESP it saved (`lea esp,[ecx-4]`; seen at `-O2` when SSE spills force
+   realignment). `tests/test_cmre_translit.py::test_a_built_bridged_function_has_the_layout_the_thunk_relies_on`
+   builds seven bridged fixtures at both levels and fails on any violation; six negative tests show the check names
+   each violation. The assertion holds **per toolchain identity** (`translit.tool_inputs()["toolchain"]`, already part
+   of `TOOL_DIGEST`): a new compiler needs the tests rerun, and acceptance tooling for a bridged source must call
+   `bridged_layout_problems` on the source's own build before accepting it (wiring that into `cmre accept` is a
+   follow-up through the harness release, as ADR 0028 item 6 did for its check).
+
 4. **Carried.** The seven general registers in and out; EFLAGS out; the callee's argument-slot stores and
    pointer stores into the argument area (they are the same memory); the callee's dead frame in the virtual
    stack, so a later read of stale stack finds what the original left (the "stale-stack" mismatch family goes
@@ -93,8 +106,8 @@ cleanup-group miscount in the generator, and it stays a refusal.
      generator treats flags as dead before a call, as for a plain call.
    - A live x87 stack into the callee: the generator's x87 values are C `long double` locals the thunk
      cannot load into the register stack. A bridged call with any x87 value live (depth above zero) is
-     **refused** ("bridged call ... x87 value(s) live"). A callee that pushes the x87 stack but is not declared
-     float-returning is not modelled. The FPU control word and direction flag are untouched.
+     **refused** ("bridged call ... x87 value(s) live"). A bridged callee whose own instructions leave one x87 value at every return is float-returning (`cm_regcall_st0`); one that leaves any other
+     depth (two values, or depths that cannot be walked) is **refused**, because the bridge would leave the extra values on the real FPU stack. Values its callees leave are not seen.
    - Argument size: **no limit**. A known cleanup count above 40 or below 0 is refused. A call with no cleanup
      reached is bridged and the source carries a `cmre-unknown` line naming the call.
    - Threads: the anchor is global. An unwind (SEH, longjmp) that skips a return leaves it at a dead record
@@ -160,18 +173,60 @@ valid for hybrid executables was unsupported and is withdrawn.
 - Not yet run: the unchanged semantic gate on a bridged source. The worktree has no game data. The gate sees the
   thunk as recovered-side code and the callee as original code in Unicorn.
 
-## Release conditions
+## Release route
 
-1. Independent review of the thunk listing, of the layout argument (item 3) and of the `translit.py` call analysis.
-2. An inertness route for `execution_identity()` (no accepted source includes the header), then merge.
-3. A new oracle receipt for the new `TOOL_DIGEST`.
-4. At least one bridged source through the real gate, with a reviewed first batch, before any is accepted.
-5. Bridged sources stay out of M6 evidence until the binding above is chosen.
+Adding `recovery/include/cmre_regcall.h` is an identity change, not a harness-module change. Findings, then steps.
+
+Findings (file:line in this worktree):
+
+- `recover.HARNESS_MODULES` (`cmre/recover.py:34-36`) lists 18 `.py` modules; `translit.py`, `hybrid.py`,
+  `callee_abi.py`, `validation.py` and the `*_compat.py` modules are not in it, so no harness digest changes
+  (`recover.py:40-43`). ADR 0007's harness-release procedure is therefore not triggered by this change.
+- `execution_identity()` hashes every file under `recovery/include` into `"headers"` (`cmre/recover.py:58`).
+  `validation.plan` compares the whole identity (`cmre/validation.py:263`, `same = identity == prior.get('identity')`);
+  a different identity plans every tier as execute unless it lies in a compatibility scope (`validation.py:266-284`,
+  `308-309`: "global execution/harness identity changed or unavailable").
+- `validation.snapshot` records `include_members` (`validation.py:164,170`); a new member makes it re-run
+  `recover.c_dependencies` for each tier instead of reusing the stored preprocessing.
+- `source_image._include_digest` (`cmre/source_image.py:488`) feeds `c_cache_key` (`:482`), so cached C objects for
+  the source-first image are rebuilt once. The per-tier run key reads only `cmre.h` (`recover.py:392`), so accepted
+  run keys do not change.
+- Precedent: ADR 0017 cleared its release by a hand-written inertness argument (docs/adr/0017, "Release clearance
+  (2026-11-29)"); `cmre/observation_compat.py` and `cmre/known_data_compat.py` (schemas at `observation_compat.py:117`,
+  `known_data_compat.py:7`) carry evidence forward through a receipt that `validation.plan` loads
+  (`validation.py:269-284`) and `validation_compat.check` verifies; `known_data_compat.execution()`
+  (`known_data_compat.py:76-79`) already rebuilds an identity with the current headers. Plan package P-COMPAT
+  (`docs/PLAN-TO-100.md:142`) asks for the mechanical form.
+
+Steps (none changes a `HARNESS_MODULES` file):
+
+1. Review and merge this branch with the header present and unused. No accepted source includes it, so no accepted
+   object changes. (Merging alone leaves every tier planned as execute until step 4.)
+2. Write `cmre/include_compat.py`, a compatibility kind `cmre-include-addition/1` modelled on
+   `known_data_compat.py` (`transition`, `execution`, schema constant, `create`, `check`), with a pytest file first
+   (`tests/test_cmre_include_compat.py`, patterned on `tests/test_cmre_known_data_compat.py`). Its `transition(before,
+   after)` accepts exactly one difference between the two identities: `headers` gains
+   `recovery/include/cmre_regcall.h` with the current digest; `target`, `inventory`, `harness`, `python`,
+   `dependencies`, `toolchain` are equal.
+3. Its per-tier proof, over every accepted C tier: recompute `recover.c_dependencies(source)` with the header present
+   and require the recorded `preprocessed_sha256` and `source_dependencies` (`validation.py:129-131`) to be equal, and
+   that the list does not name the new header. Equal preprocessed text with the same compiler and flags means equal
+   object code; any tier that mentions `cm_regcall`/`cmre_regcall.h` fails the proof. This is a preprocess pass over
+   the inventory, not an execution sweep; its cost is unmeasured.
+4. Register the kind in the compat dispatch (`validation.py:269-284`, which names the two existing schemas) and in
+   `validation_compat.check`, then run `cmre revalidate --plan --compatibility <receipt>`; expect 0 tiers planned as
+   execute. Keep the receipt with an independent review (ADR 0011) and the plan output as the evidence.
+5. Write a new oracle receipt for the new `TOOL_DIGEST` (done in this branch for the digest at commit time; redo
+   after any further `cmre/` or `recovery/include` change).
+6. Before any bridged source is accepted: run at least one bridged source through the unchanged gate
+   (`cmre test fn_X --c --source FILE`, no ledger writes) and review a first batch; wire
+   `bridged_layout_problems` into acceptance.
+7. Keep bridged sources out of M6 evidence until the binding above is chosen.
 
 ## Consequences
 
-- Of the 190 refused targets (544 KB over 210 targets, 483 KB without the 20 lift problems), 64 now generate
-  (173 KB), 60 of them through the bridge; 4 generated before.
+- Of the 190 refused targets (544 KB over 210 targets, 483 KB without the 20 lift problems), 60 now generate
+  (164 KB), 56 of them through the bridge; 4 generated before.
 - Calls become opaque to the optimizer: the C is correct at `-O0` and `-O2` but no more readable.
 - The `pop` trap and the `cmre-unknown` markers keep a wrong model visible rather than silent.
 
