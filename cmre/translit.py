@@ -262,7 +262,7 @@ class Facts:
         return bool(f and f.noreturn)
 
     def accepted_prototype(self, va):
-        return self._drafts.accepted_prototype(va)
+        return accepted_prototype_text(va, self._drafts.accepted_prototype(va))
 
     def edx_read_after_call(self, va):
         return bool(self._semantic.edx_readers(va))
@@ -301,8 +301,6 @@ class Facts:
 
 
 _facts = None
-_callee_cache = {}
-_in_progress = set()
 
 
 def facts():
@@ -312,16 +310,164 @@ def facts():
     return _facts
 
 
+# Module-level analysis state. Every cache is keyed by everything its result depends on, so generating one
+# function never changes what generating another produces (the byte-identical regeneration of ADR 0028):
+#   _callee_cache / _self_cache  callee_info per callee: its register evidence follows every callee it reaches, and
+#                                 calls back into the callee's own call cycle count as unknown, so the answer is a
+#                                 function of the callee alone, not of who asked first
+#   _scc / _scc_members           call-graph strongly connected component of each callee (a fixed graph property)
+#   _scc_solved                   register inputs of a whole component, solved together (a fixpoint)
+#   _bytes_view                   what the bytes of an accepted-prototype callee demand, kept when the prototype is
+#                                 refused as suspect so callers above it still see its register reads. It types a
+#                                 callee for the solver; the bridge clone (_bridge_clone) only emits the call, so the
+#                                 two stay apart: a CallBoundary callee is counted as bridged, never given a type
+#   _ecx_kept / _saved_cache      keyed by (callee, depth): their cut-off depth is part of the question
+#   _ecx_residue, _tabled         per callee; _decoded below is a pure instruction cache
+# use_facts() resets all of them so tests and tools start clean.
+_callee_cache = {}
+_self_cache = {}
+_scc = {}
+_scc_members = {}
+_scc_solved = {}
+_scc_entry = {}   # va -> what _entry_regs needs, so a narrower declared return type can re-ask the same question
+_bytes_view = {}
+_ecx_kept = {}
+_ecx_residue = {}
+_saved_cache = {}
+_tabled = {}            # id(lift) -> lift, once its table jumps have their targets attached
+_STATE = ("_callee_cache", "_self_cache", "_scc", "_scc_members", "_scc_solved", "_scc_entry", "_bytes_view", "_ecx_kept", "_ecx_residue", "_saved_cache", "_tabled")
+
+
 @contextmanager
 def use_facts(replacement):
-    """Run with `replacement` as the fact source and a clean callee cache."""
-    global _facts, _callee_cache, _in_progress, _ecx_kept, _ecx_residue, _saved_cache
-    saved = _facts, _callee_cache, _in_progress, _ecx_kept, _ecx_residue, _saved_cache
-    _facts, _callee_cache, _in_progress, _ecx_kept, _ecx_residue, _saved_cache = replacement, {}, set(), {}, {}, {}
+    """Run with `replacement` as the fact source and clean analysis caches."""
+    global _facts
+    g = globals()
+    saved = {k: g[k] for k in _STATE}, _facts
+    for k in _STATE:
+        g[k] = {}
+    _facts = replacement
     try:
         yield replacement
     finally:
-        _facts, _callee_cache, _in_progress, _ecx_kept, _ecx_residue, _saved_cache = saved
+        old, _facts = saved
+        g.update(old)
+
+
+class _Failed:
+    """A cached refusal: asking again raises the same exception (class and payload, so a CallBoundary still carries
+    what the bridge needs) without redoing the analysis."""
+
+    def __init__(self, exc):
+        self.exc = exc
+
+
+def accepted_prototype_text(va, stripped=None):
+    """The accepted definition's declaration with its `regparm(N)` attribute kept in front of the name.
+
+    drafts.accepted_prototype strips every attribute before parsing, which turns a regparm(3) definition (named
+    register parameters) into a plain stdcall prototype that takes four stack words. The attribute is read here from
+    the definition itself; drafts.py and csource.py keep their behaviour for every other user. `stripped` is the
+    drafts reading when the caller already has it; None reads the definition (None when there is none)."""
+    from . import csource, drafts as _drafts, env as _env
+    if stripped is None:
+        stripped = _drafts.accepted_prototype(va)
+    if not stripped:
+        return stripped
+    path = _env.C_DIR / f"fn_{va:08x}.c"
+    found = csource.definition(path.read_text(encoding="utf-8"), va) if path.exists() else None
+    rp = re.search(r"regparm\s*\(\s*(\d)\s*\)", "".join(found)) if found else None
+    if not rp:
+        return stripped
+    name = f"cm_fn_{va:08x}"
+    return stripped.replace(name, f"__attribute__((regparm({rp[1]}))) {name}", 1)
+
+
+def _call_targets(va):
+    """Direct call targets inside a callee's body (calls to the CRT helpers have no body to follow)."""
+    try:
+        l = callee_lift(va)
+    except Refuse:
+        return []
+    return sorted({r.target for r in l.insns.values() if r.kind == "call" and r.target not in (CHKSTK, FTOL)})
+
+
+def call_cycle(va):
+    """Id of the strongly connected component of the call graph that holds `va`."""
+    if va not in _scc:
+        _tarjan(va)
+    return _scc[va]
+
+
+def _tarjan(root):
+    """Assign every function reachable from `root` its component (iterative Tarjan); a component is fixed by
+    reachability alone, so the answer does not depend on which function was asked about first."""
+    index, low, on, stack, counter = {}, {}, set(), [], [0]
+    work = [(root, iter(_call_targets(root)))]
+    index[root] = low[root] = counter[0]
+    counter[0] += 1
+    stack.append(root)
+    on.add(root)
+    while work:
+        v, it = work[-1]
+        for w in it:
+            if w in _scc:
+                continue
+            if w not in index:
+                index[w] = low[w] = counter[0]
+                counter[0] += 1
+                stack.append(w)
+                on.add(w)
+                work.append((w, iter(_call_targets(w))))
+                break
+            if w in on:
+                low[v] = min(low[v], index[w])
+        else:
+            work.pop()
+            if work:
+                u = work[-1][0]
+                low[u] = min(low[u], low[v])
+            if low[v] == index[v]:
+                members = []
+                while True:
+                    w = stack.pop()
+                    on.discard(w)
+                    members.append(w)
+                    if w == v:
+                        break
+                ident = min(members)
+                _scc_members[ident] = tuple(sorted(members))
+                for w in members:
+                    _scc[w] = ident
+
+
+_priming = []  # non-empty while _prime is running (it must not start itself again)
+
+
+def _prime(root):
+    """Analyse everything `root` reaches bottom-up with an explicit stack, so the analysis of each callee finds the
+    analyses of its own callees already cached and the recursion depth never grows with the length of a call chain."""
+    def reach(v):
+        group = _scc_members.get(call_cycle(v), (v,))
+        return sorted({t for m in group for t in _call_targets(m)})
+
+    seen = {root}
+    work = [(root, iter(reach(root)))]
+    while work:
+        v, it = work[-1]
+        for w in it:
+            if w in seen or w in _callee_cache or w in (CHKSTK, FTOL):
+                continue
+            seen.add(w)
+            work.append((w, iter(reach(w))))
+            break
+        else:
+            work.pop()
+            if v != root and v not in _callee_cache:
+                try:
+                    callee_info(v, -1)
+                except Refuse:
+                    pass
 
 
 # ---------------------------------------------------------------- callees
@@ -332,10 +478,13 @@ class Callee:
     unknown = None
     ecx_evidence = True
     leaf_pure = True
+    conclusive = True  # the body and everything it reaches was fully followed
     fret = False
     regparm = False
     reads = ()
     bridge_writes = ()      # registers a bridged callee is known to leave changed (ADR 0030)
+    hard = False  # evidence missing beyond a marked indirect call or import (and no accepted prototype)
+    edx_unproven = False  # a one-register accepted fastcall prototype whose bytes cannot show EDX unread
     kind = "direct"
     name = None
     slot = None
@@ -385,51 +534,164 @@ def _parse_proto(text):
 
 
 def _binary_facts(va):
-    """(ret_imm, register_inputs, lifted) from the callee's own instructions."""
-    l = facts().discover_callee(va)
-    insns = sorted(l.insns.values(), key=lambda i: i.va)
-    rets = sorted({int(i.op_str, 0) if i.op_str else 0 for i in insns if i.kind == "ret"})
-    if len(rets) > 1:
-        refuse(f"callee {va:#010x} has several different ret N")
-    dec = decode(l)
-    order = sorted(dec)
-    inner = {}
-    refused = set()
-    if va in _in_progress:
-        refuse(f"recursive callee analysis at {va:#010x}")
-    _in_progress.add(va)
-    try:
+    """(ret_imm, register_inputs, lifted, why_inconclusive, hard, in_cycle) from the callee's own instructions;
+    why_inconclusive is "" when the evidence is conclusive; `hard` says what is missing is more than a marked indirect
+    call or import.
+
+    Register evidence follows every callee the body reaches. Members of one call cycle are solved together, so a
+    call round the cycle contributes what the cycle's other members read, whichever member was asked first."""
+    ident = call_cycle(va)
+    got = _scc_solved.get(ident)
+    if got is None:
+        try:
+            got = _scc_solve(ident)
+        except Refuse as e:
+            got = _Failed(e)
+        _scc_solved[ident] = got
+    if isinstance(got, _Failed):
+        raise got.exc
+    return got[va]
+
+
+def _stub(t, est):
+    """A callee seen from inside its own call cycle: its accepted convention, else the inputs found so far."""
+    c = Callee(t, "cdecl", None)
+    acc = facts().accepted_prototype(t)
+    if acc:
+        conv, _, _, head = _parse_proto(acc)
+        c.conv = conv
+        c.regparm = bool(re.search(r"regparm\s*\(\s*3\s*\)", head))
+        c.reads = ("eax", "edx", "ecx") if c.regparm else ()
+    else:
+        c.regparm = True
+        c.reads = tuple(r for r in ("eax", "edx", "ecx") if r in est)
+    return c
+
+
+def _scc_solve(ident):
+    members = _scc_members[ident]
+    group = set(members)
+    parts, conclusive, why, hard = {}, True, "", False
+    for m in members:
+        l = callee_lift(m)
+        rets = sorted({int(i.op_str, 0) if i.op_str else 0 for i in l.insns.values() if i.kind == "ret"})
+        if len(rets) > 1:
+            refuse(f"callee {m:#010x} has several different ret N")
+        dec = decode(l)
+        order = sorted(dec)
+        outer, refused, bounded, cyc = {}, set(), set(), {}
         for a in order:
-            if len(_in_progress) > 1:
-                break  # one level of transitive ecx evidence only
             if l.insns[a].kind == "call":
                 t = l.insns[a].target
-                try:
-                    inner[a] = callee_info(t, va) if t != va else Callee(t, "cdecl", None)
-                except Refuse:
-                    refused.add(a)  # unknown inner callee: its ecx use cannot be seen from here
-    finally:
-        _in_progress.discard(va)
-    li, _ = reg_liveness(order, dec, l.insns, inner, "void")
-    regs = {x.split(".")[0] for x in li[order[0]]}
-    saved = regs & {"ebx", "esi", "edi"}
-    if saved:
-        observed, _ = reg_liveness(order, dec, l.insns, inner, "void", demand=True, opaque=refused)
-        regs -= saved - {x.split(".")[0] for x in observed[order[0]]}
-    return (rets[0] if rets else 0), sorted(regs), l
+                if t in group:
+                    cyc[a] = t
+                else:
+                    try:
+                        outer[a] = callee_info(t, m)
+                    except Refuse as e:
+                        if isinstance(e, CallBoundary):
+                            bounded.add(a)  # typed by nobody here, but its callers bridge it: not a hard gap
+                            refused.add(a)  # its register use is still opaque from here (every lane live at the call)
+                        elif t in _bytes_view:
+                            outer[a] = _bytes_view[t]  # its bytes are known; only its prototype is suspect
+                        else:
+                            refused.add(a)  # unknown inner callee: its register use cannot be seen from here
+        parts[m] = (l, dec, order, rets, outer, refused, cyc, _observed_context(order, dec, l.insns))
+        reason = ""
+        if l.problems or l.tables:
+            reason = "its lift has unresolved jumps or tables"
+            soft = not l.problems  # a resolved jump table is followed; an unresolved jump is not
+        elif refused - bounded:
+            reason = f"it calls a callee that could not be analysed ({', '.join(f'{a:#x}' for a in sorted(refused - bounded))})"
+        elif any(i.kind not in ("plain", "jmp", "jcc", "ret", "call") for i in l.insns.values()):
+            kinds = sorted({i.kind for i in l.insns.values() if i.kind not in ("plain", "jmp", "jcc", "ret", "call")})
+            reason = f"it has {', '.join(kinds)} instructions that cannot be followed"
+            # an indirect call or an import is a documented, marked unknown; an unfollowed jump out of the body is not
+            soft = not set(kinds) - {"indirect_call", "import_call", "import_jmp"}
+        elif bounded:
+            reason = f"a callee it reaches reads a saved register and is bridged ({', '.join(f'{a:#x}' for a in sorted(bounded))})"
+            soft = True
+        elif any(not c.conclusive for c in outer.values()):
+            reason = "a callee it reaches is not conclusive"
+            soft = not any(c.hard for c in outer.values())
+        if reason:
+            if conclusive:
+                conclusive, why = False, f"{m:#010x}: {reason}"
+            hard = hard or not (reason.startswith(("it has", "a callee", "its lift")) and soft)
+    est = {m: frozenset() for m in members}
+
+    def inner_of(m, e):
+        l, dec, order, rets, outer, refused, cyc, obs = parts[m]
+        inner = dict(outer)
+        for a, t in cyc.items():
+            inner[a] = _stub(t, e[t])
+        return inner
+
+    while True:
+        changed = False
+        for m in members:
+            l, dec, order, rets, outer, refused, cyc, obs = parts[m]
+            names = _entry_regs(order, dec, l.insns, inner_of(m, est), obs)
+            now = frozenset(names & {"eax", "ecx", "edx"})
+            if now != est[m]:
+                est[m], changed = now, True
+        if not changed:
+            break
+    out = {}
+    for m in members:
+        l, dec, order, rets, outer, refused, cyc, obs = parts[m]
+        inner = inner_of(m, est)
+        regs = _entry_regs(order, dec, l.insns, inner, obs)
+        _scc_entry[m] = (order, dec, l.insns, inner, obs)
+        saved = regs & {"ebx", "esi", "edi"}
+        if saved:
+            observed, _ = reg_liveness(order, dec, l.insns, inner, "void", demand=True, opaque=refused)
+            regs -= saved - {x.split(".")[0] for x in observed[order[0]]}
+        out[m] = ((rets[0] if rets else 0), sorted(regs), l, "" if conclusive else why, hard,
+                  len(members) > 1 or any(parts[m][6]))
+    return out
+
+
+_NARROW_RETURNS = {"u8": "u8", "s8": "u8", "char": "u8", "bool": "u8", "void": "void"}
+
+
+def _declared_ret_kind(head):
+    """The result-register width an accepted prototype declares when it is narrower than EAX (u8, s8, char, bool,
+    void), else None. Pointers, 16-bit and wider results, floating point and anything unrecognised return None."""
+    h = re.sub(r"__attribute__\(\(.*?\)\)", " ", head.split("cm_fn_")[0])
+    words = [w for w in re.split(r"\s+", h) if w and not w.startswith("CM_") and w not in ("extern", "volatile", "const")]
+    if "*" in h or not words:
+        return None
+    if words[0] in ("unsigned", "signed") and len(words) > 1:
+        words = words[1:]
+    return _NARROW_RETURNS.get(words[0]) if len(words) == 1 else None
+
+
+def _entry_regs(order, dec, recs, inner, obs, ret_kind="u64"):
+    """Registers whose entry value can reach something observable. A write whose result and flags nothing reads is
+    not a read, judged against every register an exit could still hold (EAX and EDX at a return, all of them where
+    control leaves the decoded body)."""
+    _, held = reg_liveness(order, dec, recs, inner, ret_kind, observed=obs, unknown_reads=True)
+    li, _ = reg_liveness(order, dec, recs, inner, "void", observed=obs, rmw_out=held)
+    return {x.split(".")[0] for x in li[order[0]]}
 
 
 def leaf_args(l):
     """Stack argument slots a callee reads (None when its stack use cannot be followed)."""
     if l.problems or l.tables or l.imports or l.data:
         return None
-    if any(i.kind not in ("plain", "jmp", "jcc", "ret", "call") for i in l.insns.values()) or l.va in _leafing:
+    if any(i.kind not in ("plain", "jmp", "jcc", "ret", "call") for i in l.insns.values()):
         return None
-    _leafing.add(l.va)
     try:
         insns = decode(l)
         order = sorted(insns)
-        inner = {a: callee_info(r.target, l.va) for a, r in l.insns.items() if r.kind == "call"}
+        inner = {}
+        for a, r in l.insns.items():
+            if r.kind != "call":
+                continue
+            if r.target == l.va or (r.target not in (CHKSTK, FTOL) and call_cycle(r.target) == call_cycle(l.va)):
+                return None  # a call round the callee's own cycle: its stack use is not known from here
+            inner[a] = callee_info(r.target, l.va)
         known = {a: c for a, c in inner.items() if c.conv != "cdecl" or c.nstack is not None or c.leaf_args is not None}
         if len(known) != len(inner):
             return None
@@ -437,27 +699,44 @@ def leaf_args(l):
             None if inner[a].conv in ("chkstk", "cdecl") else inner[a].nstack))
     except Refuse:
         return None
-    finally:
-        _leafing.discard(l.va)
     return maxarg
 
 
 def callee_info(va, self_va):
-    if va in _callee_cache:
-        return _callee_cache[va]
+    """How a call to `va` behaves. `self_va == va` asks for the callee seen from inside itself (no accepted
+    prototype); that view is cached apart so it never stands in for the one other callers get."""
+    store = _self_cache if va == self_va else _callee_cache
+    got = store.get(va)
+    if got is None:
+        if not _priming:
+            _priming.append(True)
+            try:
+                _prime(va)
+            finally:
+                _priming.clear()
+        got = store.get(va)
+    if got is None:
+        try:
+            got = _callee_info(va, va == self_va)
+        except Refuse as e:
+            got = _Failed(e)
+        store[va] = got
+    if isinstance(got, _Failed):
+        raise got.exc
+    return got
+
+
+def _callee_info(va, selfview):
     noret = facts().noreturn(va)
     if va == CHKSTK:
-        c = Callee(va, "chkstk", 0, False, "special")
-        _callee_cache[va] = c
-        return c
+        return Callee(va, "chkstk", 0, False, "special")
     if va == FTOL:
-        c = Callee(va, "ftol", 0, False, "special")
-        _callee_cache[va] = c
-        return c
+        return Callee(va, "ftol", 0, False, "special")
     acc = facts().accepted_prototype(va)
-    if va == self_va:
+    if selfview:
         acc = None
-    ret_imm, regs, l = _binary_facts(va)
+    ret_imm, regs, l, why, hard, in_cycle = _binary_facts(va)
+    conclusive = not why
     bad = [r for r in regs if r in ("ebx", "esi", "edi")]
     if bad:
         raise CallBoundary(f"callee {va:#010x} reads nonstandard register input {','.join(bad)}", va, ret_imm, regs, l,
@@ -470,17 +749,43 @@ def callee_info(va, self_va):
             refuse(f"callee {va:#010x}: accepted regparm({rp[1]}) prototype")
         if rp and conv not in ("cdecl", "stdcall"):
             refuse(f"callee {va:#010x}: regparm with {conv}")
-        eax_extra = not rp and ("eax" in regs or ("ecx" in regs and conv not in ("thiscall", "fastcall")))
         nreg = 3 if rp else {"thiscall": 1, "fastcall": 2}.get(conv, 0)
-        if eax_extra and conv in ("thiscall", "fastcall"):
-            conv = "stdcall"
+        given = {"eax", "edx", "ecx"} if rp else {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(conv, set())
+        extra = [r for r in reads if r not in given]
+        rk = _declared_ret_kind(head) if extra and va in _scc_entry else None
+        if rk:
+            # the accepted return type is narrower than EAX: unwritten upper lanes that only flow to the result
+            # are not read by anyone, so they are not an input
+            narrowed = _entry_regs(*_scc_entry[va], ret_kind=rk)
+            reads = tuple(r for r in ("eax", "edx", "ecx") if r in narrowed)
+            extra = [r for r in reads if r not in given]
+        if extra:
+            view = Callee(va, "cdecl", None, noret, "bytes-of-suspect-prototype")
+            view.regparm, view.reads = True, reads
+            _bytes_view[va] = view
+            refuse(f"callee {va:#010x}: its accepted {conv}{' regparm(3)' if rp else ''} prototype takes no "
+                   f"{','.join(extra)} register input but its bytes demand it (suspected prototype defect)")
         slots = sum(_slots(" ".join(p.split()[:-1]) if len(p.split()) > 1 else p) for p in params)
         slots = max(0, slots - nreg)
+        edx_unproven = False
+        if conv == "fastcall" and not rp and "ecx" in regs and "edx" not in regs:
+            if conclusive:
+                conv = "thiscall"  # the whole body and every callee it reaches was followed and none reads EDX
+            elif nreg_params(params) < 2:
+                edx_unproven = True  # one register parameter, and the bytes cannot show EDX is unread
         if variadic:
             c = Callee(va, conv, None, noret, "accepted-variadic")
         else:
             c = Callee(va, conv, slots if conv == "cdecl" else ret_imm // 4, noret, "accepted")
-        c.regparm, c.reads = bool(rp) or eax_extra, reads
+        c.regparm, c.reads = bool(rp), reads
+        c.edx_unproven = edx_unproven
+    elif hard and in_cycle and not selfview:
+        # a call cycle with a member that cannot be lifted, an unfollowed jump out of its body or a callee that could
+        # not be analysed has no safe type. Indirect calls and imports stay the documented marked unknown: 152 of
+        # the 195 binary-typed callees reached by the corpus have one, and refusing them all would refuse nearly
+        # every caller.
+        refuse(f"callee {va:#010x}: no accepted prototype, and its call cycle's register inputs cannot be shown "
+               f"from its bytes ({why})")
     elif "eax" in regs:
         c = Callee(va, "stdcall" if ret_imm else "cdecl", ret_imm // 4 if ret_imm else None, noret, "binary-regparm")
         c.regparm, c.reads = True, reads
@@ -505,7 +810,9 @@ def callee_info(va, self_va):
         c.fret = "double" in ret_text or "float" in ret_text
     else:
         c.fret = binary_fret(l)
-    _callee_cache[va] = c
+    # an accepted prototype is positive evidence of the callee's register inputs for the callers above it
+    c.conclusive = conclusive or acc is not None
+    c.hard = hard and acc is None
     return c
 
 
@@ -547,6 +854,9 @@ def _bridge_clone(e):
     else:
         c.fret = binary_fret(e.lifted)
     return c if _bridgeable(c) else None
+def nreg_params(params):
+    """Register-sized parameters in an accepted prototype's parameter list."""
+    return sum(_slots(" ".join(p.split()[:-1]) if len(p.split()) > 1 else p) for p in params)
 
 
 def binary_fret(l):
@@ -576,14 +886,24 @@ def binary_x87_returns(l):
 
 
 # ---------------------------------------------------------------- decoding
+_decoded = {}   # (va, bytes) -> capstone instruction: a pure function of its key
+_md = None
+
+
 def decode(l):
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    md.detail = True
+    global _md
+    if _md is None:
+        _md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        _md.detail = True
     out = {}
     for va, rec in l.insns.items():
-        ins = next(md.disasm(rec.raw, va), None)
-        if ins is None or ins.size != len(rec.raw):
-            refuse(f"cannot decode {va:#010x}")
+        key = va, rec.raw
+        ins = _decoded.get(key)
+        if ins is None:
+            ins = next(_md.disasm(rec.raw, va), None)
+            if ins is None or ins.size != len(rec.raw):
+                refuse(f"cannot decode {va:#010x}")
+            _decoded[key] = ins
         out[va] = ins
     return out
 
@@ -726,6 +1046,8 @@ def flag_effect(ins):
         return set(), set(ALLF)
     if base == "sahf":
         return set(), {"c", "z", "s"}
+    if base in ("lahf", "pushfd", "pushf"):
+        return set(ALLF), set()  # copies the flags out: a reader of every one of them
     return set(), set()
 
 
@@ -791,48 +1113,38 @@ def reg_effect(ins, callee=None, ret_kind="u32"):
     return reads, writes
 
 
-_leafing = set()
-_ecx_kept = {}
-
-
 def keeps_ecx(callee, depth=0):
-    """True when the original callee provably never writes ECX (directly or through direct callees)."""
+    """True when the original callee provably never writes ECX (directly or through direct callees, four levels)."""
     if callee.kind != "direct" or callee.conv == "chkstk":
         return False
-    va = callee.va
-    if va in _ecx_kept:
-        return _ecx_kept[va]
-    _ecx_kept[va] = False
+    key = callee.va, depth
+    if key not in _ecx_kept:
+        _ecx_kept[key] = _keeps_ecx(callee.va, depth)
+    return _ecx_kept[key]
+
+
+def _keeps_ecx(va, depth):
     if depth > 3:
         return False
     try:
-        l = facts().discover_callee(va)
+        l = callee_lift(va)
         insns = decode(l)
     except Refuse:
         return False
-    kept = True
     for a, ins in insns.items():
         k = l.insns[a].kind
         if k in ("indirect_call", "import_call", "tail_jmp", "tail_jcc", "indirect_jmp", "import_jmp"):
-            kept = False
-            break
+            return False
         if k == "call":
             tgt = l.insns[a].target
             if tgt == va:
                 continue
-            c = Callee(tgt, "cdecl", None)
-            if tgt == CHKSTK or not keeps_ecx(c, depth + 1):
-                kept = False
-                break
+            if tgt == CHKSTK or not keeps_ecx(Callee(tgt, "cdecl", None), depth + 1):
+                return False
             continue
         if any(x.startswith("ecx") for x in reg_effect(ins)[1]):
-            kept = False
-            break
-    _ecx_kept[va] = kept
-    return kept
-
-
-_ecx_residue = {}
+            return False
+    return True
 
 
 def ecx_residue(callee):
@@ -843,12 +1155,14 @@ def ecx_residue(callee):
     """
     if callee.kind != "direct" or callee.conv != "cdecl":
         return None
-    va = callee.va
-    if va in _ecx_residue:
-        return _ecx_residue[va]
-    _ecx_residue[va] = None
+    if callee.va not in _ecx_residue:
+        _ecx_residue[callee.va] = _ecx_residue_body(callee.va)
+    return _ecx_residue[callee.va]
+
+
+def _ecx_residue_body(va):
     try:
-        l = facts().discover_callee(va)
+        l = callee_lift(va)
         insns = decode(l)
     except Refuse:
         return None
@@ -901,7 +1215,6 @@ def ecx_residue(callee):
             break
         elif any(x.startswith("ecx") for x in reg_effect(ins)[1]):
             ecx = ("opaque",)
-    _ecx_residue[va] = out
     return out
 
 
@@ -924,25 +1237,19 @@ def _writes_memory(ins):
 
 _MEM_WRITERS = ("mov", "add", "sub", "and", "or", "xor", "adc", "sbb", "inc", "dec", "neg", "not", "shl", "shr",
                 "sar", "rol", "ror", "xchg", "movzx", "movsx", "setb", "sete")
-_saved_cache = {}
-
-
 def saved_registers(va, depth=0):
     """("ok", ()) when every return restores EBX/ESI/EDI/EBP, ("violation", regs) when some return path
-    provably leaves one changed, ("unproven", reason) when the callee's lift cannot show either."""
-    if va in _saved_cache:
-        return _saved_cache[va]
-    _saved_cache[va] = ("unproven", "recursive")
-    out = _saved_registers(va, depth)
-    _saved_cache[va] = out
-    if out[0] == "unproven" and ("depth limit" in out[1] or "recursive" in out[1]):
-        del _saved_cache[va]            # a result that depends on the cut-off or the call order is no proof
-    return out
+    provably leaves one changed, ("unproven", reason) when the callee's lift cannot show either. Callees are
+    followed four levels; the depth is part of the cache key because the cut-off changes the answer."""
+    key = va, depth
+    if key not in _saved_cache:
+        _saved_cache[key] = _saved_registers(va, depth)
+    return _saved_cache[key]
 
 
 def _saved_registers(va, depth):
     try:
-        l = facts().discover_callee(va)
+        l = callee_lift(va)
         insns = decode(l)
     except Refuse as e:
         return ("unproven", str(e))
@@ -1155,6 +1462,15 @@ def _saved_registers(va, depth):
 
 def is_call(rec):
     return rec.kind in ("call", "indirect_call", "import_call")
+
+
+def callee_lift(va):
+    """A callee's lifted flow with every table jump's targets attached, the same whichever analysis asked first."""
+    l = facts().discover_callee(va)
+    if id(l) not in _tabled:
+        attach_tables(l, decode(l))
+        _tabled[id(l)] = l
+    return l
 
 
 def attach_tables(l, insns):
@@ -2006,6 +2322,23 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
     for r in recs.values():
         jump_targets.update(getattr(r, "jt", ()))
 
+    def edx_loaded_before(a):
+        if a in jump_targets:
+            return False
+        for p in reversed(order[:order.index(a)]):
+            if recs[p].kind != "plain":
+                return False
+            if any(x.startswith("edx") for x in reg_effect(insns[p])[1]):
+                return True
+            if p in jump_targets:
+                return False
+        return False
+
+    for a in order:
+        if is_call(recs[a]) and callee_at[a].edx_unproven and not edx_loaded_before(a):
+            refuse(f"{callee_at[a].describe()} at {a:#010x}: its accepted fastcall prototype has one register "
+                   "parameter and its bytes cannot show EDX unread, but the caller never loads EDX before the call")
+
     def ecx_loaded_before(a):
         if a in jump_targets:
             return False
@@ -2050,18 +2383,27 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
         return None if c.conv in ("chkstk", "cdecl") else c.nstack
 
     def find_cleanup(a):
+        if callee_at[a].noreturn:
+            return None  # control never leaves a noreturn call, so no cleanup after it belongs to its arguments
         p = a + insns[a].size
         for _ in range(4000):
             if p not in insns:
                 return None
             cl = cleanup_at(p)
             if cl is not None:
-                return p, cl[0]
+                total, q = cl
+                for _ in range(4):  # `pop ecx ; jmp L ; L: pop ecx` is one cleanup split by a jump
+                    nxt = recs[q].target if q in recs and recs[q].kind == "jmp" else None
+                    more = cleanup_at(nxt) if nxt in insns else None
+                    if more is None:
+                        break
+                    total, q = total + more[0], more[1]
+                return p, total
             r = recs[p]
             i = insns[p]
             if r.kind == "ret":
                 return None
-            if is_call(r) and callee_at[p].conv == "chkstk":
+            if is_call(r) and (callee_at[p].conv == "chkstk" or callee_at[p].noreturn):
                 return None
             if i.mnemonic == "pop" or (i.operands and i.operands[0].type == X.X86_OP_REG and
                                         i.reg_name(i.operands[0].reg) == "esp"):
@@ -2165,21 +2507,96 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
         balanced(fits[0])
     depth_at, maxdepth, maxarg = stack_depths(va, order, insns, recs, callee_at, nstack_pre, [] if oracle is not None else None)
 
-    cons = {}
-    group_calls = {}
+    def cleanup_start(x):
+        try:
+            return cleanup_at(x) is not None
+        except Refuse:
+            return False
+
+    for a in order:
+        if is_call(recs[a]) and callee_at[a].noreturn:
+            n = a + insns[a].size
+            if n in insns and n not in jump_targets:
+                refuse(f"noreturn call at {a:#010x} is followed by code that no jump reaches")
+
+    cdecl_words = {}  # stack words each cdecl call takes out of its cleanup group
+    cleanup_of = {}
+    for a in order:
+        if is_call(recs[a]) and callee_at[a].conv == "cdecl" and a not in cdecl_done:
+            cleanup_of[a] = find_cleanup(a)
+    members = {}
+    for a, cu in cleanup_of.items():
+        if cu is not None:
+            members.setdefault(cu[0], set()).add(a)
+
+    def words_arriving(group, at):
+        """Stack words the calls of one cleanup group consumed on each path from the entry to `at`.
+
+        Returns the set of per-path totals (None stands for a call on a path whose count is not known yet).
+        Passing any cleanup instruction releases what was pushed so far, so a path total restarts there;
+        "r" marks a path that arrives straight from such a release."""
+        calls = members.get(group, ())
+        state, work, got = {order[0]: {0}}, [order[0]], set()
+        while work:
+            x = work.pop()
+            sums = state[x]
+            if x == at:
+                got |= sums
+                continue
+            if cleanup_start(x):
+                out = {"r"}
+            elif x in calls:
+                out = {None if v is None or x not in cdecl_words else (0 if v == "r" else v) + cdecl_words[x]
+                       for v in sums}
+            else:
+                out = sums
+            r = recs[x]
+            if r.kind in ("ret", "tail_jmp") or (is_call(r) and callee_at[x].noreturn):
+                continue
+            if r.kind == "table_jmp":
+                nxt = list(r.jt)
+            else:
+                nxt = [r.target] if r.kind in ("jmp", "jcc") else []
+                if r.kind != "jmp":
+                    nxt.append(x + insns[x].size)
+            for y in nxt:
+                if y not in insns:
+                    continue
+                if y not in state:
+                    state[y] = set(out)
+                    work.append(y)
+                elif not out <= state[y]:
+                    state[y] |= out
+                    work.append(y)
+                    if len(state[y]) > 16:
+                        refuse(f"cdecl argument words at {y:#010x} differ on too many paths")
+        return got
+
     for a in order:
         if not is_call(recs[a]) or callee_at[a].conv != "cdecl":
             continue
         if a in cdecl_done:
             cdecl_count[a] = cdecl_done[a]
             continue
-        cu = find_cleanup(a)
+        cu = cleanup_of[a]
         kc = known_count(a)
         if kc is not None and cu is not None and not callee_at[a].leaf_pure:
             kc = None
         if kc is None:
             if cu is None and callee_at[a].source == "accepted":
                 kc = callee_at[a].nstack
+        before = None
+        if cu is not None:
+            base = depth_at[cu[0]] - 4 * cu[1]
+            before = {0 if v == "r" else v for v in words_arriving(cu[0], a)} or {0}
+            if None in before:
+                refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: its argument count depends on a call "
+                       f"in the same cleanup group that is counted later")
+            if len(before) > 1:
+                refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: the paths to it have already released "
+                       f"{sorted(before)} words of the shared cleanup at {cu[0]:#010x}")
+            before = before.pop()
+            pushed = (depth_at[a] - base) // 4 - before
         if kc is None:
             if cu is None:
                 if take_bridge(a):
@@ -2191,18 +2608,25 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                     cdecl_count[a] = None
                     continue
                 refuse(f"cdecl {callee_at[a].describe()} argument count unknown at {a:#010x} (no cleanup reached)")
-            base = depth_at[cu[0]] - 4 * cu[1]
-            k = (depth_at[a] - base) // 4 - cons.get(cu[0], 0)
+            k = pushed
             if k < 0 or k > 40:
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
+            words = k
         else:
             k = kc
+            # a callee proven to read fewer words than the caller pushed still has them released by the cleanup
+            words = pushed if cu is not None and pushed >= kc else kc
         cdecl_count[a] = k
         if cu is not None:
-            cons[cu[0]] = cons.get(cu[0], 0) + k
-            group_calls.setdefault(cu[0], []).append(a)
-            if cu[1] > 0 and cons[cu[0]] > cu[1]:
-                refuse(f"cleanup of {cu[1]} dwords at {cu[0]:#010x} smaller than cdecl argument counts {cons[cu[0]]}")
+            cdecl_words[a] = words
+    for group in sorted(members):
+        want = next(cu[1] for cu in cleanup_of.values() if cu is not None and cu[0] == group)
+        if want <= 0:
+            continue
+        got = words_arriving(group, group) - {"r"}
+        if got and got != {want}:
+            refuse(f"cleanup of {want} dwords at {group:#010x}: the cdecl calls reaching it take "
+                   f"{', '.join(map(str, sorted(got)))} on its paths")
 
     def nstack_at(a):
         c = callee_at[a]
@@ -2465,7 +2889,7 @@ _SCRATCH_LANES = frozenset(f"{r}{lane}" for r in ("eax", "ecx", "edx") for lane,
 _ALL_LANES = frozenset(f"{r}{lane}" for r in GPR if r != "esp" for lane, _ in _LANE_BITS)
 
 
-def _demanded_reads(ins, rec, callee, reads, live_out):
+def _demanded_reads(ins, rec, callee, reads, live_out, escapes=True):
     """Register lanes whose entry value can reach something observable, for one instruction.
 
     Two transfers are narrower than the instruction's operand list. A 32-bit register copy into EAX, ECX
@@ -2494,7 +2918,7 @@ def _demanded_reads(ins, rec, callee, reads, live_out):
         if full and full != "esp":
             imm = ops[1].imm & 0xFFFFFFFF
             reads = reads - {full + lane for lane, bits in _LANE_BITS if not imm & bits}
-    if rec.kind == "ret" or (rec.kind not in ("plain", "jmp", "jcc") and callee is None):
+    if escapes and (rec.kind == "ret" or (rec.kind not in ("plain", "jmp", "jcc") and callee is None)):
         reads = reads | _SCRATCH_LANES
     return reads
 
@@ -2537,17 +2961,226 @@ def _entry_saves(order, insns):
     return saves
 
 
-def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False, opaque=()):
+_RMW = frozenset(("add", "sub", "and", "or", "xor", "adc", "sbb", "inc", "dec", "neg", "not", "shl", "shr", "sar",
+                  "sal", "rol", "ror"))
+
+
+def _observed_context(order, insns, recs):
+    """Per-body facts for judging whether a register write is observed: the flags live after each instruction, and
+    the instructions from which control can reach an address that was not decoded (everything is live there)."""
+    try:
+        flags_out = flag_liveness(order, insns, recs, {})[1]
+    except Refuse:
+        flags_out = {a: set(ALLF) for a in order}
+    decoded = set(order)
+    escape = set()
+    for a in order:
+        if _leaves_decoded_body(insns[a], recs[a], list(successors(order, insns, recs, a, insns[a])), decoded):
+            escape.add(a)
+    return flags_out, escape
+
+
+_BITWISE = frozenset(("and", "or", "xor", "not"))
+_CARRY_UP = frozenset(("add", "sub", "adc", "sbb", "inc", "dec", "neg"))
+
+
+def _observed_reads(ins, reads, live_regs, live_flags):
+    """Narrow the read of the destination of an in-place ALU instruction to what its result can still affect.
+
+    A result nothing observes (no live lane, no live flag) is not a read (`add eax, 0` before EAX is overwritten).
+    When only low lanes of the result are live, an add, subtract, increment, decrement or negate reads no lane
+    above them, and a bitwise operation reads only the live lanes. Any other operand naming the destination keeps
+    the whole read, and so does a flag the instruction defines that something reads."""
+    if ins.mnemonic not in _RMW or not ins.operands or ins.operands[0].type != X.X86_OP_REG:
+        return reads
+    name = ins.reg_name(ins.operands[0].reg)
+    if name not in SUBREG or flag_effect(ins)[1] & live_flags:
+        return reads
+    full = SUBREG[name][0]
+    for op in ins.operands[1:]:
+        if op.type == X.X86_OP_REG and SUBREG.get(ins.reg_name(op.reg), ("",))[0] == full:
+            return reads
+        if op.type == X.X86_OP_MEM and full in (SUBREG.get(ins.reg_name(op.mem.base), ("",))[0] if op.mem.base else "",
+                                               SUBREG.get(ins.reg_name(op.mem.index), ("",))[0] if op.mem.index else ""):
+            return reads
+    dest = lanes_of(name)
+    live = dest & live_regs
+    if not live:
+        return reads - dest
+    m = ins.mnemonic
+    if m in _BITWISE:
+        return reads - (dest - live)
+    if m in _CARRY_UP:
+        order = [full + lane for lane, _ in _LANE_BITS]
+        top = max(order.index(x) for x in live)
+        return reads - (dest & set(order[top + 1:]))
+    return reads
+
+
+def _stack_frames(order, insns, recs, callee_at):
+    """{address: (esp depth, ebp depth or None)} in bytes pushed since entry, or None when a stack effect cannot be
+    resolved from the listing (a write to esp other than push, pop, add, sub, `mov esp, ebp`, `leave`; a call whose
+    callee pops an unknown amount; a join with two depths)."""
+    frames = {}
+    work = [(order[0], 0, None)]
+    while work:
+        a, d, eb = work.pop()
+        if a in frames:
+            if frames[a] != (d, eb):
+                return None
+            continue
+        frames[a] = (d, eb)
+        ins, rec = insns[a], recs[a]
+        m, ops = ins.mnemonic, ins.operands
+        nd, neb = d, eb
+        if m == "push":
+            nd = d + 4
+        elif m == "pop":
+            if ops[0].type != X.X86_OP_REG or SUBREG.get(ins.reg_name(ops[0].reg), ("",))[0] == "esp":
+                return None
+            nd = d - 4
+            if ins.reg_name(ops[0].reg) == "ebp":
+                neb = None
+        elif m in ("add", "sub") and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
+            if ops[1].type != X.X86_OP_IMM:
+                return None
+            nd = d - ops[1].imm if m == "add" else d + ops[1].imm
+        elif m == "mov" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
+            if ops[1].type == X.X86_OP_REG and ins.reg_name(ops[1].reg) == "ebp" and eb is not None:
+                nd = eb
+            else:
+                return None
+        elif m == "mov" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "ebp":
+            neb = d if ops[1].type == X.X86_OP_REG and ins.reg_name(ops[1].reg) == "esp" else None
+        elif m == "leave" and eb is not None:
+            nd, neb = eb - 4, None
+        elif m in ("leave", "pushfd", "popfd", "pushal", "popal", "enter") or \
+                (ops and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) in ("esp", "sp") and
+                 m not in ("cmp", "test")):
+            return None
+        elif ops and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) in ("ebp", "bp") and \
+                m not in ("cmp", "test"):
+            neb = None
+        if is_call(rec):
+            c = callee_at.get(a)
+            if c is None or c.conv == "chkstk":
+                return None
+            if c.pops:
+                if c.nstack is None:
+                    return None
+                nd = d - 4 * c.nstack
+        for t in successors(order, insns, recs, a, ins):
+            work.append((t, nd, neb))
+    return frames
+
+
+def _reserved_pushes(order, insns, recs, callee_at):
+    """Addresses of `push ecx` / `push edx` that only reserve a stack slot (MSVC idiom: an SEH frame's local space).
+
+    The pushed value is not an input when, on every path from the push, the slot is written in full before anything
+    can read it, or the slot is discarded unread: no read of its bytes (any esp or ebp relative operand, `pop` or
+    `ret` at its depth), no call whose arguments reach it, no address taken (`lea`, esp copied out) and no
+    transfer out of the decoded body while it is live. A stack effect the listing cannot resolve keeps every push
+    an input. Handlers that unwind the frame are taken to read only what the body wrote."""
+    cands = [a for a in order if insns[a].mnemonic == "push" and insns[a].operands[0].type == X.X86_OP_REG and
+             insns[a].operands[0].size == 4 and
+             SUBREG.get(insns[a].reg_name(insns[a].operands[0].reg), ("",))[0] in ("ecx", "edx")]
+    if not cands:
+        return frozenset()
+    frames = _stack_frames(order, insns, recs, callee_at)
+    if frames is None:
+        return frozenset()
+
+    def span(ins, op, d, eb):
+        """(start, size) of a stack operand in bytes below entry esp, or None when it is not a stack operand,
+        (None, None) when it is one at an unknown place."""
+        if op.type != X.X86_OP_MEM or op.mem.segment or not op.mem.base:
+            return None
+        base = ins.reg_name(op.mem.base)
+        if base not in ("esp", "ebp"):
+            return None
+        if op.mem.index:
+            return (None, None)
+        top = d if base == "esp" else eb
+        return (None, None) if top is None else (op.mem.disp - top, max(op.size, 1))
+
+    def slot_ok(a):
+        d0, _ = frames[a]
+        lo = -(d0 + 4)  # the slot's lowest byte, below entry esp
+        seen, work = set(), [t for t in successors(order, insns, recs, a, insns[a])]
+        if any(t not in insns for t in work):
+            return False
+        while work:
+            b = work.pop()
+            if b in seen:
+                continue
+            seen.add(b)
+            d, eb = frames[b]
+            if d < d0 + 4:
+                continue  # the slot has been discarded
+            ins, rec = insns[b], recs[b]
+            m = ins.mnemonic
+            write = False
+            for op in ins.operands:
+                if op.type == X.X86_OP_REG and ins.reg_name(op.reg) in ("esp", "sp") and \
+                        m not in ("pop", "add", "sub", "cmp", "test", "call", "ret") and \
+                        not (m == "mov" and ins.operands[0] is op):
+                    is_frame = m == "mov" and ins.operands[0].type == X.X86_OP_REG and \
+                        ins.reg_name(ins.operands[0].reg) == "ebp"
+                    if not is_frame:
+                        return False  # esp copied out (stored, pushed, moved): the slot's address may travel
+                sp = span(ins, op, d, eb)
+                if sp is None:
+                    continue
+                if m == "lea":
+                    return False
+                start, size = sp
+                if start is None or (start < lo + 4 and lo < start + size):
+                    if start is not None and op.access == 2 and start <= lo and start + size >= lo + 4:
+                        write = True
+                    else:
+                        return False
+            if m == "lea" and any(span(ins, o, d, eb) is not None for o in ins.operands):
+                return False
+            if m == "pop" and d == d0 + 4:
+                return False
+            if rec.kind == "ret" and d == d0 + 4:
+                return False
+            if is_call(rec):
+                c = callee_at.get(b)
+                k = None if c is None else c.nstack
+                if k is None or d - (d0 + 4) < 4 * k:
+                    return False
+            if write:
+                continue
+            nxt = list(successors(order, insns, recs, b, ins))
+            if any(t not in insns for t in nxt) or (rec.kind in ("tail_jmp", "tail_jcc")):
+                return False
+            work.extend(nxt)
+        return True
+
+    return frozenset(a for a in cands if slot_ok(a))
+
+
+def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False, opaque=(), observed=None, rmw_out=None,
+                 unknown_reads=False):
+    """`unknown_reads` makes a call or jump with no analysed callee (indirect, import, refused) read EAX, ECX and EDX
+    whole: the unknown target may read any of them, so a register write that reaches it is observed."""
     eff = {}
     saves = _entry_saves(order, insns) if demand else ()
+    reserved = _reserved_pushes(order, insns, recs, callee_at)
     for pos, a in enumerate(order):
         eff[a] = reg_effect(insns[a], callee_at.get(a), ret_kind)
         i = insns[a]
+        if unknown_reads and callee_at.get(a) is None and                 recs[a].kind not in ("plain", "jmp", "jcc", "ret", "table_jmp"):
+            eff[a] = (eff[a][0] | _SCRATCH_LANES, eff[a][1])
         if demand and a in opaque:
             eff[a] = (eff[a][0] | _ALL_LANES, eff[a][1])
-        if demand and a not in saves and i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG:
+        if demand and a not in saves and a not in reserved and i.mnemonic == "push" and                 i.operands[0].type == X.X86_OP_REG:
             eff[a] = (eff[a][0] | {x for x in lanes_of(i.reg_name(i.operands[0].reg)) if not x.startswith("esp")},
                       eff[a][1])
+        if a in reserved:
+            eff[a] = (eff[a][0] - lanes_of(i.reg_name(i.operands[0].reg)), eff[a][1])
         # `push ecx` / `push edx` in the first instructions reserves a stack slot (MSVC idiom), not a use
         if not demand and pos < 4 and i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG and                 i.reg_name(i.operands[0].reg) in ("ecx", "edx") and pos + 1 < len(order) and                 insns[order[pos + 1]].mnemonic != "call":
             eff[a] = (eff[a][0] - lanes_of(i.reg_name(i.operands[0].reg)), eff[a][1])
@@ -2563,6 +3196,16 @@ def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False, op
                 if t in li:
                     s |= li[t]
             rd, wr = eff[a]
+            if observed is not None:
+                flags_out, escape = observed
+                if a in escape:
+                    rd_live, fl_live = _ALL_LANES, set(ALLF)
+                else:
+                    rd_live, fl_live = (rmw_out[a] if rmw_out is not None else s), flags_out[a]
+                scratch = rd & _SCRATCH_LANES  # saved registers keep their own demand analysis, with its escapes
+                narrowed = _demanded_reads(insns[a], recs[a], callee_at.get(a),
+                                           _observed_reads(insns[a], rd, rd_live, fl_live), rd_live, escapes=False)
+                rd = (rd - scratch) | (narrowed & scratch)
             if demand:
                 if _leaves_decoded_body(insns[a], recs[a], targets, li):
                     s |= _ALL_LANES

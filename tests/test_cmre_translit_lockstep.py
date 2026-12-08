@@ -1506,3 +1506,42 @@ def test_a_byte_register_zeroed_earlier_is_a_zero_operand_of_a_byte_compare(tmp_
 def test_an_unused_label_compile_diagnostic_is_classified():
     err = "x.c:9:1: error: label 'L_00401010' defined but not used [-Werror=unused-label]\n"
     assert lockstep.diagnostic_class(err) == "-Werror=unused-label"
+def test_two_cdecl_calls_sharing_one_cleanup_are_not_flagged_for_a_prototype_that_counts_register_parameters():
+    from test_cmre_translit import _rel
+    inner = 0x00404000
+    code = bytes.fromhex("6a02" "6a01" "e8") + bytes.fromhex(_rel(BASE + 9, CALLEE)) + \
+        bytes.fromhex("6a04" "6a03" "e8") + bytes.fromhex(_rel(BASE + 18, inner)) + bytes.fromhex("83c410" "c3")
+    protos = {CALLEE: "u32 CM_CDECL cm_fn_00402000(u32 eax_in, u32 edx_in, u32 a, u32 b)",
+              inner: "u32 CM_CDECL cm_fn_00404000(u32 eax_in, u32 edx_in, u32 a, u32 b)"}
+    facts = FakeFacts(code, funcs={CALLEE: b"\xc3", inner: b"\xc3"}, protos=protos)
+    trace = {}
+    with translit.use_facts(facts):
+        translit.generate(BASE, trace=trace)
+    assert all("cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in " ".join(s) or "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))" in " ".join(s)
+               for a, s in trace["stmts"].items() if trace["recs"][a].kind == "call")
+    assert static_problems(facts, trace) == []
+
+
+def _two_call_group():
+    from test_cmre_translit import _rel
+    inner = 0x00404000
+    code = bytes.fromhex("6a02" "6a01" "e8") + bytes.fromhex(_rel(BASE + 9, CALLEE)) + \
+        bytes.fromhex("6a04" "6a03" "e8") + bytes.fromhex(_rel(BASE + 18, inner)) + bytes.fromhex("83c410" "c3")
+    protos = {CALLEE: "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b)", inner: "u32 CM_CDECL cm_fn_00404000(u32 a, u32 b)"}
+    facts = FakeFacts(code, funcs={CALLEE: b"\xc3", inner: b"\xc3"}, protos=protos)
+    trace = {}
+    with translit.use_facts(facts):
+        translit.generate(BASE, trace=trace)
+    return facts, trace, inner
+
+
+@pytest.mark.parametrize("old, new", [
+    ("cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))", "cm_fn_00404000(M32(esp + 0u))"),
+    ("cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))", "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u), M32(esp + 8u))"),
+])
+def test_a_group_whose_generated_arguments_do_not_add_up_to_the_cleanup_is_flagged(old, new):
+    facts, trace, inner = _two_call_group()
+    assert static_problems(facts, trace) == []
+    call = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va == inner)
+    trace["stmts"][call] = [x.replace(old, new) for x in trace["stmts"][call]]
+    assert any("cleanup releases 4 dword" in x for x in static_problems(facts, trace))

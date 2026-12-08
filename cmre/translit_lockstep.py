@@ -2405,6 +2405,8 @@ def structural_static(trace):
                 # a cdecl prototype may carry pseudo parameters, so the declared count is evidence only where the
                 # caller's own cleanup right after the call agrees with it
                 cleanup = _immediate_cleanup(trace, a)
+                if cleanup is not None:
+                    cleanup -= _pending_stack_args(trace, a)
                 if cleanup == c.nstack:
                     problems.append(f"{where}: {len(stack)} stack argument(s) passed, the callee's prototype and the "
                                     f"caller's own cleanup after the call both say {c.nstack}")
@@ -2420,7 +2422,86 @@ def structural_static(trace):
                 problems.append(f"{where}: pop of {pops[0]} bytes after a callee that returns with plain ret")
             elif expected and pops != [expected]:
                 problems.append(f"{where}: pop amount {pops or 0} after the call differs from the callee's ret imm {expected}")
+    problems.extend(_group_sum_problems(trace))
     return problems
+
+
+def _cleanup_words(insns, p):
+    """Dwords released by the cleanup that starts at `p` (`add esp, N` or a run of `pop ecx`), else None."""
+    ins = insns[p]
+    if (ins.mnemonic == "add" and len(ins.operands) == 2 and ins.operands[0].type == X.X86_OP_REG and
+            ins.reg_name(ins.operands[0].reg) == "esp" and ins.operands[1].type == X.X86_OP_IMM):
+        n = ins.operands[1].imm
+        return n // 4 if n > 0 and n % 4 == 0 else None
+    k = 0
+    while p in insns and insns[p].mnemonic == "pop" and insns[p].reg_name(insns[p].operands[0].reg) == "ecx":
+        k += 1
+        p += insns[p].size
+    return k or None
+
+
+def _group_sum_problems(trace):
+    """For a straight-line group (calls that share the cleanup after them, nothing else between the group's
+    first push and the cleanup), the stack arguments the generated calls pass add up to the cleanup."""
+    order, recs, insns, targets = trace["order"], trace["recs"], trace["insns"], trace["targets"]
+    problems = []
+    for i, p in enumerate(order):
+        want = _cleanup_words(insns, p)
+        if not want or p in targets:
+            continue
+        total, calls, closed, slack = 0, 0, False, False
+        j = i
+        while j > 0 and order[j] not in targets:
+            j -= 1
+            q = order[j]
+            ins = insns[q]
+            if recs[q].kind == "call":
+                c = trace["callee_at"].get(q)
+                if c is None or c.conv != "cdecl":
+                    break
+                _, args, _ = call_parts(trace["stmts"][q])
+                total += sum(1 for x in args or () if _ARG_STACK.match(x))
+                calls += 1
+                # a callee whose own bytes were read for its stack use may take fewer words than the caller pushed
+                slack = slack or c.source != "accepted"
+            elif recs[q].kind != "plain":
+                break
+            elif ins.mnemonic == "pop" or (ins.mnemonic in ("add", "sub") and ins.operands and
+                                           ins.operands[0].type == X.X86_OP_REG and
+                                           ins.reg_name(ins.operands[0].reg) == "esp"):
+                closed = True
+                break
+        else:
+            closed = j == 0 and order[j] not in targets
+        if closed and calls and (total > want or (total < want and not slack)):
+            problems.append(f"{p:#010x}: the cleanup releases {want} dword(s) but the {calls} cdecl call(s) before it "
+                            f"pass {total} stack argument(s)")
+    return problems
+
+
+def _pending_stack_args(trace, a):
+    """Stack argument words passed by the calls just before the call at `a` that have no cleanup of their own:
+    a cleanup after `a` that serves them too pops their words as well. Walks back over straight-line code only
+    (a jump target, jump, return or cleanup ends it)."""
+    order, recs, insns, targets = trace["order"], trace["recs"], trace["insns"], trace["targets"]
+    n, i = 0, order.index(a)
+    while i > 0 and order[i] not in targets:
+        i -= 1
+        p = order[i]
+        if recs[p].kind not in ("plain", "call"):
+            break
+        ins = insns[p]
+        if ins.mnemonic == "pop" or (ins.mnemonic in ("add", "sub") and ins.operands and
+                                     ins.operands[0].type == X.X86_OP_REG and
+                                     ins.reg_name(ins.operands[0].reg) == "esp"):
+            break
+        if recs[p].kind == "call":
+            c = trace["callee_at"].get(p)
+            if c is None or c.conv != "cdecl":
+                break
+            _, args, _ = call_parts(trace["stmts"][p])
+            n += sum(1 for x in args or () if _ARG_STACK.match(x))
+    return n
 
 
 def _immediate_cleanup(trace, a):
