@@ -434,3 +434,10 @@ def test_disarming_keeps_the_sampled_call_numbers_of_the_always_armed_runner(lim
     new, disarmed_at = replay(lambda n, done: native_ab.entry_action(n, done=done, limit=limit))
     assert new == old and len(new) == limit
     assert disarmed_at == old[-1] + 1
+
+
+def test_runner_digest_hashes_the_runner_code_that_is_executing(monkeypatch, tmp_path):
+    # A worktree runner may point env.ROOT at another checkout for data; the receipt must name the code that ran.
+    running = Path(native_ab.__file__).resolve().parent.parent
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    assert native_ab.runner_digest() == native_ab.runner_digest(running)

@@ -478,8 +478,10 @@ RUNNER_MODULES = ("native_ab", "native_receipt", "native_coverage", "native_guar
 
 
 def runner_digest(root: Path | None = None) -> str:
-    """SHA-256 over the runner's own code (the modules a native run executes), named in the manifest and receipt."""
-    base = Path(root) if root is not None else env.ROOT
+    """SHA-256 over the runner's own code (the modules a native run executes), named in the manifest and receipt.
+
+    By default the files of this imported package, not env.ROOT: a worktree runner can read another checkout's data."""
+    base = Path(root) if root is not None else Path(__file__).resolve().parent.parent
     h = hashlib.sha256()
     for name in RUNNER_MODULES:
         path = base / "cmre" / f"{name}.py"
