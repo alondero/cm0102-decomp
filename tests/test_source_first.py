@@ -63,7 +63,7 @@ def test_attribution_classes_every_text_byte():
     out = _attribute(original, bytes(built), {0x00401000: 4, 0x00401008: 5}, [0x00401000, 0x00401008, 0x00401010],
                      c_entries={0x00401008})
     assert out.problems == []
-    assert out.totals == {"lift": 4, "reencoded": 0, "stub": 5, "shadowed": 0, "padding": 7, "residue": 8}
+    assert out.totals == {"lift": 4, "reencoded": 0, "stub": 5, "shadowed": 0, "padding": 12, "residue": 3}
     assert out.functions[0x00401000]["layer"] == "lift"
     assert out.functions[0x00401008]["layer"] == "c"
     assert out.functions[0x00401010] == {"layer": "residue", "reason": "no lift placed in place", "bytes": 8}
@@ -74,7 +74,7 @@ def test_a_lift_that_reassembles_differently_is_residue_not_a_silent_substitutio
     original = bytes.fromhex("83 c0 01 c3 cc cc cc cc")
     built = bytes.fromhex("05 01 00 c3 00 00 00 00")  # same length, different encoding
     out = _attribute(original, built, {0x00401000: 4}, [0x00401000])
-    assert out.totals["residue"] == 8 and out.totals["lift"] == 0  # a refused lift leaves its whole region
+    assert out.totals["residue"] == 4 and out.totals["lift"] == 0  # a refused lift leaves its code as residue
     assert out.functions[0x00401000]["reason"] == "reassembled bytes differ at 0x00401000"
     assert out.text == original
 
@@ -193,6 +193,37 @@ def test_the_whole_image_manifest_is_reused_only_for_identical_inputs(tmp_path, 
     assert si.cached_manifest(path) is None
     path.write_text('{"input_identity": "' + "a" * 64 + '"}', encoding="utf-8")
     assert si.cached_manifest(path) == {"input_identity": "a" * 64}
+
+
+def test_identity_covers_the_code_that_decides_categories_support_and_reencodings():
+    from cmre import generated, hybrid, inventory
+    sources = set(si.identity_sources())
+    assert {Path(m.__file__) for m in (si, hybrid, generated, inventory)} <= sources
+    assert set(si.identity_versions()) >= {"capstone", "pefile"}
+
+
+def test_changing_an_identity_input_invalidates_the_cached_manifest(tmp_path, monkeypatch):
+    module = tmp_path / "generated.py"
+    module.write_text("A = 1\n", encoding="utf-8")
+    versions = {"capstone": "5.0.1", "pefile": "2023.2.7"}
+    monkeypatch.setattr(si, "_identity_header", lambda: ["target", "pins", "toolchain"])
+    monkeypatch.setattr(si, "identity_sources", lambda: [module])
+    monkeypatch.setattr(si, "identity_versions", lambda: dict(versions))
+    path = tmp_path / "source-image-manifest.json"
+    path.write_text(json.dumps({"input_identity": si.input_identity()}), encoding="utf-8")
+    assert si.cached_manifest(path) is not None
+    module.write_text("A = 2\n", encoding="utf-8")
+    assert si.cached_manifest(path) is None
+    module.write_text("A = 1\n", encoding="utf-8")
+    versions["capstone"] = "6.0.0"
+    assert si.cached_manifest(path) is None
+
+
+def test_a_residue_region_keeps_its_edge_padding_apart():
+    original = bytes.fromhex("55 8b ec 5d c3 cc cc cc cc cc cc cc")
+    out = _attribute(original, bytes(12), {}, [TEXT_VA])
+    assert (out.totals["residue"], out.totals["padding"]) == (5, 7)
+    assert out.residue_by_cause == {"no lift placed in place": 5}
 
 
 def test_c_cache_key_changes_with_every_input():

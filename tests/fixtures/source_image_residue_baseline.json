@@ -1,13 +1,12 @@
 {
  "schema": "cmre-source-image-residue-baseline/1",
- "recorded": "2026-12-07",
+ "recorded": "2026-12-08",
  "manifest_schema": "cmre-source-image/1",
- "input_identity": "3fc838b36d12cba5030aa8cf0c00e26e92479a328a61c33e5a3e8997a9f2a8ef",
- "note": "Ceiling for tests/test_source_first.py: residue may only shrink. Lower these numbers when a build shows less residue; raising one needs an explained regression in the commit message.",
+ "note": "Ceiling for tests/test_source_first.py: residue may only shrink. Checked only when a manifest built from the current inputs exists (CMRE_SOURCE_IMAGE=build). Lower these numbers when a build shows less residue; raising one needs an explained regression in the commit message.",
  "bytes_by_cause": {
-  "lift overruns the next entry": 446677,
-  "not in the ledger": 362880,
-  "reassembled bytes differ": 152154,
+  "lift overruns the next entry": 446181,
+  "not in the ledger": 362195,
+  "reassembled bytes differ": 150824,
   "region tail": 760895
  },
  "references_into_residue": 332

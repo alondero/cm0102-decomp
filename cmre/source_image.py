@@ -302,11 +302,10 @@ def attribute(text_va: int, original: bytes, built: bytes, placed: dict[int, int
         stub = min(hybrid.PATCH_SIZE, b - a) if va in c_entries else 0
         if reason:
             row = {"layer": "residue", "reason": reason, "bytes": b - a}
-            mark(a, b, "residue", cat)
             if stub:  # the C stub still overwrites the region's first bytes
                 mark(a, a + stub, "stub", cat)
                 row["stub"] = stub
-            causes[_reason_family(reason)] += b - a - stub
+            causes[_reason_family(reason)] += gap(a + stub, b, cat)  # edge padding is kept apart
             functions[va] = row
             continue
         text[a:a + size] = built[a:a + size]
@@ -383,17 +382,36 @@ def growth_over_baseline(manifest: dict, baseline: dict) -> list[str]:
     return out
 
 
-def input_identity() -> str:
-    """Digest of everything a whole-image build reads: target, inventory pins, toolchain, ledger,
-    accepted sources, shared headers and this build's own code."""
-    h = hashlib.sha256()
-    h.update(json.dumps([SCHEMA, env.digest_bytes(env.target_bytes()), sorted(env.INVENTORY_SHA256.items()),
-                         env.toolchain_identity()], sort_keys=True, default=str).encode())
+def identity_sources() -> list[Path]:
+    """Files whose bytes decide the manifest: ledger, accepted sources, shared headers and the code
+    that builds, categorizes (generated, inventory, image) and attributes it."""
+    from . import image
+
     folders = ((env.LEDGER_DIR, "*.json"), (env.RECOVERY / "lifted", "*.S"), (env.RECOVERY / "c", "*.c"),
                (env.RECOVERY / "include", "*.h"))
     files = [p for folder, pattern in folders for p in sorted(folder.glob(pattern))]
-    files += [Path(__file__), Path(hybrid.__file__)]
-    for p in files:
+    return files + [Path(__file__)] + [Path(m.__file__) for m in (hybrid, generated, inventory, image)]
+
+
+def identity_versions() -> dict[str, str]:
+    """Python libraries whose behaviour reaches the manifest: capstone decides reencoded_items,
+    pefile reads the sections."""
+    import capstone
+
+    return {"capstone": capstone.__version__, "pefile": pefile.__version__}
+
+
+def _identity_header() -> list:
+    return [SCHEMA, env.digest_bytes(env.target_bytes()), sorted(env.INVENTORY_SHA256.items()),
+            env.toolchain_identity()]
+
+
+def input_identity() -> str:
+    """Digest of everything a whole-image build reads (identity_sources, identity_versions, the
+    target, the inventory pins and the toolchain)."""
+    h = hashlib.sha256()
+    h.update(json.dumps([_identity_header(), identity_versions()], sort_keys=True, default=str).encode())
+    for p in identity_sources():
         h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
     return h.hexdigest()
 

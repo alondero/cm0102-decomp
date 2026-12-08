@@ -85,13 +85,21 @@ preferred-image VAs):
    the next entry, or before the first entry) starts at an instruction
    boundary; all of it is padding when every byte is 0xCC/0x90, otherwise
    only a 0xCC/0x90 run of at least 4 bytes at either edge is, because filler
-   values inside code are operands (`83 C0 CC` is `add eax, -0x34`). A C
-   stub over a residue region counts as `stub`. Every boundary referenced
-   by a lift or a C object must land on an attributed function
+   values inside code are operands (`83 C0 CC` is `add eax, -0x34`). The
+   same edge rule applies inside residue regions. The rule is approximate:
+   a run of 4 can still be operand bytes (`B8 90 90 90 90` is
+   `mov eax, 0x90909090`), so padding is a report, never evidence that
+   bytes are not code; residue regions keep their original bytes either
+   way. A C stub over a residue region counts as `stub`. Every boundary
+   referenced by a lift or a C object must land on an attributed function
    (`references_into_residue`); immediates a lift renders as plain numbers
    are not boundaries and need the tail audit (risk 5). Residue is also
    reported per cause, and a recorded baseline
-   (`tests/fixtures/source_image_residue_baseline.json`) fails any growth.
+   (`tests/fixtures/source_image_residue_baseline.json`) fails any growth,
+   but only when a manifest built from the current inputs exists: a whole
+   build takes 16-28 minutes, so the tests skip otherwise and growth is
+   guarded only by runs with `CMRE_SOURCE_IMAGE=build`. The baseline is a
+   ceiling, not a record of one build; lowering it is a separate edit.
    `cmre source-image build` writes the manifest; the M4/M5 done-test is
    residue 0 and no reference into residue.
 4. **The M6 residue audit.** Each byte also has a category, assigned
@@ -105,7 +113,11 @@ preferred-image VAs):
      application source file (0x00933860 on 2026-12-07). MSVC links
      command-line objects before library members, so this tail holds the
      statically linked C runtime and any other library; the rule does not
-     prove that all of it is the C runtime;
+     prove that all of it is the C runtime. The M6 gate does not rest on
+     this boundary until it is independently checked (for example against
+     string references and link-order evidence of the library objects):
+     game code after it would otherwise be reported as `library` and escape
+     the `game_logic` audit;
    - `game_logic`: every other entry; `unowned`: bytes before the first entry.
    The manifest reports `totals_by_category`. "No original executable code
    at runtime" is, operationally, a manifest of the same build in which
@@ -160,9 +172,9 @@ preferred-image VAs):
   `CM0102/Analysis/cmre/source-image/done-test/`). Of 5,656,805 `.text`
   bytes: lift 810,314; reencoded 40,484 (4,560 lifts); stub 23,170 (4,634
   C functions, 252 of them over residue regions); shadowed 3,007,777
-  (4,382 functions run as C over a placed lift); padding 52,454; residue
-  1,722,606. By category, residue is 1,681,483 bytes of game logic
-  (4,869 entries), 25,429 of library (475 entries) and 15,694 of compiler
+  (4,382 functions run as C over a placed lift); padding 54,965; residue
+  1,720,095. By category, residue is 1,679,025 bytes of game logic
+  (4,869 entries), 25,376 of library (475 entries) and 15,694 of compiler
   support (3,898 entries and 1,550 EH handler stubs). `hybrid verify` of
   the splice is clean, no tooling problem is reported, and the image's
   `.text` differs from the original only inside reencoded items and stub
@@ -178,16 +190,18 @@ preferred-image VAs):
     is live code reached through data, invisible to direct-call scans and to
     `references_into_residue`, which sees only `_cm_fn_` boundaries. It is
     outside the inventory, so no lane owns it.
-  - 362,880 bytes in 113 regions with no accepted lift (62 unrecovered
+  - 362,195 bytes in 113 regions with no accepted lift (62 unrecovered
     functions, 51 legacy hand-built records).
-  - 446,677 bytes in 77 lifts that overrun the next entry (overlapping jump
-    tables), and 152,154 bytes in 215 lifts whose labels drift (`[esp+0]`),
-    stub bytes excluded.
+  - 446,181 bytes in 77 lifts that overrun the next entry (overlapping jump
+    tables), and 150,824 bytes in 215 lifts whose labels drift (`[esp+0]`),
+    stub bytes and edge padding excluded.
   - 332 referenced entries are residue, referenced from 2,989 functions.
   Cold build 28 minutes (one assemble and one link per lift, 4,700 C
   compiles), warm 16 minutes with objects cached by content. The manifest
   records an `input_identity` (digest of the target, inventory pins,
-  toolchain, ledger, lifts, C sources, headers and the build code), and the
+  toolchain, ledger, lifts, C sources, headers, the build code with the
+  modules that decide categories and support ranges (`generated`,
+  `inventory`, `image`) and the capstone and pefile versions), and the
   tests reuse a manifest only when it matches, so the baseline pytest and
   closing check never build; `CMRE_SOURCE_IMAGE=build` opts in.
 - The first step is static and needs no game window: a whole-image build
