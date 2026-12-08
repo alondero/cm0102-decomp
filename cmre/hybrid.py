@@ -68,8 +68,16 @@ class Selection:
     excluded: dict[int, str] = field(default_factory=dict)
 
 
-def vm_only_reason(text: str) -> str | None:
+X87_SITE_MARKER = re.compile(r"cmre_x87_")  # owned original-instruction sites; the bridge header needs none
+
+
+def vm_only_reason(text: str, *, x87_bridge: bool = False) -> str | None:
+    """The first VM-only transport `text` uses. With `x87_bridge`, ADR 0010's `cmre_x87.h` thunks are allowed: the
+    thunk is plain compiled x86 that loads the operands and calls the original helper's VA, which is what the
+    emulator gate executes too (owned-site markers, `cmre_x87_<va>`, stay VM-only)."""
     for reason, pattern in VM_ONLY.items():
+        if x87_bridge and reason == "x87 transport":
+            pattern = X87_SITE_MARKER
         if pattern.search(text):
             return reason
     return None
@@ -201,14 +209,42 @@ def image_end(pe: pefile.PE) -> int:
 _MAP_TEXT = re.compile(r"^ \.text\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+\S*fn_([0-9a-f]{8})\.hybrid\.o\s*$")
 
 
+_MAP_PIECE = re.compile(r"^\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+\S*fn_([0-9a-f]{8})\.hybrid\.o\s*$")
+
+
+def text_pieces(map_text: str) -> dict[int, list[tuple[int, int]]]:
+    """Per-object `.text$name` input sections (ADR 0010 bridge thunks): original VA -> [(start, end)]. The linker
+    places them after every object's `.text`, so with several bridge sources they sit apart from their owner's
+    range; a manifest lists them next to `compiled_text` instead of widening it."""
+    out: dict[int, list[tuple[int, int]]] = {}
+    lines = map_text.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        if line.startswith(" .text$") and (match := _MAP_PIECE.match(lines[i + 1])) and int(match.group(2), 16):
+            start = int(match.group(1), 16)
+            out.setdefault(int(match.group(3), 16), []).append((start, start + int(match.group(2), 16)))
+    return out
+
+
 def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
     """Per-object .text placement from an ld map: original VA -> [start, end) of its compiled code."""
     out = {}
-    for line in map_text.splitlines():
+    lines = map_text.splitlines()
+    for i, line in enumerate(lines):
         match = _MAP_TEXT.match(line)
         if match and int(match.group(2), 16):
             start = int(match.group(1), 16)
             out[int(match.group(3), 16)] = (start, start + int(match.group(2), 16))
+    # `.text$name` input sections (the ADR 0010 bridge thunks) follow their object's .text: extend its range when
+    # the thunk is contiguous, so compiled_text covers the code the candidate really owns.
+    for i, line in enumerate(lines[:-1]):
+        if not line.startswith(" .text$"):
+            continue
+        match = _MAP_PIECE.match(lines[i + 1])
+        if match and int(match.group(2), 16):
+            va = int(match.group(3), 16)
+            start, size = int(match.group(1), 16), int(match.group(2), 16)
+            if va in out and out[va][1] == start:
+                out[va] = (out[va][0], start + size)
     return out
 
 

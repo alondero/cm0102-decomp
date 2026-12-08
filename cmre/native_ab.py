@@ -25,6 +25,7 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import json
+import os
 import re
 import struct
 import time
@@ -109,8 +110,32 @@ def side_from_context(ctx, pages: dict, events, exceptions) -> Side:
                 tuple(exceptions))
 
 
+def live_stack_low(*, esp0: int, esps, pages, stack: tuple[int, int], slack: int = PAGE) -> int:
+    """Lowest address the sampled thread's frames can occupy: the lowest of the entry ESP, each phase's final ESP
+    and every changed stack page, less `slack`, never below the stack allocation."""
+    lo, hi = stack
+    seen = [esp0, *esps]
+    for changed in pages:
+        seen += [p for p in changed if lo <= p < hi]
+    return max(lo, min(seen) - slack)
+
+
+def entry_digest(regs: dict, ret: int, args: bytes, stack: tuple[int, int]) -> str:
+    """Names one call: registers, return site and the first argument words, with stack addresses canonicalised
+    so the same call at a different stack depth has the same digest (counts distinct cases)."""
+    lo, hi = stack
+
+    def canon(value: int) -> int:
+        return semantic.STACK_MARK if lo <= value < hi else value
+
+    words = struct.unpack(f"<{len(args) // 4}I", args[: len(args) // 4 * 4])
+    fields = [canon(regs[r] & 0xFFFFFFFF) for r in ("Eax", "Ebx", "Ecx", "Edx", "Esi", "Edi", "Ebp")]
+    fields += [ret & 0xFFFFFFFF] + [canon(w) for w in words]
+    return hashlib.sha256(",".join(f"{v:08x}" for v in fields).encode()).hexdigest()[:16]
+
+
 def compare(a: Side, b: Side, *, returns: str, stack: tuple[int, int], snapshot_page,
-            arg_slots: tuple[int, int] | None = None) -> list[dict]:
+            arg_slots: tuple[int, int] | None = None, live_low: int | None = None) -> list[dict]:
     """Differences between the original (a) and candidate (b) post states under the gate's semantic contract.
 
     Registers: the declared return registers (EAX masked for int8/int16, else stack-canonicalised; EDX only for
@@ -128,8 +153,10 @@ def compare(a: Side, b: Side, *, returns: str, stack: tuple[int, int], snapshot_
     mark = semantic.STACK_MARK
     mask = semantic.RETURN_MASK.get(returns)
 
+    live = lo if live_low is None else live_low  # only words into the live frames are stack pointers
+
     def canon(value: int) -> int:
-        return mark if lo <= value < hi else value
+        return mark if live <= value < hi else value
 
     diffs = []
     for name in _RETURN_REGS[returns] + _CALLEE_SAVED:
@@ -222,6 +249,13 @@ def binding_gap(inputs: dict) -> list[str]:
     return [name for name in REQUIRED_INPUTS if name not in inputs]
 
 
+def layout_diff(before, after, limit: int = 8) -> dict:
+    """The (base, size, mapped) regions only in `before` ("gone") and only in `after` ("new"), for diagnosis."""
+    row = lambda r: [f"{r[0]:#010x}", r[1], r[2]]  # noqa: E731
+    b, a = set(before), set(after)
+    return {"gone": [row(r) for r in sorted(b - a)][:limit], "new": [row(r) for r in sorted(a - b)][:limit]}
+
+
 def mapped_verdict(*, a_wrote: bool, b_wrote: bool) -> str | None:
     """Writable mapped (file or shared) memory is outside the process: a store there is an external effect. If
     the original stored there the sample is not comparable; a candidate-only store is a difference. Mapped pages
@@ -292,9 +326,48 @@ def stack_arg_bytes(text: str, va: int) -> int | None:
     return None
 
 
+SLOW_DISCOVERY = frozenset({0x006701F0})  # lift.discover is quadratic here (legacy tables): coverage unavailable
+
+
+def compute_denominators(fns, *, lifted_text, discover) -> tuple[dict, list[str]]:
+    """Coverage denominators per fn: the emulator gate's `set(discover(va).insns)`, which must equal the native
+    run's instruction starts read from the function's validated lift (`lifted_text(fn)` or None when it has none).
+    Returns (fn -> sorted starts or None, problems); a function with no lift, a slow discovery or a differing set
+    gets None, so its native coverage is unavailable rather than guessed."""
+    from . import native_coverage
+    out, problems = {}, []
+    for fn in fns:
+        va = int(fn[3:], 16)
+        text = lifted_text(fn)
+        if text is None or va in SLOW_DISCOVERY:
+            out[fn] = None
+            continue
+        native = set(lifted_instruction_starts(text))
+        try:
+            emulator = set(discover(va).insns)
+        except Exception as exc:  # a lift the gate cannot decode is not a denominator
+            out[fn] = None
+            problems.append(f"{fn}: emulator denominator unavailable: {exc}")
+            continue
+        found = native_coverage.denominator_problems(fn, native, emulator)
+        out[fn] = None if found else sorted(emulator)
+        problems += found
+    return out, problems
+
+
 def should_sample(n: int, *, done: int, limit: int) -> bool:
     """Sample the first eight calls, then powers of two and every 97th, until `limit` samples are done."""
     return done < limit and (n <= 8 or n & (n - 1) == 0 or n % 97 == 0)
+
+
+def entry_action(n: int, *, done: int, limit: int) -> str:
+    """What an entry trap does on call `n`: sample it, step over it, or remove the trap for good.
+
+    Once the function has `limit` samples no later call can be sampled, so the trap only slows the game: two
+    debug events per call on hot functions. (A run that disables sampling restores every entry at once.)"""
+    if done >= limit:
+        return "disarm"
+    return "sample" if should_sample(n, done=done, limit=limit) else "step"
 
 
 def new_result() -> dict:
@@ -302,11 +375,21 @@ def new_result() -> dict:
             "not_compared": {}, "ms": []}
 
 
-def tally(row: dict, covered: set, how: str, diffs: list, cov: set, reason: str | None = None) -> None:
-    """Record one sample. Only a compared sample that matched adds its phase-A instructions to coverage."""
+TIMEOUT_REASON_A = "lock-timeout: the original did not return in time with the other threads suspended"
+TIMEOUT_REASON_B = "timeout in B"
+
+
+def tally(row: dict, covered: set, how: str, diffs: list, cov: set, reason: str | None = None, *,
+          case: dict | None = None) -> None:
+    """Record one sample. Only a compared sample that matched adds its phase-A instructions to coverage; `case`
+    (sequence number, entry digest, ...) is kept per sample with the instructions it covered."""
+    passed = how == "compare" and not diffs
+    if case is not None:
+        row.setdefault("cases", []).append({**case, "how": how, "passed": passed, "reason": reason,
+                                            "covered": sorted(cov) if passed else []})
     if how in ("compare", "fault"):
         row["compared"] += 1
-        if how == "compare" and not diffs:
+        if passed:
             row["match"] += 1
             covered |= cov
         else:
@@ -321,50 +404,155 @@ def tally(row: dict, covered: set, how: str, diffs: list, cov: set, reason: str 
 
 # --- build ----------------------------------------------------------------------------------------
 
-def build(out: Path, sources: dict[int, Path], *, opt: str = "-O0") -> dict:
-    """out/cm0102.exe = pinned primary + `.cmre` with the candidates compiled by the gate's flags, no entry patch."""
-    import pefile
+def parse_source_args(pairs) -> dict[int, Path]:
+    """`fn_XXXXXXXX=PATH` arguments (candidates whose C lives outside recovery/c, e.g. the farm's)."""
+    out = {}
+    for pair in pairs or ():
+        name, sep, path = pair.partition("=")
+        if not sep or not re.fullmatch(r"fn_[0-9a-f]{8}", name) or not path:
+            raise ValueError(f"--source expects fn_XXXXXXXX=PATH, got {pair!r}")
+        out[int(name[3:], 16)] = Path(path)
+    return out
+
+
+def _path(text: str) -> Path:
+    path = Path(text.replace("\\", "/") if os.name != "nt" else text)
+    return path if path.is_absolute() else env.ROOT / path
+
+
+def load_sources_json(path: Path) -> dict[int, Path]:
+    """A JSON object {"fn_XXXXXXXX": "path"}; relative paths are repository-relative."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {int(fn[3:], 16): _path(source) for fn, source in data.items()}
+
+
+def load_selection(path: Path) -> tuple[dict[int, Path], dict[int, str]]:
+    """Sources and roles (candidate/control) of a `cmre native select` file."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    sources, roles = {}, {}
+    for key, role in (("candidates", "candidate"), ("controls", "control")):
+        for row in data.get(key, ()):
+            va = int(row["fn"][3:], 16)
+            sources[va] = _path(row["source"])
+            roles[va] = role
+    return sources, roles
+
+
+def compile_candidates(work: Path, sources: dict[int, Path], *, opt: str = "-O0", jobs: int = 8,
+                       x87_bridge: bool = True):
+    """(objects, undefined boundary names, kept candidates, refusals) for the sources, compiled by the gate's flags.
+
+    ADR 0010's `cmre_x87.h` thunks compile like any C: the thunk loads both operands at 80 bits and calls the
+    original helper's VA, the same bytes the emulator gate runs. Owned-site markers and the other VM transports
+    stay refused."""
+    from concurrent.futures import ThreadPoolExecutor
 
     from . import hybrid, inventory
-    hybrid.check_tree(out)
-    original = env.target_bytes()
-    pe = pefile.PE(data=original, fast_load=True)
-    work = out / "work"
     work.mkdir(parents=True, exist_ok=True)
     hybrid.check_tree(work)
-    bodies = {va: f.body_bytes for va, f in inventory.load().functions.items()}
-    objects, undefined, kept, refused = [], set(), [], {}
+    try:  # body sizes are descriptive only; a checkout without the pinned inventory still builds
+        bodies = {va: f.body_bytes for va, f in inventory.load().functions.items()}
+    except SystemExit:
+        bodies = {}
+    objects, undefined, kept, refused, todo = [], set(), [], {}, []
     for va, source in sorted(sources.items()):
-        reason = hybrid.vm_only_reason(source.read_text(encoding="utf-8", errors="replace"))
+        data = Path(source).read_bytes()
+        reason = hybrid.vm_only_reason(data.decode("utf-8", errors="replace"), x87_bridge=x87_bridge)
         if reason:
             refused[f"fn_{va:08x}"] = reason
             continue
-        candidate = hybrid.Candidate(va, source, hashlib.sha256(source.read_bytes()).hexdigest(), bodies.get(va, 0))
-        obj, names, refusal = hybrid.compile_one(candidate, work, opt)
+        todo.append(hybrid.Candidate(va, Path(source), hashlib.sha256(data).hexdigest(), bodies.get(va, 0)))
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        results = list(pool.map(lambda c: hybrid.compile_one(c, work, opt), todo))
+    for candidate, (obj, names, refusal) in zip(todo, results):
         if refusal:
-            refused[f"fn_{va:08x}"] = refusal
+            refused[f"fn_{candidate.va:08x}"] = refusal
             continue
         objects.append(obj)
         undefined |= names
         kept.append(candidate)
     if not objects:
         raise hybrid.HybridError(f"no candidate compiled: {refused}")
+    return objects, undefined, kept, refused
+
+
+def _sha(path: Path) -> str | None:
+    path = Path(path)
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+RUNNER_MODULES = ("native_ab", "native_receipt", "native_coverage", "native_guard", "hybrid", "hybrid_run")
+
+
+def runner_digest(root: Path | None = None) -> str:
+    """SHA-256 over the runner's own code (the modules a native run executes), named in the manifest and receipt.
+
+    By default the files of this imported package, not env.ROOT: a worktree runner can read another checkout's data."""
+    base = Path(root) if root is not None else Path(__file__).resolve().parent.parent
+    h = hashlib.sha256()
+    for name in RUNNER_MODULES:
+        path = base / "cmre" / f"{name}.py"
+        h.update(f"{name}:{_sha(path)}\n".encode())
+    return h.hexdigest()
+
+
+def load_selection_accepted(path: Path) -> dict[int, str]:
+    """Accepted-source hashes of a selection's controls: what each control's current source must still equal."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {int(r["fn"][3:], 16): r["accepted_source_sha256"] for r in data.get("controls", ())
+            if r.get("accepted_source_sha256")}
+
+
+def combine_sources(sources: dict[int, Path], roles: dict[int, str], extra: dict[int, Path]) -> dict[int, Path]:
+    """`sources` (a selection) plus extra --source entries; a control's source cannot be replaced."""
+    for va in extra:
+        if roles.get(va) == "control":
+            raise ValueError(f"fn_{va:08x} is a control; its source cannot be replaced by --source or --sources-json")
+    return {**sources, **extra}
+
+
+def manifest_row(c, *, symbols: dict, placed: dict, roles: dict, accepted: dict, pieces: dict | None = None) -> dict:
+    from . import hybrid
+    text = c.source.read_text(encoding="utf-8")
+    hints = env.HINTS_DIR / f"fn_{c.va:08x}.json"
+    return {"fn": f"fn_{c.va:08x}", "role": roles.get(c.va, "candidate"), "source": env.rel(c.source),
+            "source_sha256": c.source_sha256, "accepted_source_sha256": accepted.get(c.va),
+            "hints": env.rel(hints) if hints.is_file() else None, "hints_sha256": _sha(hints),
+            "x87_bridge": "cmre_x87.h" in text, "returns": semantic.declared_return(text, c.va),
+            "stack_arg_bytes": stack_arg_bytes(text, c.va),
+            "compiled_va": f"{symbols[hybrid.ENTRY_PREFIX + f'{c.va:08x}']:#010x}",
+            "compiled_text": [f"{a:#010x}" for a in placed[c.va]],
+            "bridge_pieces": [[f"{a:#010x}", f"{b:#010x}"] for a, b in (pieces or {}).get(c.va, ())]}
+
+
+def build(out: Path, sources: dict[int, Path], *, opt: str = "-O0", roles: dict[int, str] | None = None,
+          accepted: dict[int, str] | None = None, jobs: int = 8) -> dict:
+    """out/cm0102.exe = pinned primary + `.cmre` with the candidates compiled by the gate's flags, no entry patch."""
+    import pefile
+
+    from . import hybrid, recover
+    hybrid.check_tree(out)
+    original = env.target_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    work = out / "work"
+    objects, undefined, kept, refused = compile_candidates(work, sources, opt=opt, jobs=jobs)
     base = hybrid.image_end(pe)
     blob, symbols, _ = hybrid.link(objects, undefined, base, work)
     placed = hybrid.text_ranges((work / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
     data = hybrid.splice(original, blob, {})
+    roles, accepted = roles or {}, accepted or {}
+    bridge_header = env.ROOT / "recovery/include/cmre_x87.h"
+    pieces = hybrid.text_pieces((work / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
 
     def row(c):
-        text = c.source.read_text(encoding="utf-8")
-        return {"fn": f"fn_{c.va:08x}", "source": env.rel(c.source), "source_sha256": c.source_sha256,
-                "returns": semantic.declared_return(text, c.va), "stack_arg_bytes": stack_arg_bytes(text, c.va),
-                "compiled_va": f"{symbols[hybrid.ENTRY_PREFIX + f'{c.va:08x}']:#010x}",
-                "compiled_text": [f"{a:#010x}" for a in placed[c.va]]}
+        return manifest_row(c, symbols=symbols, placed=placed, roles=roles, accepted=accepted, pieces=pieces)
 
     manifest = {
         "schema": SCHEMA, "address_convention": env.ADDRESS_CONVENTION,
         "target_sha256": hashlib.sha256(original).hexdigest(), "output_sha256": hashlib.sha256(data).hexdigest(),
-        "opt": opt, "c_flags": hybrid.gate_c_flags(opt), "section_va": f"{base:#010x}", "section_bytes": len(blob),
+        "opt": opt, "c_flags": hybrid.gate_c_flags(opt), "toolchain": env.toolchain_identity(),
+        "harness_digest": recover.harness_digest(), "runner_digest": runner_digest(), "x87_bridge_header_sha256": _sha(bridge_header),
+        "section_va": f"{base:#010x}", "section_bytes": len(blob),
         "refused": refused, "candidates": [row(c) for c in kept]}
     out.mkdir(parents=True, exist_ok=True)
     (out / "cm0102.exe").write_bytes(data)
@@ -434,13 +622,16 @@ def import_names() -> dict[int, str]:
 
 def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, seconds: float,
                 status_path: Path | None, limit: int = 40, game_args=("-windowed", "-seed", "1"), watch=(),
-                inputs: dict[str, str] | None = None):
+                inputs: dict[str, str] | None = None, guard_dll: bool = False):
     """The debugger runner (Windows only); kept out of import time so the pure logic stays portable.
 
-    `inputs` names the run's other inputs (scenario steps, reference save) by SHA-256 for the report."""
+    `inputs` names the run's other inputs (scenario steps, reference save) by SHA-256 for the report. `insns` maps
+    each fn to its coverage denominator (the emulator gate's insn_starts) or None. With `guard_dll`, DLL code loses
+    all access during a sample so calls that bypass the import traps are detected (cmre/native_guard.py; not yet
+    verified against a live game)."""
     import numpy as np
 
-    from . import hybrid_run, imports
+    from . import hybrid_run, imports, native_coverage, native_guard
     from .capture_record import DBG_CONTINUE
 
     image_lo = env.IMAGE_BASE
@@ -460,8 +651,32 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             self.results = {f"fn_{va:08x}": new_result() for va in self.cands}
             self.covered = {va: set() for va in self.cands}
             self.entry_saved, self.step_rearm, self.external = {}, {}, {}
+            self.disarmed = set()
             self.phase, self.armed_at, self.disabled, self.corrupted = None, None, None, None
             self.restore_failures = []
+            self.seq = 0
+            self.k.VirtualProtectEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD,
+                                                ctypes.POINTER(wintypes.DWORD)]
+
+        def protect(self, base, size, protection):
+            old = wintypes.DWORD()
+            return bool(self.k.VirtualProtectEx(self.process, base, size, protection, ctypes.byref(old)))
+
+        def dll_guard(self):
+            """A guard over every committed executable DLL image region (None when the guard is off)."""
+            if not guard_dll:
+                return None
+            regions, address = [], 0
+            while address < 0x7FFF0000:
+                m = _query(self.k, self.process, address)
+                if m is None:
+                    break
+                base = m.BaseAddress or 0
+                if m.State == 0x1000 and not m.Protect & 0x100:
+                    regions.append((base, m.RegionSize, m.Type, m.Protect))
+                address = base + m.RegionSize
+            return native_guard.DllGuard(native_guard.dll_code_regions(regions, exclude=[(image_lo, image_hi)]),
+                                         self.protect)
 
         def context(self, handle):
             ctx = hybrid_run._Wow64Context()
@@ -516,7 +731,18 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             p = self.phase
             if p is not None and va in p["traps"]:
                 return True
-            return va in self.entry_saved and not (p is not None and va == p["fva"])
+            return (va in self.entry_saved and va not in self.disarmed
+                    and not (p is not None and va == p["fva"]))
+
+        def disarm(self, fva, res):
+            """Remove an entry trap for good: `calls` stops counting at `disarmed_at_call`.
+
+            `calls` counts the calls that reached the armed trap and were sampled or stepped over; the call that
+            finds the quota already full disarms the trap and is not counted, so it is not a total of all calls."""
+            if fva in self.entry_saved:  # disable() clears them after restoring the bytes
+                self.write(fva, self.entry_saved[fva])
+            self.disarmed.add(fva)
+            res.setdefault("disarmed_at_call", res["calls"])
 
         # state --------------------------------------------------------------------------------
         def layout(self, stack=None):
@@ -632,6 +858,13 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     return hybrid_run.DBG_EXCEPTION_NOT_HANDLED
                 return DBG_CONTINUE
             kind, old = trap
+            self.guard_return(p, tid, ctx, address)
+            if kind == "gret":  # the return site of an import call: it only re-arms the DLL guard
+                self.write(address, old)
+                del p["traps"][address]
+                ctx.Eip = address
+                self.set_ctx(handle, ctx)
+                return DBG_CONTINUE
             if kind == "ret":
                 if tid == p["tid"] and ctx.Esp > p["esp0"]:
                     ctx.Eip = address
@@ -649,6 +882,50 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             if p["stage"] == "A" and tid == p["tid"]:
                 p["cov"].add(address)
             return DBG_CONTINUE
+
+        def guard_return(self, p, tid, ctx, address):
+            """An import returned to game code: raise the DLL guard again."""
+            g = p.get("guard")
+            if g is not None and g.returns_to == address and tid == p["tid"] and ctx.Esp >= p.get("import_esp", 1 << 33):
+                if g.leave_import():
+                    p["tainted"] = "the DLL guard could not be raised again"
+
+        def guard_fault(self, event, code, address):
+            """An access violation of the sampled thread while the DLL guard is up: an IAT call (lower the guard, let
+            the trap fire) or a bypassed call (the sample is not a case). None when it is neither."""
+            p = self.phase
+            g = p.get("guard")
+            record = event.u.Exception.ExceptionRecord
+            if g is None or not g.armed or code != 0xC0000005 or record.NumberParameters < 2:
+                return None
+            access = {0: "read", 1: "write", 8: "execute"}.get(record.ExceptionInformation[0], "?")
+            data = record.ExceptionInformation[1] & 0xFFFFFFFF
+            trap = p["traps"].get(address)
+            handle = p["handle"]
+            if trap is not None and trap[0].startswith("imp:") and g.is_escape(access, data, address):
+                ctx = self.context(handle)
+                word = self.read(ctx.Esp, 4) if ctx is not None else None
+                if word is None:
+                    return None
+                caller = struct.unpack("<I", word)[0]
+                p["import_esp"] = ctx.Esp + 4
+                if g.enter_import(caller):
+                    self.corrupt("the DLL guard could not be lowered for an import call")
+                    return DBG_CONTINUE
+                if caller not in p["traps"] and (old := self.poke(caller)) is not None:
+                    p["traps"][caller] = ("gret", old)
+                return DBG_CONTINUE
+            if g.is_escape(access, data, address):
+                reason = native_guard.escape_reason(address)
+                if g.disarm():
+                    self.corrupt("the DLL guard could not be lifted")
+                    return DBG_CONTINUE
+                if p["stage"] == "A":  # the original ran it unrecorded: not a case
+                    p["external"] = p.get("external") or reason
+                    return DBG_CONTINUE
+                p["memB"] = self.changed_pages(p["snap"])
+                return self.finish(handle, "fault", {"fault": reason, "at": f"{address:#010x}"})
+            return None
 
         def on_import(self, tid, handle, ctx, address, name, old):
             p = self.phase
@@ -670,11 +947,20 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
 
         def on_entry(self, tid, handle, ctx, fva):
             res = self.results[f"fn_{fva:08x}"]
-            res["calls"] += 1
             done = res["compared"] + res["external"] + res["aborted"]
-            if self.disabled or not should_sample(res["calls"], done=done, limit=limit):
+            if fva in self.disarmed or entry_action(res["calls"] + 1, done=done, limit=limit) == "disarm":
+                # The unsampled call is not counted; an INT3 queued before the disarm also lands here.
+                self.disarm(fva, res)
+                ctx.Eip = fva
+                self.set_ctx(handle, ctx)
+                return DBG_CONTINUE
+            res["calls"] += 1
+            action = entry_action(res["calls"], done=done, limit=limit)
+            if action == "step":
                 self.step_over(tid, handle, ctx, fva, self.entry_saved[fva])
                 return DBG_CONTINUE
+            self.seq += 1
+            case = {"seq": self.seq, "call": res["calls"]}
             t0 = time.monotonic()
             others, unsuspended = [], 0
             for t, h in self.threads.items():
@@ -691,7 +977,7 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 for h in others:
                     self.k.ResumeThread(h)
                 tally(res, set(), "aborted", [], set(),
-                      "a thread could not be suspended" if unsuspended else "snapshot read failed")
+                      "a thread could not be suspended" if unsuspended else "snapshot read failed", case=case)
                 self.step_over(tid, handle, ctx, fva, self.entry_saved[fva])
                 return DBG_CONTINUE
             self.write(fva, self.entry_saved[fva])
@@ -705,6 +991,13 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                           "traps": self.sample_traps(fva, ret), "t0": t0, "deadline": time.monotonic() + PHASE_SECONDS,
                           "stack": stack, "layout0": layout0, "full0": full0, "eventsA": [], "eventsB": [], "excA": [], "excB": [],
                           "arg_slots": (ctx.Esp + 4, ctx.Esp + 4 + arg) if arg is not None else None}
+            regs0 = {r: getattr(ctx, r) & 0xFFFFFFFF for r in ("Eax", "Ebx", "Ecx", "Edx", "Esi", "Edi", "Ebp")}
+            case["entry"] = entry_digest(regs0, ret, self.read(ctx.Esp + 4, 64) or b"", stack)
+            self.phase["case"] = case
+            if (g := self.dll_guard()) is not None:
+                self.phase["guard"] = g
+                if g.arm():  # a region that could not be protected would let a bypassed call through
+                    self.phase["tainted"] = "the DLL guard could not be raised"
             return DBG_CONTINUE
 
         def on_return(self, handle, ctx):
@@ -717,7 +1010,10 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     return self.finish(handle, "aborted", reason=p["tainted"])
                 if mapped_verdict(a_wrote=bool(self.changed_pages(p["mapsnap"])), b_wrote=False):
                     return self.finish(handle, "external", reason="stored to mapped (file or shared) memory")
-                if self.layout() != p["full0"]:  # including stack growth: B must start from identical pages
+                if (full := self.layout()) != p["full0"]:  # including stack growth: B must start from identical pages
+                    diag = self.results[f"fn_{p['fva']:08x}"].setdefault("layout_a", [])
+                    if len(diag) < 6:
+                        diag.append(layout_diff(p["full0"], full))
                     return self.finish(handle, "aborted", reason="memory layout changed in A")
                 if self.restore(p["snap"], p["memA"]):
                     # Some pages hold entry bytes, some A's: put A's post state back and stop sampling.
@@ -735,6 +1031,10 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 start.Eip = self.compiled[p["fva"]]
                 self.set_ctx(handle, start)
                 p["stage"], p["deadline"] = "B", time.monotonic() + PHASE_SECONDS
+                if (g := p.get("guard")) is not None and not g.armed:
+                    p["import_esp"], g.returns_to = 1 << 33, None
+                    if g.arm():
+                        p["tainted"] = "the DLL guard could not be raised for B"
                 return DBG_CONTINUE  # the return and import traps stay armed for B
             p["ctxB"], p["memB"] = self.copy_ctx(ctx), self.changed_pages(p["snap"])
             return self.finish(handle, "compare")
@@ -744,41 +1044,55 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
             fva = p["fva"]
             res = self.results[f"fn_{fva:08x}"]
             diffs = []
+            if (g := p.get("guard")) is not None and g.disarm():
+                self.corrupt("the DLL guard could not be lifted")
             if p.get("tainted") and how in ("compare", "fault"):
                 how, reason = "aborted", p["tainted"]
             if how == "compare":
                 diffs = compare(side_from_context(p["ctxA"], p["memA"], p["eventsA"], p["excA"]),
                                 side_from_context(p["ctxB"], p["memB"], p["eventsB"], p["excB"]),
                                 returns=self.returns[fva], stack=p["stack"], arg_slots=p["arg_slots"],
-                                snapshot_page=lambda page: self.page_of(p["snap"], page))
-                if mapped_verdict(a_wrote=False, b_wrote=bool(self.changed_pages(p["mapsnap"]))):
-                    diffs.append({"mapped": "candidate stored to mapped (file or shared) memory"})
-                    self.disable("a candidate stored to mapped memory, which cannot be rolled back")
+                                snapshot_page=lambda page: self.page_of(p["snap"], page),
+                                live_low=live_stack_low(esp0=p["esp0"], esps=(p["ctxA"].Esp, p["ctxB"].Esp),
+                                                        pages=(p["memA"], p["memB"]), stack=p["stack"]))
+                mapped_b = self.changed_pages(p["mapsnap"])
+                if mapped_verdict(a_wrote=False, b_wrote=bool(mapped_b)):
+                    diffs.append({"mapped": "candidate stored to mapped (file or shared) memory",
+                                  "pages": [f"{a:#010x}" + ("" if d is not None else " unreadable")
+                                            for a, d in sorted(mapped_b.items())][:8]})
+                    self.disable(f"a candidate stored to mapped memory, which cannot be rolled back (fn_{fva:08x})")
             elif how == "fault":
                 diffs = [fault]
             if p["stage"] == "B":  # the candidate ran: the game continues from the original's post state
-                layout_changed = self.layout(p["stack"]) != p["layout0"]
+                layout_b = self.layout(p["stack"])
+                layout_changed = layout_b != p["layout0"]
                 if layout_changed and how == "compare":
-                    diffs.append({"layout": "memory layout changed in B"})
+                    diffs.append({"layout": "memory layout changed in B", **layout_diff(p["layout0"], layout_b)})
                 if self.restore(p["snap"], set(p["memA"]) | set(p.get("memB") or {}), post=p["memA"]):
                     self.corrupt("restore of the original's post state failed")
                     how, reason, diffs = "aborted", "restore of the original's post state failed", []
                 elif layout_changed:  # new regions cannot be rolled back safely: stop before they matter
-                    self.disable("a candidate changed the memory layout in phase B")
+                    self.disable(f"a candidate changed the memory layout in phase B (fn_{fva:08x})")
                 self.zero_new_stack_pages(p)
                 self.set_ctx(handle, p["ctxA"])
             elif "ctxA" in p:  # ended at the return trap in A: the thread stands one byte past the restored byte
                 self.set_ctx(handle, p["ctxA"])
             if how == "external":
                 self.external[reason] = self.external.get(reason, 0) + 1
-            tally(res, self.covered[fva], how, diffs, p["cov"], reason)
+            if how == "fault" and fault:
+                reason = reason or str(fault.get("fault", ""))
+            tally(res, self.covered[fva], how, diffs, p["cov"], reason, case=p.get("case"))
             for va, (_, old) in list(p["traps"].items()):
                 self.write(va, old)
             # Pending single-steps stay owned: once the traps are gone should_rearm() is false for them, so a step
             # that arrives after a timeout teardown is still consumed here instead of reaching the game.
             p["traps"] = {}
-            if fva in self.entry_saved:
-                self.write(fva, b"\xcc")
+            if fva in self.entry_saved and fva not in self.disarmed:
+                done = res["compared"] + res["external"] + res["aborted"]
+                if entry_action(res["calls"] + 1, done=done, limit=limit) == "disarm":
+                    self.disarm(fva, res)
+                else:
+                    self.write(fva, b"\xcc")
             for h in p["others"]:
                 self.k.ResumeThread(h)
             res["ms"].append(int((time.monotonic() - p["t0"]) * 1000))
@@ -804,6 +1118,9 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 return self.on_breakpoint(event, address)
             p = self.phase
             if p is not None and tid == p["tid"]:
+                status = self.guard_fault(event, code, address)
+                if status is not None:
+                    return status
                 status = self.phase_exception(event, code, address)
                 if status is not None:
                     return status
@@ -859,10 +1176,10 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                     self.k.Wow64SuspendThread(p["handle"])
                     try:
                         if p["stage"] == "A":  # the original is still running: drop the sample, keep running it
-                            self.finish(p["handle"], "aborted", reason="timeout in A")
+                            self.finish(p["handle"], "aborted", reason=TIMEOUT_REASON_A)
                         else:  # the candidate did not return: continue from A's post state
                             p["memB"] = self.changed_pages(p["snap"])
-                            self.finish(p["handle"], "fault", {"fault": "timeout in B"})
+                            self.finish(p["handle"], "fault", {"fault": TIMEOUT_REASON_B})
                     finally:
                         self.k.ResumeThread(p["handle"])
                 return
@@ -882,11 +1199,18 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
                 va = int(fn[3:], 16)
                 ms = sorted(r["ms"]) or [0]
                 total = self.insns[va]
-                results[fn] = {**{k: v for k, v in r.items() if k != "ms"}, "returns": self.returns[va],
+                results[fn] = {**{k: v for k, v in r.items() if k not in ("ms", "cases")}, "returns": self.returns[va],
                                "native_insns": None if total is None else
                                [len(self.covered[va] | ({va} if r["match"] else set())), len(total)],
+                               "denominator_sha256": None if total is None
+                               else native_coverage.denominator_sha256(total),
+                               "cases": [{k: v for k, v in c.items() if k != "covered"} for c in r.get("cases", ())],
                                "ms_median": ms[len(ms) // 2]}
+            final = self.outcome is not None  # the per-case instruction lists are written once, at the end
+            coverage = native_coverage.document(self.results, {fn: self.insns[va] for fn, va in
+                                                               ((f"fn_{v:08x}", v) for v in self.cands)}) if final else None
             return {"schema": SCHEMA, "address_convention": env.ADDRESS_CONVENTION, "exe_sha256": self.exe_sha256,
+                    "dll_guard": guard_dll, "coverage": coverage,
                     "manifest_output_sha256": manifest["output_sha256"], "pid": self.pid,
                     "outcome": self.outcome or {"kind": "running", "ms": self.elapsed_ms()},
                     "inputs": dict(inputs or {}), "unbound": binding_gap(inputs or {}), "armed_at_ms": self.armed_at,

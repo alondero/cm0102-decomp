@@ -831,41 +831,113 @@ def cmd_callee_abi(a) -> int:
 
 def cmd_native(a) -> int:
     """ADR 0025 (proposed): native in-situ A/B diagnostics. Never accepts or retracts a ledger."""
-    from . import native_ab
-    if a.action == 'build':
-        if not a.functions:
-            print('native build: name the candidate fn_XXXXXXXX IDs', file=sys.stderr)
-            return 2
-        sources = {int(fn[3:], 16): env.C_DIR / f'{fn}.c' for fn in a.functions}
-        manifest = native_ab.build(a.output, sources)
-        print(json.dumps({'candidates': len(manifest['candidates']), 'refused': manifest['refused'],
-                          'output_sha256': manifest['output_sha256']}, indent=1))
-        return 0
     import hashlib
+    from . import native_ab, native_coverage, native_receipt, native_select
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
+    if a.action == 'select':
+        selection = native_select.live_selection(farm_run=a.farm_run, controls=a.controls,
+                                                 control_ids=[int(c[3:], 16) for c in a.control or ()])
+        text = json.dumps(selection, indent=1) + '\n'
+        if a.out:
+            Path(a.out).write_text(text, encoding='utf-8', newline='\n')
+        print(json.dumps({'candidates': len(selection['candidates']), 'controls': len(selection['controls']),
+                          'skipped': len(selection['skipped']), 'out': str(a.out) if a.out else None}, indent=1))
+        return 0
+    if a.action == 'verify':
+        from . import recover
+        receipt = native_receipt.read(a.output)
+        exe = Path(a.exe) if a.exe else None
+        directory = Path(a.dir) if a.dir else Path(a.output).resolve().parent
+        problems = native_receipt.verify(receipt, harness=recover.harness_digest(), exe=exe, directory=directory)
+        print(json.dumps({'valid': receipt['valid'], 'acceptance_eligible': receipt.get('acceptance_eligible'),
+                          'reasons': receipt['reasons'], 'problems': problems}, indent=1))
+        return 0 if receipt['valid'] and not problems else 1
+    if a.action == 'build':
+        sources, roles, accepted = {}, {}, {}
+        if a.selection:
+            sources, roles = native_ab.load_selection(a.selection)
+            accepted = native_ab.load_selection_accepted(a.selection)
+        extra = native_ab.load_sources_json(a.sources_json) if a.sources_json else {}
+        extra.update(native_ab.parse_source_args(a.source))
+        try:
+            sources = native_ab.combine_sources(sources, roles, extra)
+        except ValueError as exc:
+            print(f'native build: {exc}', file=sys.stderr)
+            return 2
+        for fn in a.functions:
+            sources.setdefault(int(fn[3:], 16), env.C_DIR / f'{fn}.c')
+        if not sources:
+            print('native build: name candidates (fn_XXXXXXXX IDs, --source, --sources-json or --selection)',
+                  file=sys.stderr)
+            return 2
+        manifest = native_ab.build(a.output, sources, roles=roles, accepted=accepted)
+        fns = [row['fn'] for row in manifest['candidates']]
+
+        def lifted_text(fn):
+            path = env.ROOT / 'recovery/lifted' / f'{fn}.S'
+            return path.read_text(encoding='utf-8') if path.is_file() else None
+
+        from . import lift
+        denominators, problems = native_ab.compute_denominators(fns, lifted_text=lifted_text, discover=lift.discover)
+        (a.output / 'native-denominators.json').write_text(
+            json.dumps({'schema': 'cmre-native-denominators/1', 'functions': denominators,
+                        'lift_sha256': {fn: sha(env.ROOT / 'recovery/lifted' / f'{fn}.S') for fn in fns
+                                        if lifted_text(fn) is not None}}, separators=(',', ':')) + '\n',
+            encoding='utf-8', newline='\n')
+        print(json.dumps({'candidates': len(manifest['candidates']), 'refused': manifest['refused'],
+                          'denominator_problems': problems, 'output_sha256': manifest['output_sha256']}, indent=1))
+        return 1 if problems and a.strict_denominators else 0
     exe = a.output / 'cm0102.exe'
-    manifest = json.loads((a.output / 'native-ab-manifest.json').read_text(encoding='utf-8'))
-    if hashlib.sha256(exe.read_bytes()).hexdigest() != manifest['output_sha256']:
+    manifest_path = a.output / 'native-ab-manifest.json'
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    if sha(exe) != manifest['output_sha256']:
         print(f'native run: {exe} does not match its native-ab-manifest.json', file=sys.stderr)
         return 1
-    insns, inputs = {}, {}
-    for row in manifest['candidates']:
-        lifted = env.ROOT / 'recovery/lifted' / f"{row['fn']}.S"
-        if lifted.is_file():  # without a lift native coverage is unavailable (None), not empty
-            insns[row['fn']] = native_ab.lifted_instruction_starts(lifted.read_text(encoding='utf-8'))
-            inputs[f"lift:{row['fn']}"] = hashlib.sha256(lifted.read_bytes()).hexdigest()  # the denominator's identity
+    inputs = {}
+    den_path = a.output / 'native-denominators.json'
+    if den_path.is_file():  # built with the gate's insn_starts checked at build time
+        denominators = json.loads(den_path.read_text(encoding='utf-8'))
+        inputs['denominators'] = sha(den_path)
+        insns = denominators['functions']
+        for fn, digest in denominators['lift_sha256'].items():
+            inputs[f'lift:{fn}'] = digest
+    else:  # an older build: denominators come from the lift text and are not checked against the gate
+        insns = {}
+        for row in manifest['candidates']:
+            lifted = env.ROOT / 'recovery/lifted' / f"{row['fn']}.S"
+            if lifted.is_file():
+                insns[row['fn']] = native_ab.lifted_instruction_starts(lifted.read_text(encoding='utf-8'))
+                inputs[f"lift:{row['fn']}"] = sha(lifted)
     for bind in a.bind or ():
         name, _, path = bind.partition('=')
-        inputs[name] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        inputs[name] = sha(path)
     if gap := native_ab.binding_gap(inputs):
         print(f'native run: --bind lacks {", ".join(gap)}; the report is marked unbound and cannot back a native case',
               file=sys.stderr)
     runner = native_ab.make_runner(exe, manifest, insns, seconds=a.seconds, status_path=a.report, limit=a.samples,
                                    watch=[(int(w.split(':')[0], 16), int(w.split(':')[1], 0)) for w in a.watch or ()],
-                                   inputs=inputs)
+                                   inputs=inputs, guard_dll=a.guard_dll)
     report = runner.run()
-    print(json.dumps({'outcome': report['outcome'], 'results': {
-        fn: {k: r[k] for k in ('calls', 'compared', 'match', 'mismatch', 'external', 'native_insns')}
-        for fn, r in report['results'].items() if r['calls']}}, indent=1))
+    coverage = report.pop('coverage', None)
+    coverage_path = a.output / 'native-coverage.json'
+    if coverage is not None:
+        coverage_path.write_text(native_coverage.dumps(coverage), encoding='utf-8', newline='\n')
+    run_report = a.output / 'native-run-report.json'
+    run_report.write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8', newline='\n')
+    from . import recover
+    receipt = native_receipt.build(
+        report, manifest, manifest_sha256=sha(manifest_path), harness=recover.harness_digest(),
+        run_report_sha256=sha(run_report), coverage_sha256=sha(coverage_path) if coverage is not None else None,
+        defects=dict(d.split('=', 1) for d in a.defect or ()), min_controls=a.min_controls,
+        min_control_samples=a.min_control_samples, min_control_digests=a.min_control_digests,
+        drivers={d: sha(d) for d in a.driver or ()}, game=native_receipt.game_files(a.output))
+    receipt_path = a.receipt or a.output / 'native-receipt.json'
+    native_receipt.write(receipt, receipt_path)
+    print(json.dumps({'outcome': report['outcome'], 'receipt': str(receipt_path), 'valid': receipt['valid'],
+                      'reasons': receipt['reasons'], 'acceptance_eligible': receipt['acceptance_eligible'],
+                      'results': {fn: {k: r[k] for k in ('calls', 'compared', 'match', 'mismatch', 'external',
+                                                         'native_insns')}
+                                  for fn, r in report['results'].items() if r['calls']}}, indent=1))
     return 0
 
 
@@ -1002,9 +1074,27 @@ def main(argv=None) -> int:
     s.add_argument('--no-c', action='store_true', help='build: lifts only (the image must equal the original)')
     s.set_defaults(func=cmd_source_image)
     s = sub.add_parser('native', help='ADR 0025 (proposed): candidate C compared with the original inside the running game')
-    s.add_argument('action', choices=('build', 'run'))
-    s.add_argument('output', type=Path, help='build: output directory; run: game directory holding the built exe and manifest')
+    s.add_argument('action', choices=('build', 'run', 'select', 'verify'))
+    s.add_argument('output', type=Path, nargs='?',
+                   help='build: output directory; run: game directory holding the built exe and manifest; verify: receipt')
     s.add_argument('functions', nargs='*', help='build: candidate fn_XXXXXXXX IDs (recovery/c sources)')
+    s.add_argument('--source', action='append', metavar='FN=PATH', help='build: a candidate whose C lives outside recovery/c')
+    s.add_argument('--sources-json', type=Path, help='build: JSON {"fn_XXXXXXXX": "path"} of further candidates')
+    s.add_argument('--selection', type=Path, help='build: a `native select` file (candidates and controls)')
+    s.add_argument('--strict-denominators', action='store_true', help='build: fail when a coverage denominator differs from the gate')
+    s.add_argument('--farm-run', type=Path, help='select: farm RUN directory; only its state.json input_needed is read')
+    s.add_argument('--controls', type=int, default=40, help='select: number of accepted control functions')
+    s.add_argument('--control', action='append', metavar='FN', help='select: name a control instead of the fixed pick')
+    s.add_argument('--out', type=Path, help='select: write the selection JSON here')
+    s.add_argument('--guard-dll', action='store_true', help='run: detect calls into DLL code that bypass the import traps')
+    s.add_argument('--receipt', type=Path, help='run: receipt path (default: native-receipt.json beside the exe)')
+    s.add_argument('--driver', action='append', metavar='PATH', help='run: scenario driver script to bind by SHA-256')
+    s.add_argument('--defect', action='append', metavar='FN=NOTE', help='run: a confirmed open defect a control may mismatch on')
+    s.add_argument('--min-controls', type=int, default=1, help='run: controls that must have matched for a valid run')
+    s.add_argument('--exe', type=Path, help='verify: also check this exe against the receipt')
+    s.add_argument('--dir', type=Path, help="verify: the run directory (default: the receipt's directory)")
+    s.add_argument('--min-control-samples', type=int, default=3, help='run: matched samples a control needs to count')
+    s.add_argument('--min-control-digests', type=int, default=2, help='run: distinct entry states a control needs to count')
     s.add_argument('--seconds', type=float, default=3600, help='run: end the game after this long')
     s.add_argument('--report', type=Path, help='run: live JSON report path')
     s.add_argument('--samples', type=int, default=40, help='run: compared samples per function')
