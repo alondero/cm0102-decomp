@@ -362,8 +362,12 @@ def _binary_facts(va):
     finally:
         _in_progress.discard(va)
     li, _ = reg_liveness(order, dec, l.insns, inner, "void")
-    regs = sorted({x.split(".")[0] for x in li[order[0]]})
-    return (rets[0] if rets else 0), regs, l
+    regs = {x.split(".")[0] for x in li[order[0]]}
+    saved = regs & {"ebx", "esi", "edi"}
+    if saved:
+        observed, _ = reg_liveness(order, dec, l.insns, inner, "void", demand=True)
+        regs -= saved - {x.split(".")[0] for x in observed[order[0]]}
+    return (rets[0] if rets else 0), sorted(regs), l
 
 
 def leaf_args(l):
@@ -1917,13 +1921,45 @@ def stack_depths(va, order, insns, recs, callee_at, nstack_at, ret_depths=None):
     return depth, maxdepth, maxarg
 
 
-def reg_liveness(order, insns, recs, callee_at, ret_kind="u32"):
+_LANE_BITS = ((".l", 0x000000FF), (".h", 0x0000FF00), (".u", 0xFFFF0000))
+_SCRATCH_LANES = frozenset(f"{r}{lane}" for r in ("eax", "ecx", "edx") for lane, _ in _LANE_BITS)
+_ALL_LANES = frozenset(f"{r}{lane}" for r in GPR if r != "esp" for lane, _ in _LANE_BITS)
+
+
+def _demanded_reads(ins, rec, callee, reads, live_out):
+    """Register lanes whose entry value can reach something observable, for one instruction.
+
+    Two transfers are narrower than the instruction's operand list. A 32-bit register copy into EAX, ECX
+    or EDX reads only the source lanes whose destination lanes are live after it, and `and reg, imm` does
+    not read a lane the immediate clears (the result lane is zero whatever it held). Copies into any other
+    register read the source whole, because the ordinary analysis does not follow those registers into
+    pushes, inner callees or jump-table cases. A return, and any call or jump with no analysed callee,
+    reads EAX, ECX and EDX whole. reg_liveness makes every lane live after an instruction whose successor
+    lies outside the decoded body, and drops the early `push ecx` exemption in this mode."""
+    ops = ins.operands
+    if ins.mnemonic == "mov" and len(ops) == 2 and all(o.type == X.X86_OP_REG and o.size == 4 for o in ops):
+        dst, src = (SUBREG.get(ins.reg_name(o.reg), ("",))[0] for o in ops)
+        if dst in ("eax", "ecx", "edx") and src and src != "esp":
+            reads = {x for x in reads if not x.startswith(src + ".")}
+            reads |= {src + x[len(dst):] for x in live_out if x.startswith(dst + ".")}
+    elif ins.mnemonic == "and" and len(ops) == 2 and ops[0].type == X.X86_OP_REG and ops[0].size == 4 and \
+            ops[1].type == X.X86_OP_IMM:
+        full = SUBREG.get(ins.reg_name(ops[0].reg), ("",))[0]
+        if full and full != "esp":
+            imm = ops[1].imm & 0xFFFFFFFF
+            reads = reads - {full + lane for lane, bits in _LANE_BITS if not imm & bits}
+    if rec.kind == "ret" or (rec.kind not in ("plain", "jmp", "jcc") and callee is None):
+        reads = reads | _SCRATCH_LANES
+    return reads
+
+
+def reg_liveness(order, insns, recs, callee_at, ret_kind="u32", demand=False):
     eff = {}
     for pos, a in enumerate(order):
         eff[a] = reg_effect(insns[a], callee_at.get(a), ret_kind)
         i = insns[a]
         # `push ecx` / `push edx` in the first instructions reserves a stack slot (MSVC idiom), not a use
-        if pos < 4 and i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG and                 i.reg_name(i.operands[0].reg) in ("ecx", "edx") and pos + 1 < len(order) and                 insns[order[pos + 1]].mnemonic != "call":
+        if not demand and pos < 4 and i.mnemonic == "push" and i.operands[0].type == X.X86_OP_REG and                 i.reg_name(i.operands[0].reg) in ("ecx", "edx") and pos + 1 < len(order) and                 insns[order[pos + 1]].mnemonic != "call":
             eff[a] = (eff[a][0] - lanes_of(i.reg_name(i.operands[0].reg)), eff[a][1])
     li = {a: set() for a in order}
     lo = {a: set() for a in order}
@@ -1932,10 +1968,15 @@ def reg_liveness(order, insns, recs, callee_at, ret_kind="u32"):
         changed = False
         for a in reversed(order):
             s = set()
-            for t in successors(order, insns, recs, a, insns[a]):
+            targets = list(successors(order, insns, recs, a, insns[a]))
+            for t in targets:
                 if t in li:
                     s |= li[t]
             rd, wr = eff[a]
+            if demand:
+                if any(t not in li for t in targets) or (not targets and recs[a].kind != "ret"):
+                    s |= _ALL_LANES
+                rd = _demanded_reads(insns[a], recs[a], callee_at.get(a), rd, s)
             n = rd | (s - wr)
             if s != lo[a] or n != li[a]:
                 lo[a], li[a] = s, n

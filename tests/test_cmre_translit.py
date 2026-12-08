@@ -566,6 +566,61 @@ def test_callee_that_returns_in_esi_is_refused_through_a_nested_call():
     assert "changes esi" in refusal(outer, funcs={mid: middle, CALLEE: bytes.fromhex("be07000000c3")})
 
 
+def widened_word_callee(mask_insn):
+    return bytes.fromhex("56" "668b350020b000" "8bce" + mask_insn + "8bc1" "5e" "c3")
+
+
+def test_callee_that_masks_away_the_unwritten_half_of_a_saved_register_takes_no_register_input(tmp_path):
+    text = gen(callee_call_site(), funcs={CALLEE: widened_word_callee("81e1ffff0000")})
+    assert "cm_fn_00402000" in text
+    ok = gcc_syntax_ok(text, tmp_path)
+    assert ok is None or ok[0], ok
+
+
+@pytest.mark.parametrize("name, body", [
+    ("no mask: the entry half reaches the returned eax", widened_word_callee("")),
+    ("mask keeps part of the entry half", widened_word_callee("81e1ffffff00")),
+    ("entry half stored to memory before the mask", bytes.fromhex(
+        "56" "668b350020b000" "8bce" "890d0420b000" "81e1ffff0000" "5e" "c3")),
+    ("entry half passed to a callee nothing is known about", bytes.fromhex(
+        "56" "668b350020b000" "8bce" "ff10" "5e" "c3")),
+    ("entry half compared before the mask", bytes.fromhex(
+        "56" "668b350020b000" "8bce" "3bca" "7401" "90" "81e1ffff0000" "8bc1" "5e" "c3")),
+])
+def test_callee_whose_unwritten_register_half_can_be_observed_still_reads_that_register(name, body):
+    assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs={CALLEE: body}), name
+
+
+INNER = 0x00403000
+_WORD = "668b350020b000"
+
+
+def _rel(at, target):
+    return struct.pack("<i", target - at).hex()
+
+
+@pytest.mark.parametrize("name, funcs", [
+    ("copy leaves through a jump to code outside the body",
+     {CALLEE: bytes.fromhex("56" + _WORD + "8bce" "e9" + _rel(CALLEE + 15, 0x00405000))}),
+    ("copy is live where the decoded body ends",
+     {CALLEE: bytes.fromhex("56" + _WORD + "8bce")}),
+    ("copy into a saved register read by an inner callee",
+     {CALLEE: bytes.fromhex("56" "57" + _WORD + "8bfe" "e8" + _rel(CALLEE + 16, INNER) + "5f" "5e" "c3"),
+      INNER: bytes.fromhex("8bc7" "c3")}),
+    ("copy into a saved register pushed as an argument",
+     {CALLEE: bytes.fromhex("56" "57" + _WORD + "8bfe" "57" "e8" + _rel(CALLEE + 17, INNER) + "83c404" "5f" "5e" "c3"),
+      INNER: bytes.fromhex("c3")}),
+    ("copy pushed early and popped into the result",
+     {CALLEE: bytes.fromhex("56" + _WORD + "8bce" "51" "33c9" "58" "5e" "c3")}),
+    ("sixteen-bit mask leaves the entry half in place",
+     {CALLEE: bytes.fromhex("56" + _WORD + "8bce" "6683e100" "8bc1" "5e" "c3")}),
+    ("second copy survives in edx",
+     {CALLEE: bytes.fromhex("56" + _WORD + "8bce" "8bd1" "81e1ffff0000" "5e" "c3")}),
+])
+def test_copied_register_half_that_escapes_the_analysed_body_still_reads_that_register(name, funcs):
+    assert "reads nonstandard register input esi" in refusal(callee_call_site(), funcs=funcs), name
+
+
 def test_ambiguous_indirect_call_arity_is_refused_even_when_the_push_count_balances():
     msg = refusal(bytes.fromhex("6a01" "6a02" "ff10" "ff13" "c3"))
     assert "stack argument counts keep the stack balanced" in msg
