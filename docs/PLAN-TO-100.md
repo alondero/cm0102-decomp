@@ -354,6 +354,80 @@ source-first tests xfail while residue remains (ADR 0027).
 Nightly unattended native runs (A/B, then coverage) are operations, not a
 package: their output is measured through P-NATIVE-ACCEPT and G-C.
 
+## Replan 2026-12-08: three levers behind the transliterator
+
+**Trigger.** The farm reported `SUPPLY EMPTY` for eight hours overnight
+(`cmre_farm.py status RUN`, 8 Dec 06:55: `queue 0 idle 16`, 939 functions).
+G-C stands at 3,400,953 of 4,264,776 bytes; 863,823 remain. At the 10 KB a
+day measured on 7 Dec that is about 86 days, and it leaves the code outside
+the inventory (P-TEXT-TAILS, 761 KB) untouched.
+
+**What the first transliterator run showed** (local:
+`CM0102/Analysis/cmre/diagnostics/translit-20261208b/`, 490 targets,
+809,585 bytes):
+
+| Outcome | Functions | Bytes |
+| --- | --- | --- |
+| Generated | 280 | 265,095 |
+| Passes the unchanged gate | 110 | 89.6 KB |
+| of which at the 0.6 coverage bar | 72 | 31.3 KB |
+| Refused | 210 | 544,490 |
+
+Two limits follow, and neither is a model or a worker.
+
+1. *The coverage bar is an input bar.* Two thirds of the bytes that pass the
+   gate with no mismatch stay unaccepted because the available inputs do not
+   reach 0.6 of the function. For generated C the question the bar answers
+   ("was enough of this translation exercised?") can be answered without
+   inputs: the source has one label per original branch target, so each
+   call-free block can be started from the same random machine state in the
+   original bytes and in the generated C and compared at its end.
+2. *Refusals are one boundary problem.* Of the refused bytes, 393 KB name a
+   value that crosses a call in a way a C prototype cannot carry: `ecx live
+   after call` (139 KB), `callee reads nonstandard register input` (202 KB)
+   and `implausible argument count` (52 KB); unknown indirect-call arity adds
+   27 KB. Narrowing one rule does not help much: after the 8 Dec fix that
+   stopped counting a masked register half as a callee input
+   (`mov ecx, esi; and ecx, 0xffff`), 4 of 190 refused functions generated
+   (13.5 KB), because large functions meet the next rule. The sampled
+   `ecx live` sites are real: `mov cl, al; push ecx` pushes the previous
+   callee's upper 24 bits as part of a byte argument.
+
+**Levers, in order.**
+
+1. *Block lockstep (P-TRANSLIT-LOCKSTEP).* Extend the oracle's fragment mode
+   from one template to every block of a generated function: the function's
+   own instruction bytes in Unicorn against the generated C for that block,
+   from identical random registers, flags, stack window and demand-paged
+   memory, at `-O0` and `-O2`. A per-function receipt (all blocks, zero
+   mismatches, tool digest) is the evidence a later ADR can accept in place
+   of the input coverage bar for marked transliterations. The gate still
+   runs on every available input and any mismatch still fails. Calls, jump
+   tables and tail jumps stay structural and are named in the receipt.
+2. *Register-exact call bridge (P-TRANSLIT-CALLS).* One reviewed thunk in
+   `recovery/include/`, on the pattern of the x87 bridges
+   ([ADR 0010](adr/0010-x87-register-argument-bridges.md)): it copies a
+   window of the virtual stack to the machine stack, loads every general
+   register, calls the target, stores every register back, copies the window
+   back and returns the measured stack-pointer change. Register inputs,
+   register residue and callee-popped argument counts are then observed
+   rather than inferred, so those refusal classes disappear together. It
+   needs an ADR (composition: what the bridge binds to in the standalone
+   build) and a harness release for the header.
+3. *The denominator (P-TEXT-TAILS, P-INPLACE-LIFTS, P-SOURCE-FIRST).* Code
+   outside the inventory has no fixtures and no callers the gate knows, so
+   only an input-free route (levers 1 and 2) can cover it. The whole-image
+   build then replaces per-function inputs with whole-game parity as the
+   composition check.
+
+**Stop doing.** Narrowing single transliterator refusal rules; authoring
+inputs to lift a generated source over the coverage bar.
+
+| ID | Package | Group | Depends |
+| --- | --- | --- | --- |
+| P-TRANSLIT-LOCKSTEP | Every block of a generated function is compared with its original bytes; per-function receipt | C | P-TRANSLIT |
+| P-TRANSLIT-CALLS | Register-exact call bridge for transliterated calls | C | P-TRANSLIT |
+
 ## Immediate next actions
 
 As of 2026-12-07 evening: first unattended night run (native A/B of the
