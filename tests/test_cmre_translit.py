@@ -1,6 +1,7 @@
 """Mechanical-C transliterator: generation against synthetic functions (no game needed)."""
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import sys
@@ -56,8 +57,9 @@ class FakeFacts:
     """Stands in for translit.Facts: lifts a byte string the way lift.discover classifies it."""
 
     def __init__(self, code, base=BASE, funcs=None, tables=None, imports=None, protos=None, noreturn=(),
-                 edx_readers=False, dwords=None, exits_plain=False):
+                 edx_readers=False, dwords=None, exits_plain=False, outside=()):
         self.code, self.base = code, base
+        self.outside = set(outside)  # callees with a body that the pinned inventory does not list
         self.exits_plain = exits_plain  # Facts._light_discover leaves a direct jump out of the body "plain"
         self.funcs = dict(funcs or {})
         self.table_slots = dict(tables or {})
@@ -75,7 +77,7 @@ class FakeFacts:
         return self.discover(va)
 
     def is_function(self, va):
-        return va in self.funcs
+        return va in self.funcs and va not in self.outside
 
     def noreturn(self, va):
         return va in self.noreturn_set
@@ -113,7 +115,7 @@ class FakeFacts:
             if not isinstance(body, bytes):
                 raise AssertionError(f"callee {va:#x} has no body")
             return FakeFacts(body, va, self.funcs, self.table_slots, self.imports, self.protos,
-                             self.noreturn_set, self.edx, self.dwords, self.exits_plain).discover(va)
+                             self.noreturn_set, self.edx, self.dwords, self.exits_plain, self.outside).discover(va)
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         md.detail = True
         end = self.base + len(self.code)
@@ -160,8 +162,11 @@ def gen(code, **kw):
         return translit.generate(facts.base, kw.get("ret"))
 
 
-def refusal(code, **kw):
-    with pytest.raises(translit.Refuse) as e:
+def refusal(code, bridge=False, **kw):
+    """The refusal the plain-call analysis gives; `bridge=True` keeps the ADR 0030 bridge on, so only the refusals
+    it leaves in place are seen."""
+    guard = contextlib.nullcontext() if bridge else translit.bridge_disabled()
+    with guard, pytest.raises(translit.Refuse) as e:
         gen(code, **kw)
     return str(e.value)
 
@@ -780,3 +785,335 @@ def test_tool_digest_covers_the_whole_package_and_the_headers():
     inputs = translit.tool_inputs()
     assert {"translit", "cmre-package", "include", "oracle-suite", "toolchain"} <= set(inputs)
     assert inputs["include"] != "absent"
+
+
+# ---------------------------------------------------------------- ADR 0030: the register-exact call bridge
+unicorn = pytest.importorskip("unicorn")
+from unicorn import Uc, UC_PROT_ALL, UC_ARCH_X86, UC_MODE_32  # noqa: E402
+from unicorn import x86_const as UR  # noqa: E402
+
+from cmre import build  # noqa: E402
+
+DATA_VA = 0x00B02000
+HALT_VA = 0x00DEAD00
+STACK_LO, STACK_HI = 0x01000000, 0x01010000
+SAVED = ("ebx", "esi", "edi", "ebp")
+URN = {n: getattr(UR, f"UC_X86_REG_{n.upper()}") for n in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "esp")}
+
+
+def assemble_at(text, base, tmp_path):
+    """Intel-syntax text assembled for `base`; `call_abs(x)` and `jmp_abs(x)` in the text are resolved here."""
+    src = tmp_path / "a.s"
+    src.write_text(".intel_syntax noprefix\n.text\n_start:\n" + text + "\n", encoding="ascii")
+    obj, binf = tmp_path / "a.o", tmp_path / "a.bin"
+    for cmd in ([env.tool("as"), "--32", "-o", str(obj), str(src)],
+                [env.tool("objcopy"), "-O", "binary", "-j", ".text", str(obj), str(binf)]):
+        r = env.run_tool(cmd)
+        assert r.returncode == 0, (text, r.stderr)
+    return binf.read_bytes().rstrip(b"\x90")   # the assembler pads the section to its alignment
+
+
+def call_abs(target, base):
+    return f".byte 0xe8\n.long {target:#x} - ({base:#x} + (. + 4 - _start))\n"
+
+
+def run_machine(maps, entry, args, regs, stop_at=HALT_VA):
+    uc = Uc(UC_ARCH_X86, UC_MODE_32)
+    for va, blob, size in maps:
+        lo, hi = va & ~0xFFF, (va + max(size, len(blob)) + 0xFFF) & ~0xFFF
+        try:
+            uc.mem_map(lo, hi - lo, UC_PROT_ALL)
+        except unicorn.UcError:
+            pass
+        uc.mem_write(va, blob)
+    uc.mem_map(DATA_VA, 0x2000)
+    uc.mem_map(STACK_LO, STACK_HI - STACK_LO)
+    for n, v in regs.items():
+        uc.reg_write(URN[n], v)
+    top = STACK_HI - 0x100
+    esp = top - 4 * (len(args) + 1)
+    uc.mem_write(esp, struct.pack("<%dI" % (len(args) + 1), stop_at, *args))
+    uc.reg_write(URN["esp"], esp)
+    uc.emu_start(entry, stop_at, count=2_000_000)
+    out = {n: uc.reg_read(URN[n]) for n in ("eax",) + SAVED}
+    out["esp"] = uc.reg_read(URN["esp"]) - esp
+    out["data"] = bytes(uc.mem_read(DATA_VA, 0x2000))
+    return out
+
+
+def differential(tmp_path, opt, caller, funcs, args_list, ret="u32", protos=None):
+    """The original caller and callee bytes against the generated C, in Unicorn, on each argument list."""
+    facts = FakeFacts(caller, funcs=funcs, protos=protos or {})
+    with translit.use_facts(facts):
+        text = translit.generate(BASE, ret)
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    built = build.build(src, "cm_fn_00401000", tmp_path, opt)
+    code = [(va, body, len(body)) for va, body in funcs.items()]
+    seeded = {"ebx": 0xB0B0B0B0, "esi": 0x51515151, "edi": 0xD1D1D1D1, "ebp": 0xBEBEBEBE, "ecx": 0xC0C0C0C0,
+              "edx": 0xE0E0E0E0, "eax": 0xA0A0A0A0}
+    for args in args_list:
+        original = run_machine([(BASE, caller, len(caller))] + code, BASE, args, seeded)
+        gen_maps = [(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code
+        generated = run_machine(gen_maps, built.entry, args, seeded)
+        for key in ("eax", "esp") + SAVED:
+            assert generated[key] == original[key], (opt, args, key, hex(generated[key]), hex(original[key]), text)
+        assert generated["data"] == original["data"], (opt, args, "memory")
+    return text
+
+
+def test_calls_that_need_no_bridge_are_emitted_as_before():
+    text = gen(CALLER, funcs={CALLEE: bytes.fromhex("8b442404c3")})
+    assert "cm_regcall" not in text and "cmre_regcall.h" not in text and "struct cm_regs" not in text
+    text = gen(CALLER, funcs={CALLEE: bytes.fromhex("6a0159c3")})
+    assert "cm_regcall" not in text            # an ECX residue the generator can reproduce stays a plain call
+
+
+# A callee with a register convention of its own: it reads EBX and ESI, hands back EDI, returns the sum's flags,
+# leaves a residue in ECX, rewrites one of its argument slots and pops two argument words itself.
+BRIDGE_CALLEE_A = """
+    mov eax, ebx
+    add eax, esi
+    mov ecx, eax
+    shl ecx, 8
+    mov edi, ecx
+    mov edx, dword ptr [esp+4]
+    add edx, dword ptr [esp+8]
+    mov dword ptr [esp+4], edx
+    ret 8
+"""
+BRIDGE_CALLER_A = """
+    push ebx
+    push esi
+    push edi
+    mov ebx, dword ptr [esp+16]
+    mov esi, dword ptr [esp+20]
+    push 7
+    push 3
+    CALL
+    jc 1f
+    mov cl, al
+    push ecx
+    pop eax
+    add eax, edi
+    jmp 2f
+1:  mov eax, edx
+    add eax, ecx
+2:  pop edi
+    pop esi
+    pop ebx
+    ret
+"""
+ARGS_A = [(1, 2), (0xFFFFFFFF, 1), (0x7FFFFFFF, 0x7FFFFFFF), (0x80000000, 0x80000000), (5, 0xFFFFFFFB), (0, 0)]
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_bridged_call_carries_every_register_and_the_measured_stack_effect(tmp_path, opt):
+    callee = assemble_at(BRIDGE_CALLEE_A, CALLEE, tmp_path)
+    caller = assemble_at(BRIDGE_CALLER_A.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, ARGS_A)
+    assert "cmre_regcall.h" in text and "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
+    assert "if (rg.pop != 8u) __builtin_trap();" in text
+    assert "__asm__" not in text and "extern u8 cm_fn_00402000[];" in text
+    ok = gcc_syntax_ok(text, tmp_path)
+    assert ok is None or ok[0], ok
+
+
+BRIDGE_CALLEE_B = """
+    mov eax, dword ptr [esp+4]
+    add eax, ebx
+    mov dword ptr [esp+4], eax
+    ret
+"""
+BRIDGE_CALLER_B = """
+    push ebx
+    mov ebx, dword ptr [esp+8]
+    push 5
+    CALL
+    mov eax, dword ptr [esp]
+    add esp, 4
+    pop ebx
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_cdecl_callee_that_reads_a_saved_register_rewrites_its_slot_for_the_caller(tmp_path, opt):
+    callee = assemble_at(BRIDGE_CALLEE_B, CALLEE, tmp_path)
+    caller = assemble_at(BRIDGE_CALLER_B.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(1,), (0xFFFFFFFF,), (0x12345678,)])
+    assert "if (rg.pop != 0u) __builtin_trap();" in text
+
+
+ECX_CALLEE = "mov ecx, dword ptr [esp+4]\n shl ecx, 8\n mov eax, 1\n ret"
+ECX_CALLER = """
+    push dword ptr [esp+4]
+    CALL
+    add esp, 4
+    mov cl, al
+    push ecx
+    pop eax
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_an_ecx_residue_the_generator_cannot_reproduce_is_bridged_not_refused(tmp_path, opt):
+    callee = assemble_at(ECX_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(ECX_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    assert "ecx live after call" in refusal_of_prior_rules(caller, {CALLEE: callee})
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0x12345678,), (0,), (0xFFFFFFFF,)])
+    assert "cm_regcall" in text
+
+
+FLAGS_CALLEE = "mov eax, dword ptr [esp+4]\n cmp eax, 5\n ret"
+FLAGS_CALLER = """
+    push dword ptr [esp+4]
+    CALL
+    jl 1f
+    mov eax, 100
+    jmp 2f
+1:  mov eax, 200
+2:  add esp, 4
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_flags_the_callee_returns_are_carried_to_the_branch_that_reads_them(tmp_path, opt):
+    callee = assemble_at(FLAGS_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(FLAGS_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    assert "flags live across call" in refusal_of_prior_rules(caller, {CALLEE: callee})
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0,), (5,), (6,), (0xFFFFFFFF,), (0x80000000,)])
+    assert "rg.eflags" in text
+
+
+FLOAT_CALLEE = "fld dword ptr [esp+4]\n mov eax, 5\n ret"
+FLOAT_CALLER = """
+    push dword ptr [esp+4]
+    CALL
+    add esp, 4
+    fstp dword ptr [0xb02000]
+    add eax, 3
+    ret
+"""
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_registers_after_a_float_returning_callee_are_exact_and_st0_is_read_from_the_bridge(tmp_path, opt):
+    callee = assemble_at(FLOAT_CALLEE, CALLEE, tmp_path)
+    caller = assemble_at(FLOAT_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, tmp_path)
+    assert "read after the float-returning call" in refusal_of_prior_rules(caller, {CALLEE: callee})
+    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0x3F800000,), (0x40490FDB,), (0,)])
+    assert "cm_regcall_st0(" in text
+
+
+# a cdecl callee whose argument count nothing in the listing shows, in a frame that restores ESP itself
+UNKNOWN_COUNT_CALLEE = "mov eax, dword ptr [esp+4]\n call dword ptr [eax]\n ret"
+UNKNOWN_COUNT_CALLER = """
+    push ebp
+    mov ebp, esp
+    push dword ptr [ebp+8]
+    CALL
+    mov esp, ebp
+    pop ebp
+    ret
+"""
+
+
+def test_a_cdecl_callee_with_no_cleanup_reached_is_bridged_where_its_count_is_unknown():
+    caller = bytes.fromhex("55" "8bec" "ff7508" "e8") + struct.pack("<i", CALLEE - (BASE + 11)) + \
+        bytes.fromhex("8be5" "5d" "c3")
+    callee = bytes.fromhex("8b442404" "ff10" "c3")
+    assert "argument count unknown" in refusal_of_prior_rules(caller, {CALLEE: callee})
+    text = gen(caller, funcs={CALLEE: callee})
+    assert "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
+    assert "if (rg.pop != 0u) __builtin_trap();" in text
+
+
+def test_a_cleanup_that_belongs_to_a_later_call_does_not_make_the_count_implausible():
+    # call F0 (no arguments, count not visible) ; push esi ; push eax ; call G ; pop ecx ; pop esi ; ret
+    f0, g = 0x00402000, 0x00403000
+    a = Asm()
+    a.raw("e8").raw(struct.pack("<i", f0 - (a.here() + 4)).hex())
+    a.raw("56" "50" "e8").raw(struct.pack("<i", g - (a.here() + 4)).hex())
+    a.raw("59" "5e" "c3")
+    funcs = {f0: bytes.fromhex("e8") + struct.pack("<i", 0x00404000 - (f0 + 5)) + b"\xc3", 0x00404000:
+             bytes.fromhex("ff10" "c3"), g: bytes.fromhex("8b442404" "c3")}
+    assert "implausible argument count" in refusal_of_prior_rules(a.build(), funcs)
+    text = gen(a.build(), funcs=funcs)
+    assert "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
+    assert "cm_regcall" in text and "cm_fn_00403000(M32(esp + 0u))" in text   # the later call stays a plain call
+
+
+def test_self_recursive_function_that_reads_eax_at_entry_is_refused_not_emitted_with_a_short_call():
+    a = Asm()
+    a.raw("03442404" "50" "e8").raw(struct.pack("<i", BASE - (a.here() + 4)).hex()).raw("83c404" "c3")
+    assert "self recursion" in refusal(a.build(), bridge=True)
+
+
+def refusal_of_prior_rules(code, funcs):
+    """The refusal the generator gave before the bridge: the same listing with the bridge switched off."""
+    facts = FakeFacts(code, funcs=funcs)
+    with translit.use_facts(facts), translit.bridge_disabled():
+        with pytest.raises(translit.Refuse) as e:
+            translit.generate(BASE)
+    return str(e.value)
+
+
+def test_a_callee_the_inventory_does_not_list_is_still_refused():
+    # a bridged call enters the original through an indirect CALL, which the gate stops at when the target is not a
+    # function entry; the plain call it replaces would have had no such stop, so the refusal stays
+    callee = bytes.fromhex("8bc3" "03c6" "c3")                    # reads ebx and esi
+    msg = refusal(callee_call_site(), bridge=True, funcs={CALLEE: callee}, outside={CALLEE})
+    assert "nonstandard register input" in msg
+
+
+def test_a_callee_that_pops_more_than_the_window_is_still_refused():
+    callee = bytes.fromhex("8bc3" "c2" "0401")                    # reads ebx, ret 0x104
+    assert "nonstandard register input" in refusal(callee_call_site(), bridge=True, funcs={CALLEE: callee})
+
+
+def test_a_tail_jump_to_a_callee_that_reads_a_saved_register_is_still_refused():
+    callee = bytes.fromhex("8bc3" "c3")
+    code = b"\xe9" + struct.pack("<i", CALLEE - (BASE + 5))
+    assert "nonstandard register input ebx" in refusal(code, bridge=True, funcs={CALLEE: callee})
+
+
+def test_a_bridged_callee_cannot_also_be_tail_called():
+    callee = bytes.fromhex("8bc3" "c3")
+    a = Asm()
+    a.raw("85c0").jcc(0x74, "tail")
+    a.raw("e8").raw(struct.pack("<i", CALLEE - (a.here() + 4)).hex()).raw("c3")
+    a.label("tail").raw("e9").raw(struct.pack("<i", CALLEE - (a.here() + 4)).hex())
+    assert "nonstandard register input ebx" in refusal(a.build(), bridge=True, funcs={CALLEE: callee})
+
+
+def test_a_callee_that_changes_a_saved_register_is_bridged_and_the_source_says_it_is_unproven():
+    text = gen(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
+    assert "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
+    lines = translit.unknown_lines(text)
+    assert len(lines) == 1 and "cm_fn_00402000 changes ebx without restoring it" in lines[0]
+
+
+def test_every_callee_in_a_function_that_is_bridged_once_is_bridged_everywhere_in_it():
+    # one call needs the bridge (ECX residue), the other to the same callee would not: one declaration, one form
+    callee = bytes.fromhex("8b4c2404" "c1e108" "b801000000" "c3")
+    a = Asm()
+    a.raw("ff742404" "e8").raw(struct.pack("<i", CALLEE - (a.here() + 4)).hex()).raw("83c404" "8ac8" "51" "58")
+    a.raw("6a00" "e8").raw(struct.pack("<i", CALLEE - (a.here() + 4)).hex()).raw("83c404" "c3")
+    text = gen(a.build(), funcs={CALLEE: callee})
+    assert text.count("cm_regcall((u32)cm_fn_00402000") == 2
+    assert text.count("extern u8 cm_fn_00402000[];") == 1 and "CM_CDECL cm_fn_00402000(" not in text
+
+
+def test_a_bridged_function_reserves_the_window_above_its_entry_stack():
+    text = gen(callee_call_site(), funcs={CALLEE: bytes.fromhex("bb01000000c3")})
+    import re
+    size = int(re.search(r"volatile u8 frame\[(\d+)\]", text).group(1))
+    top = int(re.search(r"esp = \(u32\)frame \+ (\d+)u;", text).group(1))
+    assert size - top >= 256 + 20           # a window read from the entry ESP stays inside the array
+    plain = gen(CALLER, funcs={CALLEE: bytes.fromhex("8b442404c3")})
+    size = int(re.search(r"volatile u8 frame\[(\d+)\]", plain).group(1))
+    top = int(re.search(r"esp = \(u32\)frame \+ (\d+)u;", plain).group(1))
+    assert size - top < 256 + 20            # an unbridged function keeps its frame as before

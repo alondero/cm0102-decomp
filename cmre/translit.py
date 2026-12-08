@@ -9,6 +9,7 @@ raises Refuse; nothing is guessed.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import re
 import sys
@@ -97,6 +98,30 @@ class Refuse(Exception):
 
 def refuse(msg):
     raise Refuse(msg)
+
+
+class CallBoundary(Refuse):
+    """A refusal about a value that crosses a call, carrying what the register-exact bridge (ADR 0030) needs to
+    take the call instead: the callee's own `ret N`, the registers its instructions read, its lift and noreturn."""
+
+    def __init__(self, msg, va, ret_imm, regs, lifted, noreturn):
+        super().__init__(msg)
+        self.va, self.ret_imm, self.regs, self.lifted, self.noreturn = va, ret_imm, regs, lifted, noreturn
+
+
+REGCALL_WINDOW = 256          # recovery/include/cmre_regcall.h: CM_REGCALL_WINDOW
+_bridge_on = True
+
+
+@contextmanager
+def bridge_disabled():
+    """Generate as before ADR 0030: calls a plain C call cannot carry are refused (tests, comparisons)."""
+    global _bridge_on
+    saved, _bridge_on = _bridge_on, False
+    try:
+        yield
+    finally:
+        _bridge_on = saved
 
 
 # ---------------------------------------------------------------- facts
@@ -288,6 +313,7 @@ class Callee:
     fret = False
     regparm = False
     reads = ()
+    bridge_writes = ()      # registers a bridged callee is known to leave changed (ADR 0030)
     kind = "direct"
     name = None
     slot = None
@@ -412,7 +438,8 @@ def callee_info(va, self_va):
     ret_imm, regs, l = _binary_facts(va)
     bad = [r for r in regs if r in ("ebx", "esi", "edi")]
     if bad:
-        refuse(f"callee {va:#010x} reads nonstandard register input {','.join(bad)}")
+        raise CallBoundary(f"callee {va:#010x} reads nonstandard register input {','.join(bad)}", va, ret_imm, regs, l,
+                           noret)
     reads = tuple(r for r in ("eax", "edx", "ecx") if r in regs)
     if acc:
         conv, params, variadic, head = _parse_proto(acc)
@@ -458,6 +485,40 @@ def callee_info(va, self_va):
         c.fret = binary_fret(l)
     _callee_cache[va] = c
     return c
+
+
+def _bridgeable(c):
+    """True when a call to `c` can go through cm_regcall: the target is a function entry the gate lets an indirect
+    CALL reach without a stop (the bridge enters it by `call [esp+N]`), and the stack it pops fits the thunk's
+    window. Imports keep their documented stdcall counts; self calls, __chkstk and __ftol are not bridged."""
+    if c.kind == "direct":
+        if c.conv in ("chkstk", "ftol") or c.source == "self" or not facts().is_function(c.va):
+            return False
+    elif c.kind != "indirect":
+        return False
+    if c.pops and (c.nstack is None or 4 * c.nstack > REGCALL_WINDOW):
+        return False
+    return True
+
+
+def _bridge_clone(e):
+    """The per-site callee for a call the bridge takes because the callee reads EBX, ESI or EDI: the stack effect
+    is the callee's own `ret N`, and every register its instructions read counts as an input of the call."""
+    if e.ret_imm % 4:
+        return None
+    c = Callee(e.va, "stdcall" if e.ret_imm else "cdecl", e.ret_imm // 4 if e.ret_imm else None, e.noreturn, "bridged")
+    c.regparm = True
+    c.reads = tuple(r for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r in e.regs)
+    acc = facts().accepted_prototype(e.va)
+    if acc:
+        try:
+            head = _parse_proto(acc)[3]
+        except Refuse:
+            return None
+        c.fret = "double" in head.split("cm_fn_")[0] or "float" in head.split("cm_fn_")[0]
+    else:
+        c.fret = binary_fret(e.lifted)
+    return c if _bridgeable(c) else None
 
 
 def binary_fret(l):
@@ -673,6 +734,9 @@ def reg_effect(ins, callee=None, ret_kind="u32"):
             writes |= lanes_of("eax") | lanes_of("edx")
             if callee is None or not keeps_ecx(callee):
                 writes |= lanes_of("ecx")
+            if callee is not None:
+                for r in callee.bridge_writes:
+                    writes |= lanes_of(r)
         if callee is not None:
             if callee.regparm:
                 for r in callee.reads:
@@ -1417,6 +1481,38 @@ def _compare(a, b, nd):
             f"fsw |= 0x{top:x}u; }}")
 
 
+# ---------------------------------------------------------------- the register-exact call bridge (ADR 0030)
+FLAG_BIT = {"c": 0, "z": 6, "s": 7, "o": 11}
+_BRIDGE_REGS = ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp")
+
+
+def bridge_call(ins, c, fd, live):
+    """C statements for one call taken through cm_regcall: every register in, every register and the flags the
+    consumers read out, the callee's measured pop applied to ESP. `fd` is the static x87 depth before the call
+    (a float-returning callee leaves its value in ST0, which cm_regcall_st0 hands back). When the generator knows
+    the callee's stack effect the measured pop must equal it: a different pop is a wrong model, and it traps
+    instead of leaving ESP somewhere the rest of the listing does not expect."""
+    direct = c.kind == "direct"
+    out = ["{", "struct cm_regs rg;"]
+    if not direct:
+        out.append(f"u32 tg = {Op(ins, 0, 32).read()};")
+    out.append(" ".join(f"rg.{r} = {r};" for r in _BRIDGE_REGS) + " rg.eflags = 0u; rg.pop = 0u;")
+    target = f"(u32)cm_fn_{c.va:08x}" if direct else "tg"
+    if c.fret:
+        out.append(f"long double cr = cm_regcall_st0({target}, &rg, esp);")
+    else:
+        out.append(f"cm_regcall({target}, &rg, esp);")
+    out.append(" ".join(f"{r} = rg.{r};" for r in _BRIDGE_REGS))
+    if c.fret:
+        out.append(f"fp{fd} = cr;")
+    for f in sorted(live):
+        out.append(f"{FLAGVAR[f]} = (rg.eflags >> {FLAG_BIT[f]}) & 1u;")
+    out.append(f"if (rg.pop != {4 * c.nstack if c.pops else 0}u) __builtin_trap();")
+    out.append("esp += rg.pop;")
+    out.append("}")
+    return out
+
+
 # ---------------------------------------------------------------- main generator
 class SelfCall(Exception):
     """The entry convention found for a self-recursive function differs from the one its calls assumed."""
@@ -1459,6 +1555,7 @@ def _generate(va, ret_override, selfconv, oracle=None):
             refuse(f"unsupported instruction {m}")
     # callees (conventions)
     callee_at = {}
+    bridged = set()      # call sites taken through cm_regcall (ADR 0030): only where a plain call is refused
     for a in order:
         k = recs[a].kind
         if k in ("call", "tail_jmp", "tail_jcc"):
@@ -1475,7 +1572,14 @@ def _generate(va, ret_override, selfconv, oracle=None):
                     refuse("self recursion: ret N disagrees with the guessed convention")
                 callee_at[a] = Callee(va, conv0, imm0 // 4 if imm0 else None, False, "self")
                 continue
-            callee_at[a] = callee_info(t, va)
+            try:
+                callee_at[a] = callee_info(t, va)
+            except CallBoundary as e:
+                bridged_clone = _bridge_clone(e) if k == "call" and _bridge_on else None
+                if bridged_clone is None:
+                    raise
+                callee_at[a] = bridged_clone
+                bridged.add(a)
         elif k == "import_call":
             callee_at[a] = import_callee(insns[a])
         elif k == "indirect_call":
@@ -1485,14 +1589,25 @@ def _generate(va, ret_override, selfconv, oracle=None):
             recs[a].noret = callee_at[a].noreturn
 
     unproven_saved = []
+    changed_saved = {}
     for a, c in callee_at.items():
         if c.kind != "direct" or c.conv in ("chkstk", "ftol") or c.source == "self":
             continue
         status, info = saved_registers(c.va)
         if status == "violation":
-            refuse(f"callee {c.va:#010x} changes {','.join(info)} without restoring it")
+            if not (_bridge_on and recs[a].kind == "call" and _bridgeable(c)):
+                refuse(f"callee {c.va:#010x} changes {','.join(info)} without restoring it")
+            changed_saved[c.va] = ",".join(info)
         if status == "unproven":
             unproven_saved.append((c.va, info))
+    for a, c in callee_at.items():
+        if c.kind == "direct" and c.va in changed_saved and recs[a].kind == "call":
+            if a not in bridged:
+                callee_at[a] = c = copy.copy(c)
+            bridged.add(a)
+            c.bridge_writes = tuple(changed_saved[c.va].split(","))
+            c.unknown = (f"cm_fn_{c.va:08x} changes {changed_saved[c.va]} without restoring it; the bridge hands the "
+                         "changed value to this function, whose own restoration at its return is not shown")
 
     # cdecl argument counts: calls that share one stack cleanup are solved together
     seg_start = set()
@@ -1567,6 +1682,13 @@ def _generate(va, ret_override, selfconv, oracle=None):
                 return None
             p = r.target if r.kind == "jmp" else p + i.size
         return None
+
+    def take_bridge(a):
+        """Take the call at `a` through cm_regcall instead of refusing it; False when it cannot."""
+        if not _bridge_on or recs[a].kind not in ("call", "indirect_call") or not _bridgeable(callee_at[a]):
+            return False
+        bridged.add(a)
+        return True
 
     cdecl_done = {}
     bare = []
@@ -1674,10 +1796,16 @@ def _generate(va, ret_override, selfconv, oracle=None):
                 kc = callee_at[a].nstack
         if kc is None:
             if cu is None:
+                if take_bridge(a):
+                    cdecl_count[a] = None      # the bridge copies a window: no count is needed, and none is shown
+                    continue
                 refuse(f"cdecl {callee_at[a].describe()} argument count unknown at {a:#010x} (no cleanup reached)")
             base = depth_at[cu[0]] - 4 * cu[1]
             k = (depth_at[a] - base) // 4 - cons.get(cu[0], 0)
             if k < 0 or k > 40:
+                if take_bridge(a):
+                    cdecl_count[a] = None      # a cleanup that belongs to another call gives no count for this one
+                    continue
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
         else:
             k = kc
@@ -1781,24 +1909,37 @@ def _generate(va, ret_override, selfconv, oracle=None):
     if selfs:
         if conv != callee_at[selfs[0]].conv:
             raise SelfCall(conv)
+        if "eax" in inputs:
+            refuse("self recursion: the entry reads eax, which the recursive call does not pass")
         if ret_kind != "u64" and any(x.startswith("edx") for a in selfs for x in live_out_r[a]):
             refuse("self recursion: edx read after a call whose return is narrower than 64 bits")
     for a in order:
-        if is_call(recs[a]) and callee_at[a].conv != "chkstk":
+        if is_call(recs[a]) and callee_at[a].conv != "chkstk" and a not in bridged:
             if any(x.startswith("ecx") for x in live_out_r[a]) and not keeps_ecx(callee_at[a]) and                     ecx_residue(callee_at[a]) is None:
-                refuse(f"ecx live after call at {a:#010x} to {callee_at[a].describe()}")
+                if not take_bridge(a):
+                    refuse(f"ecx live after call at {a:#010x} to {callee_at[a].describe()}")
     for a in order:
         if a in callee_at and getattr(callee_at[a], "fret", False) and                 any(x.startswith(("eax", "edx")) for x in live_out_r[a]):
-            refuse(f"eax/edx read after the float-returning call at {a:#010x}")
+            if not take_bridge(a):
+                refuse(f"eax/edx read after the float-returning call at {a:#010x}")
     # flag liveness
     live_in_f, live_out_f = flag_liveness(order, insns, recs, callee_at)
     for a in order:
-        if is_call(recs[a]) and live_out_f[a]:
-            refuse(f"flags live across call at {a:#010x}")
+        if is_call(recs[a]) and live_out_f[a] and a not in bridged:
+            if not take_bridge(a):
+                refuse(f"flags live across call at {a:#010x}")
+    if bridged:
+        vas = {callee_at[a].va for a in bridged if callee_at[a].kind == "direct"}
+        for a in order:
+            c = callee_at.get(a)
+            if c is not None and c.kind == "direct" and c.va in vas:
+                if recs[a].kind != "call":
+                    refuse(f"callee {c.va:#010x} is entered by a tail jump and bridged at a call")
+                bridged.add(a)
 
     fpu = (fpu_before, fpu_ret, maxfp, xcache)
     return emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved)
+                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged))
 
 
 def stack_depths(va, order, insns, recs, callee_at, nstack_at, ret_depths=None):
@@ -2095,7 +2236,7 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
 
 
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=()):
+         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset()):
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
     for a in order:
@@ -2105,6 +2246,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     body = []
     helpers = set()
     externs = {}
+    bridge_externs = set()
     ctr = [0]
 
     def uniq():
@@ -2163,6 +2305,12 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
             elif c.conv == "ftol":
                 fd = fpu_before[a]
                 st.append(f"{{ long long q = (long long)(fp{fd - 1}); eax = (u32)q; edx = (u32)(q >> 32); }}")
+            elif a in bridged:
+                st.extend(bridge_call(ins, c, fpu_before[a], live))
+                if c.kind == "direct":
+                    bridge_externs.add(c.va)
+                if c.noreturn:
+                    st.append(retstmt())
             else:
                 n = c.nstack if tail else nstack_at(a)
                 if n is None:
@@ -2540,6 +2688,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     rtype = "long double" if fpu_ret else {"u32": "u32", "u64": "unsigned long long", "u16": "u16", "u8": "u8",
                                            "void": "void"}[ret_kind]
     size = (maxdepth + 4 * narg + 4 + 256 + 15) & ~15
+    window = REGCALL_WINDOW if bridged else 0     # cm_regcall reads this many bytes above the call's ESP
+    size += window
     if oracle:
         size += 160
     out = []
@@ -2550,6 +2700,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     for cva, why_ in notes:
         out.append(f"/* cmre-unknown: EBX/ESI/EDI/EBP preservation of cm_fn_{cva:08x} not shown by its lift ({why_}) */")
     out.append('#include "cmre.h"')
+    if bridged:
+        out.append('#include "cmre_regcall.h"')
     out.append("#pragma GCC diagnostic ignored \"-Wunused-but-set-variable\"")
     out.append("#pragma GCC diagnostic ignored \"-Wunused-variable\"")
     out.append("#pragma GCC diagnostic ignored \"-Warray-bounds\"")
@@ -2571,6 +2723,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     out.append("#define M8(a) (*(vu8 *)(u32)(a))")
     out.append("#define M16(a) (*(vu16 *)(u32)(a))")
     out.append("#define M32(a) (*(vu32 *)(u32)(a))")
+    for cva in sorted(bridge_externs):
+        out.append(f"extern u8 cm_fn_{cva:08x}[];")
     for cva in sorted(externs):
         protos = sorted(externs[cva])
         if len(protos) > 1:
@@ -2598,7 +2752,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         out.append("  esp_entry = esp;")
         out.append(ORACLE_LOAD)
     else:
-        out.append(f"  esp = (u32)frame + {size - 16 - 4 * narg - 4}u;")
+        out.append(f"  esp = (u32)frame + {size - window - 16 - 4 * narg - 4}u;")
     if not oracle:
         out.append("  M32(esp) = (u32)__builtin_return_address(0);")
     for k in range(narg):
