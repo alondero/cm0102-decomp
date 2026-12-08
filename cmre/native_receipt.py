@@ -8,7 +8,6 @@ field diffs only: raw memory dumps stay in the local run report, which the recei
 """
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -80,7 +79,8 @@ def build(report: dict, manifest: dict, *, manifest_sha256: str, harness: str, r
             "fn": fn, "role": c.get("role", "candidate"), "source": c["source"], "source_sha256": c["source_sha256"],
             "accepted_source_sha256": c.get("accepted_source_sha256"), "hints": c.get("hints"),
             "hints_sha256": c.get("hints_sha256"), "returns": c["returns"], "verdict": _verdict(r),
-            "calls": r["calls"], "disarmed_at_call": r.get("disarmed_at_call"), "compared": r["compared"], "match": r["match"], "mismatch": r["mismatch"],
+            "calls": r["calls"], "disarmed_at_call": r.get("disarmed_at_call"), "compared": r["compared"],
+            "match": r["match"], "mismatch": r["mismatch"],
             "external": r["external"], "aborted": r["aborted"], "not_compared": dict(r["not_compared"]),
             "native_insns": r.get("native_insns"), "denominator_sha256": r.get("denominator_sha256"),
             "cases": [{k: v for k, v in case.items() if k != "covered"} for case in r.get("cases", ())],

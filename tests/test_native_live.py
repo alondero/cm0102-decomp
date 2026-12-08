@@ -2,8 +2,6 @@
 import copy
 import hashlib
 import json
-import os
-import struct
 from pathlib import Path
 
 import pytest
@@ -421,11 +419,12 @@ def test_disarming_keeps_the_sampled_call_numbers_of_the_always_armed_runner(lim
         for _ in range(calls):
             if disarmed_at is not None:  # the trap is gone: the call is neither seen nor counted
                 continue
-            n += 1
-            action = rule(n, done)
-            if action == "disarm":
+            action = rule(n + 1, done)
+            if action == "disarm":  # decided before the call is counted
                 disarmed_at = n
-            elif action == "sample":
+                continue
+            n += 1
+            if action == "sample":
                 sampled.append(n)
                 done += 1
         return sampled, disarmed_at
@@ -433,7 +432,7 @@ def test_disarming_keeps_the_sampled_call_numbers_of_the_always_armed_runner(lim
     old, _ = replay(lambda n, done: "sample" if native_ab.should_sample(n, done=done, limit=limit) else "step")
     new, disarmed_at = replay(lambda n, done: native_ab.entry_action(n, done=done, limit=limit))
     assert new == old and len(new) == limit
-    assert disarmed_at == old[-1] + 1
+    assert disarmed_at == old[-1]
 
 
 def test_runner_digest_hashes_the_runner_code_that_is_executing(monkeypatch, tmp_path):
@@ -441,3 +440,73 @@ def test_runner_digest_hashes_the_runner_code_that_is_executing(monkeypatch, tmp
     running = Path(native_ab.__file__).resolve().parent.parent
     monkeypatch.setattr(env, "ROOT", tmp_path)
     assert native_ab.runner_digest() == native_ab.runner_digest(running)
+
+
+FVA = 0x00564080
+
+
+def _bookkeeping_runner(monkeypatch, limit=1):
+    """A real Runner (no game process or files) whose memory, thread context and snapshot access are stubs."""
+    from cmre import hybrid_run
+    monkeypatch.setattr(hybrid_run, "attribution_for", lambda manifest: None)
+    manifest = {"section_va": "0x00b00000", "section_bytes": 0x100, "output_sha256": "0" * 64,
+                "candidates": [{"fn": f"fn_{FVA:08x}", "compiled_va": "0x00b00000", "returns": "int",
+                                "stack_arg_bytes": 0}]}
+    runner = native_ab.make_runner(Path("cm0102.exe"), manifest, {}, seconds=1, status_path=None, limit=limit)
+    memory, stepped = {FVA: b"\xcc"}, []
+    runner.entry_saved[FVA] = b"\x55"
+    runner.write = lambda va, data: memory.__setitem__(va, data) or True
+    runner.read = lambda va, n: None  # a call whose stack cannot be read is run untouched and tallied as aborted
+    runner.set_ctx = lambda handle, ctx: None
+    runner.layout = lambda stack=None: ()
+    runner.snapshot = lambda: None
+    runner.step_over = lambda tid, handle, ctx, va, old: stepped.append(va)
+    monkeypatch.setattr(native_ab, "allocation_range", lambda *a: (0, 1))
+    ctx = hybrid_run._Wow64Context()
+    ctx.Eip, ctx.Esp = FVA, 0x0019F000
+    return runner, ctx, memory, stepped, runner.results[f"fn_{FVA:08x}"]
+
+
+def _finish_a_sample(runner, res):
+    res["calls"] += 1  # what on_entry did when it took the sample
+    runner.phase = {"fva": FVA, "tid": 1, "handle": 7, "others": [], "stage": "A", "cov": set(), "traps": {},
+                    "t0": 0.0}
+    runner.finish(7, "external", reason="USER32.dll!PeekMessageA")
+
+
+def test_a_quota_filled_by_a_finished_sample_disarms_without_counting_stale_traps(monkeypatch):
+    runner, ctx, memory, stepped, res = _bookkeeping_runner(monkeypatch)
+    _finish_a_sample(runner, res)
+    assert FVA in runner.disarmed and memory[FVA] == b"\x55" and not runner.should_rearm(FVA)
+    assert res["calls"] == res["disarmed_at_call"] == 1
+    memory[FVA] = b"\xcc"  # an INT3 queued before the disarm lands afterwards
+    assert runner.on_entry(1, 7, ctx, FVA) is not None
+    assert res["calls"] == res["disarmed_at_call"] == 1 and memory[FVA] == b"\x55" and not stepped
+    assert ctx.Eip == FVA and not runner.should_rearm(FVA)
+
+
+def test_a_quota_filled_by_an_aborted_tally_disarms_on_the_next_entry_uncounted(monkeypatch):
+    runner, ctx, memory, stepped, res = _bookkeeping_runner(monkeypatch)
+    runner.on_entry(1, 7, ctx, FVA)  # call 1: sampled, but the stack read fails, so it is aborted
+    assert res["aborted"] == 1 and res["calls"] == 1 and "disarmed_at_call" not in res and stepped == [FVA]
+    runner.on_entry(1, 7, ctx, FVA)  # call 2 is the unsampled one: the trap goes without counting it
+    assert FVA in runner.disarmed and res["calls"] == res["disarmed_at_call"] == 1
+    runner.on_entry(1, 7, ctx, FVA)
+    assert res["calls"] == res["disarmed_at_call"] == 1 and memory[FVA] == b"\x55"
+
+
+def test_disabling_after_a_disarm_does_not_lose_the_entry_bookkeeping(monkeypatch):
+    runner, ctx, memory, stepped, res = _bookkeeping_runner(monkeypatch)
+    _finish_a_sample(runner, res)
+    runner.disable("stop")  # clears entry_saved
+    runner.on_entry(1, 7, ctx, FVA)  # a stale trap after both: no KeyError, nothing counted
+    runner.disarm(FVA, res)
+    assert res["calls"] == res["disarmed_at_call"] == 1
+
+
+def test_receipts_carry_the_disarm_point_or_none(tmp_path):
+    base = result()
+    base.pop("disarmed_at_call", None)
+    receipt, _, _ = receipt_for(tmp_path, candidate=result(disarmed_at_call=7), control=base)
+    row = {r["fn"]: r for r in receipt["functions"]}
+    assert row["fn_00000010"]["disarmed_at_call"] == 7 and row["fn_00000020"]["disarmed_at_call"] is None

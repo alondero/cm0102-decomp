@@ -729,7 +729,8 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
 
         def disarm(self, fva, res):
             """Remove an entry trap for good: `calls` stops counting at `disarmed_at_call`."""
-            self.write(fva, self.entry_saved[fva])
+            if fva in self.entry_saved:  # disable() clears them after restoring the bytes
+                self.write(fva, self.entry_saved[fva])
             self.disarmed.add(fva)
             res.setdefault("disarmed_at_call", res["calls"])
 
@@ -936,14 +937,15 @@ def make_runner(game_exe: Path, manifest: dict, insns: dict[str, list[int]], *, 
 
         def on_entry(self, tid, handle, ctx, fva):
             res = self.results[f"fn_{fva:08x}"]
-            res["calls"] += 1
             done = res["compared"] + res["external"] + res["aborted"]
-            action = entry_action(res["calls"], done=done, limit=limit)
-            if action == "disarm":  # a queued INT3 from before the disarm also lands here
+            if fva in self.disarmed or entry_action(res["calls"] + 1, done=done, limit=limit) == "disarm":
+                # The unsampled call is not counted; an INT3 queued before the disarm also lands here.
                 self.disarm(fva, res)
                 ctx.Eip = fva
                 self.set_ctx(handle, ctx)
                 return DBG_CONTINUE
+            res["calls"] += 1
+            action = entry_action(res["calls"], done=done, limit=limit)
             if action == "step":
                 self.step_over(tid, handle, ctx, fva, self.entry_saved[fva])
                 return DBG_CONTINUE
