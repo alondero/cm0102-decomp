@@ -609,6 +609,55 @@ def test_every_reason_the_walk_stops_for_is_reported_not_only_the_first():
     assert "string store through a stack-derived EDI" in "".join(translit.unknown_lines(text))
 
 
+def walk(callee, funcs=None):
+    facts = FakeFacts(callee_call_site(), funcs={CALLEE: callee, **(funcs or {})})
+    with translit.use_facts(facts):
+        translit._saved_cache.clear()
+        return translit.saved_registers(CALLEE)
+
+
+STACK_STORE = "writes memory through the stack or a pointer derived from it"
+
+
+@pytest.mark.parametrize("hexcode, expect", [
+    # push esi; lea esi,[esp+8]; mov esi,ecx; mov [esi+4],eax; pop esi; ret: ESI is reloaded from ECX first
+    ("56" "8d742408" "8bf1" "894604" "5e" "c3", ("ok", ())),
+    # push esi; mov esi,ecx; mov [esi+4],eax; lea esi,[esp+8]; pop esi; ret: the derivation comes after the store
+    ("56" "8bf1" "894604" "8d742408" "5e" "c3", ("ok", ())),
+    # push esi; lea esi,[esp+8]; mov [esi+4],eax; pop esi; ret: the store goes through the derived pointer
+    ("56" "8d742408" "894604" "5e" "c3", STACK_STORE),
+    # lea eax,[esp+4]; push eax; pop ecx; mov [ecx],edx; ret: the pointer travels through a pushed slot
+    ("8d442404" "50" "59" "8911" "c3", STACK_STORE),
+    # lea eax,[esp+4]; mov [esp-8],eax; mov ecx,[esp-8]; mov [ecx],edx; ret: and through a frame spill
+    ("8d442404" "894424f8" "8b4c24f8" "8911" "c3", STACK_STORE),
+    # lea eax,[esp+4]; add eax,8; mov [eax],edx; ret: arithmetic keeps the derivation
+    ("8d442404" "83c008" "8910" "c3", STACK_STORE),
+    # test ecx,ecx; jz L; lea esi,[esp+4]; L: mov [esi],eax; ret: a join keeps the taint of either path
+    ("85c9" "7404" "8d742404" "8906" "c3", STACK_STORE),
+    # push ebx; fstp qword [esp+8]; pop ebx; ret: an x87 store placed clear of the save slot
+    ("53" "dd5c2408" "5b" "c3", ("ok", ())),
+    # push ebx; fstp qword [esp]; pop ebx; ret: an x87 store over the saved EBX
+    ("53" "dd1c24" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; fld1; fstp dword [esp]; pop ebx; ret: was "unproven" until x87 stores were placed
+    ("53" "d9e8" "d91c24" "5b" "c3", ("violation", ("ebx",))),
+    # lea eax,[esp+4]; call 0x00403000 (a bare ret); mov [eax],edx; ret: a register tainted before a call stays so
+    ("8d442404" "e8f70f0000" "8910" "c3", STACK_STORE),
+    # lea eax,[esp+4]; push eax; mov ecx,esp; mov edx,[ecx]; mov [edx],ebx; pop eax; ret: a load through a
+    # stack-derived pointer may return a stack address
+    ("8d442404" "50" "8bcc" "8b11" "891a" "58" "c3", STACK_STORE),
+    # lea eax,[esp+4]; lodsb; mov [eax],edx; ret: an implicit write of AL leaves EAX's upper bytes derived
+    ("8d442404" "ac" "8910" "c3", STACK_STORE),
+    # push ebx; fstenv [esp]; pop ebx; ret: a 28-byte environment store is not placed as a narrow one
+    ("53" "9bd93424" "5b" "c3", STACK_STORE),
+])
+def test_stack_derived_pointers_are_tracked_along_each_path(hexcode, expect):
+    got = walk(bytes.fromhex(hexcode), funcs={0x00403000: bytes.fromhex("c3")})
+    if isinstance(expect, str):
+        assert got[0] == "unproven" and expect in got[1], got
+    else:
+        assert got == expect
+
+
 def test_callee_that_saves_and_restores_is_accepted_and_one_that_cannot_be_shown_is_marked():
     saved = bytes.fromhex("53" "bb01000000" "5b" "c3")
     text = gen(callee_call_site(), funcs={CALLEE: saved})
@@ -823,7 +872,6 @@ def test_acceptance_check_refuses_an_unknown_line_without_a_named_review(tmp_pat
 @pytest.mark.parametrize("name, body", [
     ("setcc", "53" "0f94040c" "5b" "c3"),                         # push ebx ; setz [esp+ecx] ; pop ebx
     ("lea alias", "53" "8d0424" "c70005000000" "5b" "c3"),         # push ebx ; lea eax,[esp] ; mov [eax],5 ; pop ebx
-    ("x87 store", "53" "d9e8" "d91c24" "5b" "c3"),                 # push ebx ; fld1 ; fstp dword [esp] ; pop ebx
     ("pop to memory", "53" "53" "8f442404" "5b" "c3"),             # push ebx ; push ebx ; pop [esp+4] ; pop ebx
     ("xadd", "53" "0fc10424" "5b" "c3"),                           # push ebx ; xadd [esp],eax ; pop ebx
     ("string store", "53" "8d3c24" "aa" "5b" "c3"),                # push ebx ; lea edi,[esp] ; stosb ; pop ebx

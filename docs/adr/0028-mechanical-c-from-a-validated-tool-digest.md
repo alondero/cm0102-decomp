@@ -163,6 +163,17 @@ deterministic order, so an excluded reason (below) cannot hide behind an earlier
 (`test_every_reason_the_walk_stops_for_is_reported_not_only_the_first`) (before 2026-12-09 the first unfollowable path ended the walk and could hide a violation found earlier;
 `tests/test_cmre_translit.py::test_a_violation_found_on_one_path_is_not_masked_by_an_unprovable_later_path`).
 
+The same day the walk's "derived from the stack" tracking became per path (`translit._taint_step`). Before, a
+register set from ESP or EBP anywhere in the callee counted as a stack address everywhere (so an object-pointer
+store `mov [esi+K],eax` was "not shown" in 139 of the 490-pool functions), yet a stack address carried through a
+push and pop, a frame spill or a call was not tracked at all, so such a store could pass as shown. Now the path
+state carries the registers and the entry-relative frame dwords that may hold a stack address; joins take the
+union; a call taints EAX, ECX and EDX when any register or frame dword held one; x87 stores of known width
+(`fst`, `fstp`, `fist`, `fistp`, `fisttp`, the control and status word stores) are placed like integer stores.
+Limits, stated in its docstring: a stack address stored to non-frame memory and read back through a non-stack
+pointer is not seen, and narrower slots are keyed by their own offset. Tests:
+`tests/test_cmre_translit.py::test_stack_derived_pointers_are_tracked_along_each_path`.
+
 The class covers only reasons that are limits of the analysis: an indexed store through the frame, a store
 through EBP without a known frame, an indirect call or jump or an import call whose stack effect the walk cannot
 follow, an ESP adjustment or restore it cannot model, `__chkstk` with an unknown size, a callee it cannot lift or

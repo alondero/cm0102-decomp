@@ -246,3 +246,14 @@ def test_through_the_fresh_check_a_preservation_line_passes_and_an_ecx_line_refu
 def test_reasons_that_may_be_a_real_violation_stay_outside_the_class(why):
     line = f"/* cmre-unknown: EBX/ESI/EDI/EBP preservation of cm_fn_0066f4e0 not shown by its lift ({why}) */"
     assert drv.class_reviews([line]) == {}
+
+def test_an_input_lane_dispatch_ends_with_any_event_for_its_job_or_a_lane_restart(tmp_path):
+    (tmp_path / "live.json").write_text(json.dumps({"jobs": []}), encoding="utf-8")
+    lane = tmp_path / "input-lane"
+    lane.mkdir()
+    rows = [{"event": "dispatch", "fn": "fn_00600000", "n": 1}, {"event": "model-limited", "fn": "fn_00600000", "n": 1},
+            {"event": "dispatch", "fn": "fn_00610000", "n": 2}, {"event": "interrupted", "fn": "fn_00610000", "n": 2},
+            {"event": "dispatch", "fn": "fn_00620000", "n": 3}, {"event": "lane-exit"},
+            {"event": "lane-start"}, {"event": "dispatch", "fn": "fn_00630000", "n": 4}]
+    (lane / "events.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert drv.busy_functions(tmp_path) == {"fn_00630000"}

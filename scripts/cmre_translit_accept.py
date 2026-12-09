@@ -84,10 +84,13 @@ def busy_functions(run_dir: Path) -> set[str] | None:
                 row = json.loads(line)
             except ValueError:
                 continue
-            if row.get('event') == 'dispatch':
+            event = row.get('event')
+            if event == 'dispatch':
                 open_n[row.get('n')] = row.get('fn')
-            elif row.get('event') == 'result':
-                open_n.pop(row.get('n'), None)
+            elif event in ('lane-start', 'lane-exit'):
+                open_n.clear()  # a lane (re)start or exit ends every job it was running
+            elif row.get('n') is not None:
+                open_n.pop(row.get('n'), None)  # result, model-limited, interrupted, ...: the job ended
     return busy | {fn for fn in open_n.values() if fn}
 
 
