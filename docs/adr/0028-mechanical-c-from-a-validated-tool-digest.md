@@ -220,6 +220,19 @@ ECX input, a cdecl argument count not shown, a bridged callee's changed register
 review, and the driver supplies none, so those sources are refused. The evidence file lists the lines the class
 review covered.
 
+First run, 2026-12-09 (tool digest `3f6440295c3d51e3`, oracle receipt complete, 347 cases, none failed). A
+selection pass over the 490-function target pool of the 8 December transliterator run (local
+`CM0102/Analysis/cmre/translit-accept/selection-20261209/`: `select490.jsonl`, with `cmre test --c --source`
+results for the clean rows) found 9 sources clean for the driver, 8 of them passing the gate. The driver run
+(`run-20261209.jsonl` beside it) reached `cmre accept` for all 9, which refused them: 7 for acceptance holds
+recorded by earlier farm audits, 2 below the coverage bar. The pool is the farm's stuck set, so holds are
+common in it. Most preservation lines in the pool name stores in a shared group of deep callees (`sites.txt`,
+`fn_sites.json`: about 480 distinct sites, many in loops over local arrays), which the four exclusions keep
+outside the class; a greedy count over `fn_sites.json` finds that reviewing 52 of those sites would clear the
+preservation lines of 74 functions (124 KB).
+Such a review has to let the walk continue past the reviewed store, because a stopped path leaves the rest of
+that path unchecked; that mechanism is future work.
+
 ## Alternatives considered
 
 - **Per-callee named reviews for the preservation lines.** About 400 distinct callees in the 8 Dec generation
