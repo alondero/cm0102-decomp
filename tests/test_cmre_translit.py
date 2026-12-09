@@ -584,6 +584,31 @@ def test_callee_that_changes_ebx_without_restoring_it_is_refused():
     assert "changes ebx without restoring" in plain_refusal(callee_call_site(), now="bridged", funcs={CALLEE: bytes.fromhex("bb01000000c3")})
 
 
+def test_a_violation_found_on_one_path_is_not_masked_by_an_unprovable_later_path():
+    # test eax,eax; jz L; mov ebx,1; ret; L: call [eax]; ret. The fall-through path provably leaves EBX changed;
+    # the other path stops the walk at an indirect call. The callee is a violation, not merely "not shown".
+    callee = bytes.fromhex("85c0" "7406" "bb01000000" "c3" "ff10" "c3")
+    facts = FakeFacts(callee_call_site(), funcs={CALLEE: callee})
+    with translit.use_facts(facts):
+        translit._saved_cache.clear()
+        assert translit.saved_registers(CALLEE) == ("violation", ("ebx",))
+    assert "changes ebx without restoring" in plain_refusal(callee_call_site(), now="bridged", funcs={CALLEE: callee})
+
+
+def test_every_reason_the_walk_stops_for_is_reported_not_only_the_first():
+    # test eax,eax; jz L; call [eax]; ret; L: mov edi,esp; stosd; ret. The fall-through path stops at the indirect
+    # call; the other at a string store through a stack-derived EDI. Both reasons must reach the marked line.
+    callee = bytes.fromhex("85c0" "7403" "ff10" "c3" "8bfc" "ab" "c3")
+    facts = FakeFacts(callee_call_site(), funcs={CALLEE: callee})
+    with translit.use_facts(facts):
+        translit._saved_cache.clear()
+        status, why = translit.saved_registers(CALLEE)
+    assert status == "unproven"
+    assert "indirect call at 0x00402004" in why and "string store through a stack-derived EDI at 0x00402009" in why
+    text = gen(callee_call_site(), funcs={CALLEE: callee})
+    assert "string store through a stack-derived EDI" in "".join(translit.unknown_lines(text))
+
+
 def test_callee_that_saves_and_restores_is_accepted_and_one_that_cannot_be_shown_is_marked():
     saved = bytes.fromhex("53" "bb01000000" "5b" "c3")
     text = gen(callee_call_site(), funcs={CALLEE: saved})

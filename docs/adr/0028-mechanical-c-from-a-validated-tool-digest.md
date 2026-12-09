@@ -1,8 +1,10 @@
 # ADR 0028: Accept mechanical C from a validated tool digest at the existing coverage bar
 
-Status: proposed (2026-12-08). The mechanism is an engineering change under
-[ADR 0011](0011-engineering-decision-rights.md) and needs an independent review before it
-takes effect. It does not change what counts as readable C ([ADR 0019](0019-mechanical-c-reported-apart.md)).
+Status: accepted 2026-12-09, for sources without a bridged call, through the acceptance driver below (item 7
+interim). Proposed 2026-12-08 and reviewed with the transliterator (PR #160, four rounds); the 2026-12-09
+amendment (driver, interim records, class review R-PRES, the saved-register walk fix) passed two independent
+review rounds for the driver and three for the class review. An engineering change under
+[ADR 0011](0011-engineering-decision-rights.md). It does not change what counts as readable C ([ADR 0019](0019-mechanical-c-reported-apart.md)).
 
 Addresses are preferred-image VAs (base `0x00400000`) in the primary binary,
 SHA-256 `0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86`.
@@ -65,8 +67,8 @@ the following hold. Anything else follows the ordinary acceptance rules.
    beyond the analysis depth count as not shown), the use of the incoming ECX by an indirect callee
    when ECX is not loaded in the call's block; any store through ESP, EBP or a register derived from
    them that the callee proof cannot place exactly. These are marked rather than refused because the gate
-   compares EBX, ESI, EDI, EBP and ESP at every return it reaches, and a violation on a covered path
-   fails it. Indirect calls need a unique balanced stack fit (at most three unresolved calls per
+   compares EBX, ESI, EDI, EBP and ESP at every return it reaches; a callee's violation on a covered path
+   that the caller observes fails it at `-O0` at least (see the 2026-12-09 amendment for why `-O2` may not). Indirect calls need a unique balanced stack fit (at most three unresolved calls per
    function; more are refused), and are refused outright when the function restores ESP from a frame
    register. Indirect calls with an immediate stack cleanup stay cdecl and pass no ECX; every popping
    indirect call is emitted as a thiscall that passes the current ECX. Every `cmre-unknown` line
@@ -131,8 +133,84 @@ decide whether a register is an input:
   follows them. It flags excess words only where a group contains a callee that is not accepted (its own
   bytes may take fewer words); the generator's per-path exact sum is the guard for a shortfall.
 
+## Amendment 2026-12-09: the acceptance driver and one class review
+
+**Driver (item 6).** `scripts/cmre_translit_accept.py` is the acceptance driver item 6 names. Per function,
+immediately before its acceptance, it generates the source twice in two processes (hash seeds 1 and 2), runs
+`acceptance_problems` in a third, fresh process (so the tool digest and oracle receipt are those on disk at that
+moment), refuses bridged sources (ADR 0030 is not released), sources `source_form` does not classify as
+mechanical, functions with accepted C or any `recovery/c` source, and functions with a farm or input-lane job
+in flight (an unreadable farm live state refuses everything). It then writes `recovery/c/fn_X.c` with exclusive
+create and runs the unchanged `cmre accept fn_X --c`: the gate, the ADR 0018 bars and the ADR 0010 and ADR 0006
+safeguards decide. A refused accept removes the file only while it still holds the driver's bytes.
+
+**Records (item 7), interim.** `cmre accept` does not yet store the tool digest or receipt digest in the ledger.
+Until it does (that is a harness change and goes through the ADR 0007 sequence), the driver writes
+`CM0102/Analysis/cmre/translit-accept/<tool digest>/fn_X.json` (local evidence, never published): written as
+`pending` before `cmre accept` runs, with the tool digest, oracle receipt path and SHA-256 and source SHA-256 read
+at that moment, then updated with the outcome. A ledger record naming other source bytes is marked as an alarm.
+
+**Class review R-PRES (item 5).** One `cmre-unknown` class is reviewed as a class instead of line by line:
+
+> `EBX/ESI/EDI/EBP preservation of cm_fn_X not shown by its lift (...)`
+
+The line says the generator's static walk (`translit.saved_registers`) could neither prove that a direct
+callee restores the four callee-saved registers on every return nor find a path that provably does not (a
+provable violation is refused, or bridged under ADR 0030). The walk stops only the path it cannot follow and
+finishes the others, so a violation on any path it can follow is reported as a violation whatever order it
+takes, and the line names every distinct reason any path stopped for, joined by `; ` in the walk's
+deterministic order, so an excluded reason (below) cannot hide behind an earlier allowed one
+(`test_every_reason_the_walk_stops_for_is_reported_not_only_the_first`) (before 2026-12-09 the first unfollowable path ended the walk and could hide a violation found earlier;
+`tests/test_cmre_translit.py::test_a_violation_found_on_one_path_is_not_masked_by_an_unprovable_later_path`).
+
+The class covers only reasons that are limits of the analysis: an indexed store through the frame, a store
+through EBP without a known frame, an indirect call or jump or an import call whose stack effect the walk cannot
+follow, an ESP adjustment or restore it cannot model, `__chkstk` with an unknown size, a callee it cannot lift or
+type, and the depth limit, in the callee or in a callee of it. Four reasons can be a real violation and stay
+**outside** the class at any nesting depth: `stack depth differs` (an unbalanced path), `flow reaches undecoded`
+(a cut-short body), `writes memory through the stack or a pointer derived from it` and `string store through a
+stack-derived EDI` (a store that could reach the save area). Lines naming one need a per-line review.
+
+The review: the generated call relies on the boundary assumption that every accepted authored C call makes. A C
+call to an original function, written by hand or generated, assumes the callee preserves EBX, ESI, EDI and EBP;
+the generated `ebx`, `esi`, `edi` and `ebp` are ordinary C locals, so the compiler relies on it exactly as for
+authored C. No authored source carries a line for it; AGENTS.md treats callees as explicit boundaries until the
+standalone gate, and the generator already assumes the same of indirect and import callees without a line (it
+examines direct callees only, `cmre/translit.py` where `unproven_saved` is built). The differences from authored
+C are two, and both are stated rather than hidden: the class is selected (it is exactly the callees the walk could
+not prove), and generated sources reach the gate at the same coverage bars at which earlier reviews of authored C
+found real defects in uncovered paths of 15 to 33% of the functions reviewed (the review lane of 2 Dec and the
+ADR 0021 reviews of 5 Dec).
+
+What the gate shows: it compares the callee-saved registers, ESP and memory of the function under test at every
+return it reaches, original against C, with the same original callee running on both sides (`cmre/build.py`
+binds each `cm_fn_<va>` to the original VA with a linker script, so the C's callee is the original code). A
+callee that breaks the assumption therefore changes both runs the same way. The C diverges only where it keeps
+the modelled register in memory across the call: always at `-O0` (GCC keeps locals in their stack slots), not
+necessarily at `-O2` (a local kept in the same callee-saved register sees the same clobbered value). The gate
+builds and compares both levels (`recover.C_OPT_LEVELS = ("-O0", "-O2")`), so a break on a covered path that
+the caller observes fails at `-O0`. At M6 each callee is C compiled to the
+platform ABI, which preserves those registers; that a **mechanical** callee's build does so is the same compiler
+guarantee and is not separately shown. What the class review does **not** cover: an original callee that
+corrupts a saved register on a path the gate does not reach (an ABI mismatch with an indirect callee, a store the
+walk could not place). Such a defect is the callee's and is the residual risk accepted C already carries.
+
+So `acceptance_problems` receives, from the driver, the review name `ADR 0028 R-PRES (class review 2026-12-09)`
+for every line of that exact form whose reason is outside the four excluded ones, and for no other line. Every other `cmre-unknown` class (an indirect call's
+ECX input, a cdecl argument count not shown, a bridged callee's changed register) still needs a per-line named
+review, and the driver supplies none, so those sources are refused. The evidence file lists the lines the class
+review covered.
+
 ## Alternatives considered
 
+- **Per-callee named reviews for the preservation lines.** About 400 distinct callees in the 8 Dec generation
+  (`CM0102/Analysis/cmre/diagnostics/translit-20261208b/out/*.c`, distinct `cm_fn_` names in these lines; 380
+  of them have a ledger record). A reviewer cannot bound an indexed store or an indirect callee's pop count from the
+  listing any better than the walk, so such reviews would restate the boundary assumption 400 times.
+- **Widen `saved_registers` with the generator's indirect-call fit.** It helps only callees that do not restore
+  ESP from a frame register (the fit is unconstrained there, and the generator itself refuses that case), and
+  rests on the same assumption, that the original's stack stays balanced; it would still leave the boundary
+  assumption for indexed stores and frame-less EBP stores.
 - **Lower coverage bars for generated sources, on the strength of the oracle.** Many generated
   sources compare with no mismatch but fall under the bar (their inputs cannot reach most
   paths). A later ADR may grant a floor for sources with a receipt; this one does not, so that the

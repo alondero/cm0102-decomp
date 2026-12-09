@@ -1251,6 +1251,10 @@ def saved_registers(va, depth=0):
     return _saved_cache[key]
 
 
+class _PathUnproven(Exception):
+    """One path of the saved-register walk cannot be followed."""
+
+
 def _saved_registers(va, depth):
     try:
         l = callee_lift(va)
@@ -1279,7 +1283,7 @@ def _saved_registers(va, depth):
                     grew = True
     start = (0, frozenset(_SAVED), frozenset(), None)
     state, work, bad = {}, [(order[0], start)], set()
-    reason = None
+    reasons = []  # every distinct reason a path stopped for, in the walk's (deterministic) order
 
     def merge(a, b):
         if a[0] != b[0]:
@@ -1288,180 +1292,185 @@ def _saved_registers(va, depth):
 
     while work:
         a, s = work.pop()
-        while True:
-            if a not in insns:
-                return ("unproven", f"flow reaches undecoded {a:#010x}")
-            old = state.get(a)
-            if old is not None:
-                m = merge(old, s)
-                if m is None:
-                    return ("unproven", f"stack depth differs at {a:#010x}")
-                if m == old:
+        try:
+            while True:
+                if a not in insns:
+                    raise _PathUnproven(f"flow reaches undecoded {a:#010x}")
+                old = state.get(a)
+                if old is not None:
+                    m = merge(old, s)
+                    if m is None:
+                        raise _PathUnproven(f"stack depth differs at {a:#010x}")
+                    if m == old:
+                        break
+                    s = m
+                state[a] = s
+                ins, rec = insns[a], l.insns[a]
+                d, intact, slots, ebpd = s
+                mn = ins.mnemonic
+                ops = ins.operands
+                regs_w = {ins.reg_name(r) for r in ins.regs_access()[1]}
+                if _writes_memory(ins):
+                    short = mn.split()[-1]
+                    if short in _STRING_STORES and ("edi" in stackish or "edi" in tainted):
+                        raise _PathUnproven(f"string store through a stack-derived EDI at {a:#010x}")
+                    for o in ops:
+                        if o.type != X.X86_OP_MEM:
+                            continue
+                        used = {ins.reg_name(r) for r in (o.mem.base, o.mem.index) if r}
+                        if not used & (stackish | tainted):
+                            continue
+                        exact = (o is ops[0] and mn in _MEM_WRITERS and o.mem.segment == 0 and not o.mem.index and
+                                 ins.reg_name(o.mem.base) in ("esp", "ebp") if o.mem.base else False)
+                        if not exact:
+                            raise _PathUnproven(f"{mn} writes memory through the stack or a pointer derived from it "
+                                                f"at {a:#010x}")
+                if ops and ops[0].type == X.X86_OP_MEM and mn in _MEM_WRITERS and ops[0].mem.base and \
+                        ops[0].mem.segment == 0 and ins.reg_name(ops[0].mem.base) in ("esp", "ebp"):
+                    mem = ops[0].mem
+                    if mem.index:
+                        raise _PathUnproven(f"indexed store through the frame at {a:#010x}")
+                    if ins.reg_name(mem.base) == "esp":
+                        where = -d + mem.disp
+                    elif ebpd is None:
+                        raise _PathUnproven(f"store through ebp without a known frame at {a:#010x}")
+                    else:
+                        where = -ebpd + mem.disp
+                    size = max(ops[0].size, 1)
+                    kept = set()
+                    for slot in slots:
+                        at = -(slot[0] + 4)
+                        hit = where < at + 4 and where + size > at
+                        same = (mn == "mov" and len(ops) == 2 and ops[1].type == X.X86_OP_REG and size == 4 and
+                                where == at and ins.reg_name(ops[1].reg) == slot[1] and slot[1] in intact)
+                        if not hit or same:
+                            kept.add(slot)
+                    slots = frozenset(kept)
+                    s = (d, intact, slots, ebpd)
+                if rec.kind == "ret":
+                    bad |= {r for r in _SAVED if r not in intact}
                     break
-                s = m
-            state[a] = s
-            ins, rec = insns[a], l.insns[a]
-            d, intact, slots, ebpd = s
-            mn = ins.mnemonic
-            ops = ins.operands
-            regs_w = {ins.reg_name(r) for r in ins.regs_access()[1]}
-            if _writes_memory(ins):
-                short = mn.split()[-1]
-                if short in _STRING_STORES and ("edi" in stackish or "edi" in tainted):
-                    return ("unproven", f"string store through a stack-derived EDI at {a:#010x}")
-                for o in ops:
-                    if o.type != X.X86_OP_MEM:
-                        continue
-                    used = {ins.reg_name(r) for r in (o.mem.base, o.mem.index) if r}
-                    if not used & (stackish | tainted):
-                        continue
-                    exact = (o is ops[0] and mn in _MEM_WRITERS and o.mem.segment == 0 and not o.mem.index and
-                             ins.reg_name(o.mem.base) in ("esp", "ebp") if o.mem.base else False)
-                    if not exact:
-                        return ("unproven", f"{mn} writes memory through the stack or a pointer derived from it "
-                                            f"at {a:#010x}")
-            if ops and ops[0].type == X.X86_OP_MEM and mn in _MEM_WRITERS and ops[0].mem.base and \
-                    ops[0].mem.segment == 0 and ins.reg_name(ops[0].mem.base) in ("esp", "ebp"):
-                mem = ops[0].mem
-                if mem.index:
-                    return ("unproven", f"indexed store through the frame at {a:#010x}")
-                if ins.reg_name(mem.base) == "esp":
-                    where = -d + mem.disp
-                elif ebpd is None:
-                    return ("unproven", f"store through ebp without a known frame at {a:#010x}")
+                if rec.kind == "call":
+                    tgt = rec.target
+                    if facts().noreturn(tgt):
+                        break
+                    if tgt == CHKSTK:
+                        size = None
+                        for x in reversed([y for y in order if y < a]):
+                            if l.insns[x].kind != "plain":
+                                break
+                            if any(w.startswith("eax") for w in reg_effect(insns[x])[1]):
+                                o2 = insns[x].operands
+                                if insns[x].mnemonic == "mov" and o2[1].type == X.X86_OP_IMM:
+                                    size = o2[1].imm
+                                break
+                        if size is None:
+                            raise _PathUnproven(f"__chkstk size at {a:#010x}")
+                        d += size
+                    elif tgt == FTOL:
+                        pass
+                    else:
+                        try:
+                            ci = callee_info(tgt, va)
+                        except Refuse as e:
+                            raise _PathUnproven(f"callee {tgt:#010x}: {e}")
+                        if ci.pops:
+                            if ci.nstack is None:
+                                raise _PathUnproven(f"callee {tgt:#010x}: unknown pop count")
+                            d -= 4 * ci.nstack
+                        if tgt != va and depth < 4:
+                            status, info = saved_registers(tgt, depth + 1)
+                            if status == "violation":
+                                intact = intact - set(info)
+                            elif status == "unproven":
+                                reasons.append(f"callee {tgt:#010x}: {info}")
+                        elif tgt != va:
+                            reasons.append(f"callee {tgt:#010x}: not examined (depth limit)")
+                    s = (d, intact, slots, ebpd)
+                elif rec.kind == "import_call":
+                    name = facts().import_name(ops[0].mem.disp & 0xFFFFFFFF)
+                    n = facts().import_args(name) if name else None
+                    if n is None:
+                        raise _PathUnproven(f"import call at {a:#010x}")
+                    s = (d - 4 * n, intact, slots, ebpd)
+                elif rec.kind == "indirect_call":
+                    raise _PathUnproven(f"indirect call at {a:#010x}: stack effect unknown")
+                elif mn == "push":
+                    slots = frozenset(x for x in slots if x[0] != d)
+                    if ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) in intact:
+                        slots = slots | {(d, ins.reg_name(ops[0].reg))}
+                    s = (d + 4, intact, slots, ebpd)
+                elif mn == "pop" and ops[0].type == X.X86_OP_REG:
+                    r = ins.reg_name(ops[0].reg)
+                    nd = d - 4
+                    if r in _SAVED:
+                        ok = (nd, r) in slots
+                        intact = intact | {r} if ok else intact - {r}
+                        if r == "ebp":
+                            ebpd = None
+                    s = (nd, intact, slots, ebpd)
+                elif mn == "leave":
+                    if ebpd is None:
+                        raise _PathUnproven(f"leave without a known frame at {a:#010x}")
+                    nd = ebpd - 4
+                    ok = (nd, "ebp") in slots
+                    intact = intact | {"ebp"} if ok else intact - {"ebp"}
+                    s = (nd, intact, slots, None)
+                elif mn == "mov" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "ebp" and \
+                        ops[1].type == X.X86_OP_REG and ins.reg_name(ops[1].reg) == "esp":
+                    s = (d, intact - {"ebp"}, slots, d)
+                elif mn == "mov" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp" and \
+                        ops[1].type == X.X86_OP_REG and ins.reg_name(ops[1].reg) == "ebp":
+                    if ebpd is None:
+                        raise _PathUnproven(f"esp from ebp without a known frame at {a:#010x}")
+                    s = (ebpd, intact, slots, ebpd)
+                elif mn in ("add", "sub") and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
+                    if ops[1].type != X.X86_OP_IMM:
+                        raise _PathUnproven(f"variable esp adjustment at {a:#010x}")
+                    s = (d - ops[1].imm if mn == "add" else d + ops[1].imm, intact, slots, ebpd)
+                elif mn == "lea" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
+                    mm = ops[1].mem
+                    if mm.base and ins.reg_name(mm.base) == "ebp" and not mm.index and ebpd is not None:
+                        s = (ebpd - mm.disp, intact, slots, ebpd)
+                    else:
+                        raise _PathUnproven(f"unsupported lea esp at {a:#010x}")
+                elif "esp" in regs_w:
+                    raise _PathUnproven(f"unsupported esp write at {a:#010x}")
                 else:
-                    where = -ebpd + mem.disp
-                size = max(ops[0].size, 1)
-                kept = set()
-                for slot in slots:
-                    at = -(slot[0] + 4)
-                    hit = where < at + 4 and where + size > at
-                    same = (mn == "mov" and len(ops) == 2 and ops[1].type == X.X86_OP_REG and size == 4 and
-                            where == at and ins.reg_name(ops[1].reg) == slot[1] and slot[1] in intact)
-                    if not hit or same:
-                        kept.add(slot)
-                slots = frozenset(kept)
-                s = (d, intact, slots, ebpd)
-            if rec.kind == "ret":
-                bad |= {r for r in _SAVED if r not in intact}
-                break
-            if rec.kind == "call":
-                tgt = rec.target
-                if facts().noreturn(tgt):
+                    written = {r for r in regs_w if r in _SAVED}
+                    if written:
+                        s = (d, intact - written, slots, ebpd if "ebp" not in written else None)
+                if rec.kind == "jmp":
+                    a = rec.target
+                    continue
+                if rec.kind == "table_jmp":
+                    for tgt in rec.jt:
+                        work.append((tgt, s))
                     break
-                if tgt == CHKSTK:
-                    size = None
-                    for x in reversed([y for y in order if y < a]):
-                        if l.insns[x].kind != "plain":
-                            break
-                        if any(w.startswith("eax") for w in reg_effect(insns[x])[1]):
-                            o2 = insns[x].operands
-                            if insns[x].mnemonic == "mov" and o2[1].type == X.X86_OP_IMM:
-                                size = o2[1].imm
-                            break
-                    if size is None:
-                        return ("unproven", f"__chkstk size at {a:#010x}")
-                    d += size
-                elif tgt == FTOL:
-                    pass
-                else:
-                    try:
-                        ci = callee_info(tgt, va)
-                    except Refuse as e:
-                        return ("unproven", f"callee {tgt:#010x}: {e}")
-                    if ci.pops:
-                        if ci.nstack is None:
-                            return ("unproven", f"callee {tgt:#010x}: unknown pop count")
-                        d -= 4 * ci.nstack
-                    if tgt != va and depth < 4:
-                        status, info = saved_registers(tgt, depth + 1)
-                        if status == "violation":
-                            intact = intact - set(info)
-                        elif status == "unproven":
-                            reason = reason or f"callee {tgt:#010x}: {info}"
-                    elif tgt != va:
-                        reason = reason or f"callee {tgt:#010x}: not examined (depth limit)"
-                s = (d, intact, slots, ebpd)
-            elif rec.kind == "import_call":
-                name = facts().import_name(ops[0].mem.disp & 0xFFFFFFFF)
-                n = facts().import_args(name) if name else None
-                if n is None:
-                    return ("unproven", f"import call at {a:#010x}")
-                s = (d - 4 * n, intact, slots, ebpd)
-            elif rec.kind == "indirect_call":
-                return ("unproven", f"indirect call at {a:#010x}: stack effect unknown")
-            elif mn == "push":
-                slots = frozenset(x for x in slots if x[0] != d)
-                if ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) in intact:
-                    slots = slots | {(d, ins.reg_name(ops[0].reg))}
-                s = (d + 4, intact, slots, ebpd)
-            elif mn == "pop" and ops[0].type == X.X86_OP_REG:
-                r = ins.reg_name(ops[0].reg)
-                nd = d - 4
-                if r in _SAVED:
-                    ok = (nd, r) in slots
-                    intact = intact | {r} if ok else intact - {r}
-                    if r == "ebp":
-                        ebpd = None
-                s = (nd, intact, slots, ebpd)
-            elif mn == "leave":
-                if ebpd is None:
-                    return ("unproven", f"leave without a known frame at {a:#010x}")
-                nd = ebpd - 4
-                ok = (nd, "ebp") in slots
-                intact = intact | {"ebp"} if ok else intact - {"ebp"}
-                s = (nd, intact, slots, None)
-            elif mn == "mov" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "ebp" and \
-                    ops[1].type == X.X86_OP_REG and ins.reg_name(ops[1].reg) == "esp":
-                s = (d, intact - {"ebp"}, slots, d)
-            elif mn == "mov" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp" and \
-                    ops[1].type == X.X86_OP_REG and ins.reg_name(ops[1].reg) == "ebp":
-                if ebpd is None:
-                    return ("unproven", f"esp from ebp without a known frame at {a:#010x}")
-                s = (ebpd, intact, slots, ebpd)
-            elif mn in ("add", "sub") and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
-                if ops[1].type != X.X86_OP_IMM:
-                    return ("unproven", f"variable esp adjustment at {a:#010x}")
-                s = (d - ops[1].imm if mn == "add" else d + ops[1].imm, intact, slots, ebpd)
-            elif mn == "lea" and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
-                mm = ops[1].mem
-                if mm.base and ins.reg_name(mm.base) == "ebp" and not mm.index and ebpd is not None:
-                    s = (ebpd - mm.disp, intact, slots, ebpd)
-                else:
-                    return ("unproven", f"unsupported lea esp at {a:#010x}")
-            elif "esp" in regs_w:
-                return ("unproven", f"unsupported esp write at {a:#010x}")
-            else:
-                written = {r for r in regs_w if r in _SAVED}
-                if written:
-                    s = (d, intact - written, slots, ebpd if "ebp" not in written else None)
-            if rec.kind == "jmp":
-                a = rec.target
-                continue
-            if rec.kind == "table_jmp":
-                for tgt in rec.jt:
-                    work.append((tgt, s))
-                break
-            if rec.kind in ("tail_jmp", "tail_jcc"):
-                if depth < 4:
-                    tstatus, tinfo = saved_registers(rec.target, depth + 1)
-                else:
-                    tstatus, tinfo = "unproven", "not examined (depth limit)"
-                if tstatus == "violation":
-                    bad |= set(tinfo)
-                elif tstatus == "unproven":
-                    reason = reason or f"tail callee {rec.target:#010x}: {tinfo}"
-                bad |= {r for r in _SAVED if r not in s[1]}
-                if rec.kind == "tail_jmp":
-                    break
-            elif rec.kind in ("indirect_jmp", "import_jmp"):
-                return ("unproven", f"{rec.kind} at {a:#010x}")
-            if rec.kind == "jcc":
-                work.append((rec.target, s))
-            a = a + ins.size
+                if rec.kind in ("tail_jmp", "tail_jcc"):
+                    if depth < 4:
+                        tstatus, tinfo = saved_registers(rec.target, depth + 1)
+                    else:
+                        tstatus, tinfo = "unproven", "not examined (depth limit)"
+                    if tstatus == "violation":
+                        bad |= set(tinfo)
+                    elif tstatus == "unproven":
+                        reasons.append(f"tail callee {rec.target:#010x}: {tinfo}")
+                    bad |= {r for r in _SAVED if r not in s[1]}
+                    if rec.kind == "tail_jmp":
+                        break
+                elif rec.kind in ("indirect_jmp", "import_jmp"):
+                    raise _PathUnproven(f"{rec.kind} at {a:#010x}")
+                if rec.kind == "jcc":
+                    work.append((rec.target, s))
+                a = a + ins.size
+        except _PathUnproven as stop:
+            # This path cannot be followed; the others still are, so a violation found on any path is
+            # reported as one whatever order the walk takes (review of the R-PRES class, 2026-12-09).
+            reasons.append(stop.args[0])
     if bad:
         return ("violation", tuple(sorted(bad)))
-    return ("unproven", reason) if reason else ("ok", ())
+    return ("unproven", "; ".join(dict.fromkeys(reasons))) if reasons else ("ok", ())
 
 
 def is_call(rec):
