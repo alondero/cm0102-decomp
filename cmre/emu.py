@@ -322,6 +322,12 @@ class PackedEvents(Sequence):
         else:
             self._add_odd(event)
 
+    def calls(self) -> list:
+        """The ("c", ...) events in order: `[e for e in self if e[0] == "c"]` without the scan.
+
+        A call is never packed (add() takes reads and writes only), so every one is in `_odd`."""
+        return [event for _, event in sorted(self._odd.items()) if event[0] == "c"]
+
     def _at(self, i: int) -> tuple:
         head = self._head[i]
         if head >> 40 == 3:
@@ -631,15 +637,25 @@ class Machine:
     def _access(self, uc, access, address, size, value, _):
         if access == unicorn.UC_MEM_WRITE:
             # The hook also fires for writes that then fault; only mapped pages are dirty.
-            for page in {address & ~(PAGE - 1), (address + size - 1) & ~(PAGE - 1)}:
-                if page in self.pristine:
-                    self.dirty.add(page)
-                    self.written.add(page)
+            page, last = address & ~(PAGE - 1), (address + size - 1) & ~(PAGE - 1)
+            if page in self.pristine:
+                self.dirty.add(page)
+                self.written.add(page)
+            if last != page and last in self.pristine:
+                self.dirty.add(last)
+                self.written.add(last)
             if self._stale is not None:
                 eip = uc.reg_read(R.UC_X86_REG_EIP)
                 self._stale.wrote(eip, address, size, value, self._host_writing,
                                   None if self._host_writing else _pushed_callee_saved_register(uc, eip))
-            self.events.add(1, address, size, value & ((1 << (8 * size)) - 1))
+            value &= (1 << (8 * size)) - 1
+            events = self.events
+            if 0 <= address < 0x100000000 and 0 <= size <= 8:
+                # PackedEvents.add's packed branch, without the call: the masked value fits 64 bits.
+                events._head.append(address | size << 32 | 1 << 40)
+                events._value.append(value)
+            else:
+                events.add(1, address, size, value)
         else:
             if self._stale is not None:
                 self._stale.read(uc, address, size)

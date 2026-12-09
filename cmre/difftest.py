@@ -555,7 +555,7 @@ def _normalize(result: emu.Result, amap: emu.AddressMap | None, profile: str,
     regs = result.regs
     if profile == "abi":
         regs = tuple(r for n, r in zip(emu.REG_NAMES, regs) if n in ABI_REGS)
-        events = [e for e in result.events if e[0] == "c"]
+        events = _calls(result.events)
     else:
         events = list(result.events)
     memory = {}
@@ -606,7 +606,7 @@ def _normalize_semantic(result: emu.Result, amap: emu.AddressMap | None, returns
         mask = semantic.RETURN_MASK.get(returns)
         regs = tuple(r & mask if n == "eax" and mask else canon(r) if n not in ("esp", "ebp") else r
                      for n, r in zip(emu.REG_NAMES, result.regs) if n in names) + tuple(fp)
-    events = [(k, name, n, tuple(canon(v) for v in args)) for k, name, n, args in result.events if k == "c"]
+    events = [(k, name, n, tuple(canon(v) for v in args)) for k, name, n, args in _calls(result.events)]
     memory = {}
     for page, blob in result.memory.items():
         if (amap is not None and amap.lo <= page < amap.hi) or emu.STACK <= page < emu.STACK + emu.STACK_SIZE:
@@ -732,6 +732,13 @@ def _equal_fault_detail(a, b, amap, proof, *, strict_data_fault=False) -> bool:
         return (_equal_location(left[1], right[1], amap) if left[0] in DATA_FAULTS
                 else left[1] == right[1])
     return _mapping_fault_pair(a, b, proof)
+
+
+def _calls(events) -> list:
+    """The import-call events of a run, in order."""
+    if isinstance(events, emu.PackedEvents):
+        return events.calls()
+    return [e for e in events if e[0] == "c"]
 
 
 def _return_byte_pairs(events, amap) -> set[tuple[int, int]]:
@@ -1014,7 +1021,7 @@ def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: di
             digest.update(digest_text)
             if fp_text is not None and states[label]["compare_fp"]:
                 digest.update(fp_text)
-        import_calls_case = sum(1 for e in a.events if e[0] == "c")
+        import_calls_case = len(_calls(a.events))
         tracked_result = []
         stale_cache = {}
 
@@ -1187,7 +1194,7 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
         sem_b = semantic_fp(recovered.uc, returns) if profile == "semantic" else ()
         if discovering:
             global_inputs |= _global_reads(a, img, own)
-        import_calls += sum(1 for e in a.events if e[0] == "c")
+        import_calls += len(_calls(a.events))
         na = _normalize(a, None, profile, returns, sem_a)
         nb = _normalize(b, amap, profile, returns, sem_b, stop_shape(a))
         if b.fault_mapping is not None:
