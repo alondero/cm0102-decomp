@@ -1568,3 +1568,19 @@ def test_a_bridged_call_site_is_checked_for_the_original_targets_symbol_not_repo
     assert static_problems(facts, trace) == []
     trace["stmts"][first] = [x.replace("cm_fn_00402000", "cm_fn_00402010") for x in good]
     assert any("does not use the symbol cm_fn_00402000" in x for x in static_problems(facts, trace))
+
+
+@pytest.mark.parametrize("thunk, target", [
+    ("cm_regcall((u32)cm_fn_00402000, &rg, esp)", None),
+    ("cm_regcall_st0((u32)cm_fn_00402000, &rg, esp)", None),
+    ("cm_regcall(tg, &rg, esp)", "indirect"),
+])
+def test_every_form_of_a_bridged_call_site_passes_the_structural_check(thunk, target):
+    facts, trace, inner = _two_call_group()
+    first = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va != inner)
+    if target:
+        trace["recs"][first].kind = "indirect_call"
+        trace["callee_at"][first] = copy.copy(trace["callee_at"][first])
+        trace["callee_at"][first].kind = "indirect"
+    trace["stmts"][first] = ["{", "struct cm_regs rg;", f"unsigned long long cr = {thunk};", "}"]
+    assert [p for p in static_problems(facts, trace) if "no call expression" in p] == []

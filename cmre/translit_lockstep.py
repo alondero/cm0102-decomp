@@ -2361,6 +2361,11 @@ def call_parts(stmts):
     return target, args, text
 
 
+def _is_bridged_site(stmts):
+    """True for the text of a call that goes through the register-exact bridge (cm_regcall or cm_regcall_st0)."""
+    return any(re.search(r"\bcm_regcall(?:_st0)?\(", x) for x in stmts)
+
+
 def structural_static(trace):
     """Statically checkable facts of the call, table-jump and tail text against the original: the callee symbol,
     the argument stack offsets and register inputs, the post-call pop amount and the table's case set."""
@@ -2383,9 +2388,9 @@ def structural_static(trace):
         if c.conv in ("chkstk", "ftol"):
             continue
         target, args, text = call_parts(stmts[a])
-        if args is None and c.kind == "direct" and any("cm_regcall(" in s for s in stmts[a]):
+        if args is None and _is_bridged_site(stmts[a]):
             # a bridged site: the arguments travel through the virtual stack, so the check is the thunk's target
-            if f"cm_regcall((u32)cm_fn_{c.va:08x}," not in " ".join(stmts[a]):
+            if c.kind == "direct" and not re.search(rf"cm_regcall(?:_st0)?\(\(u32\)cm_fn_{c.va:08x},", " ".join(stmts[a])):
                 problems.append(f"{where}: call text does not use the symbol cm_fn_{c.va:08x} of the original target "
                                 f"{c.va:#010x}")
             continue
@@ -2470,7 +2475,7 @@ def _group_sum_problems(trace):
                 calls += 1
                 # a callee whose own bytes were read for its stack use may take fewer words than the caller pushed;
                 # a bridged call passes its words through the virtual stack and measures the pop, so none show
-                slack = slack or c.source != "accepted" or any("cm_regcall" in s for s in trace["stmts"][q])
+                slack = slack or c.source != "accepted" or _is_bridged_site(trace["stmts"][q])
             elif recs[q].kind != "plain":
                 break
             elif ins.mnemonic == "pop" or (ins.mnemonic in ("add", "sub") and ins.operands and
