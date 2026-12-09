@@ -80,9 +80,13 @@ class FakeFacts:
         self.taken = False
         self.dwords = dict(dwords or {})
         self.funcs.setdefault(base, "self")
+        self.callee_lifts = {}
 
     def discover_callee(self, va):
-        return self.discover(va)
+        # like translit.Facts: one lifted object per callee, shared by every analysis that asks for it
+        if va not in self.callee_lifts:
+            self.callee_lifts[va] = self.discover(va)
+        return self.callee_lifts[va]
 
     def is_function(self, va):
         return va in self.funcs and va not in self.outside
@@ -1674,3 +1678,686 @@ def test_the_stack_argument_bytes_a_plain_callee_reads_come_from_its_declaration
         0x5acee0: 8, 0x7ff270: 12, 0x700000: 8, 0x700010: 0, 0x944c94: 12, 0x5b59a0: 0, 0x5aa680: 8}
     symbols = {"_cm_fn_005aa680": 0x6E5D1000, "_cm_fn_005acee0@8": 0x5ACEE0}
     assert translit.args_by_address(symbols, text)[0x6E5D1000] == 8
+NORET = 0x00403000
+_CDECL2 = "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b)"
+_CDECL1 = "u32 CM_CDECL cm_fn_00402000(u32 a)"
+_NORET1 = "void CM_CDECL cm_fn_00403000(u32 a)"
+
+
+def _noreturn_before_cleanup(push_noret, push_args, cleanup):
+    """if (arg == 0) { <push_noret>; noreturn() }  L: <push_args>; cdecl callee; <cleanup>; ret"""
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x75, "go")
+    a.raw(push_noret + "e8").raw(_rel(a.here() + 4, NORET))
+    a.label("go").raw(push_args + "e8").raw(_rel(a.here() + 4, CALLEE)).raw(cleanup + "c3")
+    return a.build()
+
+
+def test_noreturn_call_with_pushed_argument_does_not_take_the_next_cleanup_groups_arguments():
+    code = _noreturn_before_cleanup("6aff", "6a06" "6a07", "83c408")
+    text = gen(code, funcs={CALLEE: b"\xc3", NORET: b"\xc3"}, noreturn=(NORET,), protos={CALLEE: _CDECL2, NORET: _NORET1})
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "esp += 0x8u" in text
+
+
+def test_noreturn_call_before_a_one_argument_cdecl_call_leaves_it_its_argument():
+    code = _noreturn_before_cleanup("57", "51", "83c404")
+    text = gen(code, funcs={CALLEE: b"\xc3", NORET: b"\xc3"}, noreturn=(NORET,), protos={CALLEE: _CDECL1, NORET: _NORET1})
+    assert "cm_fn_00402000(M32(esp + 0u))" in text
+
+
+INNER = 0x00404000
+_FASTCALL1 = "u32 CM_FASTCALL cm_fn_00404000(u32 self)"
+
+
+def test_edx_is_not_an_input_through_an_inner_fastcall_prototype_whose_bytes_read_only_ecx():
+    outer = bytes.fromhex("e8" + _rel(CALLEE + 5, INNER) + "c3")
+    caller = bytes.fromhex("8b4c2404" "e8" + _rel(BASE + 9, CALLEE) + "c3")
+    text = gen(caller, funcs={CALLEE: outer, INNER: bytes.fromhex("8bc1" "c3")}, protos={INNER: _FASTCALL1})
+    assert "cm_fn_00402000(ecx)" in text
+    assert "CM_THISCALL" in text
+    assert "CM_FASTCALL) cm_fn_00402000" not in text and "CM_FASTCALL cm_fn_00402000" not in text
+
+
+def test_cdecl_calls_in_exclusive_branches_sharing_one_cleanup_each_take_all_their_pushes():
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x75, "other")
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, CALLEE)).jcc(0xEB, "end")
+    a.label("other").raw("6a04" "6a03" "e8").raw(_rel(a.here() + 4, INNER))
+    a.label("end").raw("83c408" "c3")
+    protos = {CALLEE: _CDECL2, INNER: "u32 CM_CDECL cm_fn_00404000(u32 a, u32 b)"}
+    text = gen(a.build(), funcs={CALLEE: b"\xc3", INNER: b"\xc3"}, protos=protos)
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))" in text
+
+
+def test_a_second_cdecl_call_in_the_same_path_still_takes_only_the_pushes_after_the_first():
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, CALLEE))
+    a.raw("6a04" "6a03" "e8").raw(_rel(a.here() + 4, INNER))
+    a.raw("83c410" "c3")
+    protos = {CALLEE: _CDECL2, INNER: "u32 CM_CDECL cm_fn_00404000(u32 a, u32 b)"}
+    text = gen(a.build(), funcs={CALLEE: b"\xc3", INNER: b"\xc3"}, protos=protos)
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))" in text
+
+
+# ---- generation must not depend on what else the process generated first (ADR 0028)
+_OX, _OY, _OZ, _OC1, _OC2 = 0x403000, 0x404000, 0x405000, 0x406000, 0x407000
+
+
+def _ocall(at, tgt):
+    return "e8" + _rel(at + 5, tgt)
+
+
+def _order_funcs():
+    return {
+        _OZ: bytes.fromhex("03c2" "c3"),                                    # add eax, edx ; ret
+        _OY: bytes.fromhex("8bc1" + _ocall(_OY + 2, _OZ) + "c3"),           # mov eax, ecx ; call Z ; ret
+        _OX: bytes.fromhex(_ocall(_OX, _OY) + "c3"),                        # call Y ; ret
+        _OC1: bytes.fromhex("8b4c2404" + _ocall(_OC1 + 4, _OX) + "c3"),
+        _OC2: bytes.fromhex("8b4c2404" "8b542408" + _ocall(_OC2 + 8, _OY) + "c3"),
+    }
+
+
+def _generate_all(funcs, protos, entries):
+    facts = FakeFacts(b"\xc3", base=0x401000, funcs=funcs, protos=protos)
+    out = {}
+    with translit.use_facts(facts):
+        for va in entries:
+            try:
+                out[va] = translit.generate(va)
+            except translit.Refuse as e:
+                out[va] = "REFUSED " + str(e)
+    return out
+
+
+def _fresh(funcs, protos, va):
+    return _generate_all(funcs, protos, [va])[va]
+
+
+@pytest.mark.parametrize("protos", [{_OY: "u32 CM_FASTCALL cm_fn_00404000(u32 a, u32 b)"}, {}])
+def test_a_callee_analysed_inside_another_callees_analysis_gives_the_same_text_as_a_fresh_run(protos):
+    funcs = _order_funcs()
+    entries = [_OC1, _OC2, _OX, _OY, _OZ]
+    for order in (entries, entries[::-1]):
+        shared = _generate_all(funcs, protos, order)
+        for va in entries:
+            assert shared[va] == _fresh(funcs, protos, va), f"{va:#x} after {[hex(x) for x in order]}"
+
+
+def test_a_failed_recursive_analysis_does_not_change_a_later_caller():
+    fbody = bytes.fromhex("03ca" "8bc1" "85c0" "7405" + _ocall(_OY + 8, _OY) + "c3")
+    gbody = bytes.fromhex("8b4c2404" "8b542408" + _ocall(_OC2 + 8, _OY) + "c3")
+    funcs, protos = {_OY: fbody, _OC2: gbody}, {_OY: "u32 CM_FASTCALL cm_fn_00404000(u32 a, u32 b)"}
+    for order in ([_OY, _OC2], [_OC2, _OY]):
+        shared = _generate_all(funcs, protos, order)
+        for va in order:
+            assert shared[va] == _fresh(funcs, protos, va)
+
+
+def test_mutually_recursive_callees_give_the_same_text_whichever_is_analysed_first():
+    P, Q, C, D = 0x404000, 0x405000, 0x406000, 0x407000
+    funcs = {P: bytes.fromhex("8bc1" + _ocall(P + 2, Q) + "c3"), Q: bytes.fromhex("8bc1" + _ocall(Q + 2, P) + "c3"),
+             C: bytes.fromhex("8b4c2404" + _ocall(C + 4, P) + "c3"),
+             D: bytes.fromhex("8b4c2404" + _ocall(D + 4, Q) + "c3")}
+    entries = [C, D, P, Q]
+    for order in (entries, entries[::-1]):
+        shared = _generate_all(funcs, {}, order)
+        for va in entries:
+            assert shared[va] == _fresh(funcs, {}, va)
+
+
+# ---- an accepted two-register prototype is retyped only on conclusive evidence
+_ED_Y, _ED_Z = 0x404000, 0x405000
+_ED_PROTO = {_ED_Y: "u32 CM_FASTCALL cm_fn_00404000(u32 a, u32 b)"}
+
+
+def _edx_case(y_body, extra=None):
+    caller = bytes.fromhex("8b4c2404" "8b542408" + _ocall(0x407000 + 8, _ED_Y) + "c3")
+    funcs = {_ED_Y: bytes.fromhex(y_body), 0x407000: caller, **(extra or {})}
+    return _generate_all(funcs, _ED_PROTO, [0x407000])[0x407000]
+
+
+@pytest.mark.parametrize("name, y_body, extra", [
+    ("indirect call", "8bc1" "ff10" "c3", None),
+    ("refused inner", "8bc1" + _ocall(_ED_Y + 2, _ED_Z) + "c3", {_ED_Z: bytes.fromhex("8bc3" "03c2" "c3")}),
+    ("tail jump to an edx reader", "8bc1" "e9" + _rel(_ED_Y + 7, _ED_Z), {_ED_Z: bytes.fromhex("03c2" "c3")}),
+])
+def test_an_accepted_fastcall_prototype_keeps_edx_when_the_callee_body_is_not_fully_followed(name, y_body, extra):
+    text = _edx_case(y_body, extra)
+    assert "cm_fn_00404000(ecx, edx)" in text, name
+    assert "CM_THISCALL cm_fn_00404000" not in text, name
+
+
+# ---- cdecl cleanup groups are accounted per path
+_P1, _P2, _Q3 = 0x00402000, 0x00405000, 0x00404000
+_GROUP_PROTOS = {_P1: "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b)", _P2: "u32 CM_CDECL cm_fn_00405000(u32 a, u32 b)"}
+
+
+def _join_function(extra_push="6a07" "6a06" "6a05", cleanup="83c414"):
+    """if (arg) { f(1, 2); } else { g(3, 4); }  join: push the arguments of Q, call Q, one shared cleanup"""
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x75, "other")
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _P1)).jcc(0xEB, "join")
+    a.label("other").raw("6a04" "6a03" "e8").raw(_rel(a.here() + 4, _P2))
+    a.label("join").raw(extra_push + "e8").raw(_rel(a.here() + 4, _Q3)).raw(cleanup + "c3")
+    return a.build()
+
+
+@pytest.mark.parametrize("q_proto", [None, "u32 CM_CDECL cm_fn_00404000(u32 a, u32 b, u32 c)"])
+def test_two_branch_calls_reaching_one_later_call_are_subtracted_once_not_twice(q_proto):
+    protos = dict(_GROUP_PROTOS)
+    if q_proto:
+        protos[_Q3] = q_proto
+    reads_three = bytes.fromhex("8b442404" "03442408" "0344240c" "c3")
+    text = gen(_join_function(), funcs={_P1: b"\xc3", _P2: b"\xc3", _Q3: reads_three}, protos=protos)
+    assert "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u), M32(esp + 8u))" in text
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))" in text
+
+
+def test_branches_with_different_consumption_before_a_join_are_refused():
+    # one path calls f(1, 2); the other pushes two words and calls nothing: the shared cleanup cannot be split
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x75, "other")
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _P1)).jcc(0xEB, "end")
+    a.label("other").raw("6a04" "6a03")
+    a.label("end").raw("83c408" "c3")
+    msg = refusal(a.build(), funcs={_P1: b"\xc3"}, protos=_GROUP_PROTOS)
+    assert "cleanup" in msg and "0x" in msg
+
+
+def test_a_cleanup_larger_than_the_calls_that_reach_it_is_refused():
+    # f(1, 2) takes two words but the cleanup releases three: the third push belongs to no call
+    code = bytes.fromhex("6a02" "6a01" "e8" + _rel(BASE + 9, _P1) + "6a03" "83c40c" "c3")
+    assert "cleanup" in refusal(code, funcs={_P1: b"\xc3"}, protos={_P1: _GROUP_PROTOS[_P1]})
+
+
+def test_a_loop_balanced_inside_a_group_does_not_change_the_calls_around_it():
+    a = Asm()
+    a.raw("6a05" "6a04")                                  # Q's two arguments, pushed before the loop
+    a.label("loop").raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _P1)).raw("83c408")
+    a.raw("48").jcc(0x75, "loop")                         # dec eax ; jnz loop
+    a.raw("e8").raw(_rel(a.here() + 4, _Q3)).raw("83c408" "c3")
+    protos = {_P1: _GROUP_PROTOS[_P1], _Q3: "u32 CM_CDECL cm_fn_00404000(u32 a, u32 b)"}
+    text = gen(a.build(), funcs={_P1: b"\xc3", _Q3: b"\xc3"}, protos=protos)
+    assert "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+
+
+def test_a_noreturn_call_on_one_path_does_not_disturb_the_cdecl_call_on_the_other():
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x75, "go")
+    a.raw("6aff" "e8").raw(_rel(a.here() + 4, NORET))
+    a.label("go").raw("6a06" "6a07" "e8").raw(_rel(a.here() + 4, _P1)).raw("83c408")
+    a.raw("6a09" "6a08" "e8").raw(_rel(a.here() + 4, _P2)).raw("83c408" "c3")
+    protos = {NORET: _NORET1, **_GROUP_PROTOS}
+    text = gen(a.build(), funcs={_P1: b"\xc3", _P2: b"\xc3", NORET: b"\xc3"}, noreturn=(NORET,), protos=protos)
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))" in text
+
+
+def test_a_jump_table_inside_a_group_gives_every_case_its_own_pushes():
+    a = Asm()
+    a.raw("8b442404" "6a02" "6a01" "83f802")
+    a.jcc(0x77, "dflt")
+    a.raw("ff2485").raw(struct.pack("<I", IAT + 0x100).hex())
+    a.label("c0").raw("e8").raw(_rel(a.here() + 4, _P1)).jcc(0xEB, "end")
+    a.label("c1").raw("e8").raw(_rel(a.here() + 4, _P2)).jcc(0xEB, "end")
+    a.label("c2").raw("e8").raw(_rel(a.here() + 4, _P1)).jcc(0xEB, "end")
+    a.label("dflt").raw("e8").raw(_rel(a.here() + 4, _P2))
+    a.label("end").raw("83c408" "c3")
+    targets = [a.labels["c0"], a.labels["c1"], a.labels["c2"]]
+    text = gen(a.build(), funcs={_P1: b"\xc3", _P2: b"\xc3"}, protos=_GROUP_PROTOS, tables={IAT + 0x100: targets})
+    assert text.count("cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))") == 2
+    assert text.count("cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))") == 2
+
+
+def test_a_cdecl_call_after_a_noreturn_call_with_straight_line_fallthrough_is_refused():
+    # `push -1 ; call noreturn ; push 2 ; push 1 ; call f ; add esp,8`: the original cannot fall through, so
+    # the bytes after the noreturn call are unreachable by flow and the cleanup is not shared with it
+    a = Asm()
+    a.raw("6aff" "e8").raw(_rel(a.here() + 4, NORET))
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _P1)).raw("83c408" "c3")
+    msg = refusal(a.build(), funcs={_P1: b"\xc3", NORET: b"\xc3"}, noreturn=(NORET,),
+                  protos={NORET: _NORET1, _P1: _GROUP_PROTOS[_P1]})
+    assert "noreturn" in msg
+
+
+def test_a_callee_with_a_jump_table_is_analysed_the_same_whatever_was_proved_before():
+    # W reads ecx only in case 0 of its jump table. X tail-jumps to W, so proving X's saved registers walks W
+    # (and attaches W's table targets) before anything has asked for W's register inputs.
+    W, X, F1, F2 = 0x405000, 0x404000, 0x406000, 0x407000
+    w = Asm(base=W)
+    w.raw("8b442404" "83f802")
+    w.jcc(0x77, "dflt")
+    w.raw("ff2485").raw(struct.pack("<I", IAT + 0x100).hex())
+    w.label("c0").raw("8bc1c3")
+    w.label("c1").raw("33c0c3")
+    w.label("c2").raw("33c0c3")
+    w.label("dflt").raw("33c0c3")
+    targets = [w.labels["c0"], w.labels["c1"], w.labels["c2"]]
+    funcs = {W: w.build(), X: bytes.fromhex("e9" + _rel(X + 5, W)),
+             F1: bytes.fromhex("8b4c2404" + _ocall(F1 + 4, X) + "c3"),
+             F2: bytes.fromhex("8b4c2404" + _ocall(F2 + 4, W) + "c3")}
+
+    def run(entries):
+        facts = FakeFacts(b"\xc3", base=0x401000, funcs=funcs, tables={IAT + 0x100: targets})
+        out = {}
+        with translit.use_facts(facts):
+            for va in entries:
+                try:
+                    out[va] = translit.generate(va)
+                except translit.Refuse as e:
+                    out[va] = "REFUSED " + str(e)
+        return out
+
+    shared = run([F1, F2])
+    assert shared[F2] == run([F2])[F2]
+    assert shared[F1] == run([F1])[F1]
+
+
+def test_an_accepted_two_register_prototype_whose_body_is_fully_followed_and_never_reads_edx_is_a_receiver_call():
+    text = _edx_case("8bc1" "c3")
+    assert "cm_fn_00404000(ecx)" in text and "CM_THISCALL" in text
+
+
+def _one_register_case(caller_prefix):
+    one = {_ED_Y: "u32 CM_FASTCALL cm_fn_00404000(u32 a)"}
+    caller = bytes.fromhex(caller_prefix + _ocall(0x407000 + len(caller_prefix) // 2, _ED_Y) + "c3")
+    funcs = {_ED_Y: bytes.fromhex("8bc1" "ff10" "c3"), 0x407000: caller}
+    return _generate_all(funcs, one, [0x407000])[0x407000]
+
+
+def test_an_accepted_one_register_prototype_with_unfollowed_bytes_passes_edx_when_the_caller_loads_it():
+    text = _one_register_case("8b4c2404" "8b542408")
+    assert "cm_fn_00404000(ecx, edx)" in text and "CM_FASTCALL" in text
+
+
+def test_an_accepted_one_register_prototype_with_unfollowed_bytes_is_refused_when_the_caller_never_loads_edx():
+    out = _one_register_case("8b4c2404")
+    assert out.startswith("REFUSED") and "never loads EDX" in out
+
+
+def test_a_cleanup_split_by_a_jump_releases_all_its_words_to_the_call_before_it():
+    # if (arg) { f(1, 2); /* pop ecx */ goto end; } else { g(3); }  end: pop ecx
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x75, "other")
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _P1)).raw("59").jcc(0xEB, "end")
+    a.label("other").raw("6a03" "e8").raw(_rel(a.here() + 4, _Q3))
+    a.label("end").raw("59" "c3")
+    protos = {_P1: _GROUP_PROTOS[_P1], _Q3: "u32 CM_CDECL cm_fn_00404000(u32 a)"}
+    text = gen(a.build(), funcs={_P1: b"\xc3", _Q3: b"\xc3"}, protos=protos)
+    assert "cm_fn_00402000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00404000(M32(esp + 0u))" in text
+
+
+# ---- register inputs: observed reads, accepted prototypes, call cycles, deep chains
+_R_X, _R_S, _R_W, _R_C = 0x40A000, 0x40B000, 0x40C000, 0x40D000
+_STRLEN_SHAPE = bytes.fromhex("8b4c2404" "83c000" "8b01" "c3")  # mov ecx,[esp+4]; add eax,0; mov eax,[ecx]; ret
+
+
+def _reg_case(funcs, protos, caller):
+    funcs = {**funcs, _R_C: bytes.fromhex(caller)}
+    return _generate_all(funcs, protos, [_R_C])[_R_C]
+
+
+def test_a_read_modify_write_whose_result_and_flags_are_never_observed_is_not_a_register_input():
+    callee = bytes.fromhex("83c000" "8b442404" "c3")  # add eax,0 ; mov eax,[esp+4] ; ret
+    text = _reg_case({_R_X: callee}, {}, "6a01" + _ocall(_R_C + 2, _R_X) + "83c404" "c3")
+    assert "regparm" not in text and "cm_fn_0040a000(M32(esp + 0u))" in text
+
+
+def test_a_read_modify_write_whose_flags_are_observed_is_still_a_register_input():
+    callee = bytes.fromhex("83c000" "7400" "8b442404" "c3")  # add eax,0 ; je +0 ; mov eax,[esp+4] ; ret
+    text = _reg_case({_R_X: callee}, {}, "6a01" + _ocall(_R_C + 2, _R_X) + "83c404" "c3")
+    assert "regparm(3)" in text
+
+
+def test_a_read_modify_write_that_is_the_returned_value_is_still_a_register_input():
+    callee = bytes.fromhex("83c005" "c3")  # add eax,5 ; ret
+    text = _reg_case({_R_X: callee}, {}, _ocall(_R_C, _R_X) + "c3")
+    assert "regparm(3)" in text
+
+
+def test_an_accepted_cdecl_wrapper_over_a_strlen_shaped_callee_keeps_its_accepted_convention():
+    wrapper = bytes.fromhex("ff742404" + _ocall(_R_W + 4, _R_S) + "59" "c3")  # push [esp+4]; call S; pop ecx; ret
+    protos = {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}
+    text = _reg_case({_R_W: wrapper, _R_S: _STRLEN_SHAPE}, protos, "6a01" + _ocall(_R_C + 2, _R_W) + "83c404" "c3")
+    assert "CM_CDECL cm_fn_0040c000(u32)" in text and "regparm" not in text
+    assert "cm_fn_0040c000(M32(esp + 0u))" in text
+
+
+def test_an_accepted_thiscall_over_a_strlen_shaped_callee_keeps_its_accepted_convention():
+    body = bytes.fromhex("51" + _ocall(_R_W + 1, _R_S) + "59" "c20400")  # push ecx; call S; pop ecx; ret 4
+    protos = {_R_W: "void CM_THISCALL cm_fn_0040c000(void *self, u32 index)"}
+    text = _reg_case({_R_W: body, _R_S: _STRLEN_SHAPE}, protos,
+                     "8b4c2404" "6a01" + _ocall(_R_C + 6, _R_W) + "c3")
+    assert "CM_THISCALL cm_fn_0040c000(u32, u32)" in text and "regparm" not in text
+    assert "cm_fn_0040c000(ecx, M32(esp + 0u))" in text
+
+
+@pytest.mark.parametrize("proto, body, register", [
+    ("u32 CM_CDECL cm_fn_0040c000(u32 a)", "8b4104" "c3", "ecx"),           # mov eax,[ecx+4]
+    ("u32 CM_CDECL cm_fn_0040c000(u32 a)", "03442404" "c3", "eax"),         # add eax,[esp+4]
+    ("u32 CM_STDCALL cm_fn_0040c000(u32 a)", "8b4104" "c20400", "ecx"),
+    ("u32 CM_THISCALL cm_fn_0040c000(void *self)", "8b01" "03c2" "c3", "edx"),   # add eax,edx
+    ("u32 CM_THISCALL cm_fn_0040c000(void *self)", "03c1" "c3", "eax"),     # add eax,ecx
+])
+def test_bytes_that_demand_a_register_the_accepted_prototype_lacks_refuse_the_caller_naming_a_suspected_defect(
+        proto, body, register):
+    out = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: proto}, _ocall(_R_C, _R_W) + "c3")
+    assert out.startswith("REFUSED") and "suspected prototype defect" in out and register in out and "0040c000" in out
+
+
+_CY_A, _CY_B, _CY_D = 0x40E000, 0x40F000, 0x410000
+
+
+def _cycle_funcs():
+    return {
+        _CY_A: bytes.fromhex(_ocall(_CY_A, _CY_B) + "c20400"),
+        _CY_B: bytes.fromhex("8b01" "85c0" "7405" + _ocall(_CY_B + 6, _CY_A) + "c20400"),
+        _R_C: bytes.fromhex("8b4c2404" "6a01" + _ocall(_R_C + 6, _CY_A) + "c3"),
+        _CY_D: bytes.fromhex("8b4c2404" "6a01" + _ocall(_CY_D + 6, _CY_B) + "c3"),
+    }
+
+
+@pytest.mark.parametrize("order", [[_R_C], [_CY_D, _R_C], [_R_C, _CY_D]])
+def test_register_inputs_are_solved_over_a_whole_call_cycle_whatever_is_generated_first(order):
+    fresh = {va: _generate_all(_cycle_funcs(), {}, [va])[va] for va in (_R_C, _CY_D)}
+    together = _generate_all(_cycle_funcs(), {}, order)
+    assert together[order[-1]] == fresh[order[-1]]
+    for va in order:
+        assert together[va] == fresh[va]
+    assert "CM_THISCALL cm_fn_0040e000(u32, u32)" in fresh[_R_C] and "cm_fn_0040e000(ecx, M32(esp + 0u))" in fresh[_R_C]
+    assert "CM_THISCALL cm_fn_0040f000(u32, u32)" in fresh[_CY_D]
+
+
+def test_a_cycle_with_a_jump_out_of_its_body_and_no_prototype_is_refused_not_typed():
+    funcs = _cycle_funcs()
+    funcs[_R_X] = bytes.fromhex("c3")
+    funcs[_CY_B] = bytes.fromhex("8b01" "85c0" "7405" + _ocall(_CY_B + 6, _CY_A) + "e9" + _rel(_CY_B + 16, _R_X))
+    out = _generate_all(funcs, {}, [_R_C])[_R_C]
+    assert out.startswith("REFUSED") and "call cycle" in out and "cannot be shown" in out
+
+
+def test_a_cycle_whose_only_unknown_is_an_indirect_call_keeps_the_marked_typing_from_its_bytes():
+    funcs = _cycle_funcs()
+    funcs[_CY_B] = bytes.fromhex("8b01" "85c0" "7402" "ffd0" + _ocall(_CY_B + 8, _CY_A) + "c20400")  # call eax
+    out = _generate_all(funcs, {}, [_R_C])[_R_C]
+    assert not out.startswith("REFUSED") and "CM_THISCALL cm_fn_0040e000" in out
+
+
+def test_a_very_long_call_chain_gives_a_deterministic_result_whatever_depth_it_is_first_asked_from():
+    base, n = 0x500000, 2000
+    funcs = {base + 16 * i: bytes.fromhex(_ocall(base + 16 * i, base + 16 * (i + 1)) + "c3") for i in range(n)}
+    funcs[base + 16 * n] = b"\xc3"
+    funcs[_R_C] = bytes.fromhex(_ocall(_R_C, base) + "c3")
+    middle = base + 16 * 1000
+    funcs[_CY_D] = bytes.fromhex(_ocall(_CY_D, middle) + "c3")
+    first = _generate_all(funcs, {}, [_R_C])[_R_C]
+    other = _generate_all(funcs, {}, [_CY_D, _R_C])[_R_C]
+    assert first == other and "RecursionError" not in first
+
+
+def test_a_callee_above_a_suspect_accepted_prototype_still_sees_the_register_its_bytes_demand():
+    suspect = bytes.fromhex("8b4104" "c3")  # mov eax,[ecx+4] ; ret   (accepted as cdecl: a suspected defect)
+    above = bytes.fromhex(_ocall(_R_X, _R_W) + "c3")
+    protos = {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}
+    text = _reg_case({_R_W: suspect, _R_X: above}, protos, "8b4c2404" + _ocall(_R_C + 4, _R_X) + "c3")
+    assert not text.startswith("REFUSED") and "CM_THISCALL cm_fn_0040a000" in text
+    assert _reg_case({_R_W: suspect}, protos, _ocall(_R_C, _R_W) + "c3").startswith("REFUSED")
+
+
+def test_upper_lanes_that_a_mask_clears_before_anything_observes_them_are_not_a_register_input():
+    callee = bytes.fromhex("8a442404" "48" "83e00b" "c3")  # mov al,[esp+4] ; dec eax ; and eax,0xb ; ret
+    text = _reg_case({_R_X: callee}, {}, "6a01" + _ocall(_R_C + 2, _R_X) + "83c404" "c3")
+    assert "regparm" not in text and "cm_fn_0040a000(M32(esp + 0u))" in text
+
+
+def test_upper_lanes_that_a_return_value_keeps_are_still_a_register_input():
+    callee = bytes.fromhex("8a442404" "48" "c3")  # mov al,[esp+4] ; dec eax ; ret   (upper lanes of EAX are returned)
+    text = _reg_case({_R_X: callee}, {}, "6a01" + _ocall(_R_C + 2, _R_X) + "83c404" "c3")
+    assert "regparm(3)" in text
+
+
+# ---- round 3: bridge cache, unknown-call readers, flag readers, regparm attribute on accepted definitions
+_EBX_READER = bytes.fromhex("8bc3" "c3")  # mov eax,ebx ; ret   (a nonstandard register input: the bridge takes the call)
+
+
+_SETEBX = "bb05000000"   # mov ebx,5: the caller defines ebx, so the bridge (not a function input) carries it
+
+
+def _bridged_funcs():
+    return {_R_X: _EBX_READER,
+            _R_W: bytes.fromhex(_SETEBX + _ocall(_R_W + 5, _R_X) + "c3"),
+            _R_C: bytes.fromhex(_SETEBX + _ocall(_R_C + 5, _R_W) + "c3")}
+
+
+def test_a_bridged_callee_is_bridged_every_time_it_is_asked_for_not_only_the_first():
+    funcs = _bridged_funcs()
+    out = _generate_all(funcs, {}, [_R_W, _R_C, _R_W, _R_C])
+    assert "cm_regcall((u32)cm_fn_0040a000" in out[_R_W], out[_R_W][:200]
+    assert out[_R_C] == _generate_all(funcs, {}, [_R_C])[_R_C] and not out[_R_C].startswith("REFUSED")
+
+
+@pytest.mark.parametrize("order", [[_CY_B], [_CY_A, _CY_B], [_CY_B, _CY_A]])
+def test_a_cycle_member_that_calls_a_bridged_callee_is_bridged_whatever_is_asked_first(order):
+    funcs = {_R_X: _EBX_READER,
+             _CY_A: bytes.fromhex(_SETEBX + _ocall(_CY_A + 5, _CY_B) + "c3"),
+             _CY_B: bytes.fromhex("8b01" "85c0" "7408" + _ocall(_CY_B + 6, _CY_A) + _ocall(_CY_B + 11, _R_X) + "c3")}
+    out = _generate_all(funcs, {}, order + [_CY_A])
+    fresh = _generate_all(funcs, {}, [_CY_A])[_CY_A]
+    # the member is typed from its bytes with the bridged callee marked unknown, not refused as an untyped cycle
+    assert out[_CY_A] == fresh and not fresh.startswith("REFUSED") and "cmre-unknown" in fresh and "0x0040a000" in fresh, fresh[:300]
+
+
+def test_a_bridged_cdecl_call_inside_a_shared_cleanup_group_counts_its_pushed_words():
+    # mov ebx,5 ; push 2 ; push 1 ; call X (bridged, ret 0) ; push 3 ; call P (cdecl, 1 argument) ; add esp,12
+    p = 0x40C000 + 0x1000
+    a = Asm()
+    a.raw(_SETEBX + "6a02" "6a01" "e8").raw(_rel(a.here() + 4, _R_X)).raw("6a03" "e8").raw(_rel(a.here() + 4, p))
+    a.raw("83c40c" "c3")
+    text = gen(a.build(), funcs={_R_X: _EBX_READER, p: bytes.fromhex("c3")}, protos={p: "u32 CM_CDECL cm_fn_0040d000(u32 a)"})
+    assert "cm_regcall((u32)cm_fn_0040a000" in text and "cm_fn_0040d000(M32(esp + 0u))" in text, text
+
+
+def test_a_bridged_cdecl_call_with_no_cleanup_reached_keeps_its_marked_unknown_count():
+    callee = bytes.fromhex("8bc3" "8b4c2404" "c3")  # mov eax,ebx ; mov ecx,[esp+4] ; ret
+    caller = bytes.fromhex(_SETEBX + "55" "8bec" "ff7508" "e8") + struct.pack("<i", CALLEE - (BASE + 16)) +         bytes.fromhex("8be5" "5d" "c3")
+    text = gen(caller, funcs={CALLEE: callee})
+    assert "cm_regcall((u32)cm_fn_00402000, &rg, esp)" in text
+    assert any("no cleanup reached" in l for l in translit.unknown_lines(text)), text
+
+
+@pytest.mark.parametrize("name, body", [
+    ("add ecx before an indirect call", "8b442404" "83c104" "ff10" "c3"),
+    ("inc ecx before an indirect call", "8b442404" "41" "ff10" "c3"),
+    ("add ecx before an indirect tail jump", "8b442404" "83c104" "ff20"),
+])
+def test_a_register_result_that_reaches_an_unknown_call_or_jump_is_still_an_input(name, body):
+    text = _reg_case({_R_X: bytes.fromhex(body)}, {}, "8b4c2404" + _ocall(_R_C + 4, _R_X) + "c3")
+    assert not text.startswith("REFUSED") and "CM_THISCALL cm_fn_0040a000" in text, name
+
+
+def test_a_register_result_that_reaches_an_import_call_is_still_an_input():
+    callee = bytes.fromhex("6a01" "83c104" "ff1500719600" "c3")  # push 1 ; add ecx,4 ; call [GetStdHandle] ; ret
+    funcs = {_R_X: callee, _R_C: bytes.fromhex("8b4c2404" + _ocall(_R_C + 4, _R_X) + "c3")}
+    facts = FakeFacts(b"\xc3", base=0x401000, funcs=funcs, imports={IAT: "KERNEL32.dll!GetStdHandle"})
+    with translit.use_facts(facts):
+        text = translit.generate(_R_C)
+    assert "CM_THISCALL cm_fn_0040a000" in text
+
+
+@pytest.mark.parametrize("name, body", [
+    ("lahf", "83c000" "9f" "8b442404" "c3"),            # add eax,0 ; lahf ; mov eax,[esp+4] ; ret
+    ("pushfd", "83c000" "9c" "59" "8b442404" "c3"),     # add eax,0 ; pushfd ; pop ecx ; mov eax,[esp+4] ; ret
+])
+def test_an_instruction_that_reads_all_the_flags_keeps_the_write_that_defines_them_an_input(name, body):
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: bytes.fromhex(body)})
+    with translit.use_facts(facts):
+        assert "eax" in translit.callee_info(_R_X, 0).reads, name
+
+
+_REGPARM_DEF = '''#include "cmre.h"
+u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_0040c000(
+    u32 incoming_eax, u32 incoming_edx, u32 self, u32 argument)
+{
+    return incoming_eax + self + argument;
+}
+'''
+
+
+def test_the_accepted_prototype_keeps_the_regparm_attribute_the_draft_reader_strips(tmp_path, monkeypatch):
+    monkeypatch.setattr(env, "C_DIR", tmp_path)
+    (tmp_path / "fn_0040c000.c").write_text(_REGPARM_DEF, encoding="utf-8")
+    text = translit.accepted_prototype_text(0x40C000)
+    assert "regparm(3)" in text.split("cm_fn_")[0] and "CM_STDCALL" in text
+    (tmp_path / "fn_0040d000.c").write_text(_REGPARM_DEF.replace("0040c000", "0040d000").replace(
+        "__attribute__((regparm(3))) ", ""), encoding="utf-8")
+    assert "regparm" not in translit.accepted_prototype_text(0x40D000)
+    assert translit.accepted_prototype_text(0x40E000) is None
+
+
+def test_a_callee_with_an_accepted_regparm3_prototype_is_called_with_exactly_that_prototype():
+    proto = ("u32 CM_STDCALL __attribute__((regparm(3))) cm_fn_0040c000(u32 incoming_eax, u32 incoming_edx, u32 self, "
+             "u32 argument)")
+    body = bytes.fromhex("8b01" "03442404" "c20400")  # mov eax,[ecx] ; add eax,[esp+4] ; ret 4  (ECX is a real input)
+    text = _reg_case({_R_W: body}, {_R_W: proto}, "8b4c2404" "6a01" + _ocall(_R_C + 6, _R_W) + "c3")
+    assert "CM_STDCALL __attribute__((regparm(3))) cm_fn_0040c000(u32, u32, u32, u32)" in text
+    assert "cm_fn_0040c000(eax, edx, ecx, M32(esp + 0u))" in text and "suspected" not in text
+
+
+# ---- a pushed scratch register that only reserves a stack slot is not an input (the slot is written before it is read)
+_SEH_HEAD = "6aff" "68db795700" "50"         # push -1 ; push handler ; push eax  (past the first four instructions)
+
+
+def _reads_of(body, funcs=None, protos=None):
+    """The scratch registers a callee takes as inputs, whichever way its convention carries them."""
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: bytes.fromhex(body), **(funcs or {})},
+                      protos=protos or {})
+    with translit.use_facts(facts):
+        c = translit.callee_info(_R_X, 0)
+    return set(c.reads) | {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(c.conv, set())
+
+
+_RES = "6a00" "6a00" "6a00" "6a00"               # four pushes: the first-four-instructions idiom no longer applies
+_WRITE_SLOT = "c7042401000000"                    # mov dword [esp],1
+_READ_SLOT = "8b0424"                             # mov eax,[esp]
+_DROP = "83c414"                                  # add esp,0x14 (four pushes and the slot)
+
+
+@pytest.mark.parametrize("name, body", [
+    ("written before read", _RES + "51" + _WRITE_SLOT + _READ_SLOT + _DROP + "c3"),
+    ("never read", _RES + "51" + _DROP + "c3"),
+    ("written on both paths", _RES + "51" "85c0" "7409" + _WRITE_SLOT + "eb07" + "c7042402000000" + _READ_SLOT + _DROP + "c3"),
+    ("edx reserved the same way", _RES + "52" + _WRITE_SLOT + _READ_SLOT + _DROP + "c3"),
+])
+def test_a_pushed_scratch_register_whose_slot_is_written_before_it_is_read_is_a_reservation_not_an_input(name, body):
+    assert not {"ecx", "edx"} & _reads_of(body), name
+
+
+@pytest.mark.parametrize("name, body", [
+    ("read before written", _RES + "51" + _READ_SLOT + _DROP + "c3"),
+    ("written on one path only", _RES + "51" "85c0" "7407" + _WRITE_SLOT + "eb00" + _READ_SLOT + _DROP + "c3"),
+    ("popped back", _RES + "51" "59" "83c410" "c3"),
+    ("address taken", _RES + "51" "8d0424" "50" "83c418" "c3"),
+    ("partial write then read", _RES + "51" "c6042401" + _READ_SLOT + _DROP + "c3"),
+    ("it is the argument of a call", _RES + "51" + _ocall(_R_X + 9, _R_S) + "83c418" "c3"),
+])
+def test_a_pushed_scratch_register_whose_slot_can_be_read_unwritten_stays_an_input(name, body):
+    funcs = {_R_S: bytes.fromhex("8b442404" "c3")}
+    assert {"ecx", "edx"} & _reads_of(body, funcs), name
+
+
+# ---- a narrower accepted return type makes the upper lanes of the register a result passes through an over-read
+_NARROW_BODY = "803906" "0f9fc0" "40" "c3"            # cmp byte [ecx],6 ; setg al ; inc eax ; ret   (AL is set, EAX upper lanes are not)
+
+
+@pytest.mark.parametrize("ret", ["u8", "s8", "void"])
+def test_a_narrow_accepted_return_type_keeps_the_unwritten_upper_lanes_of_a_result_register_from_being_an_input(ret):
+    assert "eax" not in _reads_of(_NARROW_BODY, protos={_R_X: f"{ret} CM_THISCALL cm_fn_0040a000(void)"})
+
+
+@pytest.mark.parametrize("ret", ["u16", "u32", "u64"])
+def test_a_return_type_wide_enough_to_carry_the_upper_lanes_keeps_the_input_and_the_prototype_suspect(ret):
+    with pytest.raises(translit.Refuse, match="suspected prototype defect"):
+        _reads_of(_NARROW_BODY, protos={_R_X: f"{ret} CM_THISCALL cm_fn_0040a000(void)"})
+
+
+def test_without_an_accepted_prototype_the_same_bytes_keep_eax_an_input():
+    assert "eax" in _reads_of(_NARROW_BODY)
+
+
+# ---- accepted regparm(1) and regparm(2) definitions are called with exactly their accepted register count
+_RP_BODY = "8b01" "03442404" "c20400"          # mov eax,[ecx] ; add eax,[esp+4] ; ret 4  (reads ECX: a third register)
+_RP2_BODY = "03c2" "03442404" "c20400"          # add eax,edx ; add eax,[esp+4] ; ret 4
+
+
+@pytest.mark.parametrize("n, proto, call, extern", [
+    (2, "u32 CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32 a, u32 b, u32 c)",
+     "cm_fn_0040c000(eax, edx, M32(esp + 0u))", "CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32, u32, u32)"),
+    (1, "u32 CM_STDCALL __attribute__((regparm(1))) cm_fn_0040c000(u32 a, u32 b)",
+     "cm_fn_0040c000(eax, M32(esp + 0u))", "CM_STDCALL __attribute__((regparm(1))) cm_fn_0040c000(u32, u32)"),
+])
+def test_an_accepted_regparm_1_or_2_prototype_is_called_with_its_own_register_count(n, proto, call, extern):
+    body = _RP2_BODY if n == 2 else "03442404" "c20400"
+    text = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: proto}, "8b442404" "8b542408" "6a01" + _ocall(_R_C + 10, _R_W) + "c3")
+    assert extern in text and call in text and "suspected" not in text, text[:600]
+
+
+def test_an_accepted_regparm_prototype_with_a_register_it_does_not_pass_is_still_a_suspected_defect():
+    proto = "u32 CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32 a, u32 b, u32 c)"
+    text = _reg_case({_R_W: bytes.fromhex(_RP_BODY)}, {_R_W: proto}, "8b4c2404" "6a01" + _ocall(_R_C + 6, _R_W) + "c3")
+    assert text.startswith("REFUSED") and "suspected prototype defect" in text, text[:200]
+
+
+# ---- a pushed scratch register whose path leaves the body through a jump with no successor is still an input
+_NOPS = "90" * 4
+
+
+def _reads_with(body, **kw):
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: bytes.fromhex(body)}, **kw)
+    with translit.use_facts(facts):
+        c = translit.callee_info(_R_X, 0)
+    return set(c.reads) | {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(c.conv, set())
+
+
+@pytest.mark.parametrize("name, body, kw", [
+    ("indirect jmp", _NOPS + "51" "ff20", {}),
+    ("indirect jmp, edx", _NOPS + "52" "ff20", {}),
+    ("import jmp", _NOPS + "51" "ff2500719600", {"imports": {IAT: "KERNEL32.dll!GetStdHandle"}}),
+])
+def test_a_pushed_scratch_register_that_leaves_the_body_through_a_jump_stays_an_input(name, body, kw):
+    assert {"ecx", "edx"} & _reads_with(body, **kw), name
+
+
+def test_a_pushed_scratch_register_read_by_every_case_of_a_jump_table_stays_an_input():
+    a = Asm(_R_X)
+    a.raw(_NOPS + "51" "8b442408" "83f802")
+    a.jcc(0x77, "dflt")
+    a.raw("ff2485").raw(struct.pack("<I", IAT + 0x100).hex())
+    for c in ("c0", "c1", "c2"):
+        a.label(c).raw("8b0424" "59" "c3")
+    a.label("dflt").raw("8b0424" "59" "c3")
+    targets = [a.labels["c0"], a.labels["c1"], a.labels["c2"]]
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: a.build()}, tables={IAT + 0x100: targets})
+    with translit.use_facts(facts):
+        c = translit.callee_info(_R_X, 0)
+    assert c.conv in ("thiscall", "fastcall") or set(c.reads) & {"ecx", "edx"}
+
+
+def test_a_cached_refusal_raised_again_does_not_grow_its_traceback():
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: bytes.fromhex(_NARROW_BODY)},
+                      protos={_R_X: "u32 CM_THISCALL cm_fn_0040a000(void)"})
+    sizes = []
+    with translit.use_facts(facts):
+        for _ in range(4):
+            with pytest.raises(translit.Refuse) as e:
+                translit.callee_info(_R_X, 0)
+            n, tb = 0, e.value.__traceback__
+            while tb:
+                n, tb = n + 1, tb.tb_next
+            sizes.append(n)
+    assert sizes[0] == sizes[-1], sizes
