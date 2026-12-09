@@ -388,3 +388,35 @@ def test_a_long_loop_keeps_event_memory_bounded_per_event(machine):
     large, large_events = retained(40000)
     # A tuple of four with two boxed ints costs over 100 bytes; the packed form stays small.
     assert (large - small) / (large_events - small_events) < 40
+
+
+def test_packed_events_calls_equal_the_filtered_list():
+    events, items = _mixed_events()
+    events.append(("c", "GetTickCount", 0, ()))
+    events.append(("w", 0x1000, 4, 7))
+    events.append(("q", "odd-kind", 0, ()))
+    items += [("c", "GetTickCount", 0, ()), ("w", 0x1000, 4, 7), ("q", "odd-kind", 0, ())]
+    assert events.calls() == [e for e in items if e[0] == "c"]
+    assert events.calls() == [e for e in events if e[0] == "c"]
+    assert emu.PackedEvents().calls() == []
+
+
+def test_access_hook_records_the_same_events_as_append():
+    import unicorn
+    machine = emu.Machine.__new__(emu.Machine)
+    machine.pristine, machine.dirty, machine.written = {0x1000: b""}, set(), set()
+    machine._stale = machine.jump_runtime = None
+    machine.attribute_reads = machine.track_dead_stack_reads = False
+    machine.events = emu.PackedEvents()
+    machine._read_value = lambda address, size: {0x2000: 0x11, 0x2008: (1 << 64) - 1}[address]
+    expected = emu.PackedEvents()
+    machine._access(None, unicorn.UC_MEM_WRITE, 0x1FFE, 4, -1, None)
+    expected.append(("w", 0x1FFE, 4, 0xFFFFFFFF))
+    machine._access(None, unicorn.UC_MEM_WRITE, 0x5000, 10, (1 << 79) + 3, None)
+    expected.append(("w", 0x5000, 10, (1 << 79) + 3))
+    machine._access(None, unicorn.UC_MEM_READ, 0x2000, 1, 0, None)
+    expected.append(("r", 0x2000, 1, 0x11))
+    machine._access(None, unicorn.UC_MEM_READ, 0x2008, 8, 0, None)
+    expected.append(("r", 0x2008, 8, (1 << 64) - 1))
+    assert machine.events == expected and list(machine.events) == list(expected)
+    assert machine.dirty == machine.written == {0x1000}
