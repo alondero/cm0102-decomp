@@ -275,6 +275,8 @@ def main(argv=None) -> int:
     if a.list:
         fns += [line.split()[0] for line in a.list.read_text(encoding='utf-8').splitlines() if line.strip()]
     scratch = Path(tempfile.mkdtemp(prefix='translit-accept-'))
+    if a.out:
+        a.out.parent.mkdir(parents=True, exist_ok=True)
     out = open(a.out, 'a', encoding='utf-8') if a.out else None
 
     def emit(row):

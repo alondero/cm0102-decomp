@@ -257,3 +257,8 @@ def test_an_input_lane_dispatch_ends_with_any_event_for_its_job_or_a_lane_restar
             {"event": "lane-start"}, {"event": "dispatch", "fn": "fn_00630000", "n": 4}]
     (lane / "events.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     assert drv.busy_functions(tmp_path) == {"fn_00630000"}
+
+def test_the_result_file_may_name_a_folder_that_does_not_exist_yet(tmp_path):
+    out = tmp_path / "not-yet" / "rows.jsonl"
+    drv.main(["--out", str(out)])
+    assert out.exists()
