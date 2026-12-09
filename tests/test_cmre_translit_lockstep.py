@@ -1545,3 +1545,26 @@ def test_a_group_whose_generated_arguments_do_not_add_up_to_the_cleanup_is_flagg
     call = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va == inner)
     trace["stmts"][call] = [x.replace(old, new) for x in trace["stmts"][call]]
     assert any("cleanup releases 4 dword" in x for x in static_problems(facts, trace))
+
+
+def test_a_group_with_a_bridged_cdecl_call_is_not_flagged_for_words_the_bridge_measures_itself():
+    facts, trace, inner = _two_call_group()
+    first = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va != inner)
+    # the production text of a bridged site: the arguments travel through the virtual stack, none show in a call
+    trace["stmts"][first] = ["{", "struct cm_regs rg;", "cm_regcall((u32)cm_fn_00402000, &rg, esp);", "}"]
+    assert [p for p in static_problems(facts, trace) if "cleanup releases" in p] == []
+    call = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va == inner)
+    trace["stmts"][call] = [x.replace("cm_fn_00404000(M32(esp + 0u), M32(esp + 4u))",
+                                      "cm_fn_00404000(M32(esp + 0u), M32(esp + 4u), M32(esp + 8u), M32(esp + 12u), "
+                                      "M32(esp + 16u))") for x in trace["stmts"][call]]
+    assert any("cleanup releases 4 dword" in x for x in static_problems(facts, trace))   # too many words still shows
+
+
+def test_a_bridged_call_site_is_checked_for_the_original_targets_symbol_not_reported_as_missing():
+    facts, trace, inner = _two_call_group()
+    first = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va != inner)
+    good = ["{", "struct cm_regs rg;", "cm_regcall((u32)cm_fn_00402000, &rg, esp);", "}"]
+    trace["stmts"][first] = good
+    assert static_problems(facts, trace) == []
+    trace["stmts"][first] = [x.replace("cm_fn_00402000", "cm_fn_00402010") for x in good]
+    assert any("does not use the symbol cm_fn_00402000" in x for x in static_problems(facts, trace))

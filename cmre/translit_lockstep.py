@@ -2383,6 +2383,12 @@ def structural_static(trace):
         if c.conv in ("chkstk", "ftol"):
             continue
         target, args, text = call_parts(stmts[a])
+        if args is None and c.kind == "direct" and any("cm_regcall(" in s for s in stmts[a]):
+            # a bridged site: the arguments travel through the virtual stack, so the check is the thunk's target
+            if f"cm_regcall((u32)cm_fn_{c.va:08x}," not in " ".join(stmts[a]):
+                problems.append(f"{where}: call text does not use the symbol cm_fn_{c.va:08x} of the original target "
+                                f"{c.va:#010x}")
+            continue
         if args is None:
             problems.append(f"{where}: no call expression was found in the production text")
             continue
@@ -2462,8 +2468,9 @@ def _group_sum_problems(trace):
                 _, args, _ = call_parts(trace["stmts"][q])
                 total += sum(1 for x in args or () if _ARG_STACK.match(x))
                 calls += 1
-                # a callee whose own bytes were read for its stack use may take fewer words than the caller pushed
-                slack = slack or c.source != "accepted"
+                # a callee whose own bytes were read for its stack use may take fewer words than the caller pushed;
+                # a bridged call passes its words through the virtual stack and measures the pop, so none show
+                slack = slack or c.source != "accepted" or any("cm_regcall" in s for s in trace["stmts"][q])
             elif recs[q].kind != "plain":
                 break
             elif ins.mnemonic == "pop" or (ins.mnemonic in ("add", "sub") and ins.operands and
