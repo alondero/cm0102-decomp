@@ -1254,14 +1254,30 @@ _ANY_SLOT = "any frame slot"   # tslots member: a stack address was stored where
 _X87_STORES = frozenset({"fst", "fstp", "fist", "fistp", "fisttp", "fstcw", "fnstcw", "fstsw", "fnstsw"})
 
 
+# Implicit register writes capstone's regs_access does not list (checked against Unicorn in
+# tests/test_cmre_translit.py::test_every_register_an_instruction_changes_is_in_the_written_set_the_offsets_rely_on).
+_UNLISTED_WRITES = {"xlatb": ("al",), "cmpxchg": ("eax",), "cmpxchg8b": ("eax", "edx")}
+
+
+def _written_names(ins):
+    """Names of the registers `ins` writes: capstone's list plus `_UNLISTED_WRITES`."""
+    return [ins.reg_name(x) for x in ins.regs_access()[1]] + list(_UNLISTED_WRITES.get(ins.mnemonic, ()))
+
+
 def _placeable_store(mn):
     """Stores whose frame address and width the saved-register walk places exactly (capstone's operand size).
     Environment and state stores (`fstenv`, `fsave`, ...) are not in the list: their width is not the operand's."""
     return mn in _MEM_WRITERS or mn in _X87_STORES
 
 
-def _frame_key(ins, o, d, ebpd):
-    """The entry-relative offset of an exact `[esp+k]` or `[ebp+k]` operand (no index, no segment), else None."""
+def _wrap32(x):
+    """`x` as a signed 32-bit offset: address arithmetic wraps, so an offset near 2**32 is a small negative one."""
+    return ((x + 2 ** 31) % 2 ** 32) - 2 ** 31
+
+
+def _frame_key(ins, o, d, ebpd, offs=()):
+    """The entry-relative offset of an exact `[esp+k]`, `[ebp+k]` or `[r+k]` operand, with r a register at a
+    known entry-relative offset in `offs` (no index, no segment), else None."""
     m = o.mem
     if o.type != X.X86_OP_MEM or m.segment or m.index or not m.base:
         return None
@@ -1270,12 +1286,16 @@ def _frame_key(ins, o, d, ebpd):
         return -d + m.disp
     if base == "ebp" and ebpd is not None:
         return -ebpd + m.disp
+    known = dict(offs)
+    if base in known:
+        return _wrap32(known[base] + m.disp)
     return None
 
 
-def _taint_step(ins, rec, d, ebpd, taint, tslots):
-    """(taint, tslots) after `ins`: the registers, and the entry-relative frame dwords, that may hold a stack
-    address. `d` and `ebpd` are the depths before the instruction.
+def _taint_step(ins, rec, d, ebpd, taint, tslots, offs=frozenset()):
+    """(taint, tslots, offs) after `ins`: the registers, and the entry-relative frame dwords, that may hold a stack
+    address, and the (register, entry-relative offset) pairs known exactly (see _offsets_after). `d` and `ebpd`
+    are the depths before the instruction.
 
     A register becomes stack-derived when it is computed from ESP, EBP or a stack-derived register (lea, mov,
     arithmetic, any instruction reading one as a value operand or implicitly), or loaded from a frame dword that
@@ -1295,7 +1315,8 @@ def _taint_step(ins, rec, d, ebpd, taint, tslots):
         # the stack before the call. A register tainted before the call stays tainted (review round 4).
         scratch = {"eax", "ecx", "edx"}
         passes_ptr = bool(tslots) or bool(taint & {"eax", "ecx", "edx", "ebx", "esi", "edi"})
-        return (taint | scratch) if passes_ptr else (taint - scratch), tslots
+        return ((taint | scratch) if passes_ptr else (taint - scratch), tslots,
+                frozenset(p for p in offs if p[0] not in scratch))
 
     def full(r):
         return _FULL.get(ins.reg_name(r))
@@ -1305,7 +1326,7 @@ def _taint_step(ins, rec, d, ebpd, taint, tslots):
 
     def loaded(o):
         """The memory operand `o`, read as a value, may hold a stack address."""
-        key = _frame_key(ins, o, d, ebpd)
+        key = _frame_key(ins, o, d, ebpd, offs)
         if key is not None:
             return slot_holds(key)
         used = {full(r) for r in (o.mem.base, o.mem.index) if r}
@@ -1316,12 +1337,13 @@ def _taint_step(ins, rec, d, ebpd, taint, tslots):
         key = -(d + 4)
         o = ops[0]
         value = (full(o.reg) in ptr) if o.type == X.X86_OP_REG else loaded(o) if o.type == X.X86_OP_MEM else False
-        return taint, (tslots | {key}) if value else (tslots - {key})
+        return taint, (tslots | {key}) if value else (tslots - {key}), offs
     if mn == "pop" and ops and ops[0].type == X.X86_OP_REG:
         r = full(ops[0].reg)
         if r in _STACKISH:
-            return taint, tslots
-        return (taint | {r}) if slot_holds(-d) else (taint - {r}), tslots
+            return taint, tslots, offs
+        return ((taint | {r}) if slot_holds(-d) else (taint - {r}), tslots,
+                frozenset(p for p in offs if p[0] != r))
     import capstone
 
     value_regs = {full(o.reg) for o in ops if o.type == X.X86_OP_REG and (o.access & capstone.CS_AC_READ)}
@@ -1339,7 +1361,7 @@ def _taint_step(ins, rec, d, ebpd, taint, tslots):
         reads = set()                # xor r,r / sub r,r: the result does not depend on r
     derived = bool(reads & ptr)
     out = set(taint)
-    written_names = [ins.reg_name(x) for x in ins.regs_access()[1]]
+    written_names = _written_names(ins)
     for r in {_FULL.get(n) for n in written_names} - {None} - _STACKISH:
         # partial when every name written for r is a sub-register (AL, SI, ...), explicit or implicit
         partial = all(n != r for n in written_names if _FULL.get(n) == r)
@@ -1350,7 +1372,7 @@ def _taint_step(ins, rec, d, ebpd, taint, tslots):
     slots_out = set(tslots)
     if _writes_memory(ins) and mem_ops:
         o = ops[0] if ops and ops[0].type == X.X86_OP_MEM else mem_ops[0]
-        key = _frame_key(ins, o, d, ebpd)
+        key = _frame_key(ins, o, d, ebpd, offs)
         stores_ptr = derived and mn != "lea"
         if key is not None and mn == "mov" and o.size == 4:
             if stores_ptr:
@@ -1360,9 +1382,48 @@ def _taint_step(ins, rec, d, ebpd, taint, tslots):
         elif stores_ptr:
             if key is not None:
                 slots_out.add(key)
-            elif o.mem.base and full(o.mem.base) in _STACKISH:
+            elif o.mem.base and full(o.mem.base) in (_STACKISH | taint):
                 slots_out.add(_ANY_SLOT)
-    return frozenset(out), frozenset(slots_out)
+    return frozenset(out), frozenset(slots_out), _offsets_after(ins, d, ebpd, offs, written_names)
+
+
+def _offsets_after(ins, d, ebpd, offs, written_names):
+    """The (register, entry-relative offset) pairs after `ins`, for registers that certainly hold the stack
+    address entry ESP + offset. `lea r,[b+k]` (no index, no segment), `mov r,b`, `add`/`sub r,imm`, `inc`/`dec r`
+    set or move an offset when b is ESP, EBP with a known frame, or a register with a known offset; any other
+    write to r drops it (r stays stack-derived in `taint`, unplaced). A join keeps only the pairs both paths
+    agree on (the merge in _saved_registers)."""
+    known = dict(offs)
+    mn, ops = ins.mnemonic, ins.operands
+
+    def base_off(name, disp=0):
+        if name == "esp":
+            return _wrap32(-d + disp)
+        if name == "ebp" and ebpd is not None:
+            return _wrap32(-ebpd + disp)
+        if name in known:
+            return _wrap32(known[name] + disp)
+        return None
+
+    new = None
+    dest = ins.reg_name(ops[0].reg) if ops and ops[0].type == X.X86_OP_REG else None
+    if dest in _FULL and _FULL[dest] == dest and dest not in _STACKISH:
+        if mn == "lea" and len(ops) == 2:
+            m = ops[1].mem
+            if not m.index and not m.segment and m.base:
+                new = base_off(ins.reg_name(m.base), m.disp)
+        elif mn == "mov" and len(ops) == 2 and ops[1].type == X.X86_OP_REG:
+            new = base_off(ins.reg_name(ops[1].reg))
+        elif mn in ("add", "sub") and len(ops) == 2 and ops[1].type == X.X86_OP_IMM and dest in known:
+            imm = _wrap32(ops[1].imm)
+            new = _wrap32(known[dest] + (imm if mn == "add" else -imm))
+        elif mn in ("inc", "dec") and dest in known:
+            new = _wrap32(known[dest] + (1 if mn == "inc" else -1))
+    for name in written_names:
+        known.pop(_FULL.get(name), None)
+    if new is not None:
+        known[dest] = new
+    return frozenset(known.items())
 
 
 def saved_registers(va, depth=0):
@@ -1390,14 +1451,15 @@ def _saved_registers(va, depth):
     stackish = _STACKISH
     # State per instruction: depth, intact saved registers, save slots, EBP frame depth, the registers that may
     # hold a stack address (`taint`) and the entry-relative frame dwords that may (`tslots`, see _taint_step).
-    start = (0, frozenset(_SAVED), frozenset(), None, frozenset(), frozenset())
+    start = (0, frozenset(_SAVED), frozenset(), None, frozenset(), frozenset(), frozenset())
     state, work, bad = {}, [(order[0], start)], set()
     reasons = []  # every distinct reason a path stopped for, in the walk's (deterministic) order
 
     def merge(a, b):
         if a[0] != b[0]:
             return None
-        return (a[0], a[1] & b[1], a[2] & b[2], a[3] if a[3] == b[3] else None, a[4] | b[4], a[5] | b[5])
+        return (a[0], a[1] & b[1], a[2] & b[2], a[3] if a[3] == b[3] else None, a[4] | b[4], a[5] | b[5],
+                a[6] & b[6])
 
     while work:
         a, s = work.pop()
@@ -1415,12 +1477,14 @@ def _saved_registers(va, depth):
                     s = m
                 state[a] = s
                 ins, rec = insns[a], l.insns[a]
-                d, intact, slots, ebpd, taint, tslots = s
+                d, intact, slots, ebpd, taint, tslots, offs = s
+                at_off = dict(offs)
                 d0, ebpd0 = d, ebpd
+                clobbered = frozenset()  # saved registers a callee is shown to change
                 tainted = taint
                 mn = ins.mnemonic
                 ops = ins.operands
-                regs_w = {ins.reg_name(r) for r in ins.regs_access()[1]}
+                regs_w = set(_written_names(ins))
                 if _writes_memory(ins):
                     short = mn.split()[-1]
                     if short in _STRING_STORES and ("edi" in stackish or "edi" in tainted):
@@ -1432,22 +1496,28 @@ def _saved_registers(va, depth):
                         if not used & (stackish | tainted):
                             continue
                         exact = (o is ops[0] and _placeable_store(mn) and o.mem.segment == 0 and not o.mem.index and
-                                 ins.reg_name(o.mem.base) in ("esp", "ebp") if o.mem.base else False)
+                                 (ins.reg_name(o.mem.base) in ("esp", "ebp") or ins.reg_name(o.mem.base) in at_off)
+                                 if o.mem.base else False)
                         if not exact:
                             raise _PathUnproven(f"{mn} writes memory through the stack or a pointer derived from it "
                                                 f"at {a:#010x}")
                 if ops and ops[0].type == X.X86_OP_MEM and _placeable_store(mn) and ops[0].mem.base and \
-                        ops[0].mem.segment == 0 and ins.reg_name(ops[0].mem.base) in ("esp", "ebp"):
+                        ops[0].mem.segment == 0 and (ins.reg_name(ops[0].mem.base) in ("esp", "ebp") or
+                                                     ins.reg_name(ops[0].mem.base) in at_off):
                     mem = ops[0].mem
                     if mem.index:
                         raise _PathUnproven(f"indexed store through the frame at {a:#010x}")
                     if ins.reg_name(mem.base) == "esp":
                         where = -d + mem.disp
+                    elif ins.reg_name(mem.base) in at_off:
+                        where = _wrap32(at_off[ins.reg_name(mem.base)] + mem.disp)
                     elif ebpd is None:
                         raise _PathUnproven(f"store through ebp without a known frame at {a:#010x}")
                     else:
                         where = -ebpd + mem.disp
                     size = max(ops[0].size, 1)
+                    if where < 4 and where + size > 0:
+                        raise _PathUnproven(f"{mn} stores over the return address at {a:#010x}")
                     kept = set()
                     for slot in slots:
                         at = -(slot[0] + 4)
@@ -1493,6 +1563,9 @@ def _saved_registers(va, depth):
                             status, info = saved_registers(tgt, depth + 1)
                             if status == "violation":
                                 intact = intact - set(info)
+                                clobbered = frozenset(info)
+                                if "ebp" in clobbered:
+                                    ebpd = None  # EBP no longer points at the frame
                             elif status == "unproven":
                                 reasons.append(f"callee {tgt:#010x}: {info}")
                         elif tgt != va:
@@ -1551,7 +1624,9 @@ def _saved_registers(va, depth):
                     written = {r for r in regs_w if r in _SAVED}
                     if written:
                         s = (d, intact - written, slots, ebpd if "ebp" not in written else None)
-                s = s[:4] + _taint_step(ins, rec, d0, ebpd0, taint, tslots)
+                # a register the callee changes may hold anything after it, a stack address included
+                s = s[:4] + _taint_step(ins, rec, d0, ebpd0, taint | clobbered, tslots,
+                                        frozenset(p for p in offs if p[0] not in clobbered))
                 if rec.kind == "jmp":
                     a = rec.target
                     continue

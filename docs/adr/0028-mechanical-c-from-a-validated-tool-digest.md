@@ -174,6 +174,14 @@ Limits, stated in its docstring: a stack address stored to non-frame memory and 
 pointer is not seen, and narrower slots are keyed by their own offset. Tests:
 `tests/test_cmre_translit.py::test_stack_derived_pointers_are_tracked_along_each_path`.
 
+The walk also keeps the exact entry-relative offset of a derived register (`lea r,[esp+k]`, `mov r,b`,
+`add`/`sub r,imm`, `inc`/`dec`; `translit._offsets_after`) and places a store through it like `[esp+k]`; a join
+keeps only offsets both paths agree on, any other write drops it, and a callee shown to change a register drops
+its offset (and the EBP frame). Any placed store over the return address (entry offsets 0-3) now stops the
+path. Offsets rely on the registers an instruction writes: capstone's list plus two omissions that a Unicorn
+check found (`xlatb`, `cmpxchg`; `translit._UNLISTED_WRITES`). That check covers 24 encodings, not every
+mnemonic, so the written set is tested, not proven complete.
+
 The class covers only reasons that are limits of the analysis: an indexed store through the frame, a store
 through EBP without a known frame, an indirect call or jump or an import call whose stack effect the walk cannot
 follow, an ESP adjustment or restore it cannot model, `__chkstk` with an unknown size, a callee it cannot lift or

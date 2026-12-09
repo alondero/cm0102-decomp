@@ -624,20 +624,26 @@ STACK_STORE = "writes memory through the stack or a pointer derived from it"
     ("56" "8d742408" "8bf1" "894604" "5e" "c3", ("ok", ())),
     # push esi; mov esi,ecx; mov [esi+4],eax; lea esi,[esp+8]; pop esi; ret: the derivation comes after the store
     ("56" "8bf1" "894604" "8d742408" "5e" "c3", ("ok", ())),
-    # push esi; lea esi,[esp+8]; mov [esi+4],eax; pop esi; ret: the store goes through the derived pointer
-    ("56" "8d742408" "894604" "5e" "c3", STACK_STORE),
+    # push esi; lea esi,[esp+8]; mov [esi+4],eax; pop esi; ret: the derived pointer's store lands in the arguments
+    ("56" "8d742408" "894604" "5e" "c3", ("ok", ())),
     # lea eax,[esp+4]; push eax; pop ecx; mov [ecx],edx; ret: the pointer travels through a pushed slot
     ("8d442404" "50" "59" "8911" "c3", STACK_STORE),
     # lea eax,[esp+4]; mov [esp-8],eax; mov ecx,[esp-8]; mov [ecx],edx; ret: and through a frame spill
     ("8d442404" "894424f8" "8b4c24f8" "8911" "c3", STACK_STORE),
-    # lea eax,[esp+4]; add eax,8; mov [eax],edx; ret: arithmetic keeps the derivation
-    ("8d442404" "83c008" "8910" "c3", STACK_STORE),
-    # test ecx,ecx; jz L; lea esi,[esp+4]; L: mov [esi],eax; ret: a join keeps the taint of either path
-    ("85c9" "7404" "8d742404" "8906" "c3", STACK_STORE),
+    # lea eax,[esp+4]; add eax,8; mov [eax],edx; ret: arithmetic keeps the offset: the function's own arguments
+    ("8d442404" "83c008" "8910" "c3", ("ok", ())),
+    # test ecx,ecx; jz L; lea eax,[esp+4]; L: mov [eax],edx; ret: a join keeps the taint of either path
+    ("85c9" "7404" "8d442404" "8910" "c3", STACK_STORE),
+    # lea eax,[esp]; mov [eax+2],dx; ret: a store over the return address stops the walk
+    ("8d0424" "66895002" "c3", "over the return address"),
+    # mov [esp],eax; ret: also when placed directly
+    ("890424" "c3", "over the return address"),
     # push ebx; fstp qword [esp+8]; pop ebx; ret: an x87 store placed clear of the save slot
     ("53" "dd5c2408" "5b" "c3", ("ok", ())),
-    # push ebx; fstp qword [esp]; pop ebx; ret: an x87 store over the saved EBX
-    ("53" "dd1c24" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; fstp qword [esp-4]; pop ebx; ret: an x87 store over the saved EBX
+    ("53" "dd5c24fc" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; fstp qword [esp]; pop ebx; ret: eight bytes reach the return address as well
+    ("53" "dd1c24" "5b" "c3", "over the return address"),
     # push ebx; fld1; fstp dword [esp]; pop ebx; ret: was "unproven" until x87 stores were placed
     ("53" "d9e8" "d91c24" "5b" "c3", ("violation", ("ebx",))),
     # lea eax,[esp+4]; call 0x00403000 (a bare ret); mov [eax],edx; ret: a register tainted before a call stays so
@@ -649,6 +655,26 @@ STACK_STORE = "writes memory through the stack or a pointer derived from it"
     ("8d442404" "ac" "8910" "c3", STACK_STORE),
     # push ebx; fstenv [esp]; pop ebx; ret: a 28-byte environment store is not placed as a narrow one
     ("53" "9bd93424" "5b" "c3", STACK_STORE),
+    # push ebx; lea eax,[esp+0x21]; mov byte [eax-1],0xff; pop ebx; ret: a known offset places the store clear
+    ("53" "8d442421" "c640ffff" "5b" "c3", ("ok", ())),
+    # push ebx; lea eax,[esp+1]; mov byte [eax-1],0xff; pop ebx; ret: the same placement over the saved EBX
+    ("53" "8d442401" "c640ffff" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; mov eax,esp; add eax,8; inc eax; mov [eax],ecx; pop ebx; ret: arithmetic keeps the offset
+    ("53" "8bc4" "83c008" "40" "8908" "5b" "c3", ("ok", ())),
+    # push ebx; mov eax,esp; add eax,8; sub eax,9; mov [eax+1],ecx; pop ebx; ret: back onto the save slot
+    ("53" "8bc4" "83c008" "83e809" "894801" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; lea eax,[esp+8]; test ecx,ecx; jz L; lea eax,[esp+0xc]; L: mov [eax],edx; pop ebx; ret:
+    # the paths disagree on the offset, so the join leaves it derived but unplaced
+    ("53" "8d442408" "85c9" "7404" "8d44240c" "8910" "5b" "c3", STACK_STORE),
+    # push ebx; lea eax,[esp+8]; test ecx,ecx; jz L; lea eax,[esp]; L: mov [eax],edx; pop ebx; ret:
+    # one path's store lands on the saved EBX
+    ("53" "8d442408" "85c9" "7403" "8d0424" "8910" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; lea eax,[esp]; mov dword [eax],5; pop ebx; ret: was "unproven" until derived offsets were placed
+    ("53" "8d0424" "c70005000000" "5b" "c3", ("violation", ("ebx",))),
+    # push ebx; lea eax,[esp+8]; shl eax,1; mov [eax],edx; pop ebx; ret: other arithmetic drops the offset
+    ("53" "8d442408" "d1e0" "8910" "5b" "c3", STACK_STORE),
+    # push ebx; lea eax,[esp+8]; mov [eax+ecx],edx; pop ebx; ret: an index is not placed
+    ("53" "8d442408" "891408" "5b" "c3", STACK_STORE),
 ])
 def test_stack_derived_pointers_are_tracked_along_each_path(hexcode, expect):
     got = walk(bytes.fromhex(hexcode), funcs={0x00403000: bytes.fromhex("c3")})
@@ -656,6 +682,56 @@ def test_stack_derived_pointers_are_tracked_along_each_path(hexcode, expect):
         assert got[0] == "unproven" and expect in got[1], got
     else:
         assert got == expect
+
+
+@pytest.mark.parametrize("hexcode", [
+    "f3a5", "a4", "ab", "ae", "f2ae", "ac", "d7", "e200", "9f", "0fb10e", "0fc10e", "f7e1", "f7f1", "0fa2",
+    "dfe0", "0fc8", "99", "98", "93", "6bc103", "0f31", "0f44c1", "8a06", "660fb6c1",
+])
+def test_every_register_an_instruction_changes_is_in_the_written_set_the_offsets_rely_on(hexcode):
+    # The walk keeps an exact stack offset for a register until an instruction writes it; it learns the writes
+    # from capstone's regs_access. Run each encoding in Unicorn and check every changed register is listed.
+    unicorn = pytest.importorskip("unicorn")
+    import capstone
+    from unicorn import x86_const as U
+
+    code = bytes.fromhex(hexcode)
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    cs.detail = True
+    ins = next(cs.disasm(code, 0x1000))
+    written = {translit._FULL.get(n) for n in translit._written_names(ins)}
+    regs = {"eax": U.UC_X86_REG_EAX, "ebx": U.UC_X86_REG_EBX, "ecx": U.UC_X86_REG_ECX, "edx": U.UC_X86_REG_EDX,
+            "esi": U.UC_X86_REG_ESI, "edi": U.UC_X86_REG_EDI, "ebp": U.UC_X86_REG_EBP}
+    start = {"eax": 0x11223344, "ebx": 0x20010, "ecx": 3, "edx": 0, "esi": 0x20100, "edi": 0x20200, "ebp": 0x5555}
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(0x1000, 0x1000)
+    uc.mem_map(0x20000, 0x1000)
+    uc.mem_write(0x20000, bytes(range(256)) * 16)
+    uc.mem_map(0x30000, 0x1000)
+    uc.mem_write(0x1000, code)
+    for name, value in start.items():
+        uc.reg_write(regs[name], value)
+    uc.reg_write(U.UC_X86_REG_ESP, 0x30800)
+    uc.emu_start(0x1000, 0x1000 + len(code), count=64)
+    changed = {name for name, r in regs.items() if uc.reg_read(r) != start[name]}
+    assert changed <= written, (ins.mnemonic, ins.op_str, changed - written)
+
+
+def test_a_register_a_callee_clobbers_loses_its_known_offset():
+    # push ebx; lea ebx,[esp+0x20]; call 0x00403000; mov [ebx-0x1c],eax; pop ebx; ret, where the callee
+    # (mov ebx,5; ret) changes EBX: the store cannot be placed from the offset EBX held before the call
+    caller = bytes.fromhex("53" "8d5c2420" "e8f60f0000" "8943e4" "5b" "c3")
+    got = walk(caller, funcs={0x00403000: bytes.fromhex("bb05000000" "c3")})
+    assert got[0] in ("unproven", "violation") and got != ("ok", ()), got
+    assert got[0] == "violation" or STACK_STORE in got[1], got
+
+
+def test_a_callee_that_changes_ebp_ends_the_known_frame():
+    # push ebp; mov ebp,esp; call 0x00403000; mov [ebp-4],eax; pop ebp; ret, where the callee (mov ebp,5; ret)
+    # changes EBP: the store cannot be placed from the frame EBP pointed at before the call
+    caller = bytes.fromhex("55" "8bec" "e8f80f0000" "8945fc" "5d" "c3")
+    got = walk(caller, funcs={0x00403000: bytes.fromhex("bd05000000" "c3")})
+    assert got[0] == "unproven" and "without a known frame" in got[1], got
 
 
 def test_callee_that_saves_and_restores_is_accepted_and_one_that_cannot_be_shown_is_marked():
@@ -871,7 +947,6 @@ def test_acceptance_check_refuses_an_unknown_line_without_a_named_review(tmp_pat
 
 @pytest.mark.parametrize("name, body", [
     ("setcc", "53" "0f94040c" "5b" "c3"),                         # push ebx ; setz [esp+ecx] ; pop ebx
-    ("lea alias", "53" "8d0424" "c70005000000" "5b" "c3"),         # push ebx ; lea eax,[esp] ; mov [eax],5 ; pop ebx
     ("pop to memory", "53" "53" "8f442404" "5b" "c3"),             # push ebx ; push ebx ; pop [esp+4] ; pop ebx
     ("xadd", "53" "0fc10424" "5b" "c3"),                           # push ebx ; xadd [esp],eax ; pop ebx
     ("string store", "53" "8d3c24" "aa" "5b" "c3"),                # push ebx ; lea edi,[esp] ; stosb ; pop ebx
