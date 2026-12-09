@@ -420,3 +420,14 @@ def test_access_hook_records_the_same_events_as_append():
     expected.append(("r", 0x2008, 8, (1 << 64) - 1))
     assert machine.events == expected and list(machine.events) == list(expected)
     assert machine.dirty == machine.written == {0x1000}
+    machine.pristine = {0x3000: b"", 0x7000: b""}
+    machine.dirty, machine.written = set(), set()
+    machine._access(None, unicorn.UC_MEM_WRITE, 0x2FFE, 4, 5, None)
+    expected.append(("w", 0x2FFE, 4, 5))
+    assert machine.dirty == machine.written == {0x3000}
+    machine._access(None, unicorn.UC_MEM_WRITE, 0x6FF9, 8, -2, None)
+    expected.append(("w", 0x6FF9, 8, (1 << 64) - 2))
+    machine._access(None, unicorn.UC_MEM_WRITE, 0x7000, 0, 9, None)
+    expected.append(("w", 0x7000, 0, 0))
+    assert machine.dirty == machine.written == {0x3000, 0x7000}
+    assert machine.events == expected and list(machine.events) == list(expected)
