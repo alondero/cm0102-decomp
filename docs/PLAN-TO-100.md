@@ -450,7 +450,7 @@ meets; an extra check needs a named defect it prevents.
 
 **Order of work.** The acceptance route for marked transliterations, one
 refusal class at a time, largest first: preservation lines as per-callee
-obligations (234 KB refused in the 490-function pool, 224 KB through nine
+obligations (proposed in ADR 0031, not in force; 234 KB refused in the 490-function pool, 224 KB through nine
 shared callees), old audit holds screened against mechanical sources, block
 lockstep in place of the input coverage bar
 ([ADR 0029](adr/0029-block-lockstep-evidence-for-generated-c.md)), then the

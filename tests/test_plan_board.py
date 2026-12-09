@@ -11,8 +11,17 @@ def board_at(tmp_path):
     return tmp_path / "board.json"
 
 
+FIELDS = {"source_body_bytes": 3400953}
+
+
+def read_field(field):
+    if field not in FIELDS:
+        raise cmre_board.BoardError(f"cmre status has no field {field}")
+    return FIELDS[field]
+
+
 def run(tmp_path, *argv, clock=1000.0):
-    return cmre_board.main([*argv], path=board_at(tmp_path), now=lambda: clock)
+    return cmre_board.main([*argv], path=board_at(tmp_path), now=lambda: clock, read_field=read_field)
 
 
 def test_a_missing_board_reads_as_an_empty_plan(tmp_path):
@@ -121,3 +130,67 @@ def test_the_page_has_a_plan_section():
     page = (cmre_farm_dashboard.ASSETS / "index.html").read_text(encoding="utf-8")
     script = (cmre_farm_dashboard.ASSETS / "app.js").read_text(encoding="utf-8")
     assert 'id="plan"' in page and "/api/plan" in script
+
+
+def test_target_start_defaults_to_the_live_field_value(tmp_path):
+    run(tmp_path, "target", "Accept 100 KB", "--field", "source_body_bytes", "--goal", "3500953")
+    assert cmre_board.load(board_at(tmp_path))["target"]["metric"]["start"] == 3400953
+
+
+def test_a_field_cmre_status_does_not_report_is_refused_even_with_a_start(tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        run(tmp_path, "target", "Typo", "--field", "source_body_byte", "--start", "1", "--goal", "2")
+    assert "source_body_byte" in capsys.readouterr().err
+    assert not board_at(tmp_path).exists()
+
+
+@pytest.mark.parametrize("damage", [{"next": None}, {"recent": [{"what": "x"}]}, {"target": {"text": "t"}},
+                                     {"past_targets": "none"}, {"next": [1]}])
+def test_a_board_with_a_malformed_field_is_refused(tmp_path, damage):
+    board_at(tmp_path).write_text(json.dumps(cmre_board.empty() | damage), encoding="utf-8")
+    with pytest.raises(cmre_board.BoardError):
+        cmre_board.load(board_at(tmp_path))
+
+
+def test_each_write_keeps_the_previous_board_as_a_backup(tmp_path):
+    run(tmp_path, "next", "a")
+    run(tmp_path, "next", "b")
+    backup = json.loads(board_at(tmp_path).with_name("board.json.bak").read_text(encoding="utf-8"))
+    assert backup["next"] == ["a"] and cmre_board.load(board_at(tmp_path))["next"] == ["b"]
+
+
+def test_a_second_writer_waits_for_the_lock_and_then_gives_up(tmp_path, capsys):
+    lock = board_at(tmp_path).with_name("board.json.lock")
+    lock.write_text("held", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        cmre_board.main(["next", "a"], path=board_at(tmp_path), now=lambda: 1.0, read_field=read_field,
+                        lock_wait=0.2)
+    assert "another writer" in capsys.readouterr().err
+    assert not board_at(tmp_path).exists() and lock.exists()
+
+
+def test_the_lock_is_released_after_a_write_and_after_a_refusal(tmp_path):
+    lock = board_at(tmp_path).with_name("board.json.lock")
+    run(tmp_path, "next", "a")
+    assert not lock.exists()
+    with pytest.raises(SystemExit):
+        run(tmp_path, "note", "no target yet")
+    assert not lock.exists()
+
+
+def test_concurrent_writers_lose_no_update(tmp_path):
+    def add(n):
+        cmre_board.main(["done", f"step {n}", "--why", "w"], path=board_at(tmp_path), read_field=read_field)
+
+    threads = [threading.Thread(target=add, args=(n,)) for n in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(row["what"] for row in cmre_board.load(board_at(tmp_path))["recent"]) == [f"step {n}" for n in range(8)]
+
+
+def test_a_plan_that_fails_to_render_does_not_stop_the_inventory_refresh():
+    script = (cmre_farm_dashboard.ASSETS / "app.js").read_text(encoding="utf-8")
+    body = script.split("async function refreshInventory() {")[1].split("\n}\n")[0]
+    assert "try { renderPlan(); } catch {}" in body

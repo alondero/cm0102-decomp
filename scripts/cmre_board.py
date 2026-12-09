@@ -13,6 +13,7 @@ http://127.0.0.1:8042/#plan. It is the session handoff: `show` prints all of it.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import json
 import os
@@ -47,15 +48,85 @@ def load(path: Path = BOARD) -> dict:
         raise BoardError(f"{path} is unreadable: {error}") from error
     if not isinstance(board, dict) or board.get("schema") != SCHEMA:
         raise BoardError(f"{path} is not a {SCHEMA} board")
-    return empty() | board
+    board = empty() | board
+    problem = malformed(board)
+    if problem:
+        raise BoardError(f"{path}: {problem} (the previous board is kept as {path.name}.bak)")
+    return board
+
+
+def _rows(value, keys: dict) -> bool:
+    return isinstance(value, list) and all(
+        isinstance(row, dict) and all(isinstance(row.get(key), kind) for key, kind in keys.items()) for row in value)
+
+
+def malformed(board: dict) -> str | None:
+    """The first field the dashboard or `render` could not show, or None."""
+    number = (int, float)
+    if not isinstance(board["goal"], str):
+        return "goal is not text"
+    if not (isinstance(board["next"], list) and all(isinstance(step, str) for step in board["next"])):
+        return "next is not a list of text steps"
+    if not _rows(board["recent"], {"at": number, "what": str, "why": str}):
+        return "recent rows need at, what and why"
+    if not _rows(board["past_targets"], {"text": str, "set_at": number, "closed_at": number, "outcome": str}):
+        return "past_targets rows need text, set_at, closed_at and outcome"
+    target = board["target"]
+    if target is None:
+        return None
+    if not (isinstance(target, dict) and isinstance(target.get("text"), str)
+            and isinstance(target.get("set_at"), number) and _rows(target.get("progress"), {"at": number, "note": str})):
+        return "target needs text, set_at and progress rows"
+    metric = target.get("metric")
+    if metric is not None and not (isinstance(metric, dict) and isinstance(metric.get("field"), str)
+                                   and isinstance(metric.get("start"), int) and isinstance(metric.get("goal"), int)):
+        return "target metric needs field, start and goal"
+    return None
+
+
+def _replace(source: Path, target: Path) -> None:
+    # The dashboard opens the board briefly; Windows refuses a replace during that read.
+    for attempt in range(20):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(0.05)
 
 
 def save(board: dict, path: Path, at: float) -> None:
     board["updated_at"] = at
     path.parent.mkdir(parents=True, exist_ok=True)
     scratch = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    if path.exists():
+        scratch.write_bytes(path.read_bytes())
+        _replace(scratch, path.with_name(path.name + ".bak"))
     scratch.write_text(json.dumps(board, indent=1) + "\n", encoding="utf-8", newline="\n")
-    os.replace(scratch, path)
+    _replace(scratch, path)
+
+
+@contextlib.contextmanager
+def writer_lock(path: Path, wait: float):
+    """One writer at a time: read, change and replace happen under an exclusively created lock file."""
+    lock = path.with_name(path.name + ".lock")
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                raise BoardError(f"another writer holds {lock}; remove it if no board command is running")
+            time.sleep(0.05)
+    try:
+        os.write(handle, str(os.getpid()).encode())
+        os.close(handle)
+        yield
+    finally:
+        lock.unlink(missing_ok=True)
 
 
 def status_field(field: str) -> int:
@@ -81,13 +152,14 @@ def set_target(board: dict, at: float, text: str, field=None, start=None, goal=N
                                   "outcome": outcome}, *board["past_targets"]][:PAST_LIMIT]
     target = {"text": text, "set_at": at, "progress": []}
     if field:
-        target["metric"] = {"field": field, "start": read_field(field) if start is None else start, "goal": goal}
+        live = read_field(field)  # also refuses a field cmre status does not report
+        target["metric"] = {"field": field, "start": live if start is None else start, "goal": goal}
     board["target"] = target
 
 
-def apply(board: dict, args: argparse.Namespace, at: float) -> None:
+def apply(board: dict, args: argparse.Namespace, at: float, read_field=status_field) -> None:
     if args.cmd == "target":
-        set_target(board, at, args.text, args.field, args.start, args.goal, args.outcome)
+        set_target(board, at, args.text, args.field, args.start, args.goal, args.outcome, read_field)
     elif args.cmd == "note":
         if not board["target"]:
             raise BoardError("set a target before recording progress against it")
@@ -126,14 +198,14 @@ def render(board: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv=None, path: Path = BOARD, now=time.time) -> int:
+def main(argv=None, path: Path = BOARD, now=time.time, read_field=status_field, lock_wait: float = 30.0) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="cmd", required=True)
     commands.add_parser("show", help="print the board")
     target = commands.add_parser("target", help="set the session target; the previous one is archived")
     target.add_argument("text")
     target.add_argument("--field", help="cmre status field the target is judged by, such as source_body_bytes")
-    target.add_argument("--start", type=int, help="value of the field now (default: read cmre status)")
+    target.add_argument("--start", type=int, help="value to count from (default: the field's value now)")
     target.add_argument("--goal", type=int, help="value of the field that meets the target")
     target.add_argument("--outcome", help="how the previous target ended")
     note = commands.add_parser("note", help="record progress against the session target")
@@ -147,14 +219,15 @@ def main(argv=None, path: Path = BOARD, now=time.time) -> int:
     goal.add_argument("text")
     args = parser.parse_args(argv)
     try:
-        board = load(path)
         if args.cmd == "show":
-            print(render(board), end="")
+            print(render(load(path)), end="")
             return 0
-        apply(board, args, now())
+        with writer_lock(path, lock_wait):
+            board = load(path)
+            apply(board, args, now(), read_field)
+            save(board, path, now())
     except BoardError as error:
         parser.error(str(error))
-    save(board, path, now())
     return 0
 
 

@@ -429,7 +429,7 @@ async function refreshInventory() {
   }
   renderInventory();
   renderOverview();
-  renderPlan();
+  try { renderPlan(); } catch {}
   setTimeout(refreshInventory, 60000);
 }
 

@@ -197,5 +197,5 @@ the following session starts from, each naming its command or evidence path
 (receipts, live job PIDs, unresolved failures). Completion: `cmre_board.py
 show` alone starts the next session's first step. Detail that does not fit a
 board line goes under `CM0102/Analysis/` and the line links it.
-`checkpoint --write-handoff` still writes the registry-derived
-`docs/NEXT-SESSION-PROMPT.md` for a recovery batch; the board points to it.
+When a recovery batch writes a checkpoint (`checkpoint --write-handoff`), a
+`next` line carries its path.

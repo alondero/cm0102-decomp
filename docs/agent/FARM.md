@@ -1,6 +1,7 @@
 # Recovery farm
 
-The default route for decompilation sessions. `scripts/cmre_farm.py` is a
+A route the plan board can name; run it only while `cmre_farm.py lanes RUN`
+shows ready supply or a defect-fix lane. `scripts/cmre_farm.py` is a
 deterministic scheduler. It keeps many headless `opencode run` workers
 translating one function each, re-tests every candidate itself, copies passes
 into `recovery/c/`, and runs `cmre accept` serially. Accepted functions are
@@ -209,7 +210,8 @@ Coordinator procedure:
 
 1. `py -3.13 scripts/cmre_session.py start`, then `py -3.13 scripts/cmre_farm.py probe`.
    Drop an `UNAVAILABLE` model from `--ladder`; when every rung is down, tell Adam.
-2. Use the run named on the plan board: leave it alone when its
+2. Use the run directory recorded in the plan board's latest farm `note` or
+   `next` line: leave it alone when its
    `status` shows it running, otherwise start it again with the same directory
    (a first run uses `RUN` = `CM0102/Analysis/cmre/farm/<UTC yyyymmddThhmmZ>`):
    `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.
