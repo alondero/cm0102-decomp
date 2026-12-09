@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts import cmre_farm, cmre_provider_worker
+from scripts import cmre_board, cmre_farm, cmre_provider_worker
 
 ASSETS = Path(__file__).with_name('farm_dashboard')
 LOCAL = ROOT / 'CM0102/Analysis/cmre'
@@ -165,7 +165,9 @@ def run_status(directory, events, snapshot, now):
 
 
 class Dashboard:
-    def __init__(self, farm_root=LOCAL / 'farm', reports=LOCAL / 'farm-activity', extra_runs=()):
+    def __init__(self, farm_root=LOCAL / 'farm', reports=LOCAL / 'farm-activity', extra_runs=(),
+                 board=cmre_board.BOARD):
+        self.board = board
         self.farm_root = farm_root.resolve()
         self.reports = reports
         self.extra_runs = tuple(path.resolve() for path in extra_runs)
@@ -236,6 +238,13 @@ class Dashboard:
             'throughput': events.throughput(now if running else events.last_at or now),
         }
 
+    def plan(self):
+        # Read on every request: the board changes a few times a session and is small.
+        try:
+            return cmre_board.load(self.board) | {'error': None}
+        except cmre_board.BoardError:
+            return cmre_board.empty() | {'error': 'The plan board is unreadable. Run scripts/cmre_board.py show.'}
+
     def inventory(self):
         # Inventory is independent of the fast farm poll and cached across tabs.
         with self.inventory_lock:
@@ -299,6 +308,8 @@ def handler_for(dashboard):
                 data = dashboard.overview(parse_qs(url.query).get('run', [None])[0])
             elif url.path == '/api/inventory':
                 data = dashboard.inventory()
+            elif url.path == '/api/plan':
+                data = dashboard.plan()
             else:
                 self.reply(404, b'Not found', 'text/plain')
                 return

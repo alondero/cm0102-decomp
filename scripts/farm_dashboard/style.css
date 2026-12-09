@@ -155,3 +155,20 @@ footer { display: flex; justify-content: space-between; gap: 8px; color: var(--q
   td, th { padding-inline: 8px; }
   footer { flex-wrap: wrap; }
 }
+.plan { margin-bottom: 24px; }
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.plan-grid > div + div { border-left: 1px solid var(--line-soft); }
+.plan h3 { margin: 0 0 8px; font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
+.plan-target { font-size: 17px; font-weight: 640; line-height: 1.35; color: var(--mint); }
+.plan-when, .plan-measure, .plan-none, #plan-age { color: var(--quiet); font: 11px/1.5 var(--mono); }
+.plan-measure { margin: 8px 0 6px; color: var(--muted); }
+.plan-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+ul.plan-list { list-style: none; padding-left: 0; }
+.plan-list li { padding: 5px 0; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; }
+.plan-list li:last-child { border-bottom: 0; }
+.plan-list time { color: var(--quiet); font: 11px var(--mono); }
+.plan-why { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 900px) {
+  .plan-grid { grid-template-columns: 1fr; }
+  .plan-grid > div + div { border-left: 0; border-top: 1px solid var(--line-soft); }
+}

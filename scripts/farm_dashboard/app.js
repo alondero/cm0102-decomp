@@ -23,6 +23,7 @@ const age = (at, now) => {
 
 let overview = null;
 let inventory = null;
+let plan = null;
 let selected = new URLSearchParams(location.search).get("run") || "";
 let runOptions = "";
 
@@ -307,6 +308,38 @@ function renderInventory() {
     holds.length ? el("dl", { class: "family-list" }, ...holds) : el("p", {}, "No evidence or harness holds recorded."));
 }
 
+function renderPlan() {
+  if (!plan) return;
+  const none = text => el("p", { class: "plan-none" }, text);
+  byId("plan-age").textContent = plan.error || (plan.updated_at ? "Updated " + time(plan.updated_at, date) : "");
+  byId("plan-goal").textContent = plan.goal || "Session target, next steps and recent work";
+  const target = plan.target;
+  const parts = [];
+  if (target) {
+    parts.push(el("p", { class: "plan-target" }, target.text), el("p", { class: "plan-when" }, "Set " + time(target.set_at, date)));
+    const measure = target.metric;
+    const now = measure ? inventory?.coverage?.[measure.field] : null;
+    if (measure) {
+      const span = measure.goal - measure.start;
+      const moved = now == null ? null : now - measure.start;
+      parts.push(el("p", { class: "plan-measure" }, measure.field.replaceAll("_", " ") + ": " + count(measure.start) + " → " + count(measure.goal)
+        + (moved == null ? "" : " · now " + count(now) + " (" + (moved >= 0 ? "+" : "") + count(moved) + " of " + count(span) + ")")));
+      if (moved != null && span > 0) parts.push(meter(moved / span * 100, moved >= span ? "mint" : "gold"));
+    }
+    if (target.progress.length) parts.push(el("ul", { class: "plan-list" }, ...target.progress.map(row =>
+      el("li", {}, el("time", {}, time(row.at, date)), " " + row.note))));
+  }
+  byId("plan-target").replaceChildren(...(parts.length ? parts : [none("No target set. Run scripts/cmre_board.py target.")]));
+  byId("plan-next").replaceChildren(plan.next.length
+    ? el("ol", { class: "plan-list" }, ...plan.next.map(step => el("li", {}, step))) : none("No next steps listed."));
+  const recent = plan.recent.map(row => el("li", {}, el("time", {}, time(row.at, date)), " " + row.what,
+    el("span", { class: "plan-why" }, "Why: " + row.why)));
+  const past = plan.past_targets.map(row => el("li", {}, el("time", {}, time(row.closed_at, date)), " Target: " + row.text,
+    el("span", { class: "plan-why" }, "Outcome: " + row.outcome)));
+  byId("plan-recent").replaceChildren(recent.length || past.length
+    ? el("ul", { class: "plan-list" }, ...recent, ...past) : none("Nothing recorded yet."));
+}
+
 function renderThroughput(run) {
   const target = byId("throughput");
   if (!run) {
@@ -378,6 +411,16 @@ async function refresh() {
   if (request === requestNumber) refreshTimer = setTimeout(refresh, 5000);
 }
 
+async function refreshPlan() {
+  try {
+    plan = await fetchJson("/api/plan");
+    renderPlan();
+  } catch {
+    byId("plan-age").textContent = "Plan unavailable";
+  }
+  setTimeout(refreshPlan, 15000);
+}
+
 async function refreshInventory() {
   try {
     inventory = await fetchJson("/api/inventory");
@@ -386,6 +429,7 @@ async function refreshInventory() {
   }
   renderInventory();
   renderOverview();
+  renderPlan();
   setTimeout(refreshInventory, 60000);
 }
 
@@ -403,4 +447,5 @@ byId("lanes").addEventListener("click", event => {
   renderAssignments();
 });
 refresh();
+refreshPlan();
 refreshInventory();
