@@ -2473,9 +2473,16 @@ def _group_sum_problems(trace):
                 _, args, _ = call_parts(trace["stmts"][q])
                 total += sum(1 for x in args or () if _ARG_STACK.match(x))
                 calls += 1
-                # a callee whose own bytes were read for its stack use may take fewer words than the caller pushed;
-                # a bridged call passes its words through the virtual stack and measures the pop, so none show
-                slack = slack or c.source != "accepted" or _is_bridged_site(trace["stmts"][q])
+                bridged = _is_bridged_site(trace["stmts"][q])
+                if bridged:
+                    # no argument shows in a bridged call's text; the generator's own word count for the site
+                    # (the pushes the cleanup serves) stands in, and a site without one leaves the group unverified
+                    words = trace.get("cdecl_words", {}).get(q)
+                    total += words or 0
+                    slack = slack or words is None
+                # a callee whose own bytes were read for its stack use may take fewer words than the caller pushed,
+                # so a group with such a callee can only be flagged for excess words, never for a shortfall
+                slack = slack or c.source != "accepted"
             elif recs[q].kind != "plain":
                 break
             elif ins.mnemonic == "pop" or (ins.mnemonic in ("add", "sub") and ins.operands and

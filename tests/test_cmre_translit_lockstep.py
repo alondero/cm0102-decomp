@@ -1584,3 +1584,25 @@ def test_every_form_of_a_bridged_call_site_passes_the_structural_check(thunk, ta
         trace["callee_at"][first].kind = "indirect"
     trace["stmts"][first] = ["{", "struct cm_regs rg;", f"unsigned long long cr = {thunk};", "}"]
     assert [p for p in static_problems(facts, trace) if "no call expression" in p] == []
+
+
+def test_a_bridged_site_with_a_cleanup_has_its_thunk_words_counted_in_the_group_sum():
+    facts, trace, inner = _two_call_group()
+    first = next(a for a, r in trace["recs"].items() if r.kind == "call" and trace["callee_at"][a].va != inner)
+    trace["stmts"][first] = ["{", "struct cm_regs rg;", "cm_regcall((u32)cm_fn_00402000, &rg, esp);", "}"]
+    trace["cdecl_words"] = {first: 2}
+    assert [p for p in static_problems(facts, trace) if "cleanup releases" in p] == []
+    trace["cdecl_words"] = {first: 1}
+    assert any("cleanup releases 4 dword" in p for p in static_problems(facts, trace))
+
+
+def test_the_generated_trace_carries_the_words_of_a_bridged_site_that_has_a_cleanup():
+    code = bytes.fromhex("bb05000000" "6a02" "6a01" "e8") + bytes.fromhex(__import__("test_cmre_translit")._rel(BASE + 14, CALLEE)) + \
+        bytes.fromhex("83c408" "c3")
+    protos = {CALLEE: "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b)"}
+    facts = FakeFacts(code, funcs={CALLEE: bytes.fromhex("8bc3" "c3")}, protos=protos)
+    trace = {}
+    with translit.use_facts(facts):
+        text = translit.generate(BASE, trace=trace)
+    assert "cm_regcall" in text and list(trace["cdecl_words"].values()) == [2]
+    assert static_problems(facts, trace) == []

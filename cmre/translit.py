@@ -550,7 +550,7 @@ def _binary_facts(va):
             got = _Failed(e)
         _scc_solved[ident] = got
     if isinstance(got, _Failed):
-        raise got.exc
+        raise got.exc.with_traceback(None)
     return got[va]
 
 
@@ -725,7 +725,7 @@ def callee_info(va, self_va):
             got = _Failed(e)
         store[va] = got
     if isinstance(got, _Failed):
-        raise got.exc
+        raise got.exc.with_traceback(None)
     return got
 
 
@@ -2762,7 +2762,7 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
         # Read-only view for cmre.translit_lockstep: the production analysis results this emission used.
         trace.clear()
         trace.update(order=order, insns=insns, recs=recs, callee_at=callee_at, flags_in=live_in_f,
-                     flags_out=live_out_f, fpu_before=fpu_before, stmts={})
+                     flags_out=live_out_f, fpu_before=fpu_before, stmts={}, cdecl_words=dict(cdecl_words))
     return emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
                 live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged), trace)
 
@@ -3160,6 +3160,8 @@ def _reserved_pushes(order, insns, recs, callee_at):
             nxt = list(successors(order, insns, recs, b, ins))
             if any(t not in insns for t in nxt) or (rec.kind in ("tail_jmp", "tail_jcc")):
                 return False
+            if not nxt and rec.kind != "ret":
+                return False  # an indirect or import jump (or a table with no cases) leaves the body with the slot live
             work.extend(nxt)
         return True
 

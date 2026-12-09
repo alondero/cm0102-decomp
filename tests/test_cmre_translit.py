@@ -2311,3 +2311,53 @@ def test_an_accepted_regparm_prototype_with_a_register_it_does_not_pass_is_still
     proto = "u32 CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32 a, u32 b, u32 c)"
     text = _reg_case({_R_W: bytes.fromhex(_RP_BODY)}, {_R_W: proto}, "8b4c2404" "6a01" + _ocall(_R_C + 6, _R_W) + "c3")
     assert text.startswith("REFUSED") and "suspected prototype defect" in text, text[:200]
+
+
+# ---- a pushed scratch register whose path leaves the body through a jump with no successor is still an input
+_NOPS = "90" * 4
+
+
+def _reads_with(body, **kw):
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: bytes.fromhex(body)}, **kw)
+    with translit.use_facts(facts):
+        c = translit.callee_info(_R_X, 0)
+    return set(c.reads) | {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(c.conv, set())
+
+
+@pytest.mark.parametrize("name, body, kw", [
+    ("indirect jmp", _NOPS + "51" "ff20", {}),
+    ("indirect jmp, edx", _NOPS + "52" "ff20", {}),
+    ("import jmp", _NOPS + "51" "ff2500719600", {"imports": {IAT: "KERNEL32.dll!GetStdHandle"}}),
+])
+def test_a_pushed_scratch_register_that_leaves_the_body_through_a_jump_stays_an_input(name, body, kw):
+    assert {"ecx", "edx"} & _reads_with(body, **kw), name
+
+
+def test_a_pushed_scratch_register_read_by_every_case_of_a_jump_table_stays_an_input():
+    a = Asm(_R_X)
+    a.raw(_NOPS + "51" "8b442408" "83f802")
+    a.jcc(0x77, "dflt")
+    a.raw("ff2485").raw(struct.pack("<I", IAT + 0x100).hex())
+    for c in ("c0", "c1", "c2"):
+        a.label(c).raw("8b0424" "59" "c3")
+    a.label("dflt").raw("8b0424" "59" "c3")
+    targets = [a.labels["c0"], a.labels["c1"], a.labels["c2"]]
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: a.build()}, tables={IAT + 0x100: targets})
+    with translit.use_facts(facts):
+        c = translit.callee_info(_R_X, 0)
+    assert c.conv in ("thiscall", "fastcall") or set(c.reads) & {"ecx", "edx"}
+
+
+def test_a_cached_refusal_raised_again_does_not_grow_its_traceback():
+    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: bytes.fromhex(_NARROW_BODY)},
+                      protos={_R_X: "u32 CM_THISCALL cm_fn_0040a000(void)"})
+    sizes = []
+    with translit.use_facts(facts):
+        for _ in range(4):
+            with pytest.raises(translit.Refuse) as e:
+                translit.callee_info(_R_X, 0)
+            n, tb = 0, e.value.__traceback__
+            while tb:
+                n, tb = n + 1, tb.tb_next
+            sizes.append(n)
+    assert sizes[0] == sizes[-1], sizes

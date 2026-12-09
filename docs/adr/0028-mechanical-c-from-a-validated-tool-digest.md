@@ -112,6 +112,25 @@ Reporting follows ADR 0019: accepted generated sources count as mechanical C.
 - Failure classes that block hand-written C block generated C too: reads of uninitialised or stale
   stack, callees reading `EBX`/`ESI`/`EDI` as inputs, partial-register residue after a call.
 
+## Register-input typing rules
+
+The generator types a callee's register inputs from its bytes and from its accepted prototype. Rules that
+decide whether a register is an input:
+
+- An accepted prototype is authoritative for the convention. A callee whose bytes demand a register the
+  prototype does not pass is refused with "suspected prototype defect". These are fail-closed refusals, not
+  defect reports: of the 62 flagged prototypes in the 490-target pool, most are partial-register or
+  slot-reservation shapes the lane model cannot clear, and none has been shown to be a real defect.
+- A pushed ECX or EDX is a stack-slot reservation, not an input, only when on every path the slot is written
+  in full before it can be read or is discarded unread, its address does not escape, and no path leaves the
+  decoded body (including an indirect or import jump) while it is live.
+- Unwritten upper lanes of EAX that only flow to the result are not an input when the accepted return type is
+  u8, s8, char, bool or void. This rule trusts the accepted return type. The residual risk is an accepted
+  prototype narrower than what the original returns.
+- The lockstep group-sum check compares the stack words the generated calls pass with the cleanup that
+  follows them. It flags excess words only where a group contains a callee that is not accepted (its own
+  bytes may take fewer words); the generator's per-path exact sum is the guard for a shortfall.
+
 ## Alternatives considered
 
 - **Lower coverage bars for generated sources, on the strength of the oracle.** Many generated
