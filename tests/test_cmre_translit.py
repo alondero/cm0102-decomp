@@ -2288,3 +2288,26 @@ def test_a_return_type_wide_enough_to_carry_the_upper_lanes_keeps_the_input_and_
 
 def test_without_an_accepted_prototype_the_same_bytes_keep_eax_an_input():
     assert "eax" in _reads_of(_NARROW_BODY)
+
+
+# ---- accepted regparm(1) and regparm(2) definitions are called with exactly their accepted register count
+_RP_BODY = "8b01" "03442404" "c20400"          # mov eax,[ecx] ; add eax,[esp+4] ; ret 4  (reads ECX: a third register)
+_RP2_BODY = "03c2" "03442404" "c20400"          # add eax,edx ; add eax,[esp+4] ; ret 4
+
+
+@pytest.mark.parametrize("n, proto, call, extern", [
+    (2, "u32 CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32 a, u32 b, u32 c)",
+     "cm_fn_0040c000(eax, edx, M32(esp + 0u))", "CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32, u32, u32)"),
+    (1, "u32 CM_STDCALL __attribute__((regparm(1))) cm_fn_0040c000(u32 a, u32 b)",
+     "cm_fn_0040c000(eax, M32(esp + 0u))", "CM_STDCALL __attribute__((regparm(1))) cm_fn_0040c000(u32, u32)"),
+])
+def test_an_accepted_regparm_1_or_2_prototype_is_called_with_its_own_register_count(n, proto, call, extern):
+    body = _RP2_BODY if n == 2 else "03442404" "c20400"
+    text = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: proto}, "8b442404" "8b542408" "6a01" + _ocall(_R_C + 10, _R_W) + "c3")
+    assert extern in text and call in text and "suspected" not in text, text[:600]
+
+
+def test_an_accepted_regparm_prototype_with_a_register_it_does_not_pass_is_still_a_suspected_defect():
+    proto = "u32 CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32 a, u32 b, u32 c)"
+    text = _reg_case({_R_W: bytes.fromhex(_RP_BODY)}, {_R_W: proto}, "8b4c2404" "6a01" + _ocall(_R_C + 6, _R_W) + "c3")
+    assert text.startswith("REFUSED") and "suspected prototype defect" in text, text[:200]

@@ -481,6 +481,7 @@ class Callee:
     conclusive = True  # the body and everything it reaches was fully followed
     fret = False
     regparm = False
+    nreg = 3                # registers a regparm callee takes its first parameters in: EAX, EDX, ECX in that order
     reads = ()
     bridge_writes = ()      # registers a bridged callee is known to leave changed (ADR 0030)
     hard = False  # evidence missing beyond a marked indirect call or import (and no accepted prototype)
@@ -560,8 +561,10 @@ def _stub(t, est):
     if acc:
         conv, _, _, head = _parse_proto(acc)
         c.conv = conv
-        c.regparm = bool(re.search(r"regparm\s*\(\s*3\s*\)", head))
-        c.reads = ("eax", "edx", "ecx") if c.regparm else ()
+        rp = re.search(r"regparm\s*\(\s*([123])\s*\)", head)
+        c.regparm = bool(rp)
+        c.nreg = int(rp[1]) if rp else 3
+        c.reads = ("eax", "edx", "ecx")[:c.nreg] if c.regparm else ()
     else:
         c.regparm = True
         c.reads = tuple(r for r in ("eax", "edx", "ecx") if r in est)
@@ -745,12 +748,12 @@ def _callee_info(va, selfview):
     if acc:
         conv, params, variadic, head = _parse_proto(acc)
         rp = re.search(r"regparm\s*\(\s*(\d)\s*\)", head)
-        if rp and rp[1] != "3":
+        if rp and rp[1] not in "123":
             refuse(f"callee {va:#010x}: accepted regparm({rp[1]}) prototype")
         if rp and conv not in ("cdecl", "stdcall"):
             refuse(f"callee {va:#010x}: regparm with {conv}")
-        nreg = 3 if rp else {"thiscall": 1, "fastcall": 2}.get(conv, 0)
-        given = {"eax", "edx", "ecx"} if rp else {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(conv, set())
+        nreg = int(rp[1]) if rp else {"thiscall": 1, "fastcall": 2}.get(conv, 0)
+        given = set(("eax", "edx", "ecx")[:nreg]) if rp else {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(conv, set())
         extra = [r for r in reads if r not in given]
         rk = _declared_ret_kind(head) if extra and va in _scc_entry else None
         if rk:
@@ -778,6 +781,7 @@ def _callee_info(va, selfview):
         else:
             c = Callee(va, conv, slots if conv == "cdecl" else ret_imm // 4, noret, "accepted")
         c.regparm, c.reads = bool(rp), reads
+        c.nreg = nreg if rp else 3
         c.edx_unproven = edx_unproven
     elif hard and in_cycle and not selfview:
         # a call cycle with a member that cannot be lifted, an unfollowed jump out of its body or a callee that could
@@ -2154,17 +2158,17 @@ def _declared_shapes(source_text):
     definition in a generated source. stdcall pops every stack argument, thiscall all but the first, fastcall all but
     the first two, cdecl none; `__attribute__((regparm(3)))` passes the first three in registers."""
     for m in re.finditer(r"^(?:extern\s+)?[\w\s]+?" + chr(92) + r"bCM_(STDCALL|THISCALL|FASTCALL|CDECL)\s+"
-                         r"(__attribute__\(\(regparm\(3\)\)\)\s+)?cm_fn_([0-9a-f]{8})\(([^)]*)\)\s*[;{]",
+                         r"(__attribute__\(\(regparm\(([123])\)\)\)\s+)?cm_fn_([0-9a-f]{8})\(([^)]*)\)\s*[;{]",
                          source_text, re.MULTILINE):
-        params = [p.strip() for p in m[4].split(",") if p.strip() and p.strip() != "void"]
+        params = [p.strip() for p in m[5].split(",") if p.strip() and p.strip() != "void"]
         variadic = "..." in params
         params = [p for p in params if p != "..."]
         sizes = [8 if ("long long" in p or "double" in p) else 4 for p in params]
         total = sum(sizes)
-        in_regs = sum(sizes[:3]) if m[2] else 0          # regparm(3) passes the first three in EAX, EDX, ECX
+        in_regs = sum(sizes[:int(m[3])]) if m[2] else 0   # regparm(N) passes the first N in EAX, EDX, ECX
         stack = {"STDCALL": total - in_regs, "THISCALL": max(total - sizes[0], 0) if sizes else 0,
                  "FASTCALL": max(total - sum(sizes[:2]), 0), "CDECL": total}[m[1]]
-        yield int(m[3], 16), m[1], stack, (0 if m[1] == "CDECL" else stack), variadic
+        yield int(m[4], 16), m[1], stack, (0 if m[1] == "CDECL" else stack), variadic
 
 
 def declared_callee_pops(source_text):
@@ -3359,7 +3363,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 slot0 = 4 if tail else 0
                 args = []
                 if c.regparm:
-                    args += ["eax", "edx", "ecx"]
+                    args += ["eax", "edx", "ecx"][:c.nreg]
                 if c.conv in ("thiscall", "fastcall"):
                     args.append("ecx")
                 if c.conv == "fastcall":
@@ -3368,7 +3372,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 attr = {"cdecl": "CM_CDECL", "stdcall": "CM_STDCALL", "thiscall": "CM_THISCALL",
                         "fastcall": "CM_FASTCALL"}[c.conv]
                 if c.regparm:
-                    attr += " __attribute__((regparm(3)))"
+                    attr += f" __attribute__((regparm({c.nreg})))"
                 ptypes = ", ".join(["u32"] * len(args)) or "void"
                 if c.kind == "direct" and c.conv == "cdecl" and not c.regparm and                         (c.source == "accepted-variadic" or c.nstack is None):
                     ptypes = "..."
