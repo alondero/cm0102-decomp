@@ -45,7 +45,6 @@ def test_a_function_with_no_ledger_record_yet_can_be_accepted():
     ({"ledger_record": {"c": {"source_sha256": "x"}}}, "already has accepted C"),
     ({"existing": True}, "recovery/c source already exists"),
     ({"source": None}, "not generated"),
-    ({"source": GOOD.replace("return eax;", "return cm_regcall(0, 0, 0), eax;")}, "bridged call"),
     ({"source": GOOD.replace("cmre-form: mechanical", "")}, "not marked mechanical"),
     ({"regenerated": GOOD + "\n"}, "regeneration does not reproduce"),
     ({"regenerated": None}, "regeneration does not reproduce"),
@@ -53,6 +52,19 @@ def test_a_function_with_no_ledger_record_yet_can_be_accepted():
 def test_each_refusal_is_named(over, reason):
     found = refusals(**over)
     assert found and any(reason in r for r in found), found
+
+
+BRIDGED = GOOD.replace("return eax;", "return cm_regcall(0, 0, 0), eax;")
+
+
+def test_an_ordinary_bridged_source_is_admitted_like_any_generated_source():
+    assert refusals(source=BRIDGED, regenerated=BRIDGED) == []
+
+
+def test_an_ordinary_bridged_source_still_needs_byte_identical_regeneration():
+    found = refusals(source=BRIDGED, regenerated=BRIDGED + "\n")
+    assert any("regeneration does not reproduce" in r for r in found), found
+    assert not any("bridged call" in r for r in found), found
 
 
 def test_the_real_acceptance_check_refuses_an_unreviewed_unknown_line(tmp_path):

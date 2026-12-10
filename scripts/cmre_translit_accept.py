@@ -126,8 +126,6 @@ def refusals(fn, *, source, regenerated, ledger_record, existing, busy, problems
     if source is None:
         out.append('not generated')
         return out
-    if 'cm_regcall' in source or 'cmre_regcall.h' in source:
-        out.append('bridged call: ADR 0030 release route not done')
     if source_form.classify(source) != source_form.MECHANICAL:
         out.append('not marked mechanical (ADR 0019)')
     if regenerated is None or regenerated != source:
