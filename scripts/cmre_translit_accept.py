@@ -204,6 +204,22 @@ def run_accept(fn: str) -> tuple[int, str, str]:
     return done.returncode, done.stdout, done.stderr
 
 
+def run_bind(fn: str) -> tuple[int, str, str]:
+    done = subprocess.run([sys.executable, '-m', 'cmre', 'coverage-policy', 'lockstep', fn, '--write'], cwd=ROOT,
+                          capture_output=True, text=True)
+    return done.returncode, done.stdout, done.stderr
+
+
+def run_unbind(fn: str) -> None:
+    subprocess.run([sys.executable, '-m', 'cmre', 'coverage-policy', 'remove', fn, '--tier', 'c'], cwd=ROOT,
+                   capture_output=True, text=True)
+
+
+def read_policy(fn: str):
+    path = env.ROOT / 'recovery' / 'coverage-policy' / f'{fn}.json'
+    return (json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}).get('c')
+
+
 def read_ledger(fn: str):
     path = ledger.record_path(int(fn[3:], 16))
     return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None
@@ -222,8 +238,12 @@ def _remove_own(c_path: Path, source: str) -> None:
 
 
 def accept_one(fn, source, *, c_path: Path, accept, read_ledger, evidence_dir: Path, meta: dict,
-               still_free=lambda: [], sleep=time.sleep) -> dict:
-    """Write `source` to `c_path` (never over an existing file), run accept, keep evidence."""
+               still_free=lambda: [], sleep=time.sleep, bind=None, unbind=None, read_policy=None) -> dict:
+    """Write `source` to `c_path` (never over an existing file), run accept, keep evidence.
+
+    With `bind` (ADR 0029 lockstep mode) the block-lockstep policy is derived and written after the source is
+    in place and before accept; a policy that cannot be written ends the function with the source removed, and a
+    refused accept takes the policy back out with `unbind`. `read_policy` supplies the receipt digest for the row."""
     with open(c_path, 'x', encoding='utf-8', newline='\n') as out:
         out.write(source)
     row = dict(meta, fn=fn, source_sha256=_sha(source), at=time.strftime('%Y-%m-%dT%H:%M:%S%z'))
@@ -232,6 +252,18 @@ def accept_one(fn, source, *, c_path: Path, accept, read_ledger, evidence_dir: P
         _remove_own(c_path, source)
         row.update(outcome='skipped', reasons=late)
         return row
+    bound = False
+    if bind is not None:
+        code, stdout, stderr = bind(fn)
+        if code != 0:
+            _remove_own(c_path, source)
+            row.update(outcome='refused', detail=(stderr or stdout).strip()[-600:])
+            _write_evidence(evidence_dir, fn, row)
+            return row
+        policy = (read_policy(fn) if read_policy else None) or {}
+        bound = bool(policy)
+        row['lockstep_receipt_sha256'] = policy.get('receipt_sha256')
+        row['lockstep_tool_digest'] = policy.get('tool_digest')
     _write_evidence(evidence_dir, fn, dict(row, outcome='pending'))
     code, stdout, stderr = 1, '', ''
     for attempt in range(WRITER_RETRIES):
@@ -256,6 +288,8 @@ def accept_one(fn, source, *, c_path: Path, accept, read_ledger, evidence_dir: P
     else:
         row['outcome'] = 'refused'
         _remove_own(c_path, source)
+        if bound and unbind is not None:
+            unbind(fn)
     _write_evidence(evidence_dir, fn, row)
     return row
 
@@ -279,6 +313,9 @@ def main(argv=None) -> int:
     ap.add_argument('--run', type=Path, default=RUN)
     ap.add_argument('--out', type=Path, help='JSONL result rows (appended)')
     ap.add_argument('--jobs', type=int, default=1, help='parallel dry-run functions (accepts are always serial)')
+    ap.add_argument('--lockstep', action='store_true',
+                    help='ADR 0029: derive the block-lockstep policy for each function before accept, so a gate pass '
+                         'below the 0.6 bar is admitted by a regenerated complete receipt instead')
     ap.add_argument('--check-files', nargs=2, metavar=('SOURCE', 'REGENERATED'), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.check_files:
@@ -322,7 +359,9 @@ def main(argv=None) -> int:
             try:
                 row = accept_one(fn, source, c_path=c_path, accept=run_accept, read_ledger=read_ledger,
                                  evidence_dir=EVIDENCE_ROOT / check['tool_digest'], meta=meta,
-                                 still_free=lambda: busy_reasons(fn, a.run))
+                                 still_free=lambda: busy_reasons(fn, a.run),
+                                 **(dict(bind=run_bind, unbind=run_unbind, read_policy=read_policy)
+                                    if a.lockstep else {}))
             except FileExistsError:
                 row = {'fn': fn, 'outcome': 'skipped', 'reasons': ['recovery/c source appeared before the write']}
             if row['outcome'] == 'accepted':

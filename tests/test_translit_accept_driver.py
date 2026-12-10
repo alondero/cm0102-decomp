@@ -287,3 +287,65 @@ def test_reasons_that_mean_the_walk_lost_the_flow_stay_outside_every_class(reaso
 def test_obligations_lists_each_callee_site_once():
     lines = [STORE, STORE.replace("cm_fn_0066f4e0", "cm_fn_005e8290"), STRING_STORE, PRES]
     assert drv.obligations(lines) == ["0x0066fc0a", "0x00670213"]
+
+
+class Policy:
+    """Stand-in for the lockstep policy commands: bind writes, unbind removes."""
+
+    def __init__(self, bind_code=0, digest="r" * 64):
+        self.bind_code, self.digest, self.events = bind_code, digest, []
+
+    def bind(self, fn):
+        self.events.append(("bind", fn))
+        return self.bind_code, "", "receipt not complete" if self.bind_code else ""
+
+    def unbind(self, fn):
+        self.events.append(("unbind", fn))
+
+    def read(self, fn):
+        return {"receipt_sha256": self.digest, "tool_digest": translit.TOOL_DIGEST}
+
+
+def lockstep_accept(tmp_path, policy, accept):
+    ledger = Ledger()
+
+    def run(fn):
+        ledger.records[fn] = {"c": {"source_sha256": sha(GOOD)}} if accept(fn) == 0 else None
+        return accept(fn), "", "coverage below bar" if accept(fn) else ""
+
+    row = drv.accept_one("fn_00401000", GOOD, c_path=tmp_path / "fn_00401000.c", accept=run, read_ledger=ledger.read,
+                         evidence_dir=tmp_path / "ev", meta={}, sleep=lambda s: None, bind=policy.bind,
+                         unbind=policy.unbind, read_policy=policy.read)
+    return row
+
+
+def test_lockstep_binds_before_accept_and_records_the_receipt_digest(tmp_path):
+    policy = Policy()
+    row = lockstep_accept(tmp_path, policy, lambda fn: 0)
+    assert row["outcome"] == "accepted" and policy.events == [("bind", "fn_00401000")]
+    assert row["lockstep_receipt_sha256"] == "r" * 64
+    ev = json.loads((tmp_path / "ev" / "fn_00401000.json").read_text(encoding="utf-8"))
+    assert ev["lockstep_receipt_sha256"] == "r" * 64
+
+
+def test_a_policy_that_cannot_be_bound_removes_the_source_and_never_accepts(tmp_path):
+    policy = Policy(bind_code=1)
+    called = []
+    row = lockstep_accept(tmp_path, policy, lambda fn: called.append(fn) or 0)
+    assert row["outcome"] == "refused" and "receipt not complete" in row["detail"]
+    assert not called and not (tmp_path / "fn_00401000.c").exists()
+
+
+def test_a_refused_accept_removes_the_policy_the_driver_wrote(tmp_path):
+    policy = Policy()
+    row = lockstep_accept(tmp_path, policy, lambda fn: 1)
+    assert row["outcome"] == "refused"
+    assert policy.events == [("bind", "fn_00401000"), ("unbind", "fn_00401000")]
+    assert not (tmp_path / "fn_00401000.c").exists()
+
+
+def test_a_function_that_needed_no_policy_is_not_unbound_after_a_refusal(tmp_path):
+    policy = Policy()
+    policy.read = lambda fn: None
+    row = lockstep_accept(tmp_path, policy, lambda fn: 1)
+    assert row["outcome"] == "refused" and policy.events == [("bind", "fn_00401000")]
