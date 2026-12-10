@@ -6,6 +6,7 @@ Harness module: `recover.test_c` fails a build whose bridged function violates t
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import capstone
 from capstone import x86 as X
@@ -362,3 +363,45 @@ def source_problems(source_text, built):
         return built_layout_problems(built, require_call=False, source_text=source_text)
     except Exception as exc:  # the check could not be made: never a pass
         return [f"bridge layout check failed: {exc!r}"]
+
+
+_MARKER = re.compile(r'^#\s+\d+\s+"(.*)"')
+_STATE_NAMES = re.compile(r"cm_regcall_cur|cm_regcall_state")
+_ASM = re.compile(r"\b(?:asm|__asm|__asm__)\b")
+
+
+def forgery_problems(source) -> list[str]:
+    """Reasons the preprocessed translation unit of `source` could fake the thunk's state object (empty: none).
+
+    The gate leaves the thunk's 12-byte state object out of the memory comparison (emu.AddressMap.scratch). That is
+    sound only if nothing but cmre_regcall.h can define it, so the preprocessed text (macros and token pasting
+    resolved) outside that header must not name the object or its section, and text outside recovery/include must
+    contain no assembly (the reviewed headers carry the only assembly). Fails closed when it cannot preprocess."""
+    from . import env
+    source = Path(source)
+    include = (env.ROOT / "recovery/include").resolve()
+    header = include / "cmre_regcall.h"
+    try:
+        run = env.run_tool([env.tool("gcc"), "-m32", "-E", "-ffreestanding", f"-I{include}", str(source)])
+    except OSError as exc:
+        return [f"cannot preprocess {source.name} to check for a forged thunk state: {exc}"]
+    if run.returncode:
+        return [f"cannot preprocess {source.name} to check for a forged thunk state: {run.stderr.strip()[:200]}"]
+    problems, current = [], None
+    for line in run.stdout.splitlines():
+        marker = _MARKER.match(line)
+        if marker:
+            current = Path(marker.group(1).replace("\\\\", "/").replace("\\", "/"))
+            try:
+                current = current.resolve()
+            except OSError:
+                pass
+            continue
+        if current is None or current == header:
+            continue
+        in_include = current == include or include in current.parents
+        if _STATE_NAMES.search(line):
+            problems.append(f"forged thunk state: {current.name} names the bridge's state object or section")
+        if not in_include and _ASM.search(line):
+            problems.append(f"forged thunk state: assembly outside the reviewed headers in {current.name}")
+    return sorted(set(problems))

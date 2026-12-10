@@ -110,17 +110,14 @@ def test_a_source_defining_its_own_symbol_of_that_name_in_data_gets_no_exclusion
     assert emu.AddressMap(built.symbols, {}, built.image.text.va, built.image.text.end).scratch == ()
 
 
-def test_the_real_header_build_gets_exactly_the_twelve_byte_object(tmp_path):
-    built = _link(tmp_path, """#include "cmre.h"
-#include "cmre_regcall.h"
-u32 cm_fn_00401000(u32 a) {
-    struct cm_regs rg;
-    volatile u32 size = 16;
-    volatile u8 *frame = (volatile u8 *)(((u32)__builtin_alloca(size + 15) + 15) & ~15u);
-    rg.eax = a; rg.ecx = 0; rg.edx = 0; rg.ebx = 0; rg.esi = 0; rg.edi = 0; rg.ebp = 0;
-    cm_regcall(0x00402000, &rg, (u32)frame);
-    return rg.eax;
-}
-""")
-    state = built.symbols["_cm_regcall_cur"]
-    assert emu.AddressMap(built.symbols, {}, built.image.text.va, built.image.text.end).scratch == ((state, state + 12),)
+def test_the_headers_state_object_is_twelve_bytes_by_the_toolchain_not_by_the_harness_constant(tmp_path):
+    """The object file's own section table (objdump) gives the size: independent of emu.REGCALL_STATE_SIZE."""
+    from cmre import env
+    src = tmp_path / "t.c"
+    src.write_text('#include "cmre.h"\n#include "cmre_regcall.h"\nu32 f(u32 a) { return a; }\n', encoding="utf-8")
+    obj = tmp_path / "t.o"
+    r = env.run_tool([env.tool("gcc"), "-m32", "-c", f"-I{env.ROOT / 'recovery/include'}", str(src), "-o", str(obj)])
+    assert r.returncode == 0, r.stderr
+    rows = env.run_tool([env.tool("objdump"), "-h", str(obj)]).stdout.splitlines()
+    sizes = [int(row.split()[2], 16) for row in rows if row.split()[1:2] == [".data$cm_regcall_state"]]
+    assert sizes == [12] and emu.REGCALL_STATE_SIZE == sizes[0]

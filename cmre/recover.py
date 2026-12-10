@@ -409,10 +409,13 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
     status = "pass"
     with tempfile.TemporaryDirectory(prefix="cmre-") as tmp:
         built_by_opt = {}
+        forged = bridge_layout.forgery_problems(source)
         for opt in C_OPT_LEVELS:
             work = Path(tmp) / opt.strip("-")
             work.mkdir()
             try:
+                if forged:
+                    raise build.BuildError("; ".join(forged))
                 built = build.build(source, lift.symbol(va), work, opt)
                 layout = bridge_layout.source_problems(text, built)
                 if layout:
@@ -424,8 +427,8 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
                         x87_transport.require_complete(built.image.x87_bindings, {va: lifted})
                     except ValueError as exc:
                         raise build.BuildError(str(exc)) from exc
-            except build.BuildError as exc:
-                builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": exc.stderr[-2000:]}
+            except (build.BuildError, OSError) as exc:  # a missing toolchain is a failed build, never an exception
+                builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": getattr(exc, "stderr", "")[-2000:]}
                 status = "fail"
                 continue
             built_by_opt[opt] = built

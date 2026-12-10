@@ -144,3 +144,60 @@ def test_the_gate_reports_a_layout_violation_at_every_built_level_as_build_faile
 
 def test_the_layout_check_is_a_harness_module():
     assert "bridge_layout.py" in recover.HARNESS_MODULES
+
+
+# the thunk's state object cannot be forged: the harness refuses a source that names it or contains assembly ------
+
+FORGERS = {
+    "own section variable": '#include "cmre.h"\nu32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+                            'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return a; }\n',
+    "token pasted name": '#include "cmre.h"\n#define CAT2(a, b) a##b\n#define CAT(a, b) CAT2(a, b)\n'
+                         'u32 CAT(cm_regcall_, cur);\nu32 cm_fn_00401000(u32 a) { CAT(cm_regcall_, cur) = a; return a; }\n',
+    "asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_regcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
+    "pasted asm keyword": '#include "cmre.h"\n#define K2(a, b) a##b\n#define K(a, b) K2(a, b)\n'
+                          'u32 hidden K(__as, m__)("_cm_regcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
+    "inline asm statement": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("nop"); return a; }\n',
+}
+
+
+@pytest.mark.parametrize("name", sorted(FORGERS))
+def test_a_forging_source_is_refused(tmp_path, name):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(FORGERS[name], encoding="utf-8")
+    problems = bridge_layout.forgery_problems(src)
+    assert problems, name
+
+
+@pytest.mark.parametrize("text", [PLAIN, BRIDGED, ALIASED])
+def test_an_honest_source_is_not_refused_as_a_forgery(tmp_path, text):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    assert bridge_layout.forgery_problems(src) == []
+
+
+def test_the_reviewed_x87_header_with_its_own_assembly_is_not_a_forgery(tmp_path):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text('#include "cmre.h"\n#include "cmre_x87.h"\nu32 cm_fn_00401000(u32 a) { return a; }\n', encoding="utf-8")
+    assert bridge_layout.forgery_problems(src) == []
+
+
+@pytest.mark.parametrize("name", ["own section variable", "pasted asm keyword"])
+def test_the_gate_reports_a_forging_source_as_build_failed_at_every_level(tmp_path, gate, name):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(FORGERS[name], encoding="utf-8")
+    report = recover.test_c(0x401000, fresh=True, source=src)
+    assert report["status"] == "fail"
+    for opt in ("-O0", "-O2"):
+        assert report["builds"][opt]["status"] == "build-failed" and "forg" in report["builds"][opt]["detail"], opt
+    assert gate == []
+
+
+def test_a_missing_toolchain_is_a_build_failure_at_every_level(tmp_path, gate, monkeypatch):
+    def missing(*a, **k):
+        raise FileNotFoundError("gcc.exe")
+    monkeypatch.setattr(recover.build, "build", missing)
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(PLAIN, encoding="utf-8")
+    report = recover.test_c(0x401000, fresh=True, source=src)
+    assert report["status"] == "fail"
+    assert {report["builds"][o]["status"] for o in ("-O0", "-O2")} == {"build-failed"}
