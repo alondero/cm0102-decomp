@@ -125,6 +125,8 @@ class FakeFacts:
         if va != self.base:
             body = self.funcs.get(va)
             if not isinstance(body, bytes):
+                if self.exits_plain:  # Facts._light_discover decodes nothing where the image has no code
+                    return lift.Lifted(va, "fake", va, {}, {}, [], [], [], [], 0)
                 raise AssertionError(f"callee {va:#x} has no body")
             return FakeFacts(body, va, self.funcs, self.table_slots, self.imports, self.protos,
                              self.noreturn_set, self.edx, self.dwords, self.exits_plain, self.outside).discover(va)
@@ -147,7 +149,7 @@ class FakeFacts:
                     if call:
                         rec.kind = "call"
                         callees.add(t)
-                    elif t in self.funcs and t != self.base:
+                    elif t in self.funcs and t != self.base and not (self.exits_plain and t in self.outside):
                         rec.kind = "tail_jmp" if m == "jmp" else "tail_jcc"
                         callees.add(t)
                     elif self.exits_plain and not self.base <= t < end:
@@ -596,17 +598,80 @@ def test_a_violation_found_on_one_path_is_not_masked_by_an_unprovable_later_path
 
 
 def test_every_reason_the_walk_stops_for_is_reported_not_only_the_first():
-    # test eax,eax; jz L; call [eax]; ret; L: mov edi,esp; stosd; ret. The fall-through path stops at the indirect
-    # call; the other at a string store through a stack-derived EDI. Both reasons must reach the marked line.
-    callee = bytes.fromhex("85c0" "7403" "ff10" "c3" "8bfc" "ab" "c3")
+    # test eax,eax; jz L; call [eax]; ret; L: push edi; mov edi,esp; stosd; pop edi; ret. The fall-through path
+    # stops at the indirect call; the other names a string store through a stack-derived EDI. Both reasons must
+    # reach the marked line. (Without the push and pop the second path is a violation: R-PRES-2 walks on past
+    # the store and finds EDI changed at the return.)
+    callee = bytes.fromhex("85c0" "7403" "ff10" "c3" "57" "8bfc" "ab" "5f" "c3")
     facts = FakeFacts(callee_call_site(), funcs={CALLEE: callee})
     with translit.use_facts(facts):
         translit._saved_cache.clear()
         status, why = translit.saved_registers(CALLEE)
     assert status == "unproven"
-    assert "indirect call at 0x00402004" in why and "string store through a stack-derived EDI at 0x00402009" in why
+    assert "indirect call at 0x00402004" in why and "string store through a stack-derived EDI at 0x0040200a" in why
     text = gen(callee_call_site(), funcs={CALLEE: callee})
     assert "string store through a stack-derived EDI" in "".join(translit.unknown_lines(text))
+
+
+FRAGMENT = CALLEE + 0x1000  # code the pinned inventory lists under no function start
+
+
+def exit_walk(callee, fragment):
+    """The walk of a callee whose direct jump leaves its lifted body, as Facts._light_discover records it."""
+    facts = FakeFacts(callee_call_site(), funcs={CALLEE: callee, FRAGMENT: fragment}, exits_plain=True,
+                      outside=(FRAGMENT,))
+    with translit.use_facts(facts):
+        translit._saved_cache.clear()
+        return translit.saved_registers(CALLEE)
+
+
+def far(opcode_hex, at):
+    """A rel32 jump placed `at` bytes into the callee, to FRAGMENT."""
+    opcode = bytes.fromhex(opcode_hex)
+    return opcode + ((FRAGMENT - (CALLEE + at + len(opcode) + 4)) & 0xFFFFFFFF).to_bytes(4, "little")
+
+
+def test_a_conditional_jump_out_of_the_body_is_followed_not_ignored():
+    # test eax,eax; jz FRAGMENT; ret.  FRAGMENT: mov ebx,1; ret. The taken path leaves EBX changed.
+    callee = bytes.fromhex("85c0") + far("0f84", 2) + bytes.fromhex("c3")
+    assert exit_walk(callee, bytes.fromhex("bb01000000" "c3")) == ("violation", ("ebx",))
+
+
+def test_a_jump_out_of_the_body_does_not_fall_through_to_the_next_instruction():
+    # The CRT strstr shape (0x00945a60 jumps into strchr at 0x00946546):
+    # push ebx; test eax,eax; jz L; pop ebx; jmp FRAGMENT; L: pop ebx; ret.  FRAGMENT: xor eax,eax; ret.
+    callee = bytes.fromhex("53" "85c0" "7406" "5b") + far("e9", 6) + bytes.fromhex("5b" "c3")
+    assert exit_walk(callee, bytes.fromhex("33c0" "c3")) == ("ok", ())
+
+
+def test_the_state_at_a_jump_out_of_the_body_carries_into_its_target():
+    # push ebx; mov ebx,1; jmp FRAGMENT.  FRAGMENT: pop ebx; ret (the CRT strchr "found" tail before its entry).
+    callee = bytes.fromhex("53" "bb01000000") + far("e9", 6)
+    assert exit_walk(callee, bytes.fromhex("5b" "c3")) == ("ok", ())
+    assert exit_walk(callee, bytes.fromhex("c3"))[0] != "ok"  # returning with EBX pushed is not a restore
+
+
+def test_a_violation_after_a_store_through_a_stack_derived_pointer_is_still_found():
+    # lea eax,[esp+ecx*4]; mov [eax],edx; mov ebx,1; ret. The store's place is unknown (ADR 0028 R-PRES-2 records
+    # it as a callee obligation); the path goes on, and it provably returns with EBX changed.
+    assert walk(bytes.fromhex("8d048c" "8910" "bb01000000" "c3")) == ("violation", ("ebx",))
+
+
+def test_a_violation_after_a_string_store_through_a_stack_derived_edi_is_still_found():
+    # push edi; mov edi,esp; stosd; mov ebx,1; pop edi; ret
+    assert walk(bytes.fromhex("57" "8bfc" "ab" "bb01000000" "5f" "c3")) == ("violation", ("ebx",))
+
+
+def test_a_store_through_a_stack_derived_pointer_alone_stays_unproven_and_named():
+    # lea eax,[esp+ecx*4]; mov [eax],edx; ret
+    status, why = walk(bytes.fromhex("8d048c" "8910" "c3"))
+    assert status == "unproven" and "writes memory through the stack or a pointer derived from it at 0x00402003" in why
+
+
+def test_every_obligation_store_on_a_path_is_named():
+    # lea eax,[esp+ecx*4]; mov [eax],edx; mov [eax+4],edx; ret
+    status, why = walk(bytes.fromhex("8d048c" "8910" "895004" "c3"))
+    assert status == "unproven" and "at 0x00402003" in why and "at 0x00402005" in why
 
 
 def walk(callee, funcs=None):
@@ -651,8 +716,9 @@ STACK_STORE = "writes memory through the stack or a pointer derived from it"
     # lea eax,[esp+4]; push eax; mov ecx,esp; mov edx,[ecx]; mov [edx],ebx; pop eax; ret: a load through a
     # stack-derived pointer may return a stack address
     ("8d442404" "50" "8bcc" "8b11" "891a" "58" "c3", STACK_STORE),
-    # lea eax,[esp+4]; lodsb; mov [eax],edx; ret: an implicit write of AL leaves EAX's upper bytes derived
-    ("8d442404" "ac" "8910" "c3", STACK_STORE),
+    # push esi; lea eax,[esp+8]; lodsb; mov [eax],edx; pop esi; ret: an implicit write of AL leaves EAX's upper
+    # bytes derived (ESI is saved because lodsb moves it, and the walk now goes on to the return)
+    ("56" "8d442408" "ac" "8910" "5e" "c3", STACK_STORE),
     # push ebx; fstenv [esp]; pop ebx; ret: a 28-byte environment store is not placed as a narrow one
     ("53" "9bd93424" "5b" "c3", STACK_STORE),
     # push ebx; lea eax,[esp+0x21]; mov byte [eax-1],0xff; pop ebx; ret: a known offset places the store clear
@@ -949,7 +1015,7 @@ def test_acceptance_check_refuses_an_unknown_line_without_a_named_review(tmp_pat
     ("setcc", "53" "0f94040c" "5b" "c3"),                         # push ebx ; setz [esp+ecx] ; pop ebx
     ("pop to memory", "53" "53" "8f442404" "5b" "c3"),             # push ebx ; push ebx ; pop [esp+4] ; pop ebx
     ("xadd", "53" "0fc10424" "5b" "c3"),                           # push ebx ; xadd [esp],eax ; pop ebx
-    ("string store", "53" "8d3c24" "aa" "5b" "c3"),                # push ebx ; lea edi,[esp] ; stosb ; pop ebx
+    ("string store", "57" "8d7c2408" "aa" "5f" "c3"),              # push edi ; lea edi,[esp+8] ; stosb ; pop edi
 ])
 def test_stores_through_the_stack_that_the_proof_cannot_follow_leave_it_unproven(name, body):
     site = bytes.fromhex("6a00" "e8") + struct.pack("<i", CALLEE - (BASE + 7)) + bytes.fromhex("83c404" "c3")

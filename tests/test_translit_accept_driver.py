@@ -241,8 +241,7 @@ def test_through_the_fresh_check_a_preservation_line_passes_and_an_ecx_line_refu
         assert got["class_reviewed_lines"] == ([] if refused else [PRES])
 
 @pytest.mark.parametrize("why", ["stack depth differs at 0x00401250", "flow reaches undecoded 0x00401250",
-                                 "callee 0x00401234: mov writes memory through the stack or a pointer derived from it at 0x00401250",
-                                 "string store through a stack-derived EDI at 0x00401250"])
+                                 "callee 0x00401234: stack depth differs at 0x00401250"])
 def test_reasons_that_may_be_a_real_violation_stay_outside_the_class(why):
     line = f"/* cmre-unknown: EBX/ESI/EDI/EBP preservation of cm_fn_0066f4e0 not shown by its lift ({why}) */"
     assert drv.class_reviews([line]) == {}
@@ -262,3 +261,29 @@ def test_the_result_file_may_name_a_folder_that_does_not_exist_yet(tmp_path):
     out = tmp_path / "not-yet" / "rows.jsonl"
     drv.main(["--out", str(out)])
     assert out.exists()
+
+
+STORE = ("/* cmre-unknown: EBX/ESI/EDI/EBP preservation of cm_fn_0066f4e0 not shown by its lift "
+         "(callee 0x0066fbb0: mov writes memory through the stack or a pointer derived from it at 0x0066fc0a) */")
+STRING_STORE = STORE.replace("mov writes memory through the stack or a pointer derived from it at 0x0066fc0a",
+                             "string store through a stack-derived EDI at 0x00670213")
+
+
+def test_stack_store_reasons_are_reviewed_as_callee_obligations():
+    assert drv.class_reviews([STORE, STRING_STORE]) == {STORE: drv.OBLIGATION_REVIEW,
+                                                        STRING_STORE: drv.OBLIGATION_REVIEW}
+    assert drv.OBLIGATION_REVIEW != drv.CLASS_REVIEW
+
+
+@pytest.mark.parametrize("reason", ["stack depth differs at 0x00945ad3", "flow reaches undecoded 0x0094655f",
+                                    "jump out of the body at 0x00945ace: more than 8 fragments"])
+def test_reasons_that_mean_the_walk_lost_the_flow_stay_outside_every_class(reason):
+    line = STORE.replace("mov writes memory through the stack or a pointer derived from it at 0x0066fc0a", reason)
+    assert drv.class_reviews([line]) == {}
+    both = STORE.replace(")", "; " + reason + ")", 1)
+    assert drv.PRESERVATION.fullmatch(both) and drv.class_reviews([both]) == {}
+
+
+def test_obligations_lists_each_callee_site_once():
+    lines = [STORE, STORE.replace("cm_fn_0066f4e0", "cm_fn_005e8290"), STRING_STORE, PRES]
+    assert drv.obligations(lines) == ["0x0066fc0a", "0x00670213"]

@@ -50,17 +50,28 @@ PRESERVATION = re.compile(r'/\* cmre-unknown: EBX/ESI/EDI/EBP preservation of cm
                           r'\((?:(?!\*/).)*\) \*/')
 
 
-# Walk reasons that may be a real violation rather than an analysis limit: an unbalanced path, an undecoded
-# (cut-short) body, a store through a stack-derived pointer that could reach the save area. Lines naming one,
-# at any nesting depth, stay outside the class and need a per-line review.
-EXCLUDED_REASONS = ('stack depth differs', 'flow reaches undecoded', 'writes memory through the stack',
-                    'string store through')
+# Walk reasons that mean the walk lost the callee's flow (an unbalanced path, an undecoded body, a jump out of
+# the body it could not follow). Lines naming one, at any nesting depth, stay outside every class and need a
+# per-line review.
+EXCLUDED_REASONS = ('stack depth differs', 'flow reaches undecoded', 'jump out of the body')
+# ADR 0028 amendment 2026-12-10 (R-PRES-2): a store whose place in the callee's frame the walk cannot fix. The
+# walk goes on past it, so the line stands for one assumption per site: the store leaves the callee's saved
+# registers and return address alone. That is the callee's obligation, listed by `obligations`.
+OBLIGATION_REVIEW = 'ADR 0028 R-PRES-2 (callee obligation, class review 2026-12-10)'
+OBLIGATION_SITE = re.compile(r'(?:writes memory through the stack or a pointer derived from it|'
+                             r'string store through a stack-derived EDI) at (0x[0-9a-f]{8})')
 
 
 def class_reviews(lines) -> dict:
-    """The class review for each line of the R-PRES form whose reason is an analysis limit; others get none."""
-    return {line: CLASS_REVIEW for line in lines
+    """The class review for each line of the R-PRES form: R-PRES-2 when it names an obligation store, R-PRES
+    when every reason is an analysis limit, none when a reason says the walk lost the callee's flow."""
+    return {line: OBLIGATION_REVIEW if OBLIGATION_SITE.search(line) else CLASS_REVIEW for line in lines
             if PRESERVATION.fullmatch(line) and not any(r in line for r in EXCLUDED_REASONS)}
+
+
+def obligations(lines) -> list[str]:
+    """The distinct callee store sites the R-PRES-2 lines rest on, in address order."""
+    return sorted({site for line in lines if PRESERVATION.fullmatch(line) for site in OBLIGATION_SITE.findall(line)})
 
 
 def _sha(text: str) -> str:

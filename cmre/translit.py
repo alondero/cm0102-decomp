@@ -1440,15 +1440,43 @@ class _PathUnproven(Exception):
     """One path of the saved-register walk cannot be followed."""
 
 
+_FRAGMENT_LIMIT = 8  # code fragments outside a callee's lifted body that one walk follows
+
+
 def _saved_registers(va, depth):
     try:
         l = callee_lift(va)
         insns = decode(l)
     except Refuse as e:
         return ("unproven", str(e))
+    insns, recs = dict(insns), dict(l.insns)  # the callee's own, plus fragments its direct jumps leave it for
     order = sorted(insns)
     attach_tables(l, insns)
     stackish = _STACKISH
+    fragments = []
+
+    def reach(t, a):
+        """Decode the code a direct jump at `a` leaves the lifted body for, so the walk follows it with the state
+        it has at the jump. Facts._light_discover records such a jump as kind "plain" and stops decoding there;
+        the hand-written CRT does this (strstr at 0x00945a60 jumps into strchr at 0x00946546, and strchr's own
+        exits lie before its entry)."""
+        nonlocal order
+        if t in insns:
+            return
+        if len(fragments) >= _FRAGMENT_LIMIT:
+            raise _PathUnproven(f"jump out of the body at {a:#010x}: more than {_FRAGMENT_LIMIT} fragments")
+        fragments.append(t)
+        try:
+            fl = callee_lift(t)
+            fi = decode(fl)
+        except Refuse as e:
+            raise _PathUnproven(f"jump out of the body at {a:#010x} to {t:#010x}: {e}")
+        if t not in fi:
+            raise _PathUnproven(f"jump out of the body at {a:#010x} to undecoded {t:#010x}")
+        for x in fi:
+            if x not in insns:
+                insns[x], recs[x] = fi[x], fl.insns[x]
+        order = sorted(insns)
     # State per instruction: depth, intact saved registers, save slots, EBP frame depth, the registers that may
     # hold a stack address (`taint`) and the entry-relative frame dwords that may (`tslots`, see _taint_step).
     start = (0, frozenset(_SAVED), frozenset(), None, frozenset(), frozenset(), frozenset())
@@ -1476,7 +1504,7 @@ def _saved_registers(va, depth):
                         break
                     s = m
                 state[a] = s
-                ins, rec = insns[a], l.insns[a]
+                ins, rec = insns[a], recs[a]
                 d, intact, slots, ebpd, taint, tslots, offs = s
                 at_off = dict(offs)
                 d0, ebpd0 = d, ebpd
@@ -1488,7 +1516,9 @@ def _saved_registers(va, depth):
                 if _writes_memory(ins):
                     short = mn.split()[-1]
                     if short in _STRING_STORES and ("edi" in stackish or "edi" in tainted):
-                        raise _PathUnproven(f"string store through a stack-derived EDI at {a:#010x}")
+                        # ADR 0028 R-PRES-2: named, and the path goes on as if no save slot were hit, so a
+                        # violation later on this path is still found
+                        reasons.append(f"string store through a stack-derived EDI at {a:#010x}")
                     for o in ops:
                         if o.type != X.X86_OP_MEM:
                             continue
@@ -1499,8 +1529,8 @@ def _saved_registers(va, depth):
                                  (ins.reg_name(o.mem.base) in ("esp", "ebp") or ins.reg_name(o.mem.base) in at_off)
                                  if o.mem.base else False)
                         if not exact:
-                            raise _PathUnproven(f"{mn} writes memory through the stack or a pointer derived from it "
-                                                f"at {a:#010x}")
+                            reasons.append(f"{mn} writes memory through the stack or a pointer derived from it "
+                                           f"at {a:#010x}")  # R-PRES-2, as for the string store above
                 if ops and ops[0].type == X.X86_OP_MEM and _placeable_store(mn) and ops[0].mem.base and \
                         ops[0].mem.segment == 0 and (ins.reg_name(ops[0].mem.base) in ("esp", "ebp") or
                                                      ins.reg_name(ops[0].mem.base) in at_off):
@@ -1538,7 +1568,7 @@ def _saved_registers(va, depth):
                     if tgt == CHKSTK:
                         size = None
                         for x in reversed([y for y in order if y < a]):
-                            if l.insns[x].kind != "plain":
+                            if recs[x].kind != "plain" or recs[x].target is not None:
                                 break
                             if any(w.startswith("eax") for w in reg_effect(insns[x])[1]):
                                 o2 = insns[x].operands
@@ -1629,6 +1659,16 @@ def _saved_registers(va, depth):
                                         frozenset(p for p in offs if p[0] not in clobbered))
                 if rec.kind == "jmp":
                     a = rec.target
+                    continue
+                if rec.kind == "plain" and rec.target is not None:
+                    # a direct jump out of the lifted body: the same frame continues at its target
+                    reach(rec.target, a)
+                    if mn == "jmp":
+                        a = rec.target
+                        continue
+                    work.append((rec.target, s))
+                    reach(a + ins.size, a)
+                    a = a + ins.size
                     continue
                 if rec.kind == "table_jmp":
                     for tgt in rec.jt:

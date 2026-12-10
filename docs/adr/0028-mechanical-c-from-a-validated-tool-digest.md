@@ -233,6 +233,51 @@ preservation lines of 74 functions (124 KB).
 Such a review has to let the walk continue past the reviewed store, because a stopped path leaves the rest of
 that path unchecked; that mechanism is future work.
 
+## Amendment 2026-12-10: jumps out of a callee's body, and stores as callee obligations (R-PRES-2)
+
+**A defect in the walk, fixed.** `Facts._light_discover` decodes a callee inside its inventory range and records
+a direct jump to an address outside it, other than a function start, as kind `plain` with a target. The walk
+treated such a record as an ordinary instruction and went on to the next address. Two consequences:
+
+- *Fail-open.* A conditional jump out of the body was not followed, so a callee whose taken path changes a saved
+  register could be reported `ok`
+  (`tests/test_cmre_translit.py::test_a_conditional_jump_out_of_the_body_is_followed_not_ignored`). The first driver
+  run accepted nothing, so no accepted source rests on a walk result from before this fix.
+- *False alarm.* After an unconditional jump out of the body the walk fell through with the wrong stack depth.
+  The CRT `strstr` (VA `0x00945a60`, binary SHA-256 `0c78e7da...f86`) jumps into `strchr` at `0x00946546`, and
+  `strchr` keeps its exits before its own entry (`0x00946530`); the walk reported `stack depth differs at
+  0x00945ad3`, a reason outside the class, for 176 functions of the 490-function pool (223 KB).
+
+The walk now decodes the code such a jump lands on (`reach`, at most eight fragments per walk) and continues
+there with the state it has at the jump, because the target is entered in the same frame. A target it cannot
+decode stops the path with `jump out of the body at ...`, which stays outside every class. Both `strstr` and
+`strchr` now walk to `ok`. Tests: the three `..._out_of_the_body...` tests in `tests/test_cmre_translit.py`.
+
+**R-PRES-2: two store reasons become callee obligations.** `writes memory through the stack or a pointer derived
+from it` and `string store through a stack-derived EDI` no longer stop the path. The walk names the store and
+continues as if it hit neither a save slot nor the return address, so a violation later on the same path is
+found and reported as a violation (`test_a_violation_after_a_store_through_a_stack_derived_pointer_is_still_found`
+and its string-store twin). This is the mechanism the 9 December amendment named as future work. The driver gives
+lines whose reasons include such a store the review name `ADR 0028 R-PRES-2 (callee obligation, class review
+2026-12-10)`; `obligations` lists the distinct store sites.
+
+The review, under [ADR 0031](0031-throughput-rules.md) rule 5:
+
+- The stores are writes to locals and to buffers the caller passed (formatting, copying). They reach a save
+  slot only by running outside their object. No C form of the callee can reproduce that: authored C has another
+  frame layout, and mechanical C keeps the callee's registers as its own C locals, which never travel back to the
+  caller. Preservation across a C call is therefore assumed by construction, for these callees as for every
+  other; what the line adds is the list of sites where the original could differ.
+- The gate runs the original callee under both callers and compares the callee-saved registers at every return
+  it reaches, with the C's registers in memory at `-O0`, so a break on a covered path fails the gate.
+- Authored C calls the same callees with no line. The pool's lines trace to nine shared callees.
+
+Lines whose reasons include `stack depth differs`, `flow reaches undecoded` or `jump out of the body` stay
+outside every class at any nesting depth: they say the walk lost the callee's flow, so nothing about its returns
+is known. What R-PRES-2 does **not** cover: a store that does leave its object in the original on an input the
+gate does not reach. The obligation list is the worklist for that at the whole-image parity run
+([ADR 0027](0027-source-first-image.md)).
+
 ## Alternatives considered
 
 - **Per-callee named reviews for the preservation lines.** About 400 distinct callees in the 8 Dec generation
