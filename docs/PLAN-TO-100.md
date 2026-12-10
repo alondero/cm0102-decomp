@@ -433,7 +433,35 @@ inputs to lift a generated source over the coverage bar.
 | P-TRANSLIT-LOCKSTEP | Every block of a generated function is compared with its original bytes; per-function receipt | C | P-TRANSLIT |
 | P-TRANSLIT-CALLS | Register-exact call bridge for transliterated calls | C | P-TRANSLIT |
 
+## Replan 2026-12-09: bytes first
+
+**Trigger.** `source_body_bytes` did not move between 7 December 21:00 and
+9 December 23:00 (3,400,953), the second window under the first reassessment
+trigger. Ten tooling pull requests merged in that span and the first run of
+the acceptance driver accepted 0 of 9 functions.
+
+**Decision** ([ADR 0031](adr/0031-throughput-rules.md)). The plan board
+(`py -3.13 scripts/cmre_board.py show`) is the handoff and carries one
+measured target per session. After two targets with no accepted bytes, a
+session runs the shortest existing acceptance route to its first refusal
+before it builds anything, and each refusal class is counted in bytes before
+work on it starts. Generated C meets the boundary assumptions authored C
+meets; an extra check needs a named defect it prevents.
+
+**Order of work.** The acceptance route for marked transliterations, one
+refusal class at a time, largest first: preservation lines as per-callee
+obligations (proposed in ADR 0031, not in force; 234 KB refused in the 490-function pool, 224 KB through nine
+shared callees), old audit holds screened against mechanical sources, block
+lockstep in place of the input coverage bar
+([ADR 0029](adr/0029-block-lockstep-evidence-for-generated-c.md)), then the
+call bridge release ([ADR 0030](adr/0030-register-exact-call-bridge.md)).
+P-SOURCE-FIRST and its two dependencies follow, because the 1.28 MB of code
+outside the inventory has only this input-free route.
+
 ## Immediate next actions
+
+Current next steps and dated state are on the plan board, not in this file.
+The entries below are history.
 
 As of 2026-12-07 evening: first unattended night run (native A/B of the
 authored and input-bound candidates, then a coverage pass); agents on

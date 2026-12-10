@@ -1,6 +1,7 @@
 # Recovery farm
 
-The default route for decompilation sessions. `scripts/cmre_farm.py` is a
+A route the plan board can name; run it only while `cmre_farm.py lanes RUN`
+shows ready supply or a defect-fix lane. `scripts/cmre_farm.py` is a
 deterministic scheduler. It keeps many headless `opencode run` workers
 translating one function each, re-tests every candidate itself, copies passes
 into `recovery/c/`, and runs `cmre accept` serially. Accepted functions are
@@ -117,8 +118,7 @@ drained eight times in 19 hours and then sat idle for nine.
    [validation budget](PLAYBOOK.md#validation-budget). The session decides when a
    full revalidation or composition run is warranted and records why
    ([ADR 0011](../adr/0011-engineering-decision-rights.md)).
-7. **Write `docs/NEXT-SESSION-PROMPT.md` once**, at the handoff. It records
-   state, not a live log.
+7. **Hand off on the plan board** ([PLAYBOOK](PLAYBOOK.md#3-close-the-session)).
 8. **Report byte movement per supply item.** A lane that moves no bytes into
    `ready` or `lifted` after two attempts is reported and replaced with the next
    item, not reviewed again.
@@ -210,7 +210,8 @@ Coordinator procedure:
 
 1. `py -3.13 scripts/cmre_session.py start`, then `py -3.13 scripts/cmre_farm.py probe`.
    Drop an `UNAVAILABLE` model from `--ladder`; when every rung is down, tell Adam.
-2. Use the run named in `docs/NEXT-SESSION-PROMPT.md`: leave it alone when its
+2. Use the run directory recorded in the plan board's latest farm `note` or
+   `next` line: leave it alone when its
    `status` shows it running, otherwise start it again with the same directory
    (a first run uses `RUN` = `CM0102/Analysis/cmre/farm/<UTC yyyymmddThhmmZ>`):
    `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.
@@ -743,10 +744,10 @@ defect the gate cannot see; fix those.
 
 ## Handoff
 
-Overwrite `docs/NEXT-SESSION-PROMPT.md` with at most 8 lines: the final
-`status` line, `cmre status` totals, `cmre pipeline survey` band totals, open
-defects, and the next supply-lane item. No hold lists or receipt hashes; the
-farm state and `cmre work` already hold them.
+Record on the plan board (`cmre_board.py note`, `next`): the run directory and
+start arguments, the final `status` line, open defects, and the next
+supply-lane item. Restart the farm at the next session only when `lanes RUN`
+shows ready supply or a defect-fix lane; an idle farm stays stopped.
 
 ## Worker rules
 

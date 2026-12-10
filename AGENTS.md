@@ -17,29 +17,34 @@ Original files may remain inputs to local extraction and differential tests.
 
 ## How to work (read this, then the playbook)
 
-To continue decompilation or use model credits, run the
-[recovery farm](docs/agent/FARM.md): a script keeps many MiniMax/DeepSeek workers
-translating, gate-testing and accepting; expert sessions work its supply lane.
-In OpenCode, the `cm-coordinator` agent runs it (FARM.md "OpenCode coordinator").
+The **plan board** is the handoff: the session target, the ordered next steps,
+and recent work with its reasons. It is local, and Adam watches it at
+<http://127.0.0.1:8042/#plan>.
 
-1. Run `py -3.13 scripts/cmre_session.py start` once per parent session: doctor,
+1. `py -3.13 scripts/cmre_board.py show`. To continue the project, take its first
+   next step; an explicit task from Adam outranks the board.
+2. Run `py -3.13 scripts/cmre_session.py start` once per parent session: doctor,
    status, baseline pytest, with an exit-code receipt. Resumes reuse that receipt;
    workers inherit it. Use `py -3.13` for all Python commands.
-2. Route other tasks through [docs/agent/PLAYBOOK.md](docs/agent/PLAYBOOK.md).
-   Explicit tasks take priority over queued work.
-3. Run `py -3.13 scripts/cmre_session.py check` at batch and handoff boundaries,
+3. Set a measured session target (`cmre_board.py target TEXT --field
+   source_body_bytes --goal N`). Keep the board current as the session moves:
+   `note` at each measured result, `done WHAT --why WHY` for each finished piece,
+   `next` when the order changes
+   ([session targets](docs/agent/PLAYBOOK.md#session-targets)).
+4. Route the work through [docs/agent/PLAYBOOK.md](docs/agent/PLAYBOOK.md).
+5. Run `py -3.13 scripts/cmre_session.py check` at batch and handoff boundaries,
    not after each accept ([validation budget](docs/agent/PLAYBOOK.md#validation-budget)).
    Green means **both pytest and cmre verify exit 0**. Report baseline failures as
    failures; name-only `RED` tests are ordinary failing tests.
 
-Use live `cmre status` for counts. For continuation, assess the local
-[docs/NEXT-SESSION-PROMPT.md](docs/NEXT-SESSION-PROMPT.md) against the baseline when
-present. This handoff stays local; run the farm when it is absent.
-For session reviews, consult relevant sections of `docs/HISTORY.md` and local
-transcripts; routine recovery uses `cmre show`, `explain`, and `next`.
+Use live `cmre status` for counts. For session reviews, consult relevant
+sections of `docs/HISTORY.md` and local transcripts; routine recovery uses
+`cmre show`, `explain`, and `next`.
 
-For project continuations, maximize accepted C bytes through the farm; composition
-and runtime checkpoints follow [docs/agent/CAMPAIGN.md](docs/agent/CAMPAIGN.md).
+The [recovery farm](docs/agent/FARM.md) (cheap models translating, gate-testing
+and accepting) runs while `cmre_farm.py lanes RUN` shows ready supply or a
+defect-fix lane; the board says when that is. Composition and runtime
+checkpoints follow [docs/agent/CAMPAIGN.md](docs/agent/CAMPAIGN.md).
 Report accepted C/legacy bytes, readable and mechanical C bytes
 ([ADR 0019](docs/adr/0019-mechanical-c-reported-apart.md)), test-verified C bytes,
 lift-inclusive recovery, composed calls and live integration separately. Reuse
