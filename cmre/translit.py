@@ -679,6 +679,46 @@ def _entry_regs(order, dec, recs, inner, obs, ret_kind="u64"):
     return {x.split(".")[0] for x in li[order[0]]}
 
 
+_IMPLICIT_STACK_OK = frozenset(("push", "pop", "ret", "leave", "call"))
+
+
+def _stack_pointer_escapes(ins, pos, framed, sets_frame):
+    """True unless `ins` uses ESP/EBP only in forms the leaf scan follows. Allowed: a memory operand on an ESP or
+    EBP base with no index and no segment override; `push ebp` as the leaf's first instruction, or anywhere in a leaf
+    that never sets EBP from ESP (`sets_frame` false: a save of the caller's EBP); `mov ebp, esp` only as the second
+    instruction after that first `push ebp` (`framed`); `pop ebp`, `mov esp, ebp`, `add/sub esp, imm`,
+    `lea esp, [ebp+disp]`; implicit stack use only by
+    push/pop/ret/leave/call. Everything else (a stack address put in another register or in memory, EBP as an
+    index, `pushad`, `enter`, `popfd`, ...) is an escape: reads through it are not bounded by the direct reads."""
+    m, ops = ins.mnemonic, ins.operands
+    stack = {X.X86_REG_ESP, X.X86_REG_EBP, X.X86_REG_SP, X.X86_REG_BP}
+    if m not in _IMPLICIT_STACK_OK and X.X86_REG_ESP in set(ins.regs_read) | set(ins.regs_write):
+        return True  # implicit stack use (pushfd/popfd, pushad, enter, ...)
+    for o in ops:
+        if o.type == X.X86_OP_MEM and (o.mem.base in stack or o.mem.index in stack) and \
+                (o.mem.index or o.mem.segment) and m != "lea":
+            return True
+    regs = [o.reg for o in ops if o.type == X.X86_OP_REG]
+    if m == "lea":
+        mem = ops[1].mem
+        if mem.base in stack or mem.index in stack:
+            return not (regs == [X.X86_REG_ESP] and mem.base == X.X86_REG_EBP and not mem.index and not mem.segment)
+        return False
+    if not stack & set(regs):
+        return False
+    if m == "push" and regs == [X.X86_REG_EBP]:
+        return not (pos == 0 or not sets_frame)
+    if m == "pop" and regs == [X.X86_REG_EBP]:
+        return False
+    if m == "mov" and regs == [X.X86_REG_EBP, X.X86_REG_ESP]:
+        return not (pos == 1 and framed)
+    if m == "mov" and regs == [X.X86_REG_ESP, X.X86_REG_EBP]:
+        return False
+    if m in ("add", "sub") and regs == [X.X86_REG_ESP] and ops[1].type == X.X86_OP_IMM:
+        return False
+    return True
+
+
 def leaf_args(l):
     """Stack argument slots a callee reads (None when its stack use cannot be followed)."""
     if l.problems or l.tables or l.imports or l.data:
@@ -698,6 +738,18 @@ def leaf_args(l):
         known = {a: c for a, c in inner.items() if c.conv != "cdecl" or c.nstack is not None or c.leaf_args is not None}
         if len(known) != len(inner):
             return None
+        if any(r.kind == "call" and r.target not in (CHKSTK, FTOL) for r in l.insns.values()) and any(
+                o.type == X.X86_OP_MEM and ({o.mem.base, o.mem.index} - {0, X.X86_REG_ESP, X.X86_REG_EBP})
+                for i in insns.values() for o in i.operands):
+            return None  # an inner callee may hand back a stack address the leaf then reads through a register
+        def is_mov_ebp_esp(i):
+            return i.mnemonic == "mov" and [o.reg for o in i.operands if o.type == X.X86_OP_REG] == [
+                X.X86_REG_EBP, X.X86_REG_ESP]
+        first = insns[order[0]]
+        framed = first.mnemonic == "push" and [o.reg for o in first.operands] == [X.X86_REG_EBP]
+        sets_frame = any(is_mov_ebp_esp(insns[a]) for a in order)
+        if any(_stack_pointer_escapes(insns[a], k, framed, sets_frame) for k, a in enumerate(order)):
+            return None  # reads through a pointer derived from ESP/EBP are not bounded by the direct reads below
         _, _, maxarg = stack_depths(l.va, order, insns, l.insns, inner, lambda a: 0 if inner.get(a) is None else (
             None if inner[a].conv in ("chkstk", "cdecl") else inner[a].nstack))
     except Refuse:
@@ -2655,6 +2707,26 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             p = r.target if r.kind == "jmp" else p + i.size
         return None
 
+    def pushes_before(a):
+        """Pushes on the straight-line run that ends at the call at `a`: back to a jump target, a non-plain
+        instruction or any other instruction that moves ESP."""
+        if a in jump_targets:
+            return 0
+        n, p = 0, order.index(a)
+        while p > 0:
+            q = order[p - 1]
+            i = insns[q]
+            if recs[q].kind != "plain":
+                break
+            if i.mnemonic == "push":
+                n += 1
+            elif X.X86_REG_ESP in set(i.regs_access()[1]):
+                break
+            if q in jump_targets:
+                break
+            p -= 1
+        return n
+
     def take_bridge(a):
         """Take the call at `a` through cm_regcall instead of refusing it; False when it cannot."""
         if not _bridge_on or recs[a].kind not in ("call", "indirect_call") or not _bridgeable(callee_at[a]):
@@ -2764,6 +2836,11 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                 refuse(f"noreturn call at {a:#010x} is followed by code that no jump reaches")
 
     cdecl_words = {}  # stack words each cdecl call takes out of its cleanup group
+    # Words of its cleanup group still on the stack at a grouped cdecl call whose count is solved from the stack
+    # (no proof bounds what the callee reads): its own and those earlier calls of the group left for the deferred
+    # cleanup. A variadic-typed callee is passed all of them, because the original callee sees them above its
+    # return address (a format reading past its own arguments reads them).
+    cdecl_pending = {}
     cleanup_of = {}
     for a in order:
         if is_call(recs[a]) and callee_at[a].conv == "cdecl" and a not in cdecl_done:
@@ -2856,6 +2933,17 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             if k < 0 or k > 40:
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
             words = k
+            near = pushes_before(a)
+            if len(members[cu[0]]) > 1 and k < near:
+                # A cleanup shared with another call leaves this call fewer words than were pushed straight before
+                # it: a nested or partial cleanup released a later call's words first, or one of the pushes saves
+                # a register; the stack does not show which words are this call's. (An outer call's argument
+                # pushed before an inner call, `f(g(a, b), c)`, meets no shared cleanup: MSVC releases g's words
+                # straight after g.)
+                refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: {near} word(s) pushed straight before it but "
+                       f"the cleanup at {cu[0]:#010x}, shared with another call, leaves it {k} (a nested cleanup)")
+            # no proof bounds what this callee reads: it may read past its own words, as the original's does
+            cdecl_pending[a] = pushed + before
         else:
             k = kc
             # a callee proven to read fewer words than the caller pushed still has them released by the cleanup
@@ -3004,7 +3092,8 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
         trace.update(order=order, insns=insns, recs=recs, callee_at=callee_at, flags_in=live_in_f,
                      flags_out=live_out_f, fpu_before=fpu_before, stmts={}, cdecl_words=dict(cdecl_words))
     return emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged), trace)
+                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged), trace,
+                cdecl_pending=cdecl_pending)
 
 
 def stack_depths(va, order, insns, recs, callee_at, nstack_at, ret_depths=None):
@@ -3522,7 +3611,9 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
 
 
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None):
+         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None,
+         cdecl_pending=None):
+    cdecl_pending = cdecl_pending or {}
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
     for a in order:
@@ -3618,6 +3709,9 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 ptypes = ", ".join(["u32"] * len(args)) or "void"
                 if c.kind == "direct" and c.conv == "cdecl" and not c.regparm and                         (c.source == "accepted-variadic" or c.nstack is None):
                     ptypes = "..."
+                    # a self call is defined with fixed parameters: its own words only
+                    if not tail and c.source != "self" and cdecl_pending.get(a, 0) > n:
+                        args += [f"M32(esp + {4 * k}u)" for k in range(n, cdecl_pending[a])]
                 if c.kind == "direct":
                     if c.source != "self":
                         externs.setdefault(c.va, set()).add((attr, ptypes, "long double" if c.fret else "unsigned long long"))
