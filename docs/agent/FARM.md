@@ -21,13 +21,52 @@ confirmation worker Devin SWE-2.1 high (no charge on Adam's Devin plan; auto
 permission mode), chosen by the [model eval](MODEL-EVAL.md) of 2026-12-06; the
 `cm-defect` agent and the defect lane run on the MiniMax plan, because they are
 OpenCode agents (the lane refuses a `devin/` model). An automatic fix uses the
-last ladder rung, now Hy4 Flash via Go (Terra before 2026-12-04).
+configured ladder's last rung: Hy4 Flash via Go in the code default (Terra before
+2026-12-04), SWE-2.1 medium or DeepSeek with the recommended farm models below.
 Confirmation remains a separate worker run, including when both auditors use
 the same model. Translation outside the farm uses Claude subagents in the
 session: Haiku by default (3 of 4 eval translates, about 5 minutes each; the
 `cm-decompiler` agent defaults to it), Sonnet for harder ones, two or three at a
 time. Measure a model with the [model eval](MODEL-EVAL.md) before
 giving it a ladder rung or a role default.
+
+The eval of 2026-12-09 (`eval-20261209`, two samples per task) measured two
+OpenCode Go models. Muse Ember 1.1 (`opencode-go/muse-ember-1.1-free`; Adam,
+2026-12-09: free for about a week) passed 6 of 8 translates, both samples of
+every task except t-medium. Its passes took about 4 minutes and all eight
+translates about 6, faster than every farm model measured; only Claude Haiku,
+which translates in sessions rather than on the farm, was faster (about 5 minutes
+over all four of its translates). Muse was right on 8 of 8 audits, about 3 minutes
+each, with no false alarm on either clean control. Its 3 false findings were
+extra findings beside the seeded copylen defect. DeepSeek v4.1 Flash
+(`opencode-go/deepseek-v4.1-flash`, default effort) passed 5 of 8. It is the third
+model to pass t-medium, after SWE-2.1 and SubQ Savant, but both t-easy samples
+reached the 30-minute limit: their cell `result.json` files record 20 and 27 steps
+and about 92k reasoning tokens each. It also raised a false alarm on clean control
+7775c0 in both samples. So it belongs on the escalation rung and never audits.
+While Muse is free, use this ladder and auditor (the **recommended farm models**
+that the start commands below use):
+
+```text
+--ladder "opencode-go/muse-ember-1.1-free|minimax-coding-plan/MiniMax-M3.1-Flash,devin/swe-2-1-medium|opencode-go/deepseek-v4.1-flash"
+--audit-model opencode-go/muse-ember-1.1-free
+--model-cap devin=2,devin/swe-2-1-medium=1,opencode-go/deepseek-v4.1-flash=3
+```
+
+Rung 1 gives each job to whichever of Muse and M3.1 Flash has fewer running
+jobs (Muse on a tie). Rung 2 adds DeepSeek beside SWE-2.1, which is capped at
+one job. The DeepSeek cap bounds concurrent jobs only, which slows how fast
+DeepSeek uses the Go 5-hour window. Reaching that limit pauses Go's free models
+too, Muse included, unless the limit message says to switch to a free model.
+In the `probe` of 2026-12-10, every model above answered, as did Iceman;
+`commandcode/deepseek/deepseek-v4.1-flash` returned an error, so it is not on
+the ladder. When Muse's route fails or is limited, rung 1 carries on with M3.1
+Flash. The farm does not know when the free week ends: then remove Muse with
+`set RUN --ladder ...` and set the auditor back with
+`set RUN --audit-model opencode-go/iceman-contributor-free`. Do the same when
+`probe` reports Muse `UNAVAILABLE`. A retired auditor falls back to the ladder's
+models from the last one back, so DeepSeek, which raised false alarms, would
+audit. `#low` DeepSeek effort was not measured in this eval.
 
 ## Live pipeline dashboard
 
@@ -208,17 +247,23 @@ request protocol, not direct ledger/source mutation; the farm owns acceptance.
 
 Coordinator procedure:
 
-1. `py -3.13 scripts/cmre_session.py start`, then `py -3.13 scripts/cmre_farm.py probe`.
-   Drop an `UNAVAILABLE` model from `--ladder`; when every rung is down, tell Adam.
+1. `py -3.13 scripts/cmre_session.py start`, then `py -3.13 scripts/cmre_farm.py probe
+   --ladder "LADDER,AUDIT_MODEL,opencode-go/iceman-contributor-free,devin/swe-2-1-high"`
+   with the recommended farm models (quote it: the ladder contains `|`).
+   Drop an `UNAVAILABLE` model from `--ladder`; if it is the audit model, use
+   Iceman as `--audit-model`; when every rung is down, tell Adam.
 2. Use the run directory recorded in the plan board's latest farm `note` or
-   `next` line: leave it alone when its
-   `status` shows it running, otherwise start it again with the same directory
+   `next` line: leave it running when its `status` shows it running (move it to
+   the recommended farm models with `set RUN` and the same three options if it
+   uses others), otherwise start it again with the same directory
    (a first run uses `RUN` = `CM0102/Analysis/cmre/farm/<UTC yyyymmddThhmmZ>`):
-   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.
+   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0`
+   plus the three options of the **recommended farm models** above.
    `--hours 0` keeps it running across sessions; a deadline left it idle for hours
    between sessions (20 Nov: exit 04:00, restart 07:49). Run 20261115T1250Z
    translate pass rates: Hy4 Flash 32%, MiniMax plan 23%, Terra 9% (later rung,
-   harder functions); Hy4 Flash is free, so it leads.
+   harder functions); Hy4 Flash returned no route on 2026-11-21 and failed
+   the `probe` of 2026-12-10.
    For every earlier run the handoff names, `py -3.13 scripts/cmre_farm.py defects OLD_RUN`
    lists its open defects; handle each as an `open-defect` event below with `OLD_RUN`.
    `adopt` and `dismiss` apply at once on a run with no live farm.
@@ -359,14 +404,17 @@ Coordinator procedure:
 ## Run by hand (Claude Code, Codex)
 
 1. `py -3.13 scripts/cmre_session.py start` (once per session).
-2. `py -3.13 scripts/cmre_farm.py probe` sends one trivial prompt to each model.
+2. `py -3.13 scripts/cmre_farm.py probe` sends one trivial prompt to each model
+   (with no `--ladder` it probes the code defaults; pass the recommended farm
+   models as in the coordinator procedure).
    OpenCode models use the same OpenCode build as `run` (`--opencode`, default
    v2); `devin/` models use the Devin CLI. An `UNAVAILABLE` line with an expired
    key or `Token refresh failed` needs Adam (OpenCode console for OpenCode Go
    keys, `devin auth login` for Devin). The farm also retires a model on its first auth
    error and moves to the next rung, without spending an attempt.
 3. Start the farm detached and leave it running:
-   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0 --ladder minimax-coding-plan/MiniMax-M3.1-Flash,opencode-go/deepseek-v4.1-flash#low`.
+   `py -3.13 scripts/cmre_farm.py start RUN --workers 16 --audit-workers 4 --include-held --hours 0`
+   plus the three options of the recommended farm models (near the top of this file).
    A supervisor (`RUN/supervisor.pid`) runs the farm (`RUN/farm.pid`) in a hidden
    console and relaunches it 30 seconds after an unexpected exit (`farm-restart`
    event), keeping the original deadline. A caller inside a job object launches it
