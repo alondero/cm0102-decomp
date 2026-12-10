@@ -148,3 +148,14 @@ The next work is M2's runtime reference plus investigation of the M3 candidate
 documented in [STARTUP.md](STARTUP.md). The roadmap, reproduction tooling and
 startup evidence are complete; no claim of recovered runnable application code
 is made.
+
+## Body address sets (lift inputs)
+
+`scripts/ghidra/ExportBodyRanges.java` writes two files from an existing project,
+without analysis and read-only: `function-bodies.tsv` (`entry_va`, `body_bytes`, `ranges`
+as half-open VA ranges per function) and `defined-data.tsv` (merged ranges of every
+Ghidra-defined data item). They are pinned in `cmre/env.py` `INVENTORY_SHA256` beside
+the functions export and loaded by `cmre/inventory.py` (cache `inventory-v3-*`). The lift
+check needs them to prove a decode that exceeds Ghidra's body; see
+[BUILDING.md](BUILDING.md) for the command. The `body_bytes` column must equal the pinned
+`functions.tsv`.

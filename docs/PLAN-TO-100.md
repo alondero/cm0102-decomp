@@ -108,20 +108,27 @@ What each package needs next:
   that accepts decoded bytes beyond the body only when they are targets of a
   resolved table; either is a harness or inventory change under ADR 0007.
   Separately find why Ghidra drops the `fn_0087dd80` path.
-  *Decision (2026-12-10, lift-body-20261210).* A fresh headless export of the pinned
-  project's body address sets (`CM0102/Analysis/cmre/lift-body-20261210/bodies.tsv`)
-  shows the same picture for all 16 blocked functions that decode more than the body
-  (14 in the pool plus `fn_0077bc80` and `fn_006f6c00`): Ghidra's body has holes. Every
-  extra decoded byte lies outside every Ghidra function, and Ghidra itself decoded almost
-  all of it as orphan code (`owners.txt`); no Ghidra byte is missing from the decode. The
-  holes are table case bodies Ghidra did not resolve, plus fall-through it left undefined
-  (`fn_0087dd80` at `0x880016`, after `movsx` at `0x880013`; `fn_0071f500` after the call
-  at `0x71f7c7`; `fn_0074bbd0` is a one-byte Ghidra body for a 35 KB function). The lift
-  check now accepts decoded bytes beyond the body when the function calls no
-  inventory-noreturn callee, records them in `Lifted.body_extension_bytes`, and still
-  refuses decoding fewer bytes than the body (`fn_009529d2`). Body credit stays the
-  Ghidra body. It is a harness release (ADR 0007): `lift.py` identity changes; a lift
-  with no problems before has decoded exactly the body, so its lift is unchanged.
+  *Decision (2026-12-10, lift-body-20261210; revised after review round 1).* A headless
+  export of the pinned project's body address sets (`CM0102/Analysis/cmre/lift-body-20261210/`)
+  shows that Ghidra's body has holes for the 16 blocked functions that decode more than
+  the body (14 in the pool plus `fn_0077bc80` and `fn_006f6c00`): table case bodies Ghidra
+  did not resolve, plus fall-through it left undefined (`fn_0087dd80` at `0x880016`;
+  `fn_0071f500` after the call at `0x71f7c7`; `fn_0074bbd0` is a one-byte Ghidra body for a
+  35 KB function). A scalar byte-count test is not proof of that, so the body address sets
+  and defined-data ranges are now pinned inventory inputs
+  (`scripts/ghidra/ExportBodyRanges.java`, `body-exports/`, `INVENTORY_SHA256`), and the lift
+  check accepts decoded > body only when (i) every Ghidra body address is decoded, (ii) no
+  extension byte lies in another function's body or a Ghidra-defined data item, and (iii) every
+  extension instruction is reachable from the entry with fall-through cut after indirect calls,
+  all import calls, and calls to callees that are noreturn or have no reachable `ret`
+  (unknown cuts), and with every edge out of an undeclared (inferred) jump table cut. The
+  excess is recorded in `Lifted.body_extension_bytes` and `body_extension_evidence` and in the
+  acceptance lift summary; the boundary reconciler explains an extended extent only from that
+  recorded extension. Any failed clause keeps the old byte-count problem and names the clause
+  in `Lifted.body_extension_refusal`. Decoding fewer bytes than the body stays a problem
+  (`fn_009529d2`). Body credit stays the Ghidra body. It is a harness release (ADR 0007):
+  `lift.py` and the pinned inventory change; a lift with no problems before decoded exactly
+  the body, so its lift is unchanged (re-scan of all functions: see the session note).
 - **P-STRUCT-LIFT.** `py -3.13 -m cmre coverage-policy lift fn_X --write`, then `cmre accept fn_X`,
   largest first. Each new lift is farm supply; its C still needs 0.6 or rule 2.
 - **L-REVIEW-C.** `coverage-policy packet fn_X`, a reviewer who wrote none of the C, then

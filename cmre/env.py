@@ -27,11 +27,17 @@ ENTRY_REVISION = ANALYSIS / "cmre/supply-sol-commandcode-20261115/parallel-virtu
 FUNCTIONS_TSV = ENTRY_REVISION / "current-identity-fresh-f/exports/functions.tsv"
 CALLS_TSV = ENTRY_REVISION / "current-identity-map-f/calls.tsv"
 MODULES_JSON = ENTRY_REVISION / "current-identity-map-f/module-candidates.json"
+# Body address sets and defined-data ranges from the same Ghidra project
+# (scripts/ghidra/ExportBodyRanges.java; regeneration in docs/ANALYSIS-SETUP.md).
+BODIES_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/function-bodies.tsv"
+DEFINED_DATA_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/defined-data.tsv"
 # Accepted Ghidra exports; pinned so the work queue cannot silently change.
 INVENTORY_SHA256 = {
     FUNCTIONS_TSV: "6727ff30e8b301650223cce367dc477e4529a7da29e6991ce7f8da03b8b1d6a1",
     CALLS_TSV: "b4d4c0fa39a8612ebed37c5aa20be8168cb4c751356b2f8b3c964e10f42d873e",
     MODULES_JSON: "3bc01bd5092f0106a9c5416f9cd083697e884c7a44f0e3d1416ee59e56bd5704",
+    BODIES_TSV: "826e3256fb0281de4cc3e742e5de463c9959d7c81a6039b837f85754e3c98201",
+    DEFINED_DATA_TSV: "208816b26a78cbe3dacbd72f1ae9671b43f32274db7ee9eb972ef02f97cd2c7a",
 }
 
 RECOVERY = ROOT / "recovery"

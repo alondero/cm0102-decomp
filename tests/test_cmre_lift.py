@@ -75,33 +75,84 @@ def test_last_inventory_entry_region_ends_at_text_end():
     assert lifted.instruction_bytes == inv.functions[last].body_bytes, lifted.problems
 
 
+needs_inputs = pytest.mark.skipif(
+    not (env.TARGET.exists() and all(p.exists() for p in env.INVENTORY_SHA256)),
+    reason="needs the supplied 3.9.68 executable and the pinned inventory/body exports")
+
 BODY_EXTENSION_CLEAN = {
-    # Case bodies of an indexed jmp that Ghidra did not resolve (table targets outside its body).
-    0x006C9CD0: 6030, 0x006F09F0: 14547, 0x006F6C00: 12727,
-    # Fall-through that Ghidra left undefined (no instruction, no owning function).
-    0x0087DD80: 31275,
+    # Fall-through that Ghidra left undefined, after a call to a callee that returns
+    # (0x71f7c7) and after a range check (0x880013): reachable with every unproven edge cut.
+    0x0071F500: 3610, 0x0087DD80: 31275,
 }
+# Larger decodes the rule refuses. Case bodies of an undeclared (inferred) jump table are cut
+# edges (clause iii); the two with call cuts and fn_0074bbd0 fail for their own reasons.
+BODY_EXTENSION_REFUSED_INFERRED_TABLE = [
+    0x0041BC20, 0x006C9CD0, 0x006D4B70, 0x006F09F0, 0x006F6C00, 0x0070EC80, 0x00716C90,
+    0x00717470, 0x00736720, 0x0077BC80,
+]
 
 
+@needs_inputs
 @pytest.mark.parametrize("va,decoded", sorted(BODY_EXTENSION_CLEAN.items()))
 def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, decoded):
     lifted = lift.discover(va)
     assert lifted.problems == []
     assert lifted.instruction_bytes == decoded > lifted.ghidra_body_bytes
+    assert lifted.body_extension_bytes == decoded - lifted.ghidra_body_bytes
+    assert lifted.body_extension_evidence
     assert lifted.ghidra_body_bytes == inventory.load().functions[va].body_bytes
 
 
+@needs_inputs
+@pytest.mark.parametrize("va", BODY_EXTENSION_REFUSED_INFERRED_TABLE)
+def test_extension_reached_only_through_an_inferred_table_is_refused(va):
+    lifted = lift.discover(va)
+    assert lifted.instruction_bytes > lifted.ghidra_body_bytes
+    assert lifted.body_extension_bytes == 0
+    assert any("Ghidra body" in p for p in lifted.problems)
+    assert "not reachable" in lifted.body_extension_refusal
+
+
+@needs_inputs
+@pytest.mark.parametrize("va", [0x00408630, 0x00947B09])
+def test_extension_behind_an_unproven_call_is_refused(va):
+    # fn_00947b09: the bytes after `call [0xad6c40]` (Ghidra: COMPUTED_CALL_TERMINATOR).
+    lifted = lift.discover(va)
+    assert lifted.body_extension_bytes == 0 and any("Ghidra body" in p for p in lifted.problems)
+    assert "not reachable" in lifted.body_extension_refusal
+
+
+@needs_inputs
+def test_one_byte_ghidra_body_over_defined_data_is_refused():
+    # fn_0074bbd0: Ghidra's body is one byte; the decode runs through Ghidra-defined data.
+    lifted = lift.discover(0x0074BBD0)
+    assert lifted.ghidra_body_bytes == 1 and lifted.body_extension_bytes == 0
+    assert any("Ghidra body" in p for p in lifted.problems)
+    assert "defined data" in lifted.body_extension_refusal
+
+
+@needs_inputs
+def test_pinned_body_ranges_match_the_pinned_function_sizes():
+    inv = inventory.load()
+    assert set(inv.bodies) == set(inv.functions)
+    for va, fn in inv.functions.items():
+        assert sum(b - a for a, b in inv.bodies[va]) == fn.body_bytes
+    assert inv.body_owner(0x0074BBD0) == 0x0074BBD0 and inv.in_defined_data(0x0074BE3B)
+
+
+@needs_inputs
 def test_decoded_fewer_than_ghidra_body_stays_a_problem():
     lifted = lift.discover(0x009529D2)
     assert lifted.instruction_bytes < lifted.ghidra_body_bytes
     assert any("decoded" in p and "Ghidra body" in p for p in lifted.problems)
 
 
+@needs_inputs
 def test_extension_is_refused_after_a_call_to_a_noreturn_callee(monkeypatch):
     inv = inventory.load()
-    callee = next(a for a in lift.discover(0x006C9CD0).callees)
+    callee = 0x0066F4E0  # the call at 0x71f7c7 whose fall-through carries the extension
     flagged = {a: (f if a != callee else type(f)(f.va, f.name, f.body_bytes, f.signature, True))
                for a, f in inv.functions.items()}
     monkeypatch.setattr(inv, "functions", flagged)
     monkeypatch.setattr(inventory, "load", lambda: inv)
-    assert any("Ghidra body" in p for p in lift.discover(0x006C9CD0).problems)
+    assert any("Ghidra body" in p for p in lift.discover(0x0071F500).problems)

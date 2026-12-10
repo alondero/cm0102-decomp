@@ -75,7 +75,9 @@ class Lifted:
     imports: list[str]
     problems: list[str]
     ghidra_body_bytes: int
-    body_extension_bytes: int = 0  # decoded bytes beyond the Ghidra body (see _body_extension_is_sound)
+    body_extension_bytes: int = 0  # decoded bytes beyond the Ghidra body (see _extension_refusal)
+    body_extension_evidence: str = ""  # ownership evidence summary when the extension was accepted
+    body_extension_refusal: str = ""  # clause that refused a larger decode (the byte-count problem stays)
 
     @property
     def instruction_bytes(self) -> int:
@@ -168,6 +170,7 @@ def discover(va: int) -> Lifted:
     validate_table_hints(declarations)
     declarations = {int(site,16): row for site,row in declarations.items()}
     used_declarations = set()
+    table_sites: dict[int, tuple[list[int], bool]] = {}  # table_jmp VA -> (targets, declared)
 
     def in_region(a: int) -> bool:
         return va <= a < region_end
@@ -263,6 +266,7 @@ def discover(va: int) -> Lifted:
                     else:
                         tables[base] = Table(base, targets)
                     rec.kind = "table_jmp"
+                    table_sites[a] = (list(targets), a in declarations)
                     rec.substitutions[base] = label(first) if low == 0 else f'({label(first)} - ({4 * low}))'
                     work.extend(targets)
                     break
@@ -286,9 +290,14 @@ def discover(va: int) -> Lifted:
     data = _data_runs(img, insns, tables, va, region_end, problems)
     _check_referenced_relative_data(md, insns, data, problems)
     covered = sum(i.size for i in insns.values())
-    extension = 0
-    if covered > fn.body_bytes and _body_extension_is_sound(inv, callees):
-        extension = covered - fn.body_bytes
+    extension, evidence, refusal = 0, "", ""
+    if covered > fn.body_bytes:
+        refusal = _extension_refusal(inv, img, md, va, fn, insns, callees, table_sites)
+        if refusal is None:
+            extension = covered - fn.body_bytes
+            evidence = _extension_evidence(inv, va, insns)
+        else:
+            problems.append(f"decoded {covered} instruction bytes but Ghidra body is {fn.body_bytes}")
     elif covered != fn.body_bytes:
         problems.append(f"decoded {covered} instruction bytes but Ghidra body is {fn.body_bytes}")
     for t in tables.values():
@@ -297,22 +306,160 @@ def discover(va: int) -> Lifted:
                 problems.append(f"jump table {t.va:#010x} overlaps code")
                 break
     return Lifted(va, fn.name, region_end, dict(sorted(insns.items())), tables, data,
-                  sorted(callees), sorted(imports), problems, fn.body_bytes, extension)
+                  sorted(callees), sorted(imports), problems, fn.body_bytes, extension, evidence, refusal or "")
 
 
-def _body_extension_is_sound(inv, callees) -> bool:
-    """Decoded code beyond Ghidra's body is the lifter's own flow, not a Ghidra disagreement.
+def _body_set(inv, va):
+    """Ghidra body addresses of the function at ``va`` from the pinned export, or None."""
+    ranges = inv.bodies.get(va)
+    if not ranges:
+        return None
+    return {p for a, b in ranges for p in range(a, b)}
 
-    Ghidra's body can stop short of code the entry reaches: case bodies of an indexed jmp it
-    did not resolve, or fall-through it left undefined. Every decoded instruction here was
-    reached from the entry through direct flow, resolved tables or call fall-through inside
-    the region, which ends at the next inventory entry, so no other inventory function owns
-    it. The one fall-through the lifter cannot vouch for is the one after a call to a callee
-    the inventory marks noreturn; a function that calls one keeps the byte-count problem.
-    Decoding fewer bytes than the body is never accepted. Inventory body credit stays the
-    Ghidra body.
+
+def _extension_refusal(inv, img, md, va, fn, insns, callees, table_sites) -> str | None:
+    """Why decoded bytes beyond Ghidra's body are not accepted; None when all clauses hold.
+
+    Ghidra's body can stop short of code the entry reaches (case bodies of an indexed jmp it
+    did not resolve, fall-through it left undefined). The extension is accepted only when
+      (i)   every address of the Ghidra body is covered by a decoded instruction,
+      (ii)  no extension byte lies in another function's body or in a Ghidra-defined data item,
+      (iii) every extension instruction is reachable from the entry once the edges the lifter
+            cannot vouch for are cut: fall-through after an indirect call, after any import
+            call, after a direct call to a callee that is noreturn or has no reachable ret
+            (unknown counts as no ret), and every edge out of an undeclared (inferred) table.
+    A missing body export refuses the extension. Inventory body credit stays the Ghidra body.
     """
-    return not any(inv.functions[c].noreturn for c in callees if c in inv.functions)
+    body = _body_set(inv, va)
+    if body is None:
+        return "no pinned body address set for the function"
+    decoded = set()
+    for rec in insns.values():
+        decoded.update(range(rec.va, rec.va + rec.size))
+    missing = sorted(body - decoded)
+    if missing:
+        return f"{len(missing)} Ghidra body bytes are not decoded (first {missing[0]:#010x})"
+    extension = sorted(decoded - body)
+    for p in extension:
+        owner = inv.body_owner(p)
+        if owner is not None:
+            return f"extension byte {p:#010x} lies in the body of another function {owner:#010x}"
+        if inv.in_defined_data(p):
+            return f"extension byte {p:#010x} lies in a Ghidra-defined data item"
+    reached = _reachable(inv, img, md, va, insns, callees, table_sites)
+    for rec in insns.values():
+        if rec.va not in reached and any(p not in body for p in range(rec.va, rec.va + rec.size)):
+            return (f"extension instruction {rec.va:#010x} is not reachable from the entry after "
+                    "cutting indirect-call, import-call, non-returning-call and inferred-table edges")
+    return None
+
+
+def _extension_evidence(inv, va, insns) -> str:
+    body = _body_set(inv, va)
+    runs: list[list[int]] = []
+    for rec in sorted(insns.values(), key=lambda r: r.va):
+        if all(p in body for p in range(rec.va, rec.va + rec.size)):
+            continue
+        if runs and runs[-1][1] == rec.va:
+            runs[-1][1] = rec.va + rec.size
+        else:
+            runs.append([rec.va, rec.va + rec.size])
+    total = sum(b - a for a, b in runs)
+    return (f"{total} bytes in {len(runs)} run(s); body fully decoded; no byte in another function's "
+            "body or Ghidra-defined data; every instruction reachable with indirect-call, import-call, "
+            "non-returning-call and inferred-table edges cut")
+
+
+def _reachable(inv, img, md, va, insns, callees, table_sites) -> set[int]:
+    seen: set[int] = set()
+    work = [va]
+    while work:
+        a = work.pop()
+        rec = insns.get(a)
+        if rec is None or a in seen:
+            continue
+        seen.add(a)
+        k = rec.kind
+        if k in ("ret", "tail_jmp", "import_jmp", "indirect_jmp", "indirect_call", "import_call"):
+            continue  # ends flow, or fall-through is not proven (cut)
+        if k == "table_jmp":
+            targets, declared = table_sites.get(a, ([], False))
+            if declared:
+                work.extend(targets)
+            continue
+        if k in ("jmp", "jcc"):
+            work.append(rec.target)
+            if k == "jmp":
+                continue
+        if k == "call" and not _callee_returns(inv, img, md, va, rec.target, insns):
+            continue
+        work.append(a + rec.size)
+    return seen
+
+
+def _callee_returns(inv, img, md, va, target, own_insns) -> bool:
+    """True only when a ret is reachable in the callee's own Ghidra body (unknown is False)."""
+    if target == va:
+        return any(r.kind == "ret" and (r.mnemonic.startswith("ret") or r.mnemonic.startswith("iret"))
+                   for r in own_insns.values())
+    fn = inv.functions.get(target)
+    if fn is None or fn.noreturn:
+        return False
+    cache = inv.__dict__.setdefault("_returns_cache", {})
+    key = (id(img), target)
+    if key not in cache:
+        cache[key] = False  # recursion through this callee proves nothing
+        cache[key] = _body_reaches_ret(inv, img, md, target, set())
+    return cache[key]
+
+
+def _body_reaches_ret(inv, img, md, entry, visiting) -> bool:
+    body = _body_set(inv, entry)
+    if body is None or entry in visiting:
+        return False
+    visiting = visiting | {entry}
+    seen: set[int] = set()
+    work = [entry]
+    while work:
+        a = work.pop()
+        while a in body and a not in seen:
+            seen.add(a)
+            try:
+                ins = next(md.disasm(img.read_upto(a, 16), a, count=1))
+            except (StopIteration, KeyError):
+                break
+            m = ins.mnemonic
+            if m.startswith("ret") or m.startswith("iret"):
+                return True
+            if m in STOP_MNEMONICS:
+                break
+            if ins.group(capstone.CS_GRP_JUMP) or ins.group(capstone.CS_GRP_CALL):
+                op = ins.operands[0]
+                if op.type != X.X86_OP_IMM:
+                    if m == "jmp":
+                        break  # unresolved transfer: proves nothing
+                else:
+                    t = op.imm & 0xFFFFFFFF
+                    if ins.group(capstone.CS_GRP_CALL):
+                        callee = inv.functions.get(t)
+                        if callee is not None and callee.noreturn:
+                            break
+                    elif t in body:
+                        work.append(t)
+                    elif t in inv.functions and t != entry:
+                        if m == "jmp":
+                            if t in visiting:
+                                break
+                            if _body_reaches_ret(inv, img, md, t, visiting):
+                                return True
+                            break
+                        # conditional tail: the fall-through still continues below
+                    elif m == "jmp":
+                        break
+                    if m == "jmp":
+                        break
+            a += ins.size
+    return False
 
 
 def _literals(ins) -> list[int]:

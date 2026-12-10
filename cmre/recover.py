@@ -70,7 +70,7 @@ def _call_returns(lifted: lift.Lifted, built: build.Built) -> dict[int, int]:
 
 
 def _lift_summary(lifted: lift.Lifted) -> dict:
-    return {
+    summary = {
         "instructions": len(lifted.insns),
         "instruction_bytes": lifted.instruction_bytes,
         "ghidra_body_bytes": lifted.ghidra_body_bytes,
@@ -80,6 +80,10 @@ def _lift_summary(lifted: lift.Lifted) -> dict:
         "callees": [f"{c:#010x}" for c in lifted.callees],
         "imports": lifted.imports,
     }
+    if lifted.body_extension_bytes:  # absent otherwise, so existing summaries keep their bytes
+        summary["body_extension_bytes"] = lifted.body_extension_bytes
+        summary["body_extension_evidence"] = lifted.body_extension_evidence
+    return summary
 
 
 def _data_spans(lifted: lift.Lifted) -> list[tuple[int, int]]:

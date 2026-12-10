@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import csv
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 
 from . import env
@@ -27,6 +27,31 @@ class Inventory:
     callees: dict[int, list[int]]  # direct internal call/jump targets that are function entries
     modules: dict[int, list[str]]  # candidate original source paths
     entries_sorted: list[int]
+    # Ghidra body address ranges per function entry ([start, end) VAs) and every
+    # Ghidra-defined data range. Empty when absent: callers must then refuse.
+    bodies: dict[int, tuple[tuple[int, int], ...]] = field(default_factory=dict)
+    data_ranges: tuple[tuple[int, int], ...] = ()
+    _owner_index: list | None = field(default=None, repr=False, compare=False)
+
+    def body_owner(self, va: int) -> int | None:
+        """Entry of the function whose Ghidra body contains ``va``, if any (bodies are disjoint)."""
+        import bisect
+
+        if self._owner_index is None:
+            index = sorted((a, b, e) for e, rs in self.bodies.items() for a, b in rs)
+            if any(y[0] < x[1] for x, y in zip(index, index[1:])):
+                raise SystemExit("Pinned function bodies overlap; regenerate body exports")
+            self._owner_index = index
+        i = bisect.bisect_right(self._owner_index, (va, 1 << 40, 0)) - 1
+        if i >= 0 and self._owner_index[i][0] <= va < self._owner_index[i][1]:
+            return self._owner_index[i][2]
+        return None
+
+    def in_defined_data(self, va: int) -> bool:
+        import bisect
+
+        i = bisect.bisect_right(self.data_ranges, (va, 1 << 40)) - 1
+        return i >= 0 and self.data_ranges[i][0] <= va < self.data_ranges[i][1]
 
     def next_entry_after(self, va: int) -> int:
         import bisect
@@ -49,7 +74,7 @@ def load() -> Inventory:
     # Validate actual bytes on every call, including in-process cache hits.
     _check_pins()
     identity = (env.ANALYSIS, env.FUNCTIONS_TSV, env.CALLS_TSV, env.MODULES_JSON,
-                tuple(env.INVENTORY_SHA256.items()))
+                env.BODIES_TSV, env.DEFINED_DATA_TSV, tuple(env.INVENTORY_SHA256.items()))
     return _load_cached(identity)
 
 
@@ -57,7 +82,7 @@ def load() -> Inventory:
 def _load_cached(identity: tuple) -> Inventory:
     # Full declared digests, not truncated prefixes, distinguish cache versions.
     cache_key = env.digest_bytes(json.dumps(list(env.INVENTORY_SHA256.values())).encode())
-    cache_path = env.ANALYSIS / "cmre" / f"inventory-v2-{cache_key}.json"
+    cache_path = env.ANALYSIS / "cmre" / f"inventory-v3-{cache_key}.json"
     if cache_path.exists():
         raw = json.loads(cache_path.read_text(encoding="utf-8"))
     else:
@@ -75,7 +100,15 @@ def _load_cached(identity: tuple) -> Inventory:
             m["function_va"]: m["candidate_paths"]
             for m in json.loads(env.MODULES_JSON.read_text(encoding="utf-8"))
         }
+        bodies = {}
+        with env.BODIES_TSV.open(encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                bodies[r["entry_va"]] = r["ranges"]
+        with env.DEFINED_DATA_TSV.open(encoding="utf-8", newline="") as f:
+            data_ranges = [[r["start_va"], r["end_va"]] for r in csv.DictReader(f, delimiter="\t")]
         raw = {
+            "bodies": bodies,
+            "data_ranges": data_ranges,
             "functions": functions,
             "callees": {k: sorted(v) for k, v in sorted(callees.items())},
             "modules": modules,
@@ -91,6 +124,9 @@ def _load_cached(identity: tuple) -> Inventory:
         callees={int(k, 16): [int(x, 16) for x in v] for k, v in raw["callees"].items()},
         modules={int(k, 16): v for k, v in raw["modules"].items()},
         entries_sorted=sorted(functions),
+        bodies={int(k, 16): tuple((int(a, 16), int(b, 16)) for a, b in (x.split("-") for x in v.split(",")))
+                for k, v in raw["bodies"].items()},
+        data_ranges=tuple((int(a, 16), int(b, 16)) for a, b in raw["data_ranges"]),
     )
 
 
