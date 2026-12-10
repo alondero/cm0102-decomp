@@ -349,3 +349,12 @@ def test_a_function_that_needed_no_policy_is_not_unbound_after_a_refusal(tmp_pat
     policy.read = lambda fn: None
     row = lockstep_accept(tmp_path, policy, lambda fn: 1)
     assert row["outcome"] == "refused" and policy.events == [("bind", "fn_00401000")]
+
+
+def test_bind_command_passes_the_filled_verdicts_when_a_file_exists(tmp_path):
+    base = drv.bind_command("fn_00401000", None)
+    assert base[-3:] == ["lockstep", "fn_00401000", "--write"] or "--structural-review" not in base
+    (tmp_path / "fn_00401000.json").write_text("{}", encoding="utf-8")
+    cmd = drv.bind_command("fn_00401000", tmp_path)
+    assert cmd[cmd.index("--structural-review") + 1] == str(tmp_path / "fn_00401000.json")
+    assert "--structural-review" not in drv.bind_command("fn_00401001", tmp_path)

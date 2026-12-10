@@ -756,7 +756,7 @@ def cmd_coverage_policy(a) -> int:
     elif a.action == "lockstep":
         reviews = json.loads(Path(a.reviews).read_text(encoding="utf-8")) if a.reviews else []
         structural = json.loads(Path(a.structural_review).read_text(encoding="utf-8")) if a.structural_review else None
-        result = cp.lockstep_policy(va, write=a.write, reviews=reviews, structural_review=structural)
+        result = cp.lockstep_policy(va, write=a.write, reviews=reviews, structural_review=structural, packet=a.packet)
     else:
         result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator,
                          source=Path(a.source) if a.source else None)
@@ -1227,6 +1227,7 @@ def main(argv=None) -> int:
                                           "--write lowers the C bar to the measured coverage when it is complete")
     cp_.add_argument("va")
     cp_.add_argument("--write", action="store_true")
+    cp_.add_argument("--packet", action="store_true", help="write the review packet and verdict template for the open items")
     cp_.add_argument("--structural-review", help="JSON {reviewer, reason, source_sha256, tool_digest, items_sha256} accepting "
                                                  "the receipt's review items (sha256 of the canonical JSON of the list)")
     cp_.add_argument("--reviews", help="JSON list of bound reviews (block, kind, reviewer, reason, source_sha256, tool_digest)")

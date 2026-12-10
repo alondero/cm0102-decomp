@@ -389,25 +389,84 @@ def _lockstep_receipt(va: int, source: str, reviews) -> dict:
                                    mutants=lockstep.MUTANTS, reviews=list(reviews))
 
 
-def structural_review_problems(receipt: dict, review, *, source_sha256: str, tool_digest: str) -> list[str]:
-    """ADR 0029 rule item 6: every review item of the receipt is accepted by a named reviewer, bound to this source,
-    tool digest and the exact item list. No items, no review needed."""
-    items = receipt.get("review_items")
+def _discharged(it: dict, insns: dict, executed) -> bool:
+    """One review item is covered by the gate's own execution of the original: a ret that was reached; a call whose
+    return address was reached too (and every call of the item); an unconditional tail jump that ran. Every other
+    kind has no instruction the gate's coverage can speak for."""
+    vas = it.get("instructions") or []
+    if not vas or any(a not in insns for a in vas):
+        return False
+    name = it.get("item")
+    if name == "return statement":
+        return all(a in executed for a in vas)
+    if name == "call result capture":
+        return all(a in executed and (a + insns[a].size) in insns and (a + insns[a].size) in executed for a in vas)
+    if name == "tail transfer":
+        return all(insns[a].mnemonic == "jmp" and a in executed for a in vas)
+    return False
+
+
+def open_review_items(items, insns, executed):
+    """(open, discharged): the review items the gate's coverage does not discharge, and the ones it does."""
+    open_, done = [], []
+    for it in items or []:
+        (done if _discharged(it, insns, executed) else open_).append(it)
+    return open_, done
+
+
+def _gate_executed(va: int, report: dict):
+    """(instruction records, executed addresses) from an original-only replay of this run's gate cases at every
+    build, or None when a build has a mismatch, has no result, or the replay does not reproduce the gate."""
+    from . import lift, screen
+
+    builds = (report.get("builds") or {}).values()
+    dts = [b.get("difftest") for b in builds]
+    if not dts or any(dt is None or dt.get("mismatches") for dt in dts):
+        return None
+    lifted = lift.discover(va)
+    _, opts = screen.current_identity(va)
+    sets = []
+    try:
+        for dt in dts:
+            sets.append(_replay(va, lifted, opts, dt)[0])
+    except ValueError:
+        return None
+    if any(x != sets[0] for x in sets):
+        return None
+    return lifted.insns, set(lifted.insns) - sets[0]
+
+
+def structural_review_problems(receipt: dict, review, *, source_sha256: str, tool_digest: str, gate=None) -> list[str]:
+    """ADR 0029 rule item 6: every review item the gate's coverage does not discharge is accepted by a named
+    reviewer, bound to this source, tool digest and the exact open item list, with an ok verdict for each. No open
+    items, no review needed."""
+    items = receipt.get("review_items") or []
+    items = open_review_items(items, *gate)[0] if gate else items
     if not items:
         return []
     if not isinstance(review, dict):
-        return [f"{len(items)} review items are listed and no named reviewer accepted them"]
+        return [f"{len(items)} review items are open and no named reviewer accepted them"]
     out = []
     if not str(review.get("reviewer") or "").strip() or not str(review.get("reason") or "").strip():
         out.append("review items: the structural review names no reviewer or no reason")
     if review.get("source_sha256") != source_sha256 or review.get("tool_digest") != tool_digest:
         out.append("review items: the structural review is not bound to this source and tool digest")
     if review.get("items_sha256") != receipt_digest(items):
-        out.append("review items: the structural review covers a different item list than the regenerated receipt's")
+        out.append("review items: the structural review covers a different item list than the open items")
+    verdicts = review.get("verdicts")
+    if not isinstance(verdicts, list) or len(verdicts) != len(items):
+        out.append("review items: the structural review has no verdict for every open item")
+    else:
+        for it, v in zip(items, verdicts):
+            if not isinstance(v, dict) or v.get("item") != it["item"] or (v.get("instructions") or []) != (it.get("instructions") or []):
+                out.append(f"review items: the verdict for {it['item']} does not name that item")
+            elif v.get("verdict") != "ok":
+                out.append(f"review items: the verdict for {it['item']} is {v.get('verdict')!r}, not ok")
     return out
 
 
-def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest: str, structural_review=None) -> list[str]:
+def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest: str, structural_review=None,
+                              gate=None) -> list[str]:
     """Why a freshly regenerated receipt cannot back a lockstep acceptance ([] when it can)."""
     from . import translit_lockstep as lockstep
 
@@ -434,7 +493,8 @@ def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest:
         out.append(f"mutant sample is missing or below the pinned {LOCKSTEP_MUTANTS}")
     if not isinstance(receipt.get("review_items"), list):
         out.append("receipt has no review items list to attach")
-    out += structural_review_problems(receipt, structural_review, source_sha256=source_sha256, tool_digest=tool_digest)
+    out += structural_review_problems(receipt, structural_review, source_sha256=source_sha256, tool_digest=tool_digest,
+                                      gate=gate)
     if out:
         return out
     found = lockstep.complete_problems(receipt)
@@ -444,13 +504,14 @@ def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest:
 
 
 def lockstep_entry(va: int, *, floor: float, coverage: float, source_sha256: str, harness_sha256: str, receipt: dict,
-                   dependencies: dict, profile: str, structural_review=None) -> dict:
+                   dependencies: dict, profile: str, structural_review=None, gate=None) -> dict:
     """The policy entry for a complete regenerated receipt; ValueError when the receipt cannot back one."""
     tool = _lockstep_tool_digest()
     problems = lockstep_receipt_problems(receipt, source_sha256=source_sha256, tool_digest=tool,
-                                         structural_review=structural_review)
+                                         structural_review=structural_review, gate=gate)
     if problems:
         raise ValueError("; ".join(problems))
+    open_items, discharged = open_review_items(receipt["review_items"], *gate) if gate else (receipt["review_items"], [])
     return {"basis": LOCKSTEP, "floor": floor, "coverage": round(coverage, 6), "source_sha256": source_sha256,
             "harness_sha256": harness_sha256, "inputs_sha256": inputs_digest(va, "c"),
             "source_dependencies": dependencies, "profile": profile, "tool_digest": tool,
@@ -460,7 +521,8 @@ def lockstep_entry(va: int, *, floor: float, coverage: float, source_sha256: str
                          "mutants_requested": receipt["mutants"]["requested"],
                          "mutants_evaluated": receipt["mutants"].get("evaluated"),
                          "totals": receipt.get("totals"), "review_items": receipt["review_items"],
-                         "reviews": list(receipt.get("reviews") or []), "structural_review": structural_review}}
+                         "reviews": list(receipt.get("reviews") or []), "structural_review": structural_review,
+                         "open_items": open_items, "gate_discharged": discharged}}
 
 
 def _lockstep_entry_problems(entry: dict) -> list[str]:
@@ -528,13 +590,14 @@ def lockstep_regeneration_problems(va: int, entry: dict, report: dict) -> list[s
         return problems
     receipt = _lockstep_receipt(va, text, (entry.get("lockstep") or {}).get("reviews") or [])
     problems = lockstep_receipt_problems(receipt, source_sha256=sha, tool_digest=tool,
-                                         structural_review=(entry.get("lockstep") or {}).get("structural_review"))
+                                         structural_review=(entry.get("lockstep") or {}).get("structural_review"),
+                                         gate=_gate_executed(va, report))
     if not problems and receipt_digest(receipt) != entry.get("receipt_sha256"):
         problems.append("regenerated receipt digest differs from the bound receipt digest; re-derive the policy")
     return problems
 
 
-def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_review=None) -> dict:
+def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_review=None, packet: bool = False) -> dict:
     """Derive (and with `write` store) the lockstep policy for the C source in recovery/c: the gate must pass
     with no mismatch, the checker's regenerated receipt must be complete."""
     from . import recover
@@ -574,16 +637,106 @@ def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_revi
     if static:
         return {"status": "refused", "detail": static}
     receipt = _lockstep_receipt(va, text, reviews)
+    gate = _gate_executed(va, report)
+    items = receipt.get("review_items") or []
+    open_, done = open_review_items(items, *gate) if gate else (items, [])
+    counts = {"open_items": len(open_), "gate_discharged": len(done),
+              "open_item_names": sorted({i["item"] for i in open_})}
+    if packet:
+        if not lockstep_receipt_problems(receipt, source_sha256=report["source_sha256"], tool_digest=tool,
+                                         structural_review={"reviewer": "x", "reason": "x", "source_sha256": report["source_sha256"],
+                                                            "tool_digest": tool, "items_sha256": receipt_digest(open_),
+                                                            "verdicts": [{"item": i["item"], "instructions": i.get("instructions") or [],
+                                                                          "verdict": "ok"} for i in open_]}, gate=gate) == []:
+            return {"status": "refused", "detail": receipt.get("complete_problems") or ["receipt cannot back an entry"], **counts}
+        return {**lockstep_packet(va, report, receipt, open_, done), **counts}
     try:
         entry = lockstep_entry(va, floor=floor, coverage=coverage, source_sha256=report["source_sha256"],
                                harness_sha256=report["harness_sha256"], receipt=receipt,
                                dependencies=report["source_dependencies"], profile=next(iter(profiles)),
-                               structural_review=structural_review)
+                               structural_review=structural_review, gate=gate)
     except ValueError as e:
-        return {"status": "refused", "detail": str(e), "complete_problems": receipt.get("complete_problems")}
+        return {"status": "refused", "detail": str(e), "complete_problems": receipt.get("complete_problems"), **counts}
     if write:
         _write(va, "c", entry)
-    return {"status": "written" if write else "eligible", "policy": entry}
+    return {"status": "written" if write else "eligible", "policy": entry, **counts}
+
+
+MUST_BE_TRUE = {
+    "return statement": "the `return` expression returns the register or x87 value and width the original leaves at this ret, and every caller reads it that way",
+    "call result capture": "the statements after the call store exactly the registers the callee leaves (eax, edx, the x87 result) and rebuild ecx the way the original's following instructions expect; the callee is an explicit boundary",
+    "tail transfer": "the transfer goes to the same target with the same arguments and stack state as the original jump, and no cleanup is skipped",
+    "table jump default": "the table's targets and its default case match the original's bounds check; a value outside the table does what the original does",
+    "chkstk eax and probing": "the esp adjustment equals the original's and no later code reads the eax or the probed pages the original routine leaves",
+    "indirect call convention": "the inferred convention and stack-argument count equal the callee's real ones at every possible target",
+    "argument count not independently known": "the number of arguments the C passes equals what the callee reads",
+    "pop amount unknown": "the stack the callee pops (ret imm) equals the esp adjustment after the call",
+    "jcc reads an undefined flag": "no reachable program state depends on which way the flag the architecture leaves undefined goes",
+    "one-sided jcc": "the branch really cannot go the other way, or the other way is exercised by the gate",
+    "join not shown": "the flag or x87 value crossing this block boundary is the one the original carries",
+    "mutant survivor": "the surviving mutant is equivalent to the production statement for every reachable input (state the argument)",
+    "state comparison at a fault": "no stores or register changes before a faulting instruction differ from the original's in a way a handler can observe",
+    "x87 status word exception bits": "nothing in the function reads the x87 exception flags or C1 from the status word",
+    "x87 NaN payload": "nothing depends on the payload or quiet bit of a NaN produced here",
+}
+
+
+def _packet_context(va: int, addresses) -> dict:
+    """{address: {"around": original instruction lines, "c": generated C lines}} for each address, from the production
+    trace (the same statements the checker compares)."""
+    from . import translit
+    from . import translit_lockstep as lockstep
+
+    trace = {}
+    translit.generate(va, trace=trace)
+    order = sorted(trace["insns"])
+    out = {}
+    for a in addresses:
+        i = order.index(a) if a in order else None
+        if i is None:
+            out[a] = {"around": [], "c": []}
+            continue
+        window = order[max(0, i - 4):i + 5]
+        out[a] = {"around": [f"{x:#010x}{'  >>' if x == a else '    '} {lockstep._text(trace['insns'][x])}" for x in window],
+                  "c": [f"/* {x:#010x} */ {t.strip()}" for x in window for t in trace["stmts"].get(x, []) if t.strip()]}
+    return out
+
+
+def lockstep_packet(va: int, report: dict, receipt: dict, open_items: list, discharged: list) -> dict:
+    """The review packet for the items the gate did not discharge: one Markdown file and a verdict template that
+    `--structural-review` consumes once a reviewer has filled it."""
+    addresses = sorted({a for it in open_items for a in (it.get("instructions") or [])}
+                       | {int(b, 16) for it in open_items for b in (it.get("blocks") or [])}
+                       | {int(it["block"], 16) for it in open_items if it.get("block")})
+    context = _packet_context(va, addresses) if addresses else {}
+    directory = env.ANALYSIS / "cmre/lockstep-packets" / f"fn_{va:08x}" / f"{report['source_sha256'][:12]}-{receipt_digest(open_items)[:12]}"
+    directory.mkdir(parents=True, exist_ok=True)
+    lines = [f"# Structural review packet: fn_{va:08x} (ADR 0029 rule item 6)", "",
+             f"Pinned CM0102 3.9.68 SHA-256 {env.TARGET_SHA256}; addresses are preferred-image VAs. The checker compared every",
+             "block of the generated C with its original bytes; the items below are what it does not compare. Read each one",
+             "against the original instructions and the generated C, and fill `verdicts.json`: set `verdict` to `ok` or",
+             "`defect` for each item (a defect, or any doubt, is `defect`) and name yourself in `reviewer` and `reason`.", "",
+             f"Source sha256 {report['source_sha256']}; tool digest {receipt.get('tool_digest')}.",
+             f"{len(discharged)} item(s) were discharged by the gate's own execution and are not listed.", "", "## Open items", ""]
+    for n, it in enumerate(open_items, 1):
+        vas = list(it.get("instructions") or []) or [int(b, 16) for b in (it.get("blocks") or [])] \
+            or ([int(it["block"], 16)] if it.get("block") else [])
+        lines += [f"### {n}. {it['item']}", "", f"Addresses: {', '.join(f'{a:#010x}' for a in vas) or 'whole function'}", "",
+                  f"What the tool does not compare: {it.get('explanation', '')}", "",
+                  f"What must be true: {MUST_BE_TRUE.get(it['item'], 'state the property and why it holds')}", ""]
+        for a in vas[:6]:
+            c = context.get(a) or {}
+            lines += [f"Original instructions around {a:#010x} (`>>` marks it):", "```", *c.get("around", []), "```",
+                      "Generated C for those instructions:", "```c", *c.get("c", []), "```", ""]
+    md = directory / "packet.md"
+    md.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    template = {"reviewer": "", "reason": "", "source_sha256": report["source_sha256"], "tool_digest": receipt.get("tool_digest"),
+                "items_sha256": receipt_digest(open_items),
+                "verdicts": [{"item": it["item"], "instructions": it.get("instructions") or [], "verdict": "", "note": ""}
+                             for it in open_items]}
+    vj = directory / "verdicts.json"
+    vj.write_text(json.dumps(template, indent=1), encoding="utf-8", newline="\n")
+    return {"status": "packet", "path": str(md), "verdicts": str(vj)}
 
 
 # --- writers (coordinator only) -------------------------------------------------------------

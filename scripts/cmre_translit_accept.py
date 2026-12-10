@@ -204,9 +204,19 @@ def run_accept(fn: str) -> tuple[int, str, str]:
     return done.returncode, done.stdout, done.stderr
 
 
+VERDICTS_DIR = None
+
+
+def bind_command(fn: str, verdicts_dir) -> list[str]:
+    cmd = [sys.executable, '-m', 'cmre', 'coverage-policy', 'lockstep', fn, '--write']
+    filled = Path(verdicts_dir) / f'{fn}.json' if verdicts_dir else None
+    if filled is not None and filled.is_file():
+        cmd += ['--structural-review', str(filled)]
+    return cmd
+
+
 def run_bind(fn: str) -> tuple[int, str, str]:
-    done = subprocess.run([sys.executable, '-m', 'cmre', 'coverage-policy', 'lockstep', fn, '--write'], cwd=ROOT,
-                          capture_output=True, text=True)
+    done = subprocess.run(bind_command(fn, VERDICTS_DIR), cwd=ROOT, capture_output=True, text=True)
     return done.returncode, done.stdout, done.stderr
 
 
@@ -316,10 +326,13 @@ def main(argv=None) -> int:
     ap.add_argument('--lockstep', action='store_true',
                     help='ADR 0029: derive the block-lockstep policy for each function before accept, so a gate pass '
                          'below the 0.6 bar is admitted by a regenerated complete receipt instead')
+    ap.add_argument('--verdicts-dir', type=Path, help='with --lockstep: DIR/fn_X.json is the filled structural review')
     ap.add_argument('--check-files', nargs=2, metavar=('SOURCE', 'REGENERATED'), help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.check_files:
         return _check_files(*a.check_files)
+    global VERDICTS_DIR
+    VERDICTS_DIR = a.verdicts_dir
     fns = list(a.fns)
     if a.list:
         fns += [line.split()[0] for line in a.list.read_text(encoding='utf-8').splitlines() if line.strip()]
