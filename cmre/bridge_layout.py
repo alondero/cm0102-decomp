@@ -77,6 +77,17 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
     calls = [k for k, i in enumerate(insns) if i.mnemonic == "call" and target_of(i) in thunks]
     if not calls and require_call:
         problem("no call to the bridge")
+    for k, i in enumerate(insns):
+        for o in i.operands:
+            if o.type == X.X86_OP_IMM:
+                value = o.imm & 0xFFFFFFFF
+            elif o.type == X.X86_OP_MEM and not o.mem.base and not o.mem.index:
+                value = o.mem.disp & 0xFFFFFFFF
+            else:
+                continue
+            if value in thunks and not (i.mnemonic == "call" and k in calls):
+                problem(f"the bridge thunk is referenced other than by a direct call at {i.address:#x}: "
+                        f"an indirect call would bypass the layout check")
     if len(allocas) != 1:
         return list(problems)
     start = allocas[0]
@@ -340,7 +351,16 @@ def built_layout_problems(built, require_call=True, source_text=None):
         return ["bridge symbol missing from the build"]
     pops = pops_by_address(built.symbols, source_text or "")
     args = args_by_address(built.symbols, source_text or "")
-    return bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops, callee_args=args)
+    problems = bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops, callee_args=args)
+    # a thunk address stored as data (a function pointer) is a use the call scan cannot see
+    for section in built.image.sections:
+        if section is text:
+            continue
+        for address in thunks:
+            if address.to_bytes(4, "little") in bytes(section.raw):
+                problems.append(f"the bridge thunk is referenced other than by a direct call: its address is stored in "
+                                f"{section.name}; an indirect call would bypass the layout check")
+    return problems
 
 
 # ---------------------------------------------------------------- main generator
@@ -368,6 +388,15 @@ def source_problems(source_text, built):
 _MARKER = re.compile(r'^#\s+\d+\s+"(.*)"')
 _STATE_NAMES = re.compile(r"cm_regcall_cur|cm_regcall_state")
 _ASM = re.compile(r"\b(?:asm|__asm|__asm__)\b")
+# A directive that sets the logical file or line (`#line`, the GNU `# N "file"` linemarker, their digraph and trigraph
+# spellings, with comments or splices between the tokens). A directive at the start of a line (or after a comment) refuses the source: the
+# scan below trusts the line markers of the preprocessor output only when no source text can write one.
+_MARKER_DIRECTIVE = re.compile(r"(?:^|\*/)[ \t]*(?:#|%:|\?\?=)(?:\s|/\*.*?\*/)*(?:line\b|\d)", re.DOTALL | re.MULTILINE)
+
+
+def _marker_directives(path: Path) -> bool:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return bool(_MARKER_DIRECTIVE.search(re.sub(r"\\\r?\n", "", text)))
 
 
 def forgery_problems(source) -> list[str]:
@@ -376,32 +405,47 @@ def forgery_problems(source) -> list[str]:
     The gate leaves the thunk's 12-byte state object out of the memory comparison (emu.AddressMap.scratch). That is
     sound only if nothing but cmre_regcall.h can define it, so the preprocessed text (macros and token pasting
     resolved) outside that header must not name the object or its section, and text outside recovery/include must
-    contain no assembly (the reviewed headers carry the only assembly). Fails closed when it cannot preprocess."""
-    from . import env
+    contain no assembly (the reviewed headers carry the only assembly). The text is preprocessed once per
+    optimization level with the compile flags of `build.c_flags`, so conditional code is seen as compiled. A source
+    (or a file it includes from outside recovery/include) that contains a line-marker directive is refused, so every
+    marker the scan reads comes from a real `#include`. Fails closed when it cannot preprocess."""
+    from . import build, env
+    from .recover import C_OPT_LEVELS
     source = Path(source)
     include = (env.ROOT / "recovery/include").resolve()
     header = include / "cmre_regcall.h"
-    try:
-        run = env.run_tool([env.tool("gcc"), "-m32", "-E", "-ffreestanding", f"-I{include}", str(source)])
-    except OSError as exc:
-        return [f"cannot preprocess {source.name} to check for a forged thunk state: {exc}"]
-    if run.returncode:
-        return [f"cannot preprocess {source.name} to check for a forged thunk state: {run.stderr.strip()[:200]}"]
-    problems, current = [], None
-    for line in run.stdout.splitlines():
-        marker = _MARKER.match(line)
-        if marker:
-            current = Path(marker.group(1).replace("\\\\", "/").replace("\\", "/"))
-            try:
-                current = current.resolve()
-            except OSError:
-                pass
-            continue
-        if current is None or current == header:
-            continue
-        in_include = current == include or include in current.parents
-        if _STATE_NAMES.search(line):
-            problems.append(f"forged thunk state: {current.name} names the bridge's state object or section")
-        if not in_include and _ASM.search(line):
-            problems.append(f"forged thunk state: assembly outside the reviewed headers in {current.name}")
+    problems = []
+    for opt in C_OPT_LEVELS:
+        flags = build.c_flags(opt)
+        try:
+            deps = env.run_tool([env.tool("gcc"), "-m32", "-M", *flags, str(source)])
+            run = env.run_tool([env.tool("gcc"), "-m32", "-E", *flags, str(source)])
+        except OSError as exc:
+            return [f"cannot preprocess {source.name} to check for a forged thunk state: {exc}"]
+        for result in (deps, run):
+            if result.returncode:
+                return [f"cannot preprocess {source.name} to check for a forged thunk state: {result.stderr.strip()[:200]}"]
+        files = {source.resolve()}
+        for token in re.sub(r"\\\r?\n", " ", deps.stdout.split(":", 1)[-1]).split():
+            files.add(Path(token).resolve())
+        for path in sorted(files):
+            if (path == source.resolve() or not path.is_relative_to(include)) and _marker_directives(path):
+                problems.append(f"forged thunk state: {path.name} contains a #line or linemarker directive")
+        current = None
+        for line in run.stdout.splitlines():
+            marker = _MARKER.match(line)
+            if marker:
+                current = Path(marker.group(1).replace("\\\\", "/").replace("\\", "/"))
+                try:
+                    current = current.resolve()
+                except OSError:
+                    pass
+                continue
+            if current is None or current == header:
+                continue
+            in_include = current == include or include in current.parents
+            if _STATE_NAMES.search(line):
+                problems.append(f"forged thunk state: {current.name} names the bridge's state object or section")
+            if not in_include and _ASM.search(line):
+                problems.append(f"forged thunk state: assembly outside the reviewed headers in {current.name}")
     return sorted(set(problems))

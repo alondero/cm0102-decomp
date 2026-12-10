@@ -461,8 +461,11 @@ def test_the_thunk_data_is_one_twelve_byte_object_and_every_reference_stays_insi
             if op.type == capstone.x86.X86_OP_MEM and not op.mem.base and not op.mem.index:
                 refs.add(op.mem.disp & 0xFFFFFFFF)
     assert refs == {cur, cur + 4, cur + 8}
+    # the linker's own bounds of the merged .data: the object is its first twelve bytes and nothing else lives there
+    assert built.symbols["__data_start__"] == cur and built.symbols["__data_end__"] == cur + 12
+    assert not [n for n, a in built.symbols.items() if cur < a < cur + 12]
     data = [s for s in built.image.sections if s.va <= cur < s.va + s.virtual_size][0]
-    assert cur + 12 <= data.va + data.virtual_size
+    assert data.va == cur
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
@@ -539,3 +542,15 @@ def test_callee_abi_preprocesses_a_bridged_source(tmp_path):
     src = tmp_path / "s.c"
     src.write_text(DRIVER_C, encoding="utf-8")
     assert "cm_regs" in callee_abi.preprocess(src)
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_the_real_linked_image_has_the_state_input_section_row_and_activates_the_exclusion(tmp_path, opt):
+    """The final nm output of a real link (the linker merges `.data$*` into `.data`) keeps the input-section row at
+    the object, so the harness's thunk-owned test is met on a genuine bridged build."""
+    from cmre import emu
+    built = make(tmp_path, opt)
+    cur = built.symbols["_cm_regcall_cur"]
+    assert built.symbols[emu.REGCALL_SECTION] == cur
+    amap = emu.AddressMap(built.symbols, {}, built.image.text.va, built.image.text.end)
+    assert amap.scratch == ((cur, cur + emu.REGCALL_STATE_SIZE),)

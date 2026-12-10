@@ -223,14 +223,32 @@ the cause. Every other byte of that page, every other recovered page and everyth
 compared (`tests/test_cmre_regcall_state.py`: the byte before and the byte after the object, and a write beside it
 in the same page, still mismatch).
 
-The exclusion cannot be forged. `bridge_layout.forgery_problems`, run by `recover.test_c` on every source, preprocesses
-the translation unit (macros and token pasting resolved) and refuses it (`build-failed` at both levels) if anything
-outside `cmre_regcall.h` names `cm_regcall_cur` or `cm_regcall_state`, or if text outside `recovery/include` contains
-assembly (`asm`, `__asm`, `__asm__`; the raw-text policy in `source_policy` misses a keyword built by pasting). With the
-header the only possible definer, the `.data$cm_regcall_state` section symbol and the symbol-table gap check in
-`emu.AddressMap` identify the thunk's own object. The object's 12-byte size is checked independently of the harness
-constant, from the object file's section table (`test_the_headers_state_object_is_twelve_bytes_by_the_toolchain_not_by_the_harness_constant`).
-A missing toolchain executable is a `build-failed` result at each level, not an exception.
+The exclusion cannot be forged. `bridge_layout.forgery_problems`, run by `recover.test_c` on every source,
+preprocesses the translation unit (macros and token pasting resolved) once per optimization level, with exactly the
+compile flags of `build.c_flags` (the list `build.build` compiles with, so `__OPTIMIZE__` and the other predefined
+macros match), and refuses it (`build-failed` at both levels) if anything outside `cmre_regcall.h` names
+`cm_regcall_cur` or `cm_regcall_state`, or if text outside `recovery/include` contains assembly (`asm`, `__asm`,
+`__asm__`; the raw-text policy in `source_policy` misses a keyword built by pasting). The scan attributes text to
+a file by the preprocessor's line markers, so it first refuses any source (and any included file outside
+`recovery/include`) that holds a marker directive of its own: `#line`, a GNU `# N "file"` linemarker, their digraph
+and trigraph spellings, with comments or line splices between the tokens, at the start of a line or after a comment.
+Every marker the scan reads then comes from a real `#include`. With the header the only possible definer, the
+`.data$cm_regcall_state` section symbol and the symbol-table gap check in `emu.AddressMap` identify the thunk's own
+object. The real link keeps that section symbol: nm on the linked image of a bridged source lists
+`.data$cm_regcall_state` and `_cm_regcall_cur` at the same address, with `__data_start__` there and `__data_end__`
+twelve bytes later (`test_the_real_linked_image_has_the_state_input_section_row_and_activates_the_exclusion`). The
+object's 12-byte size is checked independently of the harness constant, from the object file's section table
+(`test_the_headers_state_object_is_twelve_bytes_by_the_toolchain_not_by_the_harness_constant`).
+
+The thunk is reached only by a direct call. `bridged_layout_problems` refuses any instruction of the function whose
+immediate or absolute displacement equals a thunk address other than the target of a direct `call`, and
+`built_layout_problems` refuses a thunk address stored in any non-text section (a function pointer in data), so an
+indirect call cannot take a path that skips the bridge-specific layout transition.
+
+Toolchain failures: a missing compiler fails the dependency preprocessing first, which returns one `dependencies`
+`build-failed` entry and runs no level; with the dependencies known, the forgery scan fails each level
+(`build-failed`, both levels) and a build step that raises `OSError` is `build-failed` at its level. Neither is an
+exception (`test_a_missing_gcc_fails_the_gate_at_the_dependency_step` and its two neighbours).
 
 ### The route
 

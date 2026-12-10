@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from cmre import bridge_layout, build, lift, recover  # noqa: E402
 
+real_c_dependencies = recover.c_dependencies
+
 PLAIN = '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { return a + 1; }\n'
 BRIDGED = '''#include "cmre.h"
 #include "cmre_regcall.h"
@@ -192,7 +194,7 @@ def test_the_gate_reports_a_forging_source_as_build_failed_at_every_level(tmp_pa
     assert gate == []
 
 
-def test_a_missing_toolchain_is_a_build_failure_at_every_level(tmp_path, gate, monkeypatch):
+def test_a_build_step_that_raises_oserror_is_a_build_failure_at_every_level(tmp_path, gate, monkeypatch):
     def missing(*a, **k):
         raise FileNotFoundError("gcc.exe")
     monkeypatch.setattr(recover.build, "build", missing)
@@ -201,3 +203,110 @@ def test_a_missing_toolchain_is_a_build_failure_at_every_level(tmp_path, gate, m
     report = recover.test_c(0x401000, fresh=True, source=src)
     assert report["status"] == "fail"
     assert {report["builds"][o]["status"] for o in ("-O0", "-O2")} == {"build-failed"}
+
+
+# review round 4 ---------------------------------------------------------------------------------------------------
+
+HEADER_PATH = (Path(__file__).resolve().parent.parent / "recovery/include/cmre_regcall.h").as_posix()
+
+MARKER_FORGERS = {
+    "line directive naming the header": '#include "cmre.h"\n#line 1 "%s"\n'
+        'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+        'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
+    "literal linemarker naming the header": '#include "cmre.h"\n# 1 "%s" 1\n'
+        'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+        'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
+    "line directive behind a comment": '#include "cmre.h"\n# /* x */ line 1 "%s"\n'
+        'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+        'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
+    "digraph line directive": '#include "cmre.h"\n%%:line 1 "%s"\n'
+        'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+        'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
+}
+
+
+@pytest.mark.parametrize("name", sorted(MARKER_FORGERS))
+def test_a_source_cannot_attribute_its_text_to_the_header_with_a_line_marker(tmp_path, name):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(MARKER_FORGERS[name], encoding="utf-8")
+    assert bridge_layout.forgery_problems(src), name
+
+
+OPTIMIZE_HIDDEN = '''#include "cmre.h"
+#ifdef __OPTIMIZE__
+u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));
+#endif
+u32 cm_fn_00401000(u32 a) {
+#ifdef __OPTIMIZE__
+    cm_regcall_cur = a;
+#endif
+    return 0;
+}
+'''
+
+
+def test_a_forgery_visible_only_when_optimizing_is_refused(tmp_path):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(OPTIMIZE_HIDDEN, encoding="utf-8")
+    assert bridge_layout.forgery_problems(src)
+
+
+def test_the_forgery_scan_uses_the_compile_flags_of_the_build(tmp_path, monkeypatch):
+    from cmre import env
+    seen = []
+    real = env.run_tool
+    monkeypatch.setattr(env, "run_tool", lambda cmd, *a, **k: seen.append(list(cmd)) or real(cmd, *a, **k))
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(PLAIN, encoding="utf-8")
+    bridge_layout.forgery_problems(src)
+    preprocess = [c for c in seen if "-E" in c]
+    assert {o for c in preprocess for o in recover.C_OPT_LEVELS if o in c} == set(recover.C_OPT_LEVELS)
+    for c in preprocess:
+        opt = next(o for o in recover.C_OPT_LEVELS if o in c)
+        assert all(flag in c for flag in build.c_flags(opt))
+
+
+INDIRECT = BRIDGED.replace(
+    "    cm_regcall(0x00402000, &rg, (u32)frame);",
+    "    void (CM_REGCALL_ARGS * volatile indirect)(u32, struct cm_regs *, u32) = cm_regcall;\n"
+    "    indirect(0x00402000, &rg, (u32)frame);")
+STORED_POINTER = '''#include "cmre.h"
+#include "cmre_regcall.h"
+void (CM_REGCALL_ARGS * volatile slot)(u32, struct cm_regs *, u32) = cm_regcall;
+''' + BRIDGED.split('#include "cmre_regcall.h"\n', 1)[1].replace(
+    "    cm_regcall(0x00402000, &rg, (u32)frame);", "    slot(0x00402000, &rg, (u32)frame);")
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("text", [INDIRECT, STORED_POINTER], ids=["local pointer", "pointer in data"])
+def test_an_indirect_use_of_the_thunk_is_refused(tmp_path, text, opt):
+    problems = bridge_layout.source_problems(text, built(tmp_path, text, opt))
+    assert any("thunk" in p and "other than by a direct call" in p for p in problems), problems
+
+
+def _without_gcc(monkeypatch):
+    from cmre import env
+    real = env.tool
+    monkeypatch.setattr(env, "tool", lambda name: str(Path("no-such-toolchain") / "gcc.exe") if name == "gcc" else real(name))
+
+
+def test_a_missing_gcc_fails_the_gate_at_the_dependency_step(tmp_path, gate, monkeypatch):
+    """With no compiler the dependency preprocessing is the first step to fail: one `dependencies` build-failed entry."""
+    monkeypatch.setattr(recover, "c_dependencies", real_c_dependencies)
+    _without_gcc(monkeypatch)
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(PLAIN, encoding="utf-8")
+    report = recover.test_c(0x401000, fresh=True, source=src)
+    assert report["status"] == "fail"
+    assert set(report["builds"]) == {"dependencies"} and report["builds"]["dependencies"]["status"] == "build-failed"
+    assert gate == []
+
+
+def test_a_missing_gcc_fails_the_forgery_scan_at_every_level_when_dependencies_are_known(tmp_path, gate, monkeypatch):
+    _without_gcc(monkeypatch)
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(PLAIN, encoding="utf-8")
+    report = recover.test_c(0x401000, fresh=True, source=src)
+    assert report["status"] == "fail"
+    assert {report["builds"][o]["status"] for o in ("-O0", "-O2")} == {"build-failed"}
+    assert gate == []
