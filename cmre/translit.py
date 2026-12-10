@@ -682,14 +682,16 @@ def _entry_regs(order, dec, recs, inner, obs, ret_kind="u64"):
 _IMPLICIT_STACK_OK = frozenset(("push", "pop", "ret", "leave", "call"))
 
 
-def _stack_pointer_escapes(ins, first):
+def _stack_pointer_escapes(ins, pos, framed, sets_frame):
     """True unless `ins` uses ESP/EBP only in forms the leaf scan follows. Allowed: a memory operand on an ESP or
-    EBP base with no index and no segment override; `push ebp` as the leaf's first instruction (`first`), `pop ebp`,
-    `mov ebp, esp`, `mov esp, ebp`, `add/sub esp, imm`, `lea esp, [ebp+disp]`; implicit stack use only by
+    EBP base with no index and no segment override; `push ebp` as the leaf's first instruction, or anywhere in a leaf
+    that never sets EBP from ESP (`sets_frame` false: a save of the caller's EBP); `mov ebp, esp` only as the second
+    instruction after that first `push ebp` (`framed`); `pop ebp`, `mov esp, ebp`, `add/sub esp, imm`,
+    `lea esp, [ebp+disp]`; implicit stack use only by
     push/pop/ret/leave/call. Everything else (a stack address put in another register or in memory, EBP as an
     index, `pushad`, `enter`, `popfd`, ...) is an escape: reads through it are not bounded by the direct reads."""
     m, ops = ins.mnemonic, ins.operands
-    stack = {X.X86_REG_ESP, X.X86_REG_EBP}
+    stack = {X.X86_REG_ESP, X.X86_REG_EBP, X.X86_REG_SP, X.X86_REG_BP}
     if m not in _IMPLICIT_STACK_OK and X.X86_REG_ESP in set(ins.regs_read) | set(ins.regs_write):
         return True  # implicit stack use (pushfd/popfd, pushad, enter, ...)
     for o in ops:
@@ -705,10 +707,12 @@ def _stack_pointer_escapes(ins, first):
     if not stack & set(regs):
         return False
     if m == "push" and regs == [X.X86_REG_EBP]:
-        return not first
+        return not (pos == 0 or not sets_frame)
     if m == "pop" and regs == [X.X86_REG_EBP]:
         return False
-    if m == "mov" and regs in ([X.X86_REG_EBP, X.X86_REG_ESP], [X.X86_REG_ESP, X.X86_REG_EBP]):
+    if m == "mov" and regs == [X.X86_REG_EBP, X.X86_REG_ESP]:
+        return not (pos == 1 and framed)
+    if m == "mov" and regs == [X.X86_REG_ESP, X.X86_REG_EBP]:
         return False
     if m in ("add", "sub") and regs == [X.X86_REG_ESP] and ops[1].type == X.X86_OP_IMM:
         return False
@@ -734,11 +738,17 @@ def leaf_args(l):
         known = {a: c for a, c in inner.items() if c.conv != "cdecl" or c.nstack is not None or c.leaf_args is not None}
         if len(known) != len(inner):
             return None
-        if any(r.kind == "call" and r.target != CHKSTK for r in l.insns.values()) and any(
+        if any(r.kind == "call" and r.target not in (CHKSTK, FTOL) for r in l.insns.values()) and any(
                 o.type == X.X86_OP_MEM and ({o.mem.base, o.mem.index} - {0, X.X86_REG_ESP, X.X86_REG_EBP})
                 for i in insns.values() for o in i.operands):
             return None  # an inner callee may hand back a stack address the leaf then reads through a register
-        if any(_stack_pointer_escapes(insns[a], a == order[0]) for a in order):
+        def is_mov_ebp_esp(i):
+            return i.mnemonic == "mov" and [o.reg for o in i.operands if o.type == X.X86_OP_REG] == [
+                X.X86_REG_EBP, X.X86_REG_ESP]
+        first = insns[order[0]]
+        framed = first.mnemonic == "push" and [o.reg for o in first.operands] == [X.X86_REG_EBP]
+        sets_frame = any(is_mov_ebp_esp(insns[a]) for a in order)
+        if any(_stack_pointer_escapes(insns[a], k, framed, sets_frame) for k, a in enumerate(order)):
             return None  # reads through a pointer derived from ESP/EBP are not bounded by the direct reads below
         _, _, maxarg = stack_depths(l.va, order, insns, l.insns, inner, lambda a: 0 if inner.get(a) is None else (
             None if inner[a].conv in ("chkstk", "cdecl") else inner[a].nstack))
@@ -3699,7 +3709,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 ptypes = ", ".join(["u32"] * len(args)) or "void"
                 if c.kind == "direct" and c.conv == "cdecl" and not c.regparm and                         (c.source == "accepted-variadic" or c.nstack is None):
                     ptypes = "..."
-                    if not tail and cdecl_pending.get(a, 0) > n:
+                    # a self call is defined with fixed parameters: its own words only
+                    if not tail and c.source != "self" and cdecl_pending.get(a, 0) > n:
                         args += [f"M32(esp + {4 * k}u)" for k in range(n, cdecl_pending[a])]
                 if c.kind == "direct":
                     if c.source != "self":

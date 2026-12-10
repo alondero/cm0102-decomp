@@ -2779,3 +2779,40 @@ def test_a_wrapper_that_calls_out_and_reads_only_off_esp_keeps_its_count():
     inner = bytes.fromhex("8b442404" "c3")
     with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v, _VI: inner})):
         assert translit.leaf_args(translit.callee_lift(_VV)) == 1
+
+
+def test_a_self_call_in_a_cleanup_group_is_passed_only_its_own_words(tmp_path):
+    # f(n): if (n) { g(7); f(n - 1); } with g and the self call sharing one `add esp, 8`
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x74, "done")
+    a.raw("6a07" "e8").raw(struct.pack("<i", _VI - (a.here() + 4)).hex())
+    a.raw("48" "50" "e8").raw(struct.pack("<i", BASE - (a.here() + 4)).hex())
+    a.raw("83c408")
+    a.label("done").raw("c3")
+    inner = bytes.fromhex("e8") + struct.pack("<i", _VF - (_VI + 5)) + b"\xc3"
+    text = gen(a.build(), funcs={_VI: inner, _VF: b"\xc3"})
+    ok, err = gcc_syntax_ok(text, tmp_path) or (True, "")
+    assert ok, err
+    assert "cm_fn_00401000(M32(esp + 0u));" in text or "cm_fn_00401000(M32(esp + 0u))" in text
+    assert "cm_fn_00401000(M32(esp + 0u), M32(esp + 4u))" not in text
+
+
+@pytest.mark.parametrize("leaf", [
+    # EBP set at two depths: on one path it addresses the second argument
+    "push ebp\ntest ecx, ecx\njz 1f\npush esi\nmov ebp, esp\npop esi\njmp 2f\n1:\nmov ebp, esp\n2:\n"
+    "mov eax, dword ptr [ebp+12]\npop ebp\nret\n",
+    "mov eax, dword ptr [esp+4]\nmov ax, sp\nmov eax, dword ptr [eax+16]\nret\n",   # 16-bit SP
+])
+def test_a_leaf_that_sets_its_frame_pointer_off_the_prologue_has_no_proven_argument_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+@pytest.mark.parametrize("leaf", [
+    "push ebx\npush ebp\nmov eax, dword ptr [esp+16]\npop ebp\npop ebx\nret\n",     # frame-pointer omission
+])
+def test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) == 2

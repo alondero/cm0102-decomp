@@ -303,31 +303,44 @@ words the function pushed, plus any `sub esp` hole inside the group: a hole is z
 whatever the stack held in the original, so a callee that reads one reads a value that may differ from the
 original's; the gate can show it only where a case reaches the read (before this rule such a callee read C stack
 beyond its arguments). The callee does not pop them (cdecl), so the
-stack balance is unchanged. A leaf callee whose direct reads bound its arguments and a callee with a fixed
-accepted prototype keep their own words. Tests: `test_a_variadic_typed_cdecl_callee_*` and
+stack balance is unchanged. A self call keeps its own words (the function is defined with fixed parameters:
+`test_a_self_call_in_a_cleanup_group_is_passed_only_its_own_words`). A pure leaf callee (no inner calls) whose
+direct reads bound its arguments and a callee with a fixed accepted prototype keep their own words; a wrapper
+with inner calls is solved from the stack in a group even when it has a count, and is passed the pending words.
+Imported and indirect callees are not given pending words (residue below). Tests: `test_a_variadic_typed_cdecl_callee_*` and
 `test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group` in `tests/test_cmre_translit.py`; the
 differential tests run the original bytes and the generated C in Unicorn at `-O0` and `-O2`.
 
-The independent review (Devin SWE-2.1, three rounds on 2026-12-10,
+The independent reviews (Devin SWE-2.1, three rounds, and a Claude Opus round on 2026-12-10,
 `CM0102/Analysis/cmre/translit-accept/variadic-20261210/review/`) found two older solver gaps this rule leans on.
 Both are now handled by refusing or by giving no count; neither is a full proof of what a callee reads.
 
 - *A leaf's direct reads were taken as a bound on its arguments.* `leaf_args` now gives a count only for a leaf
-  whose inner calls (other than `__chkstk`) all have known counts and, when there is one, that addresses no
+  whose inner calls (other than `__chkstk` and `__ftol`) all have known counts and, when there is one, that addresses no
   memory through any register but ESP/EBP (an inner callee may return a stack address: the CRT `exit` wrapper
   `push 0; push 0; push [esp+0xc]; call doexit; add esp, 0xc; ret` keeps its count), and whose every instruction
-  uses ESP/EBP in an allowed form: a memory operand on an ESP or EBP base with no index and no segment override;
-  `push ebp` as the first instruction; `pop ebp`; `mov ebp, esp`; `mov esp, ebp`; `add/sub esp, imm`;
-  `lea esp, [ebp+disp]`; implicit stack use only by push, pop, ret, leave and call. Anything else, such as a stack
-  address put in another register or in memory, EBP as an index, `pushad`, `enter` or `popfd`, gives no count, and
-  the call is counted from the stack like any other. Tests:
-  `test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count` (eight forms),
+  uses ESP/EBP (or SP/BP) in an allowed form: a memory operand on an ESP or EBP base with no index and no segment
+  override; `push ebp` as the first instruction, or anywhere in a leaf that never sets EBP from ESP (a
+  frame-pointer-omission save of the caller's EBP); `mov ebp, esp` only as the second instruction after that
+  first `push ebp`; `pop ebp`; `mov esp, ebp`; `add/sub esp, imm`; `lea esp, [ebp+disp]`; implicit stack use only
+  by push, pop, ret, leave and call. Anything else, such as a stack address put in another register or in memory,
+  EBP as an index, SP/BP, a frame pointer set off the prologue, `pushad`, `enter` or `popfd`, gives no count.
+  Without a count, a call inside a cleanup group is counted from the stack; a call with no cleanup after it is
+  taken through the bridge or refused; a tail jump to it is refused; and a leaf that calls it gets no count
+  either. On the 490-function pool the leaf and cleanup changes together refuse 6 functions (4,275 bytes) that the first rule generated, all of them failing
+  the gate, held or below the coverage bar (none a passer at the bar). Tests:
+  `test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count` (eight forms; the `enter` form
+  already gave no count before, because `leave` with an unknown EBP is refused),
+  `test_a_leaf_that_sets_its_frame_pointer_off_the_prologue_has_no_proven_argument_count`,
+  `test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count`,
   `test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count`,
   `test_a_leaf_that_calls_out_has_no_proven_argument_count`, `test_a_plain_leaf_keeps_its_direct_read_count`,
   `test_a_wrapper_that_calls_out_and_reads_only_off_esp_keeps_its_count`,
   and a differential test of a pointer-walking leaf in a cleanup group. Within the allowed forms the count is
   the highest argument slot a direct read names along the depths `stack_depths` follows; a read the original
-  makes through memory the leaf does not address off ESP/EBP (a global that holds a stack address) is not seen.
+  makes through memory the leaf does not address off ESP/EBP (a global that holds a stack address) is not seen;
+  nor is a read through EBP before the leaf sets it (the caller's frame), or an inner callee that reads past the
+  words its `ret N` pops (its count is taken from `ret N`).
 - *A nested or partial cleanup can be split wrongly.* In `push A2; push A1; call A; push B1; call B;
   add esp, 4; add esp, 8` (nested) or `...; add esp, 8; add esp, 4` (partial) the first cleanup releases B's word
   and some of A's, and the depths alone give A fewer words than it had. Such a cleanup is shared with another
@@ -344,9 +357,11 @@ Both are now handled by refusing or by giving no count; neither is a full proof 
   (`test_an_outer_calls_argument_pushed_before_an_inner_call_stays_the_outer_calls`, which documents that shape;
   it passed before this change too).
 
-  **Residue, not detected:** the run of pushes counted stops at a jump target or any other instruction that
-  moves ESP, so a call whose words were pushed on another block, or before such an instruction, is not checked
-  this way; and a call that is solved to *more* words than were its own is not detected. Either way the call is
+  **Residue, not detected:** the run of pushes counted stops at a jump target, a call or any other instruction
+  that moves ESP, so a call whose words were pushed on another block, or before such an instruction, is not
+  checked this way (`push A3; push A2; call X; push A1; call A; push B1; call B; add esp, 8; add esp, 8` gives A
+  one word); a call that is solved to *more* words than were its own is not detected; and a variadic callee
+  reached by import or indirect call (`wsprintfA`) is passed only its own words. Either way the call is
   passed the wrong words, and a callee reading the difference reads a value that may differ from the original's.
   The differential gate compares a finite set of inputs and outputs, so it reports such a read only when one of
   its cases reaches it and the value changes an observed output.
