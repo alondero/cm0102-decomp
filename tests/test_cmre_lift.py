@@ -73,3 +73,35 @@ def test_last_inventory_entry_region_ends_at_text_end():
     assert inv.next_entry_after(last) == image.primary().text.end == 0x00967000
     lifted = lift.discover(last)
     assert lifted.instruction_bytes == inv.functions[last].body_bytes, lifted.problems
+
+
+BODY_EXTENSION_CLEAN = {
+    # Case bodies of an indexed jmp that Ghidra did not resolve (table targets outside its body).
+    0x006C9CD0: 6030, 0x006F09F0: 14547, 0x006F6C00: 12727,
+    # Fall-through that Ghidra left undefined (no instruction, no owning function).
+    0x0087DD80: 31275,
+}
+
+
+@pytest.mark.parametrize("va,decoded", sorted(BODY_EXTENSION_CLEAN.items()))
+def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, decoded):
+    lifted = lift.discover(va)
+    assert lifted.problems == []
+    assert lifted.instruction_bytes == decoded > lifted.ghidra_body_bytes
+    assert lifted.ghidra_body_bytes == inventory.load().functions[va].body_bytes
+
+
+def test_decoded_fewer_than_ghidra_body_stays_a_problem():
+    lifted = lift.discover(0x009529D2)
+    assert lifted.instruction_bytes < lifted.ghidra_body_bytes
+    assert any("decoded" in p and "Ghidra body" in p for p in lifted.problems)
+
+
+def test_extension_is_refused_after_a_call_to_a_noreturn_callee(monkeypatch):
+    inv = inventory.load()
+    callee = next(a for a in lift.discover(0x006C9CD0).callees)
+    flagged = {a: (f if a != callee else type(f)(f.va, f.name, f.body_bytes, f.signature, True))
+               for a, f in inv.functions.items()}
+    monkeypatch.setattr(inv, "functions", flagged)
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    assert any("Ghidra body" in p for p in lift.discover(0x006C9CD0).problems)

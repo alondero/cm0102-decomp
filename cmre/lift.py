@@ -75,6 +75,7 @@ class Lifted:
     imports: list[str]
     problems: list[str]
     ghidra_body_bytes: int
+    body_extension_bytes: int = 0  # decoded bytes beyond the Ghidra body (see _body_extension_is_sound)
 
     @property
     def instruction_bytes(self) -> int:
@@ -285,7 +286,10 @@ def discover(va: int) -> Lifted:
     data = _data_runs(img, insns, tables, va, region_end, problems)
     _check_referenced_relative_data(md, insns, data, problems)
     covered = sum(i.size for i in insns.values())
-    if covered != fn.body_bytes:
+    extension = 0
+    if covered > fn.body_bytes and _body_extension_is_sound(inv, callees):
+        extension = covered - fn.body_bytes
+    elif covered != fn.body_bytes:
         problems.append(f"decoded {covered} instruction bytes but Ghidra body is {fn.body_bytes}")
     for t in tables.values():
         for p in range(t.va, t.va + 4 * len(t.targets)):
@@ -293,7 +297,22 @@ def discover(va: int) -> Lifted:
                 problems.append(f"jump table {t.va:#010x} overlaps code")
                 break
     return Lifted(va, fn.name, region_end, dict(sorted(insns.items())), tables, data,
-                  sorted(callees), sorted(imports), problems, fn.body_bytes)
+                  sorted(callees), sorted(imports), problems, fn.body_bytes, extension)
+
+
+def _body_extension_is_sound(inv, callees) -> bool:
+    """Decoded code beyond Ghidra's body is the lifter's own flow, not a Ghidra disagreement.
+
+    Ghidra's body can stop short of code the entry reaches: case bodies of an indexed jmp it
+    did not resolve, or fall-through it left undefined. Every decoded instruction here was
+    reached from the entry through direct flow, resolved tables or call fall-through inside
+    the region, which ends at the next inventory entry, so no other inventory function owns
+    it. The one fall-through the lifter cannot vouch for is the one after a call to a callee
+    the inventory marks noreturn; a function that calls one keeps the byte-count problem.
+    Decoding fewer bytes than the body is never accepted. Inventory body credit stays the
+    Ghidra body.
+    """
+    return not any(inv.functions[c].noreturn for c in callees if c in inv.functions)
 
 
 def _literals(ins) -> list[int]:
