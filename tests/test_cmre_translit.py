@@ -2679,3 +2679,47 @@ def test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refuse
     msg = refusal(a.build(), bridge=False, funcs={_VV: reads_two, _VI: bytes.fromhex("e8") +
                   struct.pack("<i", _VF - (_VI + 5)) + b"\xc3", _VF: b"\xc3"})
     assert "nested cleanup" in msg, msg
+
+
+# review round 2 (2026-12-10): further leaf forms whose stack reads the direct-read scan does not bound
+@pytest.mark.parametrize("leaf", [
+    "mov eax, dword ptr [esp+ecx*4+4]\nret\n",          # indexed read off ESP
+    "pushad\nmov eax, dword ptr [esp+36]\npopad\nret\n",  # pushad stores ESP
+    "push ebp\nmov ebp, esp\nmov eax, dword ptr [ebp+ecx*4+8]\npop ebp\nret\n",  # indexed read off the frame
+])
+def test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+def _callee_reading(n, at):
+    """A non-leaf callee (it calls _VF first) that returns the sum of its first n stack words."""
+    body = bytes.fromhex("e8") + struct.pack("<i", _VF - (at + 5))
+    body += bytes.fromhex("8b442404")
+    for k in range(1, n):
+        body += bytes.fromhex("0344240%x" % (4 + 4 * k)) if 4 + 4 * k < 16 else bytes.fromhex("034424%02x" % (4 + 4 * k))
+    return body + b"\xc3"
+
+
+def test_an_outer_calls_argument_pushed_before_an_inner_call_stays_the_outer_calls():
+    # f(g(1, 2), 3): push 3 ; push 2 ; push 1 ; call g ; add esp, 8 ; push eax ; call f ; add esp, 8 (MSVC order).
+    # Locally this looks like a partial overlap (three pushes, g keeps two); it must still generate.
+    a = Asm()
+    a.raw("6a03" "6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("83c408" "50" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c408" "c3")
+    text = gen(a.build(), funcs={_VV: _callee_reading(2, _VV), _VI: _callee_reading(2, _VI), _VF: b"\xc3"})
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00406000(M32(esp + 0u), M32(esp + 4u))" in text, text
+
+
+def test_a_register_save_before_a_zero_word_call_is_not_taken_for_its_argument():
+    # push esi (entry save) ; call G (no words) ; push 1 ; call B ; add esp, 4 ; pop esi ; ret
+    a = Asm()
+    a.raw("56" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a01" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c404" "5e" "c3")
+    text = gen(a.build(), funcs={_VV: bytes.fromhex("e8") + struct.pack("<i", _VF - (_VV + 5)) + b"\xc3",
+                                 _VI: _callee_reading(1, _VI), _VF: b"\xc3"})
+    assert "cm_fn_00405000()" in text and "cm_fn_00406000(M32(esp + 0u))" in text, text

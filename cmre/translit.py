@@ -680,11 +680,20 @@ def _entry_regs(order, dec, recs, inner, obs, ret_kind="u64"):
 
 
 def _stack_pointer_escapes(ins):
-    """True when `ins` puts a stack address into something other than ESP/EBP (an `lea` off ESP/EBP, or ESP/EBP
-    read as a value), apart from the frame forms push/pop ebp, mov ebp,esp, mov esp,ebp and add/sub esp,imm."""
+    """True when `ins` puts a stack address into something other than ESP/EBP (an `lea` off ESP/EBP, ESP/EBP read
+    as a value, `pushad`, `enter`) or reads the stack in a form the direct-read scan does not count (an index or a
+    segment override on an ESP/EBP base), apart from the frame forms push/pop ebp, mov ebp,esp, mov esp,ebp and
+    add/sub esp,imm."""
     m, ops = ins.mnemonic, ins.operands
+    if m in ("pushal", "pushad", "enter"):
+        return True
     if m == "lea" and ops[1].mem.base and ins.reg_name(ops[1].mem.base) in ("esp", "ebp"):
         return True
+    for o in ops:
+        # an indexed or segment-overridden stack access is not counted by the direct-read scan
+        if o.type == X.X86_OP_MEM and o.mem.base and ins.reg_name(o.mem.base) in ("esp", "ebp") and \
+                (o.mem.index or o.mem.segment):
+            return True
     regs = [ins.reg_name(o.reg) for o in ops if o.type == X.X86_OP_REG]
     if not {"esp", "ebp"} & set(regs):
         return False
@@ -2675,6 +2684,8 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             p = r.target if r.kind == "jmp" else p + i.size
         return None
 
+    entry_saves = _entry_saves(order, insns)
+
     def take_bridge(a):
         """Take the call at `a` through cm_regcall instead of refusing it; False when it cannot."""
         if not _bridge_on or recs[a].kind not in ("call", "indirect_call") or not _bridgeable(callee_at[a]):
@@ -2882,9 +2893,13 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
             words = k
             idx = order.index(a)
-            if k == 0 and idx > 0 and a not in jump_targets and insns[order[idx - 1]].mnemonic == "push":
-                # its own pushes lie below the base of the cleanup found after it: a nested cleanup releases a
-                # later call's words first, and the stack does not show how many words are this call's
+            prev = order[idx - 1] if idx > 0 else None
+            if k == 0 and prev is not None and a not in jump_targets and insns[prev].mnemonic == "push" and \
+                    prev not in entry_saves:
+                # the word pushed right before it lies below the base of the cleanup found after it: a nested
+                # cleanup releases a later call's words first, and the stack does not show how many are this call's.
+                # Not detected: a partial overlap that leaves the call some but not all of its words, which looks
+                # like an outer call's argument pushed before an inner call (`f(g(a, b), c)`), MSVC's usual order.
                 refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: words pushed right before it are left on the "
                        f"stack by the cleanup at {cu[0]:#010x} (a nested cleanup)")
             # no proof bounds what this callee reads: it may read past its own words, as the original's does

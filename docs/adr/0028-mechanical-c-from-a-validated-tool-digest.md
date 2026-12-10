@@ -300,34 +300,46 @@ or no stack count known) and whose count the generator solved from the stack (no
 callee reads) is passed every word of its cleanup group still on the stack at the call: its own and those the
 earlier calls of the group left. These are the words between the call's ESP and the group's base. They are the
 words the function pushed, plus any `sub esp` hole inside the group: a hole is zero in the generated frame and
-whatever the stack held in the original, so a callee that reads one is an unknown the gate reports where it is
-reached (it read C stack beyond its arguments before this rule). The callee does not pop them (cdecl), so the
+whatever the stack held in the original, so a callee that reads one reads a value that may differ from the
+original's; the gate can show it only where a case reaches the read (before this rule such a callee read C stack
+beyond its arguments). The callee does not pop them (cdecl), so the
 stack balance is unchanged. A leaf callee whose direct reads bound its arguments and a callee with a fixed
 accepted prototype keep their own words. Tests: `test_a_variadic_typed_cdecl_callee_*` and
 `test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group` in `tests/test_cmre_translit.py`; the
 differential tests run the original bytes and the generated C in Unicorn at `-O0` and `-O2`.
 
-The independent review (Devin SWE-2.1, 2026-12-10, `CM0102/Analysis/cmre/translit-accept/variadic-20261210/review/`)
-found two older solver gaps this rule leaned on, both fixed with it:
+The independent review (Devin SWE-2.1, two rounds on 2026-12-10,
+`CM0102/Analysis/cmre/translit-accept/variadic-20261210/review/`) found two older solver gaps this rule leans on.
+Both are narrowed here, not closed:
 
-- *A leaf's direct reads were taken as a bound on its arguments* even when it takes a stack address (`lea eax,
-  [esp+4]`) and reads through it, as a hand-written vararg walker does. `leaf_args` now gives no count for a leaf
-  that puts an ESP- or EBP-derived address anywhere but ESP/EBP (frame forms `push/pop ebp`, `mov ebp, esp`,
-  `mov esp, ebp`, `add/sub esp, imm` excepted); its calls are counted from the stack like any other
-  (`test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count`, and a differential test of such a
-  walker in a cleanup group).
-- *A nested cleanup was split wrongly.* In `push A2; push A1; call A; push B1; call B; add esp, 4; ...; add esp, 8`
-  the first cleanup is B's alone, but it was taken as A's group too, which solved A to no words and still balanced.
-  A call solved from the stack to no words while a `push` directly precedes it is now refused
-  (`test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refused`). A nested shape with other
-  instructions between the pushes and the call is not detected; such a call reads C stack beyond its arguments and
-  the gate reports it where reached.
+- *A leaf's direct reads were taken as a bound on its arguments.* That holds only while the leaf reads the stack
+  through the plain `[esp+disp]` / `[ebp+disp]` forms the scan counts. `leaf_args` now gives no count, so the
+  call is counted from the stack like any other, for a leaf with any of these:
+  - an ESP- or EBP-derived address put anywhere but ESP/EBP (`lea r, [esp+4]`, ESP or EBP read as a value,
+    including a store of it to memory);
+  - `pushad` or `enter`;
+  - a stack access with an index register or a segment override.
 
-What it does not cover: a callee reading past the group's base (into the caller's locals) still reads the C
-frame instead of the original's, and the gate reports the difference where it is reached. A callee writing into
-one of the added words writes its own copy, as for its own arguments already. Calls are structural-only in the
-oracle suite, so the tests and the gate are the evidence for this rule; the digest changes, so a new oracle
-receipt is required before any source of the new digest is accepted.
+  The frame forms `push/pop ebp`, `mov ebp, esp`, `mov esp, ebp` and `add/sub esp, imm` are excepted. Tests:
+  `test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count`,
+  `test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count`, and a differential test of a
+  pointer-walking leaf in a cleanup group. A leaf that reaches its arguments any other way (through a callee it
+  does not have, or an address computed without ESP/EBP) is still bounded by its direct reads.
+- *A nested cleanup can be split wrongly.* In `push A2; push A1; call A; push B1; call B; add esp, 4; ...;
+  add esp, 8` the first cleanup is B's alone, but it was taken as A's group too, which solved A to no words and
+  still balanced. A call solved from the stack to no words, directly preceded by a `push` that is not an entry
+  register save, is now refused (`test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refused`;
+  `test_a_register_save_before_a_zero_word_call_is_not_taken_for_its_argument` keeps the save case).
+
+  **Residue, not detected:** a partial overlap that leaves such a call some but not all of its words (`push A2;
+  push A1; call A; push B1; call B; add esp, 8; add esp, 4` solves A to one word), and a nested shape with other
+  instructions or a jump target between the pushes and the call. The partial overlap cannot be told apart, from
+  the stack depths alone, from an outer call's argument pushed before an inner call (`f(g(a, b), c)`), which is
+  MSVC's usual order: refusing it refused 19 functions of the pool, 18 of them in that legitimate order
+  (`test_an_outer_calls_argument_pushed_before_an_inner_call_stays_the_outer_calls`). A wrongly split call is
+  passed too few words; where its callee reads the missing ones it reads C stack beyond its arguments. The
+  differential gate compares a finite set of inputs and outputs, so it reports such a read only when one of its
+  cases reaches it and the stale value changes an observed output.
 
 ## Alternatives considered
 
