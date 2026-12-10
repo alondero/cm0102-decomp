@@ -389,7 +389,25 @@ def _lockstep_receipt(va: int, source: str, reviews) -> dict:
                                    mutants=lockstep.MUTANTS, reviews=list(reviews))
 
 
-def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest: str) -> list[str]:
+def structural_review_problems(receipt: dict, review, *, source_sha256: str, tool_digest: str) -> list[str]:
+    """ADR 0029 rule item 6: every review item of the receipt is accepted by a named reviewer, bound to this source,
+    tool digest and the exact item list. No items, no review needed."""
+    items = receipt.get("review_items")
+    if not items:
+        return []
+    if not isinstance(review, dict):
+        return [f"{len(items)} review items are listed and no named reviewer accepted them"]
+    out = []
+    if not str(review.get("reviewer") or "").strip() or not str(review.get("reason") or "").strip():
+        out.append("review items: the structural review names no reviewer or no reason")
+    if review.get("source_sha256") != source_sha256 or review.get("tool_digest") != tool_digest:
+        out.append("review items: the structural review is not bound to this source and tool digest")
+    if review.get("items_sha256") != receipt_digest(items):
+        out.append("review items: the structural review covers a different item list than the regenerated receipt's")
+    return out
+
+
+def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest: str, structural_review=None) -> list[str]:
     """Why a freshly regenerated receipt cannot back a lockstep acceptance ([] when it can)."""
     from . import translit_lockstep as lockstep
 
@@ -416,6 +434,7 @@ def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest:
         out.append(f"mutant sample is missing or below the pinned {LOCKSTEP_MUTANTS}")
     if not isinstance(receipt.get("review_items"), list):
         out.append("receipt has no review items list to attach")
+    out += structural_review_problems(receipt, structural_review, source_sha256=source_sha256, tool_digest=tool_digest)
     if out:
         return out
     found = lockstep.complete_problems(receipt)
@@ -425,10 +444,11 @@ def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest:
 
 
 def lockstep_entry(va: int, *, floor: float, coverage: float, source_sha256: str, harness_sha256: str, receipt: dict,
-                   dependencies: dict, profile: str) -> dict:
+                   dependencies: dict, profile: str, structural_review=None) -> dict:
     """The policy entry for a complete regenerated receipt; ValueError when the receipt cannot back one."""
     tool = _lockstep_tool_digest()
-    problems = lockstep_receipt_problems(receipt, source_sha256=source_sha256, tool_digest=tool)
+    problems = lockstep_receipt_problems(receipt, source_sha256=source_sha256, tool_digest=tool,
+                                         structural_review=structural_review)
     if problems:
         raise ValueError("; ".join(problems))
     return {"basis": LOCKSTEP, "floor": floor, "coverage": round(coverage, 6), "source_sha256": source_sha256,
@@ -440,7 +460,7 @@ def lockstep_entry(va: int, *, floor: float, coverage: float, source_sha256: str
                          "mutants_requested": receipt["mutants"]["requested"],
                          "mutants_evaluated": receipt["mutants"].get("evaluated"),
                          "totals": receipt.get("totals"), "review_items": receipt["review_items"],
-                         "reviews": list(receipt.get("reviews") or [])}}
+                         "reviews": list(receipt.get("reviews") or []), "structural_review": structural_review}}
 
 
 def _lockstep_entry_problems(entry: dict) -> list[str]:
@@ -507,13 +527,14 @@ def lockstep_regeneration_problems(va: int, entry: dict, report: dict) -> list[s
     if problems:
         return problems
     receipt = _lockstep_receipt(va, text, (entry.get("lockstep") or {}).get("reviews") or [])
-    problems = lockstep_receipt_problems(receipt, source_sha256=sha, tool_digest=tool)
+    problems = lockstep_receipt_problems(receipt, source_sha256=sha, tool_digest=tool,
+                                         structural_review=(entry.get("lockstep") or {}).get("structural_review"))
     if not problems and receipt_digest(receipt) != entry.get("receipt_sha256"):
         problems.append("regenerated receipt digest differs from the bound receipt digest; re-derive the policy")
     return problems
 
 
-def lockstep_policy(va: int, *, write: bool = False, reviews=()) -> dict:
+def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_review=None) -> dict:
     """Derive (and with `write` store) the lockstep policy for the C source in recovery/c: the gate must pass
     with no mismatch, the checker's regenerated receipt must be complete."""
     from . import recover
@@ -556,7 +577,8 @@ def lockstep_policy(va: int, *, write: bool = False, reviews=()) -> dict:
     try:
         entry = lockstep_entry(va, floor=floor, coverage=coverage, source_sha256=report["source_sha256"],
                                harness_sha256=report["harness_sha256"], receipt=receipt,
-                               dependencies=report["source_dependencies"], profile=next(iter(profiles)))
+                               dependencies=report["source_dependencies"], profile=next(iter(profiles)),
+                               structural_review=structural_review)
     except ValueError as e:
         return {"status": "refused", "detail": str(e), "complete_problems": receipt.get("complete_problems")}
     if write:

@@ -52,9 +52,15 @@ def world(tmp_path, monkeypatch):
     return state
 
 
+def structural(receipt, **over):
+    return {"reviewer": "someone", "reason": "read each listed item", "source_sha256": receipt["source_sha256"],
+            "tool_digest": TOOL, "items_sha256": cp.receipt_digest(receipt["review_items"]), **over}
+
+
 def entry(world, **over):
     base = cp.lockstep_entry(VA, floor=0.3, coverage=0.31, source_sha256=world["receipt"]["source_sha256"], harness_sha256=HARNESS,
-                             receipt=world["receipt"], dependencies=DEPS, profile="semantic")
+                             receipt=world["receipt"], dependencies=DEPS, profile="semantic",
+                             structural_review=structural(world["receipt"]))
     base.update(over)
     return base
 
@@ -230,7 +236,7 @@ def test_derive_writes_policy_and_hint_only_for_a_complete_receipt(world, monkey
     import cmre.recover as recover
 
     monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(report(), status="low-coverage"))
-    out = cp.lockstep_policy(VA, write=True)
+    out = cp.lockstep_policy(VA, write=True, structural_review=structural(world["receipt"]))
     assert out["status"] == "written", out
     saved = json.loads((cp.POLICY_DIR / f"{FN}.json").read_text(encoding="utf-8"))["c"]
     assert saved["basis"] == cp.LOCKSTEP and 0 < saved["floor"] <= 0.31
@@ -264,7 +270,7 @@ def test_cli_lockstep_action_passes_reviews_and_write(world, monkeypatch, tmp_pa
     from cmre import cli
 
     seen = {}
-    monkeypatch.setattr(cp, "lockstep_policy", lambda va, write=False, reviews=(): seen.update(va=va, write=write, reviews=list(reviews)) or {"status": "eligible"})
+    monkeypatch.setattr(cp, "lockstep_policy", lambda va, write=False, reviews=(), structural_review=None: seen.update(va=va, write=write, reviews=list(reviews)) or {"status": "eligible"})
     review = [{"block": "0x00401000", "kind": "survivor", "id": "s1", "reviewer": "r", "reason": "x"}]
     path = tmp_path / "reviews.json"
     path.write_text(json.dumps(review), encoding="utf-8")
@@ -293,3 +299,30 @@ def test_derive_refuses_when_the_generator_refuses_the_function(world, monkeypat
     out = cp.lockstep_policy(VA, write=True)
     assert out["status"] == "refused" and "generator refused" in json.dumps(out)
     assert not (cp.POLICY_DIR / f"{FN}.json").exists()
+
+
+def test_review_items_need_a_bound_named_reviewer_before_the_entry_exists(world):
+    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
+              dependencies=DEPS, profile="semantic")
+    with pytest.raises(ValueError, match="review items"):
+        cp.lockstep_entry(VA, **kw)
+    for change in ({"reviewer": " "}, {"reason": ""}, {"source_sha256": "0" * 64}, {"tool_digest": "f" * 16},
+                   {"items_sha256": "0" * 64}):
+        with pytest.raises(ValueError, match="review items"):
+            cp.lockstep_entry(VA, structural_review=structural(world["receipt"], **change), **kw)
+    assert cp.lockstep_entry(VA, structural_review=structural(world["receipt"]), **kw)["lockstep"]["structural_review"]
+
+
+def test_acceptance_refuses_when_the_regenerated_review_items_differ_from_the_reviewed_ones(world):
+    write_policy(world)
+    world["receipt"] = receipt(review_items=[{"item": "return statement", "at": ["0x00401002"]},
+                                             {"item": "tail transfer", "at": ["0x00401004"]}])
+    blocked = cp.accept_blocker(VA, "c", report())
+    assert blocked and "review items" in blocked
+
+
+def test_a_function_with_no_review_items_needs_no_structural_review(world):
+    world["receipt"] = receipt(review_items=[])
+    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
+              dependencies=DEPS, profile="semantic")
+    assert cp.lockstep_entry(VA, **kw)["lockstep"]["review_items"] == []

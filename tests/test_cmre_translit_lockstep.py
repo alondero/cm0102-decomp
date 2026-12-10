@@ -1262,6 +1262,90 @@ def test_a_load_at_an_absolute_address_widened_across_a_page_end_stays_unclassif
     assert widened_load(code, 0, 32)[0] == "unclassified"
 
 
+def test_zero_is_seeded_into_the_words_a_block_reads_even_when_the_block_has_other_constants(tmp_path):
+    code = bytes.fromhex("8b442404" "6834120000" "99" "29d0" "59" "c3")
+    receipt = mutated(code, tmp_path, "((s32)eax < 0)", "((s32)eax <= 0)")
+    assert only_mismatched(receipt), "cdq of zero is 0, not -1"
+
+
+# --- review of 2026-12-10 (Devin): claims 4, 5, 6, 8 and the named limits of 2, 3, 7
+CMOV_GE = bytes.fromhex(LOAD_TWO_ARGS_ := "8b442404" "8b4c2408") + bytes.fromhex("3bc1" "0f4dc1" "c3")      # cmp eax,ecx; cmovge eax,ecx
+
+
+def test_a_conditional_write_is_a_read_modify_write_for_the_effects_scan():
+    e = lockstep.Effects("if ((sf == of)) { eax = xv; }")
+    assert "eax" in e.upd and "eax" not in e.plain and {"eax", "xv", "sf", "of"} <= e.reads
+
+
+def test_a_flipped_cmov_condition_is_never_classified_dead_dataflow():
+    trace, blocks, _ = trace_blocks(CMOV_GE)
+    got = []
+    for b in blocks:
+        for c in lockstep.mutation_candidates(trace, b):
+            if c["kind"] == "cond" and "if ((sf == of))" in c["old"]:
+                got.append(lockstep.classify_survivor(trace, b, c))
+    assert got and all(v[0] == "unclassified" for v in got), got
+
+
+def test_a_narrowed_load_under_a_mask_is_killed_when_the_wide_read_straddles_an_unmapped_page(tmp_path):
+    code = bytes.fromhex("8b742404" "8b06" "25ffff0000" "c3")           # mov esi,[esp+4]; mov eax,[esi]; and eax,0xffff
+    receipt = mutated(code, tmp_path, "M32((u32)(esi))", "M16((u32)(esi))")
+    assert any(m["item"] == "fault kind" for m in receipt["mismatches"]), receipt["mismatches"][:2]
+
+
+def test_a_narrowed_load_through_a_non_stack_register_is_not_classified_equivalent():
+    code = bytes.fromhex("8b742404" "8b06" "25ffff0000" "c3")
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
+                if c["kind"] == "width" and "M16(" in c["new"] and "M32(" in c["old"]]
+    assert verdicts and set(verdicts) == {"unclassified"}
+
+
+def test_a_write_to_another_partial_register_does_not_zero_the_one_the_compare_reads():
+    code = bytes.fromhex("8b442404" "8b4c2408" "c6c000" "38e1" "7705" "b801000000" "c3")   # mov al,0 (c6c0 00 = mov al,0); cmp cl,ah; ja
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert (1, 0, 1, 0) in reach and not any("immediate 0" in n for n in notes)
+
+
+def test_the_same_register_zeroed_still_makes_the_compare_vacuous():
+    code = bytes.fromhex("8b442404" "8b4c2408" "c6c400" "38e1" "7705" "b801000000" "c3")   # mov ah,0; cmp cl,ah; ja
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert any("immediate 0" in n for n in notes)
+
+
+def synthetic_receipt(**mutants):
+    m = {"requested": 20, "evaluated": 20, "candidates": 40, "invalid": 0, "killed": 20, "survived": 0, "survivors": []}
+    m.update(mutants)
+    return m
+
+
+def test_a_sample_the_compiler_mostly_rejected_does_not_complete_the_mutant_requirement():
+    problems = lockstep.mutant_sample_problems(synthetic_receipt(evaluated=3, candidates=20, invalid=17, killed=3))
+    assert problems and "rejected" in problems[0]
+    assert lockstep.mutant_sample_problems(synthetic_receipt()) == []
+    assert lockstep.mutant_sample_problems(synthetic_receipt(evaluated=4, candidates=8, invalid=4, killed=4, requested=20)) == []
+
+
+def test_the_named_limits_of_the_comparison_are_review_items(tmp_path):
+    receipt = run(bytes.fromhex("8b442404" "c3"), tmp_path)
+    names = {i["item"] for i in receipt["review_items"]}
+    assert "state comparison at a fault" not in names           # no faulting state in a block that cannot fault
+    x87 = run(X87_SUM_THEN_COMPARE, tmp_path / "x")
+    assert "x87 status word exception bits" in {i["item"] for i in x87["review_items"]}
+    fadd = run(bytes.fromhex("dd442404" "dc44240c" "c3"), tmp_path / "f")                 # fld; fadd; ret (st0 left on the stack)
+    assert "x87 NaN payload" in {i["item"] for i in fadd["review_items"]}
+
+
+def test_a_block_with_a_faulting_state_lists_that_pre_fault_effects_are_not_compared(tmp_path):
+    receipt = run(bytes.fromhex("8b442404" "31d2" "f7742408" "c3"), tmp_path)        # div by [esp+8]
+    assert sum(b["faulted_states"] for b in receipt["blocks"]) > 0
+    assert "state comparison at a fault" in {i["item"] for i in receipt["review_items"]}
+
+
 LOAD_TWO_ARGS = "8b442404" "8b542408"        # mov eax,[esp+4]; mov edx,[esp+8]
 
 

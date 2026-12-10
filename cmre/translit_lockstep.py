@@ -692,6 +692,8 @@ def plan_directed(machine, trace, b, seed):
     if len(specs) > DIRECTED_CAP:
         step = len(specs) / DIRECTED_CAP
         specs = [specs[int(i * step)] for i in range(DIRECTED_CAP)]
+    if 0 not in consts:                               # zero in every named register and read word: sign and zero idioms (cdq, test) have no constant of their own
+        specs += [{**slot, "value": 0, "const": 0, "delta": "zero"} for slot in slots]
     for c in consts:                                  # a byte constant in every byte lane: two like characters in one register
         if 0 < c <= 0xFF:
             for slot in slots:
@@ -1485,7 +1487,7 @@ def plan_ea_alias(machine, trace, b, snaps):
     return specs
 
 
-PAGE_EDGE_CAP = 12              # memory accesses given a page-edge state
+PAGE_EDGE_CAP = 36              # page-edge states per block: each access ends at a guard page, and one that straddles it
 PAGE_EDGE_BASE = 0x30000000     # guard pages are PAGE_EDGE_BASE + k * 0x10000 (clear of the image and every harness range)
 
 
@@ -1495,14 +1497,18 @@ def plan_page_edge(machine, trace, b, snaps):
     would otherwise create the page and hide it)."""
     specs = []
     for k, acc in enumerate(a for a in _accesses(trace, b, snaps) if a[2] is not None):
-        if len(specs) >= PAGE_EDGE_CAP:
-            break
-        guard = PAGE_EDGE_BASE + 0x10000 * k
-        plan = _move_access(trace, machine, b, snaps, acc, set(), guard - acc[4])
-        if plan is None:
-            continue
-        specs.append({**_spec(plan, f"access {acc[1].address:#x} ends at an unmapped page"), "kind": "ea",
-                      "guards": [guard]})
+        size = acc[4]
+        places = [(size, "ends at")] + [(back, f"has its last {back} byte(s) in") for back in sorted({1, size // 2})
+                                         if 0 < back < size]
+        for j, (back, what) in enumerate(places):
+            if len(specs) >= PAGE_EDGE_CAP:
+                return specs
+            guard = PAGE_EDGE_BASE + 0x10000 * (k * 4 + j)
+            plan = _move_access(trace, machine, b, snaps, acc, set(), guard - back)
+            if plan is None:
+                continue
+            specs.append({**_spec(plan, f"access {acc[1].address:#x} {what} an unmapped page"), "kind": "ea",
+                          "guards": [guard]})
     return specs
 
 
@@ -1511,6 +1517,15 @@ def _neighbours_of(cc):
     every code whose flag set is a proper subset or superset of cc's."""
     flags = set(CC_TABLE[cc][0])
     return [n for n, (nf, _) in CC_TABLE.items() if n != cc and (set(nf) < flags or set(nf) > flags)]
+
+
+def _field_covers(written, read):
+    """The register field `written` includes every bit of the field `read` (al covers al; eax and ax cover al and ah;
+    al does not cover ah)."""
+    if written not in FIELDS or read not in FIELDS or FIELDS[written][0] != FIELDS[read][0]:
+        return False
+    (_, wlo, wn), (_, rlo, rn) = FIELDS[written], FIELDS[read]
+    return wlo <= rlo and rlo + rn <= wlo + wn
 
 
 def _reg_base(ins, reg):
@@ -1562,7 +1577,8 @@ def _reachable(trace, b, pos):
             # the zero counts only when the write covers the whole register the compare reads (a `mov bl,0` leaves
             # the other bytes of ebx as they were)
             covers = (len(po) == 2 and po[0].type == X.X86_OP_REG and po[0].size >= ops[1].size and
-                      _reg_base(prev, po[0].reg) == _reg_base(prev, ops[1].reg))
+                      _reg_base(prev, po[0].reg) == _reg_base(prev, ops[1].reg) and
+                      _field_covers(prev.reg_name(po[0].reg), prev.reg_name(ops[1].reg)))
             zero_imm = covers and ((prev.mnemonic == "xor" and po[1].type == X.X86_OP_REG and po[0].reg == po[1].reg) or
                                    (prev.mnemonic == "mov" and po[1].type == X.X86_OP_IMM and po[1].imm == 0))
             break
@@ -2142,6 +2158,7 @@ def complete_problems(receipt):
             out.append(f"mutant sample of {m['requested']} is below the pinned {MUTANTS}")
         if m["evaluated"] < min(m["requested"], m["candidates"] - m["invalid"]):
             out.append(f"mutant sample evaluated {m['evaluated']} of {m['requested']} requested")
+        out += [p for p in mutant_sample_problems(m) if p not in out]
         accepted = {r["id"] for r in receipt.get("survivor_reviews", [])}
         for sv in m["survivors"]:
             if sv["id"] in accepted:
@@ -2150,6 +2167,15 @@ def complete_problems(receipt):
                 out.append(f"survivor {sv['id']} in block {sv['block']} is {sv['verdict']} ({sv['kind']}: "
                            f"{sv['old'][:60]!r} -> {sv['new'][:60]!r})")
     return out
+
+
+def mutant_sample_problems(m):
+    """A sample in which the compiler rejected more candidates than were evaluated is too thin to stand for the
+    function: the rejections shrink the denominator, so the evaluated count needs its own floor."""
+    if m["invalid"] > m["evaluated"]:
+        return [f"mutant sample is thin: the compiler rejected {m['invalid']} candidates and only {m['evaluated']} "
+                "were evaluated"]
+    return []
 
 
 def _sum_dicts(dicts):
@@ -2897,6 +2923,20 @@ def review_items(trace, blocks, structural, receipt):
         for note in blk["join"]["not_shown"]:
             out.append({"item": "join not shown", "block": blk["va"], "instructions": blk["instructions"][:1],
                         "explanation": note})
+    faulting = [blk["va"] for blk in receipt["blocks"] if blk.get("faulted_states")]
+    if faulting:
+        out.append({"item": "state comparison at a fault", "blocks": faulting, "instructions": [],
+                    "explanation": "when both sides fault with the same kind only the kind is compared: stores and "
+                    "register changes before the fault are not (the optimiser may reorder them legally)"})
+    fnstsw = [blk["va"] for b_, blk in zip(blocks, receipt["blocks"]) if b_.fnstsw]
+    if fnstsw:
+        out.append({"item": "x87 status word exception bits", "blocks": fnstsw, "instructions": [],
+                    "explanation": "fnstsw is compared on C0, C2 and C3 only; the exception flags and C1 are not "
+                    "modelled by the generated code or compared"})
+    nan = [blk["va"] for b_, blk in zip(blocks, receipt["blocks"]) if b_.d_out]
+    if nan:
+        out.append({"item": "x87 NaN payload", "blocks": nan, "instructions": [],
+                    "explanation": "an x87 result that is a NaN is compared by sign only, not by payload or quiet bit"})
     for s in (receipt.get("mutants") or {}).get("survivors", []):
         out.append({"item": "mutant survivor", "block": s["block"], "instructions": [s["va"]],
                     "explanation": f"{s['kind']}: {s['old']!r} -> {s['new']!r} passed every state at every level"})
@@ -3055,6 +3095,21 @@ class Effects:
                     else:
                         local.add(name.strip())
                         self._reads(rhs)
+                continue
+            cond = re.match(r"if\s*\(", part)
+            if cond and "{" in part:                  # a conditional write (cmovcc): the register may keep its old value
+                end = _balanced(part, part.index("("))
+                self._reads(part[part.index("("):end])
+                inner = part[end:].lstrip().lstrip("{").strip()
+                op = re.match(r"([A-Za-z_]\w*)" + _ASSIGN_OP.pattern, inner)
+                if op:
+                    self._reads(inner[op.end():])
+                    self.upd.add(op.group(1))
+                    self.reads.add(op.group(1))
+                else:
+                    self._reads(inner)
+                    if _MEM_ACCESS.match(inner):
+                        self.mem_w = True
                 continue
             m = _MEM_ACCESS.match(part)
             if m:
@@ -3307,6 +3362,11 @@ def classify_survivor(trace, b, cand):
         shift = _shift_mask(trace, a, cand)
         if shift:
             return "equivalent", "bit 0 of a left shift by a constant", shift
+    if kind == "width" and _widened_access(cand) is None:
+        refs = _mem_refs(cand["old"]) or []
+        if not refs or any(r[0] != ("esp",) for r in refs):
+            return "unclassified", "width narrowed over a non-stack access", (
+                "a narrower access can complete where the original straddles an unmapped page")
     if kind == "width":
         wide = _widened_access(cand)
         if wide is not None and "esp" not in wide:
