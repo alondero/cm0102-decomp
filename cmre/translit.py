@@ -1567,6 +1567,9 @@ def _saved_registers(va, depth):
                         break
                     if tgt == CHKSTK:
                         size = None
+                        # Address order stands in for flow order here. With merged fragments the instruction
+                        # below `a` may belong to other code; a wrong size then shows as a stack depth that
+                        # differs, or as no size at all, and both leave the callee unproven.
                         for x in reversed([y for y in order if y < a]):
                             if recs[x].kind != "plain" or recs[x].target is not None:
                                 break
@@ -1661,15 +1664,16 @@ def _saved_registers(va, depth):
                     a = rec.target
                     continue
                 if rec.kind == "plain" and rec.target is not None:
-                    # a direct jump out of the lifted body: the same frame continues at its target
-                    reach(rec.target, a)
-                    if mn == "jmp":
-                        a = rec.target
-                        continue
-                    work.append((rec.target, s))
-                    reach(a + ins.size, a)
-                    a = a + ins.size
-                    continue
+                    # a direct jump out of the lifted body: the same frame continues at its target, and after a
+                    # conditional one at the next instruction too. Each is tried on its own, so one that cannot
+                    # be decoded does not hide a violation on the other.
+                    for nxt in (rec.target,) if mn == "jmp" else (rec.target, a + ins.size):
+                        try:
+                            reach(nxt, a)
+                            work.append((nxt, s))
+                        except _PathUnproven as stop:
+                            reasons.append(stop.args[0])
+                    break
                 if rec.kind == "table_jmp":
                     for tgt in rec.jt:
                         work.append((tgt, s))

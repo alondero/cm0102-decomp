@@ -668,6 +668,23 @@ def test_a_store_through_a_stack_derived_pointer_alone_stays_unproven_and_named(
     assert status == "unproven" and "writes memory through the stack or a pointer derived from it at 0x00402003" in why
 
 
+@pytest.mark.parametrize("hexcode", [
+    "57" "8d3c24" "ab" "5f" "c3",              # push edi; lea edi,[esp]; stosd; pop edi; ret: the store IS the slot
+    "53" "8d048c" "8910" "5b" "c3",            # push ebx; lea eax,[esp+ecx*4]; mov [eax],edx; pop ebx; ret
+])
+def test_a_store_that_may_land_on_a_save_slot_never_reads_as_ok(hexcode):
+    assert walk(bytes.fromhex(hexcode))[0] == "unproven"
+
+
+def test_a_conditional_exit_that_cannot_be_decoded_does_not_hide_the_fall_through():
+    # test eax,eax; jz <nowhere>; mov ebx,1; ret
+    callee = bytes.fromhex("85c0") + far("0f84", 2) + bytes.fromhex("bb01000000" "c3")
+    facts = FakeFacts(callee_call_site(), funcs={CALLEE: callee}, exits_plain=True)
+    with translit.use_facts(facts):
+        translit._saved_cache.clear()
+        assert translit.saved_registers(CALLEE) == ("violation", ("ebx",))
+
+
 def test_every_obligation_store_on_a_path_is_named():
     # lea eax,[esp+ecx*4]; mov [eax],edx; mov [eax+4],edx; ret
     status, why = walk(bytes.fromhex("8d048c" "8910" "895004" "c3"))

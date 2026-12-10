@@ -272,6 +272,10 @@ The review, under [ADR 0031](0031-throughput-rules.md) rule 5:
   it reaches, with the C's registers in memory at `-O0`, so a break on a covered path fails the gate.
 - Authored C calls the same callees with no line. The pool's lines trace to nine shared callees.
 
+A known false violation follows from walking on: a callee that saves a register through a computed pointer and
+reloads it is reported as changing it, because save slots are recognised from `push` only (the same limit placed
+stores already had). The caller is then bridged or refused, never accepted.
+
 Lines whose reasons include `stack depth differs`, `flow reaches undecoded` or `jump out of the body` stay
 outside every class at any nesting depth: they say the walk lost the callee's flow, so nothing about its returns
 is known. What R-PRES-2 does **not** cover: a store that does leave its object in the original on an input the
