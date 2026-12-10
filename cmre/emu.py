@@ -1095,6 +1095,9 @@ class Machine:
                       stale.replay_state() if stale is not None and stale.replay is not None else None)
 
 
+REGCALL_STATE, REGCALL_STATE_SIZE = "_cm_regcall_cur", 12  # cmre_regcall.h: one 12-byte linkonce object
+
+
 class AddressMap:
     """Translate recovered-image addresses/values to original VAs via v_<va> labels."""
 
@@ -1106,6 +1109,17 @@ class AddressMap:
         self.call_returns = call_returns  # compiled return address -> original return VA
         self.lo, self.hi = lo, hi  # recovered code section bounds
         self.verified_fault_locations = verified_fault_locations
+        # The register-exact bridge thunk's own state object (ADR 0030): recovered-side scratch, absent from the original.
+        state = symbols.get(REGCALL_STATE)
+        self.scratch = ((state, state + REGCALL_STATE_SIZE),) if state is not None else ()
+
+    def mask_scratch(self, page: int, blob: bytes, pristine: bytes | None) -> bytes:
+        """`blob` with the bytes of the recovered side's own scratch objects reset to their image content."""
+        for lo, hi in self.scratch:
+            a, b = max(lo, page), min(hi, page + len(blob))
+            if a < b:
+                blob = blob[:a - page] + (pristine[a - page:b - page] if pristine else bytes(b - a)) + blob[b - page:]
+        return blob
 
     def location(self, addr: int) -> int:
         if not (self.lo <= addr < self.hi):

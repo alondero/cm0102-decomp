@@ -563,6 +563,10 @@ def _normalize(result: emu.Result, amap: emu.AddressMap | None, profile: str,
     for page, blob in result.memory.items():
         if amap is not None and amap.lo <= page < amap.hi:
             continue  # recovered image pages; their accesses are compared via events
+        masked = _without_scratch(result, amap, page, blob)
+        if masked is not blob and masked == result.pristine.get(page):
+            continue  # only the scratch object changed
+        blob = masked
         if profile == "abi" and emu.STACK <= page < emu.STACK + emu.STACK_SIZE:
             # Stack below the final ESP is dead: restore its pristine bytes.
             dead = max(0, min(len(blob), floor - page))
@@ -572,6 +576,12 @@ def _normalize(result: emu.Result, amap: emu.AddressMap | None, profile: str,
                 continue
         memory[page] = blob
     return (result.outcome, detail, regs, events, memory)
+
+
+def _without_scratch(result: emu.Result, amap: emu.AddressMap | None, page: int, blob: bytes) -> bytes:
+    """Reset the recovered side's own scratch objects (the bridge thunk's state, ADR 0030) to their image bytes.
+    Exact bytes of the object the linker placed, from the built image's symbols: the rest of the page stays compared."""
+    return amap.mask_scratch(page, blob, result.pristine.get(page)) if amap is not None and amap.scratch else blob
 
 
 ABI_REGS = ("eax", "edx", "ebx", "esp", "ebp", "esi", "edi")
@@ -611,6 +621,10 @@ def _normalize_semantic(result: emu.Result, amap: emu.AddressMap | None, returns
     for page, blob in result.memory.items():
         if (amap is not None and amap.lo <= page < amap.hi) or emu.STACK <= page < emu.STACK + emu.STACK_SIZE:
             continue
+        masked = _without_scratch(result, amap, page, blob)
+        if masked is not blob and masked == result.pristine.get(page):
+            continue  # only the scratch object changed
+        blob = masked
         memory[page] = semantic.canonical_blob(blob)
     return (result.outcome, detail, regs, events, memory)
 
