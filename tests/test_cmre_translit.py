@@ -14,14 +14,8 @@ import capstone
 import pytest
 from capstone import x86 as X
 
-from cmre import env, lift, translit
+from cmre import bridge_layout, env, lift, translit
 
-
-@pytest.fixture(autouse=True)
-def staged_include():
-    """cmre_regcall.h is staged outside recovery/include (ADR 0030); builds here add its directory with CPATH."""
-    with translit.staged_build_env():
-        yield
 
 BASE = 0x00401000
 CODE_END = 0x00402000
@@ -1801,7 +1795,7 @@ def test_check_bridged_build_passes_the_built_bridged_sources(tmp_path, name):
 
 def test_check_bridged_build_reports_a_violating_build_per_optimisation_level(tmp_path, monkeypatch):
     src = _bridged_source(tmp_path)
-    monkeypatch.setattr(translit, "bridged_layout_problems", lambda *a, **k: ["live push below the block"])
+    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: ["live push below the block"])
     assert translit.check_bridged_build(src, "cm_fn_00401000", tmp_path) == {
         "-O0": ["live push below the block"], "-O2": ["live push below the block"]}
 
