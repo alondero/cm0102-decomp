@@ -253,7 +253,7 @@ def gather() -> dict:
     stub_parents = Counter("parent" if parents.get(site) is not None else "outside-inventory"
                            for _, site in generated._cxx().values())
     return {"schema": SCHEMA, "input_sha256": env.TARGET_SHA256,
-            "inventory": {"sha256": {env.rel(k): v for k, v in env.INVENTORY_SHA256.items()},
+            "inventory": {"sha256": {env.rel(k): v for k, v in env.pinned_inputs().items()},
                           "functions": len(inv.functions),
                           "body_bytes": sum(f.body_bytes for f in inv.functions.values())},
             "text": {"start": f"{text.va:#010x}", "end": f"{text.end:#010x}", "bytes": text.virtual_size,

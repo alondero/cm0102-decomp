@@ -68,20 +68,29 @@ def _check_pins() -> None:
             raise SystemExit(f"Missing pinned inventory {env.rel(path)}; see docs/ANALYSIS-SETUP.md")
         if env.digest(path) != expected:
             raise SystemExit(f"Pinned inventory hash differs: {env.rel(path)}")
+    for path, expected in env.OPTIONAL_INVENTORY_SHA256.items():
+        if path.exists() and env.digest(path) != expected:
+            raise SystemExit(f"Pinned inventory hash differs: {env.rel(path)}")
+
+
+def _body_exports() -> bool:
+    return all(p.exists() for p in env.OPTIONAL_INVENTORY_SHA256)
 
 
 def load() -> Inventory:
     # Validate actual bytes on every call, including in-process cache hits.
     _check_pins()
     identity = (env.ANALYSIS, env.FUNCTIONS_TSV, env.CALLS_TSV, env.MODULES_JSON,
-                env.BODIES_TSV, env.DEFINED_DATA_TSV, tuple(env.INVENTORY_SHA256.items()))
+                env.BODIES_TSV, env.DEFINED_DATA_TSV, tuple(env.INVENTORY_SHA256.items()), tuple(env.OPTIONAL_INVENTORY_SHA256.items()), _body_exports())
     return _load_cached(identity)
 
 
 @cache
 def _load_cached(identity: tuple) -> Inventory:
     # Full declared digests, not truncated prefixes, distinguish cache versions.
-    cache_key = env.digest_bytes(json.dumps(list(env.INVENTORY_SHA256.values())).encode())
+    with_bodies = _body_exports()
+    cache_key = env.digest_bytes(json.dumps(list(env.INVENTORY_SHA256.values())
+                                            + (list(env.OPTIONAL_INVENTORY_SHA256.values()) if with_bodies else [])).encode())
     cache_path = env.ANALYSIS / "cmre" / f"inventory-v3-{cache_key}.json"
     if cache_path.exists():
         raw = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -100,12 +109,13 @@ def _load_cached(identity: tuple) -> Inventory:
             m["function_va"]: m["candidate_paths"]
             for m in json.loads(env.MODULES_JSON.read_text(encoding="utf-8"))
         }
-        bodies = {}
-        with env.BODIES_TSV.open(encoding="utf-8", newline="") as f:
-            for r in csv.DictReader(f, delimiter="\t"):
-                bodies[r["entry_va"]] = r["ranges"]
-        with env.DEFINED_DATA_TSV.open(encoding="utf-8", newline="") as f:
-            data_ranges = [[r["start_va"], r["end_va"]] for r in csv.DictReader(f, delimiter="\t")]
+        bodies, data_ranges = {}, []
+        if with_bodies:
+            with env.BODIES_TSV.open(encoding="utf-8", newline="") as f:
+                for r in csv.DictReader(f, delimiter="\t"):
+                    bodies[r["entry_va"]] = r["ranges"]
+            with env.DEFINED_DATA_TSV.open(encoding="utf-8", newline="") as f:
+                data_ranges = [[r["start_va"], r["end_va"]] for r in csv.DictReader(f, delimiter="\t")]
         raw = {
             "bodies": bodies,
             "data_ranges": data_ranges,

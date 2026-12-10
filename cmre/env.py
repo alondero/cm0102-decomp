@@ -36,9 +36,19 @@ INVENTORY_SHA256 = {
     FUNCTIONS_TSV: "6727ff30e8b301650223cce367dc477e4529a7da29e6991ce7f8da03b8b1d6a1",
     CALLS_TSV: "b4d4c0fa39a8612ebed37c5aa20be8168cb4c751356b2f8b3c964e10f42d873e",
     MODULES_JSON: "3bc01bd5092f0106a9c5416f9cd083697e884c7a44f0e3d1416ee59e56bd5704",
+}
+# Optional: when a file is absent the lift refuses every body extension ("body-range export
+# unavailable"); when present its hash must match or inventory.load stops.
+OPTIONAL_INVENTORY_SHA256 = {
     BODIES_TSV: "826e3256fb0281de4cc3e742e5de463c9959d7c81a6039b837f85754e3c98201",
     DEFINED_DATA_TSV: "208816b26a78cbe3dacbd72f1ae9671b43f32274db7ee9eb972ef02f97cd2c7a",
 }
+
+
+def pinned_inputs() -> dict:
+    """Required pins plus the optional exports that exist (identity of what the lift reads)."""
+    return {**INVENTORY_SHA256, **{p: h for p, h in OPTIONAL_INVENTORY_SHA256.items() if p.exists()}}
+
 
 RECOVERY = ROOT / "recovery"
 LEDGER_DIR = RECOVERY / "ledger"

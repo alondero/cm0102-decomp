@@ -332,7 +332,7 @@ def _extension_refusal(inv, img, md, va, fn, insns, callees, table_sites) -> str
     """
     body = _body_set(inv, va)
     if body is None:
-        return "no pinned body address set for the function"
+        return "body-range export unavailable"
     decoded = set()
     for rec in insns.values():
         decoded.update(range(rec.va, rec.va + rec.size))

@@ -123,7 +123,7 @@ def gather() -> dict:
             outside.setdefault(_id(va), []).append(kind)
     inside = lambda vas: sorted(_id(va) for va in vas if va in inv.functions)
     return {"schema": FACTS_SCHEMA, "input_sha256": env.TARGET_SHA256,
-            "inventory": {"sha256": {env.rel(p): h for p, h in env.INVENTORY_SHA256.items()},
+            "inventory": {"sha256": {env.rel(p): h for p, h in env.pinned_inputs().items()},
                           "functions": {_id(va): f.body_bytes for va, f in sorted(inv.functions.items())}},
             "source": inside(source), "lifted": inside(lifted), "lift_blocked": inside(blocked),
             "held": {_id(va): s for va, s in sorted(held.items()) if va in inv.functions},

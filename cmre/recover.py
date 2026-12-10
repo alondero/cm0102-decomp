@@ -50,7 +50,7 @@ def _key(*parts) -> str:
 def execution_identity() -> dict:
     """Hash actual inputs, not just declared pins or compiler version strings."""
     return {"target": env.digest(env.TARGET),
-            "inventory": {env.rel(p): env.digest(p) for p in env.INVENTORY_SHA256},
+            "inventory": {env.rel(p): env.digest(p) for p in env.pinned_inputs()},
             "harness": env.digest_bytes(b"".join(n.encode() + (Path(__file__).parent / n).read_bytes() for n in HARNESS_MODULES)), "python": sys.version,
             "dependencies": {name: importlib.metadata.version(name) for name in ("capstone", "unicorn", "pefile")},
             "toolchain": {name: {**value, "sha256": env.digest(Path(env.tool(name)))}

@@ -76,7 +76,7 @@ def test_last_inventory_entry_region_ends_at_text_end():
 
 
 needs_inputs = pytest.mark.skipif(
-    not (env.TARGET.exists() and all(p.exists() for p in env.INVENTORY_SHA256)),
+    not (env.TARGET.exists() and all(p.exists() for p in (*env.INVENTORY_SHA256, *env.OPTIONAL_INVENTORY_SHA256))),
     reason="needs the supplied 3.9.68 executable and the pinned inventory/body exports")
 
 BODY_EXTENSION_CLEAN = {

@@ -154,7 +154,8 @@ is made.
 `scripts/ghidra/ExportBodyRanges.java` writes two files from an existing project,
 without analysis and read-only: `function-bodies.tsv` (`entry_va`, `body_bytes`, `ranges`
 as half-open VA ranges per function) and `defined-data.tsv` (merged ranges of every
-Ghidra-defined data item). They are pinned in `cmre/env.py` `INVENTORY_SHA256` beside
+Ghidra-defined data item). They are optional pins (`cmre/env.py` `OPTIONAL_INVENTORY_SHA256`): absent, the lift refuses every
+body extension; present, a differing hash stops `inventory.load`. They sit beside
 the functions export and loaded by `cmre/inventory.py` (cache `inventory-v3-*`). The lift
 check needs them to prove a decode that exceeds Ghidra's body; see
 [BUILDING.md](BUILDING.md) for the command. The `body_bytes` column must equal the pinned

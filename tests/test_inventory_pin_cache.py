@@ -11,14 +11,10 @@ from cmre import env, inventory
 
 @pytest.fixture
 def pinned_inventory(monkeypatch, tmp_path):
-    files = [tmp_path / n for n in ('functions.tsv', 'calls.tsv', 'modules.json', 'bodies.tsv', 'data.tsv')]
+    files = [tmp_path / n for n in ('functions.tsv', 'calls.tsv', 'modules.json')]
     files[0].write_text('entry_va\tname\tbody_bytes\tsignature\n0051a150\troot\t1\tvoid\n', encoding='utf-8')
     files[1].write_text('function_va\ttarget_address\n', encoding='utf-8')
     files[2].write_text('[]', encoding='utf-8')
-    files[3].write_text('entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
-    files[4].write_text('start_va\tend_va\n00600000\t00600004\n', encoding='utf-8')
-    monkeypatch.setattr(env, 'BODIES_TSV', files[3])
-    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', files[4])
     monkeypatch.setattr(env, 'FUNCTIONS_TSV', files[0])
     monkeypatch.setattr(env, 'CALLS_TSV', files[1])
     monkeypatch.setattr(env, 'MODULES_JSON', files[2])
@@ -37,7 +33,7 @@ def test_unchanged_memory_and_disk_cache_succeed(pinned_inventory):
     assert inventory.load().functions == first.functions
 
 
-@pytest.mark.parametrize('index', range(5))
+@pytest.mark.parametrize('index', range(3))
 @pytest.mark.parametrize('state', ['modified', 'missing'])
 @pytest.mark.parametrize('cache_mode', ['memory', 'disk', 'none'])
 def test_load_rejects_changed_or_missing_input(pinned_inventory, index, state, cache_mode):
@@ -123,8 +119,56 @@ def test_legacy_short_key_cache_is_not_trusted_or_deleted(pinned_inventory):
     assert len(list(old.parent.glob('inventory-v3-*.json'))) == 1
 
 
-def test_body_ranges_and_defined_data_are_loaded_from_the_pinned_exports(pinned_inventory):
+@pytest.fixture
+def optional_exports(monkeypatch, pinned_inventory, tmp_path):
+    bodies, data = tmp_path / 'bodies.tsv', tmp_path / 'data.tsv'
+    bodies.write_text('entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
+    data.write_text('start_va\tend_va\n00600000\t00600004\n', encoding='utf-8')
+    monkeypatch.setattr(env, 'BODIES_TSV', bodies)
+    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', data)
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in (bodies, data)})
+    inventory.load.cache_clear()
+    return bodies, data
+
+
+def test_absent_body_exports_leave_the_inventory_loading_without_ranges(monkeypatch, pinned_inventory, tmp_path):
+    monkeypatch.setattr(env, 'BODIES_TSV', tmp_path / 'missing-bodies.tsv')
+    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', tmp_path / 'missing-data.tsv')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {env.BODIES_TSV: 'a' * 64, env.DEFINED_DATA_TSV: 'b' * 64})
+    inv = inventory.load()
+    assert inv.functions[0x51a150].body_bytes == 1
+    assert inv.bodies == {} and inv.data_ranges == ()
+
+
+def test_present_body_exports_are_loaded(optional_exports):
     inv = inventory.load()
     assert inv.bodies == {0x51a150: ((0x51a150, 0x51a151),)}
     assert inv.body_owner(0x51a150) == 0x51a150 and inv.body_owner(0x51a151) is None
     assert inv.in_defined_data(0x600003) and not inv.in_defined_data(0x600004)
+
+
+@pytest.mark.parametrize('index', range(2))
+@pytest.mark.parametrize('cache_mode', ['memory', 'disk', 'none'])
+def test_present_body_export_with_the_wrong_hash_stops_the_load(optional_exports, index, cache_mode):
+    if cache_mode != 'none':
+        inventory.load()
+    path = optional_exports[index]
+    data = path.read_bytes()
+    path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    if cache_mode == 'disk':
+        inventory.load.cache_clear()
+    with pytest.raises(SystemExit, match='Pinned inventory hash differs'):
+        inventory.load()
+
+
+def test_a_cache_built_without_exports_is_not_reused_once_they_appear(monkeypatch, pinned_inventory, tmp_path):
+    bodies, data = tmp_path / 'late-bodies.tsv', tmp_path / 'late-data.tsv'
+    monkeypatch.setattr(env, 'BODIES_TSV', bodies)
+    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', data)
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {bodies: 'a' * 64, data: 'b' * 64})
+    assert inventory.load().bodies == {}
+    bodies.write_text('entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
+    data.write_text('start_va\tend_va\n', encoding='utf-8')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in (bodies, data)})
+    inventory.load.cache_clear()
+    assert inventory.load().bodies

@@ -154,6 +154,7 @@ def test_missing_body_export_refuses_every_extension(monkeypatch, tmp_path):
     build(monkeypatch, tmp_path, {F: XOR_JMP, F + 0x10: EXT}, [(F, F + 4)], with_bodies=False)
     lifted = lift.discover(F)
     assert refused(lifted) and lifted.body_extension_bytes == 0
+    assert lifted.body_extension_refusal == "body-range export unavailable"
 
 
 def test_decoding_fewer_bytes_than_the_body_is_still_refused(monkeypatch, tmp_path):

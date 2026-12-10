@@ -115,8 +115,9 @@ What each package needs next:
   did not resolve, plus fall-through it left undefined (`fn_0087dd80` at `0x880016`;
   `fn_0071f500` after the call at `0x71f7c7`; `fn_0074bbd0` is a one-byte Ghidra body for a
   35 KB function). A scalar byte-count test is not proof of that, so the body address sets
-  and defined-data ranges are now pinned inventory inputs
-  (`scripts/ghidra/ExportBodyRanges.java`, `body-exports/`, `INVENTORY_SHA256`), and the lift
+  and defined-data ranges are now optional pinned inventory inputs
+  (`scripts/ghidra/ExportBodyRanges.java`, `body-exports/`, `OPTIONAL_INVENTORY_SHA256`; absent means
+  every extension is refused), and the lift
   check accepts decoded > body only when (i) every Ghidra body address is decoded, (ii) no
   extension byte lies in another function's body or a Ghidra-defined data item, and (iii) every
   extension instruction is reachable from the entry with fall-through cut after indirect calls,
