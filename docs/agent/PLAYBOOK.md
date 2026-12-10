@@ -27,11 +27,12 @@ input repair uses the [input-family loop](TRIAGE.md#input-family-loop).
 
 ## 2. Route the task
 
-First matching row selects the task workflow; an explicit user task outranks the queue.
+First matching row selects the task workflow; an explicit user task outranks the board.
 
 | Task | Read next |
 | --- | --- |
-| Continue / make progress / decompile / use DeepSeek, MiniMax or other model credits (default) | [Recovery farm](FARM.md) |
+| Continue / make progress / decompile (default) | First next step of the plan board (`py -3.13 scripts/cmre_board.py show`), then the row below that matches it |
+| The board names the farm, or model credits are to be used and `cmre_farm.py lanes RUN` shows ready supply | [Recovery farm](FARM.md) |
 | Translate one named function by hand, or a farm worker's rules | [C translation](C.md) |
 | Choosing models for farm roles or subagents; trying a new model | [Model eval](MODEL-EVAL.md) |
 | Agent instructions, skills, scripts, guard, CLI, queue, harness | [Tooling](HARNESS.md) |
@@ -50,9 +51,34 @@ First matching row selects the task workflow; an explicit user task outranks the
 | Modern native port | [Port](PORT.md), then the relevant M6/M7 gate |
 | Explicit lift campaign | [Batch](BATCH.md) |
 
-A continuation means running the [farm](FARM.md) until the user's time or
-token budget is used, while an expert session works its supply lane. A short handoff is not a reason to open a new
-investigation; the queue and `cmre brief` supply the next unit.
+A continuation works the board's next steps in order until the user's time or
+token budget is used.
+
+### Session targets
+
+Each session sets one target on the board that a number can judge, normally
+accepted bytes (`--field source_body_bytes --goal N`), and closes it with its
+outcome when the next target replaces it. The board's earlier targets are the
+project's rate.
+
+- **Bytes first.** When the last two targets closed with `source_body_bytes`
+  unmoved, the next target is accepted bytes by the shortest route that already
+  exists, and the session runs that route to its first refusal before it builds
+  anything. Each refusal class it meets is measured in bytes; the largest one
+  becomes the next step.
+- **Measure before building.** A new tool, check or rule starts from a count of
+  the bytes it releases on the current pool, written to the board.
+- **Proportionate review** ([ADR 0031](../adr/0031-throughput-rules.md)). A
+  fail-closed change (it can refuse, measure or report, and nothing it writes
+  is read by `cmre accept`) merges after one independent review. A change that
+  lets `cmre accept` pass something it refused before is reviewed until a round
+  finds no silently wrong acceptance.
+- **Same boundary, same bar.** A check asked of generated C that authored C is
+  not asked needs a named defect it prevents which the gate at `-O0` and `-O2`
+  would miss; otherwise the assumption is recorded once per callee as a
+  boundary obligation and discharged at composition.
+- Long machine jobs (inventory sweeps, oracle runs, pool measurements) run
+  detached while the session continues in a worktree.
 
 ### Worker allocation
 
@@ -165,16 +191,11 @@ following [PUBLICATION.md](PUBLICATION.md) for scans and exact-commit/remote
 checks. Supplied content and raw evidence remain local. `cmre task publish` remains
 local acceptance, separate from Git publication.
 
-For continuation, replace `docs/NEXT-SESSION-PROMPT.md` with at most 40 lines:
-next task and workflow, progress line, unresolved failures with commands,
-any active job receipt/PID, and WIP function IDs. Keep history out of it;
-archive detail under `CM0102/Analysis/` and link it.
-The linked pack is the index: current source/hint hashes, terminal or live job
-receipts, independent verdicts, evidence stages, retained blockers and ordered
-next commands. Reuse immutable artifacts instead of copying raw corpora into
-the prompt. Completion: the prompt starts the next bounded task from that pack
-without rediscovering a gate, claim or input witness.
-`checkpoint --write-handoff` also replaces that file; add `--workflow HARNESS.md`
-for tooling rather than recovery. Review the handoff for task-specific facts
-outside the work registry. During an active supervised job, retain its receipt
-and PID in the existing handoff; checkpoint publication requires the writer lease.
+The handoff is the plan board. Before stopping: `note` the target's measured
+result, `done --why` each finished piece, and `next` with the ordered steps
+the following session starts from, each naming its command or evidence path
+(receipts, live job PIDs, unresolved failures). Completion: `cmre_board.py
+show` alone starts the next session's first step. Detail that does not fit a
+board line goes under `CM0102/Analysis/` and the line links it.
+When a recovery batch writes a checkpoint (`checkpoint --write-handoff`), a
+`next` line carries its path.

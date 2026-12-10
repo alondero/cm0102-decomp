@@ -16,7 +16,7 @@
         <span>CM 01/02 <small>RECOVERY</small></span>
       </a>
       <nav aria-label="Dashboard sections">
-        <a href="#pipeline">Pipeline</a><a href="#assignments">Assignments</a><a href="#supply">Supply</a>
+        <a href="#plan">Plan</a><a href="#pipeline">Pipeline</a><a href="#assignments">Assignments</a><a href="#supply">Supply</a>
       </nav>
       <div class="connection" id="connection" role="status"><i></i> Connecting</div>
     </div>
@@ -38,6 +38,18 @@
       <span id="updated"></span>
     </div>
     <div class="metrics" id="metrics" aria-label="Progress and capacity"></div>
+
+    <section class="panel plan" id="plan" aria-labelledby="plan-title">
+      <header class="panel-heading">
+        <div><h2 id="plan-title">Plan</h2><p id="plan-goal">Session target, next steps and recent work</p></div>
+        <span id="plan-age"></span>
+      </header>
+      <div class="plan-grid">
+        <div class="panel-body"><h3>Target for this session</h3><div id="plan-target"></div></div>
+        <div class="panel-body"><h3>Next steps</h3><div id="plan-next"></div></div>
+        <div class="panel-body"><h3>Recently done, and why</h3><div id="plan-recent"></div></div>
+      </div>
+    </section>
 
     <div class="section-title">
       <h2>Pipeline flow</h2>
@@ -86,7 +98,7 @@
     </section>
     <footer>
       <span>CM 01/02 · local pipeline monitor</span>
-      <span id="refresh-note">Farm updates every 5 s · inventory every 60 s</span>
+      <span id="refresh-note">Farm updates every 5 s · plan every 15 s · inventory every 60 s</span>
     </footer>
   </main>
 </body>
