@@ -2810,3 +2810,83 @@ def test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count(tmp_p
     v = assemble_at(leaf, _VV, tmp_path)
     with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
         assert translit.leaf_args(translit.callee_lift(_VV)) == 2
+
+
+# ADR 0030 release (10 Dec): an indirect bridged call follows the measured pop. Where the target pops more than the
+# listing's cleanup models, the original carries on with a different ESP and its RET then lands where the stack
+# says; the generated function must do the same (call the word at ESP) and never trap at the call.
+POP_MISMATCH_CALLER = INDIRECT_CALLER
+POPPING_TWICE = "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 8\n"
+
+
+def _indirect_pop_text(callee_src):
+    callee = assemble_at(callee_src, CALLEE, tmp_dir())
+    return gen(assemble_at(POP_MISMATCH_CALLER, BASE, tmp_dir()), funcs={CALLEE: callee})
+
+
+def tmp_dir():
+    import tempfile
+    return Path(tempfile.mkdtemp(prefix="cmre-ind-"))
+
+
+def test_an_indirect_bridged_call_does_not_assert_a_static_pop():
+    text = _indirect_pop_text(POPPING_TWICE)
+    site = text[text.index("u32 tg ="):]
+    site = site[:site.index("esp += rg.pop;")]
+    assert "rg.pop !=" not in site
+    assert "esp += rg.pop;" in text
+    assert "esp0" in text and "((void (*)(void))M32(esp))();" in text
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_popped_return_slot_faults_in_the_generated_function_where_the_original_does(tmp_path, opt):
+    callee = assemble_at(POPPING_TWICE, CALLEE, tmp_path)
+    caller = assemble_at(POP_MISMATCH_CALLER, BASE, tmp_path)
+    facts = FakeFacts(caller, funcs={CALLEE: callee}, protos={}, noreturn=())
+    with translit.use_facts(facts):
+        text = translit.generate(BASE, "u32")
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    built = build.build(src, "cm_fn_00401000", tmp_path, opt)
+    code = [(CALLEE, callee, len(callee))]
+    seeded = {"ebx": 1, "esi": 2, "edi": 3, "ebp": 4, "ecx": 5, "edx": 6, "eax": 7}
+
+    def outcome(maps, entry):
+        try:
+            run_machine(maps, entry, (0x7A7A0000,), seeded)
+        except unicorn.UcError as exc:
+            return exc.errno
+        return "returned"
+
+    original = outcome([(BASE, caller, len(caller))] + code, BASE)
+    generated = outcome([(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code, built.entry)
+    assert original != "returned" and generated == original
+
+
+UNCARRIED_CALLER = """
+    mov ebx, dword ptr [esp+4]
+    CALL
+    mov cl, al
+    push ecx
+    pop eax
+    ret
+"""
+
+
+def test_a_bridged_callee_that_reads_a_register_the_function_never_sets_is_refused():
+    # the callee reads ESI; the C function receives no ESI and sets none, so the bridge would hand it 0
+    callee = bytes.fromhex("8bc3" "03c6" "8bc8" "c1e108" "c3")        # mov eax,ebx; add eax,esi; mov ecx,eax; shl ecx,8
+    why = refusal(UNCARRIED_CALLER_BYTES(), funcs={CALLEE: callee})
+    assert "esi" in why
+
+
+def UNCARRIED_CALLER_BYTES():
+    import tempfile
+    return assemble_at(UNCARRIED_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, Path(tempfile.mkdtemp()))
+
+
+def test_a_bridged_callee_that_reads_a_register_the_function_sets_is_bridged():
+    callee = bytes.fromhex("8bc3" "03c6" "8bc8" "c1e108" "c3")
+    code = assemble_at(UNCARRIED_CALLER.replace("CALL", call_abs(CALLEE, BASE)).replace(
+        "mov ebx, dword ptr [esp+4]", "mov ebx, dword ptr [esp+4]\n    mov esi, 5"), BASE, Path(__import__("tempfile").mkdtemp()))
+    assert "cm_regcall" in gen(code, funcs={CALLEE: callee})

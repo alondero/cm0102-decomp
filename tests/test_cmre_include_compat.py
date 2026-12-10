@@ -267,3 +267,56 @@ def test_validation_compat_dispatches_the_include_schema(tmp_path, monkeypatch):
     path.write_text(json.dumps({"schema": p.SCHEMA}))
     assert validation_compat.check(path, {"identity": 1}, {"x": 2}) == {"ok"}
     assert seen[0][1:] == ({"identity": 1}, {"x": 2})
+
+
+# extension: another harness edit joins by data ----------------------------------------------------------------
+
+def test_another_pinned_edit_is_a_data_change(monkeypatch):
+    old = "def f():\n    return 1\n\ndef g():\n    return 2\n"
+    new = "def f():\n    return 1\n\ndef g():\n    return 3\n\ndef extra():\n    return 9\n"
+    with pytest.raises(ValueError):
+        p.scratch_only("lift.py", old, new)
+    monkeypatch.setattr(p, "PINNED_EDITS", p.PINNED_EDITS + [
+        {"id": "x", "module": "lift.py", "added": [("def extra():\n    return 9", 1)],
+         "rewritten": [("def g():\n    return 3", "def g():\n    return 2")]}])
+    p.scratch_only("lift.py", old, new)
+    assert "lift.py" in p.pinned_modules()
+    with pytest.raises(ValueError):
+        p.scratch_only("lift.py", old, new.replace("return 3", "return 4"))
+    with pytest.raises(ValueError):
+        p.scratch_only("lift.py", old, new + "\ndef extra2():\n    return 1\n")
+
+
+def test_a_pinned_module_may_change_in_the_transition(monkeypatch):
+    monkeypatch.setattr(p, "PINNED_EDITS", p.PINNED_EDITS + [{"id": "x", "module": "lift.py", "added": []}])
+    monkeypatch.setattr(p, "scratch_only", lambda name, old, new: None)
+    comps = {"emu.py": "e0", "difftest.py": "d0", "recover.py": "r", "lift.py": "changed"}
+    before = identity(components={**comps, "lift.py": "l0"})
+    p.transition(before, identity(components=comps), old_sources={"lift.py": "old"})
+
+
+# command line ---------------------------------------------------------------------------------------------------
+
+def test_the_command_line_names_the_proof_and_passes_the_old_sources(monkeypatch, tmp_path, capsys):
+    from cmre import cli
+    seen = {}
+
+    def create(before, after, regressions, reviewer, reason, output, old_sources):
+        seen.update(before=before, old=old_sources, reviewer=reviewer)
+        return {"scope": {"a": 1}, "excluded": {}}
+
+    monkeypatch.setattr(p, "create", create)
+    args = ["include-compatibility", "--before", "b.json", "--after", "a.json", "--regressions", "r.json",
+            "--reviewer", "R", "--reason", "why", "--output", str(tmp_path / "o.json"),
+            "--old-source", "emu.py=/x/emu.py", "--old-source", "difftest.py=/x/difftest.py"]
+    monkeypatch.setattr("cmre.coordination.writer", lambda *a, **k: __import__("contextlib").nullcontext())
+    assert cli.main(args) == 0
+    assert seen["old"] == {"emu.py": "/x/emu.py", "difftest.py": "/x/difftest.py"} and seen["reviewer"] == "R"
+    assert "1 carried tiers" in capsys.readouterr().out
+
+
+def test_a_malformed_old_source_is_rejected():
+    import argparse
+    with pytest.raises(ValueError):
+        p.command(argparse.Namespace(old_source=["emu.py"], before="", after="", regressions="", reviewer="",
+                                     reason="", output=""))

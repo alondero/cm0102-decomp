@@ -1309,6 +1309,13 @@ def main(argv=None) -> int:
     s.add_argument('--comparison', help='completed original/O0/O2 old-new real-case comparison')
     from . import validation_compat
     s.set_defaults(func=validation_compat.command)
+    s = sub.add_parser('include-compatibility', help='review the include-members compatibility proof (ADR 0030)')
+    for name in ('before', 'after', 'regressions', 'reviewer', 'reason', 'output'):
+        s.add_argument('--' + name, required=True)
+    s.add_argument('--old-source', action='append', default=[], metavar='MODULE=PATH',
+                   help='retained pre-change harness module (repeat for every pinned module that changed)')
+    from . import include_compat
+    s.set_defaults(func=include_compat.command)
     s = sub.add_parser('validation-benchmark', help='measure bounded revalidation in copied local inputs')
     s.add_argument('functions', nargs='+', help='one to eight accepted C function IDs')
     from . import validation_benchmark
@@ -1379,7 +1386,7 @@ def main(argv=None) -> int:
     try:
         # A command owns publication for its whole process pool. Supervised
         # children inherit the lease; unrelated direct CLI writers cannot join.
-        if a.command in {'accept', 'farm-accept', 'block', 'unblock', 'batch', 'revalidate', 'validation-compatibility', 'validation-benchmark'} or (
+        if a.command in {'accept', 'farm-accept', 'block', 'unblock', 'batch', 'revalidate', 'validation-compatibility', 'include-compatibility', 'validation-benchmark'} or (
                 a.command == 'status' and a.write):
             with writer():
                 return a.func(a)

@@ -5,9 +5,9 @@ member of recovery/include that its compiler never selects is not an input of th
 
 - one named member (`recovery/include/cmre_regcall.h`) may differ in `include_members`, nothing else in the
   tier's dependencies, and never for a tier that selects or mentions the bridge;
-- the identity may differ only in the planner and in the additive scratch-mask edit of `emu.py` and
-  `difftest.py` (the bridge thunk's own 12-byte state object left out of the memory comparison), recognised by
-  reversing exactly that edit and comparing the whole module.
+- the identity may differ only in the planner and in the reviewed harness edits listed in `PINNED_EDITS` (this release: the bridge thunk's own 12-byte state object
+  left out of the memory comparison in `emu.py` and `difftest.py`), recognised by reversing exactly those edits and
+  comparing the whole module.
 
 No guest execution, acceptance or report rewriting: old reports and identities stay as they were.
 """
@@ -24,7 +24,6 @@ HEADER = 'recovery/include/cmre_regcall.h'
 BRIDGE_USE = re.compile(rb'cm_regcall|cmre_regcall')
 REQUIRED = {'options', 'source', 'source_path', 'profile', 'optimizations', 'boundary', 'build', 'include_members'}
 IGNORED_IDENTITY = {'harness', 'components', 'planner', 'dispatch_sources'}
-ALLOWED_COMPONENTS = ('emu.py', 'difftest.py')
 CHECKERS = ('include_compat.py', 'validation.py', 'validation_compat.py')
 
 
@@ -60,33 +59,52 @@ def _dump(node) -> str:
     return ast.dump(node, include_attributes=False)
 
 
-EMU_ADDED = {
-    ('REGCALL_STATE, REGCALL_STATE_SIZE = "_cm_regcall_cur", 12', 1),
-    ('state = symbols.get(REGCALL_STATE)', 1),
-    ('self.scratch = ((state, state + REGCALL_STATE_SIZE),) if state is not None else ()', 1),
-    ('''def mask_scratch(self, page: int, blob: bytes, pristine: bytes | None) -> bytes:
+# The reviewed harness edits of this release, as data. Each entry names one module and lists its statements:
+#   "added":     statements present only in the new module (removed before the whole-module comparison), each with
+#                the exact number of times it must occur;
+#   "rewritten": (new statement, old statement) pairs: the new statement is replaced by the old one.
+# Another harness edit joins the release by adding an entry here (and a test fixture); the comparison, the
+# component check and the receipt need no change. Whatever is not listed makes the transition fail.
+PINNED_EDITS = [
+    {"id": "bridge-state-scratch/emu", "module": "emu.py", "added": [
+        ('REGCALL_STATE, REGCALL_STATE_SIZE = "_cm_regcall_cur", 12', 1),
+        ('state = symbols.get(REGCALL_STATE)', 1),
+        ('self.scratch = ((state, state + REGCALL_STATE_SIZE),) if state is not None else ()', 1),
+        ('''def mask_scratch(self, page: int, blob: bytes, pristine: bytes | None) -> bytes:
     """`blob` with the bytes of the recovered side's own scratch objects reset to their image content."""
     for lo, hi in self.scratch:
         a, b = max(lo, page), min(hi, page + len(blob))
         if a < b:
             blob = blob[:a - page] + (pristine[a - page:b - page] if pristine else bytes(b - a)) + blob[b - page:]
-    return blob''', 1)}
-DIFFTEST_ADDED = {
-    ('masked = _without_scratch(result, amap, page, blob)', 2),
-    ('if masked is not blob and masked == result.pristine.get(page):\n    continue', 2),
-    ('blob = masked', 2),
-    ('''def _without_scratch(result: emu.Result, amap: emu.AddressMap | None, page: int, blob: bytes) -> bytes:
+    return blob''', 1)]},
+    {"id": "bridge-state-scratch/difftest", "module": "difftest.py", "added": [
+        ('masked = _without_scratch(result, amap, page, blob)', 2),
+        ('if masked is not blob and masked == result.pristine.get(page):\n    continue', 2),
+        ('blob = masked', 2),
+        ('''def _without_scratch(result: emu.Result, amap: emu.AddressMap | None, page: int, blob: bytes) -> bytes:
     """Reset the recovered side's own scratch objects (the bridge thunk's state, ADR 0030) to their image bytes.
     Exact bytes of the object the linker placed, from the built image's symbols: the rest of the page stays compared."""
-    return amap.mask_scratch(page, blob, result.pristine.get(page)) if amap is not None and amap.scratch else blob''', 1)}
-ADDED = {'emu.py': EMU_ADDED, 'difftest.py': DIFFTEST_ADDED}
+    return amap.mask_scratch(page, blob, result.pristine.get(page)) if amap is not None and amap.scratch else blob''', 1)]},
+]
+
+
+def pinned_modules() -> tuple:
+    return tuple(sorted({e["module"] for e in PINNED_EDITS}))
 
 
 def scratch_only(name: str, old: str, new: str) -> None:
-    """Reverse exactly the reviewed scratch-mask edit in `new`; the rest of the module must equal `old`."""
-    if name not in ADDED:
-        raise ValueError(f'No scratch-mask edit is reviewed for {name}')
-    expected = {_dump(ast.parse(text).body[0]): [text, count] for text, count in ADDED[name]}
+    """Reverse exactly the pinned edits of module `name` in `new`; the rest of the module must equal `old`."""
+    edits = [e for e in PINNED_EDITS if e["module"] == name]
+    if not edits:
+        raise ValueError(f'No pinned edit is reviewed for {name}')
+    added: dict[str, list] = {}
+    rewritten: dict[str, list] = {}
+    for edit in edits:
+        for text, count in edit.get("added", ()):
+            entry = added.setdefault(_dump(ast.parse(text).body[0]), [0])
+            entry[0] += count
+        for text_new, text_old in edit.get("rewritten", ()):
+            rewritten[_dump(ast.parse(text_new).body[0])] = [ast.parse(text_old).body[0], 0]
     tree = ast.parse(new)
     removed: dict[str, int] = {}
     for node in ast.walk(tree):
@@ -96,15 +114,18 @@ def scratch_only(name: str, old: str, new: str) -> None:
                 keep = []
                 for stmt in body:
                     key = _dump(stmt)
-                    if key in expected:
+                    if key in added:
                         removed[key] = removed.get(key, 0) + 1
+                    elif key in rewritten:
+                        rewritten[key][1] += 1
+                        keep.append(rewritten[key][0])
                     else:
                         keep.append(stmt)
                 body[:] = keep
-    if removed != {k: v[1] for k, v in expected.items()}:
-        raise ValueError(f'{name}: the scratch-mask edit is not exactly the reviewed one')
+    if removed != {k: v[0] for k, v in added.items()} or any(v[1] != 1 for v in rewritten.values()):
+        raise ValueError(f'{name}: the edit is not exactly the pinned one')
     if _dump(tree) != _dump(ast.parse(old)):
-        raise ValueError(f'{name}: changes beyond the reviewed scratch-mask edit')
+        raise ValueError(f'{name}: changes beyond the pinned edits')
 
 
 def transition(before: dict, after: dict, old_sources: dict | None = None) -> None:
@@ -115,7 +136,7 @@ def transition(before: dict, after: dict, old_sources: dict | None = None) -> No
     if set(a) != set(b):
         raise ValueError('Harness module set changed')
     changed = sorted(n for n in a if a[n] != b[n])
-    if not set(changed) <= set(ALLOWED_COMPONENTS):
+    if not set(changed) <= set(pinned_modules()):
         raise ValueError('Harness module changes beyond the reviewed scratch-mask edit')
     for name in changed:
         old = (old_sources or {}).get(name)
@@ -126,7 +147,7 @@ def transition(before: dict, after: dict, old_sources: dict | None = None) -> No
 
 def verify_sources(before: dict, after: dict, old_sources: dict) -> None:
     """Old texts hash to the before identity; the current modules hash to the after identity."""
-    for name in ALLOWED_COMPONENTS:
+    for name in pinned_modules():
         if before['components'][name] != after['components'][name]:
             if env.digest_bytes(old_sources[name].encode('utf-8')) != before['components'][name]:
                 raise ValueError(f'Old source of {name} is not the before identity')
@@ -198,3 +219,17 @@ def check(data: dict, prior: dict, identity: dict) -> Scope:
         if not old.get('ok') or v.digest(old.get('dependencies')) != sha:
             raise ValueError('Scope does not match original evidence')
     return Scope(data['scope'])
+
+
+def command(args) -> int:
+    old_sources = {}
+    for item in args.old_source:
+        name, _, path = item.partition('=')
+        if not name or not path:
+            raise ValueError('--old-source expects MODULE=PATH, for example emu.py=/path/to/old/emu.py')
+        old_sources[name] = path
+    data = create(Path(args.before), Path(args.after), Path(args.regressions), args.reviewer, args.reason,
+                  Path(args.output), old_sources)
+    print(f"Include compatibility receipt: {args.output}; {len(data['scope'])} carried tiers, "
+          f"{len(data['excluded'])} execute; original hashes retained")
+    return 0
