@@ -128,10 +128,16 @@ capacity at either level, so that C-only fixtures can supply objects larger than
 reader `fn_009326e0` allocates a 0xa3191-byte state block, which needs a capacity of at least 0xe5000 with a
 controlled heap at the 0x40000 floor). The value must exceed the default and pass `arena_capacity`. The rule
 refuses where the effective inputs name a `"struct"` argument or register, because those pointer offsets are
-drawn from the capacity. Otherwise every existing C case keeps its bytes and random draws: the default template
+drawn from the capacity, and where an effective capture holds a page in the range the capacity would add: such
+a page is mapped as a case page today but would overlap the harness arena, so every C run would raise (2,069 of
+the 11,306 local captures, across 298 functions, have such pages). Otherwise every existing C case keeps its bytes and random draws: the default template
 still fills the first 256 KiB and the extension is zero test bytes. Accesses that previously fell past the old
 arena end now read those zero bytes instead of faulting; both machines see the same capacity, so the C must
 still match the original on every case. The lifted tier and its evidence are untouched. Composition still
-builds default-capacity machines and fails closed on such a case (ADR 0017). Tests:
+builds default-capacity machines while cases are padded to the C capacity, so once such a C is accepted a
+composition report that includes it raises for the whole campaign rather than for that member; that capacity
+must be honoured in composition first (ADR 0017). A separate path, the farm's worker hint check
+(`cmre/acceptance_request.py`), already accepts `c_hints.arena_size` without these checks. Tests:
 `test_accepted_lifted_c_only_arena_size_may_be_added_where_none_is_declared` and
-`test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_existing_cases`.
+`test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_existing_cases` (seven forms) and
+`test_accepted_lifted_c_only_arena_size_allows_a_capture_whose_pages_stay_in_the_default_arena`.

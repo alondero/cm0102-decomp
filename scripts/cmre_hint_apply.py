@@ -149,6 +149,13 @@ def c_only_append(old, new, va):
         require(type(arena) is int and arena > difftest.emu.ARENA_SIZE, "C arena_size must exceed the default")
         difftest.emu.arena_capacity(arena)
         require("struct" not in kinds, "C arena_size would move existing struct pointer draws")
+        # a captured page past the default arena is mapped as a case page; inside the capacity it would overlap
+        # the harness arena and every C case run would raise
+        base = difftest.emu.ARENA
+        for name in effective.get("captures", []):
+            pages = difftest.load_capture(va, name).pages
+            require(not any(base + difftest.emu.ARENA_SIZE <= page < base + arena for page in pages),
+                    f"C arena_size would cover a capture page of {name[:12]}")
         mutable = mutable | {"arena_size"}
     require(same({k: v for k, v in old_c.items() if k not in mutable},
                  {k: v for k, v in new_c.items() if k not in mutable}),

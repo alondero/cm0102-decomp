@@ -847,12 +847,23 @@ def test_accepted_lifted_c_only_arena_size_may_be_added_where_none_is_declared(s
     assert result["c_arena_size"] == 0x100000
 
 
-@pytest.mark.parametrize("prior", ["top-level-arena", "c-arena", "struct-arg", "struct-reg", "default-size"])
-def test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_existing_cases(store, capsys, prior):
-    install_ledger()
+@pytest.mark.parametrize("prior, reason", [
+    ("top-level-arena", "shared arena_size"),
+    ("c-arena", "shared input, policy or generator changed"),
+    ("struct-arg", "struct pointer"),
+    ("struct-reg", "struct pointer"),
+    ("default-size", "must exceed the default"),
+    ("capture-in-extension", "capture page"),
+    ("new-capture-in-extension", "capture page"),
+])
+def test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_existing_cases(store, prior, reason):
     old = json.loads(store[0].read_bytes())
     old.pop("auto", None)
-    size = 0x100000
+    extra = {"arena_size": 0x100000}
+    regs = {n: 0 for n in apply.difftest.CAPTURE_REG_NAMES}
+    # a captured page past the default arena maps as an extra page today, but overlaps the harness arena once
+    # the capacity covers it, so every C case run would raise
+    beyond = {apply.difftest.emu.ARENA + 0x40000: bytes(apply.difftest.emu.PAGE)}
     if prior == "top-level-arena":
         old["arena_size"] = 0x80000
     elif prior == "c-arena":
@@ -864,9 +875,21 @@ def test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_exis
         old["ecx"] = "struct"
         old["struct_size"] = 64
     elif prior == "default-size":
-        size = 0x40000
-    store[0].write_bytes(json.dumps(old).encode())
-    new = c_proposal(store, extra={"arena_size": size})
-    code, result = invoke(store, capsys, new)
-    assert code != 0 and result["status"] != "applied", result
-    assert store[0].read_bytes() == json.dumps(old).encode()
+        extra["arena_size"] = 0x40000
+    elif prior == "capture-in-extension":
+        old["captures"] = [apply.difftest.save_capture(VA, regs, 0x37F, [0] * 64, beyond, 0, {})]
+    elif prior == "new-capture-in-extension":
+        extra["captures"] = [apply.difftest.save_capture(VA, regs, 0x37F, [0] * 64, beyond, 0, {})]
+    new = {**old, "c_hints": {**old.get("c_hints", {}), **extra}}
+    with pytest.raises(ValueError, match=reason):
+        apply.c_only_append(old, new, VA)
+
+
+def test_accepted_lifted_c_only_arena_size_allows_a_capture_whose_pages_stay_in_the_default_arena(store):
+    old = json.loads(store[0].read_bytes())
+    old.pop("auto", None)
+    regs = {n: 0 for n in apply.difftest.CAPTURE_REG_NAMES}
+    inside = {apply.difftest.emu.ARENA + 0x3F000: bytes(apply.difftest.emu.PAGE), 0x00500000: bytes(apply.difftest.emu.PAGE)}
+    old["captures"] = [apply.difftest.save_capture(VA, regs, 0x37F, [0] * 64, inside, 0, {})]
+    new = {**old, "c_hints": {"arena_size": 0x100000}}
+    assert apply.c_only_append(old, new, VA)["c_arena_size"] == 0x100000
