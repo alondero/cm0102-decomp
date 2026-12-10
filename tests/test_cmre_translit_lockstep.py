@@ -1106,10 +1106,11 @@ def test_the_initial_value_of_the_remainder_slot_of_a_division_is_equivalent():
     assert (verdict, klass) == ("equivalent", "initial value of a division's remainder slot")
 
 
-def test_a_store_widened_over_a_byte_that_the_next_store_writes_is_equivalent():
+def test_a_store_widened_over_a_byte_that_the_next_store_writes_is_not_equivalent():
+    # review a4: a widened esp store can fault where the original completes; no planned state separates it
     code = bytes.fromhex("c644240401" "c644240502" "c3")             # mov byte [esp+4],1; mov byte [esp+5],2
-    verdict, klass, _ = classified(code, "width", "M8(")
-    assert (verdict, klass) == ("equivalent", "store width change rewritten by later stores")
+    verdict, _, _ = classified(code, "width", "M8(")
+    assert verdict == "unclassified"
 
 
 def test_a_store_widened_over_a_byte_nothing_rewrites_is_not_called_equivalent():
@@ -1907,3 +1908,13 @@ def test_a_narrowed_stack_load_under_a_mask_is_not_classified_equivalent():
     verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
                 if c["kind"] == "width" and "M16(" in c["new"] and "M32(" in c["old"]]
     assert verdicts and set(verdicts) == {"unclassified"}
+
+
+def test_a_widened_stack_load_under_a_mask_is_not_classified_equivalent():
+    # review a4: movzx eax, word [esp+4]; and eax,0xffff - the M16 -> M32 mutant can fault where the original
+    # completes, and no planned state can put an esp access on a page edge
+    code = bytes.fromhex("0fb7442404" "25ffff0000" "c3")
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
+                if c["kind"] == "width" and lockstep._widened_access(c) is not None]
+    assert verdicts and "equivalent" not in set(verdicts), verdicts

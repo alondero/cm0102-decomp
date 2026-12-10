@@ -290,11 +290,6 @@ the block's live-out set (registers, `esp`, the x87 stack and the flags the prod
 | swap whose only dependency is dead | the statement that would see the stale value computes only dead flags and temporaries |
 | dead dataflow | everything the mutated assignment writes is a dead flag or temporary: nothing later reads it (a later plain overwrite ends the search) and it is not live out |
 | self assignment | `R = R;` |
-| load over-read cut by a narrowing cast | esp-based accesses only: the widened or narrowed load is inside a `(u8)`, `(u16)`, `(s8)` or `(s16)` cast no wider than both widths. Over-reads through other registers are left to the page-edge states, and a survivor there is a gap |
-| load width change cut by the store width | `M8(edi) = M8(esi)` with the load widened: the store keeps the low bits |
-| load narrowed under a following mask | the next instruction ands the register with a mask the narrower load covers |
-| pop narrowed after a push of a small constant | `push K; pop R` where K fits in the narrower load |
-| store width change rewritten by later stores | the bytes the narrowed or widened store gains or loses are written again by later stores to the same base before any load that could read them (loads provably elsewhere do not stop the scan) |
 | bit 0 of a left shift by a constant | the mask change clears a bit the shift by a constant of at least one already clears |
 | stored bytes rewritten later in the block | a pushed or esp-based stored value whose every byte is written again by a later store before anything reads it (esp deltas tracked; fs accesses are the thread block, not the stack) |
 | initial value of a division's remainder slot | the helper stores the remainder on every path that does not fault; a divide error faults on both sides and is not compared |
@@ -305,6 +300,8 @@ the block's live-out set (registers, `esp`, the x87 stack and the flags the prod
 | zero test of a difference against the all-ones constant of the width | `xa = (u32)(u8\|u16)r`, `xb = K = 0xff\|0xffff`, `xr = (xa - xb) & K` mutated to `& (K+1)`, and the only use of `xr` is `zf = (xr == 0u)`: xa <= K, so xa - K lies in [-K, 0] and both masks give zero exactly when xa == K (a negative difference has every bit from the width up set) |
 | mask over register bits known to be zero | `R = (R & K) \| (uW)(e);` with the mutant changing K only in bits that an earlier write in the block (`R = Nu;`, or a partial write whose kept bits were themselves known) left at zero, so `R & K` is the same either way |
 | register bits overwritten before any read | `R = (R & K) \| (uW)(Nu);` with N changed in bits that later partial writes of R (`R = (R & K2) \| ...` with those bits outside K2, and nothing else reading R) replace before anything reads them, and R is not read by a call; reaching the end of the block with a bit still set leaves R live out |
+
+Width mutants (review a4, 10 Dec): every narrowed access and every widened esp-based access is `unclassified`, because the page-edge planner cannot place an esp access on a page boundary, so no executed state separates a wider or narrower access that faults on one side only. A widened access through a general register is `equivalent` only as `load over-read shadowed by an access to the same bytes`; otherwise it is `unclassified`. The earlier width rows (narrowing cast, store-width cut, following mask, push/pop constant, later stores) were removed.
 
 Anything else is `unclassified`; the measurement reports those separately and samples them. The classifier is an
 argument over text, not a proof: a class is only as good as its rule, and each rule has a unit test with a case it
@@ -439,7 +436,7 @@ A marked transliteration (`cmre-form: mechanical`, header digest equal to `TOOL_
    equivalent and **blocks acceptance** (it makes `complete` false); it is not a documented residue. A function with
    such a survivor stays below the rule until a state kills the mutant or a reviewer binds an argument.
 6. **Structural items listed**: the `review_items` of the function are attached to the acceptance record and each
-   is either accepted by the reviewer or covered by the gate.
+   is accepted by a named reviewer (the gate discharges none of them).
 7. **Gate at zero mismatches** on every available input. The coverage figure is still reported; only its bar is
    replaced by items 1 to 6.
 8. The regenerated receipt's digest is stored in the accepted record next to the tool digest (ADR 0028 item 7).

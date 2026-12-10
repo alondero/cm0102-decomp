@@ -3411,23 +3411,10 @@ def classify_survivor(trace, b, cand):
                 return "equivalent", "load over-read shadowed by an access to the same bytes", why
             return "unclassified", "width widened over a non-stack access", (
                 "an over-read or over-write past the access can fault, and the page-edge states did not expose it here")
-        why = (_store_keeps_low_bits(cand) or _load_then_mask(trace, b, cand) or _push_constant_pop(trace, flat, pos, cand))
-        if why:
-            return "equivalent", why[0], why[1]
-    if kind == "width" and _store_width(cand["old"], cand["new"]):
-        covered = _bytes_rewritten_later(flat, infos, trace, pos, cand)
-        if covered:
-            return "equivalent", "store width change rewritten by later stores", covered
-    if kind == "width":
-        old_w = int(re.search(r"M(8|16|32)\(", cand["old"]).group(1)) if _MEM_ACCESS.search(cand["old"]) else 0
-        new_w = old_w
-        for m in re.finditer(r"M(8|16|32)\(", cand["new"]):
-            if f"M{m.group(1)}(" not in cand["old"]:
-                new_w = int(m.group(1))
-        m = _NARROW_LOAD.search(cand["old"])
-        if m and int(re.sub(r"\D", "", m.group(1))) <= min(old_w, new_w) and (new_w <= old_w or "esp" in (_widened_access(cand) or "")):
-            return "equivalent", "load over-read cut by a narrowing cast", \
-                "the load is wrapped in a cast that keeps only the low bits both widths provide"
+        if wide is not None:
+            return "unclassified", "width widened over an access the page-edge planner cannot place", (
+                "a wider access can fault where the original completes; the planner cannot move an esp-based access "
+                "onto a page edge, so no executed state separates the mutant")
     return "unclassified", kind, ""
 
 
