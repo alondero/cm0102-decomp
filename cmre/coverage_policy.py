@@ -597,12 +597,15 @@ def lockstep_regeneration_problems(va: int, entry: dict, report: dict) -> list[s
     return problems
 
 
-def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_review=None, packet: bool = False) -> dict:
+def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_review=None, packet: bool = False,
+                    source: Path | None = None) -> dict:
     """Derive (and with `write` store) the lockstep policy for the C source in recovery/c: the gate must pass
     with no mismatch, the checker's regenerated receipt must be complete."""
     from . import recover
 
-    report = recover.test_c(va)
+    if write and source is not None:
+        return {"status": "refused", "detail": "a policy is only written for the C in recovery/c"}
+    report = recover.test_c(va, source=source) if source is not None else recover.test_c(va)
     builds = report.get("builds") or {}
     dts = [b.get("difftest") for b in builds.values()]
     reasons = list(report.get("problems") or [])

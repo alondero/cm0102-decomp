@@ -1509,6 +1509,38 @@ def plan_page_edge(machine, trace, b, snaps):
                 continue
             specs.append({**_spec(plan, f"access {acc[1].address:#x} {what} an unmapped page"), "kind": "ea",
                           "guards": [guard]})
+    specs += _guard_store_states(machine, trace, b, snaps)
+    return specs
+
+
+PAGE_EDGE_STORES = 12           # states that aim a later store through another register at a load's guard page
+
+
+def _guard_store_states(machine, trace, b, snaps):
+    """A load placed at the end of a mapped page and a later store through other registers aimed at the unmapped
+    page after it: the original faults at the store (a write), a mutant that widens the load faults earlier on a read,
+    and the kinds differ. Without this the load's extra byte is hidden whenever a store lies between it and the
+    later read of that byte."""
+    accesses = [a for a in _accesses(trace, b, snaps) if a[2] is not None]
+    specs = []
+    for i, load in enumerate(accesses):
+        if load[5]:
+            continue
+        for store in accesses[i + 1:i + 7]:
+            if len(specs) >= PAGE_EDGE_STORES:
+                return specs
+            if not store[5] or store[1].address == load[1].address or _same_base_apart(load, store):
+                continue
+            guard = PAGE_EDGE_BASE + 0x10000 * (200 + len(specs))
+            first = _move_access(trace, machine, b, snaps, load, set(), guard - load[4])
+            if first is None:
+                continue
+            second = _move_access(trace, machine, b, snaps, store, _used_regs(load[1], load[2]) | set(first["regs"]), guard)
+            if second is None or set(first["regs"]) & set(second["regs"]):
+                continue
+            merged = {"regs": {**first["regs"], **second["regs"]}, "pokes": list(first["pokes"]) + list(second["pokes"])}
+            specs.append({**_spec(merged, f"load {load[1].address:#x} ends at the page the store {store[1].address:#x} writes"),
+                          "kind": "ea", "guards": [guard]})
     return specs
 
 

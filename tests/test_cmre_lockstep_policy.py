@@ -281,7 +281,7 @@ def test_cli_lockstep_action_passes_reviews_and_write(world, monkeypatch, tmp_pa
     from cmre import cli
 
     seen = {}
-    monkeypatch.setattr(cp, "lockstep_policy", lambda va, write=False, reviews=(), structural_review=None, packet=False: seen.update(va=va, write=write, reviews=list(reviews)) or {"status": "eligible"})
+    monkeypatch.setattr(cp, "lockstep_policy", lambda va, write=False, reviews=(), structural_review=None, packet=False, source=None: seen.update(va=va, write=write, reviews=list(reviews)) or {"status": "eligible"})
     review = [{"block": "0x00401000", "kind": "survivor", "id": "s1", "reviewer": "r", "reason": "x"}]
     path = tmp_path / "reviews.json"
     path.write_text(json.dumps(review), encoding="utf-8")
@@ -443,3 +443,26 @@ def test_the_packet_lists_each_open_item_with_its_context_and_a_verdict_template
     template = json.loads(__import__("pathlib").Path(out["verdicts"]).read_text(encoding="utf-8"))
     assert template["items_sha256"] == cp.receipt_digest([world["receipt"]["review_items"][1]])
     assert template["verdicts"][0]["verdict"] == "" and template["source_sha256"] == SOURCE_SHA
+
+
+def test_derive_can_gate_a_candidate_source_outside_recovery_c(world, monkeypatch, tmp_path):
+    import cmre.recover as recover
+
+    seen = {}
+    candidate = tmp_path / "scratch" / f"{FN}.c"
+    candidate.parent.mkdir()
+    candidate.write_text(SOURCE, encoding="utf-8", newline="\n")
+
+    def gate(va, **kw):
+        seen.update(kw)
+        return dict(report(), status="low-coverage", source=str(candidate))
+
+    monkeypatch.setattr(recover, "test_c", gate)
+    world["receipt"] = receipt(review_items=[])
+    out = cp.lockstep_policy(VA, source=candidate)
+    assert seen.get("source") == candidate and out["status"] == "eligible", out
+
+
+def test_a_candidate_source_is_never_written_as_a_policy(world, tmp_path):
+    out = cp.lockstep_policy(VA, write=True, source=tmp_path / "x.c")
+    assert out["status"] == "refused" and not (cp.POLICY_DIR / f"{FN}.json").exists()

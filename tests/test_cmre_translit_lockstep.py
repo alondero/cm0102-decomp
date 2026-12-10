@@ -1854,3 +1854,13 @@ def test_the_generated_trace_carries_the_words_of_a_bridged_site_that_has_a_clea
         text = translit.generate(BASE, trace=trace)
     assert "cm_regcall" in text and list(trace["cdecl_words"].values()) == [2]
     assert static_problems(facts, trace) == []
+
+
+def test_a_store_through_another_register_aimed_at_the_guard_page_exposes_a_widened_earlier_load(tmp_path):
+    code = bytes.fromhex("8b742404" "8b7c2408" "8a06" "c60701" "8a6601" "c3")     # mov al,[esi]; mov byte [edi],1; mov ah,[esi+1]
+    receipt = mutated(code, tmp_path, "M8((u32)(esi))", "M16((u32)(esi))")
+    assert any(m["item"] == "fault kind" for m in receipt["mismatches"]), receipt["mismatches"][:2]
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, blocks[0], c)[0] for c in lockstep.mutation_candidates(trace, blocks[0])
+                if c["kind"] == "width" and "M16(" in c["new"] and "(esi))" in c["new"] and "esi + 0x1u" not in c["new"]]
+    assert verdicts and "equivalent" not in verdicts, "a store between the loads blocks the shadow argument"
