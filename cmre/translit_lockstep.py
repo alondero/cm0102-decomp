@@ -1580,8 +1580,9 @@ def _reachable(trace, b, pos):
     """(set of (c, z, s, o) tuples the flag setter before body[pos] can leave, [(constraint, argument)]) from what the
     architecture guarantees about the last instruction that writes flags; everything else is left reachable."""
     insns = trace["insns"]
-    last = next((insns[b.body[k]] for k in range(pos - 1, -1, -1)
-                 if any(_defines(insns[b.body[k]], f) for f in "czso")), None)
+    last_k = next((k for k in range(pos - 1, -1, -1)
+                   if any(_defines(insns[b.body[k]], f) for f in "czso")), None)
+    last = insns[b.body[last_k]] if last_k is not None else None
     reach = set(ALL_TUPLES)
     notes = []
     if last is None:
@@ -1598,10 +1599,8 @@ def _reachable(trace, b, pos):
 
     zero_imm = len(ops) == 2 and ops[1].type == X.X86_OP_IMM and ops[1].imm == 0
     if len(ops) == 2 and ops[1].type == X.X86_OP_REG and not zero_imm:
-        for k in range(pos - 1, -1, -1):                     # the nearest earlier definition of the second operand
+        for k in range(last_k - 1, -1, -1):                  # the nearest definition before the flag setter itself
             prev = insns[b.body[k]]
-            if prev is last:
-                continue
             wrote = _writes_register(prev, ops[1].reg)
             if wrote is None:
                 continue
@@ -1655,6 +1654,11 @@ def _definer_before(insns, b, index, reg):
     return None, None
 
 
+def _field_shift(name):
+    """Bit offset of a register field inside its 32-bit register (ah is 8, al is 0)."""
+    return FIELDS[name][1] if name in FIELDS else 0
+
+
 def _sign_clear(insns, b, pos, test):
     """`test r,r` of a value whose top bit (for the width tested) the block has just cleared: a `setcc` into the
     same byte register, or an `and` with an immediate whose bit is clear into a register at least as wide."""
@@ -1669,7 +1673,8 @@ def _sign_clear(insns, b, pos, test):
         return f"{prev.mnemonic} leaves 0 or 1 in the byte register the test reads, so its sign bit is clear"
     if (prev.mnemonic == "and" and len(po) == 2 and po[0].type == X.X86_OP_REG and po[1].type == X.X86_OP_IMM and
             po[0].size >= width and _field_covers(prev.reg_name(po[0].reg), test.reg_name(reg)) and
-            not (po[1].imm & (1 << (8 * width - 1)))):
+            not (po[1].imm & (1 << (_field_shift(test.reg_name(reg)) - _field_shift(prev.reg_name(po[0].reg)) +
+                                    8 * width - 1)))):
         return f"and with {po[1].imm & 0xFFFFFFFF:#x} clears the sign bit of the {8 * width}-bit register the test reads"
     return None
 
@@ -3395,10 +3400,9 @@ def classify_survivor(trace, b, cand):
         if shift:
             return "equivalent", "bit 0 of a left shift by a constant", shift
     if kind == "width" and _widened_access(cand) is None:
-        refs = _mem_refs(cand["old"]) or []
-        if not refs or any(r[0] != ("esp",) for r in refs):
-            return "unclassified", "width narrowed over a non-stack access", (
-                "a narrower access can complete where the original straddles an unmapped page")
+        return "unclassified", "width narrowed over an access the page-edge planner cannot place", (
+            "a narrower access can complete where the original straddles an unmapped page; the planner moves a "
+            "general-register address onto a page edge and cannot do that for an esp-based access")
     if kind == "width":
         wide = _widened_access(cand)
         if wide is not None and "esp" not in wide:

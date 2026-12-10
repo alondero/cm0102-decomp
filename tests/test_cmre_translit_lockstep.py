@@ -1874,3 +1874,36 @@ def test_an_and_into_the_same_byte_register_still_clears_its_sign(tmp_path):
     code = bytes.fromhex("8b442404" "247f" "84c0" "7405" "b801000000" "c3")        # and al,0x7f; test al,al; je
     jcc, cond, vac = vacuous_neighbours(code, tmp_path)
     assert "le" in vac and cond["unseparated"] == []
+
+
+# --- review of 2026-12-10 (Devin round 3)
+def test_a_write_between_the_compare_and_its_consumer_does_not_zero_the_compare_operand():
+    code = bytes.fromhex("8b442404" "8b4c2408" "38e1" "c6c400" "7705" "b801000000" "c3")   # cmp cl,ah; mov ah,0; ja
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert (1, 0, 1, 0) in reach and not any("immediate 0" in n for n in notes)
+
+
+def test_an_and_that_keeps_the_high_byte_sign_bit_does_not_clear_the_sign_of_a_test_on_that_byte():
+    code = bytes.fromhex("8b442404" "66257f80" "84e4" "7405" "b801000000" "c3")   # and ax,0x807f; test ah,ah; je
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert any(t[2] for t in reach) and not any("sign bit" in n for n in notes), notes
+
+
+def test_an_and_that_clears_the_high_byte_sign_bit_still_clears_the_sign_of_a_test_on_that_byte():
+    code = bytes.fromhex("8b442404" "6625ff7f" "84e4" "7405" "b801000000" "c3")   # and ax,0x7fff; test ah,ah; je
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert not any(t[2] for t in reach) and any("sign bit" in n for n in notes), notes
+
+
+def test_a_narrowed_stack_load_under_a_mask_is_not_classified_equivalent():
+    code = bytes.fromhex("8b442404" "25ffff0000" "c3")           # mov eax,[esp+4]; and eax,0xffff
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
+                if c["kind"] == "width" and "M16(" in c["new"] and "M32(" in c["old"]]
+    assert verdicts and set(verdicts) == {"unclassified"}

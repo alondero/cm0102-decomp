@@ -128,7 +128,7 @@ A neighbour that no observed tuple separates is either **vacuous** (no tuple the
 leave separates them, with the argument recorded: `cmp r,r` leaves `cf=0 zf=1`, a logic operation leaves `cf=0 of=0`,
 `test` with a mask whose top bit is clear leaves `sf=0`, `cmp x,0` or a compare with a register zeroed earlier in the
 block leaves `cf=0 of=0`, where the earlier `mov r,0` or `xor r,r` must write the whole register the compare reads
-(or one at least as wide: `mov bl,0` does not make `ebx` zero), zf is only set when the result is zero; `test r,r` of a byte register that the nearest earlier writer in the block set with `setcc` (0 or 1) or of a register an earlier `and` with an immediate masked below the tested sign bit leaves `sf=0` (the `and` must write the same register field the test reads, or a wider one containing it); `lea A,[B+K]` followed by `cmp A,B` with neither register written between leaves `zf=0` and `sf` fixed at the sign of K, since A - B is the constant K) or **unseparated**. A block with an unseparated
+(or one at least as wide: `mov bl,0` does not make `ebx` zero), zf is only set when the result is zero; `test r,r` of a byte register that the nearest earlier writer in the block set with `setcc` (0 or 1) or of a register an earlier `and` with an immediate masked below the tested sign bit leaves `sf=0` (the `and` must write the same register field the test reads, or a wider one containing it, and the immediate bit tested is the sign bit of that field at its offset: bit 15 of `ax` for `test ah,ah`); the zero-operand rule looks for the compare's register zeroing only before the flag setter, never between it and the condition; `lea A,[B+K]` followed by `cmp A,B` with neither register written between leaves `zf=0` and `sf` fixed at the sign of K, since A - B is the constant K) or **unseparated**. A block with an unseparated
 neighbour is `not_validated` ("condition terms not separated") unless a bound review (below) names it.
 To reach the separating tuples the planner pairs the two operands of the feeder (equal, plus one, minus one, around
 even, odd and edge bases), solves each back through the block, probes operands that no inverse solves
@@ -378,8 +378,9 @@ Review of 2026-12-10 (Devin SWE-2.1, REJECT; each claim reproduced before the fi
 - **Mutant sample thinness.** A sample in which the compiler rejected more candidates than were evaluated is not
   complete (`mutant_sample_problems`).
 - Conditional writes (`cmovcc`) are read-modify-writes for every classifier scan (they were invisible to it, which
-  let a flipped `cmov` condition be called dead dataflow); the narrowing classes need an esp-based access (a
-  narrowed access can complete where the original straddles an unmapped page); a partial-register write zeroes only
+  let a flipped `cmov` condition be called dead dataflow); a narrowed access is never classified equivalent (it can complete where the original straddles an unmapped page,
+  and the page-edge planner cannot place an esp-based access on a page edge); the narrowing rows of the class table
+  therefore apply to widening only, and a narrowing survivor stays unclassified; a partial-register write zeroes only
   the fields it contains (`mov al,0` no longer makes `ah` zero).
 
 - **A block is compiled alone.** Optimisation effects that span blocks or the whole function at `-O2` (inlining,
