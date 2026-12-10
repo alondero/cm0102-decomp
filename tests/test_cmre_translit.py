@@ -2592,3 +2592,227 @@ def test_a_cached_refusal_raised_again_does_not_grow_its_traceback():
                 n, tb = n + 1, tb.tb_next
             sizes.append(n)
     assert sizes[0] == sizes[-1], sizes
+
+
+# ---- a variadic-typed cdecl callee sees every word still pending in its cleanup group
+# MSVC defers the cleanup of consecutive cdecl calls into one `add esp, N`. In the original, a callee of such a
+# group sees the words earlier calls of the group pushed above its own arguments; the game's error macro formats
+# with `sprintf(buf, fmt, version())` whose format reads the file name and line pushed for the previous call
+# (fn_0086fb80 writes "v3.9.68 staff_records.cpp 4267" to 0x00ae24d0, VA, binary 0c78e7da...f86).
+_VF, _VV, _VI = 0x00402000, 0x00405000, 0x00406000
+DEFERRED_CALLER = """
+    push 0x10ab
+    push 2
+    push 1
+    CALLF
+    push eax
+    push 0x77
+    CALLV
+    add esp, 0x14
+    ret
+"""
+# not a leaf (it calls _VI), so its count is solved from the stack and its extern is variadic-typed
+DEFERRED_V = "call_abs_inner\nmov eax, dword ptr [esp+4]\nadd eax, dword ptr [esp+12]\nadd eax, dword ptr [esp+16]\n" \
+             "add eax, dword ptr [esp+20]\nret\n"
+
+
+def _deferred(tmp_path):
+    caller = assemble_at(DEFERRED_CALLER.replace("CALLF", call_abs(_VF, BASE)).replace("CALLV", call_abs(_VV, BASE)),
+                         BASE, tmp_path)
+    v = assemble_at(DEFERRED_V.replace("call_abs_inner", call_abs(_VI, _VV)), _VV, tmp_path)
+    return caller, {_VF: b"\xc3", _VV: v, _VI: b"\xc3"}
+
+
+def test_a_variadic_typed_cdecl_callee_is_passed_the_pending_words_of_its_cleanup_group(tmp_path):
+    caller, funcs = _deferred(tmp_path)
+    text = gen(caller, funcs=funcs)
+    assert "extern unsigned long long CM_CDECL cm_fn_00405000(...);" in text
+    assert ("cm_fn_00405000(M32(esp + 0u), M32(esp + 4u), M32(esp + 8u), M32(esp + 12u), M32(esp + 16u))"
+            in text), text
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_variadic_typed_cdecl_callee_reads_the_earlier_calls_words_as_the_original_does(tmp_path, opt):
+    caller, funcs = _deferred(tmp_path)
+    differential(tmp_path, opt, caller, funcs, [()])
+
+
+def test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group():
+    # an accepted fixed prototype is not variadic-typed: the pending words of the group are not added
+    a = Asm()
+    a.raw("6a03" "6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VF))
+    a.raw("50" "6a77" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("83c414" "c3")
+    protos = {_VF: "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b, u32 c)", _VV: "u32 CM_CDECL cm_fn_00405000(u32 a, u32 b)"}
+    text = gen(a.build(), funcs={_VF: b"\xc3", _VV: b"\xc3"}, protos=protos)
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u));" in text
+
+
+# review 2026-12-10 (Devin SWE-2.1): a leaf that walks a pointer derived from ESP is not bounded by its direct reads
+LEAF_WALKER_V = "lea eax, [esp+4]\nmov ecx, dword ptr [eax]\nadd ecx, dword ptr [eax+8]\nadd ecx, dword ptr [eax+12]\n" \
+                "add ecx, dword ptr [eax+16]\nmov eax, ecx\nret\n"
+
+
+def test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count(tmp_path):
+    v = assemble_at(LEAF_WALKER_V, _VV, tmp_path)
+    facts = FakeFacts(b"\xc3", funcs={_VV: v})
+    with translit.use_facts(facts):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_pointer_walking_leaf_in_a_cleanup_group_reads_the_earlier_calls_words_as_the_original_does(tmp_path, opt):
+    caller = assemble_at(DEFERRED_CALLER.replace("CALLF", call_abs(_VF, BASE)).replace("CALLV", call_abs(_VV, BASE)),
+                         BASE, tmp_path)
+    v = assemble_at(LEAF_WALKER_V, _VV, tmp_path)
+    differential(tmp_path, opt, caller, {_VF: b"\xc3", _VV: v}, [()])
+
+
+def test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refused():
+    # push A2; push A1; call A; push B1; call B; add esp, 4; add esp, 8: the first cleanup is B's alone, and the
+    # solver would otherwise give A none of the two words pushed for it
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a03" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c404" "83c408" "c3")
+    reads_two = bytes.fromhex("e8") + struct.pack("<i", _VF - (_VV + 5)) + bytes.fromhex("8b442404" "03442408" "c3")
+    msg = refusal(a.build(), bridge=False, funcs={_VV: reads_two, _VI: bytes.fromhex("e8") +
+                  struct.pack("<i", _VF - (_VI + 5)) + b"\xc3", _VF: b"\xc3"})
+    assert "nested cleanup" in msg, msg
+
+
+# review round 2 (2026-12-10): further leaf forms whose stack reads the direct-read scan does not bound
+@pytest.mark.parametrize("leaf", [
+    "mov eax, dword ptr [esp+ecx*4+4]\nret\n",          # indexed read off ESP
+    "pushad\nmov eax, dword ptr [esp+36]\npopad\nret\n",  # pushad stores ESP
+    "push ebp\nmov ebp, esp\nmov eax, dword ptr [ebp+ecx*4+8]\npop ebp\nret\n",  # indexed read off the frame
+    "push ebp\nmov ebp, esp\nxor ecx, ecx\nmov eax, dword ptr [ecx+ebp*1+8]\npop ebp\nret\n",  # EBP as the index
+    "mov eax, dword ptr fs:[esp+4]\nret\n",              # segment override
+    "enter 4, 0\nmov eax, dword ptr [ebp+8]\nleave\nret\n",  # enter stores EBP
+    "sub esp, 4\npopfd\nmov eax, dword ptr [esp+4]\npushfd\nadd esp, 4\nret\n",  # an implicit pop
+    "push ebp\nmov ebp, esp\npush ebp\npop eax\nmov eax, dword ptr [eax+8]\npop ebp\nret\n",  # frame round trip
+])
+def test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+def _callee_reading(n, at):
+    """A non-leaf callee (it calls _VF first) that returns the sum of its first n stack words."""
+    body = bytes.fromhex("e8") + struct.pack("<i", _VF - (at + 5))
+    body += bytes.fromhex("8b442404")
+    for k in range(1, n):
+        body += bytes.fromhex("0344240%x" % (4 + 4 * k)) if 4 + 4 * k < 16 else bytes.fromhex("034424%02x" % (4 + 4 * k))
+    return body + b"\xc3"
+
+
+def test_an_outer_calls_argument_pushed_before_an_inner_call_stays_the_outer_calls():
+    # f(g(1, 2), 3): push 3 ; push 2 ; push 1 ; call g ; add esp, 8 ; push eax ; call f ; add esp, 8 (MSVC order).
+    # Locally this looks like a partial overlap (three pushes, g keeps two); it must still generate.
+    a = Asm()
+    a.raw("6a03" "6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("83c408" "50" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c408" "c3")
+    text = gen(a.build(), funcs={_VV: _callee_reading(2, _VV), _VI: _callee_reading(2, _VI), _VF: b"\xc3"})
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))" in text
+    assert "cm_fn_00406000(M32(esp + 0u), M32(esp + 4u))" in text, text
+
+
+def test_a_push_straight_before_a_zero_word_call_in_a_cleanup_group_is_refused():
+    # push esi ; call G ; push 1 ; call B ; add esp, 4 ; pop esi ; ret: the push may save ESI or be G's argument
+    # (`... ; add esp, 4 ; add esp, 4` would make it one); the stack does not show which, so it is refused
+    a = Asm()
+    a.raw("56" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a01" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c404" "5e" "c3")
+    msg = refusal(a.build(), bridge=False, funcs={_VV: bytes.fromhex("e8") + struct.pack("<i", _VF - (_VV + 5)) + b"\xc3",
+                                                   _VI: _callee_reading(1, _VI), _VF: b"\xc3"})
+    assert "nested cleanup" in msg, msg
+
+
+def test_a_call_given_fewer_words_than_were_pushed_for_it_by_a_partial_cleanup_is_refused():
+    # push A2 ; push A1 ; call A ; push B1 ; call B ; add esp, 8 ; add esp, 4: the first cleanup takes B1 and A1,
+    # so the stack alone would give A one of its two words
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a03" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c408" "83c404" "c3")
+    msg = refusal(a.build(), bridge=False, funcs={_VV: _callee_reading(2, _VV), _VI: _callee_reading(1, _VI),
+                                                   _VF: b"\xc3"})
+    assert "nested cleanup" in msg, msg
+
+
+def test_a_deferred_cleanup_group_whose_calls_take_every_word_pushed_before_them_still_generates():
+    # push 2 ; push 1 ; call A ; push 3 ; call B ; add esp, 12 (MSVC's deferred cleanup)
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a03" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c40c" "c3")
+    text = gen(a.build(), funcs={_VV: _callee_reading(2, _VV), _VI: _callee_reading(1, _VI), _VF: b"\xc3"})
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))" in text, text
+
+
+def test_a_leaf_that_calls_out_has_no_proven_argument_count(tmp_path):
+    # the inner callee may hand back a stack address (`mov eax, esp ; ret 4`) that the leaf reads through
+    v = bytes.fromhex("6a00" "e8") + struct.pack("<i", _VI - (_VV + 7)) + bytes.fromhex("8b480c" "c3")
+    inner = bytes.fromhex("8bc4" "c20400")
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v, _VI: inner})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+@pytest.mark.parametrize("leaf", [
+    "mov eax, dword ptr [esp+8]\nret\n",
+    "push ebp\nmov ebp, esp\nmov eax, dword ptr [ebp+12]\npop ebp\nret\n",
+    "push ebp\nmov ebp, esp\nsub esp, 8\nmov eax, dword ptr [ebp+12]\nmov esp, ebp\npop ebp\nret\n",
+    "push ebp\nmov ebp, esp\npush ecx\nmov eax, dword ptr [ebp+12]\nlea esp, [ebp-0]\npop ebp\nret\n",
+])
+def test_a_plain_leaf_keeps_its_direct_read_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) == 2
+
+
+def test_a_wrapper_that_calls_out_and_reads_only_off_esp_keeps_its_count():
+    # exit-style wrapper: push 0 ; push 0 ; push [esp+0xc] ; call X ; add esp, 0xc ; ret (one argument)
+    v = bytes.fromhex("6a00" "6a00" "ff74240c" "e8") + struct.pack("<i", _VI - (_VV + 13)) + bytes.fromhex("83c40c" "c3")
+    inner = bytes.fromhex("8b442404" "c3")
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v, _VI: inner})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) == 1
+
+
+def test_a_self_call_in_a_cleanup_group_is_passed_only_its_own_words(tmp_path):
+    # f(n): if (n) { g(7); f(n - 1); } with g and the self call sharing one `add esp, 8`
+    a = Asm()
+    a.raw("8b442404" "85c0").jcc(0x74, "done")
+    a.raw("6a07" "e8").raw(struct.pack("<i", _VI - (a.here() + 4)).hex())
+    a.raw("48" "50" "e8").raw(struct.pack("<i", BASE - (a.here() + 4)).hex())
+    a.raw("83c408")
+    a.label("done").raw("c3")
+    inner = bytes.fromhex("e8") + struct.pack("<i", _VF - (_VI + 5)) + b"\xc3"
+    text = gen(a.build(), funcs={_VI: inner, _VF: b"\xc3"})
+    ok, err = gcc_syntax_ok(text, tmp_path) or (True, "")
+    assert ok, err
+    assert "cm_fn_00401000(M32(esp + 0u));" in text or "cm_fn_00401000(M32(esp + 0u))" in text
+    assert "cm_fn_00401000(M32(esp + 0u), M32(esp + 4u))" not in text
+
+
+@pytest.mark.parametrize("leaf", [
+    # EBP set at two depths: on one path it addresses the second argument
+    "push ebp\ntest ecx, ecx\njz 1f\npush esi\nmov ebp, esp\npop esi\njmp 2f\n1:\nmov ebp, esp\n2:\n"
+    "mov eax, dword ptr [ebp+12]\npop ebp\nret\n",
+    "mov eax, dword ptr [esp+4]\nmov ax, sp\nmov eax, dword ptr [eax+16]\nret\n",   # 16-bit SP
+])
+def test_a_leaf_that_sets_its_frame_pointer_off_the_prologue_has_no_proven_argument_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+@pytest.mark.parametrize("leaf", [
+    "push ebx\npush ebp\nmov eax, dword ptr [esp+16]\npop ebp\npop ebx\nret\n",     # frame-pointer omission
+])
+def test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) == 2
