@@ -204,7 +204,9 @@ other status bits are not modelled by the generator.
   one byte and its last half sit in the unmapped page (the original faults, a narrowed access does not). The first
   version of this text described a mirror image at the start of a page; that placement never existed (review of
   2026-12-10), and widening is only exposed upward by design. Both sides run the same state; the faults are
-  compared by kind. A widened or narrowed access whose neighbouring accesses through the same base are also in the
+  compared by kind. A load placed at the end of a page together with a later store through other registers aimed at
+  the unmapped page (`_guard_store_states`, at most 12) makes the original fault on a write and a widened load fault
+  earlier on a read, so a store between the load and a later read of its extra byte no longer hides it. A widened or narrowed access whose neighbouring accesses through the same base are also in the
   guard page fault on both sides and are not distinguished; the classifier rules cover those survivors. **Limit:** an over-read or over-write whose address is not derived from a register the planner can
   place (an absolute address, a stack slot at the fixed stack position) is not exposed this way; stack accesses are
   inside the 16 KB window both sides share, and those mutants are judged by the classifier below, and only for esp-based
@@ -470,6 +472,22 @@ reached through the existing ADR 0018 route, so `cmre accept` needs no change:
 - **Driver.** `scripts/cmre_translit_accept.py --lockstep` derives the policy after writing the source and before
   `cmre accept`; a policy that cannot be derived ends the function with the source removed, a refused accept removes
   the policy again, and the evidence row records the receipt digest.
+
+- **Item 6, second route (round 2).** A review item is discharged by the gate of the acceptance run itself: an
+  original-only replay of that run's cases (`_replay`, cross-checked against the gate's coverage at every build, which
+  must have no mismatch) gives the executed instructions. `return statement` is covered when the ret ran; `call
+  result capture` when the call and the instruction after it ran (the return address having run is the evidence; a
+  jump to that address from elsewhere would also satisfy it); `tail transfer` when an unconditional `jmp` ran. A
+  conditional tail jump (taken or not is unknowable from the function's own coverage), a table default, every
+  convention item, and every block-level limit stay open. The structural review then covers the open items only: its
+  `items_sha256` is the digest of that list, and it carries one `ok` verdict per item (a missing, mismatched or non-ok
+  verdict refuses). The replay is recomputed at acceptance; if it cannot reproduce the gate nothing is discharged.
+  Classified-equivalent mutant survivors are listed items too and stay open for a reviewer.
+- **Review packet.** `cmre coverage-policy lockstep fn_X --packet` writes, under `CM0102/Analysis/cmre/lockstep-packets/`,
+  a Markdown file with each open item (address, the original instructions around it, the generated C for them, what
+  must be true) and a `verdicts.json` template bound to the source, tool digest and open-item digest, which
+  `--structural-review` consumes. `--source FILE` runs any of these as a dry run on a candidate C file (never with
+  `--write`).
 
 Consequences of the wiring: any later edit under `cmre/` changes the tool digest, so an entry made before it is
 refused at the next acceptance or refresh until re-derived (the generated source then carries the old digest too);
