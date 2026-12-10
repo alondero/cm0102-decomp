@@ -98,15 +98,123 @@ def test_without_the_symbol_table_nothing_is_verified(tmp_path):
     assert machine.run(built.entry, case, 200_000).scratch_verified is False
 
 
+THUNK_LENGTH = 0xA3          # the reviewed thunk: its first byte to the end of its UD2
+SCRATCH = 0x05000000
+
+
+def run_code(built, code: bytes, data: bytes = b"", budget=2000):
+    """Run machine code placed in a scratch page on a machine that guards the real build's thunk."""
+    machine = emu.Machine(image.primary(), built.image, symbols=built.symbols)
+    machine.uc.mem_map(SCRATCH, 0x1000)
+    machine.uc.mem_write(SCRATCH, code)
+    machine.uc.mem_write(SCRATCH + 0x100, data)
+    machine._pristine_cpu = machine.uc.context_save()
+    case = emu.Case({"eflags": 0x202}, [0] * 8, bytes(emu.ARENA_SIZE))
+    return machine.run(SCRATCH, case, budget)
+
+
+def imm(value):
+    return value.to_bytes(4, "little")
+
+
+def write_forms(cur):
+    return {
+        "rep stosd": b"\xbf" + imm(cur) + b"\xb9" + imm(3) + b"\xb8" + imm(0x1234) + b"\xf3\xab\xcc",
+        "rep movsd": b"\xbf" + imm(cur) + b"\xbe" + imm(SCRATCH + 0x100) + b"\xb9" + imm(3) + b"\xf3\xa5\xcc",
+        "push through the object": b"\xbc" + imm(cur + 12) + b"\xb8" + imm(0x77) + b"\x50\xcc",
+        "store straddling the end": b"\xc7\x05" + imm(cur + 10) + imm(0x11223344) + b"\xcc",
+        "x87 store": b"\xd9\xe8\xdd\x1d" + imm(cur) + b"\xcc",
+    }
+
+
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
-def test_the_thunk_extent_is_its_symbol_to_the_next_text_symbol(tmp_path, opt):
+@pytest.mark.parametrize("form", sorted(write_forms(0)))
+def test_every_write_form_into_the_state_object_from_outside_the_thunk_is_compared(tmp_path, opt, form):
+    built = link(tmp_path, DIRECT, opt)
+    cur = built.symbols["_cm_regcall_cur"]
+    result = run_code(built, write_forms(cur)[form], data=imm(0xA1A2A3A4) * 3)
+    assert result.scratch_verified is False
+    assert state_page_compared(result, built), form
+
+
+def thunk_of(built):
+    return built.symbols["_cm_regcall"]
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+@pytest.mark.parametrize("offset", [0x25, 0x4B, 0x51, 0x9F])
+def test_a_jump_into_the_interior_of_the_thunk_stops_the_run_as_an_error(tmp_path, opt, offset):
+    built = link(tmp_path, DIRECT, opt)
+    result = run_code(built, b"\xb8" + imm(thunk_of(built) + offset) + b"\xff\xe0")
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+    assert result.scratch_verified is False
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_jump_to_the_entry_with_a_copied_legitimate_return_address_is_an_error(tmp_path, opt):
+    built = link(tmp_path, DIRECT, opt)
+    entry, text = thunk_of(built), built.image.text
+    sites = [text.va + k for k in range(len(text.raw) - 4)
+             if text.raw[k] == 0xE8 and (text.va + k + 5 + int.from_bytes(text.raw[k + 1:k + 5], "little", signed=True)) & 0xFFFFFFFF == entry]
+    assert sites, "the driver has a direct call to the thunk"
+    code = b"\x68" + imm(sites[0] + 5) + b"\xb8" + imm(entry) + b"\xff\xe0"
+    result = run_code(built, code)
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_the_thunk_extent_is_the_reviewed_bytes_from_its_symbol(tmp_path, opt):
     built = link(tmp_path, DIRECT, opt)
     start = built.symbols["_cm_regcall"]
-    extents = emu.thunk_extents(built.symbols, built.image.text.end)
-    assert extents is not None and extents[0] == start and start < extents[1] <= built.image.text.end
-    assert extents[1] - start < 0x400
+    assert emu.thunk_extent(built.symbols, built.image.text) == (start, start + THUNK_LENGTH)
+
+
+def test_a_changed_thunk_byte_gives_no_extent(tmp_path):
+    import types
+    built = link(tmp_path, DIRECT, "-O0")
+    text, start = built.image.text, built.symbols["_cm_regcall"]
+    for offset in (0, 0x30, THUNK_LENGTH - 1):
+        raw = bytearray(text.raw)
+        raw[start - text.va + offset] ^= 0x01
+        assert emu.thunk_extent(built.symbols, types.SimpleNamespace(va=text.va, raw=bytes(raw), end=text.end)) is None
+
+
+def test_a_state_field_pointing_elsewhere_is_refused(tmp_path):
+    import types
+    built = link(tmp_path, DIRECT, "-O0")
+    text, start = built.image.text, built.symbols["_cm_regcall"]
+    state = built.symbols["_cm_regcall_cur"]
+    extent = (start, start + THUNK_LENGTH)
+    assert emu.thunk_fields_name_state(state, text, extent)
+    raw = bytearray(text.raw)
+    field = start - text.va + 0x21
+    raw[field:field + 4] = (int.from_bytes(raw[field:field + 4], "little") + 4).to_bytes(4, "little")
+    assert not emu.thunk_fields_name_state(state, types.SimpleNamespace(va=text.va, raw=bytes(raw)), extent)
+
+
+def test_the_pinned_thunk_is_what_the_header_assembles_to(tmp_path):
+    """The pattern in emu.py is regenerated from the header by the toolchain: a header edit fails here."""
+    import re
+    from cmre import env
+    src = tmp_path / "t.c"
+    src.write_text('#include "cmre.h"\n#include "cmre_regcall.h"\nu32 f(u32 a) { return a; }\n', encoding="utf-8")
+    obj = tmp_path / "t.o"
+    assert env.run_tool([env.tool("gcc"), "-m32", "-c", f"-I{env.ROOT / 'recovery/include'}", str(src), "-o", str(obj)]).returncode == 0
+    dump = env.run_tool([env.tool("objdump"), "-s", "-j", ".text$cm_regcall", str(obj)]).stdout
+    data = b"".join(bytes.fromhex(m.group(1).replace(" ", ""))
+                    for m in (re.match(r"^ [0-9a-f]{4} ((?:[0-9a-f]{2,8} ?){1,4})", l) for l in dump.splitlines()) if m)[:THUNK_LENGTH]
+    relocs = env.run_tool([env.tool("objdump"), "-r", "-j", ".text$cm_regcall", str(obj)]).stdout
+    fields = sorted(int(m.group(1), 16) for m in re.finditer(r"^([0-9a-f]{8}) dir32\s+_cm_regcall_cur", relocs, re.M))
+    assert tuple((f, int.from_bytes(data[f:f + 4], "little")) for f in fields) == emu.THUNK_FIELDS
+    masked = bytearray(data)
+    for f in fields:
+        masked[f:f + 4] = bytes(4)
+    assert bytes(masked) == emu.THUNK_PATTERN and len(data) == THUNK_LENGTH
+    assert data[emu.THUNK_RETURN_SITE - 6:emu.THUNK_RETURN_SITE - 4] == b"\xff\x15"
 
 
 def test_missing_thunk_symbols_give_no_extent():
-    assert emu.thunk_extents({"v_00401000": 0x6E5D1000}, 0x6E5D2000) is None
-    assert emu.thunk_extents({"_cm_regcall": 0x6E5D1000}, 0x6E5D1000) is None
+    import types
+    text = types.SimpleNamespace(va=0x6E5D1000, raw=bytes(0x1000), end=0x6E5D2000)
+    assert emu.thunk_extent({"v_00401000": 0x6E5D1000}, text) is None
+    assert emu.thunk_extent({"_cm_regcall": 0x6E5D1000}, text) is None

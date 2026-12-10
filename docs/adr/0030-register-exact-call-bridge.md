@@ -227,18 +227,32 @@ The exclusion's proof rests on two dynamic checks in the emulator (`emu.Machine`
 the static scans are defence in depth, because a text scan of preprocessed source cannot be made complete (round 4
 found whitespace classes and arithmetic address forms that evade each rule).
 
+- The thunk extent is the reviewed bytes. `emu.thunk_extent` takes the `cm_regcall` address (equal to
+  `cm_regcall_st0`) and requires the next 163 bytes to equal `THUNK_PATTERN`, the thunk of `cmre_regcall.h` as the
+  toolchain assembles it, ending in its UD2, with the eight absolute fields (`THUNK_FIELDS`) masked;
+  `thunk_fields_name_state` then requires each field to hold the state object plus its designed offset (+0, +4, +8).
+  `test_the_pinned_thunk_is_what_the_header_assembles_to` regenerates pattern and fields from the header, so a header
+  edit fails there and, at run time, gives no extent. No extent, no verification, no mask.
 - Write provenance. `AddressMap.scratch` still names the object from the built image's symbols (section symbol at it,
   no symbol inside its 12 bytes), but `difftest` masks it only for a run whose `Result.scratch_verified` is true:
-  every write into the 12 bytes executed at an EIP inside the thunk's own extent (`emu.thunk_extents`: the
-  `cm_regcall` symbol to the next text symbol, one address for `cm_regcall` and `cm_regcall_st0`, at most 1 KiB), and
-  no import changed the bytes from the host side. A write from anywhere else, an unestablishable extent, or a
-  machine built without the symbol table leaves the object in the comparison like any other bytes.
-- Call provenance. A code hook at the thunk's entry requires the return address to follow a `call rel32` (E8)
-  inside the recovered text whose target is the thunk; any other entry (an indirect call, a computed address such
-  as `thunk-4+4`, a jump) stops the run with outcome `error`, which never matches the original side.
+  every write into the 12 bytes executed at an EIP inside the verified extent, and no import changed the bytes from
+  the host side. A write from anywhere else (string stores, pushes through the object, boundary-straddling stores,
+  x87 stores: each is a counterexample test) leaves the object in the comparison like any other bytes.
+- Call provenance, from execution. A block hook (every executed block, with the previous block's start and size)
+  allows reaching the extent in three ways only: the entry address, when the previous block lies in the recovered
+  text, its last instruction is a five-byte `call rel32` (E8) to the entry and the stack top is that call's return
+  address; the thunk's own return site (the address after its `call *_cm_regcall_cur+4`), when the thunk executed
+  that call and has not yet been returned to; and flow from a block that is itself in the extent. A jump to the
+  entry with a copied return address, a transfer to any interior address, and falling through from other code into
+  the extent each stop the run with outcome `error`, which never matches the original side.
 
-Limit: host writes by the transport runtimes (return, jump, x87) are not checked; they write the stack and registers,
-not data objects.
+Limits: host writes by the transport runtimes (return, jump, x87) are not checked; they write the stack and registers,
+not data objects. While a thunk call is pending, code that jumps to the return site consumes that pending entry; its
+writes then come from verified thunk bytes but with arbitrary registers (not checked against the pending call's ESP).
+
+Composition does not enforce the bridge: `composition._build_separate` compiles with other flags and without the layout
+check, so it refuses a source that defines or references the thunk (`bridged source: composition layout not
+enforced`).
 
 Static layer: `bridge_layout.forgery_problems`, run by `recover.test_c` on every source, preprocesses the translation
 unit once per optimization level with the compile flags of `build.c_flags` and refuses it (`build-failed` at both

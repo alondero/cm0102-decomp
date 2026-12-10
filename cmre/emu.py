@@ -505,31 +505,66 @@ class Machine:
         uc.reg_write(R.UC_X86_REG_FPCW, uc.reg_read(R.UC_X86_REG_FPCW))
         self._pristine_cpu = uc.context_save()
         # The register-exact bridge (ADR 0030): checked while the recovered image runs. Without the symbol table, or
-        # without a thunk extent and a state object that pass the same tests as AddressMap, nothing is verified.
+        # without the reviewed thunk bytes and a state object that pass the same tests as AddressMap, nothing is verified.
         self._bridge = None
         self._bridge_clean = False
         self.bridge_entries = 0
+        self._prev_block, self._bridge_returns = None, []
         if recovered is not None and symbols:
-            extent, state = thunk_extents(symbols, recovered.text.end), thunk_state(symbols)
-            if extent is not None and state is not None:
+            extent, state = thunk_extent(symbols, recovered.text), thunk_state(symbols)
+            if extent is not None and state is not None and thunk_fields_name_state(state[0], recovered.text, extent):
                 self._bridge = (extent[0], extent[1], state[0], state[1])
-                uc.hook_add(unicorn.UC_HOOK_CODE, self._bridge_entry, begin=extent[0], end=extent[0])
+                uc.hook_add(unicorn.UC_HOOK_BLOCK, self._bridge_block)
 
-    def _bridge_entry(self, uc, address, size, _):
-        """Call provenance: the return address must follow a `call rel32` (E8) whose target is this thunk."""
-        self.bridge_entries += 1
+    def _bridge_violation(self, uc, why: str):
+        self._bridge_clean = False
+        self.stop_reason = ("error", "bridge thunk " + why, uc.reg_read(R.UC_X86_REG_EIP))
+        uc.emu_stop()
+
+    def _bridge_block(self, uc, address, size, _):
+        """Call provenance, from execution: the thunk's bytes are reached only by its entry from a direct `call rel32`
+        executed in the recovered text, by its own internal flow, or at its return site after its own call."""
+        start, end = self._bridge[0], self._bridge[1]
+        prev, self._prev_block = self._prev_block, (address, size)
+        if not (start <= address < end):
+            if address < end and address + size > start:
+                self._bridge_violation(uc, "reached by falling through from other code")
+            return
+        if prev is None or not (prev[0] < end and prev[0] + prev[1] > start):      # arrival from outside the thunk
+            site = start + THUNK_RETURN_SITE
+            if address == start:
+                self.bridge_entries += 1
+                if not self._direct_call_before(uc, prev, start):
+                    return self._bridge_violation(uc, "entered other than by a direct call")
+            elif address == site and self._bridge_returns:
+                self._bridge_returns.pop()
+            else:
+                return self._bridge_violation(uc, "entered other than at its entry")
+        if address + size == start + THUNK_RETURN_SITE:
+            self._bridge_returns.append(address)         # the thunk's own call is about to execute
+
+    def _direct_call_before(self, uc, prev, entry) -> bool:
+        """True when the previous executed block lies in the recovered text and ends in a `call rel32` to `entry`
+        whose return address is the dword on top of the stack."""
         text = self.recovered.text
+        if prev is None or not (text.va <= prev[0] and prev[0] + prev[1] <= text.end):
+            return False
         try:
             ret = struct.unpack("<I", bytes(uc.mem_read(uc.reg_read(R.UC_X86_REG_ESP), 4)))[0]
-            site = ret - 5
-            code = bytes(uc.mem_read(site, 5)) if text.va <= site and ret <= text.end else b""
+            code = bytes(uc.mem_read(prev[0], prev[1]))
         except unicorn.UcError:
-            code = b""
-        if len(code) == 5 and code[0] == 0xE8 and (ret + struct.unpack("<i", code[1:])[0]) & 0xFFFFFFFF == address:
-            return
-        self._bridge_clean = False
-        self.stop_reason = ("error", "bridge thunk entered other than by a direct call", uc.reg_read(R.UC_X86_REG_EIP))
-        uc.emu_stop()
+            return False
+        if prev[0] + prev[1] != ret:
+            return False
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        md.detail = True
+        last = None
+        for last in md.disasm(code, prev[0]):
+            pass
+        return (last is not None and last.address == ret - 5 and last.mnemonic == "call" and last.size == 5
+                and code[last.address - prev[0]] == 0xE8 and len(last.operands) == 1
+                and last.operands[0].type == capstone.x86.X86_OP_IMM
+                and last.operands[0].imm & 0xFFFFFFFF == entry)
 
     def stop_indirect(self, sites: dict, entries: frozenset[int], local: tuple[tuple[int, int], ...],
                       words: int) -> None:
@@ -1056,6 +1091,7 @@ class Machine:
                                 if case.heap_inputs is not None else None)
         self.reset()
         self._bridge_clean, self.bridge_entries = self._bridge is not None, 0
+        self._prev_block, self._bridge_returns = None, []
         uc = self.uc
         for page, blob in sorted((case.pages or {}).items()):
             self._case_page(page, blob)
@@ -1159,14 +1195,38 @@ def thunk_state(symbols: dict[str, int]) -> tuple[int, int] | None:
     return None
 
 
-def thunk_extents(symbols: dict[str, int], text_end: int) -> tuple[int, int] | None:
-    """The code range of the bridge thunk: its symbol to the next symbol inside .text (or the end of .text).
-    None (no verification) unless `cm_regcall` and `cm_regcall_st0` name one address and the extent is at most 1 KiB."""
+# The reviewed thunk of cmre_regcall.h as the toolchain assembles it: its first byte to the end of its UD2, with the
+# eight absolute fields (offset, addend) that name the state object zeroed. test_the_pinned_thunk_is_what_the_header_
+# assembles_to regenerates both from the header, so an edit to either side fails there and, at run time, gives no extent.
+THUNK_PATTERN = bytes.fromhex(
+    "a30000000089d089583089703489783889683c8948248b142489502889602c8b1500000000895040a30000000039e1767039"
+    "c8766c89cc8b48048b50088b580c8b70108b78148b68188b00ff1500000000a300000000a10000000089580c894804895008"
+    "8970108978148968188b0d00000000890889e18d60209c2b48248948208b58308b70348b78388b683c8b5040891500000000"
+    "8b48288b602c83c404ffe10f0b")
+THUNK_FIELDS = ((1, 4), (0x21, 0), (0x29, 0), (0x4D, 4), (0x52, 8), (0x57, 0), (0x6F, 8), (0x92, 0))
+THUNK_RETURN_SITE = 0x51        # the address after the thunk's `call *_cm_regcall_cur+4`
+
+
+def thunk_extent(symbols: dict[str, int], text) -> tuple[int, int] | None:
+    """The code range of the bridge thunk, or None. `cm_regcall` and `cm_regcall_st0` must name one address, and the
+    bytes from there must be exactly THUNK_PATTERN (fields aside) ending in its UD2: the extent is the reviewed
+    code, not whatever symbol follows it. Whether the fields name the state object is thunk_fields_name_state."""
     start = symbols.get("_cm_regcall")
-    if start is None or symbols.get("_cm_regcall_st0") != start:
+    if start is None or symbols.get("_cm_regcall_st0") != start or not text.va <= start:
         return None
-    end = min((a for a in symbols.values() if start < a < text_end), default=text_end)
-    return (start, end) if start < end <= start + 0x400 else None
+    raw = bytes(text.raw[start - text.va:start - text.va + len(THUNK_PATTERN)])
+    if len(raw) != len(THUNK_PATTERN):
+        return None
+    masked = bytearray(raw)
+    for offset, _ in THUNK_FIELDS:
+        masked[offset:offset + 4] = bytes(4)
+    return (start, start + len(raw)) if bytes(masked) == THUNK_PATTERN else None
+
+
+def thunk_fields_name_state(state: int, text, extent) -> bool:
+    """True when every absolute field of the thunk holds the state object's address plus its designed offset."""
+    raw = text.raw[extent[0] - text.va:extent[1] - text.va]
+    return all(int.from_bytes(raw[o:o + 4], "little") == state + addend for o, addend in THUNK_FIELDS)
 
 
 class AddressMap:
