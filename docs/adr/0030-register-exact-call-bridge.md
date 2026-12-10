@@ -1,6 +1,7 @@
 # ADR 0030: A register-exact bridge for calls a plain C call cannot carry
 
-Status: proposed (2026-12-08, revised after the independent review of 561c042). An engineering change under
+Status: proposed (2026-12-08, revised after the independent review of 561c042; release route prepared 2026-12-10 on
+`tooling/bridge-release-20261210`, see "Release status"). An engineering change under
 [ADR 0011](0011-engineering-decision-rights.md); it needs the release conditions below before any generated
 source that uses it is accepted.
 
@@ -99,9 +100,10 @@ cleanup-group miscount in the generator, and it stays a refusal.
    `ret`, in a straight line); a `ret` reached without one is reported. A plain stdcall/thiscall/fastcall callee's
    own pop is taken from its declaration (`declared_callee_pops`), so ESP stays exact after it, and every argument
    slot of a plain call counts as a read. Remaining limits are listed under "Known limits of the checks". The assertion holds **per toolchain identity** (`translit.tool_inputs()["toolchain"]`, already
-   part of `TOOL_DIGEST`): a new compiler needs the tests rerun. Enforcement is by `translit.check_bridged_build`
-   only where it is called (tests, the oracle suite's build step, the scratch gate script); `cmre accept`,
-   `cmre test` and the planner do not call it (see "Release route").
+   part of `TOOL_DIGEST`): a new compiler needs the tests rerun. Enforcement: `bridge_layout.source_problems` (the checker moved from
+   `translit.py` into the harness module `cmre/bridge_layout.py`) runs inside `recover.test_c` for every built level
+   of a source that uses the bridge, and a violation or a check that cannot run is a `build-failed` build, so
+   `cmre test`, `cmre accept` and the farm all stop it. `translit.check_bridged_build` remains the generator-side tool.
 
 4. **Carried.** The seven general registers in and out; EFLAGS out; the callee's argument-slot stores and
    pointer stores into the argument area (they are the same memory); the callee's dead frame in the virtual
@@ -159,6 +161,75 @@ convention (a per-callee shim generated from the facts that justified the bridge
 registered convention adaptor over callees that supply a register-in, register-out entry. Until one is chosen
 bridged sources are valid only for the recovery gate, count as mechanical C (ADR 0019), and are **not evidence
 for the standalone gate (M6)**.
+
+### Proposed (10 Dec, for separate review): a machine-state entry point on every mechanical callee
+
+Status of this subsection: **proposed**, not decided. It names one route, its costs and what refutes it.
+
+Mechanical C (ADR 0019, `cmre translit`) already models its function as a register file and a virtual stack: EAX..EDI
+are locals, ESP is a pointer into the function's virtual-stack block, and flags are locals. The entry that a bridged
+call needs is therefore a by-product of the generator, not a new analysis:
+
+- The generator also emits `void cm_fn_<va>_state(struct cm_regs *r)`: it loads the locals from `*r`, runs the same
+  body with the virtual stack at `r->vsp`, and stores the seven registers, EFLAGS and `pop` back into `*r` at each
+  return. The ordinary `cm_fn_<va>` entry stays a thin wrapper that builds the record from its arguments.
+- In the M6 build `cm_regcall(target, regs, vsp)` becomes a lookup in a table generated from the recovered inventory
+  (target VA to `_state` entry) and a call of that entry. In the recovery build it is unchanged (the thunk calls the
+  original bytes). A bridged site is the same text in both builds, so the recovery gate's evidence about the *caller*
+  carries over.
+- A bridged callee that is authored C (not mechanical) has no register file. It needs a generated shim from the
+  same facts that justified the bridge (which registers it reads and leaves). Until a shim exists the caller is not
+  an M6 candidate.
+
+Costs: (1) every bridged callee must itself be recovered, as mechanical C or as authored C plus a shim, before the
+caller counts toward M6, so bridged callers do not shorten the critical path, they add edges to it; (2) the virtual
+stack is a flat 32-bit address space inside C memory, which constrains the 64-bit port (pointers into argument
+slots must stay 32-bit-representable); (3) the generated table and the `_state` entries enlarge every mechanical
+function by one wrapper; (4) the `_state` entry is new generated code and needs its own gate evidence per callee
+(register-out equality against the original in the existing differential harness).
+
+What would refute it: a bridged callee that reads or leaves state the record cannot carry (EFLAGS as an input, a live
+x87 stack, the direction flag, segment registers); a bridged target that is not a function entry in the inventory; a
+callee the generator refuses so that neither mechanical nor authored C exists for it; or a gate run in which a
+`_state` entry's register-out values differ from the original callee on the case set. A census of the bridged
+callees of the current pool (below, "Consequences of the 10 Dec measurement") says how many fall in the first two.
+
+## Release status (10 Dec 2026, branch `tooling/bridge-release-20261210`)
+
+### Why the first real-gate run gave 0 passes: the thunk's state page, not the stack
+
+The 10 Dec diagnostic (20 bridged sources, header through `CPATH`) failed with first mismatches on memory pages
+`0x6e5d2000`.. . The hypothesis that the callee's dead frames in the C function's virtual stack were compared is
+**refuted**: the gate already leaves out every page of the test stack (`emu.STACK`) and of the recovered code
+section. The page is the recovered image's own data page. `_cm_regcall_cur`, the thunk's 12-byte state object
+(`.data$cm_regcall_state`, `0x6e5d2000` in the minimal reproduction `fn_00944f3a`), is written by the recovered side
+only (word 0 the open record, a stack address, words 1 and 2 the target and a saved EAX) and the original has no such
+page, so `_diff` reported a memory difference for every run that reached a bridged call. The differing page moves
+with the size of the recovered image, which is why the diagnostic showed `0x6e5d2000`..`0x6e628000`.
+
+Fix (harness modules `emu.py` and `difftest.py`): `AddressMap.scratch` holds the byte range of `_cm_regcall_cur`
+from the built image's symbol table (12 bytes, `emu.REGCALL_STATE_SIZE`); `difftest._without_scratch` resets exactly
+those bytes to their image content before the page is compared, and drops the page only when nothing else on it
+changed. The stack scratch of the bridge (`struct cm_regs`, the callee's frames) is in the stack range and was never
+the cause. Every other byte of that page, every other recovered page and everything the original also writes stay
+compared (`tests/test_cmre_regcall_state.py`: the byte before and the byte after the object, and a write beside it
+in the same page, still mismatch).
+
+### The route
+
+| Step | Status |
+| --- | --- |
+| a. header, translit, tests | merged earlier (staged header) |
+| b. `cmre/include_compat.py` | done: `same_inputs` (the bridge header is the only allowed `include_members` difference; never for a tier that selects or mentions the bridge), `transition` (planner plus the reviewed scratch-mask edit of `emu.py`/`difftest.py`, recognised by reversing exactly that edit), `create`/`check` for the receipt; `tests/test_cmre_include_compat.py` |
+| c. registration | done: `validation.inputs_unchanged` dispatches the new kind (existing kinds unchanged), `validation_compat.check` accepts schema `cmre-include-compatibility/1`, evidence kind `include-proof` |
+| d. header into `recovery/include` | done on this branch (the staging directory, `STAGED_INCLUDE`, `staged_build_env` and the `-I include-staged` in `callee_abi.preprocess` are gone) |
+| e. layout check in the gate | done: `bridge_layout.py` is a harness module, `recover.test_c` calls it |
+| f. M6 binding | proposed above, for separate review |
+
+The release changes four harness modules (`emu.py`, `difftest.py`, `recover.py`, plus the new `bridge_layout.py` in
+`HARNESS_MODULES`) and `validation.py`/`validation_compat.py`, so `harness_digest` and the planner digest move: ADR 0007
+release with a compatibility receipt made by `include_compat.create`. The receipt needs a completed full `pytest`
+receipt for the final tree and the oracle receipt for the new `TOOL_DIGEST`; neither is produced on this branch.
 
 ## Hybrid executables
 
