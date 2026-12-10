@@ -63,11 +63,83 @@ def test_a_bridged_source_whose_build_lacks_the_thunk_fails_closed(tmp_path):
     assert problems == ["bridge symbol missing from the build"]
 
 
-def test_the_gate_runs_the_layout_check_for_every_built_level():
-    tree = ast.parse(Path(recover.__file__).read_text(encoding="utf-8"))
-    test_c = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "test_c")
-    calls = [ast.unparse(n.func) for n in ast.walk(test_c) if isinstance(n, ast.Call)]
-    assert "bridge_layout.source_problems" in calls
+ALIASED = BRIDGED.replace("cm_regcall(0x00402000", "PASTE(cm_reg, call)(0x00402000").replace(
+    '#include "cmre_regcall.h"', '#include "cmre_regcall.h"\n#define PASTE2(a, b) a##b\n#define PASTE(a, b) PASTE2(a, b)')
+INCLUDED_UNUSED = '#include "cmre.h"\n#include "cmre_regcall.h"\nu32 cm_fn_00401000(u32 a) { return a + 1; }\n'
+
+
+def test_a_bridge_call_hidden_from_the_source_text_is_still_checked(tmp_path, monkeypatch):
+    assert "cm_regcall" not in ALIASED.replace("cmre_regcall.h", "")
+    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: ["live value below the block"])
+    assert bridge_layout.source_problems(ALIASED, built(tmp_path, ALIASED)) == ["live value below the block"]
+
+
+def test_the_hidden_bridge_call_is_checked_for_real(tmp_path):
+    assert bridge_layout.source_problems(ALIASED, built(tmp_path, ALIASED)) == []
+
+
+def test_a_source_that_includes_the_header_without_a_bridged_frame_fails_closed(tmp_path):
+    # the thunk is in the image, so the layout is required; an unused include is not a bridged function
+    problems = bridge_layout.source_problems(INCLUDED_UNUSED, built(tmp_path, INCLUDED_UNUSED))
+    assert problems == ["0 dynamic stack allocation(s), expected exactly one"]
+
+
+def test_a_build_that_cannot_be_inspected_fails_closed(tmp_path):
+    class Opaque:
+        pass
+    problems = bridge_layout.source_problems(PLAIN, Opaque())
+    assert problems and "cannot" in problems[0]
+
+
+# the gate itself: recover.test_c, run for real over a real violating build at both levels -----------------------
+
+VIOLATING = BRIDGED.replace(
+    "    rg.eax = a;",
+    "    volatile u32 below = a;\n    volatile u8 *second = (volatile u8 *)__builtin_alloca(32);\n    second[0] = (u8)below;\n    rg.eax = a;").replace(
+    "    return rg.eax;", "    return rg.eax + second[0] + below;")
+
+
+def test_the_violating_source_is_really_a_violation(tmp_path):
+    assert bridge_layout.source_problems(VIOLATING, built(tmp_path, VIOLATING)), "fixture no longer violates"
+
+
+@pytest.fixture
+def gate(tmp_path, monkeypatch):
+    """recover.test_c with the data-dependent collaborators replaced; the build and the layout check are real."""
+    import types
+    opts = types.SimpleNamespace(inputs=None, min_coverage=0.0, cases=1, hints={}, __dict__={})
+    monkeypatch.setattr(recover.difftest.Options, "for_function", classmethod(lambda cls, *a, **k: opts))
+    monkeypatch.setattr(recover, "c_inputs", lambda va: "v2")
+    lifted = types.SimpleNamespace(name="cm_fn_00401000", va=0x401000, region_end=0x401010, insns={})
+    monkeypatch.setattr(recover.lift, "discover", lambda va: lifted)
+    monkeypatch.setattr(recover, "_semantic_contract", lambda va, text: ("int", []))
+    monkeypatch.setattr(recover, "jump_contract", lambda va: None)
+    monkeypatch.setattr(recover, "x87_contract", lambda va: None)
+    monkeypatch.setattr(recover, "c_profile", lambda va: "semantic")
+    monkeypatch.setattr(recover, "execution_identity", lambda: {})
+    monkeypatch.setattr(recover, "c_dependencies", lambda source: {"files": {}, "preprocessed": {}})
+    monkeypatch.setattr(recover, "ftol_sites", lambda lifted: [])
+    monkeypatch.setattr(recover, "_data_spans", lambda lifted: ())
+    monkeypatch.setattr(recover, "_indirect_calls", lambda lifted: None)
+    monkeypatch.setattr(recover.acceptance_request, "digest_json", lambda d: "0" * 64)
+    monkeypatch.setattr(recover.ledger, "write_json", lambda path, report: None)
+    monkeypatch.setattr(recover.env, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(recover.env, "toolchain_identity", lambda: {})
+    ran = []
+    monkeypatch.setattr(recover.difftest, "run_many", lambda *a, **k: ran.append(a) or {})
+    return ran
+
+
+@pytest.mark.parametrize("text,status,levels", [(VIOLATING, "fail", ("-O0", "-O2"))])
+def test_the_gate_reports_a_layout_violation_at_every_built_level_as_build_failed(tmp_path, gate, text, status, levels):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    report = recover.test_c(0x401000, fresh=True, source=src)
+    assert report["status"] == status
+    for opt in levels:
+        assert report["builds"][opt]["status"] == "build-failed", opt
+        assert "bridged call layout" in report["builds"][opt]["detail"]
+    assert gate == []                  # a violating build never reaches the differential run
 
 
 def test_the_layout_check_is_a_harness_module():

@@ -37,9 +37,9 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
     Limits: asserted on the compiler output of one function, so it holds per toolchain identity; indirect jumps
     (jump tables) are reported, not followed; an indirect callee's pop is inferred from the cleanup after it.
 
-    This function only reports. `check_bridged_build` runs it on built sources, and it is enforced only where that
-    function is called: the tests, the oracle suite's build step and the scratch gate script. The acceptance tooling
-    and the planner do not call it yet (ADR 0030, Release route)."""
+    This function only reports. The gate enforces it: `recover.test_c` calls `source_problems` for every built level
+    and turns a problem into a `build-failed` build (ADR 0030, Release status). `translit.check_bridged_build` is the
+    generator-side tool for the same check."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     insns = list(md.disasm(code, va))
@@ -345,9 +345,18 @@ def built_layout_problems(built, require_call=True, source_text=None):
 # ---------------------------------------------------------------- main generator
 
 
+THUNKS = ("cm_regcall", "cm_regcall_st0")
+
+
 def source_problems(source_text, built):
-    """Layout problems of a built source that uses the bridge; [] when it does not. Fails closed."""
-    if "cm_regcall" not in source_text:
+    """Layout problems of a built source that uses the bridge; [] when it does not. Keyed on the built object: the
+    check runs whenever the linked image defines the thunk (or the source text names it), so a macro or an included
+    header cannot hide a call. It fails closed when the build cannot be inspected."""
+    try:
+        uses = "cm_regcall" in source_text or any(n.lstrip("_") in THUNKS for n in built.symbols)
+    except Exception as exc:  # the build cannot be inspected: never a pass
+        return [f"bridge layout check cannot inspect the build: {exc!r}"]
+    if not uses:
         return []
     try:
         return built_layout_problems(built, require_call=False, source_text=source_text)

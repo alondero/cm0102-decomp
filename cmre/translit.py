@@ -2142,7 +2142,7 @@ def bridge_call(ins, c, fd, live):
     else:
         # an indirect target's pop is not known statically: ESP follows the measured pop exactly as the original's
         # does; a result outside the modelled stack cannot be reproduced and traps (the function's returns check
-        # ESP against its entry value, see `ret_check`)
+        # ESP against its entry value)
         out.append("esp += rg.pop;")
         out.append("if (esp > (u32)frame + FRAMETOPu || esp < (u32)frame) __builtin_trap();")
     out.append("}")
@@ -3424,9 +3424,10 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                     st.append(f"{FLAGVAR[f_]} = (eax >> {bit}) & 1u;")
         elif r.kind == "ret":
             if indirect_bridge:
-                # after an indirect bridged call ESP is whatever the callee left: a RET with ESP elsewhere returns to
-                # the word it points at, as the original does
-                st.append("if (esp != esp0) { ((void (*)(void))M32(esp))(); __builtin_trap(); }")
+                # after an indirect bridged call ESP is whatever the callee left. The original's RET would transfer
+                # control to the stack word with its register file and stack; C cannot, so a RET with ESP away
+                # from its entry value fails closed
+                st.append("if (esp != esp0) __builtin_trap();")
             st.append(retstmt(fpu_before[a]))
         elif r.kind == "jmp":
             st.append(f"goto L_{r.target:08x};")

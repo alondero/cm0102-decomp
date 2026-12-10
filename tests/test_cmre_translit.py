@@ -2813,34 +2813,16 @@ def test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count(tmp_p
 
 
 # ADR 0030 release (10 Dec): an indirect bridged call follows the measured pop. Where the target pops more than the
-# listing's cleanup models, the original carries on with a different ESP and its RET then lands where the stack
-# says; the generated function must do the same (call the word at ESP) and never trap at the call.
+# listing's cleanup models, the original carries on with a different ESP and its RET transfers control to the stack
+# word with the register file and stack it has. The generated C cannot reproduce that transfer, so the function
+# fails closed: a RET with ESP away from its entry value traps. Paths whose ESP matches return normally.
 POP_MISMATCH_CALLER = INDIRECT_CALLER
 POPPING_TWICE = "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 8\n"
+POPPING_ONCE = "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n"
 
 
-def _indirect_pop_text(callee_src):
-    callee = assemble_at(callee_src, CALLEE, tmp_dir())
-    return gen(assemble_at(POP_MISMATCH_CALLER, BASE, tmp_dir()), funcs={CALLEE: callee})
-
-
-def tmp_dir():
-    import tempfile
-    return Path(tempfile.mkdtemp(prefix="cmre-ind-"))
-
-
-def test_an_indirect_bridged_call_does_not_assert_a_static_pop():
-    text = _indirect_pop_text(POPPING_TWICE)
-    site = text[text.index("u32 tg ="):]
-    site = site[:site.index("esp += rg.pop;")]
-    assert "rg.pop !=" not in site
-    assert "esp += rg.pop;" in text
-    assert "esp0" in text and "((void (*)(void))M32(esp))();" in text
-
-
-@pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_a_popped_return_slot_faults_in_the_generated_function_where_the_original_does(tmp_path, opt):
-    callee = assemble_at(POPPING_TWICE, CALLEE, tmp_path)
+def _built_indirect(tmp_path, opt, callee_src):
+    callee = assemble_at(callee_src, CALLEE, tmp_path)
     caller = assemble_at(POP_MISMATCH_CALLER, BASE, tmp_path)
     facts = FakeFacts(caller, funcs={CALLEE: callee}, protos={}, noreturn=())
     with translit.use_facts(facts):
@@ -2848,19 +2830,43 @@ def test_a_popped_return_slot_faults_in_the_generated_function_where_the_origina
     src = tmp_path / "cm_fn_00401000.c"
     src.write_text(text, encoding="utf-8")
     built = build.build(src, "cm_fn_00401000", tmp_path, opt)
-    code = [(CALLEE, callee, len(callee))]
+    return text, caller, callee, built
+
+
+def test_an_indirect_bridged_call_does_not_assert_a_static_pop(tmp_path):
+    text, *_ = _built_indirect(tmp_path, "-O0", POPPING_TWICE)
+    site = text[text.index("u32 tg ="):]
+    site = site[:site.index("esp += rg.pop;")]
+    assert "rg.pop !=" not in site
+    assert "if (esp != esp0) __builtin_trap();" in text
+    assert "((void (*)(void))" not in text           # no emulated RET transfer
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_ret_with_esp_away_from_its_entry_value_traps_and_a_matching_one_returns(tmp_path, opt):
     seeded = {"ebx": 1, "esi": 2, "edi": 3, "ebp": 4, "ecx": 5, "edx": 6, "eax": 7}
+    # the callee pops one word more than the listing models: the original RET lands on the argument word 0x7A7A0000
+    _, caller, callee, built = _built_indirect(tmp_path, opt, POPPING_TWICE)
+    code = [(CALLEE, callee, len(callee))]
+    with pytest.raises(unicorn.UcError) as original:
+        run_machine([(BASE, caller, len(caller))] + code, BASE, (0x7A7A0000,), seeded)
+    assert original.value.errno == unicorn.UC_ERR_FETCH_UNMAPPED
+    with pytest.raises(unicorn.UcError) as generated:
+        run_machine([(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code, built.entry,
+                    (0x7A7A0000,), seeded)
+    assert generated.value.errno == unicorn.UC_ERR_INSN_INVALID          # the trap: a mismatch, never a pass
 
-    def outcome(maps, entry):
-        try:
-            run_machine(maps, entry, (0x7A7A0000,), seeded)
-        except unicorn.UcError as exc:
-            return exc.errno
-        return "returned"
 
-    original = outcome([(BASE, caller, len(caller))] + code, BASE)
-    generated = outcome([(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code, built.entry)
-    assert original != "returned" and generated == original
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_ret_with_the_modelled_esp_after_an_indirect_bridged_call_returns_normally(tmp_path, opt):
+    seeded = {"ebx": 1, "esi": 2, "edi": 3, "ebp": 4, "ecx": 5, "edx": 6, "eax": 7}
+    _, caller, callee, built = _built_indirect(tmp_path, opt, POPPING_ONCE)
+    code = [(CALLEE, callee, len(callee))]
+    original = run_machine([(BASE, caller, len(caller))] + code, BASE, (0x12345678,), seeded)
+    generated = run_machine([(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code, built.entry,
+                            (0x12345678,), seeded)
+    for key in ("eax", "esp") + SAVED:
+        assert generated[key] == original[key], key
 
 
 UNCARRIED_CALLER = """
