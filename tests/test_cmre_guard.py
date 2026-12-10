@@ -210,7 +210,6 @@ IN_PLACE_EDITS = [
     "sed -i -e 's/a/b/' -e 's/c/d/' tests/a.py",
     "sed -i --expression='s/a/b/' tests/a.py",
     "sed -i --expression 's/a/b/' tests/a.py",
-    "sed -i -f edit.sed tests/a.py",
     "sed -i -ne 's/a/b/p' tests/a.py",
     "sed -i -es/a/b/ tests/a.py",
     "sed -i.bak -e 's/a/b/' tests/a.py",
@@ -294,6 +293,57 @@ def test_in_place_cluster_is_denied_for_engine_code_while_a_writer_holds_the_lea
 def test_options_without_an_in_place_flag_write_nothing(form):
     from cmre import guard
     assert guard._shell_writes(form.format(file="tests/a.py")) == []
+
+
+@pytest.mark.parametrize("command, script", [
+    ("sed -i -e 'w cmre/x.py' tests/a.py", "w cmre/x.py"),
+    ("sed -n 'w cmre/x.py' tests/a.py", "w cmre/x.py"),
+    ("sed -i 's/a/b/w cmre/x.py' tests/a.py", "s/a/b/w cmre/x.py"),
+    ("sed -n -e 'W cmre/x.py' tests/a.py", "W cmre/x.py"),
+])
+def test_sed_write_command_reports_an_unknown_path(command, script):
+    from cmre import guard
+    assert (script, guard.UNKNOWN, False) in guard._shell_writes(command)
+
+
+def test_sed_script_file_reports_an_unknown_path():
+    from cmre import guard
+    assert ("edit.sed", guard.UNKNOWN, False) in guard._shell_writes("sed -i -f edit.sed tests/a.py")
+
+
+def test_sed_dash_e_takes_dash_i_as_its_script():
+    from cmre import guard
+    assert guard._shell_writes("sed -e -i cmre/x.py") == []
+
+
+@pytest.mark.parametrize("path", ["c*/x.py", "c?/x.py", "[c]/x.py"])
+def test_glob_paths_fail_closed(path):
+    from cmre import guard
+    assert guard._absolute(path, str(guard.ROOT)) == guard.UNKNOWN
+
+
+@pytest.mark.parametrize("command", [
+    "sed -i -e 'w cmre/x.py' tests/a.py",
+    "sed -n 'w cmre/x.py' tests/a.py",
+    "sed -i 's/a/b/w cmre/x.py' tests/a.py",
+    "sed -i -e x c*/x.py",
+    "sed -i -f edit.sed tests/a.py",
+])
+def test_unknown_sed_write_is_denied_while_a_writer_holds_the_lease(tmp_path, command):
+    from cmre import coordination
+    lease = tmp_path / "command.lock"
+    with coordination.lock(lease):
+        verdict, reason = decide_with_lease(lease, "Bash", command=command)
+    assert verdict == "deny", reason
+    assert "writer" in reason.lower()
+
+
+@pytest.mark.parametrize("command", [
+    "perl -pi -e x CM0102/InstallMedia/x.bin",
+    "sed -n 'w CM0102/InstallMedia/x.bin' tests/a.py",
+])
+def test_writes_into_protected_assets_are_denied(command):
+    assert decide("Bash", command=command)[0] == "deny"
 
 
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):
