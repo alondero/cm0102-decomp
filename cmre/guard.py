@@ -71,6 +71,7 @@ WRITE_VERBS = {"rm", "del", "erase", "rmdir", "rd", "unlink", "remove-item", "ri
                "out-file", "tee", "tee-object", "truncate", "touch", "new-item", "ni", "mkdir", "md", "ln", "chmod"}
 COPY_VERBS = {"cp", "copy", "copy-item", "cpi", "install", "xcopy", "robocopy", "rsync"}
 CD_VERBS = {"cd", "chdir", "pushd", "set-location", "sl", "push-location"}
+IN_PLACE_SCRIPT_FLAGS = {"sed": ("e", "f"), "perl": ("e", "E")}  # short options whose argument is a script or script file
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
 
@@ -196,6 +197,39 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
     return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
 
 
+def _in_place_files(verb: str, args: list[str]) -> list[str]:
+    """The operands an in-place sed or perl edits: those after its script.
+
+    A script comes from -e, -E, -f or --expression/--file, whose argument is read, not written.
+    Without one, the first operand is the script."""
+    script_letters = IN_PLACE_SCRIPT_FLAGS[verb]
+    scripted, operands = False, []
+    args = list(args)
+    while args:
+        arg = args.pop(0)
+        if arg == "--":
+            operands += args
+            break
+        if arg.startswith("--"):
+            name, equals, _ = arg.partition("=")
+            if verb == "sed" and name in ("--expression", "--file"):
+                scripted = True
+                if not equals and args:
+                    args.pop(0)
+        elif arg.startswith("-") and arg != "-":
+            for pos, letter in enumerate(arg[1:]):
+                if letter == "i":  # the rest of the cluster is a backup suffix
+                    break
+                if letter in script_letters:
+                    scripted = True
+                    if pos == len(arg) - 2 and args:  # the script is the next argument
+                        args.pop(0)
+                    break
+        else:
+            operands.append(arg)
+    return operands if scripted else operands[1:]
+
+
 def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
     """(raw path, checkout-relative path, recursive) for every path a shell command writes.
 
@@ -276,8 +310,10 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
                 out.append(("<git working tree>", inside if inside in (None, UNKNOWN) else "", True))
             out += [(p, _resolve(p, git_cwd), True) for p in paths]
             continue
-        if verb in WRITE_VERBS or (verb in {"sed", "perl"} and any(re.match(r"^(-i|--in-place)", a) for a in args)):
+        if verb in WRITE_VERBS:
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
+        elif verb in IN_PLACE_SCRIPT_FLAGS and any(re.match(r"^(-i|--in-place)", a) for a in args):
+            out += [(a, _resolve(a, cwd), recursive) for a in _in_place_files(verb, args)]
         elif verb in ("xcopy", "robocopy"):
             out += [(a, _resolve(a, cwd), True) for a in positional[1:2]]
         elif verb == "rsync" and any(a == "--dry-run" or re.match(r"^-[a-zA-Z]*n", a) for a in args):

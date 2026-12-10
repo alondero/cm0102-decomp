@@ -205,6 +205,49 @@ def test_shell_writes_through_a_link_into_cmre_are_denied(tmp_path, monkeypatch)
     assert guard.decide("Bash", {"command": "sed -i s/a/b/ up/cmre/hybrid.py"}, cwd=str(tmp_path))[0] == "deny"
 
 
+IN_PLACE_EDITS = [
+    "sed -i -e '/^x$/d' tests/a.py",
+    "sed -i -e 's/a/b/' -e 's/c/d/' tests/a.py",
+    "sed -i --expression='s/a/b/' tests/a.py",
+    "sed -i --expression 's/a/b/' tests/a.py",
+    "sed -i -f edit.sed tests/a.py",
+    "sed -i -ne 's/a/b/p' tests/a.py",
+    "sed -i -es/a/b/ tests/a.py",
+    "sed -i.bak -e 's/a/b/' tests/a.py",
+    "sed -ie 's/a/b/' tests/a.py",
+    "sed -i 's/a/b/' tests/a.py",
+    "sed -i -e 'cmre/d' tests/a.py",
+    "perl -i -pe 's/a/b/' tests/a.py",
+    "perl -i -E 's/a/b/' tests/a.py",
+]
+
+
+@pytest.mark.parametrize("command", IN_PLACE_EDITS)
+def test_in_place_script_is_not_a_written_path(command):
+    from cmre import guard
+    assert [raw for raw, _, _ in guard._shell_writes(command)] == ["tests/a.py"]
+
+
+@pytest.mark.parametrize("command", IN_PLACE_EDITS)
+def test_in_place_edit_of_a_non_engine_file_is_allowed_while_a_writer_holds_the_lease(monkeypatch, command):
+    from cmre import guard
+    monkeypatch.setattr(guard, "writer_active", lambda: True)
+    assert guard.decide("Bash", {"command": command})[0] == "allow"
+
+
+@pytest.mark.parametrize("command", [
+    "sed -i -e 's/a/b/' cmre/x.py",
+    "sed -i --expression 's/a/b/' cmre/x.py",
+    "sed -i -f edit.sed cmre/x.py",
+    "perl -i -pe 's/a/b/' cmre/x.py",
+    "sed -i 's/a/b/' cmre/x.py",
+])
+def test_in_place_edit_of_engine_code_is_denied_while_a_writer_holds_the_lease(monkeypatch, command):
+    from cmre import guard
+    monkeypatch.setattr(guard, "writer_active", lambda: True)
+    assert guard.decide("Bash", {"command": command})[0] == "deny"
+
+
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):
     from cmre import coordination
     lease = tmp_path / "command.lock"
