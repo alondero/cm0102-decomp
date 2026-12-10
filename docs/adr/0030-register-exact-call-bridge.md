@@ -136,7 +136,13 @@ cleanup-group miscount in the generator, and it stays a refusal.
 6. **Where the generator uses it** (`cmre/translit.py`): only where the plain call is refused for the reasons in
    the Context, as a per-site clone. The statement set per site is `struct cm_regs rg`, seven assignments in,
    one call, seven assignments out, the flags the consumers read, `if (rg.pop != K) __builtin_trap();` and
-   `esp += rg.pop;`, where K is the static pop derived from the callee's own `ret N` (0 for cdecl).
+   `esp += rg.pop;` for a **direct** callee, where K is the static pop derived from the callee's own `ret N` (0 for
+   cdecl). An **indirect** target's pop is not known statically, so there is no K: ESP follows the measured pop
+   (`esp += rg.pop;`, trapping only if the result leaves the modelled stack), and a function with such a call checks
+   at every `ret` that ESP equals its entry value; if it does not the function calls the word ESP points at, as the
+   original's RET jumps there, and traps if that returns. Where the original ends on the same ESP the paths
+   coincide; where it does not they coincide up to the transfer to the stack word (test:
+   `test_a_popped_return_slot_faults_in_the_generated_function_where_the_original_does`).
    Output for a function with no bridged call is byte-identical to before: `tests/test_cmre_translit.py::gen`
    asserts that for every generated fixture. The callee is declared with an ordinary prototype
    (`extern u32 CM_STDCALL cm_fn_X(u32, ...)`, or `(...)` for cdecl) and its address is taken for the call, so
@@ -225,6 +231,10 @@ in the same page, still mismatch).
 | d. header into `recovery/include` | done on this branch (the staging directory, `STAGED_INCLUDE`, `staged_build_env` and the `-I include-staged` in `callee_abi.preprocess` are gone) |
 | e. layout check in the gate | done: `bridge_layout.py` is a harness module, `recover.test_c` calls it |
 | f. M6 binding | proposed above, for separate review |
+| generator: indirect bridged pop | done, see Decision 6 |
+| generator: bridged callee reads an uncarried register | already refused for a direct callee (its reads count as reads of the function's entry; `test_a_bridged_callee_that_reads_a_register_the_function_never_sets_is_refused`). An **indirect** target's reads are unknown and are not refused: that would refuse every function with an indirect bridged call that leaves EBX/ESI/EDI/EBP alone. Open limit. |
+| compat proof extensibility | `include_compat.PINNED_EDITS` lists each reviewed harness edit as data (`added` statements with counts, `rewritten` pairs); another edit joins by adding an entry and a fixture |
+| command | `cmre include-compatibility --before .. --after .. --regressions .. --reviewer .. --reason .. --output .. --old-source emu.py=PATH ...` |
 
 The release changes four harness modules (`emu.py`, `difftest.py`, `recover.py`, plus the new `bridge_layout.py` in
 `HARNESS_MODULES`) and `validation.py`/`validation_compat.py`, so `harness_digest` and the planner digest move: ADR 0007
