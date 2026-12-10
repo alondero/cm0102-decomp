@@ -223,27 +223,34 @@ the cause. Every other byte of that page, every other recovered page and everyth
 compared (`tests/test_cmre_regcall_state.py`: the byte before and the byte after the object, and a write beside it
 in the same page, still mismatch).
 
-The exclusion cannot be forged. `bridge_layout.forgery_problems`, run by `recover.test_c` on every source,
-preprocesses the translation unit (macros and token pasting resolved) once per optimization level, with exactly the
-compile flags of `build.c_flags` (the list `build.build` compiles with, so `__OPTIMIZE__` and the other predefined
-macros match), and refuses it (`build-failed` at both levels) if anything outside `cmre_regcall.h` names
-`cm_regcall_cur` or `cm_regcall_state`, or if text outside `recovery/include` contains assembly (`asm`, `__asm`,
-`__asm__`; the raw-text policy in `source_policy` misses a keyword built by pasting). The scan attributes text to
-a file by the preprocessor's line markers, so it first refuses any source (and any included file outside
-`recovery/include`) that holds a marker directive of its own: `#line`, a GNU `# N "file"` linemarker, their digraph
-and trigraph spellings, with comments or line splices between the tokens, at the start of a line or after a comment.
-Every marker the scan reads then comes from a real `#include`. With the header the only possible definer, the
-`.data$cm_regcall_state` section symbol and the symbol-table gap check in `emu.AddressMap` identify the thunk's own
-object. The real link keeps that section symbol: nm on the linked image of a bridged source lists
-`.data$cm_regcall_state` and `_cm_regcall_cur` at the same address, with `__data_start__` there and `__data_end__`
-twelve bytes later (`test_the_real_linked_image_has_the_state_input_section_row_and_activates_the_exclusion`). The
-object's 12-byte size is checked independently of the harness constant, from the object file's section table
-(`test_the_headers_state_object_is_twelve_bytes_by_the_toolchain_not_by_the_harness_constant`).
+The exclusion's proof rests on two dynamic checks in the emulator (`emu.Machine`, given the recovered symbol table);
+the static scans are defence in depth, because a text scan of preprocessed source cannot be made complete (round 4
+found whitespace classes and arithmetic address forms that evade each rule).
 
-The thunk is reached only by a direct call. `bridged_layout_problems` refuses any instruction of the function whose
-immediate or absolute displacement equals a thunk address other than the target of a direct `call`, and
-`built_layout_problems` refuses a thunk address stored in any non-text section (a function pointer in data), so an
-indirect call cannot take a path that skips the bridge-specific layout transition.
+- Write provenance. `AddressMap.scratch` still names the object from the built image's symbols (section symbol at it,
+  no symbol inside its 12 bytes), but `difftest` masks it only for a run whose `Result.scratch_verified` is true:
+  every write into the 12 bytes executed at an EIP inside the thunk's own extent (`emu.thunk_extents`: the
+  `cm_regcall` symbol to the next text symbol, one address for `cm_regcall` and `cm_regcall_st0`, at most 1 KiB), and
+  no import changed the bytes from the host side. A write from anywhere else, an unestablishable extent, or a
+  machine built without the symbol table leaves the object in the comparison like any other bytes.
+- Call provenance. A code hook at the thunk's entry requires the return address to follow a `call rel32` (E8)
+  inside the recovered text whose target is the thunk; any other entry (an indirect call, a computed address such
+  as `thunk-4+4`, a jump) stops the run with outcome `error`, which never matches the original side.
+
+Limit: host writes by the transport runtimes (return, jump, x87) are not checked; they write the stack and registers,
+not data objects.
+
+Static layer: `bridge_layout.forgery_problems`, run by `recover.test_c` on every source, preprocesses the translation
+unit once per optimization level with the compile flags of `build.c_flags` and refuses it (`build-failed` at both
+levels) if anything outside `cmre_regcall.h` names `cm_regcall_cur` or `cm_regcall_state`, or if text outside
+`recovery/include` contains assembly. A source (or an included file outside `recovery/include`) holding a
+line-marker directive (`#line`, a GNU `# N "file"` linemarker, digraph and trigraph spellings, any C whitespace,
+comments or splices between the tokens) is refused. `bridged_layout_problems` refuses a thunk address operand that is
+not the target of a direct `call`, and a thunk address stored in a data section. The real link keeps the section
+symbol: nm on the linked image lists `.data$cm_regcall_state` and `_cm_regcall_cur` at one address, with
+`__data_start__` there and `__data_end__` twelve bytes later
+(`test_the_real_linked_image_has_the_state_input_section_row_and_activates_the_exclusion`). The object's size is
+checked independently of the harness constant, from the object file's section table.
 
 Toolchain failures: a missing compiler fails the dependency preprocessing first, which returns one `dependencies`
 `build-failed` entry and runs no level; with the dependencies known, the forgery scan fails each level
