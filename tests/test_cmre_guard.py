@@ -214,6 +214,8 @@ IN_PLACE_EDITS = [
     "sed -i -ne 's/a/b/p' tests/a.py",
     "sed -i -es/a/b/ tests/a.py",
     "sed -i.bak -e 's/a/b/' tests/a.py",
+    "sed -i --expr='s/a/b/' tests/a.py",
+    "sed -i --expr 's/a/b/' tests/a.py",
     "sed -ie 's/a/b/' tests/a.py",
     "sed -i 's/a/b/' tests/a.py",
     "sed -i -e 'cmre/d' tests/a.py",
@@ -246,6 +248,52 @@ def test_in_place_edit_of_engine_code_is_denied_while_a_writer_holds_the_lease(m
     from cmre import guard
     monkeypatch.setattr(guard, "writer_active", lambda: True)
     assert guard.decide("Bash", {"command": command})[0] == "deny"
+
+
+IN_PLACE_CLUSTERS = [
+    "sed -ni 's/a/b/' {file}",
+    "sed -Ei 's/a/b/' {file}",
+    "sed -ni -e 's/a/b/' {file}",
+    "sed -ine 's/a/b/' {file}",
+    "sed -i.bak -e 's/a/b/' {file}",
+    "sed --in-place=.bak -e 's/a/b/' {file}",
+    "sed --in-pl -e 's/a/b/' {file}",
+    "perl -pi -e 's/a/b/' {file}",
+    "perl -pi.bak -e 's/a/b/' {file}",
+    "perl -i.bak -pe 's/a/b/' {file}",
+    "perl -lpi -e 's/a/b/' {file}",
+    "perl -Mstrict -pi -e 's/a/b/' {file}",
+]
+NO_IN_PLACE_FLAG = [
+    "sed -n p {file}",
+    "sed -n -e '1i foo' {file}",
+    "sed -n -es/i/x/ {file}",
+    "sed -n --line-length=80 p {file}",
+    "sed -n --follow-symlinks p {file}",
+    "perl -Mstrict -ne 'print' {file}",
+    "perl -Iinc -ne 'print' {file}",
+    "perl -lane 'print' {file}",
+]
+
+
+@pytest.mark.parametrize("form", IN_PLACE_CLUSTERS)
+def test_in_place_cluster_writes_only_its_file(form):
+    from cmre import guard
+    assert [raw for raw, _, _ in guard._shell_writes(form.format(file="tests/a.py"))] == ["tests/a.py"]
+
+
+@pytest.mark.parametrize("form", IN_PLACE_CLUSTERS)
+def test_in_place_cluster_is_denied_for_engine_code_while_a_writer_holds_the_lease(tmp_path, form):
+    from cmre import coordination
+    lease = tmp_path / "command.lock"
+    with coordination.lock(lease):
+        assert decide_with_lease(lease, "Bash", command=form.format(file="cmre/x.py"))[0] == "deny"
+
+
+@pytest.mark.parametrize("form", NO_IN_PLACE_FLAG)
+def test_options_without_an_in_place_flag_write_nothing(form):
+    from cmre import guard
+    assert guard._shell_writes(form.format(file="tests/a.py")) == []
 
 
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):

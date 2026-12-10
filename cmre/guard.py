@@ -71,7 +71,19 @@ WRITE_VERBS = {"rm", "del", "erase", "rmdir", "rd", "unlink", "remove-item", "ri
                "out-file", "tee", "tee-object", "truncate", "touch", "new-item", "ni", "mkdir", "md", "ln", "chmod"}
 COPY_VERBS = {"cp", "copy", "copy-item", "cpi", "install", "xcopy", "robocopy", "rsync"}
 CD_VERBS = {"cd", "chdir", "pushd", "set-location", "sl", "push-location"}
-IN_PLACE_SCRIPT_FLAGS = {"sed": ("e", "f"), "perl": ("e", "E")}  # short options whose argument is a script or script file
+# Short options by verb: "script" (the argument, or the next one, is a script or script file),
+# "argument" (the rest of the cluster, or the next argument), "attached" (the rest of the cluster).
+IN_PLACE_OPTIONS = {
+    "sed": {"e": "script", "f": "script", "l": "argument"},
+    "perl": {"e": "script", "E": "script", "I": "argument", "M": "argument", "m": "argument",
+             "F": "attached", "C": "attached", "d": "attached", "D": "attached", "V": "attached", "x": "attached"},
+}
+# GNU sed long options (getopt accepts any unambiguous prefix); True when the option takes an argument.
+SED_LONG_OPTIONS = {"--binary": False, "--debug": False, "--expression": True, "--file": True,
+                    "--follow-symlinks": False, "--help": False, "--in-place": False, "--line-length": True,
+                    "--null-data": False, "--posix": False, "--quiet": False, "--regexp-extended": False,
+                    "--sandbox": False, "--separate": False, "--silent": False, "--unbuffered": False,
+                    "--version": False, "--zero-terminated": False}
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
 
@@ -197,13 +209,23 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
     return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
 
 
-def _in_place_files(verb: str, args: list[str]) -> list[str]:
-    """The operands an in-place sed or perl edits: those after its script.
+def _sed_long_option(name: str) -> str | None:
+    """The sed long option a name selects: exactly, or as an unambiguous prefix."""
+    if name in SED_LONG_OPTIONS:
+        return name
+    matches = [option for option in SED_LONG_OPTIONS if option.startswith(name)]
+    return matches[0] if len(matches) == 1 else None
 
-    A script comes from -e, -E, -f or --expression/--file, whose argument is read, not written.
-    Without one, the first operand is the script."""
-    script_letters = IN_PLACE_SCRIPT_FLAGS[verb]
-    scripted, operands = False, []
+
+def _in_place_edit(verb: str, args: list[str]) -> tuple[bool, list[str]]:
+    """Whether an in-place sed or perl edit is requested (-i, --in-place), and the operands it names.
+
+    An i in a short-option cluster is the in-place flag unless an option before it takes the rest
+    of the cluster as its argument. A script comes from -e, -E, -f or --expression/--file and is read,
+    not written; without one, the first operand is the script."""
+    options = IN_PLACE_OPTIONS[verb]
+    in_place = scripted = False
+    operands: list[str] = []
     args = list(args)
     while args:
         arg = args.pop(0)
@@ -211,23 +233,30 @@ def _in_place_files(verb: str, args: list[str]) -> list[str]:
             operands += args
             break
         if arg.startswith("--"):
-            name, equals, _ = arg.partition("=")
-            if verb == "sed" and name in ("--expression", "--file"):
-                scripted = True
-                if not equals and args:
-                    args.pop(0)
+            if verb == "sed":
+                name, equals, _ = arg.partition("=")
+                option = _sed_long_option(name)
+                if option == "--in-place":
+                    in_place = True
+                elif option is not None and SED_LONG_OPTIONS[option]:
+                    scripted = scripted or option in ("--expression", "--file")
+                    if not equals and args:
+                        args.pop(0)
         elif arg.startswith("-") and arg != "-":
             for pos, letter in enumerate(arg[1:]):
-                if letter == "i":  # the rest of the cluster is a backup suffix
+                if letter == "i":
+                    in_place = True
                     break
-                if letter in script_letters:
-                    scripted = True
-                    if pos == len(arg) - 2 and args:  # the script is the next argument
-                        args.pop(0)
-                    break
+                kind = options.get(letter)
+                if kind is None:
+                    continue
+                scripted = scripted or kind == "script"
+                if pos == len(arg) - 2 and kind != "attached" and args:
+                    args.pop(0)
+                break
         else:
             operands.append(arg)
-    return operands if scripted else operands[1:]
+    return in_place, (operands if scripted else operands[1:])
 
 
 def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
@@ -310,10 +339,11 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
                 out.append(("<git working tree>", inside if inside in (None, UNKNOWN) else "", True))
             out += [(p, _resolve(p, git_cwd), True) for p in paths]
             continue
+        in_place, edited = _in_place_edit(verb, args) if verb in IN_PLACE_OPTIONS else (False, [])
         if verb in WRITE_VERBS:
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
-        elif verb in IN_PLACE_SCRIPT_FLAGS and any(re.match(r"^(-i|--in-place)", a) for a in args):
-            out += [(a, _resolve(a, cwd), recursive) for a in _in_place_files(verb, args)]
+        elif in_place:
+            out += [(a, _resolve(a, cwd), recursive) for a in edited]
         elif verb in ("xcopy", "robocopy"):
             out += [(a, _resolve(a, cwd), True) for a in positional[1:2]]
         elif verb == "rsync" and any(a == "--dry-run" or re.match(r"^-[a-zA-Z]*n", a) for a in args):
