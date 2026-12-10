@@ -373,6 +373,10 @@ class PackedEvents(Sequence):
 
 
 class Machine:
+    _bridge = None          # (thunk start, end, state start, end) once the recovered symbol table is known
+    _bridge_clean = False
+    bridge_entries = 0
+
     def __init__(self, original: image.Image, recovered: image.Image | None = None,
                  watch: tuple[int, int] | None = None, escape: bool = False,
                  arena_size: int = ARENA_SIZE, symbols: dict[str, int] | None = None):
