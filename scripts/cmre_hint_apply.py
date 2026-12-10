@@ -139,6 +139,17 @@ def c_only_append(old, new, va):
     require(isinstance(old_c, dict) and isinstance(new_c, dict), "c_hints must be objects")
     metadata = {"fixture_evidence", "notes", "input_probe", "input_probe_sha256"}
     mutable = {"fixtures", "captures", "fixture_provenance"} | metadata
+    arena = new_c.get("arena_size")
+    if "arena_size" in new_c and "arena_size" not in old_c:
+        # ADR 0008 capacity: existing cases keep their bytes and draws and gain a zero extension, unless a
+        # "struct" pointer draws its offset from the capacity
+        effective = {**top_new, **new_c}
+        kinds = list(effective.get("args", [])) + [effective.get(r) for r in difftest.emu.REG_NAMES[:8]]
+        require("arena_size" not in top_new, "shared arena_size cannot be overridden in C")
+        require(type(arena) is int and arena > difftest.emu.ARENA_SIZE, "C arena_size must exceed the default")
+        difftest.emu.arena_capacity(arena)
+        require("struct" not in kinds, "C arena_size would move existing struct pointer draws")
+        mutable = mutable | {"arena_size"}
     require(same({k: v for k, v in old_c.items() if k not in mutable},
                  {k: v for k, v in new_c.items() if k not in mutable}),
             "C shared input, policy or generator changed")
@@ -179,7 +190,8 @@ def c_only_append(old, new, va):
         difftest.load_capture(va, name)
     return {"c_fixtures_added": len(new_fixtures) - len(old_fixtures),
             "c_captures_added": len(new_captures) - len(old_captures),
-            "c_fixture_provenance_added": len(new_provenance) - len(old_provenance)}
+            "c_fixture_provenance_added": len(new_provenance) - len(old_provenance),
+            **({"c_arena_size": arena} if "arena_size" in mutable else {})}
 
 
 def apply_proposal(fn, proposal_path, expected, evidence):

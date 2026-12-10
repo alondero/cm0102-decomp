@@ -120,3 +120,18 @@ Focused tests cover positive and negative capacity/heap/transcript contracts,
 synthetic x86 guest output writes, reset, normalization rejection, fixture scope,
 and the relative callback guard. Full asset-dependent pytest, full inventory
 plan, differential validation and integrity remain release gates, not claims here.
+
+## Amendment 2026-12-10: C-only capacity for accepted lifts
+
+`scripts/cmre_hint_apply.py` may now add `c_hints.arena_size` to an accepted lift whose hints declare no
+capacity at either level, so that C-only fixtures can supply objects larger than the default arena (the zip
+reader `fn_009326e0` allocates a 0xa3191-byte state block, which needs a capacity of at least 0xe5000 with a
+controlled heap at the 0x40000 floor). The value must exceed the default and pass `arena_capacity`. The rule
+refuses where the effective inputs name a `"struct"` argument or register, because those pointer offsets are
+drawn from the capacity. Otherwise every existing C case keeps its bytes and random draws: the default template
+still fills the first 256 KiB and the extension is zero test bytes. Accesses that previously fell past the old
+arena end now read those zero bytes instead of faulting; both machines see the same capacity, so the C must
+still match the original on every case. The lifted tier and its evidence are untouched. Composition still
+builds default-capacity machines and fails closed on such a case (ADR 0017). Tests:
+`test_accepted_lifted_c_only_arena_size_may_be_added_where_none_is_declared` and
+`test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_existing_cases`.

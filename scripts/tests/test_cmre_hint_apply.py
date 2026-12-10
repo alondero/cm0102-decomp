@@ -834,3 +834,39 @@ def test_c_only_cannot_shadow_existing_shared_provenance_metadata(store, capsys,
     assert invoke(store, capsys, new)[0] == 2
     assert store[0].read_bytes() == before
     assert not store[2].exists()
+
+
+def test_accepted_lifted_c_only_arena_size_may_be_added_where_none_is_declared(store, capsys):
+    # ADR 0008: a larger arena keeps the first 256 KiB template and every random draw that is not a "struct"
+    # pointer, and maps the extension as zero bytes, so existing C cases keep their input bytes
+    install_ledger()
+    old = json.loads(store[0].read_bytes())
+    new = c_proposal(store, extra={"fixtures": old["fixtures"] + [fixture(1)], "arena_size": 0x100000})
+    code, result = invoke(store, capsys, new)
+    assert code == 0 and result["status"] == "applied", result
+    assert result["c_arena_size"] == 0x100000
+
+
+@pytest.mark.parametrize("prior", ["top-level-arena", "c-arena", "struct-arg", "struct-reg", "default-size"])
+def test_accepted_lifted_c_only_arena_size_is_refused_where_it_would_change_existing_cases(store, capsys, prior):
+    install_ledger()
+    old = json.loads(store[0].read_bytes())
+    old.pop("auto", None)
+    size = 0x100000
+    if prior == "top-level-arena":
+        old["arena_size"] = 0x80000
+    elif prior == "c-arena":
+        old["c_hints"] = {"arena_size": 0x80000}
+    elif prior == "struct-arg":
+        old["args"] = ["struct"]
+        old["struct_size"] = 64
+    elif prior == "struct-reg":
+        old["ecx"] = "struct"
+        old["struct_size"] = 64
+    elif prior == "default-size":
+        size = 0x40000
+    store[0].write_bytes(json.dumps(old).encode())
+    new = c_proposal(store, extra={"arena_size": size})
+    code, result = invoke(store, capsys, new)
+    assert code != 0 and result["status"] != "applied", result
+    assert store[0].read_bytes() == json.dumps(old).encode()
