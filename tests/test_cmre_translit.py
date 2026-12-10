@@ -1496,14 +1496,6 @@ INDIRECT_CALLER = """
 """
 
 
-@pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_an_indirect_call_to_a_callee_with_ret_n_and_an_ecx_residue_is_bridged(tmp_path, opt):
-    callee = assemble_at("mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n", CALLEE, tmp_path)
-    caller = assemble_at(INDIRECT_CALLER, BASE, tmp_path)
-    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0x12345678,), (0,)], compare=("eax",) + SAVED)
-    assert "cm_regcall" in text and "u32 tg =" in text
-
-
 X87_CALLER = """
     mov ebx, 1
     fld dword ptr [esp+4]
@@ -2812,61 +2804,23 @@ def test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count(tmp_p
         assert translit.leaf_args(translit.callee_lift(_VV)) == 2
 
 
-# ADR 0030 release (10 Dec): an indirect bridged call follows the measured pop. Where the target pops more than the
-# listing's cleanup models, the original carries on with a different ESP and its RET transfers control to the stack
-# word with the register file and stack it has. The generated C cannot reproduce that transfer, so the function
-# fails closed: a RET with ESP away from its entry value traps. Paths whose ESP matches return normally.
-POP_MISMATCH_CALLER = INDIRECT_CALLER
-POPPING_TWICE = "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 8\n"
-POPPING_ONCE = "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n"
+# ADR 0030 release (10 Dec): an indirect call that would need the bridge is refused. Its target's register inputs and
+# stack effect are not shown by the listing, so neither the registers handed over nor the ESP after the call can be
+# modelled soundly.
+INDIRECT_BRIDGE_REFUSAL = "bridged indirect call: callee register inputs and stack effect not shown"
 
 
-def _built_indirect(tmp_path, opt, callee_src):
+@pytest.mark.parametrize("callee_src", ["mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n",
+                                        "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 8\n"])
+def test_an_indirect_call_that_needs_the_bridge_is_refused(tmp_path, callee_src):
     callee = assemble_at(callee_src, CALLEE, tmp_path)
-    caller = assemble_at(POP_MISMATCH_CALLER, BASE, tmp_path)
-    facts = FakeFacts(caller, funcs={CALLEE: callee}, protos={}, noreturn=())
-    with translit.use_facts(facts):
-        text = translit.generate(BASE, "u32")
-    src = tmp_path / "cm_fn_00401000.c"
-    src.write_text(text, encoding="utf-8")
-    built = build.build(src, "cm_fn_00401000", tmp_path, opt)
-    return text, caller, callee, built
+    caller = assemble_at(INDIRECT_CALLER, BASE, tmp_path)
+    assert INDIRECT_BRIDGE_REFUSAL in refusal(caller, funcs={CALLEE: callee})
 
 
-def test_an_indirect_bridged_call_does_not_assert_a_static_pop(tmp_path):
-    text, *_ = _built_indirect(tmp_path, "-O0", POPPING_TWICE)
-    site = text[text.index("u32 tg ="):]
-    site = site[:site.index("esp += rg.pop;")]
-    assert "rg.pop !=" not in site
-    assert "if (esp != esp0) __builtin_trap();" in text
-    assert "((void (*)(void))" not in text           # no emulated RET transfer
-
-
-@pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_a_ret_with_esp_away_from_its_entry_value_traps_and_a_matching_one_returns(tmp_path, opt):
-    seeded = {"ebx": 1, "esi": 2, "edi": 3, "ebp": 4, "ecx": 5, "edx": 6, "eax": 7}
-    # the callee pops one word more than the listing models: the original RET lands on the argument word 0x7A7A0000
-    _, caller, callee, built = _built_indirect(tmp_path, opt, POPPING_TWICE)
-    code = [(CALLEE, callee, len(callee))]
-    with pytest.raises(unicorn.UcError) as original:
-        run_machine([(BASE, caller, len(caller))] + code, BASE, (0x7A7A0000,), seeded)
-    assert original.value.errno == unicorn.UC_ERR_FETCH_UNMAPPED
-    with pytest.raises(unicorn.UcError) as generated:
-        run_machine([(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code, built.entry,
-                    (0x7A7A0000,), seeded)
-    assert generated.value.errno == unicorn.UC_ERR_INSN_INVALID          # the trap: a mismatch, never a pass
-
-
-@pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_a_ret_with_the_modelled_esp_after_an_indirect_bridged_call_returns_normally(tmp_path, opt):
-    seeded = {"ebx": 1, "esi": 2, "edi": 3, "ebp": 4, "ecx": 5, "edx": 6, "eax": 7}
-    _, caller, callee, built = _built_indirect(tmp_path, opt, POPPING_ONCE)
-    code = [(CALLEE, callee, len(callee))]
-    original = run_machine([(BASE, caller, len(caller))] + code, BASE, (0x12345678,), seeded)
-    generated = run_machine([(s.va, s.raw, s.virtual_size) for s in built.image.sections] + code, built.entry,
-                            (0x12345678,), seeded)
-    for key in ("eax", "esp") + SAVED:
-        assert generated[key] == original[key], key
+def test_the_generator_has_no_indirect_bridge_or_ret_trap_code():
+    source = Path(translit.__file__).read_text(encoding="utf-8")
+    assert "esp0" not in source and "indirect_bridge" not in source
 
 
 UNCARRIED_CALLER = """

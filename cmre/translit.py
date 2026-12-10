@@ -2121,12 +2121,10 @@ def bridge_call(ins, c, fd, live):
     (a float-returning callee leaves its value in ST0, which cm_regcall_st0 hands back). When the generator knows
     the callee's stack effect the measured pop must equal it: a different pop is a wrong model, and it traps
     instead of leaving ESP somewhere the rest of the listing does not expect."""
-    direct = c.kind == "direct"
+    assert c.kind == "direct"       # an indirect call is refused before it gets here (take_bridge)
     out = ["{", "struct cm_regs rg;"]
-    if not direct:
-        out.append(f"u32 tg = {Op(ins, 0, 32).read()};")
     out.append(" ".join(f"rg.{r} = {r};" for r in _BRIDGE_REGS) + " rg.eflags = 0u; rg.pop = 0u;")
-    target = f"(u32)cm_fn_{c.va:08x}" if direct else "tg"
+    target = f"(u32)cm_fn_{c.va:08x}"
     if c.fret:
         out.append(f"long double cr = cm_regcall_st0({target}, &rg, esp);")
     else:
@@ -2136,15 +2134,8 @@ def bridge_call(ins, c, fd, live):
         out.append(f"fp{fd} = cr;")
     for f in sorted(live):
         out.append(f"{FLAGVAR[f]} = (rg.eflags >> {FLAG_BIT[f]}) & 1u;")
-    if direct:
-        out.append(f"if (rg.pop != {4 * c.nstack if c.pops else 0}u) __builtin_trap();")
-        out.append("esp += rg.pop;")
-    else:
-        # an indirect target's pop is not known statically: ESP follows the measured pop exactly as the original's
-        # does; a result outside the modelled stack cannot be reproduced and traps (the function's returns check
-        # ESP against its entry value)
-        out.append("esp += rg.pop;")
-        out.append("if (esp > (u32)frame + FRAMETOPu || esp < (u32)frame) __builtin_trap();")
+    out.append(f"if (rg.pop != {4 * c.nstack if c.pops else 0}u) __builtin_trap();")
+    out.append("esp += rg.pop;")
     out.append("}")
     return out
 
@@ -2388,6 +2379,8 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
         """Take the call at `a` through cm_regcall instead of refusing it; False when it cannot."""
         if not _bridge_on or recs[a].kind not in ("call", "indirect_call") or not _bridgeable(callee_at[a]):
             return False
+        if recs[a].kind == "indirect_call":
+            refuse(f"bridged indirect call: callee register inputs and stack effect not shown (call at {a:#010x})")
         bridged.add(a)
         return True
 
@@ -3271,7 +3264,6 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
          live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None,
          cdecl_pending=None):
     cdecl_pending = cdecl_pending or {}
-    indirect_bridge = any(callee_at[a].kind != "direct" for a in bridged)
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
     for a in order:
@@ -3423,11 +3415,6 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 if f_ in live:
                     st.append(f"{FLAGVAR[f_]} = (eax >> {bit}) & 1u;")
         elif r.kind == "ret":
-            if indirect_bridge:
-                # after an indirect bridged call ESP is whatever the callee left. The original's RET would transfer
-                # control to the stack word with its register file and stack; C cannot, so a RET with ESP away
-                # from its entry value fails closed
-                st.append("if (esp != esp0) __builtin_trap();")
             st.append(retstmt(fpu_before[a]))
         elif r.kind == "jmp":
             st.append(f"goto L_{r.target:08x};")
@@ -3790,8 +3777,6 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     out.append("  u32 eax __attribute__((unused)) = 0, ecx __attribute__((unused)) = 0, edx __attribute__((unused)) = 0, "
                "ebx __attribute__((unused)) = 0, esi __attribute__((unused)) = 0, edi __attribute__((unused)) = 0, "
                "ebp __attribute__((unused)) = 0, esp;")
-    if indirect_bridge:
-        out.append("  u32 esp0 __attribute__((unused)) = 0;")
     if oracle:
         out.append("  u32 esp_entry __attribute__((unused)) = 0;")
     out.append("  u32 cf __attribute__((unused)) = 0, zf __attribute__((unused)) = 0, "
@@ -3808,8 +3793,6 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         out.append(ORACLE_LOAD)
     else:
         out.append(f"  esp = (u32)frame + {size - 16 - 4 * narg - 4}u;")
-    if indirect_bridge:
-        out.append("  esp0 = esp;")
     if not oracle:
         out.append("  M32(esp) = (u32)__builtin_return_address(0);")
     for k in range(narg):
@@ -3820,7 +3803,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         out.append("  ecx = p_ecx;")
     if conv == "fastcall":
         out.append("  edx = p_edx;")
-    out.extend("  " + b.replace("FRAMETOPu", f"{size - 16}u") for b in body)
+    out.extend("  " + b for b in body)
     out.append("}")
     return "\n".join(out) + "\n"
 
