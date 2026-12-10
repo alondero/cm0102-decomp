@@ -734,8 +734,10 @@ def leaf_args(l):
         known = {a: c for a, c in inner.items() if c.conv != "cdecl" or c.nstack is not None or c.leaf_args is not None}
         if len(known) != len(inner):
             return None
-        if any(r.kind == "call" and r.target != CHKSTK for r in l.insns.values()):
-            return None  # an inner callee may hand back a stack address the leaf then reads through
+        if any(r.kind == "call" and r.target != CHKSTK for r in l.insns.values()) and any(
+                o.type == X.X86_OP_MEM and ({o.mem.base, o.mem.index} - {0, X.X86_REG_ESP, X.X86_REG_EBP})
+                for i in insns.values() for o in i.operands):
+            return None  # an inner callee may hand back a stack address the leaf then reads through a register
         if any(_stack_pointer_escapes(insns[a], a == order[0]) for a in order):
             return None  # reads through a pointer derived from ESP/EBP are not bounded by the direct reads below
         _, _, maxarg = stack_depths(l.va, order, insns, l.insns, inner, lambda a: 0 if inner.get(a) is None else (

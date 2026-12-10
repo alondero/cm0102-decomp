@@ -2771,3 +2771,11 @@ def test_a_plain_leaf_keeps_its_direct_read_count(tmp_path, leaf):
     v = assemble_at(leaf, _VV, tmp_path)
     with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
         assert translit.leaf_args(translit.callee_lift(_VV)) == 2
+
+
+def test_a_wrapper_that_calls_out_and_reads_only_off_esp_keeps_its_count():
+    # exit-style wrapper: push 0 ; push 0 ; push [esp+0xc] ; call X ; add esp, 0xc ; ret (one argument)
+    v = bytes.fromhex("6a00" "6a00" "ff74240c" "e8") + struct.pack("<i", _VI - (_VV + 13)) + bytes.fromhex("83c40c" "c3")
+    inner = bytes.fromhex("8b442404" "c3")
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v, _VI: inner})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) == 1

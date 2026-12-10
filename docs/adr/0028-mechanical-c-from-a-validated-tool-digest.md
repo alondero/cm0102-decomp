@@ -313,7 +313,9 @@ The independent review (Devin SWE-2.1, three rounds on 2026-12-10,
 Both are now handled by refusing or by giving no count; neither is a full proof of what a callee reads.
 
 - *A leaf's direct reads were taken as a bound on its arguments.* `leaf_args` now gives a count only for a leaf
-  with no call other than `__chkstk` (an inner callee may return a stack address) and whose every instruction
+  whose inner calls (other than `__chkstk`) all have known counts and, when there is one, that addresses no
+  memory through any register but ESP/EBP (an inner callee may return a stack address: the CRT `exit` wrapper
+  `push 0; push 0; push [esp+0xc]; call doexit; add esp, 0xc; ret` keeps its count), and whose every instruction
   uses ESP/EBP in an allowed form: a memory operand on an ESP or EBP base with no index and no segment override;
   `push ebp` as the first instruction; `pop ebp`; `mov ebp, esp`; `mov esp, ebp`; `add/sub esp, imm`;
   `lea esp, [ebp+disp]`; implicit stack use only by push, pop, ret, leave and call. Anything else, such as a stack
@@ -322,6 +324,7 @@ Both are now handled by refusing or by giving no count; neither is a full proof 
   `test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count` (eight forms),
   `test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count`,
   `test_a_leaf_that_calls_out_has_no_proven_argument_count`, `test_a_plain_leaf_keeps_its_direct_read_count`,
+  `test_a_wrapper_that_calls_out_and_reads_only_off_esp_keeps_its_count`,
   and a differential test of a pointer-walking leaf in a cleanup group. Within the allowed forms the count is
   the highest argument slot a direct read names along the depths `stack_depths` follows; a read the original
   makes through memory the leaf does not address off ESP/EBP (a global that holds a stack address) is not seen.
