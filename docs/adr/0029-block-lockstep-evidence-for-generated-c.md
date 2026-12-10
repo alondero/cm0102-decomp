@@ -199,10 +199,13 @@ other status bits are not modelled by the generator.
   has `rep_clamped: false`.
 - **Page-edge states (S3).** Demand paging makes an over-read invisible: the extra bytes exist. The pager can refuse
   to map a page (a guard). For every block access to memory through a register the planner adds directed states
-  (`plan_page_edge`, at most 12) that place the access at the last bytes of a mapped page with the following page
-  unmapped, and the mirror (the access at the start of a page with the preceding page unmapped). Both sides run the
-  same state; a widened load or store that crosses the edge faults on the side that widens, and the faults are
-  compared. **Limit:** an over-read or over-write whose address is not derived from a register the planner can
+  (`plan_page_edge`, at most 36) that place the access so that it ends on the last byte of a mapped page with the
+  following page unmapped (a widened access then faults), and, for accesses of more than one byte, so that its last
+  one byte and its last half sit in the unmapped page (the original faults, a narrowed access does not). The first
+  version of this text described a mirror image at the start of a page; that placement never existed (review of
+  2026-12-10), and widening is only exposed upward by design. Both sides run the same state; the faults are
+  compared by kind. A widened or narrowed access whose neighbouring accesses through the same base are also in the
+  guard page fault on both sides and are not distinguished; the classifier rules cover those survivors. **Limit:** an over-read or over-write whose address is not derived from a register the planner can
   place (an absolute address, a stack slot at the fixed stack position) is not exposed this way; stack accesses are
   inside the 16 KB window both sides share, and those mutants are judged by the classifier below, and only for esp-based
   accesses.
@@ -356,6 +359,26 @@ including the production's flag elision; each indirect target expression, argume
 statically checked call facts hold. A mismatch names block, level, state and item.
 
 ## What it does not prove (limits)
+
+Review of 2026-12-10 (Devin SWE-2.1, REJECT; each claim reproduced before the fix; table in the session notes):
+
+- **Equal faults compare by kind only.** When both sides fault with the same Unicorn error kind, no register, flag,
+  memory or x87 value is compared. This cannot be tightened soundly (the optimiser may legally reorder stores and
+  loads around a faulting access, and the original's SEH-visible context is not modelled). It is now a named review
+  item, `state comparison at a fault`, listing every block that had a faulting state.
+- **x87 status word.** `fnstsw` is compared on C0, C2 and C3 only; the exception flags and C1 are not modelled by
+  the generated code and not compared (review item `x87 status word exception bits`). x87 NaN results compare by
+  sign only, not payload or quiet bit (review item `x87 NaN payload`, on every block with x87 outputs).
+- **Review items are enforced at acceptance, not by `complete`.** `complete_problems` is a statement about the
+  receipt's own evidence; rule item 6 (each item accepted by a reviewer or covered by the gate) is enforced by the
+  coverage policy: a receipt with any review item needs a `structural_review` naming reviewer and reason, bound to the
+  source, the tool digest and the digest of the exact item list, at derivation and again at acceptance.
+- **Mutant sample thinness.** A sample in which the compiler rejected more candidates than were evaluated is not
+  complete (`mutant_sample_problems`).
+- Conditional writes (`cmovcc`) are read-modify-writes for every classifier scan (they were invisible to it, which
+  let a flipped `cmov` condition be called dead dataflow); the narrowing classes need an esp-based access (a
+  narrowed access can complete where the original straddles an unmapped page); a partial-register write zeroes only
+  the fields it contains (`mov al,0` no longer makes `ah` zero).
 
 - **A block is compiled alone.** Optimisation effects that span blocks or the whole function at `-O2` (inlining,
   cross-block register allocation, dead-store removal across blocks, the optimiser using undefined behaviour it
