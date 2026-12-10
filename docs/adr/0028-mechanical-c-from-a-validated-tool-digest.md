@@ -282,6 +282,35 @@ is known. What R-PRES-2 does **not** cover: a store that does leave its object i
 gate does not reach. The obligation list is the worklist for that at the whole-image parity run
 ([ADR 0027](0027-source-first-image.md)).
 
+## Amendment 2026-12-10 (2): words left for a deferred cleanup reach a callee whose count is not proven
+
+**A generator defect, fixed.** MSVC often pops the arguments of consecutive cdecl calls with one `add esp, N`
+after the last of them. The generator splits such a group's words among its calls and passed each call only its
+own share. In the original, a callee sees every word above its return address, including the words earlier calls
+of the group left for the deferred cleanup, and a variadic callee whose format reads past its own arguments uses
+them. The game's error macro does this: `sprintf(0x00ae24d0, fmt, version())` (callee `0x00944c9f`) formats the
+file name and line pushed for the call before it. In `fn_0086fb80` (VA, binary SHA-256 `0c78e7da...f86`) the
+original writes `v3.9.68 staff_records.cpp 4267`; the generated C wrote code bytes, `(null)` and `0`, and the gate
+reported a memory mismatch on page `0x00ae2000`. That mismatch was the largest gate-failure family of the
+490-function pool (45 functions, 78.7 KB, `CM0102/Analysis/cmre/translit-accept/whatif-20261209/fails.jsonl`);
+the 2026-12-09 board had filed it as stale stack.
+
+**Rule.** A direct cdecl call whose callee is declared variadic-typed (`(...)`: an accepted variadic prototype,
+or no stack count known) and whose count the generator solved from the stack (no leaf proof bounds what the
+callee reads) is passed every word of its cleanup group still on the stack at the call: its own and those the
+earlier calls of the group left. These are exactly the words between the call's ESP and the group's base, all
+pushed by the function itself, so the callee's view of them equals the original's. The callee does not pop them
+(cdecl), so the stack balance is unchanged. A callee proven to read fewer words (a leaf) and a callee with a fixed
+accepted prototype keep their own words. Tests: `test_a_variadic_typed_cdecl_callee_*` and
+`test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group` in `tests/test_cmre_translit.py`; the
+differential test runs the original bytes and the generated C in Unicorn at `-O0` and `-O2`.
+
+What it does not cover: a callee reading past the group's base (into the caller's locals) still reads the C
+frame instead of the original's, and the gate reports the difference where it is reached. A callee writing into
+one of the added words writes its own copy, as for its own arguments already. Calls are structural-only in the
+oracle suite, so the tests and the gate are the evidence for this rule; the digest changes, so a new oracle
+receipt is required before any source of the new digest is accepted.
+
 ## Alternatives considered
 
 - **Per-callee named reviews for the preservation lines.** About 400 distinct callees in the 8 Dec generation

@@ -2764,6 +2764,11 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                 refuse(f"noreturn call at {a:#010x} is followed by code that no jump reaches")
 
     cdecl_words = {}  # stack words each cdecl call takes out of its cleanup group
+    # Words of its cleanup group still on the stack at a grouped cdecl call whose count is solved from the stack
+    # (no proof bounds what the callee reads): its own and those earlier calls of the group left for the deferred
+    # cleanup. A variadic-typed callee is passed all of them, because the original callee sees them above its
+    # return address (a format reading past its own arguments reads them).
+    cdecl_pending = {}
     cleanup_of = {}
     for a in order:
         if is_call(recs[a]) and callee_at[a].conv == "cdecl" and a not in cdecl_done:
@@ -2856,6 +2861,8 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             if k < 0 or k > 40:
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
             words = k
+            # no proof bounds what this callee reads: it may read past its own words, as the original's does
+            cdecl_pending[a] = pushed + before
         else:
             k = kc
             # a callee proven to read fewer words than the caller pushed still has them released by the cleanup
@@ -3004,7 +3011,8 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
         trace.update(order=order, insns=insns, recs=recs, callee_at=callee_at, flags_in=live_in_f,
                      flags_out=live_out_f, fpu_before=fpu_before, stmts={}, cdecl_words=dict(cdecl_words))
     return emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged), trace)
+                live_out_f, ret_kind, ret_imm, fpu, False, unproven_saved, frozenset(bridged), trace,
+                cdecl_pending=cdecl_pending)
 
 
 def stack_depths(va, order, insns, recs, callee_at, nstack_at, ret_depths=None):
@@ -3522,7 +3530,9 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
 
 
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
-         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None):
+         live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None,
+         cdecl_pending=None):
+    cdecl_pending = cdecl_pending or {}
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
     for a in order:
@@ -3618,6 +3628,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 ptypes = ", ".join(["u32"] * len(args)) or "void"
                 if c.kind == "direct" and c.conv == "cdecl" and not c.regparm and                         (c.source == "accepted-variadic" or c.nstack is None):
                     ptypes = "..."
+                    if not tail and cdecl_pending.get(a, 0) > n:
+                        args += [f"M32(esp + {4 * k}u)" for k in range(n, cdecl_pending[a])]
                 if c.kind == "direct":
                     if c.source != "self":
                         externs.setdefault(c.va, set()).add((attr, ptypes, "long double" if c.fret else "unsigned long long"))

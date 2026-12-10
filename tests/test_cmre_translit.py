@@ -2592,3 +2592,57 @@ def test_a_cached_refusal_raised_again_does_not_grow_its_traceback():
                 n, tb = n + 1, tb.tb_next
             sizes.append(n)
     assert sizes[0] == sizes[-1], sizes
+
+
+# ---- a variadic-typed cdecl callee sees every word still pending in its cleanup group
+# MSVC defers the cleanup of consecutive cdecl calls into one `add esp, N`. In the original, a callee of such a
+# group sees the words earlier calls of the group pushed above its own arguments; the game's error macro formats
+# with `sprintf(buf, fmt, version())` whose format reads the file name and line pushed for the previous call
+# (fn_0086fb80 writes "v3.9.68 staff_records.cpp 4267" to 0x00ae24d0, VA, binary 0c78e7da...f86).
+_VF, _VV, _VI = 0x00402000, 0x00405000, 0x00406000
+DEFERRED_CALLER = """
+    push 0x10ab
+    push 2
+    push 1
+    CALLF
+    push eax
+    push 0x77
+    CALLV
+    add esp, 0x14
+    ret
+"""
+# not a leaf (it calls _VI), so its count is solved from the stack and its extern is variadic-typed
+DEFERRED_V = "call_abs_inner\nmov eax, dword ptr [esp+4]\nadd eax, dword ptr [esp+12]\nadd eax, dword ptr [esp+16]\n" \
+             "add eax, dword ptr [esp+20]\nret\n"
+
+
+def _deferred(tmp_path):
+    caller = assemble_at(DEFERRED_CALLER.replace("CALLF", call_abs(_VF, BASE)).replace("CALLV", call_abs(_VV, BASE)),
+                         BASE, tmp_path)
+    v = assemble_at(DEFERRED_V.replace("call_abs_inner", call_abs(_VI, _VV)), _VV, tmp_path)
+    return caller, {_VF: b"\xc3", _VV: v, _VI: b"\xc3"}
+
+
+def test_a_variadic_typed_cdecl_callee_is_passed_the_pending_words_of_its_cleanup_group(tmp_path):
+    caller, funcs = _deferred(tmp_path)
+    text = gen(caller, funcs=funcs)
+    assert "extern unsigned long long CM_CDECL cm_fn_00405000(...);" in text
+    assert ("cm_fn_00405000(M32(esp + 0u), M32(esp + 4u), M32(esp + 8u), M32(esp + 12u), M32(esp + 16u))"
+            in text), text
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_variadic_typed_cdecl_callee_reads_the_earlier_calls_words_as_the_original_does(tmp_path, opt):
+    caller, funcs = _deferred(tmp_path)
+    differential(tmp_path, opt, caller, funcs, [()])
+
+
+def test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group():
+    # an accepted fixed prototype is not variadic-typed: the pending words of the group are not added
+    a = Asm()
+    a.raw("6a03" "6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VF))
+    a.raw("50" "6a77" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("83c414" "c3")
+    protos = {_VF: "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b, u32 c)", _VV: "u32 CM_CDECL cm_fn_00405000(u32 a, u32 b)"}
+    text = gen(a.build(), funcs={_VF: b"\xc3", _VV: b"\xc3"}, protos=protos)
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u));" in text
