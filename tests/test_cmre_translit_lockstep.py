@@ -1214,6 +1214,124 @@ def test_page_edge_states_put_each_access_against_a_guard_page_and_the_guard_is_
     assert res["fault"] == 0 and all(g not in res["pages"] for g in st["guards"])
 
 
+LOAD_PREFIX = "8b742404"      # mov esi,[esp+4]
+
+
+def widened_load(code, at, wide=16):
+    """(verdict, class, argument) for the load of the instruction `at` bytes into the code with its width widened."""
+    trace, blocks, _ = trace_blocks(code)
+    for b in blocks:
+        for c in lockstep.mutation_candidates(trace, b):
+            if c["kind"] == "width" and c["va"] == BASE + at and f"M{wide}(" in c["new"] and f"M{wide}(" not in c["old"]:
+                return lockstep.classify_survivor(trace, b, c)
+    raise AssertionError("no widened candidate")
+
+
+def test_a_load_widened_over_bytes_an_earlier_access_already_touched_is_equivalent():
+    code = bytes.fromhex(LOAD_PREFIX + "8a6601" "8a06" "c3")           # mov ah,[esi+1]; mov al,[esi]
+    verdict, klass, _ = widened_load(code, 4 + 3)
+    assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
+
+
+def test_a_load_widened_over_bytes_a_later_load_reads_with_no_store_between_is_equivalent():
+    code = bytes.fromhex(LOAD_PREFIX + "8a06" "8a6601" "c3")           # mov al,[esi]; mov ah,[esi+1]
+    verdict, klass, _ = widened_load(code, 4)
+    assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
+
+
+@pytest.mark.parametrize("name,code,at,wide", [
+    ("base register changes between", bytes.fromhex(LOAD_PREFIX + "8a6601" "46" "8a06" "c3"), 4 + 3 + 1, 16),
+    ("earlier access covers only part of a 32-bit widening", bytes.fromhex(LOAD_PREFIX + "8a6602" "668b06" "c3"), 4 + 3, 32),
+    ("a store lies between the load and the later read", bytes.fromhex(LOAD_PREFIX + "8a06" "c60601" "8a6601" "c3"), 4, 16),
+    ("the load is not cut by a narrowing cast", bytes.fromhex(LOAD_PREFIX + "8a6601" "0fb606" "c3"), 4 + 3, 16),
+    ("the other access is at a different base register", bytes.fromhex(LOAD_PREFIX + "8b7c2408" "8a6701" "8a06" "c3"), 4 + 4 + 3, 16),
+    ("the bytes are not touched elsewhere", bytes.fromhex(LOAD_PREFIX + "8a06" "c3"), 4, 16),
+])
+def test_a_widened_load_without_a_shadowing_access_stays_unclassified(name, code, at, wide):
+    assert widened_load(code, at, wide)[0] == "unclassified", name
+
+
+def test_a_load_at_an_absolute_address_widened_within_the_same_page_is_equivalent():
+    code = bytes.fromhex("66a1" + "7a7cae00" "c3")                       # mov ax,[0xae7c7a]
+    verdict, klass, _ = widened_load(code, 0, 32)
+    assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
+
+
+def test_a_load_at_an_absolute_address_widened_across_a_page_end_stays_unclassified():
+    code = bytes.fromhex("66a1" + "fe7fae00" "c3")                       # mov ax,[0xae7ffe]: a 32-bit read ends in the next page
+    assert widened_load(code, 0, 32)[0] == "unclassified"
+
+
+LOAD_TWO_ARGS = "8b442404" "8b542408"        # mov eax,[esp+4]; mov edx,[esp+8]
+
+
+def test_a_mask_change_on_bits_no_flag_reads_is_equivalent():
+    code = bytes.fromhex(LOAD_TWO_ARGS + "3bc2" "7c05" "b801000000" "c3")        # cmp eax,edx; jl over; mov eax,1; ret
+    verdict, klass, _ = classified(code, "const-1", "xr = (xa - xb)")
+    assert (verdict, klass) == ("equivalent", "result bits no later statement reads")
+
+
+@pytest.mark.parametrize("name,code", [
+    ("zero test reads every bit", bytes.fromhex(LOAD_TWO_ARGS + "3bc2" "7405" "b801000000" "c3")),
+    ("result stored to a register", bytes.fromhex(LOAD_TWO_ARGS + "2bc2" "c3")),
+])
+def test_a_mask_change_on_bits_a_later_statement_reads_stays_unclassified(name, code):
+    assert classified(code, "const-1", "xr = ")[0] == "unclassified", name
+
+
+PARTIAL_CLEAR_THEN_LOW_BYTE = LOAD_TWO_ARGS + "6633c9" "8ac8" "c3"       # xor cx,cx; mov cl,al
+
+
+def classified_new(code, kind, new_has):
+    trace, blocks, _ = trace_blocks(code)
+    for b in blocks:
+        for c in lockstep.mutation_candidates(trace, b):
+            if c["kind"] == kind and new_has in c["new"]:
+                return lockstep.classify_survivor(trace, b, c)
+    raise AssertionError(f"no {kind} candidate containing {new_has!r}")
+
+
+def test_a_partial_register_value_overwritten_before_it_is_read_is_equivalent():
+    verdict, klass, _ = classified_new(bytes.fromhex(PARTIAL_CLEAR_THEN_LOW_BYTE), "const+1", "(u16)(1u)")
+    assert (verdict, klass) == ("equivalent", "register bits overwritten before any read")
+
+
+def test_a_partial_register_value_kept_in_a_bit_that_stays_live_is_unclassified():
+    code = bytes.fromhex(LOAD_TWO_ARGS + "6633c9" "88c5" "c3")            # xor cx,cx; mov ch,al: bit 0 of ecx survives
+    assert classified_new(code, "const+1", "(u16)(1u)")[0] == "unclassified"
+
+
+def test_a_mask_over_bits_a_partial_write_already_cleared_is_equivalent():
+    verdict, klass, _ = classified(bytes.fromhex(PARTIAL_CLEAR_THEN_LOW_BYTE), "const-1", "ecx = (ecx & 0xffffff00u)")
+    assert (verdict, klass) == ("equivalent", "mask over register bits known to be zero")
+
+
+@pytest.mark.parametrize("name,code", [
+    ("nothing is known about the register", bytes.fromhex(LOAD_TWO_ARGS + "8b4c240c" "8ac8" "c3")),
+    ("only the low byte is known zero", bytes.fromhex(LOAD_TWO_ARGS + "32c9" "8ac8" "c3")),
+])
+def test_a_mask_over_bits_not_known_to_be_zero_stays_unclassified(name, code):
+    assert classified(code, "const-1", "ecx = (ecx & 0xffffff00u)")[0] == "unclassified", name
+
+
+LOAD_WORD_ARG = "668b442404"                   # mov ax,[esp+4]
+
+
+def test_a_width_mask_widened_in_a_compare_against_the_all_ones_sentinel_is_equivalent():
+    code = bytes.fromhex(LOAD_WORD_ARG + "6683f8ff" "7405" "b801000000" "c3")      # cmp ax,-1; je over; mov eax,1; ret
+    verdict, klass, _ = classified(code, "const+1", "xr = (xa - xb)")
+    assert (verdict, klass) == ("equivalent", "zero test of a difference against the all-ones constant of the width")
+
+
+@pytest.mark.parametrize("name,code", [
+    ("the constant is not the all-ones value", bytes.fromhex(LOAD_WORD_ARG + "6683f805" "7405" "b801000000" "c3")),
+    ("the sign of the difference is read", bytes.fromhex(LOAD_WORD_ARG + "6683f8ff" "7805" "b801000000" "c3")),
+    ("the operands are 32 bits wide", bytes.fromhex("8b442404" "83f8ff" "7405" "b801000000" "c3")),
+])
+def test_a_widened_width_mask_outside_the_sentinel_idiom_stays_unclassified(name, code):
+    assert classified(code, "const+1", "xr = (xa - xb)")[0] == "unclassified", name
+
+
 # --- condition separation
 def conditions_of(receipt):
     jcc = next(b for b in receipt["blocks"] if b["terminator"]["kind"] == "jcc")
@@ -1261,6 +1379,52 @@ def test_a_separation_no_reachable_flag_tuple_can_make_is_vacuous_with_its_argum
     vac = {v["neighbour"]: v["argument"] for v in conds[0]["vacuous"]}
     assert "s" in vac and "test" in vac["s"], conds[0]["vacuous"]
     assert conds[0]["unseparated"] == [] and jcc["status"] == "validated"
+
+
+def vacuous_neighbours(code, tmp_path):
+    receipt = run(code, tmp_path)
+    jcc, conds = conditions_of(receipt)
+    cond = next(c for c in conds if c["text"].startswith("j"))
+    return jcc, cond, {v["neighbour"]: v["argument"] for v in cond["vacuous"]}
+
+
+def test_a_byte_set_by_setcc_has_a_clear_sign_bit_for_the_test_that_follows(tmp_path):
+    code = bytes.fromhex("8b442404" "3b442408" "0f95c0" "84c0" "7405" "b801000000" "c3")     # cmp eax,[esp+8]; setne al; test al,al; je
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "le" in vac and "setne" in vac["le"], cond
+    assert cond["unseparated"] == [] and jcc["status"] == "validated"
+
+
+def test_the_sign_of_a_register_wider_than_the_setcc_byte_is_not_known(tmp_path):
+    code = bytes.fromhex("8b442404" "3b442408" "0f95c0" "85c0" "7405" "b801000000" "c3")     # test eax,eax after setne al
+    assert "le" not in vacuous_neighbours(code, tmp_path)[2]
+
+
+def test_a_register_masked_below_the_tested_sign_bit_is_not_negative(tmp_path):
+    code = bytes.fromhex("8b442404" "2580080000" "6685c0" "7405" "b801000000" "c3")        # and eax,0x880; test ax,ax; je
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "le" in vac and "and" in vac["le"], cond
+    assert cond["unseparated"] == [] and jcc["status"] == "validated"
+
+
+def test_a_mask_that_keeps_the_tested_sign_bit_leaves_the_sign_open(tmp_path):
+    code = bytes.fromhex("8b442404" "2580880000" "6685c0" "7405" "b801000000" "c3")        # and eax,0x8880; test ax,ax
+    assert "le" not in vacuous_neighbours(code, tmp_path)[2]
+
+
+def test_a_compare_of_a_register_with_its_own_lea_of_a_constant_never_sets_zf_or_a_changing_sign(tmp_path):
+    code = bytes.fromhex("8b442404" "8d48f0" "3bc8" "7d05" "b801000000" "c3")             # lea ecx,[eax-0x10]; cmp ecx,eax; jge
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "g" in vac and "lea" in vac["g"], cond
+    assert cond["unseparated"] == [] and jcc["status"] == "validated"
+
+
+@pytest.mark.parametrize("name,code", [
+    ("an index term", bytes.fromhex("8b442404" "8d0c40" "3bc8" "7d05" "b801000000" "c3")),
+    ("the register is changed between", bytes.fromhex("8b442404" "8d48f0" "40" "3bc8" "7d05" "b801000000" "c3")),
+])
+def test_a_lea_that_is_not_a_constant_offset_of_the_compared_register_leaves_zf_open(tmp_path, name, code):
+    assert "g" not in vacuous_neighbours(code, tmp_path)[2], name
 
 
 X87_SUM_THEN_COMPARE = bytes.fromhex("dd442404" "dc44240c" "dc5c2414" "dfe0" "9e" "7605" "b801000000" "c3")   # fld; fadd; fcomp; fnstsw ax; sahf; jbe

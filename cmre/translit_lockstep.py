@@ -1566,6 +1566,15 @@ def _reachable(trace, b, pos):
             zero_imm = covers and ((prev.mnemonic == "xor" and po[1].type == X.X86_OP_REG and po[0].reg == po[1].reg) or
                                    (prev.mnemonic == "mov" and po[1].type == X.X86_OP_IMM and po[1].imm == 0))
             break
+    if m == "test" and same:
+        why = _sign_clear(insns, b, pos, last)
+        if why:
+            keep(lambda c, z, s, o: not s, why)
+    if m == "cmp" and len(ops) == 2 and ops[0].type == ops[1].type == X.X86_OP_REG and not same:
+        why = _constant_offset(insns, b, pos, last)
+        if why:
+            sign = why[1]
+            keep(lambda c, z, s, o: not z and s == sign, why[0])
     if m in ("cmp", "sub", "add", "or", "xor") and zero_imm and not same:
         keep(lambda c, z, s, o: not c and not o, f"{m} with the immediate 0 leaves cf=0 and of=0")
     if m in ("cmp", "sub") and same:
@@ -1587,6 +1596,58 @@ def _reachable(trace, b, pos):
     elif m in ("fcomi", "fucomi", "fcomip", "fucomip") and {"s", "o"} <= defines:
         keep(lambda c, z, s, o: not s and not o, f"{m} leaves sf=0 and of=0")
     return reach, notes
+
+
+def _definer_before(insns, b, index, reg):
+    """The nearest instruction of the block before body[index] that writes any part of `reg`, with its position."""
+    for k in range(index - 1, -1, -1):
+        prev = insns[b.body[k]]
+        if _writes_register(prev, reg):
+            return k, prev
+    return None, None
+
+
+def _sign_clear(insns, b, pos, test):
+    """`test r,r` of a value whose top bit (for the width tested) the block has just cleared: a `setcc` into the
+    same byte register, or an `and` with an immediate whose bit is clear into a register at least as wide."""
+    index = b.body.index(test.address)
+    reg, width = test.operands[0].reg, test.operands[0].size
+    _, prev = _definer_before(insns, b, index, reg)
+    if prev is None:
+        return None
+    po = prev.operands
+    if (prev.mnemonic.startswith("set") and width == 1 and len(po) == 1 and po[0].type == X.X86_OP_REG and
+            po[0].reg == reg):
+        return f"{prev.mnemonic} leaves 0 or 1 in the byte register the test reads, so its sign bit is clear"
+    if (prev.mnemonic == "and" and len(po) == 2 and po[0].type == X.X86_OP_REG and po[1].type == X.X86_OP_IMM and
+            po[0].size >= width and _reg_base(prev, po[0].reg) == _reg_base(test, reg) and
+            not (po[1].imm & (1 << (8 * width - 1)))):
+        return f"and with {po[1].imm & 0xFFFFFFFF:#x} clears the sign bit of the {8 * width}-bit register the test reads"
+    return None
+
+
+def _constant_offset(insns, b, pos, cmp_):
+    """`lea A,[B+K]` then `cmp A,B` with nothing written to A or B between: A - B is the constant K, so zf is never
+    set and sf is the sign of K. Returns (argument, sf)."""
+    index = b.body.index(cmp_.address)
+    a_reg, b_reg = cmp_.operands[0].reg, cmp_.operands[1].reg
+    if cmp_.operands[0].size != 4 or cmp_.operands[1].size != 4:
+        return None
+    k, lea = _definer_before(insns, b, index, a_reg)
+    if lea is None or lea.mnemonic != "lea":
+        return None
+    mem = lea.operands[1].mem
+    if mem.base != b_reg or mem.index or mem.segment or lea.operands[0].reg != a_reg or a_reg == b_reg:
+        return None
+    if any(_writes_register(insns[b.body[j]], b_reg) for j in range(k + 1, index)):
+        return None
+    if any(_writes_register(insns[b.body[j]], a_reg) for j in range(k + 1, index)):
+        return None
+    delta = mem.disp & 0xFFFFFFFF
+    if delta == 0:
+        return None
+    return (f"lea makes {lea.reg_name(a_reg)} the other operand plus the constant {delta:#x}, so the difference is that "
+            "constant: zf is never set and sf never changes", int(delta >= 1 << 31))
 
 
 def condition_report(trace, b, tuples):
@@ -3234,7 +3295,8 @@ def classify_survivor(trace, b, cand):
             "everything the mutated assignment writes is a dead flag or temporary: nothing later reads it and it is "
             "not live out")
     if kind in ("const-1", "const+1"):
-        why = _helper_out_param(cand) or _mask_of_known_zero(flat, infos, trace, pos, cand) or _parity_mask(trace, a, cand)
+        why = (_helper_out_param(cand) or _mask_of_known_zero(flat, infos, trace, pos, cand) or _parity_mask(trace, a, cand)
+               or _unread_result_bits(trace, a, cand) or _sentinel_compare(trace, a, cand) or _register_bits(flat, infos, trace, pos, cand, live))
         if why:
             return "equivalent", why[0], why[1]
     if kind in ("const-1", "const+1", "drop", "cond"):
@@ -3248,6 +3310,9 @@ def classify_survivor(trace, b, cand):
     if kind == "width":
         wide = _widened_access(cand)
         if wide is not None and "esp" not in wide:
+            why = _over_read_shadowed(flat, infos, trace, pos, cand)
+            if why:
+                return "equivalent", "load over-read shadowed by an access to the same bytes", why
             return "unclassified", "width widened over a non-stack access", (
                 "an over-read or over-write past the access can fault, and the page-edge states did not expose it here")
         why = (_store_keeps_low_bits(cand) or _load_then_mask(trace, b, cand) or _push_constant_pop(trace, flat, pos, cand))
@@ -3268,6 +3333,202 @@ def classify_survivor(trace, b, cand):
             return "equivalent", "load over-read cut by a narrowing cast", \
                 "the load is wrapped in a cast that keeps only the low bits both widths provide"
     return "unclassified", kind, ""
+
+
+def _rel(ro, off):
+    return (ro - off + (1 << 31)) % (1 << 32) - (1 << 31)
+
+
+def _over_read_shadowed(flat, infos, trace, pos, cand):
+    """A load widened inside a narrowing cast reads extra bytes whose value is cut off; only a fault on those bytes
+    could differ. The bytes are shadowed when the same block, through the same unchanged address registers,
+    accesses every one of them earlier (that access succeeded, so the page is mapped), or reads every one of them
+    later with no store, call or branch in between (the original then faults on the same bytes)."""
+    if _STORE_START.match(cand["old"]):
+        return None
+    old, new = _mem_refs(cand["old"]), _mem_refs(cand["new"])
+    if not old or not new or len(old) != 1 or len(new) != 1 or old[0][:2] != new[0][:2] or new[0][2] <= old[0][2]:
+        return None
+    m = _NARROW_LOAD.search(cand["old"])
+    if not m or int(re.sub(r"\D", "", m.group(1))) > 8 * old[0][2]:
+        return None
+    base, off, n_old = old[0]
+    if not base:
+        if (off & 0xFFF) + new[0][2] <= 0x1000:
+            return "the widened read stays inside the page of the original access, which is mapped"
+        return None
+    names = {t.split()[0] for t in base}
+    need_all = set(range(n_old, new[0][2]))
+
+    def scan(order, allow_store):
+        need = set(need_all)
+        for j in order:
+            inf = infos[j]
+            if inf.call or inf.ctrl or (inf.plain | inf.upd) & names or (not allow_store and inf.mem_w):
+                return False
+            refs = _mem_refs(trace["stmts"][flat[j][0]][flat[j][1]])
+            for rb, ro, rn in refs or []:
+                if rb == base:
+                    start = _rel(ro, off)
+                    need -= set(range(start, start + rn))
+            if not need:
+                return True
+        return False
+
+    if scan(range(pos - 1, -1, -1), True):
+        return "every extra byte was accessed earlier in the block through the same unchanged address registers"
+    if scan(range(pos + 1, len(flat)), False):
+        return ("every extra byte is read later in the block through the same unchanged address registers, with no "
+                "store, call or branch in between")
+    return None
+
+
+_ALL = 0xFFFFFFFF
+_RESULT_MASK = re.compile(r"^xr = (.*) & (0x[0-9a-f]+)u;$")
+_AND_CHAIN = re.compile(r"\((?:\(\w+ \^ \w+\) & )+(0x[0-9a-f]+)u\)")
+
+
+def _demanded_bits(text):
+    """The bits of the flag temporary `xr` that one statement can observe: a bitwise and with a constant (directly,
+    or through exclusive-or terms inside an and-chain that ends in a constant) or a narrowing cast observes only
+    those bits; any other use observes all of them."""
+    d = 0
+    for m in _AND_CHAIN.finditer(text):
+        if re.search(r"\bxr\b", m.group(0)):
+            d |= int(m.group(1), 16)
+    text = _AND_CHAIN.sub(lambda m: "()" if re.search(r"\bxr\b", m.group(0)) else m.group(0), text)
+    for m in re.finditer(r"\(xr & (0x[0-9a-f]+)u\)", text):
+        d |= int(m.group(1), 16)
+    text = re.sub(r"\(xr & 0x[0-9a-f]+u\)", "()", text)
+    for m in re.finditer(r"\((u8|u16)\)\(xr\)", text):
+        d |= 0xFF if m.group(1) == "u8" else 0xFFFF
+    text = re.sub(r"\((?:u8|u16)\)\(xr\)", "()", text)
+    return _ALL if re.search(r"\bxr\b", text) else d
+
+
+def _unread_result_bits(trace, a, cand):
+    """`xr = (expr) & K;` in a flag block with the mutant changing only bits of K that no later statement of the
+    block reads from xr (xr is local to the braces; bitwise operations keep each bit independent)."""
+    old, new = _RESULT_MASK.match(cand["old"].strip()), _RESULT_MASK.match(cand["new"].strip())
+    if not old or not new or old.group(1) != new.group(1):
+        return None
+    lines = [t.strip() for t in trace["stmts"][a]]
+    i = cand["line"]
+    if not any(t == "{" for t in lines[:i]) or not any(t == "}" for t in lines[i + 1:]):
+        return None
+    changed = int(old.group(2), 16) ^ int(new.group(2), 16)
+    demanded = 0
+    for t in lines[i + 1:]:
+        if re.match(r"xr\s*=", t):
+            break
+        demanded |= _demanded_bits(t) if re.search(r"\bxr\b", t) else 0
+    if changed & demanded:
+        return None
+    return ("result bits no later statement reads",
+            f"xr is local to the flag block and the statements after this one read only bits {demanded:#x} of it; the mutant "
+            f"changes bits {changed:#x}")
+
+
+_PART = re.compile(r"^(\w+) = \(\1 & (0x[0-9a-f]+)u\) \| \((u8|u16)\)\((.*)\);$")
+_CONST_VALUE = re.compile(r"^(0x[0-9a-f]+|\d+)u$")
+_WIDTH_MASK = {"u8": 0xFF, "u16": 0xFFFF}
+
+
+def _known_zero(flat, infos, trace, pos, reg, depth=8):
+    """Bits of `reg` known to be zero before statement `pos`, from the nearest earlier write in the block (a
+    constant, or a partial write whose kept bits come from an earlier known value); 0 when nothing is known."""
+    for j in range(pos - 1, -1, -1):
+        inf = infos[j]
+        if inf.call or inf.ctrl:
+            return 0
+        if reg not in inf.plain and reg not in inf.upd:
+            continue
+        text = trace["stmts"][flat[j][0]][flat[j][1]].strip()
+        c = re.fullmatch(re.escape(reg) + r" = (0x[0-9a-f]+|\d+)u;", text)
+        if c:
+            return ~int(c.group(1), 0) & _ALL
+        m = _PART.match(text)
+        if m and m.group(1) == reg and depth:
+            keep, w = int(m.group(2), 16), _WIDTH_MASK[m.group(3)]
+            value = _CONST_VALUE.match(m.group(4).strip().removeprefix("(u32)"))
+            low_zero = (~int(value.group(1), 0) & w) if value else 0
+            before = _known_zero(flat, infos, trace, j, reg, depth - 1)
+            return ((before & keep) | (~keep & _ALL & (low_zero | ~w & _ALL))) & _ALL
+        return 0
+    return 0
+
+
+def _bits_overwritten_later(flat, infos, trace, pos, reg, bits, live):
+    """The given bits of `reg` are replaced by later partial writes before anything reads them and `reg` is not
+    live out of the block with them still set."""
+    for j in range(pos + 1, len(flat)):
+        inf = infos[j]
+        if inf.call:
+            return False
+        if reg not in inf.reads and reg not in inf.plain and reg not in inf.upd:
+            continue
+        text = trace["stmts"][flat[j][0]][flat[j][1]].strip()
+        m = _PART.match(text)
+        if m and m.group(1) == reg and not re.search(r"\b" + reg + r"\b", m.group(4)):
+            bits &= int(m.group(2), 16)
+            if not bits:
+                return True
+            continue
+        if reg in inf.plain and reg not in inf.reads and reg not in inf.upd:
+            return True
+        return False
+    return reg not in live
+
+
+def _register_bits(flat, infos, trace, pos, cand, live):
+    """`R = (R & K) | (uW)(expr);` mutated in K or in a constant expr. The mutant's result differs only in bits that
+    the old value of R already had at zero (mask change over known-zero bits), or only in bits that later partial
+    writes replace before any read."""
+    old, new = _PART.match(cand["old"].strip()), _PART.match(cand["new"].strip())
+    if not old or not new or old.group(1) != new.group(1) or old.group(3) != new.group(3):
+        return None
+    reg, w = old.group(1), _WIDTH_MASK[old.group(3)]
+    k_old, k_new = int(old.group(2), 16), int(new.group(2), 16)
+    if k_old != k_new and old.group(4) == new.group(4):
+        differ = k_old ^ k_new
+        if not differ & ~_known_zero(flat, infos, trace, pos, reg) & _ALL:
+            return ("mask over register bits known to be zero",
+                    f"the mask change touches bits {differ:#x} of {reg}, which an earlier write in the block leaves at zero")
+        return None
+    if k_old == k_new:
+        a, b = (_CONST_VALUE.match(x.group(4).strip().removeprefix("(u32)")) for x in (old, new))
+        if a and b and old.group(4) != new.group(4):
+            differ = (int(a.group(1), 0) ^ int(b.group(1), 0)) & w
+            if differ and _bits_overwritten_later(flat, infos, trace, pos, reg, differ, live):
+                return ("register bits overwritten before any read",
+                        f"the mutant changes bits {differ:#x} of {reg}; later partial writes replace them before anything reads {reg}")
+    return None
+
+
+_SENTINEL_OPERANDS = re.compile(r"^u32 xa = \(u32\)\((u8|u16)\)\w+, xb = (0x[0-9a-f]+)u, xr;$")
+
+
+def _sentinel_compare(trace, a, cand):
+    """`cmp r8/r16, -1` read only through its zero flag, with the result mask widened by one bit. xa is the
+    zero-extended operand, so xa <= K for K the all-ones value of the width; xb = K. The difference xa - K lies in
+    [-K, 0]: its low bits and bit K+1 are both zero exactly when xa == K (a negative difference has every bit from the
+    width up set)."""
+    old = re.fullmatch(r"xr = \(xa - xb\) & (0x[0-9a-f]+)u;", cand["old"].strip())
+    new = re.fullmatch(r"xr = \(xa - xb\) & (0x[0-9a-f]+)u;", cand["new"].strip())
+    if not old or not new or int(new.group(1), 16) != int(old.group(1), 16) + 1:
+        return None
+    lines = [t.strip() for t in trace["stmts"][a]]
+    decl = next((m for m in map(_SENTINEL_OPERANDS.match, lines) if m), None)
+    if not decl:
+        return None
+    k = _WIDTH_MASK[decl.group(1)]
+    if int(old.group(1), 16) != k or int(decl.group(2), 16) != k:
+        return None
+    for t in lines[cand["line"] + 1:]:
+        if re.search(r"\bxr\b", t) and not re.fullmatch(r"zf = \(xr == 0u\);", t):
+            return None
+    return ("zero test of a difference against the all-ones constant of the width",
+            f"xa <= {k:#x} and xb = {k:#x}, so xa - xb is zero exactly when its bits under {k:#x} and its bit {k + 1:#x} are")
 
 
 _OUT_PARAM = re.compile(r"^\{ u32 rm = (?:0x[0-9a-f]+|\d+)u; \w+ = cm_i?div(?:32|64)\(")

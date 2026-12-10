@@ -280,3 +280,16 @@ def test_derive_writes_nothing_when_the_gate_already_clears_the_default_bar(worl
     assert out["status"] == "not-needed"
     assert not (cp.POLICY_DIR / f"{FN}.json").exists() and not (env.HINTS_DIR / f"{FN}.json").exists()
     assert world["calls"] == []
+
+
+def test_derive_refuses_when_the_generator_refuses_the_function(world, monkeypatch):
+    import cmre.recover as recover
+
+    def refuse(va):
+        raise RuntimeError("generator refused")
+
+    monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(report(), status="low-coverage"))
+    monkeypatch.setattr(cp, "_regenerated_source", refuse)
+    out = cp.lockstep_policy(VA, write=True)
+    assert out["status"] == "refused" and "generator refused" in json.dumps(out)
+    assert not (cp.POLICY_DIR / f"{FN}.json").exists()

@@ -544,7 +544,11 @@ def lockstep_policy(va: int, *, write: bool = False, reviews=()) -> dict:
     static = lockstep_source_problems(env.ROOT / report["source"], {"tool_digest": tool}, text)
     if hashlib.sha256(text.encode("utf-8")).hexdigest() != report.get("source_sha256"):
         static.append("source file is not the gated source")
-    if _regenerated_source(va) != text:
+    try:
+        regenerated = _regenerated_source(va)
+    except Exception as e:   # the generator refusing is a refusal, never a pass
+        return {"status": "refused", "detail": [f"regeneration failed: {e}"]}
+    if regenerated != text:
         static.append("regeneration does not reproduce the source byte for byte")
     if static:
         return {"status": "refused", "detail": static}
