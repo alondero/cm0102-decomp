@@ -298,12 +298,30 @@ the 2026-12-09 board had filed it as stale stack.
 **Rule.** A direct cdecl call whose callee is declared variadic-typed (`(...)`: an accepted variadic prototype,
 or no stack count known) and whose count the generator solved from the stack (no leaf proof bounds what the
 callee reads) is passed every word of its cleanup group still on the stack at the call: its own and those the
-earlier calls of the group left. These are exactly the words between the call's ESP and the group's base, all
-pushed by the function itself, so the callee's view of them equals the original's. The callee does not pop them
-(cdecl), so the stack balance is unchanged. A callee proven to read fewer words (a leaf) and a callee with a fixed
+earlier calls of the group left. These are the words between the call's ESP and the group's base. They are the
+words the function pushed, plus any `sub esp` hole inside the group: a hole is zero in the generated frame and
+whatever the stack held in the original, so a callee that reads one is an unknown the gate reports where it is
+reached (it read C stack beyond its arguments before this rule). The callee does not pop them (cdecl), so the
+stack balance is unchanged. A leaf callee whose direct reads bound its arguments and a callee with a fixed
 accepted prototype keep their own words. Tests: `test_a_variadic_typed_cdecl_callee_*` and
 `test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group` in `tests/test_cmre_translit.py`; the
-differential test runs the original bytes and the generated C in Unicorn at `-O0` and `-O2`.
+differential tests run the original bytes and the generated C in Unicorn at `-O0` and `-O2`.
+
+The independent review (Devin SWE-2.1, 2026-12-10, `CM0102/Analysis/cmre/translit-accept/variadic-20261210/review/`)
+found two older solver gaps this rule leaned on, both fixed with it:
+
+- *A leaf's direct reads were taken as a bound on its arguments* even when it takes a stack address (`lea eax,
+  [esp+4]`) and reads through it, as a hand-written vararg walker does. `leaf_args` now gives no count for a leaf
+  that puts an ESP- or EBP-derived address anywhere but ESP/EBP (frame forms `push/pop ebp`, `mov ebp, esp`,
+  `mov esp, ebp`, `add/sub esp, imm` excepted); its calls are counted from the stack like any other
+  (`test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count`, and a differential test of such a
+  walker in a cleanup group).
+- *A nested cleanup was split wrongly.* In `push A2; push A1; call A; push B1; call B; add esp, 4; ...; add esp, 8`
+  the first cleanup is B's alone, but it was taken as A's group too, which solved A to no words and still balanced.
+  A call solved from the stack to no words while a `push` directly precedes it is now refused
+  (`test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refused`). A nested shape with other
+  instructions between the pushes and the call is not detected; such a call reads C stack beyond its arguments and
+  the gate reports it where reached.
 
 What it does not cover: a callee reading past the group's base (into the caller's locals) still reads the C
 frame instead of the original's, and the gate reports the difference where it is reached. A callee writing into

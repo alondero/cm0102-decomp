@@ -679,6 +679,24 @@ def _entry_regs(order, dec, recs, inner, obs, ret_kind="u64"):
     return {x.split(".")[0] for x in li[order[0]]}
 
 
+def _stack_pointer_escapes(ins):
+    """True when `ins` puts a stack address into something other than ESP/EBP (an `lea` off ESP/EBP, or ESP/EBP
+    read as a value), apart from the frame forms push/pop ebp, mov ebp,esp, mov esp,ebp and add/sub esp,imm."""
+    m, ops = ins.mnemonic, ins.operands
+    if m == "lea" and ops[1].mem.base and ins.reg_name(ops[1].mem.base) in ("esp", "ebp"):
+        return True
+    regs = [ins.reg_name(o.reg) for o in ops if o.type == X.X86_OP_REG]
+    if not {"esp", "ebp"} & set(regs):
+        return False
+    if m in ("push", "pop") and regs == ["ebp"]:
+        return False
+    if m == "mov" and regs in (["ebp", "esp"], ["esp", "ebp"]):
+        return False
+    if m in ("add", "sub") and regs == ["esp"] and ops[1].type == X.X86_OP_IMM:
+        return False
+    return True
+
+
 def leaf_args(l):
     """Stack argument slots a callee reads (None when its stack use cannot be followed)."""
     if l.problems or l.tables or l.imports or l.data:
@@ -698,6 +716,8 @@ def leaf_args(l):
         known = {a: c for a, c in inner.items() if c.conv != "cdecl" or c.nstack is not None or c.leaf_args is not None}
         if len(known) != len(inner):
             return None
+        if any(_stack_pointer_escapes(i) for i in insns.values()):
+            return None  # reads through a pointer derived from ESP/EBP are not bounded by the direct reads below
         _, _, maxarg = stack_depths(l.va, order, insns, l.insns, inner, lambda a: 0 if inner.get(a) is None else (
             None if inner[a].conv in ("chkstk", "cdecl") else inner[a].nstack))
     except Refuse:
@@ -2861,6 +2881,12 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             if k < 0 or k > 40:
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
             words = k
+            idx = order.index(a)
+            if k == 0 and idx > 0 and a not in jump_targets and insns[order[idx - 1]].mnemonic == "push":
+                # its own pushes lie below the base of the cleanup found after it: a nested cleanup releases a
+                # later call's words first, and the stack does not show how many words are this call's
+                refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: words pushed right before it are left on the "
+                       f"stack by the cleanup at {cu[0]:#010x} (a nested cleanup)")
             # no proof bounds what this callee reads: it may read past its own words, as the original's does
             cdecl_pending[a] = pushed + before
         else:

@@ -2646,3 +2646,36 @@ def test_a_callee_with_a_fixed_count_keeps_its_own_words_in_a_cleanup_group():
     protos = {_VF: "u32 CM_CDECL cm_fn_00402000(u32 a, u32 b, u32 c)", _VV: "u32 CM_CDECL cm_fn_00405000(u32 a, u32 b)"}
     text = gen(a.build(), funcs={_VF: b"\xc3", _VV: b"\xc3"}, protos=protos)
     assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u));" in text
+
+
+# review 2026-12-10 (Devin SWE-2.1): a leaf that walks a pointer derived from ESP is not bounded by its direct reads
+LEAF_WALKER_V = "lea eax, [esp+4]\nmov ecx, dword ptr [eax]\nadd ecx, dword ptr [eax+8]\nadd ecx, dword ptr [eax+12]\n" \
+                "add ecx, dword ptr [eax+16]\nmov eax, ecx\nret\n"
+
+
+def test_a_leaf_that_derives_a_pointer_from_esp_has_no_proven_argument_count(tmp_path):
+    v = assemble_at(LEAF_WALKER_V, _VV, tmp_path)
+    facts = FakeFacts(b"\xc3", funcs={_VV: v})
+    with translit.use_facts(facts):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_pointer_walking_leaf_in_a_cleanup_group_reads_the_earlier_calls_words_as_the_original_does(tmp_path, opt):
+    caller = assemble_at(DEFERRED_CALLER.replace("CALLF", call_abs(_VF, BASE)).replace("CALLV", call_abs(_VV, BASE)),
+                         BASE, tmp_path)
+    v = assemble_at(LEAF_WALKER_V, _VV, tmp_path)
+    differential(tmp_path, opt, caller, {_VF: b"\xc3", _VV: v}, [()])
+
+
+def test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refused():
+    # push A2; push A1; call A; push B1; call B; add esp, 4; add esp, 8: the first cleanup is B's alone, and the
+    # solver would otherwise give A none of the two words pushed for it
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a03" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c404" "83c408" "c3")
+    reads_two = bytes.fromhex("e8") + struct.pack("<i", _VF - (_VV + 5)) + bytes.fromhex("8b442404" "03442408" "c3")
+    msg = refusal(a.build(), bridge=False, funcs={_VV: reads_two, _VI: bytes.fromhex("e8") +
+                  struct.pack("<i", _VF - (_VI + 5)) + b"\xc3", _VF: b"\xc3"})
+    assert "nested cleanup" in msg, msg
