@@ -512,7 +512,7 @@ def test_the_header_lives_in_recovery_include():
 
 
 def test_the_planner_enumerations_see_the_header():
-    # the include-compat kind (cmre/include_compat.py) carries every tier over this one new member
+    # every C tier snapshot changes by this one include_members entry: the release is a full audit sweep (ADR 0030)
     include = env.ROOT / "recovery/include"
     members = sorted(env.rel(p) for p in include.rglob("*") if p.is_file())
     assert "recovery/include/cmre_regcall.h" in members
