@@ -73,7 +73,7 @@ def _plain_translations(sources, dependencies, returns):
 def _run(va, bodies, built, symbols, opts, returns):
     arena_size = opts.hints.get('arena_size', emu.ARENA_SIZE)
     original = emu.Machine(image.primary(), watch=(va, bodies[va].region_end), arena_size=arena_size)
-    recovered = emu.Machine(image.primary(), built.image, arena_size=arena_size)
+    recovered = emu.Machine(image.primary(), built.image, arena_size=arena_size, symbols=built.symbols)
     for body in bodies.values():
         recovered.uc.hook_add(unicorn.UC_HOOK_CODE, recovered._escape,
                              begin=body.va, end=body.region_end - 1)

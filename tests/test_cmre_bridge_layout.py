@@ -219,6 +219,12 @@ MARKER_FORGERS = {
     "line directive behind a comment": '#include "cmre.h"\n# /* x */ line 1 "%s"\n'
         'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
         'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
+    "vertical tab before the directive": '#include "cmre.h"\n\v#line 1 "%s"\n'
+        'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+        'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
+    "form feed before the directive": '#include "cmre.h"\n\f#line 1 "%s"\n'
+        'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
+        'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
     "digraph line directive": '#include "cmre.h"\n%%:line 1 "%s"\n'
         'u32 cm_regcall_cur __attribute__((section(".data$cm_regcall_state")));\n'
         'u32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return 0; }\n' % HEADER_PATH,
@@ -309,4 +315,6 @@ def test_a_missing_gcc_fails_the_forgery_scan_at_every_level_when_dependencies_a
     report = recover.test_c(0x401000, fresh=True, source=src)
     assert report["status"] == "fail"
     assert {report["builds"][o]["status"] for o in ("-O0", "-O2")} == {"build-failed"}
+    for opt in ("-O0", "-O2"):
+        assert "to check for a forged thunk state" in report["builds"][opt]["detail"], report["builds"][opt]
     assert gate == []

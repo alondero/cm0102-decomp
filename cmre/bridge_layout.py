@@ -391,7 +391,7 @@ _ASM = re.compile(r"\b(?:asm|__asm|__asm__)\b")
 # A directive that sets the logical file or line (`#line`, the GNU `# N "file"` linemarker, their digraph and trigraph
 # spellings, with comments or splices between the tokens). A directive at the start of a line (or after a comment) refuses the source: the
 # scan below trusts the line markers of the preprocessor output only when no source text can write one.
-_MARKER_DIRECTIVE = re.compile(r"(?:^|\*/)[ \t]*(?:#|%:|\?\?=)(?:\s|/\*.*?\*/)*(?:line\b|\d)", re.DOTALL | re.MULTILINE)
+_MARKER_DIRECTIVE = re.compile(r"(?:^|\*/)[ \t\v\f]*(?:#|%:|\?\?=)(?:[ \t\v\f\r\n]|/\*.*?\*/)*(?:line\b|\d)", re.DOTALL | re.MULTILINE)
 
 
 def _marker_directives(path: Path) -> bool:

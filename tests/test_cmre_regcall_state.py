@@ -26,14 +26,14 @@ def _amap(with_state: bool = True) -> emu.AddressMap:
     return emu.AddressMap(symbols, {}, *TEXT)
 
 
-def _result(**changes) -> emu.Result:
+def _result(verified: bool = True, **changes) -> emu.Result:
     """A finished run whose recovered-image data page changed at the given offsets."""
     initial = bytes(0x1000)
     page = bytearray(initial)
     for offset, value in changes.items():
         page[int(offset[1:])] = value
     return emu.Result("return", (), (0,) * len(emu.REG_NAMES), [], {PAGE: bytes(page)}, set(),
-                      {PAGE: initial})
+                      {PAGE: initial}, scratch_verified=verified)
 
 
 def _memory(result: emu.Result, amap) -> dict:
@@ -62,6 +62,11 @@ def test_a_write_beside_the_state_object_in_the_same_page_is_still_compared():
 
 def test_without_the_state_symbol_nothing_is_left_out():
     assert PAGE in _memory(_result(**{f"o{OBJECT - PAGE}": 1}), _amap(with_state=False))
+
+
+def test_a_run_whose_state_writes_were_not_all_the_thunks_has_no_exclusion():
+    result = _result(verified=False, **{f"o{OBJECT - PAGE}": 1})
+    assert PAGE in _memory(result, _amap())
 
 
 def test_the_original_side_has_no_exclusion():

@@ -406,7 +406,7 @@ def _verified_fault_locations(lifted, built, entries):
 
 def _run(va, lifted, built, symbols, opts):
     original = emu.Machine(image.primary(), watch=(va, lifted[va].region_end))
-    recovered = emu.Machine(image.primary(), built.image)
+    recovered = emu.Machine(image.primary(), built.image, symbols=built.symbols)
     # A hard-coded original call/callback to ANY selected member is a failure.
     for item in lifted.values():
         recovered.uc.hook_add(unicorn.UC_HOOK_CODE, recovered._escape,
