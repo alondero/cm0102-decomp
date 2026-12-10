@@ -256,6 +256,8 @@ valid for hybrid executables was unsupported and is withdrawn.
 
 ## Release route
 
+*Written before the 10 Dec release work: the staging described here is superseded by "Release status" (the header is now in `recovery/include`, the compat kind exists, the layout check is in the gate).*
+
 Adding `cmre_regcall.h` to `recovery/include` changes no harness module, but it does change what the planner sees;
 so the header is staged (below) and moves in with the compat kind. Findings, checked against the code, then the route.
 
