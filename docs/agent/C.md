@@ -267,6 +267,8 @@ override shared inputs for C tests, explanations, acceptance and composition;
 they do not participate in lifted case generation or its RNG stream. Overrides
 replace each named field as a whole, including `fixtures` and `globals`. They
 cannot change coverage thresholds, case counts, budgets, seeds or lift bindings.
+An accepted lift with no declared capacity may gain a C-only `arena_size` for larger
+authored objects unless a `"struct"` input draws from it ([ADR 0008](../adr/0008-opt-in-input-capacity.md)).
 Remove `auto` when claiming the file. After changing shared hints, test both the
 lift and any accepted C tier; a C pass alone does not renew lifted evidence.
 When a mismatch traces to a buffer that `GetSystemTimeAsFileTime`, `GetSystemTime`
