@@ -139,10 +139,10 @@ cleanup-group miscount in the generator, and it stays a refusal.
    `esp += rg.pop;` for a **direct** callee, where K is the static pop derived from the callee's own `ret N` (0 for
    cdecl). An **indirect** target's pop is not known statically, so there is no K: ESP follows the measured pop
    (`esp += rg.pop;`, trapping only if the result leaves the modelled stack), and a function with such a call checks
-   at every `ret` that ESP equals its entry value; if it does not the function calls the word ESP points at, as the
-   original's RET jumps there, and traps if that returns. Where the original ends on the same ESP the paths
-   coincide; where it does not they coincide up to the transfer to the stack word (test:
-   `test_a_popped_return_slot_faults_in_the_generated_function_where_the_original_does`).
+   at every `ret` that ESP equals its entry value and **traps** if it does not. The original's RET would transfer
+   control to the stack word with its register file and stack, which C cannot reproduce; the trap is a visible
+   mismatch, never a pass (tests: `test_a_ret_with_esp_away_from_its_entry_value_traps_and_a_matching_one_returns`,
+   `test_a_ret_with_the_modelled_esp_after_an_indirect_bridged_call_returns_normally`).
    Output for a function with no bridged call is byte-identical to before: `tests/test_cmre_translit.py::gen`
    asserts that for every generated fixture. The callee is declared with an ordinary prototype
    (`extern u32 CM_STDCALL cm_fn_X(u32, ...)`, or `(...)` for cdecl) and its address is taken for the call, so
@@ -214,7 +214,9 @@ page, so `_diff` reported a memory difference for every run that reached a bridg
 with the size of the recovered image, which is why the diagnostic showed `0x6e5d2000`..`0x6e628000`.
 
 Fix (harness modules `emu.py` and `difftest.py`): `AddressMap.scratch` holds the byte range of `_cm_regcall_cur`
-from the built image's symbol table (12 bytes, `emu.REGCALL_STATE_SIZE`); `difftest._without_scratch` resets exactly
+from the built image's symbol table, only when the symbol is the thunk's own object (the `.data$cm_regcall_state`
+section symbol sits at it and no symbol lies in its 12 bytes; a source defining a symbol of that name gets no
+exclusion); `difftest._without_scratch` resets exactly
 those bytes to their image content before the page is compared, and drops the page only when nothing else on it
 changed. The stack scratch of the bridge (`struct cm_regs`, the callee's frames) is in the stack range and was never
 the cause. Every other byte of that page, every other recovered page and everything the original also writes stay
@@ -226,20 +228,32 @@ in the same page, still mismatch).
 | Step | Status |
 | --- | --- |
 | a. header, translit, tests | merged earlier (staged header) |
-| b. `cmre/include_compat.py` | done: `same_inputs` (the bridge header is the only allowed `include_members` difference; never for a tier that selects or mentions the bridge), `transition` (planner plus the reviewed scratch-mask edit of `emu.py`/`difftest.py`, recognised by reversing exactly that edit), `create`/`check` for the receipt; `tests/test_cmre_include_compat.py` |
-| c. registration | done: `validation.inputs_unchanged` dispatches the new kind (existing kinds unchanged), `validation_compat.check` accepts schema `cmre-include-compatibility/1`, evidence kind `include-proof` |
+| b, c. include-members compat kind | **not adopted**, see "Alternative not adopted" below; the branch does not carry it |
 | d. header into `recovery/include` | done on this branch (the staging directory, `STAGED_INCLUDE`, `staged_build_env` and the `-I include-staged` in `callee_abi.preprocess` are gone) |
-| e. layout check in the gate | done: `bridge_layout.py` is a harness module, `recover.test_c` calls it |
+| e. layout check in the gate | done: `bridge_layout.py` is a harness module, `recover.test_c` calls it for every built level of an image that defines the thunk (or whose source names it); a violation is a `build-failed` build; a build that cannot be inspected fails closed |
 | f. M6 binding | proposed above, for separate review |
 | generator: indirect bridged pop | done, see Decision 6 |
 | generator: bridged callee reads an uncarried register | already refused for a direct callee (its reads count as reads of the function's entry; `test_a_bridged_callee_that_reads_a_register_the_function_never_sets_is_refused`). An **indirect** target's reads are unknown and are not refused: that would refuse every function with an indirect bridged call that leaves EBX/ESI/EDI/EBP alone. Open limit. |
-| compat proof extensibility | `include_compat.PINNED_EDITS` lists each reviewed harness edit as data (`added` statements with counts, `rewritten` pairs); another edit joins by adding an entry and a fixture |
-| command | `cmre include-compatibility --before .. --after .. --regressions .. --reviewer .. --reason .. --output .. --old-source emu.py=PATH ...` |
 
-The release changes four harness modules (`emu.py`, `difftest.py`, `recover.py`, plus the new `bridge_layout.py` in
-`HARNESS_MODULES`) and `validation.py`/`validation_compat.py`, so `harness_digest` and the planner digest move: ADR 0007
-release with a compatibility receipt made by `include_compat.create`. The receipt needs a completed full `pytest`
-receipt for the final tree and the oracle receipt for the new `TOOL_DIGEST`; neither is produced on this branch.
+### Release route: a full audit sweep
+
+The release changes harness modules (`emu.py`, `difftest.py`, `recover.py`, and the new `bridge_layout.py` in
+`HARNESS_MODULES`), so `harness_digest` moves and, under [ADR 0007](0007-harness-releases.md), every accepted tier is
+revalidated: `cmre revalidate --audit` over the whole accepted inventory, with the usual clearance for the harness
+change itself (the scratch exclusion is inert for every source without the thunk's section symbol, and the layout
+check runs only on a built image that defines the thunk). The header move into `recovery/include` changes
+`include_members` of every C tier, which the audit absorbs. The sweep, the full `pytest` receipt for the final tree
+and the oracle receipt for the new `TOOL_DIGEST` are produced after merge, not on this branch.
+
+### Alternative not adopted: an include-members compatibility kind
+
+A kind `cmre/include_compat.py` (a tier carries over when its preprocessed text is unchanged and `include_members`
+differs only by `cmre_regcall.h`, with the harness edit proved inert by reversing it on the AST) was built and then
+removed on 10 Dec. The independent review (`CM0102/Analysis/cmre/bridge/review-devin-b1/review.json`) rejected it
+for these reasons: the AST reversal pinned the edit by statement count, not by position, so a moved definition still
+passed; the transition could not represent this release (it also changes `recover.py` and adds `bridge_layout.py`); and
+the sweep is required anyway, so the kind only added risk. If a later release changes nothing but a header, the design
+is in the history of branch `tooling/bridge-release-20261210`.
 
 ## Hybrid executables
 

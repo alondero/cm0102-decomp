@@ -1095,7 +1095,9 @@ class Machine:
                       stale.replay_state() if stale is not None and stale.replay is not None else None)
 
 
-REGCALL_STATE, REGCALL_STATE_SIZE = "_cm_regcall_cur", 12  # cmre_regcall.h: one 12-byte linkonce object
+# cmre_regcall.h: one 12-byte object in its own linkonce section; the symbol counts only when that section starts at it
+# and no symbol lies inside its 12 bytes (a source defining a symbol of the same name elsewhere is not the thunk)
+REGCALL_STATE, REGCALL_STATE_SIZE, REGCALL_SECTION = "_cm_regcall_cur", 12, ".data$cm_regcall_state"
 
 
 class AddressMap:
@@ -1111,7 +1113,9 @@ class AddressMap:
         self.verified_fault_locations = verified_fault_locations
         # The register-exact bridge thunk's own state object (ADR 0030): recovered-side scratch, absent from the original.
         state = symbols.get(REGCALL_STATE)
-        self.scratch = ((state, state + REGCALL_STATE_SIZE),) if state is not None else ()
+        thunk_owned = (state is not None and symbols.get(REGCALL_SECTION) == state
+                       and not any(state < other < state + REGCALL_STATE_SIZE for other in symbols.values()))
+        self.scratch = ((state, state + REGCALL_STATE_SIZE),) if thunk_owned else ()
 
     def mask_scratch(self, page: int, blob: bytes, pristine: bytes | None) -> bytes:
         """`blob` with the bytes of the recovered side's own scratch objects reset to their image content."""

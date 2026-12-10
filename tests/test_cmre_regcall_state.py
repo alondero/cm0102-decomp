@@ -22,7 +22,7 @@ TEXT = (0x6E5D1000, 0x6E5D2000)
 def _amap(with_state: bool = True) -> emu.AddressMap:
     symbols = {"v_00401000": TEXT[0]}
     if with_state:
-        symbols["_cm_regcall_cur"] = OBJECT
+        symbols.update({"_cm_regcall_cur": OBJECT, ".data$cm_regcall_state": OBJECT, "__data_end__": OBJECT + 12})
     return emu.AddressMap(symbols, {}, *TEXT)
 
 
@@ -71,3 +71,56 @@ def test_the_original_side_has_no_exclusion():
 def test_the_abi_profile_leaves_the_state_object_out_too():
     offsets = {f"o{OBJECT - PAGE}": 5}
     assert difftest._normalize(_result(**offsets), _amap(), "abi")[4] == {}
+
+
+# provenance: only the thunk's own linkonce object is scratch ---------------------------------------------------
+
+def _scratch(symbols):
+    return emu.AddressMap({"v_00401000": TEXT[0], **symbols}, {}, *TEXT).scratch
+
+
+def test_a_symbol_outside_the_thunks_linkonce_section_is_not_scratch():
+    assert _scratch({"_cm_regcall_cur": OBJECT, "__data_end__": OBJECT + 12}) == ()
+
+
+def test_a_symbol_in_the_thunks_section_but_smaller_than_twelve_bytes_is_not_scratch():
+    symbols = {"_cm_regcall_cur": OBJECT, ".data$cm_regcall_state": OBJECT, "other": OBJECT + 4}
+    assert _scratch(symbols) == ()
+
+
+def test_the_section_symbol_must_sit_at_the_object():
+    assert _scratch({"_cm_regcall_cur": OBJECT, ".data$cm_regcall_state": OBJECT + 16}) == ()
+
+
+def test_the_thunks_own_object_is_scratch():
+    symbols = {"_cm_regcall_cur": OBJECT, ".data$cm_regcall_state": OBJECT, "__data_end__": OBJECT + 12, "next": OBJECT + 16}
+    assert _scratch(symbols) == ((OBJECT, OBJECT + 12),)
+
+
+def _link(tmp_path, text):
+    from cmre import build, lift
+    src = tmp_path / "cm_fn_00401000.c"
+    src.write_text(text, encoding="utf-8")
+    return build.build(src, lift.symbol(0x00401000), tmp_path, "-O0")
+
+
+def test_a_source_defining_its_own_symbol_of_that_name_in_data_gets_no_exclusion(tmp_path):
+    built = _link(tmp_path, '#include "cmre.h"\nu32 cm_regcall_cur = 0;\nu32 cm_fn_00401000(u32 a) { cm_regcall_cur = a; return a; }\n')
+    assert "_cm_regcall_cur" in built.symbols
+    assert emu.AddressMap(built.symbols, {}, built.image.text.va, built.image.text.end).scratch == ()
+
+
+def test_the_real_header_build_gets_exactly_the_twelve_byte_object(tmp_path):
+    built = _link(tmp_path, """#include "cmre.h"
+#include "cmre_regcall.h"
+u32 cm_fn_00401000(u32 a) {
+    struct cm_regs rg;
+    volatile u32 size = 16;
+    volatile u8 *frame = (volatile u8 *)(((u32)__builtin_alloca(size + 15) + 15) & ~15u);
+    rg.eax = a; rg.ecx = 0; rg.edx = 0; rg.ebx = 0; rg.esi = 0; rg.edi = 0; rg.ebp = 0;
+    cm_regcall(0x00402000, &rg, (u32)frame);
+    return rg.eax;
+}
+""")
+    state = built.symbols["_cm_regcall_cur"]
+    assert emu.AddressMap(built.symbols, {}, built.image.text.va, built.image.text.end).scratch == ((state, state + 12),)
