@@ -1668,7 +1668,7 @@ def _sign_clear(insns, b, pos, test):
             po[0].reg == reg):
         return f"{prev.mnemonic} leaves 0 or 1 in the byte register the test reads, so its sign bit is clear"
     if (prev.mnemonic == "and" and len(po) == 2 and po[0].type == X.X86_OP_REG and po[1].type == X.X86_OP_IMM and
-            po[0].size >= width and _reg_base(prev, po[0].reg) == _reg_base(test, reg) and
+            po[0].size >= width and _field_covers(prev.reg_name(po[0].reg), test.reg_name(reg)) and
             not (po[1].imm & (1 << (8 * width - 1)))):
         return f"and with {po[1].imm & 0xFFFFFFFF:#x} clears the sign bit of the {8 * width}-bit register the test reads"
     return None
@@ -3434,8 +3434,8 @@ def _rel(ro, off):
 def _over_read_shadowed(flat, infos, trace, pos, cand):
     """A load widened inside a narrowing cast reads extra bytes whose value is cut off; only a fault on those bytes
     could differ. The bytes are shadowed when the same block, through the same unchanged address registers,
-    accesses every one of them earlier (that access succeeded, so the page is mapped), or reads every one of them
-    later with no store, call or branch in between (the original then faults on the same bytes)."""
+    accesses every one of them earlier (that access succeeded, so the page is mapped). A later read of the same bytes
+    is not an argument: the widened load faults first, and the registers the original loads in between differ."""
     if _STORE_START.match(cand["old"]):
         return None
     old, new = _mem_refs(cand["old"]), _mem_refs(cand["new"])
@@ -3469,9 +3469,6 @@ def _over_read_shadowed(flat, infos, trace, pos, cand):
 
     if scan(range(pos - 1, -1, -1), True):
         return "every extra byte was accessed earlier in the block through the same unchanged address registers"
-    if scan(range(pos + 1, len(flat)), False):
-        return ("every extra byte is read later in the block through the same unchanged address registers, with no "
-                "store, call or branch in between")
     return None
 
 

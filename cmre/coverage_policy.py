@@ -389,59 +389,11 @@ def _lockstep_receipt(va: int, source: str, reviews) -> dict:
                                    mutants=lockstep.MUTANTS, reviews=list(reviews))
 
 
-def _discharged(it: dict, insns: dict, executed) -> bool:
-    """One review item is covered by the gate's own execution of the original: a ret that was reached; a call whose
-    return address was reached too (and every call of the item); an unconditional tail jump that ran. Every other
-    kind has no instruction the gate's coverage can speak for."""
-    vas = it.get("instructions") or []
-    if not vas or any(a not in insns for a in vas):
-        return False
-    name = it.get("item")
-    if name == "return statement":
-        return all(a in executed for a in vas)
-    if name == "call result capture":
-        return all(a in executed and (a + insns[a].size) in insns and (a + insns[a].size) in executed for a in vas)
-    if name == "tail transfer":
-        return all(insns[a].mnemonic == "jmp" and a in executed for a in vas)
-    return False
-
-
-def open_review_items(items, insns, executed):
-    """(open, discharged): the review items the gate's coverage does not discharge, and the ones it does."""
-    open_, done = [], []
-    for it in items or []:
-        (done if _discharged(it, insns, executed) else open_).append(it)
-    return open_, done
-
-
-def _gate_executed(va: int, report: dict):
-    """(instruction records, executed addresses) from an original-only replay of this run's gate cases at every
-    build, or None when a build has a mismatch, has no result, or the replay does not reproduce the gate."""
-    from . import lift, screen
-
-    builds = (report.get("builds") or {}).values()
-    dts = [b.get("difftest") for b in builds]
-    if not dts or any(dt is None or dt.get("mismatches") for dt in dts):
-        return None
-    lifted = lift.discover(va)
-    _, opts = screen.current_identity(va)
-    sets = []
-    try:
-        for dt in dts:
-            sets.append(_replay(va, lifted, opts, dt)[0])
-    except ValueError:
-        return None
-    if any(x != sets[0] for x in sets):
-        return None
-    return lifted.insns, set(lifted.insns) - sets[0]
-
-
-def structural_review_problems(receipt: dict, review, *, source_sha256: str, tool_digest: str, gate=None) -> list[str]:
-    """ADR 0029 rule item 6: every review item the gate's coverage does not discharge is accepted by a named
-    reviewer, bound to this source, tool digest and the exact open item list, with an ok verdict for each. No open
-    items, no review needed."""
+def structural_review_problems(receipt: dict, review, *, source_sha256: str, tool_digest: str) -> list[str]:
+    """ADR 0029 rule item 6: every review item is accepted by a named reviewer, bound to this source, tool digest
+    and the exact item list, with an ok verdict for each. The gate's coverage discharges nothing. No items, no
+    review needed."""
     items = receipt.get("review_items") or []
-    items = open_review_items(items, *gate)[0] if gate else items
     if not items:
         return []
     if not isinstance(review, dict):
@@ -465,8 +417,7 @@ def structural_review_problems(receipt: dict, review, *, source_sha256: str, too
     return out
 
 
-def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest: str, structural_review=None,
-                              gate=None) -> list[str]:
+def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest: str, structural_review=None) -> list[str]:
     """Why a freshly regenerated receipt cannot back a lockstep acceptance ([] when it can)."""
     from . import translit_lockstep as lockstep
 
@@ -493,8 +444,7 @@ def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest:
         out.append(f"mutant sample is missing or below the pinned {LOCKSTEP_MUTANTS}")
     if not isinstance(receipt.get("review_items"), list):
         out.append("receipt has no review items list to attach")
-    out += structural_review_problems(receipt, structural_review, source_sha256=source_sha256, tool_digest=tool_digest,
-                                      gate=gate)
+    out += structural_review_problems(receipt, structural_review, source_sha256=source_sha256, tool_digest=tool_digest)
     if out:
         return out
     found = lockstep.complete_problems(receipt)
@@ -504,14 +454,13 @@ def lockstep_receipt_problems(receipt: dict, *, source_sha256: str, tool_digest:
 
 
 def lockstep_entry(va: int, *, floor: float, coverage: float, source_sha256: str, harness_sha256: str, receipt: dict,
-                   dependencies: dict, profile: str, structural_review=None, gate=None) -> dict:
+                   dependencies: dict, profile: str, structural_review=None) -> dict:
     """The policy entry for a complete regenerated receipt; ValueError when the receipt cannot back one."""
     tool = _lockstep_tool_digest()
     problems = lockstep_receipt_problems(receipt, source_sha256=source_sha256, tool_digest=tool,
-                                         structural_review=structural_review, gate=gate)
+                                         structural_review=structural_review)
     if problems:
         raise ValueError("; ".join(problems))
-    open_items, discharged = open_review_items(receipt["review_items"], *gate) if gate else (receipt["review_items"], [])
     return {"basis": LOCKSTEP, "floor": floor, "coverage": round(coverage, 6), "source_sha256": source_sha256,
             "harness_sha256": harness_sha256, "inputs_sha256": inputs_digest(va, "c"),
             "source_dependencies": dependencies, "profile": profile, "tool_digest": tool,
@@ -522,7 +471,7 @@ def lockstep_entry(va: int, *, floor: float, coverage: float, source_sha256: str
                          "mutants_evaluated": receipt["mutants"].get("evaluated"),
                          "totals": receipt.get("totals"), "review_items": receipt["review_items"],
                          "reviews": list(receipt.get("reviews") or []), "structural_review": structural_review,
-                         "open_items": open_items, "gate_discharged": discharged}}
+                         "open_items": list(receipt["review_items"])}}
 
 
 def _lockstep_entry_problems(entry: dict) -> list[str]:
@@ -590,8 +539,7 @@ def lockstep_regeneration_problems(va: int, entry: dict, report: dict) -> list[s
         return problems
     receipt = _lockstep_receipt(va, text, (entry.get("lockstep") or {}).get("reviews") or [])
     problems = lockstep_receipt_problems(receipt, source_sha256=sha, tool_digest=tool,
-                                         structural_review=(entry.get("lockstep") or {}).get("structural_review"),
-                                         gate=_gate_executed(va, report))
+                                         structural_review=(entry.get("lockstep") or {}).get("structural_review"))
     if not problems and receipt_digest(receipt) != entry.get("receipt_sha256"):
         problems.append("regenerated receipt digest differs from the bound receipt digest; re-derive the policy")
     return problems
@@ -611,11 +559,17 @@ def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_revi
     reasons = list(report.get("problems") or [])
     if len(builds) < 2 or any(dt is None for dt in dts):
         reasons.append("every optimisation level must build and run")
-    for dt in filter(None, dts):
+    from . import difftest
+
+    for dt in filter(None, dts):   # the gate's own result fields, not its status: coverage below the bar makes it `fail`
         if dt.get("mismatches"):
             reasons.append("the gate has mismatches")
-    if reasons or report.get("status") not in ("pass", "low-coverage"):
-        return {"status": "refused", "detail": sorted(set(reasons)) or [f"gate status {report.get('status')}"]}
+        if dt.get("inconclusive", 0) >= dt.get("cases", 0) / 2:
+            reasons.append("the gate has too many inconclusive cases")
+        if dt.get("code_as_data_cases", 0) > difftest.CODE_AS_DATA_LIMIT * dt.get("cases", 0):
+            reasons.append("the gate found code executed as data")
+    if reasons:
+        return {"status": "refused", "detail": sorted(set(reasons))}
     coverage = min(dt["coverage"] for dt in dts)
     if coverage >= DEFAULT:
         return {"status": "not-needed", "detail": f"gate coverage {coverage} already meets the {DEFAULT} bar"}
@@ -640,24 +594,22 @@ def lockstep_policy(va: int, *, write: bool = False, reviews=(), structural_revi
     if static:
         return {"status": "refused", "detail": static}
     receipt = _lockstep_receipt(va, text, reviews)
-    gate = _gate_executed(va, report)
-    items = receipt.get("review_items") or []
-    open_, done = open_review_items(items, *gate) if gate else (items, [])
-    counts = {"open_items": len(open_), "gate_discharged": len(done),
+    open_ = receipt.get("review_items") or []
+    counts = {"open_items": len(open_),
               "open_item_names": sorted({i["item"] for i in open_})}
     if packet:
         if not lockstep_receipt_problems(receipt, source_sha256=report["source_sha256"], tool_digest=tool,
                                          structural_review={"reviewer": "x", "reason": "x", "source_sha256": report["source_sha256"],
                                                             "tool_digest": tool, "items_sha256": receipt_digest(open_),
                                                             "verdicts": [{"item": i["item"], "instructions": i.get("instructions") or [],
-                                                                          "verdict": "ok"} for i in open_]}, gate=gate) == []:
+                                                                          "verdict": "ok"} for i in open_]}) == []:
             return {"status": "refused", "detail": receipt.get("complete_problems") or ["receipt cannot back an entry"], **counts}
-        return {**lockstep_packet(va, report, receipt, open_, done), **counts}
+        return {**lockstep_packet(va, report, receipt, open_), **counts}
     try:
         entry = lockstep_entry(va, floor=floor, coverage=coverage, source_sha256=report["source_sha256"],
                                harness_sha256=report["harness_sha256"], receipt=receipt,
                                dependencies=report["source_dependencies"], profile=next(iter(profiles)),
-                               structural_review=structural_review, gate=gate)
+                               structural_review=structural_review)
     except ValueError as e:
         return {"status": "refused", "detail": str(e), "complete_problems": receipt.get("complete_problems"), **counts}
     if write:
@@ -705,7 +657,7 @@ def _packet_context(va: int, addresses) -> dict:
     return out
 
 
-def lockstep_packet(va: int, report: dict, receipt: dict, open_items: list, discharged: list) -> dict:
+def lockstep_packet(va: int, report: dict, receipt: dict, open_items: list) -> dict:
     """The review packet for the items the gate did not discharge: one Markdown file and a verdict template that
     `--structural-review` consumes once a reviewer has filled it."""
     addresses = sorted({a for it in open_items for a in (it.get("instructions") or [])}
@@ -720,7 +672,7 @@ def lockstep_packet(va: int, report: dict, receipt: dict, open_items: list, disc
              "against the original instructions and the generated C, and fill `verdicts.json`: set `verdict` to `ok` or",
              "`defect` for each item (a defect, or any doubt, is `defect`) and name yourself in `reviewer` and `reason`.", "",
              f"Source sha256 {report['source_sha256']}; tool digest {receipt.get('tool_digest')}.",
-             f"{len(discharged)} item(s) were discharged by the gate's own execution and are not listed.", "", "## Open items", ""]
+             "", "## Open items", ""]
     for n, it in enumerate(open_items, 1):
         vas = list(it.get("instructions") or []) or [int(b, 16) for b in (it.get("blocks") or [])] \
             or ([int(it["block"], 16)] if it.get("block") else [])

@@ -128,7 +128,7 @@ A neighbour that no observed tuple separates is either **vacuous** (no tuple the
 leave separates them, with the argument recorded: `cmp r,r` leaves `cf=0 zf=1`, a logic operation leaves `cf=0 of=0`,
 `test` with a mask whose top bit is clear leaves `sf=0`, `cmp x,0` or a compare with a register zeroed earlier in the
 block leaves `cf=0 of=0`, where the earlier `mov r,0` or `xor r,r` must write the whole register the compare reads
-(or one at least as wide: `mov bl,0` does not make `ebx` zero), zf is only set when the result is zero; `test r,r` of a byte register that the nearest earlier writer in the block set with `setcc` (0 or 1) or of a register an earlier `and` with an immediate masked below the tested sign bit leaves `sf=0`; `lea A,[B+K]` followed by `cmp A,B` with neither register written between leaves `zf=0` and `sf` fixed at the sign of K, since A - B is the constant K) or **unseparated**. A block with an unseparated
+(or one at least as wide: `mov bl,0` does not make `ebx` zero), zf is only set when the result is zero; `test r,r` of a byte register that the nearest earlier writer in the block set with `setcc` (0 or 1) or of a register an earlier `and` with an immediate masked below the tested sign bit leaves `sf=0` (the `and` must write the same register field the test reads, or a wider one containing it); `lea A,[B+K]` followed by `cmp A,B` with neither register written between leaves `zf=0` and `sf` fixed at the sign of K, since A - B is the constant K) or **unseparated**. A block with an unseparated
 neighbour is `not_validated` ("condition terms not separated") unless a bound review (below) names it.
 To reach the separating tuples the planner pairs the two operands of the feeder (equal, plus one, minus one, around
 even, odd and edge bases), solves each back through the block, probes operands that no inverse solves
@@ -300,7 +300,7 @@ the block's live-out set (registers, `esp`, the x87 stack and the flags the prod
 | initial value of a division's remainder slot | the helper stores the remainder on every path that does not fault; a divide error faults on both sides and is not compared |
 | mask applied to a register known to be zero | the register was set to zero earlier in the block |
 | mask bit 0 of a register plus an even constant | bit 0 of the sum is bit 0 of the register |
-| load over-read shadowed by an access to the same bytes | the load is inside a narrowing cast no wider than the original access (the extra bytes never reach a value) and every extra byte is (a) accessed earlier in the block through the same address registers, unchanged since, so the page is mapped; or (b) read later by a load through the same unchanged registers with no store, call or branch in between, so the original faults on the same bytes and the harness compares faults by kind only (limit: the point of the fault inside the block, and with it the registers loaded in between, differs; no exception context is modelled); or (c) at an absolute address whose widened read stays in the page of the original access |
+| load over-read shadowed by an access to the same bytes | the load is inside a narrowing cast no wider than the original access (the extra bytes never reach a value) and every extra byte is (a) accessed earlier in the block through the same address registers, unchanged since, so the page is mapped (a later read of the bytes is not an argument: the widened load faults first and the registers the original loads in between differ); or (b) at an absolute address whose widened read stays in the page of the original access |
 | result bits no later statement reads | `xr = (e) & K;` in a flag block, mutated only in bits of K that the statements after it never observe: `xr` is local to the braces, every use is a bitwise and with a constant (directly, or through exclusive-or terms inside an and-chain that ends in a constant) or a `(u8)`/`(u16)` cast, and `&` and `^` act on each bit independently. Any other use (`xr == 0u`, a store to a register, an ordering compare) observes every bit |
 | zero test of a difference against the all-ones constant of the width | `xa = (u32)(u8\|u16)r`, `xb = K = 0xff\|0xffff`, `xr = (xa - xb) & K` mutated to `& (K+1)`, and the only use of `xr` is `zf = (xr == 0u)`: xa <= K, so xa - K lies in [-K, 0] and both masks give zero exactly when xa == K (a negative difference has every bit from the width up set) |
 | mask over register bits known to be zero | `R = (R & K) \| (uW)(e);` with the mutant changing K only in bits that an earlier write in the block (`R = Nu;`, or a partial write whose kept bits were themselves known) left at zero, so `R & K` is the same either way |
@@ -473,18 +473,19 @@ reached through the existing ADR 0018 route, so `cmre accept` needs no change:
   `cmre accept`; a policy that cannot be derived ends the function with the source removed, a refused accept removes
   the policy again, and the evidence row records the receipt digest.
 
-- **Item 6, second route (round 2).** A review item is discharged by the gate of the acceptance run itself: an
-  original-only replay of that run's cases (`_replay`, cross-checked against the gate's coverage at every build, which
-  must have no mismatch) gives the executed instructions. `return statement` is covered when the ret ran; `call
-  result capture` when the call and the instruction after it ran (the return address having run is the evidence; a
-  jump to that address from elsewhere would also satisfy it); `tail transfer` when an unconditional `jmp` ran. A
-  conditional tail jump (taken or not is unknowable from the function's own coverage), a table default, every
-  convention item, and every block-level limit stay open. The structural review then covers the open items only: its
-  `items_sha256` is the digest of that list, and it carries one `ok` verdict per item (a missing, mismatched or non-ok
-  verdict refuses). The replay is recomputed at acceptance; if it cannot reproduce the gate nothing is discharged.
-  Classified-equivalent mutant survivors are listed items too and stay open for a reviewer.
+- **Item 6 (round 3).** Every review item goes to the named structural reviewer. The second route of the
+  rule text, "covered by the gate", is not implemented: an original-only replay of the gate's cases is a union over
+  cases (a call and its return address from different cases), includes budget-inconclusive cases that were never
+  compared, is bound to the gate only by a rounded coverage and a 40-address list, and reaching a ret does not show
+  the width or the callers' use of the value (the gate compares the width the semantic profile assumes). The code that
+  tried it was removed. The structural review's `items_sha256` is the digest of the full item list and it carries one
+  `ok` verdict per item.
+- **Derivation reads the gate's own fields.** A C gate reports `fail` when coverage alone is below the bar, so
+  `lockstep_policy` recomputes the conditions from each build's result (mismatches, inconclusive cases against half the
+  cases, code executed as data against `CODE_AS_DATA_LIMIT`, a level that did not run, contract problems) and accepts
+  a result whose only failure is coverage.
 - **Review packet.** `cmre coverage-policy lockstep fn_X --packet` writes, under `CM0102/Analysis/cmre/lockstep-packets/`,
-  a Markdown file with each open item (address, the original instructions around it, the generated C for them, what
+  a Markdown file with each item (address, the original instructions around it, the generated C for them, what
   must be true) and a `verdicts.json` template bound to the source, tool digest and open-item digest, which
   `--structural-review` consumes. `--source FILE` runs any of these as a dry run on a candidate C file (never with
   `--write`).

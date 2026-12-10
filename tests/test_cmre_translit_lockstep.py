@@ -1233,10 +1233,9 @@ def test_a_load_widened_over_bytes_an_earlier_access_already_touched_is_equivale
     assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
 
 
-def test_a_load_widened_over_bytes_a_later_load_reads_with_no_store_between_is_equivalent():
+def test_a_load_widened_over_bytes_only_a_later_load_reads_is_not_equivalent():
     code = bytes.fromhex(LOAD_PREFIX + "8a06" "8a6601" "c3")           # mov al,[esi]; mov ah,[esi+1]
-    verdict, klass, _ = widened_load(code, 4)
-    assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
+    assert widened_load(code, 4)[0] == "unclassified"
 
 
 @pytest.mark.parametrize("name,code,at,wide", [
@@ -1864,3 +1863,14 @@ def test_a_store_through_another_register_aimed_at_the_guard_page_exposes_a_wide
     verdicts = [lockstep.classify_survivor(trace, blocks[0], c)[0] for c in lockstep.mutation_candidates(trace, blocks[0])
                 if c["kind"] == "width" and "M16(" in c["new"] and "(esi))" in c["new"] and "esi + 0x1u" not in c["new"]]
     assert verdicts and "equivalent" not in verdicts, "a store between the loads blocks the shadow argument"
+
+
+def test_an_and_into_another_byte_of_the_register_does_not_clear_the_sign_of_the_byte_tested(tmp_path):
+    code = bytes.fromhex("8b442404" "80e47f" "84c0" "7405" "b801000000" "c3")      # and ah,0x7f; test al,al; je
+    assert "le" not in vacuous_neighbours(code, tmp_path)[2]
+
+
+def test_an_and_into_the_same_byte_register_still_clears_its_sign(tmp_path):
+    code = bytes.fromhex("8b442404" "247f" "84c0" "7405" "b801000000" "c3")        # and al,0x7f; test al,al; je
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "le" in vac and cond["unseparated"] == []

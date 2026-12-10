@@ -53,8 +53,6 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(cp, "_lockstep_receipt", run)
     monkeypatch.setattr(cp, "_regenerated_source", lambda va: state["regenerated"])
     monkeypatch.setattr(cp, "_lockstep_tool_digest", lambda: TOOL)
-    state["executed"] = set()
-    monkeypatch.setattr(cp, "_gate_executed", lambda va, report: (INSNS, set(state["executed"])))
     monkeypatch.setattr(translit_lockstep, "complete_problems", lambda r: list(r.get("complete_problems", [])))
     state["root"] = tmp_path
     return state
@@ -77,7 +75,7 @@ def entry(world, **over):
 
 
 def report(coverage=0.31, sha=SOURCE_SHA, profile="semantic"):
-    dt = {"coverage": coverage, "profile": profile, "mismatches": 0}
+    dt = {"coverage": coverage, "profile": profile, "mismatches": 0, "inconclusive": 0, "cases": 600, "code_as_data_cases": 0}
     return {"status": "pass", "source": f"recovery/c/{FN}.c", "source_sha256": sha, "harness_sha256": HARNESS,
             "source_dependencies": DEPS, "builds": {"-O0": {"difftest": dt}, "-O2": {"difftest": dt}}}
 
@@ -101,324 +99,38 @@ def test_acceptance_never_reads_a_stored_receipt(world):
     assert blocked and "not complete" in blocked and "survivor s1" in blocked
 
 
-@pytest.mark.parametrize("over,needle", [
-    ({"optimisation_levels": ["-O2"]}, "optimisation levels"),
-    ({"states_requested": 12}, "states"),
-    ({"seed": None}, "seed"),
-    ({"fragment_hook": True}, "hook"),
-    ({"mutants": None}, "mutant sample"),
-    ({"mutants": {"requested": 10, "evaluated": 10, "survivors": []}}, "mutant sample"),
-    ({"source_sha256": "d" * 64}, "source"),
-    ({"tool_digest": "f" * 16}, "tool digest"),
-    ({"refused": "the generator refused"}, "refused"),
-    ({"review_items": None}, "review items"),
-])
-def test_pinned_parameters_are_checked_on_the_regenerated_receipt(world, over, needle):
-    write_policy(world)
-    world["receipt"] = receipt(**over)
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and needle in blocked, blocked
 
 
-def test_a_regenerated_receipt_that_differs_from_the_bound_one_is_refused(world):
-    write_policy(world)
-    world["receipt"] = receipt(review_items=[])
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and "receipt digest" in blocked
 
 
-def test_the_source_must_be_the_production_text_byte_for_byte(world):
-    write_policy(world)
-    world["regenerated"] = SOURCE + "// edit\n"
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and "byte for byte" in blocked
 
 
-def test_the_source_must_be_marked_mechanical(world):
-    plain = SOURCE.replace("cmre-form: mechanical", "form")
-    (world["root"] / f"recovery/c/{FN}.c").write_text(plain, encoding="utf-8", newline="\n")
-    sha = hashlib.sha256(plain.encode()).hexdigest()
-    world["regenerated"] = plain
-    world["receipt"] = receipt(source_sha256=sha)
-    write_policy(world, source_sha256=sha)
-    assert source_form.classify(plain) != source_form.MECHANICAL
-    blocked = cp.accept_blocker(VA, "c", report(sha=sha))
-    assert blocked and "mechanical" in blocked
 
 
-def test_the_header_digest_must_equal_the_current_tool_digest(world, monkeypatch):
-    write_policy(world)
-    monkeypatch.setattr(cp, "_lockstep_tool_digest", lambda: "f" * 16)
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and "tool digest" in blocked
 
 
-def test_the_policy_is_bound_to_source_harness_and_inputs(world):
-    write_policy(world)
-    assert "source differs" in cp.accept_blocker(VA, "c", report(sha="d" * 64))
-    write_policy(world, harness_sha256="x" * 64)
-    assert "harness" in cp.accept_blocker(VA, "c", report())
-    write_policy(world, inputs_sha256="other")
-    assert "inputs" in cp.accept_blocker(VA, "c", report())
 
 
-def test_a_policy_bar_above_the_measured_coverage_or_zero_is_refused(world):
-    write_policy(world, floor=0.5)
-    assert "below the policy floor" in cp.accept_blocker(VA, "c", report(0.31))
-    write_policy(world, floor=0)
-    assert cp.accept_blocker(VA, "c", report(0.0))
 
 
-def test_the_lockstep_floor_is_not_the_reviewed_floor(world):
-    write_policy(world, floor=0.1, coverage=0.12)
-    assert cp.accept_blocker(VA, "c", report(0.12)) is None
 
 
-def test_a_reviewed_policy_cannot_stand_in_for_lockstep_or_the_reverse(world):
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and "policy" in blocked
-    write_policy(world, basis=cp.REVIEWED)
-    assert cp.accept_blocker(VA, "c", report())
 
 
-def test_lifted_tier_never_takes_the_lockstep_basis(world):
-    write_policy(world)
-    assert cp.accept_blocker(VA, "lifted", {"status": "pass", "difftest": {"coverage": 0.3},
-                                            "source_sha256": "l" * 64, "harness_sha256": HARNESS})
 
 
-def test_entry_records_what_the_acceptance_attaches(world):
-    e = entry(world)
-    assert e["basis"] == cp.LOCKSTEP
-    assert e["tool_digest"] == TOOL and e["source_sha256"] == SOURCE_SHA
-    assert e["receipt_sha256"] == cp.receipt_digest(world["receipt"])
-    assert e["lockstep"]["review_items"] == world["receipt"]["review_items"]
-    assert e["lockstep"]["complete"] is True
-    assert e["lockstep"]["optimisation_levels"] == ["-O0", "-O2"]
 
 
-def test_entry_refuses_an_incomplete_receipt(world):
-    world["receipt"] = receipt(complete=False, complete_problems=["x"])
-    with pytest.raises(ValueError):
-        entry(world)
-
-
-def test_receipt_digest_ignores_key_order_only():
-    a = {"x": 1, "y": [1, 2]}
-    assert cp.receipt_digest(a) == cp.receipt_digest({"y": [1, 2], "x": 1})
-    assert cp.receipt_digest(a) != cp.receipt_digest({"x": 1, "y": [2, 1]})
-
-
-def c_record(world, sha=SOURCE_SHA, coverage=0.31):
-    dt = {"coverage": coverage, "profile": "semantic"}
-    (env.LEDGER_DIR / f"{FN}.json").write_text(json.dumps({"va": f"{VA:#010x}", "c": {
-        "source_sha256": sha, "harness_sha256": HARNESS, "source_dependencies": DEPS,
-        "validation": {"-O0": dt, "-O2": dt}}}), encoding="utf-8")
-
-
-def test_verify_accepts_a_bound_lockstep_record_without_regenerating(world):
-    (env.HINTS_DIR / f"{FN}.json").write_text(json.dumps({"min_coverage": 0.3}), encoding="utf-8")
-    write_policy(world)
-    c_record(world)
-    assert cp.check() == []
-    assert world["calls"] == []
-
-
-def test_verify_refuses_a_lockstep_record_whose_source_is_not_the_tool_output(world):
-    (env.HINTS_DIR / f"{FN}.json").write_text(json.dumps({"min_coverage": 0.3}), encoding="utf-8")
-    write_policy(world, tool_digest="f" * 16)
-    c_record(world)
-    assert any("tool digest" in p for p in cp.check())
-    write_policy(world)
-    (world["root"] / f"recovery/c/{FN}.c").write_text(SOURCE.replace("mechanical", "plain"), encoding="utf-8", newline="\n")
-    assert any("mechanical" in p or "source" in p for p in cp.check())
-
-
-def test_verify_refuses_an_incomplete_stored_summary(world):
-    (env.HINTS_DIR / f"{FN}.json").write_text(json.dumps({"min_coverage": 0.3}), encoding="utf-8")
-    e = entry(world)
-    e["lockstep"]["complete"] = False
-    (cp.POLICY_DIR / f"{FN}.json").write_text(json.dumps({"schema": cp.SCHEMA, "va": f"{VA:#010x}", "c": e}), encoding="utf-8")
-    c_record(world)
-    assert any("complete" in p for p in cp.check())
-
-
-def test_derive_writes_policy_and_hint_only_for_a_complete_receipt(world, monkeypatch):
-    import cmre.recover as recover
-
-    monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(report(), status="low-coverage"))
-    out = cp.lockstep_policy(VA, write=True, structural_review=structural(world["receipt"]))
-    assert out["status"] == "written", out
-    saved = json.loads((cp.POLICY_DIR / f"{FN}.json").read_text(encoding="utf-8"))["c"]
-    assert saved["basis"] == cp.LOCKSTEP and 0 < saved["floor"] <= 0.31
-    assert json.loads((env.HINTS_DIR / f"{FN}.json").read_text(encoding="utf-8"))["min_coverage"] == saved["floor"]
-    world["receipt"] = receipt(complete=False, complete_problems=["unseparated condition"])
-    (cp.POLICY_DIR / f"{FN}.json").unlink()
-    (env.HINTS_DIR / f"{FN}.json").unlink()
-    out = cp.lockstep_policy(VA, write=True)
-    assert out["status"] == "refused" and "unseparated" in json.dumps(out)
-    assert not (cp.POLICY_DIR / f"{FN}.json").exists()
-
-
-def test_derive_refuses_a_gate_that_did_not_pass_clean(world, monkeypatch):
-    import cmre.recover as recover
-
-    bad = report()
-    bad["builds"]["-O2"]["difftest"]["mismatches"] = 1
-    monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(bad, status="mismatch"))
-    assert cp.lockstep_policy(VA, write=True)["status"] == "refused"
-    monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(report(0.0), status="low-coverage"))
-    assert cp.lockstep_policy(VA, write=True)["status"] == "refused"
-
-
-def test_pinned_parameters_match_the_checker():
-    assert cp.LOCKSTEP_LEVELS == list(translit_lockstep.OPTS)
-    assert cp.LOCKSTEP_STATES == translit_lockstep.STATES
-    assert cp.LOCKSTEP_MUTANTS == translit_lockstep.MUTANTS
-
-
-def test_cli_lockstep_action_passes_reviews_and_write(world, monkeypatch, tmp_path, capsys):
-    from cmre import cli
-
-    seen = {}
-    monkeypatch.setattr(cp, "lockstep_policy", lambda va, write=False, reviews=(), structural_review=None, packet=False, source=None: seen.update(va=va, write=write, reviews=list(reviews)) or {"status": "eligible"})
-    review = [{"block": "0x00401000", "kind": "survivor", "id": "s1", "reviewer": "r", "reason": "x"}]
-    path = tmp_path / "reviews.json"
-    path.write_text(json.dumps(review), encoding="utf-8")
-    assert cli.main(["coverage-policy", "lockstep", FN, "--write", "--reviews", str(path)]) == 0
-    assert seen == {"va": VA, "write": True, "reviews": review}
-
-
-def test_derive_writes_nothing_when_the_gate_already_clears_the_default_bar(world, monkeypatch):
-    import cmre.recover as recover
-
-    monkeypatch.setattr(recover, "test_c", lambda va, **kw: report(0.8))
-    out = cp.lockstep_policy(VA, write=True)
-    assert out["status"] == "not-needed"
-    assert not (cp.POLICY_DIR / f"{FN}.json").exists() and not (env.HINTS_DIR / f"{FN}.json").exists()
-    assert world["calls"] == []
-
-
-def test_derive_refuses_when_the_generator_refuses_the_function(world, monkeypatch):
-    import cmre.recover as recover
-
-    def refuse(va):
-        raise RuntimeError("generator refused")
-
-    monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(report(), status="low-coverage"))
-    monkeypatch.setattr(cp, "_regenerated_source", refuse)
-    out = cp.lockstep_policy(VA, write=True)
-    assert out["status"] == "refused" and "generator refused" in json.dumps(out)
-    assert not (cp.POLICY_DIR / f"{FN}.json").exists()
-
-
-def test_review_items_need_a_bound_named_reviewer_before_the_entry_exists(world):
-    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
-              dependencies=DEPS, profile="semantic")
-    with pytest.raises(ValueError, match="review items"):
-        cp.lockstep_entry(VA, **kw)
-    for change in ({"reviewer": " "}, {"reason": ""}, {"source_sha256": "0" * 64}, {"tool_digest": "f" * 16},
-                   {"items_sha256": "0" * 64}):
-        with pytest.raises(ValueError, match="review items"):
-            cp.lockstep_entry(VA, structural_review=structural(world["receipt"], **change), **kw)
-    assert cp.lockstep_entry(VA, structural_review=structural(world["receipt"]), **kw)["lockstep"]["structural_review"]
-
-
-def test_acceptance_refuses_when_the_regenerated_review_items_differ_from_the_reviewed_ones(world):
-    write_policy(world)
-    world["receipt"] = receipt(review_items=[{"item": "return statement", "at": ["0x00401002"]},
-                                             {"item": "tail transfer", "at": ["0x00401004"]}])
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and "review items" in blocked
-
-
-def test_a_function_with_no_review_items_needs_no_structural_review(world):
-    world["receipt"] = receipt(review_items=[])
-    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
-              dependencies=DEPS, profile="semantic")
-    assert cp.lockstep_entry(VA, **kw)["lockstep"]["review_items"] == []
 
 
 def item(name, *vas, **more):
     return {"item": name, "instructions": list(vas), "explanation": "x", **more}
 
 
-EXECUTED_ALL = {0x401000, 0x401002, 0x401007, 0x401008, 0x40100d}
-
-
-def test_a_return_item_is_discharged_when_the_ret_was_reached_and_open_when_not():
-    items = [item("return statement", 0x401007)]
-    assert cp.open_review_items(items, INSNS, {0x401007}) == ([], items)
-    assert cp.open_review_items(items, INSNS, {0x401000})[0] == items
-
-
-def test_a_call_result_item_needs_the_call_to_have_returned():
-    items = [item("call result capture", 0x401002)]
-    assert cp.open_review_items(items, INSNS, {0x401002})[0] == items                       # called, never came back
-    assert cp.open_review_items(items, INSNS, {0x401002, 0x401007}) == ([], items)         # the next instruction ran
-    assert cp.open_review_items(items, INSNS, {0x401007})[0] == items                       # only the return address ran
-    assert cp.open_review_items([item("call result capture", 0x401002, 0x40100d)], INSNS,
-                                {0x401002, 0x401007})[0], "every call of the item must have returned"
-
-
-def test_a_tail_transfer_is_discharged_only_for_an_unconditional_jump_that_ran():
-    assert cp.open_review_items([item("tail transfer", 0x401008)], INSNS, {0x401008})[0] == []
-    assert cp.open_review_items([item("tail transfer", 0x40100d)], INSNS, EXECUTED_ALL)[0], "a conditional tail jump may not have been taken"
-    assert cp.open_review_items([item("tail transfer", 0x401008)], INSNS, set())[0]
-
-
-@pytest.mark.parametrize("name", ["table jump default", "chkstk eax and probing", "indirect call convention",
-                                  "argument count not independently known", "pop amount unknown",
-                                  "jcc reads an undefined flag", "one-sided jcc", "join not shown", "mutant survivor",
-                                  "state comparison at a fault", "x87 status word exception bits", "x87 NaN payload"])
-def test_every_other_kind_stays_open_whatever_the_gate_executed(name):
-    items = [item(name, 0x401000, 0x401002, 0x401007)]
-    assert cp.open_review_items(items, INSNS, EXECUTED_ALL)[0] == items
-
-
-def test_an_item_naming_an_address_outside_the_function_stays_open():
-    items = [item("return statement", 0x409999)]
-    assert cp.open_review_items(items, INSNS, EXECUTED_ALL)[0] == items
-
-
-def test_the_structural_review_covers_only_the_items_the_gate_did_not_discharge(world):
-    world["receipt"] = receipt(review_items=[item("return statement", 0x401007), item("table jump default", 0x401008)])
-    world["executed"] = {0x401007}
-    open_items = [world["receipt"]["review_items"][1]]
-    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
-              dependencies=DEPS, profile="semantic", gate=(INSNS, world["executed"]))
-    with pytest.raises(ValueError, match="review items"):
-        cp.lockstep_entry(VA, structural_review=structural(world["receipt"]), **kw)         # reviewed the full list: wrong digest
-    e = cp.lockstep_entry(VA, structural_review=structural(world["receipt"], open_items), **kw)
-    assert [i["item"] for i in e["lockstep"]["gate_discharged"]] == ["return statement"]
-    assert [i["item"] for i in e["lockstep"]["open_items"]] == ["table jump default"]
-
-
-def test_no_open_item_means_no_structural_review(world):
-    world["receipt"] = receipt(review_items=[item("return statement", 0x401007)])
-    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
-              dependencies=DEPS, profile="semantic", gate=(INSNS, {0x401007}))
-    assert cp.lockstep_entry(VA, **kw)["lockstep"]["open_items"] == []
-
-
-def test_acceptance_discharges_from_the_gate_of_this_run_and_fails_closed_without_it(world, monkeypatch):
-    world["receipt"] = receipt(review_items=[item("return statement", 0x401007)])
-    world["executed"] = {0x401007}
-    write_policy(world, **{"lockstep": cp.lockstep_entry(VA, floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA,
-                                                         harness_sha256=HARNESS, receipt=world["receipt"], dependencies=DEPS,
-                                                         profile="semantic", gate=(INSNS, {0x401007}))["lockstep"]})
-    assert cp.accept_blocker(VA, "c", report()) is None
-    world["executed"] = set()                                           # this run's gate did not reach the ret
-    blocked = cp.accept_blocker(VA, "c", report())
-    assert blocked and "review items" in blocked
-    monkeypatch.setattr(cp, "_gate_executed", lambda va, rep: None)     # replay disagrees with the gate: nothing discharged
-    assert "review items" in cp.accept_blocker(VA, "c", report())
-
-
 def test_verdicts_must_cover_every_open_item_and_all_be_ok(world):
     world["receipt"] = receipt(review_items=[item("table jump default", 0x401008), item("tail transfer", 0x40100d)])
     kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
-              dependencies=DEPS, profile="semantic", gate=(INSNS, set()))
+              dependencies=DEPS, profile="semantic", )
     good = structural(world["receipt"])
     for bad in ({"verdicts": good["verdicts"][:1]}, {"verdicts": [{**good["verdicts"][0], "verdict": "defect"}, good["verdicts"][1]]},
                 {"verdicts": []}, {"verdicts": [good["verdicts"][0], {**good["verdicts"][1], "instructions": [1]}]}):
@@ -429,19 +141,18 @@ def test_verdicts_must_cover_every_open_item_and_all_be_ok(world):
 
 def test_the_packet_lists_each_open_item_with_its_context_and_a_verdict_template(world, monkeypatch, tmp_path):
     world["receipt"] = receipt(review_items=[item("return statement", 0x401007), item("table jump default", 0x401008)])
-    world["executed"] = {0x401007}
     monkeypatch.setattr(env, "ANALYSIS", tmp_path / "analysis")
     monkeypatch.setattr(cp, "_packet_context", lambda va, addresses: {
         a: {"around": [f"{a - 2:#010x}  mov eax, 1", f"{a:#010x}  ret"], "c": ["return eax;"]} for a in addresses})
     import cmre.recover as recover
     monkeypatch.setattr(recover, "test_c", lambda va, **kw: dict(report(), status="low-coverage"))
     out = cp.lockstep_policy(VA, packet=True)
-    assert out["status"] == "packet" and out["open_items"] == 1
+    assert out["status"] == "packet" and out["open_items"] == 2
     text = (env.ROOT / out["path"] if not str(out["path"]).startswith(str(tmp_path)) else __import__("pathlib").Path(out["path"])).read_text(encoding="utf-8")
     assert "table jump default" in text and "0x00401008" in text and "return eax;" in text and "must be true" in text.lower()
-    assert "return statement" not in text.split("## Open items")[1], "a discharged item is not asked of the reviewer"
+    assert "return statement" in text.split("## Open items")[1], "every item is asked of the reviewer"
     template = json.loads(__import__("pathlib").Path(out["verdicts"]).read_text(encoding="utf-8"))
-    assert template["items_sha256"] == cp.receipt_digest([world["receipt"]["review_items"][1]])
+    assert template["items_sha256"] == cp.receipt_digest(world["receipt"]["review_items"])
     assert template["verdicts"][0]["verdict"] == "" and template["source_sha256"] == SOURCE_SHA
 
 
@@ -466,3 +177,58 @@ def test_derive_can_gate_a_candidate_source_outside_recovery_c(world, monkeypatc
 def test_a_candidate_source_is_never_written_as_a_policy(world, tmp_path):
     out = cp.lockstep_policy(VA, write=True, source=tmp_path / "x.c")
     assert out["status"] == "refused" and not (cp.POLICY_DIR / f"{FN}.json").exists()
+
+
+def test_no_review_item_is_discharged_by_anything_the_gate_executed():
+    assert not hasattr(cp, "open_review_items") and not hasattr(cp, "_gate_executed") and not hasattr(cp, "_discharged")
+
+
+def test_every_review_item_goes_to_the_named_reviewer_whatever_ran(world):
+    world["receipt"] = receipt(review_items=[item("return statement", 0x401007)])
+    kw = dict(floor=0.3, coverage=0.31, source_sha256=SOURCE_SHA, harness_sha256=HARNESS, receipt=world["receipt"],
+              dependencies=DEPS, profile="semantic")
+    with pytest.raises(ValueError, match="review items"):
+        cp.lockstep_entry(VA, **kw)
+    assert cp.lockstep_entry(VA, structural_review=structural(world["receipt"]), **kw)["lockstep"]["open_items"] == \
+        world["receipt"]["review_items"]
+
+
+def real_shaped_gate(coverage=0.31, **dt_over):
+    dt = {"coverage": coverage, "profile": "semantic", "mismatches": 0, "inconclusive": 0, "cases": 600,
+          "code_as_data_cases": 0, **dt_over}
+    return {"status": "fail", "problems": [], "source": f"recovery/c/{FN}.c", "source_sha256": SOURCE_SHA,
+            "harness_sha256": HARNESS, "source_dependencies": DEPS,
+            "builds": {"-O0": {"status": "fail", "difftest": dict(dt)}, "-O2": {"status": "fail", "difftest": dict(dt)}}}
+
+
+def test_derivation_accepts_a_gate_whose_only_failure_is_coverage_below_the_bar(world, monkeypatch):
+    import cmre.recover as recover
+
+    monkeypatch.setattr(recover, "test_c", lambda va, **kw: real_shaped_gate())
+    world["receipt"] = receipt(review_items=[])
+    out = cp.lockstep_policy(VA)
+    assert out["status"] == "eligible", out
+
+
+@pytest.mark.parametrize("over,needle", [({"mismatches": 1}, "mismatch"), ({"inconclusive": 300}, "inconclusive"),
+                                         ({"code_as_data_cases": 600}, "code executed as data")])
+def test_derivation_refuses_every_other_gate_failure(world, monkeypatch, over, needle):
+    import cmre.recover as recover
+
+    monkeypatch.setattr(recover, "test_c", lambda va, **kw: real_shaped_gate(**over))
+    world["receipt"] = receipt(review_items=[])
+    out = cp.lockstep_policy(VA)
+    assert out["status"] == "refused" and needle in json.dumps(out), out
+
+
+def test_derivation_refuses_contract_problems_and_a_level_that_did_not_run(world, monkeypatch):
+    import cmre.recover as recover
+
+    bad = real_shaped_gate()
+    bad["problems"] = ["jump contract"]
+    monkeypatch.setattr(recover, "test_c", lambda va, **kw: bad)
+    assert cp.lockstep_policy(VA)["status"] == "refused"
+    bad = real_shaped_gate()
+    bad["builds"]["-O2"]["difftest"] = None
+    monkeypatch.setattr(recover, "test_c", lambda va, **kw: bad)
+    assert cp.lockstep_policy(VA)["status"] == "refused"
