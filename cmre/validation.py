@@ -266,16 +266,16 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
     compatible = set()
     proof_origin = str(path) if path else None
     inherited = prior.get('compatibility') or {}
-    if compatibility is None and not audit and inherited.get('kind') in {'observation-proof', 'known-data-proof'}:
+    if compatibility is None and not audit and inherited.get('kind') in {'observation-proof', 'known-data-proof', 'include-proof'}:
         compatibility = inherited['path']
         if env.digest(Path(compatibility)) != inherited['sha256']:
             raise ValueError('Inherited compatibility receipt changed')
     if compatibility:
         from . import validation_compat
-        from . import observation_compat, known_data_compat
+        from . import observation_compat, known_data_compat, include_compat
         proof_data = read(Path(compatibility))
         proof_prior = prior
-        if proof_data.get('schema') in {observation_compat.SCHEMA, known_data_compat.SCHEMA}:
+        if proof_data.get('schema') in {observation_compat.SCHEMA, known_data_compat.SCHEMA, include_compat.SCHEMA}:
             proof_origin = proof_data['before_receipt']
             if prior.get('identity') == proof_data['after']:
                 if prior.get('identity_drift') or inherited.get('sha256') != env.digest(Path(compatibility)):
@@ -289,6 +289,7 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
             key = str(TierKey(va, tier))
             old = prior.get('results', {}).get(key, {})
             known = key in compatible and getattr(compatible, 'known_data', False)
+            included = key in compatible and getattr(compatible, 'include', False)
             if known:
                 old = compatible.origins[key]  # retain authenticated old report identity
             adopted = None
@@ -307,7 +308,7 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
                 reason.append('explicit full audit')
             if not same and key not in compatible and not adopted:
                 reason.append('tier outside verified compatibility scope' if (getattr(compatible, 'observation', False)
-                              or getattr(compatible, 'known_data', False))
+                              or getattr(compatible, 'known_data', False) or getattr(compatible, 'include', False))
                               else 'global execution/harness identity changed or unavailable')
             if not old.get('ok'):
                 reason.append('no successful tier receipt (previous failures retained)')
@@ -315,14 +316,7 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
                 reason.append('acceptance refresh not previously checked')
             before = old.get('dependencies', {})
             observation = key in compatible and getattr(compatible, 'observation', False)
-            if known:
-                from .known_data_compat import same_inputs
-                unchanged = same_inputs(before, current)
-            elif observation:
-                from .observation_compat import same_inputs
-                unchanged = same_inputs(before, current)
-            else:
-                unchanged = current == before
+            unchanged = inputs_unchanged(compatible, key, before, current)
             if not unchanged:
                 reason.extend('changed ' + k for k in sorted(set(before) | set(current or {}))
                               if before.get(k) != (current or {}).get(k))
@@ -334,8 +328,9 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
                           'action': action, 'reasons': reason,
                           'previous': old or None,
                           'estimated_seconds': old.get('elapsed_seconds')}
-            if (observation or known) and action == 'reuse':
-                items[key]['evidence_adoption'] = {'kind': 'known-data-proof' if known else 'observation-proof',
+            if (observation or known or included) and action == 'reuse':
+                items[key]['evidence_adoption'] = {'kind': ('known-data-proof' if known else 'include-proof' if included
+                                                            else 'observation-proof'),
                     'origin_identity': old.get('identity'), 'receipt': str(compatibility)}
     composed = composition_impact(items, identity)
     return {'schema': SCHEMA, 'kind': 'revalidate', 'identity': identity, 'refresh': refresh,
@@ -345,6 +340,7 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
             'reuse_from': str(path) if path else None,
             'compatibility': ({'path': str(Path(compatibility).resolve()), 'sha256': env.digest(Path(compatibility)),
                                'kind': ('known-data-proof' if getattr(compatible, 'known_data', False) else
+                                        'include-proof' if getattr(compatible, 'include', False) else
                                         'observation-proof' if getattr(compatible, 'observation', False) else 'input-dispatch'),
                                'origin_receipt': proof_origin}
                               if compatibility else None),
@@ -352,6 +348,21 @@ def plan(vas: list[int], *, refresh: bool = False, reuse: str | None = None,
             'claims': {'recovery': 'unchanged; only cmre accept owns recovery',
                        'composition': 'reported separately; run compose-test for invalidated reports',
                        'live_integration': 'not checked', 'ledger_integrity': 'run cmre verify separately'}}
+
+
+def inputs_unchanged(compatible, key: str, before, current) -> bool:
+    """Whether a tier's planned inputs equal its evidence's, under the compatibility proof that covers it."""
+    if key in compatible:
+        if getattr(compatible, 'known_data', False):
+            from .known_data_compat import same_inputs
+            return same_inputs(before, current)
+        if getattr(compatible, 'observation', False):
+            from .observation_compat import same_inputs
+            return same_inputs(before, current)
+        if getattr(compatible, 'include', False):
+            from .include_compat import same_inputs
+            return same_inputs(before, current)
+    return current == before
 
 
 def composition_impact(items: dict, identity: dict) -> list[dict]:
