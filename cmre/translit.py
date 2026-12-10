@@ -679,29 +679,38 @@ def _entry_regs(order, dec, recs, inner, obs, ret_kind="u64"):
     return {x.split(".")[0] for x in li[order[0]]}
 
 
-def _stack_pointer_escapes(ins):
-    """True when `ins` puts a stack address into something other than ESP/EBP (an `lea` off ESP/EBP, ESP/EBP read
-    as a value, `pushad`, `enter`) or reads the stack in a form the direct-read scan does not count (an index or a
-    segment override on an ESP/EBP base), apart from the frame forms push/pop ebp, mov ebp,esp, mov esp,ebp and
-    add/sub esp,imm."""
+_IMPLICIT_STACK_OK = frozenset(("push", "pop", "ret", "leave", "call"))
+
+
+def _stack_pointer_escapes(ins, first):
+    """True unless `ins` uses ESP/EBP only in forms the leaf scan follows. Allowed: a memory operand on an ESP or
+    EBP base with no index and no segment override; `push ebp` as the leaf's first instruction (`first`), `pop ebp`,
+    `mov ebp, esp`, `mov esp, ebp`, `add/sub esp, imm`, `lea esp, [ebp+disp]`; implicit stack use only by
+    push/pop/ret/leave/call. Everything else (a stack address put in another register or in memory, EBP as an
+    index, `pushad`, `enter`, `popfd`, ...) is an escape: reads through it are not bounded by the direct reads."""
     m, ops = ins.mnemonic, ins.operands
-    if m in ("pushal", "pushad", "enter"):
-        return True
-    if m == "lea" and ops[1].mem.base and ins.reg_name(ops[1].mem.base) in ("esp", "ebp"):
-        return True
+    stack = {X.X86_REG_ESP, X.X86_REG_EBP}
+    if m not in _IMPLICIT_STACK_OK and X.X86_REG_ESP in set(ins.regs_read) | set(ins.regs_write):
+        return True  # implicit stack use (pushfd/popfd, pushad, enter, ...)
     for o in ops:
-        # an indexed or segment-overridden stack access is not counted by the direct-read scan
-        if o.type == X.X86_OP_MEM and o.mem.base and ins.reg_name(o.mem.base) in ("esp", "ebp") and \
-                (o.mem.index or o.mem.segment):
+        if o.type == X.X86_OP_MEM and (o.mem.base in stack or o.mem.index in stack) and \
+                (o.mem.index or o.mem.segment) and m != "lea":
             return True
-    regs = [ins.reg_name(o.reg) for o in ops if o.type == X.X86_OP_REG]
-    if not {"esp", "ebp"} & set(regs):
+    regs = [o.reg for o in ops if o.type == X.X86_OP_REG]
+    if m == "lea":
+        mem = ops[1].mem
+        if mem.base in stack or mem.index in stack:
+            return not (regs == [X.X86_REG_ESP] and mem.base == X.X86_REG_EBP and not mem.index and not mem.segment)
         return False
-    if m in ("push", "pop") and regs == ["ebp"]:
+    if not stack & set(regs):
         return False
-    if m == "mov" and regs in (["ebp", "esp"], ["esp", "ebp"]):
+    if m == "push" and regs == [X.X86_REG_EBP]:
+        return not first
+    if m == "pop" and regs == [X.X86_REG_EBP]:
         return False
-    if m in ("add", "sub") and regs == ["esp"] and ops[1].type == X.X86_OP_IMM:
+    if m == "mov" and regs in ([X.X86_REG_EBP, X.X86_REG_ESP], [X.X86_REG_ESP, X.X86_REG_EBP]):
+        return False
+    if m in ("add", "sub") and regs == [X.X86_REG_ESP] and ops[1].type == X.X86_OP_IMM:
         return False
     return True
 
@@ -725,7 +734,9 @@ def leaf_args(l):
         known = {a: c for a, c in inner.items() if c.conv != "cdecl" or c.nstack is not None or c.leaf_args is not None}
         if len(known) != len(inner):
             return None
-        if any(_stack_pointer_escapes(i) for i in insns.values()):
+        if any(r.kind == "call" and r.target != CHKSTK for r in l.insns.values()):
+            return None  # an inner callee may hand back a stack address the leaf then reads through
+        if any(_stack_pointer_escapes(insns[a], a == order[0]) for a in order):
             return None  # reads through a pointer derived from ESP/EBP are not bounded by the direct reads below
         _, _, maxarg = stack_depths(l.va, order, insns, l.insns, inner, lambda a: 0 if inner.get(a) is None else (
             None if inner[a].conv in ("chkstk", "cdecl") else inner[a].nstack))
@@ -2684,7 +2695,25 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             p = r.target if r.kind == "jmp" else p + i.size
         return None
 
-    entry_saves = _entry_saves(order, insns)
+    def pushes_before(a):
+        """Pushes on the straight-line run that ends at the call at `a`: back to a jump target, a non-plain
+        instruction or any other instruction that moves ESP."""
+        if a in jump_targets:
+            return 0
+        n, p = 0, order.index(a)
+        while p > 0:
+            q = order[p - 1]
+            i = insns[q]
+            if recs[q].kind != "plain":
+                break
+            if i.mnemonic == "push":
+                n += 1
+            elif X.X86_REG_ESP in set(i.regs_access()[1]):
+                break
+            if q in jump_targets:
+                break
+            p -= 1
+        return n
 
     def take_bridge(a):
         """Take the call at `a` through cm_regcall instead of refusing it; False when it cannot."""
@@ -2892,16 +2921,15 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             if k < 0 or k > 40:
                 refuse(f"implausible argument count {k} for {callee_at[a].describe()} at {a:#010x}")
             words = k
-            idx = order.index(a)
-            prev = order[idx - 1] if idx > 0 else None
-            if k == 0 and prev is not None and a not in jump_targets and insns[prev].mnemonic == "push" and \
-                    prev not in entry_saves:
-                # the word pushed right before it lies below the base of the cleanup found after it: a nested
-                # cleanup releases a later call's words first, and the stack does not show how many are this call's.
-                # Not detected: a partial overlap that leaves the call some but not all of its words, which looks
-                # like an outer call's argument pushed before an inner call (`f(g(a, b), c)`), MSVC's usual order.
-                refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: words pushed right before it are left on the "
-                       f"stack by the cleanup at {cu[0]:#010x} (a nested cleanup)")
+            near = pushes_before(a)
+            if len(members[cu[0]]) > 1 and k < near:
+                # A cleanup shared with another call leaves this call fewer words than were pushed straight before
+                # it: a nested or partial cleanup released a later call's words first, or one of the pushes saves
+                # a register; the stack does not show which words are this call's. (An outer call's argument
+                # pushed before an inner call, `f(g(a, b), c)`, meets no shared cleanup: MSVC releases g's words
+                # straight after g.)
+                refuse(f"cdecl {callee_at[a].describe()} at {a:#010x}: {near} word(s) pushed straight before it but "
+                       f"the cleanup at {cu[0]:#010x}, shared with another call, leaves it {k} (a nested cleanup)")
             # no proof bounds what this callee reads: it may read past its own words, as the original's does
             cdecl_pending[a] = pushed + before
         else:

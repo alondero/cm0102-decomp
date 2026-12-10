@@ -2686,6 +2686,11 @@ def test_a_call_left_no_words_by_a_nested_cleanup_after_its_own_pushes_is_refuse
     "mov eax, dword ptr [esp+ecx*4+4]\nret\n",          # indexed read off ESP
     "pushad\nmov eax, dword ptr [esp+36]\npopad\nret\n",  # pushad stores ESP
     "push ebp\nmov ebp, esp\nmov eax, dword ptr [ebp+ecx*4+8]\npop ebp\nret\n",  # indexed read off the frame
+    "push ebp\nmov ebp, esp\nxor ecx, ecx\nmov eax, dword ptr [ecx+ebp*1+8]\npop ebp\nret\n",  # EBP as the index
+    "mov eax, dword ptr fs:[esp+4]\nret\n",              # segment override
+    "enter 4, 0\nmov eax, dword ptr [ebp+8]\nleave\nret\n",  # enter stores EBP
+    "sub esp, 4\npopfd\nmov eax, dword ptr [esp+4]\npushfd\nadd esp, 4\nret\n",  # an implicit pop
+    "push ebp\nmov ebp, esp\npush ebp\npop eax\nmov eax, dword ptr [eax+8]\npop ebp\nret\n",  # frame round trip
 ])
 def test_a_leaf_with_an_unbounded_stack_access_form_has_no_proven_argument_count(tmp_path, leaf):
     v = assemble_at(leaf, _VV, tmp_path)
@@ -2714,12 +2719,55 @@ def test_an_outer_calls_argument_pushed_before_an_inner_call_stays_the_outer_cal
     assert "cm_fn_00406000(M32(esp + 0u), M32(esp + 4u))" in text, text
 
 
-def test_a_register_save_before_a_zero_word_call_is_not_taken_for_its_argument():
-    # push esi (entry save) ; call G (no words) ; push 1 ; call B ; add esp, 4 ; pop esi ; ret
+def test_a_push_straight_before_a_zero_word_call_in_a_cleanup_group_is_refused():
+    # push esi ; call G ; push 1 ; call B ; add esp, 4 ; pop esi ; ret: the push may save ESI or be G's argument
+    # (`... ; add esp, 4 ; add esp, 4` would make it one); the stack does not show which, so it is refused
     a = Asm()
     a.raw("56" "e8").raw(_rel(a.here() + 4, _VV))
     a.raw("6a01" "e8").raw(_rel(a.here() + 4, _VI))
     a.raw("83c404" "5e" "c3")
-    text = gen(a.build(), funcs={_VV: bytes.fromhex("e8") + struct.pack("<i", _VF - (_VV + 5)) + b"\xc3",
-                                 _VI: _callee_reading(1, _VI), _VF: b"\xc3"})
-    assert "cm_fn_00405000()" in text and "cm_fn_00406000(M32(esp + 0u))" in text, text
+    msg = refusal(a.build(), bridge=False, funcs={_VV: bytes.fromhex("e8") + struct.pack("<i", _VF - (_VV + 5)) + b"\xc3",
+                                                   _VI: _callee_reading(1, _VI), _VF: b"\xc3"})
+    assert "nested cleanup" in msg, msg
+
+
+def test_a_call_given_fewer_words_than_were_pushed_for_it_by_a_partial_cleanup_is_refused():
+    # push A2 ; push A1 ; call A ; push B1 ; call B ; add esp, 8 ; add esp, 4: the first cleanup takes B1 and A1,
+    # so the stack alone would give A one of its two words
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a03" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c408" "83c404" "c3")
+    msg = refusal(a.build(), bridge=False, funcs={_VV: _callee_reading(2, _VV), _VI: _callee_reading(1, _VI),
+                                                   _VF: b"\xc3"})
+    assert "nested cleanup" in msg, msg
+
+
+def test_a_deferred_cleanup_group_whose_calls_take_every_word_pushed_before_them_still_generates():
+    # push 2 ; push 1 ; call A ; push 3 ; call B ; add esp, 12 (MSVC's deferred cleanup)
+    a = Asm()
+    a.raw("6a02" "6a01" "e8").raw(_rel(a.here() + 4, _VV))
+    a.raw("6a03" "e8").raw(_rel(a.here() + 4, _VI))
+    a.raw("83c40c" "c3")
+    text = gen(a.build(), funcs={_VV: _callee_reading(2, _VV), _VI: _callee_reading(1, _VI), _VF: b"\xc3"})
+    assert "cm_fn_00405000(M32(esp + 0u), M32(esp + 4u))" in text, text
+
+
+def test_a_leaf_that_calls_out_has_no_proven_argument_count(tmp_path):
+    # the inner callee may hand back a stack address (`mov eax, esp ; ret 4`) that the leaf reads through
+    v = bytes.fromhex("6a00" "e8") + struct.pack("<i", _VI - (_VV + 7)) + bytes.fromhex("8b480c" "c3")
+    inner = bytes.fromhex("8bc4" "c20400")
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v, _VI: inner})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) is None
+
+
+@pytest.mark.parametrize("leaf", [
+    "mov eax, dword ptr [esp+8]\nret\n",
+    "push ebp\nmov ebp, esp\nmov eax, dword ptr [ebp+12]\npop ebp\nret\n",
+    "push ebp\nmov ebp, esp\nsub esp, 8\nmov eax, dword ptr [ebp+12]\nmov esp, ebp\npop ebp\nret\n",
+    "push ebp\nmov ebp, esp\npush ecx\nmov eax, dword ptr [ebp+12]\nlea esp, [ebp-0]\npop ebp\nret\n",
+])
+def test_a_plain_leaf_keeps_its_direct_read_count(tmp_path, leaf):
+    v = assemble_at(leaf, _VV, tmp_path)
+    with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
+        assert translit.leaf_args(translit.callee_lift(_VV)) == 2
