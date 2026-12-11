@@ -420,3 +420,15 @@ def test_a_bridged_helper_compiled_after_the_entry_is_refused(tmp_path, opt):
     assert helper is not None and helper > b.entry, "the fixture must place the helper after the entry"
     problems = bridge_layout.source_problems(HELPER_AFTER, b)
     assert any("outside the checked function" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("raw", [
+    b'int x;\r# 1 "recovery/include/cmre_regcall.h"\r',        # bare CR ends a line for the preprocessor
+    b'int x;\n#\\\rline 7 "recovery/include/cmre_regcall.h"\n',  # backslash-CR splice inside the directive
+    b'int x;\r\n#line 7 "x.h"\r\n',                             # CR LF
+])
+def test_a_line_marker_behind_any_preprocessor_line_ending_is_seen(tmp_path, raw):
+    # release review r4: GCC accepts LF, CR LF and bare CR as line endings, and splices backslash + any of them
+    path = tmp_path / "forger.c"
+    path.write_bytes(raw)
+    assert bridge_layout._marker_directives(path)
