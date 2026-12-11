@@ -322,10 +322,18 @@ def test_byte_table_in_a_writable_section_proves_nothing(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("between", ["895c241c", "53"])  # mov [esp+0x1c],ebx ; push ebx
-def test_a_memory_write_between_the_bound_and_the_dispatch_proves_no_bound(monkeypatch, tmp_path, between):
+def test_a_memory_write_between_the_bound_and_the_dispatch_keeps_the_bound(monkeypatch, tmp_path, between):
+    # Both tables are in a non-writable section, so a store cannot change them; the index
+    # register is checked separately for writes.
     extra = bytes.fromhex(between)
     code = bytes.fromhex("83f801") + extra + bytes.fromhex("77") + bytes([7]) + DISPATCH + b"\xc3"
     lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 13 + len(extra))], F + 5 + len(extra))
+    assert lifted.problems == [] and lifted.body_extension_bytes == 2
+
+
+def test_a_register_write_to_the_index_alongside_a_store_still_voids_the_bound(monkeypatch, tmp_path):
+    code = bytes.fromhex("83f801" "895c241c" "7709" "89d8") + DISPATCH + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 19)], F + 11)
     assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
 
 

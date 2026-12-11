@@ -86,12 +86,11 @@ BODY_EXTENSION_CLEAN = {
     0x0071F500: 3610, 0x0087DD80: 31275,
     # Case bodies of indexed jumps Ghidra did not resolve; the declared tables carry a range
     # that the in-repo prover derives from the cmp/ja guards (hints are local, not in git).
-    0x006D4B70: 3399, 0x006F6C00: 12727, 0x0070EC80: 5610, 0x00716C90: 350, 0x00717470: 1952,
-    0x0077BC80: 28263,
+    0x006C9CD0: 6030, 0x006D4B70: 3399, 0x006F09F0: 14547, 0x006F6C00: 12727, 0x0070EC80: 5610,
+    0x00716C90: 350, 0x00717470: 1952, 0x00736720: 1077, 0x0077BC80: 28263,
 }
-# Larger decodes whose declared tables the prover cannot prove: a store to memory sits between
-# the bound and the dispatch (fn_006c9cd0, fn_006f09f0, fn_00736720) or the index is unbounded.
-BODY_EXTENSION_UNPROVEN_TABLES = [0x006C9CD0, 0x006F09F0, 0x00736720, 0x0041BC20]
+# Larger decodes whose dispatch index has no unsigned bound in the code.
+BODY_EXTENSION_UNPROVEN_TABLES = [0x0041BC20]
 
 
 @needs_inputs

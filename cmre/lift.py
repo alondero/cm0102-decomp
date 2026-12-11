@@ -520,7 +520,6 @@ for _fam in (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx",
              ("ebx", "bx", "bl", "bh"), ("esi", "si"), ("edi", "di"), ("ebp", "bp"), ("esp", "sp")):
     for _n in _fam:
         _REG_FAMILY[_n] = _fam[0]
-_IMPLICIT_MEMORY_WRITERS = ("push", "call", "stos", "movsb", "movsw", "movsd", "enter", "cmpxchg", "xadd")
 _FLAG_NEUTRAL = {"mov", "movzx", "movsx", "push", "lea", "nop", "pop"}
 _MAX_BOUND = 0x400
 
@@ -569,13 +568,15 @@ class _BoundsProver:
         return self._dec[a]
 
     def writes(self, a, reg):
-        """The instruction may change `reg` or write memory (so tables and flags are not trusted)."""
+        """The instruction may change `reg`: any register write (sub-registers included) or a call.
+
+        Memory writes are deliberately not counted. The byte table and the dword table must both lie
+        wholly in non-writable image sections (see `immutable`), so no store can change them, and a
+        store cannot change the index register, which is checked here as a register.
+        """
         if self.insns[a].kind in ("call", "import_call", "indirect_call"):
             return True
         d = self.decode(a)
-        if d.mnemonic.startswith(_IMPLICIT_MEMORY_WRITERS) or any(
-                op.type == X.X86_OP_MEM and op.access & capstone.CS_AC_WRITE for op in d.operands):
-            return True
         return any(_REG_FAMILY.get(d.reg_name(x)) == reg for x in d.regs_access()[1])
 
     def immutable(self, lo, size):
