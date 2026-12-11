@@ -432,3 +432,44 @@ def test_a_line_marker_behind_any_preprocessor_line_ending_is_seen(tmp_path, raw
     path = tmp_path / "forger.c"
     path.write_bytes(raw)
     assert bridge_layout._marker_directives(path)
+
+
+# the frame allocation must dominate every bridged call ---------------------------------------------------------------
+
+BRANCHY = '''#include "cmre.h"
+#include "cmre_regcall.h"
+u32 cm_fn_00401000(u32 a) {
+    struct cm_regs rg;
+    volatile u32 size = 16;
+    volatile u8 *frame = (volatile u8 *)&rg;
+    if (a & 1) {
+        frame = (volatile u8 *)(((u32)__builtin_alloca(size + 15) + 15) & ~15u);
+    }
+    rg.eax = a; rg.ecx = 0; rg.edx = 0; rg.ebx = 0; rg.esi = 0; rg.edi = 0; rg.ebp = 0;
+    cm_regcall(0x00402000, &rg, (u32)frame);
+    return rg.eax;
+}
+'''
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_bridged_call_reachable_without_the_frame_allocation_is_refused(tmp_path, opt):
+    problems = bridge_layout.source_problems(BRANCHY, built(tmp_path, BRANCHY, opt))
+    assert any("not dominated by the frame allocation" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_the_allocation_at_the_entry_dominates_the_bridged_call(tmp_path, opt):
+    problems = bridge_layout.source_problems(BRIDGED, built(tmp_path, BRIDGED, opt))
+    assert not any("dominated" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("name,payload", [
+    ("BOM before a line directive", b'\xef\xbb\xbf#line 1 "x.h"\n'),
+    ("BOM before a linemarker", b'\xef\xbb\xbf# 1 "x.h" 1\n'),
+    ("BOM later in the file", b'int x;\n\xef\xbb\xbf int y;\n'),
+])
+def test_a_bom_in_a_scanned_file_is_refused(tmp_path, name, payload):
+    path = tmp_path / "f.c"
+    path.write_bytes(payload)
+    assert bridge_layout._marker_directives(path), name

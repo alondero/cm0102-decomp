@@ -276,10 +276,14 @@ enforced`).
 
 Static layer: `bridge_layout.forgery_problems`, run by `recover.test_c` on every source, preprocesses the translation
 unit once per optimization level with the compile flags of `build.c_flags` and refuses it (`build-failed` at both
-levels) if anything outside `cmre_regcall.h` names `cm_regcall_cur` or `cm_regcall_state`, or if text outside
-`recovery/include` contains assembly. A source (or an included file outside `recovery/include`) holding a
+levels) if anything outside `cmre_regcall.h` names `cm_regcall_cur` or `cm_regcall_state`, or, for a source that
+includes `cmre_regcall.h`, if text outside `recovery/include` contains assembly. A source that does not include it may
+carry ordinary assembly but is checked on the built image (`built_forgery_problems`): its linked image must define no
+symbol or section whose name contains `regcall`. A source (or an included file outside `recovery/include`) holding a
 line-marker directive (`#line`, a GNU `# N "file"` linemarker, digraph and trigraph spellings, any C whitespace,
-comments or splices between the tokens) is refused. `bridged_layout_problems` refuses a thunk address operand that is
+comments or splices between the tokens) is refused, as is any file containing a UTF-8 byte-order mark. `bridged_layout_problems` walks the function from its entry without passing the frame allocation and refuses a
+direct thunk call reachable that way (`bridged call not dominated by the frame allocation`) or control flow it cannot
+resolve there. It refuses a thunk address operand that is
 not the target of a direct `call`, and a thunk address stored in a data section. The real link keeps the section
 symbol: nm on the linked image lists `.data$cm_regcall_state` and `_cm_regcall_cur` at one address, with
 `__data_start__` there and `__data_end__` twelve bytes later

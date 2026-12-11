@@ -91,6 +91,30 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
     if len(allocas) != 1:
         return list(problems)
     start = allocas[0]
+    # Dominance: the walk below starts at the allocation, so every bridged call must be unreachable from the function's
+    # entry without passing through it. Control flow that cannot be resolved on that walk refuses too.
+    seen, stack = set(), [0]
+    while stack:
+        k = stack.pop()
+        if k in seen or k == start or not 0 <= k < len(insns):
+            continue
+        seen.add(k)
+        i = insns[k]
+        m = i.mnemonic
+        if m == "call" and target_of(i) in thunks:
+            problem(f"bridged call not dominated by the frame allocation at {i.address:#x}")
+        if m in ("ret", "ud2", "hlt", "int3"):
+            continue
+        if m == "jmp" or (m.startswith("j") or m.startswith("loop")):
+            target = target_of(i)
+            if target is None:
+                problem(f"unresolved control flow before the frame allocation at {i.address:#x}")
+                continue
+            if target in at:
+                stack.append(at[target])
+            if m == "jmp":
+                continue
+        stack.append(k + 1)
     entry_regs = {"ebp"}
     for i in insns[:start]:
         if i.mnemonic in ("lea", "mov") and reg_at(i, 0) and reg_at(i, 0) != "esp":
@@ -410,7 +434,10 @@ _MARKER_DIRECTIVE = re.compile(r"(?:^|\*/)[ \t\v\f]*(?:#|%:|\?\?=)(?:[ \t\v\f\r\
 
 
 def _marker_directives(path: Path) -> bool:
-    text = path.read_text(encoding="utf-8", errors="replace")
+    raw = path.read_bytes()
+    if b"\xef\xbb\xbf" in raw:       # a byte-order mark can hide a directive from the line-start pattern: refuse any
+        return True
+    text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")   # universal newlines
     return bool(_MARKER_DIRECTIVE.search(re.sub(r"\\\r?\n", "", text)))
 
 
