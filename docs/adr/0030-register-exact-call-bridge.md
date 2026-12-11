@@ -241,7 +241,10 @@ found whitespace classes and arithmetic address forms that evade each rule).
 - Call provenance, from execution. A block hook (every executed block, with the previous block's start and size)
   allows reaching the extent in three ways only: the entry address, when the previous block lies in the recovered
   text, its last instruction is a five-byte `call rel32` (E8) to the entry and the stack top is that call's return
-  address; flow from a block that is itself in the extent; and the return site (the address after the thunk's own
+  address; flow from a block that is itself in the extent, only to the block's sequential successor or the taken edge of its
+  conditional jump (unicorn starts a block after each conditional jump, so the legal starts are the entry, the return
+  site and those edges; the closing `jmp *%ecx` landing anywhere inside the extent, including a corrupted saved
+  return, is an error); and the return site (the address after the thunk's own
   `call *_cm_regcall_cur+4`), when the previous block's last instruction is a `ret` and the top pending-call token
   is that site with ESP exactly the token's stack slot + 4 (+ the `ret imm16` bytes). The thunk pushes a token
   (site, the slot holding its return address) when its own call has executed; the stack of tokens is last-in
@@ -255,8 +258,9 @@ found whitespace classes and arithmetic address forms that evade each rule).
   memory hook. For rep stos/movs, pushes through the object, straddling stores, x87 and fnsave/fxsave stores,
   cmpxchg8b, `pop` to memory and SSE stores the hooks alone already flagged the write; the value proof is what
   catches a host-side write that raises no hook (`test_a_write_the_hooks_never_saw_...`).
-- Layout reach. `built_layout_problems` refuses a direct call to the thunk anywhere in the recovered text before the
-  entry (a helper compiled first, outside the checked function) with `bridged call outside the checked function`.
+- Layout reach. `built_layout_problems` scans the whole recovered text for direct calls to the thunk; each must lie in
+  the control flow the walk covered from the entry, else `bridged call outside the checked function` (a helper before
+  or after the entry, or dead code).
 
 Limits: host writes by the transport runtimes (return, jump, x87) are not checked; they write the stack and registers,
 not data objects.

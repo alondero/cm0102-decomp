@@ -134,7 +134,7 @@ def write_forms(cur):
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
 @pytest.mark.parametrize("form", sorted(write_forms(0)))
-def test_every_write_form_into_the_state_object_from_outside_the_thunk_is_compared(tmp_path, opt, form):
+def test_every_listed_write_form_into_the_state_object_from_outside_the_thunk_is_compared(tmp_path, opt, form):
     built = link(tmp_path, DIRECT, opt)
     cur = built.symbols["_cm_regcall_cur"]
     result = run_code(built, write_forms(cur)[form], data=imm(0xA1A2A3A4) * 3)
@@ -305,3 +305,25 @@ def test_reaching_the_return_site_other_than_by_the_callee_returning_is_an_error
     result = callee_run(built, reentry_forms(site_of(built))[form])
     assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
     assert result.scratch_verified is False
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+@pytest.mark.parametrize("offset", [0, 0x25, 0x2C, emu.THUNK_RETURN_SITE, 0x7D])
+def test_the_thunks_closing_jump_cannot_land_inside_the_thunk(tmp_path, opt, offset):
+    """The callee corrupts the saved return field (regs->ret, through the thunk's record pointer) so `jmp *%ecx` lands
+    inside the extent: whatever the address, the flow left the thunk's own edges."""
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    cur = built.symbols["_cm_regcall_cur"]
+    landing = built.symbols["_cm_regcall"] + offset
+    callee = b"\xa1" + imm(cur) + b"\xc7\x40\x28" + imm(landing) + b"\xc3"   # mov eax,[cur]; mov [eax+40],landing; ret
+    result = callee_run(built, callee)
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+    assert result.scratch_verified is False
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_pops_its_argument_with_ret_4_keeps_the_exclusion(tmp_path, opt):
+    """A stdcall callee: the thunk measures the pop (regs->pop) and a real `ret 4` still verifies."""
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    result = callee_run(built, b"\xc2\x04\x00")
+    assert result.outcome == "return" and result.scratch_verified is True

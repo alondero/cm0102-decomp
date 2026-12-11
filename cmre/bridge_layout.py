@@ -12,7 +12,7 @@ import capstone
 from capstone import x86 as X
 
 
-def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=None, callee_args=None):
+def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=None, callee_args=None, visited_out=None):
     """Problems with the machine-stack layout of a BUILT bridged function (ADR 0030 item 3); [] when sound.
 
     cm_regcall runs the callee on the virtual stack, whose block the function takes with alloca, and takes its three
@@ -285,6 +285,8 @@ def bridged_layout_problems(code, va, thunk_va, require_call=True, callee_pops=N
             flow(nxt, state, i.address)
         else:
             flow(nxt, state, i.address)
+    if visited_out is not None:
+        visited_out.update(insns[k].address for k in states)
     return list(problems)
 
 
@@ -351,16 +353,19 @@ def built_layout_problems(built, require_call=True, source_text=None):
         return ["bridge symbol missing from the build"]
     pops = pops_by_address(built.symbols, source_text or "")
     args = args_by_address(built.symbols, source_text or "")
-    problems = bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops, callee_args=args)
-    # The check walks the entry and the code after it. A direct call to the thunk in the text before the entry belongs to
-    # another function (a helper compiled first) whose layout nothing checks: refuse it. The thunk's own bytes are skipped.
+    visited: set[int] = set()
+    problems = bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops,
+                                       callee_args=args, visited_out=visited)
+    # Every direct call to the thunk anywhere in the recovered text must lie in the control flow the walk covered from
+    # the entry; a call in a helper (before or after the entry) or in dead code has no layout proof, so it is refused.
+    # The thunk's own bytes are skipped.
     from .emu import THUNK_PATTERN
     skip = [(a, a + len(THUNK_PATTERN)) for a in thunks]
-    before = text.raw[:entry - text.va]
-    for k in range(len(before) - 4):
-        if before[k] == 0xE8 and not any(lo <= text.va + k < hi for lo, hi in skip):
-            target = (text.va + k + 5 + int.from_bytes(before[k + 1:k + 5], "little", signed=True)) & 0xFFFFFFFF
-            if target in thunks:
+    raw = text.raw
+    for k in range(len(raw) - 4):
+        if raw[k] == 0xE8 and not any(lo <= text.va + k < hi for lo, hi in skip):
+            target = (text.va + k + 5 + int.from_bytes(raw[k + 1:k + 5], "little", signed=True)) & 0xFFFFFFFF
+            if target in thunks and text.va + k not in visited:
                 problems.append(f"bridged call outside the checked function at {text.va + k:#x}: its layout is not checked")
     # a thunk address stored as data (a function pointer) is a use the call scan cannot see
     for section in built.image.sections:

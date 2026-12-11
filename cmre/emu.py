@@ -557,6 +557,15 @@ class Machine:
                 self._bridge_returns.pop()
             else:
                 return self._bridge_violation(uc, "entered other than at its entry or by its callee's return")
+            return
+        # Flow inside the extent: a block may start only where the previous block's end leads to it, sequentially or by
+        # the taken edge of a conditional jump. The closing `jmp *%ecx` (or any other jump) landing inside is an error.
+        if address != prev[0] + prev[1]:
+            last = self._last_instruction(uc, prev)
+            if not (last is not None and last.mnemonic.startswith("j") and last.mnemonic != "jmp"
+                    and len(last.operands) == 1 and last.operands[0].type == capstone.x86.X86_OP_IMM
+                    and last.operands[0].imm & 0xFFFFFFFF == address):
+                self._bridge_violation(uc, "flow left the thunk's own edges")
 
     def _last_instruction(self, uc, block):
         try:

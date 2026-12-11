@@ -48,7 +48,8 @@ def test_a_well_formed_bridged_build_has_no_layout_problems(tmp_path, opt):
 
 
 def test_a_layout_violation_is_reported(tmp_path, monkeypatch):
-    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: ["live value below the block"])
+    real = bridge_layout.bridged_layout_problems
+    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: real(*a, **k) + ["live value below the block"])
     assert bridge_layout.source_problems(BRIDGED, built(tmp_path, BRIDGED)) == ["live value below the block"]
 
 
@@ -72,7 +73,8 @@ INCLUDED_UNUSED = '#include "cmre.h"\n#include "cmre_regcall.h"\nu32 cm_fn_00401
 
 def test_a_bridge_call_hidden_from_the_source_text_is_still_checked(tmp_path, monkeypatch):
     assert "cm_regcall" not in ALIASED.replace("cmre_regcall.h", "")
-    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: ["live value below the block"])
+    real = bridge_layout.bridged_layout_problems
+    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: real(*a, **k) + ["live value below the block"])
     assert bridge_layout.source_problems(ALIASED, built(tmp_path, ALIASED)) == ["live value below the block"]
 
 
@@ -359,3 +361,29 @@ def test_a_violating_bridged_helper_compiled_before_the_entry_is_refused(tmp_pat
 @pytest.mark.parametrize("opt", ["-O0", "-O2"])
 def test_a_well_formed_bridged_entry_with_no_other_bridged_call_is_still_accepted(tmp_path, opt):
     assert bridge_layout.source_problems(BRIDGED, built(tmp_path, BRIDGED, opt)) == []
+
+
+HELPER_AFTER = '''#include "cmre.h"
+#include "cmre_regcall.h"
+static __attribute__((noinline, noclone, used, section(".text$zhelper"))) u32 helper(struct cm_regs *rg, u32 frame);
+u32 cm_fn_00401000(u32 a) {
+    struct cm_regs rg;
+    volatile u32 size = 16;
+    volatile u8 *frame = (volatile u8 *)(((u32)__builtin_alloca(size + 15) + 15) & ~15u);
+    rg.eax = a; rg.ecx = 0; rg.edx = 0; rg.ebx = 0; rg.esi = 0; rg.edi = 0; rg.ebp = 0;
+    return helper(&rg, (u32)frame);
+}
+static __attribute__((noinline, noclone, used, section(".text$zhelper"))) u32 helper(struct cm_regs *rg, u32 frame) {
+    cm_regcall(0x00402000, rg, frame);
+    return rg->eax;
+}
+'''
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_bridged_helper_compiled_after_the_entry_is_refused(tmp_path, opt):
+    b = built(tmp_path, HELPER_AFTER, opt)
+    helper = b.symbols.get("_helper")
+    assert helper is not None and helper > b.entry, "the fixture must place the helper after the entry"
+    problems = bridge_layout.source_problems(HELPER_AFTER, b)
+    assert any("outside the checked function" in p for p in problems), problems
