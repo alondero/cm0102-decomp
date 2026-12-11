@@ -195,6 +195,10 @@ def _build_separate(sources, entry_symbol, workdir, opt='-O0', *, lift_companion
     object_rows = {}
     for source, obj in zip(sources, objects):
         rows = _checked_nm(obj)
+        # The register-exact bridge (ADR 0030) is gated by recover.test_c with its flags, layout check and dynamic
+        # provenance. This compile uses other flags and none of those checks, so a bridged source is not composed.
+        if any(name.lstrip('_') in ('cm_regcall', 'cm_regcall_st0', 'cm_regcall_cur') for _, name, _ in rows):
+            raise build.BuildError('bridged source: composition layout not enforced')
         object_rows[int(_SOURCE.fullmatch(source.name).group(1), 16)] = rows
         for kind, name, _ in rows:
             if kind != 'U' and (_LOCATION.fullmatch(name) or name.startswith(_TRANSPORT_PREFIXES)):
@@ -406,7 +410,7 @@ def _verified_fault_locations(lifted, built, entries):
 
 def _run(va, lifted, built, symbols, opts):
     original = emu.Machine(image.primary(), watch=(va, lifted[va].region_end))
-    recovered = emu.Machine(image.primary(), built.image)
+    recovered = emu.Machine(image.primary(), built.image, symbols=built.symbols)
     # A hard-coded original call/callback to ANY selected member is a failure.
     for item in lifted.values():
         recovered.uc.hook_add(unicorn.UC_HOOK_CODE, recovered._escape,

@@ -20,7 +20,7 @@ import capstone
 
 from . import HARNESS_VERSION, build, coordination, difftest, env, inventory, jump_transport, ledger, lift, return_transport, semantic, x87_transport
 
-from . import acceptance_request, operand_evidence
+from . import acceptance_request, bridge_layout, operand_evidence
 
 LIFTED_PROFILE = "exact"
 C_PROFILE = "semantic"  # default for new C; existing records keep theirs (ADR 0002)
@@ -33,7 +33,8 @@ C_OPT_LEVELS = ("-O0", "-O2")
 # change what a run proves, so they do not change the recorded harness identity.
 HARNESS_MODULES = ("__init__.py", "env.py", "image.py", "inventory.py", "lift.py", "build.py", "emu.py",
                    "imports.py", "difftest.py", "recover.py", "return_transport.py", "jump_transport.py", "x87_transport.py",
-                   "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py", "operand_gate.py")
+                   "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py", "operand_gate.py",
+                   "bridge_layout.py")
 
 
 @functools.cache
@@ -408,11 +409,17 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
     status = "pass"
     with tempfile.TemporaryDirectory(prefix="cmre-") as tmp:
         built_by_opt = {}
+        forged = bridge_layout.forgery_problems(source)
         for opt in C_OPT_LEVELS:
             work = Path(tmp) / opt.strip("-")
             work.mkdir()
             try:
+                if forged:
+                    raise build.BuildError("; ".join(forged))
                 built = build.build(source, lift.symbol(va), work, opt)
+                layout = bridge_layout.source_problems(text, built)
+                if layout:
+                    raise build.BuildError("bridged call layout: " + "; ".join(layout))
                 if any(binding.owner != va for binding in built.image.jump_bindings):
                     raise build.BuildError('single-function C validation excludes extra indexed-JMP owners; use selected composition')
                 if fp_contract or built.image.x87_bindings:
@@ -420,8 +427,8 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
                         x87_transport.require_complete(built.image.x87_bindings, {va: lifted})
                     except ValueError as exc:
                         raise build.BuildError(str(exc)) from exc
-            except build.BuildError as exc:
-                builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": exc.stderr[-2000:]}
+            except (build.BuildError, OSError) as exc:  # a missing toolchain is a failed build, never an exception
+                builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": getattr(exc, "stderr", "")[-2000:]}
                 status = "fail"
                 continue
             built_by_opt[opt] = built

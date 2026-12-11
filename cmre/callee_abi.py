@@ -554,8 +554,7 @@ def original_pop(va: int, text_for: Callable[[int], str | None] = _lift_text, de
 
 
 def preprocess(source: Path) -> str:
-    result = env.run_tool([env.tool("gcc"), "-m32", "-E", "-P", f"-I{env.ROOT / 'recovery/include'}",
-                           f"-I{env.ROOT / 'recovery/include-staged'}", str(source)])
+    result = env.run_tool([env.tool("gcc"), "-m32", "-E", "-P", f"-I{env.ROOT / 'recovery/include'}", str(source)])
     if result.returncode:
         raise ValueError(f"preprocess failed for {source.name}: {result.stderr.strip()[:300]}")
     return result.stdout
