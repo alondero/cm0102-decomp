@@ -160,8 +160,27 @@ FORGERS = {
     "asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_regcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
     "pasted asm keyword": '#include "cmre.h"\n#define K2(a, b) a##b\n#define K(a, b) K2(a, b)\n'
                           'u32 hidden K(__as, m__)("_cm_regcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
-    "inline asm statement": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("nop"); return a; }\n',
+    "split-literal asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_re" "gcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
+    "escaped asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_\\162egcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
+    "asm defining a symbol": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile(".globl _x\\n.set _x, 1"); return a; }\n',
+    "asm section directive": '#include "cmre.h"\n__asm__(".section .data$x,\\"w\\"\\n.long 0");\nu32 cm_fn_00401000(u32 a) { return a; }\n',
+    "asm directive after a label": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("v_1: .macro m\\n"); return a; }\n',
+    "asm the harness cannot delimit": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("nop" : : : "memory"; return a; }\n',
 }
+
+# ordinary instructions, in-place data and syntax switches are what accepted C carries; they define nothing
+HONEST_ASM = {
+    "plain instruction": '__asm__ volatile("nop");',
+    "intel syntax with a marker label and bytes": '__asm__ volatile(".intel_syntax noprefix\\nv_00401000: mov eax, 1\\n.byte 0x90\\n.att_syntax prefix");',
+    "extended operands": '__asm__ volatile("movl %1, %0" : "=r"(a) : "r"(a) : "memory", "cc");',
+}
+
+
+@pytest.mark.parametrize("name", sorted(HONEST_ASM))
+def test_ordinary_assembly_is_not_refused_as_a_forgery(tmp_path, name):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text('#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { %s return a; }\n' % HONEST_ASM[name], encoding="utf-8")
+    assert bridge_layout.forgery_problems(src) == []
 
 
 @pytest.mark.parametrize("name", sorted(FORGERS))
