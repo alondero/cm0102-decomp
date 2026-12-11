@@ -414,3 +414,38 @@ def test_esp_as_the_byte_table_index_proves_no_bound(monkeypatch, tmp_path):
     declare(tmp_path, F + 14, dispatch, 0, 1, slots)
     lifted = lift.discover(F)
     assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+# --- round 8: LOOP/JECXZ edges ----------------------------------------------------------------
+
+@pytest.mark.parametrize("branch", ["e2f7", "e3f7"], ids=["loop", "jecxz"])
+def test_a_loop_family_back_edge_into_the_dispatch_voids_the_bound(monkeypatch, tmp_path, branch):
+    # cmp eax,1 ; ja ret ; jmp [eax*4+T] ; loop/jecxz back to the dispatch ; ret
+    code = bytes.fromhex("83f801" "7709") + DISPATCH + bytes.fromhex(branch) + b"\xc3"
+    slots = (F + 0x0C).to_bytes(4, "little") + (F + 0x20).to_bytes(4, "little")
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3", F + 0x40: slots}, [(F, F + 15)])
+    declare(tmp_path, F + 5, DISPATCH, 0, 1, slots)
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_the_same_function_without_the_back_edge_keeps_the_bound(monkeypatch, tmp_path):
+    code = bytes.fromhex("83f801" "7709") + DISPATCH + bytes.fromhex("9090") + b"\xc3"
+    slots = (F + 0x0C).to_bytes(4, "little") + (F + 0x20).to_bytes(4, "little")
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3", F + 0x40: slots}, [(F, F + 15)])
+    declare(tmp_path, F + 5, DISPATCH, 0, 1, slots)
+    lifted = lift.discover(F)
+    assert lifted.problems == [] and lifted.body_extension_bytes == 1
+
+
+@pytest.mark.parametrize("branch", ["e2f7", "e1f7", "e0f7", "e3f7"], ids=["loop", "loope", "loopne", "jecxz"])
+def test_prover_graph_has_loop_family_edges_even_without_label_substitutions(monkeypatch, tmp_path, branch):
+    code = bytes.fromhex("83f801" "7709") + DISPATCH + bytes.fromhex(branch) + b"\xc3"
+    slots = (F + 0x0C).to_bytes(4, "little") + (F + 0x20).to_bytes(4, "little")
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3", F + 0x40: slots}, [(F, F + 15)])
+    lifted = lift.discover(F)
+    for rec in lifted.insns.values():
+        rec.substitutions = {}  # the proof must not lean on the label bookkeeping
+    prover = lift._BoundsProver(lift._cs(), image.primary(), F, lifted.insns,
+                                {F + 5: ([F + 0x0C, F + 0x20], True, [0, 1])}, check_ranges=False)
+    assert prover.dispatch_bound(F + 5) is None

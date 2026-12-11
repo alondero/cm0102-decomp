@@ -529,6 +529,7 @@ for _fam in (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx",
              ("ebx", "bx", "bl", "bh"), ("esi", "si"), ("edi", "di"), ("ebp", "bp"), ("esp", "sp")):
     for _n in _fam:
         _REG_FAMILY[_n] = _fam[0]
+_LOOP_BRANCHES = {"loop", "loope", "loopne", "loopz", "loopnz", "jecxz", "jcxz"}
 _NO_DESTINATION = {"cmp", "test"}
 # mnemonics whose only register write is the explicit first operand (pop also moves esp; esp is refused as an index register because push/pop/call change it implicitly)
 _EXPLICIT_DESTINATION = {"mov", "movzx", "movsx", "lea", "pop", "add", "sub", "and", "or", "xor", "adc",
@@ -566,6 +567,11 @@ class _BoundsProver:
             if r.kind in ("plain", "jcc", "call", "import_call", "indirect_call", "tail_jcc") and nxt in insns:
                 self.preds.setdefault(nxt, []).append((a, "fall"))
             self.unknown.update(r.substitutions)
+            if r.mnemonic in _LOOP_BRANCHES and r.kind == "plain":
+                # capstone leaves LOOP* out of its jump group, so discovery sees them as plain
+                d = self.decode(a)
+                if d.operands and d.operands[0].type == X.X86_OP_IMM:
+                    self.preds.setdefault(d.operands[0].imm & 0xFFFFFFFF, []).append((a, "taken"))
         for targets, _, _ in table_sites.values():
             self.unknown.update(targets)
         # All-or-nothing: any unresolved indirect jump, any inferred table, or any declared table
