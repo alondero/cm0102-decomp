@@ -211,8 +211,10 @@ other status bits are not modelled by the generator.
   place (an absolute address, a stack slot at the fixed stack position) is not exposed this way; stack accesses are
   inside the 16 KB window both sides share, and those mutants are judged by the classifier below, and only for esp-based
   accesses.
-- Faults are compared by Unicorn error kind. Memory never faults (every page exists on demand), so faults
-  are divide errors and similar. A block that does not reach `required_compared` fully compared states (all
+- Faults are compared by Unicorn error kind. Pages are mapped on demand except the planned guard pages, so faults
+  are guard-page accesses, divide errors and similar; the state differences of two runs that fault alike are not
+  compared. For that reason no survivor whose mutation drops, reorders or re-addresses a memory access or a
+  division is classified `equivalent` (review a5): such a mutation changes where the run can fault. A block that does not reach `required_compared` fully compared states (all
   faulted, or ambiguous) is `not_validated` with the reason; it is never counted as passing.
 
 ### Structural instructions

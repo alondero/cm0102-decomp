@@ -3319,6 +3319,28 @@ def _dead_stmt(infos, j, live):
 _NARROW_LOAD = re.compile(r"\((u8|u16|s8|s16)\)\(\(u32\)M(8|16|32)\(")
 
 
+_FAULT_DOMAIN = ("the mutation changes which memory accesses or divisions run, or their order; the original can fault "
+                 "where the mutant completes, and comparison suppresses the state differences once both sides fault "
+                 "alike, so no value argument shows equivalence (review a5)")
+_DIVIDE = re.compile(r"(?<![/*])[/%](?![/*])")
+
+
+def _faultable(text):
+    """A statement that can raise a fault: a memory access or a division."""
+    return bool(_MEM_ACCESS.search(text) or _DIVIDE.search(text))
+
+
+def _changes_an_address(cand):
+    """Whether the first difference between the old and the new text lies inside a memory reference of the old text."""
+    old, new = cand["old"], cand["new"]
+    top = min(len(old), len(new))
+    diff = next((k for k in range(top) if old[k] != new[k]), top)
+    for mo in _MEM_REF.finditer(old):
+        if mo.start() <= diff < _balanced(old, mo.end() - 1):
+            return True
+    return False
+
+
 def classify_survivor(trace, b, cand):
     """(verdict, class, argument) for a mutant the comparison did not kill. "equivalent" means the argument shows
     the mutant computes the same observable result; "unclassified" is everything else (it is reported)."""
@@ -3335,6 +3357,8 @@ def classify_survivor(trace, b, cand):
         s1, s2 = trace["stmts"][a1][i1].strip(), trace["stmts"][a2][i2].strip()
         if e1.call or e2.call or e1.ctrl or e2.ctrl:
             return "unclassified", "swap with a call or a branch", ""
+        if _faultable(s1) or _faultable(s2):
+            return "unclassified", "swap with a statement that can fault", _FAULT_DOMAIN
         if _PURE_ADD.match(s1) and _PURE_ADD.match(s2) and s1.split()[0] == s2.split()[0]:
             return "equivalent", "swap of two additive updates", "u32 addition commutes: the sums are the same in either order"
         w1, w2 = e1.plain | e1.upd, e2.plain | e2.upd
@@ -3374,6 +3398,10 @@ def classify_survivor(trace, b, cand):
     text = trace["stmts"][a][i].strip()
     if re.fullmatch(r"(\w+) = \1;", text):
         return "equivalent", "self assignment", "the statement assigns a register to itself"
+    if kind == "drop" and _faultable(text):
+        return "unclassified", "drop of a statement that can fault", _FAULT_DOMAIN
+    if kind not in ("drop", "width") and _changes_an_address(cand):
+        return "unclassified", "mutation inside a memory address", _FAULT_DOMAIN
     parts, where = block_parts(trace, b)
     pinfos = [p[4] for p in parts]
     if kind == "drop":

@@ -1918,3 +1918,40 @@ def test_a_widened_stack_load_under_a_mask_is_not_classified_equivalent():
     verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
                 if c["kind"] == "width" and lockstep._widened_access(c) is not None]
     assert verdicts and "equivalent" not in set(verdicts), verdicts
+
+
+def _verdicts(code, keep):
+    trace, blocks, _ = trace_blocks(code)
+    return [lockstep.classify_survivor(trace, b, c) for b in blocks for c in lockstep.mutation_candidates(trace, b) if keep(c)]
+
+
+def test_a_dropped_load_whose_destination_is_overwritten_is_not_equivalent():
+    # review a5: mov eax,[ecx]; mov eax,1; ret - the original load can fault where the mutant completes
+    got = _verdicts(bytes.fromhex("8b01" "b801000000" "c3"), lambda c: c["kind"] == "drop" and "M32(" in c["old"])
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_dropped_stack_store_rewritten_later_is_not_equivalent():
+    # review a5: mov dword [esp+4],1; mov dword [esp+4],2; ret
+    got = _verdicts(bytes.fromhex("c744240401000000" "c744240402000000" "c3"),
+                    lambda c: c["kind"] == "drop" and "M32(" in c["old"])
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_swap_of_two_loads_is_not_equivalent():
+    # review a5: mov eax,[ecx]; mov edx,[ecx+0x1000]; ret - which load faults first changes
+    got = _verdicts(bytes.fromhex("8b01" "8b9100100000" "c3"), lambda c: c["kind"] == "swap")
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_swap_of_a_load_with_a_register_statement_is_not_equivalent():
+    # mov eax,[ecx]; mov edx,5; ret - the register state at the fault differs
+    got = _verdicts(bytes.fromhex("8b01" "ba05000000" "c3"), lambda c: c["kind"] == "swap")
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_constant_inside_a_load_address_is_not_equivalent_by_dead_dataflow():
+    # mov eax,[ecx+8]; mov eax,1; ret - the mutated displacement changes the address accessed
+    got = _verdicts(bytes.fromhex("8b4108" "b801000000" "c3"),
+                    lambda c: c["kind"] in ("const-1", "const+1") and "M32(" in c["old"])
+    assert got and all(v[0] != "equivalent" for v in got), got
