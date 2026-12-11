@@ -352,6 +352,16 @@ def built_layout_problems(built, require_call=True, source_text=None):
     pops = pops_by_address(built.symbols, source_text or "")
     args = args_by_address(built.symbols, source_text or "")
     problems = bridged_layout_problems(code, entry, thunks, require_call=require_call, callee_pops=pops, callee_args=args)
+    # The check walks the entry and the code after it. A direct call to the thunk in the text before the entry belongs to
+    # another function (a helper compiled first) whose layout nothing checks: refuse it. The thunk's own bytes are skipped.
+    from .emu import THUNK_PATTERN
+    skip = [(a, a + len(THUNK_PATTERN)) for a in thunks]
+    before = text.raw[:entry - text.va]
+    for k in range(len(before) - 4):
+        if before[k] == 0xE8 and not any(lo <= text.va + k < hi for lo, hi in skip):
+            target = (text.va + k + 5 + int.from_bytes(before[k + 1:k + 5], "little", signed=True)) & 0xFFFFFFFF
+            if target in thunks:
+                problems.append(f"bridged call outside the checked function at {text.va + k:#x}: its layout is not checked")
     # a thunk address stored as data (a function pointer) is a use the call scan cannot see
     for section in built.image.sections:
         if section is text:

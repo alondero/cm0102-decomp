@@ -119,11 +119,16 @@ def imm(value):
 
 def write_forms(cur):
     return {
-        "rep stosd": b"\xbf" + imm(cur) + b"\xb9" + imm(3) + b"\xb8" + imm(0x1234) + b"\xf3\xab\xcc",
-        "rep movsd": b"\xbf" + imm(cur) + b"\xbe" + imm(SCRATCH + 0x100) + b"\xb9" + imm(3) + b"\xf3\xa5\xcc",
-        "push through the object": b"\xbc" + imm(cur + 12) + b"\xb8" + imm(0x77) + b"\x50\xcc",
-        "store straddling the end": b"\xc7\x05" + imm(cur + 10) + imm(0x11223344) + b"\xcc",
-        "x87 store": b"\xd9\xe8\xdd\x1d" + imm(cur) + b"\xcc",
+        "rep stosd": b"\xbf" + imm(cur) + b"\xb9" + imm(3) + b"\xb8" + imm(0x1234) + b"\xf3\xab\xc3",
+        "rep movsd": b"\xbf" + imm(cur) + b"\xbe" + imm(SCRATCH + 0x100) + b"\xb9" + imm(3) + b"\xf3\xa5\xc3",
+        "push through the object": b"\x89\xe2\xbc" + imm(cur + 12) + b"\xb8" + imm(0x77) + b"\x50\x89\xd4\xc3",
+        "store straddling the end": b"\xc7\x05" + imm(cur + 10) + imm(0x11223344) + b"\xc3",
+        "x87 store": b"\xd9\xe8\xdd\x1d" + imm(cur) + b"\xc3",
+        "fnsave": b"\xd9\xe8\xdd\x35" + imm(cur) + b"\xc3",
+        "fxsave": b"\xd9\xe8\x0f\xae\x05" + imm(cur) + b"\xc3",
+        "cmpxchg8b": b"\xbb" + imm(0x11) + b"\xb9" + imm(0x22) + b"\x0f\xc7\x0d" + imm(cur) + b"\xc3",
+        "pop to memory": b"\x6a\x55\x8f\x05" + imm(cur + 4) + b"\xc3",
+        "sse store": b"\xb8" + imm(0x5555) + b"\x66\x0f\x6e\xc0\x0f\x11\x05" + imm(cur) + b"\xc3",
     }
 
 
@@ -218,3 +223,85 @@ def test_missing_thunk_symbols_give_no_extent():
     text = types.SimpleNamespace(va=0x6E5D1000, raw=bytes(0x1000), end=0x6E5D2000)
     assert emu.thunk_extent({"v_00401000": 0x6E5D1000}, text) is None
     assert emu.thunk_extent({"_cm_regcall": 0x6E5D1000}, text) is None
+
+
+def test_a_write_starting_before_the_object_is_not_the_thunks(tmp_path):
+    """The object starts a page, so a real store at cur-2 would fault; the hook itself is what is checked."""
+    from unicorn import UC_MEM_WRITE
+    from unicorn import x86_const as R
+    built = link(tmp_path, DIRECT, "-O0")
+    cur = built.symbols["_cm_regcall_cur"]
+    machine = emu.Machine(image.primary(), built.image, symbols=built.symbols)
+    machine._bridge_clean = True
+    machine.uc.reg_write(R.UC_X86_REG_EIP, built.entry)
+    machine._access(machine.uc, UC_MEM_WRITE, cur - 2, 4, 0xAABBCCDD, None)
+    assert machine._bridge_clean is False
+
+
+def test_a_write_the_hooks_never_saw_is_caught_by_the_end_of_run_value_check(tmp_path):
+    """A host-side write (no memory hook fires) into the object: the final bytes differ from the thunk's last values."""
+    import unicorn
+    built = link(tmp_path, DIRECT, "-O0")
+    cur = built.symbols["_cm_regcall_cur"]
+    machine = emu.Machine(image.primary(), built.image, symbols=built.symbols)
+    fired = []
+
+    def sneak(uc, address, size, _):
+        if not fired:
+            fired.append(1)
+            uc.mem_write(cur + 8, b"\x99\x98\x97\x96")        # outside every memory hook
+    last_instruction = built.symbols["_cm_regcall"] + 0x9F       # the thunk's closing `jmp *%ecx`: after its last store
+    machine.uc.hook_add(unicorn.UC_HOOK_CODE, sneak, begin=last_instruction, end=last_instruction)
+    case = emu.Case({"eflags": 0x202}, [0] * 8, bytes(emu.ARENA_SIZE))
+    result = machine.run(built.entry, case, 200_000)
+    assert result.scratch_verified is False and state_page_compared(result, built)
+
+
+# the re-entered return site: control reaches the thunk's return site while an outer call is pending --------------
+
+def callee_run(built, callee: bytes):
+    """Run the driver whose bridged call targets SCRATCH, where `callee` is placed as the original routine."""
+    machine = emu.Machine(image.primary(), built.image, symbols=built.symbols)
+    machine.uc.mem_map(SCRATCH, 0x1000)
+    machine.uc.mem_write(SCRATCH, callee)
+    machine._pristine_cpu = machine.uc.context_save()
+    case = emu.Case({"eflags": 0x202}, [0] * 8, bytes(emu.ARENA_SIZE))
+    return machine.run(built.entry, case, 200_000)
+
+
+SCRATCH_CALL = DIRECT.replace(f"{_return_instruction_va():#x}", f"{SCRATCH:#x}")
+
+
+def site_of(built):
+    return built.symbols["_cm_regcall"] + emu.THUNK_RETURN_SITE
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_simply_returns_keeps_the_exclusion(tmp_path, opt):
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    result = callee_run(built, b"\xc3")
+    assert result.outcome == "return" and result.scratch_verified is True
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_returns_with_a_stack_adjustment_keeps_the_exclusion(tmp_path, opt):
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    result = callee_run(built, b"\xc2\x00\x00")
+    assert result.outcome == "return" and result.scratch_verified is True
+
+
+def reentry_forms(site):
+    return {
+        "jump to the return site": b"\xb8" + imm(site) + b"\xff\xe0",
+        "call to the return site": b"\xb8" + imm(site) + b"\xff\xd0",
+        "return to the return site with the stack as it was": b"\x68" + imm(site) + b"\xc3",
+    }
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+@pytest.mark.parametrize("form", sorted(reentry_forms(0)))
+def test_reaching_the_return_site_other_than_by_the_callee_returning_is_an_error(tmp_path, opt, form):
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    result = callee_run(built, reentry_forms(site_of(built))[form])
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+    assert result.scratch_verified is False

@@ -318,3 +318,44 @@ def test_a_missing_gcc_fails_the_forgery_scan_at_every_level_when_dependencies_a
     for opt in ("-O0", "-O2"):
         assert "to check for a forged thunk state" in report["builds"][opt]["detail"], report["builds"][opt]
     assert gate == []
+
+
+# a bridged call outside the entry's reach --------------------------------------------------------------------------
+
+BRIDGED_BODY = '''    struct cm_regs rg;
+    volatile u32 size = 16;
+    volatile u8 *frame = (volatile u8 *)(((u32)__builtin_alloca(size + 15) + 15) & ~15u);
+    rg.eax = a; rg.ecx = 0; rg.edx = 0; rg.ebx = 0; rg.esi = 0; rg.edi = 0; rg.ebp = 0;
+    cm_regcall(0x00402000, &rg, (u32)frame);
+    if (rg.pop != 0) __builtin_trap();
+    return rg.eax;
+'''
+BAD_HELPER = '''static __attribute__((noinline)) u32 helper(u32 a) {
+    volatile u32 below = a;
+    volatile u8 *second;
+    struct cm_regs rg;
+    volatile u32 size = 16;
+    volatile u8 *frame = (volatile u8 *)(((u32)__builtin_alloca(size + 15) + 15) & ~15u);
+    second = (volatile u8 *)__builtin_alloca(32);
+    second[0] = (u8)below;
+    rg.eax = a; rg.ecx = 0; rg.edx = 0; rg.ebx = 0; rg.esi = 0; rg.edi = 0; rg.ebp = 0;
+    cm_regcall(0x00402000, &rg, (u32)frame);
+    return rg.eax + second[0] + below;
+}
+'''
+HELPER_BEFORE = ('#include "cmre.h"\n#include "cmre_regcall.h"\n' + BAD_HELPER +
+                 'u32 cm_fn_00401000(u32 a) {\n' + BRIDGED_BODY.replace("return rg.eax;", "return rg.eax + helper(a);") + '}\n')
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_violating_bridged_helper_compiled_before_the_entry_is_refused(tmp_path, opt):
+    b = built(tmp_path, HELPER_BEFORE, opt)
+    helper = b.symbols.get("_helper")
+    assert helper is not None and helper < b.entry, "the fixture must place the helper before the entry"
+    problems = bridge_layout.source_problems(HELPER_BEFORE, b)
+    assert any("outside the checked function" in p for p in problems), problems
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_well_formed_bridged_entry_with_no_other_bridged_call_is_still_accepted(tmp_path, opt):
+    assert bridge_layout.source_problems(BRIDGED, built(tmp_path, BRIDGED, opt)) == []

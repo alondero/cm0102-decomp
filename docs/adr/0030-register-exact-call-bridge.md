@@ -241,14 +241,25 @@ found whitespace classes and arithmetic address forms that evade each rule).
 - Call provenance, from execution. A block hook (every executed block, with the previous block's start and size)
   allows reaching the extent in three ways only: the entry address, when the previous block lies in the recovered
   text, its last instruction is a five-byte `call rel32` (E8) to the entry and the stack top is that call's return
-  address; the thunk's own return site (the address after its `call *_cm_regcall_cur+4`), when the thunk executed
-  that call and has not yet been returned to; and flow from a block that is itself in the extent. A jump to the
-  entry with a copied return address, a transfer to any interior address, and falling through from other code into
-  the extent each stop the run with outcome `error`, which never matches the original side.
+  address; flow from a block that is itself in the extent; and the return site (the address after the thunk's own
+  `call *_cm_regcall_cur+4`), when the previous block's last instruction is a `ret` and the top pending-call token
+  is that site with ESP exactly the token's stack slot + 4 (+ the `ret imm16` bytes). The thunk pushes a token
+  (site, the slot holding its return address) when its own call has executed; the stack of tokens is last-in
+  first-out, a nested re-entry pushes its own, and a thunk call whose callee address lies inside the thunk is an
+  error. A jump or call to the return site, a `push site; ret` with the stack as it was, a jump to the entry with a
+  copied return address, any interior transfer and falling through into the extent each stop the run with outcome
+  `error`, which never matches the original side.
+- End-of-run value proof. The write hook records the value of each byte the thunk's own code writes to the object;
+  at the end of the run every byte of the object must equal its last recorded thunk value (or its initial value
+  when the thunk never wrote it), else the object is compared. This does not depend on every write form raising a
+  memory hook. For rep stos/movs, pushes through the object, straddling stores, x87 and fnsave/fxsave stores,
+  cmpxchg8b, `pop` to memory and SSE stores the hooks alone already flagged the write; the value proof is what
+  catches a host-side write that raises no hook (`test_a_write_the_hooks_never_saw_...`).
+- Layout reach. `built_layout_problems` refuses a direct call to the thunk anywhere in the recovered text before the
+  entry (a helper compiled first, outside the checked function) with `bridged call outside the checked function`.
 
 Limits: host writes by the transport runtimes (return, jump, x87) are not checked; they write the stack and registers,
-not data objects. While a thunk call is pending, code that jumps to the return site consumes that pending entry; its
-writes then come from verified thunk bytes but with arbitrary registers (not checked against the pending call's ESP).
+not data objects.
 
 Composition does not enforce the bridge: `composition._build_separate` compiles with other flags and without the layout
 check, so it refuses a source that defines or references the thunk (`bridged source: composition layout not

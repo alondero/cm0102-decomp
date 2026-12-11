@@ -376,6 +376,7 @@ class Machine:
     _bridge = None          # (thunk start, end, state start, end) once the recovered symbol table is known
     _bridge_clean = False
     bridge_entries = 0
+    _bridge_last: dict = {}
 
     def __init__(self, original: image.Image, recovered: image.Image | None = None,
                  watch: tuple[int, int] | None = None, escape: bool = False,
@@ -509,7 +510,7 @@ class Machine:
         self._bridge = None
         self._bridge_clean = False
         self.bridge_entries = 0
-        self._prev_block, self._bridge_returns = None, []
+        self._prev_block, self._bridge_returns, self._bridge_last = None, [], {}
         if recovered is not None and symbols:
             extent, state = thunk_extent(symbols, recovered.text), thunk_state(symbols)
             if extent is not None and state is not None and thunk_fields_name_state(state[0], recovered.text, extent):
@@ -522,26 +523,77 @@ class Machine:
         uc.emu_stop()
 
     def _bridge_block(self, uc, address, size, _):
-        """Call provenance, from execution: the thunk's bytes are reached only by its entry from a direct `call rel32`
-        executed in the recovered text, by its own internal flow, or at its return site after its own call."""
+        """Call provenance, from execution. The thunk's bytes are reached only (1) at the entry, from a block ending
+        in a direct `call rel32` to it; (2) by flow inside the extent; (3) at the return site, from a block ending in
+        `ret`, when the top pending-call token is that site and ESP is exactly what the callee's `ret` leaves (the
+        token's slot + 4, plus the `ret imm16` bytes). A pending-call token is pushed when the thunk's own `call`
+        has executed: (site, the stack slot holding the return address)."""
         start, end = self._bridge[0], self._bridge[1]
+        site = start + THUNK_RETURN_SITE
         prev, self._prev_block = self._prev_block, (address, size)
+        from_call = prev is not None and prev[0] < end and prev[0] + prev[1] == site     # the thunk's own call just ran
+        if from_call:
+            if start <= address < end:
+                return self._bridge_violation(uc, "calls into itself")
+            esp = uc.reg_read(R.UC_X86_REG_ESP)
+            try:
+                pushed = struct.unpack("<I", bytes(uc.mem_read(esp, 4)))[0]
+            except unicorn.UcError:
+                pushed = None
+            if pushed != site:
+                return self._bridge_violation(uc, "call left a different return address")
+            self._bridge_returns.append((site, esp))
+            return
         if not (start <= address < end):
             if address < end and address + size > start:
                 self._bridge_violation(uc, "reached by falling through from other code")
             return
         if prev is None or not (prev[0] < end and prev[0] + prev[1] > start):      # arrival from outside the thunk
-            site = start + THUNK_RETURN_SITE
             if address == start:
                 self.bridge_entries += 1
                 if not self._direct_call_before(uc, prev, start):
                     return self._bridge_violation(uc, "entered other than by a direct call")
-            elif address == site and self._bridge_returns:
+            elif address == site and self._returned_to(uc, prev, site):
                 self._bridge_returns.pop()
             else:
-                return self._bridge_violation(uc, "entered other than at its entry")
-        if address + size == start + THUNK_RETURN_SITE:
-            self._bridge_returns.append(address)         # the thunk's own call is about to execute
+                return self._bridge_violation(uc, "entered other than at its entry or by its callee's return")
+
+    def _last_instruction(self, uc, block):
+        try:
+            code = bytes(uc.mem_read(block[0], block[1]))
+        except unicorn.UcError:
+            return None
+        last = None
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        md.detail = True
+        for last in md.disasm(code, block[0]):
+            pass
+        return last if last is not None and last.address + last.size == block[0] + block[1] else None
+
+    def _returned_to(self, uc, prev, site) -> bool:
+        """The previous block ended with `ret` (or `ret imm16`) and left ESP where the pending call's token says."""
+        if prev is None or not self._bridge_returns or self._bridge_returns[-1][0] != site:
+            return False
+        last = self._last_instruction(uc, prev)
+        if last is None or last.mnemonic != "ret":
+            return False
+        extra = last.operands[0].imm if last.operands else 0
+        return uc.reg_read(R.UC_X86_REG_ESP) == self._bridge_returns[-1][1] + 4 + extra
+
+    def _bridge_state_matches(self, uc) -> bool:
+        """End-of-run proof that does not depend on every write form raising a memory hook: each byte of the object is
+        the value of the thunk's last recorded write to it, or its initial value when the thunk never wrote it."""
+        lo, hi = self._bridge[2], self._bridge[3]
+        try:
+            final = bytes(uc.mem_read(lo, hi - lo))
+            for k, address in enumerate(range(lo, hi)):
+                page = address & ~(PAGE - 1)
+                expected = self._bridge_last.get(address, self._initial_page(page)[address - page])
+                if final[k] != expected:
+                    return False
+        except (unicorn.UcError, KeyError):
+            return False
+        return True
 
     def _direct_call_before(self, uc, prev, entry) -> bool:
         """True when the previous executed block lies in the recovered text and ends in a `call rel32` to `entry`
@@ -709,6 +761,10 @@ class Machine:
             if bridge is not None and self._bridge_clean and address < bridge[3] and address + size > bridge[2]:
                 if not bridge[0] <= uc.reg_read(R.UC_X86_REG_EIP) < bridge[1]:
                     self._bridge_clean = False  # a write to the state object from outside the thunk's code
+                else:
+                    for k in range(size):       # the thunk's own bytes: the value the end-of-run check expects
+                        if bridge[2] <= address + k < bridge[3]:
+                            self._bridge_last[address + k] = (value >> (8 * k)) & 0xFF
             # The hook also fires for writes that then fault; only mapped pages are dirty.
             page, last = address & ~(PAGE - 1), (address + size - 1) & ~(PAGE - 1)
             if page in self.pristine:
@@ -1091,7 +1147,7 @@ class Machine:
                                 if case.heap_inputs is not None else None)
         self.reset()
         self._bridge_clean, self.bridge_entries = self._bridge is not None, 0
-        self._prev_block, self._bridge_returns = None, []
+        self._prev_block, self._bridge_returns, self._bridge_last = None, [], {}
         uc = self.uc
         for page, blob in sorted((case.pages or {}).items()):
             self._case_page(page, blob)
@@ -1173,6 +1229,8 @@ class Machine:
             blob = bytes(uc.mem_read(p, PAGE))
             if blob != self._initial_page(p):
                 memory[p] = blob
+        if self._bridge is not None and self._bridge_clean and not self._bridge_state_matches(uc):
+            self._bridge_clean = False
         return Result(outcome, detail, regs, self.events, memory, self.covered,
                       self.pristine, self.read_sites, fault_mapping, tuple(self.dead_stack_reads),
                       tuple(stale.records) if stale is not None and stale.replay is None else (),
