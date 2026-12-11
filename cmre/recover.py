@@ -421,6 +421,9 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
                 if forged:
                     raise build.BuildError("; ".join(forged))
                 built = build.build(source, lift.symbol(va), work, opt)
+                forged_build = bridge_layout.built_forgery_problems(source, built, opt)
+                if forged_build:
+                    raise build.BuildError("; ".join(forged_build))
                 layout = bridge_layout.source_problems(text, built)
                 if layout:
                     raise build.BuildError("bridged call layout: " + "; ".join(layout))

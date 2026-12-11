@@ -402,60 +402,7 @@ def source_problems(source_text, built):
 
 _MARKER = re.compile(r'^#\s+\d+\s+"(.*)"')
 _STATE_NAMES = re.compile(r"cm_regcall_cur|cm_regcall_state")
-_ASM_STATEMENT = re.compile(r"\b(?:asm|__asm|__asm__)\b")
-_STRING = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
-_ASM_DIRECTIVE = re.compile(r"^\s*(?:[\w$.@]+\s*:\s*)*(\.\w+)")
-# The only assembler directives an assembly statement outside the reviewed headers may carry: they switch syntax or
-# emit bytes in place and define no symbol or section. Every other directive (.globl, .set, .section, .macro, ...)
-# could define the thunk or its state.
-_ASM_SYNTAX_DIRECTIVES = frozenset((".intel_syntax", ".att_syntax", ".byte", ".word", ".short", ".value", ".long",
-                                    ".int", ".quad", ".ascii", ".asciz", ".string", ".align", ".balign", ".p2align",
-                                    ".space", ".skip", ".zero", ".fill", ".text", ".data", ".bss"))
-
-
-def _decode(literal: str) -> str:
-    return re.sub(r"\\(?:x([0-9a-fA-F]+)|([0-7]{1,3})|(.))",
-                  lambda m: chr(int(m.group(1), 16) & 0xFF) if m.group(1) else chr(int(m.group(2), 8) & 0xFF) if m.group(2)
-                  else {"n": "\n", "t": "\t"}.get(m.group(3), m.group(3)), literal)
-
-
-def _asm_problems(text: str) -> list[str]:
-    """Why assembly in this preprocessed text could define the thunk or its state object (empty: none).
-
-    Assembly outside the reviewed headers may be ordinary instructions (accepted C carries them). The adjacent string
-    literals of each statement are joined and their escapes decoded before the scan, so spelling tricks do not hide a
-    name: the text must not contain `regcall`, and no line may start (after labels) with an assembler directive other
-    than the syntax switches and in-place data emitters. A statement whose parentheses do not balance is refused."""
-    problems = []
-    for match in _ASM_STATEMENT.finditer(text):
-        depth, end, index = 0, None, match.end()
-        while index < len(text):
-            char = text[index]
-            if char == '"':
-                literal = _STRING.match(text, index)
-                if literal is None:
-                    break
-                index = literal.end()
-                continue
-            if char == "(":
-                depth += 1
-            elif char == ")":
-                depth -= 1
-                if depth == 0:
-                    end = index
-                    break
-            index += 1
-        if end is None:
-            problems.append("assembly statement the harness cannot delimit")
-            continue
-        body = _decode("".join(m.group(1) for m in _STRING.finditer(text, match.end(), end + 1)))
-        if "regcall" in body.lower():
-            problems.append("assembly naming the bridge")
-        for part in re.split(r"[\n;]", body):
-            directive = _ASM_DIRECTIVE.match(part)
-            if directive and directive.group(1).lower() not in _ASM_SYNTAX_DIRECTIVES:
-                problems.append(f"assembly directive {directive.group(1)}")
-    return problems
+_ASM = re.compile(r"\b(?:asm|__asm|__asm__)\b")
 # A directive that sets the logical file or line (`#line`, the GNU `# N "file"` linemarker, their digraph and trigraph
 # spellings, with comments or splices between the tokens). A directive at the start of a line (or after a comment) refuses the source: the
 # scan below trusts the line markers of the preprocessor output only when no source text can write one.
@@ -499,8 +446,8 @@ def forgery_problems(source) -> list[str]:
         for path in sorted(files):
             if (path == source.resolve() or not path.is_relative_to(include)) and _marker_directives(path):
                 problems.append(f"forged thunk state: {path.name} contains a #line or linemarker directive")
+        bridged = header.resolve() in files
         current = None
-        outside: dict[Path, list[str]] = {}
         for line in run.stdout.splitlines():
             marker = _MARKER.match(line)
             if marker:
@@ -515,8 +462,37 @@ def forgery_problems(source) -> list[str]:
             in_include = current == include or include in current.parents
             if _STATE_NAMES.search(line):
                 problems.append(f"forged thunk state: {current.name} names the bridge's state object or section")
-            if not in_include:
-                outside.setdefault(current, []).append(line)
-        for name, lines in outside.items():
-            problems.extend(f"forged thunk state: {problem} in {name.name}" for problem in _asm_problems("\n".join(lines)))
+            if bridged and not in_include and _ASM.search(line):
+                problems.append(f"forged thunk state: assembly outside the reviewed headers in {current.name}")
     return sorted(set(problems))
+
+
+def includes_bridge(source, opt) -> bool:
+    """True when `source` pulls in cmre_regcall.h at this optimization level. Unknown (cannot preprocess) is False,
+    so the built-image check below applies."""
+    from . import build, env
+    include = (env.ROOT / "recovery/include").resolve()
+    try:
+        deps = env.run_tool([env.tool("gcc"), "-m32", "-M", *build.c_flags(opt), str(source)])
+    except OSError:
+        return False
+    if deps.returncode:
+        return False
+    names = re.sub(r"\\\r?\n", " ", deps.stdout.split(":", 1)[-1]).split()
+    return any(Path(n).resolve() == include / "cmre_regcall.h" for n in names)
+
+
+def built_forgery_problems(source, built, opt) -> list[str]:
+    """A source that does not include cmre_regcall.h may carry ordinary assembly but must not create bridge state:
+    its linked image must define no symbol or section whose name contains `regcall`. This reads the assembler's and
+    linker's output, so no spelling of the source text can hide a definition. Every name the emulator keys on
+    (emu.REGCALL_STATE, emu.REGCALL_SECTION, `_cm_regcall`, `_cm_regcall_st0`) contains `regcall`."""
+    source = Path(source)
+    try:
+        if includes_bridge(source, opt):
+            return []
+        names = list(built.symbols) + [section.name for section in built.image.sections]
+    except Exception as exc:  # the build cannot be inspected: never a pass
+        return [f"forged thunk state: cannot inspect the build: {exc!r}"]
+    return [f"forged thunk state: {source.name} defines {name!r} without including cmre_regcall.h"
+            for name in sorted({n for n in names if "regcall" in str(n).lower()})]

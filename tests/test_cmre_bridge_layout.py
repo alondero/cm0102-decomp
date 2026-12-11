@@ -160,27 +160,41 @@ FORGERS = {
     "asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_regcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
     "pasted asm keyword": '#include "cmre.h"\n#define K2(a, b) a##b\n#define K(a, b) K2(a, b)\n'
                           'u32 hidden K(__as, m__)("_cm_regcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
-    "split-literal asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_re" "gcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
-    "escaped asm label": '#include "cmre.h"\nu32 hidden __asm__("_cm_\\162egcall_cur");\nu32 cm_fn_00401000(u32 a) { hidden = a; return a; }\n',
-    "asm defining a symbol": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile(".globl _x\\n.set _x, 1"); return a; }\n',
-    "asm section directive": '#include "cmre.h"\n__asm__(".section .data$x,\\"w\\"\\n.long 0");\nu32 cm_fn_00401000(u32 a) { return a; }\n',
-    "asm directive after a label": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("v_1: .macro m\\n"); return a; }\n',
-    "asm the harness cannot delimit": '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("nop" : : : "memory"; return a; }\n',
-}
-
-# ordinary instructions, in-place data and syntax switches are what accepted C carries; they define nothing
-HONEST_ASM = {
-    "plain instruction": '__asm__ volatile("nop");',
-    "intel syntax with a marker label and bytes": '__asm__ volatile(".intel_syntax noprefix\\nv_00401000: mov eax, 1\\n.byte 0x90\\n.att_syntax prefix");',
-    "extended operands": '__asm__ volatile("movl %1, %0" : "=r"(a) : "r"(a) : "memory", "cc");',
+    "inline asm statement": '#include "cmre.h"\n#include "cmre_regcall.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("nop"); return a; }\n',
 }
 
 
-@pytest.mark.parametrize("name", sorted(HONEST_ASM))
-def test_ordinary_assembly_is_not_refused_as_a_forgery(tmp_path, name):
+def test_a_source_without_the_bridge_header_may_carry_ordinary_assembly(tmp_path):
     src = tmp_path / "fn_00401000.c"
-    src.write_text('#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { %s return a; }\n' % HONEST_ASM[name], encoding="utf-8")
+    src.write_text('#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("fnop"); return a; }\n', encoding="utf-8")
     assert bridge_layout.forgery_problems(src) == []
+    built = build.build(src, lift.symbol(0x401000), tmp_path, "-O0")
+    assert bridge_layout.built_forgery_problems(src, built, "-O0") == []
+
+
+NON_BRIDGED_FORGERS = {
+    "macro-concatenated name": r'__asm__(".macro mk a,b\n.globl _\\a\\b\n_\\a\\b: .long 0,0,0\n.endm\nmk cm_re,gcall_cur");',
+    "macro-concatenated section": r'__asm__(".macro sec a,b\n.section .data$\\a\\b,\"w\"\n.long 0,0,0\n.text\n.endm\nsec cm_re,gcall_state");',
+    "regcall symbol": '__asm__(".globl _my_regcall_thing\\n_my_regcall_thing: .long 0");',
+    "thunk symbol": '__asm__(".globl _cm_regcall\\n_cm_regcall: nop");',
+}
+
+
+@pytest.mark.parametrize("name", sorted(NON_BRIDGED_FORGERS))
+def test_a_source_without_the_bridge_header_cannot_define_bridge_state(tmp_path, name):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text('#include "cmre.h"\n%s\nu32 cm_fn_00401000(u32 a) { return a; }\n' % NON_BRIDGED_FORGERS[name], encoding="utf-8")
+    built = build.build(src, lift.symbol(0x401000), tmp_path, "-O0")
+    problems = bridge_layout.built_forgery_problems(src, built, "-O0")
+    assert problems and "forged thunk state" in problems[0], name
+
+
+def test_a_bridged_source_is_recognised_and_a_plain_one_is_not(tmp_path):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(BRIDGED, encoding="utf-8")
+    assert bridge_layout.includes_bridge(src, "-O0")
+    src.write_text(PLAIN, encoding="utf-8")
+    assert not bridge_layout.includes_bridge(src, "-O0")
 
 
 @pytest.mark.parametrize("name", sorted(FORGERS))
