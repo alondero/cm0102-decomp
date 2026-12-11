@@ -375,8 +375,8 @@ Review of 2026-12-10 (Devin SWE-2.1, REJECT; each claim reproduced before the fi
   the generated code and not compared (review item `x87 status word exception bits`). x87 NaN results compare by
   sign only, not payload or quiet bit (review item `x87 NaN payload`, on every block with x87 outputs).
 - **Review items are enforced at acceptance, not by `complete`.** `complete_problems` is a statement about the
-  receipt's own evidence; rule item 6 (each item accepted by a reviewer or covered by the gate) is enforced by the
-  coverage policy: a receipt with any review item needs a `structural_review` naming reviewer and reason, bound to the
+  receipt's own evidence; rule item 6 (each item accepted by a named reviewer; the gate discharges none) is enforced
+  by the coverage policy: a receipt with any review item needs a `structural_review` naming reviewer and reason, bound to the
   source, the tool digest and the digest of the exact item list, at derivation and again at acceptance.
 - **Mutant sample thinness.** A sample in which the compiler rejected more candidates than were evaluated is not
   complete (`mutant_sample_problems`).

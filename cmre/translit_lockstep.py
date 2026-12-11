@@ -2945,6 +2945,15 @@ def review_items(trace, blocks, structural, receipt):
     out = [{"item": name, "instructions": vas, "explanation": UNCOMPARED_STRUCTURAL[name]}
            for name, vas in groups.items()]
     for b in blocks:
+        crossing = [f for f in b.undefined if not (b.kind == "jcc" and f in translit.COND[
+            trace["insns"][b.term].mnemonic.split()[-1][1:]][1])]
+        if crossing:
+            # review a8: a live flag the block left undefined is read past the block end (setcc, cmovcc, a later
+            # jcc, adc/sbb ...); its value is neither compared nor shown equal, so a reviewer is asked
+            out.append({"item": "live undefined flag leaves the block", "block": f"{b.va:#010x}",
+                        "instructions": [b.term] if b.term is not None else [b.va], "flags": crossing,
+                        "explanation": "the architecture leaves the flag undefined and a later instruction reads it; "
+                        "its value is not compared at the block boundary"})
         if b.kind == "jcc" and not b.taken_compared:
             cc = trace["insns"][b.term].mnemonic.split()[-1][1:]
             flags = sorted(translit.COND[cc][1] & set(b.undefined), key="czso".index)

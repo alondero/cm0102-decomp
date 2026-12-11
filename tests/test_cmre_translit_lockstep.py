@@ -1984,3 +1984,13 @@ def test_a_live_flag_its_definer_left_undefined_is_live_out_for_the_classifier()
     flag = lockstep.FLAG_ORDER[0]
     b = SimpleNamespace(flags=(), undefined=(flag,))
     assert lockstep.FLAG_VARS[flag] in lockstep._live_out(b)
+
+
+def test_a_live_undefined_flag_crossing_into_a_setcc_is_a_named_review_item(tmp_path):
+    # review a8: imul leaves ZF undefined; the block ends (jmp) and the successor's sete reads it
+    a = Asm()
+    a.raw("8b4c2404" "0fafc9" "eb00")
+    a.raw("0f94c0" "c3")
+    receipt = run(a.build(), tmp_path)
+    items = [r for r in receipt["review_items"] if r["item"] == "live undefined flag leaves the block"]
+    assert items and "z" in items[0]["flags"], receipt["review_items"]
