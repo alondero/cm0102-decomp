@@ -520,6 +520,13 @@ for _fam in (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx",
              ("ebx", "bx", "bl", "bh"), ("esi", "si"), ("edi", "di"), ("ebp", "bp"), ("esp", "sp")):
     for _n in _fam:
         _REG_FAMILY[_n] = _fam[0]
+_NO_DESTINATION = {"cmp", "test"}
+# mnemonics whose only register write is the explicit first operand (pop also moves esp, which is
+# never an index register)
+_EXPLICIT_DESTINATION = {"mov", "movzx", "movsx", "lea", "pop", "add", "sub", "and", "or", "xor", "adc",
+                         "sbb", "inc", "dec", "shl", "shr", "sar", "neg", "not"}
+_PROTECTION_IMPORTS = ("VirtualProtect", "VirtualProtectEx", "WriteProcessMemory", "NtProtectVirtualMemory",
+                       "NtWriteVirtualMemory")
 _FLAG_NEUTRAL = {"mov", "movzx", "movsx", "push", "lea", "nop", "pop"}
 _MAX_BOUND = 0x400
 
@@ -538,6 +545,9 @@ class _BoundsProver:
     def __init__(self, md, img, va, insns, table_sites, check_ranges=True):
         self.md, self.img, self.va, self.insns = md, img, va, insns
         self.poisoned = False
+        # Immutability of the tables also rests on the pinned binary never changing page protection
+        # or patching its own image: any such import voids every proof.
+        self.protection_api = any(str(name).split("!")[-1] in _PROTECTION_IMPORTS for name in img.imports.values())
         self._dec: dict[int, object] = {}
         self.preds: dict[int, list] = {}
         self.unknown = {va}  # addresses something outside the visible flow may enter
@@ -552,7 +562,7 @@ class _BoundsProver:
             self.unknown.update(targets)
         # All-or-nothing: any unresolved indirect jump, any inferred table, or any declared table
         # this prover cannot itself derive voids every proof in the function.
-        poisoned = any(r.kind == "indirect_jmp" for r in insns.values())
+        poisoned = self.protection_api or any(r.kind == "indirect_jmp" for r in insns.values())
         for site, (_, declared, index_range) in table_sites.items():
             if not declared:
                 poisoned = True
@@ -568,16 +578,31 @@ class _BoundsProver:
         return self._dec[a]
 
     def writes(self, a, reg):
-        """The instruction may change `reg`: any register write (sub-registers included) or a call.
+        """True unless the instruction is provably not a write to `reg` (any sub-register).
 
-        Memory writes are deliberately not counted. The byte table and the dword table must both lie
-        wholly in non-writable image sections (see `immutable`), so no store can change them, and a
-        store cannot change the index register, which is checked here as a register.
+        Only the mnemonics listed in `_ALLOWED_WRITERS` pass, each with its explicit destination
+        operand checked; calls and every other mnemonic (cmpxchg, xchg, xlatb, enter, leave, string
+        operations, mul/div, pushad/popad, cpuid, rdtsc, ...) are treated as writing `reg`. Capstone's
+        register-access report is not used as a write oracle.
+        Memory writes are deliberately not counted: both tables must lie wholly in non-writable image
+        sections (see `immutable`), a store to such a section faults, and the index register is
+        checked here as a register.
         """
-        if self.insns[a].kind in ("call", "import_call", "indirect_call"):
+        if self.insns[a].kind != "plain" and self.insns[a].kind not in ("jcc", "jmp", "tail_jcc"):
             return True
         d = self.decode(a)
-        return any(_REG_FAMILY.get(d.reg_name(x)) == reg for x in d.regs_access()[1])
+        m = d.mnemonic
+        if m == "nop" or m.startswith("j"):
+            return False
+        ops = d.operands
+        if m in _NO_DESTINATION:
+            return False
+        if m in _EXPLICIT_DESTINATION and ops:
+            dest = ops[0]
+            return dest.type == X.X86_OP_REG and _REG_FAMILY.get(d.reg_name(dest.reg), d.reg_name(dest.reg)) == reg
+        if m == "push" and len(ops) == 1:
+            return False
+        return True
 
     def immutable(self, lo, size):
         """The bytes [lo, lo+size) lie wholly inside one non-writable image section."""

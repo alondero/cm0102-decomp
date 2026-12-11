@@ -342,3 +342,42 @@ def test_an_unresolved_indirect_jump_poisons_every_proof_in_the_function(monkeyp
     code = bytes.fromhex("83f801" "7707") + DISPATCH + bytes.fromhex("ffe0")
     lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 14)], F + 5)
     assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+# --- round 6: explicit allow-list between the bound and the dispatch, protection imports ------
+
+@pytest.mark.parametrize("between", ["0fb14c2408", "d7", "c8080000", "93", "c9", "60", "ac", "0fa2"],
+                         ids=["cmpxchg", "xlatb", "enter", "xchg", "leave", "pushad", "lodsb", "cpuid"])
+def test_instructions_outside_the_allow_list_void_the_bound(monkeypatch, tmp_path, between):
+    extra = bytes.fromhex(between)
+    code = bytes.fromhex("83f801") + extra + bytes.fromhex("77") + bytes([7]) + DISPATCH + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 13 + len(extra))], F + 5 + len(extra))
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+@pytest.mark.parametrize("between", ["83c102", "8d5201", "0fb6d3", "f7d1", "50", "5a" ],
+                         ids=["add-other-reg", "lea-other-reg", "movzx-other-reg", "not-other-reg", "push", "pop-other-reg"])
+def test_allow_listed_instructions_on_other_registers_keep_the_bound(monkeypatch, tmp_path, between):
+    # add ecx,2 ; lea edx,[edx+1] ; movzx edx,bl ; not ecx ; push eax ; pop edx
+    extra = bytes.fromhex(between)  # after the ja: flags no longer matter
+    code = bytes.fromhex("83f801" "77") + bytes([len(extra) + 7]) + extra + DISPATCH + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 13 + len(extra))], F + 5 + len(extra))
+    assert lifted.problems == [], between
+
+
+@pytest.mark.parametrize("between", ["83c001", "8d4001", "58", "f7d0", "0fb6c3"],
+                         ids=["add-index", "lea-index", "pop-index", "not-index", "movzx-index"])
+def test_allow_listed_instructions_writing_the_index_void_the_bound(monkeypatch, tmp_path, between):
+    extra = bytes.fromhex(between)  # after the ja: flags no longer matter
+    code = bytes.fromhex("83f801" "77") + bytes([len(extra) + 7]) + extra + DISPATCH + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 13 + len(extra))], F + 5 + len(extra))
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_a_memory_protection_import_voids_every_proof(monkeypatch, tmp_path):
+    slots = two_slots()
+    build(monkeypatch, tmp_path, {F: BOUNDED, F + 0x20: b"\xc3\xc3", F + 0x40: slots}, [(F, F + 13)],
+          imports={IAT: "KERNEL32.dll!VirtualProtect"})
+    declare(tmp_path, F + 5, DISPATCH, 0, 1, slots)
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal

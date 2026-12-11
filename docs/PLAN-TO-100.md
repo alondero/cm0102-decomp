@@ -131,9 +131,16 @@ What each package needs next:
   between, plus the `movzx`/`xor`+`mov` byte-table form) has not derived and the `lift_jump_tables`
   hint matches exactly. The prover accepts only low byte registers (`al`, `cl`, `dl`, `bl`) for the
   zeroed-register form, requires the byte and dword tables to lie wholly in a non-writable image
-  section, treats any register write to the index (any sub-register) or any call between the bound and the
-  dispatch as voiding the bound (memory writes do not: both tables are immutable, so a store cannot
-  change them), and is all-or-nothing per function: an unresolved indirect `jmp`, an inferred
+  section, allows only an explicit list of mnemonics between the bound and the dispatch (mov/movzx/movsx/lea/pop/
+  add/sub/and/or/xor/adc/sbb/inc/dec/shl/shr/sar/neg/not with the destination operand checked, cmp/test,
+  push, nop, jumps); the index register (any sub-register) as destination, any call and any other
+  mnemonic (cmpxchg, xchg, xlatb, enter, leave, string operations, mul/div, pushad, cpuid, ...) void the
+  bound. Memory writes do not: the tables are immutable because (a) the pinned image's sections are
+  non-writable, so a store to them faults, and (b) the pinned binary imports none of VirtualProtect,
+  VirtualProtectEx, WriteProcessMemory, NtProtectVirtualMemory or NtWriteVirtualMemory (the prover
+  scans the import table and refuses every proof if one appears). Residual: the binary imports
+  `GetProcAddress` and `LoadLibraryA`, so a dynamically resolved protection call is not excluded by
+  the import scan; no such resolution has been audited. The proof is all-or-nothing per function: an unresolved indirect `jmp`, an inferred
   table or a declared table it cannot itself derive voids every proof in that function. `extension` bytes are counted as a byte set. The excess is recorded in
   `Lifted.body_extension_bytes`/`body_extension_evidence` and the acceptance lift summary; the
   boundary reconciler explains an extended extent only from that record. A failed clause keeps
