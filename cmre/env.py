@@ -40,8 +40,8 @@ INVENTORY_SHA256 = {
 # Optional: when a file is absent the lift refuses every body extension ("body-range export
 # unavailable"); when present its hash must match or inventory.load stops.
 OPTIONAL_INVENTORY_SHA256 = {
-    BODIES_TSV: "826e3256fb0281de4cc3e742e5de463c9959d7c81a6039b837f85754e3c98201",
-    DEFINED_DATA_TSV: "208816b26a78cbe3dacbd72f1ae9671b43f32274db7ee9eb972ef02f97cd2c7a",
+    BODIES_TSV: "1e365006670ed4fd6065c34d75cfcbe2a443feb5e39f7ee0ecd1e136fe20cb57",
+    DEFINED_DATA_TSV: "a61cd41308542b359d4b411a0006a2ac425a62996e82c15ddad82642b87978f9",
 }
 
 

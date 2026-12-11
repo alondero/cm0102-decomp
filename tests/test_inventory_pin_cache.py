@@ -119,11 +119,18 @@ def test_legacy_short_key_cache_is_not_trusted_or_deleted(pinned_inventory):
     assert len(list(old.parent.glob('inventory-v3-*.json'))) == 1
 
 
+def export_header(target=None, functions=None):
+    target = target or env.TARGET_SHA256
+    functions = functions or env.INVENTORY_SHA256[env.FUNCTIONS_TSV]
+    return f'# target_sha256={target} functions_tsv_sha256={functions}\n'
+
+
 @pytest.fixture
 def optional_exports(monkeypatch, pinned_inventory, tmp_path):
     bodies, data = tmp_path / 'bodies.tsv', tmp_path / 'data.tsv'
-    bodies.write_text('entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
-    data.write_text('start_va\tend_va\n00600000\t00600004\n', encoding='utf-8')
+    head = export_header()
+    bodies.write_text(head + 'entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
+    data.write_text(head + 'start_va\tend_va\n00600000\t00600004\n', encoding='utf-8')
     monkeypatch.setattr(env, 'BODIES_TSV', bodies)
     monkeypatch.setattr(env, 'DEFINED_DATA_TSV', data)
     monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in (bodies, data)})
@@ -167,8 +174,21 @@ def test_a_cache_built_without_exports_is_not_reused_once_they_appear(monkeypatc
     monkeypatch.setattr(env, 'DEFINED_DATA_TSV', data)
     monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {bodies: 'a' * 64, data: 'b' * 64})
     assert inventory.load().bodies == {}
-    bodies.write_text('entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
-    data.write_text('start_va\tend_va\n', encoding='utf-8')
+    bodies.write_text(export_header() + 'entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
+    data.write_text(export_header() + 'start_va\tend_va\n', encoding='utf-8')
     monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in (bodies, data)})
     inventory.load.cache_clear()
     assert inventory.load().bodies
+
+
+@pytest.mark.parametrize('which', [0, 1])
+@pytest.mark.parametrize('header', ['', export_header(target='0' * 64), export_header(functions='1' * 64),
+                                    '# target_sha256=garbage\n'])
+def test_export_without_matching_provenance_is_unavailable(monkeypatch, optional_exports, which, header):
+    path = optional_exports[which]
+    body = path.read_text(encoding='utf-8').split('\n', 1)[1]
+    path.write_text(header + body, encoding='utf-8')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in optional_exports})
+    inventory.load.cache_clear()
+    inv = inventory.load()
+    assert inv.functions and inv.bodies == {} and inv.data_ranges == ()

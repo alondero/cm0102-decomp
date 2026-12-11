@@ -170,7 +170,7 @@ def discover(va: int) -> Lifted:
     validate_table_hints(declarations)
     declarations = {int(site,16): row for site,row in declarations.items()}
     used_declarations = set()
-    table_sites: dict[int, tuple[list[int], bool]] = {}  # table_jmp VA -> (targets, declared)
+    table_sites: dict[int, tuple[list[int], bool, list[int] | None]] = {}  # table_jmp VA -> (targets, declared, index_range)
 
     def in_region(a: int) -> bool:
         return va <= a < region_end
@@ -266,7 +266,8 @@ def discover(va: int) -> Lifted:
                     else:
                         tables[base] = Table(base, targets)
                     rec.kind = "table_jmp"
-                    table_sites[a] = (list(targets), a in declarations)
+                    table_sites[a] = (list(targets), a in declarations,
+                                      declarations[a]['index_range'] if a in declarations else None)
                     rec.substitutions[base] = label(first) if low == 0 else f'({label(first)} - ({4 * low}))'
                     work.extend(targets)
                     break
@@ -292,9 +293,9 @@ def discover(va: int) -> Lifted:
     covered = sum(i.size for i in insns.values())
     extension, evidence, refusal = 0, "", ""
     if covered > fn.body_bytes:
-        refusal = _extension_refusal(inv, img, md, va, fn, insns, callees, table_sites)
+        refusal = _extension_refusal(inv, img, md, va, fn, insns, table_sites)
         if refusal is None:
-            extension = covered - fn.body_bytes
+            extension = len({p for r in insns.values() for p in range(r.va, r.va + r.size)} - _body_set(inv, va))
             evidence = _extension_evidence(inv, va, insns)
         else:
             problems.append(f"decoded {covered} instruction bytes but Ghidra body is {fn.body_bytes}")
@@ -317,24 +318,32 @@ def _body_set(inv, va):
     return {p for a, b in ranges for p in range(a, b)}
 
 
-def _extension_refusal(inv, img, md, va, fn, insns, callees, table_sites) -> str | None:
+def _extension_refusal(inv, img, md, va, fn, insns, table_sites) -> str | None:
     """Why decoded bytes beyond Ghidra's body are not accepted; None when all clauses hold.
 
     Ghidra's body can stop short of code the entry reaches (case bodies of an indexed jmp it
     did not resolve, fall-through it left undefined). The extension is accepted only when
+      (0)   no two decoded instructions overlap (a jump into the middle of an instruction),
       (i)   every address of the Ghidra body is covered by a decoded instruction,
       (ii)  no extension byte lies in another function's body or in a Ghidra-defined data item,
       (iii) every extension instruction is reachable from the entry once the edges the lifter
             cannot vouch for are cut: fall-through after an indirect call, after any import
-            call, after a direct call to a callee that is noreturn or has no reachable ret
-            (unknown counts as no ret), and every edge out of an undeclared (inferred) table.
-    A missing body export refuses the extension. Inventory body credit stays the Ghidra body.
+            call, after a direct call to a callee that is not proven to return (see
+            _callee_returns), and every edge out of a table whose index range this module has
+            not itself proven (see _BoundsProver; a declared range must equal the proven one).
+    Reachability is path-insensitive: it does not evaluate branch conditions, so bytes behind a
+    never-taken branch can still pass. They are lifted but never execute, inventory credit
+    stays the Ghidra body and the coverage gate counts them as uncovered.
+    A missing or unusable body export refuses the extension.
     """
     body = _body_set(inv, va)
     if body is None:
         return "body-range export unavailable"
+    ordered = sorted(insns.values(), key=lambda r: r.va)
+    if any(b.va < a.va + a.size for a, b in zip(ordered, ordered[1:])):
+        return "overlapping decoded instructions"
     decoded = set()
-    for rec in insns.values():
+    for rec in ordered:
         decoded.update(range(rec.va, rec.va + rec.size))
     missing = sorted(body - decoded)
     if missing:
@@ -346,11 +355,11 @@ def _extension_refusal(inv, img, md, va, fn, insns, callees, table_sites) -> str
             return f"extension byte {p:#010x} lies in the body of another function {owner:#010x}"
         if inv.in_defined_data(p):
             return f"extension byte {p:#010x} lies in a Ghidra-defined data item"
-    reached = _reachable(inv, img, md, va, insns, callees, table_sites)
-    for rec in insns.values():
+    reached = _reachable(inv, img, md, va, insns, table_sites, body)
+    for rec in ordered:
         if rec.va not in reached and any(p not in body for p in range(rec.va, rec.va + rec.size)):
             return (f"extension instruction {rec.va:#010x} is not reachable from the entry after "
-                    "cutting indirect-call, import-call, non-returning-call and inferred-table edges")
+                    "cutting indirect-call, import-call, non-returning-call and unproven-table edges")
     return None
 
 
@@ -370,8 +379,25 @@ def _extension_evidence(inv, va, insns) -> str:
             "non-returning-call and inferred-table edges cut")
 
 
-def _reachable(inv, img, md, va, insns, callees, table_sites) -> set[int]:
+def _table_edges(prover, site, targets, declared, index_range, body):
+    """Targets of a table dispatch that reachability may follow."""
+    if declared and prover is not None:
+        proven = prover.dispatch_bound(site)
+        if proven is not None and list(index_range) == [0, proven]:
+            return targets
+    return [t for t in targets if t in body]  # edges into extension bytes are cut
+
+
+def _reachable(inv, img, md, va, insns, table_sites, body) -> set[int]:
+    prover = _BoundsProver(md, img, va, insns, table_sites)
+    own_returns = _walk(inv, img, md, va, insns, table_sites, body, prover, own_returns=False)[1]
+    return _walk(inv, img, md, va, insns, table_sites, body, prover, own_returns=own_returns)[0]
+
+
+def _walk(inv, img, md, va, insns, table_sites, body, prover, own_returns):
+    """-> (reached addresses, whether a ret is reached) under the cuts of clause (iii)."""
     seen: set[int] = set()
+    saw_ret = False
     work = [va]
     while work:
         a = work.pop()
@@ -380,86 +406,248 @@ def _reachable(inv, img, md, va, insns, callees, table_sites) -> set[int]:
             continue
         seen.add(a)
         k = rec.kind
-        if k in ("ret", "tail_jmp", "import_jmp", "indirect_jmp", "indirect_call", "import_call"):
+        if k == "ret":
+            saw_ret = saw_ret or rec.mnemonic.startswith(("ret", "iret"))
+            continue
+        if k in ("tail_jmp", "import_jmp", "indirect_jmp", "indirect_call", "import_call"):
             continue  # ends flow, or fall-through is not proven (cut)
         if k == "table_jmp":
-            targets, declared = table_sites.get(a, ([], False))
-            if declared:
-                work.extend(targets)
+            targets, declared, index_range = table_sites.get(a, ([], False, None))
+            work.extend(_table_edges(prover, a, targets, declared, index_range, body))
             continue
         if k in ("jmp", "jcc"):
             work.append(rec.target)
             if k == "jmp":
                 continue
-        if k == "call" and not _callee_returns(inv, img, md, va, rec.target, insns):
-            continue
+        if k == "call":
+            returns = own_returns if rec.target == va else _callee_returns(inv, img, md, rec.target, 0, ())
+            if not returns:
+                continue
         work.append(a + rec.size)
-    return seen
+    return seen, saw_ret
 
 
-def _callee_returns(inv, img, md, va, target, own_insns) -> bool:
-    """True only when a ret is reachable in the callee's own Ghidra body (unknown is False)."""
-    if target == va:
-        return any(r.kind == "ret" and (r.mnemonic.startswith("ret") or r.mnemonic.startswith("iret"))
-                   for r in own_insns.values())
+MAX_CALL_DEPTH = 4
+
+
+def _callee_returns(inv, img, md, target, depth, visiting) -> bool:
+    """True only when a ret is reachable in the callee's own Ghidra body under the same cuts.
+
+    Fall-through after an indirect or import call is cut; a nested direct call falls through only
+    when that callee is itself proven returning (bounded depth, a cycle proves nothing); table
+    dispatches and unresolved jumps end the path. Unknown is False.
+    """
     fn = inv.functions.get(target)
-    if fn is None or fn.noreturn:
+    if fn is None or fn.noreturn or depth > MAX_CALL_DEPTH or target in visiting:
         return False
     cache = inv.__dict__.setdefault("_returns_cache", {})
     key = (id(img), target)
-    if key not in cache:
-        cache[key] = False  # recursion through this callee proves nothing
-        cache[key] = _body_reaches_ret(inv, img, md, target, set())
-    return cache[key]
-
-
-def _body_reaches_ret(inv, img, md, entry, visiting) -> bool:
-    body = _body_set(inv, entry)
-    if body is None or entry in visiting:
-        return False
-    visiting = visiting | {entry}
-    seen: set[int] = set()
-    work = [entry]
-    while work:
-        a = work.pop()
-        while a in body and a not in seen:
-            seen.add(a)
-            try:
-                ins = next(md.disasm(img.read_upto(a, 16), a, count=1))
-            except (StopIteration, KeyError):
-                break
-            m = ins.mnemonic
-            if m.startswith("ret") or m.startswith("iret"):
-                return True
-            if m in STOP_MNEMONICS:
-                break
-            if ins.group(capstone.CS_GRP_JUMP) or ins.group(capstone.CS_GRP_CALL):
-                op = ins.operands[0]
-                if op.type != X.X86_OP_IMM:
-                    if m == "jmp":
-                        break  # unresolved transfer: proves nothing
-                else:
+    if depth == 0 and key in cache:
+        return cache[key]
+    body = _body_set(inv, target)
+    result = False
+    if body is not None:
+        visiting = visiting + (target,)
+        seen: set[int] = set()
+        work = [target]
+        while work and not result:
+            a = work.pop()
+            while a in body and a not in seen:
+                seen.add(a)
+                try:
+                    ins = next(md.disasm(img.read_upto(a, 16), a, count=1))
+                except (StopIteration, KeyError):
+                    break
+                m = ins.mnemonic
+                if m.startswith("ret") or m.startswith("iret"):
+                    result = True
+                    break
+                if m in STOP_MNEMONICS:
+                    break
+                is_call = ins.group(capstone.CS_GRP_CALL)
+                is_jump = ins.group(capstone.CS_GRP_JUMP)
+                if is_call or is_jump:
+                    op = ins.operands[0]
+                    if op.type != X.X86_OP_IMM:
+                        break  # indirect/import call or jump: not proven, path cut
                     t = op.imm & 0xFFFFFFFF
-                    if ins.group(capstone.CS_GRP_CALL):
-                        callee = inv.functions.get(t)
-                        if callee is not None and callee.noreturn:
+                    if is_call:
+                        if not _callee_returns(inv, img, md, t, depth + 1, visiting):
                             break
-                    elif t in body:
-                        work.append(t)
-                    elif t in inv.functions and t != entry:
+                    else:
+                        if t in body:
+                            work.append(t)
+                        elif t in inv.functions and _callee_returns(inv, img, md, t, depth + 1, visiting):
+                            result = True
+                            break
                         if m == "jmp":
-                            if t in visiting:
-                                break
-                            if _body_reaches_ret(inv, img, md, t, visiting):
-                                return True
                             break
-                        # conditional tail: the fall-through still continues below
-                    elif m == "jmp":
-                        break
-                    if m == "jmp":
-                        break
-            a += ins.size
-    return False
+                a += ins.size
+    if depth == 0:
+        cache[key] = result
+    return result
+
+
+def derive_table_declarations(va: int) -> dict | None:
+    """`lift_jump_tables` rows for every inferred table dispatch of `va`, or None unless the
+    in-repo prover bounds all of them (the rows carry exactly the proven [0, N] ranges)."""
+    lifted = discover(va)
+    md, img = _cs(), image.primary()
+    sites = {}
+    for a, rec in lifted.insns.items():
+        if rec.kind == "table_jmp":
+            ins = next(md.disasm(rec.raw, a, count=1))
+            sites[a] = (ins, list(lifted.tables[ins.operands[0].mem.disp].targets))
+    if not sites:
+        return None
+    prover = _BoundsProver(md, img, va, lifted.insns, {a: (t, False, None) for a, (_, t) in sites.items()})
+    rows = {}
+    for a, (ins, _) in sites.items():
+        hi = prover.dispatch_bound(a)
+        if hi is None:
+            return None
+        base = ins.operands[0].mem.disp & 0xFFFFFFFF
+        rows[f"{a:#010x}"] = {
+            "bytes": lifted.insns[a].raw.hex(), "index_range": [0, hi],
+            "table_sha256": env.digest_bytes(img.read(base, 4 * (hi + 1))),
+            "evidence": f"in-repo unsigned-bound proof (cmre.lift._BoundsProver): index bounded by {hi} on every path"}
+    return rows
+
+
+_REG_FAMILY = {}
+for _fam in (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx", "dl", "dh"),
+             ("ebx", "bx", "bl", "bh"), ("esi", "si"), ("edi", "di"), ("ebp", "bp"), ("esp", "sp")):
+    for _n in _fam:
+        _REG_FAMILY[_n] = _fam[0]
+_FLAG_NEUTRAL = {"mov", "movzx", "movsx", "push", "lea", "nop", "pop"}
+_MAX_BOUND = 0x400
+
+
+class _BoundsProver:
+    """Derives the unsigned index bound of `jmp dword ptr [R*4 + T]` from the code itself.
+
+    Every predecessor path inside the function must reach `cmp R, N` followed by an unsigned
+    ja/jae (not taken) or jb/jbe (taken) that bounds R, with no write to R (any sub-register,
+    any call) in between and no other entry into the straight-line stretch from the compare to
+    the dispatch. The two-level MSVC form `movzx R, byte ptr [I + B]` (or `xor R,R ; mov Rl,
+    byte ptr [I + B]`) bounds I the same way and then bounds R by the largest table byte.
+    Signed compares, other shapes and loops prove nothing. The derived range is [0, bound].
+    """
+
+    def __init__(self, md, img, va, insns, table_sites):
+        self.md, self.img, self.va, self.insns = md, img, va, insns
+        self._dec: dict[int, object] = {}
+        self.preds: dict[int, list] = {}
+        self.unknown = {va}  # addresses something outside the visible flow may enter
+        for a, r in insns.items():
+            nxt = a + r.size
+            if r.kind in ("jcc", "jmp"):
+                self.preds.setdefault(r.target, []).append((a, "taken"))
+            if r.kind in ("plain", "jcc", "call", "import_call", "indirect_call", "tail_jcc") and nxt in insns:
+                self.preds.setdefault(nxt, []).append((a, "fall"))
+            self.unknown.update(r.substitutions)
+        for targets, _, _ in table_sites.values():
+            self.unknown.update(targets)
+
+    def decode(self, a):
+        if a not in self._dec:
+            self._dec[a] = next(self.md.disasm(self.img.read_upto(a, 16), a, count=1))
+        return self._dec[a]
+
+    def writes(self, a, reg):
+        if self.insns[a].kind in ("call", "import_call", "indirect_call"):
+            return True
+        d = self.decode(a)
+        return any(_REG_FAMILY.get(d.reg_name(x)) == reg for x in d.regs_access()[1])
+
+    def clean_preds(self, a):
+        return None if a in self.unknown else self.preds.get(a, [])
+
+    def constraint(self, p, edge, reg):
+        m = self.decode(p).mnemonic
+        adjust = {("ja", "fall"): 0, ("jae", "fall"): -1, ("jbe", "taken"): 0, ("jb", "taken"): -1}.get((m, edge))
+        if adjust is None:
+            return None
+        a = p
+        while True:
+            ps = self.clean_preds(a)
+            if ps is None or len(ps) != 1 or ps[0][1] != "fall":
+                return None
+            a = ps[0][0]
+            d = self.decode(a)
+            if d.mnemonic == "cmp":
+                ops = d.operands
+                if (len(ops) == 2 and ops[0].type == X.X86_OP_REG and ops[0].size == 4
+                        and _REG_FAMILY.get(d.reg_name(ops[0].reg)) == reg and ops[1].type == X.X86_OP_IMM):
+                    n = ops[1].imm & 0xFFFFFFFF
+                    return n + adjust if n <= _MAX_BOUND and n + adjust >= 0 else None
+                return None
+            if d.mnemonic not in _FLAG_NEUTRAL or self.writes(a, reg):
+                return None
+
+    def bound(self, a, reg, seen=()):
+        if a in seen or len(seen) > 40:
+            return None
+        ps = self.clean_preds(a)
+        if not ps:
+            return None
+        best = None
+        for p, edge in ps:
+            b = self.constraint(p, edge, reg) if self.insns[p].kind == "jcc" else None
+            if b is None:
+                if self.writes(p, reg):
+                    return None
+                b = self.bound(p, reg, seen + (a,))
+                if b is None:
+                    return None
+            best = b if best is None else max(best, b)
+        return best
+
+    def dispatch_bound(self, site):
+        """Upper index bound proven for the table dispatch at `site`, or None."""
+        try:
+            return self._dispatch_bound(site)
+        except (KeyError, StopIteration, IndexError):
+            return None
+
+    def _dispatch_bound(self, site):
+        d = self.decode(site)
+        reg = _REG_FAMILY.get(d.reg_name(d.operands[0].mem.index))
+        ps = self.clean_preds(site)
+        if ps is None or reg is None:
+            return None
+        if len(ps) == 1 and ps[0][1] == "fall":
+            x = ps[0][0]
+            dx = self.decode(x)
+            ops = dx.operands
+            byte_load = (len(ops) == 2 and ops[0].type == X.X86_OP_REG and ops[1].type == X.X86_OP_MEM
+                         and ops[1].size == 1 and _REG_FAMILY.get(dx.reg_name(ops[0].reg)) == reg)
+            if byte_load and dx.mnemonic == "movzx" and ops[0].size == 4:
+                return self._byte_table(x, dx, reg)
+            if byte_load and dx.mnemonic == "mov" and ops[0].size == 1:
+                pp = self.clean_preds(x)
+                if pp is not None and len(pp) == 1 and pp[0][1] == "fall":
+                    y = pp[0][0]
+                    dy = self.decode(y)
+                    yo = dy.operands
+                    if (dy.mnemonic in ("xor", "sub") and len(yo) == 2 and yo[0].type == yo[1].type == X.X86_OP_REG
+                            and yo[0].reg == yo[1].reg and yo[0].size == 4
+                            and _REG_FAMILY.get(dy.reg_name(yo[0].reg)) == reg):
+                        return self._byte_table(y, dx, reg)
+                return None
+        return self.bound(site, reg)
+
+    def _byte_table(self, start, load, reg):
+        mem = load.operands[1].mem
+        if mem.base == 0 or mem.index != 0 or mem.segment != 0:
+            return None
+        index = _REG_FAMILY.get(load.reg_name(mem.base))
+        if index is None or index == reg:
+            return None
+        n = self.bound(start, index)
+        if n is None:
+            return None
+        return max(self.img.read(mem.disp & 0xFFFFFFFF, n + 1))
 
 
 def _literals(ins) -> list[int]:

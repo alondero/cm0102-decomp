@@ -160,3 +160,6 @@ the functions export and loaded by `cmre/inventory.py` (cache `inventory-v3-*`).
 check needs them to prove a decode that exceeds Ghidra's body; see
 [BUILDING.md](BUILDING.md) for the command. The `body_bytes` column must equal the pinned
 `functions.tsv`.
+Run the script with the pinned `functions.tsv` SHA-256 as its second argument; it writes the
+provenance first line (`# target_sha256=... functions_tsv_sha256=...`) that `inventory.load`
+checks before using either file.

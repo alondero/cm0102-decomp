@@ -96,19 +96,6 @@ def test_inferred_table_target_into_extension_is_refused(monkeypatch, tmp_path):
     assert "table" in lifted.body_extension_refusal
 
 
-def test_declared_table_target_into_extension_is_accepted(monkeypatch, tmp_path):
-    raw = bytes.fromhex("ff2485401000" "00")
-    slot = (F + 0x20).to_bytes(4, "little")
-    build(monkeypatch, tmp_path, {F: raw, F + 0x20: b"\xc3", F + 0x40: slot}, [(F, F + 7)])
-    hints = tmp_path / "hints"
-    hints.mkdir()
-    (hints / f"fn_{F:08x}.json").write_text(json.dumps({"lift_jump_tables": {f"{F:#010x}": {
-        "bytes": raw.hex(), "index_range": [0, 0], "table_sha256": env.digest_bytes(slot),
-        "evidence": "synthetic one-slot domain"}}}), encoding="utf-8")
-    lifted = lift.discover(F)
-    assert lifted.problems == [] and lifted.body_extension_bytes == 1
-
-
 def test_missing_ghidra_range_cannot_hide_behind_extra_decode(monkeypatch, tmp_path):
     # Body is two ranges (8 bytes). The decode finds 4 of them plus 6 other bytes: 10 > 8,
     # but 0x1030-0x1034 of the body is never decoded.
@@ -176,3 +163,118 @@ def test_acceptance_lift_summary_is_unchanged_without_an_extension(monkeypatch, 
     build(monkeypatch, tmp_path, {F: bytes.fromhex("31c0c3")}, [(F, F + 3)])
     summary = recover._lift_summary(lift.discover(F))
     assert "body_extension_bytes" not in summary and "body_extension_evidence" not in summary
+
+
+# --- callee return proof, recursion and overlap ---------------------------------------------
+
+def test_callee_with_an_indirect_call_does_not_prove_return(monkeypatch, tmp_path):
+    build(monkeypatch, tmp_path, {F: bytes.fromhex("e8fb000000c3"), G: bytes.fromhex("ff10c3")},
+          [(F, F + 5)], g_body=((G, G + 3),))
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_callee_with_an_import_call_does_not_prove_return(monkeypatch, tmp_path):
+    build(monkeypatch, tmp_path, {F: bytes.fromhex("e8fb000000c3"), G: bytes.fromhex("ff1500200000c3")},
+          [(F, F + 5)], g_body=((G, G + 7),), imports={IAT: "KERNEL32.dll!Sleep"})
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_mutually_recursive_callees_prove_nothing(monkeypatch, tmp_path):
+    # F: call G ; ret      G: call F ; ret  -- neither return is reachable without the other.
+    build(monkeypatch, tmp_path, {F: bytes.fromhex("e8fb000000c3"), G: bytes.fromhex("e8fbfeffffc3")},
+          [(F, F + 5)], g_body=((G, G + 6),))
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_self_call_fall_through_needs_a_ret_reachable_without_the_self_call(monkeypatch, tmp_path):
+    # F: call F ; ret -- a ret exists, but only after the recursive call.
+    build(monkeypatch, tmp_path, {F: bytes.fromhex("e8fbffffffc3")}, [(F, F + 5)])
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_overlapping_decodes_refuse_the_extension_and_count_a_byte_set(monkeypatch, tmp_path):
+    # je +2 lands inside the five-byte mov: the same bytes decode twice (11 summed, 8 distinct).
+    build(monkeypatch, tmp_path, {F: bytes.fromhex("7402b890909090c3")}, [(F, F + 8)])
+    lifted = lift.discover(F)
+    assert lifted.instruction_bytes == 11 and refused(lifted)
+    assert lifted.body_extension_bytes == 0 and "overlap" in lifted.body_extension_refusal
+
+
+# --- declared tables: edges are kept only for the in-repo proven index range ----------------
+
+DISPATCH = bytes.fromhex("ff24854010" "0000")
+
+
+def declare(tmp_path, site, raw, lo, hi, slots):
+    hints = tmp_path / "hints"
+    hints.mkdir(exist_ok=True)
+    (hints / f"fn_{F:08x}.json").write_text(json.dumps({"lift_jump_tables": {f"{site:#010x}": {
+        "bytes": raw.hex(), "index_range": [lo, hi], "table_sha256": env.digest_bytes(slots[:4 * (hi - lo + 1)]),
+        "evidence": "synthetic"}}}), encoding="utf-8")
+
+
+def two_slots():
+    return (F + 0x20).to_bytes(4, "little") + (F + 0x21).to_bytes(4, "little")
+
+
+def table_function(monkeypatch, tmp_path, code, body, site, lo=0, hi=1, extra=None):
+    slots = two_slots()
+    blobs = {F: code, F + 0x20: b"\xc3\xc3", F + 0x40: slots, **(extra or {})}
+    build(monkeypatch, tmp_path, blobs, body)
+    declare(tmp_path, site, DISPATCH, lo, hi, slots)
+    return lift.discover(F)
+
+
+BOUNDED = bytes.fromhex("83f801" "7707") + DISPATCH + b"\xc3"  # cmp eax,1 ; ja ret ; jmp [eax*4+T] ; ret
+
+
+def test_declared_table_with_a_proven_bound_keeps_its_edges(monkeypatch, tmp_path):
+    lifted = table_function(monkeypatch, tmp_path, BOUNDED, [(F, F + 13)], F + 5)
+    assert lifted.problems == [] and lifted.body_extension_bytes == 2
+
+
+def test_declared_range_that_differs_from_the_proven_range_cuts_the_edges(monkeypatch, tmp_path):
+    lifted = table_function(monkeypatch, tmp_path, BOUNDED, [(F, F + 13)], F + 5, hi=0)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_signed_compare_proves_no_bound(monkeypatch, tmp_path):
+    code = bytes.fromhex("83f801" "7f07") + DISPATCH + b"\xc3"  # jg
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 13)], F + 5)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_a_write_to_the_index_between_bound_and_dispatch_proves_no_bound(monkeypatch, tmp_path):
+    code = bytes.fromhex("83f801" "7709" "89d8") + DISPATCH + b"\xc3"  # mov eax, ebx between
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 15)], F + 7)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_another_entry_into_the_stretch_proves_no_bound(monkeypatch, tmp_path):
+    # je 0x1007 lands on the instruction after the ja: the bound is skipped on that path.
+    code = bytes.fromhex("7405" "83f801" "770a") + DISPATCH + b"\xc3" * 7
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 14), (F + 0x11, F + 0x12)], F + 7)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_unbounded_index_proves_no_bound(monkeypatch, tmp_path):
+    lifted = table_function(monkeypatch, tmp_path, DISPATCH, [(F, F + 7)], F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_byte_table_form_bounds_the_dword_table_by_its_largest_entry(monkeypatch, tmp_path):
+    # cmp eax,3 ; ja ret ; xor edx,edx ; mov dl,[eax+0x1060] ; jmp [edx*4+0x1040] ; ret
+    dispatch = bytes.fromhex("ff249540100000")
+    code = bytes.fromhex("83f803" "770f" "31d2" "8a9060100000") + dispatch + b"\xc3"
+    slots = two_slots()
+    blobs = {F: code, F + 0x20: b"\xc3\xc3", F + 0x40: slots, F + 0x60: bytes([0, 1, 1, 0])}
+    build(monkeypatch, tmp_path, blobs, [(F, F + 21)])
+    declare(tmp_path, F + 13, dispatch, 0, 1, slots)
+    lifted = lift.discover(F)
+    assert lifted.problems == [] and lifted.body_extension_bytes == 2
+    declare(tmp_path, F + 13, dispatch, 0, 0, slots)
+    assert refused(lift.discover(F))

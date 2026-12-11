@@ -79,7 +79,8 @@ to a new `body-exports/` directory beside `exports/`):
 
 ```powershell
 $fresh = (Resolve-Path "$rev/current-identity-fresh-f").Path
-tools/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless.bat $fresh cm0102 -process cm0102.exe -noanalysis -readOnly -scriptPath scripts/ghidra -postScript ExportBodyRanges.java "$fresh/body-exports"
+$fh = (Get-FileHash "$fresh/exports/functions.tsv").Hash.ToLower()
+tools/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless.bat $fresh cm0102 -process cm0102.exe -noanalysis -readOnly -scriptPath scripts/ghidra -postScript ExportBodyRanges.java "$fresh/body-exports" $fh
 ```
 
 Before running recovery, verify the three required hashes in `cmre/env.py`

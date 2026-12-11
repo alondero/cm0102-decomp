@@ -1,4 +1,5 @@
 """Lifter/build regressions on real functions from the pinned primary executable."""
+import json
 import os
 from pathlib import Path
 
@@ -80,21 +81,24 @@ needs_inputs = pytest.mark.skipif(
     reason="needs the supplied 3.9.68 executable and the pinned inventory/body exports")
 
 BODY_EXTENSION_CLEAN = {
-    # Fall-through that Ghidra left undefined, after a call to a callee that returns
-    # (0x71f7c7) and after a range check (0x880013): reachable with every unproven edge cut.
+    # Fall-through Ghidra left undefined, after a call to a callee proven to return (0x71f7c7)
+    # and after a range check (0x880013).
     0x0071F500: 3610, 0x0087DD80: 31275,
+    # Case bodies of indexed jumps Ghidra did not resolve; the declared tables carry a range
+    # that the in-repo prover derives from the cmp/ja guards (hints under recovery/hints).
+    0x006C9CD0: 6030, 0x006D4B70: 3399, 0x006F09F0: 14547, 0x006F6C00: 12727, 0x0070EC80: 5610,
+    0x00716C90: 350, 0x00717470: 1952, 0x00736720: 1077, 0x0077BC80: 28263,
 }
-# Larger decodes the rule refuses. Case bodies of an undeclared (inferred) jump table are cut
-# edges (clause iii); the two with call cuts and fn_0074bbd0 fail for their own reasons.
-BODY_EXTENSION_REFUSED_INFERRED_TABLE = [
-    0x0041BC20, 0x006C9CD0, 0x006D4B70, 0x006F09F0, 0x006F6C00, 0x0070EC80, 0x00716C90,
-    0x00717470, 0x00736720, 0x0077BC80,
-]
 
 
 @needs_inputs
 @pytest.mark.parametrize("va,decoded", sorted(BODY_EXTENSION_CLEAN.items()))
-def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, decoded):
+def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, decoded, monkeypatch, tmp_path):
+    # Tables are declared from the in-repo prover's own ranges (hints are local, not in git).
+    rows = lift.derive_table_declarations(va) if va not in (0x0071F500, 0x0087DD80) else None
+    if rows:
+        monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
+        (tmp_path / f"fn_{va:08x}.json").write_text(json.dumps({"lift_jump_tables": rows}), encoding="utf-8")
     lifted = lift.discover(va)
     assert lifted.problems == []
     assert lifted.instruction_bytes == decoded > lifted.ghidra_body_bytes
@@ -104,11 +108,10 @@ def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, d
 
 
 @needs_inputs
-@pytest.mark.parametrize("va", BODY_EXTENSION_REFUSED_INFERRED_TABLE)
-def test_extension_reached_only_through_an_inferred_table_is_refused(va):
-    lifted = lift.discover(va)
-    assert lifted.instruction_bytes > lifted.ghidra_body_bytes
-    assert lifted.body_extension_bytes == 0
+def test_extension_behind_an_unproven_table_index_is_refused():
+    # fn_0041bc20: the dispatch index comes from memory with no unsigned bound in the code.
+    lifted = lift.discover(0x0041BC20)
+    assert lifted.instruction_bytes > lifted.ghidra_body_bytes and lifted.body_extension_bytes == 0
     assert any("Ghidra body" in p for p in lifted.problems)
     assert "not reachable" in lifted.body_extension_refusal
 
@@ -148,11 +151,23 @@ def test_decoded_fewer_than_ghidra_body_stays_a_problem():
 
 
 @needs_inputs
-def test_extension_is_refused_after_a_call_to_a_noreturn_callee(monkeypatch):
+def test_extension_is_refused_when_the_call_cut_removes_the_fall_through(monkeypatch):
+    # Same decode as the clean lift (the call is not marked noreturn), but the callee is not
+    # proven to return: clause (iii) must cut the fall-through at 0x71f7c7, not discovery.
+    monkeypatch.setattr(lift, "_callee_returns", lambda *a, **k: False)
+    lifted = lift.discover(0x0071F500)
+    assert lifted.instruction_bytes == 3610 > lifted.ghidra_body_bytes
+    assert lifted.body_extension_bytes == 0 and "not reachable" in lifted.body_extension_refusal
+    assert any("Ghidra body" in p for p in lifted.problems)
+
+
+@needs_inputs
+def test_inventory_noreturn_callee_stops_discovery_before_the_extension(monkeypatch):
     inv = inventory.load()
-    callee = 0x0066F4E0  # the call at 0x71f7c7 whose fall-through carries the extension
+    callee = 0x0066F4E0
     flagged = {a: (f if a != callee else type(f)(f.va, f.name, f.body_bytes, f.signature, True))
                for a, f in inv.functions.items()}
     monkeypatch.setattr(inv, "functions", flagged)
     monkeypatch.setattr(inventory, "load", lambda: inv)
-    assert any("Ghidra body" in p for p in lift.discover(0x0071F500).problems)
+    lifted = lift.discover(0x0071F500)
+    assert lifted.instruction_bytes < 3610 and any("Ghidra body" in p for p in lifted.problems)

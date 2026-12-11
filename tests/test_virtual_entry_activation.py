@@ -11,8 +11,8 @@ EXPECTED = {
     PREFIX / 'current-identity-map-f/module-candidates.json': '3bc01bd5092f0106a9c5416f9cd083697e884c7a44f0e3d1416ee59e56bd5704',
 }
 OPTIONAL = {
-    PREFIX / 'current-identity-fresh-f/body-exports/function-bodies.tsv': '826e3256fb0281de4cc3e742e5de463c9959d7c81a6039b837f85754e3c98201',
-    PREFIX / 'current-identity-fresh-f/body-exports/defined-data.tsv': '208816b26a78cbe3dacbd72f1ae9671b43f32274db7ee9eb972ef02f97cd2c7a',
+    PREFIX / 'current-identity-fresh-f/body-exports/function-bodies.tsv': '1e365006670ed4fd6065c34d75cfcbe2a443feb5e39f7ee0ecd1e136fe20cb57',
+    PREFIX / 'current-identity-fresh-f/body-exports/defined-data.tsv': 'a61cd41308542b359d4b411a0006a2ac425a62996e82c15ddad82642b87978f9',
 }
 
 

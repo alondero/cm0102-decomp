@@ -73,8 +73,30 @@ def _check_pins() -> None:
             raise SystemExit(f"Pinned inventory hash differs: {env.rel(path)}")
 
 
+def _export_header(path) -> dict | None:
+    """`# target_sha256=H functions_tsv_sha256=H` first line of a body export, or None."""
+    try:
+        with path.open(encoding="utf-8") as f:
+            first = f.readline().strip()
+    except OSError:
+        return None
+    if not first.startswith("# "):
+        return None
+    fields = dict(part.split("=", 1) for part in first[2:].split() if "=" in part)
+    return fields
+
+
 def _body_exports() -> bool:
-    return all(p.exists() for p in env.OPTIONAL_INVENTORY_SHA256)
+    """Both exports present and bound to this target and this functions.tsv (else unavailable)."""
+    functions_pin = env.INVENTORY_SHA256.get(env.FUNCTIONS_TSV)
+    for path in env.OPTIONAL_INVENTORY_SHA256:
+        if not path.exists():
+            return False
+        header = _export_header(path)
+        if (header is None or header.get("target_sha256") != env.TARGET_SHA256
+                or header.get("functions_tsv_sha256") != functions_pin):
+            return False
+    return True
 
 
 def load() -> Inventory:
@@ -112,9 +134,11 @@ def _load_cached(identity: tuple) -> Inventory:
         bodies, data_ranges = {}, []
         if with_bodies:
             with env.BODIES_TSV.open(encoding="utf-8", newline="") as f:
+                f.readline()  # provenance header
                 for r in csv.DictReader(f, delimiter="\t"):
                     bodies[r["entry_va"]] = r["ranges"]
             with env.DEFINED_DATA_TSV.open(encoding="utf-8", newline="") as f:
+                f.readline()
                 data_ranges = [[r["start_va"], r["end_va"]] for r in csv.DictReader(f, delimiter="\t")]
         raw = {
             "bodies": bodies,
