@@ -104,6 +104,13 @@ def assembly_probe(text: str, workdir: Path) -> tuple[int, str, str]:
     return r.returncode, assembly, r.stderr
 
 
+def c_flags(opt: str) -> list[str]:
+    """The code-generation and preprocessing flags of a C recovery compile at `opt`; every preprocessing proof of
+    the compiled text (dependencies, forgery scan) shares this list."""
+    return [opt, "-mno-sse3", "-mno-stack-arg-probe", "-fno-asynchronous-unwind-tables", "-ffreestanding",
+            "-fno-builtin", f"-I{env.ROOT / 'recovery/include'}"]
+
+
 def build(source: Path, entry_symbol: str, workdir: Path, opt: str = "-O0", extra_defs: dict[str, int] | None = None) -> Built:
     """Build a .S or .c recovery into a PE linked at env.LINK_BASE.
 
@@ -119,7 +126,7 @@ def build(source: Path, entry_symbol: str, workdir: Path, opt: str = "-O0", extr
         # __chkstk_ms dependency when allocating a frame larger than one page.
         # -mno-sse3: float-to-integer casts use FISTP under a chopping control word,
         # as the original __ftol does; Unicorn mis-stores out-of-range FISTTP (ADR 0010).
-        cc += [opt, "-mno-sse3", "-mno-stack-arg-probe", "-fno-asynchronous-unwind-tables", "-ffreestanding", "-fno-builtin", f"-I{env.ROOT / 'recovery/include'}"]
+        cc += c_flags(opt)
     log = [cc]
     r = env.run_tool(cc)
     if r.returncode:

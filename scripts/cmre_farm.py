@@ -3470,7 +3470,7 @@ _FIRST = re.compile(r'first: (\{.*?\})(?: \||$)')
 
 def parked_lane(fn, detail, state):
     detail = detail or ''
-    if detail.startswith('input-bound') and '(ADR 0018)' in detail:
+    if detail.startswith('input-bound') and '(ADR 0018' in detail:
         # Gate-clean below 0.6 under a structural lift's bar: reviewable only from the C floor up.
         from cmre import coverage_policy
         coverage = (state.get('input_needed', {}).get(fn) or {}).get('coverage')

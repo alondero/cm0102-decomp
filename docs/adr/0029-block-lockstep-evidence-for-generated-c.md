@@ -1,10 +1,12 @@
 # ADR 0029: Block lockstep evidence for generated C
 
-Status: proposed (2026-12-08, revised after the independent review that returned APPROVE WITH CONDITIONS). The
+Status: proposed (2026-12-08, revised after the independent review that returned APPROVE WITH CONDITIONS; the
+acceptance rule is implemented as a coverage policy basis on 2026-12-10, see "Acceptance rule (implemented)"). The
 mechanism is an engineering change under [ADR 0011](0011-engineering-decision-rights.md) and needs a second
-independent review before the acceptance rule below takes effect. Nothing in `cmre accept`, the coverage policy or
-any ledger reads a lockstep receipt yet; wiring it in is a separate harness release
-([ADR 0007](0007-harness-releases.md) sequence).
+independent review before the acceptance rule takes effect ([ADR 0031](0031-throughput-rules.md) rule 4: it lets
+`cmre accept` pass what it refused before, so it is reviewed until a round finds no silently wrong acceptance). The
+wiring touches no harness module ([ADR 0007](0007-harness-releases.md)); it does change the tool digest, as every
+edit under `cmre/` does.
 
 Addresses are preferred-image VAs (base `0x00400000`) in the primary binary,
 SHA-256 `0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86`.
@@ -81,7 +83,10 @@ Each block runs on, in this order and from deterministic draws keyed by (seed, b
    (at most 4) and in each memory word or byte the original block reads in two probe states (at most 4 per probe;
    the probe records the data reads of the original run, so a value the block loads through a pointer is seeded
    where it will be read), written into memory identically on both sides. Every (constant, value) pair is placed
-   in at least one slot; with few pairs each goes into every slot in turn.
+   in at least one slot; with few pairs each goes into every slot in turn. When the block carries no constant 0, a
+   state with 0 in every one of those slots is added as well (2026-12-10): `cdq` and a signed test have no constant
+   of their own, and a mutant `(s32)eax < 0` to `<= 0` in a `cdq` over a loaded word survived until a state put 0
+   in that word.
 4. **Alias states**: two registers the block names equal, one apart or (for pointer registers) four apart; two
    loaded words equal, one apart or four apart; a register equal to a loaded word or one apart; and, for any two
    nearby memory accesses of which one writes (including `push` and `pop`, whose address is `esp`), states that
@@ -123,7 +128,7 @@ A neighbour that no observed tuple separates is either **vacuous** (no tuple the
 leave separates them, with the argument recorded: `cmp r,r` leaves `cf=0 zf=1`, a logic operation leaves `cf=0 of=0`,
 `test` with a mask whose top bit is clear leaves `sf=0`, `cmp x,0` or a compare with a register zeroed earlier in the
 block leaves `cf=0 of=0`, where the earlier `mov r,0` or `xor r,r` must write the whole register the compare reads
-(or one at least as wide: `mov bl,0` does not make `ebx` zero), zf is only set when the result is zero) or **unseparated**. A block with an unseparated
+(or one at least as wide: `mov bl,0` does not make `ebx` zero), zf is only set when the result is zero; `test r,r` of a byte register that the nearest earlier writer in the block set with `setcc` (0 or 1) or of a register an earlier `and` with an immediate masked below the tested sign bit leaves `sf=0` (the `and` must write the same register field the test reads, or a wider one containing it, and the immediate bit tested is the sign bit of that field at its offset: bit 15 of `ax` for `test ah,ah`); the zero-operand rule looks for the compare's register zeroing only before the flag setter, never between it and the condition; `lea A,[B+K]` followed by `cmp A,B` with neither register written between leaves `zf=0` and `sf` fixed at the sign of K, since A - B is the constant K) or **unseparated**. A block with an unseparated
 neighbour is `not_validated` ("condition terms not separated") unless a bound review (below) names it.
 To reach the separating tuples the planner pairs the two operands of the feeder (equal, plus one, minus one, around
 even, odd and edge bases), solves each back through the block, probes operands that no inverse solves
@@ -194,15 +199,26 @@ other status bits are not modelled by the generator.
   has `rep_clamped: false`.
 - **Page-edge states (S3).** Demand paging makes an over-read invisible: the extra bytes exist. The pager can refuse
   to map a page (a guard). For every block access to memory through a register the planner adds directed states
-  (`plan_page_edge`, at most 12) that place the access at the last bytes of a mapped page with the following page
-  unmapped, and the mirror (the access at the start of a page with the preceding page unmapped). Both sides run the
-  same state; a widened load or store that crosses the edge faults on the side that widens, and the faults are
-  compared. **Limit:** an over-read or over-write whose address is not derived from a register the planner can
+  (`plan_page_edge`, at most 36) that place the access so that it ends on the last byte of a mapped page with the
+  following page unmapped (a widened access then faults), and, for accesses of more than one byte, so that its last
+  one byte and its last half sit in the unmapped page (the original faults, a narrowed access does not). The first
+  version of this text described a mirror image at the start of a page; that placement never existed (review of
+  2026-12-10), and widening is only exposed upward by design. Both sides run the same state; the faults are
+  compared by kind. A load placed at the end of a page together with a later store through other registers aimed at
+  the unmapped page (`_guard_store_states`, at most 12) makes the original fault on a write and a widened load fault
+  earlier on a read, so a store between the load and a later read of its extra byte no longer hides it. A widened or narrowed access whose neighbouring accesses through the same base are also in the
+  guard page fault on both sides and are not distinguished; the classifier rules cover those survivors. **Limit:** an over-read or over-write whose address is not derived from a register the planner can
   place (an absolute address, a stack slot at the fixed stack position) is not exposed this way; stack accesses are
   inside the 16 KB window both sides share, and those mutants are judged by the classifier below, and only for esp-based
   accesses.
-- Faults are compared by Unicorn error kind. Memory never faults (every page exists on demand), so faults
-  are divide errors and similar. A block that does not reach `required_compared` fully compared states (all
+- Faults are compared by Unicorn error kind. Pages are mapped on demand except the planned guard pages, so faults
+  are guard-page accesses, divide errors and similar; the state differences of two runs that fault alike are not
+  compared. For that reason no survivor whose mutation drops, reorders or re-addresses a memory access or a
+  division is classified `equivalent` (review a5): such a mutation changes where the run can fault. Since review a6 the rule is
+  block-wide: a survivor is classified only when no compared statement of its block can fault, judged by a
+  deliberately broad lexical net (any M8/M16/M32 access, CM_FS, any dereference, any x87 memory type, any call-like
+  name, any division). Every class in the table below therefore applies only to fault-free blocks; a survivor
+  elsewhere must be killed by a state or carry a bound review. A block that does not reach `required_compared` fully compared states (all
   faulted, or ambiguous) is `not_validated` with the reason; it is never counted as passing.
 
 ### Structural instructions
@@ -280,16 +296,18 @@ the block's live-out set (registers, `esp`, the x87 stack and the flags the prod
 | swap whose only dependency is dead | the statement that would see the stale value computes only dead flags and temporaries |
 | dead dataflow | everything the mutated assignment writes is a dead flag or temporary: nothing later reads it (a later plain overwrite ends the search) and it is not live out |
 | self assignment | `R = R;` |
-| load over-read cut by a narrowing cast | esp-based accesses only: the widened or narrowed load is inside a `(u8)`, `(u16)`, `(s8)` or `(s16)` cast no wider than both widths. Over-reads through other registers are left to the page-edge states, and a survivor there is a gap |
-| load width change cut by the store width | `M8(edi) = M8(esi)` with the load widened: the store keeps the low bits |
-| load narrowed under a following mask | the next instruction ands the register with a mask the narrower load covers |
-| pop narrowed after a push of a small constant | `push K; pop R` where K fits in the narrower load |
-| store width change rewritten by later stores | the bytes the narrowed or widened store gains or loses are written again by later stores to the same base before any load that could read them (loads provably elsewhere do not stop the scan) |
 | bit 0 of a left shift by a constant | the mask change clears a bit the shift by a constant of at least one already clears |
 | stored bytes rewritten later in the block | a pushed or esp-based stored value whose every byte is written again by a later store before anything reads it (esp deltas tracked; fs accesses are the thread block, not the stack) |
 | initial value of a division's remainder slot | the helper stores the remainder on every path that does not fault; a divide error faults on both sides and is not compared |
 | mask applied to a register known to be zero | the register was set to zero earlier in the block |
 | mask bit 0 of a register plus an even constant | bit 0 of the sum is bit 0 of the register |
+| load over-read shadowed by an access to the same bytes | the load is inside a narrowing cast no wider than the original access (the extra bytes never reach a value) and every extra byte is (a) accessed earlier in the block through the same address registers, unchanged since, so the page is mapped (a later read of the bytes is not an argument: the widened load faults first and the registers the original loads in between differ); or (b) at an absolute address whose widened read stays in the page of the original access |
+| result bits no later statement reads | `xr = (e) & K;` in a flag block, mutated only in bits of K that the statements after it never observe: `xr` is local to the braces, every use is a bitwise and with a constant (directly, or through exclusive-or terms inside an and-chain that ends in a constant) or a `(u8)`/`(u16)` cast, and `&` and `^` act on each bit independently. Any other use (`xr == 0u`, a store to a register, an ordering compare) observes every bit |
+| zero test of a difference against the all-ones constant of the width | `xa = (u32)(u8\|u16)r`, `xb = K = 0xff\|0xffff`, `xr = (xa - xb) & K` mutated to `& (K+1)`, and the only use of `xr` is `zf = (xr == 0u)`: xa <= K, so xa - K lies in [-K, 0] and both masks give zero exactly when xa == K (a negative difference has every bit from the width up set) |
+| mask over register bits known to be zero | `R = (R & K) \| (uW)(e);` with the mutant changing K only in bits that an earlier write in the block (`R = Nu;`, or a partial write whose kept bits were themselves known) left at zero, so `R & K` is the same either way |
+| register bits overwritten before any read | `R = (R & K) \| (uW)(Nu);` with N changed in bits that later partial writes of R (`R = (R & K2) \| ...` with those bits outside K2, and nothing else reading R) replace before anything reads them, and R is not read by a call; reaching the end of the block with a bit still set leaves R live out |
+
+Width mutants (review a4, 10 Dec): every narrowed access and every widened esp-based access is `unclassified`, because the page-edge planner cannot place an esp access on a page boundary, so no executed state separates a wider or narrower access that faults on one side only. A widened access through a general register is `equivalent` only as `load over-read shadowed by an access to the same bytes`; otherwise it is `unclassified`. The earlier width rows (narrowing cast, store-width cut, following mask, push/pop constant, later stores) were removed.
 
 Anything else is `unclassified`; the measurement reports those separately and samples them. The classifier is an
 argument over text, not a proof: a class is only as good as its rule, and each rule has a unit test with a case it
@@ -347,6 +365,27 @@ statically checked call facts hold. A mismatch names block, level, state and ite
 
 ## What it does not prove (limits)
 
+Review of 2026-12-10 (Devin SWE-2.1, REJECT; each claim reproduced before the fix; table in the session notes):
+
+- **Equal faults compare by kind only.** When both sides fault with the same Unicorn error kind, no register, flag,
+  memory or x87 value is compared. This cannot be tightened soundly (the optimiser may legally reorder stores and
+  loads around a faulting access, and the original's SEH-visible context is not modelled). It is now a named review
+  item, `state comparison at a fault`, listing every block that had a faulting state.
+- **x87 status word.** `fnstsw` is compared on C0, C2 and C3 only; the exception flags and C1 are not modelled by
+  the generated code and not compared (review item `x87 status word exception bits`). x87 NaN results compare by
+  sign only, not payload or quiet bit (review item `x87 NaN payload`, on every block with x87 outputs).
+- **Review items are enforced at acceptance, not by `complete`.** `complete_problems` is a statement about the
+  receipt's own evidence; rule item 6 (each item accepted by a named reviewer; the gate discharges none) is enforced
+  by the coverage policy: a receipt with any review item needs a `structural_review` naming reviewer and reason, bound to the
+  source, the tool digest and the digest of the exact item list, at derivation and again at acceptance.
+- **Mutant sample thinness.** A sample in which the compiler rejected more candidates than were evaluated is not
+  complete (`mutant_sample_problems`).
+- Conditional writes (`cmovcc`) are read-modify-writes for every classifier scan (they were invisible to it, which
+  let a flipped `cmov` condition be called dead dataflow); a narrowed access is never classified equivalent (it can complete where the original straddles an unmapped page,
+  and the page-edge planner cannot place an esp-based access on a page edge); the narrowing rows of the class table
+  therefore apply to widening only, and a narrowing survivor stays unclassified; a partial-register write zeroes only
+  the fields it contains (`mov al,0` no longer makes `ah` zero).
+
 - **A block is compiled alone.** Optimisation effects that span blocks or the whole function at `-O2` (inlining,
   cross-block register allocation, dead-store removal across blocks, the optimiser using undefined behaviour it
   can see only with both blocks present) are seen only by the gate on the whole function. The lockstep level of
@@ -385,7 +424,7 @@ statically checked call facts hold. A mismatch names block, level, state and ite
 - The survivor classifier is argument over text. An `unclassified` survivor is a gap or an unproven equivalent; the
   measurement lists the groups.
 
-## Proposed acceptance rule (not implemented)
+## Acceptance rule (implemented 2026-12-10, awaiting its review)
 
 A marked transliteration (`cmre-form: mechanical`, header digest equal to `TOOL_DIGEST`, ADR 0028 items 1, 2, 4,
 5 and 6 satisfied) may be accepted without meeting the 0.6 coverage bar when all hold:
@@ -403,13 +442,64 @@ A marked transliteration (`cmre-form: mechanical`, header digest equal to `TOOL_
    equivalent and **blocks acceptance** (it makes `complete` false); it is not a documented residue. A function with
    such a survivor stays below the rule until a state kills the mutant or a reviewer binds an argument.
 6. **Structural items listed**: the `review_items` of the function are attached to the acceptance record and each
-   is either accepted by the reviewer or covered by the gate.
+   is accepted by a named reviewer (the gate discharges none of them).
 7. **Gate at zero mismatches** on every available input. The coverage figure is still reported; only its bar is
    replaced by items 1 to 6.
 8. The regenerated receipt's digest is stored in the accepted record next to the tool digest (ADR 0028 item 7).
 
-Reporting follows ADR 0019 (mechanical C). Wiring this into `cmre accept` and the coverage policy is a later
-harness release with its own review.
+Reporting follows ADR 0019 (mechanical C).
+
+### Wiring (2026-12-10)
+
+The rule is a third coverage-policy basis, `block-lockstep/1`, in `cmre/coverage_policy.py` (not a harness module),
+reached through the existing ADR 0018 route, so `cmre accept` needs no change:
+
+- **Derivation.** `cmre coverage-policy lockstep fn_X [--write] [--reviews FILE]` takes the C in `recovery/c`, requires
+  the gated source to be the file, marked mechanical, generated by the current tool digest and byte-identical to a
+  fresh `translit.generate`, requires the gate to pass at both levels with no mismatch and a coverage below the
+  default (at or above it: `not-needed`, nothing written), regenerates the receipt (`check_function` with the pinned
+  levels, 24 random states, seed 1, 20 mutants, the given bound reviews) and requires `complete_problems == []`. A
+  source with any register-exact bridge call (ADR 0030) never has a complete receipt: lockstep does not compare, probe
+  or mutate the bridge's handoff, so such a source is accepted only at gate coverage. Only
+  then does it write the entry and the hint bar, both at the gate's measured coverage (floor above zero).
+- **Entry.** Source and harness digests, inputs digest, dependencies and profile as for every ADR 0018 entry, plus
+  `tool_digest`, `receipt_sha256` (the digest of the whole regenerated receipt), and a summary: levels, states, seed,
+  mutants, totals, `review_items` and the applied `reviews`. The entry is the acceptance record that carries the
+  receipt digest (item 8); the ledger record is written by `recover.accept`, a harness module, and is unchanged.
+- **At acceptance** (`accept_blocker`, item 1): the source must be the gated file, marked mechanical, headed by the
+  entry's tool digest which must be the current one, byte-identical to a fresh generation, and the checker runs again
+  with the entry's bound reviews. The new receipt must pass `lockstep_receipt_problems` (pinned parameters, no hook,
+  recorded seed, the source and tool digest, review items present, `complete_problems == []` recomputed by the
+  checker, not read from the file) and its digest must equal the entry's. Any difference refuses the acceptance.
+  Nothing reads a stored receipt.
+- **Verify** (`check`): the stored entry must be bound as the others are (source, harness, inputs, floor at or below
+  the accepted coverage) and must record a complete pinned run with review items; the file must still be marked
+  mechanical and carry the entry's tool digest. Verify does not regenerate.
+- **Driver.** `scripts/cmre_translit_accept.py --lockstep` derives the policy after writing the source and before
+  `cmre accept`; a policy that cannot be derived ends the function with the source removed, a refused accept removes
+  the policy again, and the evidence row records the receipt digest.
+
+- **Item 6 (round 3).** Every review item goes to the named structural reviewer. The second route of the
+  rule text, "covered by the gate", is not implemented: an original-only replay of the gate's cases is a union over
+  cases (a call and its return address from different cases), includes budget-inconclusive cases that were never
+  compared, is bound to the gate only by a rounded coverage and a 40-address list, and reaching a ret does not show
+  the width or the callers' use of the value (the gate compares the width the semantic profile assumes). The code that
+  tried it was removed. The structural review's `items_sha256` is the digest of the full item list and it carries one
+  `ok` verdict per item.
+- **Derivation reads the gate's own fields.** A C gate reports `fail` when coverage alone is below the bar, so
+  `lockstep_policy` recomputes the conditions from each build's result (mismatches, inconclusive cases against half the
+  cases, code executed as data against `CODE_AS_DATA_LIMIT`, a level that did not run, contract problems) and accepts
+  a result whose only failure is coverage.
+- **Review packet.** `cmre coverage-policy lockstep fn_X --packet` writes, under `CM0102/Analysis/cmre/lockstep-packets/`,
+  a Markdown file with each item (address, the original instructions around it, the generated C for them, what
+  must be true) and a `verdicts.json` template bound to the source, tool digest and open-item digest, which
+  `--structural-review` consumes. `--source FILE` runs any of these as a dry run on a candidate C file (never with
+  `--write`).
+
+Consequences of the wiring: any later edit under `cmre/` changes the tool digest, so an entry made before it is
+refused at the next acceptance or refresh until re-derived (the generated source then carries the old digest too);
+a refresh of an accepted record regenerates its receipt again (the same cost as the first derivation, hours for the
+largest functions); a function whose hint bar is already at its floor needs no gate change.
 
 ## Measurement (2026-12-08, scratch run, not retained evidence)
 
@@ -496,6 +586,44 @@ at `3192229`.)
   a 16-bit mask, where `cl` is only 0 or 0x20) is equivalent and survives. S7 (`jbe` to `jb`) is caught through
   condition-directed states (2 mismatches), S17 and S18 (rep counts 0x11 and 0x08) through exact reps.
 - The 3 refused functions (`fn_004515a0`, `fn_007a5380`, `fn_0094a913`) are unchanged.
+
+## Measurement 2026-12-10 (pool of gate passes below the bar; scratch run)
+
+Main `935f519`, tool digest `6ba300b5e2997144`, base inputs the 490-function pool of the 10 Dec variadic run:
+the 26 functions that pass the gate with no mismatch below 0.6 coverage and have no accepted C (36,868 body bytes).
+Pinned parameters (`-O0` and `-O2`, 24 random plus boundary plus directed states, 20 mutants, seed 1), 5 worker
+processes. "After" loads the changed `translit_lockstep.py` of this branch over the same package, so the tool digest
+in those receipts is the main one; the rules below are the only difference.
+
+| Run | Complete | Unseparated condition only | Unclassified survivor only | Both | Rep clamp (review needed) | Refused |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before | 15 fn, 24,054 B | 4 fn, 5,674 B | 4 fn, 1,590 B | 1 fn, 3,548 B | 1 fn, 1,647 B | 1 fn, 355 B |
+| After | 22 fn, 30,167 B | 1 fn, 1,151 B | 0 | 1 fn, 3,548 B | 1 fn, 1,647 B | 1 fn, 355 B |
+
+The seven functions that became complete (6,113 B): `fn_005fee50` and `fn_008e7f70` and `fn_005b8dc0` (the three
+vacuity rules: `lea`+`cmp` constant offset, `setcc`+`test`, `and`+`test`), and the four survivor-only functions
+`fn_00473fb0` (absolute-address load widened inside its page), `fn_005a2b30` (sentinel compare), `fn_005e7f60`
+(two register-bit survivors) and `fn_007957b0` (an unread result bit). Gate and receipt receipts for each are under
+`CM0102/Analysis/cmre/lockstep/track-a-20261210/{base,after}` (local, not published).
+
+What stays blocking, unchanged and unclassified rather than called equivalent:
+
+- `fn_004db5c0`: a `setl al; test eax,eax; je` (the test reads `eax`, whose upper bits are unknown, so the sign is
+  open) and a branch whose flags come from two instructions (`add eax,4; dec edx; jne`: the planner sets the
+  operand of the last flag writer only, so `ne` is not separated from `a`); and a widened load
+  (`M8(edi+0x3d)` to `M16`) whose extra byte a later load reads but with stores through other registers in between,
+  which this ADR does not treat as shadowed (the stores could fault first, with a different kind). A state that
+  aims such a store at the guard page would kill the mutant; none exists yet.
+- `fn_005d6d10`: `lea eax,[esi+eax*2]; cmp esi,eax; jae`: `a` needs `zf=1`, which needs the pre-`lea` register at 0 or
+  0x80000000; the planner solves an `lea` operand only with scale 1.
+- `fn_007763b0`: a `rep` count that comes from outside the block is compared up to 12 only (`rep_clamped`); a bound
+  review is the route today.
+- `fn_0094dbe1`: the generator refuses it.
+
+Per-survivor classes of the 8 Dec 89 (flag-feeding masks 34, address constants 3, widened loads through non-stack
+addresses 18, narrowed pushes 9, dependent swaps 19, drops 5, one `cond`) could not be re-measured here (those
+receipts were scratch and are gone); this pool held 6 unclassified survivors, 5 of which now classify and 1 does not (`fn_004db5c0`, above).
+The address-constant, narrowed-push and dependent-swap groups did not occur in this pool and have no rule yet.
 
 ## Consequences
 

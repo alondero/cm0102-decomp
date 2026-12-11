@@ -45,7 +45,6 @@ def test_a_function_with_no_ledger_record_yet_can_be_accepted():
     ({"ledger_record": {"c": {"source_sha256": "x"}}}, "already has accepted C"),
     ({"existing": True}, "recovery/c source already exists"),
     ({"source": None}, "not generated"),
-    ({"source": GOOD.replace("return eax;", "return cm_regcall(0, 0, 0), eax;")}, "bridged call"),
     ({"source": GOOD.replace("cmre-form: mechanical", "")}, "not marked mechanical"),
     ({"regenerated": GOOD + "\n"}, "regeneration does not reproduce"),
     ({"regenerated": None}, "regeneration does not reproduce"),
@@ -53,6 +52,19 @@ def test_a_function_with_no_ledger_record_yet_can_be_accepted():
 def test_each_refusal_is_named(over, reason):
     found = refusals(**over)
     assert found and any(reason in r for r in found), found
+
+
+BRIDGED = GOOD.replace("return eax;", "return cm_regcall(0, 0, 0), eax;")
+
+
+def test_an_ordinary_bridged_source_is_admitted_like_any_generated_source():
+    assert refusals(source=BRIDGED, regenerated=BRIDGED) == []
+
+
+def test_an_ordinary_bridged_source_still_needs_byte_identical_regeneration():
+    found = refusals(source=BRIDGED, regenerated=BRIDGED + "\n")
+    assert any("regeneration does not reproduce" in r for r in found), found
+    assert not any("bridged call" in r for r in found), found
 
 
 def test_the_real_acceptance_check_refuses_an_unreviewed_unknown_line(tmp_path):
@@ -287,3 +299,75 @@ def test_reasons_that_mean_the_walk_lost_the_flow_stay_outside_every_class(reaso
 def test_obligations_lists_each_callee_site_once():
     lines = [STORE, STORE.replace("cm_fn_0066f4e0", "cm_fn_005e8290"), STRING_STORE, PRES]
     assert drv.obligations(lines) == ["0x0066fc0a", "0x00670213"]
+
+
+class Policy:
+    """Stand-in for the lockstep policy commands: bind writes, unbind removes."""
+
+    def __init__(self, bind_code=0, digest="r" * 64):
+        self.bind_code, self.digest, self.events = bind_code, digest, []
+
+    def bind(self, fn):
+        self.events.append(("bind", fn))
+        return self.bind_code, "", "receipt not complete" if self.bind_code else ""
+
+    def unbind(self, fn):
+        self.events.append(("unbind", fn))
+
+    def read(self, fn):
+        return {"receipt_sha256": self.digest, "tool_digest": translit.TOOL_DIGEST}
+
+
+def lockstep_accept(tmp_path, policy, accept):
+    ledger = Ledger()
+
+    def run(fn):
+        rc = accept(fn)
+        ledger.records[fn] = {"c": {"source_sha256": sha(GOOD)}} if rc == 0 else None
+        return rc, "", "coverage below bar" if rc else ""
+
+    row = drv.accept_one("fn_00401000", GOOD, c_path=tmp_path / "fn_00401000.c", accept=run, read_ledger=ledger.read,
+                         evidence_dir=tmp_path / "ev", meta={}, sleep=lambda s: None, bind=policy.bind,
+                         unbind=policy.unbind, read_policy=policy.read)
+    return row
+
+
+def test_lockstep_binds_before_accept_and_records_the_receipt_digest(tmp_path):
+    policy = Policy()
+    row = lockstep_accept(tmp_path, policy, lambda fn: 0)
+    assert row["outcome"] == "accepted" and policy.events == [("bind", "fn_00401000")]
+    assert row["lockstep_receipt_sha256"] == "r" * 64
+    ev = json.loads((tmp_path / "ev" / "fn_00401000.json").read_text(encoding="utf-8"))
+    assert ev["lockstep_receipt_sha256"] == "r" * 64
+
+
+def test_a_policy_that_cannot_be_bound_removes_the_source_and_never_accepts(tmp_path):
+    policy = Policy(bind_code=1)
+    called = []
+    row = lockstep_accept(tmp_path, policy, lambda fn: called.append(fn) or 0)
+    assert row["outcome"] == "refused" and "receipt not complete" in row["detail"]
+    assert not called and not (tmp_path / "fn_00401000.c").exists()
+
+
+def test_a_refused_accept_removes_the_policy_the_driver_wrote(tmp_path):
+    policy = Policy()
+    row = lockstep_accept(tmp_path, policy, lambda fn: 1)
+    assert row["outcome"] == "refused"
+    assert policy.events == [("bind", "fn_00401000"), ("unbind", "fn_00401000")]
+    assert not (tmp_path / "fn_00401000.c").exists()
+
+
+def test_a_function_that_needed_no_policy_is_not_unbound_after_a_refusal(tmp_path):
+    policy = Policy()
+    policy.read = lambda fn: None
+    row = lockstep_accept(tmp_path, policy, lambda fn: 1)
+    assert row["outcome"] == "refused" and policy.events == [("bind", "fn_00401000")]
+
+
+def test_bind_command_passes_the_filled_verdicts_when_a_file_exists(tmp_path):
+    base = drv.bind_command("fn_00401000", None)
+    assert base[-3:] == ["lockstep", "fn_00401000", "--write"] or "--structural-review" not in base
+    (tmp_path / "fn_00401000.json").write_text("{}", encoding="utf-8")
+    cmd = drv.bind_command("fn_00401000", tmp_path)
+    assert cmd[cmd.index("--structural-review") + 1] == str(tmp_path / "fn_00401000.json")
+    assert "--structural-review" not in drv.bind_command("fn_00401001", tmp_path)

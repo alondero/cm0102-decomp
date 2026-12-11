@@ -25,7 +25,7 @@ def identity(root: Path, *, scope: str = 'full') -> dict:
     for directory in ('cmre', 'scripts', 'tests', 'recovery', 'local/fixtures', '.agents'):
         paths.update(p for p in (root / directory).rglob('*') if p.is_file())
     paths.update([root / 'CM0102/Game/cm0102.exe',
-                  *(root / env.rel(p) for p in env.INVENTORY_SHA256)])
+                  *(root / env.rel(p) for p in env.pinned_inputs())])
     if scope == 'tooling':
         paths = {p for p in paths if not p.is_relative_to(root / 'recovery')}
     files = {str(p.relative_to(root)).replace('\\', '/'): env.digest(p) if p.is_file() else None

@@ -86,7 +86,9 @@ def test_every_block_of_a_generated_function_is_compared_with_its_original_bytes
     assert len(receipt["source_sha256"]) == 64
     assert receipt["optimisation_levels"] == ["-O0", "-O2"]
     assert all(b["compared_states"] >= lockstep.MIN_COMPARED for b in receipt["blocks"])
-    assert receipt["complete"] is True
+    # review a6: survivors in blocks that can fault are never argued equivalent; any incompleteness is only that
+    assert all(p.startswith("survivor ") and "is unclassified" in p for p in receipt["complete_problems"]), \
+        receipt["complete_problems"]
 
 
 def test_the_global_access_and_the_branch_terminators_are_in_compared_blocks(reference):
@@ -1096,20 +1098,21 @@ def classified(code, kind, starts):
     raise AssertionError(f"no {kind} candidate starting {starts!r}")
 
 
-def test_a_mask_bit_of_a_left_shift_by_a_constant_is_equivalent():
+def test_a_mask_bit_of_a_left_shift_by_a_constant_is_unclassified_in_a_block_that_can_fault():
     verdict, klass, _ = classified(bytes.fromhex("8b442404" "c1e002" "c3"), "const-1", "xr = (xa << xc)")
-    assert (verdict, klass) == ("equivalent", "bit 0 of a left shift by a constant")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
-def test_the_initial_value_of_the_remainder_slot_of_a_division_is_equivalent():
+def test_the_initial_value_of_the_remainder_slot_of_a_division_is_unclassified_in_a_block_that_can_fault():
     verdict, klass, _ = classified(bytes.fromhex("8b442404" "31d2" "f7742408" "c3"), "const+1", "{ u32 rm = 0u;")
-    assert (verdict, klass) == ("equivalent", "initial value of a division's remainder slot")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
-def test_a_store_widened_over_a_byte_that_the_next_store_writes_is_equivalent():
+def test_a_store_widened_over_a_byte_that_the_next_store_writes_is_not_equivalent():
+    # review a4: a widened esp store can fault where the original completes; no planned state separates it
     code = bytes.fromhex("c644240401" "c644240502" "c3")             # mov byte [esp+4],1; mov byte [esp+5],2
-    verdict, klass, _ = classified(code, "width", "M8(")
-    assert (verdict, klass) == ("equivalent", "store width change rewritten by later stores")
+    verdict, _, _ = classified(code, "width", "M8(")
+    assert verdict == "unclassified"
 
 
 def test_a_store_widened_over_a_byte_nothing_rewrites_is_not_called_equivalent():
@@ -1214,6 +1217,207 @@ def test_page_edge_states_put_each_access_against_a_guard_page_and_the_guard_is_
     assert res["fault"] == 0 and all(g not in res["pages"] for g in st["guards"])
 
 
+LOAD_PREFIX = "8b742404"      # mov esi,[esp+4]
+
+
+def widened_load(code, at, wide=16):
+    """(verdict, class, argument) for the load of the instruction `at` bytes into the code with its width widened."""
+    trace, blocks, _ = trace_blocks(code)
+    for b in blocks:
+        for c in lockstep.mutation_candidates(trace, b):
+            if c["kind"] == "width" and c["va"] == BASE + at and f"M{wide}(" in c["new"] and f"M{wide}(" not in c["old"]:
+                return lockstep.classify_survivor(trace, b, c)
+    raise AssertionError("no widened candidate")
+
+
+def test_a_load_widened_over_bytes_an_earlier_access_already_touched_is_unclassified_in_a_block_that_can_fault():
+    code = bytes.fromhex(LOAD_PREFIX + "8a6601" "8a06" "c3")           # mov ah,[esi+1]; mov al,[esi]
+    verdict, klass, _ = widened_load(code, 4 + 3)
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
+
+
+def test_a_load_widened_over_bytes_only_a_later_load_reads_is_not_equivalent():
+    code = bytes.fromhex(LOAD_PREFIX + "8a06" "8a6601" "c3")           # mov al,[esi]; mov ah,[esi+1]
+    assert widened_load(code, 4)[0] == "unclassified"
+
+
+@pytest.mark.parametrize("name,code,at,wide", [
+    ("base register changes between", bytes.fromhex(LOAD_PREFIX + "8a6601" "46" "8a06" "c3"), 4 + 3 + 1, 16),
+    ("earlier access covers only part of a 32-bit widening", bytes.fromhex(LOAD_PREFIX + "8a6602" "668b06" "c3"), 4 + 3, 32),
+    ("a store lies between the load and the later read", bytes.fromhex(LOAD_PREFIX + "8a06" "c60601" "8a6601" "c3"), 4, 16),
+    ("the load is not cut by a narrowing cast", bytes.fromhex(LOAD_PREFIX + "8a6601" "0fb606" "c3"), 4 + 3, 16),
+    ("the other access is at a different base register", bytes.fromhex(LOAD_PREFIX + "8b7c2408" "8a6701" "8a06" "c3"), 4 + 4 + 3, 16),
+    ("the bytes are not touched elsewhere", bytes.fromhex(LOAD_PREFIX + "8a06" "c3"), 4, 16),
+])
+def test_a_widened_load_without_a_shadowing_access_stays_unclassified(name, code, at, wide):
+    assert widened_load(code, at, wide)[0] == "unclassified", name
+
+
+def test_a_load_at_an_absolute_address_widened_within_the_same_page_is_unclassified_in_a_block_that_can_fault():
+    code = bytes.fromhex("66a1" + "7a7cae00" "c3")                       # mov ax,[0xae7c7a]
+    verdict, klass, _ = widened_load(code, 0, 32)
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
+
+
+def test_a_load_at_an_absolute_address_widened_across_a_page_end_stays_unclassified():
+    code = bytes.fromhex("66a1" + "fe7fae00" "c3")                       # mov ax,[0xae7ffe]: a 32-bit read ends in the next page
+    assert widened_load(code, 0, 32)[0] == "unclassified"
+
+
+def test_zero_is_seeded_into_the_words_a_block_reads_even_when_the_block_has_other_constants(tmp_path):
+    code = bytes.fromhex("8b442404" "6834120000" "99" "29d0" "59" "c3")
+    receipt = mutated(code, tmp_path, "((s32)eax < 0)", "((s32)eax <= 0)")
+    assert only_mismatched(receipt), "cdq of zero is 0, not -1"
+
+
+# --- review of 2026-12-10 (Devin): claims 4, 5, 6, 8 and the named limits of 2, 3, 7
+CMOV_GE = bytes.fromhex(LOAD_TWO_ARGS_ := "8b442404" "8b4c2408") + bytes.fromhex("3bc1" "0f4dc1" "c3")      # cmp eax,ecx; cmovge eax,ecx
+
+
+def test_a_conditional_write_is_a_read_modify_write_for_the_effects_scan():
+    e = lockstep.Effects("if ((sf == of)) { eax = xv; }")
+    assert "eax" in e.upd and "eax" not in e.plain and {"eax", "xv", "sf", "of"} <= e.reads
+
+
+def test_a_flipped_cmov_condition_is_never_classified_dead_dataflow():
+    trace, blocks, _ = trace_blocks(CMOV_GE)
+    got = []
+    for b in blocks:
+        for c in lockstep.mutation_candidates(trace, b):
+            if c["kind"] == "cond" and "if ((sf == of))" in c["old"]:
+                got.append(lockstep.classify_survivor(trace, b, c))
+    assert got and all(v[0] == "unclassified" for v in got), got
+
+
+def test_a_narrowed_load_under_a_mask_is_killed_when_the_wide_read_straddles_an_unmapped_page(tmp_path):
+    code = bytes.fromhex("8b742404" "8b06" "25ffff0000" "c3")           # mov esi,[esp+4]; mov eax,[esi]; and eax,0xffff
+    receipt = mutated(code, tmp_path, "M32((u32)(esi))", "M16((u32)(esi))")
+    assert any(m["item"] == "fault kind" for m in receipt["mismatches"]), receipt["mismatches"][:2]
+
+
+def test_a_narrowed_load_through_a_non_stack_register_is_not_classified_equivalent():
+    code = bytes.fromhex("8b742404" "8b06" "25ffff0000" "c3")
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
+                if c["kind"] == "width" and "M16(" in c["new"] and "M32(" in c["old"]]
+    assert verdicts and set(verdicts) == {"unclassified"}
+
+
+def test_a_write_to_another_partial_register_does_not_zero_the_one_the_compare_reads():
+    code = bytes.fromhex("8b442404" "8b4c2408" "c6c000" "38e1" "7705" "b801000000" "c3")   # mov al,0 (c6c0 00 = mov al,0); cmp cl,ah; ja
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert (1, 0, 1, 0) in reach and not any("immediate 0" in n for n in notes)
+
+
+def test_the_same_register_zeroed_still_makes_the_compare_vacuous():
+    code = bytes.fromhex("8b442404" "8b4c2408" "c6c400" "38e1" "7705" "b801000000" "c3")   # mov ah,0; cmp cl,ah; ja
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert any("immediate 0" in n for n in notes)
+
+
+def synthetic_receipt(**mutants):
+    m = {"requested": 20, "evaluated": 20, "candidates": 40, "invalid": 0, "killed": 20, "survived": 0, "survivors": []}
+    m.update(mutants)
+    return m
+
+
+def test_a_sample_the_compiler_mostly_rejected_does_not_complete_the_mutant_requirement():
+    problems = lockstep.mutant_sample_problems(synthetic_receipt(evaluated=3, candidates=20, invalid=17, killed=3))
+    assert problems and "rejected" in problems[0]
+    assert lockstep.mutant_sample_problems(synthetic_receipt()) == []
+    assert lockstep.mutant_sample_problems(synthetic_receipt(evaluated=4, candidates=8, invalid=4, killed=4, requested=20)) == []
+
+
+def test_the_named_limits_of_the_comparison_are_review_items(tmp_path):
+    receipt = run(bytes.fromhex("8b442404" "c3"), tmp_path)
+    names = {i["item"] for i in receipt["review_items"]}
+    assert "state comparison at a fault" not in names           # no faulting state in a block that cannot fault
+    x87 = run(X87_SUM_THEN_COMPARE, tmp_path / "x")
+    assert "x87 status word exception bits" in {i["item"] for i in x87["review_items"]}
+    fadd = run(bytes.fromhex("dd442404" "dc44240c" "c3"), tmp_path / "f")                 # fld; fadd; ret (st0 left on the stack)
+    assert "x87 NaN payload" in {i["item"] for i in fadd["review_items"]}
+
+
+def test_a_block_with_a_faulting_state_lists_that_pre_fault_effects_are_not_compared(tmp_path):
+    receipt = run(bytes.fromhex("8b442404" "31d2" "f7742408" "c3"), tmp_path)        # div by [esp+8]
+    assert sum(b["faulted_states"] for b in receipt["blocks"]) > 0
+    assert "state comparison at a fault" in {i["item"] for i in receipt["review_items"]}
+
+
+LOAD_TWO_ARGS = "8b442404" "8b542408"        # mov eax,[esp+4]; mov edx,[esp+8]
+
+
+def test_a_mask_change_on_bits_no_flag_reads_is_unclassified_in_a_block_that_can_fault():
+    code = bytes.fromhex(LOAD_TWO_ARGS + "3bc2" "7c05" "b801000000" "c3")        # cmp eax,edx; jl over; mov eax,1; ret
+    verdict, klass, _ = classified(code, "const-1", "xr = (xa - xb)")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
+
+
+@pytest.mark.parametrize("name,code", [
+    ("zero test reads every bit", bytes.fromhex(LOAD_TWO_ARGS + "3bc2" "7405" "b801000000" "c3")),
+    ("result stored to a register", bytes.fromhex(LOAD_TWO_ARGS + "2bc2" "c3")),
+])
+def test_a_mask_change_on_bits_a_later_statement_reads_stays_unclassified(name, code):
+    assert classified(code, "const-1", "xr = ")[0] == "unclassified", name
+
+
+PARTIAL_CLEAR_THEN_LOW_BYTE = LOAD_TWO_ARGS + "6633c9" "8ac8" "c3"       # xor cx,cx; mov cl,al
+
+
+def classified_new(code, kind, new_has):
+    trace, blocks, _ = trace_blocks(code)
+    for b in blocks:
+        for c in lockstep.mutation_candidates(trace, b):
+            if c["kind"] == kind and new_has in c["new"]:
+                return lockstep.classify_survivor(trace, b, c)
+    raise AssertionError(f"no {kind} candidate containing {new_has!r}")
+
+
+def test_a_partial_register_value_overwritten_before_it_is_read_is_unclassified_in_a_block_that_can_fault():
+    verdict, klass, _ = classified_new(bytes.fromhex(PARTIAL_CLEAR_THEN_LOW_BYTE), "const+1", "(u16)(1u)")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
+
+
+def test_a_partial_register_value_kept_in_a_bit_that_stays_live_is_unclassified():
+    code = bytes.fromhex(LOAD_TWO_ARGS + "6633c9" "88c5" "c3")            # xor cx,cx; mov ch,al: bit 0 of ecx survives
+    assert classified_new(code, "const+1", "(u16)(1u)")[0] == "unclassified"
+
+
+def test_a_mask_over_bits_a_partial_write_already_cleared_is_unclassified_in_a_block_that_can_fault():
+    verdict, klass, _ = classified(bytes.fromhex(PARTIAL_CLEAR_THEN_LOW_BYTE), "const-1", "ecx = (ecx & 0xffffff00u)")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
+
+
+@pytest.mark.parametrize("name,code", [
+    ("nothing is known about the register", bytes.fromhex(LOAD_TWO_ARGS + "8b4c240c" "8ac8" "c3")),
+    ("only the low byte is known zero", bytes.fromhex(LOAD_TWO_ARGS + "32c9" "8ac8" "c3")),
+])
+def test_a_mask_over_bits_not_known_to_be_zero_stays_unclassified(name, code):
+    assert classified(code, "const-1", "ecx = (ecx & 0xffffff00u)")[0] == "unclassified", name
+
+
+LOAD_WORD_ARG = "668b442404"                   # mov ax,[esp+4]
+
+
+def test_a_width_mask_widened_in_a_compare_against_the_all_ones_sentinel_is_unclassified_in_a_block_that_can_fault():
+    code = bytes.fromhex(LOAD_WORD_ARG + "6683f8ff" "7405" "b801000000" "c3")      # cmp ax,-1; je over; mov eax,1; ret
+    verdict, klass, _ = classified(code, "const+1", "xr = (xa - xb)")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
+
+
+@pytest.mark.parametrize("name,code", [
+    ("the constant is not the all-ones value", bytes.fromhex(LOAD_WORD_ARG + "6683f805" "7405" "b801000000" "c3")),
+    ("the sign of the difference is read", bytes.fromhex(LOAD_WORD_ARG + "6683f8ff" "7805" "b801000000" "c3")),
+    ("the operands are 32 bits wide", bytes.fromhex("8b442404" "83f8ff" "7405" "b801000000" "c3")),
+])
+def test_a_widened_width_mask_outside_the_sentinel_idiom_stays_unclassified(name, code):
+    assert classified(code, "const+1", "xr = (xa - xb)")[0] == "unclassified", name
+
+
 # --- condition separation
 def conditions_of(receipt):
     jcc = next(b for b in receipt["blocks"] if b["terminator"]["kind"] == "jcc")
@@ -1261,6 +1465,52 @@ def test_a_separation_no_reachable_flag_tuple_can_make_is_vacuous_with_its_argum
     vac = {v["neighbour"]: v["argument"] for v in conds[0]["vacuous"]}
     assert "s" in vac and "test" in vac["s"], conds[0]["vacuous"]
     assert conds[0]["unseparated"] == [] and jcc["status"] == "validated"
+
+
+def vacuous_neighbours(code, tmp_path):
+    receipt = run(code, tmp_path)
+    jcc, conds = conditions_of(receipt)
+    cond = next(c for c in conds if c["text"].startswith("j"))
+    return jcc, cond, {v["neighbour"]: v["argument"] for v in cond["vacuous"]}
+
+
+def test_a_byte_set_by_setcc_has_a_clear_sign_bit_for_the_test_that_follows(tmp_path):
+    code = bytes.fromhex("8b442404" "3b442408" "0f95c0" "84c0" "7405" "b801000000" "c3")     # cmp eax,[esp+8]; setne al; test al,al; je
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "le" in vac and "setne" in vac["le"], cond
+    assert cond["unseparated"] == [] and jcc["status"] == "validated"
+
+
+def test_the_sign_of_a_register_wider_than_the_setcc_byte_is_not_known(tmp_path):
+    code = bytes.fromhex("8b442404" "3b442408" "0f95c0" "85c0" "7405" "b801000000" "c3")     # test eax,eax after setne al
+    assert "le" not in vacuous_neighbours(code, tmp_path)[2]
+
+
+def test_a_register_masked_below_the_tested_sign_bit_is_not_negative(tmp_path):
+    code = bytes.fromhex("8b442404" "2580080000" "6685c0" "7405" "b801000000" "c3")        # and eax,0x880; test ax,ax; je
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "le" in vac and "and" in vac["le"], cond
+    assert cond["unseparated"] == [] and jcc["status"] == "validated"
+
+
+def test_a_mask_that_keeps_the_tested_sign_bit_leaves_the_sign_open(tmp_path):
+    code = bytes.fromhex("8b442404" "2580880000" "6685c0" "7405" "b801000000" "c3")        # and eax,0x8880; test ax,ax
+    assert "le" not in vacuous_neighbours(code, tmp_path)[2]
+
+
+def test_a_compare_of_a_register_with_its_own_lea_of_a_constant_never_sets_zf_or_a_changing_sign(tmp_path):
+    code = bytes.fromhex("8b442404" "8d48f0" "3bc8" "7d05" "b801000000" "c3")             # lea ecx,[eax-0x10]; cmp ecx,eax; jge
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "g" in vac and "lea" in vac["g"], cond
+    assert cond["unseparated"] == [] and jcc["status"] == "validated"
+
+
+@pytest.mark.parametrize("name,code", [
+    ("an index term", bytes.fromhex("8b442404" "8d0c40" "3bc8" "7d05" "b801000000" "c3")),
+    ("the register is changed between", bytes.fromhex("8b442404" "8d48f0" "40" "3bc8" "7d05" "b801000000" "c3")),
+])
+def test_a_lea_that_is_not_a_constant_offset_of_the_compared_register_leaves_zf_open(tmp_path, name, code):
+    assert "g" not in vacuous_neighbours(code, tmp_path)[2], name
 
 
 X87_SUM_THEN_COMPARE = bytes.fromhex("dd442404" "dc44240c" "dc5c2414" "dfe0" "9e" "7605" "b801000000" "c3")   # fld; fadd; fcomp; fnstsw ax; sahf; jbe
@@ -1398,12 +1648,12 @@ def test_a_byte_constant_is_also_seeded_into_every_lane_of_a_register():
 PUSH_THEN_OVERWRITE = bytes.fromhex("6aff" "6a05" "c744240400000000" "58" "58" "c3")      # push -1; push 5; mov dword [esp+4],0; pop eax; pop eax
 
 
-def test_a_pushed_constant_overwritten_later_in_the_block_is_equivalent_when_mutated(tmp_path):
+def test_a_pushed_constant_overwritten_later_in_the_block_is_unclassified_in_a_block_that_can_fault(tmp_path):
     trace, blocks, _ = trace_blocks(PUSH_THEN_OVERWRITE)
     b = blocks[0]
     cand = next(c for c in lockstep.mutation_candidates(trace, b) if c["kind"] == "const-1" and "0xffffffffu" in c["old"])
     verdict, klass, why = lockstep.classify_survivor(trace, b, cand)
-    assert (verdict, klass) == ("equivalent", "stored bytes rewritten later in the block"), (verdict, klass, why)
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault"), (verdict, klass, why)
 
 
 def test_a_pushed_constant_that_is_read_back_before_it_is_rewritten_is_not_equivalent():
@@ -1606,3 +1856,151 @@ def test_the_generated_trace_carries_the_words_of_a_bridged_site_that_has_a_clea
         text = translit.generate(BASE, trace=trace)
     assert "cm_regcall" in text and list(trace["cdecl_words"].values()) == [2]
     assert static_problems(facts, trace) == []
+
+
+def test_a_store_through_another_register_aimed_at_the_guard_page_exposes_a_widened_earlier_load(tmp_path):
+    code = bytes.fromhex("8b742404" "8b7c2408" "8a06" "c60701" "8a6601" "c3")     # mov al,[esi]; mov byte [edi],1; mov ah,[esi+1]
+    receipt = mutated(code, tmp_path, "M8((u32)(esi))", "M16((u32)(esi))")
+    assert any(m["item"] == "fault kind" for m in receipt["mismatches"]), receipt["mismatches"][:2]
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, blocks[0], c)[0] for c in lockstep.mutation_candidates(trace, blocks[0])
+                if c["kind"] == "width" and "M16(" in c["new"] and "(esi))" in c["new"] and "esi + 0x1u" not in c["new"]]
+    assert verdicts and "equivalent" not in verdicts, "a store between the loads blocks the shadow argument"
+
+
+def test_an_and_into_another_byte_of_the_register_does_not_clear_the_sign_of_the_byte_tested(tmp_path):
+    code = bytes.fromhex("8b442404" "80e47f" "84c0" "7405" "b801000000" "c3")      # and ah,0x7f; test al,al; je
+    assert "le" not in vacuous_neighbours(code, tmp_path)[2]
+
+
+def test_an_and_into_the_same_byte_register_still_clears_its_sign(tmp_path):
+    code = bytes.fromhex("8b442404" "247f" "84c0" "7405" "b801000000" "c3")        # and al,0x7f; test al,al; je
+    jcc, cond, vac = vacuous_neighbours(code, tmp_path)
+    assert "le" in vac and cond["unseparated"] == []
+
+
+# --- review of 2026-12-10 (Devin round 3)
+def test_a_write_between_the_compare_and_its_consumer_does_not_zero_the_compare_operand():
+    code = bytes.fromhex("8b442404" "8b4c2408" "38e1" "c6c400" "7705" "b801000000" "c3")   # cmp cl,ah; mov ah,0; ja
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert (1, 0, 1, 0) in reach and not any("immediate 0" in n for n in notes)
+
+
+def test_an_and_that_keeps_the_high_byte_sign_bit_does_not_clear_the_sign_of_a_test_on_that_byte():
+    code = bytes.fromhex("8b442404" "66257f80" "84e4" "7405" "b801000000" "c3")   # and ax,0x807f; test ah,ah; je
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert any(t[2] for t in reach) and not any("sign bit" in n for n in notes), notes
+
+
+def test_an_and_that_clears_the_high_byte_sign_bit_still_clears_the_sign_of_a_test_on_that_byte():
+    code = bytes.fromhex("8b442404" "6625ff7f" "84e4" "7405" "b801000000" "c3")   # and ax,0x7fff; test ah,ah; je
+    trace, blocks, _ = trace_blocks(code)
+    b = next(x for x in blocks if x.kind == "jcc")
+    reach, notes = lockstep._reachable(trace, b, len(b.body))
+    assert not any(t[2] for t in reach) and any("sign bit" in n for n in notes), notes
+
+
+def test_a_narrowed_stack_load_under_a_mask_is_not_classified_equivalent():
+    code = bytes.fromhex("8b442404" "25ffff0000" "c3")           # mov eax,[esp+4]; and eax,0xffff
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
+                if c["kind"] == "width" and "M16(" in c["new"] and "M32(" in c["old"]]
+    assert verdicts and set(verdicts) == {"unclassified"}
+
+
+def test_a_widened_stack_load_under_a_mask_is_not_classified_equivalent():
+    # review a4: movzx eax, word [esp+4]; and eax,0xffff - the M16 -> M32 mutant can fault where the original
+    # completes, and no planned state can put an esp access on a page edge
+    code = bytes.fromhex("0fb7442404" "25ffff0000" "c3")
+    trace, blocks, _ = trace_blocks(code)
+    verdicts = [lockstep.classify_survivor(trace, b, c)[0] for b in blocks for c in lockstep.mutation_candidates(trace, b)
+                if c["kind"] == "width" and lockstep._widened_access(c) is not None]
+    assert verdicts and "equivalent" not in set(verdicts), verdicts
+
+
+def _verdicts(code, keep):
+    trace, blocks, _ = trace_blocks(code)
+    return [lockstep.classify_survivor(trace, b, c) for b in blocks for c in lockstep.mutation_candidates(trace, b) if keep(c)]
+
+
+def test_a_dropped_load_whose_destination_is_overwritten_is_not_equivalent():
+    # review a5: mov eax,[ecx]; mov eax,1; ret - the original load can fault where the mutant completes
+    got = _verdicts(bytes.fromhex("8b01" "b801000000" "c3"), lambda c: c["kind"] == "drop" and "M32(" in c["old"])
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_dropped_stack_store_rewritten_later_is_not_equivalent():
+    # review a5: mov dword [esp+4],1; mov dword [esp+4],2; ret
+    got = _verdicts(bytes.fromhex("c744240401000000" "c744240402000000" "c3"),
+                    lambda c: c["kind"] == "drop" and "M32(" in c["old"])
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_swap_of_two_loads_is_not_equivalent():
+    # review a5: mov eax,[ecx]; mov edx,[ecx+0x1000]; ret - which load faults first changes
+    got = _verdicts(bytes.fromhex("8b01" "8b9100100000" "c3"), lambda c: c["kind"] == "swap")
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_swap_of_a_load_with_a_register_statement_is_not_equivalent():
+    # mov eax,[ecx]; mov edx,5; ret - the register state at the fault differs
+    got = _verdicts(bytes.fromhex("8b01" "ba05000000" "c3"), lambda c: c["kind"] == "swap")
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_constant_inside_a_load_address_is_not_equivalent_by_dead_dataflow():
+    # mov eax,[ecx+8]; mov eax,1; ret - the mutated displacement changes the address accessed
+    got = _verdicts(bytes.fromhex("8b4108" "b801000000" "c3"),
+                    lambda c: c["kind"] in ("const-1", "const+1") and "M32(" in c["old"])
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_survivor_in_a_block_with_an_x87_qword_load_is_not_equivalent():
+    # review a6: fild qword [esi]; fild qword [esi+8] - emitted through vs64, which the old net missed
+    got = _verdicts(bytes.fromhex("8b742404" "df2e" "df6e08" "ddd8" "ddd8" "c3"), lambda c: True)
+    assert all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_dead_register_feeding_a_later_load_address_is_not_equivalent():
+    # review a6: mov eax,8; mov ecx,[esp+eax]; mov eax,1; mov ecx,2; ret - the constant re-addresses the load
+    got = _verdicts(bytes.fromhex("b808000000" "8b0c04" "b801000000" "b902000000" "c3"),
+                    lambda c: c["kind"] in ("const-1", "const+1"))
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_block_with_no_faultable_statement_still_has_equivalences():
+    # mov eax,[esp+4] is in another block? no: keep a register-only block: mov eax,1; mov eax,2; ret
+    got = _verdicts(bytes.fromhex("b801000000" "b802000000" "c3"), lambda c: True)
+    assert any(v[0] == "equivalent" for v in got), got
+
+
+def test_a_live_flag_its_definer_left_undefined_is_live_out_for_the_classifier():
+    # review a7: a successor's setcc/cmovcc can read a flag the block left architecturally undefined
+    from types import SimpleNamespace
+    flag = lockstep.FLAG_ORDER[0]
+    b = SimpleNamespace(flags=(), undefined=(flag,))
+    assert lockstep.FLAG_VARS[flag] in lockstep._live_out(b)
+
+
+def test_a_live_undefined_flag_crossing_into_a_setcc_is_a_named_review_item(tmp_path):
+    # review a8: imul leaves ZF undefined; the block ends (jmp) and the successor's sete reads it
+    a = Asm()
+    a.raw("8b4c2404" "0fafc9" "eb00")
+    a.raw("0f94c0" "c3")
+    receipt = run(a.build(), tmp_path)
+    items = [r for r in receipt["review_items"] if r["item"] == "live undefined flag leaves the block"]
+    assert items and "z" in items[0]["flags"], receipt["review_items"]
+
+
+def test_a_receipt_for_a_source_with_a_bridged_call_is_never_complete(tmp_path):
+    # release review r1: lockstep does not compare, probe or mutate the bridge's register/flag/pop handoff
+    receipt = run(jle_after_cmp_500(), tmp_path, mutants=lockstep.MUTANTS)
+    assert receipt["bridged_calls"] == []
+    assert not any("bridged call" in p for p in lockstep.complete_problems(receipt))
+    receipt["bridged_calls"] = ["0x00401005"]
+    problems = lockstep.complete_problems(receipt)
+    assert any("bridged call" in p and "0x00401005" in p for p in problems), problems

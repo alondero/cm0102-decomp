@@ -20,7 +20,7 @@ import capstone
 
 from . import HARNESS_VERSION, build, coordination, difftest, env, inventory, jump_transport, ledger, lift, return_transport, semantic, x87_transport
 
-from . import acceptance_request, operand_evidence
+from . import acceptance_request, bridge_layout, operand_evidence
 
 LIFTED_PROFILE = "exact"
 C_PROFILE = "semantic"  # default for new C; existing records keep theirs (ADR 0002)
@@ -33,7 +33,8 @@ C_OPT_LEVELS = ("-O0", "-O2")
 # change what a run proves, so they do not change the recorded harness identity.
 HARNESS_MODULES = ("__init__.py", "env.py", "image.py", "inventory.py", "lift.py", "build.py", "emu.py",
                    "imports.py", "difftest.py", "recover.py", "return_transport.py", "jump_transport.py", "x87_transport.py",
-                   "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py", "operand_gate.py")
+                   "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py", "operand_gate.py",
+                   "bridge_layout.py")
 
 
 @functools.cache
@@ -50,7 +51,7 @@ def _key(*parts) -> str:
 def execution_identity() -> dict:
     """Hash actual inputs, not just declared pins or compiler version strings."""
     return {"target": env.digest(env.TARGET),
-            "inventory": {env.rel(p): env.digest(p) for p in env.INVENTORY_SHA256},
+            "inventory": {env.rel(p): env.digest(p) for p in env.pinned_inputs()},
             "harness": env.digest_bytes(b"".join(n.encode() + (Path(__file__).parent / n).read_bytes() for n in HARNESS_MODULES)), "python": sys.version,
             "dependencies": {name: importlib.metadata.version(name) for name in ("capstone", "unicorn", "pefile")},
             "toolchain": {name: {**value, "sha256": env.digest(Path(env.tool(name)))}
@@ -70,7 +71,7 @@ def _call_returns(lifted: lift.Lifted, built: build.Built) -> dict[int, int]:
 
 
 def _lift_summary(lifted: lift.Lifted) -> dict:
-    return {
+    summary = {
         "instructions": len(lifted.insns),
         "instruction_bytes": lifted.instruction_bytes,
         "ghidra_body_bytes": lifted.ghidra_body_bytes,
@@ -80,6 +81,10 @@ def _lift_summary(lifted: lift.Lifted) -> dict:
         "callees": [f"{c:#010x}" for c in lifted.callees],
         "imports": lifted.imports,
     }
+    if lifted.body_extension_bytes:  # absent otherwise, so existing summaries keep their bytes
+        summary["body_extension_bytes"] = lifted.body_extension_bytes
+        summary["body_extension_evidence"] = lifted.body_extension_evidence
+    return summary
 
 
 def _data_spans(lifted: lift.Lifted) -> list[tuple[int, int]]:
@@ -373,6 +378,23 @@ def _cipow_calls(built) -> int:
     return count
 
 
+def generated_bridge_problems(va: int, source: Path, text: str) -> list[str]:
+    """A source that can make a bridged call (it pulls in cmre_regcall.h) runs only when it is the generator's
+    byte-identical output for this function (ADR 0030, release review r6): the bridge's static proofs (frame
+    allocation at entry, no assembly, no nested functions or nonlocal jumps) are proofs about generated text, not
+    about any C a person can write."""
+    if not any(bridge_layout.includes_bridge(source, opt) for opt in C_OPT_LEVELS):
+        return []
+    from . import translit
+    regenerated, why = translit.transliterate(va)
+    if regenerated is None:
+        return [f"bridged source for a function the generator refuses ({why}); the bridge runs only generated text"]
+    if regenerated != text:
+        return ["bridged source is not the generator's byte-identical output for this function; the bridge runs "
+                "only generated text"]
+    return []
+
+
 def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, source: Path | None = None,
            profile: str | None = None) -> dict:
     source = Path(source) if source is not None else env.C_DIR / f"fn_{va:08x}.c"
@@ -408,11 +430,20 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
     status = "pass"
     with tempfile.TemporaryDirectory(prefix="cmre-") as tmp:
         built_by_opt = {}
+        forged = bridge_layout.forgery_problems(source) or generated_bridge_problems(va, source, text)
         for opt in C_OPT_LEVELS:
             work = Path(tmp) / opt.strip("-")
             work.mkdir()
             try:
+                if forged:
+                    raise build.BuildError("; ".join(forged))
                 built = build.build(source, lift.symbol(va), work, opt)
+                forged_build = bridge_layout.built_forgery_problems(source, built, opt)
+                if forged_build:
+                    raise build.BuildError("; ".join(forged_build))
+                layout = bridge_layout.source_problems(text, built)
+                if layout:
+                    raise build.BuildError("bridged call layout: " + "; ".join(layout))
                 if any(binding.owner != va for binding in built.image.jump_bindings):
                     raise build.BuildError('single-function C validation excludes extra indexed-JMP owners; use selected composition')
                 if fp_contract or built.image.x87_bindings:
@@ -420,8 +451,8 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
                         x87_transport.require_complete(built.image.x87_bindings, {va: lifted})
                     except ValueError as exc:
                         raise build.BuildError(str(exc)) from exc
-            except build.BuildError as exc:
-                builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": exc.stderr[-2000:]}
+            except (build.BuildError, OSError) as exc:  # a missing toolchain is a failed build, never an exception
+                builds[opt] = {"status": "build-failed", "detail": str(exc), "stderr": getattr(exc, "stderr", "")[-2000:]}
                 status = "fail"
                 continue
             built_by_opt[opt] = built
@@ -511,6 +542,10 @@ def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
     first = test_lifted(va) if tier == "lifted" else test_c(va, profile=profile)
     if first["status"] != "pass":
         return False, first
+    if tier == "c":
+        assembly = bridge_layout.forgery_problems(env.ROOT / first["source"], any_assembly=True)
+        if assembly:
+            return False, {**first, "status": "assembly-refused", "detail": assembly}
     if refresh and existing and first["source_sha256"] != (existing.get(tier) or {}).get("source_sha256"):
         return False, {**first, "status": "source-drift"}
     hint_path = env.HINTS_DIR / f"fn_{va:08x}.json"

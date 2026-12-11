@@ -692,6 +692,8 @@ def plan_directed(machine, trace, b, seed):
     if len(specs) > DIRECTED_CAP:
         step = len(specs) / DIRECTED_CAP
         specs = [specs[int(i * step)] for i in range(DIRECTED_CAP)]
+    if 0 not in consts:                               # zero in every named register and read word: sign and zero idioms (cdq, test) have no constant of their own
+        specs += [{**slot, "value": 0, "const": 0, "delta": "zero"} for slot in slots]
     for c in consts:                                  # a byte constant in every byte lane: two like characters in one register
         if 0 < c <= 0xFF:
             for slot in slots:
@@ -1485,7 +1487,7 @@ def plan_ea_alias(machine, trace, b, snaps):
     return specs
 
 
-PAGE_EDGE_CAP = 12              # memory accesses given a page-edge state
+PAGE_EDGE_CAP = 36              # page-edge states per block: each access ends at a guard page, and one that straddles it
 PAGE_EDGE_BASE = 0x30000000     # guard pages are PAGE_EDGE_BASE + k * 0x10000 (clear of the image and every harness range)
 
 
@@ -1495,14 +1497,50 @@ def plan_page_edge(machine, trace, b, snaps):
     would otherwise create the page and hide it)."""
     specs = []
     for k, acc in enumerate(a for a in _accesses(trace, b, snaps) if a[2] is not None):
-        if len(specs) >= PAGE_EDGE_CAP:
-            break
-        guard = PAGE_EDGE_BASE + 0x10000 * k
-        plan = _move_access(trace, machine, b, snaps, acc, set(), guard - acc[4])
-        if plan is None:
+        size = acc[4]
+        places = [(size, "ends at")] + [(back, f"has its last {back} byte(s) in") for back in sorted({1, size // 2})
+                                         if 0 < back < size]
+        for j, (back, what) in enumerate(places):
+            if len(specs) >= PAGE_EDGE_CAP:
+                return specs
+            guard = PAGE_EDGE_BASE + 0x10000 * (k * 4 + j)
+            plan = _move_access(trace, machine, b, snaps, acc, set(), guard - back)
+            if plan is None:
+                continue
+            specs.append({**_spec(plan, f"access {acc[1].address:#x} {what} an unmapped page"), "kind": "ea",
+                          "guards": [guard]})
+    specs += _guard_store_states(machine, trace, b, snaps)
+    return specs
+
+
+PAGE_EDGE_STORES = 12           # states that aim a later store through another register at a load's guard page
+
+
+def _guard_store_states(machine, trace, b, snaps):
+    """A load placed at the end of a mapped page and a later store through other registers aimed at the unmapped
+    page after it: the original faults at the store (a write), a mutant that widens the load faults earlier on a read,
+    and the kinds differ. Without this the load's extra byte is hidden whenever a store lies between it and the
+    later read of that byte."""
+    accesses = [a for a in _accesses(trace, b, snaps) if a[2] is not None]
+    specs = []
+    for i, load in enumerate(accesses):
+        if load[5]:
             continue
-        specs.append({**_spec(plan, f"access {acc[1].address:#x} ends at an unmapped page"), "kind": "ea",
-                      "guards": [guard]})
+        for store in accesses[i + 1:i + 7]:
+            if len(specs) >= PAGE_EDGE_STORES:
+                return specs
+            if not store[5] or store[1].address == load[1].address or _same_base_apart(load, store):
+                continue
+            guard = PAGE_EDGE_BASE + 0x10000 * (200 + len(specs))
+            first = _move_access(trace, machine, b, snaps, load, set(), guard - load[4])
+            if first is None:
+                continue
+            second = _move_access(trace, machine, b, snaps, store, _used_regs(load[1], load[2]) | set(first["regs"]), guard)
+            if second is None or set(first["regs"]) & set(second["regs"]):
+                continue
+            merged = {"regs": {**first["regs"], **second["regs"]}, "pokes": list(first["pokes"]) + list(second["pokes"])}
+            specs.append({**_spec(merged, f"load {load[1].address:#x} ends at the page the store {store[1].address:#x} writes"),
+                          "kind": "ea", "guards": [guard]})
     return specs
 
 
@@ -1511,6 +1549,15 @@ def _neighbours_of(cc):
     every code whose flag set is a proper subset or superset of cc's."""
     flags = set(CC_TABLE[cc][0])
     return [n for n, (nf, _) in CC_TABLE.items() if n != cc and (set(nf) < flags or set(nf) > flags)]
+
+
+def _field_covers(written, read):
+    """The register field `written` includes every bit of the field `read` (al covers al; eax and ax cover al and ah;
+    al does not cover ah)."""
+    if written not in FIELDS or read not in FIELDS or FIELDS[written][0] != FIELDS[read][0]:
+        return False
+    (_, wlo, wn), (_, rlo, rn) = FIELDS[written], FIELDS[read]
+    return wlo <= rlo and rlo + rn <= wlo + wn
 
 
 def _reg_base(ins, reg):
@@ -1533,8 +1580,9 @@ def _reachable(trace, b, pos):
     """(set of (c, z, s, o) tuples the flag setter before body[pos] can leave, [(constraint, argument)]) from what the
     architecture guarantees about the last instruction that writes flags; everything else is left reachable."""
     insns = trace["insns"]
-    last = next((insns[b.body[k]] for k in range(pos - 1, -1, -1)
-                 if any(_defines(insns[b.body[k]], f) for f in "czso")), None)
+    last_k = next((k for k in range(pos - 1, -1, -1)
+                   if any(_defines(insns[b.body[k]], f) for f in "czso")), None)
+    last = insns[b.body[last_k]] if last_k is not None else None
     reach = set(ALL_TUPLES)
     notes = []
     if last is None:
@@ -1551,10 +1599,8 @@ def _reachable(trace, b, pos):
 
     zero_imm = len(ops) == 2 and ops[1].type == X.X86_OP_IMM and ops[1].imm == 0
     if len(ops) == 2 and ops[1].type == X.X86_OP_REG and not zero_imm:
-        for k in range(pos - 1, -1, -1):                     # the nearest earlier definition of the second operand
+        for k in range(last_k - 1, -1, -1):                  # the nearest definition before the flag setter itself
             prev = insns[b.body[k]]
-            if prev is last:
-                continue
             wrote = _writes_register(prev, ops[1].reg)
             if wrote is None:
                 continue
@@ -1562,10 +1608,20 @@ def _reachable(trace, b, pos):
             # the zero counts only when the write covers the whole register the compare reads (a `mov bl,0` leaves
             # the other bytes of ebx as they were)
             covers = (len(po) == 2 and po[0].type == X.X86_OP_REG and po[0].size >= ops[1].size and
-                      _reg_base(prev, po[0].reg) == _reg_base(prev, ops[1].reg))
+                      _reg_base(prev, po[0].reg) == _reg_base(prev, ops[1].reg) and
+                      _field_covers(prev.reg_name(po[0].reg), prev.reg_name(ops[1].reg)))
             zero_imm = covers and ((prev.mnemonic == "xor" and po[1].type == X.X86_OP_REG and po[0].reg == po[1].reg) or
                                    (prev.mnemonic == "mov" and po[1].type == X.X86_OP_IMM and po[1].imm == 0))
             break
+    if m == "test" and same:
+        why = _sign_clear(insns, b, pos, last)
+        if why:
+            keep(lambda c, z, s, o: not s, why)
+    if m == "cmp" and len(ops) == 2 and ops[0].type == ops[1].type == X.X86_OP_REG and not same:
+        why = _constant_offset(insns, b, pos, last)
+        if why:
+            sign = why[1]
+            keep(lambda c, z, s, o: not z and s == sign, why[0])
     if m in ("cmp", "sub", "add", "or", "xor") and zero_imm and not same:
         keep(lambda c, z, s, o: not c and not o, f"{m} with the immediate 0 leaves cf=0 and of=0")
     if m in ("cmp", "sub") and same:
@@ -1587,6 +1643,64 @@ def _reachable(trace, b, pos):
     elif m in ("fcomi", "fucomi", "fcomip", "fucomip") and {"s", "o"} <= defines:
         keep(lambda c, z, s, o: not s and not o, f"{m} leaves sf=0 and of=0")
     return reach, notes
+
+
+def _definer_before(insns, b, index, reg):
+    """The nearest instruction of the block before body[index] that writes any part of `reg`, with its position."""
+    for k in range(index - 1, -1, -1):
+        prev = insns[b.body[k]]
+        if _writes_register(prev, reg):
+            return k, prev
+    return None, None
+
+
+def _field_shift(name):
+    """Bit offset of a register field inside its 32-bit register (ah is 8, al is 0)."""
+    return FIELDS[name][1] if name in FIELDS else 0
+
+
+def _sign_clear(insns, b, pos, test):
+    """`test r,r` of a value whose top bit (for the width tested) the block has just cleared: a `setcc` into the
+    same byte register, or an `and` with an immediate whose bit is clear into a register at least as wide."""
+    index = b.body.index(test.address)
+    reg, width = test.operands[0].reg, test.operands[0].size
+    _, prev = _definer_before(insns, b, index, reg)
+    if prev is None:
+        return None
+    po = prev.operands
+    if (prev.mnemonic.startswith("set") and width == 1 and len(po) == 1 and po[0].type == X.X86_OP_REG and
+            po[0].reg == reg):
+        return f"{prev.mnemonic} leaves 0 or 1 in the byte register the test reads, so its sign bit is clear"
+    if (prev.mnemonic == "and" and len(po) == 2 and po[0].type == X.X86_OP_REG and po[1].type == X.X86_OP_IMM and
+            po[0].size >= width and _field_covers(prev.reg_name(po[0].reg), test.reg_name(reg)) and
+            not (po[1].imm & (1 << (_field_shift(test.reg_name(reg)) - _field_shift(prev.reg_name(po[0].reg)) +
+                                    8 * width - 1)))):
+        return f"and with {po[1].imm & 0xFFFFFFFF:#x} clears the sign bit of the {8 * width}-bit register the test reads"
+    return None
+
+
+def _constant_offset(insns, b, pos, cmp_):
+    """`lea A,[B+K]` then `cmp A,B` with nothing written to A or B between: A - B is the constant K, so zf is never
+    set and sf is the sign of K. Returns (argument, sf)."""
+    index = b.body.index(cmp_.address)
+    a_reg, b_reg = cmp_.operands[0].reg, cmp_.operands[1].reg
+    if cmp_.operands[0].size != 4 or cmp_.operands[1].size != 4:
+        return None
+    k, lea = _definer_before(insns, b, index, a_reg)
+    if lea is None or lea.mnemonic != "lea":
+        return None
+    mem = lea.operands[1].mem
+    if mem.base != b_reg or mem.index or mem.segment or lea.operands[0].reg != a_reg or a_reg == b_reg:
+        return None
+    if any(_writes_register(insns[b.body[j]], b_reg) for j in range(k + 1, index)):
+        return None
+    if any(_writes_register(insns[b.body[j]], a_reg) for j in range(k + 1, index)):
+        return None
+    delta = mem.disp & 0xFFFFFFFF
+    if delta == 0:
+        return None
+    return (f"lea makes {lea.reg_name(a_reg)} the other operand plus the constant {delta:#x}, so the difference is that "
+            "constant: zf is never set and sf never changes", int(delta >= 1 << 31))
 
 
 def condition_report(trace, b, tuples):
@@ -2004,6 +2118,9 @@ def check_function(va, states=STATES, opts=OPTS, seed=1, workdir=None, fragment_
             "flags_compared": list(b.flags), "flags_undefined": list(b.undefined),
             "x87_in": b.d_in, "x87_out": b.d_out, "directed_states": len(b.directed),
             "planner_notes": sorted(getattr(b, "notes", ())), "join": j, **r})
+    # release review r1: a bridged call (ADR 0030) is outside every lockstep comparison, probe and mutant
+    receipt["bridged_calls"] = sorted(f"{a:#010x}" for a, st in trace["stmts"].items()
+                                      if any("cm_regcall" in x for x in st))
     receipt["reviews"] = [r for blk in receipt["blocks"] for r in blk["reviews"]]
     survivor_ids = {s["id"] for s in (mutant_report or {}).get("survivors", [])}
     receipt["survivor_reviews"] = [r for (va_, k), r in applied.items() if k.startswith("survivor:") and r["id"] in survivor_ids]
@@ -2060,6 +2177,9 @@ def complete_problems(receipt):
         return ["the generator refused the function"]
     out = []
     t = receipt["totals"]
+    if receipt.get("bridged_calls"):
+        out.append(f"bridged call(s) at {', '.join(receipt['bridged_calls'])}: the call bridge is outside lockstep "
+                   "evidence; a bridged source is accepted only on gate coverage")
     if not receipt["blocks"]:
         out.append("no blocks")
     for key, what in (("mismatched", "blocks mismatched"), ("not_validated", "blocks not validated"),
@@ -2081,6 +2201,7 @@ def complete_problems(receipt):
             out.append(f"mutant sample of {m['requested']} is below the pinned {MUTANTS}")
         if m["evaluated"] < min(m["requested"], m["candidates"] - m["invalid"]):
             out.append(f"mutant sample evaluated {m['evaluated']} of {m['requested']} requested")
+        out += [p for p in mutant_sample_problems(m) if p not in out]
         accepted = {r["id"] for r in receipt.get("survivor_reviews", [])}
         for sv in m["survivors"]:
             if sv["id"] in accepted:
@@ -2089,6 +2210,15 @@ def complete_problems(receipt):
                 out.append(f"survivor {sv['id']} in block {sv['block']} is {sv['verdict']} ({sv['kind']}: "
                            f"{sv['old'][:60]!r} -> {sv['new'][:60]!r})")
     return out
+
+
+def mutant_sample_problems(m):
+    """A sample in which the compiler rejected more candidates than were evaluated is too thin to stand for the
+    function: the rejections shrink the denominator, so the evaluated count needs its own floor."""
+    if m["invalid"] > m["evaluated"]:
+        return [f"mutant sample is thin: the compiler rejected {m['invalid']} candidates and only {m['evaluated']} "
+                "were evaluated"]
+    return []
 
 
 def _sum_dicts(dicts):
@@ -2821,6 +2951,15 @@ def review_items(trace, blocks, structural, receipt):
     out = [{"item": name, "instructions": vas, "explanation": UNCOMPARED_STRUCTURAL[name]}
            for name, vas in groups.items()]
     for b in blocks:
+        crossing = [f for f in b.undefined if not (b.kind == "jcc" and f in translit.COND[
+            trace["insns"][b.term].mnemonic.split()[-1][1:]][1])]
+        if crossing:
+            # review a8: a live flag the block left undefined is read past the block end (setcc, cmovcc, a later
+            # jcc, adc/sbb ...); its value is neither compared nor shown equal, so a reviewer is asked
+            out.append({"item": "live undefined flag leaves the block", "block": f"{b.va:#010x}",
+                        "instructions": [b.term] if b.term is not None else [b.va], "flags": crossing,
+                        "explanation": "the architecture leaves the flag undefined and a later instruction reads it; "
+                        "its value is not compared at the block boundary"})
         if b.kind == "jcc" and not b.taken_compared:
             cc = trace["insns"][b.term].mnemonic.split()[-1][1:]
             flags = sorted(translit.COND[cc][1] & set(b.undefined), key="czso".index)
@@ -2836,6 +2975,20 @@ def review_items(trace, blocks, structural, receipt):
         for note in blk["join"]["not_shown"]:
             out.append({"item": "join not shown", "block": blk["va"], "instructions": blk["instructions"][:1],
                         "explanation": note})
+    faulting = [blk["va"] for blk in receipt["blocks"] if blk.get("faulted_states")]
+    if faulting:
+        out.append({"item": "state comparison at a fault", "blocks": faulting, "instructions": [],
+                    "explanation": "when both sides fault with the same kind only the kind is compared: stores and "
+                    "register changes before the fault are not (the optimiser may reorder them legally)"})
+    fnstsw = [blk["va"] for b_, blk in zip(blocks, receipt["blocks"]) if b_.fnstsw]
+    if fnstsw:
+        out.append({"item": "x87 status word exception bits", "blocks": fnstsw, "instructions": [],
+                    "explanation": "fnstsw is compared on C0, C2 and C3 only; the exception flags and C1 are not "
+                    "modelled by the generated code or compared"})
+    nan = [blk["va"] for b_, blk in zip(blocks, receipt["blocks"]) if b_.d_out]
+    if nan:
+        out.append({"item": "x87 NaN payload", "blocks": nan, "instructions": [],
+                    "explanation": "an x87 result that is a NaN is compared by sign only, not by payload or quiet bit"})
     for s in (receipt.get("mutants") or {}).get("survivors", []):
         out.append({"item": "mutant survivor", "block": s["block"], "instructions": [s["va"]],
                     "explanation": f"{s['kind']}: {s['old']!r} -> {s['new']!r} passed every state at every level"})
@@ -2995,6 +3148,21 @@ class Effects:
                         local.add(name.strip())
                         self._reads(rhs)
                 continue
+            cond = re.match(r"if\s*\(", part)
+            if cond and "{" in part:                  # a conditional write (cmovcc): the register may keep its old value
+                end = _balanced(part, part.index("("))
+                self._reads(part[part.index("("):end])
+                inner = part[end:].lstrip().lstrip("{").strip()
+                op = re.match(r"([A-Za-z_]\w*)" + _ASSIGN_OP.pattern, inner)
+                if op:
+                    self._reads(inner[op.end():])
+                    self.upd.add(op.group(1))
+                    self.reads.add(op.group(1))
+                else:
+                    self._reads(inner)
+                    if _MEM_ACCESS.match(inner):
+                        self.mem_w = True
+                continue
             m = _MEM_ACCESS.match(part)
             if m:
                 end = _balanced(part, part.index("(", m.start()))
@@ -3143,7 +3311,9 @@ def block_parts(trace, b):
 
 
 def _live_out(b):
-    return set(GPR7) | {"esp", "fsw"} | {f"fp{i}" for i in range(8)} | {FLAG_VARS[f] for f in b.flags}
+    # a live flag the block left undefined is still read by a successor (setcc/cmovcc as well as jcc): review a7
+    return set(GPR7) | {"esp", "fsw"} | {f"fp{i}" for i in range(8)} | {FLAG_VARS[f] for f in b.flags} | \
+        {FLAG_VARS[f] for f in getattr(b, "undefined", ())}
 
 
 def _dead_after(infos, pos, name, live):
@@ -3166,6 +3336,39 @@ def _dead_stmt(infos, j, live):
 _NARROW_LOAD = re.compile(r"\((u8|u16|s8|s16)\)\(\(u32\)M(8|16|32)\(")
 
 
+_FAULT_DOMAIN = ("the mutation changes which memory accesses or divisions run, or their order; the original can fault "
+                 "where the mutant completes, and comparison suppresses the state differences once both sides fault "
+                 "alike, so no value argument shows equivalence (review a5)")
+_DIVIDE = re.compile(r"(?<![/*])[/%](?![/*])")
+
+
+_ANY_DEREF = re.compile(r"\bM(?:8|16|32)\(|\bCM_FS\b|\*\s*\(|\bv[sfu]\d+\b|\b[A-Za-z_]\w*\s*\(")
+
+
+def _faultable(text):
+    """A statement that can raise a fault, judged by a deliberately broad lexical net (review a6): any memory
+    form the generator emits (M8/16/32, CM_FS, a dereference, an x87 memory type), any call-like name, or a division.
+    Over-matching only makes fewer survivors equivalent."""
+    return bool(_ANY_DEREF.search(text) or _DIVIDE.search(text))
+
+
+def _block_can_fault(flat, trace):
+    """Whether any compared statement of the block can fault: value arguments are then unsound, because runs that
+    fault alike are not compared and the mutation can change what is observable at the fault (review a6)."""
+    return any(_faultable(re.sub(r"/\*.*?\*/", "", trace["stmts"][a][i])) for a, i in flat)
+
+
+def _changes_an_address(cand):
+    """Whether the first difference between the old and the new text lies inside a memory reference of the old text."""
+    old, new = cand["old"], cand["new"]
+    top = min(len(old), len(new))
+    diff = next((k for k in range(top) if old[k] != new[k]), top)
+    for mo in _MEM_REF.finditer(old):
+        if mo.start() <= diff < _balanced(old, mo.end() - 1):
+            return True
+    return False
+
+
 def classify_survivor(trace, b, cand):
     """(verdict, class, argument) for a mutant the comparison did not kill. "equivalent" means the argument shows
     the mutant computes the same observable result; "unclassified" is everything else (it is reported)."""
@@ -3173,6 +3376,8 @@ def classify_survivor(trace, b, cand):
     infos = [Effects(trace["stmts"][a][i]) for a, i in flat]
     live = _live_out(b)
     kind = cand["kind"]
+    if _block_can_fault(flat, trace):
+        return "unclassified", "survivor in a block that can fault", _FAULT_DOMAIN
     if kind == "swap":
         (a1, i1), (a2, i2) = cand["swap"]
         if (a1, i1) not in flat or (a2, i2) not in flat:
@@ -3182,6 +3387,8 @@ def classify_survivor(trace, b, cand):
         s1, s2 = trace["stmts"][a1][i1].strip(), trace["stmts"][a2][i2].strip()
         if e1.call or e2.call or e1.ctrl or e2.ctrl:
             return "unclassified", "swap with a call or a branch", ""
+        if _faultable(s1) or _faultable(s2):
+            return "unclassified", "swap with a statement that can fault", _FAULT_DOMAIN
         if _PURE_ADD.match(s1) and _PURE_ADD.match(s2) and s1.split()[0] == s2.split()[0]:
             return "equivalent", "swap of two additive updates", "u32 addition commutes: the sums are the same in either order"
         w1, w2 = e1.plain | e1.upd, e2.plain | e2.upd
@@ -3221,6 +3428,10 @@ def classify_survivor(trace, b, cand):
     text = trace["stmts"][a][i].strip()
     if re.fullmatch(r"(\w+) = \1;", text):
         return "equivalent", "self assignment", "the statement assigns a register to itself"
+    if kind == "drop" and _faultable(text):
+        return "unclassified", "drop of a statement that can fault", _FAULT_DOMAIN
+    if kind not in ("drop", "width") and _changes_an_address(cand):
+        return "unclassified", "mutation inside a memory address", _FAULT_DOMAIN
     parts, where = block_parts(trace, b)
     pinfos = [p[4] for p in parts]
     if kind == "drop":
@@ -3234,7 +3445,8 @@ def classify_survivor(trace, b, cand):
             "everything the mutated assignment writes is a dead flag or temporary: nothing later reads it and it is "
             "not live out")
     if kind in ("const-1", "const+1"):
-        why = _helper_out_param(cand) or _mask_of_known_zero(flat, infos, trace, pos, cand) or _parity_mask(trace, a, cand)
+        why = (_helper_out_param(cand) or _mask_of_known_zero(flat, infos, trace, pos, cand) or _parity_mask(trace, a, cand)
+               or _unread_result_bits(trace, a, cand) or _sentinel_compare(trace, a, cand) or _register_bits(flat, infos, trace, pos, cand, live))
         if why:
             return "equivalent", why[0], why[1]
     if kind in ("const-1", "const+1", "drop", "cond"):
@@ -3245,29 +3457,216 @@ def classify_survivor(trace, b, cand):
         shift = _shift_mask(trace, a, cand)
         if shift:
             return "equivalent", "bit 0 of a left shift by a constant", shift
+    if kind == "width" and _widened_access(cand) is None:
+        return "unclassified", "width narrowed over an access the page-edge planner cannot place", (
+            "a narrower access can complete where the original straddles an unmapped page; the planner moves a "
+            "general-register address onto a page edge and cannot do that for an esp-based access")
     if kind == "width":
         wide = _widened_access(cand)
         if wide is not None and "esp" not in wide:
+            why = _over_read_shadowed(flat, infos, trace, pos, cand)
+            if why:
+                return "equivalent", "load over-read shadowed by an access to the same bytes", why
             return "unclassified", "width widened over a non-stack access", (
                 "an over-read or over-write past the access can fault, and the page-edge states did not expose it here")
-        why = (_store_keeps_low_bits(cand) or _load_then_mask(trace, b, cand) or _push_constant_pop(trace, flat, pos, cand))
-        if why:
-            return "equivalent", why[0], why[1]
-    if kind == "width" and _store_width(cand["old"], cand["new"]):
-        covered = _bytes_rewritten_later(flat, infos, trace, pos, cand)
-        if covered:
-            return "equivalent", "store width change rewritten by later stores", covered
-    if kind == "width":
-        old_w = int(re.search(r"M(8|16|32)\(", cand["old"]).group(1)) if _MEM_ACCESS.search(cand["old"]) else 0
-        new_w = old_w
-        for m in re.finditer(r"M(8|16|32)\(", cand["new"]):
-            if f"M{m.group(1)}(" not in cand["old"]:
-                new_w = int(m.group(1))
-        m = _NARROW_LOAD.search(cand["old"])
-        if m and int(re.sub(r"\D", "", m.group(1))) <= min(old_w, new_w) and (new_w <= old_w or "esp" in (_widened_access(cand) or "")):
-            return "equivalent", "load over-read cut by a narrowing cast", \
-                "the load is wrapped in a cast that keeps only the low bits both widths provide"
+        if wide is not None:
+            return "unclassified", "width widened over an access the page-edge planner cannot place", (
+                "a wider access can fault where the original completes; the planner cannot move an esp-based access "
+                "onto a page edge, so no executed state separates the mutant")
     return "unclassified", kind, ""
+
+
+def _rel(ro, off):
+    return (ro - off + (1 << 31)) % (1 << 32) - (1 << 31)
+
+
+def _over_read_shadowed(flat, infos, trace, pos, cand):
+    """A load widened inside a narrowing cast reads extra bytes whose value is cut off; only a fault on those bytes
+    could differ. The bytes are shadowed when the same block, through the same unchanged address registers,
+    accesses every one of them earlier (that access succeeded, so the page is mapped). A later read of the same bytes
+    is not an argument: the widened load faults first, and the registers the original loads in between differ."""
+    if _STORE_START.match(cand["old"]):
+        return None
+    old, new = _mem_refs(cand["old"]), _mem_refs(cand["new"])
+    if not old or not new or len(old) != 1 or len(new) != 1 or old[0][:2] != new[0][:2] or new[0][2] <= old[0][2]:
+        return None
+    m = _NARROW_LOAD.search(cand["old"])
+    if not m or int(re.sub(r"\D", "", m.group(1))) > 8 * old[0][2]:
+        return None
+    base, off, n_old = old[0]
+    if not base:
+        if (off & 0xFFF) + new[0][2] <= 0x1000:
+            return "the widened read stays inside the page of the original access, which is mapped"
+        return None
+    names = {t.split()[0] for t in base}
+    need_all = set(range(n_old, new[0][2]))
+
+    def scan(order, allow_store):
+        need = set(need_all)
+        for j in order:
+            inf = infos[j]
+            if inf.call or inf.ctrl or (inf.plain | inf.upd) & names or (not allow_store and inf.mem_w):
+                return False
+            refs = _mem_refs(trace["stmts"][flat[j][0]][flat[j][1]])
+            for rb, ro, rn in refs or []:
+                if rb == base:
+                    start = _rel(ro, off)
+                    need -= set(range(start, start + rn))
+            if not need:
+                return True
+        return False
+
+    if scan(range(pos - 1, -1, -1), True):
+        return "every extra byte was accessed earlier in the block through the same unchanged address registers"
+    return None
+
+
+_ALL = 0xFFFFFFFF
+_RESULT_MASK = re.compile(r"^xr = (.*) & (0x[0-9a-f]+)u;$")
+_AND_CHAIN = re.compile(r"\((?:\(\w+ \^ \w+\) & )+(0x[0-9a-f]+)u\)")
+
+
+def _demanded_bits(text):
+    """The bits of the flag temporary `xr` that one statement can observe: a bitwise and with a constant (directly,
+    or through exclusive-or terms inside an and-chain that ends in a constant) or a narrowing cast observes only
+    those bits; any other use observes all of them."""
+    d = 0
+    for m in _AND_CHAIN.finditer(text):
+        if re.search(r"\bxr\b", m.group(0)):
+            d |= int(m.group(1), 16)
+    text = _AND_CHAIN.sub(lambda m: "()" if re.search(r"\bxr\b", m.group(0)) else m.group(0), text)
+    for m in re.finditer(r"\(xr & (0x[0-9a-f]+)u\)", text):
+        d |= int(m.group(1), 16)
+    text = re.sub(r"\(xr & 0x[0-9a-f]+u\)", "()", text)
+    for m in re.finditer(r"\((u8|u16)\)\(xr\)", text):
+        d |= 0xFF if m.group(1) == "u8" else 0xFFFF
+    text = re.sub(r"\((?:u8|u16)\)\(xr\)", "()", text)
+    return _ALL if re.search(r"\bxr\b", text) else d
+
+
+def _unread_result_bits(trace, a, cand):
+    """`xr = (expr) & K;` in a flag block with the mutant changing only bits of K that no later statement of the
+    block reads from xr (xr is local to the braces; bitwise operations keep each bit independent)."""
+    old, new = _RESULT_MASK.match(cand["old"].strip()), _RESULT_MASK.match(cand["new"].strip())
+    if not old or not new or old.group(1) != new.group(1):
+        return None
+    lines = [t.strip() for t in trace["stmts"][a]]
+    i = cand["line"]
+    if not any(t == "{" for t in lines[:i]) or not any(t == "}" for t in lines[i + 1:]):
+        return None
+    changed = int(old.group(2), 16) ^ int(new.group(2), 16)
+    demanded = 0
+    for t in lines[i + 1:]:
+        if re.match(r"xr\s*=", t):
+            break
+        demanded |= _demanded_bits(t) if re.search(r"\bxr\b", t) else 0
+    if changed & demanded:
+        return None
+    return ("result bits no later statement reads",
+            f"xr is local to the flag block and the statements after this one read only bits {demanded:#x} of it; the mutant "
+            f"changes bits {changed:#x}")
+
+
+_PART = re.compile(r"^(\w+) = \(\1 & (0x[0-9a-f]+)u\) \| \((u8|u16)\)\((.*)\);$")
+_CONST_VALUE = re.compile(r"^(0x[0-9a-f]+|\d+)u$")
+_WIDTH_MASK = {"u8": 0xFF, "u16": 0xFFFF}
+
+
+def _known_zero(flat, infos, trace, pos, reg, depth=8):
+    """Bits of `reg` known to be zero before statement `pos`, from the nearest earlier write in the block (a
+    constant, or a partial write whose kept bits come from an earlier known value); 0 when nothing is known."""
+    for j in range(pos - 1, -1, -1):
+        inf = infos[j]
+        if inf.call or inf.ctrl:
+            return 0
+        if reg not in inf.plain and reg not in inf.upd:
+            continue
+        text = trace["stmts"][flat[j][0]][flat[j][1]].strip()
+        c = re.fullmatch(re.escape(reg) + r" = (0x[0-9a-f]+|\d+)u;", text)
+        if c:
+            return ~int(c.group(1), 0) & _ALL
+        m = _PART.match(text)
+        if m and m.group(1) == reg and depth:
+            keep, w = int(m.group(2), 16), _WIDTH_MASK[m.group(3)]
+            value = _CONST_VALUE.match(m.group(4).strip().removeprefix("(u32)"))
+            low_zero = (~int(value.group(1), 0) & w) if value else 0
+            before = _known_zero(flat, infos, trace, j, reg, depth - 1)
+            return ((before & keep) | (~keep & _ALL & (low_zero | ~w & _ALL))) & _ALL
+        return 0
+    return 0
+
+
+def _bits_overwritten_later(flat, infos, trace, pos, reg, bits, live):
+    """The given bits of `reg` are replaced by later partial writes before anything reads them and `reg` is not
+    live out of the block with them still set."""
+    for j in range(pos + 1, len(flat)):
+        inf = infos[j]
+        if inf.call:
+            return False
+        if reg not in inf.reads and reg not in inf.plain and reg not in inf.upd:
+            continue
+        text = trace["stmts"][flat[j][0]][flat[j][1]].strip()
+        m = _PART.match(text)
+        if m and m.group(1) == reg and not re.search(r"\b" + reg + r"\b", m.group(4)):
+            bits &= int(m.group(2), 16)
+            if not bits:
+                return True
+            continue
+        if reg in inf.plain and reg not in inf.reads and reg not in inf.upd:
+            return True
+        return False
+    return reg not in live
+
+
+def _register_bits(flat, infos, trace, pos, cand, live):
+    """`R = (R & K) | (uW)(expr);` mutated in K or in a constant expr. The mutant's result differs only in bits that
+    the old value of R already had at zero (mask change over known-zero bits), or only in bits that later partial
+    writes replace before any read."""
+    old, new = _PART.match(cand["old"].strip()), _PART.match(cand["new"].strip())
+    if not old or not new or old.group(1) != new.group(1) or old.group(3) != new.group(3):
+        return None
+    reg, w = old.group(1), _WIDTH_MASK[old.group(3)]
+    k_old, k_new = int(old.group(2), 16), int(new.group(2), 16)
+    if k_old != k_new and old.group(4) == new.group(4):
+        differ = k_old ^ k_new
+        if not differ & ~_known_zero(flat, infos, trace, pos, reg) & _ALL:
+            return ("mask over register bits known to be zero",
+                    f"the mask change touches bits {differ:#x} of {reg}, which an earlier write in the block leaves at zero")
+        return None
+    if k_old == k_new:
+        a, b = (_CONST_VALUE.match(x.group(4).strip().removeprefix("(u32)")) for x in (old, new))
+        if a and b and old.group(4) != new.group(4):
+            differ = (int(a.group(1), 0) ^ int(b.group(1), 0)) & w
+            if differ and _bits_overwritten_later(flat, infos, trace, pos, reg, differ, live):
+                return ("register bits overwritten before any read",
+                        f"the mutant changes bits {differ:#x} of {reg}; later partial writes replace them before anything reads {reg}")
+    return None
+
+
+_SENTINEL_OPERANDS = re.compile(r"^u32 xa = \(u32\)\((u8|u16)\)\w+, xb = (0x[0-9a-f]+)u, xr;$")
+
+
+def _sentinel_compare(trace, a, cand):
+    """`cmp r8/r16, -1` read only through its zero flag, with the result mask widened by one bit. xa is the
+    zero-extended operand, so xa <= K for K the all-ones value of the width; xb = K. The difference xa - K lies in
+    [-K, 0]: its low bits and bit K+1 are both zero exactly when xa == K (a negative difference has every bit from the
+    width up set)."""
+    old = re.fullmatch(r"xr = \(xa - xb\) & (0x[0-9a-f]+)u;", cand["old"].strip())
+    new = re.fullmatch(r"xr = \(xa - xb\) & (0x[0-9a-f]+)u;", cand["new"].strip())
+    if not old or not new or int(new.group(1), 16) != int(old.group(1), 16) + 1:
+        return None
+    lines = [t.strip() for t in trace["stmts"][a]]
+    decl = next((m for m in map(_SENTINEL_OPERANDS.match, lines) if m), None)
+    if not decl:
+        return None
+    k = _WIDTH_MASK[decl.group(1)]
+    if int(old.group(1), 16) != k or int(decl.group(2), 16) != k:
+        return None
+    for t in lines[cand["line"] + 1:]:
+        if re.search(r"\bxr\b", t) and not re.fullmatch(r"zf = \(xr == 0u\);", t):
+            return None
+    return ("zero test of a difference against the all-ones constant of the width",
+            f"xa <= {k:#x} and xb = {k:#x}, so xa - xb is zero exactly when its bits under {k:#x} and its bit {k + 1:#x} are")
 
 
 _OUT_PARAM = re.compile(r"^\{ u32 rm = (?:0x[0-9a-f]+|\d+)u; \w+ = cm_i?div(?:32|64)\(")

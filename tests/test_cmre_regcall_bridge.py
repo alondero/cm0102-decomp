@@ -20,12 +20,6 @@ from cmre import build, env, lift, recover  # noqa: E402
 from cmre import translit  # noqa: E402
 
 
-@pytest.fixture(autouse=True)
-def staged_include():
-    """cmre_regcall.h is staged outside recovery/include (ADR 0030); builds here add its directory with CPATH."""
-    with translit.staged_build_env():
-        yield
-
 unicorn = pytest.importorskip("unicorn")
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL  # noqa: E402
 from unicorn import x86_const as R  # noqa: E402
@@ -467,8 +461,11 @@ def test_the_thunk_data_is_one_twelve_byte_object_and_every_reference_stays_insi
             if op.type == capstone.x86.X86_OP_MEM and not op.mem.base and not op.mem.index:
                 refs.add(op.mem.disp & 0xFFFFFFFF)
     assert refs == {cur, cur + 4, cur + 8}
+    # the linker's own bounds of the merged .data: the object is its first twelve bytes and nothing else lives there
+    assert built.symbols["__data_start__"] == cur and built.symbols["__data_end__"] == cur + 12
+    assert not [n for n, a in built.symbols.items() if cur < a < cur + 12]
     data = [s for s in built.image.sections if s.va <= cur < s.va + s.virtual_size][0]
-    assert cur + 12 <= data.va + data.virtual_size
+    assert data.va == cur
 
 
 @pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
@@ -489,7 +486,7 @@ def test_a_caller_reaches_the_thunk_with_three_register_arguments_and_nothing_pu
 
 
 def test_the_prototypes_pass_the_three_arguments_in_eax_edx_ecx():
-    text = (translit.STAGED_INCLUDE / "cmre_regcall.h").read_text(encoding="utf-8")
+    text = (env.ROOT / "recovery/include/cmre_regcall.h").read_text(encoding="utf-8")
     assert text.count("__attribute__((regparm(3)))") == 1 and text.count("CM_REGCALL_ARGS cm_regcall") == 2
     assert "CM_CDECL cm_regcall" not in text
 
@@ -511,58 +508,33 @@ def test_two_objects_that_include_the_header_link_to_one_thunk_and_one_state_obj
     assert defined.count("_cm_regcall") == 1 and defined.count("_cm_regcall_cur") == 1
 
 
-# ---------------------------------------------------------------- the header is staged, so merging it is inert
-def test_the_header_is_staged_outside_every_directory_the_planner_enumerates():
-    from cmre import translit
-    assert (translit.STAGED_INCLUDE / "cmre_regcall.h").is_file()
-    assert translit.STAGED_INCLUDE.name == "include-staged"
+# ---------------------------------------------------------------- the header lives in recovery/include
+def test_the_header_lives_in_recovery_include():
+    assert (env.ROOT / "recovery/include/cmre_regcall.h").is_file()
+    assert not (env.ROOT / "recovery/include-staged").exists()
+
+
+def test_the_planner_enumerations_see_the_header():
+    # every C tier snapshot changes by this one include_members entry: the release is a full audit sweep (ADR 0030)
     include = env.ROOT / "recovery/include"
-    assert not (include / "cmre_regcall.h").exists()
-    # the three enumerations that feed identities and snapshots (recover.py:58, validation.py:161 and :259)
-    assert not [p for p in include.rglob("*") if "regcall" in p.name]
-    headers = {env.rel(p): env.digest(p) for p in sorted((env.ROOT / "recovery/include").rglob("*")) if p.is_file()}
-    assert headers and not [k for k in headers if "regcall" in k]     # the expression of recover.execution_identity()
     members = sorted(env.rel(p) for p in include.rglob("*") if p.is_file())
-    assert members and not [m for m in members if "regcall" in m or "staged" in m]
+    assert "recovery/include/cmre_regcall.h" in members
 
 
-def test_no_enumeration_of_recovery_include_reaches_the_staged_directory():
-    from cmre import coverage_policy, translit
-    staged = translit.STAGED_INCLUDE.relative_to(env.ROOT).as_posix()
-    assert not (staged + "/cmre_regcall.h").startswith("recovery/include/")
-    assert coverage_policy.__file__    # the prefix filter at coverage_policy.py:205 is "recovery/include/"
-    assert staged.startswith("recovery/include-staged")
-
-
-def test_the_tool_digest_covers_the_staged_header(tmp_path, monkeypatch):
+def test_the_tool_digest_covers_the_header(tmp_path, monkeypatch):
     from cmre import translit
-    before = translit.tool_inputs()
-    assert "staged-include" in before
-    copy = tmp_path / "include-staged"
-    copy.mkdir()
-    for p in translit.STAGED_INCLUDE.glob("*"):
-        (copy / p.name).write_bytes(p.read_bytes())
-    monkeypatch.setattr(translit, "STAGED_INCLUDE", copy)
-    assert translit.tool_inputs() == before
-    with open(copy / "cmre_regcall.h", "ab") as f:
-        f.write(b"/* edited */\n")
-    assert translit.tool_inputs()["staged-include"] != before["staged-include"]
-    assert translit._tool_digest() != translit.TOOL_DIGEST
+    inputs = translit.tool_inputs()
+    assert "staged-include" not in inputs
+    include = env.ROOT / "recovery/include"
+    with_header = translit._tree_digest(include.glob("*"))
+    assert inputs["include"] == with_header
+    without = translit._tree_digest(p for p in include.glob("*") if p.name != "cmre_regcall.h")
+    assert without != with_header
 
 
-def test_a_bridged_source_does_not_build_without_the_staged_include(tmp_path, monkeypatch):
+def test_a_bridged_source_builds_without_any_extra_include_path(tmp_path, monkeypatch):
     monkeypatch.delenv("CPATH", raising=False)
-    with pytest.raises(build.BuildError):
-        make(tmp_path, "-O0")
-
-
-def test_the_staged_build_environment_adds_the_directory_and_restores_the_old_value(monkeypatch):
-    from cmre import translit
-    monkeypatch.setenv("CPATH", "X")
-    with translit.staged_build_env():
-        assert os.environ["CPATH"].split(os.pathsep)[0] == str(translit.STAGED_INCLUDE)
-        assert "X" in os.environ["CPATH"].split(os.pathsep)
-    assert os.environ["CPATH"] == "X"
+    assert make(tmp_path, "-O0")
 
 
 def test_callee_abi_preprocesses_a_bridged_source(tmp_path):
@@ -570,3 +542,15 @@ def test_callee_abi_preprocesses_a_bridged_source(tmp_path):
     src = tmp_path / "s.c"
     src.write_text(DRIVER_C, encoding="utf-8")
     assert "cm_regs" in callee_abi.preprocess(src)
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_the_real_linked_image_has_the_state_input_section_row_and_activates_the_exclusion(tmp_path, opt):
+    """The final nm output of a real link (the linker merges `.data$*` into `.data`) keeps the input-section row at
+    the object, so the harness's thunk-owned test is met on a genuine bridged build."""
+    from cmre import emu
+    built = make(tmp_path, opt)
+    cur = built.symbols["_cm_regcall_cur"]
+    assert built.symbols[emu.REGCALL_SECTION] == cur
+    amap = emu.AddressMap(built.symbols, {}, built.image.text.va, built.image.text.end)
+    assert amap.scratch == ((cur, cur + emu.REGCALL_STATE_SIZE),)

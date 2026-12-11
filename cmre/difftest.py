@@ -563,6 +563,10 @@ def _normalize(result: emu.Result, amap: emu.AddressMap | None, profile: str,
     for page, blob in result.memory.items():
         if amap is not None and amap.lo <= page < amap.hi:
             continue  # recovered image pages; their accesses are compared via events
+        masked = _without_scratch(result, amap, page, blob)
+        if masked is not blob and masked == result.pristine.get(page):
+            continue  # only the scratch object changed
+        blob = masked
         if profile == "abi" and emu.STACK <= page < emu.STACK + emu.STACK_SIZE:
             # Stack below the final ESP is dead: restore its pristine bytes.
             dead = max(0, min(len(blob), floor - page))
@@ -572,6 +576,16 @@ def _normalize(result: emu.Result, amap: emu.AddressMap | None, profile: str,
                 continue
         memory[page] = blob
     return (result.outcome, detail, regs, events, memory)
+
+
+def _without_scratch(result: emu.Result, amap: emu.AddressMap | None, page: int, blob: bytes) -> bytes:
+    """Reset the recovered side's own scratch objects (the bridge thunk's state, ADR 0030) to their image bytes.
+    Exact bytes of the object the linker placed, from the built image's symbols: the rest of the page stays compared.
+    Only for a run the emulator verified (`Result.scratch_verified`: every write to the object came from the thunk's
+    own code and the thunk was entered by direct calls only); any other run compares the object like any bytes."""
+    if amap is None or not amap.scratch or not result.scratch_verified:
+        return blob
+    return amap.mask_scratch(page, blob, result.pristine.get(page))
 
 
 ABI_REGS = ("eax", "edx", "ebx", "esp", "ebp", "esi", "edi")
@@ -611,6 +625,10 @@ def _normalize_semantic(result: emu.Result, amap: emu.AddressMap | None, returns
     for page, blob in result.memory.items():
         if (amap is not None and amap.lo <= page < amap.hi) or emu.STACK <= page < emu.STACK + emu.STACK_SIZE:
             continue
+        masked = _without_scratch(result, amap, page, blob)
+        if masked is not blob and masked == result.pristine.get(page):
+            continue  # only the scratch object changed
+        blob = masked
         memory[page] = semantic.canonical_blob(blob)
     return (result.outcome, detail, regs, events, memory)
 
@@ -975,7 +993,8 @@ def run_many(va: int, region: tuple[int, int], insn_starts: set[int], builds: di
     amaps = {}
     for label, built in builds.items():
         machines[label] = emu.Machine(img, built.image, watch=region, escape=True,
-                                      arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE))
+                                      arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE),
+                                      symbols=built.symbols)
         text = built.image.text
         amaps[label] = emu.AddressMap(built.symbols, call_returns[label], text.va, text.end)
     if profile == "semantic" and indirect is not None:
@@ -1152,7 +1171,7 @@ def run(va: int, region: tuple[int, int], insn_starts: set[int], built, call_ret
     img = image.primary()
     original = emu.Machine(img, watch=region, arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE))
     recovered = emu.Machine(img, built.image, watch=region, escape=True,
-                            arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE))
+                            arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE), symbols=built.symbols)
     if profile == "semantic" and indirect is not None:
         _stop_indirect(original, recovered, region, built, indirect)
     text = built.image.text
@@ -1314,7 +1333,8 @@ def explain(va: int, region, insn_starts, built, call_returns, opts: Options, pr
     img = image.primary()
     original = emu.Machine(img, watch=region, arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE))
     recovered = emu.Machine(img, built.image, watch=region, escape=True,
-                            arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE)) if built else None
+                            arena_size=opts.hints.get("arena_size", emu.ARENA_SIZE),
+                            symbols=built.symbols) if built else None
     if profile == "semantic" and indirect is not None:
         _stop_indirect(original, recovered, region, built, indirect)
     text = built.image.text if built else None

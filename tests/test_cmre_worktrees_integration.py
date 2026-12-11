@@ -33,7 +33,9 @@ def test_pinned_binary_worker_review_integrator_cycle(tmp_path, monkeypatch):
     pins = {root / path.relative_to(original): expected for path, expected in env.INVENTORY_SHA256.items()}
     # Only the isolated coordinator receives ignored local inputs. Workers have
     # no game, inventory, authoritative ledger, hints or asset junctions.
-    for source in (env.TARGET, *env.INVENTORY_SHA256):
+    optional = {root / path.relative_to(original): expected
+                for path, expected in env.OPTIONAL_INVENTORY_SHA256.items() if path.exists()}
+    for source in (env.TARGET, *env.INVENTORY_SHA256, *(p for p in env.OPTIONAL_INVENTORY_SHA256 if p.exists())):
         destination = root / source.relative_to(original)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
@@ -45,6 +47,10 @@ def test_pinned_binary_worker_review_integrator_cycle(tmp_path, monkeypatch):
         ('REGISTRY', 'recovery/registry.json')):
         monkeypatch.setattr(env, name, root / relative)
     monkeypatch.setattr(env, 'INVENTORY_SHA256', pins)
+    # the optional lift exports (Track D) follow the same isolation, so coordinator and worker see one identity
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', optional)
+    for name in ('BODIES_TSV', 'DEFINED_DATA_TSV'):
+        monkeypatch.setattr(env, name, root / getattr(env, name).relative_to(original))
     monkeypatch.setenv('CMRE_COORDINATION_PATH', str(env.ANALYSIS / 'cmre/command.lock'))
     monkeypatch.delenv('CMRE_WRITER_TOKEN', raising=False)
     for directory in (env.C_DIR / 'contracts', env.LIFTED_DIR, env.LEDGER_DIR, env.HINTS_DIR):

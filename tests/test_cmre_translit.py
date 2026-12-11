@@ -14,14 +14,8 @@ import capstone
 import pytest
 from capstone import x86 as X
 
-from cmre import env, lift, translit
+from cmre import bridge_layout, env, lift, translit
 
-
-@pytest.fixture(autouse=True)
-def staged_include():
-    """cmre_regcall.h is staged outside recovery/include (ADR 0030); builds here add its directory with CPATH."""
-    with translit.staged_build_env():
-        yield
 
 BASE = 0x00401000
 CODE_END = 0x00402000
@@ -1502,14 +1496,6 @@ INDIRECT_CALLER = """
 """
 
 
-@pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_an_indirect_call_to_a_callee_with_ret_n_and_an_ecx_residue_is_bridged(tmp_path, opt):
-    callee = assemble_at("mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n", CALLEE, tmp_path)
-    caller = assemble_at(INDIRECT_CALLER, BASE, tmp_path)
-    text = differential(tmp_path, opt, caller, {CALLEE: callee}, [(0x12345678,), (0,)], compare=("eax",) + SAVED)
-    assert "cm_regcall" in text and "u32 tg =" in text
-
-
 X87_CALLER = """
     mov ebx, 1
     fld dword ptr [esp+4]
@@ -1801,7 +1787,8 @@ def test_check_bridged_build_passes_the_built_bridged_sources(tmp_path, name):
 
 def test_check_bridged_build_reports_a_violating_build_per_optimisation_level(tmp_path, monkeypatch):
     src = _bridged_source(tmp_path)
-    monkeypatch.setattr(translit, "bridged_layout_problems", lambda *a, **k: ["live push below the block"])
+    real = bridge_layout.bridged_layout_problems     # the real walk still runs, so the whole-text call scan sees its flow
+    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: real(*a, **k) + ["live push below the block"])
     assert translit.check_bridged_build(src, "cm_fn_00401000", tmp_path) == {
         "-O0": ["live push below the block"], "-O2": ["live push below the block"]}
 
@@ -2816,3 +2803,51 @@ def test_a_leaf_that_saves_ebp_without_a_frame_keeps_its_direct_read_count(tmp_p
     v = assemble_at(leaf, _VV, tmp_path)
     with translit.use_facts(FakeFacts(b"\xc3", funcs={_VV: v})):
         assert translit.leaf_args(translit.callee_lift(_VV)) == 2
+
+
+# ADR 0030 release (10 Dec): an indirect call that would need the bridge is refused. Its target's register inputs and
+# stack effect are not shown by the listing, so neither the registers handed over nor the ESP after the call can be
+# modelled soundly.
+INDIRECT_BRIDGE_REFUSAL = "bridged indirect call: callee register inputs and stack effect not shown"
+
+
+@pytest.mark.parametrize("callee_src", ["mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 4\n",
+                                        "mov ecx, dword ptr [esp+4]\nshl ecx, 8\nmov eax, 1\nret 8\n"])
+def test_an_indirect_call_that_needs_the_bridge_is_refused(tmp_path, callee_src):
+    callee = assemble_at(callee_src, CALLEE, tmp_path)
+    caller = assemble_at(INDIRECT_CALLER, BASE, tmp_path)
+    assert INDIRECT_BRIDGE_REFUSAL in refusal(caller, funcs={CALLEE: callee})
+
+
+def test_the_generator_has_no_indirect_bridge_or_ret_trap_code():
+    source = Path(translit.__file__).read_text(encoding="utf-8")
+    assert "esp0" not in source and "indirect_bridge" not in source
+
+
+UNCARRIED_CALLER = """
+    mov ebx, dword ptr [esp+4]
+    CALL
+    mov cl, al
+    push ecx
+    pop eax
+    ret
+"""
+
+
+def test_a_bridged_callee_that_reads_a_register_the_function_never_sets_is_refused():
+    # the callee reads ESI; the C function receives no ESI and sets none, so the bridge would hand it 0
+    callee = bytes.fromhex("8bc3" "03c6" "8bc8" "c1e108" "c3")        # mov eax,ebx; add eax,esi; mov ecx,eax; shl ecx,8
+    why = refusal(UNCARRIED_CALLER_BYTES(), funcs={CALLEE: callee})
+    assert "esi" in why
+
+
+def UNCARRIED_CALLER_BYTES():
+    import tempfile
+    return assemble_at(UNCARRIED_CALLER.replace("CALL", call_abs(CALLEE, BASE)), BASE, Path(tempfile.mkdtemp()))
+
+
+def test_a_bridged_callee_that_reads_a_register_the_function_sets_is_bridged():
+    callee = bytes.fromhex("8bc3" "03c6" "8bc8" "c1e108" "c3")
+    code = assemble_at(UNCARRIED_CALLER.replace("CALL", call_abs(CALLEE, BASE)).replace(
+        "mov ebx, dword ptr [esp+4]", "mov ebx, dword ptr [esp+4]\n    mov esi, 5"), BASE, Path(__import__("tempfile").mkdtemp()))
+    assert "cm_regcall" in gen(code, funcs={CALLEE: callee})

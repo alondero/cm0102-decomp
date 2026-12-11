@@ -86,16 +86,20 @@ def _extent_disposition(img, entry, fn, lifted) -> tuple[str, bool, dict]:
     tail = img.read(end, hi - end) if end < hi else b""
     if tail and is_fill(tail):
         fill, end = fill + len(tail), hi
+    extension = getattr(lifted, "body_extension_bytes", 0)  # nonzero only through lift._extension_refusal
     detail = {"extent": entry.size, "body": fn.body_bytes, "code": code, "tables": tables,
               "fill": fill, "referenced_data": data, "externally_referenced": external,
               "unexplained": unexplained, "discovered_end": f"{end:#010x}"}
+    if extension:
+        detail["extension"] = extension
     if end != hi:
         return "accepted extent differs from current discovery", True, detail
-    if code != fn.body_bytes:
+    if code != fn.body_bytes + extension:
         return "decoded instructions differ from inventory body", True, detail
     if unexplained:
         return "unreferenced non-fill bytes inside extent", True, detail
-    parts = [k for k in ("tables", "fill", "referenced_data", "externally_referenced") if detail[k]]
+    parts = [k for k in ("extension", "tables", "fill", "referenced_data", "externally_referenced")
+             if detail.get(k)]
     return "extent = body + " + " + ".join(parts), False, detail
 
 
@@ -249,7 +253,7 @@ def gather() -> dict:
     stub_parents = Counter("parent" if parents.get(site) is not None else "outside-inventory"
                            for _, site in generated._cxx().values())
     return {"schema": SCHEMA, "input_sha256": env.TARGET_SHA256,
-            "inventory": {"sha256": {env.rel(k): v for k, v in env.INVENTORY_SHA256.items()},
+            "inventory": {"sha256": {env.rel(k): v for k, v in env.pinned_inputs().items()},
                           "functions": len(inv.functions),
                           "body_bytes": sum(f.body_bytes for f in inv.functions.values())},
             "text": {"start": f"{text.va:#010x}", "end": f"{text.end:#010x}", "bytes": text.virtual_size,

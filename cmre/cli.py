@@ -753,11 +753,16 @@ def cmd_coverage_policy(a) -> int:
         result = cp.packet(va, source=Path(a.source) if a.source else None)
     elif a.action == "remove":
         result = cp.remove(va, a.tier)
+    elif a.action == "lockstep":
+        reviews = json.loads(Path(a.reviews).read_text(encoding="utf-8")) if a.reviews else []
+        structural = json.loads(Path(a.structural_review).read_text(encoding="utf-8")) if a.structural_review else None
+        result = cp.lockstep_policy(va, write=a.write, reviews=reviews, structural_review=structural, packet=a.packet,
+                                  source=Path(a.source) if a.source else None)
     else:
         result = cp.bind(va, Path(a.review), reviewer=a.reviewer, translators=a.translator,
                          source=Path(a.source) if a.source else None)
     print(json.dumps(result, indent=1))
-    return 0 if result["status"] in ("eligible", "written", "packet") else 1
+    return 0 if result["status"] in ("eligible", "written", "packet", "not-needed") else 1
 
 
 def cmd_verify(a) -> int:
@@ -1219,6 +1224,15 @@ def main(argv=None) -> int:
     cp_.add_argument("--reviewer", required=True)
     cp_.add_argument("--translator", action="append", default=[])
     cp_.add_argument("--source", help="the candidate the packet was built for")
+    cp_ = cps.add_parser("lockstep", help="ADR 0029: regenerate the block-lockstep receipt for the C in recovery/c; "
+                                          "--write lowers the C bar to the measured coverage when it is complete")
+    cp_.add_argument("va")
+    cp_.add_argument("--write", action="store_true")
+    cp_.add_argument("--source", help="derive for this candidate C file instead of recovery/c (dry runs; never with --write)")
+    cp_.add_argument("--packet", action="store_true", help="write the review packet and verdict template for the open items")
+    cp_.add_argument("--structural-review", help="JSON {reviewer, reason, source_sha256, tool_digest, items_sha256} accepting "
+                                                 "the receipt's review items (sha256 of the canonical JSON of the list)")
+    cp_.add_argument("--reviews", help="JSON list of bound reviews (block, kind, reviewer, reason, source_sha256, tool_digest)")
     cp_ = cps.add_parser("remove", help="drop a policy entry no accepted tier depends on")
     cp_.add_argument("va")
     cp_.add_argument("--tier", choices=("lifted", "c"), required=True)

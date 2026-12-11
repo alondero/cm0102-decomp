@@ -22,7 +22,7 @@ def simulation(tmp_path, monkeypatch):
     monkeypatch.setattr(recover, 'c_profile', lambda va: 'semantic')
     monkeypatch.setattr(env, 'HINTS_DIR', tmp_path / 'hints')
     identity = {'target': env.TARGET_SHA256,
-                'inventory': {env.rel(p): h for p, h in env.INVENTORY_SHA256.items()}}
+                'inventory': {env.rel(p): h for p, h in env.pinned_inputs().items()}}
     monkeypatch.setattr(recover, 'execution_identity', lambda: dict(identity))
     monkeypatch.setattr(screen.image, 'primary', lambda: object())
     monkeypatch.setattr(difftest, 'arena_templates', lambda: ())

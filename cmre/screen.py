@@ -13,7 +13,7 @@ SCHEMA = 'cmre-return-screen/1'
 def _identity(va: int, opts) -> dict:
     execution = recover.execution_identity()
     if (execution['target'] != env.TARGET_SHA256 or
-            execution['inventory'] != {env.rel(p): h for p, h in env.INVENTORY_SHA256.items()}):
+            execution['inventory'] != {env.rel(p): h for p, h in env.pinned_inputs().items()}):
         raise ValueError('Screen requires pinned target and inventory')
     hints = env.HINTS_DIR / f'fn_{va:08x}.json'
     return {'schema': SCHEMA, 'va': f'0x{va:08x}', 'execution': execution,

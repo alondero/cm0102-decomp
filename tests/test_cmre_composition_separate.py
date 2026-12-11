@@ -455,3 +455,18 @@ def test_compose_cli_reports_build_error_as_structured_error(monkeypatch, capsys
     response = json.loads(capsys.readouterr().out)
     assert code == 1
     assert response == {'status': 'error', 'detail': 'objdump version unavailable'}
+
+
+@pytest.mark.parametrize('opt', ['-O0', '-O2'])
+def test_a_bridged_source_is_not_composed(tmp_path, opt):
+    """The composition compile is not the gate's: the bridge's layout check is not enforced here, so it refuses."""
+    a = tmp_path / 'fn_004671b0.c'
+    b = tmp_path / 'fn_004671c0.c'
+    a.write_text('#include "cmre.h"\n#include "cmre_regcall.h"\n'
+                 'u32 cm_fn_004671b0(u32 x) {\n    struct cm_regs rg;\n    volatile u32 n = 16;\n'
+                 '    volatile u8 *f = (volatile u8 *)(((u32)__builtin_alloca(n + 15) + 15) & ~15u);\n'
+                 '    rg.eax = x; rg.ecx = rg.edx = rg.ebx = rg.esi = rg.edi = rg.ebp = 0;\n'
+                 '    cm_regcall(0x004671c0, &rg, (u32)f);\n    return rg.eax;\n}\n', encoding='utf-8')
+    b.write_text('void cm_fn_004671c0(void) {}\n', encoding='utf-8')
+    with pytest.raises(build.BuildError, match='composition layout not enforced'):
+        composition._build_separate([a, b], 'cm_fn_004671b0', tmp_path, opt)

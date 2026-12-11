@@ -70,7 +70,23 @@ path; fresh analysis may require the same observed host symbol/environment
 inputs. Both commands check the pinned executable; the seeded analysis also rejects
 an unexpected seed result. Run them only when their reviewed scripts are present; neither a
 source-only clone nor the commands themselves recreate acceptance evidence.
-Before running recovery, verify all three selected hashes in `cmre/env.py`;
+Then export the body address sets, an optional pinned inventory input the lift check uses to
+accept decoded bytes beyond Ghidra's body. Without these two files the inventory still loads,
+but every such extension is refused (`body_extension_refusal` "body-range export unavailable"),
+so those functions keep the byte-count problem (`scripts/ghidra/ExportBodyRanges.java`; it
+reads the fresh project read-only and writes `function-bodies-v2.tsv` and `defined-data-v2.tsv`
+to a `body-exports/` directory beside `exports/`; its arguments are the output directory, the
+`functions.tsv` path (hashed by the script) and the file-name suffix):
+
+```powershell
+$fresh = (Resolve-Path "$rev/current-identity-fresh-f").Path
+tools/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless.bat $fresh cm0102 -process cm0102.exe -noanalysis -readOnly -scriptPath scripts/ghidra -postScript ExportBodyRanges.java "$fresh/body-exports" "$fresh/exports/functions.tsv" -v2
+```
+
+Before running recovery, verify the three required hashes in `cmre/env.py`
+(`INVENTORY_SHA256`) and, when the body exports exist, the two in
+`OPTIONAL_INVENTORY_SHA256`; a missing required file or a differing hash stops
+`inventory.load`;
 matching outputs on this host do not prove cross-host reproducibility. If any
 required data, tool or hash is unavailable, report the check unavailable or
 failed; do not change pins, fetch game files, or substitute another map. After
