@@ -441,7 +441,7 @@ def _marker_directives(path: Path) -> bool:
     return bool(_MARKER_DIRECTIVE.search(re.sub(r"\\\r?\n", "", text)))
 
 
-def forgery_problems(source) -> list[str]:
+def forgery_problems(source, *, any_assembly: bool = False) -> list[str]:
     """Reasons the preprocessed translation unit of `source` could fake the thunk's state object (empty: none).
 
     The gate leaves the thunk's 12-byte state object out of the memory comparison (emu.AddressMap.scratch). That is
@@ -450,7 +450,11 @@ def forgery_problems(source) -> list[str]:
     contain no assembly (the reviewed headers carry the only assembly). The text is preprocessed once per
     optimization level with the compile flags of `build.c_flags`, so conditional code is seen as compiled. A source
     (or a file it includes from outside recovery/include) that contains a line-marker directive is refused, so every
-    marker the scan reads comes from a real `#include`. Fails closed when it cannot preprocess."""
+    marker the scan reads comes from a real `#include`. Fails closed when it cannot preprocess.
+
+    With `any_assembly` (acceptance, release review r7) assembly outside recovery/include is refused whether or not
+    the source pulls in cmre_regcall.h: a hand-written thunk under another name could make the same register-exact
+    transfer into original code with none of the bridge's proofs, and no accepted source carries assembly."""
     from . import build, env
     from .recover import C_OPT_LEVELS
     source = Path(source)
@@ -491,6 +495,9 @@ def forgery_problems(source) -> list[str]:
                 problems.append(f"forged thunk state: {current.name} names the bridge's state object or section")
             if bridged and not in_include and _ASM.search(line):
                 problems.append(f"forged thunk state: assembly outside the reviewed headers in {current.name}")
+            elif any_assembly and not in_include and _ASM.search(line):
+                problems.append(f"assembly outside the reviewed headers in {current.name}: an accepted source "
+                                "carries none (ADR 0030)")
     return sorted(set(problems))
 
 

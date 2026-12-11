@@ -507,3 +507,41 @@ def test_a_source_without_the_bridge_header_is_not_compared_with_the_generator(t
     src.write_text(text, encoding="utf-8", newline="\n")
     monkeypatch.setattr(translit, "transliterate", lambda va, ret_override=None: (_ for _ in ()).throw(AssertionError))
     assert recover.generated_bridge_problems(0x401000, src, text) == []
+
+
+# release review r7: acceptance refuses any assembly outside the reviewed headers ---------------------------------
+
+HAND_THUNK = ('#include "cmre.h"\nu32 cm_fn_00401000(u32 a) {\n'
+              '    __asm__ volatile("push %%ebx" ::: "memory"); __asm__ volatile("pop %%ebx" ::: "memory");\n'
+              '    return a;\n}\n')
+PLAIN = '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { return a + 1; }\n'
+
+
+@pytest.mark.parametrize("text,refused", [(HAND_THUNK, True), (PLAIN, False)])
+def test_acceptance_refuses_assembly_in_a_source_without_the_bridge_header(tmp_path, monkeypatch, text, refused):
+    from cmre import difftest, ledger
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(text, encoding="utf-8", newline="\n")
+    record = tmp_path / "fn_00401000.json"
+    record.write_text('{"lifted": {}}', encoding="utf-8")
+    monkeypatch.setattr(ledger, "record_path", lambda va: record)
+    monkeypatch.setattr(ledger, "legacy_entries", lambda: [])
+    monkeypatch.setattr(difftest.Options, "for_function", classmethod(lambda cls, va, *a, **k: type("O", (), {})()))
+    monkeypatch.setattr(recover, "c_profile", lambda va: "semantic")
+    monkeypatch.setattr(recover, "test_c", lambda va, **k: {"status": "pass", "source": str(src)})
+    reached = []
+    monkeypatch.setattr(recover, "_operand_proof", lambda *a: reached.append(1) or (None, "stop here"))
+    ok, report = recover._accept(0x401000, "c", refresh=False, profile=None, request=None)
+    assert not ok
+    if refused:
+        assert report["status"] == "assembly-refused" and reached == []
+        assert any("assembly outside the reviewed headers" in p for p in report["detail"])
+    else:
+        assert report["status"] == "operand-evidence-needed" and reached == [1]
+
+
+def test_the_test_gate_still_runs_fixture_assembly_outside_acceptance(tmp_path):
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(HAND_THUNK, encoding="utf-8", newline="\n")
+    assert bridge_layout.forgery_problems(src) == []
+    assert bridge_layout.forgery_problems(src, any_assembly=True)

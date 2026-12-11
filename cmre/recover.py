@@ -542,6 +542,10 @@ def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
     first = test_lifted(va) if tier == "lifted" else test_c(va, profile=profile)
     if first["status"] != "pass":
         return False, first
+    if tier == "c":
+        assembly = bridge_layout.forgery_problems(env.ROOT / first["source"], any_assembly=True)
+        if assembly:
+            return False, {**first, "status": "assembly-refused", "detail": assembly}
     if refresh and existing and first["source_sha256"] != (existing.get(tier) or {}).get("source_sha256"):
         return False, {**first, "status": "source-drift"}
     hint_path = env.HINTS_DIR / f"fn_{va:08x}.json"

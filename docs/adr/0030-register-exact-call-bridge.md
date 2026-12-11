@@ -287,7 +287,11 @@ resolve there. These static proofs are proofs about generated text, and hand-wri
 nested function's nonlocal `goto` jumps over the allocation without any visible edge in the entry walk; release
 review r6). So the gate runs a source that includes `cmre_regcall.h` only when it is the generator's byte-identical
 output for that function (`generated_bridge_problems`); any other bridged source is refused before it is built,
-and a person changing a bridged function edits the generator, not the C. It refuses a thunk address operand that is
+and a person changing a bridged function edits the generator, not the C. A hand-written source could still build
+its own thunk in inline assembly under another name, with none of these proofs (release review r7), so acceptance
+refuses any C source whose preprocessed text carries assembly outside `recovery/include`, bridged or not
+(`forgery_problems(..., any_assembly=True)` in `recover._accept`); no accepted source carries assembly, and the
+test gate keeps running harness fixtures that do. It refuses a thunk address operand that is
 not the target of a direct `call`, and a thunk address stored in a data section. The real link keeps the section
 symbol: nm on the linked image lists `.data$cm_regcall_state` and `_cm_regcall_cur` at one address, with
 `__data_start__` there and `__data_end__` twelve bytes later
