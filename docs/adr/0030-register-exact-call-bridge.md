@@ -258,6 +258,11 @@ found whitespace classes and arithmetic address forms that evade each rule).
   memory hook. For rep stos/movs, pushes through the object, straddling stores, x87 and fnsave/fxsave stores,
   cmpxchg8b, `pop` to memory and SSE stores the hooks alone already flagged the write; the value proof is what
   catches a host-side write that raises no hook (`test_a_write_the_hooks_never_saw_...`).
+- Record contract. At an admitted entry the machine records the value of `_cm_regcall_cur`; the epilogue's write of
+  that word (`THUNK_RESTORE_WRITE`) must equal the value recorded for that call (kept with the pending-call token), and
+  the thunk's callee must be a function entry of the original image (the inventory), never recovered text or a
+  non-entry address; otherwise the run ends with outcome `error`. `regs->prev` is callee-writable, so the
+  thunk's restore cannot be trusted to carry the saved value.
 - Layout reach. `built_layout_problems` scans the whole recovered text for direct calls to the thunk; each must lie in
   the control flow the walk covered from the entry, else `bridged call outside the checked function` (a helper before
   or after the entry, or dead code).

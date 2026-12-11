@@ -19,9 +19,10 @@ HEADER = '#include "cmre.h"\n#include "cmre_regcall.h"\n'
 
 
 def _return_instruction_va() -> int:
-    """An original address whose first byte is RET: a callee for the thunk that does nothing."""
+    """An original function entry (inventory) whose first byte is RET: a callee for the thunk that does nothing."""
+    from cmre import inventory
     text = image.primary().text
-    return text.va + text.raw.index(b"\xc3")
+    return min(va for va in inventory.load().functions if text.va <= va < text.end and text.raw[va - text.va] == 0xC3)
 
 
 def _driver(call: str, prelude: str = "", after: str = "") -> str:
@@ -259,9 +260,10 @@ def test_a_write_the_hooks_never_saw_is_caught_by_the_end_of_run_value_check(tmp
 
 # the re-entered return site: control reaches the thunk's return site while an outer call is pending --------------
 
-def callee_run(built, callee: bytes):
+def callee_run(built, callee: bytes, targets=None):
     """Run the driver whose bridged call targets SCRATCH, where `callee` is placed as the original routine."""
-    machine = emu.Machine(image.primary(), built.image, symbols=built.symbols)
+    machine = emu.Machine(image.primary(), built.image, symbols=built.symbols,
+                          bridge_targets=frozenset({SCRATCH}) if targets is None else targets)
     machine.uc.mem_map(SCRATCH, 0x1000)
     machine.uc.mem_write(SCRATCH, callee)
     machine._pristine_cpu = machine.uc.context_save()
@@ -327,3 +329,40 @@ def test_a_callee_that_pops_its_argument_with_ret_4_keeps_the_exclusion(tmp_path
     built = link(tmp_path, SCRATCH_CALL, opt)
     result = callee_run(built, b"\xc2\x04\x00")
     assert result.outcome == "return" and result.scratch_verified is True
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_overwrites_the_saved_record_pointer_is_an_error(tmp_path, opt):
+    """regs->prev is callee-writable; the thunk's epilogue writes it back into the state object. The value must be the
+    one the object held at this call's entry."""
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    cur = built.symbols["_cm_regcall_cur"]
+    callee = b"\xa1" + imm(cur) + b"\xc7\x40\x40" + imm(0x1234) + b"\xc3"      # mov eax,[cur]; mov [eax+64],0x1234; ret
+    result = callee_run(built, callee)
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+    assert result.scratch_verified is False and state_page_compared(result, built)
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_callee_that_is_not_an_original_function_entry_is_an_error(tmp_path, opt):
+    built = link(tmp_path, SCRATCH_CALL, opt)
+    result = callee_run(built, b"\xc3", targets=frozenset())
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+    assert result.scratch_verified is False
+
+
+@pytest.mark.parametrize("opt", recover.C_OPT_LEVELS)
+def test_a_target_inside_the_recovered_text_is_an_error(tmp_path, opt):
+    """Aim the bridged call at the driver's own entry in the recovered image."""
+    first = link(tmp_path, DIRECT, opt)
+    text = DIRECT.replace(f"{_return_instruction_va():#x}", f"{first.entry:#x}")
+    (tmp_path / "second").mkdir()
+    built = link(tmp_path / "second", text, opt)
+    machine, result = execute(built)
+    assert result.outcome == "error" and "bridge thunk" in str(result.detail), (result.outcome, result.detail)
+    assert result.scratch_verified is False
+
+
+def test_the_pinned_thunk_restores_the_record_at_the_marked_instruction():
+    assert emu.THUNK_PATTERN[emu.THUNK_RESTORE_WRITE:emu.THUNK_RESTORE_WRITE + 2] == b"\x89\x15"
+    assert (emu.THUNK_RESTORE_WRITE + 2, 0) in emu.THUNK_FIELDS

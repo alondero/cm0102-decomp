@@ -377,10 +377,14 @@ class Machine:
     _bridge_clean = False
     bridge_entries = 0
     _bridge_last: dict = {}
+    _bridge_entry_value = 0
+    _bridge_restore = 0
+    _bridge_targets = None
 
     def __init__(self, original: image.Image, recovered: image.Image | None = None,
                  watch: tuple[int, int] | None = None, escape: bool = False,
-                 arena_size: int = ARENA_SIZE, symbols: dict[str, int] | None = None):
+                 arena_size: int = ARENA_SIZE, symbols: dict[str, int] | None = None,
+                 bridge_targets: frozenset[int] | None = None):
         self.arena_size = arena_capacity(arena_size)
         self.uc = uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
         self.pristine: dict[int, bytes] = {}
@@ -510,6 +514,7 @@ class Machine:
         self._bridge = None
         self._bridge_clean = False
         self.bridge_entries = 0
+        self._bridge_targets = bridge_targets      # None: the inventory's function entries (the original image's)
         self._prev_block, self._bridge_returns, self._bridge_last = None, [], {}
         if recovered is not None and symbols:
             extent, state = thunk_extent(symbols, recovered.text), thunk_state(symbols)
@@ -542,7 +547,9 @@ class Machine:
                 pushed = None
             if pushed != site:
                 return self._bridge_violation(uc, "call left a different return address")
-            self._bridge_returns.append((site, esp))
+            if not self._is_original_entry(address):
+                return self._bridge_violation(uc, "calls a target that is not an original function entry")
+            self._bridge_returns.append((site, esp, self._bridge_entry_value))
             return
         if not (start <= address < end):
             if address < end and address + size > start:
@@ -553,8 +560,12 @@ class Machine:
                 self.bridge_entries += 1
                 if not self._direct_call_before(uc, prev, start):
                     return self._bridge_violation(uc, "entered other than by a direct call")
+                try:
+                    self._bridge_entry_value = struct.unpack("<I", bytes(uc.mem_read(self._bridge[2], 4)))[0]
+                except unicorn.UcError:
+                    return self._bridge_violation(uc, "state object unreadable at entry")
             elif address == site and self._returned_to(uc, prev, site):
-                self._bridge_returns.pop()
+                self._bridge_restore = self._bridge_returns.pop()[2]
             else:
                 return self._bridge_violation(uc, "entered other than at its entry or by its callee's return")
             return
@@ -566,6 +577,16 @@ class Machine:
                     and len(last.operands) == 1 and last.operands[0].type == capstone.x86.X86_OP_IMM
                     and last.operands[0].imm & 0xFFFFFFFF == address):
                 self._bridge_violation(uc, "flow left the thunk's own edges")
+
+    def _is_original_entry(self, address: int) -> bool:
+        """The thunk's callee must be a function entry of the original image (the inventory), never recovered text."""
+        if self._bridge_targets is None:
+            try:
+                from . import inventory
+                self._bridge_targets = frozenset(inventory.load().functions)
+            except (SystemExit, OSError, ValueError, KeyError):
+                self._bridge_targets = frozenset()
+        return address in self._bridge_targets
 
     def _last_instruction(self, uc, block):
         try:
@@ -771,6 +792,9 @@ class Machine:
                 if not bridge[0] <= uc.reg_read(R.UC_X86_REG_EIP) < bridge[1]:
                     self._bridge_clean = False  # a write to the state object from outside the thunk's code
                 else:
+                    if (address == bridge[2] and size == 4 and uc.reg_read(R.UC_X86_REG_EIP) == bridge[0] + THUNK_RESTORE_WRITE
+                            and value & 0xFFFFFFFF != self._bridge_restore):
+                        self._bridge_violation(uc, "restored a record other than the one it saved at entry")
                     for k in range(size):       # the thunk's own bytes: the value the end-of-run check expects
                         if bridge[2] <= address + k < bridge[3]:
                             self._bridge_last[address + k] = (value >> (8 * k)) & 0xFF
@@ -1271,6 +1295,7 @@ THUNK_PATTERN = bytes.fromhex(
     "8970108978148968188b0d00000000890889e18d60209c2b48248948208b58308b70348b78388b683c8b5040891500000000"
     "8b48288b602c83c404ffe10f0b")
 THUNK_FIELDS = ((1, 4), (0x21, 0), (0x29, 0), (0x4D, 4), (0x52, 8), (0x57, 0), (0x6F, 8), (0x92, 0))
+THUNK_RESTORE_WRITE = 0x90       # `movl %edx, _cm_regcall_cur`: the epilogue writing the previous record back
 THUNK_RETURN_SITE = 0x51        # the address after the thunk's `call *_cm_regcall_cur+4`
 
 
