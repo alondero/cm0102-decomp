@@ -2118,6 +2118,9 @@ def check_function(va, states=STATES, opts=OPTS, seed=1, workdir=None, fragment_
             "flags_compared": list(b.flags), "flags_undefined": list(b.undefined),
             "x87_in": b.d_in, "x87_out": b.d_out, "directed_states": len(b.directed),
             "planner_notes": sorted(getattr(b, "notes", ())), "join": j, **r})
+    # release review r1: a bridged call (ADR 0030) is outside every lockstep comparison, probe and mutant
+    receipt["bridged_calls"] = sorted(f"{a:#010x}" for a, st in trace["stmts"].items()
+                                      if any("cm_regcall" in x for x in st))
     receipt["reviews"] = [r for blk in receipt["blocks"] for r in blk["reviews"]]
     survivor_ids = {s["id"] for s in (mutant_report or {}).get("survivors", [])}
     receipt["survivor_reviews"] = [r for (va_, k), r in applied.items() if k.startswith("survivor:") and r["id"] in survivor_ids]
@@ -2174,6 +2177,9 @@ def complete_problems(receipt):
         return ["the generator refused the function"]
     out = []
     t = receipt["totals"]
+    if receipt.get("bridged_calls"):
+        out.append(f"bridged call(s) at {', '.join(receipt['bridged_calls'])}: the call bridge is outside lockstep "
+                   "evidence; a bridged source is accepted only on gate coverage")
     if not receipt["blocks"]:
         out.append("no blocks")
     for key, what in (("mismatched", "blocks mismatched"), ("not_validated", "blocks not validated"),

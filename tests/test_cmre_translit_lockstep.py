@@ -1994,3 +1994,13 @@ def test_a_live_undefined_flag_crossing_into_a_setcc_is_a_named_review_item(tmp_
     receipt = run(a.build(), tmp_path)
     items = [r for r in receipt["review_items"] if r["item"] == "live undefined flag leaves the block"]
     assert items and "z" in items[0]["flags"], receipt["review_items"]
+
+
+def test_a_receipt_for_a_source_with_a_bridged_call_is_never_complete(tmp_path):
+    # release review r1: lockstep does not compare, probe or mutate the bridge's register/flag/pop handoff
+    receipt = run(jle_after_cmp_500(), tmp_path, mutants=lockstep.MUTANTS)
+    assert receipt["bridged_calls"] == []
+    assert not any("bridged call" in p for p in lockstep.complete_problems(receipt))
+    receipt["bridged_calls"] = ["0x00401005"]
+    problems = lockstep.complete_problems(receipt)
+    assert any("bridged call" in p and "0x00401005" in p for p in problems), problems

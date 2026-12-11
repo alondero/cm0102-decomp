@@ -7,7 +7,8 @@ processes with different hash seeds, and run `translit.acceptance_problems` in a
 tool digest is the one on disk now: header digest, complete oracle receipt for that digest, byte-identical
 regeneration, a named review for every `cmre-unknown` line; this driver supplies only the ADR 0028 class
 reviews R-PRES and R-PRES-2, for callee-preservation lines of the exact form they name, so any other such line
-refuses). Also refused: sources that use the call bridge (ADR 0030 is not released), sources not marked
+refuses). Bridged sources (ADR 0030) are admitted like any generated source; their lockstep receipts are never
+complete, so they pass only at gate coverage. Also refused: sources not marked
 mechanical (ADR 0019 reporting), functions with accepted C or a `recovery/c` source, and functions with a farm
 or input-lane job in flight (an unreadable farm live state refuses everything). A source that clears all of
 that is written to `recovery/c/` with exclusive create, the busy check is repeated, and the unchanged

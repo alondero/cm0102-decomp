@@ -322,8 +322,9 @@ def lockstep_accept(tmp_path, policy, accept):
     ledger = Ledger()
 
     def run(fn):
-        ledger.records[fn] = {"c": {"source_sha256": sha(GOOD)}} if accept(fn) == 0 else None
-        return accept(fn), "", "coverage below bar" if accept(fn) else ""
+        rc = accept(fn)
+        ledger.records[fn] = {"c": {"source_sha256": sha(GOOD)}} if rc == 0 else None
+        return rc, "", "coverage below bar" if rc else ""
 
     row = drv.accept_one("fn_00401000", GOOD, c_path=tmp_path / "fn_00401000.c", accept=run, read_ledger=ledger.read,
                          evidence_dir=tmp_path / "ev", meta={}, sleep=lambda s: None, bind=policy.bind,
