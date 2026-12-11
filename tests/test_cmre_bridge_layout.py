@@ -129,6 +129,8 @@ def gate(tmp_path, monkeypatch):
     monkeypatch.setattr(recover.ledger, "write_json", lambda path, report: None)
     monkeypatch.setattr(recover.env, "RUNS", tmp_path / "runs")
     monkeypatch.setattr(recover.env, "toolchain_identity", lambda: {})
+    # these crafted sources exercise the layout check itself; the generated-only rule has its own tests below
+    monkeypatch.setattr(recover, "generated_bridge_problems", lambda va, source, text: [])
     ran = []
     monkeypatch.setattr(recover.difftest, "run_many", lambda *a, **k: ran.append(a) or {})
     return ran
@@ -473,3 +475,35 @@ def test_a_bom_in_a_scanned_file_is_refused(tmp_path, name, payload):
     path = tmp_path / "f.c"
     path.write_bytes(payload)
     assert bridge_layout._marker_directives(path), name
+
+
+# release review r6: the bridge runs only the generator's own text -----------------------------------------------
+
+BRIDGED_TEXT = '#include "cmre.h"\n#include "cmre_regcall.h"\nu32 cm_fn_00401000(u32 a) { return a; }\n'
+
+
+@pytest.mark.parametrize("regenerated,expect", [
+    (("something else", None), "not the generator's byte-identical output"),
+    ((None, "x87 form not modelled"), "the generator refuses"),
+    ((BRIDGED_TEXT, None), None),
+])
+def test_a_bridged_source_runs_only_when_it_is_the_generators_byte_identical_output(tmp_path, monkeypatch,
+                                                                                     regenerated, expect):
+    from cmre import translit
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(BRIDGED_TEXT, encoding="utf-8", newline="\n")
+    monkeypatch.setattr(translit, "transliterate", lambda va, ret_override=None: regenerated)
+    problems = recover.generated_bridge_problems(0x401000, src, BRIDGED_TEXT)
+    if expect is None:
+        assert problems == []
+    else:
+        assert len(problems) == 1 and expect in problems[0], problems
+
+
+def test_a_source_without_the_bridge_header_is_not_compared_with_the_generator(tmp_path, monkeypatch):
+    from cmre import translit
+    src = tmp_path / "fn_00401000.c"
+    text = '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { return a; }\n'
+    src.write_text(text, encoding="utf-8", newline="\n")
+    monkeypatch.setattr(translit, "transliterate", lambda va, ret_override=None: (_ for _ in ()).throw(AssertionError))
+    assert recover.generated_bridge_problems(0x401000, src, text) == []

@@ -283,7 +283,11 @@ symbol or section whose name contains `regcall`. A source (or an included file o
 line-marker directive (`#line`, a GNU `# N "file"` linemarker, digraph and trigraph spellings, any C whitespace,
 comments or splices between the tokens) is refused, as is any file containing a UTF-8 byte-order mark. `bridged_layout_problems` walks the function from its entry without passing the frame allocation and refuses a
 direct thunk call reachable that way (`bridged call not dominated by the frame allocation`) or control flow it cannot
-resolve there. It refuses a thunk address operand that is
+resolve there. These static proofs are proofs about generated text, and hand-written GNU C can defeat them (a
+nested function's nonlocal `goto` jumps over the allocation without any visible edge in the entry walk; release
+review r6). So the gate runs a source that includes `cmre_regcall.h` only when it is the generator's byte-identical
+output for that function (`generated_bridge_problems`); any other bridged source is refused before it is built,
+and a person changing a bridged function edits the generator, not the C. It refuses a thunk address operand that is
 not the target of a direct `call`, and a thunk address stored in a data section. The real link keeps the section
 symbol: nm on the linked image lists `.data$cm_regcall_state` and `_cm_regcall_cur` at one address, with
 `__data_start__` there and `__data_end__` twelve bytes later

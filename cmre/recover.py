@@ -378,6 +378,23 @@ def _cipow_calls(built) -> int:
     return count
 
 
+def generated_bridge_problems(va: int, source: Path, text: str) -> list[str]:
+    """A source that can make a bridged call (it pulls in cmre_regcall.h) runs only when it is the generator's
+    byte-identical output for this function (ADR 0030, release review r6): the bridge's static proofs (frame
+    allocation at entry, no assembly, no nested functions or nonlocal jumps) are proofs about generated text, not
+    about any C a person can write."""
+    if not any(bridge_layout.includes_bridge(source, opt) for opt in C_OPT_LEVELS):
+        return []
+    from . import translit
+    regenerated, why = translit.transliterate(va)
+    if regenerated is None:
+        return [f"bridged source for a function the generator refuses ({why}); the bridge runs only generated text"]
+    if regenerated != text:
+        return ["bridged source is not the generator's byte-identical output for this function; the bridge runs "
+                "only generated text"]
+    return []
+
+
 def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, source: Path | None = None,
            profile: str | None = None) -> dict:
     source = Path(source) if source is not None else env.C_DIR / f"fn_{va:08x}.c"
@@ -413,7 +430,7 @@ def test_c(va: int, overrides: dict | None = None, fresh: bool = False, *, sourc
     status = "pass"
     with tempfile.TemporaryDirectory(prefix="cmre-") as tmp:
         built_by_opt = {}
-        forged = bridge_layout.forgery_problems(source)
+        forged = bridge_layout.forgery_problems(source) or generated_bridge_problems(va, source, text)
         for opt in C_OPT_LEVELS:
             work = Path(tmp) / opt.strip("-")
             work.mkdir()
