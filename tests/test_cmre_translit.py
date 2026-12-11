@@ -1787,7 +1787,8 @@ def test_check_bridged_build_passes_the_built_bridged_sources(tmp_path, name):
 
 def test_check_bridged_build_reports_a_violating_build_per_optimisation_level(tmp_path, monkeypatch):
     src = _bridged_source(tmp_path)
-    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: ["live push below the block"])
+    real = bridge_layout.bridged_layout_problems     # the real walk still runs, so the whole-text call scan sees its flow
+    monkeypatch.setattr(bridge_layout, "bridged_layout_problems", lambda *a, **k: real(*a, **k) + ["live push below the block"])
     assert translit.check_bridged_build(src, "cm_fn_00401000", tmp_path) == {
         "-O0": ["live push below the block"], "-O2": ["live push below the block"]}
 
