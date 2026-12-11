@@ -1976,3 +1976,11 @@ def test_a_block_with_no_faultable_statement_still_has_equivalences():
     # mov eax,[esp+4] is in another block? no: keep a register-only block: mov eax,1; mov eax,2; ret
     got = _verdicts(bytes.fromhex("b801000000" "b802000000" "c3"), lambda c: True)
     assert any(v[0] == "equivalent" for v in got), got
+
+
+def test_a_live_flag_its_definer_left_undefined_is_live_out_for_the_classifier():
+    # review a7: a successor's setcc/cmovcc can read a flag the block left architecturally undefined
+    from types import SimpleNamespace
+    flag = lockstep.FLAG_ORDER[0]
+    b = SimpleNamespace(flags=(), undefined=(flag,))
+    assert lockstep.FLAG_VARS[flag] in lockstep._live_out(b)

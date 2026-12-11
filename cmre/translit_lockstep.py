@@ -3296,7 +3296,9 @@ def block_parts(trace, b):
 
 
 def _live_out(b):
-    return set(GPR7) | {"esp", "fsw"} | {f"fp{i}" for i in range(8)} | {FLAG_VARS[f] for f in b.flags}
+    # a live flag the block left undefined is still read by a successor (setcc/cmovcc as well as jcc): review a7
+    return set(GPR7) | {"esp", "fsw"} | {f"fp{i}" for i in range(8)} | {FLAG_VARS[f] for f in b.flags} | \
+        {FLAG_VARS[f] for f in getattr(b, "undefined", ())}
 
 
 def _dead_after(infos, pos, name, live):
