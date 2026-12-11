@@ -74,13 +74,13 @@ Then export the body address sets, an optional pinned inventory input the lift c
 accept decoded bytes beyond Ghidra's body. Without these two files the inventory still loads,
 but every such extension is refused (`body_extension_refusal` "body-range export unavailable"),
 so those functions keep the byte-count problem (`scripts/ghidra/ExportBodyRanges.java`; it
-reads the fresh project read-only and writes `function-bodies.tsv` and `defined-data.tsv`
-to a new `body-exports/` directory beside `exports/`):
+reads the fresh project read-only and writes `function-bodies-v2.tsv` and `defined-data-v2.tsv`
+to a `body-exports/` directory beside `exports/`; its arguments are the output directory, the
+`functions.tsv` path (hashed by the script) and the file-name suffix):
 
 ```powershell
 $fresh = (Resolve-Path "$rev/current-identity-fresh-f").Path
-$fh = (Get-FileHash "$fresh/exports/functions.tsv").Hash.ToLower()
-tools/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless.bat $fresh cm0102 -process cm0102.exe -noanalysis -readOnly -scriptPath scripts/ghidra -postScript ExportBodyRanges.java "$fresh/body-exports" $fh
+tools/ghidra/ghidra_12.1.4_PUBLIC/support/analyzeHeadless.bat $fresh cm0102 -process cm0102.exe -noanalysis -readOnly -scriptPath scripts/ghidra -postScript ExportBodyRanges.java "$fresh/body-exports" "$fresh/exports/functions.tsv" -v2
 ```
 
 Before running recovery, verify the three required hashes in `cmre/env.py`

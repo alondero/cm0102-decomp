@@ -237,6 +237,7 @@ def discover(va: int) -> Lifted:
                     and op.mem.base == 0
                     and op.mem.index != 0
                     and op.mem.scale == 4
+                    and _flat_dword_jump(ins)
                     and in_region(op.mem.disp)
                 ):
                     base = op.mem.disp
@@ -379,13 +380,21 @@ def _extension_evidence(inv, va, insns) -> str:
             "non-returning-call and inferred-table edges cut")
 
 
+def _flat_dword_jump(ins) -> bool:
+    """`jmp dword ptr [R*4 + T]` encoded as plain FF /4: no segment, operand-size or address-size prefix."""
+    raw = bytes(ins.bytes)
+    op = ins.operands[0]
+    return (len(raw) > 1 and raw[0] == 0xFF and (raw[1] >> 3) & 7 == 4 and op.size == 4
+            and op.mem.segment == 0)
+
+
 def _table_edges(prover, site, targets, declared, index_range, body):
     """Targets of a table dispatch that reachability may follow."""
     if declared and prover is not None:
         proven = prover.dispatch_bound(site)
         if proven is not None and list(index_range) == [0, proven]:
             return targets
-    return [t for t in targets if t in body]  # edges into extension bytes are cut
+    return []  # an unproven table contributes no edge at all, so no extension byte depends on it
 
 
 def _reachable(inv, img, md, va, insns, table_sites, body) -> set[int]:
@@ -521,8 +530,7 @@ for _fam in (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx",
     for _n in _fam:
         _REG_FAMILY[_n] = _fam[0]
 _NO_DESTINATION = {"cmp", "test"}
-# mnemonics whose only register write is the explicit first operand (pop also moves esp, which is
-# never an index register)
+# mnemonics whose only register write is the explicit first operand (pop also moves esp; esp is refused as an index register because push/pop/call change it implicitly)
 _EXPLICIT_DESTINATION = {"mov", "movzx", "movsx", "lea", "pop", "add", "sub", "and", "or", "xor", "adc",
                          "sbb", "inc", "dec", "shl", "shr", "sar", "neg", "not"}
 _PROTECTION_IMPORTS = ("VirtualProtect", "VirtualProtectEx", "WriteProcessMemory", "NtProtectVirtualMemory",
@@ -670,7 +678,7 @@ class _BoundsProver:
         d = self.decode(site)
         reg = _REG_FAMILY.get(d.reg_name(d.operands[0].mem.index))
         ps = self.clean_preds(site)
-        if ps is None or reg is None:
+        if ps is None or reg is None or reg == "esp":
             return None
         if len(ps) == 1 and ps[0][1] == "fall":
             x = ps[0][0]
@@ -699,7 +707,9 @@ class _BoundsProver:
         if mem.base == 0 or mem.index != 0 or mem.segment != 0:
             return None
         index = _REG_FAMILY.get(load.reg_name(mem.base))
-        if index is None or index == reg:
+        if index is None or index == reg or index == "esp":  # push/pop/call move esp implicitly
+            return None
+        if bytes(load.bytes)[0] in (0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65, 0x66, 0x67):
             return None
         n = self.bound(start, index)
         if n is None:

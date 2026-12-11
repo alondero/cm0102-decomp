@@ -152,14 +152,16 @@ is made.
 ## Body address sets (lift inputs)
 
 `scripts/ghidra/ExportBodyRanges.java` writes two files from an existing project,
-without analysis and read-only: `function-bodies.tsv` (`entry_va`, `body_bytes`, `ranges`
-as half-open VA ranges per function) and `defined-data.tsv` (merged ranges of every
+without analysis and read-only: `function-bodies-v2.tsv` (`entry_va`, `body_bytes`, `ranges`
+as half-open VA ranges per function) and `defined-data-v2.tsv` (merged ranges of every
 Ghidra-defined data item). They are optional pins (`cmre/env.py` `OPTIONAL_INVENTORY_SHA256`): absent, the lift refuses every
 body extension; present, a differing hash stops `inventory.load`. They sit beside
 the functions export and loaded by `cmre/inventory.py` (cache `inventory-v3-*`). The lift
 check needs them to prove a decode that exceeds Ghidra's body; see
 [BUILDING.md](BUILDING.md) for the command. The `body_bytes` column must equal the pinned
 `functions.tsv`.
-Run the script with the pinned `functions.tsv` SHA-256 as its second argument; it writes the
-provenance first line (`# target_sha256=... functions_tsv_sha256=...`) that `inventory.load`
-checks before using either file.
+The script takes the output directory, the path of the `functions.tsv` to bind to, and an optional
+file-name suffix (the pinned files use `-v2`). It hashes that `functions.tsv` itself and writes a
+tab-separated provenance first line (`# target_sha256=... functions_tsv_sha256=... project=...
+program=... program_created=...`) that `inventory.load` checks against the real files before using
+either export.

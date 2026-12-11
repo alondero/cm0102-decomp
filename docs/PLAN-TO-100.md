@@ -126,10 +126,10 @@ What each package needs next:
   calls and all import calls; fall-through after a direct call unless the callee is proven to
   return (a `ret` reachable inside its body under the same cuts, nested calls proven the same
   way to depth 4, cycles prove nothing; a self call needs a `ret` reachable without it); and
-  every edge out of a table dispatch whose index range the in-repo prover (`cmre.lift._BoundsProver`:
+  every edge out of a table dispatch (targets inside the body included, so no extension byte depends on it) whose index range the in-repo prover (`cmre.lift._BoundsProver`:
   `cmp`/unsigned `ja`-family guard on every predecessor path with no write or other entry in
   between, plus the `movzx`/`xor`+`mov` byte-table form) has not derived and the `lift_jump_tables`
-  hint matches exactly. The prover accepts only low byte registers (`al`, `cl`, `dl`, `bl`) for the
+  hint matches exactly, the dispatch being a flat `FF /4` dword jump (no segment, operand-size or address-size prefix) and esp never the index. The prover accepts only low byte registers (`al`, `cl`, `dl`, `bl`) for the
   zeroed-register form, requires the byte and dword tables to lie wholly in a non-writable image
   section, allows only an explicit list of mnemonics between the bound and the dispatch (mov/movzx/movsx/lea/pop/
   add/sub/and/or/xor/adc/sbb/inc/dec/shl/shr/sar/neg/not with the destination operand checked, cmp/test,

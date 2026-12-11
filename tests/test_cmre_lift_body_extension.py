@@ -381,3 +381,36 @@ def test_a_memory_protection_import_voids_every_proof(monkeypatch, tmp_path):
     declare(tmp_path, F + 5, DISPATCH, 0, 1, slots)
     lifted = lift.discover(F)
     assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+# --- round 7: unproven tables contribute no edges, flat dword dispatch, esp index ----------
+
+def test_an_unproven_table_whose_body_target_falls_into_the_extension_admits_nothing(monkeypatch, tmp_path):
+    # jmp [eax*4+0x1040] (no bound) ; nop (in body, the table's only target) ; ret (extension)
+    code = DISPATCH + b"\x90\xc3"
+    build(monkeypatch, tmp_path, {F: code, F + 0x40: (F + 7).to_bytes(4, "little")}, [(F, F + 8)])
+    lifted = lift.discover(F)
+    assert lifted.instruction_bytes == 9 and refused(lifted)
+    assert "not reachable" in lifted.body_extension_refusal
+
+
+@pytest.mark.parametrize("prefix", ["64", "66", "67"], ids=["fs", "operand-size", "address-size"])
+def test_prefixed_indexed_jump_is_not_a_flat_dword_dispatch(monkeypatch, tmp_path, prefix):
+    code = bytes.fromhex("83f801" "7708" + prefix) + DISPATCH + b"\xc3"
+    slots = two_slots()
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3\xc3", F + 0x40: slots}, [(F, F + 14)])
+    lifted = lift.discover(F)
+    assert lifted.tables == {} and lifted.body_extension_bytes == 0
+    assert all(r.kind != "table_jmp" for r in lifted.insns.values())
+
+
+def test_esp_as_the_byte_table_index_proves_no_bound(monkeypatch, tmp_path):
+    # cmp esp,3 ; ja ret ; xor edx,edx ; mov dl,[esp+0x1060] ; jmp [edx*4+0x1040] ; ret
+    dispatch = bytes.fromhex("ff249540100000")
+    code = bytes.fromhex("83fc03" "7710" "31d2" "8a94246010" "0000") + dispatch + b"\xc3"
+    slots = two_slots()
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3\xc3", F + 0x40: slots, F + 0x60: bytes([0, 1, 1, 0])},
+          [(F, F + 22)])
+    declare(tmp_path, F + 14, dispatch, 0, 1, slots)
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
