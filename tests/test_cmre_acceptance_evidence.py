@@ -9,6 +9,13 @@ from cmre import acceptance_request, cli, env, ledger, recover
 from test_cmre_tasks import VA, workspace
 
 
+@pytest.fixture(autouse=True)
+def _no_assembly_scan(monkeypatch):
+    # These fakes exercise operand and farm evidence, not source text; the acceptance assembly refusal has its own
+    # tests (test_cmre_bridge_layout) and fails closed where gcc cannot preprocess (CI has no toolchain).
+    monkeypatch.setattr(recover.bridge_layout, 'forgery_problems', lambda source, **kwargs: [])
+
+
 @pytest.fixture
 def evidence(workspace, tmp_path, monkeypatch):
     monkeypatch.setattr(env, 'BLOCKED_DIR', tmp_path / 'blocked')
