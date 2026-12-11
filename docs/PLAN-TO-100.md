@@ -108,7 +108,7 @@ What each package needs next:
   that accepts decoded bytes beyond the body only when they are targets of a
   resolved table; either is a harness or inventory change under ADR 0007.
   Separately find why Ghidra drops the `fn_0087dd80` path.
-  *Decision (2026-12-10, lift-body-20261210; revised after review rounds 1 and 2).* A headless
+  *Decision (2026-12-10, lift-body-20261210; revised after review rounds 1 to 3).* A headless
   export of the pinned project's body address sets (`CM0102/Analysis/cmre/lift-body-20261210/`)
   shows that Ghidra's body has holes for the 16 blocked functions that decode more than
   the body: table case bodies Ghidra did not resolve, plus fall-through it left undefined
@@ -116,8 +116,9 @@ What each package needs next:
   one-byte Ghidra body for a 35 KB function). A scalar byte-count test is not proof of that, so
   the body address sets and defined-data ranges are optional pinned inventory inputs
   (`scripts/ghidra/ExportBodyRanges.java`, `body-exports/`, `OPTIONAL_INVENTORY_SHA256`). Each
-  export starts with a line binding it to the target SHA-256 and the pinned `functions.tsv`
-  SHA-256; absent, mismatched or headerless exports make every extension refused ("body-range
+  export starts with a provenance line (target SHA-256, the `functions.tsv` SHA-256 the exporter
+  computed itself, project and program names and creation identity) that `inventory.load` checks
+  against the real files; absent, mismatched or headerless exports make every extension refused ("body-range
   export unavailable"). The lift accepts decoded > body only when (0) no two decoded
   instructions overlap, (i) every Ghidra body address is decoded, (ii) no extension byte lies
   in another function's body or a Ghidra-defined data item, and (iii) every extension
@@ -128,7 +129,11 @@ What each package needs next:
   every edge out of a table dispatch whose index range the in-repo prover (`cmre.lift._BoundsProver`:
   `cmp`/unsigned `ja`-family guard on every predecessor path with no write or other entry in
   between, plus the `movzx`/`xor`+`mov` byte-table form) has not derived and the `lift_jump_tables`
-  hint matches exactly. `extension` bytes are counted as a byte set. The excess is recorded in
+  hint matches exactly. The prover accepts only low byte registers (`al`, `cl`, `dl`, `bl`) for the
+  zeroed-register form, requires the byte and dword tables to lie wholly in a non-writable image
+  section, treats any memory write (including `push`) or call between the bound and the dispatch as
+  voiding the bound, and is all-or-nothing per function: an unresolved indirect `jmp`, an inferred
+  table or a declared table it cannot itself derive voids every proof in that function. `extension` bytes are counted as a byte set. The excess is recorded in
   `Lifted.body_extension_bytes`/`body_extension_evidence` and the acceptance lift summary; the
   boundary reconciler explains an extended extent only from that record. A failed clause keeps
   the old byte-count problem and names the clause in `Lifted.body_extension_refusal`.

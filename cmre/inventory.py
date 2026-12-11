@@ -74,27 +74,29 @@ def _check_pins() -> None:
 
 
 def _export_header(path) -> dict | None:
-    """`# target_sha256=H functions_tsv_sha256=H` first line of a body export, or None."""
+    """Tab-separated `key=value` provenance first line (`# ...`) of a body export, or None."""
     try:
         with path.open(encoding="utf-8") as f:
-            first = f.readline().strip()
+            first = f.readline().rstrip("\r\n")
     except OSError:
         return None
     if not first.startswith("# "):
         return None
-    fields = dict(part.split("=", 1) for part in first[2:].split() if "=" in part)
-    return fields
+    return dict(part.split("=", 1) for part in first[2:].split("\t") if "=" in part)
 
 
 def _body_exports() -> bool:
     """Both exports present and bound to this target and this functions.tsv (else unavailable)."""
-    functions_pin = env.INVENTORY_SHA256.get(env.FUNCTIONS_TSV)
+    if not env.FUNCTIONS_TSV.exists():
+        return False
+    functions_sha = env.digest(env.FUNCTIONS_TSV)  # the real file, not the pin
     for path in env.OPTIONAL_INVENTORY_SHA256:
         if not path.exists():
             return False
         header = _export_header(path)
         if (header is None or header.get("target_sha256") != env.TARGET_SHA256
-                or header.get("functions_tsv_sha256") != functions_pin):
+                or header.get("functions_tsv_sha256") != functions_sha
+                or not all(header.get(k) for k in ("project", "program", "program_created"))):
             return False
     return True
 

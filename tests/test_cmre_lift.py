@@ -85,10 +85,13 @@ BODY_EXTENSION_CLEAN = {
     # and after a range check (0x880013).
     0x0071F500: 3610, 0x0087DD80: 31275,
     # Case bodies of indexed jumps Ghidra did not resolve; the declared tables carry a range
-    # that the in-repo prover derives from the cmp/ja guards (hints under recovery/hints).
-    0x006C9CD0: 6030, 0x006D4B70: 3399, 0x006F09F0: 14547, 0x006F6C00: 12727, 0x0070EC80: 5610,
-    0x00716C90: 350, 0x00717470: 1952, 0x00736720: 1077, 0x0077BC80: 28263,
+    # that the in-repo prover derives from the cmp/ja guards (hints are local, not in git).
+    0x006D4B70: 3399, 0x006F6C00: 12727, 0x0070EC80: 5610, 0x00716C90: 350, 0x00717470: 1952,
+    0x0077BC80: 28263,
 }
+# Larger decodes whose declared tables the prover cannot prove: a store to memory sits between
+# the bound and the dispatch (fn_006c9cd0, fn_006f09f0, fn_00736720) or the index is unbounded.
+BODY_EXTENSION_UNPROVEN_TABLES = [0x006C9CD0, 0x006F09F0, 0x00736720, 0x0041BC20]
 
 
 @needs_inputs
@@ -108,12 +111,21 @@ def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, d
 
 
 @needs_inputs
-def test_extension_behind_an_unproven_table_index_is_refused():
-    # fn_0041bc20: the dispatch index comes from memory with no unsigned bound in the code.
-    lifted = lift.discover(0x0041BC20)
+@pytest.mark.parametrize("va", BODY_EXTENSION_UNPROVEN_TABLES)
+def test_extension_behind_an_unproven_table_index_is_refused(va, monkeypatch, tmp_path):
+    rows = lift.derive_table_declarations(va)
+    if rows:
+        monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
+        (tmp_path / f"fn_{va:08x}.json").write_text(json.dumps({"lift_jump_tables": rows}), encoding="utf-8")
+    lifted = lift.discover(va)
     assert lifted.instruction_bytes > lifted.ghidra_body_bytes and lifted.body_extension_bytes == 0
     assert any("Ghidra body" in p for p in lifted.problems)
     assert "not reachable" in lifted.body_extension_refusal
+
+
+@needs_inputs
+def test_unbounded_dispatch_index_has_no_derivable_declaration():
+    assert lift.derive_table_declarations(0x0041BC20) is None
 
 
 @needs_inputs

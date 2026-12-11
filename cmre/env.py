@@ -29,8 +29,8 @@ CALLS_TSV = ENTRY_REVISION / "current-identity-map-f/calls.tsv"
 MODULES_JSON = ENTRY_REVISION / "current-identity-map-f/module-candidates.json"
 # Body address sets and defined-data ranges from the same Ghidra project
 # (scripts/ghidra/ExportBodyRanges.java; regeneration in docs/ANALYSIS-SETUP.md).
-BODIES_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/function-bodies.tsv"
-DEFINED_DATA_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/defined-data.tsv"
+BODIES_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/function-bodies-v2.tsv"
+DEFINED_DATA_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/defined-data-v2.tsv"
 # Accepted Ghidra exports; pinned so the work queue cannot silently change.
 INVENTORY_SHA256 = {
     FUNCTIONS_TSV: "6727ff30e8b301650223cce367dc477e4529a7da29e6991ce7f8da03b8b1d6a1",
@@ -40,8 +40,8 @@ INVENTORY_SHA256 = {
 # Optional: when a file is absent the lift refuses every body extension ("body-range export
 # unavailable"); when present its hash must match or inventory.load stops.
 OPTIONAL_INVENTORY_SHA256 = {
-    BODIES_TSV: "1e365006670ed4fd6065c34d75cfcbe2a443feb5e39f7ee0ecd1e136fe20cb57",
-    DEFINED_DATA_TSV: "a61cd41308542b359d4b411a0006a2ac425a62996e82c15ddad82642b87978f9",
+    BODIES_TSV: "4a19f5709ec5b2665b008ea782f59e4911110528138d6ee5948e923975eaf706",
+    DEFINED_DATA_TSV: "ab498de98c2a92848955e0df7d3fc25ba9f92d7c33f74744eb521b4cf1b84300",
 }
 
 

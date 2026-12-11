@@ -500,7 +500,8 @@ def derive_table_declarations(va: int) -> dict | None:
             sites[a] = (ins, list(lifted.tables[ins.operands[0].mem.disp].targets))
     if not sites:
         return None
-    prover = _BoundsProver(md, img, va, lifted.insns, {a: (t, False, None) for a, (_, t) in sites.items()})
+    prover = _BoundsProver(md, img, va, lifted.insns, {a: (t, True, None) for a, (_, t) in sites.items()},
+                           check_ranges=False)
     rows = {}
     for a, (ins, _) in sites.items():
         hi = prover.dispatch_bound(a)
@@ -519,6 +520,7 @@ for _fam in (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx",
              ("ebx", "bx", "bl", "bh"), ("esi", "si"), ("edi", "di"), ("ebp", "bp"), ("esp", "sp")):
     for _n in _fam:
         _REG_FAMILY[_n] = _fam[0]
+_IMPLICIT_MEMORY_WRITERS = ("push", "call", "stos", "movsb", "movsw", "movsd", "enter", "cmpxchg", "xadd")
 _FLAG_NEUTRAL = {"mov", "movzx", "movsx", "push", "lea", "nop", "pop"}
 _MAX_BOUND = 0x400
 
@@ -534,8 +536,9 @@ class _BoundsProver:
     Signed compares, other shapes and loops prove nothing. The derived range is [0, bound].
     """
 
-    def __init__(self, md, img, va, insns, table_sites):
+    def __init__(self, md, img, va, insns, table_sites, check_ranges=True):
         self.md, self.img, self.va, self.insns = md, img, va, insns
+        self.poisoned = False
         self._dec: dict[int, object] = {}
         self.preds: dict[int, list] = {}
         self.unknown = {va}  # addresses something outside the visible flow may enter
@@ -548,6 +551,17 @@ class _BoundsProver:
             self.unknown.update(r.substitutions)
         for targets, _, _ in table_sites.values():
             self.unknown.update(targets)
+        # All-or-nothing: any unresolved indirect jump, any inferred table, or any declared table
+        # this prover cannot itself derive voids every proof in the function.
+        poisoned = any(r.kind == "indirect_jmp" for r in insns.values())
+        for site, (_, declared, index_range) in table_sites.items():
+            if not declared:
+                poisoned = True
+                continue
+            bound = self._proven_bound(site)
+            if bound is None or (check_ranges and list(index_range) != [0, bound]):
+                poisoned = True
+        self.poisoned = poisoned
 
     def decode(self, a):
         if a not in self._dec:
@@ -555,10 +569,19 @@ class _BoundsProver:
         return self._dec[a]
 
     def writes(self, a, reg):
+        """The instruction may change `reg` or write memory (so tables and flags are not trusted)."""
         if self.insns[a].kind in ("call", "import_call", "indirect_call"):
             return True
         d = self.decode(a)
+        if d.mnemonic.startswith(_IMPLICIT_MEMORY_WRITERS) or any(
+                op.type == X.X86_OP_MEM and op.access & capstone.CS_AC_WRITE for op in d.operands):
+            return True
         return any(_REG_FAMILY.get(d.reg_name(x)) == reg for x in d.regs_access()[1])
+
+    def immutable(self, lo, size):
+        """The bytes [lo, lo+size) lie wholly inside one non-writable image section."""
+        section = self.img.section_at(lo)
+        return section is not None and not section.writable and lo + size <= section.end
 
     def clean_preds(self, a):
         return None if a in self.unknown else self.preds.get(a, [])
@@ -605,8 +628,15 @@ class _BoundsProver:
 
     def dispatch_bound(self, site):
         """Upper index bound proven for the table dispatch at `site`, or None."""
+        return None if self.poisoned else self._proven_bound(site)
+
+    def _proven_bound(self, site):
         try:
-            return self._dispatch_bound(site)
+            bound = self._dispatch_bound(site)
+            if bound is None:
+                return None
+            base = self.decode(site).operands[0].mem.disp & 0xFFFFFFFF
+            return bound if self.immutable(base, 4 * (bound + 1)) else None
         except (KeyError, StopIteration, IndexError):
             return None
 
@@ -624,7 +654,8 @@ class _BoundsProver:
                          and ops[1].size == 1 and _REG_FAMILY.get(dx.reg_name(ops[0].reg)) == reg)
             if byte_load and dx.mnemonic == "movzx" and ops[0].size == 4:
                 return self._byte_table(x, dx, reg)
-            if byte_load and dx.mnemonic == "mov" and ops[0].size == 1:
+            if (byte_load and dx.mnemonic == "mov" and ops[0].size == 1
+                    and dx.reg_name(ops[0].reg) in ("al", "cl", "dl", "bl")):
                 pp = self.clean_preds(x)
                 if pp is not None and len(pp) == 1 and pp[0][1] == "fall":
                     y = pp[0][0]
@@ -646,6 +677,8 @@ class _BoundsProver:
             return None
         n = self.bound(start, index)
         if n is None:
+            return None
+        if not self.immutable(mem.disp & 0xFFFFFFFF, n + 1):
             return None
         return max(self.img.read(mem.disp & 0xFFFFFFFF, n + 1))
 

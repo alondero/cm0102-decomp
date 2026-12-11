@@ -119,10 +119,12 @@ def test_legacy_short_key_cache_is_not_trusted_or_deleted(pinned_inventory):
     assert len(list(old.parent.glob('inventory-v3-*.json'))) == 1
 
 
-def export_header(target=None, functions=None):
+def export_header(target=None, functions=None, project='cm0102', program='cm0102.exe'):
     target = target or env.TARGET_SHA256
-    functions = functions or env.INVENTORY_SHA256[env.FUNCTIONS_TSV]
-    return f'# target_sha256={target} functions_tsv_sha256={functions}\n'
+    functions = functions or env.digest(env.FUNCTIONS_TSV)
+    fields = [f'target_sha256={target}', f'functions_tsv_sha256={functions}', f'project={project}',
+              f'program={program}', 'program_created=1700000000000']
+    return '# ' + '\t'.join(f for f in fields if not f.endswith('=')) + '\n'
 
 
 @pytest.fixture
@@ -182,9 +184,11 @@ def test_a_cache_built_without_exports_is_not_reused_once_they_appear(monkeypatc
 
 
 @pytest.mark.parametrize('which', [0, 1])
-@pytest.mark.parametrize('header', ['', export_header(target='0' * 64), export_header(functions='1' * 64),
-                                    '# target_sha256=garbage\n'])
-def test_export_without_matching_provenance_is_unavailable(monkeypatch, optional_exports, which, header):
+@pytest.mark.parametrize('kind', ['empty', 'target', 'functions', 'project', 'program', 'garbage'])
+def test_export_without_matching_provenance_is_unavailable(monkeypatch, optional_exports, which, kind):
+    header = {'empty': '', 'target': export_header(target='0' * 64), 'functions': export_header(functions='1' * 64),
+              'project': export_header(project=''), 'program': export_header(program=''),
+              'garbage': '# target_sha256=garbage\n'}[kind]
     path = optional_exports[which]
     body = path.read_text(encoding='utf-8').split('\n', 1)[1]
     path.write_text(header + body, encoding='utf-8')
@@ -192,3 +196,16 @@ def test_export_without_matching_provenance_is_unavailable(monkeypatch, optional
     inventory.load.cache_clear()
     inv = inventory.load()
     assert inv.functions and inv.bodies == {} and inv.data_ranges == ()
+
+
+def test_header_functions_hash_is_checked_against_the_real_file_not_the_pin(monkeypatch, optional_exports, pinned_inventory):
+    # The pin is only a pin: a header that repeats a (wrong) pin while the file differs is unavailable.
+    monkeypatch.setattr(inventory, '_check_pins', lambda: None)
+    fake = 'f' * 64
+    monkeypatch.setitem(env.INVENTORY_SHA256, env.FUNCTIONS_TSV, fake)
+    for path in optional_exports:
+        body = path.read_text(encoding='utf-8').split('\n', 1)[1]
+        path.write_text(export_header(functions=fake) + body, encoding='utf-8')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in optional_exports})
+    inventory.load.cache_clear()
+    assert inventory.load().bodies == {}

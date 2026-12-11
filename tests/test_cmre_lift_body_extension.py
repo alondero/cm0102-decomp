@@ -19,6 +19,9 @@ END = 0x1200
 IAT = 0x2000
 
 
+WRITABLE = {"on": False}
+
+
 class FakeImage:
     def __init__(self, blobs, imports=None):
         self.mem = bytearray(END - F)
@@ -26,6 +29,9 @@ class FakeImage:
             self.mem[va - F:va - F + len(raw)] = raw
         self.imports = imports or {}
         self.text = SimpleNamespace(end=END)
+
+    def section_at(self, va):
+        return SimpleNamespace(va=F, end=END, writable=WRITABLE["on"])
 
     def read(self, va, size):
         return bytes(self.mem[va - F:va - F + size])
@@ -50,6 +56,7 @@ def build(monkeypatch, tmp_path, blobs, body, g_body=((G, G + 1),), imports=None
         bodies={F: tuple(body), G: tuple(g_body)} if with_bodies else {},
         data_ranges=tuple(data))
     monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setitem(WRITABLE, "on", False)
     monkeypatch.setattr(image, "primary", lambda: FakeImage(blobs, imports))
     monkeypatch.setattr(env, "HINTS_DIR", tmp_path / "hints")
     return inv
@@ -278,3 +285,52 @@ def test_byte_table_form_bounds_the_dword_table_by_its_largest_entry(monkeypatch
     assert lifted.problems == [] and lifted.body_extension_bytes == 2
     declare(tmp_path, F + 13, dispatch, 0, 0, slots)
     assert refused(lift.discover(F))
+
+
+# --- round 5: low byte registers, immutable tables, memory writes, all-or-nothing --------------
+
+def test_high_byte_register_load_proves_no_bound(monkeypatch, tmp_path):
+    # xor edx,edx ; mov dh,[eax+0x1060] : the index is 256 * entry, not entry.
+    dispatch = bytes.fromhex("ff249540100000")
+    code = bytes.fromhex("83f803" "770f" "31d2" "8ab060100000") + dispatch + b"\xc3"
+    slots = two_slots()
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3\xc3", F + 0x40: slots, F + 0x60: bytes([0, 1, 1, 0])},
+          [(F, F + 21)])
+    declare(tmp_path, F + 13, dispatch, 0, 1, slots)
+    lifted = lift.discover(F)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_tables_in_a_writable_section_prove_nothing(monkeypatch, tmp_path):
+    monkeypatch.setitem(WRITABLE, "on", False)
+    lifted = table_function(monkeypatch, tmp_path, BOUNDED, [(F, F + 13)], F + 5)
+    assert lifted.problems == []
+    WRITABLE["on"] = True
+    assert refused(lift.discover(F))
+
+
+def test_byte_table_in_a_writable_section_proves_nothing(monkeypatch, tmp_path):
+    dispatch = bytes.fromhex("ff249540100000")
+    code = bytes.fromhex("83f803" "770f" "31d2" "8a9060100000") + dispatch + b"\xc3"
+    slots = two_slots()
+    build(monkeypatch, tmp_path, {F: code, F + 0x20: b"\xc3\xc3", F + 0x40: slots, F + 0x60: bytes([0, 1, 1, 0])},
+          [(F, F + 21)])
+    declare(tmp_path, F + 13, dispatch, 0, 1, slots)
+    assert lift.discover(F).problems == []
+    WRITABLE["on"] = True
+    assert refused(lift.discover(F))
+
+
+@pytest.mark.parametrize("between", ["895c241c", "53"])  # mov [esp+0x1c],ebx ; push ebx
+def test_a_memory_write_between_the_bound_and_the_dispatch_proves_no_bound(monkeypatch, tmp_path, between):
+    extra = bytes.fromhex(between)
+    code = bytes.fromhex("83f801") + extra + bytes.fromhex("77") + bytes([7]) + DISPATCH + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 13 + len(extra))], F + 5 + len(extra))
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_an_unresolved_indirect_jump_poisons_every_proof_in_the_function(monkeypatch, tmp_path):
+    # The ja target is `jmp eax` (an unresolved dispatch): the function is no longer fully resolved.
+    code = bytes.fromhex("83f801" "7707") + DISPATCH + bytes.fromhex("ffe0")
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 14)], F + 5)
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
