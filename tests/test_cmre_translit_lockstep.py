@@ -86,7 +86,9 @@ def test_every_block_of_a_generated_function_is_compared_with_its_original_bytes
     assert len(receipt["source_sha256"]) == 64
     assert receipt["optimisation_levels"] == ["-O0", "-O2"]
     assert all(b["compared_states"] >= lockstep.MIN_COMPARED for b in receipt["blocks"])
-    assert receipt["complete"] is True
+    # review a6: survivors in blocks that can fault are never argued equivalent; any incompleteness is only that
+    assert all(p.startswith("survivor ") and "is unclassified" in p for p in receipt["complete_problems"]), \
+        receipt["complete_problems"]
 
 
 def test_the_global_access_and_the_branch_terminators_are_in_compared_blocks(reference):
@@ -1096,14 +1098,14 @@ def classified(code, kind, starts):
     raise AssertionError(f"no {kind} candidate starting {starts!r}")
 
 
-def test_a_mask_bit_of_a_left_shift_by_a_constant_is_equivalent():
+def test_a_mask_bit_of_a_left_shift_by_a_constant_is_unclassified_in_a_block_that_can_fault():
     verdict, klass, _ = classified(bytes.fromhex("8b442404" "c1e002" "c3"), "const-1", "xr = (xa << xc)")
-    assert (verdict, klass) == ("equivalent", "bit 0 of a left shift by a constant")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
-def test_the_initial_value_of_the_remainder_slot_of_a_division_is_equivalent():
+def test_the_initial_value_of_the_remainder_slot_of_a_division_is_unclassified_in_a_block_that_can_fault():
     verdict, klass, _ = classified(bytes.fromhex("8b442404" "31d2" "f7742408" "c3"), "const+1", "{ u32 rm = 0u;")
-    assert (verdict, klass) == ("equivalent", "initial value of a division's remainder slot")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 def test_a_store_widened_over_a_byte_that_the_next_store_writes_is_not_equivalent():
@@ -1228,10 +1230,10 @@ def widened_load(code, at, wide=16):
     raise AssertionError("no widened candidate")
 
 
-def test_a_load_widened_over_bytes_an_earlier_access_already_touched_is_equivalent():
+def test_a_load_widened_over_bytes_an_earlier_access_already_touched_is_unclassified_in_a_block_that_can_fault():
     code = bytes.fromhex(LOAD_PREFIX + "8a6601" "8a06" "c3")           # mov ah,[esi+1]; mov al,[esi]
     verdict, klass, _ = widened_load(code, 4 + 3)
-    assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 def test_a_load_widened_over_bytes_only_a_later_load_reads_is_not_equivalent():
@@ -1251,10 +1253,10 @@ def test_a_widened_load_without_a_shadowing_access_stays_unclassified(name, code
     assert widened_load(code, at, wide)[0] == "unclassified", name
 
 
-def test_a_load_at_an_absolute_address_widened_within_the_same_page_is_equivalent():
+def test_a_load_at_an_absolute_address_widened_within_the_same_page_is_unclassified_in_a_block_that_can_fault():
     code = bytes.fromhex("66a1" + "7a7cae00" "c3")                       # mov ax,[0xae7c7a]
     verdict, klass, _ = widened_load(code, 0, 32)
-    assert (verdict, klass) == ("equivalent", "load over-read shadowed by an access to the same bytes")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 def test_a_load_at_an_absolute_address_widened_across_a_page_end_stays_unclassified():
@@ -1349,10 +1351,10 @@ def test_a_block_with_a_faulting_state_lists_that_pre_fault_effects_are_not_comp
 LOAD_TWO_ARGS = "8b442404" "8b542408"        # mov eax,[esp+4]; mov edx,[esp+8]
 
 
-def test_a_mask_change_on_bits_no_flag_reads_is_equivalent():
+def test_a_mask_change_on_bits_no_flag_reads_is_unclassified_in_a_block_that_can_fault():
     code = bytes.fromhex(LOAD_TWO_ARGS + "3bc2" "7c05" "b801000000" "c3")        # cmp eax,edx; jl over; mov eax,1; ret
     verdict, klass, _ = classified(code, "const-1", "xr = (xa - xb)")
-    assert (verdict, klass) == ("equivalent", "result bits no later statement reads")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 @pytest.mark.parametrize("name,code", [
@@ -1375,9 +1377,9 @@ def classified_new(code, kind, new_has):
     raise AssertionError(f"no {kind} candidate containing {new_has!r}")
 
 
-def test_a_partial_register_value_overwritten_before_it_is_read_is_equivalent():
+def test_a_partial_register_value_overwritten_before_it_is_read_is_unclassified_in_a_block_that_can_fault():
     verdict, klass, _ = classified_new(bytes.fromhex(PARTIAL_CLEAR_THEN_LOW_BYTE), "const+1", "(u16)(1u)")
-    assert (verdict, klass) == ("equivalent", "register bits overwritten before any read")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 def test_a_partial_register_value_kept_in_a_bit_that_stays_live_is_unclassified():
@@ -1385,9 +1387,9 @@ def test_a_partial_register_value_kept_in_a_bit_that_stays_live_is_unclassified(
     assert classified_new(code, "const+1", "(u16)(1u)")[0] == "unclassified"
 
 
-def test_a_mask_over_bits_a_partial_write_already_cleared_is_equivalent():
+def test_a_mask_over_bits_a_partial_write_already_cleared_is_unclassified_in_a_block_that_can_fault():
     verdict, klass, _ = classified(bytes.fromhex(PARTIAL_CLEAR_THEN_LOW_BYTE), "const-1", "ecx = (ecx & 0xffffff00u)")
-    assert (verdict, klass) == ("equivalent", "mask over register bits known to be zero")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 @pytest.mark.parametrize("name,code", [
@@ -1401,10 +1403,10 @@ def test_a_mask_over_bits_not_known_to_be_zero_stays_unclassified(name, code):
 LOAD_WORD_ARG = "668b442404"                   # mov ax,[esp+4]
 
 
-def test_a_width_mask_widened_in_a_compare_against_the_all_ones_sentinel_is_equivalent():
+def test_a_width_mask_widened_in_a_compare_against_the_all_ones_sentinel_is_unclassified_in_a_block_that_can_fault():
     code = bytes.fromhex(LOAD_WORD_ARG + "6683f8ff" "7405" "b801000000" "c3")      # cmp ax,-1; je over; mov eax,1; ret
     verdict, klass, _ = classified(code, "const+1", "xr = (xa - xb)")
-    assert (verdict, klass) == ("equivalent", "zero test of a difference against the all-ones constant of the width")
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault")
 
 
 @pytest.mark.parametrize("name,code", [
@@ -1646,12 +1648,12 @@ def test_a_byte_constant_is_also_seeded_into_every_lane_of_a_register():
 PUSH_THEN_OVERWRITE = bytes.fromhex("6aff" "6a05" "c744240400000000" "58" "58" "c3")      # push -1; push 5; mov dword [esp+4],0; pop eax; pop eax
 
 
-def test_a_pushed_constant_overwritten_later_in_the_block_is_equivalent_when_mutated(tmp_path):
+def test_a_pushed_constant_overwritten_later_in_the_block_is_unclassified_in_a_block_that_can_fault(tmp_path):
     trace, blocks, _ = trace_blocks(PUSH_THEN_OVERWRITE)
     b = blocks[0]
     cand = next(c for c in lockstep.mutation_candidates(trace, b) if c["kind"] == "const-1" and "0xffffffffu" in c["old"])
     verdict, klass, why = lockstep.classify_survivor(trace, b, cand)
-    assert (verdict, klass) == ("equivalent", "stored bytes rewritten later in the block"), (verdict, klass, why)
+    assert (verdict, klass) == ("unclassified", "survivor in a block that can fault"), (verdict, klass, why)
 
 
 def test_a_pushed_constant_that_is_read_back_before_it_is_rewritten_is_not_equivalent():
@@ -1955,3 +1957,22 @@ def test_a_constant_inside_a_load_address_is_not_equivalent_by_dead_dataflow():
     got = _verdicts(bytes.fromhex("8b4108" "b801000000" "c3"),
                     lambda c: c["kind"] in ("const-1", "const+1") and "M32(" in c["old"])
     assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_survivor_in_a_block_with_an_x87_qword_load_is_not_equivalent():
+    # review a6: fild qword [esi]; fild qword [esi+8] - emitted through vs64, which the old net missed
+    got = _verdicts(bytes.fromhex("8b742404" "df2e" "df6e08" "ddd8" "ddd8" "c3"), lambda c: True)
+    assert all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_dead_register_feeding_a_later_load_address_is_not_equivalent():
+    # review a6: mov eax,8; mov ecx,[esp+eax]; mov eax,1; mov ecx,2; ret - the constant re-addresses the load
+    got = _verdicts(bytes.fromhex("b808000000" "8b0c04" "b801000000" "b902000000" "c3"),
+                    lambda c: c["kind"] in ("const-1", "const+1"))
+    assert got and all(v[0] != "equivalent" for v in got), got
+
+
+def test_a_block_with_no_faultable_statement_still_has_equivalences():
+    # mov eax,[esp+4] is in another block? no: keep a register-only block: mov eax,1; mov eax,2; ret
+    got = _verdicts(bytes.fromhex("b801000000" "b802000000" "c3"), lambda c: True)
+    assert any(v[0] == "equivalent" for v in got), got

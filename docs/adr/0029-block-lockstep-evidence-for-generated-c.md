@@ -214,7 +214,11 @@ other status bits are not modelled by the generator.
 - Faults are compared by Unicorn error kind. Pages are mapped on demand except the planned guard pages, so faults
   are guard-page accesses, divide errors and similar; the state differences of two runs that fault alike are not
   compared. For that reason no survivor whose mutation drops, reorders or re-addresses a memory access or a
-  division is classified `equivalent` (review a5): such a mutation changes where the run can fault. A block that does not reach `required_compared` fully compared states (all
+  division is classified `equivalent` (review a5): such a mutation changes where the run can fault. Since review a6 the rule is
+  block-wide: a survivor is classified only when no compared statement of its block can fault, judged by a
+  deliberately broad lexical net (any M8/M16/M32 access, CM_FS, any dereference, any x87 memory type, any call-like
+  name, any division). Every class in the table below therefore applies only to fault-free blocks; a survivor
+  elsewhere must be killed by a state or carry a bound review. A block that does not reach `required_compared` fully compared states (all
   faulted, or ambiguous) is `not_validated` with the reason; it is never counted as passing.
 
 ### Structural instructions

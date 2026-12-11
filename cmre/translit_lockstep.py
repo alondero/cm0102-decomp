@@ -3325,9 +3325,20 @@ _FAULT_DOMAIN = ("the mutation changes which memory accesses or divisions run, o
 _DIVIDE = re.compile(r"(?<![/*])[/%](?![/*])")
 
 
+_ANY_DEREF = re.compile(r"\bM(?:8|16|32)\(|\bCM_FS\b|\*\s*\(|\bv[sfu]\d+\b|\b[A-Za-z_]\w*\s*\(")
+
+
 def _faultable(text):
-    """A statement that can raise a fault: a memory access or a division."""
-    return bool(_MEM_ACCESS.search(text) or _DIVIDE.search(text))
+    """A statement that can raise a fault, judged by a deliberately broad lexical net (review a6): any memory
+    form the generator emits (M8/16/32, CM_FS, a dereference, an x87 memory type), any call-like name, or a division.
+    Over-matching only makes fewer survivors equivalent."""
+    return bool(_ANY_DEREF.search(text) or _DIVIDE.search(text))
+
+
+def _block_can_fault(flat, trace):
+    """Whether any compared statement of the block can fault: value arguments are then unsound, because runs that
+    fault alike are not compared and the mutation can change what is observable at the fault (review a6)."""
+    return any(_faultable(re.sub(r"/\*.*?\*/", "", trace["stmts"][a][i])) for a, i in flat)
 
 
 def _changes_an_address(cand):
@@ -3348,6 +3359,8 @@ def classify_survivor(trace, b, cand):
     infos = [Effects(trace["stmts"][a][i]) for a, i in flat]
     live = _live_out(b)
     kind = cand["kind"]
+    if _block_can_fault(flat, trace):
+        return "unclassified", "survivor in a block that can fault", _FAULT_DOMAIN
     if kind == "swap":
         (a1, i1), (a2, i2) = cand["swap"]
         if (a1, i1) not in flat or (a2, i2) not in flat:
