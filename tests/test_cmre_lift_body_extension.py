@@ -449,3 +449,20 @@ def test_prover_graph_has_loop_family_edges_even_without_label_substitutions(mon
     prover = lift._BoundsProver(lift._cs(), image.primary(), F, lifted.insns,
                                 {F + 5: ([F + 0x0C, F + 0x20], True, [0, 1])}, check_ranges=False)
     assert prover.dispatch_bound(F + 5) is None
+
+
+# --- round 9: the decoded control flow must be closed ----------------------------------------
+
+def test_a_loop_target_that_is_not_decoded_voids_every_proof(monkeypatch, tmp_path):
+    # cmp eax,1 ; ja L ; jmp [eax*4+T] ; L: loop 0x1030 (never decoded) ; ret
+    code = bytes.fromhex("83f801" "7707") + DISPATCH + bytes.fromhex("e222") + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 15)], F + 5)
+    assert 0x1030 not in lifted.insns
+    assert refused(lifted) and "not reachable" in lifted.body_extension_refusal
+
+
+def test_the_same_function_with_a_decoded_loop_target_keeps_the_bound(monkeypatch, tmp_path):
+    # loop back to the ret that follows it (decoded): the flow is closed
+    code = bytes.fromhex("83f801" "7707") + DISPATCH + bytes.fromhex("e200") + b"\xc3"
+    lifted = table_function(monkeypatch, tmp_path, code, [(F, F + 15)], F + 5)
+    assert lifted.problems == [] and lifted.body_extension_bytes == 2

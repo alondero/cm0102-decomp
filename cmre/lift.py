@@ -554,6 +554,10 @@ class _BoundsProver:
     def __init__(self, md, img, va, insns, table_sites, check_ranges=True):
         self.md, self.img, self.va, self.insns = md, img, va, insns
         self.poisoned = False
+        # The decoded control flow must be closed: a direct branch or LOOP target that was never
+        # decoded means code the proof cannot see may enter the stretch (LOOP is not followed by
+        # discovery), so every proof in the function is void.
+        self.open_flow = False
         # Immutability of the tables also rests on the pinned binary never changing page protection
         # or patching its own image: any such import voids every proof.
         self.protection_api = any(str(name).split("!")[-1] in _PROTECTION_IMPORTS for name in img.imports.values())
@@ -571,12 +575,17 @@ class _BoundsProver:
                 # capstone leaves LOOP* out of its jump group, so discovery sees them as plain
                 d = self.decode(a)
                 if d.operands and d.operands[0].type == X.X86_OP_IMM:
-                    self.preds.setdefault(d.operands[0].imm & 0xFFFFFFFF, []).append((a, "taken"))
+                    target = d.operands[0].imm & 0xFFFFFFFF
+                    self.preds.setdefault(target, []).append((a, "taken"))
+                    if target not in insns:
+                        self.open_flow = True  # a LOOP target the lifter never decoded
+            elif r.kind in ("jcc", "jmp") and r.target not in insns:
+                self.open_flow = True
         for targets, _, _ in table_sites.values():
             self.unknown.update(targets)
         # All-or-nothing: any unresolved indirect jump, any inferred table, or any declared table
         # this prover cannot itself derive voids every proof in the function.
-        poisoned = self.protection_api or any(r.kind == "indirect_jmp" for r in insns.values())
+        poisoned = self.protection_api or self.open_flow or any(r.kind == "indirect_jmp" for r in insns.values())
         for site, (_, declared, index_range) in table_sites.items():
             if not declared:
                 poisoned = True
