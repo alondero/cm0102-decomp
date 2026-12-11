@@ -162,3 +162,19 @@ def test_gather_reports_every_exception_kind_over_a_small_inventory(monkeypatch)
     text = report["text"]
     assert text["owned_by_entries"] + sum(v["bytes"] for v in text["unowned"].values()) == text["bytes"]
     assert boundaries.summary(report)["exceptions"] == len(report["exceptions"])
+
+
+def test_extended_shape_is_explained_only_by_a_recorded_body_extension(fake_references):
+    entry = SimpleNamespace(va=0x100, size=0x14)
+    fn = SimpleNamespace(body_bytes=0x10)
+    plain = _lifted([(0x100, 0x10, {}), (0x110, 4, {})])
+    # Decoded 4 bytes beyond the body with no recorded extension: still an open exception.
+    disposition, open_, _ = boundaries._extent_disposition(_image({}), entry, fn, plain)
+    assert open_ and disposition == "decoded instructions differ from inventory body"
+    plain.body_extension_bytes = 4
+    disposition, open_, detail = boundaries._extent_disposition(_image({}), entry, fn, plain)
+    assert not open_, detail
+    assert disposition == "extent = body + extension" and detail["extension"] == 4
+    # A recorded extension that does not account for the excess stays open.
+    plain.body_extension_bytes = 3
+    assert boundaries._extent_disposition(_image({}), entry, fn, plain)[1]

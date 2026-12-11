@@ -108,6 +108,49 @@ What each package needs next:
   that accepts decoded bytes beyond the body only when they are targets of a
   resolved table; either is a harness or inventory change under ADR 0007.
   Separately find why Ghidra drops the `fn_0087dd80` path.
+  *Decision (2026-12-10, lift-body-20261210; revised after review rounds 1 to 3).* A headless
+  export of the pinned project's body address sets (`CM0102/Analysis/cmre/lift-body-20261210/`)
+  shows that Ghidra's body has holes for the 16 blocked functions that decode more than
+  the body: table case bodies Ghidra did not resolve, plus fall-through it left undefined
+  (`fn_0087dd80` at `0x880016`; `fn_0071f500` after the call at `0x71f7c7`; `fn_0074bbd0` is a
+  one-byte Ghidra body for a 35 KB function). A scalar byte-count test is not proof of that, so
+  the body address sets and defined-data ranges are optional pinned inventory inputs
+  (`scripts/ghidra/ExportBodyRanges.java`, `body-exports/`, `OPTIONAL_INVENTORY_SHA256`). Each
+  export starts with a provenance line (target SHA-256, the `functions.tsv` SHA-256 the exporter
+  computed itself, project and program names and creation identity) that `inventory.load` checks
+  against the real files; absent, mismatched or headerless exports make every extension refused ("body-range
+  export unavailable"). The lift accepts decoded > body only when (0) no two decoded
+  instructions overlap, (i) every Ghidra body address is decoded, (ii) no extension byte lies
+  in another function's body or a Ghidra-defined data item, and (iii) every extension
+  instruction is reachable from the entry with these edges cut: fall-through after indirect
+  calls and all import calls; fall-through after a direct call unless the callee is proven to
+  return (a `ret` reachable inside its body under the same cuts, nested calls proven the same
+  way to depth 4, cycles prove nothing; a self call needs a `ret` reachable without it); and
+  every edge out of a table dispatch (targets inside the body included, so no extension byte depends on it) whose index range the in-repo prover (`cmre.lift._BoundsProver`:
+  `cmp`/unsigned `ja`-family guard on every predecessor path with no write or other entry in
+  between, plus the `movzx`/`xor`+`mov` byte-table form) has not derived and the `lift_jump_tables`
+  hint matches exactly, the dispatch being a flat `FF /4` dword jump (no segment, operand-size or address-size prefix) and esp never the index. The prover accepts only low byte registers (`al`, `cl`, `dl`, `bl`) for the
+  zeroed-register form, requires the byte and dword tables to lie wholly in a non-writable image
+  section, allows only an explicit list of mnemonics between the bound and the dispatch (mov/movzx/movsx/lea/pop/
+  add/sub/and/or/xor/adc/sbb/inc/dec/shl/shr/sar/neg/not with the destination operand checked, cmp/test,
+  push, nop, jumps); the index register (any sub-register) as destination, any call and any other
+  mnemonic (cmpxchg, xchg, xlatb, enter, leave, string operations, mul/div, pushad, cpuid, ...) void the
+  bound. Memory writes do not: the tables are immutable because (a) the pinned image's sections are
+  non-writable, so a store to them faults, and (b) the pinned binary imports none of VirtualProtect,
+  VirtualProtectEx, WriteProcessMemory, NtProtectVirtualMemory or NtWriteVirtualMemory (the prover
+  scans the import table and refuses every proof if one appears). Residual: the binary imports
+  `GetProcAddress` and `LoadLibraryA`, so a dynamically resolved protection call is not excluded by
+  the import scan; no such resolution has been audited. The proof is all-or-nothing per function: an unresolved indirect `jmp`, an inferred
+  table or a declared table it cannot itself derive voids every proof in that function. `extension` bytes are counted as a byte set. The excess is recorded in
+  `Lifted.body_extension_bytes`/`body_extension_evidence` and the acceptance lift summary; the
+  boundary reconciler explains an extended extent only from that record. A failed clause keeps
+  the old byte-count problem and names the clause in `Lifted.body_extension_refusal`.
+  Reachability is path-insensitive: it does not evaluate branch conditions, so bytes behind a
+  never-taken branch can be lifted and transliterated although they never execute. Inventory
+  credit stays the Ghidra body and the coverage gate counts such bytes as uncovered, so they
+  can only make the bar harder. Decoding fewer bytes than the body stays a problem
+  (`fn_009529d2`). It is a harness release (ADR 0007): a lift with no problems before decoded
+  exactly the body, so its lift is unchanged.
 - **P-STRUCT-LIFT.** `py -3.13 -m cmre coverage-policy lift fn_X --write`, then `cmre accept fn_X`,
   largest first. Each new lift is farm supply; its C still needs 0.6 or rule 2.
 - **L-REVIEW-C.** `coverage-policy packet fn_X`, a reviewer who wrote none of the C, then

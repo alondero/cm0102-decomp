@@ -1,4 +1,5 @@
 """Lifter/build regressions on real functions from the pinned primary executable."""
+import json
 import os
 from pathlib import Path
 
@@ -73,3 +74,111 @@ def test_last_inventory_entry_region_ends_at_text_end():
     assert inv.next_entry_after(last) == image.primary().text.end == 0x00967000
     lifted = lift.discover(last)
     assert lifted.instruction_bytes == inv.functions[last].body_bytes, lifted.problems
+
+
+needs_inputs = pytest.mark.skipif(
+    not (env.TARGET.exists() and all(p.exists() for p in (*env.INVENTORY_SHA256, *env.OPTIONAL_INVENTORY_SHA256))),
+    reason="needs the supplied 3.9.68 executable and the pinned inventory/body exports")
+
+BODY_EXTENSION_CLEAN = {
+    # Fall-through Ghidra left undefined, after a call to a callee proven to return (0x71f7c7)
+    # and after a range check (0x880013).
+    0x0071F500: 3610, 0x0087DD80: 31275,
+    # Case bodies of indexed jumps Ghidra did not resolve; the declared tables carry a range
+    # that the in-repo prover derives from the cmp/ja guards (hints are local, not in git).
+    0x006C9CD0: 6030, 0x006D4B70: 3399, 0x006F09F0: 14547, 0x006F6C00: 12727, 0x0070EC80: 5610,
+    0x00716C90: 350, 0x00717470: 1952, 0x00736720: 1077, 0x0077BC80: 28263,
+}
+# Larger decodes whose dispatch index has no unsigned bound in the code.
+BODY_EXTENSION_UNPROVEN_TABLES = [0x0041BC20]
+
+
+@needs_inputs
+@pytest.mark.parametrize("va,decoded", sorted(BODY_EXTENSION_CLEAN.items()))
+def test_decoded_bytes_beyond_ghidra_body_are_accepted_when_flow_owns_them(va, decoded, monkeypatch, tmp_path):
+    # Tables are declared from the in-repo prover's own ranges (hints are local, not in git).
+    rows = lift.derive_table_declarations(va) if va not in (0x0071F500, 0x0087DD80) else None
+    if rows:
+        monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
+        (tmp_path / f"fn_{va:08x}.json").write_text(json.dumps({"lift_jump_tables": rows}), encoding="utf-8")
+    lifted = lift.discover(va)
+    assert lifted.problems == []
+    assert lifted.instruction_bytes == decoded > lifted.ghidra_body_bytes
+    assert lifted.body_extension_bytes == decoded - lifted.ghidra_body_bytes
+    assert lifted.body_extension_evidence
+    assert lifted.ghidra_body_bytes == inventory.load().functions[va].body_bytes
+
+
+@needs_inputs
+@pytest.mark.parametrize("va", BODY_EXTENSION_UNPROVEN_TABLES)
+def test_extension_behind_an_unproven_table_index_is_refused(va, monkeypatch, tmp_path):
+    rows = lift.derive_table_declarations(va)
+    if rows:
+        monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
+        (tmp_path / f"fn_{va:08x}.json").write_text(json.dumps({"lift_jump_tables": rows}), encoding="utf-8")
+    lifted = lift.discover(va)
+    assert lifted.instruction_bytes > lifted.ghidra_body_bytes and lifted.body_extension_bytes == 0
+    assert any("Ghidra body" in p for p in lifted.problems)
+    assert "not reachable" in lifted.body_extension_refusal
+
+
+@needs_inputs
+def test_unbounded_dispatch_index_has_no_derivable_declaration():
+    assert lift.derive_table_declarations(0x0041BC20) is None
+
+
+@needs_inputs
+@pytest.mark.parametrize("va", [0x00408630, 0x00947B09])
+def test_extension_behind_an_unproven_call_is_refused(va):
+    # fn_00947b09: the bytes after `call [0xad6c40]` (Ghidra: COMPUTED_CALL_TERMINATOR).
+    lifted = lift.discover(va)
+    assert lifted.body_extension_bytes == 0 and any("Ghidra body" in p for p in lifted.problems)
+    assert "not reachable" in lifted.body_extension_refusal
+
+
+@needs_inputs
+def test_one_byte_ghidra_body_over_defined_data_is_refused():
+    # fn_0074bbd0: Ghidra's body is one byte; the decode runs through Ghidra-defined data.
+    lifted = lift.discover(0x0074BBD0)
+    assert lifted.ghidra_body_bytes == 1 and lifted.body_extension_bytes == 0
+    assert any("Ghidra body" in p for p in lifted.problems)
+    assert "defined data" in lifted.body_extension_refusal
+
+
+@needs_inputs
+def test_pinned_body_ranges_match_the_pinned_function_sizes():
+    inv = inventory.load()
+    assert set(inv.bodies) == set(inv.functions)
+    for va, fn in inv.functions.items():
+        assert sum(b - a for a, b in inv.bodies[va]) == fn.body_bytes
+    assert inv.body_owner(0x0074BBD0) == 0x0074BBD0 and inv.in_defined_data(0x0074BE3B)
+
+
+@needs_inputs
+def test_decoded_fewer_than_ghidra_body_stays_a_problem():
+    lifted = lift.discover(0x009529D2)
+    assert lifted.instruction_bytes < lifted.ghidra_body_bytes
+    assert any("decoded" in p and "Ghidra body" in p for p in lifted.problems)
+
+
+@needs_inputs
+def test_extension_is_refused_when_the_call_cut_removes_the_fall_through(monkeypatch):
+    # Same decode as the clean lift (the call is not marked noreturn), but the callee is not
+    # proven to return: clause (iii) must cut the fall-through at 0x71f7c7, not discovery.
+    monkeypatch.setattr(lift, "_callee_returns", lambda *a, **k: False)
+    lifted = lift.discover(0x0071F500)
+    assert lifted.instruction_bytes == 3610 > lifted.ghidra_body_bytes
+    assert lifted.body_extension_bytes == 0 and "not reachable" in lifted.body_extension_refusal
+    assert any("Ghidra body" in p for p in lifted.problems)
+
+
+@needs_inputs
+def test_inventory_noreturn_callee_stops_discovery_before_the_extension(monkeypatch):
+    inv = inventory.load()
+    callee = 0x0066F4E0
+    flagged = {a: (f if a != callee else type(f)(f.va, f.name, f.body_bytes, f.signature, True))
+               for a, f in inv.functions.items()}
+    monkeypatch.setattr(inv, "functions", flagged)
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    lifted = lift.discover(0x0071F500)
+    assert lifted.instruction_bytes < 3610 and any("Ghidra body" in p for p in lifted.problems)

@@ -116,4 +116,96 @@ def test_legacy_short_key_cache_is_not_trusted_or_deleted(pinned_inventory):
     before = old.read_bytes()
     assert inventory.load().functions[0x51a150].body_bytes == 1
     assert old.read_bytes() == before
-    assert len(list(old.parent.glob('inventory-v2-*.json'))) == 1
+    assert len(list(old.parent.glob('inventory-v3-*.json'))) == 1
+
+
+def export_header(target=None, functions=None, project='cm0102', program='cm0102.exe'):
+    target = target or env.TARGET_SHA256
+    functions = functions or env.digest(env.FUNCTIONS_TSV)
+    fields = [f'target_sha256={target}', f'functions_tsv_sha256={functions}', f'project={project}',
+              f'program={program}', 'program_created=1700000000000']
+    return '# ' + '\t'.join(f for f in fields if not f.endswith('=')) + '\n'
+
+
+@pytest.fixture
+def optional_exports(monkeypatch, pinned_inventory, tmp_path):
+    bodies, data = tmp_path / 'bodies.tsv', tmp_path / 'data.tsv'
+    head = export_header()
+    bodies.write_text(head + 'entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
+    data.write_text(head + 'start_va\tend_va\n00600000\t00600004\n', encoding='utf-8')
+    monkeypatch.setattr(env, 'BODIES_TSV', bodies)
+    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', data)
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in (bodies, data)})
+    inventory.load.cache_clear()
+    return bodies, data
+
+
+def test_absent_body_exports_leave_the_inventory_loading_without_ranges(monkeypatch, pinned_inventory, tmp_path):
+    monkeypatch.setattr(env, 'BODIES_TSV', tmp_path / 'missing-bodies.tsv')
+    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', tmp_path / 'missing-data.tsv')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {env.BODIES_TSV: 'a' * 64, env.DEFINED_DATA_TSV: 'b' * 64})
+    inv = inventory.load()
+    assert inv.functions[0x51a150].body_bytes == 1
+    assert inv.bodies == {} and inv.data_ranges == ()
+
+
+def test_present_body_exports_are_loaded(optional_exports):
+    inv = inventory.load()
+    assert inv.bodies == {0x51a150: ((0x51a150, 0x51a151),)}
+    assert inv.body_owner(0x51a150) == 0x51a150 and inv.body_owner(0x51a151) is None
+    assert inv.in_defined_data(0x600003) and not inv.in_defined_data(0x600004)
+
+
+@pytest.mark.parametrize('index', range(2))
+@pytest.mark.parametrize('cache_mode', ['memory', 'disk', 'none'])
+def test_present_body_export_with_the_wrong_hash_stops_the_load(optional_exports, index, cache_mode):
+    if cache_mode != 'none':
+        inventory.load()
+    path = optional_exports[index]
+    data = path.read_bytes()
+    path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    if cache_mode == 'disk':
+        inventory.load.cache_clear()
+    with pytest.raises(SystemExit, match='Pinned inventory hash differs'):
+        inventory.load()
+
+
+def test_a_cache_built_without_exports_is_not_reused_once_they_appear(monkeypatch, pinned_inventory, tmp_path):
+    bodies, data = tmp_path / 'late-bodies.tsv', tmp_path / 'late-data.tsv'
+    monkeypatch.setattr(env, 'BODIES_TSV', bodies)
+    monkeypatch.setattr(env, 'DEFINED_DATA_TSV', data)
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {bodies: 'a' * 64, data: 'b' * 64})
+    assert inventory.load().bodies == {}
+    bodies.write_text(export_header() + 'entry_va\tbody_bytes\tranges\n0051a150\t1\t0051a150-0051a151\n', encoding='utf-8')
+    data.write_text(export_header() + 'start_va\tend_va\n', encoding='utf-8')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in (bodies, data)})
+    inventory.load.cache_clear()
+    assert inventory.load().bodies
+
+
+@pytest.mark.parametrize('which', [0, 1])
+@pytest.mark.parametrize('kind', ['empty', 'target', 'functions', 'project', 'program', 'garbage'])
+def test_export_without_matching_provenance_is_unavailable(monkeypatch, optional_exports, which, kind):
+    header = {'empty': '', 'target': export_header(target='0' * 64), 'functions': export_header(functions='1' * 64),
+              'project': export_header(project=''), 'program': export_header(program=''),
+              'garbage': '# target_sha256=garbage\n'}[kind]
+    path = optional_exports[which]
+    body = path.read_text(encoding='utf-8').split('\n', 1)[1]
+    path.write_text(header + body, encoding='utf-8')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in optional_exports})
+    inventory.load.cache_clear()
+    inv = inventory.load()
+    assert inv.functions and inv.bodies == {} and inv.data_ranges == ()
+
+
+def test_header_functions_hash_is_checked_against_the_real_file_not_the_pin(monkeypatch, optional_exports, pinned_inventory):
+    # The pin is only a pin: a header that repeats a (wrong) pin while the file differs is unavailable.
+    monkeypatch.setattr(inventory, '_check_pins', lambda: None)
+    fake = 'f' * 64
+    monkeypatch.setitem(env.INVENTORY_SHA256, env.FUNCTIONS_TSV, fake)
+    for path in optional_exports:
+        body = path.read_text(encoding='utf-8').split('\n', 1)[1]
+        path.write_text(export_header(functions=fake) + body, encoding='utf-8')
+    monkeypatch.setattr(env, 'OPTIONAL_INVENTORY_SHA256', {p: env.digest(p) for p in optional_exports})
+    inventory.load.cache_clear()
+    assert inventory.load().bodies == {}

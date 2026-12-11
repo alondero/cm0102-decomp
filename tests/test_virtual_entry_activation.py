@@ -10,12 +10,19 @@ EXPECTED = {
     PREFIX / 'current-identity-map-f/calls.tsv': 'b4d4c0fa39a8612ebed37c5aa20be8168cb4c751356b2f8b3c964e10f42d873e',
     PREFIX / 'current-identity-map-f/module-candidates.json': '3bc01bd5092f0106a9c5416f9cd083697e884c7a44f0e3d1416ee59e56bd5704',
 }
+OPTIONAL = {
+    PREFIX / 'current-identity-fresh-f/body-exports/function-bodies-v2.tsv': '4a19f5709ec5b2665b008ea782f59e4911110528138d6ee5948e923975eaf706',
+    PREFIX / 'current-identity-fresh-f/body-exports/defined-data-v2.tsv': 'ab498de98c2a92848955e0df7d3fc25ba9f92d7c33f74744eb521b4cf1b84300',
+}
+
 
 def test_selected_paths_and_pins_are_one_coherent_pair():
     assert {p.relative_to(env.ANALYSIS): h for p, h in env.INVENTORY_SHA256.items()} == EXPECTED
     assert env.FUNCTIONS_TSV == env.ANALYSIS / next(iter(EXPECTED))
     assert env.CALLS_TSV == env.ANALYSIS / list(EXPECTED)[1]
     assert env.MODULES_JSON == env.ANALYSIS / list(EXPECTED)[2]
+    assert {p.relative_to(env.ANALYSIS): h for p, h in env.OPTIONAL_INVENTORY_SHA256.items()} == OPTIONAL
+    assert env.BODIES_TSV in env.OPTIONAL_INVENTORY_SHA256 and env.DEFINED_DATA_TSV in env.OPTIONAL_INVENTORY_SHA256
 
 
 def test_each_pin_drift_fails_closed(monkeypatch, tmp_path):

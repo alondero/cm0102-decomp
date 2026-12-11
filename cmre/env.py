@@ -27,12 +27,28 @@ ENTRY_REVISION = ANALYSIS / "cmre/supply-sol-commandcode-20261115/parallel-virtu
 FUNCTIONS_TSV = ENTRY_REVISION / "current-identity-fresh-f/exports/functions.tsv"
 CALLS_TSV = ENTRY_REVISION / "current-identity-map-f/calls.tsv"
 MODULES_JSON = ENTRY_REVISION / "current-identity-map-f/module-candidates.json"
+# Body address sets and defined-data ranges from the same Ghidra project
+# (scripts/ghidra/ExportBodyRanges.java; regeneration in docs/ANALYSIS-SETUP.md).
+BODIES_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/function-bodies-v2.tsv"
+DEFINED_DATA_TSV = ENTRY_REVISION / "current-identity-fresh-f/body-exports/defined-data-v2.tsv"
 # Accepted Ghidra exports; pinned so the work queue cannot silently change.
 INVENTORY_SHA256 = {
     FUNCTIONS_TSV: "6727ff30e8b301650223cce367dc477e4529a7da29e6991ce7f8da03b8b1d6a1",
     CALLS_TSV: "b4d4c0fa39a8612ebed37c5aa20be8168cb4c751356b2f8b3c964e10f42d873e",
     MODULES_JSON: "3bc01bd5092f0106a9c5416f9cd083697e884c7a44f0e3d1416ee59e56bd5704",
 }
+# Optional: when a file is absent the lift refuses every body extension ("body-range export
+# unavailable"); when present its hash must match or inventory.load stops.
+OPTIONAL_INVENTORY_SHA256 = {
+    BODIES_TSV: "4a19f5709ec5b2665b008ea782f59e4911110528138d6ee5948e923975eaf706",
+    DEFINED_DATA_TSV: "ab498de98c2a92848955e0df7d3fc25ba9f92d7c33f74744eb521b4cf1b84300",
+}
+
+
+def pinned_inputs() -> dict:
+    """Required pins plus the optional exports that exist (identity of what the lift reads)."""
+    return {**INVENTORY_SHA256, **{p: h for p, h in OPTIONAL_INVENTORY_SHA256.items() if p.exists()}}
+
 
 RECOVERY = ROOT / "recovery"
 LEDGER_DIR = RECOVERY / "ledger"
