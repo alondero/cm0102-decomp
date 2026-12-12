@@ -880,14 +880,20 @@ def bridge_exit_gap(l, noreturn=False):
     insns = l.insns
     if getattr(l, "problems", None):
         return "its lift has unresolved flow"
-    if not any(r.kind == "ret" for r in insns.values()) and not noreturn:
+    if not any(r.kind == "ret" and r.mnemonic == "ret" for r in insns.values()) and not noreturn:
         return "it has no ret of its own"
+    for t in getattr(l, "tables", {}).values():
+        missing = [x for x in t.targets if x not in insns]
+        if missing:
+            return f"jump table target {missing[0]:#010x} is not in the lifted body"
     for a, r in insns.items():
         k = r.kind
         if k in ("tail_jmp", "tail_jcc", "indirect_jmp", "import_jmp"):
             return f"it leaves through a jump at {a:#010x}"
+        if k == "ret" and r.mnemonic in ("retf", "iretd"):
+            return f"it leaves through {r.mnemonic} at {a:#010x}, whose stack effect is not a near ret's"
         if k in ("ret", "table_jmp"):
-            continue
+            continue  # a near ret, or hlt/int3/ud2, which never come back through the bridge
         nxt = a + r.size
         if k == "plain" and (r.target is not None or r.mnemonic.startswith("j")):
             return f"the jump at {a:#010x} leaves the lifted body"  # the lifter leaves a jump it did not follow plain
@@ -897,6 +903,11 @@ def bridge_exit_gap(l, noreturn=False):
             continue
         if k == "call" and nxt not in insns and callee_noreturn(r.target):
             continue
+        if k == "import_call" and nxt not in insns:
+            slot = re.search(r"\[(0x[0-9a-f]+)\]", r.op_str)
+            name = facts().import_name(int(slot[1], 16)) if slot else None
+            if name and facts().import_terminal(name):
+                continue
         if nxt not in insns:
             return f"control after {a:#010x} leaves the lifted body"
     return ""

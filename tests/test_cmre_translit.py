@@ -2284,12 +2284,15 @@ def test_a_bridged_callee_that_leaves_through_a_tail_jump_is_refused_not_given_i
     assert out.startswith("REFUSED") and "its own ret" in out and "0040c000" in out, out[:300]
 
 
-def _lifted(*rows):
-    """A hand-built callee lift: rows of (va, raw hex, kind, target)."""
+def _lifted(*rows, tables=None):
+    """A hand-built callee lift: rows of (va, raw hex, kind, target[, mnemonic, op_str])."""
     from cmre import lift
-    insns = {va: lift.Insn(va, bytes.fromhex(raw), "jmp" if raw.startswith("e9") else "x", "", target, kind)
-             for va, raw, kind, target in rows}
-    return lift.Lifted(0x500000, "", 0x500100, insns, {}, [], [], [], [], 0)
+    insns = {}
+    for va, raw, kind, target, *rest in rows:
+        mnemonic = rest[0] if rest else ("jmp" if raw.startswith("e9") else "ret" if kind == "ret" else "x")
+        insns[va] = lift.Insn(va, bytes.fromhex(raw), mnemonic, rest[1] if len(rest) > 1 else "", target, kind)
+    tables = {va: lift.Table(va, list(t)) for va, t in (tables or {}).items()}
+    return lift.Lifted(0x500000, "", 0x500100, insns, tables, [], [], [], [], 0)
 
 
 @pytest.mark.parametrize("name, rows, gap", [
@@ -2312,6 +2315,32 @@ def test_bridge_exit_gap_requires_every_way_out_to_be_the_callees_own_ret(name, 
     with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
         got = translit.bridge_exit_gap(_lifted(*rows))
     assert (gap in got) if gap else got == "", (name, got)
+
+
+@pytest.mark.parametrize("mnemonic", ["retf", "iretd"])
+def test_a_far_or_interrupt_return_is_not_the_callees_own_ret(mnemonic):
+    rows = [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005),
+            (0x500004, "c3", "ret", None), (0x500005, "cb", "ret", None, mnemonic)]
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
+        assert mnemonic in translit.bridge_exit_gap(_lifted(*rows))
+
+
+def test_a_jump_table_target_missing_from_the_lifted_body_is_a_gap():
+    rows = [(0x500000, "ff2485f0005000", "table_jmp", None), (0x500007, "c3", "ret", None)]
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
+        assert "jump table target 0x00500009" in translit.bridge_exit_gap(_lifted(*rows, tables={0x5000f0: [0x500007, 0x500009]}))
+        assert translit.bridge_exit_gap(_lifted(*rows, tables={0x5000f0: [0x500007]})) == ""
+
+
+def test_a_terminal_call_to_a_noreturn_import_needs_no_return_point():
+    rows = [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005), (0x500004, "c3", "ret", None),
+            (0x500005, "ff1500105000", "import_call", None, "call", "dword ptr [0x501000]")]
+    exits = FakeFacts(bytes.fromhex("c3"), imports={0x501000: "KERNEL32.dll!ExitProcess"})
+    with translit.use_facts(exits):
+        assert translit.bridge_exit_gap(_lifted(*rows)) == ""
+    other = FakeFacts(bytes.fromhex("c3"), imports={0x501000: "KERNEL32.dll!GetTickCount"})
+    with translit.use_facts(other):
+        assert "leaves the lifted body" in translit.bridge_exit_gap(_lifted(*rows))
 
 
 def test_a_call_whose_return_point_is_missing_is_fine_when_the_target_is_noreturn():

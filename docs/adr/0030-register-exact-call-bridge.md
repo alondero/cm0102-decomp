@@ -484,8 +484,12 @@ the lifted body: a jump's target, a branch's fall-through and a call's return po
 tail jump (`tail_jmp`, `tail_jcc`), an unresolved indirect jump (`indirect_jmp`; a `table_jmp` stays in the body by
 the lifter's table rules) or an import jump pops what its target pops. A successor missing from the lift is a path
 the light callee lifter stopped following without a record: the end of the function region, or a direct jump out of
-it to an address that is not a function entry (left `plain`). A callee with no `ret` that is not noreturn is refused
-too. The refusal reads "... not its own ret, so its stack effect is not shown".
+it to an address that is not a function entry (left `plain`). A callee with no near `ret` that is not noreturn is refused
+too. Precisely: the callee needs at least one near `ret`; `retf` and `iretd` (which the lifter also files as returns)
+are refused, since their stack effect is not a near ret's; `hlt`, `int3` and `ud2` never come back through the bridge
+and are allowed; every target of every jump table must be in the lifted body (a target the light lifter could not
+decode is a gap); a call's return point may be missing only when the call is noreturn, a direct call by the inventory
+or an import call by the documented terminal imports (`ExitProcess`, `ExitThread`, `RaiseException`). The refusal reads "... not its own ret, so its stack effect is not shown".
 
 The rule holds on every way onto `cm_regcall`: `_bridge_clone` (a callee that reads EBX/ESI/EDI), `take_bridge` (a
 call whose flags, ECX or float residue the caller reads), a callee that changes EBX/ESI/EDI without restoring them,
@@ -532,6 +536,9 @@ own instructions cannot stand in for it:
   with its net stack effect without a proof of stack balance. That assumption is inherited from the base route, and
   this route would newly rest on it for callees that were hard refusals.
 
+- r5: no remaining route onto `cm_regcall` misses the rule (the final pass); the rule itself filed `retf`/`iretd` as
+  own returns, did not check jump table targets, and refused a terminal noreturn import call. All three answered
+  above and tested.
 - r4 (on the tail-exit rule alone): `take_bridge` reached `cm_regcall` without the rule, and the light lifter's silent
   stops hid exits from an instruction-kind check. Both answered by the successor rule above.
 
