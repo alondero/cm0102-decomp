@@ -478,15 +478,27 @@ accepted-by-hand bridged source whose build violates the layout. Wiring it into 
 
 ## Amendment 2026-12-12: a bridged callee must leave through its own ret
 
-**Decision (a tightening, in force on release).** `_bridge_clone` refuses a callee whose instructions leave the body
-through a tail jump (`tail_jmp`, `tail_jcc`), an indirect jump or an import jump, or that has no `ret` and is not
-noreturn: "it leaves through a jump, not its own ret, so its stack effect is not shown". The bridge requires the
-measured pop to equal the callee's own `ret N`. A callee that leaves through a jump pops what the jump's target pops,
-which its own instructions do not show. A caller with an EBP frame (`mov esp,ebp`) cannot notice a wrong pop, so the
-generated source would reach the bridge's `pop` trap where the original continues, on a path the gate need not
-cover. Neither accepted bridged source (`fn_00497dd0`, `fn_009430e0`) calls such a callee: both regenerate
-identically apart from the digest line (checked 2026-12-12). Tests: `test_a_bridged_callee_that_leaves_through_a_
-tail_jump_is_refused_not_given_its_own_pop` (unconditional and conditional exits) and its control.
+**Decision (a tightening, in force on release).** A call takes the bridge only when the callee's own instructions
+show that every way out of it is its own `ret` (`bridge_exit_gap`). Every lifted instruction's successors must stay in
+the lifted body: a jump's target, a branch's fall-through and a call's return point (unless the call is noreturn). A
+tail jump (`tail_jmp`, `tail_jcc`), an unresolved indirect jump (`indirect_jmp`; a `table_jmp` stays in the body by
+the lifter's table rules) or an import jump pops what its target pops. A successor missing from the lift is a path
+the light callee lifter stopped following without a record: the end of the function region, or a direct jump out of
+it to an address that is not a function entry (left `plain`). A callee with no `ret` that is not noreturn is refused
+too. The refusal reads "... not its own ret, so its stack effect is not shown".
+
+The rule holds on both ways onto `cm_regcall`: `_bridge_clone` (a callee that reads or changes EBX/ESI/EDI) and
+`take_bridge` (a call whose flags, ECX or float residue the caller reads). Before it, the bridge required the measured
+pop to equal the callee's own `ret N`, and a callee leaving another way got the wrong expectation (0 when it has no
+`ret`). A caller with an EBP frame (`mov esp,ebp`) cannot notice a wrong pop, so the generated source would reach the
+bridge's `pop` trap where the original continues, on a path the gate need not cover. Neither accepted bridged source
+(`fn_00497dd0`, `fn_009430e0`) is affected: both regenerate identically apart from the digest line (checked
+2026-12-12). Tests: `test_bridge_exit_gap_requires_every_way_out_to_be_the_callees_own_ret` (own ret, region-end
+fall-through, jump out of the region with the next address still in the body, calls, no ret), the noreturn case,
+both exit forms on `_bridge_clone` and the `take_bridge` route, each with a control that still bridges.
+
+The rule says nothing about a callee whose own `ret N` runs with ESP somewhere other than its return address (a
+callee that is not stack-balanced): the base-route assumption listed under "Open" below.
 
 **Release consequence.** A bridged source runs at the gate only as the generator's byte-identical output, and the
 header carries the tool digest, so every `cmre translit` release turns accepted bridged sources stale. The release
@@ -516,6 +528,9 @@ own instructions cannot stand in for it:
 - r3: the reach walk did not follow tail jumps inside reached callees. Also, the bridge equates the callee's `ret N`
   with its net stack effect without a proof of stack balance. That assumption is inherited from the base route, and
   this route would newly rest on it for callees that were hard refusals.
+
+- r4 (on the tail-exit rule alone): `take_bridge` reached `cm_regcall` without the rule, and the light lifter's silent
+  stops hid exits from an instruction-kind check. Both answered by the successor rule above.
 
 The withdrawn route is not worth more rounds for 791 bytes. A one-register fastcall callee whose bytes cannot show
 EDX unread, bridged the same way, was measured on its 22 refused callers: 2 pass at the bar (1.0 KB), 5 pass below

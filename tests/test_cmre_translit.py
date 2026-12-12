@@ -2284,6 +2284,59 @@ def test_a_bridged_callee_that_leaves_through_a_tail_jump_is_refused_not_given_i
     assert out.startswith("REFUSED") and "its own ret" in out and "0040c000" in out, out[:300]
 
 
+def _lifted(*rows):
+    """A hand-built callee lift: rows of (va, raw hex, kind, target)."""
+    from cmre import lift
+    insns = {va: lift.Insn(va, bytes.fromhex(raw), "jmp" if raw.startswith("e9") else "x", "", target, kind)
+             for va, raw, kind, target in rows}
+    return lift.Lifted(0x500000, "", 0x500100, insns, {}, [], [], [], [], 0)
+
+
+@pytest.mark.parametrize("name, rows, gap", [
+    ("own ret only", [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005),
+                      (0x500004, "c3", "ret", None), (0x500005, "c3", "ret", None)], ""),
+    # the light lifter stops at the end of the region without a record: the jcc's fall-through is missing
+    ("region-end fall-through", [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005),
+                                 (0x500004, "c3", "ret", None), (0x500005, "90", "plain", None)], "leaves the lifted body"),
+    # ... and at a direct jump out of the region that is no function entry: the jump stays "plain"
+    # ... and at a direct jump out of the region that is no function entry: the jump stays "plain", and the address
+    # after it can still be in the body through another path (jcc L ; jmp OUT ; L: ret)
+    ("jump out of the region", [(0x500000, "7405", "jcc", 0x500007), (0x500002, "e9f90f0000", "plain", 0x501000),
+                                (0x500007, "c3", "ret", None)], "leaves the lifted body"),
+    ("call with its return point", [(0x500000, "e8fb0f0000", "call", 0x501000), (0x500005, "c3", "ret", None)], ""),
+    ("call that is not noreturn, return point missing", [(0x500000, "90", "plain", None), (0x500001, "c3", "ret", None),
+                                                          (0x500002, "e8f90f0000", "call", 0x501000)], "leaves the lifted body"),
+    ("no ret at all", [(0x500000, "90", "plain", None), (0x500001, "ebfd", "jmp", 0x500000)], "no ret"),
+])
+def test_bridge_exit_gap_requires_every_way_out_to_be_the_callees_own_ret(name, rows, gap):
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
+        got = translit.bridge_exit_gap(_lifted(*rows))
+    assert (gap in got) if gap else got == "", (name, got)
+
+
+def test_a_call_whose_return_point_is_missing_is_fine_when_the_target_is_noreturn():
+    rows = [(0x500000, "90", "plain", None), (0x500001, "c3", "ret", None), (0x500002, "e8f90f0000", "call", 0x501000)]
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"), noreturn={0x501000})):
+        assert translit.bridge_exit_gap(_lifted(*rows)) == ""
+
+
+def test_a_tail_jumping_callee_taken_through_take_bridge_is_refused():
+    # W reads no saved register, so the call reaches cm_regcall through take_bridge (the caller branches on the
+    # carry flag W leaves), not through _bridge_clone; W leaves by `jmp T` and T pops 4 (round-4 review)
+    w = bytes.fromhex("f9" "e9" + (_R_X - (_R_W + 6)).to_bytes(4, "little", signed=True).hex())      # stc ; jmp T
+    t = bytes.fromhex("8b442404" "c20400")                                                           # mov eax,[esp+4] ; ret 4
+    caller = "55" "8bec" "6a01" + _ocall(_R_C + 5, _R_W) + "7200" "8be5" "5d" "c3"                   # ... ; jb +0 ; ...
+    out = _reg_case({_R_W: w, _R_X: t}, {}, caller)
+    assert out.startswith("REFUSED") and "0040c000" in out and "its own ret" in out, out[:300]
+
+
+def test_a_callee_that_returns_through_its_own_ret_still_takes_take_bridge_for_live_flags():
+    w = bytes.fromhex("f9" "c20400")                                                                 # stc ; ret 4
+    caller = "55" "8bec" "6a01" + _ocall(_R_C + 5, _R_W) + "7200" "8be5" "5d" "c3"
+    out = _reg_case({_R_W: w}, {}, caller)
+    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in out, out[:300]
+
+
 def test_a_bridged_callee_that_returns_through_its_own_ret_is_still_bridged():
     w = bytes.fromhex("8bc3" "c20400")                                              # mov eax,ebx ; ret 4
     caller = "55" "8bec" "bb05000000" "6a01" + _ocall(_R_C + 10, _R_W) + "8be5" "5d" "c3"
