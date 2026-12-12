@@ -3,7 +3,8 @@
 Status: accepted 2026-12-09 (rules 1 to 4, process rules decided under
 [ADR 0011](0011-engineering-decision-rights.md)); rule 5 is accepted as a design
 rule, and its first application to `cmre accept` is proposed and needs its own
-review.
+review. Amended 2026-12-12 by [ADR 0033](0033-m6-first-pivot-and-lighter-process.md):
+rule 4 replaced, rule 2 suspended until M6 readiness.
 
 ## Context
 

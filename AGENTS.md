@@ -26,8 +26,10 @@ and recent work with its reasons. It is local, and Adam watches it at
 2. Run `py -3.13 scripts/cmre_session.py start` once per parent session: doctor,
    status, baseline pytest, with an exit-code receipt. Resumes reuse that receipt;
    workers inherit it. Use `py -3.13` for all Python commands.
-3. Set a measured session target (`cmre_board.py target TEXT --field
-   source_body_bytes --goal N`). Keep the board current as the session moves:
+3. Set a measured session target: until M6 readiness, a named deliverable with
+   its done-test ([ADR 0033](docs/adr/0033-m6-first-pivot-and-lighter-process.md));
+   otherwise `cmre_board.py target TEXT --field source_body_bytes --goal N`.
+   Keep the board current as the session moves, in short notes:
    `note` at each measured result, `done WHAT --why WHY` for each finished piece,
    `next` when the order changes
    ([session targets](docs/agent/PLAYBOOK.md#session-targets)).
