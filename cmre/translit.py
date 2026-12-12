@@ -869,6 +869,76 @@ def _bridgeable(c):
     return True
 
 
+_NEAR_RET = (lambda raw: raw == b"\xc3" or (len(raw) == 3 and raw[0] == 0xC2))
+_STOPS = {b"\xf4", b"\xcc", b"\x0f\x0b"}   # hlt, int3, ud2: control never comes back through the bridge
+_TRANSFER_GROUPS = (capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL, capstone.CS_GRP_RET, capstone.CS_GRP_IRET,
+                    capstone.CS_GRP_INT, capstone.CS_GRP_BRANCH_RELATIVE)
+
+
+def bridge_exit_gap(l, noreturn=False):
+    """Why a callee's own instructions do not show that every way out of it is its own near ret, or "".
+
+    The bridge checks the measured pop against the callee's own `ret N`, so a callee may take the bridge only when
+    its lift shows every way out, by an allow-list rather than a list of known escapes (independent review rounds
+    r4-r7, 2026-12-12):
+    - a record filed as a return is exactly a near ret (`c3`, `c2 iw`, no prefix), or hlt/int3/ud2;
+    - a record filed `plain` is no control transfer of any kind (re-decoded: no jump, call, return, interrupt or
+      relative-branch group), so the light lifter did not silently pass over one;
+    - every lifted successor stays in the lifted body: a jump's target, a branch's fall-through, a call's return point
+      (unless the call is noreturn: a direct call by the inventory, an import by the lifter's noreturn imports);
+    - a jump table is one whose bounds a hint declares; the light lifter's inferred tables end at the first slot it
+      does not like, which says nothing about the slots the code can reach."""
+    insns = l.insns
+    if getattr(l, "problems", None):
+        return "its lift has unresolved flow"
+    if not any(r.kind == "ret" and _NEAR_RET(r.raw) for r in insns.values()) and not noreturn:
+        return "it has no near ret of its own"
+    for t in getattr(l, "tables", {}).values():
+        missing = [x for x in t.targets if x not in insns]
+        if missing:
+            return f"jump table target {missing[0]:#010x} is not in the lifted body"
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    for a, r in insns.items():
+        k = r.kind
+        if k in ("tail_jmp", "tail_jcc", "indirect_jmp", "import_jmp"):
+            return f"it leaves through a jump at {a:#010x}"
+        if k == "ret":
+            if _NEAR_RET(r.raw) or r.raw in _STOPS:
+                continue
+            return f"it leaves through {r.mnemonic} ({r.raw.hex()}) at {a:#010x}, which is not a near ret"
+        if k == "table_jmp":
+            if r.table_anchor is None:
+                return f"the jump table at {a:#010x} is inferred, not declared, so its reachable slots are not shown"
+            continue
+        nxt = a + r.size
+        if k == "plain":
+            if r.target is not None or r.mnemonic.startswith("j"):
+                return f"the jump at {a:#010x} leaves the lifted body"  # a jump the lifter did not follow
+            if r.mnemonic.startswith("loop"):
+                return f"{r.mnemonic} at {a:#010x} branches to a target the lift does not follow"
+            ins = next(md.disasm(r.raw, a, count=1), None)
+            if ins is None or ins.size != r.size:
+                return f"the bytes at {a:#010x} do not decode as the lift recorded them"
+            if any(ins.group(g) for g in _TRANSFER_GROUPS):
+                return f"{ins.mnemonic} at {a:#010x} is a control transfer the lift files as plain"
+        if k in ("jmp", "jcc") and r.target not in insns:
+            return f"the jump at {a:#010x} leaves the lifted body"
+        if k == "jmp":
+            continue
+        if k == "call" and nxt not in insns and callee_noreturn(r.target):
+            continue
+        if k == "import_call" and nxt not in insns:
+            slot = re.search(r"\[(0x[0-9a-f]+)\]", r.op_str)
+            name = facts().import_name(int(slot[1], 16)) if slot else None
+            from .lift import NORETURN_IMPORTS
+            if name in NORETURN_IMPORTS:
+                continue  # the lifter's own noreturn imports, the ones it stops after
+        if nxt not in insns:
+            return f"control after {a:#010x} leaves the lifted body"
+    return ""
+
+
 def _bridge_clone(e):
     """The per-site callee for a call the bridge takes because the callee reads EBX, ESI or EDI: the stack effect
     is the callee's own `ret N`, and every register its instructions read counts as an input of the call."""
@@ -880,6 +950,11 @@ def _bridge_clone(e):
         # the bridge returns ST0 for one value; any other x87 effect of the callee is not modelled
         shown = "cannot be walked" if depths is None else f"is {sorted(depths)}"
         raise CallBoundary(f"{e} (not bridged: its own x87 depth at its returns {shown}; the bridge models 0 or 1)",
+                           e.va, e.ret_imm, e.regs, e.lifted, e.noreturn)
+    gap = bridge_exit_gap(e.lifted, e.noreturn)
+    if gap:
+        # the bridge checks the pop against the callee's own `ret N` (independent review, 2026-12-12)
+        raise CallBoundary(f"{e} (not bridged: {gap}, not its own ret, so its stack effect is not shown)",
                            e.va, e.ret_imm, e.regs, e.lifted, e.noreturn)
     c.regparm = True
     c.reads = tuple(r for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r in e.regs)
@@ -2381,6 +2456,16 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
             return False
         if recs[a].kind == "indirect_call":
             refuse(f"bridged indirect call: callee register inputs and stack effect not shown (call at {a:#010x})")
+        c = callee_at[a]
+        if c.kind == "direct" and c.source != "bridged":
+            try:
+                gap = bridge_exit_gap(callee_lift(c.va), c.noreturn)
+            except Refuse as e:
+                gap = str(e)
+            if gap:
+                # the same own-ret rule as _bridge_clone: this route reaches cm_regcall without it
+                refuse(f"callee {c.va:#010x} at {a:#010x} cannot take the bridge for live flags/ECX/float residue: "
+                       f"{gap}, not its own ret, so its stack effect is not shown")
         bridged.add(a)
         return True
 
@@ -2730,6 +2815,18 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                 if recs[a].kind != "call":
                     refuse(f"callee {c.va:#010x} is entered by a tail jump and bridged at a call")
                 bridged.add(a)
+    for a in sorted(bridged):
+        # every way onto cm_regcall ends here (a callee that reads or changes EBX/ESI/EDI, live flags/ECX/float
+        # residue, another call of an already bridged callee): the pop check needs the callee's own ret
+        c = callee_at[a]
+        if c.kind == "direct":
+            try:
+                gap = bridge_exit_gap(callee_lift(c.va), c.noreturn)
+            except Refuse as e:
+                gap = str(e)
+            if gap:
+                refuse(f"callee {c.va:#010x} at {a:#010x} cannot take the bridge: {gap}, not its own ret, so its "
+                       "stack effect is not shown")
     for a in sorted(bridged):
         if fpu_before[a] > 0:
             refuse(f"bridged call at {a:#010x} with {fpu_before[a]} x87 value(s) live: the generator's values are C "

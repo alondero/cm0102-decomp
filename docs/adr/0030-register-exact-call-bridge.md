@@ -475,3 +475,104 @@ called by the tests, by the oracle suite's `build_case` (which fails a bridged b
 the scratch gate script. **It is not called by `cmre accept`, `cmre test` or the planner**: nothing stops an
 accepted-by-hand bridged source whose build violates the layout. Wiring it into acceptance is a harness change
 (step c's release) and is not done.
+
+## Amendment 2026-12-12: a bridged callee must leave through its own ret
+
+**Decision (a tightening, in force on release).** A call takes the bridge only when the callee's own instructions
+show that every way out of it is its own `ret` (`bridge_exit_gap`). Every lifted instruction's successors must stay in
+the lifted body: a jump's target, a branch's fall-through and a call's return point (unless the call is noreturn). A
+tail jump (`tail_jmp`, `tail_jcc`), an unresolved indirect jump (`indirect_jmp`; a `table_jmp` stays in the body by
+the lifter's table rules) or an import jump pops what its target pops. A successor missing from the lift is a path
+the light callee lifter stopped following without a record: the end of the function region, bytes it could not
+decode, or a direct jump out of the region to an address that is not a function entry (left `plain`). `LOOP`,
+`LOOPE` and `LOOPNE` are refused outright: capstone does not group them as jumps, so the light lifter files them
+`plain` and never follows their target. The rule is an allow-list, not a list of known escapes (rounds r5-r7 kept finding new escapes in a list):
+
+- a record the lifter files as a return is exactly a near `ret` (`c3`, or `c2 iw`, with no prefix), or exactly
+  `hlt`, `int3` or `ud2`, which never come back through the bridge; `retf`, `iret`/`iretd` and the 16-bit forms
+  (`66 c3`, `66 c2 iw`) are refused, and the callee needs at least one near `ret` unless it is noreturn;
+- a record filed `plain` is no control transfer: it is re-decoded and refused when capstone puts it in any jump,
+  call, return, interrupt-return, interrupt or relative-branch group (this catches the 16-bit `iret` and `int n` the
+  light lifter files plain); `LOOP`, `LOOPE` and `LOOPNE`, which capstone does not group as jumps, are refused by
+  name, and a plain record with a branch target is a jump the lifter did not follow;
+- every lifted successor stays in the lifted body: a jump's target, a branch's fall-through, and a call's return point
+  unless the call is noreturn (a direct call by the inventory, an import call by the lifter's own noreturn imports,
+  `lift.NORETURN_IMPORTS`: `ExitProcess`, `ExitThread`, `RaiseException`, not the gate's wider "terminal" set,
+  which also counts imports that may unwind). A missing successor is a path the light lifter stopped following
+  without a record: the end of the function region, bytes it could not decode, a jump out of the region;
+- a jump table counts only when a hint declares its bounds (`table_anchor`), and then every target must be in the
+  lifted body. The light lifter's inferred tables end at the first slot it does not accept, which says nothing about
+  the slots the code's index can reach, so a callee with one is refused.
+
+The rule holds on every way onto `cm_regcall`: `_bridge_clone` (a callee that reads EBX/ESI/EDI), `take_bridge` (a
+call whose flags, ECX or float residue the caller reads, or whose cdecl cleanup count is not shown), a callee that changes EBX/ESI/EDI without restoring them,
+and further calls of an already bridged callee. The first two check it where they bridge; a final pass over every
+bridged direct call checks it again, so a route added later cannot skip it. The changed-register fixture
+(`test_a_callee_that_changes_ebx_and_leaves_through_a_tail_jump_is_refused`) is refused by `take_bridge` first (its
+refusal names "live flags/ECX/float residue"), so the changed-register route itself is covered by the final pass, not
+by its own red test. Before it, the bridge required the measured
+pop to equal the callee's own `ret N`, and a callee leaving another way got the wrong expectation (0 when it has no
+`ret`). A caller with an EBP frame (`mov esp,ebp`) cannot notice a wrong pop, so the generated source would reach the
+bridge's `pop` trap where the original continues, on a path the gate need not cover. Neither accepted bridged source
+(`fn_00497dd0`, `fn_009430e0`) is affected: both regenerate identically apart from the digest line (checked
+2026-12-12). Tests: `test_bridge_exit_gap_requires_every_way_out_to_be_the_callees_own_ret` (own ret, region-end
+fall-through, jump out of the region with the next address still in the body, calls, no ret), the noreturn case,
+both exit forms on `_bridge_clone` and the `take_bridge` route, each with a control that still bridges.
+
+The rule says nothing about a callee whose own `ret N` runs with ESP somewhere other than its return address (a
+callee that is not stack-balanced): the base-route assumption listed under "Open" below.
+
+**Release consequence.** A bridged source runs at the gate only as the generator's byte-identical output, and the
+header carries the tool digest, so every `cmre translit` release turns accepted bridged sources stale. The release
+regenerates and re-accepts them under the new digest.
+
+### Withdrawn the same day: bridging a callee whose accepted prototype lacks a register its bytes read
+
+Proposed on this branch, then withdrawn after three independent review rounds (Devin SWE-2.1 XHigh;
+`CM0102/Analysis/cmre/translit-accept/harvest-20261211/bridge-proto-review/r1..r3`). Recorded so the next attempt
+starts from the evidence.
+
+The proposal turned "its accepted ... prototype takes no eax register input but its bytes demand it (suspected
+prototype defect)" from a plain refusal into a `CallBoundary`, so the caller would take the bridge. On the 27
+functions of the release #176 pool refused for that reason, 17 generated and 7 passed the gate at the bar (11.2
+KB). Three controls (the callee's prototype hidden, so it is a typed call) showed that the 5 at-bar mismatches
+(`fn_005b2ba0`, `fn_006aaee0`, `fn_00733fc0`, ...) predate the proposal.
+
+The review rounds found that a bridge on this route cannot rest on the distrusted prototype, and that the callee's
+own instructions cannot stand in for it:
+
+- r1: the prototype still chose whether the bridge takes ST0 back. Answer: require agreement with the callee's own
+  x87 depth at its returns.
+- r2: that depth walk does not see the callee's own callees, and a tail-jumping callee got a pop of 0 (the hole
+  closed above for every bridged call). Answer: refuse when anything the callee reaches has x87 code, `__ftol`, an
+  indirect call or no lift. This left 1 of the 7 passes (`fn_0055f300`, 791 bytes): the others reach the indirect
+  call in the diagnostic helper `0x005e8290` or `0x0094791c`, or x87 code.
+- r3: the reach walk did not follow tail jumps inside reached callees. Also, the bridge equates the callee's `ret N`
+  with its net stack effect without a proof of stack balance. That assumption is inherited from the base route, and
+  this route would newly rest on it for callees that were hard refusals.
+
+- r5: no remaining route onto `cm_regcall` misses the rule (the final pass); the rule itself filed `retf`/`iretd` as
+  own returns, did not check jump table targets, and refused a terminal noreturn import call. All three answered
+  above and tested.
+- r6: LOOP/LOOPE/LOOPNE escaped the rule, and the terminal-import exception used the gate's wider set rather than
+  the lifter's noreturn imports. Both answered above and tested.
+- r8: no route gap; the one finding was UD0/UD1, undefined-instruction exceptions the lifter files `plain`. Not a
+  pop hazard, and left as is: the rule is about *normal* ways out. An instruction that raises an exception (UD0,
+  UD1, UD2, INT3, HLT, or any load that faults) never returns through the bridge, and the original executes the same
+  instruction and raises the same exception, so there is no measured pop to be wrong. The allow-list's stop bytes
+  are the ones the lifter itself ends a path at. Review rounds end here: four rounds (r5-r8) found no route onto
+  `cm_regcall` that misses the rule, and the change only refuses.
+- r7: 16-bit return forms and inferred jump tables still escaped. Answered by turning the rule into the allow-list
+  above.
+- r4 (on the tail-exit rule alone): `take_bridge` reached `cm_regcall` without the rule, and the light lifter's silent
+  stops hid exits from an instruction-kind check. Both answered by the successor rule above.
+
+The withdrawn route is not worth more rounds for 791 bytes. A one-register fastcall callee whose bytes cannot show
+EDX unread, bridged the same way, was measured on its 22 refused callers: 2 pass at the bar (1.0 KB), 5 pass below
+it (12.7 KB). Across both families, the yield of a new bridge route is capped by Decision 6: a bridged source cannot
+complete block lockstep, and most bridged gate passes sit below the coverage bar. Lockstep evidence for `cm_regcall`
+sites is the lever, not more bridge routes.
+
+Open on the base route, not changed here: without an accepted prototype, `binary_fret` takes the result type from
+the callee's own depth walk, which does not see its callees; the `ret N` balance assumption above; EFLAGS are not
+an input to the callee (documented in `cmre_regcall.h`).
