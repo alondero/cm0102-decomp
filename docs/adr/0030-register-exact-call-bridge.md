@@ -476,80 +476,53 @@ the scratch gate script. **It is not called by `cmre accept`, `cmre test` or the
 accepted-by-hand bridged source whose build violates the layout. Wiring it into acceptance is a harness change
 (step c's release) and is not done.
 
-## Amendment 2026-12-12: a callee whose bytes read a register its accepted prototype lacks
+## Amendment 2026-12-12: a bridged callee must leave through its own ret
 
-Proposed on `tooling/bridge-suspect-proto-20261212`; released only with ADR 0031 rule 4 review rounds.
+**Decision (a tightening, in force on release).** `_bridge_clone` refuses a callee whose instructions leave the body
+through a tail jump (`tail_jmp`, `tail_jcc`), an indirect jump or an import jump, or that has no `ret` and is not
+noreturn: "it leaves through a jump, not its own ret, so its stack effect is not shown". The bridge requires the
+measured pop to equal the callee's own `ret N`. A callee that leaves through a jump pops what the jump's target pops,
+which its own instructions do not show. A caller with an EBP frame (`mov esp,ebp`) cannot notice a wrong pop, so the
+generated source would reach the bridge's `pop` trap where the original continues, on a path the gate need not
+cover. Neither accepted bridged source (`fn_00497dd0`, `fn_009430e0`) calls such a callee: both regenerate
+identically apart from the digest line (checked 2026-12-12). Tests: `test_a_bridged_callee_that_leaves_through_a_
+tail_jump_is_refused_not_given_its_own_pop` (unconditional and conditional exits) and its control.
 
-**Before.** `callee_info` refused the caller when a callee's accepted prototype carried fewer of EAX/EDX/ECX than its
-instructions read ("its accepted ... prototype takes no eax register input but its bytes demand it (suspected
-prototype defect)"). A typed C call through that prototype would drop an input the bytes read, so the refusal was
-right for a typed call. It was a plain `Refuse`, so the bridge never saw it.
+**Release consequence.** A bridged source runs at the gate only as the generator's byte-identical output, and the
+header carries the tool digest, so every `cmre translit` release turns accepted bridged sources stale. The release
+regenerates and re-accepts them under the new digest.
 
-**Now.** The same refusal is a `CallBoundary`: a direct call takes the bridge, which hands the callee every register
-as the caller holds it and keeps the callee's own `ret N`. The bridge does not use the prototype for registers or the stack, so whether the prototype is wrong or the
-reading is an over-approximation (an upper half pushed into a word nobody reads, `0x005b59a0`) does not matter to
-the caller there. The one thing the bridge still reads from an accepted prototype is whether the result is a float
-(`cm_regcall_st0` takes ST0 back, `cm_regcall` does not). On this route the prototype is already shown wrong, so it
-may decide that only when the callee's own x87 depth at its returns agrees: a float result with depth {1}, an integer
-result with depth {0}. Otherwise the call is refused ("disagrees with the x87 depth"). Agreement is required in both
-directions, because the depth walk does not see values a callee's own callees leave (a wrapper returning an inner
-callee's float shows depth {0}). Found by the round-1 review; tested both ways.
+### Withdrawn the same day: bridging a callee whose accepted prototype lacks a register its bytes read
 
-Round 2 found the agreement still rests on a walk that does not see the callee's own callees, and a stack hole:
+Proposed on this branch, then withdrawn after three independent review rounds (Devin SWE-2.1 XHigh;
+`CM0102/Analysis/cmre/translit-accept/harvest-20261211/bridge-proto-review/r1..r3`). Recorded so the next attempt
+starts from the evidence.
 
-- **x87 reach (this route only).** The callee and everything it reaches must be free of x87 effects the depth walk
-  cannot see: no reached function with x87 instructions, no `__ftol`, no indirect call, no function that cannot be
-  lifted. Imports are allowed: Win32 APIs return in EAX/EDX by their ABI, never on the x87 stack. On the original
-  route (EBX/ESI/EDI) the accepted prototype stays trusted for the result type, as decided above; the two accepted
-  bridged sources (`fn_00497dd0`, `fn_009430e0`) rely on that, and their callees reach indirect calls.
-- **Tail exits (every bridged call).** The bridge checks the pop against the callee's own `ret N`. A callee that leaves
-  through a tail jump, an indirect jump or an import jump pops what the target pops, so it is refused ("it leaves
-  through a jump, not its own ret"). A caller with an EBP frame (`mov esp,ebp`) would not notice the difference, and
-  the bridge's `pop` trap would fire on a path the gate need not cover. Neither accepted bridged source calls such a
-  callee (checked 2026-12-12).
+The proposal turned "its accepted ... prototype takes no eax register input but its bytes demand it (suspected
+prototype defect)" from a plain refusal into a `CallBoundary`, so the caller would take the bridge. On the 27
+functions of the release #176 pool refused for that reason, 17 generated and 7 passed the gate at the bar (11.2
+KB). Three controls (the callee's prototype hidden, so it is a typed call) showed that the 5 at-bar mismatches
+(`fn_005b2ba0`, `fn_006aaee0`, `fn_00733fc0`, ...) predate the proposal.
 
-**Yield after round 2.** The x87-reach rule refuses 6 of the 7 at-bar passes: their callees reach the indirect call
-in the diagnostic helper `0x005e8290` or `0x0094791c`, or x87 code (`0x006f09f0` under `0x006f5b80`). One remains,
-`fn_0055f300` (791 bytes). The route is kept for its correctness, not its yield. The yield of every bridge lever is
-capped by Decision 6: a bridged source cannot complete block lockstep, and most bridged gate passes sit below the
-coverage bar. A one-register fastcall callee whose bytes cannot show EDX unread, bridged the same way, was measured
-on 13 of its 22 refused callers: 7 generate and pass, 1 at the bar (`fn_005bd600`, 578 bytes), 6 below it (among
-them `fn_00828110`, 10,403 bytes at 0.012). It is not part of this amendment.
+The review rounds found that a bridge on this route cannot rest on the distrusted prototype, and that the callee's
+own instructions cannot stand in for it:
 
-Open on the original route: without an accepted prototype, `binary_fret` takes the result type from the callee's
-own depth walk, which has the same blind spot. Not changed here.
+- r1: the prototype still chose whether the bridge takes ST0 back. Answer: require agreement with the callee's own
+  x87 depth at its returns.
+- r2: that depth walk does not see the callee's own callees, and a tail-jumping callee got a pop of 0 (the hole
+  closed above for every bridged call). Answer: refuse when anything the callee reaches has x87 code, `__ftol`, an
+  indirect call or no lift. This left 1 of the 7 passes (`fn_0055f300`, 791 bytes): the others reach the indirect
+  call in the diagnostic helper `0x005e8290` or `0x0094791c`, or x87 code.
+- r3: the reach walk did not follow tail jumps inside reached callees. Also, the bridge equates the callee's `ret N`
+  with its net stack effect without a proof of stack balance. That assumption is inherited from the base route, and
+  this route would newly rest on it for callees that were hard refusals.
 
-Everything else is unchanged:
+The withdrawn route is not worth more rounds for 791 bytes. A one-register fastcall callee whose bytes cannot show
+EDX unread, bridged the same way, was measured on its 22 refused callers: 2 pass at the bar (1.0 KB), 5 pass below
+it (12.7 KB). Across both families, the yield of a new bridge route is capped by Decision 6: a bridged source cannot
+complete block lockstep, and most bridged gate passes sit below the coverage bar. Lockstep evidence for `cm_regcall`
+sites is the lever, not more bridge routes.
 
-- the solver that types callers further up still uses the callee's bytes (`_bytes_view`) before it treats a
-  `CallBoundary` as opaque, so a function that only *reaches* such a callee keeps the register inputs it had
-  (tested: `test_a_suspected_prototype_reached_through_another_callee_is_typed_by_its_bytes_not_left_opaque`);
-- every existing bridge rule still applies: the x87 depth rule, `ret N` divisible by 4, the indirect-call refusal,
-  byte-identical generated text at the gate, and no lockstep completion for bridged sources (Decision 6, ADR 0029).
-
-**Measured before the review rounds (2026-12-12, tool digest a4a2030ceeb58fa3 plus this change, on the 27 functions of the release #176 pool
-refused for this reason, 76 KB):** 17 generate through the bridge. Their gate results:
-
-| Outcome | Functions | Body bytes |
-|---|---|---|
-| Pass at or above the 0.6 bar | 7 | 11,213 |
-| Pass below the bar (no lockstep route for a bridged source) | 3 | 2,530 |
-| Fail with mismatches, coverage at the bar | 5 | 39,331 |
-| Fail, low coverage | 2 | 3,450 |
-
-The other 10 stop at the next refusal (fastcall EDX, implausible argument count, entry EBX).
-
-The mismatching functions were checked against a control in which the suspect callee is a plain typed call (its
-prototype hidden, so the main generator calls it through `regparm(3)` from its bytes). Three controls agree:
-
-- `fn_005b2ba0` fails the same 6 cases with the same arena difference (`this`+0x164, the outputs of `0x005b7e60`).
-- `fn_006aaee0` fails the same 7 cases as plain C with no bridge at all (EAX/ECX/EDX at return differ: the two runs
-  take different paths before the closing `mov al,bl ; add eax,edx` at 0x006ab263).
-- `fn_00733fc0` fails the same 11 cases with `0x007e4fa0`'s prototype hidden.
-
-The differences come from elsewhere in these functions, not from this change. The gate refuses all of them. They
-are generator defects to triage, not acceptances.
-
-**At M6** this adds callees to the set the bridge's open question already covers ("What `cm_regcall` binds to"). A
-replaced callee whose accepted C drops a register its original bytes read is a callee defect, and its caller's bridged
-call cannot hide it: the gate runs the original callee.
+Open on the base route, not changed here: without an accepted prototype, `binary_fret` takes the result type from
+the callee's own depth walk, which does not see its callees; the `ret N` balance assumption above; EFLAGS are not
+an input to the callee (documented in `cmre_regcall.h`).

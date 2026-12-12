@@ -2263,81 +2263,32 @@ def test_an_accepted_thiscall_over_a_strlen_shaped_callee_keeps_its_accepted_con
     ("u32 CM_THISCALL cm_fn_0040c000(void *self)", "8b01" "03c2" "c3", "edx"),   # add eax,edx
     ("u32 CM_THISCALL cm_fn_0040c000(void *self)", "03c1" "c3", "eax"),     # add eax,ecx
 ])
-def test_bytes_that_demand_a_register_the_accepted_prototype_lacks_take_the_call_through_the_register_exact_bridge(
+def test_bytes_that_demand_a_register_the_accepted_prototype_lacks_refuse_the_caller_naming_a_suspected_defect(
         proto, body, register):
-    # the accepted prototype cannot carry what the callee's bytes read, so a typed C call would drop an input; the
-    # bridge (ADR 0030) hands the callee every register exactly as the caller holds it
-    push = "6a01" if "STDCALL" in proto else ""                        # a ret 4 callee pops the word it is given
-    out = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: proto}, push + _ocall(_R_C + len(push) // 2, _R_W) + "c3")
-    assert not out.startswith("REFUSED"), out[:300]
-    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in out and "rg.%s = %s;" % (register, register) in out
-    assert "cm_fn_0040c000(eax" not in out and "cm_fn_0040c000(ecx" not in out
+    out = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: proto}, _ocall(_R_C, _R_W) + "c3")
+    assert out.startswith("REFUSED") and "suspected prototype defect" in out and register in out and "0040c000" in out
 
 
-@pytest.mark.parametrize("ret, body", [
-    ("double", "8b4104" "c3"),             # declared float, but its bytes leave x87 depth 0 (mov eax,[ecx+4] ; ret)
-    ("u32", "8b4104" "d9e8" "c3"),          # declared integer, but its bytes leave depth 1 (... ; fld1 ; ret)
+@pytest.mark.parametrize("exit_bytes", [
+    "e9" + (_R_X - (_R_W + 7)).to_bytes(4, "little", signed=True).hex(),            # jmp T
+    "7502" "c3" "90" "e9" + (_R_X - (_R_W + 11)).to_bytes(4, "little", signed=True).hex(),   # jne +2 ; ret ; nop ; jmp T
 ])
-def test_a_suspect_prototype_whose_float_result_disagrees_with_the_bytes_x87_depth_is_not_bridged(ret, body):
-    # the route distrusts the prototype, so it may not alone choose whether the bridge takes ST0 back
-    out = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: f"{ret} CM_CDECL cm_fn_0040c000(u32 a)"}, _ocall(_R_C, _R_W) + "c3")
-    assert out.startswith("REFUSED") and "disagrees" in out and "0040c000" in out, out[:300]
-
-
-def test_a_suspect_prototype_whose_float_result_agrees_with_the_bytes_takes_st0_through_the_bridge():
-    body = "8b4104" "d9e8" "c3"                 # mov eax,[ecx+4] ; fld1 ; ret   (depth 1, declared double)
-    out = _reg_case({_R_W: bytes.fromhex(body)}, {_R_W: "double CM_CDECL cm_fn_0040c000(u32 a)"},
-                    _ocall(_R_C, _R_W) + "dd d8".replace(" ", "") + "c3")   # call ; fstp st0 ; ret
-    assert "cm_regcall_st0((u32)cm_fn_0040c000" in out, out[:400]
-
-
-def test_a_suspect_callee_that_leaves_through_a_tail_jump_is_not_bridged():
-    # W reads ECX against its cdecl prototype and leaves by `jmp T`; T returns with ret 4. W's own instructions
-    # have no ret, so the bridge would assume pop 0 where the original pops 4 (round-2 review)
-    w = bytes.fromhex("8b01" "e9" + (_R_X - (_R_W + 7)).to_bytes(4, "little", signed=True).hex())   # mov eax,[ecx] ; jmp T
-    t = bytes.fromhex("8b442404" "c20400")                                                           # mov eax,[esp+4] ; ret 4
-    # the caller keeps an EBP frame, so its own stack accounting cannot notice a wrong pop (mov esp,ebp resets it)
-    caller = "55" "8bec" "6a01" + _ocall(_R_C + 5, _R_W) + "8be5" "5d" "c3"
-    out = _reg_case({_R_W: w, _R_X: t}, {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}, caller)
-    assert out.startswith("REFUSED") and "0040c000" in out and "its own ret" in out, out[:300]
-
-
-def test_a_callee_that_reads_ebx_and_leaves_through_a_tail_jump_is_not_bridged_either():
-    # the same pop hole on the original bridge route (a callee that reads a saved register)
-    w = bytes.fromhex("8bc3" "e9" + (_R_X - (_R_W + 7)).to_bytes(4, "little", signed=True).hex())   # mov eax,ebx ; jmp T
-    t = bytes.fromhex("8b442404" "c20400")                                                           # mov eax,[esp+4] ; ret 4
+def test_a_bridged_callee_that_leaves_through_a_tail_jump_is_refused_not_given_its_own_pop(exit_bytes):
+    # W reads EBX (so the call needs the bridge) and leaves by a jump to T, which returns with ret 4. W's own
+    # instructions show no `ret 4`, so the bridge would require pop 0 where the original pops 4. A caller with an EBP
+    # frame (mov esp,ebp) cannot notice the difference itself; the bridge's pop trap would fire on that path
+    w = bytes.fromhex("8bc3" + exit_bytes)                                          # mov eax,ebx ; <exit>
+    t = bytes.fromhex("8b442404" "c20400")                                          # mov eax,[esp+4] ; ret 4
     caller = "55" "8bec" "bb05000000" "6a01" + _ocall(_R_C + 10, _R_W) + "8be5" "5d" "c3"
     out = _reg_case({_R_W: w, _R_X: t}, {}, caller)
     assert out.startswith("REFUSED") and "its own ret" in out and "0040c000" in out, out[:300]
 
 
-def test_a_suspect_callee_that_reaches_x87_code_through_its_own_callees_is_not_bridged():
-    # W has no x87 instruction of its own (own depth {0}, integer prototype: they agree), but it calls X, which
-    # leaves ST0; W's own depth walk cannot see that, so the bridge may not choose cm_regcall from it (round-2 review)
-    x = bytes.fromhex("d9e8" "c3")                                            # fld1 ; ret
-    w = bytes.fromhex("8b01" + _ocall(_R_W + 2, _R_X) + "c3")                  # mov eax,[ecx] ; call X ; ret
-    out = _reg_case({_R_W: w, _R_X: x}, {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}, _ocall(_R_C, _R_W) + "c3")
-    assert out.startswith("REFUSED") and "x87" in out and "0040c000" in out, out[:300]
-
-
-def test_a_suspect_callee_whose_own_callees_have_no_x87_code_is_still_bridged():
-    x = bytes.fromhex("8b442404" "c3")                                        # mov eax,[esp+4] ; ret
-    w = bytes.fromhex("8b01" + _ocall(_R_W + 2, _R_X) + "c3")                  # mov eax,[ecx] ; call X ; ret
-    out = _reg_case({_R_W: w, _R_X: x}, {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}, _ocall(_R_C, _R_W) + "c3")
-    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in out, out[:300]
-
-
-def test_a_suspected_prototype_reached_through_another_callee_is_typed_by_its_bytes_not_left_opaque():
-    # W's accepted prototype lacks the ECX its bytes read. X calls W: X's own register inputs come from W's bytes
-    # (ECX), exactly as before W's refusal became a bridge, not from every lane being live at an opaque call
-    w = bytes.fromhex("8b4104" "c3")                                   # mov eax,[ecx+4] ; ret
-    x = bytes.fromhex(_ocall(_R_X, _R_W) + "c3")                         # call W ; ret
-    facts = FakeFacts(bytes.fromhex("c3"), base=0x401000, funcs={_R_X: x, _R_W: w},
-                      protos={_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"})
-    with translit.use_facts(facts):
-        c = translit.callee_info(_R_X, 0)
-    assert set(c.reads) | {"thiscall": {"ecx"}, "fastcall": {"ecx", "edx"}}.get(c.conv, set()) == {"ecx"}
-    assert c.conclusive
+def test_a_bridged_callee_that_returns_through_its_own_ret_is_still_bridged():
+    w = bytes.fromhex("8bc3" "c20400")                                              # mov eax,ebx ; ret 4
+    caller = "55" "8bec" "bb05000000" "6a01" + _ocall(_R_C + 10, _R_W) + "8be5" "5d" "c3"
+    out = _reg_case({_R_W: w}, {}, caller)
+    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in out and "if (rg.pop != 4u) __builtin_trap();" in out, out[:300]
 
 
 _CY_A, _CY_B, _CY_D = 0x40E000, 0x40F000, 0x410000
@@ -2396,8 +2347,7 @@ def test_a_callee_above_a_suspect_accepted_prototype_still_sees_the_register_its
     protos = {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}
     text = _reg_case({_R_W: suspect, _R_X: above}, protos, "8b4c2404" + _ocall(_R_C + 4, _R_X) + "c3")
     assert not text.startswith("REFUSED") and "CM_THISCALL cm_fn_0040a000" in text
-    direct = _reg_case({_R_W: suspect}, protos, _ocall(_R_C, _R_W) + "c3")
-    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in direct, direct[:300]
+    assert _reg_case({_R_W: suspect}, protos, _ocall(_R_C, _R_W) + "c3").startswith("REFUSED")
 
 
 def test_upper_lanes_that_a_mask_clears_before_anything_observes_them_are_not_a_register_input():
@@ -2597,11 +2547,10 @@ def test_an_accepted_regparm_1_or_2_prototype_is_called_with_its_own_register_co
     assert extern in text and call in text and "suspected" not in text, text[:600]
 
 
-def test_an_accepted_regparm_prototype_with_a_register_it_does_not_pass_is_bridged_not_typed():
+def test_an_accepted_regparm_prototype_with_a_register_it_does_not_pass_is_still_a_suspected_defect():
     proto = "u32 CM_STDCALL __attribute__((regparm(2))) cm_fn_0040c000(u32 a, u32 b, u32 c)"
     text = _reg_case({_R_W: bytes.fromhex(_RP_BODY)}, {_R_W: proto}, "8b4c2404" "6a01" + _ocall(_R_C + 6, _R_W) + "c3")
-    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in text and "rg.ecx = ecx;" in text, text[:300]
-    assert "if (rg.pop != 4u) __builtin_trap();" in text, text[:300]
+    assert text.startswith("REFUSED") and "suspected prototype defect" in text, text[:200]
 
 
 # ---- a pushed scratch register whose path leaves the body through a jump with no successor is still an input
