@@ -2330,6 +2330,17 @@ def test_a_tail_jumping_callee_taken_through_take_bridge_is_refused():
     assert out.startswith("REFUSED") and "0040c000" in out and "its own ret" in out, out[:300]
 
 
+def test_a_callee_that_changes_ebx_and_leaves_through_a_tail_jump_is_refused():
+    # a callee that changes EBX without restoring it and leaves through a jump: refused whichever bridge route takes
+    # the call first (here take_bridge; the final pass over every bridged call would refuse it too)
+    w = bytes.fromhex("bb01000000" "85c0" "7401" "c3" "e9" + (_R_X - (_R_W + 15)).to_bytes(4, "little", signed=True).hex())
+    #                  mov ebx,1 ; test eax,eax ; je +1 ; ret ; jmp T
+    t = bytes.fromhex("c3")
+    caller = "55" "8bec" + _ocall(_R_C + 3, _R_W) + "8be5" "5d" "c3"
+    out = _reg_case({_R_W: w, _R_X: t}, {}, caller)
+    assert out.startswith("REFUSED") and "0040c000" in out, out[:300]
+
+
 def test_a_callee_that_returns_through_its_own_ret_still_takes_take_bridge_for_live_flags():
     w = bytes.fromhex("f9" "c20400")                                                                 # stc ; ret 4
     caller = "55" "8bec" "6a01" + _ocall(_R_C + 5, _R_W) + "7200" "8be5" "5d" "c3"

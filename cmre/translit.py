@@ -2779,6 +2779,18 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                     refuse(f"callee {c.va:#010x} is entered by a tail jump and bridged at a call")
                 bridged.add(a)
     for a in sorted(bridged):
+        # every way onto cm_regcall ends here (a callee that reads or changes EBX/ESI/EDI, live flags/ECX/float
+        # residue, another call of an already bridged callee): the pop check needs the callee's own ret
+        c = callee_at[a]
+        if c.kind == "direct":
+            try:
+                gap = bridge_exit_gap(callee_lift(c.va), c.noreturn)
+            except Refuse as e:
+                gap = str(e)
+            if gap:
+                refuse(f"callee {c.va:#010x} at {a:#010x} cannot take the bridge: {gap}, not its own ret, so its "
+                       "stack effect is not shown")
+    for a in sorted(bridged):
         if fpu_before[a] > 0:
             refuse(f"bridged call at {a:#010x} with {fpu_before[a]} x87 value(s) live: the generator's values are C "
                    "long doubles that the bridge cannot load into the register stack")

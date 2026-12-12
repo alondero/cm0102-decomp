@@ -487,8 +487,11 @@ the light callee lifter stopped following without a record: the end of the funct
 it to an address that is not a function entry (left `plain`). A callee with no `ret` that is not noreturn is refused
 too. The refusal reads "... not its own ret, so its stack effect is not shown".
 
-The rule holds on both ways onto `cm_regcall`: `_bridge_clone` (a callee that reads or changes EBX/ESI/EDI) and
-`take_bridge` (a call whose flags, ECX or float residue the caller reads). Before it, the bridge required the measured
+The rule holds on every way onto `cm_regcall`: `_bridge_clone` (a callee that reads EBX/ESI/EDI), `take_bridge` (a
+call whose flags, ECX or float residue the caller reads), a callee that changes EBX/ESI/EDI without restoring them,
+and further calls of an already bridged callee. The first two check it where they bridge; a final pass over every
+bridged direct call checks it again, so a route added later cannot skip it. No fixture reaches the changed-register
+route without first meeting `take_bridge`, so that route is covered by the final pass, not by its own red test. Before it, the bridge required the measured
 pop to equal the callee's own `ret N`, and a callee leaving another way got the wrong expectation (0 when it has no
 `ret`). A caller with an EBP frame (`mov esp,ebp`) cannot notice a wrong pop, so the generated source would reach the
 bridge's `pop` trap where the original continues, on a path the gate need not cover. Neither accepted bridged source
