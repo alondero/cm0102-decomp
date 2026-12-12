@@ -897,6 +897,9 @@ def bridge_exit_gap(l, noreturn=False):
         nxt = a + r.size
         if k == "plain" and (r.target is not None or r.mnemonic.startswith("j")):
             return f"the jump at {a:#010x} leaves the lifted body"  # the lifter leaves a jump it did not follow plain
+        if r.mnemonic.startswith("loop"):
+            # capstone does not group LOOP/LOOPE/LOOPNE as jumps, so the light lifter never follows their target
+            return f"{r.mnemonic} at {a:#010x} branches to a target the lift does not follow"
         if k in ("jmp", "jcc") and r.target not in insns:
             return f"the jump at {a:#010x} leaves the lifted body"
         if k == "jmp":
@@ -906,8 +909,9 @@ def bridge_exit_gap(l, noreturn=False):
         if k == "import_call" and nxt not in insns:
             slot = re.search(r"\[(0x[0-9a-f]+)\]", r.op_str)
             name = facts().import_name(int(slot[1], 16)) if slot else None
-            if name and facts().import_terminal(name):
-                continue
+            from .lift import NORETURN_IMPORTS
+            if name in NORETURN_IMPORTS:
+                continue  # the lifter's own noreturn imports, the ones it stops after
         if nxt not in insns:
             return f"control after {a:#010x} leaves the lifted body"
     return ""
@@ -2438,8 +2442,8 @@ def _generate(va, ret_override, selfconv, oracle=None, trace=None):
                 gap = str(e)
             if gap:
                 # the same own-ret rule as _bridge_clone: this route reaches cm_regcall without it
-                refuse(f"callee {c.va:#010x} at {a:#010x} cannot take the bridge: {gap}, not its own ret, so its "
-                       "stack effect is not shown")
+                refuse(f"callee {c.va:#010x} at {a:#010x} cannot take the bridge for live flags/ECX/float residue: "
+                       f"{gap}, not its own ret, so its stack effect is not shown")
         bridged.add(a)
         return True
 

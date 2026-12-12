@@ -483,19 +483,24 @@ show that every way out of it is its own `ret` (`bridge_exit_gap`). Every lifted
 the lifted body: a jump's target, a branch's fall-through and a call's return point (unless the call is noreturn). A
 tail jump (`tail_jmp`, `tail_jcc`), an unresolved indirect jump (`indirect_jmp`; a `table_jmp` stays in the body by
 the lifter's table rules) or an import jump pops what its target pops. A successor missing from the lift is a path
-the light callee lifter stopped following without a record: the end of the function region, or a direct jump out of
-it to an address that is not a function entry (left `plain`). A callee with no near `ret` that is not noreturn is refused
+the light callee lifter stopped following without a record: the end of the function region, bytes it could not
+decode, or a direct jump out of the region to an address that is not a function entry (left `plain`). `LOOP`,
+`LOOPE` and `LOOPNE` are refused outright: capstone does not group them as jumps, so the light lifter files them
+`plain` and never follows their target. A callee with no near `ret` that is not noreturn is refused
 too. Precisely: the callee needs at least one near `ret`; `retf` and `iretd` (which the lifter also files as returns)
 are refused, since their stack effect is not a near ret's; `hlt`, `int3` and `ud2` never come back through the bridge
 and are allowed; every target of every jump table must be in the lifted body (a target the light lifter could not
 decode is a gap); a call's return point may be missing only when the call is noreturn, a direct call by the inventory
-or an import call by the documented terminal imports (`ExitProcess`, `ExitThread`, `RaiseException`). The refusal reads "... not its own ret, so its stack effect is not shown".
+or an import call by the lifter's own noreturn imports (`lift.NORETURN_IMPORTS`: `ExitProcess`, `ExitThread`,
+`RaiseException`), not the gate's wider "terminal" set, which also counts imports that may unwind. The refusal reads "... not its own ret, so its stack effect is not shown".
 
 The rule holds on every way onto `cm_regcall`: `_bridge_clone` (a callee that reads EBX/ESI/EDI), `take_bridge` (a
 call whose flags, ECX or float residue the caller reads), a callee that changes EBX/ESI/EDI without restoring them,
 and further calls of an already bridged callee. The first two check it where they bridge; a final pass over every
-bridged direct call checks it again, so a route added later cannot skip it. No fixture reaches the changed-register
-route without first meeting `take_bridge`, so that route is covered by the final pass, not by its own red test. Before it, the bridge required the measured
+bridged direct call checks it again, so a route added later cannot skip it. The changed-register fixture
+(`test_a_callee_that_changes_ebx_and_leaves_through_a_tail_jump_is_refused`) is refused by `take_bridge` first (its
+refusal names "live flags/ECX/float residue"), so the changed-register route itself is covered by the final pass, not
+by its own red test. Before it, the bridge required the measured
 pop to equal the callee's own `ret N`, and a callee leaving another way got the wrong expectation (0 when it has no
 `ret`). A caller with an EBP frame (`mov esp,ebp`) cannot notice a wrong pop, so the generated source would reach the
 bridge's `pop` trap where the original continues, on a path the gate need not cover. Neither accepted bridged source
@@ -539,6 +544,8 @@ own instructions cannot stand in for it:
 - r5: no remaining route onto `cm_regcall` misses the rule (the final pass); the rule itself filed `retf`/`iretd` as
   own returns, did not check jump table targets, and refused a terminal noreturn import call. All three answered
   above and tested.
+- r6: LOOP/LOOPE/LOOPNE escaped the rule, and the terminal-import exception used the gate's wider set rather than
+  the lifter's noreturn imports. Both answered above and tested.
 - r4 (on the tail-exit rule alone): `take_bridge` reached `cm_regcall` without the rule, and the light lifter's silent
   stops hid exits from an instruction-kind check. Both answered by the successor rule above.
 

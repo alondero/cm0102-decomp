@@ -2332,15 +2332,26 @@ def test_a_jump_table_target_missing_from_the_lifted_body_is_a_gap():
         assert translit.bridge_exit_gap(_lifted(*rows, tables={0x5000f0: [0x500007]})) == ""
 
 
-def test_a_terminal_call_to_a_noreturn_import_needs_no_return_point():
+@pytest.mark.parametrize("name, gap", [
+    ("KERNEL32.dll!ExitProcess", ""), ("KERNEL32.dll!ExitThread", ""), ("KERNEL32.dll!RaiseException", ""),
+    # the lifter's noreturn imports, not the gate's wider "terminal" set (which counts imports that may unwind)
+    ("KERNEL32.dll!TerminateProcess", "leaves the lifted body"), ("KERNEL32.dll!RtlUnwind", "leaves the lifted body"),
+    ("KERNEL32.dll!GetTickCount", "leaves the lifted body"),
+])
+def test_a_terminal_import_call_needs_no_return_point_only_for_the_lifters_noreturn_imports(name, gap):
     rows = [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005), (0x500004, "c3", "ret", None),
             (0x500005, "ff1500105000", "import_call", None, "call", "dword ptr [0x501000]")]
-    exits = FakeFacts(bytes.fromhex("c3"), imports={0x501000: "KERNEL32.dll!ExitProcess"})
-    with translit.use_facts(exits):
-        assert translit.bridge_exit_gap(_lifted(*rows)) == ""
-    other = FakeFacts(bytes.fromhex("c3"), imports={0x501000: "KERNEL32.dll!GetTickCount"})
-    with translit.use_facts(other):
-        assert "leaves the lifted body" in translit.bridge_exit_gap(_lifted(*rows))
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"), imports={0x501000: name})):
+        got = translit.bridge_exit_gap(_lifted(*rows))
+    assert (gap in got) if gap else got == "", (name, got)
+
+
+@pytest.mark.parametrize("mnemonic", ["loop", "loope", "loopne"])
+def test_a_loop_instruction_is_a_branch_the_light_lift_does_not_follow(mnemonic):
+    # capstone does not group LOOP as a jump, so the light lifter records it plain with no target
+    rows = [(0x500000, "e201", "plain", None, mnemonic, "0x500003"), (0x500002, "c3", "ret", None)]
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
+        assert mnemonic in translit.bridge_exit_gap(_lifted(*rows))
 
 
 def test_a_call_whose_return_point_is_missing_is_fine_when_the_target_is_noreturn():
@@ -2367,7 +2378,7 @@ def test_a_callee_that_changes_ebx_and_leaves_through_a_tail_jump_is_refused():
     t = bytes.fromhex("c3")
     caller = "55" "8bec" + _ocall(_R_C + 3, _R_W) + "8be5" "5d" "c3"
     out = _reg_case({_R_W: w, _R_X: t}, {}, caller)
-    assert out.startswith("REFUSED") and "0040c000" in out, out[:300]
+    assert out.startswith("REFUSED") and "0040c000" in out and "its own ret" in out, out[:300]
 
 
 def test_a_callee_that_returns_through_its_own_ret_still_takes_take_bridge_for_live_flags():
