@@ -486,13 +486,23 @@ the lifter's table rules) or an import jump pops what its target pops. A success
 the light callee lifter stopped following without a record: the end of the function region, bytes it could not
 decode, or a direct jump out of the region to an address that is not a function entry (left `plain`). `LOOP`,
 `LOOPE` and `LOOPNE` are refused outright: capstone does not group them as jumps, so the light lifter files them
-`plain` and never follows their target. A callee with no near `ret` that is not noreturn is refused
-too. Precisely: the callee needs at least one near `ret`; `retf` and `iretd` (which the lifter also files as returns)
-are refused, since their stack effect is not a near ret's; `hlt`, `int3` and `ud2` never come back through the bridge
-and are allowed; every target of every jump table must be in the lifted body (a target the light lifter could not
-decode is a gap); a call's return point may be missing only when the call is noreturn, a direct call by the inventory
-or an import call by the lifter's own noreturn imports (`lift.NORETURN_IMPORTS`: `ExitProcess`, `ExitThread`,
-`RaiseException`), not the gate's wider "terminal" set, which also counts imports that may unwind. The refusal reads "... not its own ret, so its stack effect is not shown".
+`plain` and never follows their target. The rule is an allow-list, not a list of known escapes (rounds r5-r7 kept finding new escapes in a list):
+
+- a record the lifter files as a return is exactly a near `ret` (`c3`, or `c2 iw`, with no prefix), or exactly
+  `hlt`, `int3` or `ud2`, which never come back through the bridge; `retf`, `iret`/`iretd` and the 16-bit forms
+  (`66 c3`, `66 c2 iw`) are refused, and the callee needs at least one near `ret` unless it is noreturn;
+- a record filed `plain` is no control transfer: it is re-decoded and refused when capstone puts it in any jump,
+  call, return, interrupt-return, interrupt or relative-branch group (this catches the 16-bit `iret` and `int n` the
+  light lifter files plain); `LOOP`, `LOOPE` and `LOOPNE`, which capstone does not group as jumps, are refused by
+  name, and a plain record with a branch target is a jump the lifter did not follow;
+- every lifted successor stays in the lifted body: a jump's target, a branch's fall-through, and a call's return point
+  unless the call is noreturn (a direct call by the inventory, an import call by the lifter's own noreturn imports,
+  `lift.NORETURN_IMPORTS`: `ExitProcess`, `ExitThread`, `RaiseException`, not the gate's wider "terminal" set,
+  which also counts imports that may unwind). A missing successor is a path the light lifter stopped following
+  without a record: the end of the function region, bytes it could not decode, a jump out of the region;
+- a jump table counts only when a hint declares its bounds (`table_anchor`), and then every target must be in the
+  lifted body. The light lifter's inferred tables end at the first slot it does not accept, which says nothing about
+  the slots the code's index can reach, so a callee with one is refused.
 
 The rule holds on every way onto `cm_regcall`: `_bridge_clone` (a callee that reads EBX/ESI/EDI), `take_bridge` (a
 call whose flags, ECX or float residue the caller reads), a callee that changes EBX/ESI/EDI without restoring them,
@@ -546,6 +556,8 @@ own instructions cannot stand in for it:
   above and tested.
 - r6: LOOP/LOOPE/LOOPNE escaped the rule, and the terminal-import exception used the gate's wider set rather than
   the lifter's noreturn imports. Both answered above and tested.
+- r7: 16-bit return forms and inferred jump tables still escaped. Answered by turning the rule into the allow-list
+  above.
 - r4 (on the tail-exit rule alone): `take_bridge` reached `cm_regcall` without the rule, and the light lifter's silent
   stops hid exits from an instruction-kind check. Both answered by the successor rule above.
 

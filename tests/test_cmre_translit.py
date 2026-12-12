@@ -2309,7 +2309,7 @@ def _lifted(*rows, tables=None):
     ("call with its return point", [(0x500000, "e8fb0f0000", "call", 0x501000), (0x500005, "c3", "ret", None)], ""),
     ("call that is not noreturn, return point missing", [(0x500000, "90", "plain", None), (0x500001, "c3", "ret", None),
                                                           (0x500002, "e8f90f0000", "call", 0x501000)], "leaves the lifted body"),
-    ("no ret at all", [(0x500000, "90", "plain", None), (0x500001, "ebfd", "jmp", 0x500000)], "no ret"),
+    ("no ret at all", [(0x500000, "90", "plain", None), (0x500001, "ebfd", "jmp", 0x500000)], "no near ret"),
 ])
 def test_bridge_exit_gap_requires_every_way_out_to_be_the_callees_own_ret(name, rows, gap):
     with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
@@ -2327,9 +2327,36 @@ def test_a_far_or_interrupt_return_is_not_the_callees_own_ret(mnemonic):
 
 def test_a_jump_table_target_missing_from_the_lifted_body_is_a_gap():
     rows = [(0x500000, "ff2485f0005000", "table_jmp", None), (0x500007, "c3", "ret", None)]
+
+    def declared(tables):
+        l = _lifted(*rows, tables=tables)
+        l.insns[0x500000].table_anchor = (0x5000f0, 0)
+        return l
     with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
-        assert "jump table target 0x00500009" in translit.bridge_exit_gap(_lifted(*rows, tables={0x5000f0: [0x500007, 0x500009]}))
-        assert translit.bridge_exit_gap(_lifted(*rows, tables={0x5000f0: [0x500007]})) == ""
+        assert "jump table target 0x00500009" in translit.bridge_exit_gap(declared({0x5000f0: [0x500007, 0x500009]}))
+        assert translit.bridge_exit_gap(declared({0x5000f0: [0x500007]})) == ""
+        # an inferred table (no declared bounds) ends where the lifter's scan stopped, not where the code's index does
+        assert "inferred" in translit.bridge_exit_gap(_lifted(*rows, tables={0x5000f0: [0x500007]}))
+
+
+@pytest.mark.parametrize("raw, kind, mnemonic", [
+    ("66cf", "plain", "iret"),          # 16-bit interrupt return: the light lifter files it plain
+    ("66c3", "ret", "ret"),             # 16-bit near return (pops a word, not a dword)
+    ("66c20400", "ret", "ret"),
+    ("cd2e", "plain", "int"),           # a software interrupt filed plain
+])
+def test_only_an_exact_near_ret_or_a_stop_counts_and_no_plain_record_transfers_control(raw, kind, mnemonic):
+    rows = [(0x500000, raw, kind, None, mnemonic), (0x500000 + len(raw) // 2, "c3", "ret", None)]
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
+        assert translit.bridge_exit_gap(_lifted(*rows)) != ""
+
+
+@pytest.mark.parametrize("raw", ["f4", "cc", "0f0b"])
+def test_hlt_int3_and_ud2_are_stops_the_bridge_never_returns_through(raw):
+    rows = [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005), (0x500004, "c3", "ret", None),
+            (0x500005, raw, "ret", None, "stop")]
+    with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
+        assert translit.bridge_exit_gap(_lifted(*rows)) == ""
 
 
 @pytest.mark.parametrize("name, gap", [
