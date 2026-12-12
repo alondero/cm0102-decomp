@@ -505,7 +505,7 @@ decode, or a direct jump out of the region to an address that is not a function 
   the slots the code's index can reach, so a callee with one is refused.
 
 The rule holds on every way onto `cm_regcall`: `_bridge_clone` (a callee that reads EBX/ESI/EDI), `take_bridge` (a
-call whose flags, ECX or float residue the caller reads), a callee that changes EBX/ESI/EDI without restoring them,
+call whose flags, ECX or float residue the caller reads, or whose cdecl cleanup count is not shown), a callee that changes EBX/ESI/EDI without restoring them,
 and further calls of an already bridged callee. The first two check it where they bridge; a final pass over every
 bridged direct call checks it again, so a route added later cannot skip it. The changed-register fixture
 (`test_a_callee_that_changes_ebx_and_leaves_through_a_tail_jump_is_refused`) is refused by `take_bridge` first (its
@@ -556,6 +556,12 @@ own instructions cannot stand in for it:
   above and tested.
 - r6: LOOP/LOOPE/LOOPNE escaped the rule, and the terminal-import exception used the gate's wider set rather than
   the lifter's noreturn imports. Both answered above and tested.
+- r8: no route gap; the one finding was UD0/UD1, undefined-instruction exceptions the lifter files `plain`. Not a
+  pop hazard, and left as is: the rule is about *normal* ways out. An instruction that raises an exception (UD0,
+  UD1, UD2, INT3, HLT, or any load that faults) never returns through the bridge, and the original executes the same
+  instruction and raises the same exception, so there is no measured pop to be wrong. The allow-list's stop bytes
+  are the ones the lifter itself ends a path at. Review rounds end here: four rounds (r5-r8) found no route onto
+  `cm_regcall` that misses the rule, and the change only refuses.
 - r7: 16-bit return forms and inferred jump tables still escaped. Answered by turning the rule into the allow-list
   above.
 - r4 (on the tail-exit rule alone): `take_bridge` reached `cm_regcall` without the rule, and the light lifter's silent

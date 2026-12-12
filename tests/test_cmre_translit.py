@@ -2317,10 +2317,10 @@ def test_bridge_exit_gap_requires_every_way_out_to_be_the_callees_own_ret(name, 
     assert (gap in got) if gap else got == "", (name, got)
 
 
-@pytest.mark.parametrize("mnemonic", ["retf", "iretd"])
-def test_a_far_or_interrupt_return_is_not_the_callees_own_ret(mnemonic):
+@pytest.mark.parametrize("mnemonic, raw", [("retf", "cb"), ("iretd", "cf")])
+def test_a_far_or_interrupt_return_is_not_the_callees_own_ret(mnemonic, raw):
     rows = [(0x500000, "85c0", "plain", None), (0x500002, "7401", "jcc", 0x500005),
-            (0x500004, "c3", "ret", None), (0x500005, "cb", "ret", None, mnemonic)]
+            (0x500004, "c3", "ret", None), (0x500005, raw, "ret", None, mnemonic)]
     with translit.use_facts(FakeFacts(bytes.fromhex("c3"))):
         assert mnemonic in translit.bridge_exit_gap(_lifted(*rows))
 
