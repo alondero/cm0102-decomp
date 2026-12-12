@@ -872,6 +872,36 @@ def _bridgeable(c):
     return True
 
 
+def _suspect_bridge_gap(e):
+    """Why a callee reached through the suspect-prototype route cannot take the bridge, or "".
+
+    On this route the accepted prototype is already shown wrong, so the bridge's x87 result rests on the callee's own
+    depth walk, which is exact only when nothing the callee reaches can leave an x87 value: the walk does not see
+    what its callees do. Imports are Win32 APIs, which return in EAX/EDX by their ABI, never on the x87 stack."""
+    seen, todo = set(), [e.va]
+    while todo:
+        v = todo.pop()
+        if v in seen:
+            continue
+        seen.add(v)
+        try:
+            l = callee_lift(v)
+        except Refuse:
+            return f"a callee it reaches ({v:#010x}) cannot be lifted, so its x87 effect is not shown"
+        recs = l.insns.values()
+        if any(r.kind in ("indirect_call", "indirect_jmp") for r in recs):
+            return f"{v:#010x} makes an indirect call whose x87 effect is not shown"
+        if v != e.va and any(0xD8 <= i.bytes[0] <= 0xDF for i in decode(l).values()):
+            return f"a callee it reaches ({v:#010x}) has x87 instructions its own depth walk does not see"
+        for r in recs:
+            if r.kind == "call":
+                if r.target == FTOL:
+                    return f"{v:#010x} calls __ftol, which takes an x87 value"
+                if r.target != CHKSTK:
+                    todo.append(r.target)
+    return ""
+
+
 def _bridge_clone(e):
     """The per-site callee for a call the bridge takes because the callee reads EBX, ESI or EDI: the stack effect
     is the callee's own `ret N`, and every register its instructions read counts as an input of the call."""
@@ -884,6 +914,17 @@ def _bridge_clone(e):
         shown = "cannot be walked" if depths is None else f"is {sorted(depths)}"
         raise CallBoundary(f"{e} (not bridged: its own x87 depth at its returns {shown}; the bridge models 0 or 1)",
                            e.va, e.ret_imm, e.regs, e.lifted, e.noreturn)
+    kinds = {r.kind for r in e.lifted.insns.values()}
+    if kinds & {"tail_jmp", "tail_jcc", "indirect_jmp", "import_jmp"} or "ret" not in kinds and not e.noreturn:
+        # the bridge checks the pop against the callee's own `ret N`; a callee that leaves through a jump pops what
+        # the jump's target pops, which its own instructions do not show (round-2 review of the 2026-12-12 amendment)
+        raise CallBoundary(f"{e} (not bridged: it leaves through a jump, not its own ret, so its stack effect is not "
+                           "shown)", e.va, e.ret_imm, e.regs, e.lifted, e.noreturn, e.suspect_prototype)
+    if e.suspect_prototype:
+        gap = _suspect_bridge_gap(e)
+        if gap:
+            raise CallBoundary(f"{e} (not bridged: {gap})", e.va, e.ret_imm, e.regs, e.lifted, e.noreturn,
+                               suspect_prototype=True)
     c.regparm = True
     c.reads = tuple(r for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r in e.regs)
     acc = facts().accepted_prototype(e.va)

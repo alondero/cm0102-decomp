@@ -2291,6 +2291,42 @@ def test_a_suspect_prototype_whose_float_result_agrees_with_the_bytes_takes_st0_
     assert "cm_regcall_st0((u32)cm_fn_0040c000" in out, out[:400]
 
 
+def test_a_suspect_callee_that_leaves_through_a_tail_jump_is_not_bridged():
+    # W reads ECX against its cdecl prototype and leaves by `jmp T`; T returns with ret 4. W's own instructions
+    # have no ret, so the bridge would assume pop 0 where the original pops 4 (round-2 review)
+    w = bytes.fromhex("8b01" "e9" + (_R_X - (_R_W + 7)).to_bytes(4, "little", signed=True).hex())   # mov eax,[ecx] ; jmp T
+    t = bytes.fromhex("8b442404" "c20400")                                                           # mov eax,[esp+4] ; ret 4
+    # the caller keeps an EBP frame, so its own stack accounting cannot notice a wrong pop (mov esp,ebp resets it)
+    caller = "55" "8bec" "6a01" + _ocall(_R_C + 5, _R_W) + "8be5" "5d" "c3"
+    out = _reg_case({_R_W: w, _R_X: t}, {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}, caller)
+    assert out.startswith("REFUSED") and "0040c000" in out and "its own ret" in out, out[:300]
+
+
+def test_a_callee_that_reads_ebx_and_leaves_through_a_tail_jump_is_not_bridged_either():
+    # the same pop hole on the original bridge route (a callee that reads a saved register)
+    w = bytes.fromhex("8bc3" "e9" + (_R_X - (_R_W + 7)).to_bytes(4, "little", signed=True).hex())   # mov eax,ebx ; jmp T
+    t = bytes.fromhex("8b442404" "c20400")                                                           # mov eax,[esp+4] ; ret 4
+    caller = "55" "8bec" "bb05000000" "6a01" + _ocall(_R_C + 10, _R_W) + "8be5" "5d" "c3"
+    out = _reg_case({_R_W: w, _R_X: t}, {}, caller)
+    assert out.startswith("REFUSED") and "its own ret" in out and "0040c000" in out, out[:300]
+
+
+def test_a_suspect_callee_that_reaches_x87_code_through_its_own_callees_is_not_bridged():
+    # W has no x87 instruction of its own (own depth {0}, integer prototype: they agree), but it calls X, which
+    # leaves ST0; W's own depth walk cannot see that, so the bridge may not choose cm_regcall from it (round-2 review)
+    x = bytes.fromhex("d9e8" "c3")                                            # fld1 ; ret
+    w = bytes.fromhex("8b01" + _ocall(_R_W + 2, _R_X) + "c3")                  # mov eax,[ecx] ; call X ; ret
+    out = _reg_case({_R_W: w, _R_X: x}, {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}, _ocall(_R_C, _R_W) + "c3")
+    assert out.startswith("REFUSED") and "x87" in out and "0040c000" in out, out[:300]
+
+
+def test_a_suspect_callee_whose_own_callees_have_no_x87_code_is_still_bridged():
+    x = bytes.fromhex("8b442404" "c3")                                        # mov eax,[esp+4] ; ret
+    w = bytes.fromhex("8b01" + _ocall(_R_W + 2, _R_X) + "c3")                  # mov eax,[ecx] ; call X ; ret
+    out = _reg_case({_R_W: w, _R_X: x}, {_R_W: "u32 CM_CDECL cm_fn_0040c000(u32 a)"}, _ocall(_R_C, _R_W) + "c3")
+    assert "cm_regcall((u32)cm_fn_0040c000, &rg, esp);" in out, out[:300]
+
+
 def test_a_suspected_prototype_reached_through_another_callee_is_typed_by_its_bytes_not_left_opaque():
     # W's accepted prototype lacks the ECX its bytes read. X calls W: X's own register inputs come from W's bytes
     # (ECX), exactly as before W's refusal became a bridge, not from every lane being live at an opaque call

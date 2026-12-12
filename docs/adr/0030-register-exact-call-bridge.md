@@ -493,7 +493,33 @@ the caller there. The one thing the bridge still reads from an accepted prototyp
 may decide that only when the callee's own x87 depth at its returns agrees: a float result with depth {1}, an integer
 result with depth {0}. Otherwise the call is refused ("disagrees with the x87 depth"). Agreement is required in both
 directions, because the depth walk does not see values a callee's own callees leave (a wrapper returning an inner
-callee's float shows depth {0}). Found by the round-1 review; tested both ways. Everything else is unchanged:
+callee's float shows depth {0}). Found by the round-1 review; tested both ways.
+
+Round 2 found the agreement still rests on a walk that does not see the callee's own callees, and a stack hole:
+
+- **x87 reach (this route only).** The callee and everything it reaches must be free of x87 effects the depth walk
+  cannot see: no reached function with x87 instructions, no `__ftol`, no indirect call, no function that cannot be
+  lifted. Imports are allowed: Win32 APIs return in EAX/EDX by their ABI, never on the x87 stack. On the original
+  route (EBX/ESI/EDI) the accepted prototype stays trusted for the result type, as decided above; the two accepted
+  bridged sources (`fn_00497dd0`, `fn_009430e0`) rely on that, and their callees reach indirect calls.
+- **Tail exits (every bridged call).** The bridge checks the pop against the callee's own `ret N`. A callee that leaves
+  through a tail jump, an indirect jump or an import jump pops what the target pops, so it is refused ("it leaves
+  through a jump, not its own ret"). A caller with an EBP frame (`mov esp,ebp`) would not notice the difference, and
+  the bridge's `pop` trap would fire on a path the gate need not cover. Neither accepted bridged source calls such a
+  callee (checked 2026-12-12).
+
+**Yield after round 2.** The x87-reach rule refuses 6 of the 7 at-bar passes: their callees reach the indirect call
+in the diagnostic helper `0x005e8290` or `0x0094791c`, or x87 code (`0x006f09f0` under `0x006f5b80`). One remains,
+`fn_0055f300` (791 bytes). The route is kept for its correctness, not its yield. The yield of every bridge lever is
+capped by Decision 6: a bridged source cannot complete block lockstep, and most bridged gate passes sit below the
+coverage bar. A one-register fastcall callee whose bytes cannot show EDX unread, bridged the same way, was measured
+on 13 of its 22 refused callers: 7 generate and pass, 1 at the bar (`fn_005bd600`, 578 bytes), 6 below it (among
+them `fn_00828110`, 10,403 bytes at 0.012). It is not part of this amendment.
+
+Open on the original route: without an accepted prototype, `binary_fret` takes the result type from the callee's
+own depth walk, which has the same blind spot. Not changed here.
+
+Everything else is unchanged:
 
 - the solver that types callers further up still uses the callee's bytes (`_bytes_view`) before it treats a
   `CallBoundary` as opaque, so a function that only *reaches* such a callee keeps the register inputs it had
@@ -501,7 +527,7 @@ callee's float shows depth {0}). Found by the round-1 review; tested both ways. 
 - every existing bridge rule still applies: the x87 depth rule, `ret N` divisible by 4, the indirect-call refusal,
   byte-identical generated text at the gate, and no lockstep completion for bridged sources (Decision 6, ADR 0029).
 
-**Measured (2026-12-12, tool digest a4a2030ceeb58fa3 plus this change, on the 27 functions of the release #176 pool
+**Measured before the review rounds (2026-12-12, tool digest a4a2030ceeb58fa3 plus this change, on the 27 functions of the release #176 pool
 refused for this reason, 76 KB):** 17 generate through the bridge. Their gate results:
 
 | Outcome | Functions | Body bytes |
