@@ -109,9 +109,11 @@ class CallBoundary(Refuse):
     """A refusal about a value that crosses a call, carrying what the register-exact bridge (ADR 0030) needs to
     take the call instead: the callee's own `ret N`, the registers its instructions read, its lift and noreturn."""
 
-    def __init__(self, msg, va, ret_imm, regs, lifted, noreturn):
+    def __init__(self, msg, va, ret_imm, regs, lifted, noreturn, suspect_prototype=False):
         super().__init__(msg)
         self.va, self.ret_imm, self.regs, self.lifted, self.noreturn = va, ret_imm, regs, lifted, noreturn
+        # the callee's accepted prototype lacks a register its bytes read: the bridge may not trust it alone
+        self.suspect_prototype = suspect_prototype
 
 
 REGCALL_WINDOW = 256          # recovery/include/cmre_regcall.h: CM_REGCALL_WINDOW
@@ -575,11 +577,11 @@ def _scc_solve(ident):
                     try:
                         outer[a] = callee_info(t, m)
                     except Refuse as e:
-                        if isinstance(e, CallBoundary):
+                        if t in _bytes_view:
+                            outer[a] = _bytes_view[t]  # its bytes are known; only its prototype is suspect
+                        elif isinstance(e, CallBoundary):
                             bounded.add(a)  # typed by nobody here, but its callers bridge it: not a hard gap
                             refused.add(a)  # its register use is still opaque from here (every lane live at the call)
-                        elif t in _bytes_view:
-                            outer[a] = _bytes_view[t]  # its bytes are known; only its prototype is suspect
                         else:
                             refused.add(a)  # unknown inner callee: its register use cannot be seen from here
         parts[m] = (l, dec, order, rets, outer, refused, cyc, _observed_context(order, dec, l.insns))
@@ -801,8 +803,9 @@ def _callee_info(va, selfview):
             view = Callee(va, "cdecl", None, noret, "bytes-of-suspect-prototype")
             view.regparm, view.reads = True, reads
             _bytes_view[va] = view
-            refuse(f"callee {va:#010x}: its accepted {conv}{' regparm(3)' if rp else ''} prototype takes no "
-                   f"{','.join(extra)} register input but its bytes demand it (suspected prototype defect)")
+            raise CallBoundary(f"callee {va:#010x}: its accepted {conv}{' regparm(3)' if rp else ''} prototype takes "
+                               f"no {','.join(extra)} register input but its bytes demand it (suspected prototype "
+                               f"defect)", va, ret_imm, regs, l, noret, suspect_prototype=True)
         slots = sum(_slots(" ".join(p.split()[:-1]) if len(p.split()) > 1 else p) for p in params)
         slots = max(0, slots - nreg)
         edx_unproven = False
@@ -890,6 +893,12 @@ def _bridge_clone(e):
         except Refuse:
             return None
         c.fret = "double" in head.split("cm_fn_")[0] or "float" in head.split("cm_fn_")[0]
+        if e.suspect_prototype and c.fret != (depths == {1}):
+            # the prototype is already shown wrong about the callee's registers; its result type may decide whether
+            # the bridge takes ST0 back only when the callee's own x87 depth at its returns says the same
+            raise CallBoundary(f"{e} (not bridged: its accepted prototype's {'float' if c.fret else 'integer'} result "
+                               f"disagrees with the x87 depth {sorted(depths)} its bytes leave at its returns)",
+                               e.va, e.ret_imm, e.regs, e.lifted, e.noreturn, suspect_prototype=True)
     else:
         c.fret = binary_fret(e.lifted)
     return c if _bridgeable(c) else None

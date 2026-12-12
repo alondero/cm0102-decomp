@@ -475,3 +475,55 @@ called by the tests, by the oracle suite's `build_case` (which fails a bridged b
 the scratch gate script. **It is not called by `cmre accept`, `cmre test` or the planner**: nothing stops an
 accepted-by-hand bridged source whose build violates the layout. Wiring it into acceptance is a harness change
 (step c's release) and is not done.
+
+## Amendment 2026-12-12: a callee whose bytes read a register its accepted prototype lacks
+
+Proposed on `tooling/bridge-suspect-proto-20261212`; released only with ADR 0031 rule 4 review rounds.
+
+**Before.** `callee_info` refused the caller when a callee's accepted prototype carried fewer of EAX/EDX/ECX than its
+instructions read ("its accepted ... prototype takes no eax register input but its bytes demand it (suspected
+prototype defect)"). A typed C call through that prototype would drop an input the bytes read, so the refusal was
+right for a typed call. It was a plain `Refuse`, so the bridge never saw it.
+
+**Now.** The same refusal is a `CallBoundary`: a direct call takes the bridge, which hands the callee every register
+as the caller holds it and keeps the callee's own `ret N`. The bridge does not use the prototype for registers or the stack, so whether the prototype is wrong or the
+reading is an over-approximation (an upper half pushed into a word nobody reads, `0x005b59a0`) does not matter to
+the caller there. The one thing the bridge still reads from an accepted prototype is whether the result is a float
+(`cm_regcall_st0` takes ST0 back, `cm_regcall` does not). On this route the prototype is already shown wrong, so it
+may decide that only when the callee's own x87 depth at its returns agrees: a float result with depth {1}, an integer
+result with depth {0}. Otherwise the call is refused ("disagrees with the x87 depth"). Agreement is required in both
+directions, because the depth walk does not see values a callee's own callees leave (a wrapper returning an inner
+callee's float shows depth {0}). Found by the round-1 review; tested both ways. Everything else is unchanged:
+
+- the solver that types callers further up still uses the callee's bytes (`_bytes_view`) before it treats a
+  `CallBoundary` as opaque, so a function that only *reaches* such a callee keeps the register inputs it had
+  (tested: `test_a_suspected_prototype_reached_through_another_callee_is_typed_by_its_bytes_not_left_opaque`);
+- every existing bridge rule still applies: the x87 depth rule, `ret N` divisible by 4, the indirect-call refusal,
+  byte-identical generated text at the gate, and no lockstep completion for bridged sources (Decision 6, ADR 0029).
+
+**Measured (2026-12-12, tool digest a4a2030ceeb58fa3 plus this change, on the 27 functions of the release #176 pool
+refused for this reason, 76 KB):** 17 generate through the bridge. Their gate results:
+
+| Outcome | Functions | Body bytes |
+|---|---|---|
+| Pass at or above the 0.6 bar | 7 | 11,213 |
+| Pass below the bar (no lockstep route for a bridged source) | 3 | 2,530 |
+| Fail with mismatches, coverage at the bar | 5 | 39,331 |
+| Fail, low coverage | 2 | 3,450 |
+
+The other 10 stop at the next refusal (fastcall EDX, implausible argument count, entry EBX).
+
+The mismatching functions were checked against a control in which the suspect callee is a plain typed call (its
+prototype hidden, so the main generator calls it through `regparm(3)` from its bytes). Three controls agree:
+
+- `fn_005b2ba0` fails the same 6 cases with the same arena difference (`this`+0x164, the outputs of `0x005b7e60`).
+- `fn_006aaee0` fails the same 7 cases as plain C with no bridge at all (EAX/ECX/EDX at return differ: the two runs
+  take different paths before the closing `mov al,bl ; add eax,edx` at 0x006ab263).
+- `fn_00733fc0` fails the same 11 cases with `0x007e4fa0`'s prototype hidden.
+
+The differences come from elsewhere in these functions, not from this change. The gate refuses all of them. They
+are generator defects to triage, not acceptances.
+
+**At M6** this adds callees to the set the bridge's open question already covers ("What `cm_regcall` binds to"). A
+replaced callee whose accepted C drops a register its original bytes read is a callee defect, and its caller's bridged
+call cannot hide it: the gate runs the original callee.
