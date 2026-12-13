@@ -55,6 +55,10 @@ callees as explicit boundaries. C acceptance does not establish composed executi
      (`CM_THISCALL`, `CM_STDCALL`, `CM_FASTCALL`, cdecl). `ret N` pops N stack
      bytes; ECX read before written means `this` (thiscall) or fastcall.
    - Callees stay explicit: `extern RET CONV cm_fn_<va>(...);` binds to original code.
+     When the callee's accepted C is defined with `regparm(N)`, declare the same
+     `regparm(N)` (or a thiscall/fastcall form with the same stack bytes and
+     cleanup): `cmre accept` refuses any other declaration (`regparm-refused`),
+     because the gate cannot see a register value read as a stack parameter.
    - Globals: `CM_GLOBAL(type, 0xVA)`. Keep widths, signedness, evaluation order
      and the original's bugs. Unknown meaning stays unnamed; never invent logic.
      Use unsigned address arithmetic for wrapping 32-bit addresses; the build
