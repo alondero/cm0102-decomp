@@ -387,7 +387,19 @@ def _floating_typedefs(text: str) -> set[str]:
     names: set[str] = set()
     # A typedef body may hold a braced struct/union; blank the braces' contents so the name still ends the statement.
     flat = re.sub(r"\{[^{}]*\}", "{}", re.sub(r"\{[^{}]*\}", "{}", text))
-    pairs = [(m.group(1), m.group(2)) for m in re.finditer(r"\btypedef\b([^;]*?)\b([A-Za-z_]\w*)\s*;", flat)]
+    pairs = []
+    for m in re.finditer(r"\btypedef\b([^;]*);", flat):
+        # `typedef struct {..} a_t, *a_p;`: the type is the text before the first declarator; each declarator is
+        # an optional pointer, then the name (function-pointer typedefs have parentheses and stay pointers).
+        first, *rest = _split_params(m.group(1)) or [""]
+        head = re.match(r"(.*?)([*\s]*)\b([A-Za-z_]\w*)\s*(\[[^\]]*\]\s*)*$", first, re.S)
+        if head is None:
+            continue
+        pairs.append((head.group(1) + head.group(2), head.group(3)))
+        for declarator in rest:
+            d = re.match(r"\s*([*\s]*)\b([A-Za-z_]\w*)\s*(\[[^\]]*\]\s*)*$", declarator)
+            if d is not None:
+                pairs.append((head.group(1) + d.group(1), d.group(2)))
     while True:
         found = {name for body, name in pairs if "*" not in body and (
             _FLOATING.search(body) or _AGGREGATE.search(body)
@@ -593,7 +605,7 @@ def _regparm_macros() -> list[str]:
     """Names of recovery/include macros whose replacement text contains regparm (cmre_regcall.h's CM_REGCALL_ARGS):
     a source spelling its definition with one never shows the word itself."""
     names = []
-    for header in sorted((env.ROOT / "recovery/include").glob("*.h")):
+    for header in sorted((env.ROOT / "recovery/include").rglob("*.h")):
         text = header.read_text(encoding="utf-8", errors="replace").replace("\\\n", " ")
         names += [m.group(1) for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(.*)$", text)
                   if "regparm" in m.group(2)]
@@ -667,7 +679,9 @@ def accept_problems(own: int, source: Path) -> list[str]:
     """Refusals for accepting `source` as fn_<own>: a declaration of an accepted regparm callee that passes other
     stack argument bytes than its definition reads, or an accepted caller that so declares a regparm definition in
     `source`. The per-function gate cannot see this (the original callee runs with the C's stack, and the wrong value
-    changes the result only for some inputs: 0 of 21 such sources failed it), so acceptance refuses it statically."""
+    changes the result only for some inputs: 0 of 21 such sources failed it), so acceptance refuses it statically.
+    The check only refuses: it covers stack argument bytes and cleanup, not the values passed in EAX/EDX/ECX, and
+    its C parsing is a fail-closed approximation of GCC's i386 argument rules (unusual forms read as unsized)."""
     problems = []
     sources = {va: path for va, path in _accepted_sources().items() if va != own}
     try:

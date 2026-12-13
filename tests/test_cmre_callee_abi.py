@@ -473,6 +473,9 @@ def test_an_indirect_use_is_reviewed_only_for_its_table_and_both_sources_bytes(m
     # Review r2: GCC passes a by-value aggregate, typedef'd or not, and a 64-bit integer on the stack even in a
     # thiscall/fastcall register position (thiscall (long long b, int c) pops 12).
     "typedef struct { u32 x; } pair_t;\nextern u32 __attribute__((thiscall)) cm_fn_0055f990(pair_t self, u32 a);",
+    # Review r3: every declarator of a typedef names the type, not only the last one.
+    "typedef struct { u32 x; } pair_t, other_t;\nextern u32 __attribute__((thiscall)) cm_fn_0055f990(pair_t s, u32 a);",
+    "typedef double real_t, *real_p;\nextern u32 __attribute__((thiscall)) cm_fn_0055f990(real_t s, u32 a);",
     "extern u32 __attribute__((thiscall)) cm_fn_0055f990(unsigned long long self, u32 a);",
     "extern u32 __attribute__((fastcall)) cm_fn_0055f990(unsigned long long w, u32 a, u32 b);",
 ])
@@ -488,11 +491,24 @@ def test_header_macros_that_expand_to_regparm_mark_a_source_for_preprocessing():
     assert callee_abi._MENTIONS_REGPARM.search("u32 CM_REGCALL_ARGS cm_fn_00401000(u32 a, u32 b, u32 c) {}")
 
 
+def test_regparm_macros_are_read_from_nested_include_folders(tmp_path, monkeypatch):
+    """Review r3: a source may include any header below recovery/include, nested folders too."""
+    nested = tmp_path / "recovery/include/sub"
+    nested.mkdir(parents=True)
+    (nested / "abi.h").write_text("#define CM_RP2 __attribute__((regparm(2)))\n", encoding="utf-8")
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    assert callee_abi._regparm_macros() == ["CM_RP2"]
+
+
+def test_a_pointer_declarator_in_a_floating_typedef_stays_integral():
+    assert callee_abi._floating_typedefs("typedef double real_t, *real_p;") == {"real_t"}
+
+
 def test_recovery_headers_name_no_callee_outside_strings():
     """The reverse check finds an accepted caller by the callee's name in its own text; a header macro that named a
     cm_fn_ callee would hide that use. Assembly strings and comments may mention the names."""
     import re
-    for header in sorted((env.ROOT / "recovery/include").glob("*.h")):
+    for header in sorted((env.ROOT / "recovery/include").rglob("*.h")):
         text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", header.read_text(encoding="utf-8"), flags=re.S)
         text = callee_abi._blank_literals(text)
         assert not re.search(r"\bcm_fn_[0-9a-f]{8}\b", text), header.name
