@@ -9,7 +9,7 @@ extern u8 CM_THISCALL cm_fn_006cfc60(u32,u32,u32,u32,u32,u32,u32,u32);
 extern void CM_THISCALL cm_fn_006d6f70(u32,u32,u32,u32,u32,u32,u32,u32);
 extern void CM_THISCALL cm_fn_006f46b0(u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_007164b0(u32,s8,u32);
-extern unsigned long long CM_CDECL cm_fn_0090cfc0(u32,u32,u32);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_0090cfc0(u32,u32,u32);
 
 u8 CM_THISCALL cm_fn_00716630(u32 self, s8 mode)
 {

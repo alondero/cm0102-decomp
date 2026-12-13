@@ -254,7 +254,7 @@ extern char * cm_fn_0090d130(void);
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, ...);
 extern u32 CM_CDECL cm_fn_00944cff(u32 arg1, u32 arg2, u32 arg3, void *arg4, void *arg5);
 extern unsigned long long CM_CDECL cm_fn_00944e46(u32 size);
-extern unsigned long long CM_CDECL cm_fn_00945333( u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333( u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
 extern /* Library Function - Single Match cm_fn_00945640 Library: Visual Studio */ long long cm_fn_00945640(void);
 /* The text-drawing boundary takes EAX, EDX and ECX as explicit leading values;
    the listing always loads ECX from the language table before this call. */
