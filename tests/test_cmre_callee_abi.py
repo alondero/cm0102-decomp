@@ -376,11 +376,38 @@ def test_a_declaration_without_the_definition_s_regparm_is_a_finding():
     defined = {0x0090cfc0: callee_abi.definition(DEFINED, 0x0090cfc0)}
     bare = "typedef unsigned int u32;\nextern unsigned long long __attribute__((cdecl)) cm_fn_0090cfc0(u32 a, u32 b, u32 c);\n"
     rows = callee_abi.regparm_findings(bare, 0x006f9f90, defined)
-    assert [(r["callee"], r["declared_regparm"], r["defined_regparm"]) for r in rows] == [("fn_0090cfc0", 0, 2)]
+    assert [(r["callee"], r["declared"], r["defined"]) for r in rows] == [
+        ("fn_0090cfc0", "cdecl regparm(0)", "cdecl regparm(2)")]
     same = bare.replace("extern", "extern __attribute__((regparm(2)))")
     assert callee_abi.regparm_findings(same, 0x006f9f90, defined) == []
     one = "typedef unsigned int u32;\nextern unsigned long long __attribute__((cdecl)) cm_fn_0090cfc0(u32 bound);\n"
     assert callee_abi.regparm_findings(one, 0x006f44a0, defined) == []
+
+
+STDCALL3 = """
+typedef unsigned int u32;
+u32 __attribute__((stdcall)) __attribute__((regparm(3))) cm_fn_0055f990(u32 eax, u32 edx, u32 self, u32 a, u32 b)
+{
+    return self + a + b;
+}
+"""
+
+
+@pytest.mark.parametrize("declaration,status", [
+    # 13 Dec: 195 accepted callers declare a regparm(3) stdcall definition as thiscall (ECX self, the rest on the
+    # stack, callee pops): the same stack bytes and cleanup, so they are checked, not left unsized.
+    ("extern u32 __attribute__((thiscall)) cm_fn_0055f990(u32 self, u32 a, u32 b);", None),
+    ("extern u32 __attribute__((fastcall)) cm_fn_0055f990(u32 self, u32 edx, u32 a, u32 b);", None),
+    ("extern u32 __attribute__((thiscall)) cm_fn_0055f990(u32 self, u32 a, u32 b, u32 c);", "mismatch"),
+    # Same stack bytes, but the caller pops them as well: ESP ends 8 bytes high after every call.
+    ("extern u32 __attribute__((regparm(3))) cm_fn_0055f990(u32 eax, u32 edx, u32 self, u32 a, u32 b);", "mismatch"),
+    ("extern u32 __attribute__((thiscall)) cm_fn_0055f990(u32 self, u32 a, ...);", "unchecked"),
+])
+def test_callee_pop_conventions_are_sized_against_a_regparm_definition(declaration, status):
+    defined = {0x0055f990: callee_abi.definition(STDCALL3, 0x0055f990)}
+    assert callee_abi.stack_bytes(defined[0x0055f990]) == 8
+    rows = callee_abi.regparm_findings("typedef unsigned int u32;\n" + declaration + "\n", 0x00415640, defined)
+    assert [r["status"] for r in rows] == ([status] if status else [])
 
 
 needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_0090cfc0.json").is_file(), reason="local ledger absent")
@@ -388,17 +415,107 @@ needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_0090cfc0.json").is_f
 
 @needs_ledger
 def test_every_accepted_declaration_of_a_regparm_callee_matches_its_definition():
-    """KNOWN callers push more stack bytes than the regparm callee reads, but their leading arguments are exactly the
-    values the original pushes, so the extra pushes land in dead stack (each call site checked by value on 13 Dec,
-    CM0102/Analysis/cmre/hybrid/stack-arg-audit-20261213/results.tsv). The other 21 callers hand the callee a
-    register-transport value as a stack parameter (fn_006f9f90 moved a live game's draw 49,083): open defects
-    until their fixes are accepted."""
-    KNOWN = {("fn_00497050", "fn_0090c510"), ("fn_005fab70", "fn_0090cfc0"), ("fn_005fad20", "fn_0090cfc0"),
-             ("fn_0062d250", "fn_0090cfc0"), ("fn_006421c0", "fn_004afbd0"), ("fn_00694c80", "fn_0090cfc0"),
-             ("fn_006b74a0", "fn_0090cfc0"), ("fn_006fa490", "fn_0090cfc0"), ("fn_007164b0", "fn_0090cfc0"),
-             ("fn_00725860", "fn_0090c510"), ("fn_00840d80", "fn_0090cfc0"), ("fn_008c8860", "fn_005b7d20"),
-             ("fn_009111d0", "fn_00945333"), ("fn_0092f230", "fn_00945333"), ("fn_0093c200", "fn_009445d0")}
-    bad = {(r["function"], r["callee"]) for r in callee_abi.regparm_audit()}
-    assert bad <= KNOWN, sorted(bad - KNOWN)
+    """21 accepted callers handed a regparm callee a register-transport value as a stack parameter (fn_006f9f90 moved
+    a live game's draw 49,083); their fixes add the callee's regparm. The only mismatches left are the reviewed
+    callers whose extra stack bytes land in dead stack, each bound to the source bytes that were checked by value.
+    OPEN is fn_0072c1f0's pinned net-zero pair (see the cleanup test above): it xfails until that fix is accepted."""
+    OPEN = {("fn_0072c1f0", "fn_005b2ae0")}
+    rows = callee_abi.regparm_audit()
+    assert {(r["function"], r["callee"]) for r in rows if r["status"] == "reviewed"} == set(callee_abi.REVIEWED_EXTRA_STACK)
+    bad = {(r["function"], r["callee"]) for r in rows if r["status"] != "reviewed"}
+    assert bad <= OPEN, sorted(bad - OPEN)
     if bad:
-        pytest.xfail(f"reviewed exceptions remain: {sorted(bad)}")
+        pytest.xfail(f"open defects remain: {sorted(bad)}")
+
+
+# Accept-time refusal: the per-function gate cannot see this class (0 of the 21 defective sources failed it, because
+# the wrong stack value changes the result only for some input values), so acceptance refuses it statically.
+
+CALLEE = """#include "cmre.h"
+u32 CM_CDECL __attribute__((regparm(2))) cm_fn_00402000(u32 entry_eax, u32 entry_edx, u32 bound)
+{
+    (void)entry_eax; (void)entry_edx;
+    return bound;
+}
+"""
+BARE_CALLER = """#include "cmre.h"
+extern u32 CM_CDECL cm_fn_00402000(u32 entry_eax, u32 entry_edx, u32 bound);
+u32 cm_fn_00401000(u32 v) { return cm_fn_00402000(v, v, 7u); }
+"""
+FIXED_CALLER = BARE_CALLER.replace("extern u32 CM_CDECL", "extern u32 CM_CDECL __attribute__((regparm(2)))")
+
+
+def _accepted(tmp_path, monkeypatch, sources: dict[int, str]) -> None:
+    """A checkout under tmp_path whose ledger accepts `sources`, with the real recovery/include headers."""
+    import json
+    import shutil
+    shutil.copytree(env.ROOT / "recovery/include", tmp_path / "recovery/include")
+    ledger = tmp_path / "recovery/ledger"
+    ledger.mkdir(parents=True)
+    (tmp_path / "recovery/c").mkdir(parents=True)
+    for va, text in sources.items():
+        src = tmp_path / f"recovery/c/fn_{va:08x}.c"
+        src.write_text(text, encoding="utf-8", newline="\n")
+        record = {"va": f"0x{va:08x}", "c": {"source": f"recovery/c/fn_{va:08x}.c", "source_sha256": env.digest(src)}}
+        (ledger / f"fn_{va:08x}.json").write_text(json.dumps(record), encoding="utf-8")
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+
+
+def test_accept_refuses_a_caller_that_omits_the_callee_s_regparm(tmp_path, monkeypatch):
+    _accepted(tmp_path, monkeypatch, {0x00402000: CALLEE})
+    caller = tmp_path / "fn_00401000.c"
+    caller.write_text(BARE_CALLER, encoding="utf-8", newline="\n")
+    problems = callee_abi.accept_problems(0x00401000, caller)
+    assert len(problems) == 1 and "fn_00402000" in problems[0] and "regparm(2)" in problems[0]
+    caller.write_text(FIXED_CALLER, encoding="utf-8", newline="\n")
+    assert callee_abi.accept_problems(0x00401000, caller) == []
+
+
+def test_accept_refuses_a_regparm_definition_that_an_accepted_caller_declares_without_it(tmp_path, monkeypatch):
+    """The reverse order: the caller was accepted first, against an original callee that reads [esp+4]."""
+    _accepted(tmp_path, monkeypatch, {0x00401000: BARE_CALLER})
+    callee = tmp_path / "fn_00402000.c"
+    callee.write_text(CALLEE, encoding="utf-8", newline="\n")
+    problems = callee_abi.accept_problems(0x00402000, callee)
+    assert len(problems) == 1 and "fn_00401000" in problems[0]
+
+
+def test_a_reviewed_exception_holds_only_for_the_reviewed_source_bytes(tmp_path, monkeypatch):
+    _accepted(tmp_path, monkeypatch, {0x00402000: CALLEE})
+    caller = tmp_path / "fn_00401000.c"
+    caller.write_text(BARE_CALLER, encoding="utf-8", newline="\n")
+    monkeypatch.setattr(callee_abi, "REVIEWED_EXTRA_STACK", {("fn_00401000", "fn_00402000"): env.digest(caller)})
+    assert callee_abi.accept_problems(0x00401000, caller) == []
+    caller.write_text(BARE_CALLER + "/* edited */\n", encoding="utf-8", newline="\n")
+    assert len(callee_abi.accept_problems(0x00401000, caller)) == 1
+
+
+def test_accept_refuses_an_unparsed_declaration_of_a_regparm_callee(tmp_path, monkeypatch):
+    """Fail closed: a declaration the parser cannot size cannot be checked against the definition."""
+    _accepted(tmp_path, monkeypatch, {0x00402000: CALLEE})
+    caller = tmp_path / "fn_00401000.c"
+    caller.write_text(BARE_CALLER.replace("u32 bound);", "u32 bound, struct opaque o);")
+                      .replace("cm_fn_00402000(v, v, 7u)", "0"), encoding="utf-8", newline="\n")
+    problems = callee_abi.accept_problems(0x00401000, caller)
+    assert len(problems) == 1 and "fn_00402000" in problems[0]
+
+
+def test_acceptance_stops_on_a_regparm_problem(tmp_path, monkeypatch):
+    from cmre import bridge_layout, difftest, ledger, recover
+    src = tmp_path / "fn_00401000.c"
+    src.write_text(BARE_CALLER, encoding="utf-8", newline="\n")
+    record = tmp_path / "fn_00401000.json"
+    record.write_text('{"lifted": {}}', encoding="utf-8")
+    monkeypatch.setattr(ledger, "record_path", lambda va: record)
+    monkeypatch.setattr(ledger, "legacy_entries", lambda: [])
+    monkeypatch.setattr(difftest.Options, "for_function", classmethod(lambda cls, va, *a, **k: type("O", (), {})()))
+    monkeypatch.setattr(recover, "c_profile", lambda va: "semantic")
+    monkeypatch.setattr(recover, "test_c", lambda va, **k: {"status": "pass", "source": str(src)})
+    monkeypatch.setattr(bridge_layout, "forgery_problems", lambda *a, **k: [])
+    monkeypatch.setattr(callee_abi, "accept_problems", lambda va, source: [f"stub {va:#x} {source.name}"])
+    reached = []
+    monkeypatch.setattr(recover, "_operand_proof", lambda *a: reached.append(1) or (None, "stop here"))
+    ok, report = recover._accept(0x401000, "c", refresh=False, profile=None, request=None)
+    assert not ok and report["status"] == "regparm-refused" and reached == []
+    assert report["detail"] == ["stub 0x401000 fn_00401000.c"]

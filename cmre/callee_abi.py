@@ -461,47 +461,158 @@ def definition(preprocessed: str, own: int) -> Declaration | None:
 
 
 def stack_bytes(d: Declaration) -> int | None:
-    """Bytes of stack arguments a cdecl or stdcall declaration passes after its regparm registers."""
-    if d.convention not in ("cdecl", "stdcall") or d.variadic or None in d.params[d.regparm:]:
+    """Bytes of stack arguments a declaration passes after its register arguments: regparm's EAX/EDX/ECX for cdecl
+    and stdcall, ECX for thiscall, the first two register-sized arguments for fastcall. None when unsized."""
+    if d.variadic:
         return None
-    return sum(d.params[d.regparm:])
+    if d.convention == "cdecl":
+        return None if None in d.params[d.regparm:] else sum(d.params[d.regparm:])
+    if d.regparm and d.convention != "stdcall":
+        return None
+    return d.callee_pop  # callee-pop conventions pop exactly their stack arguments
 
 
 def regparm_findings(preprocessed: str, own: int, defined: dict[int, Declaration]) -> list[dict]:
     """Declarations that pass a different number of stack argument bytes than the callee's accepted definition
-    reads: the callee then reads a register-transport value (or nothing) as its first stack parameter."""
+    reads: the callee then reads a register-transport value (or nothing) as its first stack parameter. A declaration
+    of a regparm callee that cannot be parsed or sized is `unchecked`, never silently clean."""
     rows = []
-    for d in declarations(preprocessed, own):
+    found = declarations(preprocessed, own)
+    for callee in sorted(unparsed(preprocessed, {d.callee for d in found}, own) & defined.keys()):
+        rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{callee:08x}", "status": "unchecked",
+                     "defined_regparm": defined[callee].regparm, "reason": "declaration form not parsed"})
+    for d in found:
         target = defined.get(d.callee)
         if target is None:
             continue
         declared, read = stack_bytes(d), stack_bytes(target)
-        if declared is not None and read is not None and declared != read:
+        if declared is None or read is None:
+            rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{d.callee:08x}", "status": "unchecked",
+                         "defined_regparm": target.regparm, "reason": "stack argument bytes not sized"})
+        elif declared != read or d.callee_pop != target.callee_pop:
             rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{d.callee:08x}", "status": "mismatch",
-                         "declared_regparm": d.regparm, "defined_regparm": target.regparm,
-                         "declared_stack_bytes": declared, "defined_stack_bytes": read})
+                         "declared": f"{d.convention} regparm({d.regparm})",
+                         "defined": f"{target.convention} regparm({target.regparm})",
+                         "declared_stack_bytes": declared, "defined_stack_bytes": read,
+                         "declared_pop": d.callee_pop, "defined_pop": target.callee_pop})
     return rows
 
 
-def regparm_audit() -> list[dict]:
-    """regparm_findings over every accepted C tier, against the accepted definitions that use regparm."""
+# Callers that pass more stack bytes than the regparm callee reads, but whose leading stack arguments are exactly the
+# values the original pushes, so the extra pushes land in dead stack. Each call site was checked by value on 13 Dec
+# 2026 (local evidence: CM0102/Analysis/cmre/hybrid/stack-arg-audit-20261213/results.tsv). An exception holds only for
+# the source bytes that were reviewed: any edit to one of these sources needs a fresh by-value review.
+REVIEWED_EXTRA_STACK: dict[tuple[str, str], str] = {
+    ("fn_00497050", "fn_0090c510"): "c34352930527e659ad9954e28036229eeeb0b9cdb1a1d522b1786c8b46ceb268",
+    ("fn_005fab70", "fn_0090cfc0"): "2174ca2c06e718dcb23fa8e2021c4b54d031f3273ef89e7d304322dbad465d6a",
+    ("fn_005fad20", "fn_0090cfc0"): "634ffe27c2c9c0bdba5d2922d93ab4fe67d3a9af70d26a97ac7a3ea28debdc31",
+    ("fn_0062d250", "fn_0090cfc0"): "22835927b5a683c2a965495e8a3d212afaf3f8f082d9cb797437b5d4f8066179",
+    ("fn_006421c0", "fn_004afbd0"): "a8da35cb349a116bf5031a5076fbab51005ab63183ef85e34c109b0c2b222bdb",
+    ("fn_00694c80", "fn_0090cfc0"): "ac890c06cad36df868c66ea9524a612e2cc221f995e76649547753e4744ea471",
+    ("fn_006b74a0", "fn_0090cfc0"): "c492b639d6c82aa2982117906f290ea86cd7754f410ad08ddc8da142f606d8d3",
+    ("fn_006fa490", "fn_0090cfc0"): "8d97b090a184bbc58b1e77422d3b2b0bebbcb626fd907e97d62d6ce256bc8720",
+    ("fn_007164b0", "fn_0090cfc0"): "e284c8ad962084436d77668aecb5aea7d6d4f74026c4ab4c5726348ca5330ef9",
+    ("fn_00725860", "fn_0090c510"): "bc4a8642bf762c626a445b101bf88b219515bb04e818b3b426ed4554bc6c0490",
+    ("fn_00840d80", "fn_0090cfc0"): "4f0a989f5c4dcdddec4cff32a661d13cfb0e737ab435322f891cb5f96c2f7eb9",
+    ("fn_008c8860", "fn_005b7d20"): "e7a4c3d3f28b2d8ab6b01c1fe12709d0977290fe3922af341e5d79f436992670",
+    ("fn_009111d0", "fn_00945333"): "0d2eff5502acf85f74cb5f13211364ab9b683e7685cca1ea2380d3142b251e8e",
+    ("fn_0092f230", "fn_00945333"): "e4c055bfcfadae3a9149724401183153bec39241bb0941f8b20cfd36ab2a51a1",
+    ("fn_0093c200", "fn_009445d0"): "9e2a49c4f57633d1fd3f796f9cef7857295637de3cfc44a4412b3457fed2b85b",
+}
+_MENTIONS_REGPARM = re.compile(r"regparm|REGPARM")
+_NAMED = re.compile(r"\bcm_fn_([0-9a-f]{8})\b")
+
+
+def _reviewed(row: dict, source_sha256: str) -> bool:
+    return (row["status"] == "mismatch"
+            and REVIEWED_EXTRA_STACK.get((row["function"], row["callee"])) == source_sha256)
+
+
+def _accepted_sources() -> dict[int, Path]:
     sources = {}
     for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
         if record.get("c"):
             sources[int(record["va"], 16)] = env.ROOT / record["c"]["source"]
+    return sources
+
+
+def _regparm_definition(va: int, source: Path, preprocessed: str | None = None) -> Declaration | None:
+    """The source's own definition when it uses regparm. A source that mentions regparm but whose definition does
+    not parse raises: its callers cannot be checked."""
+    if not _MENTIONS_REGPARM.search(source.read_text(encoding="utf-8", errors="replace")):
+        return None
+    d = definition(preprocess(source) if preprocessed is None else preprocessed, va)
+    if d is None:
+        raise ValueError(f"fn_{va:08x}: the source mentions regparm but its definition was not parsed")
+    return d if d.regparm else None
+
+
+def _refusal(row: dict) -> str:
+    if row["status"] == "unchecked":
+        return (f"{row['function']}'s declaration of {row['callee']} (defined regparm({row['defined_regparm']})) "
+                f"cannot be checked: {row['reason']}")
+    return (f"{row['function']} declares {row['callee']} {row['declared']} passing {row['declared_stack_bytes']} "
+            f"stack argument bytes (callee pops {row['declared_pop']}); its accepted definition is {row['defined']} "
+            f"reading {row['defined_stack_bytes']} (pops {row['defined_pop']}): the callee reads other values as its "
+            f"stack parameters, or ESP ends elsewhere after the call")
+
+
+def regparm_audit() -> list[dict]:
+    """regparm_findings over every accepted C tier, against the accepted definitions that use regparm. A reviewed
+    exception whose source bytes are unchanged has status `reviewed`."""
+    sources = _accepted_sources()
     defined = {}
     for va, source in sources.items():
-        if re.search(r"\bregparm\b", source.read_text(encoding="utf-8", errors="replace")):
-            d = definition(preprocess(source), va)
-            if d is not None and d.regparm:
-                defined[va] = d
+        d = _regparm_definition(va, source)
+        if d is not None:
+            defined[va] = d
     rows = []
     for va, source in sources.items():
         text = source.read_text(encoding="utf-8", errors="replace")
         if any(f"cm_fn_{callee:08x}" in text for callee in defined if callee != va):
-            rows += regparm_findings(preprocess(source), va, defined)
+            sha = env.digest(source)
+            for row in regparm_findings(preprocess(source), va, {c: d for c, d in defined.items() if c != va}):
+                rows.append({**row, "status": "reviewed"} if _reviewed(row, sha) else row)
     return rows
+
+
+def accept_problems(own: int, source: Path) -> list[str]:
+    """Refusals for accepting `source` as fn_<own>: a declaration of an accepted regparm callee that passes other
+    stack argument bytes than its definition reads, or an accepted caller that so declares a regparm definition in
+    `source`. The per-function gate cannot see this (the original callee runs with the C's stack, and the wrong value
+    changes the result only for some inputs: 0 of 21 such sources failed it), so acceptance refuses it statically."""
+    problems = []
+    sources = {va: path for va, path in _accepted_sources().items() if va != own}
+    try:
+        text = preprocess(source)
+        mine = _regparm_definition(own, source, text)
+    except ValueError as exc:
+        return [str(exc)]
+    defined = {}
+    for callee in sorted({int(m.group(1), 16) for m in _NAMED.finditer(text)} & sources.keys()):
+        try:
+            d = _regparm_definition(callee, sources[callee])
+        except ValueError as exc:
+            problems.append(str(exc))
+            continue
+        if d is not None:
+            defined[callee] = d
+    sha = env.digest(source)
+    problems += [_refusal(r) for r in regparm_findings(text, own, defined) if not _reviewed(r, sha)]
+    if mine is not None:
+        needle = f"cm_fn_{own:08x}"
+        for caller, path in sources.items():
+            if needle not in path.read_text(encoding="utf-8", errors="replace"):
+                continue
+            try:
+                rows = regparm_findings(preprocess(path), caller, {own: mine})
+            except ValueError as exc:
+                problems.append(str(exc))
+                continue
+            caller_sha = env.digest(path)
+            problems += [_refusal(r) for r in rows if not _reviewed(r, caller_sha)]
+    return problems
 
 
 def _lift_text(va: int) -> str | None:

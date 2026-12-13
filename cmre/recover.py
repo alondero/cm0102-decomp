@@ -20,7 +20,7 @@ import capstone
 
 from . import HARNESS_VERSION, build, coordination, difftest, env, inventory, jump_transport, ledger, lift, return_transport, semantic, x87_transport
 
-from . import acceptance_request, bridge_layout, operand_evidence
+from . import acceptance_request, bridge_layout, callee_abi, operand_evidence
 
 LIFTED_PROFILE = "exact"
 C_PROFILE = "semantic"  # default for new C; existing records keep theirs (ADR 0002)
@@ -546,6 +546,9 @@ def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
         assembly = bridge_layout.forgery_problems(env.ROOT / first["source"], any_assembly=True)
         if assembly:
             return False, {**first, "status": "assembly-refused", "detail": assembly}
+        regparm = callee_abi.accept_problems(va, env.ROOT / first["source"])
+        if regparm:
+            return False, {**first, "status": "regparm-refused", "detail": regparm}
     if refresh and existing and first["source_sha256"] != (existing.get(tier) or {}).get("source_sha256"):
         return False, {**first, "status": "source-drift"}
     hint_path = env.HINTS_DIR / f"fn_{va:08x}.json"
