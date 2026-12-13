@@ -58,7 +58,7 @@ extern unsigned long long CM_THISCALL cm_fn_00804100(u32 self, u32 p1, u32 p2, u
 extern u32 * cm_fn_0090c310(u32 param_1,u32 param_2);
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, ...);
 extern unsigned long long CM_CDECL cm_fn_00944e46(u32 size);
-extern unsigned long long CM_CDECL cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
 
 void cm_fn_0079a530(int *param_1, u32 param_2, u32 param_3)
 {

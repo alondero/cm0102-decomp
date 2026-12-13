@@ -86,7 +86,7 @@ extern u32 CM_CDECL cm_fn_00944cff(u32 arg1, u32 arg2, u32 arg3, void *arg4, voi
 /* 0x00945333: four stack arguments (0x007b10b2 0x007bce50, 0x007b10f3 0x2d,
    0x007b10f5 esi = new count, 0x007b10f6 ecx = [this+0x1ee]) plus the register inputs
    EAX (0x007b10f1 `mov eax,esi`) and EDX left by 0x007b10d6 `mov dl,[esp+0x47]`. */
-extern unsigned long long CM_CDECL cm_fn_00945333(u32 eax_in, u32 edx_in,
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333(u32 eax_in, u32 edx_in,
                                                    volatile u32 base_arg,
                                                    volatile u32 count_arg,
                                                    volatile u32 width_arg,

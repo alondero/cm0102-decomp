@@ -53,7 +53,7 @@ extern unsigned long long CM_CDECL cm_fn_00944e46(u32 size);
 extern unsigned long long CM_CDECL cm_fn_009452ca(u32 arg4);
 /* 0x007af52f: EAX=param_4 (0x007af521), EDX=live residue;
    stack: [esp]=base, [esp+4]=count, [esp+8]=0x2d, [esp+0xc]=param_4 */
-extern unsigned long long CM_CDECL cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
 extern void cm_fn_00945934(u32 param_1);
 
 int CM_THISCALL cm_fn_007af160(int *param_1,int param_2,u32 *param_3,u8 *param_4)

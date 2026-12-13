@@ -12,7 +12,7 @@ extern u8 CM_THISCALL cm_fn_0062c400(u32 self, u32 person);
 extern void CM_THISCALL cm_fn_0072c1f0(u32 self, u32 a, u32 b, u32 c, u32 d, u32 e);
 extern u32 CM_THISCALL cm_fn_00867560(u32 self, u32 flag);
 extern u32 CM_THISCALL cm_fn_008676f0(volatile u8 *self);
-extern unsigned long long CM_CDECL cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound);
 #define R32(a) CM_GLOBAL(volatile u32, (u32)(a))
 #define R16(a) CM_GLOBAL(volatile s16, (u32)(a))
 #define R8(a) CM_GLOBAL(volatile s8, (u32)(a))

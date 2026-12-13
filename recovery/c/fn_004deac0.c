@@ -111,7 +111,7 @@ extern char *cm_fn_0090d130(void);
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, ...);
 extern unsigned long long CM_CDECL cm_fn_00944cf1(u32 size);
 extern u32 CM_CDECL cm_fn_00944cff(u32 arg1, u32 arg2, u32 arg3, void *arg4, void *arg5);
-extern unsigned long long CM_CDECL cm_fn_00945333( u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333( u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
 extern u32 CM_STDCALL cm_fn_009462bb(u32 param_1,u32 param_2,int param_3,void *param_4);
 extern void CM_STDCALL cm_fn_009463af(u32 param_1,u32 param_2,u32 param_3,u32 param_4,u32 param_5);
 /* NEEDS-REVIEW: ._0_1_, ._1_3_, ._2_2_, extraout_var, extraout_var_00, extraout_var_01, extraout_var_02, extraout_var_03, extraout_var_04, extraout_var_05, extraout_var_06, extraout_var_07, extraout_var_08, extraout_var_09, extraout_var_10, extraout_var_11, extraout_var_12, extraout_var_13, extraout_var_14, extraout_var_15, extraout_var_16, extraout_var_17, extraout_var_18, extraout_var_19, extraout_var_20, extra */

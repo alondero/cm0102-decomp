@@ -29,7 +29,7 @@ extern u32 CM_THISCALL cm_fn_007f6cd0(u32 self, s8 kind, volatile u32 second);
 extern u32 CM_THISCALL cm_fn_007b7490(u32 self, volatile u32 argument_home);
 extern void CM_THISCALL cm_fn_007b62a0(int *param_1, int param_2, int param_3, int param_4, char param_5, int *param_6, int *param_7, char param_8);
 extern void CM_THISCALL cm_fn_007f9890(u32 self, u32 list);
-extern unsigned long long CM_CDECL cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333(u32 eax_in, u32 edx_in, volatile u32 base_arg, volatile u32 count_arg, volatile u32 width_arg, volatile u32 compare_arg);
 extern u32 CM_FASTCALL cm_fn_007b3e20(int *param_1);
 
 u32 CM_THISCALL cm_fn_007f8750(int self)

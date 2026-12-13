@@ -5,7 +5,7 @@ extern void cm_fn_005a8f60(void);
 extern unsigned long long CM_CDECL cm_fn_005cc7d0(void);
 extern void cm_fn_005e8290(const char *,const char *,int);
 extern u32 CM_STDCALL cm_fn_00844300(u32,s8);
-extern unsigned long long CM_CDECL cm_fn_0090cfc0(u32,u32,u32);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_0090cfc0(u32,u32,u32);
 extern char *cm_fn_0090d130(void);
 extern u32 CM_CDECL cm_fn_00944c9f(u32,u32,...);
 extern u32 CM_CDECL cm_fn_00944cff(u32,u32,u32,void *,void *);

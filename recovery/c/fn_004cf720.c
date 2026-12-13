@@ -25,7 +25,7 @@ extern u32 CM_CDECL cm_fn_00600a50(u32 club, u32 skip_status, u32 flag, u32 pers
 extern u32 CM_THISCALL cm_fn_007f7270(u32 self, u32 arg);
 extern void CM_THISCALL cm_fn_00866ee0(u32 self, u32 person, u32 club);
 extern u32 CM_THISCALL cm_fn_008b2880(u32 self, u32 club, u32 arg);
-extern unsigned long long CM_CDECL cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound);
 extern u32 CM_CDECL cm_fn_0090d130(void);
 extern void CM_THISCALL cm_fn_0090d860(u32 self, u32 record, u32 unused_argument);
 extern u32 CM_CDECL cm_fn_00944c9f(u32 destination, u32 format, ...);

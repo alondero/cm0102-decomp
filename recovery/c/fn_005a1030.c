@@ -19,7 +19,7 @@ extern u32 CM_CDECL cm_fn_00944c9f(u32,u32,...);
 extern u32 CM_CDECL cm_fn_00944cff(u32,u32,u32,void *,void *);
 extern unsigned long long CM_CDECL cm_fn_00944e46(u32);
 extern unsigned long long CM_CDECL cm_fn_009452ca(u32);
-extern unsigned long long CM_CDECL cm_fn_00945333(u32,u32,u32,u32,u32,u32);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_00945333(u32,u32,u32,u32,u32,u32);
 #define G(t,a) CM_GLOBAL(t,a)
 static u32 owner(void) { return G(u32,0xb74c4c+(u32)((s32)G(s16,0xb77c7a)*768)); }
 void cm_fn_005a1030(u32 x,u32 y) {
