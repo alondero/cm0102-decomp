@@ -84,7 +84,8 @@ tier's own gate evidence, and is re-checked at the whole-image parity run
 ([ADR 0027](0027-source-first-image.md)). `stack depth differs` and
 `flow reaches undecoded` stay outside the class unless the callee has a typed
 stack-effect model (the `fn_00945a60` helper). This widens what `cmre accept`
-passes, so rule 4's second sentence applies.
+passes, so the widening rule of [ADR 0033](0033-m6-first-pivot-and-lighter-process.md)
+decision 5 applies.
 
 ## Consequences
 
