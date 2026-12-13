@@ -388,11 +388,16 @@ needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_0090cfc0.json").is_f
 
 @needs_ledger
 def test_every_accepted_declaration_of_a_regparm_callee_matches_its_definition():
-    """KNOWN callers declare fn_0090cfc0 without regparm(2) but pass the bound first, so the callee's one stack
-    parameter is right and the two extra pushes land in dead stack (reviewed 13 Dec against each call site).
-    fn_006f9f90, fn_00758010 and fn_004cf720 pass the bound third: open defects until their fixes are accepted."""
-    KNOWN = {(f, "fn_0090cfc0") for f in ("fn_006b74a0", "fn_006fa490", "fn_005fad20", "fn_0062d250",
-                                          "fn_007164b0")}
+    """KNOWN callers push more stack bytes than the regparm callee reads, but their leading arguments are exactly the
+    values the original pushes, so the extra pushes land in dead stack (each call site checked by value on 13 Dec,
+    CM0102/Analysis/cmre/hybrid/stack-arg-audit-20261213/results.tsv). The other 21 callers hand the callee a
+    register-transport value as a stack parameter (fn_006f9f90 moved a live game's draw 49,083): open defects
+    until their fixes are accepted."""
+    KNOWN = {("fn_00497050", "fn_0090c510"), ("fn_005fab70", "fn_0090cfc0"), ("fn_005fad20", "fn_0090cfc0"),
+             ("fn_0062d250", "fn_0090cfc0"), ("fn_006421c0", "fn_004afbd0"), ("fn_00694c80", "fn_0090cfc0"),
+             ("fn_006b74a0", "fn_0090cfc0"), ("fn_006fa490", "fn_0090cfc0"), ("fn_007164b0", "fn_0090cfc0"),
+             ("fn_00725860", "fn_0090c510"), ("fn_00840d80", "fn_0090cfc0"), ("fn_008c8860", "fn_005b7d20"),
+             ("fn_009111d0", "fn_00945333"), ("fn_0092f230", "fn_00945333"), ("fn_0093c200", "fn_009445d0")}
     bad = {(r["function"], r["callee"]) for r in callee_abi.regparm_audit()}
     assert bad <= KNOWN, sorted(bad - KNOWN)
     if bad:
