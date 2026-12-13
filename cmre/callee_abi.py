@@ -629,7 +629,8 @@ def _accepted_sources() -> dict[int, Path]:
     sources = {}
     for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
-        if record.get("c"):
+        # A C record without a source path has no definition to read; `cmre verify` reports such a record.
+        if record.get("c") and record["c"].get("source"):
             sources[int(record["va"], 16)] = env.ROOT / record["c"]["source"]
     return sources
 
