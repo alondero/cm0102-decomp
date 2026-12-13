@@ -56,23 +56,31 @@ token budget is used.
 
 ### Session targets
 
-Each session sets one target on the board that a number can judge, normally
-accepted bytes (`--field source_body_bytes --goal N`), and closes it with its
-outcome when the next target replaces it. The board's earlier targets are the
-project's rate.
+Each session sets one target on the board that a number or a done-test can
+judge, and closes it with its outcome when the next target replaces it. Until M6
+readiness the target is a named deliverable with its done-test
+([ADR 0033](../adr/0033-m6-first-pivot-and-lighter-process.md)); otherwise it is
+accepted bytes (`--field source_body_bytes --goal N`). The board's earlier
+targets are the project's rate. Board notes are at most two sentences with
+their numbers.
 
-- **Bytes first.** When the last two targets closed with `source_body_bytes`
+- **Bytes first** (suspended by ADR 0033 until M6 readiness). When the last two targets closed with `source_body_bytes`
   unmoved, the next target is accepted bytes by the shortest route that already
   exists, and the session runs that route to its first refusal before it builds
   anything. Each refusal class it meets is measured in bytes; the largest one
   becomes the next step.
 - **Measure before building.** A new tool, check or rule starts from a count of
-  the bytes it releases on the current pool, written to the board.
-- **Proportionate review** ([ADR 0031](../adr/0031-throughput-rules.md)). A
-  fail-closed change (it can refuse, measure or report, and nothing it writes
-  is read by `cmre accept`) merges after one independent review. A change that
-  lets `cmre accept` pass something it refused before is reviewed until a round
-  finds no silently wrong acceptance.
+  the bytes it releases on the current pool, or, until M6 readiness, from the
+  deliverable it advances, written to the board.
+- **Proportionate review** ([ADR 0033](../adr/0033-m6-first-pivot-and-lighter-process.md),
+  replacing ADR 0031 rule 4). A fail-closed change (it can refuse, measure or
+  report, and nothing it writes is read by `cmre accept`) merges after one
+  independent review. A change that lets `cmre accept` pass something it refused
+  before needs a measured yield of at least 20 KB (or a named milestone it
+  unblocks) before its first review, then at most two independent review rounds;
+  every round counts. It merges only after a round finds no correctness or
+  evidence defect. If the second round still finds one, the change is withdrawn,
+  or narrowed to a fail-closed form that gets its own independent review.
 - **Same boundary, same bar.** A check asked of generated C that authored C is
   not asked needs a named defect it prevents which the gate at `-O0` and `-O2`
   would miss; otherwise the assumption is recorded once per callee as a
