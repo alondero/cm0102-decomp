@@ -39,17 +39,29 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
       Calls go through direct calls or a VA dispatch table, and the runtime library is
       recompiled, not replaced. Measure it on the 69 near-miss functions, about 50
       generator refusals and a runtime-library sample before writing the ADR that would adopt it.
-   3. A batched build (many functions per translation unit, incremental objects).
-   4. A census of the 2,323 unowned `.text` region tails (about 761 KB). Lift the live
+   3. In parallel with step 2, a census of the 2,323 unowned `.text` region tails (about
+      761 KB): it can change the dispatch design and the amount of work. Lift the live
       code into the same dispatch table, and trap proven-dead bytes.
-3. **The recompiler's acceptance bar, fixed now.** Three checks and no others:
-   - Each instruction template is validated once against Unicorn, in the
-     style of the [ADR 0028](0028-mechanical-c-from-a-validated-tool-digest.md) oracle.
-   - Each function passes the existing per-function gate where it has cases. The
-     `exact` profile applies, since the stack is the original's.
-   - Whole-game parity covers composition.
+   4. A batched build (many functions per translation unit, incremental objects).
+3. **The recompiler's acceptance bar is a hypothesis until measured.** The prototype is
+   an experiment, and nothing it produces is accepted. Adoption needs its own ADR, an
+   [ADR 0007](0007-harness-releases.md) harness release and an independent review. The
+   bar that ADR proposes may be no weaker than today's, and it adds no new per-function
+   proof system (no lockstep, no per-function named reviews). The starting proposal:
+   - Each instruction template is validated once against Unicorn, in the style of the
+     [ADR 0028](0028-mechanical-c-from-a-validated-tool-digest.md) oracle, including the
+     full x87 state (stack depth, TOP, control and status words, 80-bit values).
+   - Each function passes the per-function gate under the current
+     [ADR 0018](0018-evidence-bound-coverage-bars.md) coverage policy. Unexercised behaviour stays
+     unaccepted. The `exact` profile applies once a C `exact` profile exists, since the
+     stack is the original's.
+   - Jump tables, indirect targets and interior entries are proven from the image or
+     trap loudly at run time. SEH and C++ unwinding need a positive dispatch test.
+   - Whole-game parity is integration evidence, not acceptance credit, until
+     [ADR 0027](0027-source-first-image.md) makes it so.
 
-   There is no per-function lockstep and no per-function named review.
+   The prototype's measurement set therefore includes x87, SEH, jump-table,
+   self-referencing and tail-dispatch functions, not only near misses and refusals.
 4. **Freeze.** No new features in `translit.py` call inference, `translit_lockstep.py`,
    the register-exact call bridge (`cm_regcall`) or the recovery farm. Soundness fixes
    only. Work in flight on 12 Dec (ADR 0032; the ADR 0029 swap amendment) gets at most
@@ -57,10 +69,10 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
    pointer-replay amendment is parked unpushed.
 5. **Review depth (amends ADR 0031 rule 4).** A change that lets `cmre accept` pass more
    must show a measured yield of at least 20 KB, or unblock a named milestone, before its
-   first review. It then gets at most two independent review rounds. If the second
-   round still finds a silently wrong acceptance, the change is narrowed to a
-   fail-closed form or withdrawn, not reviewed again. A round that finds only test or
-   wording defects does not count. Fail-closed changes keep one review.
+   first review. It then gets at most two independent review rounds; every round counts.
+   It merges only after a round finds no correctness or evidence defect. If the second
+   round still finds one, the change is withdrawn, or narrowed to a fail-closed form that
+   gets its own review. Fail-closed changes keep one review.
 6. **Short decisions.** A new ADR or amendment states the decision and why in at most
    about 150 lines. Measurements, review findings and packet wording go to evidence
    under `CM0102/Analysis/` or to `docs/HISTORY.md`. An amendment edits the decision
@@ -70,8 +82,9 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
    goes to an evidence file the note names.
 8. **Faster checks.** Split pytest into a fast suite (`cmre/` unit tests) and a slow
    suite (inventory, ledger and recovery scans). When the split exists, handoffs of
-   tooling-only sessions run the fast suite plus `cmre verify`. Releases, accepts
-   batches and publication keep the full suite.
+   tooling-only sessions run the fast suite plus `cmre verify` and report it as "fast
+   green", never as green. Harness and gate-policy merges, releases, accept batches
+   and publication keep the full suite.
 9. **Worktrees.** Prune the 147 worktrees once, archiving unique files under the
    existing [worktree rules](../agent/WORKTREES.md). Remove a worktree when its branch
    merges or is parked with a commit reference.
@@ -85,5 +98,9 @@ guard, test-first fixes, and one independent review for every engineering change
   census land. Each has a done-test on the board.
 - If the prototype fails its measurement, the frame-array route stays, with the freeze
   lifted only by a new ADR.
+- Review round 1 (Devin SWE-2.1, 13 Dec; evidence in
+  `CM0102/Analysis/cmre/adr0033-review/r1/`) found that an earlier draft fixed the
+  adoption bar before measurement and made the per-function check optional. Decision 3
+  now leaves adoption to a measured, reviewed release.
 - ADR 0031 rules 1, 3 and 5 stand. Its rule 4 is replaced by decision 5, and rule 2 is
   suspended by decision 1.

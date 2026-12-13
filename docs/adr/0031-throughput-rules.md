@@ -41,17 +41,18 @@ tooling. Four causes are measurable.
    (`CM0102/Analysis/cmre/plan/board.json`). The dashboard shows it. Sessions
    start from `show` and keep it current during the session, not only at the
    end. The farm is one route the board can name; it is not the default.
-2. **Session targets; bytes first.** Each session sets one target judged by a
+2. **Session targets; bytes first.** (Suspended until M6 readiness by
+   [ADR 0033](0033-m6-first-pivot-and-lighter-process.md) decision 1.) Each session sets one target judged by a
    `cmre status` field. When the last two targets closed with
    `source_body_bytes` unmoved, the next session runs the shortest existing
    route to accepted bytes up to its first refusal before building anything.
 3. **Measure before building.** A new tool, check or rule starts from a count of
-   the bytes it releases on the current pool.
-4. **Proportionate review.** A fail-closed change (it can refuse, measure or
+   the bytes it releases on the current pool, or, until M6 readiness, from the
+   deliverable it advances.
+4. **Proportionate review.** (Replaced by ADR 0033 decision 5: a yield floor and at
+   most two review rounds.) A fail-closed change (it can refuse, measure or
    report; nothing it writes is read by `cmre accept`) merges after one
-   independent review. A change that lets `cmre accept` pass something it
-   refused before is reviewed until a round finds no silently wrong acceptance.
-   Harness releases keep [ADR 0007](0007-harness-releases.md).
+   independent review. Harness releases keep [ADR 0007](0007-harness-releases.md).
 5. **Same boundary, same bar.** A check asked of generated C and not of authored
    C needs a named defect that it prevents and that the gate at `-O0` and `-O2`
    would miss. Otherwise the assumption is recorded once per callee as a
