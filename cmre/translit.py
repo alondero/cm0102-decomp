@@ -3369,6 +3369,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         targets.update(getattr(recs[a], "jt", ()))
     body = []
     cpu_calls = set()
+    cpu_lands = {}
     helpers = set()
     externs = {}
     bridge_externs = {}
@@ -3442,8 +3443,10 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 tg = f"0x{r.target:x}u"
                 cpu_calls.add(r.target)
             push = "" if tail else f"esp -= 4u; M32(esp) = 0x{a + ins.size:x}u; "
-            call = (f"{{ u32 tg = {tg}; {push}CM_CPU_OUT; cm_cpu_call{'_f' if fret else ''}(cpu, tg); CM_CPU_IN; "
-                    + ("fp0 = cpu->st0; " if fret else "") + "}")
+            if not tail:
+                cpu_lands[a + ins.size] = fret
+            call = (f"{{ u32 tg = {tg}; {push}CM_CPU_OUT; cm_cpu_call(cpu, tg, (u32)cm_land_{a + ins.size:08x}); "
+                    "CM_CPU_IN; " + ("fp0 = cpu->st0; " if fret else "") + "}")
             if tail:
                 cnd = base[1:] if r.kind == "tail_jcc" else None
                 st.append(f"if ({COND[cnd][0]}) {{" if cnd else "{")
@@ -3837,7 +3840,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         trace.update(helpers=set(helpers), maxfp=maxfp, targets=set(targets))
 
     if cpu:
-        return _emit_cpu(va, body, helpers, cpu_calls, maxfp, fpu_ret)
+        return _emit_cpu(va, body, helpers, cpu_calls, maxfp, fpu_ret, cpu_lands)
     # entry
     hdr = []
     narg = arg_slots
