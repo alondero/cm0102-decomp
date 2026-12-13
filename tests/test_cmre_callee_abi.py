@@ -410,6 +410,74 @@ def test_callee_pop_conventions_are_sized_against_a_regparm_definition(declarati
     assert [r["status"] for r in rows] == ([status] if status else [])
 
 
+REGPARM1 = """
+typedef unsigned int u32;
+u32 __attribute__((regparm(1))) cm_fn_00402000(u32 a, u32 b)
+{
+    return a + b;
+}
+"""
+
+
+def test_a_declaration_never_passes_more_registers_than_the_definition_reads():
+    """Review r1: regparm(2) (a, b, c) and regparm(1) (a, b) both pass 4 stack bytes, but the callee reads the
+    caller's c as its b. Fewer registers keep every stack location (nine accepted callers declare the regparm(2)
+    fn_00945333 with regparm(1)); a bare declaration passes none."""
+    defined = {0x00402000: callee_abi.definition(REGPARM1, 0x00402000)}
+    two = "typedef unsigned int u32;\nextern u32 __attribute__((regparm(2))) cm_fn_00402000(u32 a, u32 b, u32 c);\n"
+    assert [r["status"] for r in callee_abi.regparm_findings(two, 0x00401000, defined)] == ["mismatch"]
+    bare = "typedef unsigned int u32;\nextern u32 cm_fn_00402000(u32 b);\n"
+    assert callee_abi.regparm_findings(bare, 0x00401000, defined) == []
+    wide = {0x00402000: callee_abi.definition(DEFINED.replace("0090cfc0", "00402000"), 0x00402000)}
+    one = "typedef unsigned int u32;\nextern u32 __attribute__((regparm(1))) cm_fn_00402000(u32 a, u32 bound);\n"
+    assert callee_abi.regparm_findings(one, 0x00401000, wide) == []
+
+
+@pytest.mark.parametrize("declaration", [
+    # GCC passes a float in the stack even in a thiscall/fastcall/regparm register position.
+    "extern u32 __attribute__((thiscall)) cm_fn_0055f990(float self, u32 a, u32 b);",
+    "typedef float f32;\nextern u32 __attribute__((thiscall)) cm_fn_0055f990(f32 self, u32 a, u32 b);",
+    "struct pair { u32 x; };\nextern u32 __attribute__((thiscall)) cm_fn_0055f990(struct pair self, u32 a);",
+])
+def test_non_integral_parameters_in_register_conventions_are_unchecked(declaration):
+    defined = {0x0055f990: callee_abi.definition(STDCALL3, 0x0055f990)}
+    rows = callee_abi.regparm_findings("typedef unsigned int u32;\n" + declaration + "\n", 0x00415640, defined)
+    assert [r["status"] for r in rows] == ["unchecked"]
+
+
+def test_a_regparm_callee_used_other_than_by_a_direct_call_is_unchecked():
+    """Review r1: a cast to another function type calls the callee with that type's convention."""
+    defined = {0x0090cfc0: callee_abi.definition(DEFINED, 0x0090cfc0)}
+    text = ("typedef unsigned int u32;\n"
+            "extern unsigned long long __attribute__((regparm(2))) cm_fn_0090cfc0(u32 a, u32 b, u32 c);\n"
+            "u32 f(void) { return ((u32 (*)(u32, u32, u32))cm_fn_0090cfc0)(0, 0, 7); }\n")
+    rows = callee_abi.regparm_findings(text, 0x00401000, defined)
+    assert [(r["status"], r["reason"]) for r in rows] == [("unchecked", "used other than by a direct call")]
+    assert callee_abi.regparm_findings(text.replace("((u32 (*)(u32, u32, u32))cm_fn_0090cfc0)", "cm_fn_0090cfc0"),
+                                       0x00401000, defined) == []
+
+
+def test_an_indirect_use_is_reviewed_only_for_its_table_and_source_bytes(monkeypatch):
+    monkeypatch.setattr(callee_abi, "REVIEWED_INDIRECT", {("fn_00401000", "fn_00402000"): "a" * 64})
+    row = {"function": "fn_00401000", "callee": "fn_00402000", "status": "unchecked",
+           "reason": "used other than by a direct call"}
+    assert callee_abi._reviewed(row, "a" * 64)
+    assert not callee_abi._reviewed(row, "b" * 64)
+    assert not callee_abi._reviewed({**row, "reason": "declaration form not parsed"}, "a" * 64)
+    assert not callee_abi._reviewed({**row, "status": "mismatch"}, "a" * 64)
+
+
+def test_reverse_check_reads_a_caller_that_pastes_the_callee_name(tmp_path, monkeypatch):
+    pasted = ('#include "cmre.h"\n#define F(n) cm_fn_##n\n'
+              "extern u32 CM_CDECL F(00402000)(u32 entry_eax, u32 entry_edx, u32 bound);\n"
+              "u32 cm_fn_00401000(u32 v) { return F(00402000)(v, v, 7u); }\n")
+    _accepted(tmp_path, monkeypatch, {0x00401000: pasted})
+    callee = tmp_path / "fn_00402000.c"
+    callee.write_text(CALLEE, encoding="utf-8", newline="\n")
+    problems = callee_abi.accept_problems(0x00402000, callee)
+    assert len(problems) == 1 and "fn_00401000" in problems[0]
+
+
 needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_0090cfc0.json").is_file(), reason="local ledger absent")
 
 
@@ -418,10 +486,14 @@ def test_every_accepted_declaration_of_a_regparm_callee_matches_its_definition()
     """21 accepted callers handed a regparm callee a register-transport value as a stack parameter (fn_006f9f90 moved
     a live game's draw 49,083); their fixes add the callee's regparm. The only mismatches left are the reviewed
     callers whose extra stack bytes land in dead stack, each bound to the source bytes that were checked by value.
-    OPEN is fn_0072c1f0's pinned net-zero pair (see the cleanup test above): it xfails until that fix is accepted."""
-    OPEN = {("fn_0072c1f0", "fn_005b2ae0")}
+    OPEN is fn_0072c1f0's pinned net-zero pair (see the cleanup test above) and three callers whose regparm fix
+    passes the gate but waits on x87 operand evidence (fn_006f9f90, fn_008bf060: __ftol mutants survive) or on an
+    x87 intrinsic route (fn_00899ea0: fpatan/fsin/fcos asm). It xfails until those fixes are accepted."""
+    OPEN = {("fn_0072c1f0", "fn_005b2ae0"), ("fn_006f9f90", "fn_0090cfc0"), ("fn_008bf060", "fn_0090cfc0"),
+            ("fn_00899ea0", "fn_008adbb0")}
     rows = callee_abi.regparm_audit()
-    assert {(r["function"], r["callee"]) for r in rows if r["status"] == "reviewed"} == set(callee_abi.REVIEWED_EXTRA_STACK)
+    assert ({(r["function"], r["callee"]) for r in rows if r["status"] == "reviewed"}
+            == set(callee_abi.REVIEWED_EXTRA_STACK) | set(callee_abi.REVIEWED_INDIRECT))
     bad = {(r["function"], r["callee"]) for r in rows if r["status"] != "reviewed"}
     assert bad <= OPEN, sorted(bad - OPEN)
     if bad:

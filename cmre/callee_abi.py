@@ -34,6 +34,7 @@ class Declaration:
     params: tuple[int | None, ...]   # stack slot bytes per parameter; None when unsized
     variadic: bool
     regparm: int = 0                 # leading parameters passed in EAX, EDX, ECX
+    non_integral: bool = False       # a parameter GCC never passes in a register (floating, aggregate by value)
 
     @property
     def callee_pop(self) -> int | None:
@@ -377,6 +378,30 @@ def _block_declaration(prefix: str, types: dict[str, int | None]) -> bool:
     return word in _BASE or word in _SCALAR or word in _QUALIFIERS or word in _KEYWORDS or word in types
 
 
+_FLOATING = re.compile(r"\b(float|double|_Float\d+x?|_*[Cc]omplex)\b")
+
+
+def _floating_typedefs(text: str) -> set[str]:
+    """Typedef names that alias a floating type (`typedef float f32;`), transitively."""
+    names: set[str] = set()
+    pairs = [(m.group(1), m.group(2)) for m in re.finditer(r"\btypedef\b([^;{}]*?)\b([A-Za-z_]\w*)\s*;", text)]
+    while True:
+        found = {name for body, name in pairs if "*" not in body and (
+            _FLOATING.search(body) or any(re.search(rf"\b{re.escape(n)}\b", body) for n in names))}
+        if found <= names:
+            return names
+        names |= found
+
+
+def _non_integral(param: str, floating: set[str]) -> bool:
+    """Whether GCC i386 passes this parameter on the stack even in a register position: a floating or
+    aggregate value (pointers are integral)."""
+    if "*" in param or param == "...":
+        return False
+    return bool(_FLOATING.search(param) or _AGGREGATE.search(param)
+                or any(re.search(rf"\b{re.escape(n)}\b", param) for n in floating))
+
+
 def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]:
     """Function declarations of cm_fn_ callees: file scope, or a declaration in a block."""
     # `(cm_fn_X)(...)` declares (or calls) exactly what `cm_fn_X(...)` does; blank the
@@ -403,6 +428,7 @@ def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]
         elif ch == "}":
             depth -= 1
     types = _scoped_type_sizes(preprocessed, depth_at)
+    floating = _floating_typedefs(preprocessed)
     out = {}
     for match in _CALLEE.finditer(preprocessed):
         va = int(match.group(1), 16)
@@ -433,7 +459,8 @@ def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]
         params = [p for p in _split_params(params_text) if p not in ("", "void")]
         variadic = "..." in params
         sizes = tuple(_param_size(p, types) for p in params if p != "...")
-        out[va] = Declaration(va, convention, sizes, variadic, int(regparm[-1]) if regparm else 0)
+        out[va] = Declaration(va, convention, sizes, variadic, int(regparm[-1]) if regparm else 0,
+                              any(_non_integral(p, floating) for p in params))
     return list(out.values())
 
 
@@ -454,16 +481,18 @@ def definition(preprocessed: str, own: int) -> Declaration | None:
         conventions = re.findall(r"\b(cdecl|stdcall|thiscall|fastcall)\b", inner)
         regparm = re.findall(r"\bregparm\s*\(\s*(\d)\s*\)", inner)
         params = [p for p in _split_params(text[match.end():i - 1]) if p not in ("", "void")]
+        floating = _floating_typedefs(text)
         return Declaration(own, conventions[-1] if conventions else "cdecl",
                            tuple(_param_size(p, types) for p in params if p != "..."), "..." in params,
-                           int(regparm[-1]) if regparm else 0)
+                           int(regparm[-1]) if regparm else 0, any(_non_integral(p, floating) for p in params))
     return None
 
 
 def stack_bytes(d: Declaration) -> int | None:
     """Bytes of stack arguments a declaration passes after its register arguments: regparm's EAX/EDX/ECX for cdecl
-    and stdcall, ECX for thiscall, the first two register-sized arguments for fastcall. None when unsized."""
-    if d.variadic:
+    and stdcall, ECX for thiscall, the first two register-sized arguments for fastcall. None when unsized, or when
+    a register convention has a non-integral parameter (GCC then moves it, and what follows, off the slot model)."""
+    if d.variadic or (d.non_integral and (d.regparm or d.convention in ("thiscall", "fastcall"))):
         return None
     if d.convention == "cdecl":
         return None if None in d.params[d.regparm:] else sum(d.params[d.regparm:])
@@ -481,15 +510,26 @@ def regparm_findings(preprocessed: str, own: int, defined: dict[int, Declaration
     for callee in sorted(unparsed(preprocessed, {d.callee for d in found}, own) & defined.keys()):
         rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{callee:08x}", "status": "unchecked",
                      "defined_regparm": defined[callee].regparm, "reason": "declaration form not parsed"})
+    # A cast or a stored pointer calls the callee with some other type's convention: only a direct call
+    # (`cm_fn_X(` or `(cm_fn_X)(`) or a declaration uses the declaration checked below.
+    text = _blank_literals(re.sub(r"(?m)^[ \t]*#.*$", "", _PARENTHESISED.sub(r"\1(", preprocessed)))
+    for callee in sorted(defined.keys() - {own}):
+        if re.search(rf"\bcm_fn_{callee:08x}\b(?!\s*\()", text):
+            rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{callee:08x}", "status": "unchecked",
+                         "defined_regparm": defined[callee].regparm, "reason": "used other than by a direct call"})
     for d in found:
         target = defined.get(d.callee)
         if target is None:
             continue
         declared, read = stack_bytes(d), stack_bytes(target)
+        # A declaration may pass fewer registers than the definition reads (a bare declaration passes none; the
+        # values left there are a register-input question, outside this rule), never more: regparm(2) (a, b, c)
+        # against regparm(1) (a, b) has the same stack bytes, but the callee reads c as b.
+        registers_differ = d.regparm > target.regparm
         if declared is None or read is None:
             rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{d.callee:08x}", "status": "unchecked",
                          "defined_regparm": target.regparm, "reason": "stack argument bytes not sized"})
-        elif declared != read or d.callee_pop != target.callee_pop:
+        elif declared != read or d.callee_pop != target.callee_pop or registers_differ:
             rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{d.callee:08x}", "status": "mismatch",
                          "declared": f"{d.convention} regparm({d.regparm})",
                          "defined": f"{target.convention} regparm({target.regparm})",
@@ -499,8 +539,9 @@ def regparm_findings(preprocessed: str, own: int, defined: dict[int, Declaration
 
 
 # Callers that pass more stack bytes than the regparm callee reads, but whose leading stack arguments are exactly the
-# values the original pushes, so the extra pushes land in dead stack. Each call site was checked by value on 13 Dec
-# 2026 (local evidence: CM0102/Analysis/cmre/hybrid/stack-arg-audit-20261213/results.tsv). An exception holds only for
+# values the original pushes, so the extra pushes land in dead stack. Each call site's stack slots were checked by
+# value on 13 Dec 2026 (local evidence: CM0102/Analysis/cmre/hybrid/stack-arg-audit-20261213/results.tsv); like this
+# whole rule, that covers stack arguments and cleanup, not the values left in EAX/EDX/ECX. An exception holds only for
 # the source bytes that were reviewed: any edit to one of these sources needs a fresh by-value review.
 REVIEWED_EXTRA_STACK: dict[tuple[str, str], str] = {
     ("fn_00497050", "fn_0090c510"): "c34352930527e659ad9954e28036229eeeb0b9cdb1a1d522b1786c8b46ceb268",
@@ -519,13 +560,22 @@ REVIEWED_EXTRA_STACK: dict[tuple[str, str], str] = {
     ("fn_0092f230", "fn_00945333"): "e4c055bfcfadae3a9149724401183153bec39241bb0941f8b20cfd36ab2a51a1",
     ("fn_0093c200", "fn_009445d0"): "9e2a49c4f57633d1fd3f796f9cef7857295637de3cfc44a4412b3457fed2b85b",
 }
+# Callers that call a regparm callee through another function type, checked against the definition by hand (13 Dec
+# 2026). fn_004849f0 stores cm_fn_0062c590 in a union and calls it as thiscall (self, person, optional): 8 stack
+# bytes, callee pops 8, as the regparm(3) stdcall definition (in_EAX, in_EDX, self, person, optional) reads.
+REVIEWED_INDIRECT: dict[tuple[str, str], str] = {
+    ("fn_004849f0", "fn_0062c590"): "765514fa2225601613829cd37b4527e80d946eca89f8638e401055f3b62fae43",
+}
 _MENTIONS_REGPARM = re.compile(r"regparm|REGPARM")
 _NAMED = re.compile(r"\bcm_fn_([0-9a-f]{8})\b")
 
 
 def _reviewed(row: dict, source_sha256: str) -> bool:
-    return (row["status"] == "mismatch"
-            and REVIEWED_EXTRA_STACK.get((row["function"], row["callee"])) == source_sha256)
+    key = (row["function"], row["callee"])
+    if row["status"] == "mismatch":
+        return REVIEWED_EXTRA_STACK.get(key) == source_sha256
+    return (row.get("reason") == "used other than by a direct call"
+            and REVIEWED_INDIRECT.get(key) == source_sha256)
 
 
 def _accepted_sources() -> dict[int, Path]:
@@ -603,7 +653,8 @@ def accept_problems(own: int, source: Path) -> list[str]:
     if mine is not None:
         needle = f"cm_fn_{own:08x}"
         for caller, path in sources.items():
-            if needle not in path.read_text(encoding="utf-8", errors="replace"):
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            if needle not in raw and "##" not in raw:  # a pasted name appears only after preprocessing
                 continue
             try:
                 rows = regparm_findings(preprocess(path), caller, {own: mine})
