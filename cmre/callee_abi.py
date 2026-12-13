@@ -685,13 +685,18 @@ def accept_problems(own: int, source: Path) -> list[str]:
     its C parsing is a fail-closed approximation of GCC's i386 argument rules (unusual forms read as unsized)."""
     problems = []
     sources = {va: path for va, path in _accepted_sources().items() if va != own}
+    # Preprocess (gcc -E) only when the result can matter: the source spells regparm, pastes tokens, or names a callee
+    # whose accepted definition uses regparm. Callee names come from the raw text otherwise: a caller-local alias is
+    # in it, and the recovery headers name no callee (test_recovery_headers_name_no_callee_outside_strings).
+    raw = source.read_text(encoding="utf-8", errors="replace")
     try:
-        text = preprocess(source)
+        text = preprocess(source) if "##" in raw or _MENTIONS_REGPARM.search(raw) else None
         mine = _regparm_definition(own, source, text)
     except ValueError as exc:
         return [str(exc)]
     defined = {}
-    for callee in sorted({int(m.group(1), 16) for m in _NAMED.finditer(text)} & sources.keys()):
+    named = {int(m.group(1), 16) for m in _NAMED.finditer(raw if text is None else text)}
+    for callee in sorted(named & sources.keys()):
         try:
             d = _regparm_definition(callee, sources[callee])
         except ValueError as exc:
@@ -700,8 +705,10 @@ def accept_problems(own: int, source: Path) -> list[str]:
         if d is not None:
             defined[callee] = d
     sha = env.digest(source)
-    problems += [_refusal(r) for r in regparm_findings(text, own, defined)
-                 if not _reviewed(r, sha, env.digest(sources[int(r["callee"][3:], 16)]))]
+    if defined:
+        text = preprocess(source) if text is None else text
+        problems += [_refusal(r) for r in regparm_findings(text, own, defined)
+                     if not _reviewed(r, sha, env.digest(sources[int(r["callee"][3:], 16)]))]
     if mine is not None:
         needle = f"cm_fn_{own:08x}"
         for caller, path in sources.items():

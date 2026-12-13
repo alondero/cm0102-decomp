@@ -457,6 +457,19 @@ def test_a_regparm_callee_used_other_than_by_a_direct_call_is_unchecked():
                                        0x00401000, defined) == []
 
 
+def test_accept_runs_no_preprocessor_when_no_regparm_definition_is_involved(tmp_path, monkeypatch):
+    """CI has no gcc; a source that names no regparm callee and defines no regparm function needs no `gcc -E`."""
+    _accepted(tmp_path, monkeypatch, {0x00402000: "#include \"cmre.h\"\nu32 cm_fn_00402000(u32 a) { return a; }\n"})
+    caller = tmp_path / "fn_00401000.c"
+    caller.write_text("#include \"cmre.h\"\nextern u32 cm_fn_00402000(u32 a);\n"
+                      "u32 cm_fn_00401000(u32 a) { return cm_fn_00402000(a); }\n", encoding="utf-8", newline="\n")
+
+    def no_gcc(_source):
+        raise FileNotFoundError("gcc")
+    monkeypatch.setattr(callee_abi, "preprocess", no_gcc)
+    assert callee_abi.accept_problems(0x00401000, caller) == []
+
+
 def test_an_indirect_use_is_reviewed_only_for_its_table_and_both_sources_bytes(monkeypatch):
     """Review r2: an exception is evidence about one caller AND one callee definition."""
     monkeypatch.setattr(callee_abi, "REVIEWED_INDIRECT", {("fn_00401000", "fn_00402000"): ("a" * 64, "c" * 64)})
