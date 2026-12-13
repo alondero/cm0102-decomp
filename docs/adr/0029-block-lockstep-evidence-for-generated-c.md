@@ -3,8 +3,8 @@
 Status: proposed (2026-12-08, revised after the independent review that returned APPROVE WITH CONDITIONS; the
 acceptance rule is implemented as a coverage policy basis on 2026-12-10, see "Acceptance rule (implemented)"). The
 mechanism is an engineering change under [ADR 0011](0011-engineering-decision-rights.md) and needs a second
-independent review before the acceptance rule takes effect ([ADR 0031](0031-throughput-rules.md) rule 4: it lets
-`cmre accept` pass what it refused before, so it is reviewed until a round finds no silently wrong acceptance). The
+independent review before the acceptance rule takes effect (it lets `cmre accept` pass what it refused before, so the
+[ADR 0033](0033-m6-first-pivot-and-lighter-process.md) decision 5 rule applies, which replaced ADR 0031 rule 4). The
 wiring touches no harness module ([ADR 0007](0007-harness-releases.md)); it does change the tool digest, as every
 edit under `cmre/` does.
 
