@@ -26,7 +26,9 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
 ## Decision
 
 1. **Goal metric.** Until M6 readiness, session targets are named deliverables with a
-   done-test, not `source_body_bytes`. ADR 0031 rule 2 ("bytes first") is suspended
+   done-test, not `source_body_bytes`. M6 readiness means the deliverables of decision 2
+   are done, each by its done-test on the board, and the adoption decision on the
+   recompiler is made. ADR 0031 rule 2 ("bytes first") is suspended
    for that period. A flat byte count for one to two weeks is accepted.
 2. **Order of work.**
    1. A single-run call-trace diff on the existing hybrid runner. It traces function
@@ -43,6 +45,10 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
       761 KB): it can change the dispatch design and the amount of work. Lift the live
       code into the same dispatch table, and trap proven-dead bytes.
    4. A batched build (many functions per translation unit, incremental objects).
+   5. In parallel with steps 2 to 4, deterministic whole-game parity runs (the
+      [ADR 0027](0027-source-first-image.md) preconditions): later integration evidence
+      depends on them. The prototype does not fix its interop design before step 1's
+      cause is known.
 3. **The recompiler's acceptance bar is a hypothesis until measured.** The prototype is
    an experiment, and nothing it produces is accepted. Adoption needs its own ADR, an
    [ADR 0007](0007-harness-releases.md) harness release and an independent review. The
@@ -52,11 +58,14 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
      [ADR 0028](0028-mechanical-c-from-a-validated-tool-digest.md) oracle, including the
      full x87 state (stack depth, TOP, control and status words, 80-bit values).
    - Each function passes the per-function gate under the current
-     [ADR 0018](0018-evidence-bound-coverage-bars.md) coverage policy. Unexercised behaviour stays
-     unaccepted. The `exact` profile applies once a C `exact` profile exists, since the
-     stack is the original's.
-   - Jump tables, indirect targets and interior entries are proven from the image or
-     trap loudly at run time. SEH and C++ unwinding need a positive dispatch test.
+     [ADR 0018](0018-evidence-bound-coverage-bars.md) coverage policy, and under a C `exact`
+     profile (registers and stack pages), which adoption must first define, since the stack
+     is the original's. The adoption ADR either gives unexercised blocks their own proof or
+     states that residual risk.
+   - Jump tables, indirect targets and interior entries are proven from the image; a
+     target that is not proven traps loudly and its behaviour stays unaccepted. x87 state
+     at function boundaries, SEH chains, unwinding through recompiled frames, EH funclets
+     and code read as data each need a named evidence requirement in the adoption ADR.
    - Whole-game parity is integration evidence, not acceptance credit, until
      [ADR 0027](0027-source-first-image.md) makes it so.
 
@@ -65,7 +74,8 @@ each bisect step is a 7-minute game run on Adam's desktop, and a culprit needs
 4. **Freeze.** No new features in `translit.py` call inference, `translit_lockstep.py`,
    the register-exact call bridge (`cm_regcall`) or the recovery farm. Soundness fixes
    only. Work in flight on 12 Dec (ADR 0032; the ADR 0029 swap amendment) gets at most
-   one fix round after its current review, then it is released or parked. The ADR 0020
+   one fix round after its current review. It is released only after a clean independent
+   review; any remaining correctness or evidence defect parks or withdraws it. The ADR 0020
    pointer-replay amendment is parked unpushed.
 5. **Review depth (amends ADR 0031 rule 4).** A change that lets `cmre accept` pass more
    must show a measured yield of at least 20 KB, or unblock a named milestone, before its

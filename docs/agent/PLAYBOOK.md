@@ -77,8 +77,10 @@ their numbers.
   report, and nothing it writes is read by `cmre accept`) merges after one
   independent review. A change that lets `cmre accept` pass something it refused
   before needs a measured yield of at least 20 KB (or a named milestone it
-  unblocks) before review, then at most two rounds; if the second still finds a
-  silently wrong acceptance, narrow it to fail-closed or withdraw it.
+  unblocks) before its first review, then at most two independent review rounds;
+  every round counts. It merges only after a round finds no correctness or
+  evidence defect. If the second round still finds one, the change is withdrawn,
+  or narrowed to a fail-closed form that gets its own independent review.
 - **Same boundary, same bar.** A check asked of generated C that authored C is
   not asked needs a named defect it prevents which the gate at `-O0` and `-O2`
   would miss; otherwise the assumption is recorded once per callee as a
