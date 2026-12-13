@@ -457,14 +457,45 @@ def test_a_regparm_callee_used_other_than_by_a_direct_call_is_unchecked():
                                        0x00401000, defined) == []
 
 
-def test_an_indirect_use_is_reviewed_only_for_its_table_and_source_bytes(monkeypatch):
-    monkeypatch.setattr(callee_abi, "REVIEWED_INDIRECT", {("fn_00401000", "fn_00402000"): "a" * 64})
+def test_an_indirect_use_is_reviewed_only_for_its_table_and_both_sources_bytes(monkeypatch):
+    """Review r2: an exception is evidence about one caller AND one callee definition."""
+    monkeypatch.setattr(callee_abi, "REVIEWED_INDIRECT", {("fn_00401000", "fn_00402000"): ("a" * 64, "c" * 64)})
     row = {"function": "fn_00401000", "callee": "fn_00402000", "status": "unchecked",
            "reason": "used other than by a direct call"}
-    assert callee_abi._reviewed(row, "a" * 64)
-    assert not callee_abi._reviewed(row, "b" * 64)
-    assert not callee_abi._reviewed({**row, "reason": "declaration form not parsed"}, "a" * 64)
-    assert not callee_abi._reviewed({**row, "status": "mismatch"}, "a" * 64)
+    assert callee_abi._reviewed(row, "a" * 64, "c" * 64)
+    assert not callee_abi._reviewed(row, "b" * 64, "c" * 64)
+    assert not callee_abi._reviewed(row, "a" * 64, "d" * 64)
+    assert not callee_abi._reviewed({**row, "reason": "declaration form not parsed"}, "a" * 64, "c" * 64)
+    assert not callee_abi._reviewed({**row, "status": "mismatch"}, "a" * 64, "c" * 64)
+
+
+@pytest.mark.parametrize("declaration", [
+    # Review r2: GCC passes a by-value aggregate, typedef'd or not, and a 64-bit integer on the stack even in a
+    # thiscall/fastcall register position (thiscall (long long b, int c) pops 12).
+    "typedef struct { u32 x; } pair_t;\nextern u32 __attribute__((thiscall)) cm_fn_0055f990(pair_t self, u32 a);",
+    "extern u32 __attribute__((thiscall)) cm_fn_0055f990(unsigned long long self, u32 a);",
+    "extern u32 __attribute__((fastcall)) cm_fn_0055f990(unsigned long long w, u32 a, u32 b);",
+])
+def test_wide_and_aggregate_parameters_in_register_conventions_are_unchecked(declaration):
+    defined = {0x0055f990: callee_abi.definition(STDCALL3, 0x0055f990)}
+    rows = callee_abi.regparm_findings("typedef unsigned int u32;\n" + declaration + "\n", 0x00415640, defined)
+    assert [r["status"] for r in rows] == ["unchecked"]
+
+
+def test_header_macros_that_expand_to_regparm_mark_a_source_for_preprocessing():
+    """Review r2: a definition spelled with a header macro (cmre_regcall.h's CM_REGCALL_ARGS is regparm(3)) never
+    shows the word in the source file, so the raw-text prefilter includes every such macro name."""
+    assert callee_abi._MENTIONS_REGPARM.search("u32 CM_REGCALL_ARGS cm_fn_00401000(u32 a, u32 b, u32 c) {}")
+
+
+def test_recovery_headers_name_no_callee_outside_strings():
+    """The reverse check finds an accepted caller by the callee's name in its own text; a header macro that named a
+    cm_fn_ callee would hide that use. Assembly strings and comments may mention the names."""
+    import re
+    for header in sorted((env.ROOT / "recovery/include").glob("*.h")):
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", header.read_text(encoding="utf-8"), flags=re.S)
+        text = callee_abi._blank_literals(text)
+        assert not re.search(r"\bcm_fn_[0-9a-f]{8}\b", text), header.name
 
 
 def test_reverse_check_reads_a_caller_that_pastes_the_callee_name(tmp_path, monkeypatch):
@@ -557,7 +588,9 @@ def test_a_reviewed_exception_holds_only_for_the_reviewed_source_bytes(tmp_path,
     _accepted(tmp_path, monkeypatch, {0x00402000: CALLEE})
     caller = tmp_path / "fn_00401000.c"
     caller.write_text(BARE_CALLER, encoding="utf-8", newline="\n")
-    monkeypatch.setattr(callee_abi, "REVIEWED_EXTRA_STACK", {("fn_00401000", "fn_00402000"): env.digest(caller)})
+    callee_sha = env.digest(tmp_path / "recovery/c/fn_00402000.c")
+    monkeypatch.setattr(callee_abi, "REVIEWED_EXTRA_STACK",
+                        {("fn_00401000", "fn_00402000"): (env.digest(caller), callee_sha)})
     assert callee_abi.accept_problems(0x00401000, caller) == []
     caller.write_text(BARE_CALLER + "/* edited */\n", encoding="utf-8", newline="\n")
     assert len(callee_abi.accept_problems(0x00401000, caller)) == 1

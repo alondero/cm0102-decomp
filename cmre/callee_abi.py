@@ -382,12 +382,16 @@ _FLOATING = re.compile(r"\b(float|double|_Float\d+x?|_*[Cc]omplex)\b")
 
 
 def _floating_typedefs(text: str) -> set[str]:
-    """Typedef names that alias a floating type (`typedef float f32;`), transitively."""
+    """Typedef names that alias a floating or aggregate type (`typedef float f32;`, `typedef struct {..} p_t;`),
+    transitively: GCC passes a value of either kind on the stack, never in a register."""
     names: set[str] = set()
-    pairs = [(m.group(1), m.group(2)) for m in re.finditer(r"\btypedef\b([^;{}]*?)\b([A-Za-z_]\w*)\s*;", text)]
+    # A typedef body may hold a braced struct/union; blank the braces' contents so the name still ends the statement.
+    flat = re.sub(r"\{[^{}]*\}", "{}", re.sub(r"\{[^{}]*\}", "{}", text))
+    pairs = [(m.group(1), m.group(2)) for m in re.finditer(r"\btypedef\b([^;]*?)\b([A-Za-z_]\w*)\s*;", flat)]
     while True:
         found = {name for body, name in pairs if "*" not in body and (
-            _FLOATING.search(body) or any(re.search(rf"\b{re.escape(n)}\b", body) for n in names))}
+            _FLOATING.search(body) or _AGGREGATE.search(body)
+            or any(re.search(rf"\b{re.escape(n)}\b", body) for n in names))}
         if found <= names:
             return names
         names |= found
@@ -492,7 +496,10 @@ def stack_bytes(d: Declaration) -> int | None:
     """Bytes of stack arguments a declaration passes after its register arguments: regparm's EAX/EDX/ECX for cdecl
     and stdcall, ECX for thiscall, the first two register-sized arguments for fastcall. None when unsized, or when
     a register convention has a non-integral parameter (GCC then moves it, and what follows, off the slot model)."""
-    if d.variadic or (d.non_integral and (d.regparm or d.convention in ("thiscall", "fastcall"))):
+    registers = d.regparm or d.convention in ("thiscall", "fastcall")
+    # A non-integral or 64-bit argument goes on the stack in a register position, and GCC stops filling registers
+    # (thiscall (long long b, int c) pops 12): the slot model below does not hold, so the declaration is unsized.
+    if d.variadic or (registers and (d.non_integral or any(p is not None and p > 4 for p in d.params))):
         return None
     if d.convention == "cdecl":
         return None if None in d.params[d.regparm:] else sum(d.params[d.regparm:])
@@ -542,40 +549,68 @@ def regparm_findings(preprocessed: str, own: int, defined: dict[int, Declaration
 # values the original pushes, so the extra pushes land in dead stack. Each call site's stack slots were checked by
 # value on 13 Dec 2026 (local evidence: CM0102/Analysis/cmre/hybrid/stack-arg-audit-20261213/results.tsv); like this
 # whole rule, that covers stack arguments and cleanup, not the values left in EAX/EDX/ECX. An exception holds only for
-# the source bytes that were reviewed: any edit to one of these sources needs a fresh by-value review.
-REVIEWED_EXTRA_STACK: dict[tuple[str, str], str] = {
-    ("fn_00497050", "fn_0090c510"): "c34352930527e659ad9954e28036229eeeb0b9cdb1a1d522b1786c8b46ceb268",
-    ("fn_005fab70", "fn_0090cfc0"): "2174ca2c06e718dcb23fa8e2021c4b54d031f3273ef89e7d304322dbad465d6a",
-    ("fn_005fad20", "fn_0090cfc0"): "634ffe27c2c9c0bdba5d2922d93ab4fe67d3a9af70d26a97ac7a3ea28debdc31",
-    ("fn_0062d250", "fn_0090cfc0"): "22835927b5a683c2a965495e8a3d212afaf3f8f082d9cb797437b5d4f8066179",
-    ("fn_006421c0", "fn_004afbd0"): "a8da35cb349a116bf5031a5076fbab51005ab63183ef85e34c109b0c2b222bdb",
-    ("fn_00694c80", "fn_0090cfc0"): "ac890c06cad36df868c66ea9524a612e2cc221f995e76649547753e4744ea471",
-    ("fn_006b74a0", "fn_0090cfc0"): "c492b639d6c82aa2982117906f290ea86cd7754f410ad08ddc8da142f606d8d3",
-    ("fn_006fa490", "fn_0090cfc0"): "8d97b090a184bbc58b1e77422d3b2b0bebbcb626fd907e97d62d6ce256bc8720",
-    ("fn_007164b0", "fn_0090cfc0"): "e284c8ad962084436d77668aecb5aea7d6d4f74026c4ab4c5726348ca5330ef9",
-    ("fn_00725860", "fn_0090c510"): "bc4a8642bf762c626a445b101bf88b219515bb04e818b3b426ed4554bc6c0490",
-    ("fn_00840d80", "fn_0090cfc0"): "4f0a989f5c4dcdddec4cff32a661d13cfb0e737ab435322f891cb5f96c2f7eb9",
-    ("fn_008c8860", "fn_005b7d20"): "e7a4c3d3f28b2d8ab6b01c1fe12709d0977290fe3922af341e5d79f436992670",
-    ("fn_009111d0", "fn_00945333"): "0d2eff5502acf85f74cb5f13211364ab9b683e7685cca1ea2380d3142b251e8e",
-    ("fn_0092f230", "fn_00945333"): "e4c055bfcfadae3a9149724401183153bec39241bb0941f8b20cfd36ab2a51a1",
-    ("fn_0093c200", "fn_009445d0"): "9e2a49c4f57633d1fd3f796f9cef7857295637de3cfc44a4412b3457fed2b85b",
+# the reviewed (caller, callee definition) source bytes: an edit to either needs a fresh by-value review.
+REVIEWED_EXTRA_STACK: dict[tuple[str, str], tuple[str, str]] = {
+    ("fn_00497050", "fn_0090c510"): ("c34352930527e659ad9954e28036229eeeb0b9cdb1a1d522b1786c8b46ceb268",
+                                "3f908b84f835abf76c1fb5a00b368c20c327fdcd6a5786317a411eedecdd6af4"),
+    ("fn_005fab70", "fn_0090cfc0"): ("2174ca2c06e718dcb23fa8e2021c4b54d031f3273ef89e7d304322dbad465d6a",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_005fad20", "fn_0090cfc0"): ("634ffe27c2c9c0bdba5d2922d93ab4fe67d3a9af70d26a97ac7a3ea28debdc31",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_0062d250", "fn_0090cfc0"): ("22835927b5a683c2a965495e8a3d212afaf3f8f082d9cb797437b5d4f8066179",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_006421c0", "fn_004afbd0"): ("a8da35cb349a116bf5031a5076fbab51005ab63183ef85e34c109b0c2b222bdb",
+                                "cf9cb502cf0849a441c4a9e0603135f8719282ca39f2cbd6d5dc578c80b6897c"),
+    ("fn_00694c80", "fn_0090cfc0"): ("ac890c06cad36df868c66ea9524a612e2cc221f995e76649547753e4744ea471",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_006b74a0", "fn_0090cfc0"): ("c492b639d6c82aa2982117906f290ea86cd7754f410ad08ddc8da142f606d8d3",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_006fa490", "fn_0090cfc0"): ("8d97b090a184bbc58b1e77422d3b2b0bebbcb626fd907e97d62d6ce256bc8720",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_007164b0", "fn_0090cfc0"): ("e284c8ad962084436d77668aecb5aea7d6d4f74026c4ab4c5726348ca5330ef9",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_00725860", "fn_0090c510"): ("bc4a8642bf762c626a445b101bf88b219515bb04e818b3b426ed4554bc6c0490",
+                                "3f908b84f835abf76c1fb5a00b368c20c327fdcd6a5786317a411eedecdd6af4"),
+    ("fn_00840d80", "fn_0090cfc0"): ("4f0a989f5c4dcdddec4cff32a661d13cfb0e737ab435322f891cb5f96c2f7eb9",
+                                "fc7d02a98227fd7eff034c2dbf6d576ce677a0f1fabeaafeef1389e2ed4b3f4b"),
+    ("fn_008c8860", "fn_005b7d20"): ("e7a4c3d3f28b2d8ab6b01c1fe12709d0977290fe3922af341e5d79f436992670",
+                                "ab7d5600e52990c7dbadf2e671b8237ae170aa80b157da693b602b3bdf4a7a28"),
+    ("fn_009111d0", "fn_00945333"): ("0d2eff5502acf85f74cb5f13211364ab9b683e7685cca1ea2380d3142b251e8e",
+                                "36605ced3b0cc8f1e108b1b9f0f22930f61e6f2d3487b40ebd1896138a8b0e76"),
+    ("fn_0092f230", "fn_00945333"): ("e4c055bfcfadae3a9149724401183153bec39241bb0941f8b20cfd36ab2a51a1",
+                                "36605ced3b0cc8f1e108b1b9f0f22930f61e6f2d3487b40ebd1896138a8b0e76"),
+    ("fn_0093c200", "fn_009445d0"): ("9e2a49c4f57633d1fd3f796f9cef7857295637de3cfc44a4412b3457fed2b85b",
+                                "386b5444c45944ff0235740d40ed7a6977e2216e22fb333e7160e122862d34d0"),
 }
 # Callers that call a regparm callee through another function type, checked against the definition by hand (13 Dec
 # 2026). fn_004849f0 stores cm_fn_0062c590 in a union and calls it as thiscall (self, person, optional): 8 stack
 # bytes, callee pops 8, as the regparm(3) stdcall definition (in_EAX, in_EDX, self, person, optional) reads.
-REVIEWED_INDIRECT: dict[tuple[str, str], str] = {
-    ("fn_004849f0", "fn_0062c590"): "765514fa2225601613829cd37b4527e80d946eca89f8638e401055f3b62fae43",
+REVIEWED_INDIRECT: dict[tuple[str, str], tuple[str, str]] = {
+    ("fn_004849f0", "fn_0062c590"): ("765514fa2225601613829cd37b4527e80d946eca89f8638e401055f3b62fae43",
+                                "61ec732524398db07a9f6b5d6f94440467076fe89e3b05643e113181a15ac8da"),
 }
-_MENTIONS_REGPARM = re.compile(r"regparm|REGPARM")
+def _regparm_macros() -> list[str]:
+    """Names of recovery/include macros whose replacement text contains regparm (cmre_regcall.h's CM_REGCALL_ARGS):
+    a source spelling its definition with one never shows the word itself."""
+    names = []
+    for header in sorted((env.ROOT / "recovery/include").glob("*.h")):
+        text = header.read_text(encoding="utf-8", errors="replace").replace("\\\n", " ")
+        names += [m.group(1) for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)(.*)$", text)
+                  if "regparm" in m.group(2)]
+    return names
+
+
+_MENTIONS_REGPARM = re.compile("|".join([r"regparm", r"REGPARM"] + [rf"\b{re.escape(n)}\b" for n in _regparm_macros()]))
 _NAMED = re.compile(r"\bcm_fn_([0-9a-f]{8})\b")
 
 
-def _reviewed(row: dict, source_sha256: str) -> bool:
+def _reviewed(row: dict, caller_sha256: str, callee_sha256: str) -> bool:
+    """A reviewed exception holds for the exact caller and callee-definition bytes that were reviewed."""
     key = (row["function"], row["callee"])
     if row["status"] == "mismatch":
-        return REVIEWED_EXTRA_STACK.get(key) == source_sha256
+        return REVIEWED_EXTRA_STACK.get(key) == (caller_sha256, callee_sha256)
     return (row.get("reason") == "used other than by a direct call"
-            and REVIEWED_INDIRECT.get(key) == source_sha256)
+            and REVIEWED_INDIRECT.get(key) == (caller_sha256, callee_sha256))
 
 
 def _accepted_sources() -> dict[int, Path]:
@@ -620,10 +655,11 @@ def regparm_audit() -> list[dict]:
     rows = []
     for va, source in sources.items():
         text = source.read_text(encoding="utf-8", errors="replace")
-        if any(f"cm_fn_{callee:08x}" in text for callee in defined if callee != va):
+        if "##" in text or any(f"cm_fn_{callee:08x}" in text for callee in defined if callee != va):
             sha = env.digest(source)
             for row in regparm_findings(preprocess(source), va, {c: d for c, d in defined.items() if c != va}):
-                rows.append({**row, "status": "reviewed"} if _reviewed(row, sha) else row)
+                callee_sha = env.digest(sources[int(row["callee"][3:], 16)])
+                rows.append({**row, "status": "reviewed"} if _reviewed(row, sha, callee_sha) else row)
     return rows
 
 
@@ -649,7 +685,8 @@ def accept_problems(own: int, source: Path) -> list[str]:
         if d is not None:
             defined[callee] = d
     sha = env.digest(source)
-    problems += [_refusal(r) for r in regparm_findings(text, own, defined) if not _reviewed(r, sha)]
+    problems += [_refusal(r) for r in regparm_findings(text, own, defined)
+                 if not _reviewed(r, sha, env.digest(sources[int(r["callee"][3:], 16)]))]
     if mine is not None:
         needle = f"cm_fn_{own:08x}"
         for caller, path in sources.items():
@@ -662,7 +699,7 @@ def accept_problems(own: int, source: Path) -> list[str]:
                 problems.append(str(exc))
                 continue
             caller_sha = env.digest(path)
-            problems += [_refusal(r) for r in rows if not _reviewed(r, caller_sha)]
+            problems += [_refusal(r) for r in rows if not _reviewed(r, caller_sha, sha)]
     return problems
 
 
