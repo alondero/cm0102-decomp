@@ -437,6 +437,73 @@ def declarations(preprocessed: str, own: int | None = None) -> list[Declaration]
     return list(out.values())
 
 
+def definition(preprocessed: str, own: int) -> Declaration | None:
+    """The convention of the file's own cm_fn_<own> definition, or None when the file does not define it."""
+    text = _blank_literals(re.sub(r"(?m)^[ \t]*#.*$", lambda m: " " * len(m.group(0)), preprocessed))
+    types = _type_sizes(text)
+    for match in re.finditer(rf"\bcm_fn_{own:08x}\s*\(", text):
+        level, i = 1, match.end()
+        while i < len(text) and level:
+            level += {"(": 1, ")": -1}.get(text[i], 0)
+            i += 1
+        tail = re.match(r"((?:\s|__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\))*)\{", text[i:])
+        if not tail:
+            continue
+        start = max(text.rfind(c, 0, match.start()) for c in ";{}") + 1
+        inner = " ".join(a[2] for a in _attributes(text[start:match.start()] + tail.group(1)))
+        conventions = re.findall(r"\b(cdecl|stdcall|thiscall|fastcall)\b", inner)
+        regparm = re.findall(r"\bregparm\s*\(\s*(\d)\s*\)", inner)
+        params = [p for p in _split_params(text[match.end():i - 1]) if p not in ("", "void")]
+        return Declaration(own, conventions[-1] if conventions else "cdecl",
+                           tuple(_param_size(p, types) for p in params if p != "..."), "..." in params,
+                           int(regparm[-1]) if regparm else 0)
+    return None
+
+
+def stack_bytes(d: Declaration) -> int | None:
+    """Bytes of stack arguments a cdecl or stdcall declaration passes after its regparm registers."""
+    if d.convention not in ("cdecl", "stdcall") or d.variadic or None in d.params[d.regparm:]:
+        return None
+    return sum(d.params[d.regparm:])
+
+
+def regparm_findings(preprocessed: str, own: int, defined: dict[int, Declaration]) -> list[dict]:
+    """Declarations that pass a different number of stack argument bytes than the callee's accepted definition
+    reads: the callee then reads a register-transport value (or nothing) as its first stack parameter."""
+    rows = []
+    for d in declarations(preprocessed, own):
+        target = defined.get(d.callee)
+        if target is None:
+            continue
+        declared, read = stack_bytes(d), stack_bytes(target)
+        if declared is not None and read is not None and declared != read:
+            rows.append({"function": f"fn_{own:08x}", "callee": f"fn_{d.callee:08x}", "status": "mismatch",
+                         "declared_regparm": d.regparm, "defined_regparm": target.regparm,
+                         "declared_stack_bytes": declared, "defined_stack_bytes": read})
+    return rows
+
+
+def regparm_audit() -> list[dict]:
+    """regparm_findings over every accepted C tier, against the accepted definitions that use regparm."""
+    sources = {}
+    for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if record.get("c"):
+            sources[int(record["va"], 16)] = env.ROOT / record["c"]["source"]
+    defined = {}
+    for va, source in sources.items():
+        if re.search(r"\bregparm\b", source.read_text(encoding="utf-8", errors="replace")):
+            d = definition(preprocess(source), va)
+            if d is not None and d.regparm:
+                defined[va] = d
+    rows = []
+    for va, source in sources.items():
+        text = source.read_text(encoding="utf-8", errors="replace")
+        if any(f"cm_fn_{callee:08x}" in text for callee in defined if callee != va):
+            rows += regparm_findings(preprocess(source), va, defined)
+    return rows
+
+
 def _lift_text(va: int) -> str | None:
     path = env.LIFTED_DIR / f"fn_{va:08x}.S"
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None

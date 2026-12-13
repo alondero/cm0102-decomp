@@ -353,3 +353,47 @@ extern u32 __attribute__((regparm(2))) __attribute__((stdcall)) cm_fn_0062c590(u
     assert rows[0x0085A850].callee_pop == 12
     assert rows[0x00801040].callee_pop == 8
     assert rows[0x0062C590].callee_pop == 8
+
+
+DEFINED = """
+typedef unsigned int u32;
+__attribute__((regparm(2), noinline)) unsigned long long __attribute__((cdecl)) cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound)
+{
+    return bound;
+}
+"""
+
+
+def test_definition_reads_the_callee_s_own_regparm():
+    d = callee_abi.definition(DEFINED, 0x0090cfc0)
+    assert (d.convention, d.regparm, d.params) == ("cdecl", 2, (4, 4, 4))
+    assert callee_abi.definition(DEFINED, 0x00401000) is None
+
+
+def test_a_declaration_without_the_definition_s_regparm_is_a_finding():
+    """13 Dec: fn_006f9f90 declared fn_0090cfc0 without regparm(2) and passed the bound third, so the callee read
+    the caller's EAX value as the bound; a live game's draw 49,083 moved. The gate passed (coverage 1.0, v in {0,1})."""
+    defined = {0x0090cfc0: callee_abi.definition(DEFINED, 0x0090cfc0)}
+    bare = "typedef unsigned int u32;\nextern unsigned long long __attribute__((cdecl)) cm_fn_0090cfc0(u32 a, u32 b, u32 c);\n"
+    rows = callee_abi.regparm_findings(bare, 0x006f9f90, defined)
+    assert [(r["callee"], r["declared_regparm"], r["defined_regparm"]) for r in rows] == [("fn_0090cfc0", 0, 2)]
+    same = bare.replace("extern", "extern __attribute__((regparm(2)))")
+    assert callee_abi.regparm_findings(same, 0x006f9f90, defined) == []
+    one = "typedef unsigned int u32;\nextern unsigned long long __attribute__((cdecl)) cm_fn_0090cfc0(u32 bound);\n"
+    assert callee_abi.regparm_findings(one, 0x006f44a0, defined) == []
+
+
+needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_0090cfc0.json").is_file(), reason="local ledger absent")
+
+
+@needs_ledger
+def test_every_accepted_declaration_of_a_regparm_callee_matches_its_definition():
+    """KNOWN callers declare fn_0090cfc0 without regparm(2) but pass the bound first, so the callee's one stack
+    parameter is right and the two extra pushes land in dead stack (reviewed 13 Dec against each call site).
+    fn_006f9f90, fn_00758010 and fn_004cf720 pass the bound third: open defects until their fixes are accepted."""
+    KNOWN = {(f, "fn_0090cfc0") for f in ("fn_006b74a0", "fn_006fa490", "fn_005fad20", "fn_0062d250",
+                                          "fn_007164b0")}
+    bad = {(r["function"], r["callee"]) for r in callee_abi.regparm_audit()}
+    assert bad <= KNOWN, sorted(bad - KNOWN)
+    if bad:
+        pytest.xfail(f"reviewed exceptions remain: {sorted(bad)}")
