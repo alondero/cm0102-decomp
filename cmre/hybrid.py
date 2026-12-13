@@ -86,9 +86,24 @@ def vm_only_reason(text: str, *, x87_bridge: bool = False) -> str | None:
     return None
 
 
+def open_defects() -> dict[int, str]:
+    """Functions with an open confirmed defect in a farm run, mapped to the run's name. An unreadable run state
+    stops the build: a defect list that cannot be read cannot clear any function."""
+    out: dict[int, str] = {}
+    for state in sorted((env.ANALYSIS / "cmre/farm").glob("*/state.json")):
+        try:
+            defects = json.loads(state.read_text(encoding="utf-8")).get("defects", {})
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"cannot read the open defects of farm run {state.parent.name}: {exc}") from exc
+        for fn in defects:
+            out.setdefault(int(fn[3:], 16), state.parent.name)
+    return out
+
+
 def select(only: set[int] | None = None, exclude: set[int] | None = None) -> Selection:
-    """Accepted C tiers whose current source matches the ledger and needs no VM transport."""
+    """Accepted C tiers whose current source matches the ledger, needs no VM transport and has no open defect."""
     out = Selection()
+    defects = open_defects()
     for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
         tier = record.get("c")
@@ -99,6 +114,9 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None) -> Sel
             continue
         if exclude and va in exclude:
             out.excluded[va] = "excluded by request"
+            continue
+        if va in defects:
+            out.excluded[va] = f"open defect in farm run {defects[va]}"
             continue
         source = env.ROOT / tier["source"]
         if not source.is_file():

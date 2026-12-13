@@ -392,3 +392,47 @@ def test_variant_restores_original_entries_without_relinking(tmp_path):
     assert not entered
     _, entered = _call(exe, 0x00669340, [0], watch)
     assert entered
+
+
+def _ledger_with_sources(root, vas):
+    import json
+    ledger = root / "ledger"
+    ledger.mkdir()
+    (root / "c").mkdir()
+    for va in vas:
+        src = root / "c" / f"fn_{va:08x}.c"
+        src.write_text("int cm_placeholder;\n", encoding="utf-8")
+        record = {"va": f"0x{va:08x}", "extent": {"bytes": 16},
+                  "c": {"source": f"c/fn_{va:08x}.c", "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest()}}
+        (ledger / f"fn_{va:08x}.json").write_text(json.dumps(record), encoding="utf-8")
+    return ledger
+
+
+def test_select_leaves_out_accepted_c_with_an_open_farm_defect(tmp_path, monkeypatch):
+    """A confirmed open defect means the accepted C is known wrong: the 13 Dec hybrid spliced 111 of them and
+    fn_006eecb0's dropped _CIpow moved a live game's draw sequence off the original's."""
+    import json
+    ledger = _ledger_with_sources(tmp_path, (0x00401000, 0x00402000))
+    run = tmp_path / "CM0102/Analysis/cmre/farm/RUN1"
+    run.mkdir(parents=True)
+    (run / "state.json").write_text(json.dumps({"defects": {"fn_00402000": [{"detail": "drops a call"}]}}),
+                                    encoding="utf-8")
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
+    selection = hybrid.select()
+    assert [c.va for c in selection.candidates] == [0x00401000]
+    assert selection.excluded[0x00402000] == "open defect in farm run RUN1"
+
+
+def test_select_refuses_an_unreadable_farm_state(tmp_path, monkeypatch):
+    """Fail closed: a defect list that cannot be read cannot clear any function."""
+    ledger = _ledger_with_sources(tmp_path, (0x00401000,))
+    run = tmp_path / "CM0102/Analysis/cmre/farm/RUN1"
+    run.mkdir(parents=True)
+    (run / "state.json").write_text("{not json", encoding="utf-8")
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
+    with pytest.raises(SystemExit, match="RUN1"):
+        hybrid.select()

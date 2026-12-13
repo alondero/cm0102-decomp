@@ -11,7 +11,10 @@ py -3.13 -m cmre hybrid build CM0102/Analysis/cmre/hybrid/DATE-all --jobs 12 --w
 py -3.13 -m cmre hybrid verify CM0102/Analysis/cmre/hybrid/DATE-all
 ```
 
-About 3 minutes for every eligible accepted C tier. The manifest lists each
+About 3 minutes for every eligible accepted C tier. A function with an open
+confirmed defect in any farm run (`CM0102/Analysis/cmre/farm/*/state.json`)
+stays original: its accepted C is known wrong. On 13 Dec, `fn_006eecb0`'s
+dropped `_CIpow` moved a live game's draw sequence. The manifest lists each
 replaced entry, its compiled range and every exclusion with its reason. The
 build is deterministic: the same ledgers and sources give the same SHA-256.
 
