@@ -892,7 +892,7 @@ void CM_THISCALL cm_fn_008c9720(u32 self, u32 arg1, u32 arg2, u32 arg3)
 
                 /* 0x008ca5a4 - 0x008ca5c5 : cm_fn_007c6830 */
                 {
-                     u32 bref = RD32(arg3, 0x53);
+                     u32 bref = RD32(arg2, 0x53);   /* 0x008ca594: [esp+0xf4] with 0xc pushed = [esp+0xe8] */
                     s32 nat = (bref != 0u) ? (s32)(s8)RD8(bref, 0x77) : 0;
                      u8 res2 = cm_fn_007c6830(G_b74350, esi, ebp, (u8)nat, 0u);
                     long double scaled;

@@ -34,7 +34,7 @@ C_OPT_LEVELS = ("-O0", "-O2")
 HARNESS_MODULES = ("__init__.py", "env.py", "image.py", "inventory.py", "lift.py", "build.py", "emu.py",
                    "imports.py", "difftest.py", "recover.py", "return_transport.py", "jump_transport.py", "x87_transport.py",
                    "semantic.py", "csource.py", "acceptance_request.py", "operand_evidence.py", "operand_gate.py",
-                   "bridge_layout.py")
+                   "bridge_layout.py", "x87_carry.py")
 
 
 @functools.cache
@@ -508,8 +508,12 @@ def _digests(report: dict) -> list[str]:
 
 
 @coordination.coordinated
-def accept(va: int, tier: str = "lifted", *, refresh: bool = False, profile: str | None = None) -> tuple[bool, dict]:
-    return _accept(va, tier, refresh=refresh, profile=profile, request=None)
+def accept(va: int, tier: str = "lifted", *, refresh: bool = False, profile: str | None = None,
+           x87_carry_from: Path | None = None, x87_carry_review: Path | None = None) -> tuple[bool, dict]:
+    """`x87_carry_from`/`x87_carry_review`: the accepted C source of a tier with no operand proof and the independent
+    review verdict for this change (ADR 0024); direct acceptance only."""
+    return _accept(va, tier, refresh=refresh, profile=profile, request=None, x87_carry_from=x87_carry_from,
+                   x87_carry_review=x87_carry_review)
 
 
 @coordination.coordinated
@@ -526,7 +530,11 @@ def accept_farm(va: int, request_path: Path) -> tuple[bool, dict]:
 
 
 def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
-            request: acceptance_request.FarmAcceptance | None) -> tuple[bool, dict]:
+            request: acceptance_request.FarmAcceptance | None, x87_carry_from: Path | None = None,
+            x87_carry_review: Path | None = None) -> tuple[bool, dict]:
+    if x87_carry_from is not None and (tier != "c" or refresh or request is not None):
+        return False, {"status": "operand-evidence-needed",
+                       "detail": "x87 carry-forward applies only to a direct C acceptance (ADR 0024)"}
     path = ledger.record_path(va)
     existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
     if tier == "lifted" and refresh and existing and existing.get("c"):
@@ -553,13 +561,22 @@ def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
         return False, {**first, "status": "source-drift"}
     hint_path = env.HINTS_DIR / f"fn_{va:08x}.json"
     initial_hint = acceptance_request.optional_digest(acceptance_request.optional_bytes(hint_path))
-    proof = None
+    proof = carried = None
     if request is not None:
         try:
             request.check_gate(first)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             return False, {"status": "acceptance-input-drift", "detail": str(exc)}
-    if tier == "c" and not refresh:
+    if tier == "c" and not refresh and x87_carry_from is not None:
+        candidate = env.ROOT / first["source"]
+        if operand_evidence.operand_proof_needed(candidate.read_bytes(), first):
+            from . import x87_carry
+
+            review = Path(x87_carry_review) if x87_carry_review is not None else None
+            carried, blocker = x87_carry.carry(candidate, Path(x87_carry_from), review, (existing or {}).get("c"), first)
+            if blocker:
+                return False, {"status": "operand-evidence-needed", "detail": blocker}
+    elif tier == "c" and not refresh:
         proof, blocker = _operand_proof(va, first, initial_hint, request)
         if blocker:
             return False, {"status": "operand-evidence-needed", "detail": blocker}
@@ -608,6 +625,8 @@ def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
             record["c"]["operand_evidence"] = {
                 "path": env.rel(proof.path), "sha256": proof.sha256, "status": "current",
             }
+        elif carried is not None:
+            record["c"]["operand_evidence"] = carried
         elif refresh and (retained := existing["c"].get("operand_evidence")):
             record["c"]["operand_evidence"] = {**retained, "status": "historical"}
         record["hints"] = env.rel(hint_path) if hint_path.exists() else None

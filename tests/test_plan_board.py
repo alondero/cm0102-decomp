@@ -190,6 +190,23 @@ def test_concurrent_writers_lose_no_update(tmp_path):
     assert sorted(row["what"] for row in cmre_board.load(board_at(tmp_path))["recent"]) == [f"step {n}" for n in range(8)]
 
 
+def test_a_writer_waits_while_the_released_lock_is_still_being_deleted(tmp_path, monkeypatch):
+    # Windows refuses to open a file whose deletion is pending (PermissionError, not FileExistsError): the lock the
+    # previous writer just released is in that state for a moment. The next writer must wait, not drop its update.
+    real_open, refusals = cmre_board.os.open, []
+
+    def pending_delete_once(path, *args):
+        if str(path).endswith(".lock") and not refusals:
+            refusals.append(path)
+            raise PermissionError(13, "Access is denied", str(path))
+        return real_open(path, *args)
+
+    monkeypatch.setattr(cmre_board.os, "open", pending_delete_once)
+    cmre_board.main(["done", "after a pending delete", "--why", "w"], path=board_at(tmp_path), read_field=read_field)
+    assert refusals
+    assert [row["what"] for row in cmre_board.load(board_at(tmp_path))["recent"]] == ["after a pending delete"]
+
+
 def test_a_plan_that_fails_to_render_does_not_stop_the_inventory_refresh():
     script = (cmre_farm_dashboard.ASSETS / "app.js").read_text(encoding="utf-8")
     body = script.split("async function refreshInventory() {")[1].split("\n}\n")[0]

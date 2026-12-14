@@ -2,7 +2,7 @@
 
 extern u32 CM_THISCALL cm_fn_006cb9b0(u32 self, u32 object, u32 x, u32 y);
 extern u8 CM_THISCALL cm_fn_006cbc00(u32 self, u32 x0, u32 y0, u32 x1, u32 y1);
-extern unsigned long long CM_CDECL cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_0090cfc0(u32 entry_eax, u32 entry_edx, u32 bound);
 
 /* Original preferred-image VAs below refer to CM0102 3.9.68, SHA-256
    0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86.
