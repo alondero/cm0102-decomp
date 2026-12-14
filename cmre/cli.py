@@ -506,6 +506,8 @@ def cmd_accept(a) -> int:
 
     va = _va(a.va)
     request = getattr(a, "request", None)
+    if getattr(a, "x87_carry_from", None) is not None and not a.c:
+        raise ValueError("--x87-carry-from applies to a C acceptance (--c) only")
     if a.c or request is not None:
         from . import publication
 
@@ -520,6 +522,8 @@ def cmd_accept(a) -> int:
                     raise ValueError(f"Function has an acceptance hold: {record['state']}; {record.get('retry_when', '')}")
             if request is not None:
                 ok, r = coverage_policy.accept(va, request=request)
+            elif getattr(a, "x87_carry_from", None) is not None:
+                ok, r = coverage_policy.accept(va, "c", profile=a.profile, x87_carry_from=a.x87_carry_from)
             else:
                 ok, r = coverage_policy.accept(va, "c", profile=a.profile)
     else:
@@ -1171,6 +1175,10 @@ def main(argv=None) -> int:
         s.add_argument("--c", action="store_true", help="tier-2 C source in recovery/c/")
         s.add_argument("--profile", choices=("semantic", "abi"),
                        help="C comparison profile (default: the accepted record's, else semantic)")
+        if name == "accept":
+            s.add_argument("--x87-carry-from", type=Path, dest="x87_carry_from",
+                           help="ADR 0024: the accepted C source (ledger SHA-256) of a tier with no operand proof; "
+                                "its x87 status carries forward when the compiled x87 sequence is unchanged")
         if name == "test":
             s.add_argument("--source", type=Path, help="test this C file instead of recovery/c/fn_<va>.c")
             s.add_argument("--fresh", action="store_true", help="ignore cached report")
