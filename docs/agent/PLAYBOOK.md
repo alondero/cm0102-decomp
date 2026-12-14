@@ -32,7 +32,7 @@ First matching row selects the task workflow; an explicit user task outranks the
 | Task | Read next |
 | --- | --- |
 | Continue / make progress / decompile (default) | [The plan](../PLAN.md), then the first next step of the plan board (`py -3.13 scripts/cmre_board.py show`), then the row below that matches it |
-| The board names the farm, or model credits are to be used and `cmre_farm.py lanes RUN` shows ready supply | [Recovery farm](FARM.md) |
+| The board names the farm (stopped for new work by [ADR 0035](../adr/0035-whole-game-first.md); ready supply or spare model credits alone do not start it) | [Recovery farm](FARM.md) |
 | Does a build behave like the original; which original code a build still runs; a live divergence | [Parity rig](RIG.md) |
 | Translate one named function by hand, or a farm worker's rules | [C translation](C.md) |
 | Choosing models for farm roles or subagents; trying a new model | [Model eval](MODEL-EVAL.md) |
@@ -59,16 +59,16 @@ token budget is used.
 ### Session targets
 
 Each session sets one target on the board that a number or a done-test can
-judge, and closes it with its outcome when the next target replaces it. Until M6
-readiness the target is a named deliverable with its done-test
+judge, and closes it with its outcome when the next target replaces it. The
+target is a named deliverable with its done-test
 ([ADR 0033](../adr/0033-m6-first-pivot-and-lighter-process.md)), judged where it can be
-by the two numbers of [ADR 0035](../adr/0035-whole-game-first.md): original code a
-scenario still executes, and parity depth, both from `cmre rig`; otherwise it is
-accepted bytes (`--field source_body_bytes --goal N`). The board's earlier
+by the two numbers of [ADR 0035](../adr/0035-whole-game-first.md): parity depth, and
+original code a scenario still executes, both from `cmre rig`. An accepted-byte
+target (`--field source_body_bytes --goal N`) is used only when the board names one. The board's earlier
 targets are the project's rate. Board notes are at most two sentences with
 their numbers.
 
-- **Bytes first** (suspended by ADR 0033 until M6 readiness). When the last two targets closed with `source_body_bytes`
+- **Bytes first** (suspended by ADR 0033 and ADR 0035; applies only when the board names an accepted-byte target). When the last two targets closed with `source_body_bytes`
   unmoved, the next target is accepted bytes by the shortest route that already
   exists, and the session runs that route to its first refusal before it builds
   anything. Each refusal class it meets is measured in bytes; the largest one
@@ -95,7 +95,8 @@ their numbers.
 ### Worker allocation
 
 Adam authorized MiniMax, DeepSeek and Codex/GPT use for decompilation
-(2026-11-13). The [farm](FARM.md) is the allocation: cheap models translate and
+(2026-11-13). When the board names the farm (it is stopped for new work,
+[ADR 0035](../adr/0035-whole-game-first.md)), the [farm](FARM.md) is the allocation: cheap models translate and
 audit, an expert model works the supply lane, and no allocation record or
 dispatch receipt is needed. Older checkpoints with an `allocation` record still
 resume; their workflow is archived under `archive/`.

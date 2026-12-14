@@ -26,11 +26,16 @@ authored reconstruction.
    at a percentage decompiled. The bar, measured by `cmre rig`
    ([RIG.md](../agent/RIG.md)):
    1. one full season and the rollover into the next;
-   2. three setups, differing in league and seed;
+   2. three setups. A setup is a scenario file, its starting saved game and a
+      seed; the three differ in league and seed and are named in RIG.md when
+      they are written;
    3. the scripted play includes a transfer, a tactics change, a watched match,
       and a save and reload midway;
-   4. the draw logs are identical to the original's, and the final saved game is
-      identical to the original's;
+   4. `cmre rig parity` gives the verdict `match` (every compared draw
+      identical; RIG.md states which draws are compared), and the final saved
+      game equals the original's outside a mask. The mask holds only fields
+      shown to differ between two runs of the original, and is listed with the
+      release;
    5. no crash or error dialog, and the trap run reports no dependency on
       replaced code;
    6. each shipped patch has a test: off is identical to the original, on changes
@@ -40,14 +45,19 @@ authored reconstruction.
    R1 build; the gap list is reported with the release.
 2. **What R1 ships** is source and tooling. The user builds the hybrid from their
    own supported installation. A built executable is never distributed.
-3. **Patches are source toggles.** A community patch that touches a replaced
-   function is re-expressed in source; a byte patch is applied only where the
-   target bytes still execute, and the build refuses one that would not.
-4. **Recompiled C is generated locally.** The recompiler is published. The build
-   runs it on the user's executable and checks the output against a published
-   hash. Recompiled output is not committed or pushed. Readable and reviewed
-   mechanical C ([ADR 0019](0019-mechanical-c-reported-apart.md)) are published as
-   before. As readable functions land the generated share falls to zero.
+3. **Patches are build options.** A patch is a named option of the user build,
+   off by default. Where it changes a rebuilt function it is a source change
+   under that option. Where it changes code that is still original it may be a
+   byte change, and the build must refuse a byte change whose target bytes no
+   longer execute. The patch format is designed as R1 work.
+4. **Recompiled C is generated locally.** The recompiler is to be published. The
+   user build must run it on the user's executable and check the output against
+   a published hash. Recompiled output is not committed or pushed. Readable and
+   reviewed mechanical C ([ADR 0019](0019-mechanical-c-reported-apart.md)) are
+   published as before. As readable functions land the generated share falls to
+   zero. Recompiled C is compiled source: a game built from it neither executes
+   nor interprets original instructions at run time, which is the test the M6
+   contract applies.
 5. **Stages.** R1, then M6, then fully readable source, then M7.
    [PLAN.md](../PLAN.md) holds the current order of work.
 
@@ -62,9 +72,15 @@ does with assets from a user's ROM.
 
 ## Consequences
 
-- The saved-game comparison, longer scenarios and a way to advance days without
-  scripted clicks are R1 work. On 14 Dec none was built, and the time a headless
-  season takes was unmeasured.
+- Not built on 14 Dec, and R1 work: the saved-game comparison and its mask;
+  longer scenarios and a way to advance days without scripted clicks; a seed
+  option for `cmre rig parity` (it runs seed 1 only); the patch format, its
+  build options and per-patch tests; the user build itself
+  ([BUILDING.md](../BUILDING.md) has no end-user build command yet). The time a
+  headless season takes was unmeasured.
+- Not built on 14 Dec, and M6 work: the recompiler in the repository (a
+  prototype is on the local branch `tooling/cpu-recompiler-proto-20261213`), its
+  use by the user build, and the published hash.
 - The publication scan gains a rule that refuses recompiler output, before the
   first recompiled batch exists locally in a tracked path.
 - A first build takes longer, and generated code is not browsable online.

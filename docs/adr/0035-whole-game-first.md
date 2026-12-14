@@ -30,7 +30,8 @@ whole-game runs find. The whole-game run is the better test and was the scarce o
 ## Decision
 
 1. **Headline measure.** Progress to M6 is reported as two numbers from the scenario
-   suite, in this order:
+   suite (parity depth is reported first while R1 of
+   [ADR 0036](0036-release-bar-and-local-recompiled-c.md) is the next stage):
    - *original code still executed*: the functions and bytes of original `.text` that a
      suite run reaches in the current build (the gap list). M6 needs zero, shown by a
      build whose unrebuilt `.text` bytes are traps (decision 3);

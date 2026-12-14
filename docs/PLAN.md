@@ -32,6 +32,8 @@ On the whole game, with one command ([RIG.md](agent/RIG.md)):
 py -3.13 -m cmre rig parity CM0102/Runtime/rig/base --hybrid BUILD --steps cmre/rig_scenarios/NAME.json --out CM0102/Runtime/rig/RUN
 ```
 
+Report both, in this order:
+
 1. **Parity depth**: how far the rebuilt game agrees with the original, draw for
    draw. The game's randomness is a seeded sequence; with the seed, clock and
    memory layout fixed, the original repeats exactly, so any behavioural
@@ -50,11 +52,11 @@ First measurement (14 Dec 2026, three game days, 4,569 rebuilt functions): parit
 All six, measured by the rig (ADR 0036):
 
 1. One full season and the rollover into the next.
-2. Three setups: different leagues and seeds.
+2. Three setups (scenario, starting save, seed) that differ in league and seed.
 3. The script includes a transfer, a tactics change, a watched match, and a save
    and reload midway.
-4. Draw logs identical to the original, and the final saved game identical to
-   the original's.
+4. `cmre rig parity` says `match`, and the final saved game equals the
+   original's outside a mask of fields shown to differ between two original runs.
 5. No crash or error dialog; the trap run reports no dependency on replaced code.
 6. Each shipped patch is tested: off is identical to the original, on changes
    only what it states.
@@ -72,8 +74,9 @@ the same session.
 1. Fix what the rig names: the first differing draw, then the next. Find the
    culprit with `--stop-row`, `snapdiff` and `cmre hybrid variant`
    ([RIG.md](agent/RIG.md#finding-the-culprit)).
-2. Longer scenarios: a way to advance days without scripted clicks, then a
-   season, the rollover, and the player actions of the bar.
+2. Longer scenarios: a seed option for `rig parity`, a way to advance days
+   without scripted clicks, then a season, the rollover, and the player actions
+   of the bar.
 3. Saved-game comparison, masking only fields shown to vary in the original.
 4. Patch toggles with the per-patch test; then the user build
    ([BUILDING.md](BUILDING.md)).
@@ -101,7 +104,8 @@ and how much of the game three setups reach.
 - **Validate tools, not functions.** A recompiler, a scenario or a comparison
   checked once covers everything it handles.
 - **Stopped for new work** (ADR 0035 decision 8): per-function proof machinery, the
-  recovery farm, coverage bars for generated code.
+  recovery farm, coverage bars for generated code, accepted-byte session
+  targets. They run again only when the board names them.
 - **Light process.** One independent review per engineering change, at most two
   rounds. An ADR records a decision that changes policy; routine work needs none.
   Tests first for every defect.
