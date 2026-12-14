@@ -1,0 +1,1183 @@
+"""Parity rig: run a game copy off the interactive desktop and log its bounded random draws (ADR 0035).
+
+Integration tooling, not harness. One run is one game process, started as a debuggee on its own hidden
+desktop, with a stand-in DDRAW.dll beside the executable, driven only by posted window messages. The same
+instrumentation applies to the pinned original and to any hybrid, so two runs differ only in their code:
+
+- draw log: the entry of the bounded draw `fn_0090cfc0` jumps to a logging stub that appends (return
+  address, bound, cursor before the draw, date dword) to a ring the rig drains; registers are preserved,
+  the stack is not written, status flags are changed (dead at a function entry);
+- stand-in graphics: `rigshim/ddraw.c`, loaded as DDRAW.dll from the game's own folder. Real DirectDraw
+  refuses windowed mode on a hidden desktop;
+- virtual clock: the import slots of the three time sources and of GetTimeZoneInformation point at the
+  stand-in library, whose clock starts at one fixed instant and advances only when the game asks the time,
+  so a run does not depend on wall-clock time;
+- no network: WSAStartup fails, so the game opens no socket (and Windows shows no firewall prompt);
+- fixed address layout: the game process is created with Windows' address randomisation switched off, and
+  the game's memory imports (heap blocks, page regions and its one large fixed pool) point at the stand-in
+  library's allocator, which carves a range committed at a fixed address. Stacks and every heap block then
+  sit at the same addresses in every run, so code that reads a leftover pointer, or orders by address,
+  behaves the same each time;
+- own instance name: the name of the game's single-instance mutex gets the process ID, so several runs can
+  be alive at once.
+
+Each of these is a named deviation from an untouched run and is listed in the run report.
+"""
+from __future__ import annotations
+
+import bisect
+import ctypes
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import threading
+import time
+import zlib
+from ctypes import wintypes
+from pathlib import Path
+
+from . import env, hybrid, hybrid_run
+from .capture_record import STATUS_WX86_BREAKPOINT
+
+SCHEMA = "cmre-rig-run/1"
+SHIM_SOURCE = Path(__file__).resolve().parent / "rigshim"
+SHIM_BASE = 0x3A000000
+SHIM_MAGIC = 0x44444D43
+SHIM_STATE = struct.Struct("<34I")  # see struct state in rigshim/ddraw.c
+
+DRAW_ENTRY = 0x0090CFC0
+PRNG_CURSOR = 0x00DE1F60
+DATE_OBJECT = 0x00AE2C88
+DATE_DWORD = 0x00AE2C90
+DRAW_NAME = f"fn_{DRAW_ENTRY:08x}"
+MUTEX_NAME = 0x009F183C                 # the string the game passes to CreateMutexA at 0x0068d3a0
+LOG_VA = 0x30000000
+LOG_RING = 1 << 23                      # entries; one entry is 16 bytes
+LOG_ENTRIES = LOG_VA + 16
+CODE_VA = LOG_ENTRIES + 16 * LOG_RING   # stubs live after the ring
+REGION_BYTES = 16 + 16 * LOG_RING + 0x10000
+GAP_MARK = 0xFFFFFFFF
+
+MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE = 0x3000, 0x40
+CLOCK_START = datetime.datetime(2001, 10, 12, 12, 0, 0)  # rigshim/ddraw.c CLOCK_BASE_*
+CLOCK_FIELD = 12 * 4                                     # offset of clock_calls_per_ms in the state record
+CLOCK_CALLS_FIELD, CLOCK_OFFSET_FIELD = 13 * 4, 16 * 4
+CLOCK_FROZEN = 0xFFFFFFFF                                # calls per millisecond that never add up to one
+CLOCK_STANDINS = {"GetSystemTimeAsFileTime": "cmre_filetime", "GetLocalTime": "cmre_systemtime",
+                  "GetSystemTime": "cmre_systemtime", "GetTimeZoneInformation": "cmre_timezone"}
+NETWORK_STANDINS = {"WSAStartup": "cmre_wsastartup"}
+# In the order of the state record's `real` array, which receives the system's own functions.
+HEAP_STANDINS = {"HeapCreate": "cmre_heap_create", "HeapDestroy": "cmre_heap_destroy",
+                 "HeapAlloc": "cmre_heap_alloc", "HeapFree": "cmre_heap_free",
+                 "HeapReAlloc": "cmre_heap_realloc", "HeapSize": "cmre_heap_size",
+                 "VirtualAlloc": "cmre_virtual_alloc", "VirtualFree": "cmre_virtual_free",
+                 "GlobalAlloc": "cmre_global_alloc", "GlobalFree": "cmre_global_free"}
+ARENA_FIELD, REAL_FIELD, REGION_FIELD = 17 * 4, 23 * 4, 33 * 4
+ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
+WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201, 0x202, 0x100, 0x101
+
+
+class RigError(Exception):
+    pass
+
+
+# --- machine code -----------------------------------------------------------------------------------------
+
+def _u32(value: int) -> bytes:
+    return struct.pack("<I", value & 0xFFFFFFFF)
+
+
+def import_standins(virtual_clock: bool = True, network: bool = False, fixed_heap: bool = True) -> dict[str, str]:
+    """Import name -> export of the stand-in library that replaces it."""
+    return {**(CLOCK_STANDINS if virtual_clock else {}), **({} if network else NETWORK_STANDINS),
+            **(HEAP_STANDINS if fixed_heap else {})}
+
+
+def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
+    """(displaced bytes, address the stub continues at, bytes overwritten) for a 5-byte jump at `entry_va`.
+
+    A hybrid's replaced entry is already `jmp rel32`: nothing is displaced and the stub continues at its
+    target. Otherwise whole instructions covering 5 bytes move into the stub; they must not depend on
+    their address."""
+    if entry[0] == 0xE9:
+        target = (entry_va + 5 + struct.unpack_from("<i", entry, 1)[0]) & 0xFFFFFFFF
+        return b"", target, 5
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    size = 0
+    for insn in md.disasm(entry, entry_va):
+        if any(insn.group(g) for g in (capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL, capstone.CS_GRP_RET,
+                                       capstone.CS_GRP_INT, capstone.CS_GRP_IRET)):
+            raise RigError(f"draw-log hook: {insn.mnemonic} at {insn.address:#010x} cannot be moved")
+        size += insn.size
+        if size >= 5:
+            return entry[:size], entry_va + size, size
+    raise RigError(f"draw-log hook: could not decode 5 bytes at {entry_va:#010x}")
+
+
+STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
+NO_STOP = 0xFFFFFFFF
+
+
+def jmp_rel32(source_va: int, target_va: int) -> bytes:
+    return b"\xe9" + struct.pack("<i", target_va - (source_va + 5))
+
+
+def drawlog_stub(at: int, displaced: bytes, resume: int) -> bytes:
+    """Append one draw-log entry, run the displaced instructions, continue at `resume`.
+
+    Ring header: count at LOG_VA, stop row at +4, saved ECX at +8, saved EAX at +12. Entry: return address,
+    bound (first stack argument), PRNG cursor, date dword. EAX and ECX are restored; nothing is pushed, so
+    what earlier calls left below the stack pointer stays as the game left it. The count goes up only after
+    the entry is complete, so the rig, which copies entries while the game runs, never sees a partial one.
+    The draw whose row number equals the stop row raises a breakpoint (`STOP_OFFSET` into the stub) before it
+    is logged, counted or run, with every register but EAX and ECX as the caller left it.
+
+    One thread at a time: the two save slots and the count are shared. The game creates no threads and draws
+    only on its main thread."""
+    code = (b"\xa3" + _u32(LOG_VA + 12)                       # mov [log+12], eax
+            + b"\x89\x0d" + _u32(LOG_VA + 8)                  # mov [log+8], ecx
+            + b"\xa1" + _u32(LOG_VA)                          # mov eax, [log]
+            + b"\x3b\x05" + _u32(LOG_VA + 4)                  # cmp eax, [log+4]
+            + b"\x75\x01"                                     # jne +1
+            + b"\xcc"                                         # int3
+            + b"\x25" + _u32(LOG_RING - 1)                    # and eax, ring-1
+            + b"\xc1\xe0\x04"                                 # shl eax, 4
+            + b"\x8b\x0c\x24"                                 # mov ecx, [esp]
+            + b"\x89\x88" + _u32(LOG_ENTRIES)                 # mov [eax+entries], ecx
+            + b"\x8b\x4c\x24\x04"                             # mov ecx, [esp+4]
+            + b"\x89\x88" + _u32(LOG_ENTRIES + 4)
+            + b"\x8b\x0d" + _u32(PRNG_CURSOR)                 # mov ecx, [cursor]
+            + b"\x89\x88" + _u32(LOG_ENTRIES + 8)
+            + b"\x8b\x0d" + _u32(DATE_DWORD)                  # mov ecx, [date]
+            + b"\x89\x88" + _u32(LOG_ENTRIES + 12)
+            + b"\xf0\xff\x05" + _u32(LOG_VA)                  # lock inc dword ptr [log]
+            + b"\x8b\x0d" + _u32(LOG_VA + 8)                  # mov ecx, [log+8]
+            + b"\xa1" + _u32(LOG_VA + 12)                     # mov eax, [log+12]
+            + displaced)
+    return code + jmp_rel32(at + len(code), resume)
+
+
+# --- stand-in graphics library ----------------------------------------------------------------------------
+
+def shim_digest() -> str:
+    h = hashlib.sha256()
+    for name in ("ddraw.c", "ddraw.def"):
+        h.update(name.encode() + b"\0" + (SHIM_SOURCE / name).read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def build_shim(out: Path) -> Path:
+    """Compile rigshim/ddraw.c to `out`/ddraw.dll: 32-bit, no imports, fixed base, no timestamp."""
+    out.mkdir(parents=True, exist_ok=True)
+    obj, dll = out / "ddraw.o", out / "ddraw.dll"
+    for args in ([env.tool("gcc"), "-m32", "-c", "-O1", "-Wall", "-Wextra", "-Werror", "-ffreestanding",
+                  "-fno-builtin", "-fno-asynchronous-unwind-tables", "-fno-ident", str(SHIM_SOURCE / "ddraw.c"),
+                  "-o", str(obj)],
+                 [env.tool("ld"), "-mi386pe", "--dll", "--no-insert-timestamp", "--disable-dynamicbase",
+                  "--image-base", hex(SHIM_BASE), "--entry", "_DllMain@12", "-o", str(dll), str(obj),
+                  str(SHIM_SOURCE / "ddraw.def")]):
+        result = env.run_tool(args)
+        if result.returncode:
+            raise RigError(f"stand-in graphics library: {Path(args[0]).name} failed: {result.stderr[-600:]}")
+    return dll
+
+
+def shim_exports(dll: Path) -> dict[str, int]:
+    """Export name -> VA at the library's fixed base."""
+    import pefile
+    pe = pefile.PE(str(dll))
+    if getattr(pe, "DIRECTORY_ENTRY_IMPORT", None):
+        raise RigError("stand-in library has imports")
+    if pe.OPTIONAL_HEADER.ImageBase != SHIM_BASE:
+        raise RigError(f"stand-in library base is {pe.OPTIONAL_HEADER.ImageBase:#x}, not {SHIM_BASE:#x}")
+    return {symbol.name.decode(): SHIM_BASE + symbol.address for symbol in pe.DIRECTORY_ENTRY_EXPORT.symbols}
+
+
+def install_shim(game_dir: Path, cache: Path | None = None) -> dict:
+    """Put the stand-in ddraw.dll beside the game executable of a runtime copy."""
+    hybrid.check_output(game_dir)
+    cache = cache or env.ANALYSIS / "cmre/rig/shim" / shim_digest()[:16]
+    dll = cache / "ddraw.dll"
+    if not dll.is_file():
+        # Several runs may start at once: each builds in its own directory, the first rename wins.
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        scratch = cache.with_name(f"{cache.name}.{os.getpid()}")
+        shutil.rmtree(scratch, ignore_errors=True)
+        build_shim(scratch)
+        try:
+            scratch.rename(cache)
+        except OSError:
+            shutil.rmtree(scratch, ignore_errors=True)
+            if not dll.is_file():
+                raise
+    target = game_dir / "ddraw.dll"
+    if not target.is_file() or target.read_bytes() != dll.read_bytes():
+        shutil.copyfile(dll, target)
+    return {"path": str(target), "sha256": env.digest(target), "source_sha256": shim_digest(),
+            "exports": {name: f"{va:#010x}" for name, va in sorted(shim_exports(dll).items())}}
+
+
+# --- hidden desktop and posted input ------------------------------------------------------------------------
+
+def _user32():
+    u = ctypes.WinDLL("user32", use_last_error=True)
+    u.CreateDesktopW.restype = wintypes.HANDLE
+    u.CreateDesktopW.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_void_p, wintypes.DWORD,
+                                 wintypes.DWORD, ctypes.c_void_p)
+    u.CloseDesktop.argtypes = u.SetThreadDesktop.argtypes = (wintypes.HANDLE,)
+    u.EnumDesktopWindows.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.LPARAM)
+    u.EnumChildWindows.argtypes = (wintypes.HWND, ctypes.c_void_p, wintypes.LPARAM)
+    u.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+    u.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+    u.GetClassNameW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+    u.IsWindowVisible.argtypes = (wintypes.HWND,)
+    u.PostMessageW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+    return u
+
+
+class Desktop:
+    """A desktop of the interactive window station that is never shown: its windows take no input focus and
+    cover nothing. It lasts while a handle or a process on it lasts."""
+
+    def __init__(self, name: str):
+        self.name, self.u = name, _user32()
+        self.handle = self.u.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
+        if not self.handle:
+            raise RigError(f"CreateDesktopW({name!r}) failed: {ctypes.get_last_error()}")
+
+    @property
+    def startup_name(self) -> str:
+        return f"WinSta0\\{self.name}"
+
+    def attach_thread(self) -> None:
+        """Messages are posted only between threads of one desktop; call from a thread that owns no window."""
+        if not self.u.SetThreadDesktop(self.handle):
+            raise RigError(f"SetThreadDesktop failed: {ctypes.get_last_error()}")
+
+    def windows(self, pid: int) -> list[dict]:
+        found = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def each(handle, _):
+            owner = wintypes.DWORD()
+            self.u.GetWindowThreadProcessId(handle, ctypes.byref(owner))
+            if owner.value == pid:
+                title, kind = ctypes.create_unicode_buffer(256), ctypes.create_unicode_buffer(256)
+                self.u.GetWindowTextW(handle, title, 256)
+                self.u.GetClassNameW(handle, kind, 256)
+                found.append({"handle": handle, "visible": bool(self.u.IsWindowVisible(handle)),
+                              "class": kind.value, "title": title.value})
+            return True
+
+        self.u.EnumDesktopWindows(self.handle, each, 0)
+        return found
+
+    def texts(self, window: int) -> list[str]:
+        """Captions of a window's child controls (a message box's text and buttons)."""
+        found = []
+
+        @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def each(handle, _):
+            text = ctypes.create_unicode_buffer(1024)
+            self.u.GetWindowTextW(handle, text, 1024)
+            if text.value:
+                found.append(text.value)
+            return True
+
+        self.u.EnumChildWindows(window, each, 0)
+        return found
+
+    def post(self, window: int, message: int, wparam: int, lparam: int) -> None:
+        self.u.PostMessageW(window, message, wparam, lparam)
+
+    def close(self) -> None:
+        if self.handle:
+            self.u.CloseDesktop(self.handle)
+            self.handle = None
+
+
+# --- the run ------------------------------------------------------------------------------------------------
+
+class _StartupInfoEx(ctypes.Structure):
+    _fields_ = [("StartupInfo", hybrid_run._StartupInfo), ("lpAttributeList", ctypes.c_void_p)]
+
+
+EXTENDED_STARTUPINFO_PRESENT = 0x00080000
+MITIGATION_POLICY_ATTRIBUTE = 0x00020007
+# Always-off values (2) of: forced image relocation (bits 8-9), bottom-up randomisation of heaps and stacks
+# (bits 16-17), high-entropy randomisation (bits 20-21).
+FIXED_LAYOUT_POLICY = (2 << 8) | (2 << 16) | (2 << 20)
+
+
+class _MemoryInfo(ctypes.Structure):  # MEMORY_BASIC_INFORMATION as a 64-bit caller sees it
+    _fields_ = [("BaseAddress", ctypes.c_void_p), ("AllocationBase", ctypes.c_void_p),
+                ("AllocationProtect", wintypes.DWORD), ("PartitionId", wintypes.WORD),
+                ("RegionSize", ctypes.c_size_t), ("State", wintypes.DWORD), ("Protect", wintypes.DWORD),
+                ("Type", wintypes.DWORD)]
+
+
+def import_slots(exe: Path) -> dict[str, int]:
+    """Import name -> VA of its import-table slot in the executable on disk."""
+    import pefile
+    pe = pefile.PE(str(exe))
+    out = {}
+    for entry in pe.DIRECTORY_ENTRY_IMPORT:
+        for item in entry.imports:
+            if item.name:
+                out[item.name.decode()] = item.address
+    return out
+
+
+class RigRunner(hybrid_run.Runner):
+    def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
+                 trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
+                 snapshot_path: Path | None = None, trap_ranges: list[tuple[int, int, int]] | None = None,
+                 **kwargs):
+        super().__init__(*args, **kwargs)
+        self.trap_ranges, self.traps = sorted(trap_ranges or []), []
+        self.trap_saved: dict[int, bytes] = {}
+        self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
+        self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
+        self.shim_state = exports["cmre_ddraw_state"]
+        self.trace_out = trace_path.open("wb")
+        self.drained = self.lost = 0
+        self.hook: dict = {}
+        self.instance = None
+        self.patched: dict[str, str] = {}
+        self.code_next = CODE_VA
+        self.lock = threading.Lock()
+
+    def launch(self) -> None:
+        six, pi = _StartupInfoEx(), hybrid_run._ProcessInformation()
+        six.StartupInfo.cb = ctypes.sizeof(six)
+        if self.desktop:
+            six.StartupInfo.lpDesktop = self.desktop.startup_name
+        k = self.k
+        k.InitializeProcThreadAttributeList.argtypes = (ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD,
+                                                        ctypes.POINTER(ctypes.c_size_t))
+        k.UpdateProcThreadAttribute.argtypes = (ctypes.c_void_p, wintypes.DWORD, ctypes.c_size_t, ctypes.c_void_p,
+                                                ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p)
+        k.DeleteProcThreadAttributeList.argtypes = (ctypes.c_void_p,)
+        size = ctypes.c_size_t()
+        k.InitializeProcThreadAttributeList(None, 1, 0, ctypes.byref(size))
+        attributes = ctypes.create_string_buffer(size.value)
+        policy = ctypes.c_uint64(FIXED_LAYOUT_POLICY)
+        if not (k.InitializeProcThreadAttributeList(attributes, 1, 0, ctypes.byref(size))
+                and k.UpdateProcThreadAttribute(attributes, 0, MITIGATION_POLICY_ATTRIBUTE, ctypes.byref(policy),
+                                                ctypes.sizeof(policy), None, None)):
+            raise OSError(ctypes.get_last_error(), "could not prepare the fixed address layout")
+        six.lpAttributeList = ctypes.cast(attributes, ctypes.c_void_p)
+        command = " ".join([f'"{self.exe}"', *self.args])
+        try:
+            if not k.CreateProcessW(str(self.exe), command, None, None, False,
+                                    hybrid_run.DEBUG_ONLY_THIS_PROCESS | EXTENDED_STARTUPINFO_PRESENT,
+                                    None, str(self.exe.parent),
+                                    ctypes.cast(ctypes.pointer(six), ctypes.POINTER(hybrid_run._StartupInfo)),
+                                    ctypes.byref(pi)):
+                raise OSError(ctypes.get_last_error(), f"CreateProcessW failed for {self.exe}")
+        finally:
+            k.DeleteProcThreadAttributeList(attributes)
+        self.pid = pi.dwProcessId
+        self.k.CloseHandle(pi.hThread)
+        self.k.CloseHandle(pi.hProcess)
+        self.k.DebugSetProcessKillOnExit(True)
+
+    def place(self, code_at: int, code: bytes) -> None:
+        if not self.write(code_at, code):
+            raise RigError(f"could not write {len(code)} stub bytes at {code_at:#010x}")
+        self.code_next = code_at + ((len(code) + 15) & ~15)
+
+    def arm(self) -> None:
+        """At process creation: reserve the log and stub region, hook the draw entry."""
+        self.k.VirtualAllocEx.restype = ctypes.c_void_p
+        self.k.VirtualAllocEx.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_ulong,
+                                          ctypes.c_ulong)
+        got = self.k.VirtualAllocEx(self.process, LOG_VA, REGION_BYTES, MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE)
+        if got != LOG_VA:
+            raise RigError(f"draw log: VirtualAllocEx gave {got!r}, not {LOG_VA:#x}")
+        if "HeapAlloc" in self.standins:
+            got = self.k.VirtualAllocEx(self.process, ARENA_VA, ARENA_BYTES, MEM_COMMIT_RESERVE, 0x04)
+            if got != ARENA_VA:
+                raise RigError(f"heap range: VirtualAllocEx gave {got!r}, not {ARENA_VA:#x}")
+        entry = self.read(DRAW_ENTRY, 16)
+        if entry is None:
+            raise RigError("draw log: cannot read the draw entry")
+        displaced, resume, size = plan_hook(entry, DRAW_ENTRY)
+        at = self.code_next
+        stub = drawlog_stub(at, displaced, resume)
+        if stub[STOP_OFFSET] != 0xCC:
+            raise RigError("draw log: the stop breakpoint is not where STOP_OFFSET says")
+        self.place(at, stub)
+        self.stop_va = at + STOP_OFFSET
+        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
+            raise RigError("draw log: cannot set the stop row")
+        for start, end, _ in self.trap_ranges:
+            body = self.read(start, end - start)
+            if body is None or not self.write(start, b"\xcc" * (end - start)):
+                raise RigError(f"trap fill: cannot fill {start:#010x}..{end:#010x}")
+            self.trap_saved[start] = body
+        if not self.write(DRAW_ENTRY, jmp_rel32(DRAW_ENTRY, at) + b"\x90" * (size - 5)):
+            raise RigError("draw log: cannot patch the draw entry")
+        super().arm()  # reach breakpoints last: the one on the patched draw entry saves and restores the jump
+        self.hook = {"entry": f"{DRAW_ENTRY:#010x}", "stub": f"{at:#010x}", "displaced": displaced.hex(),
+                     "resume": f"{resume:#010x}"}
+
+    def patch_imports(self) -> None:
+        """After the loader bound the imports: point the chosen slots at the stand-in library's exports."""
+        if self.shim() is None:
+            raise RigError(f"stand-in library is not loaded at {SHIM_BASE:#010x}")
+        if not self.write(self.shim_state + CLOCK_FIELD, _u32(self.calls_per_ms)):
+            raise RigError("could not set the virtual clock rate")
+        name = self.read(MUTEX_NAME, 12)
+        if name is None or 0 in name[:9]:
+            raise RigError("single-instance mutex name is not where the pinned image has it")
+        self.instance = f"R{self.pid:08X}"
+        if not self.write_readonly(MUTEX_NAME, self.instance.encode("ascii")):
+            raise RigError("could not rename the single-instance mutex")
+        slots = import_slots(self.exe)
+        if "HeapAlloc" in self.standins:
+            real = b"".join(self.read(slots[name], 4) or b"" for name in HEAP_STANDINS)
+            if len(real) != 4 * len(HEAP_STANDINS) or not (
+                    self.write(self.shim_state + REAL_FIELD, real)
+                    and self.write(self.shim_state + ARENA_FIELD, struct.pack("<II", ARENA_VA, ARENA_BYTES))):
+                raise RigError("could not hand the heap range to the stand-in library")
+        for name, export in sorted(self.standins.items()):
+            if name not in slots:
+                self.patched[name] = "not imported"
+                continue
+            ok = self.write_readonly(slots[name], _u32(self.exports[export]))
+            self.patched[name] = export if ok else "write failed"
+
+    def set_clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
+        """Change the virtual clock while the game's threads are stopped, so it never reads a half-set clock."""
+        handles = list(self.threads.values())
+        stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
+        try:
+            ok = len(stopped) == len(handles) and self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
+            if ok and at_ms is not None:
+                ok = (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
+                      and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))
+        finally:
+            for h in stopped:
+                self.k.ResumeThread(h)
+        if not ok:
+            raise RigError("could not set the virtual clock")
+
+    def write_readonly(self, address: int, data: bytes) -> bool:
+        """Write into a page the image maps read-only (the import table), restoring its protection."""
+        self.k.VirtualProtectEx.argtypes = (wintypes.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.DWORD))
+        old = wintypes.DWORD()
+        if not self.k.VirtualProtectEx(self.process, address, len(data), 0x04, ctypes.byref(old)):  # PAGE_READWRITE
+            return False
+        ok = self.write(address, data)
+        self.k.VirtualProtectEx(self.process, address, len(data), old.value, ctypes.byref(old))
+        return ok
+
+    def on_exception(self, event) -> int:
+        code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
+        address = (event.u.Exception.ExceptionRecord.ExceptionAddress or 0) & 0xFFFFFFFF
+        if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
+            return self.on_stop(event)
+        if code == STATUS_WX86_BREAKPOINT and self.instance is None:
+            self.patch_imports()  # the 32-bit loader's own breakpoint: imports are bound, no game code has run
+        if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address not in self.saved:
+            function = self.in_trap(address)
+            if function is not None:
+                return self.on_trap(event, code, address, function)
+        return super().on_exception(event)
+
+    def in_trap(self, address: int) -> int | None:
+        """The replaced function whose still-filled bytes hold `address`."""
+        i = bisect.bisect_right(self.trap_ranges, (address, 0xFFFFFFFF, 0xFFFFFFFF)) - 1
+        if i >= 0 and self.trap_ranges[i][0] <= address < self.trap_ranges[i][1] and \
+                self.trap_ranges[i][0] in self.trap_saved:
+            return self.trap_ranges[i][2]
+        return None
+
+    def on_trap(self, event, code: int, address: int, function: int) -> int:
+        """Original bytes of a replaced function were executed: a dependency its replacement does not cover.
+        It is recorded, that function's original body is put back, and the game continues at the same address,
+        so one run lists every such dependency."""
+        row = self.describe(event, code, "original bytes of a replaced function executed", address, True,
+                            self.attribution.where(address))
+        row["draws"] = self.drained
+        self.traps.append(row)
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        restored = ctx is not None
+        for start, _, owner in self.trap_ranges:
+            if owner == function and start in self.trap_saved:
+                restored = self.write(start, self.trap_saved.pop(start)) and restored
+        if not restored:
+            self.seconds = 0  # cannot continue faithfully
+            return hybrid_run.DBG_CONTINUE
+        ctx.Eip = address
+        self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
+        return hybrid_run.DBG_CONTINUE
+
+    def on_stop(self, event) -> int:
+        """The game is halted inside the draw numbered `stop_row`, before it runs: record its state, end the run."""
+        self.drain()
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        self.stopped = {"row": self.stop_row, "ms": self.elapsed_ms(), "thread": event.dwThreadId}
+        if ctx is not None:
+            self.stopped["registers"] = {r: f"{getattr(ctx, r):#010x}" for r in
+                                         ("Ebx", "Edx", "Esi", "Edi", "Ebp", "Esp", "EFlags")}
+            saved = self.read(LOG_VA + 8, 8)
+            if saved:
+                ecx, eax = struct.unpack("<II", saved)
+                self.stopped["registers"].update(Eax=f"{eax:#010x}", Ecx=f"{ecx:#010x}")
+            frame = self.read(ctx.Esp, 8)
+            if frame:
+                caller, bound = struct.unpack("<II", frame)
+                self.stopped.update(caller=f"{caller:#010x}", bound=bound)
+        if self.snapshot_path:
+            self.stopped["snapshot"] = self.snapshot(self.snapshot_path)
+        self.seconds = 0  # the debug loop ends at its next pass; kill-on-exit ends the game
+        return hybrid_run.DBG_CONTINUE
+
+    def regions(self) -> list[tuple[int, int, int, int]]:
+        """Committed writable memory of the game: (base, size, protection, type). The rig's own region is left
+        out; so is the stand-in library, whose counters differ between any two runs."""
+        self.k.VirtualQueryEx.restype = ctypes.c_size_t
+        self.k.VirtualQueryEx.argtypes = (wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t)
+        info, out, address = _MemoryInfo(), [], 0x10000
+        while address < 0x7FFF0000 and self.k.VirtualQueryEx(self.process, address, ctypes.byref(info),
+                                                             ctypes.sizeof(info)):
+            base, size = info.BaseAddress or 0, info.RegionSize
+            writable = info.Protect in (0x04, 0x08, 0x40, 0x80)
+            ours = LOG_VA <= base < LOG_VA + REGION_BYTES or (info.AllocationBase or 0) == SHIM_BASE
+            address = base + size
+            if base == ARENA_VA and "HeapAlloc" in self.standins:
+                # Only the used ends of the arena: heap blocks at the bottom, page regions at the top.
+                state = self.read(self.shim_state, SHIM_STATE.size)
+                fields = SHIM_STATE.unpack(state) if state else None
+                if fields:
+                    used, low = (fields[19] + 0xFFF) & ~0xFFF, fields[33] or ARENA_VA + ARENA_BYTES
+                    if used:
+                        out.append((ARENA_VA, used, info.Protect, info.Type))
+                    if low < ARENA_VA + ARENA_BYTES:
+                        out.append((low, ARENA_VA + ARENA_BYTES - low, info.Protect, info.Type))
+            elif info.State == 0x1000 and writable and not ours:
+                out.append((base, size, info.Protect, info.Type))
+        return out
+
+    def snapshot(self, path: Path) -> dict:
+        """Write every writable region to `path` and an index beside it (`path` + .json)."""
+        index, offset = [], 0
+        with path.open("wb") as out:
+            for base, size, protect, kind in self.regions():
+                data = self.read(base, size)
+                if data is None:
+                    continue
+                out.write(data)
+                index.append([base, size, protect, kind, offset])
+                offset += size
+        meta = {"schema": "cmre-rig-snapshot/1", "row": self.stop_row, "stopped": self.stopped,
+                "regions": index, "bytes": offset}
+        Path(f"{path}.json").write_text(json.dumps(meta) + "\n", encoding="utf-8", newline="\n")
+        return {"path": str(path), "regions": len(index), "bytes": offset}
+
+    def drain(self) -> None:
+        """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden."""
+        if not self.process:
+            return
+        with self.lock:
+            head = self.read(LOG_VA, 4)
+            if head is None:
+                return
+            count = struct.unpack("<I", head)[0]
+            if count - self.drained > LOG_RING:
+                lost = count - self.drained - LOG_RING
+                self.lost += lost
+                self.drained = count - LOG_RING
+                self.trace_out.write(struct.pack("<IIII", GAP_MARK, lost & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
+            while self.drained < count:
+                slot = self.drained % LOG_RING
+                n = min(count - self.drained, LOG_RING - slot, 65536)
+                blob = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
+                if blob is None:
+                    break
+                self.trace_out.write(blob)
+                self.drained += n
+            self.trace_out.flush()
+
+    def sample(self) -> None:
+        self.drain()
+        super().sample()
+
+    def write_status(self, report: dict | None = None) -> None:
+        self.drain()
+        super().write_status(report)
+
+    def date(self) -> str:
+        raw = self.read(DATE_OBJECT, 16) if self.process else None
+        return raw.hex()[16:24] if raw else ""
+
+    def shim(self) -> dict | None:
+        raw = self.read(self.shim_state, SHIM_STATE.size) if self.process and self.shim_state else None
+        if raw is None:
+            return None
+        f = SHIM_STATE.unpack(raw)
+        if f[0] != SHIM_MAGIC:
+            return None
+        return {"version": f[1], "trap_kind": f[2], "trap_slot": f"{f[3]:#04x}", "presents": f[4], "locks": f[5],
+                "mode": [f[6], f[7]], "frame": [f[8], f[9]], "pitch": f[10], "pixels": f[11],
+                "clock_calls_per_ms": f[12], "clock_calls": f[13], "clock_overflow": f[14],
+                "network_refusals": f[15], "clock_offset_ms": f[16],
+                "heap": {"base": f"{f[17]:#010x}", "size": f[18], "used": f[19], "allocations": f[20],
+                         "frees": f[21], "failures": f[22],
+                         "page_regions_from": f"{f[33]:#010x}"}}
+
+    def frame_png(self) -> bytes | None:
+        """The stand-in's primary surface (16-bit 5-6-5) as a PNG."""
+        state = self.shim()
+        if not state or not state["pixels"]:
+            return None
+        (width, height), pitch = state["frame"], state["pitch"]
+        raw = self.read(state["pixels"], pitch * height)
+        return None if raw is None else png_565(raw, width, height, pitch)
+
+    def report(self) -> dict:
+        out = super().report()
+        out["schema"] = SCHEMA
+        out["rig"] = {"desktop": self.desktop.name if self.desktop else None, "draw_log_hook": self.hook,
+                      "import_standins": self.patched, "clock_start": CLOCK_START.isoformat(),
+                      "instance_mutex_prefix": self.instance, "stopped": self.stopped,
+                      "trap_fill": {"functions": len({fn for _, _, fn in self.trap_ranges}),
+                                    "bytes": sum(end - start for start, end, _ in self.trap_ranges),
+                                    "traps": self.traps},
+                      "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost}
+        return out
+
+
+def png_565(raw: bytes, width: int, height: int, pitch: int) -> bytes:
+    rows = bytearray()
+    for y in range(height):
+        rows.append(0)
+        for (p,) in struct.iter_unpack("<H", raw[y * pitch: y * pitch + width * 2]):
+            r, g, b = p >> 11, (p >> 5) & 0x3F, p & 0x1F
+            rows += bytes(((r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)))
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b""))
+
+
+# --- scenarios ------------------------------------------------------------------------------------------------
+
+class Game:
+    """What a scenario step may do to a running game. The live implementation is `LiveGame`."""
+
+    def alive(self) -> bool: raise NotImplementedError
+    def click(self, x: int, y: int) -> None: raise NotImplementedError
+    def key(self, vk: int) -> None: raise NotImplementedError
+    def shot(self, name: str) -> dict: raise NotImplementedError
+    def date(self) -> str: raise NotImplementedError
+    def draws(self) -> int: raise NotImplementedError
+    def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
+
+
+def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time) -> list[dict]:
+    """Run scenario steps in order and return the step log.
+
+    {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
+    {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`
+    {"until_date_change": timeout}           wait until the date changes
+    {"until_draws": [n, timeout]}            wait until n draws are logged
+    {"clock": n}                             virtual clock rate from here on: n time-source calls per millisecond
+    {"clock": {"at_ms": m, "per_ms": n}}     jump the clock to m ms after its start, then run at n calls per
+                                             millisecond; without "per_ms" it stays at m (frozen)
+    {"continue_draws": {"at": [x, y], "min": n, "tries": 4, "start": 12, "hold": s, "idle": q}}
+        click until the log passes `min` (a first click after a screen change can be swallowed), then hold
+        for up to `hold` seconds. With `idle`, the hold ends once no draw has been logged for `idle` seconds
+        (the game stopped for a decision), and running out of `hold` first marks the step `cut`
+    {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40}}
+        for `total` seconds, click whenever the log has not grown for `stall` seconds
+    `stop_draws` ends holding steps once that many draws are logged."""
+    log: list[dict] = []
+
+    def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
+        end = now() + timeout
+        while now() < end and game.alive() and condition():
+            sleep(poll)
+
+    def reached() -> bool:
+        return bool(stop_draws) and game.draws() >= stop_draws
+
+    for step in steps:
+        if not game.alive():
+            log.append({"stopped": "game not running", "at": step})
+            break
+        extra: dict = {}
+        if "wait" in step:
+            sleep(step["wait"])
+        elif "click" in step:
+            game.click(*step["click"])
+        elif "key" in step:
+            game.key(step["key"])
+        elif "shot" in step:
+            extra = game.shot(step["shot"])
+        elif "until_date_not" in step:
+            avoid, timeout = step["until_date_not"]
+            wait_while(lambda: game.date() in avoid, timeout)
+        elif "until_date_change" in step:
+            before = game.date()
+            wait_while(lambda: game.date() == before, step["until_date_change"])
+        elif "until_draws" in step:
+            target, timeout = step["until_draws"]
+            wait_while(lambda: game.draws() < target, timeout)
+        elif "clock" in step:
+            spec = step["clock"]
+            if isinstance(spec, dict):
+                game.clock(spec.get("per_ms", CLOCK_FROZEN), spec["at_ms"])
+            else:
+                game.clock(spec)
+        elif "continue_draws" in step:
+            spec = step["continue_draws"]
+            for _ in range(spec.get("tries", 4)):
+                if game.draws() > spec["min"]:
+                    break
+                game.click(*spec["at"])
+                wait_while(lambda: game.draws() <= spec["min"], spec.get("start", 12))
+            idle, last, since, quiet = spec.get("idle"), game.draws(), now(), False
+
+            def holding() -> bool:
+                nonlocal last, since, quiet
+                count = game.draws()
+                if count != last:
+                    last, since = count, now()
+                quiet = idle is not None and now() - since >= idle
+                return not (reached() or quiet)
+
+            wait_while(holding, spec.get("hold", 60), poll=2.0)
+            if idle is not None and game.alive() and not (quiet or reached()):
+                extra = {"cut": True}  # still drawing when the hold ran out: the log ends at an arbitrary draw
+        elif "continue_stalls" in step:
+            spec = step["continue_stalls"]
+            end, clicks = now() + spec["total"], []
+            last, since = game.draws(), now()
+            while now() < end and game.alive() and not reached():
+                count = game.draws()
+                if count != last:
+                    last, since = count, now()
+                elif now() - since >= spec.get("stall", 25):
+                    if len(clicks) >= spec.get("max_clicks", 40):
+                        break
+                    game.click(*spec["at"])
+                    clicks.append({"draws": count, "date": game.date()})
+                    since = now()
+                sleep(2)
+            extra = {"clicks": clicks}
+        else:
+            raise RigError(f"unknown scenario step {step!r}")
+        log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra})
+    return log
+
+
+class LiveGame(Game):
+    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str):
+        self.runner, self.desktop, self.shots, self.tag = runner, desktop, shots, tag
+
+    def window(self) -> int | None:
+        for w in self.desktop.windows(self.runner.pid):
+            if w["visible"] and w["class"] != "#32770" and w["title"]:
+                return w["handle"]
+        return None
+
+    def dialogs(self) -> list[dict]:
+        return [{"title": w["title"], "text": self.desktop.texts(w["handle"])}
+                for w in self.desktop.windows(self.runner.pid) if w["class"] == "#32770"]
+
+    def alive(self) -> bool:
+        return self.runner.outcome is None
+
+    def click(self, x: int, y: int) -> None:
+        window, position = self.window(), (y << 16) | x
+        for message, wparam, pause in ((WM_MOUSEMOVE, 0, 0.1), (WM_LBUTTONDOWN, 1, 0.25), (WM_LBUTTONUP, 0, 0.6)):
+            self.desktop.post(window, message, wparam, position)
+            time.sleep(pause)
+
+    def key(self, vk: int) -> None:
+        window = self.window()
+        self.desktop.post(window, WM_KEYDOWN, vk, 1)
+        time.sleep(0.05)
+        self.desktop.post(window, WM_KEYUP, vk, 0xC0000001)
+
+    def shot(self, name: str) -> dict:
+        png = self.runner.frame_png()
+        if png is None:
+            return {"shot": None}
+        self.shots.mkdir(parents=True, exist_ok=True)
+        path = self.shots / f"{self.tag}-{name}.png"
+        path.write_bytes(png)
+        return {"shot": str(path)}
+
+    def date(self) -> str:
+        return self.runner.date()
+
+    def draws(self) -> int:
+        return self.runner.drained
+
+    def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
+        self.runner.set_clock(calls_per_ms, at_ms)
+
+
+def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dict | None = None,
+        expected_sha256: str | None = None, game_args: tuple[str, ...] = ("-windowed", "-seed", "1"),
+        virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
+        stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
+        reach: bool = True, trap: bool = False) -> dict:
+    """One scenario run of the executable in `game_dir` on its own hidden desktop.
+
+    Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
+    With `stop_row`, the run ends inside the draw of that row number, before it happens, and writes the game's
+    writable memory to `out`/snap-TAG.bin for `compare_snapshots`.
+    With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
+    only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
+    any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
+    put back and the run goes on, so one run lists them all)."""
+    exe = Path(game_dir) / "cm0102.exe"
+    digest = env.digest(exe)
+    expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
+    if digest != expected:
+        raise RigError(f"{exe} has SHA-256 {digest}, expected {expected}")
+    shim = install_shim(Path(game_dir))
+    out.mkdir(parents=True, exist_ok=True)
+    desktop = Desktop(f"cmre-rig-{tag}")
+    attribution = hybrid_run.attribution_for(manifest)
+    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
+    if trap and not manifest:
+        raise RigError("trap fill needs a hybrid manifest")
+    runner = RigRunner(exe, list(game_args), attribution, targets, seconds=seconds,
+                       trap_ranges=trap_fill_ranges(manifest) if trap else None,
+                       status_path=out / f"run-{tag}.json", detach=False,
+                       watch=[(DATE_OBJECT, 16)], desktop=desktop,
+                       standins=import_standins(virtual_clock, network, fixed_heap),
+                       exports={name: int(va, 16) for name, va in shim["exports"].items()},
+                       trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
+                       snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None)
+    game = LiveGame(runner, desktop, out / "shots", tag)
+    scenario: dict = {"log": []}
+
+    def drive() -> None:
+        try:
+            desktop.attach_thread()
+            end = time.time() + startup
+            while time.time() < end and game.alive() and not (runner.pid and game.window()):
+                time.sleep(0.5)
+            if not game.window():
+                scenario["error"] = f"no game window after {startup} s; dialogs: {game.dialogs()}"
+                return
+            scenario["log"] = run_steps(game, steps, stop_draws=stop_draws)
+            scenario["dialogs"] = game.dialogs()
+            if any(row.get("cut") for row in scenario["log"]):
+                scenario["error"] = "a hold ended while the game was still drawing; raise its hold"
+        except Exception as exc:  # reported in the run file; the run must still end the game
+            scenario["error"] = repr(exc)
+        finally:
+            runner.seconds = 0  # the debug loop ends at its next tick; kill-on-exit ends the game
+
+    driver = threading.Thread(target=drive, name="rig-scenario", daemon=True)
+    driver.start()
+    try:
+        report = runner.run()
+    finally:
+        driver.join(timeout=30)
+        runner.trace_out.close()
+        desktop.close()
+    report["rig"]["standin_library"] = shim
+    report["rig"]["gap"] = gap_list(report) if reach else None
+    report["scenario"] = scenario
+    (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return report
+
+
+_LIFT_LABEL = re.compile(r"^v_([0-9a-f]{8}):\s*$")
+
+
+def lifted_instruction_ranges(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    """Address ranges within [start, end) that a lifted listing gives as instructions.
+
+    The listing labels every instruction and data item with its original address. An item written as an
+    assembler directive (a table, constants, or an instruction emitted as raw bytes) is left out, so the
+    result errs towards fewer bytes."""
+    items, lines = [], text.splitlines()
+    for i, line in enumerate(lines):
+        match = _LIFT_LABEL.match(line)
+        if match:
+            following = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
+            items.append((int(match.group(1), 16), not following.startswith(".")))
+    out: list[list[int]] = []
+    for (va, is_code), (after, _) in zip(items, items[1:] + [(end, False)]):
+        lo, hi = max(va, start), min(after, end)
+        if is_code and lo < hi:
+            if out and out[-1][1] == lo:
+                out[-1][1] = hi
+            else:
+                out.append([lo, hi])
+    return [(lo, hi) for lo, hi in out]
+
+
+def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tuple[int, int, int]]:
+    """(start, end, function) for the instruction bytes of each replaced function after its 5-byte entry
+    jump. Data inside a body stays: replaced code may still read it. A function with no lifted listing is
+    left alone."""
+    lifted_dir = lifted_dir or env.LIFTED_DIR
+    out = []
+    for row in manifest["replaced"]:
+        va = int(row["va"], 16)
+        listing = lifted_dir / f"fn_{va:08x}.S"
+        if listing.is_file():
+            out += [(lo, hi, va) for lo, hi in
+                    lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + 5, va + row["body_bytes"])]
+    return sorted(out)
+
+
+def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -> dict:
+    """ADR 0035's first measure, from a run report: the original functions this run executed.
+
+    For a hybrid these are what a standalone build still lacks on this scenario; for the original, they are
+    what the scenario covers. Bytes are inventory body bytes."""
+    if sizes is None:
+        from . import inventory
+        sizes = {va: f.body_bytes for va, f in inventory.load().functions.items()}
+    rows = report["reach"]["reached"]
+    original = [r for r in rows if r["status"] != "replaced"]
+    for r in original:
+        r_bytes = sizes.get(int(r["fn"][3:], 16), 0)
+        r["body_bytes"] = r_bytes
+    by_status: dict[str, dict] = {}
+    for r in original:
+        slot = by_status.setdefault(r["status"], {"functions": 0, "bytes": 0})
+        slot["functions"] += 1
+        slot["bytes"] += r["body_bytes"]
+    return {"original_functions": len(original), "original_bytes": sum(r["body_bytes"] for r in original),
+            "replaced_functions_reached": len(rows) - len(original), "by_status": by_status,
+            "largest": [[r["fn"], r["status"], r["body_bytes"]]
+                        for r in sorted(original, key=lambda r: -r["body_bytes"])[:top]]}
+
+
+# --- comparison -------------------------------------------------------------------------------------------------
+
+def load_trace(path: Path, limit: int | None = None) -> list[tuple[int, int, int, int]]:
+    """Draw-log records up to the first gap marker: (return address, bound, cursor, date dword)."""
+    data = Path(path).read_bytes()
+    if limit is not None:
+        data = data[: 16 * limit]
+    rows = list(struct.iter_unpack("<IIII", data[: len(data) // 16 * 16]))
+    gap = next((i for i, row in enumerate(rows) if row[0] == GAP_MARK), None)
+    return rows if gap is None else rows[:gap]
+
+
+def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6) -> dict:
+    """First draw where (calling function, bound, cursor) differ.
+
+    Draws made by the draw routine itself are left out: for a large bound the original's routine calls
+    itself through the hooked entry, while a hybrid's C routine calls its compiled copy directly, so only the
+    original logs them. The first row is skipped: it is drawn before the command-line seed applies.
+    `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
+    into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
+    draw in each log, which is what `stop_row` takes."""
+    keep_a = [i for i, row in enumerate(a) if name_a(row[0]) != DRAW_NAME]
+    keep_b = [i for i, row in enumerate(b) if name_b(row[0]) != DRAW_NAME]
+    common = min(len(keep_a), len(keep_b))
+
+    def key(row, name):
+        return (name(row[0]), row[1], row[2])
+
+    first = next((i for i in range(1, common) if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
+    out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
+           "first_difference": first}
+    if first is not None:
+        ra, rb = a[keep_a[first]], b[keep_b[first]]
+        out["row"] = [keep_a[first], keep_b[first]]
+        out["day"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF]
+        out["context"] = [{"row": [keep_a[i], keep_b[i]],
+                           "a": [name_a(a[keep_a[i]][0]), a[keep_a[i]][1], f"{a[keep_a[i]][2]:#x}"],
+                           "b": [name_b(b[keep_b[i]][0]), b[keep_b[i]][1], f"{b[keep_b[i]][2]:#x}"]}
+                          for i in range(max(1, first - context), min(common, first + 3))]
+    return out
+
+
+def namer(manifest: dict | None):
+    where = hybrid_run.attribution_for(manifest).where
+    cache: dict[int, str] = {}
+
+    def name(address: int) -> str:
+        if address not in cache:
+            w = where(address)
+            cache[address] = w.get("fn", f"{address:#010x}")
+        return cache[address]
+    return name
+
+
+def snapshots_equal(result: dict) -> bool:
+    """Whether `compare_snapshots` found the two runs' memory the same in content and in layout."""
+    return not (result["differing_bytes"] or result["size_differs"] or result["kind_differs"]
+                or result["only_a"] or result["only_b"])
+
+
+def _ranges(a: bytes, b: bytes, base: int, join: int = 16) -> list[tuple[int, int]]:
+    """Differing address ranges (start, end) of two equal-length blocks; differences `join` bytes apart merge."""
+    out: list[list[int]] = []
+    for at in range(0, len(a), 4096):
+        if a[at:at + 4096] == b[at:at + 4096]:
+            continue
+        for i in range(at, min(at + 4096, len(a))):
+            if a[i] != b[i]:
+                if out and base + i - out[-1][1] <= join:
+                    out[-1][1] = base + i + 1
+                else:
+                    out.append([base + i, base + i + 1])
+    return [(start, end) for start, end in out]
+
+
+def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
+    """Where the writable memory of two runs, stopped at the same draw, differs: bytes within regions both
+    have (compared over the shorter one's length), regions of different length, protection or type, regions
+    only one has."""
+    metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
+    if metas[0]["row"] != metas[1]["row"]:
+        raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']}")
+    maps = [{r[0]: r for r in meta["regions"]} for meta in metas]
+    shared = sorted(set(maps[0]) & set(maps[1]))
+    out = {"row": metas[0]["row"], "bound": [m["stopped"].get("bound") for m in metas],
+           "size_differs": [f"{base:#010x}: {maps[0][base][1]:#x} and {maps[1][base][1]:#x}" for base in shared
+                            if maps[0][base][1] != maps[1][base][1]],
+           "kind_differs": [f"{base:#010x}: protection {maps[0][base][2]:#x} type {maps[0][base][3]:#x} and "
+                            f"protection {maps[1][base][2]:#x} type {maps[1][base][3]:#x}" for base in shared
+                            if maps[0][base][2:4] != maps[1][base][2:4]],
+           "caller": [m["stopped"].get("caller") for m in metas],
+           "only_a": [f"{base:#010x}+{maps[0][base][1]:#x}" for base in sorted(set(maps[0]) - set(maps[1]))],
+           "only_b": [f"{base:#010x}+{maps[1][base][1]:#x}" for base in sorted(set(maps[1]) - set(maps[0]))],
+           "regions": [], "ranges": [], "differing_bytes": 0, "compared_bytes": 0}
+    with Path(a).open("rb") as fa, Path(b).open("rb") as fb:
+        for base in shared:
+            ra, rb = maps[0][base], maps[1][base]
+            size = min(ra[1], rb[1])
+            fa.seek(ra[4])
+            fb.seek(rb[4])
+            da, db = fa.read(size), fb.read(size)
+            out["compared_bytes"] += size
+            if da == db:
+                continue
+            ranges = _ranges(da, db, base)
+            count = sum(1 for x, y in zip(da, db) if x != y)
+            out["differing_bytes"] += count
+            out["regions"].append({"base": f"{base:#010x}", "size": size, "ranges": len(ranges), "bytes": count})
+            for start, end in ranges:
+                if len(out["ranges"]) < limit:
+                    lo, hi = start - base, min(end - base, start - base + 32)
+                    out["ranges"].append({"at": f"{start:#010x}", "length": end - start, "a": da[lo:hi].hex(),
+                                          "b": db[lo:hi].hex()})
+    return out
+
+
+# --- parity: originals and a hybrid, side by side ---------------------------------------------------------------
+
+def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
+    """Make `target` hold exactly the files of the base game folder (compared by size and modification time),
+    with `exe` as its cm0102.exe. A run writes temporary files into its folder, so every run starts from the
+    base's files, never from another run's leftovers. The base folder itself is never run in."""
+    hybrid.check_output(target)
+    base, target = Path(base), Path(target)
+    if not (base / "cm0102.exe").is_file():
+        raise RigError(f"{base} is not a game folder")
+    wanted, copied, removed = set(), 0, 0
+    for source in sorted(base.rglob("*")):
+        relative = source.relative_to(base)
+        wanted.add(relative)
+        if source.is_dir():
+            (target / relative).mkdir(parents=True, exist_ok=True)
+            continue
+        if relative == Path("cm0102.exe") and exe is not None:
+            source = exe
+        there = target / relative
+        a = source.stat()
+        if there.is_file():
+            b = there.stat()
+            if (a.st_size, a.st_mtime_ns) == (b.st_size, b.st_mtime_ns):
+                continue
+        there.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, there)
+        copied += 1
+    for there in sorted(target.rglob("*"), reverse=True):
+        if there.relative_to(target) not in wanted:
+            there.rmdir() if there.is_dir() else there.unlink()
+            removed += 1
+    return {"copied": copied, "removed": removed}
+
+
+def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
+           seconds: float = 3600, launcher: list[str] | None = None, context: int = 6) -> dict:
+    """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
+    all at once, each on its own hidden desktop; compare every draw log with the first original's.
+
+    The verdict is "match" when every log is identical, "original-not-repeatable" when the originals differ
+    among themselves (the hybrid comparison then means nothing), "hybrid-differs", or "run-failed"."""
+    base, out = Path(base), Path(out)
+    launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
+    plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
+    if hybrid_dir is not None:
+        plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
+                      "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
+    out.mkdir(parents=True, exist_ok=True)
+    for plan in plans:
+        plan["dir"] = out / f"game-{plan['tag']}"
+        plan["sync"] = sync_copy(base, plan["dir"], plan["exe"])
+        command = [*launcher, str(plan["dir"]), "--steps", str(steps), "--out", str(out), "--tag", plan["tag"],
+                   "--seconds", str(seconds)]
+        if plan["manifest"]:
+            command += ["--manifest", str(plan["manifest"])]
+        plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
+        plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
+    result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
+                    "base": str(base), "runs": [], "comparisons": []}
+    failed = False
+    for plan in plans:
+        plan["process"].wait()
+        plan["log"].close()
+        report_path = out / f"run-{plan['tag']}.json"
+        report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
+        scenario = report.get("scenario", {})
+        row = {"tag": plan["tag"], "exit": plan["process"].returncode, "sync": plan["sync"],
+               "exe_sha256": env.digest(plan["dir"] / "cm0102.exe"),
+               "draws": report.get("rig", {}).get("draws"), "faults": len(report.get("faults", [])),
+               "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
+               "error": scenario.get("error"), "dialogs": scenario.get("dialogs"),
+               "outcome": report.get("outcome")}
+        row["ok"] = bool(report) and not (row["error"] or row["dialogs"] or row["faults"]
+                                          or report.get("rig", {}).get("draws_lost"))
+        failed = failed or not row["ok"]
+        result["runs"].append(row)
+    if failed:
+        result["verdict"] = "run-failed"
+        return result
+    first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
+    names = namer(None)
+    verdict = "match"
+    for plan in plans[1:]:
+        manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
+        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context)
+        got["against"] = plan["tag"]
+        result["comparisons"].append(got)
+        same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
+        if not same and plan["exe"] is None:
+            verdict = "original-not-repeatable"
+        elif not same and verdict == "match":
+            verdict = "hybrid-differs"
+    result["verdict"] = verdict
+    return result

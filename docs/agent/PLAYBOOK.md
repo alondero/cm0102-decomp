@@ -33,6 +33,7 @@ First matching row selects the task workflow; an explicit user task outranks the
 | --- | --- |
 | Continue / make progress / decompile (default) | First next step of the plan board (`py -3.13 scripts/cmre_board.py show`), then the row below that matches it |
 | The board names the farm, or model credits are to be used and `cmre_farm.py lanes RUN` shows ready supply | [Recovery farm](FARM.md) |
+| Does a build behave like the original; which original code a build still runs; a live divergence | [Parity rig](RIG.md) |
 | Translate one named function by hand, or a farm worker's rules | [C translation](C.md) |
 | Choosing models for farm roles or subagents; trying a new model | [Model eval](MODEL-EVAL.md) |
 | Agent instructions, skills, scripts, guard, CLI, queue, harness | [Tooling](HARNESS.md) |
@@ -59,7 +60,9 @@ token budget is used.
 Each session sets one target on the board that a number or a done-test can
 judge, and closes it with its outcome when the next target replaces it. Until M6
 readiness the target is a named deliverable with its done-test
-([ADR 0033](../adr/0033-m6-first-pivot-and-lighter-process.md)); otherwise it is
+([ADR 0033](../adr/0033-m6-first-pivot-and-lighter-process.md)), judged where it can be
+by the two numbers of [ADR 0035](../adr/0035-whole-game-first.md): original code a
+scenario still executes, and parity depth, both from `cmre rig`; otherwise it is
 accepted bytes (`--field source_body_bytes --goal N`). The board's earlier
 targets are the project's rate. Board notes are at most two sentences with
 their numbers.

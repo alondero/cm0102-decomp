@@ -5,7 +5,11 @@ SHA-256 `0c78e7da…f86`, preferred image base `0x00400000`) into buildable sour
 that preserves original behaviour and bugs, then develop a native modern port.
 The sequence is recovered routines → validated subsystems → standalone faithful
 game → modern port. Modernization starts after the M6 standalone gate; port
-planning may document boundaries earlier. For milestone work, read the
+planning may document boundaries earlier. Progress to M6 is measured on the whole
+game ([ADR 0035](docs/adr/0035-whole-game-first.md)): `cmre rig parity` runs the
+original and a rebuilt game side by side off the desktop and reports how much
+original code the rebuilt one still executes and how far the two agree
+([docs/agent/RIG.md](docs/agent/RIG.md)). For milestone work, read the
 **Milestones and acceptance gates** table in [docs/ROADMAP.md](docs/ROADMAP.md),
 then the relevant gate. Method and tool decisions:
 [docs/DECOMPILATION-STRATEGY.md](docs/DECOMPILATION-STRATEGY.md).

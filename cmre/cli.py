@@ -1011,6 +1011,62 @@ def cmd_hybrid(a) -> int:
     return 0
 
 
+def cmd_rig(a) -> int:
+    from . import hybrid, rig
+
+    def manifest(path):
+        return json.loads(path.read_text(encoding='utf-8')) if path else None
+
+    try:
+        if a.action == 'run':
+            if not (a.steps and a.out and a.tag):
+                print('rig run: --steps, --out and --tag are required', file=sys.stderr)
+                return 2
+            report = rig.run(a.paths[0], json.loads(a.steps.read_text(encoding='utf-8')), a.out, a.tag,
+                             manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
+                             calls_per_ms=a.calls_per_ms, network=a.network,
+                             seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
+                             fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap)
+            scenario = report['scenario']
+            print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
+                              'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
+                              'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
+                              'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
+                              'dialogs': scenario.get('dialogs'), 'last_step': (scenario['log'] or [None])[-1]},
+                             indent=1))
+            return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
+                         or report['rig']['trap_fill']['traps']) else 0
+        if a.action == 'compare':
+            if len(a.paths) != 2:
+                print('rig compare: give two draw-log files', file=sys.stderr)
+                return 2
+            result = rig.compare(rig.load_trace(a.paths[0], a.limit), rig.load_trace(a.paths[1], a.limit),
+                                 rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
+            print(json.dumps(result, indent=1))
+            return 0 if result['first_difference'] is None else 1
+        if a.action == 'parity':
+            if not (a.steps and a.out):
+                print('rig parity: --steps and --out are required', file=sys.stderr)
+                return 2
+            result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
+                                seconds=a.seconds)
+            (a.out / 'parity.json').write_text(json.dumps(result, indent=1) + '\n', encoding='utf-8', newline='\n')
+            print(json.dumps(result, indent=1))
+            return 0 if result['verdict'] == 'match' else 1
+        if a.action == 'snapdiff':
+            if len(a.paths) != 2:
+                print('rig snapdiff: give two snap-TAG.bin files', file=sys.stderr)
+                return 2
+            result = rig.compare_snapshots(a.paths[0], a.paths[1], limit=a.limit or 40)
+            print(json.dumps(result, indent=1))
+            return 0 if rig.snapshots_equal(result) else 1
+        print(json.dumps(rig.install_shim(a.paths[0]), indent=1))
+        return 0
+    except (rig.RigError, hybrid.HybridError) as exc:
+        print(f'rig: {exc}', file=sys.stderr)
+        return 1
+
+
 def cmd_source_image(a) -> int:
     from . import hybrid, source_image
     if a.action == 'show':
@@ -1075,6 +1131,32 @@ def main(argv=None) -> int:
     s.add_argument('--no-reach', action='store_true', help='run: no INT3 reach breakpoints on original entries')
     s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
     s.set_defaults(func=cmd_hybrid)
+    s = sub.add_parser('rig', help='parity rig (ADR 0035): run a game copy off the desktop and compare draw logs')
+    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim'))
+    s.add_argument('paths', nargs='+', type=Path,
+                   help='parity: base game folder (never run in); run/shim: game folder to run in; '
+                        'compare: two draw logs; snapdiff: two memory snapshots')
+    s.add_argument('--hybrid', type=Path, help='parity: built hybrid directory (omit to check the original repeats)')
+    s.add_argument('--originals', type=int, default=2, help='parity: how many copies of the original to run')
+    s.add_argument('--no-reach', dest='reach', action='store_false',
+                   help='run: no breakpoints on function entries, so no gap list')
+    s.add_argument('--trap', action='store_true',
+                   help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
+    s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
+    s.add_argument('--system-heap', dest='fixed_heap', action='store_false',
+                   help="run: leave the game's memory imports with Windows (addresses then vary between runs)")
+    s.add_argument('--steps', type=Path, help='run: scenario steps JSON')
+    s.add_argument('--out', type=Path, help='run: directory for run-TAG.json, trace-TAG.bin and shots')
+    s.add_argument('--tag', help='run: name of this run; also names its hidden desktop')
+    s.add_argument('--manifest', type=Path, help='run: hybrid manifest (omit for the pinned original); compare: manifest of the first log')
+    s.add_argument('--manifest-b', type=Path, help='compare: manifest of the second log')
+    s.add_argument('--real-clock', dest='virtual_clock', action='store_false', help='run: leave the time imports alone')
+    s.add_argument('--calls-per-ms', type=int, default=1, help='run: time-source calls per virtual millisecond')
+    s.add_argument('--network', action='store_true', help='run: leave WSAStartup alone')
+    s.add_argument('--seconds', type=float, default=3600, help='run: hard limit')
+    s.add_argument('--stop-draws', type=int, default=0, help='run: end holding steps once this many draws are logged')
+    s.add_argument('--limit', type=int, help='compare: only the first N draws; snapdiff: ranges to list')
+    s.set_defaults(func=cmd_rig)
     s = sub.add_parser('source-image', help='proposed ADR 0027: .text rebuilt from accepted lifts in place plus accepted C; residue report')
     s.add_argument('action', choices=('build', 'show'))
     s.add_argument('output', type=Path, help='output directory (cm0102.exe, source-image-manifest.json)')
