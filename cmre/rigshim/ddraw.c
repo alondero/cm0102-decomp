@@ -72,7 +72,7 @@ struct state {
     u32 region_low;      /* page regions are carved downwards from the end of the arena to here (0: none yet) */
 };
 
-__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 6u, 0u, 0u, 0u, 0u, 800u, 600u,
+__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 7u, 0u, 0u, 0u, 0u, 800u, 600u,
                                                              MAX_W, MAX_H, MAX_W * 2, 0, 1u, 0u, 0u, 0u, 0u,
                                                              0u, 0u, 0u, 0u, 0u, 0u, { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u };
 
@@ -389,7 +389,7 @@ __attribute__((dllexport)) u32 STD cmre_wsastartup(u32 version, void *data)
 #define HEAPS 8u
 
 struct block { u32 size; u32 klass; };            /* precedes every block */
-struct heap { u32 magic; u32 options; u32 live; };
+struct heap { u32 magic; u32 options; };
 
 static struct heap heaps[HEAPS];
 static u32 free_head[HEAP_CLASSES];
@@ -525,7 +525,6 @@ __attribute__((dllexport)) void *STD cmre_heap_create(u32 options, u32 initial, 
         if (!heaps[i].magic) {
             heaps[i].magic = 0x50414548u;
             heaps[i].options = options;
-            heaps[i].live = 1u;
             return &heaps[i];
         }
     stop(4u, 2u);
@@ -536,7 +535,8 @@ __attribute__((dllexport)) int STD cmre_heap_destroy(void *handle)
 {
     if (!ours(handle))
         return ((real_destroy)real(1u))(handle);
-    ((struct heap *)handle)->live = 0u;   /* its blocks are not handed out again */
+    /* The game destroys its heap only as it exits. Nothing is released: the handle stays usable and the
+       blocks stay where they are, which keeps addresses fixed and costs only arena that is never reused. */
     return 1;
 }
 

@@ -102,6 +102,28 @@ def test_drawlog_stub_breaks_inside_the_stop_row_before_logging_it():
     call(mu, stub, 37, registers={x.UC_X86_REG_ESI: 0x44444444})
     assert hits == [(3, CODE + rig.STOP_OFFSET + 1, 0x44444444)]
     assert struct.unpack("<4I", mu.mem_read(rig.LOG_ENTRIES + 32, 16)) == (0, 0, 0, 0)   # row 2 not yet logged
+    assert struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 2                        # nor counted
+
+
+def test_drawlog_stub_counts_a_row_only_after_it_is_written():
+    # The rig reads the count and copies that many rows while the game runs: at every instruction, each
+    # counted row must already hold its final contents.
+    mu = machine()
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    mu.mem_write(rig.PRNG_CURSOR, struct.pack("<I", 0x00AA2460))
+    mu.mem_write(rig.DATE_DWORD, struct.pack("<I", 0x07D100C2))
+    torn = []
+
+    def check(uc, address, size, _):
+        count = struct.unpack("<I", uc.mem_read(rig.LOG_VA, 4))[0]
+        for row in range(count):
+            if struct.unpack("<4I", uc.mem_read(rig.LOG_ENTRIES + 16 * row, 16)) != (STOP, 37, 0x00AA2460, 0x07D100C2):
+                torn.append((address - CODE, row))
+
+    mu.hook_add(unicorn.UC_HOOK_CODE, check, begin=CODE, end=CODE + 0x100)
+    for _ in range(3):
+        call(mu, rig.drawlog_stub(CODE, displaced, STOP), 37)
+    assert torn == [] and struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 3
 
 
 def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
@@ -129,6 +151,11 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     assert got["regions"] == [{"base": "0x009cd000", "size": 8192, "ranges": 2, "bytes": 5}]
     assert [(r["at"], r["length"]) for r in got["ranges"]] == [("0x009ce388", 11), ("0x009ce770", 1)]
     assert got["ranges"][0]["b"].startswith("616263")
+    longer = snapshot("d.bin", [(0x9CD000, same + b"\x01" * 4096), (0x1000000, same), (0x2000000, same)], 24)
+    sized = rig.compare_snapshots(a, longer)
+    assert sized["differing_bytes"] == 0 and sized["size_differs"] == ["0x009cd000: 0x2000 and 0x3000"]
+    assert not rig.snapshots_equal(sized) and rig.snapshots_equal(rig.compare_snapshots(a, a))
+    assert not rig.snapshots_equal(got)
     other = snapshot("c.bin", [], 1)
     meta = json.loads(Path(f"{other}.json").read_text())
     meta["row"] = 10
@@ -137,8 +164,7 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
         rig.compare_snapshots(a, other)
 
 
-def test_log_region_holds_the_ring_and_the_stubs():
-    assert rig.CODE_VA == rig.LOG_ENTRIES + 16 * rig.LOG_RING
+def test_log_region_ends_before_the_standin_library():
     assert rig.CODE_VA + 0x1000 < rig.LOG_VA + rig.REGION_BYTES <= rig.SHIM_BASE
 
 

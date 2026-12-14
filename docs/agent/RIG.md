@@ -17,7 +17,7 @@ originals and the hybrid at the same time, and prints a verdict:
 
 | Verdict | Meaning | Next |
 | --- | --- | --- |
-| `match` | every draw log is identical | widen the scenario or the build |
+| `match` | every compared draw is identical, and the logs hold the same number of them | widen the scenario or the build |
 | `hybrid-differs` | the hybrid's first differing draw is in `comparisons` | find the culprit (below) |
 | `original-not-repeatable` | the two originals differ | an uncontrolled input; fix the rig first |
 | `run-failed` | a fault, a dialog or a scenario error; see `runs` and `run-TAG.json` | read the report and `shots/` |
@@ -27,7 +27,7 @@ Without `--hybrid` it checks only that the original repeats. Exit code 0 means `
 `shots/TAG-*.png` are each run's report, draw log and screenshots.
 
 Measured on 14 Dec 2026 with `three-days.json` (three game days, 7.2 million draws):
-two originals and a 4,569-function hybrid, run together, took 4.6 minutes in all. The
+two originals and a 4,569-function hybrid, run together, took 2.5 minutes in all. The
 originals were identical. The hybrid matched for 2,834,490 draws and then differed in
 `fn_005ce2d0`, the known read of an uninitialised local.
 
@@ -36,7 +36,7 @@ originals were identical. The hybrid matched for 2,834,490 draws and then differ
 Each run report carries `rig.gap`: the original functions the run executed, with their
 bytes, by recovery status, largest first. `parity.json` repeats the totals per run.
 
-- For the original it is what the scenario covers: 1,676 functions, 1,634,378 bytes.
+- For the original it is what the scenario covers: 1,677 functions, 1,634,599 bytes.
 - For a hybrid it is **what a standalone build still lacks on this scenario**: 349
   functions, 653,815 bytes on 14 Dec (166 lifted only, 57 unrecovered, 126 with
   accepted C that the build leaves out). M6 needs this at zero for the whole suite.
@@ -138,7 +138,9 @@ each build, the bound and the game day.
    ```
 
    The first differing game data (`0x009cd000` to `0x00de7000`, and the heap range from
-   `0x40000000`) shows what the culprit wrote. Stop at earlier rows to find when it
+   `0x40000000`) shows what the culprit wrote. Two originals stopped at the same draw
+   differ there only in a few dozen bytes of handles and counters, and in stack
+   leftovers copied into heap blocks. Stop at earlier rows to find when it
    first differs. The stopped run's report also holds the registers and the draw's
    caller and bound.
 
@@ -151,6 +153,10 @@ per-function gate, and the same parity run.
 py -3.13 -m cmre rig run GAME_DIR --steps STEPS.json --out OUT --tag NAME [--manifest BUILD/hybrid-manifest.json] [--stop-row N]
 py -3.13 -m cmre rig compare OUT/trace-A.bin OUT/trace-B.bin [--manifest A.json] [--manifest-b B.json]
 ```
+
+Compared draws are all but two kinds: the first, made before the command-line seed
+applies, and those the draw routine makes by calling itself for a large bound, which
+only the original's routine logs (a hybrid's C routine calls its compiled copy).
 
 `run` debugs the game it starts, so each run is its own process. `--no-reach` drops the
 function-entry breakpoints (and the gap list). A draw-log record is 16

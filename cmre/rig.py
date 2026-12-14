@@ -122,7 +122,7 @@ def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
     raise RigError(f"draw-log hook: could not decode 5 bytes at {entry_va:#010x}")
 
 
-STOP_OFFSET = 32       # of the int3 in `drawlog_stub`
+STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
 NO_STOP = 0xFFFFFFFF
 
 
@@ -134,13 +134,17 @@ def drawlog_stub(at: int, displaced: bytes, resume: int) -> bytes:
     """Append one draw-log entry, run the displaced instructions, continue at `resume`.
 
     Ring header: count at LOG_VA, stop row at +4, saved ECX at +8, saved EAX at +12. Entry: return address,
-    bound (first stack argument), PRNG cursor, date dword. EAX and ECX are restored; nothing is pushed. The
-    draw whose row number equals the stop row raises a breakpoint (`STOP_OFFSET` into the stub) before it is
-    logged or run, with every register but EAX and ECX as the caller left it."""
+    bound (first stack argument), PRNG cursor, date dword. EAX and ECX are restored; nothing is pushed, so
+    what earlier calls left below the stack pointer stays as the game left it. The count goes up only after
+    the entry is complete, so the rig, which copies entries while the game runs, never sees a partial one.
+    The draw whose row number equals the stop row raises a breakpoint (`STOP_OFFSET` into the stub) before it
+    is logged, counted or run, with every register but EAX and ECX as the caller left it.
+
+    One thread at a time: the two save slots and the count are shared. The game creates no threads and draws
+    only on its main thread."""
     code = (b"\xa3" + _u32(LOG_VA + 12)                       # mov [log+12], eax
             + b"\x89\x0d" + _u32(LOG_VA + 8)                  # mov [log+8], ecx
-            + b"\xb8" + _u32(1)                               # mov eax, 1
-            + b"\xf0\x0f\xc1\x05" + _u32(LOG_VA)              # lock xadd [log], eax
+            + b"\xa1" + _u32(LOG_VA)                          # mov eax, [log]
             + b"\x3b\x05" + _u32(LOG_VA + 4)                  # cmp eax, [log+4]
             + b"\x75\x01"                                     # jne +1
             + b"\xcc"                                         # int3
@@ -154,6 +158,7 @@ def drawlog_stub(at: int, displaced: bytes, resume: int) -> bytes:
             + b"\x89\x88" + _u32(LOG_ENTRIES + 8)
             + b"\x8b\x0d" + _u32(DATE_DWORD)                  # mov ecx, [date]
             + b"\x89\x88" + _u32(LOG_ENTRIES + 12)
+            + b"\xf0\xff\x05" + _u32(LOG_VA)                  # lock inc dword ptr [log]
             + b"\x8b\x0d" + _u32(LOG_VA + 8)                  # mov ecx, [log+8]
             + b"\xa1" + _u32(LOG_VA + 12)                     # mov eax, [log+12]
             + displaced)
@@ -419,9 +424,9 @@ class RigRunner(hybrid_run.Runner):
             if body is None or not self.write(start, b"\xcc" * (end - start)):
                 raise RigError(f"trap fill: cannot fill {start:#010x}..{end:#010x}")
             self.trap_saved[start] = body
-        super().arm()  # reach breakpoints last: one on a patched entry then saves and restores the patched byte
         if not self.write(DRAW_ENTRY, jmp_rel32(DRAW_ENTRY, at) + b"\x90" * (size - 5)):
             raise RigError("draw log: cannot patch the draw entry")
+        super().arm()  # reach breakpoints last: the one on the patched draw entry saves and restores the jump
         self.hook = {"entry": f"{DRAW_ENTRY:#010x}", "stub": f"{at:#010x}", "displaced": displaced.hex(),
                      "resume": f"{resume:#010x}"}
 
@@ -1019,6 +1024,11 @@ def namer(manifest: dict | None):
     return name
 
 
+def snapshots_equal(result: dict) -> bool:
+    """Whether `compare_snapshots` found the two runs' memory the same in content and in layout."""
+    return not (result["differing_bytes"] or result["size_differs"] or result["only_a"] or result["only_b"])
+
+
 def _ranges(a: bytes, b: bytes, base: int, join: int = 16) -> list[tuple[int, int]]:
     """Differing address ranges (start, end) of two equal-length blocks; differences `join` bytes apart merge."""
     out: list[list[int]] = []
@@ -1035,18 +1045,22 @@ def _ranges(a: bytes, b: bytes, base: int, join: int = 16) -> list[tuple[int, in
 
 
 def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
-    """Where the writable memory of two runs, stopped at the same draw, differs."""
+    """Where the writable memory of two runs, stopped at the same draw, differs: bytes within regions both
+    have (compared over the shorter one's length), regions of different length, regions only one has."""
     metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
     if metas[0]["row"] != metas[1]["row"]:
         raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']}")
     maps = [{r[0]: r for r in meta["regions"]} for meta in metas]
+    shared = sorted(set(maps[0]) & set(maps[1]))
     out = {"row": metas[0]["row"], "bound": [m["stopped"].get("bound") for m in metas],
+           "size_differs": [f"{base:#010x}: {maps[0][base][1]:#x} and {maps[1][base][1]:#x}" for base in shared
+                            if maps[0][base][1] != maps[1][base][1]],
            "caller": [m["stopped"].get("caller") for m in metas],
            "only_a": [f"{base:#010x}+{maps[0][base][1]:#x}" for base in sorted(set(maps[0]) - set(maps[1]))],
            "only_b": [f"{base:#010x}+{maps[1][base][1]:#x}" for base in sorted(set(maps[1]) - set(maps[0]))],
            "regions": [], "ranges": [], "differing_bytes": 0, "compared_bytes": 0}
     with Path(a).open("rb") as fa, Path(b).open("rb") as fb:
-        for base in sorted(set(maps[0]) & set(maps[1])):
+        for base in shared:
             ra, rb = maps[0][base], maps[1][base]
             size = min(ra[1], rb[1])
             fa.seek(ra[4])

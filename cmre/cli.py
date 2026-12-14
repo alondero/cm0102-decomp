@@ -1059,7 +1059,7 @@ def cmd_rig(a) -> int:
                 return 2
             result = rig.compare_snapshots(a.paths[0], a.paths[1], limit=a.limit or 40)
             print(json.dumps(result, indent=1))
-            return 0 if not result['differing_bytes'] else 1
+            return 0 if rig.snapshots_equal(result) else 1
         print(json.dumps(rig.install_shim(a.paths[0]), indent=1))
         return 0
     except (rig.RigError, hybrid.HybridError) as exc:
