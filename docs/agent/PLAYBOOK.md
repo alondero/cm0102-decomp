@@ -31,7 +31,7 @@ First matching row selects the task workflow; an explicit user task outranks the
 
 | Task | Read next |
 | --- | --- |
-| Continue / make progress / decompile (default) | First next step of the plan board (`py -3.13 scripts/cmre_board.py show`), then the row below that matches it |
+| Continue / make progress / decompile (default) | [The plan](../PLAN.md), then the first next step of the plan board (`py -3.13 scripts/cmre_board.py show`), then the row below that matches it |
 | The board names the farm, or model credits are to be used and `cmre_farm.py lanes RUN` shows ready supply | [Recovery farm](FARM.md) |
 | Does a build behave like the original; which original code a build still runs; a live divergence | [Parity rig](RIG.md) |
 | Translate one named function by hand, or a farm worker's rules | [C translation](C.md) |
@@ -42,7 +42,8 @@ First matching row selects the task workflow; an explicit user task outranks the
 | Recover or plan a named subsystem / coherent source slice | [Subsystem recovery](SUBSYSTEM.md) |
 | Review recovered code, evidence or a milestone claim | [Evidence review](REVIEW.md) |
 | Composition, campaign manifests, primary-runtime checkpoints | [Campaign](CAMPAIGN.md) |
-| Planning remaining work, supply, accepted-byte targets | [Farm supply lane](FARM.md#supply-lane-codex--gpt) |
+| Planning remaining work | [The plan](../PLAN.md): parity depth and the gap list choose the work |
+| Farm supply, accepted-byte targets (only when the board names the farm) | [Farm supply lane](FARM.md#supply-lane-codex--gpt) |
 | Most remaining bytes are `unlifted`, or a lifted test is `low-coverage` | [Capture supply](CAPTURE.md) |
 | Several concurrent agent sessions (any client) | [Parallel sessions](PARALLEL.md) |
 | Git history, local-only files, or retiring worker directories | [Publication](PUBLICATION.md), then [workspace lifecycle](WORKTREES.md#workspace-lifecycle) |

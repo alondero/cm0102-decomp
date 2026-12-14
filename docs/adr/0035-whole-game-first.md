@@ -107,5 +107,6 @@ scarce resource from review rounds to machine time.
   day-advance routine) leave screen code untested; one windowed run stays in the suite.
 - The first standalone image keeps original addresses and imports its data sections
   from the user's executable. Free layout is M7 work.
-- Publishing CPU-state C at scale is a publication decision for Adam, taken before the
-  first such batch is pushed.
+- Publishing CPU-state C at scale was a publication decision for Adam. Decided on
+  14 Dec: it is generated locally and not published
+  ([ADR 0036](0036-release-bar-and-local-recompiled-c.md)).
