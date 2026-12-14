@@ -14,7 +14,7 @@ extern void CM_THISCALL cm_fn_008be300(u32,u32,u32);
 extern void CM_THISCALL cm_fn_0085fc50(u32,u32,u32,u32,u32,u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_005a0590(u32,u32);
 extern u32 CM_THISCALL cm_fn_005968d0(u32,u32,u32);
-extern unsigned long long CM_CDECL cm_fn_0090cfc0(u32,u32,u32);
+extern unsigned long long CM_CDECL __attribute__((regparm(2))) cm_fn_0090cfc0(u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_00417c10(u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_0054c5b0(u32,u32,u32);
 extern u32 CM_THISCALL cm_fn_0054c8e0(u32,u32,u32);
