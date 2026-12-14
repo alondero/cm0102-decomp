@@ -1,0 +1,18 @@
+LIBRARY DDRAW
+EXPORTS
+    DirectDrawCreate = DirectDrawCreate@12
+    cmre_filetime = cmre_filetime@4
+    cmre_systemtime = cmre_systemtime@4
+    cmre_timezone = cmre_timezone@4
+    cmre_wsastartup = cmre_wsastartup@8
+    cmre_heap_create = cmre_heap_create@12
+    cmre_heap_destroy = cmre_heap_destroy@4
+    cmre_heap_alloc = cmre_heap_alloc@12
+    cmre_heap_free = cmre_heap_free@12
+    cmre_heap_realloc = cmre_heap_realloc@16
+    cmre_heap_size = cmre_heap_size@12
+    cmre_virtual_alloc = cmre_virtual_alloc@16
+    cmre_virtual_free = cmre_virtual_free@12
+    cmre_global_alloc = cmre_global_alloc@8
+    cmre_global_free = cmre_global_free@4
+    cmre_ddraw_state DATA

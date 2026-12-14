@@ -1,0 +1,168 @@
+# Parity rig: run the whole game off the desktop and compare
+
+Policy is [ADR 0035](../adr/0035-whole-game-first.md). The rig runs the original game
+and a rebuilt one side by side on hidden desktops and compares what they do. It needs
+no idle desktop and no approval: it shows no window, takes no input focus and opens no
+network socket. It is the default integration test. Like any hybrid run it is evidence
+only; it never accepts or retracts a ledger.
+
+## One command
+
+```powershell
+py -3.13 -m cmre rig parity CM0102/Runtime/rig/base --hybrid CM0102/Analysis/cmre/hybrid/BUILD --steps cmre/rig_scenarios/three-days.json --out CM0102/Runtime/rig/NAME
+```
+
+It copies the base folder once per run (later runs copy only changed files), starts two
+originals and the hybrid at the same time, and prints a verdict:
+
+| Verdict | Meaning | Next |
+| --- | --- | --- |
+| `match` | every draw log is identical | widen the scenario or the build |
+| `hybrid-differs` | the hybrid's first differing draw is in `comparisons` | find the culprit (below) |
+| `original-not-repeatable` | the two originals differ | an uncontrolled input; fix the rig first |
+| `run-failed` | a fault, a dialog or a scenario error; see `runs` and `run-TAG.json` | read the report and `shots/` |
+
+Without `--hybrid` it checks only that the original repeats. Exit code 0 means `match`.
+`OUT/parity.json` keeps the result; `OUT/run-TAG.json`, `trace-TAG.bin` and
+`shots/TAG-*.png` are each run's report, draw log and screenshots.
+
+Measured on 14 Dec 2026 with `three-days.json` (three game days, 7.2 million draws):
+two originals and a 4,569-function hybrid, run together, took 4.6 minutes in all. The
+originals were identical. The hybrid matched for 2,834,490 draws and then differed in
+`fn_005ce2d0`, the known read of an uninitialised local.
+
+## The two headline numbers
+
+Each run report carries `rig.gap`: the original functions the run executed, with their
+bytes, by recovery status, largest first. `parity.json` repeats the totals per run.
+
+- For the original it is what the scenario covers: 1,676 functions, 1,634,378 bytes.
+- For a hybrid it is **what a standalone build still lacks on this scenario**: 349
+  functions, 653,815 bytes on 14 Dec (166 lifted only, 57 unrecovered, 126 with
+  accepted C that the build leaves out). M6 needs this at zero for the whole suite.
+
+The second number is parity depth: the draws matched before the first difference.
+
+## Trap run
+
+```powershell
+py -3.13 -m cmre rig run OUT/game-hybrid --steps STEPS.json --out OUT --tag trap --manifest BUILD/hybrid-manifest.json --trap
+```
+
+This fills the original instructions of every replaced function with breakpoints, in
+the running process only. If the game executes any of them, the replacement does not
+cover something: another function jumps into the middle of it, or shares its tail. The
+report's `rig.trap_fill.traps` lists each case with the address and the code that got
+there; the function's original body is then put back and the run continues, so one run
+lists them all. Data inside a body (tables, constants) is not filled, because replaced
+code may still read it; the fill uses the lifted listing to tell the two apart.
+
+Measured on 14 Dec: 2,952,314 bytes of 4,553 functions filled, the scenario ran to the
+same draw count as the plain hybrid, and one dependency appeared: lifted `fn_0094e673`
+jumps to `fn_0094c3b0`+97.
+
+## What you need
+
+- The disc image mounted read-only (`CM0102/InstallMedia/CM0102.iso`), as for any run.
+- A **base folder**: a prepared runtime copy holding the pinned `cm0102.exe` and the
+  saved game the scenario loads. `CM0102/Runtime/rig/base` is the one made on 14 Dec
+  (it holds `reference-start.sav`). Never run a game in the base folder: a run writes
+  temporary files beside the executable, and the next run would start from them.
+- A built hybrid ([HYBRID.md](HYBRID.md), `cmre hybrid build`), unless only the original
+  is being checked.
+- 32-bit MinGW `gcc` and `ld`, to build the stand-in library on first use.
+
+## The controlled environment
+
+Every run, original or rebuilt, gets the same surroundings. Each one is there because a
+run without it was measured to fail or to vary:
+
+| Control | How | Without it |
+| --- | --- | --- |
+| Hidden desktop | the process starts on its own Windows desktop | the game needs the visible desktop |
+| Stand-in graphics | `cmre/rigshim/ddraw.c` built as `ddraw.dll` beside the executable; it implements the 20 DirectDraw methods the game calls and stops with the method named if any other is called | real DirectDraw refuses windowed mode on a hidden desktop |
+| Posted input | clicks and keys are window messages sent to the game's window | real input needs focus |
+| Virtual clock | the four time imports go to the stand-in; time starts at 12 Oct 2001 12:00 and advances one millisecond per `N` calls | timed waits and the game's 300-second timer depend on wall-clock time |
+| No network | `WSAStartup` fails | a firewall prompt |
+| Fixed addresses | address randomisation is off for the process, and `HeapCreate`/`HeapAlloc`/`HeapFree`/`HeapReAlloc`/`HeapSize`/`HeapDestroy`, `VirtualAlloc`/`VirtualFree` and fixed `GlobalAlloc`/`GlobalFree` are served by the stand-in from a range at `0x40000000` | two runs of the original differ: the game's behaviour depends on leftover pointer values |
+| Own instance name | the single-instance mutex name gets the process ID | a second copy shows "already running" |
+
+The run report lists what was applied (`rig.import_standins`, `rig.standin`). A parity
+claim is always "equal to the original in this environment". `--real-clock`, `--network`
+and `--system-heap` switch a control off for an experiment.
+
+Still outside control, and visible in memory comparisons: window and mutex handles,
+DirectSound's object pointers, and what Windows itself leaves on the stack.
+
+## Scenarios
+
+A scenario is a JSON list of steps; each is logged with the game date and the draw
+count after it.
+
+```json
+[{"clock": 437}, {"wait": 60},
+ {"click": [277, 243]}, {"wait": 6}, {"click": [445, 395]}, {"wait": 3}, {"click": [704, 573]},
+ {"until_date_not": [["", "2800b407", "0000d107"], 300]}, {"wait": 5},
+ {"click": [400, 330]}, {"wait": 8}, {"shot": "ingame"},
+ {"clock": {"at_ms": 86400000}},
+ {"continue_draws": {"at": [45, 121], "min": 46800, "tries": 4, "start": 12, "hold": 150}},
+ {"shot": "end"}]
+```
+
+That one starts the game, loads the first saved game, sets the clock to a fixed instant
+and presses Continue until the game stops for a decision. `rig.run_steps` documents
+every step. Coordinates are in the game's 800x600 window. Look at the screenshots when a
+scenario does not do what you meant.
+
+Two rules keep a scenario repeatable:
+
+- While the game idles at a menu, its time-source calls depend on how long the script
+  waits. Set the clock to a fixed instant (`{"clock": {"at_ms": N}}`) before the part
+  that is compared.
+- Send no input while days are being processed, other than what the step itself needs.
+
+## Finding a culprit
+
+`hybrid-differs` gives the first differing draw: its row number, the calling function in
+each build, the bound and the game day.
+
+1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file
+   list.txt` takes seconds, and several variants can run at once, each with
+   `cmre rig run`. Halve the suspect list until one function moves the difference.
+2. Or compare state. `cmre rig run ... --stop-row N` ends a run inside draw `N`, before
+   it happens, and writes the game's writable memory to `snap-TAG.bin`. Stop the original
+   and the hybrid at a row before the difference, then:
+
+   ```powershell
+   py -3.13 -m cmre rig snapdiff OUT/snap-original.bin OUT/snap-hybrid.bin
+   ```
+
+   The first differing game data (`0x009cd000` to `0x00de7000`, and the heap range from
+   `0x40000000`) shows what the culprit wrote. Stop at earlier rows to find when it
+   first differs. The stopped run's report also holds the registers and the draw's
+   caller and bound.
+
+The fix then goes through the normal test-first path: a failing test, the fix, the
+per-function gate, and the same parity run.
+
+## Single runs and comparisons
+
+```powershell
+py -3.13 -m cmre rig run GAME_DIR --steps STEPS.json --out OUT --tag NAME [--manifest BUILD/hybrid-manifest.json] [--stop-row N]
+py -3.13 -m cmre rig compare OUT/trace-A.bin OUT/trace-B.bin [--manifest A.json] [--manifest-b B.json]
+```
+
+`run` debugs the game it starts, so each run is its own process. `--no-reach` drops the
+function-entry breakpoints (and the gap list). A draw-log record is 16
+bytes: return address, bound, generator cursor, date. `compare` names callers per build,
+because a replaced caller returns into the hybrid's own section.
+
+## Limits
+
+- The stand-in graphics library draws nothing a person sees; screenshots come from its
+  copy of the primary surface. Screen code is exercised but not checked pixel by pixel.
+- Sound still goes to DirectSound.
+- A draw log matches only what reaches the random number generator. Use `snapdiff` at
+  day boundaries before quoting parity depth.
+- One saved game and one three-day scenario exist so far. Matches, transfers, season
+  end, and save and load each need a scenario.
