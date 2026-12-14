@@ -1026,7 +1026,8 @@ def namer(manifest: dict | None):
 
 def snapshots_equal(result: dict) -> bool:
     """Whether `compare_snapshots` found the two runs' memory the same in content and in layout."""
-    return not (result["differing_bytes"] or result["size_differs"] or result["only_a"] or result["only_b"])
+    return not (result["differing_bytes"] or result["size_differs"] or result["kind_differs"]
+                or result["only_a"] or result["only_b"])
 
 
 def _ranges(a: bytes, b: bytes, base: int, join: int = 16) -> list[tuple[int, int]]:
@@ -1046,7 +1047,8 @@ def _ranges(a: bytes, b: bytes, base: int, join: int = 16) -> list[tuple[int, in
 
 def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
     """Where the writable memory of two runs, stopped at the same draw, differs: bytes within regions both
-    have (compared over the shorter one's length), regions of different length, regions only one has."""
+    have (compared over the shorter one's length), regions of different length, protection or type, regions
+    only one has."""
     metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
     if metas[0]["row"] != metas[1]["row"]:
         raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']}")
@@ -1055,6 +1057,9 @@ def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
     out = {"row": metas[0]["row"], "bound": [m["stopped"].get("bound") for m in metas],
            "size_differs": [f"{base:#010x}: {maps[0][base][1]:#x} and {maps[1][base][1]:#x}" for base in shared
                             if maps[0][base][1] != maps[1][base][1]],
+           "kind_differs": [f"{base:#010x}: protection {maps[0][base][2]:#x} type {maps[0][base][3]:#x} and "
+                            f"protection {maps[1][base][2]:#x} type {maps[1][base][3]:#x}" for base in shared
+                            if maps[0][base][2:4] != maps[1][base][2:4]],
            "caller": [m["stopped"].get("caller") for m in metas],
            "only_a": [f"{base:#010x}+{maps[0][base][1]:#x}" for base in sorted(set(maps[0]) - set(maps[1]))],
            "only_b": [f"{base:#010x}+{maps[1][base][1]:#x}" for base in sorted(set(maps[1]) - set(maps[0]))],

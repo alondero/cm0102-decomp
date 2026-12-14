@@ -127,12 +127,12 @@ def test_drawlog_stub_counts_a_row_only_after_it_is_written():
 
 
 def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
-    def snapshot(name, regions, bound):
+    def snapshot(name, regions, bound, protect=4):
         path, index, offset = tmp_path / name, [], 0
         with path.open("wb") as out:
             for base, data in regions:
                 out.write(data)
-                index.append([base, len(data), 4, 0x20000, offset])
+                index.append([base, len(data), protect, 0x20000, offset])
                 offset += len(data)
         meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c"}, "regions": index}
         Path(f"{path}.json").write_text(json.dumps(meta), encoding="utf-8")
@@ -156,6 +156,10 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     assert sized["differing_bytes"] == 0 and sized["size_differs"] == ["0x009cd000: 0x2000 and 0x3000"]
     assert not rig.snapshots_equal(sized) and rig.snapshots_equal(rig.compare_snapshots(a, a))
     assert not rig.snapshots_equal(got)
+    executable = snapshot("e.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24, protect=0x40)
+    kinds = rig.compare_snapshots(a, executable)
+    assert kinds["differing_bytes"] == 0 and len(kinds["kind_differs"]) == 3 and not rig.snapshots_equal(kinds)
+    assert kinds["kind_differs"][0] == "0x009cd000: protection 0x4 type 0x20000 and protection 0x40 type 0x20000"
     other = snapshot("c.bin", [], 1)
     meta = json.loads(Path(f"{other}.json").read_text())
     meta["row"] = 10
