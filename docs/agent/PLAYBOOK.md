@@ -73,9 +73,10 @@ their numbers.
   exists, and the session runs that route to its first refusal before it builds
   anything. Each refusal class it meets is measured in bytes; the largest one
   becomes the next step.
-- **Measure before building.** A new tool, check or rule starts from a count of
-  the bytes it releases on the current pool, or, until M6 readiness, from the
-  deliverable it advances, written to the board.
+- **Measure before building.** A new tool, check or rule starts from the board
+  deliverable it advances and its expected effect on parity depth or on original
+  code still executed, written to the board. Counting bytes released applies only
+  inside an accepted-byte target the board names.
 - **Proportionate review** ([ADR 0033](../adr/0033-m6-first-pivot-and-lighter-process.md),
   replacing ADR 0031 rule 4). A fail-closed change (it can refuse, measure or
   report, and nothing it writes is read by `cmre accept`) merges after one

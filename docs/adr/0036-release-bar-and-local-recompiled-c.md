@@ -51,10 +51,11 @@ authored reconstruction.
    byte change, and the build must refuse a byte change whose target bytes no
    longer execute. The patch format is designed as R1 work.
 4. **Recompiled C is generated locally.** The recompiler is to be published. The
-   user build must run it on the user's executable and check the output against
+   standalone (M6) user build must run it on the user's executable and check the output against
    a published hash. Recompiled output is not committed or pushed. Readable and
    reviewed mechanical C ([ADR 0019](0019-mechanical-c-reported-apart.md)) are
-   published as before. As readable functions land the generated share falls to
+   published as before. The R1 hybrid build does not need the recompiler: code
+   not yet rebuilt runs as original code there. As readable functions land the generated share falls to
    zero. Recompiled C is compiled source: a game built from it neither executes
    nor interprets original instructions at run time, which is the test the M6
    contract applies.

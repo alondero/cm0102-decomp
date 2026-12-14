@@ -15,7 +15,7 @@ the original, bugs included. Four stages, each a usable result:
 
 | Stage | What exists | Done when |
 | --- | --- | --- |
-| R1: patchable preview | A hybrid a user builds from their own game: rebuilt code where we have it, original code elsewhere, patches as source toggles | The [release bar](#r1-release-bar) passes |
+| R1: patchable preview | A hybrid a user builds from their own game: rebuilt code where we have it, original code elsewhere, patches as build options ([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)) | The [release bar](#r1-release-bar) passes |
 | M6: standalone game | The whole game runs from rebuilt source; no original code executes | A suite run executes zero original code, and the M6 gate in ROADMAP.md passes |
 | Readable source | Every function is readable C; nothing is machine-generated | Readable share is 100%, each replacement passing a parity run |
 | M7: modern port | Enhancements, performance, community patches as toggles | Per ROADMAP.md, on the frozen faithful baseline |
