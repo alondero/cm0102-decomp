@@ -93,7 +93,7 @@ def on_disk(text):
 def review_file(tmp_path, prior_text, candidate_text, **overrides):
     item = {'function': f'fn_{VA:08x}', 'prior_sha256': env.digest_bytes(on_disk(prior_text)),
             'candidate_sha256': env.digest_bytes(on_disk(candidate_text)), 'floating_change': False,
-            'evidence': 'only the integer store changes'}
+            'evidence': 'only the integer store changes', 'includes': {'recovery/include/cmre.h': '1' * 64}}
     item.update(overrides.pop('item', {}))
     review = {'schema': x87_carry.REVIEW_SCHEMA, 'reviewer': 'Devin SWE-2.1 XHigh',
               'translators': ['claude-opus-5-5'], 'items': [item], **overrides}
@@ -137,7 +137,8 @@ def test_without_the_carry_argument_the_safeguard_still_refuses(evidence, needs_
 
 @pytest.mark.parametrize('problem', ['prior-hash', 'proven-tier', 'historical-proof', 'headers', 'no-review',
                                      'review-other-candidate', 'review-floating', 'review-by-translator',
-                                     'review-no-evidence', 'review-schema'])
+                                     'review-no-evidence', 'review-schema', 'review-other-headers',
+                                     'review-without-headers'])
 def test_carry_forward_refusals(evidence, needs_proof, tmp_path, problem):
     canonical, _, _ = evidence
     evidence_record = ({'path': 'p', 'sha256': '3' * 64, 'status': 'current'} if problem == 'proven-tier' else
@@ -158,6 +159,10 @@ def test_carry_forward_refusals(evidence, needs_proof, tmp_path, problem):
         'review-by-translator': review_file(tmp_path, PRIOR, INTEGER_FIX, reviewer='claude-opus-5-5'),
         'review-no-evidence': review_file(tmp_path, PRIOR, INTEGER_FIX, item={'evidence': ' '}),
         'review-schema': review_file(tmp_path, PRIOR, INTEGER_FIX, schema='other/1'),
+        # a verdict written under other shared headers (r2: a refresh can rebase the tier's header digests)
+        'review-other-headers': review_file(tmp_path, PRIOR, INTEGER_FIX,
+                                            item={'includes': {'recovery/include/cmre.h': '2' * 64}}),
+        'review-without-headers': review_file(tmp_path, PRIOR, INTEGER_FIX, item={'includes': None}),
     }.get(problem) if problem in ('no-review',) or problem.startswith('review-') else review_file(
         tmp_path, PRIOR, INTEGER_FIX)
 
@@ -190,6 +195,11 @@ def test_carry_is_refused_outside_a_direct_c_acceptance(evidence, tmp_path, kwar
     tier = kwargs.pop('tier', 'c')
     ok, report = recover.accept(VA, tier, x87_carry_from=tmp_path / 'p.c', **kwargs)
     assert not ok and 'direct C acceptance' in report['detail']
+
+
+@pytest.mark.parametrize('insn', ['ldmxcsr\t(%esp)', 'stmxcsr\t4(%esp)', 'emms', 'femms', 'vldmxcsr\t(%eax)'])
+def test_floating_state_instructions_without_a_register_are_compared(insn):
+    assert x87_carry.sequence(f"\t{insn}\n", "-O0") == [insn.replace('\t', ' ')]
 
 
 def test_an_indirect_call_is_part_of_the_sequence():
