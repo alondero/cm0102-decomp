@@ -1,6 +1,6 @@
 # ADR 0024: A reviewed integer correction keeps a never-proven tier's x87 operand status
 
-Status: proposed (2026-12-14). Engineering change under
+Status: accepted (2026-12-14). Engineering change under
 [ADR 0011](0011-engineering-decision-rights.md). It amends how
 [ADR 0010](0010-x87-register-argument-bridges.md) and [ADR 0006](0006-compiler-inserted-helpers-in-plain-c.md)
 condition 4 apply to a revision of C that is already accepted. Under
@@ -82,4 +82,9 @@ assembly and regparm refusals, and coverage policy. The farm, a refresh and a li
 - Under ADR 0033 rule 5 the change is narrowed to a fail-closed form: each verdict item binds the header digests,
   the state instructions join the pre-check, and condition 1 states the refresh case. All are refusals only. The
   narrowed form gets its own review, and the four fixes get verdicts written under it.
-- Narrowed-form review: pending. If it finds a defect, the change is withdrawn.
+- Narrowed-form review (Devin SWE-2.1 XHigh, 14 Dec): ok. The narrowing is refusal-only against 2872d8f; a verdict
+  under other headers, or with no `includes`, cannot pass; the code matches the ADR. The same run wrote the four
+  fixes' verdicts under the narrowed schema, all `floating_change: false`
+  (`r5-narrowed/carry-review.json` in the evidence folder).
+- Release: the rule is inert without `--x87-carry-from` (round 2 found no refusal of correct code on the ordinary
+  acceptance path), so no revalidation sweep is needed.
