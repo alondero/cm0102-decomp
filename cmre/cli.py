@@ -523,7 +523,8 @@ def cmd_accept(a) -> int:
             if request is not None:
                 ok, r = coverage_policy.accept(va, request=request)
             elif getattr(a, "x87_carry_from", None) is not None:
-                ok, r = coverage_policy.accept(va, "c", profile=a.profile, x87_carry_from=a.x87_carry_from)
+                ok, r = coverage_policy.accept(va, "c", profile=a.profile, x87_carry_from=a.x87_carry_from,
+                                               x87_carry_review=getattr(a, "x87_carry_review", None))
             else:
                 ok, r = coverage_policy.accept(va, "c", profile=a.profile)
     else:
@@ -1179,6 +1180,8 @@ def main(argv=None) -> int:
             s.add_argument("--x87-carry-from", type=Path, dest="x87_carry_from",
                            help="ADR 0024: the accepted C source (ledger SHA-256) of a tier with no operand proof; "
                                 "its x87 status carries forward when the compiled x87 sequence is unchanged")
+            s.add_argument("--x87-carry-review", type=Path, dest="x87_carry_review",
+                           help="ADR 0024: the independent cmre-x87-carry-review/1 verdict for this change")
         if name == "test":
             s.add_argument("--source", type=Path, help="test this C file instead of recovery/c/fn_<va>.c")
             s.add_argument("--fresh", action="store_true", help="ignore cached report")

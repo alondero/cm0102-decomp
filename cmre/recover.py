@@ -509,9 +509,11 @@ def _digests(report: dict) -> list[str]:
 
 @coordination.coordinated
 def accept(va: int, tier: str = "lifted", *, refresh: bool = False, profile: str | None = None,
-           x87_carry_from: Path | None = None) -> tuple[bool, dict]:
-    """`x87_carry_from`: the accepted C source of a tier with no operand proof (ADR 0024); direct acceptance only."""
-    return _accept(va, tier, refresh=refresh, profile=profile, request=None, x87_carry_from=x87_carry_from)
+           x87_carry_from: Path | None = None, x87_carry_review: Path | None = None) -> tuple[bool, dict]:
+    """`x87_carry_from`/`x87_carry_review`: the accepted C source of a tier with no operand proof and the independent
+    review verdict for this change (ADR 0024); direct acceptance only."""
+    return _accept(va, tier, refresh=refresh, profile=profile, request=None, x87_carry_from=x87_carry_from,
+                   x87_carry_review=x87_carry_review)
 
 
 @coordination.coordinated
@@ -528,7 +530,8 @@ def accept_farm(va: int, request_path: Path) -> tuple[bool, dict]:
 
 
 def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
-            request: acceptance_request.FarmAcceptance | None, x87_carry_from: Path | None = None) -> tuple[bool, dict]:
+            request: acceptance_request.FarmAcceptance | None, x87_carry_from: Path | None = None,
+            x87_carry_review: Path | None = None) -> tuple[bool, dict]:
     if x87_carry_from is not None and (tier != "c" or refresh or request is not None):
         return False, {"status": "operand-evidence-needed",
                        "detail": "x87 carry-forward applies only to a direct C acceptance (ADR 0024)"}
@@ -569,7 +572,8 @@ def _accept(va: int, tier: str, *, refresh: bool, profile: str | None,
         if operand_evidence.operand_proof_needed(candidate.read_bytes(), first):
             from . import x87_carry
 
-            carried, blocker = x87_carry.carry(candidate, Path(x87_carry_from), (existing or {}).get("c"), first)
+            review = Path(x87_carry_review) if x87_carry_review is not None else None
+            carried, blocker = x87_carry.carry(candidate, Path(x87_carry_from), review, (existing or {}).get("c"), first)
             if blocker:
                 return False, {"status": "operand-evidence-needed", "detail": blocker}
     elif tier == "c" and not refresh:
