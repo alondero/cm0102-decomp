@@ -31,19 +31,21 @@ Each fix gate-passes. Each is refused for one `__ftol` mutant survivor at a line
 mutants when all of these hold. It records `operand_evidence = {status: carried-forward, proof: none, ...}`.
 
 1. The ledger's C tier has no `operand_evidence`, or only an earlier `carried-forward` record. A tier with a proof
-   must prove the revision itself.
+   must prove the revision itself. So must a tier whose record a refresh has marked `historical`, a carried record
+   included.
 2. `PRIOR.c` has the ledger's C `source_sha256`, and the candidate is the source the gate tested.
 3. The shared headers (`recovery/include/*` in `source_dependencies`) are unchanged since the accepted tier.
 4. **Pre-check: the compiled x87 sequence is unchanged.** It comes from `gcc -S` with the gate's C flags at -O0 and
-   -O2. It lists every x87 instruction with its operands, and every instruction naming an SSE or MMX register. It
-   also lists every call except a direct call to original code (`cm_fn_*`), indirect calls included, and every
+   -O2. It lists every x87 instruction with its operands, the floating-state instructions with no register operand
+   (`ldmxcsr`, `stmxcsr`, `emms`), and every instruction naming an SSE or MMX register. It also lists every call except a direct call to original code (`cm_fn_*`), indirect calls included, and every
    instruction that reads the literal pool, with the pool data substituted.
    - At -O0 the sequences must be identical. Every variable lives in its own frame slot there, so an operand
      names its object.
    - At -O2 they must be identical once each memory operand's registers and numeric displacement are erased.
      Register allocation chooses those. Symbols, scales, constants and pool data stay.
 5. **An independent review verdict covers this exact change.** It is a `cmre-x87-carry-review/1` record with one
-   item for the function, bound to the prior and candidate SHA-256. The item says `floating_change: false` with
+   item for the function, bound to the prior and candidate SHA-256 and to the SHA-256 of each shared header the
+   candidate compiles with (`includes`), so a verdict written under other headers does not apply. The item says `floating_change: false` with
    quoted evidence. "Floating change" includes any integer that only selects floating data or operations: a table
    base, a branch guarding floating code, or a function pointer to a floating routine. The record names the
    change's authors, and the reviewer is not one of them (the ADR 0018 independence rule).
@@ -72,4 +74,12 @@ assembly and regparm refusals, and coverage policy. The farm, a refresh and a li
   answer narrows the rule: the sequence becomes a pre-check that also compares SSE/MMX, indirect calls and pool
   reads; a hash-bound independent verdict covers integer selection of floating work; and the scope claim is
   "carries status, proves nothing". Evidence: `CM0102/Analysis/cmre/harness-releases/adr0024-carry-forward/`.
-- Round 2: pending. This is the last round. If it still finds a defect, the change is withdrawn.
+- Round 2 (Devin SWE-2.1 XHigh, 14 Dec): defect, one binding hole. The verdict was bound to the raw source hashes
+  but not to the shared headers that give them meaning, and a refresh of a never-proven tier rewrites the ledger's
+  header digests without a proof. A stale verdict could then apply under other headers. Round 2 also found every
+  round-1 finding answered, the other bindings sound, and all four fixes free of floating change. Notes: `ldmxcsr`,
+  `stmxcsr` and `emms` were invisible, and a refreshed carried tier is refused (the ADR said otherwise).
+- Under ADR 0033 rule 5 the change is narrowed to a fail-closed form: each verdict item binds the header digests,
+  the state instructions join the pre-check, and condition 1 states the refresh case. All are refusals only. The
+  narrowed form gets its own review, and the four fixes get verdicts written under it.
+- Narrowed-form review: pending. If it finds a defect, the change is withdrawn.
