@@ -20,11 +20,37 @@ originals and the hybrid at the same time, and prints a verdict:
 | `match` | every compared draw is identical, and the logs hold the same number of them | widen the scenario or the build |
 | `hybrid-differs` | the hybrid's first differing draw is in `comparisons` | find the culprit (below) |
 | `original-not-repeatable` | the two originals differ | an uncontrolled input; fix the rig first |
+| `original-differs-from-reference` | the originals agree with each other but not with the stored reference | an uncontrolled input that differs between sessions; fix the rig first |
 | `run-failed` | a fault, a dialog or a scenario error; see `runs` and `run-TAG.json` | read the report and `shots/` |
 
 Without `--hybrid` it checks only that the original repeats. Exit code 0 means `match`.
 `OUT/parity.json` keeps the result; `OUT/run-TAG.json`, `trace-TAG.bin` and
 `shots/TAG-*.png` are each run's report, draw log and screenshots.
+
+### Stored references
+
+Two originals of one parity run share every input of that run, so their agreement does not
+show that another session's run would agree. Each parity run therefore also compares its
+first original with a **stored reference**: the first original of an earlier parity run on
+the same base folder, scenario, pins, stand-in library and rig controls
+(`parity.json` `reference_key`). `reference` in `parity.json` holds the comparison, or
+`missing` when none is stored for this key. Store one after a parity run whose originals
+repeated:
+
+```powershell
+py -3.13 -m cmre rig reference CM0102/Runtime/rig/NAME
+```
+
+References live in `CM0102/Runtime/rig/references/SCENARIO-KEY/` (local; a five-days draw log
+is about 200 MB). `--replace` overwrites one, for example after a scenario change that keeps
+its file name: a changed scenario has a new key, so it simply has no reference yet.
+
+Found 15 Dec 2026: one five-days parity run drew 26 at row 5,298,669 where every later run
+drew 28. Its originals agreed because they shared the cause: the C runtime copies the command
+line (the executable's path as typed) and the environment strings into the heap before the
+game allocates anything, so a one-character-longer relative folder name, or `PYTHONPATH` set
+in the launching shell, moved every later heap block by 16 bytes or more, and this game reads
+leftover memory. The rig now fixes both (table below).
 
 Measured on 14 Dec 2026 with `three-days.json` (three game days, 7.2 million draws):
 two originals and a 4,569-function hybrid, run together, took 2.5 minutes in all. The
@@ -98,10 +124,13 @@ run without it was measured to fail or to vary:
 | No network | `WSAStartup` fails | a firewall prompt |
 | Fixed addresses | address randomisation is off for the process, and `HeapCreate`/`HeapAlloc`/`HeapFree`/`HeapReAlloc`/`HeapSize`/`HeapDestroy`, `VirtualAlloc`/`VirtualFree` and fixed `GlobalAlloc`/`GlobalFree` are served by the stand-in from a range at `0x40000000` | two runs of the original differ: the game's behaviour depends on leftover pointer values |
 | Own instance name | the single-instance mutex name gets the process ID | a second copy shows "already running" |
+| Fixed environment | the game gets only `SystemRoot`, `windir`, `SystemDrive`, `ComSpec`, a system `PATH`, and `TEMP`/`TMP` set to its folder | the runtime copies every environment string into the heap: an extra variable in the launching shell moves later heap blocks |
+| Fixed-length path | the game is started through a junction `%LOCALAPPDATA%\cmre-rig\<16 hex digits>` to its folder (`CMRE_RIG_ALIAS_ROOT` moves the root) | the command line holds the executable's path: a longer folder name moves later heap blocks |
 
-The run report lists what was applied (`rig.import_standins`, `rig.standin`). A parity
-claim is always "equal to the original in this environment". `--real-clock`, `--network`
-and `--system-heap` switch a control off for an experiment.
+The run report lists what was applied (`rig.import_standins`, `rig.standin`, `rig.environment`,
+`rig.started_in`). A parity claim is always "equal to the original in this environment".
+`--real-clock`, `--network`, `--system-heap`, `--inherit-environment` and `--direct-path`
+switch a control off for an experiment.
 
 Still outside control, and visible in memory comparisons: window and mutex handles,
 DirectSound's object pointers, and what Windows itself leaves on the stack.
@@ -125,6 +154,13 @@ That one starts the game, loads the first saved game, sets the clock to a fixed 
 and presses Continue until the game stops for a decision. `rig.run_steps` documents
 every step. Coordinates are in the game's 800x600 window. Look at the screenshots when a
 scenario does not do what you meant.
+
+To author the next part of a long scenario, end it with `{"listen": 1800}`. The run then holds
+the game and runs each step appended as one JSON line to `OUT/listen-TAG/commands.jsonl`
+(clicks, keys, waits, shots; any step kind but `listen`), and appends its log row, or the
+reason it was refused, to `OUT/listen-TAG/results.jsonl`. `{"end": true}`, or 1,800 seconds
+with no new step, ends the hold. One run reaches the point once and probes it as often as
+needed; copy the clicks that worked into the scenario.
 
 Two rules keep a scenario repeatable:
 
