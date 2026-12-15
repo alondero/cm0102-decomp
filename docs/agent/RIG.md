@@ -86,9 +86,14 @@ match only runs while the virtual clock runs (frozen, it stays at minute 0), so 
 started with the clock frozen at a fixed instant, then `{"clock": {"at_ms": M, "per_ms":
 437}}`; half time and any pause stop the draws (a half took about three minutes of wall time
 in the probe, against a 900-second hold). Every click that makes the game draw (Continue,
-Yes, Kick Off, Re-start, Resume) is a `continue_draws` with `"more": 0`, so a swallowed click
-is retried (up to four times); a copy that still misses shows only in its draw log, as do
-the Pkd clicks, which draw nothing. `more` counts from the step's own start: a hybrid's log
+Yes, Kick Off, Re-start, the injury screen's Ok, Resume) is a `continue_draws` with
+`"more": 0`, so a swallowed click is retried (up to four times; Kick Off, Re-start and Resume
+wait 60 seconds first, since a second press pauses the match). A step none of whose clicks
+made the game draw is logged `missed`; an original with one fails the parity, a hybrid's is
+counted in `runs` and its comparison still names the difference. The Pkd clicks draw nothing
+and show only in the draw log. The clock runs while a hold waits out its idle time at half
+time or a pause; each restart sets it to a fixed instant again, and the byte-identical
+originals and the stored reference are the check that this idle time does not reach the log. `more` counts from the step's own start: a hybrid's log
 leaves out the draw routine's own draws, so an absolute `min` taken from the original's log
 is about 50,000 draws too high for it by match day, and the hybrid would click again. On 15 Dec (single clicks
 in place of those steps) it stopped in minute 48, where an injury with no substitutes picked
