@@ -15,9 +15,12 @@ left dead. The swap is a documented deviation: a callee reading its own return a
 address.
 
 Known gaps (prototype): the x87 register stack is not yet in the record (functions with x87 instructions are
-refused); PF and AF are kept from entry, not computed; one global record (no threads).
+refused); PF and AF are kept from entry, not computed; one global record (no threads). Generation keeps
+per-function state in module variables, so `generate` holds a lock.
 """
 from __future__ import annotations
+
+import threading
 
 from . import translit as T
 
@@ -64,7 +67,17 @@ def flag_liveness_cpu(order, insns, recs):
     return li, lo
 
 
+_STATE_LOCK = threading.Lock()
+
+
 def generate(va: int) -> str:
+    """One function's source. _pops, _fret and _lands are module state that _thunks reads back, so generation is
+    serialised: concurrent callers would mix one function's return pops and pads into another's thunks."""
+    with _STATE_LOCK:
+        return _generate(va)
+
+
+def _generate(va: int) -> str:
     l = T.facts().discover(va)
     if l.problems:
         T.refuse("lift problem: " + l.problems[0])

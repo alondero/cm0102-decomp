@@ -26,9 +26,15 @@ def test_every_call_pushes_the_original_return_address_first():
                        r"\(u32\)cm_land_([0-9a-f]{8})\);", src)
     assert calls and all(int(ret, 16) == int(pad, 16) for ret, pad in calls)
     calls = [ret for ret, _ in calls]
-    lifted = translit.facts().discover(0x006827d0)
-    sites = {a + len(r.raw) for a, r in lifted.insns.items() if translit.is_call(r)}
-    assert {int(c, 16) for c in calls} <= sites
+    assert len(calls) == len(set(calls))
+    assert {int(c, 16) for c in calls} == _call_returns(0x006827d0)
+
+
+def _call_returns(va):
+    """Return VAs of the function's calls that leave the unit (every call but the inline __ftol conversion)."""
+    lifted = translit.facts().discover(va)
+    return {a + len(r.raw) for a, r in lifted.insns.items()
+            if translit.is_call(r) and not (r.kind == "call" and r.target == translit.FTOL)}
 
 
 def test_the_entry_leaves_through_a_real_ret_with_the_original_pop():
@@ -42,8 +48,25 @@ def test_the_entry_leaves_through_a_real_ret_with_the_original_pop():
 
 
 def test_a_float_return_crosses_through_the_record():
-    src = _source(0x006be120)
+    """The C leaves its st0 result in the record; the entry thunk reloads it before the original-style ret."""
+    src = _source(0x005d5a60)
     assert "_Static_assert(__builtin_offsetof(CMCpu, st0) == 64" in src
+    assert '"fldt 0x2010000+64\\n"' in src
+    assert src.count("cpu->st0 = fp0; CM_CPU_OUT;") == src.count("cpu->ret_slot = esp;") > 0  # at every return
+    assert '"fldt 0x2010000+64\\n"' not in _source(0x006827d0)  # no float result, no reload
+
+
+def test_generation_holds_the_state_lock_while_the_thunks_read_it(monkeypatch):
+    """_pops, _fret and _lands are module state written by generate() and read by _thunks()."""
+    seen = []
+    thunks = cpurec._thunks
+
+    def checked(va):
+        seen.append(cpurec._STATE_LOCK.locked())
+        return thunks(va)
+    monkeypatch.setattr(cpurec, "_thunks", checked)
+    _source(0x006827d0)
+    assert seen == [True]
 
 
 def test_refusals_are_results_not_guesses():
@@ -51,7 +74,7 @@ def test_refusals_are_results_not_guesses():
     assert src is None and "x87 stack depth" in why
 
 
-def test_the_production_generator_is_unchanged_by_the_cpu_mode():
+def test_the_production_generator_emits_no_cpu_state():
     src, why = translit.transliterate(0x006827d0)
     assert (src is None) != (why is None)
     if src:
@@ -63,6 +86,7 @@ def test_each_call_site_lands_on_a_pad_labelled_with_its_original_return_address
     src = _source(0x006827d0)
     pads = re.findall(r'extern char cm_land_([0-9a-f]{8})\[\] __asm__\("v_([0-9a-f]{8})"\);', src)
     assert pads and all(a == b for a, b in pads)
+    assert {int(ret, 16) for ret, _ in pads} == _call_returns(0x006827d0)
     for ret, _ in pads:
         assert f'"v_{ret}:\\n"' in src
     assert '.section .text$zz' in src
