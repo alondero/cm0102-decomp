@@ -169,12 +169,14 @@ each build, the bound and the game day.
    and pass `--pins` to `run` or `parity`: before that instruction runs, every build writes
    the same value into the slot, so parity goes on to the next difference. Each run report
    lists its pins with their hits, and parity depth is quoted with the pin count (for
-   example "2,937,391 draws with 2 pins"). A pin inside a function the build replaces is
-   reported as not armed.
+   example "2,937,391 draws with 2 pins"). A pin is armed wherever its original
+   instruction is still in the image, including the body of a replaced function (those bytes
+   can still run); one on rebuilt code is reported as not armed. A pin may not sit on a reach
+   or trap-fill breakpoint, and a pin hit on a second thread fails the run.
 
 Snapshots of the original and a hybrid stopped at the same point in play have different
 row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator
-cursor and game date at the two stops are equal.
+cursor, game date, calling site and bound at the two stops are equal.
 
 5. Capture the culprit's real input for the per-function gate. On the original, stop at the
    last matching draw before the call and record the next entry of the function:

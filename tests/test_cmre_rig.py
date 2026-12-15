@@ -167,6 +167,12 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     Path(f"{hybrid_row}.json").write_text(json.dumps(meta))
     assert rig.snapshots_equal(rig.compare_snapshots(a, hybrid_row))
     assert rig.compare_snapshots(a, hybrid_row)["row"] == [9, 7]
+    moved = snapshot("g.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 44)
+    meta = json.loads(Path(f"{moved}.json").read_text())
+    meta["row"] = 7                    # same cursor and date, another draw: not the same point
+    Path(f"{moved}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, moved)
     other = snapshot("c.bin", [], 1)
     meta = json.loads(Path(f"{other}.json").read_text())
     meta["row"], meta["stopped"]["cursor"] = 10, "0x00aa2464"
@@ -786,6 +792,7 @@ def watch_runner(tmp_path, memory, *, stop_row=None):
     runner.watch = [(rig.DATE_OBJECT, 16)]             # the base runner's bytes read into every report
     runner.setup_pins([])                                # as the constructor does
     runner.capture_va = None
+    runner.targets, runner.trap_ranges = [], []
     runner.setup_watch(rig.Watch(address=0x001AF31C, size=4, from_row=100), tmp_path / "watch-t.jsonl")
     return runner
 
@@ -879,13 +886,50 @@ def test_a_pin_writes_its_value_into_the_slot_then_runs_the_instruction_and_rear
 def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory, code_region="recovered-c")
-    runner.attribution = type("A", (), {"where": staticmethod(lambda va: {"region": "original", "fn": "fn_005ce2d0",
-                                                                         "offset": 0x560, "status": "c-tier"})})()
-    runner.replaced = {0x005CE2D0}
     runner.arm_pins()
     assert memory[0x005CE830] == 0x8B
     (row,) = runner.pins_report()
-    assert not row["armed"] and row["hits"] == 0 and "replaced" in row["note"]
+    assert not row["armed"] and row["hits"] == 0 and "recovered-c" in row["note"]
+
+
+def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_can_still_run(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+    (row,) = runner.pins_report()
+    assert row["armed"] and "replaced" in row["note"]
+
+
+def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
+    runner = pin_runner(tmp_path, {})
+    runner.targets, runner.trap_ranges = [0x005CE830], []
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+    runner = pin_runner(tmp_path, {})
+    runner.targets, runner.trap_ranges = [], [(0x005CE2D0, 0x005CF000, 0x005CE2D0)]
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def test_a_pin_hit_on_a_second_thread_is_reported_as_an_error(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    for tid in (7, 8):
+        runner.on_exception(_Event(tid, 0x4000001F, 0x005CE830))
+        runner.on_exception(_Event(tid, 0x4000001E, 0x005CE834))
+    assert "threads" in runner.pins_error()
+
+
+def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SetThreadContext = lambda handle, ref: 0
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
 
 
 class _ContextKernel:

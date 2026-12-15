@@ -455,16 +455,26 @@ class RigRunner(hybrid_run.Runner):
         self.pin_rearm: dict[int, int] = {}
         self.pin_hits = {pin.va: 0 for pin in pins}
         self.pin_notes: dict[int, str] = {}
+        self.pin_threads: set[int] = set()
 
     def arm_pins(self) -> None:
-        """Breakpoint on each pin's instruction, unless that instruction belongs to a replaced function (whose
-        original bytes do not run in this build: the pin is then reported as not armed)."""
+        """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
+        body of a replaced function: those bytes can still run (a dependency the trap run reports), and then they
+        must be pinned as in the original. Only an instruction the build no longer holds (rebuilt code, the
+        entry jump) is reported as not armed. A pin may not share a breakpoint with a reach target or trap fill."""
+        traps = {va for start, end, _ in self.trap_ranges for va in self.pins if start <= va < end}
+        clash = sorted(set(self.pins) & set(self.targets) | traps)
+        if clash:
+            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or "
+                           "trap fill; move the pin or run without them")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
-            if where.get("region") != "original" or owner in self.replaced:
-                self.pin_notes[va] = f"not armed: {where.get('fn', where.get('region'))} is replaced in this build"
+            if where.get("region") != "original":
+                self.pin_notes[va] = f"not armed: the instruction is {where.get('region')} code in this build"
                 continue
+            if owner in self.replaced:
+                self.pin_notes[va] = f"armed in the original body of replaced {where['fn']}"
             byte = self.read(va, 1)
             if byte is None or not self.write(va, b"\xcc"):
                 raise RigError(f"pin: cannot place a breakpoint at {va:#010x}")
@@ -481,10 +491,19 @@ class RigRunner(hybrid_run.Runner):
         self.write(address, self.pin_saved[address])
         ctx.Eip = address
         ctx.EFlags |= 0x100  # trap flag: one instruction, then a single step re-arms the pin
-        self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
+        if not self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)):
+            raise RigError(f"pin at {address:#010x}: cannot set the thread context; the pin would stay disarmed")
         self.pin_rearm[event.dwThreadId] = address
         self.pin_hits[address] += 1
+        # While the byte is restored another thread could run the read unpinned; the game draws on one thread,
+        # and a second thread at a pin is reported (pins_error) rather than assumed away.
+        self.pin_threads.add(event.dwThreadId)
         return hybrid_run.DBG_CONTINUE
+
+    def pins_error(self) -> str | None:
+        if len(self.pin_threads) > 1:
+            return f"pins hit on threads {sorted(self.pin_threads)}: a pin is exact only on one thread"
+        return None
 
     def pins_report(self) -> list[dict]:
         return [{"va": f"{pin.va:#010x}", "esp_disp": f"{pin.esp_disp:#x}", "value": f"{pin.value:#x}",
@@ -909,7 +928,7 @@ class RigRunner(hybrid_run.Runner):
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
                       "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
-                      "write_watch": self.watch_report(), "pins": self.pins_report(),
+                      "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
                       "capture": self.capture_report()}
         return out
 
@@ -1346,10 +1365,12 @@ def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
     metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
     if metas[0]["row"] != metas[1]["row"]:
         # A hybrid logs fewer draws (see `compare`), so the same point in play has another row number there. It is
-        # the same point when the generator cursor and the game date are the same at both stops.
-        points = [(m["stopped"].get("cursor"), m["stopped"].get("date")) for m in metas]
+        # the same point when the generator cursor, the game date, the calling site and the bound agree (the
+        # draw log's own identity is caller, bound and cursor).
+        points = [tuple(m["stopped"].get(k) for k in ("cursor", "date", "caller", "bound")) for m in metas]
         if None in points[0] or points[0] != points[1]:
-            raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor and date "
+            raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor, date, caller "
+                           f"and bound "
                            f"{points[0]} and {points[1]}: not the same point in play")
     maps = [{r[0]: r for r in meta["regions"]} for meta in metas]
     shared = sorted(set(maps[0]) & set(maps[1]))
@@ -1461,8 +1482,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "exe_sha256": env.digest(plan["dir"] / "cm0102.exe"),
                "draws": report.get("rig", {}).get("draws"), "faults": len(report.get("faults", [])),
                "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
-               "error": scenario.get("error"), "dialogs": scenario.get("dialogs"),
-               "outcome": report.get("outcome")}
+               "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
+               "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
+               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
         row["ok"] = bool(report) and not (row["error"] or row["dialogs"] or row["faults"]
                                           or report.get("rig", {}).get("draws_lost"))
         failed = failed or not row["ok"]

@@ -1040,8 +1040,11 @@ def cmd_rig(a) -> int:
                               'write_watch': report['rig']['write_watch'], 'capture': report['rig']['capture'],
                               'dialogs': scenario.get('dialogs'), 'last_step': (scenario['log'] or [None])[-1]},
                              indent=1))
+            rig_report = report['rig']
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
-                         or report['rig']['trap_fill']['traps']) else 0
+                         or rig_report['trap_fill']['traps'] or rig_report['pins_error']
+                         or (rig_report['write_watch'] or {}).get('error')
+                         or (rig_report['capture'] or {}).get('error')) else 0
         if a.action == 'compare':
             if len(a.paths) != 2:
                 print('rig compare: give two draw-log files', file=sys.stderr)
