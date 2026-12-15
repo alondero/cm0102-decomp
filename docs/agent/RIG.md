@@ -77,6 +77,17 @@ draw logs, not clicks: such a click shows only if it changes one original's draw
 `original-not-repeatable`) or stops a run (`run-failed`). A scenario counts only once a
 parity run has shown its originals repeat.
 
+`first-match.json` continues from five-days: it answers the Roma bid the same way, presses
+Continue until match day (Thu 19 Jul, Trabzonspor v Arsenal, 14,226,193 draws), and picks a
+team. No menu offers an assistant pick: the squad View menu, then `Esc` and the row at
+[129,234], give a stats view whose Pkd boxes fill GK, DL, DR, DC, DC, ML, MR, MC, MC, FC, FC
+in click order; Continue then asks to proceed without captain and substitutes (Yes). The
+match only runs while the virtual clock runs (frozen, it stays at minute 0), so each half is
+started with the clock frozen at a fixed instant, then `{"clock": {"at_ms": M, "per_ms":
+437}}`; half time and full time stop the draws. On 15 Dec it ended in minute 48, where an
+injury (no substitutes picked) pauses the match on the tactics screen: 14,559,884 draws,
+originals byte-identical, main's hybrid matching all 14,503,820 compared draws.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their
