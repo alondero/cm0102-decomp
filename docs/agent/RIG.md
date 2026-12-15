@@ -27,6 +27,14 @@ Without `--hybrid` it checks only that the original repeats. Exit code 0 means `
 `OUT/parity.json` keeps the result; `OUT/run-TAG.json`, `trace-TAG.bin` and
 `shots/TAG-*.png` are each run's report, draw log and screenshots.
 
+`--originals 0` runs the hybrid alone and compares it with the stored reference the way a
+hybrid is compared with an original (function, bound and cursor; verdict `match` or
+`hybrid-differs`, `unchecked` with no reference): half the memory and CPU of a full run.
+`pins_unmatched` lists each pin an original hit that a hybrid never did. A pin fires at an
+original instruction, so it cannot fire inside a function the hybrid replaces, and the stale
+read it pins then comes out otherwise: keep pinned functions original in a recompiled build
+(on 15 Dec recompiled fn_005ce2d0 parted from the original at draw 2,834,600).
+
 ### Stored references
 
 Two originals of one parity run share every input of that run, so their agreement does not

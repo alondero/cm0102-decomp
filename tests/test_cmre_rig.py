@@ -1344,6 +1344,39 @@ def test_parity_checks_its_originals_against_a_stored_reference(parity_dirs, tmp
     assert odd["reference"]["first_difference"] == 30 and odd["comparisons"][0]["first_difference"] is None
 
 
+def test_a_hybrid_run_alone_is_compared_with_the_reference_as_a_hybrid(parity_dirs, tmp_path):
+    """With no originals the hybrid's log meets the stored reference as a hybrid's does an original's: by
+    function, bound and cursor, its return addresses in its own code (15 Dec: every row read as a difference)."""
+    base, built, steps, out = parity_dirs
+    refs = tmp_path / "references"
+    rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(out, refs)
+    moved = "if hybrid: rows = [(0x01803c77, r[1], r[2], r[3] + 1) for r in rows]"
+    alone = rig.parity(base, steps, tmp_path / "alone", hybrid_dir=built, originals=0,
+                       launcher=fake_launcher(tmp_path, moved), references=refs)
+    assert [r["tag"] for r in alone["runs"]] == ["hybrid"]
+    assert alone["verdict"] == "match" and alone["reference"]["first_difference"] is None
+    differs = fake_launcher(tmp_path, moved + "\nif hybrid: rows[30] = (rows[30][0], 44, rows[30][2], rows[30][3])")
+    got = rig.parity(base, steps, tmp_path / "differs", hybrid_dir=built, originals=0, launcher=differs,
+                     references=refs)
+    assert got["verdict"] == "hybrid-differs" and got["reference"]["first_difference"] == 30
+    unchecked = rig.parity(base, steps, tmp_path / "none", hybrid_dir=built, originals=0,
+                           launcher=fake_launcher(tmp_path, ""), references=tmp_path / "empty")
+    assert unchecked["verdict"] == "unchecked" and unchecked["reference"]["missing"]
+
+
+def test_parity_names_a_pin_the_originals_hit_and_the_hybrid_never_did(parity_dirs, tmp_path):
+    """A pin works at an original instruction; in a function the hybrid replaces it cannot fire, and the stale read
+    it pins comes out otherwise (15 Dec: recompiled fn_005ce2d0, first difference at draw 2,834,600)."""
+    base, built, steps, out = parity_dirs
+    hits = "report['rig']['pins'] = [{'va': 0x005CE830, 'armed': True, 'hits': 0 if hybrid else 4217}]"
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, hits))
+    assert got["pins_unmatched"] == [{"va": "0x005ce830", "tag": "hybrid", "original_hits": 4217, "hits": 0}]
+    same = rig.parity(base, steps, tmp_path / "same", hybrid_dir=built, launcher=fake_launcher(
+        tmp_path, "report['rig']['pins'] = [{'va': 0x005CE830, 'armed': True, 'hits': 7}]"))
+    assert same["pins_unmatched"] == []
+
+
 def test_a_reference_applies_only_to_the_same_scenario_base_and_pins(parity_dirs, tmp_path):
     base, built, steps, out = parity_dirs
     refs = tmp_path / "references"
@@ -1410,7 +1443,8 @@ def test_same_build_comparisons_compare_every_field_of_every_row(change):
     a = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(20)]
     b = list(a)
     change(b)
-    one = lambda address: "fn_006eaea0"
+    def one(address):
+        return "fn_006eaea0"
     assert rig.compare(a, b, one, one)["first_difference"] is None
     assert rig.compare(a, b, one, one, every_row=True)["first_difference"] in (0, 10)
 
