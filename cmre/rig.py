@@ -1022,6 +1022,61 @@ def check_steps(steps: list[dict]) -> None:
         (kind,) = step
         if kind not in STEP_KINDS:
             raise RigError(f"scenario step {i} has unknown kind {kind!r}")
+        problem = _step_value_problem(kind, step[kind])
+        if problem:
+            raise RigError(f"scenario step {i} ({kind}): {problem}")
+
+
+def _is_number(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _is_point(v) -> bool:
+    return isinstance(v, list) and len(v) == 2 and all(isinstance(c, int) and not isinstance(c, bool) for c in v)
+
+
+# Fields each spec step reads: required, then optional (run_steps reads nothing else).
+_SPEC_FIELDS = {
+    "continue_draws": ({"at", "min"}, {"tries", "start", "hold", "idle"}),
+    "continue_stalls": ({"at", "total"}, {"stall", "max_clicks"}),
+}
+
+
+def _step_value_problem(kind: str, value) -> str | None:
+    if kind in ("wait", "until_date_change"):
+        return None if _is_number(value) else f"needs a number of seconds, not {value!r}"
+    if kind == "click":
+        return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
+    if kind == "key":
+        return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
+    if kind == "shot":
+        return None if isinstance(value, str) and value else f"needs a name, not {value!r}"
+    if kind == "until_date_not":
+        ok = (isinstance(value, list) and len(value) == 2 and isinstance(value[0], list)
+              and all(isinstance(d, str) for d in value[0]) and _is_number(value[1]))
+        return None if ok else f"needs [[dates], timeout], not {value!r}"
+    if kind == "until_draws":
+        ok = isinstance(value, list) and len(value) == 2 and all(_is_number(v) for v in value)
+        return None if ok else f"until_draws needs [draws, timeout], not {value!r}"
+    if kind == "clock":
+        if isinstance(value, int) and not isinstance(value, bool):
+            return None
+        if not isinstance(value, dict) or "at_ms" not in value:
+            return f"needs a rate or {{\"at_ms\": m}}, not {value!r}"
+        extra = set(value) - {"at_ms", "per_ms"}
+        if extra or not all(_is_number(v) for v in value.values()):
+            return f"unknown or non-numeric fields {sorted(extra) or value!r}"
+        return None
+    required, optional = _SPEC_FIELDS[kind]
+    if not isinstance(value, dict):
+        return f"needs an object, not {value!r}"
+    missing, extra = required - set(value), set(value) - required - optional
+    if missing or extra:
+        return f"missing {sorted(missing)}, unknown {sorted(extra)}"
+    if not _is_point(value["at"]):
+        return f"needs a point [x, y] at 'at', not {value['at']!r}"
+    bad = [k for k, v in value.items() if k != "at" and not _is_number(v)]
+    return f"non-numeric {bad}" if bad else None
 
 
 def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time) -> list[dict]:

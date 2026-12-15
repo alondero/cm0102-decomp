@@ -1159,3 +1159,17 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
         rig.check_steps([{"wait": 1}, {"click": [1, 2]}, {"clik": [1, 2]}])
     with pytest.raises(rig.RigError, match="one kind"):
         rig.check_steps([{"wait": 1, "click": [1, 2]}])
+
+
+@pytest.mark.parametrize("step, why", [
+    ({"click": [1]}, "point"),
+    ({"clock": {"per_ms": 437}}, "at_ms"),
+    ({"continue_draws": {"at": [45, 121], "minimum": 46800}}, "minimum"),
+    ({"continue_stalls": {"at": [45, 121]}}, "total"),
+    ({"until_draws": [5]}, "until_draws"),
+    ({"wait": "3"}, "number"),
+    ({"shot": 4}, "name"),
+])
+def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
+    with pytest.raises(rig.RigError, match=why):
+        rig.check_steps([{"wait": 1}, step])

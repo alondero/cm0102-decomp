@@ -36,7 +36,11 @@ Barcelona bid for Bergkamp is answered, so it opens the bid, rejects it and conf
 clicks Continue whenever the draw log stalls. On 15 Dec (pinned original) it reached
 12,377,055 draws in 24 minutes and stopped on Thu 19 Jul at the next bid (Roma). Holiday
 mode does not advance under the rig. A scenario is checked as a whole before its first step
-runs, so a typo late in a long scenario fails at once.
+runs (each step's kind and the fields it reads), so a typo late in a long scenario fails
+at once. Its bid clicks are single clicks after fixed waits and `continue_stalls` clicks on a
+wall-clock stall, so a swallowed or early click in one copy is possible: parity's two
+originals catch that as `original-not-repeatable`, and a scenario counts only once a
+parity run has shown its originals repeat.
 
 ## The two headline numbers
 
