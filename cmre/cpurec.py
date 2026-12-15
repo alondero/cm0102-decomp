@@ -41,12 +41,17 @@ indefinite; IE and SF; C1 set for overflow, clear for underflow); with invalid-o
 Sources compile with -frounding-math, so GCC folds nothing under an assumed rounding mode.
 
 Known deviations (prototype; the rig's parity runs are the check, not the gate):
-- a callee reading its own return address sees the landing address (above);
+- a callee reading its own return address sees the landing address (above); one that rewrites it never lands, so
+  the slot keeps the landing address and the activation's shadow space is not reclaimed;
+- a callee reached by a computed call sees its target in the dead word below its return slot, where the
+  original leaves the earlier stack contents (the landing puts them back);
 - PF and AF are kept from entry, not computed;
 - x87 status: C1 after arithmetic (the round-up indicator) is the last compare's or push's, and the sticky
   exception flags are the machine's after the C's own x87 code, which GCC compiles: it performs the original's
-  operations but may add, drop or reorder flag-raising work around them; FIP, FCS, FOP, FDP and FDS keep the
-  entry's values;
+  operations but may add, drop or reorder flag-raising work around them; ES and B keep the entry's values;
+  FIP, FCS, FOP, FDP and FDS keep the entry's values;
+- x87 tags: a written register is tagged valid (00), never zero (01) or special (10), and FXCH exchanges values,
+  not tags;
 - an exception that unwinds past a recompiled activation leaves the shadow top below it (space only);
 - a slot stays with its thread: a seventeenth thread to enter recompiled code traps, and so does a recursion
   that outgrows its slot (64 KB; -O2 frames are a few hundred bytes);

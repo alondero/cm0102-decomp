@@ -60,12 +60,15 @@ entered from original code under another recompiled function therefore keeps
 both records. The x87 registers are part of the record: the entry saves the
 machine's x87 state and the C works on the saved registers (TOP, tags, the
 eight values) at the caller's control word. Calls into original code, `__ftol`
-included, restore the registers, the flags and the x87 state first.
+included, hand over the registers, the flags and the x87 registers first, with
+the deviations listed below.
 
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
 landing-pad address, PF and AF are not computed, and some x87 status detail
-(C1 after arithmetic, the instruction and data pointers) is not the original's.
+(C1, ES and B after arithmetic, tag classes, the instruction and data pointers)
+is not the original's, and a computed call's callee sees its target in the dead
+word below its return slot.
 Where the original's behaviour is not modelled the C traps (`ud2`) rather than
 guess: unmasked x87 exceptions, DF set at a call boundary, a seventeenth thread.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
