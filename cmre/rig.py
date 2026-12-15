@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import bisect
 import ctypes
+import dataclasses
 import datetime
 import hashlib
 import json
@@ -53,6 +54,7 @@ SHIM_STATE = struct.Struct("<34I")  # see struct state in rigshim/ddraw.c
 
 DRAW_ENTRY = 0x0090CFC0
 PRNG_CURSOR = 0x00DE1F60
+PRNG_REFRESH = 0x00DE1F5C  # the draw function stores a new value here each time the cursor wraps its table
 DATE_OBJECT = 0x00AE2C88
 DATE_DWORD = 0x00AE2C90
 DRAW_NAME = f"fn_{DRAW_ENTRY:08x}"
@@ -124,6 +126,61 @@ def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
 
 STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
 NO_STOP = 0xFFFFFFFF
+SINGLE_STEP_CODES = (0x80000004, 0x4000001E)   # native and 32-bit (WOW64) single step: also data breakpoints
+CONTEXT_WITH_DEBUG = hybrid_run.WOW64_CONTEXT_ALL | 0x10   # WOW64_CONTEXT_DEBUG_REGISTERS
+WATCH_ROW_LIMIT = 2_000_000
+
+
+@dataclasses.dataclass(frozen=True)
+class Watch:
+    """A hardware watch on writes to `size` bytes at `address`, armed on every thread inside draw `from_row`."""
+    address: int
+    size: int = 4
+    from_row: int = 0
+
+
+@dataclasses.dataclass(frozen=True)
+class Pin:
+    """A catalogued read of a value the original never wrote (ADR 0035 decision 7): before the original
+    instruction at `va` runs, `value` is written to the `size` bytes at ESP + `esp_disp`. Every build of a
+    parity run gets the same pin, so parity can go on past a stale read whose leftover depends on frame layout;
+    the pins are listed in each run report and parity depth is quoted with them."""
+    va: int
+    esp_disp: int
+    value: int
+    size: int = 4
+    why: str = ""
+
+
+def load_pins(path: Path) -> list[Pin]:
+    """Pins from a JSON list of {"va", "esp_disp", "value", "size"?, "why"}; numbers may be hex strings."""
+    def number(entry, key):
+        if key not in entry:
+            raise RigError(f"pin {entry}: missing {key}")
+        value = entry[key]
+        return int(value, 0) if isinstance(value, str) else int(value)
+    pins = []
+    for entry in json.loads(Path(path).read_text(encoding="utf-8")):
+        if not str(entry.get("why", "")).strip():
+            raise RigError(f"pin {entry}: say why (the reader and the slot it reads unset)")
+        pin = Pin(number(entry, "va"), number(entry, "esp_disp"), number(entry, "value"),
+                  number(entry, "size") if "size" in entry else 4, entry["why"])
+        if pin.size not in (1, 2, 4) or any(p.va == pin.va for p in pins):
+            raise RigError(f"pin {entry}: size 1, 2 or 4, one pin per instruction")
+        pins.append(pin)
+    return pins
+
+
+def watch_registers(dr7: int, address: int | None, size: int = 4) -> tuple[int, int]:
+    """DR0 and DR7 for a watch on data writes to `size` (1, 2 or 4) aligned bytes at `address`; None clears it.
+    Only DR0's bits of DR7 change."""
+    lengths = {1: 0, 2: 1, 4: 3}
+    dr7 &= ~0x000F0003 & 0xFFFFFFFF
+    if address is None:
+        return 0, dr7
+    if size not in lengths or address % size:
+        raise RigError(f"a write watch covers 1, 2 or 4 aligned bytes, not {size} at {address:#010x}")
+    return address, dr7 | 0x1 | (0x1 << 16) | (lengths[size] << 18)
 
 
 def jmp_rel32(source_va: int, target_va: int) -> bytes:
@@ -354,6 +411,235 @@ class RigRunner(hybrid_run.Runner):
         self.patched: dict[str, str] = {}
         self.code_next = CODE_VA
         self.lock = threading.Lock()
+        self.write_watch, self.watch_out, self.watch_path = None, None, None
+        self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
+        self.watch_error = None
+        self.setup_pins([])
+        self.capture_va = None
+
+    def setup_capture(self, va: int, capturer) -> None:
+        """After the stop row, break at the next entry of the function at `va` and hand its thread context to
+        `capturer(va, ctx)`, which records the entry inputs (`record_capture`); the run then ends."""
+        if self.stop_row is None:
+            raise RigError("--capture-at needs --stop-row: the capture is of the next call after that draw")
+        self.capture_va, self.capturer = va, capturer
+        self.capture_saved, self.capture_result, self.capture_error, self.capture_draws = None, None, None, None
+
+    def on_capture(self, event) -> int:
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        self.write(self.capture_va, self.capture_saved)
+        self.capture_saved = None
+        head = self.read(LOG_VA, 4)
+        self.capture_draws = struct.unpack("<I", head)[0] if head and any(head) else None
+        try:
+            if ctx is None:
+                raise RigError("cannot read the thread context at the function entry")
+            ctx.Eip = self.capture_va
+            if not self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)):
+                raise RigError("cannot reset EIP to the function entry")
+            stopped_on = (self.stopped or {}).get("thread")
+            if stopped_on is not None and event.dwThreadId != stopped_on:
+                raise RigError(f"the function was entered first on thread {event.dwThreadId}, not on thread "
+                               f"{stopped_on} that reached the stop row")
+            self.capture_result = self.capturer(self.capture_va, ctx)
+            if not (self.capture_result or {}).get("kept"):
+                raise RigError(f"no capture kept: {self.capture_result}")
+        except Exception as exc:  # reported; the run ends either way
+            self.capture_error = repr(exc)
+        self.seconds = 0
+        return hybrid_run.DBG_CONTINUE
+
+    def capture_report(self) -> dict | None:
+        if self.capture_va is None:
+            return None
+        error = self.capture_error
+        if error is None and self.capture_result is None:
+            error = "the function was not entered after the stop row"
+        return {"va": f"{self.capture_va:#010x}", "after_row": self.stop_row, "result": self.capture_result,
+                "draws": self.capture_draws, "error": error}
+
+    def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset()) -> None:
+        self.pins = {pin.va: pin for pin in pins}
+        self.replaced = set(replaced)
+        self.pin_saved: dict[int, bytes] = {}
+        self.pin_rearm: dict[int, int] = {}
+        self.pin_hits = {pin.va: 0 for pin in pins}
+        self.pin_notes: dict[int, str] = {}
+        self.pin_threads: set[int] = set()
+        self.pin_suspended: list = []
+
+    def arm_pins(self) -> None:
+        """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
+        body of a replaced function: those bytes can still run (a dependency the trap run reports), and then they
+        must be pinned as in the original. Only an instruction the build no longer holds (rebuilt code, the
+        entry jump) is reported as not armed. A pin may not share a breakpoint with a reach target or trap fill."""
+        traps = {va for start, end, _ in self.trap_ranges for va in self.pins if start <= va < end}
+        clash = sorted(set(self.pins) & (set(self.targets) | {self.capture_va}) | traps)
+        if clash:
+            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target, the "
+                           "capture entry or trap fill; move the pin or run without them")
+        for va in sorted(self.pins):
+            where = self.attribution.where(va)
+            owner = int(where["fn"][3:], 16) if "fn" in where else None
+            if where.get("region") != "original":
+                self.pin_notes[va] = f"not armed: the instruction is {where.get('region')} code in this build"
+                continue
+            if owner in self.replaced and va - owner < 5:
+                self.pin_notes[va] = f"not armed: inside the entry jump of replaced {where['fn']}"
+                continue
+            if owner in self.replaced:
+                self.pin_notes[va] = f"armed in the original body of replaced {where['fn']}"
+            byte = self.read(va, 1)
+            if byte is None or not self.write(va, b"\xcc"):
+                raise RigError(f"pin: cannot place a breakpoint at {va:#010x}")
+            self.pin_saved[va] = byte
+
+    def on_pin(self, event, address: int) -> int:
+        """Write the pinned value into the slot, run the original instruction once, re-arm after it."""
+        pin = self.pins[address]
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        if ctx is None or not self.write((ctx.Esp + pin.esp_disp) & 0xFFFFFFFF,
+                                         (pin.value & ((1 << (8 * pin.size)) - 1)).to_bytes(pin.size, "little")):
+            raise RigError(f"pin at {address:#010x}: cannot write the slot")
+        self.write(address, self.pin_saved[address])
+        ctx.Eip = address
+        ctx.EFlags |= 0x100  # trap flag: one instruction, then a single step re-arms the pin
+        if not self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)):
+            raise RigError(f"pin at {address:#010x}: cannot set the thread context; the pin would stay disarmed")
+        self.pin_rearm[event.dwThreadId] = address
+        self.pin_hits[address] += 1
+        # While the byte is restored no other thread may run the instruction unpinned: hold them until the re-arm.
+        self.pin_suspended = []
+        for tid, other in self.threads.items():
+            if tid != event.dwThreadId:
+                self.hold(other)
+        self.pin_threads.add(event.dwThreadId)  # informational: two threads at a pin is unusual for game code
+        return hybrid_run.DBG_CONTINUE
+
+    def hold(self, handle) -> None:
+        if self.k.Wow64SuspendThread(handle) == 0xFFFFFFFF:
+            raise RigError("pin: cannot suspend a thread while the pin byte is restored")
+        self.pin_suspended.append(handle)
+
+    def release_held(self) -> None:
+        held, self.pin_suspended = self.pin_suspended, []
+        failed = [h for h in held if self.k.ResumeThread(h) == 0xFFFFFFFF]
+        if failed:
+            raise RigError(f"pin: cannot resume {len(failed)} held thread(s)")
+
+    def release_pins(self) -> None:
+        """The run ends while a pinned instruction is being stepped: re-arm the byte and let held threads go."""
+        rearm, self.pin_rearm = self.pin_rearm, {}
+        try:
+            for va in set(rearm.values()):
+                self.write(va, b"\xcc")
+        finally:
+            self.release_held()
+
+    def finish_detached(self) -> None:
+        self.release_pins()
+        super().finish_detached()
+
+    def pins_error(self) -> str | None:
+        return None
+
+    def pins_report(self) -> list[dict]:
+        return [{"va": f"{pin.va:#010x}", "esp_disp": f"{pin.esp_disp:#x}", "value": f"{pin.value:#x}",
+                 "size": pin.size, "why": pin.why, "armed": pin.va in self.pin_saved, "hits": self.pin_hits[pin.va],
+                 "note": self.pin_notes.get(pin.va, "")} for pin in sorted(self.pins.values(), key=lambda p: p.va)]
+
+    def setup_watch(self, watch: Watch, path: Path) -> None:
+        self.write_watch, self.watch_path = watch, path
+        self.watch_out = path.open("w", encoding="utf-8", newline="\n")
+        self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
+        self.watch_error = None
+
+    def first_stop_row(self) -> int:
+        """The row the stub breaks in first: where the watch is armed, else where the run ends."""
+        if self.write_watch is None:
+            return NO_STOP if self.stop_row is None else self.stop_row
+        if self.stop_row is not None and self.stop_row <= self.write_watch.from_row:
+            raise RigError(f"the watch starts at row {self.write_watch.from_row}, at or after the stop row {self.stop_row}")
+        return self.write_watch.from_row
+
+    def debug_context(self, handle):
+        ctx = hybrid_run._Wow64Context()
+        ctx.ContextFlags = CONTEXT_WITH_DEBUG
+        return ctx if self.k.Wow64GetThreadContext(handle, ctypes.byref(ctx)) else None
+
+    def arm_watch(self, handle) -> bool:
+        ctx = self.debug_context(handle)
+        if ctx is None:
+            return False
+        ctx.Dr0, ctx.Dr7 = watch_registers(ctx.Dr7, self.write_watch.address, self.write_watch.size)
+        ctx.Dr6 = 0
+        return bool(self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)))
+
+    def start_watch(self, event) -> int:
+        """Inside draw `watch.from_row`, every thread stopped: arm the watch on each, then let the stub go on to
+        log that draw. The next break is the stop row, if any."""
+        armed = [tid for tid, handle in sorted(self.threads.items()) if self.arm_watch(handle)]
+        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
+            raise RigError("write watch: cannot set the stop row")
+        self.watch_active = True
+        self.watch_started = {"row": self.write_watch.from_row, "ms": self.elapsed_ms(), "thread": event.dwThreadId,
+                              "threads_armed": armed, "threads": len(self.threads)}
+        missed = sorted(set(self.threads) - set(armed))
+        if missed:
+            self.watch_error = f"write watch not armed on threads {missed}: their writes would be missed"
+            self.seconds = 0  # a partial watch cannot name the last writer; end the run
+        return hybrid_run.DBG_CONTINUE
+
+    def on_thread_created(self, tid: int, handle) -> None:
+        if self.pin_rearm:
+            self.hold(handle)  # a pin byte is restored: a new thread must not run it unpinned either
+        if self.watch_active and not self.arm_watch(handle):
+            self.watch_error = f"write watch not armed on new thread {tid}: its writes would be missed"
+            self.seconds = 0
+
+    def on_watch(self, event) -> bool:
+        """A single step: when DR0's write watch caused it, record the write (EIP is the instruction after the
+        writer) and go on. False when the step is not the watch's."""
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.debug_context(handle) if handle else None
+        if ctx is None or not ctx.Dr6 & 1:
+            return False
+        others = ctx.Dr6 & 0x400E  # a trap-flag step (BS) or another debug register: not only ours
+        ctx.Dr6 = 0
+        self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
+        self.watch_hits += 1
+        if self.watch_written >= WATCH_ROW_LIMIT:
+            return not others
+        head = self.read(LOG_VA, 4)
+        where = self.attribution.where(ctx.Eip)
+        value = self.read(self.write_watch.address, self.write_watch.size)
+        stack = self.read(ctx.Esp, 256) or b""
+        frames = []
+        for (word,) in struct.iter_unpack("<I", stack[: len(stack) // 4 * 4]):
+            w = self.attribution.where(word)
+            if w["region"] in ("recovered-c", "original") and w.get("offset", 0) > 0 and "fn" in w:
+                frames.append(f"{w['fn']}+{w['offset']:#x}{'*' if w['region'] == 'recovered-c' else ''}")
+            if len(frames) >= 8:
+                break
+        row = {"draws": struct.unpack("<I", head)[0] if head else None, "eip": f"{ctx.Eip:#010x}",
+               "where": f"{where['fn']}+{where['offset']:#x}" if "fn" in where else where["region"],
+               "value": value.hex() if value else None, "esp": f"{ctx.Esp:#010x}", "frames": frames,
+               "thread": event.dwThreadId}
+        self.watch_out.write(json.dumps(row, separators=(",", ":")) + "\n")
+        self.watch_written += 1
+        return not others
+
+    def watch_report(self) -> dict | None:
+        if self.write_watch is None:
+            return None
+        if self.watch_out:
+            self.watch_out.flush()
+        return {"address": f"{self.write_watch.address:#010x}", "size": self.write_watch.size, "from_row": self.write_watch.from_row,
+                "started": self.watch_started, "hits": self.watch_hits, "written": self.watch_written,
+                "dropped": self.watch_hits - self.watch_written, "limit": WATCH_ROW_LIMIT,
+                "error": self.watch_error, "path": str(self.watch_path)}
 
     def launch(self) -> None:
         six, pi = _StartupInfoEx(), hybrid_run._ProcessInformation()
@@ -417,7 +703,7 @@ class RigRunner(hybrid_run.Runner):
             raise RigError("draw log: the stop breakpoint is not where STOP_OFFSET says")
         self.place(at, stub)
         self.stop_va = at + STOP_OFFSET
-        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
+        if not self.write(LOG_VA + 4, _u32(self.first_stop_row())):
             raise RigError("draw log: cannot set the stop row")
         for start, end, _ in self.trap_ranges:
             body = self.read(start, end - start)
@@ -426,6 +712,7 @@ class RigRunner(hybrid_run.Runner):
             self.trap_saved[start] = body
         if not self.write(DRAW_ENTRY, jmp_rel32(DRAW_ENTRY, at) + b"\x90" * (size - 5)):
             raise RigError("draw log: cannot patch the draw entry")
+        self.arm_pins()
         super().arm()  # reach breakpoints last: the one on the patched draw entry saves and restores the jump
         self.hook = {"entry": f"{DRAW_ENTRY:#010x}", "stub": f"{at:#010x}", "displaced": displaced.hex(),
                      "resume": f"{resume:#010x}"}
@@ -486,7 +773,26 @@ class RigRunner(hybrid_run.Runner):
         code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
         address = (event.u.Exception.ExceptionRecord.ExceptionAddress or 0) & 0xFFFFFFFF
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
-            return self.on_stop(event)
+            return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
+                self.on_stop(event)
+        if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.capture_va \
+                and self.capture_saved is not None:
+            return self.on_capture(event)
+        if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address in self.pin_saved \
+                and event.dwThreadId not in self.pin_rearm:
+            return self.on_pin(event, address)
+        if code in SINGLE_STEP_CODES and event.dwThreadId in self.pin_rearm:
+            va = self.pin_rearm.pop(event.dwThreadId)
+            try:
+                if not self.write(va, b"\xcc"):
+                    raise RigError(f"pin: cannot re-arm {va:#010x}")
+            finally:
+                self.release_held()
+            if self.watch_active:
+                self.on_watch(event)  # the pinned instruction may itself write the watched bytes
+            return hybrid_run.DBG_CONTINUE
+        if code in SINGLE_STEP_CODES and self.watch_active and self.on_watch(event):
+            return hybrid_run.DBG_CONTINUE
         if code == STATUS_WX86_BREAKPOINT and self.instance is None:
             self.patch_imports()  # the 32-bit loader's own breakpoint: imports are bound, no game code has run
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address not in self.saved:
@@ -541,8 +847,20 @@ class RigRunner(hybrid_run.Runner):
             if frame:
                 caller, bound = struct.unpack("<II", frame)
                 self.stopped.update(caller=f"{caller:#010x}", bound=bound)
+        cursor, refresh, date = (self.read(va, 4) for va in (PRNG_CURSOR, PRNG_REFRESH, DATE_DWORD))
+        if cursor and refresh and date:
+            self.stopped.update(cursor=f"{struct.unpack('<I', cursor)[0]:#010x}",
+                                refresh=f"{struct.unpack('<I', refresh)[0]:#010x}",
+                                date=f"{struct.unpack('<I', date)[0]:#010x}")
         if self.snapshot_path:
             self.stopped["snapshot"] = self.snapshot(self.snapshot_path)
+        if self.capture_va is not None:
+            if self.capture_va in self.targets:
+                raise RigError("--capture-at shares its entry with a reach breakpoint: run with --no-reach")
+            self.capture_saved = self.read(self.capture_va, 1)
+            if self.capture_saved is None or not self.write(self.capture_va, b"\xcc"):
+                raise RigError(f"capture: cannot place a breakpoint at {self.capture_va:#010x}")
+            return hybrid_run.DBG_CONTINUE  # on to the function's next entry
         self.seconds = 0  # the debug loop ends at its next pass; kill-on-exit ends the game
         return hybrid_run.DBG_CONTINUE
 
@@ -657,7 +975,9 @@ class RigRunner(hybrid_run.Runner):
                       "trap_fill": {"functions": len({fn for _, _, fn in self.trap_ranges}),
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
-                      "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost}
+                      "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
+                      "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
+                      "capture": self.capture_report()}
         return out
 
 
@@ -839,7 +1159,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         expected_sha256: str | None = None, game_args: tuple[str, ...] = ("-windowed", "-seed", "1"),
         virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
-        reach: bool = True, trap: bool = False) -> dict:
+        reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
+        capture_at: int | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -848,7 +1169,14 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
     only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
     any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
-    put back and the run goes on, so one run lists them all)."""
+    put back and the run goes on, so one run lists them all). With `watch`, a hardware watch on writes to its
+    address is armed on every thread inside draw `watch.from_row`; each write is a row of `out`/watch-TAG.jsonl
+    (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
+    Under the fixed address layout a stack address is the same in every run, so a slot an original function
+    reads before writing can be watched for the frame that leaves its value. With `pins`, each catalogued stale
+    read gets its fixed value (`Pin`), in every build alike. With `capture_at` (the original only, with
+    `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
+    as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends."""
     exe = Path(game_dir) / "cm0102.exe"
     digest = env.digest(exe)
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
@@ -869,6 +1197,16 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None)
+    runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set())
+    if capture_at is not None:
+        if reach:
+            raise RigError("--capture-at needs --no-reach (the reach breakpoints would claim the entry)")
+        if digest != env.TARGET_SHA256:
+            raise RigError("--capture-at records the original's inputs: run it on the pinned executable")
+        runner.setup_capture(capture_at, lambda va, ctx: record_capture(runner.pid, va, ctx))
+    if watch is not None:
+        runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
+        runner.first_stop_row()
     game = LiveGame(runner, desktop, out / "shots", tag)
     scenario: dict = {"log": []}
 
@@ -897,12 +1235,37 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     finally:
         driver.join(timeout=30)
         runner.trace_out.close()
+        if runner.watch_out:
+            runner.watch_out.close()
         desktop.close()
     report["rig"]["standin_library"] = shim
     report["rig"]["gap"] = gap_list(report) if reach else None
     report["scenario"] = scenario
     (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     return report
+
+
+def record_capture(pid: int, va: int, ctx) -> dict:
+    """Record the entry inputs of original function `va` from the halted game (ADR 0009 capture format).
+
+    The capture recorder refuses a process whose live code differs from the file; in the rig the draw-log hook
+    and any pins are such differences. Its emulator runs the file's code and reads only data pages from the
+    process, so here the executable file's identity is the check."""
+    from . import capture_record
+
+    class InRig(capture_record.Recorder):
+        def _check_identity(self) -> None:
+            size, name = wintypes.DWORD(1024), ctypes.create_unicode_buffer(1024)
+            if not self.k.QueryFullProcessImageNameW(self.process, 0, name, ctypes.byref(size)):
+                raise OSError(ctypes.get_last_error(), "cannot name the process image")
+            if env.digest(Path(name.value)) != env.TARGET_SHA256:
+                raise ValueError(f"{name.value} is not the pinned 3.9.68 executable")
+
+    recorder = InRig(pid, [va], per_function=1, log=lambda *_: None)
+    recorder.hits[va] = 1
+    recorder._capture(va, ctx)
+    return {"kept": recorder.kept[va], "regs": {"esp": f"{ctx.Esp:#010x}", "ecx": f"{ctx.Ecx:#010x}"},
+            **{key: recorder.stats[key] for key in ("unstable", "no-new-coverage", "settle_reruns")}}
 
 
 _LIFT_LABEL = re.compile(r"^v_([0-9a-f]{8}):\s*$")
@@ -1050,11 +1413,22 @@ def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
     have (compared over the shorter one's length), regions of different length, protection or type, regions
     only one has."""
     metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
-    if metas[0]["row"] != metas[1]["row"]:
-        raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']}")
+    # A hybrid logs fewer draws (see `compare`), so the same point in play can have another row number there, and
+    # an equal row number proves nothing across builds. Two stops are at the same generator position when the
+    # cursor, the value stored at the cursor's last table wrap (it changes every cycle) and the game date agree.
+    # The draw there may differ (that is what snapdiff is for), so caller and bound are reported, not required:
+    # the caller's address is in rebuilt code when the caller is replaced, and the bound is the divergence itself.
+    # Snapshots recorded before the identity existed compare only at equal rows.
+    points = [tuple(m["stopped"].get(k) for k in ("cursor", "refresh", "date")) for m in metas]
+    recorded = None not in points[0] and None not in points[1]
+    if (recorded and points[0] != points[1]) or (not recorded and metas[0]["row"] != metas[1]["row"]):
+        raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor, refresh and date "
+                       f"{points[0]} and {points[1]}: not the same point in play")
     maps = [{r[0]: r for r in meta["regions"]} for meta in metas]
     shared = sorted(set(maps[0]) & set(maps[1]))
-    out = {"row": metas[0]["row"], "bound": [m["stopped"].get("bound") for m in metas],
+    out = {"row": metas[0]["row"] if metas[0]["row"] == metas[1]["row"] else [m["row"] for m in metas],
+           "bound": [m["stopped"].get("bound") for m in metas],
+           "same_draw": metas[0]["stopped"].get("bound") == metas[1]["stopped"].get("bound"),
            "size_differs": [f"{base:#010x}: {maps[0][base][1]:#x} and {maps[1][base][1]:#x}" for base in shared
                             if maps[0][base][1] != maps[1][base][1]],
            "kind_differs": [f"{base:#010x}: protection {maps[0][base][2]:#x} type {maps[0][base][3]:#x} and "
@@ -1122,7 +1496,8 @@ def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
 
 
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
-           seconds: float = 3600, launcher: list[str] | None = None, context: int = 6) -> dict:
+           seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
+           pins: Path | None = None) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -1131,7 +1506,15 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     base, out = Path(base), Path(out)
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
+    unaccepted: list = []
     if hybrid_dir is not None:
+        # Read before any game starts. A trial build (`hybrid build --candidate`) runs sources that are not
+        # accepted: the result says so.
+        try:
+            built = json.loads((Path(hybrid_dir) / "hybrid-manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise RigError(f"cannot read the hybrid manifest in {hybrid_dir}: {exc}") from exc
+        unaccepted = built.get("unaccepted", [])
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     out.mkdir(parents=True, exist_ok=True)
@@ -1142,10 +1525,15 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                    "--seconds", str(seconds)]
         if plan["manifest"]:
             command += ["--manifest", str(plan["manifest"])]
+        if pins is not None:
+            command += ["--pins", str(pins)]
         plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
         plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
-                    "base": str(base), "runs": [], "comparisons": []}
+                    "base": str(base), "runs": [], "comparisons": [],
+                    "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else []}
+    if hybrid_dir is not None:
+        result["unaccepted"] = unaccepted
     failed = False
     for plan in plans:
         plan["process"].wait()
@@ -1157,8 +1545,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "exe_sha256": env.digest(plan["dir"] / "cm0102.exe"),
                "draws": report.get("rig", {}).get("draws"), "faults": len(report.get("faults", [])),
                "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
-               "error": scenario.get("error"), "dialogs": scenario.get("dialogs"),
-               "outcome": report.get("outcome")}
+               "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
+               "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
+               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
         row["ok"] = bool(report) and not (row["error"] or row["dialogs"] or row["faults"]
                                           or report.get("rig", {}).get("draws_lost"))
         failed = failed or not row["ok"]

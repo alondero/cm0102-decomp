@@ -1001,12 +1001,24 @@ def cmd_hybrid(a) -> int:
         exclude |= {_va(line.split()[0]) for line in path.read_text(encoding='utf-8').splitlines()
                     if line.strip() and not line.startswith('#')}
     try:
-        manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir)
+        candidates = {}
+        for spec in a.candidate or ():
+            fn, sep, path = spec.partition('=')
+            if not sep:
+                print(f'hybrid: --candidate takes fn_X=PATH, not {spec!r}', file=sys.stderr)
+                return 2
+            candidates[_va(fn)] = Path(path)
+        manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
+                                candidates=candidates)
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
     print(json.dumps({k: manifest[k] for k in ('output_sha256', 'replaced_functions', 'replaced_body_bytes',
-                                               'original_boundaries', 'section')}, indent=1))
+                                               'original_boundaries', 'section', 'unaccepted') if k in manifest},
+                     indent=1))
+    if manifest.get('unaccepted'):
+        print(f"trial build: {len(manifest['unaccepted'])} entries run candidate sources, not accepted C",
+              file=sys.stderr)
     print(f"excluded {len(manifest['excluded'])}; manifest {env.rel(a.output / 'hybrid-manifest.json')}")
     return 0
 
@@ -1026,16 +1038,25 @@ def cmd_rig(a) -> int:
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
-                             fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap)
+                             fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap,
+                             watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
+                                             int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
+                                             a.watch_from) if a.write_watch else None,
+                             pins=rig.load_pins(a.pins) if a.pins else None,
+                             capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
+                              'write_watch': report['rig']['write_watch'], 'capture': report['rig']['capture'],
                               'dialogs': scenario.get('dialogs'), 'last_step': (scenario['log'] or [None])[-1]},
                              indent=1))
+            rig_report = report['rig']
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
-                         or report['rig']['trap_fill']['traps']) else 0
+                         or rig_report['trap_fill']['traps'] or rig_report['pins_error']
+                         or (rig_report['write_watch'] or {}).get('error')
+                         or (rig_report['capture'] or {}).get('error')) else 0
         if a.action == 'compare':
             if len(a.paths) != 2:
                 print('rig compare: give two draw-log files', file=sys.stderr)
@@ -1049,7 +1070,7 @@ def cmd_rig(a) -> int:
                 print('rig parity: --steps and --out are required', file=sys.stderr)
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
-                                seconds=a.seconds)
+                                seconds=a.seconds, pins=a.pins)
             (a.out / 'parity.json').write_text(json.dumps(result, indent=1) + '\n', encoding='utf-8', newline='\n')
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' else 1
@@ -1119,6 +1140,8 @@ def main(argv=None) -> int:
     s.add_argument('output', type=Path, help='build/verify: output directory; run: game directory or exe')
     s.add_argument('functions', nargs='*', help='build: only these fn_XXXXXXXX IDs (default: every eligible C tier); variant: keep these original')
     s.add_argument('--exclude-file', type=Path, action='append', help='build/variant: file of fn IDs to keep original, one per line')
+    s.add_argument('--candidate', action='append', metavar='fn_X=PATH',
+                   help='build: try PATH in place of fn_X\'s accepted C (a trial build; the manifest lists it as unaccepted)')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
@@ -1143,6 +1166,16 @@ def main(argv=None) -> int:
     s.add_argument('--trap', action='store_true',
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
+    s.add_argument('--write-watch', metavar='VA[:SIZE]',
+                   help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '
+                        '(first 2,000,000; the rest are counted)')
+    s.add_argument('--pins', type=Path,
+                   help='run, parity: JSON list of catalogued stale reads to pin in every build (RIG.md)')
+    s.add_argument('--capture-at', metavar='FN',
+                   help='run (original, with --stop-row): record the entry inputs of the next call of this function '
+                        'after the stop row as a capture for the per-function gate (fn_XXXXXXXX or hex VA)')
+    s.add_argument('--watch-from', type=int, default=0,
+                   help='run: arm the write watch inside the draw with this row number (default 0)')
     s.add_argument('--system-heap', dest='fixed_heap', action='store_false',
                    help="run: leave the game's memory imports with Windows (addresses then vary between runs)")
     s.add_argument('--steps', type=Path, help='run: scenario steps JSON')

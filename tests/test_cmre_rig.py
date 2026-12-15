@@ -134,7 +134,8 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
                 out.write(data)
                 index.append([base, len(data), protect, 0x20000, offset])
                 offset += len(data)
-        meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c"}, "regions": index}
+        meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c", "cursor": "0x00aa2460",
+                                      "refresh": "0x1234abcd", "date": "0x07d100c2"}, "regions": index}
         Path(f"{path}.json").write_text(json.dumps(meta), encoding="utf-8")
         return path
 
@@ -160,9 +161,38 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     kinds = rig.compare_snapshots(a, executable)
     assert kinds["differing_bytes"] == 0 and len(kinds["kind_differs"]) == 3 and not rig.snapshots_equal(kinds)
     assert kinds["kind_differs"][0] == "0x009cd000: protection 0x4 type 0x20000 and protection 0x40 type 0x20000"
+    hybrid_row = snapshot("f.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{hybrid_row}.json").read_text())
+    meta["row"] = 7                    # a hybrid logs fewer draws: same point in play, another row number
+    Path(f"{hybrid_row}.json").write_text(json.dumps(meta))
+    assert rig.snapshots_equal(rig.compare_snapshots(a, hybrid_row))
+    assert rig.compare_snapshots(a, hybrid_row)["row"] == [9, 7]
+    elsewhere = snapshot("h.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{elsewhere}.json").read_text())
+    meta["row"], meta["stopped"]["caller"] = 7, "0x00de8123"   # the caller is rebuilt in this build
+    Path(f"{elsewhere}.json").write_text(json.dumps(meta))
+    assert rig.snapshots_equal(rig.compare_snapshots(a, elsewhere))
+    cycled = snapshot("j.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{cycled}.json").read_text())
+    meta["row"], meta["stopped"]["refresh"] = 7, "0x0badf00d"   # one table cycle later: same cursor, new refresh
+    Path(f"{cycled}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, cycled)
+    same_row = snapshot("k.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{same_row}.json").read_text())
+    meta["stopped"]["cursor"] = "0x00aa2464"                    # equal row numbers prove nothing across builds
+    Path(f"{same_row}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, same_row)
+    diverged = snapshot("g.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 44)
+    meta = json.loads(Path(f"{diverged}.json").read_text())
+    meta["row"] = 7                    # same generator position, a different draw: the divergence itself
+    Path(f"{diverged}.json").write_text(json.dumps(meta))
+    got = rig.compare_snapshots(a, diverged)
+    assert got["bound"] == [24, 44] and got["same_draw"] is False
     other = snapshot("c.bin", [], 1)
     meta = json.loads(Path(f"{other}.json").read_text())
-    meta["row"] = 10
+    meta["row"], meta["stopped"]["cursor"] = 10, "0x00aa2464"
     Path(f"{other}.json").write_text(json.dumps(meta))
     with pytest.raises(rig.RigError):
         rig.compare_snapshots(a, other)
@@ -722,3 +752,395 @@ def test_gap_list_counts_the_original_functions_a_run_executed():
     assert (got["original_functions"], got["original_bytes"], got["replaced_functions_reached"]) == (3, 830, 1)
     assert got["by_status"] == {"lifted": {"functions": 2, "bytes": 130}, "unrecovered": {"functions": 1, "bytes": 700}}
     assert got["largest"] == [["fn_00403000", "unrecovered", 700], ["fn_00402000", "lifted", 100]]
+
+
+def test_watch_registers_set_and_clear_a_write_watch_on_dr0():
+    assert rig.watch_registers(0x400, 0x001AF31C, 4) == (0x001AF31C, 0x400 | 0x1 | (0x1 << 16) | (0x3 << 18))
+    assert rig.watch_registers(0x400 | 0x000F0003, None, 4) == (0, 0x400)
+    assert rig.watch_registers(0, 0x001AF31E, 2)[1] == 0x1 | (0x1 << 16) | (0x1 << 18)
+    for address, size in ((0x001AF31E, 4), (0x001AF31C, 3)):
+        with pytest.raises(rig.RigError):
+            rig.watch_registers(0, address, size)
+
+
+def _Ctx(**regs):
+    ctx = rig.hybrid_run._Wow64Context()
+    for name, value in regs.items():
+        setattr(ctx, name, value)
+    return ctx
+
+
+class _Kernel:
+    def __init__(self):
+        self.set, self.suspended = [], []
+
+    def Wow64SetThreadContext(self, handle, ref):
+        self.set.append(handle)
+        return 1
+
+    def Wow64SuspendThread(self, handle):
+        self.suspended.append(handle)
+        return 0
+
+    def ResumeThread(self, handle):
+        self.suspended.remove(handle)
+        return 1
+
+
+class _Event:
+    def __init__(self, tid, code, address):
+        class R:
+            ExceptionCode, ExceptionAddress, NumberParameters = code, address, 0
+        class E:
+            ExceptionRecord, dwFirstChance = R, 1
+        class U:
+            Exception = E
+        self.dwThreadId, self.u = tid, U
+
+
+def watch_runner(tmp_path, memory, *, stop_row=None):
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.process, runner.start = _Kernel(), 1, 0.0
+    runner.threads = {7: "h7", 8: "h8"}
+    runner.contexts = {"h7": _Ctx(), "h8": _Ctx()}
+    runner.debug_context = lambda handle: runner.contexts.get(handle)
+    runner.context = runner.debug_context
+    runner.read = lambda address, n: bytes(memory.get(address + i, 0) for i in range(n))
+    runner.write = lambda address, data: memory.update({address + i: b for i, b in enumerate(data)}) or True
+    runner.elapsed_ms = lambda: 5
+    runner.drain = lambda: None
+    runner.attribution = type("A", (), {"where": staticmethod(
+        lambda va: {"region": "original", "fn": "fn_00401000", "offset": va - 0x401000}
+        if 0x401000 <= va < 0x402000 else {"region": "other"})})()
+    runner.stop_row, runner.stop_va, runner.stopped = stop_row, 0x38000018, None
+    runner.snapshot_path, runner.seconds = None, 60
+    runner.watch = [(rig.DATE_OBJECT, 16)]             # the base runner's bytes read into every report
+    runner.setup_pins([])                                # as the constructor does
+    runner.capture_va = None
+    runner.targets, runner.trap_ranges = [], []
+    runner.setup_watch(rig.Watch(address=0x001AF31C, size=4, from_row=100), tmp_path / "watch-t.jsonl")
+    return runner
+
+
+def test_write_watch_arms_every_thread_at_its_row_then_waits_for_the_stop_row(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    assert runner.first_stop_row() == 100
+    assert runner.watch == [(rig.DATE_OBJECT, 16)]
+    assert runner.on_exception(_Event(7, 0x80000003, 0x38000018)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.seconds == 60 and runner.stopped is None              # the run goes on
+    assert all(c.Dr0 == 0x001AF31C and c.Dr7 & 1 for c in runner.contexts.values())
+    assert sorted(runner.k.set) == ["h7", "h8"]
+    assert struct.unpack("<I", runner.read(rig.LOG_VA + 4, 4))[0] == 250  # the next stop is the end
+    runner.contexts["h9"] = _Ctx()
+    runner.on_thread_created(9, "h9")
+    assert runner.contexts["h9"].Dr0 == 0x001AF31C
+
+
+def test_write_watch_records_each_write_with_its_writer_and_value(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    memory.update({rig.LOG_VA + i: b for i, b in enumerate(struct.pack("<I", 123))})
+    memory.update({0x001AF31C + i: b for i, b in enumerate(bytes.fromhex("1901d107"))})
+    memory.update({0x0012FF00 + i: b for i, b in enumerate(struct.pack("<II", 0x00401234, 0x00999999))})
+    runner.contexts["h7"].Dr6, runner.contexts["h7"].Eip, runner.contexts["h7"].Esp = 1, 0x00401010, 0x0012FF00
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x00401010)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.contexts["h7"].Dr6 == 0
+    runner.watch_out.flush()
+    (row,) = [json.loads(line) for line in (tmp_path / "watch-t.jsonl").read_text().splitlines()]
+    assert row == {"draws": 123, "eip": "0x00401010", "where": "fn_00401000+0x10", "value": "1901d107",
+                   "esp": "0x0012ff00", "frames": ["fn_00401000+0x234"], "thread": 7}
+    assert runner.watch_report()["hits"] == 1 and runner.watch_report()["started"]["row"] == 100
+
+
+def test_a_single_step_that_is_not_the_watch_goes_to_the_runner(tmp_path, monkeypatch):
+    runner = watch_runner(tmp_path, {})
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    seen = []
+    monkeypatch.setattr(rig.hybrid_run.Runner, "on_exception", lambda self, event: seen.append(event) or 99)
+    assert runner.on_exception(_Event(8, 0x4000001E, 0x00401010)) == 99   # Dr6 bit 0 clear
+    assert len(seen) == 1 and runner.watch_report()["hits"] == 0
+
+
+def test_write_watch_needs_a_start_row_before_the_stop_row(tmp_path):
+    runner = watch_runner(tmp_path, {}, stop_row=100)
+    with pytest.raises(rig.RigError):
+        runner.first_stop_row()
+
+
+PINS = [{"va": "0x005ce830", "esp_disp": "0x70", "value": "0", "why": "fn_005ce2d0 reads local_83c unset"}]
+
+
+def test_load_pins_reads_the_catalogue_and_refuses_bad_entries(tmp_path):
+    path = tmp_path / "pins.json"
+    path.write_text(json.dumps(PINS), encoding="utf-8")
+    (pin,) = rig.load_pins(path)
+    assert (pin.va, pin.esp_disp, pin.value, pin.size) == (0x005CE830, 0x70, 0, 4)
+    for bad in ([{"va": "0x005ce830", "esp_disp": "0x70"}], [{**PINS[0], "why": ""}], [PINS[0], PINS[0]]):
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(rig.RigError):
+            rig.load_pins(path)
+
+
+def pin_runner(tmp_path, memory, code_region="original"):
+    runner = watch_runner(tmp_path, memory)
+    runner.attribution = type("A", (), {"where": staticmethod(
+        lambda va: {"region": code_region, "fn": "fn_005ce2d0", "offset": va - 0x005CE2D0})})()
+    memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("8b4c2470"))})
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0x12345678, 4, "test")])
+    return runner
+
+
+def test_a_pin_writes_its_value_into_the_slot_then_runs_the_instruction_and_rearms(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+    runner.contexts["h7"].Esp, runner.contexts["h7"].Eip = 0x001AF2AC, 0x005CE831
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.read(0x001AF2AC + 0x70, 4) == struct.pack("<I", 0x12345678)
+    assert memory[0x005CE830] == 0x8B and runner.contexts["h7"].Eip == 0x005CE830
+    assert runner.contexts["h7"].EFlags & 0x100
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x005CE834)) == rig.hybrid_run.DBG_CONTINUE
+    assert memory[0x005CE830] == 0xCC                       # armed again after the single step
+    (row,) = runner.pins_report()
+    assert row["hits"] == 1 and row["armed"] and row["va"] == "0x005ce830"
+
+
+def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory, code_region="recovered-c")
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+    (row,) = runner.pins_report()
+    assert not row["armed"] and row["hits"] == 0 and "recovered-c" in row["note"]
+
+
+def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_can_still_run(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+    (row,) = runner.pins_report()
+    assert row["armed"] and "replaced" in row["note"]
+
+
+def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
+    runner = pin_runner(tmp_path, {})
+    runner.targets, runner.trap_ranges = [0x005CE830], []
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+    runner = pin_runner(tmp_path, {})
+    runner.targets, runner.trap_ranges = [], [(0x005CE2D0, 0x005CF000, 0x005CE2D0)]
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SetThreadContext = lambda handle, ref: 0
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+
+
+class _ContextKernel:
+    """Wow64Get/SetThreadContext over per-handle register dicts; debug registers only with the debug flag."""
+    def __init__(self, regs):
+        self.regs, self.flags_seen = regs, []
+
+    def Wow64GetThreadContext(self, handle, ref):
+        ctx = ref._obj
+        self.flags_seen.append(ctx.ContextFlags)
+        if handle not in self.regs:
+            return 0
+        for name, value in self.regs[handle].items():
+            if not name.startswith("Dr") or ctx.ContextFlags & 0x10:
+                setattr(ctx, name, value)
+        return 1
+
+    def Wow64SetThreadContext(self, handle, ref):
+        ctx = ref._obj
+        if handle not in self.regs:
+            return 0
+        for name in ("Dr0", "Dr6", "Dr7") if ctx.ContextFlags & 0x10 else ():
+            self.regs[handle][name] = getattr(ctx, name)
+        return 1
+
+
+def test_arming_uses_the_debug_register_context(tmp_path):
+    runner = watch_runner(tmp_path, {})
+    runner.k = _ContextKernel({"h7": {"Dr7": 0x400}, "h8": {}})
+    del runner.debug_context, runner.context          # the real methods
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert runner.k.regs["h7"]["Dr0"] == 0x001AF31C and runner.k.regs["h7"]["Dr7"] & 1
+    assert runner.k.regs["h7"]["Dr7"] & 0x400 and all(f & 0x10 for f in runner.k.flags_seen)
+
+
+def test_a_thread_the_watch_cannot_arm_ends_the_run_with_an_error(tmp_path):
+    runner = watch_runner(tmp_path, {})
+    runner.k = _ContextKernel({"h7": {}})            # h8 cannot be read
+    del runner.debug_context, runner.context
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert runner.seconds == 0 and "8" in runner.watch_report()["error"]
+
+
+def test_a_watch_hit_that_is_also_a_trap_flag_step_is_logged_and_passed_on(tmp_path, monkeypatch):
+    memory = {}
+    runner = watch_runner(tmp_path, memory)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    seen = []
+    monkeypatch.setattr(rig.hybrid_run.Runner, "on_exception", lambda self, event: seen.append(event) or 99)
+    runner.contexts["h7"].Dr6, runner.contexts["h7"].Eip = 0x4001, 0x00401010
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x00401010)) == 99
+    assert runner.watch_report()["hits"] == 1 and len(seen) == 1
+
+
+def test_rows_past_the_limit_are_counted_as_dropped(tmp_path, monkeypatch):
+    monkeypatch.setattr(rig, "WATCH_ROW_LIMIT", 1)
+    runner = watch_runner(tmp_path, {})
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    for _ in range(3):
+        runner.contexts["h7"].Dr6 = 1
+        runner.on_exception(_Event(7, 0x4000001E, 0x00401010))
+    got = runner.watch_report()
+    assert (got["hits"], got["written"], got["dropped"]) == (3, 1, 2)
+
+
+def capture_runner(tmp_path, memory, captured):
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    runner.write_watch = None
+    memory[0x00846920] = 0x55                         # push ebp
+    runner.setup_capture(0x00846920, lambda va, ctx: captured.append((va, ctx.Eip, ctx.Esp)) or {"kept": ["c1"]})
+    return runner
+
+
+def test_capture_at_arms_the_function_at_the_stop_row_and_records_its_next_entry(tmp_path):
+    memory, captured = {}, []
+    runner = capture_runner(tmp_path, memory, captured)
+    assert runner.on_exception(_Event(7, 0x80000003, 0x38000018)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.seconds == 60 and memory[0x00846920] == 0xCC            # the run goes on to the entry
+    assert runner.stopped["row"] == 250
+    runner.contexts["h7"].Eip, runner.contexts["h7"].Esp = 0x00846921, 0x001AF84C
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x00846920)) == rig.hybrid_run.DBG_CONTINUE
+    assert captured == [(0x00846920, 0x00846920, 0x001AF84C)]             # EIP back on the entry
+    assert memory[0x00846920] == 0x55 and runner.seconds == 0
+    assert runner.capture_report() == {"va": "0x00846920", "after_row": 250, "result": {"kept": ["c1"]},
+                                       "draws": None, "error": None}
+
+
+def test_capture_at_reports_a_capture_error_and_still_ends_the_run(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    runner.write_watch = None
+    memory[0x00846920] = 0x55
+
+    def fails(va, ctx):
+        raise ValueError("unstable")
+    runner.setup_capture(0x00846920, fails)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(7, 0x4000001F, 0x00846920))
+    assert runner.seconds == 0 and "unstable" in runner.capture_report()["error"]
+
+
+def test_capture_at_needs_a_stop_row(tmp_path):
+    runner = watch_runner(tmp_path, {}, stop_row=None)
+    with pytest.raises(rig.RigError):
+        runner.setup_capture(0x00846920, lambda va, ctx: {})
+
+
+def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_not_armed(tmp_path):
+    memory = {0x005CE2D2: 0xE9}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0})
+    runner.arm_pins()
+    assert memory[0x005CE2D2] == 0xE9
+    (row,) = runner.pins_report()
+    assert not row["armed"] and "entry jump" in row["note"]
+
+
+def test_other_threads_are_suspended_while_a_pin_byte_is_restored(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    assert runner.k.suspended == ["h8"] and memory[0x005CE830] == 0x8B
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC
+
+
+def test_capture_at_needs_the_reach_breakpoints_off_and_no_pin_on_its_entry(tmp_path):
+    memory, captured = {}, []
+    runner = capture_runner(tmp_path, memory, captured)
+    runner.targets = [0x00846920]
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner = capture_runner(tmp_path, memory, captured)
+    runner.setup_pins([rig.Pin(0x00846920, 0, 0, 4, "test")])
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def test_no_capture_kept_or_another_thread_or_no_entry_is_an_error(tmp_path):
+    memory = {}
+    runner = capture_runner(tmp_path, memory, [])
+    runner.capturer = lambda va, ctx: {"kept": [], "unstable": 1}
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(7, 0x4000001F, 0x00846920))
+    assert "no capture kept" in runner.capture_report()["error"]
+    runner = capture_runner(tmp_path, memory, [])
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(8, 0x4000001F, 0x00846920))
+    assert "thread 8" in runner.capture_report()["error"]
+    runner = capture_runner(tmp_path, memory, [])
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert "not entered" in runner.capture_report()["error"]
+
+
+def test_a_thread_created_while_a_pin_byte_is_restored_is_held_too(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    runner.threads[9] = "h9"
+    runner.on_thread_created(9, "h9")
+    assert runner.k.suspended == ["h8", "h9"]
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert runner.k.suspended == []
+
+
+def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SuspendThread = lambda handle: 0xFFFFFFFF
+    with pytest.raises(rig.RigError, match="suspend"):
+        runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+
+
+def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    runner.release_pins()
+    assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC and not runner.pin_rearm
+
+
+def test_parity_says_when_the_hybrid_is_a_trial_build(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    assert rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))["unaccepted"] == []
+    (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": [], "unaccepted": ["0x00846920"]}))
+    got = rig.parity(base, steps, tmp_path / "out2", hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert got["unaccepted"] == ["0x00846920"]
+
+
+def test_parity_refuses_an_unreadable_manifest_before_starting_any_game(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    (built / "hybrid-manifest.json").write_text("{not json")
+    with pytest.raises(rig.RigError, match="manifest"):
+        rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert not list(out.glob("launch-*.log")) if out.exists() else True

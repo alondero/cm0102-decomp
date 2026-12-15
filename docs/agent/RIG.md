@@ -144,6 +144,75 @@ each build, the bound and the game day.
    first differs. The stopped run's report also holds the registers and the draw's
    caller and bound.
 
+3. Or watch an address. Under the fixed layout every stack and heap address is the same in
+   each run, so a value can be followed to the instruction that wrote it:
+
+   ```powershell
+   py -3.13 -m cmre rig run GAME_DIR --steps STEPS.json --out OUT --tag NAME --write-watch 001af31c --watch-from 2700000 [--stop-row N]
+   ```
+
+   Inside draw `--watch-from` a hardware watch (debug register 0) on writes to those 4 bytes
+   (`VA:2` or `VA:1` for fewer) is armed on every thread; a thread it cannot arm ends the
+   run with an error. Each write is a row of `OUT/watch-NAME.jsonl`, up to 2,000,000 rows
+   (the report's `write_watch` counts `hits` and `dropped`): draws logged so far, `eip`
+   (the instruction after the writer), the function, the value after the write, and the
+   code words on the stack. This is how
+   to find the frame that leaves a value an original function reads before writing it
+   ([ADR 0035](../adr/0035-whole-game-first.md) decision 7). Writes to a busy stack slot
+   are frequent: start the watch a few hundred thousand draws before the read.
+
+4. Pin a known stale read. An original function that reads a stack slot before writing it
+   sees whatever an earlier frame left there, and rebuilt C lays frames out differently, so
+   a hybrid differs there however correct its functions are (CPU-state C keeps the original
+   layout and does not). Once the reader and the frame that leaves the value are named (step
+   3), add the read to [`cmre/rig_scenarios/pins.json`](../../cmre/rig_scenarios/pins.json)
+   and pass `--pins` to `run` or `parity`: before that instruction runs, every build writes
+   the same value into the slot, so parity goes on to the next difference. Each run report
+   lists its pins with their hits, and parity depth is quoted with the pin count (for
+   example "2,937,391 draws with 2 pins"). A pin is armed wherever its original
+   instruction is still in the image, including the body of a replaced function (those bytes
+   can still run); one on rebuilt code or inside a replaced function's entry jump is reported
+   as not armed. A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
+   byte is restored for its one instruction, the game's other threads (and any created
+meanwhile) are suspended; ending the run mid-step re-arms the byte and resumes them.
+
+Snapshots of the original and a hybrid stopped at the same point in play have different
+row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator
+position at the two stops is equal: the cursor, the value stored at the cursor's last table
+wrap (0x00de1f5c, new each cycle) and the game date. That holds at equal rows too. The draw
+there may differ, which is the point of looking: the output gives both bounds and `same_draw`.
+
+5. Capture the culprit's real input for the per-function gate. On the original, stop at the
+   last matching draw before the call and record the next entry of the function:
+
+   ```powershell
+   py -3.13 -m cmre rig run GAME --steps S --out OUT --tag cap --stop-row ROW --capture-at fn_X --pins PINS --no-reach
+   ```
+
+   It needs `--no-reach` and the pinned executable. The run fails if no capture is kept (an
+   unstable replay), if the function is not entered after the stop row, or if another thread
+   enters it first.
+
+   The report's `rig.capture.result.kept` names the capture (ADR 0009 format, stored under
+   `local/captures/`, never published). Replaying the accepted C on it in the gate shows the
+   defect as a mismatch (15 Dec: fn_00846920 returns 9.618 in the original and 0.0805 in C,
+   the values seen live). That mismatch is the failing test; fix the C until it passes.
+
+6. **Try the fix at game scale before accepting it.** A trial build puts the candidate source
+   in place of the accepted C:
+
+   ```
+   py -3.13 -m cmre hybrid build OUT --candidate fn_X=PATH
+   ```
+
+   The manifest and the parity result list the function under `unaccepted`. A candidate the
+   build refuses fails the build, and it may include only project headers. Run parity with
+   the same pins. If the
+   run now goes further and diverges somewhere else, capture there (step 5) and repeat. One
+   capture covers only the paths that call took: on 15 Dec, fn_00846920's first capture led to
+   three fixes; the trial build then diverged 247 draws later, and a second capture showed a
+   fourth defect (a shared tail multiplied by 0.01 where the original uses 0.05).
+
 The fix then goes through the normal test-first path: a failing test, the fix, the
 per-function gate, and the same parity run.
 
