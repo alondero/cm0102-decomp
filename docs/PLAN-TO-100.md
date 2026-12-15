@@ -1,5 +1,9 @@
 # Plan to 100%
 
+> **History.** Superseded on 2026-12-14 by [PLAN.md](PLAN.md)
+> ([ADR 0035](adr/0035-whole-game-first.md)). The work packages below describe the
+> per-function route and are kept as a record; do not take work from this file.
+
 How the project gets from today's recovery to the M6 standalone faithful
 build, measured in bytes and passing checks rather than sessions. The milestone
 definitions stay in [ROADMAP.md](ROADMAP.md); lanes and their mechanics stay in

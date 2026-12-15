@@ -1,0 +1,1179 @@
+"""Parity rig (ADR 0035): the machine-code stubs run under Unicorn; scenario and comparison logic run on fakes.
+No game is launched here."""
+import datetime
+import json
+import struct
+import sys
+from pathlib import Path
+import zlib
+
+import pytest
+import unicorn
+from unicorn import x86_const as x
+
+from cmre import rig
+
+STACK, HEAP, STOP = 0x00100000, 0x00200000, 0x00300000
+CODE = 0x38000000
+ORIGINAL_ENTRY = bytes.fromhex("5156" "8b74240c" "85f6" "7505" "33c0" "5e59c3")  # fn_0090cfc0, pinned image
+
+
+def machine():
+    mu = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    for base in (STACK, HEAP, STOP, CODE, rig.LOG_VA, rig.PRNG_CURSOR & ~0xFFF, rig.DATE_DWORD & ~0xFFF):
+        mu.mem_map(base, 0x1000)
+    mu.mem_write(STOP, b"\xf4")  # hlt
+    mu.mem_write(rig.LOG_VA + 4, struct.pack("<I", rig.NO_STOP))
+    return mu
+
+
+def call(mu, code, *stack_args, registers=None):
+    """Run `code` as a callee: return address STOP on the stack, then the arguments."""
+    mu.mem_write(CODE, code)
+    esp = STACK + 0x800
+    mu.mem_write(esp, struct.pack(f"<{1 + len(stack_args)}I", STOP, *stack_args))
+    mu.reg_write(x.UC_X86_REG_ESP, esp)
+    for reg, value in (registers or {}).items():
+        mu.reg_write(reg, value)
+    mu.emu_start(CODE, STOP)
+    return esp
+
+
+def test_import_standins_follow_the_options():
+    assert set(rig.import_standins(virtual_clock=True, network=False, fixed_heap=False)) == {
+        "GetSystemTimeAsFileTime", "GetLocalTime", "GetSystemTime", "GetTimeZoneInformation", "WSAStartup"}
+    assert rig.import_standins(virtual_clock=False, network=True, fixed_heap=False) == {}
+    assert list(rig.import_standins(virtual_clock=False, network=True)) == [
+        "HeapCreate", "HeapDestroy", "HeapAlloc", "HeapFree", "HeapReAlloc", "HeapSize", "VirtualAlloc",
+        "VirtualFree", "GlobalAlloc", "GlobalFree"]
+
+
+def test_plan_hook_moves_whole_instructions_of_the_original_entry():
+    displaced, resume, size = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    assert displaced == ORIGINAL_ENTRY[:6] and size == 6 and resume == rig.DRAW_ENTRY + 6
+
+
+def test_plan_hook_follows_a_hybrid_entry_jump():
+    entry = rig.jmp_rel32(rig.DRAW_ENTRY, 0x00DE8000) + b"\xcc" * 8
+    assert rig.plan_hook(entry, rig.DRAW_ENTRY) == (b"", 0x00DE8000, 5)
+
+
+def test_plan_hook_refuses_an_instruction_that_depends_on_its_address():
+    with pytest.raises(rig.RigError):
+        rig.plan_hook(b"\x90\xe8\x00\x01\x00\x00\x90\x90", rig.DRAW_ENTRY)  # nop; call rel32
+
+
+def test_drawlog_stub_logs_one_entry_and_leaves_registers_and_stack_alone():
+    mu = machine()
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    mu.mem_write(rig.PRNG_CURSOR, struct.pack("<I", 0x00AA2460))
+    mu.mem_write(rig.DATE_DWORD, struct.pack("<I", 0x07D100C2))
+    below = bytes(range(64))
+    mu.mem_write(STACK + 0x800 - 64, below)
+    regs = {x.UC_X86_REG_EAX: 0x11111111, x.UC_X86_REG_ECX: 0x22222222, x.UC_X86_REG_EDX: 0x33333333,
+            x.UC_X86_REG_ESI: 0x44444444}
+    for _ in range(2):
+        esp = call(mu, rig.drawlog_stub(CODE, displaced, STOP), 37, registers=regs)
+    assert struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 2
+    for slot in range(2):
+        assert struct.unpack("<4I", mu.mem_read(rig.LOG_ENTRIES + 16 * slot, 16)) == (STOP, 37, 0x00AA2460, 0x07D100C2)
+    # the displaced instructions ran: push ecx; push esi; mov esi, [esp+0xc] (the bound)
+    assert mu.reg_read(x.UC_X86_REG_ESP) == esp - 8
+    assert struct.unpack("<2I", mu.mem_read(esp - 8, 8)) == (0x44444444, 0x22222222)
+    assert mu.reg_read(x.UC_X86_REG_ESI) == 37
+    assert mu.reg_read(x.UC_X86_REG_EAX) == 0x11111111 and mu.reg_read(x.UC_X86_REG_EDX) == 0x33333333
+    # the stub itself wrote nothing below the entry stack pointer except what the displaced pushes store
+    assert bytes(mu.mem_read(STACK + 0x800 - 64, 56)) == below[:56]
+
+
+def test_drawlog_stub_breaks_inside_the_stop_row_before_logging_it():
+    mu = machine()
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    stub = rig.drawlog_stub(CODE, displaced, STOP)
+    assert stub[rig.STOP_OFFSET] == 0xCC and stub.count(b"\xcc") == 1
+    mu.mem_write(rig.LOG_VA + 4, struct.pack("<I", 2))
+    hits = []
+    mu.hook_add(unicorn.UC_HOOK_INTR, lambda uc, number, _: (hits.append((number, uc.reg_read(x.UC_X86_REG_EIP),
+                                                                         uc.reg_read(x.UC_X86_REG_ESI))),
+                                                             uc.emu_stop()))
+    for _ in range(2):
+        call(mu, stub, 37, registers={x.UC_X86_REG_ESI: 0x44444444})
+    assert hits == []                                    # rows 0 and 1 pass
+    call(mu, stub, 37, registers={x.UC_X86_REG_ESI: 0x44444444})
+    assert hits == [(3, CODE + rig.STOP_OFFSET + 1, 0x44444444)]
+    assert struct.unpack("<4I", mu.mem_read(rig.LOG_ENTRIES + 32, 16)) == (0, 0, 0, 0)   # row 2 not yet logged
+    assert struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 2                        # nor counted
+
+
+def test_drawlog_stub_counts_a_row_only_after_it_is_written():
+    # The rig reads the count and copies that many rows while the game runs: at every instruction, each
+    # counted row must already hold its final contents.
+    mu = machine()
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    mu.mem_write(rig.PRNG_CURSOR, struct.pack("<I", 0x00AA2460))
+    mu.mem_write(rig.DATE_DWORD, struct.pack("<I", 0x07D100C2))
+    torn = []
+
+    def check(uc, address, size, _):
+        count = struct.unpack("<I", uc.mem_read(rig.LOG_VA, 4))[0]
+        for row in range(count):
+            if struct.unpack("<4I", uc.mem_read(rig.LOG_ENTRIES + 16 * row, 16)) != (STOP, 37, 0x00AA2460, 0x07D100C2):
+                torn.append((address - CODE, row))
+
+    mu.hook_add(unicorn.UC_HOOK_CODE, check, begin=CODE, end=CODE + 0x100)
+    for _ in range(3):
+        call(mu, rig.drawlog_stub(CODE, displaced, STOP), 37)
+    assert torn == [] and struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 3
+
+
+def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
+    def snapshot(name, regions, bound, protect=4):
+        path, index, offset = tmp_path / name, [], 0
+        with path.open("wb") as out:
+            for base, data in regions:
+                out.write(data)
+                index.append([base, len(data), protect, 0x20000, offset])
+                offset += len(data)
+        meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c", "cursor": "0x00aa2460",
+                                      "refresh": "0x1234abcd", "date": "0x07d100c2"}, "regions": index}
+        Path(f"{path}.json").write_text(json.dumps(meta), encoding="utf-8")
+        return path
+
+    same = bytes(8192)
+    one = bytearray(8192)
+    one[5000:5003] = b"abc"
+    one[5010] = 1          # within 16 bytes: joins the first range
+    one[6000] = 7
+    a = snapshot("a.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    b = snapshot("b.bin", [(0x9CD000, bytes(one)), (0x1000000, same), (0x3000000, same)], 44)
+    got = rig.compare_snapshots(a, b)
+    assert got["bound"] == [24, 44] and got["only_a"] == ["0x02000000+0x2000"] and got["only_b"] == ["0x03000000+0x2000"]
+    assert got["differing_bytes"] == 5 and got["compared_bytes"] == 16384
+    assert got["regions"] == [{"base": "0x009cd000", "size": 8192, "ranges": 2, "bytes": 5}]
+    assert [(r["at"], r["length"]) for r in got["ranges"]] == [("0x009ce388", 11), ("0x009ce770", 1)]
+    assert got["ranges"][0]["b"].startswith("616263")
+    longer = snapshot("d.bin", [(0x9CD000, same + b"\x01" * 4096), (0x1000000, same), (0x2000000, same)], 24)
+    sized = rig.compare_snapshots(a, longer)
+    assert sized["differing_bytes"] == 0 and sized["size_differs"] == ["0x009cd000: 0x2000 and 0x3000"]
+    assert not rig.snapshots_equal(sized) and rig.snapshots_equal(rig.compare_snapshots(a, a))
+    assert not rig.snapshots_equal(got)
+    executable = snapshot("e.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24, protect=0x40)
+    kinds = rig.compare_snapshots(a, executable)
+    assert kinds["differing_bytes"] == 0 and len(kinds["kind_differs"]) == 3 and not rig.snapshots_equal(kinds)
+    assert kinds["kind_differs"][0] == "0x009cd000: protection 0x4 type 0x20000 and protection 0x40 type 0x20000"
+    hybrid_row = snapshot("f.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{hybrid_row}.json").read_text())
+    meta["row"] = 7                    # a hybrid logs fewer draws: same point in play, another row number
+    Path(f"{hybrid_row}.json").write_text(json.dumps(meta))
+    assert rig.snapshots_equal(rig.compare_snapshots(a, hybrid_row))
+    assert rig.compare_snapshots(a, hybrid_row)["row"] == [9, 7]
+    elsewhere = snapshot("h.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{elsewhere}.json").read_text())
+    meta["row"], meta["stopped"]["caller"] = 7, "0x00de8123"   # the caller is rebuilt in this build
+    Path(f"{elsewhere}.json").write_text(json.dumps(meta))
+    assert rig.snapshots_equal(rig.compare_snapshots(a, elsewhere))
+    cycled = snapshot("j.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{cycled}.json").read_text())
+    meta["row"], meta["stopped"]["refresh"] = 7, "0x0badf00d"   # one table cycle later: same cursor, new refresh
+    Path(f"{cycled}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, cycled)
+    same_row = snapshot("k.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{same_row}.json").read_text())
+    meta["stopped"]["cursor"] = "0x00aa2464"                    # equal row numbers prove nothing across builds
+    Path(f"{same_row}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, same_row)
+    diverged = snapshot("g.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 44)
+    meta = json.loads(Path(f"{diverged}.json").read_text())
+    meta["row"] = 7                    # same generator position, a different draw: the divergence itself
+    Path(f"{diverged}.json").write_text(json.dumps(meta))
+    got = rig.compare_snapshots(a, diverged)
+    assert got["bound"] == [24, 44] and got["same_draw"] is False
+    other = snapshot("c.bin", [], 1)
+    meta = json.loads(Path(f"{other}.json").read_text())
+    meta["row"], meta["stopped"]["cursor"] = 10, "0x00aa2464"
+    Path(f"{other}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, other)
+
+
+def test_log_region_ends_before_the_standin_library():
+    assert rig.CODE_VA + 0x1000 < rig.LOG_VA + rig.REGION_BYTES <= rig.SHIM_BASE
+
+
+class FakeGame(rig.Game):
+    def __init__(self, loads_after=2, draws_per_click=100, swallow=1):
+        self.clicks, self.keys, self.rates, self.time = [], [], [], 0.0
+        self.loads_after, self.draws_per_click, self.swallow = loads_after, draws_per_click, swallow
+        self.count, self.running = 0, True
+
+    def alive(self): return self.running
+    def key(self, vk): self.keys.append(vk)
+    def shot(self, name): return {"shot": name}
+    def date(self): return "c200d107" if len(self.clicks) >= self.loads_after else "0000d107"
+    def draws(self): return self.count
+
+    def click(self, x_, y_):
+        self.clicks.append((x_, y_))
+        if len(self.clicks) > self.swallow:
+            self.count += self.draws_per_click
+
+    def clock(self, calls_per_ms, at_ms=None): self.rates.append((calls_per_ms, at_ms))
+    def sleep(self, seconds): self.time += seconds
+    def now(self): return self.time
+
+
+def steps_run(game, steps, **kw):
+    return rig.run_steps(game, steps, sleep=game.sleep, now=game.now, **kw)
+
+
+def test_run_steps_logs_each_step_with_date_and_draws():
+    game = FakeGame(swallow=0)
+    steps = [{"wait": 5}, {"click": [1, 2]}, {"key": 27}, {"shot": "a"}, {"clock": 437},
+             {"clock": {"at_ms": 86400000}}, {"clock": {"at_ms": 5, "per_ms": 2}}]
+    log = steps_run(game, steps)
+    assert [row["done"] for row in log] == steps
+    assert log[1]["draws"] == 100 and log[3]["shot"] == "a" and game.keys == [27] and game.time == 5
+    assert game.rates == [(437, None), (rig.CLOCK_FROZEN, 86400000), (2, 5)]
+
+
+def test_continue_draws_clicks_again_when_the_first_click_is_swallowed():
+    game = FakeGame(swallow=1)
+    log = steps_run(game, [{"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}}])
+    assert game.clicks == [(45, 121), (45, 121)] and log[0]["draws"] == 100
+
+
+def test_until_date_not_waits_for_the_load_and_times_out():
+    game = FakeGame(loads_after=0)
+    assert steps_run(game, [{"until_date_not": [["", "0000d107"], 30]}])[0]["date"] == "c200d107"
+    assert game.time == 0
+    stuck = FakeGame(loads_after=99)
+    steps_run(stuck, [{"until_date_not": [["", "0000d107"], 30]}])
+    assert stuck.time == 30
+
+
+def test_stop_draws_ends_a_hold_early():
+    game = FakeGame(swallow=0)
+    steps_run(game, [{"continue_draws": {"at": [1, 1], "min": 50, "hold": 600}}], stop_draws=100)
+    assert game.time == 0
+
+
+def test_run_steps_stops_when_the_game_is_gone_and_refuses_unknown_steps():
+    game = FakeGame()
+    game.running = False
+    assert steps_run(game, [{"wait": 1}]) == [{"stopped": "game not running", "at": {"wait": 1}}]
+    with pytest.raises(rig.RigError):
+        steps_run(FakeGame(), [{"teleport": 1}])
+
+
+def rows(*items):
+    return [tuple(item) for item in items]
+
+
+class DrawingGame(FakeGame):
+    """Draws 10 a second after the first click, until `stops_at` draws."""
+    def __init__(self, stops_at):
+        super().__init__()
+        self.stops_at, self.started = stops_at, None
+
+    def click(self, x, y):
+        self.clicks.append((x, y))
+        self.started = self.time if self.started is None else self.started
+
+    def draws(self):
+        return 0 if self.started is None else min(self.stops_at, 1 + int((self.time - self.started) * 10))
+
+
+def test_continue_draws_with_idle_ends_when_the_game_stops_drawing():
+    game = DrawingGame(stops_at=300)
+    step = {"continue_draws": {"at": [45, 121], "min": 0, "start": 5, "hold": 500, "idle": 20}}
+    log = steps_run(game, [step])
+    assert log[0]["draws"] == 300 and "cut" not in log[0]
+    assert 50 <= game.time <= 60 and len(game.clicks) == 1      # 30 s of drawing, 20 s of quiet
+
+
+def test_continue_draws_marks_a_hold_that_runs_out_while_drawing():
+    game = DrawingGame(stops_at=100000)
+    step = {"continue_draws": {"at": [45, 121], "min": 0, "start": 5, "hold": 40, "idle": 20}}
+    assert steps_run(game, [step])[0]["cut"] is True
+
+
+def test_compare_names_callers_per_build_and_skips_row_zero():
+    a = rows((0x401000, 9, 0x10, 1), (0x401000, 20, 0x14, 1), (0x402000, 3, 0x18, 2))
+    b = rows((0x401000, 7, 0x99, 1), (0xDE8000, 20, 0x14, 1), (0xDE9000, 3, 0x18, 2))
+    name_a = {0x401000: "fn_00401000", 0x402000: "fn_00402000"}.get
+    name_b = {0x401000: "fn_00401000", 0xDE8000: "fn_00401000", 0xDE9000: "fn_00402000"}.get
+    assert rig.compare(a, b, name_a, name_b)["first_difference"] is None
+    b[2] = (0xDE9000, 1, 0x18, 2)
+    result = rig.compare(a, b, name_a, name_b)
+    assert result["first_difference"] == 2 and result["day"] == [2, 2]
+    assert result["context"][-1] == {"row": [2, 2], "a": ["fn_00402000", 3, "0x18"], "b": ["fn_00402000", 1, "0x18"]}
+
+
+def test_compare_ignores_draws_the_draw_routine_makes_itself():
+    # For a large bound the original's draw routine calls itself; those inner draws pass the hooked entry.
+    # A hybrid's C draw routine calls its compiled copy directly, so its inner draws are not logged.
+    inner = rig.DRAW_ENTRY + 0x40
+    a = rows((0x401000, 9, 0x10, 1), (0x401000, 2000000, 0x14, 1), (inner, 16, 0x18, 1), (0x402000, 3, 0x1C, 2),
+             (inner, 305, 0x20, 2))
+    b = rows((0x401000, 9, 0x10, 1), (0xDE8000, 2000000, 0x14, 1), (0xDE9000, 3, 0x1C, 2))
+    name_a = {0x401000: "fn_00401000", 0x402000: "fn_00402000", inner: rig.DRAW_NAME}.get
+    name_b = {0x401000: "fn_00401000", 0xDE8000: "fn_00401000", 0xDE9000: "fn_00402000"}.get
+    same = rig.compare(a, b, name_a, name_b)
+    assert same["first_difference"] is None and same["rows"] == [5, 3] and same["draws"] == [3, 3]
+    b[2] = (0xDE9000, 4, 0x1C, 2)
+    differs = rig.compare(a, b, name_a, name_b)
+    assert differs["first_difference"] == 2 and differs["row"] == [3, 2]
+    assert differs["context"][-1] == {"row": [3, 2], "a": ["fn_00402000", 3, "0x1c"], "b": ["fn_00402000", 4, "0x1c"]}
+
+
+def test_load_trace_stops_at_a_gap_marker(tmp_path):
+    path = tmp_path / "t.bin"
+    path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10) + b"\x01\x02")
+    assert rig.load_trace(path) == [(1, 2, 3, 4)]
+    assert rig.load_trace(path, limit=1) == [(1, 2, 3, 4)]
+
+
+def test_png_565_encodes_pure_colours():
+    raw = struct.pack("<4H", 0xF800, 0x07E0, 0x001F, 0xFFFF) + b"\0" * 8  # pitch 8 words wide, width 4
+    png = rig.png_565(raw, 4, 1, 16)
+    assert png.startswith(b"\x89PNG\r\n\x1a\n")
+    idat = png[png.index(b"IDAT") + 4: png.index(b"IEND") - 8]
+    assert zlib.decompress(idat) == b"\0" + bytes((255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255))
+
+
+def test_shim_sources_name_only_methods_the_stub_binds():
+    source = (rig.SHIM_SOURCE / "ddraw.c").read_text(encoding="utf-8")
+    assert source.count("vtable[0x") == 20  # 7 IDirectDraw, 10 surface, 3 clipper slots
+    assert rig.SHIM_STATE.size == 34 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
+    assert rig.REGION_FIELD == rig.REAL_FIELD + 4 * len(rig.HEAP_STANDINS)
+    assert "cmre_ddraw_state DATA" in (rig.SHIM_SOURCE / "ddraw.def").read_text(encoding="utf-8")
+    assert len(rig.shim_digest()) == 64
+
+
+# --- the built stand-in library, run under Unicorn --------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def library(tmp_path_factory):
+    import shutil
+    from cmre import env
+    if not shutil.which(env.tool("gcc")):
+        pytest.skip("no 32-bit toolchain")
+    dll = rig.build_shim(tmp_path_factory.mktemp("shim"))
+    return dll, rig.shim_exports(dll)
+
+
+def load(dll):
+    import pefile
+    pe = pefile.PE(str(dll))
+    mu = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    size = (pe.OPTIONAL_HEADER.SizeOfImage + 0xFFF) & ~0xFFF
+    mu.mem_map(rig.SHIM_BASE, size)
+    for section in pe.sections:
+        mu.mem_write(rig.SHIM_BASE + section.VirtualAddress, section.get_data())
+    for base in (STACK, HEAP, STOP):
+        mu.mem_map(base, 0x10000)
+    mu.mem_write(STOP, b"\xf4")
+    return mu
+
+
+def invoke(mu, address, *stack_args):
+    esp = STACK + 0x8000
+    mu.mem_write(esp, struct.pack(f"<{1 + len(stack_args)}I", STOP, *stack_args))
+    mu.reg_write(x.UC_X86_REG_ESP, esp)
+    mu.emu_start(address, STOP)
+    assert mu.reg_read(x.UC_X86_REG_ESP) == esp + 4 + 4 * len(stack_args)  # stdcall: the callee pops
+    return mu.reg_read(x.UC_X86_REG_EAX)
+
+
+def state(mu, exports):
+    return rig.SHIM_STATE.unpack(mu.mem_read(exports["cmre_ddraw_state"], rig.SHIM_STATE.size))
+
+
+def test_library_has_no_imports_and_a_fixed_base(library):
+    dll, exports = library
+    assert exports["cmre_ddraw_state"] > rig.SHIM_BASE and "DirectDrawCreate" in exports
+    assert state(load(dll), exports)[0] == rig.SHIM_MAGIC
+
+
+def test_virtual_clock_starts_at_the_fixed_instant_and_advances_per_call(library):
+    dll, exports = library
+    mu = load(dll)
+    invoke(mu, exports["cmre_filetime"], HEAP)
+    unix = int(rig.CLOCK_START.replace(tzinfo=datetime.timezone.utc).timestamp())
+    start = (unix + 11_644_473_600) * 10_000_000
+    assert struct.unpack("<Q", mu.mem_read(HEAP, 8))[0] == start
+    invoke(mu, exports["cmre_systemtime"], HEAP)          # second call: 1 ms later
+    assert struct.unpack("<8H", mu.mem_read(HEAP, 16)) == (2001, 10, 5, 12, 12, 0, 0, 1)
+    for _ in range(998):
+        invoke(mu, exports["cmre_filetime"], HEAP)
+    invoke(mu, exports["cmre_systemtime"], HEAP)          # call 1001: one second after the start
+    assert struct.unpack("<8H", mu.mem_read(HEAP, 16)) == (2001, 10, 5, 12, 12, 0, 1, 0)
+    assert state(mu, exports)[13] == 1001
+
+
+def test_virtual_clock_rate_is_calls_per_millisecond(library):
+    dll, exports = library
+    mu = load(dll)
+    mu.mem_write(exports["cmre_ddraw_state"] + rig.CLOCK_FIELD, struct.pack("<I", 4))
+    for _ in range(9):
+        invoke(mu, exports["cmre_filetime"], HEAP)
+    invoke(mu, exports["cmre_systemtime"], HEAP)          # call index 9 of 4 per ms: 2 ms
+    assert struct.unpack("<8H", mu.mem_read(HEAP, 16))[7] == 2
+
+
+def test_virtual_clock_jumps_to_an_offset_and_stays_when_frozen(library):
+    dll, exports = library
+    mu = load(dll)
+    base = exports["cmre_ddraw_state"]
+    for _ in range(50):
+        invoke(mu, exports["cmre_filetime"], HEAP)
+    mu.mem_write(base + rig.CLOCK_FIELD, struct.pack("<I", rig.CLOCK_FROZEN))
+    mu.mem_write(base + rig.CLOCK_CALLS_FIELD, struct.pack("<I", 0))
+    mu.mem_write(base + rig.CLOCK_OFFSET_FIELD, struct.pack("<I", 86_400_000))  # one day after the start
+    for _ in range(3):
+        invoke(mu, exports["cmre_systemtime"], HEAP)
+        assert struct.unpack("<8H", mu.mem_read(HEAP, 16)) == (2001, 10, 6, 13, 12, 0, 0, 0)
+
+
+def test_timezone_and_network_standins(library):
+    dll, exports = library
+    mu = load(dll)
+    mu.mem_write(HEAP, b"\xaa" * 180)
+    assert invoke(mu, exports["cmre_timezone"], HEAP) == 0
+    assert bytes(mu.mem_read(HEAP, 180)) == b"\0" * 172 + b"\xaa" * 8
+    assert invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP) == 10091
+    assert state(mu, exports)[15] == 1
+
+
+def test_graphics_standin_creates_locks_and_presents_surfaces(library):
+    dll, exports = library
+    mu = load(dll)
+
+    def method(obj, offset, *args):
+        vtable = struct.unpack("<I", mu.mem_read(obj, 4))[0]
+        return invoke(mu, struct.unpack("<I", mu.mem_read(vtable + offset, 4))[0], obj, *args)
+
+    out, desc, rect = HEAP, HEAP + 0x100, HEAP + 0x200
+    assert invoke(mu, exports["DirectDrawCreate"], 0, out, 0) == 0
+    draw = struct.unpack("<I", mu.mem_read(out, 4))[0]
+    assert method(draw, 0x50, 0x1234, 8) == 0                    # SetCooperativeLevel
+    assert method(draw, 0x54, 2560, 1440, 16) == 0               # SetDisplayMode: the desktop's size
+    mu.mem_write(desc, struct.pack("<27I", 0x6C, 1, *([0] * 24), 0x200))
+    assert method(draw, 0x18, desc, out, 0) == 0                 # CreateSurface: primary
+    primary = struct.unpack("<I", mu.mem_read(out, 4))[0]
+    mu.mem_write(desc, struct.pack("<27I", 0x6C, 7, 600, 800, *([0] * 22), 0x840))
+    assert method(draw, 0x18, desc, out, 0) == 0                 # CreateSurface: 800x600 back buffer
+    back = struct.unpack("<I", mu.mem_read(out, 4))[0]
+    assert method(primary, 0x58, desc) == 0                      # GetSurfaceDesc
+    fields = struct.unpack("<27I", mu.mem_read(desc, 108))
+    assert fields[21] == 16 and fields[22:25] == (0xF800, 0x07E0, 0x001F)
+    mu.mem_write(rect, struct.pack("<4i", 10, 20, 30, 40))
+    assert method(back, 0x64, rect, desc, 0x21, 0) == 0          # Lock with a rectangle
+    fields = struct.unpack("<27I", mu.mem_read(desc, 108))
+    assert fields[2:5] == (600, 800, 2048)
+    mu.mem_write(fields[9], struct.pack("<H", 0xF800))           # one red pixel at (10, 20)
+    assert method(back, 0x80, 0) == 0                            # Unlock
+    assert method(primary, 0x14, rect, back, rect, 0x1000000, 0) == 0   # Blt
+    s = state(mu, exports)
+    assert (s[4], s[5], s[8], s[9]) == (1, 1, 800, 600)
+    assert struct.unpack("<H", mu.mem_read(s[11] + 20 * 2048 + 10 * 2, 2))[0] == 0xF800
+    assert method(primary, 0x64, 0, desc, 0, 0) != 0             # the desktop-sized primary is not lockable
+    assert method(primary, 0x60) == 0 and method(back, 0x08) == 0
+
+
+def test_an_unbound_graphics_method_names_its_slot_and_stops(library):
+    dll, exports = library
+    mu = load(dll)
+    invoke(mu, exports["DirectDrawCreate"], 0, HEAP, 0)
+    draw = struct.unpack("<I", mu.mem_read(HEAP, 4))[0]
+    vtable = struct.unpack("<I", mu.mem_read(draw, 4))[0]
+    with pytest.raises(unicorn.UcError):
+        invoke(mu, struct.unpack("<I", mu.mem_read(vtable + 0x2C, 4))[0], draw, HEAP)   # GetCaps
+    assert state(mu, exports)[2:4] == (1, 0x2C)
+
+
+ARENA = 0x40000000
+
+
+def heap_machine(dll, exports, arena_bytes=0x100000):
+    mu = load(dll)
+    mu.mem_map(ARENA, arena_bytes)
+    mu.mem_write(exports["cmre_ddraw_state"] + rig.ARENA_FIELD, struct.pack("<II", ARENA, arena_bytes))
+    return mu, invoke(mu, exports["cmre_heap_create"], 0, 0x1000, 0)
+
+
+def test_fixed_heap_gives_the_same_addresses_for_the_same_requests(library):
+    dll, exports = library
+
+    def session():
+        mu, heap = heap_machine(dll, exports)
+        got = [invoke(mu, exports["cmre_heap_alloc"], heap, 0, size) for size in (1, 16, 17, 1024, 1025, 70000, 0)]
+        assert invoke(mu, exports["cmre_heap_free"], heap, 0, got[1]) == 1
+        got.append(invoke(mu, exports["cmre_heap_alloc"], heap, 0, 9))      # same class as the freed block
+        got.append(invoke(mu, exports["cmre_heap_alloc"], heap, 0, 9))
+        return heap, got
+
+    heap, got = session()
+    assert session() == (heap, got)
+    assert got[0] == ARENA + 8 and got[7] == got[1] and got[8] not in got[:8]
+    spans = sorted((a, a + max(size, 1)) for a, size in zip(got[:7], (1, 16, 17, 1024, 1025, 70000, 0)))
+    assert all(end <= start for (_, end), (start, _) in zip(spans, spans[1:]))  # no two blocks overlap
+    assert all(a % 8 == 0 for a in got)
+
+
+def test_fixed_heap_size_realloc_and_zero_fill(library):
+    dll, exports = library
+    mu, heap = heap_machine(dll, exports)
+    a = invoke(mu, exports["cmre_heap_alloc"], heap, 0, 40)
+    mu.mem_write(a, bytes(range(1, 41)))
+    assert invoke(mu, exports["cmre_heap_size"], heap, 0, a) == 40
+    assert invoke(mu, exports["cmre_heap_realloc"], heap, 0, a, 48) == a          # fits its class: stays
+    assert invoke(mu, exports["cmre_heap_size"], heap, 0, a) == 48
+    b = invoke(mu, exports["cmre_heap_realloc"], heap, 8, a, 300)                 # moves, growth zeroed
+    assert b != a and bytes(mu.mem_read(b, 300)) == bytes(range(1, 41)) + bytes(mu.mem_read(a + 40, 8)) + bytes(252)
+    assert invoke(mu, exports["cmre_heap_realloc"], heap, 0x10, b, 5000) == 0     # in place only: refused
+    c = invoke(mu, exports["cmre_heap_alloc"], heap, 0, 44)                       # reuses a's block
+    assert c == a and bytes(mu.mem_read(c + 4, 36)) == bytes(range(5, 41))        # old contents but the link
+    d = invoke(mu, exports["cmre_heap_alloc"], heap, 8, 44)
+    mu.mem_write(d, b"\xff" * 44)
+    invoke(mu, exports["cmre_heap_free"], heap, 0, d)
+    assert invoke(mu, exports["cmre_heap_alloc"], heap, 8, 44) == d and bytes(mu.mem_read(d, 44)) == bytes(44)
+    assert invoke(mu, exports["cmre_heap_free"], heap, 0, 0) == 1
+    assert invoke(mu, exports["cmre_heap_destroy"], heap) == 1
+    s = state(mu, exports)
+    assert (s[20], s[21], s[22]) == (5, 2, 1)   # the null free is not counted
+
+
+def test_fixed_heap_reports_exhaustion_and_stops_on_a_foreign_pointer(library):
+    dll, exports = library
+    mu, heap = heap_machine(dll, exports, 0x10000)
+    assert invoke(mu, exports["cmre_heap_alloc"], heap, 0, 0x20000) == 0
+    assert invoke(mu, exports["cmre_heap_alloc"], heap, 0, 0x7FFFFFFF) == 0
+    assert state(mu, exports)[22] == 2
+    with pytest.raises(unicorn.UcError):
+        invoke(mu, exports["cmre_heap_free"], heap, 0, HEAP + 0x100)
+    assert state(mu, exports)[2] == 4
+
+
+def test_a_heap_the_library_did_not_create_goes_to_the_system_function(library):
+    dll, exports = library
+    mu, heap = heap_machine(dll, exports)
+    stub = HEAP + 0x800                                    # stands for the system HeapAlloc: returns 0x1234
+    mu.mem_write(stub, bytes.fromhex("b834120000c20c00"))  # mov eax, 0x1234; ret 12
+    mu.mem_write(exports["cmre_ddraw_state"] + rig.REAL_FIELD + 8, struct.pack("<I", stub))
+    assert invoke(mu, exports["cmre_heap_alloc"], 0x00150000, 0, 64) == 0x1234
+    assert state(mu, exports)[20] == 0
+    with pytest.raises(unicorn.UcError):                   # no system HeapFree was handed over
+        invoke(mu, exports["cmre_heap_free"], 0x00150000, 0, 0x1234)
+    assert state(mu, exports)[2:4] == (3, 3)
+
+
+def test_page_regions_are_carved_from_the_top_and_reused_zeroed(library):
+    dll, exports = library
+    mu, heap = heap_machine(dll, exports, 0x400000)
+    valloc, vfree = exports["cmre_virtual_alloc"], exports["cmre_virtual_free"]
+    top = ARENA + 0x400000
+    first = invoke(mu, valloc, 0, 0x100000, 0x2000, 1)            # reserve 1 MB
+    second = invoke(mu, valloc, 0, 0x1234, 0x3000, 4)             # rounds up to 64 KB
+    assert (first, second) == (top - 0x100000, top - 0x110000)
+    assert invoke(mu, valloc, first + 0x3010, 0x1000, 0x1000, 4) == first + 0x3000   # commit inside: a no-op
+    mu.mem_write(first + 0x3000, b"\x55" * 0x2000)
+    assert invoke(mu, vfree, first + 0x3000, 0x1000, 0x4000) == 1                     # decommit one page
+    assert bytes(mu.mem_read(first + 0x3000, 0x1000)) == bytes(0x1000)
+    assert bytes(mu.mem_read(first + 0x4000, 0x1000)) == b"\x55" * 0x1000
+    assert invoke(mu, vfree, first, 0, 0x8000) == 1                                   # release
+    assert bytes(mu.mem_read(first + 0x4000, 0x1000)) == bytes(0x1000)
+    assert invoke(mu, valloc, 0, 0x100000, 0x2000, 1) == first                        # same size: reused
+    assert invoke(mu, valloc, 0, 0x100000, 0x2000, 1) == top - 0x210000
+    block = invoke(mu, exports["cmre_heap_alloc"], heap, 0, 0x100000)                 # heap grows from the bottom
+    assert block == ARENA + 8
+    assert invoke(mu, exports["cmre_heap_alloc"], heap, 0, 0x100000) == 0             # would meet the regions
+    assert invoke(mu, valloc, 0, 0x200000, 0x2000, 1) == 0                            # would meet the heap
+    assert state(mu, exports)[33] == top - 0x210000 and state(mu, exports)[22] == 2
+    with pytest.raises(unicorn.UcError):
+        invoke(mu, vfree, first + 0x1000, 0, 0x8000)              # release must name the region's base
+    assert state(mu, exports)[2:4] == (4, 4)
+
+
+def test_page_requests_outside_the_arena_go_to_the_system_function(library):
+    dll, exports = library
+    mu, _ = heap_machine(dll, exports)
+    stub = HEAP + 0x900
+    mu.mem_write(stub, bytes.fromhex("b800005500c21000"))        # mov eax, 0x550000; ret 16
+    mu.mem_write(exports["cmre_ddraw_state"] + rig.REAL_FIELD + 24, struct.pack("<I", stub))
+    assert invoke(mu, exports["cmre_virtual_alloc"], 0x00550000, 0x1000, 0x1000, 4) == 0x550000
+    assert state(mu, exports)[33] == 0
+
+
+def test_fixed_global_blocks_share_the_allocator_and_moveable_ones_go_to_the_system(library):
+    dll, exports = library
+    mu, heap = heap_machine(dll, exports)
+    pool = invoke(mu, exports["cmre_global_alloc"], 0x40, 0x20000)        # fixed, zero-initialised
+    assert pool == ARENA + 8 and bytes(mu.mem_read(pool, 64)) == bytes(64)
+    assert invoke(mu, exports["cmre_heap_alloc"], heap, 0, 16) > pool + 0x20000
+    assert invoke(mu, exports["cmre_global_free"], pool) == 0
+    assert invoke(mu, exports["cmre_global_alloc"], 0, 0x20000) == pool
+    stub = HEAP + 0xA00
+    mu.mem_write(stub, bytes.fromhex("b878563412c20800"))                # mov eax, 0x12345678; ret 8
+    mu.mem_write(exports["cmre_ddraw_state"] + rig.REAL_FIELD + 32, struct.pack("<I", stub))
+    assert invoke(mu, exports["cmre_global_alloc"], 2, 64) == 0x12345678  # moveable: a system handle
+    with pytest.raises(unicorn.UcError):                                  # and so is freeing it
+        invoke(mu, exports["cmre_global_free"], 0x12345678)
+    assert state(mu, exports)[2:4] == (3, 9)
+
+
+def trace_bytes(rows):
+    return b"".join(struct.pack("<4I", *row) for row in rows)
+
+
+def fake_launcher(tmp_path, body):
+    """A stand-in for `cmre rig run`: writes the run report and draw log the real one would."""
+    script = tmp_path / "fake_run.py"
+    script.write_text(
+        "import json, struct, sys\nfrom pathlib import Path\n"
+        "game, out, tag = Path(sys.argv[1]), Path(sys.argv[sys.argv.index('--out') + 1]), "
+        "sys.argv[sys.argv.index('--tag') + 1]\n"
+        "hybrid = '--manifest' in sys.argv\n"
+        "rows = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(50)]\n"
+        "report = {'outcome': {'kind': 'deadline'}, 'faults': [], 'scenario': {'log': [], 'dialogs': []},"
+        " 'rig': {'draws': len(rows), 'draws_lost': 0}}\n"
+        + body +
+        "\n(out / f'trace-{tag}.bin').write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))\n"
+        "(out / f'run-{tag}.json').write_text(json.dumps(report))\n", encoding="utf-8")
+    return [sys.executable, str(script)]
+
+
+@pytest.fixture
+def parity_dirs(tmp_path, monkeypatch):
+    monkeypatch.setattr(rig.hybrid, "check_output", lambda path: None)
+    base, built = tmp_path / "base", tmp_path / "built"
+    (base / "Data").mkdir(parents=True)
+    (base / "cm0102.exe").write_bytes(b"original")
+    (base / "Data" / "index.dat").write_bytes(b"data")
+    built.mkdir()
+    (built / "cm0102.exe").write_bytes(b"hybrid!!")
+    (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": []}))
+    steps = tmp_path / "steps.json"
+    steps.write_text("[]")
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: type("A", (), {
+        "where": staticmethod(lambda address: {"fn": "fn_006eaea0"})})())
+    return base, built, steps, tmp_path / "out"
+
+
+def test_sync_copy_restores_the_base_files_and_places_the_executable(parity_dirs, tmp_path):
+    base, built, _, out = parity_dirs
+    target = out / "game"
+    assert rig.sync_copy(base, target, built / "cm0102.exe") == {"copied": 2, "removed": 0}
+    assert (target / "cm0102.exe").read_bytes() == b"hybrid!!" and (target / "Data/index.dat").read_bytes() == b"data"
+    (target / "left-over.tmp").write_bytes(b"x")
+    (target / "Data/index.dat").write_bytes(b"changed by a run")
+    assert rig.sync_copy(base, target, built / "cm0102.exe") == {"copied": 1, "removed": 1}
+    assert (target / "Data/index.dat").read_bytes() == b"data" and not (target / "left-over.tmp").exists()
+    assert rig.sync_copy(base, target, built / "cm0102.exe") == {"copied": 0, "removed": 0}
+    with pytest.raises(rig.RigError):
+        rig.sync_copy(tmp_path / "nowhere", target)
+
+
+def test_parity_matches_when_every_log_is_identical(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert got["verdict"] == "match" and [r["tag"] for r in got["runs"]] == ["original-1", "original-2", "hybrid"]
+    assert all(r["ok"] and r["draws"] == 50 for r in got["runs"]) and len(got["comparisons"]) == 2
+    assert (out / "game-hybrid/cm0102.exe").read_bytes() == b"hybrid!!"
+    assert (out / "game-original-1/cm0102.exe").read_bytes() == b"original"
+
+
+def test_parity_names_the_first_differing_draw_of_the_hybrid(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, "if hybrid: rows[30] = (0x006eb53c, 44, rows[30][2], rows[30][3])")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
+    assert got["verdict"] == "hybrid-differs"
+    assert [c["first_difference"] for c in got["comparisons"]] == [None, 30]
+    assert got["comparisons"][1]["against"] == "hybrid"
+
+
+def test_parity_reports_an_original_that_does_not_repeat(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, "if tag == 'original-2': rows = rows[:40]")
+    assert rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)["verdict"] == "original-not-repeatable"
+
+
+def test_parity_stops_at_a_failed_run(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, "if hybrid: report['faults'] = [{'name': 'access violation'}]")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
+    assert got["verdict"] == "run-failed" and got["comparisons"] == [] and not got["runs"][2]["ok"]
+
+
+LISTING = """/* header */
+    .intel_syntax noprefix
+_cm_fn_00401000:
+v_00401000:
+    push esi
+v_00401001:
+    mov esi, dword ptr [esp + 8]
+v_00401005:
+    jmp dword ptr [eax*4 + 0x401010]
+v_0040100c:
+    ret
+v_0040100d:
+    .byte 0x90
+    .byte 0x90
+    .byte 0x90
+v_00401010:
+    .long v_0040100c
+v_00401014:
+    xor eax, eax
+v_00401016:
+    ret
+"""
+
+
+def test_lifted_instruction_ranges_leave_out_data_and_clip_to_the_span():
+    assert rig.lifted_instruction_ranges(LISTING, 0x401005, 0x401017) == [(0x401005, 0x40100D), (0x401014, 0x401017)]
+    assert rig.lifted_instruction_ranges(LISTING, 0x401000, 0x401008) == [(0x401000, 0x401008)]
+
+
+def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing(tmp_path):
+    (tmp_path / "fn_00401000.S").write_text(LISTING, encoding="utf-8")
+    manifest = {"replaced": [{"va": "0x00402000", "body_bytes": 30}, {"va": "0x00401000", "body_bytes": 23}]}
+    assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
+
+
+def test_gap_list_counts_the_original_functions_a_run_executed():
+    report = {"reach": {"reached": [
+        {"fn": "fn_00401000", "status": "replaced", "first_ms": 1},
+        {"fn": "fn_00402000", "status": "lifted", "first_ms": 2},
+        {"fn": "fn_00403000", "status": "unrecovered", "first_ms": 3},
+        {"fn": "fn_00404000", "status": "lifted", "first_ms": 4}]}}
+    got = rig.gap_list(report, sizes={0x402000: 100, 0x403000: 700, 0x404000: 30}, top=2)
+    assert (got["original_functions"], got["original_bytes"], got["replaced_functions_reached"]) == (3, 830, 1)
+    assert got["by_status"] == {"lifted": {"functions": 2, "bytes": 130}, "unrecovered": {"functions": 1, "bytes": 700}}
+    assert got["largest"] == [["fn_00403000", "unrecovered", 700], ["fn_00402000", "lifted", 100]]
+
+
+def test_watch_registers_set_and_clear_a_write_watch_on_dr0():
+    assert rig.watch_registers(0x400, 0x001AF31C, 4) == (0x001AF31C, 0x400 | 0x1 | (0x1 << 16) | (0x3 << 18))
+    assert rig.watch_registers(0x400 | 0x000F0003, None, 4) == (0, 0x400)
+    assert rig.watch_registers(0, 0x001AF31E, 2)[1] == 0x1 | (0x1 << 16) | (0x1 << 18)
+    for address, size in ((0x001AF31E, 4), (0x001AF31C, 3)):
+        with pytest.raises(rig.RigError):
+            rig.watch_registers(0, address, size)
+
+
+def _Ctx(**regs):
+    ctx = rig.hybrid_run._Wow64Context()
+    for name, value in regs.items():
+        setattr(ctx, name, value)
+    return ctx
+
+
+class _Kernel:
+    def __init__(self):
+        self.set, self.suspended = [], []
+
+    def Wow64SetThreadContext(self, handle, ref):
+        self.set.append(handle)
+        return 1
+
+    def Wow64SuspendThread(self, handle):
+        self.suspended.append(handle)
+        return 0
+
+    def ResumeThread(self, handle):
+        self.suspended.remove(handle)
+        return 1
+
+
+class _Event:
+    def __init__(self, tid, code, address):
+        class R:
+            ExceptionCode, ExceptionAddress, NumberParameters = code, address, 0
+        class E:
+            ExceptionRecord, dwFirstChance = R, 1
+        class U:
+            Exception = E
+        self.dwThreadId, self.u = tid, U
+
+
+def watch_runner(tmp_path, memory, *, stop_row=None):
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.process, runner.start = _Kernel(), 1, 0.0
+    runner.threads = {7: "h7", 8: "h8"}
+    runner.contexts = {"h7": _Ctx(), "h8": _Ctx()}
+    runner.debug_context = lambda handle: runner.contexts.get(handle)
+    runner.context = runner.debug_context
+    runner.read = lambda address, n: bytes(memory.get(address + i, 0) for i in range(n))
+    runner.write = lambda address, data: memory.update({address + i: b for i, b in enumerate(data)}) or True
+    runner.elapsed_ms = lambda: 5
+    runner.drain = lambda: None
+    runner.attribution = type("A", (), {"where": staticmethod(
+        lambda va: {"region": "original", "fn": "fn_00401000", "offset": va - 0x401000}
+        if 0x401000 <= va < 0x402000 else {"region": "other"})})()
+    runner.stop_row, runner.stop_va, runner.stopped = stop_row, 0x38000018, None
+    runner.snapshot_path, runner.seconds = None, 60
+    runner.watch = [(rig.DATE_OBJECT, 16)]             # the base runner's bytes read into every report
+    runner.setup_pins([])                                # as the constructor does
+    runner.capture_va = None
+    runner.targets, runner.trap_ranges = [], []
+    runner.setup_watch(rig.Watch(address=0x001AF31C, size=4, from_row=100), tmp_path / "watch-t.jsonl")
+    return runner
+
+
+def test_write_watch_arms_every_thread_at_its_row_then_waits_for_the_stop_row(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    assert runner.first_stop_row() == 100
+    assert runner.watch == [(rig.DATE_OBJECT, 16)]
+    assert runner.on_exception(_Event(7, 0x80000003, 0x38000018)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.seconds == 60 and runner.stopped is None              # the run goes on
+    assert all(c.Dr0 == 0x001AF31C and c.Dr7 & 1 for c in runner.contexts.values())
+    assert sorted(runner.k.set) == ["h7", "h8"]
+    assert struct.unpack("<I", runner.read(rig.LOG_VA + 4, 4))[0] == 250  # the next stop is the end
+    runner.contexts["h9"] = _Ctx()
+    runner.on_thread_created(9, "h9")
+    assert runner.contexts["h9"].Dr0 == 0x001AF31C
+
+
+def test_write_watch_records_each_write_with_its_writer_and_value(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    memory.update({rig.LOG_VA + i: b for i, b in enumerate(struct.pack("<I", 123))})
+    memory.update({0x001AF31C + i: b for i, b in enumerate(bytes.fromhex("1901d107"))})
+    memory.update({0x0012FF00 + i: b for i, b in enumerate(struct.pack("<II", 0x00401234, 0x00999999))})
+    runner.contexts["h7"].Dr6, runner.contexts["h7"].Eip, runner.contexts["h7"].Esp = 1, 0x00401010, 0x0012FF00
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x00401010)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.contexts["h7"].Dr6 == 0
+    runner.watch_out.flush()
+    (row,) = [json.loads(line) for line in (tmp_path / "watch-t.jsonl").read_text().splitlines()]
+    assert row == {"draws": 123, "eip": "0x00401010", "where": "fn_00401000+0x10", "value": "1901d107",
+                   "esp": "0x0012ff00", "frames": ["fn_00401000+0x234"], "thread": 7}
+    assert runner.watch_report()["hits"] == 1 and runner.watch_report()["started"]["row"] == 100
+
+
+def test_a_single_step_that_is_not_the_watch_goes_to_the_runner(tmp_path, monkeypatch):
+    runner = watch_runner(tmp_path, {})
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    seen = []
+    monkeypatch.setattr(rig.hybrid_run.Runner, "on_exception", lambda self, event: seen.append(event) or 99)
+    assert runner.on_exception(_Event(8, 0x4000001E, 0x00401010)) == 99   # Dr6 bit 0 clear
+    assert len(seen) == 1 and runner.watch_report()["hits"] == 0
+
+
+def test_write_watch_needs_a_start_row_before_the_stop_row(tmp_path):
+    runner = watch_runner(tmp_path, {}, stop_row=100)
+    with pytest.raises(rig.RigError):
+        runner.first_stop_row()
+
+
+PINS = [{"va": "0x005ce830", "esp_disp": "0x70", "value": "0", "why": "fn_005ce2d0 reads local_83c unset"}]
+
+
+def test_load_pins_reads_the_catalogue_and_refuses_bad_entries(tmp_path):
+    path = tmp_path / "pins.json"
+    path.write_text(json.dumps(PINS), encoding="utf-8")
+    (pin,) = rig.load_pins(path)
+    assert (pin.va, pin.esp_disp, pin.value, pin.size) == (0x005CE830, 0x70, 0, 4)
+    for bad in ([{"va": "0x005ce830", "esp_disp": "0x70"}], [{**PINS[0], "why": ""}], [PINS[0], PINS[0]]):
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(rig.RigError):
+            rig.load_pins(path)
+
+
+def pin_runner(tmp_path, memory, code_region="original"):
+    runner = watch_runner(tmp_path, memory)
+    runner.attribution = type("A", (), {"where": staticmethod(
+        lambda va: {"region": code_region, "fn": "fn_005ce2d0", "offset": va - 0x005CE2D0})})()
+    memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("8b4c2470"))})
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0x12345678, 4, "test")])
+    return runner
+
+
+def test_a_pin_writes_its_value_into_the_slot_then_runs_the_instruction_and_rearms(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+    runner.contexts["h7"].Esp, runner.contexts["h7"].Eip = 0x001AF2AC, 0x005CE831
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.read(0x001AF2AC + 0x70, 4) == struct.pack("<I", 0x12345678)
+    assert memory[0x005CE830] == 0x8B and runner.contexts["h7"].Eip == 0x005CE830
+    assert runner.contexts["h7"].EFlags & 0x100
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x005CE834)) == rig.hybrid_run.DBG_CONTINUE
+    assert memory[0x005CE830] == 0xCC                       # armed again after the single step
+    (row,) = runner.pins_report()
+    assert row["hits"] == 1 and row["armed"] and row["va"] == "0x005ce830"
+
+
+def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory, code_region="recovered-c")
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+    (row,) = runner.pins_report()
+    assert not row["armed"] and row["hits"] == 0 and "recovered-c" in row["note"]
+
+
+def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_can_still_run(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+    (row,) = runner.pins_report()
+    assert row["armed"] and "replaced" in row["note"]
+
+
+def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
+    runner = pin_runner(tmp_path, {})
+    runner.targets, runner.trap_ranges = [0x005CE830], []
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+    runner = pin_runner(tmp_path, {})
+    runner.targets, runner.trap_ranges = [], [(0x005CE2D0, 0x005CF000, 0x005CE2D0)]
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SetThreadContext = lambda handle, ref: 0
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+
+
+class _ContextKernel:
+    """Wow64Get/SetThreadContext over per-handle register dicts; debug registers only with the debug flag."""
+    def __init__(self, regs):
+        self.regs, self.flags_seen = regs, []
+
+    def Wow64GetThreadContext(self, handle, ref):
+        ctx = ref._obj
+        self.flags_seen.append(ctx.ContextFlags)
+        if handle not in self.regs:
+            return 0
+        for name, value in self.regs[handle].items():
+            if not name.startswith("Dr") or ctx.ContextFlags & 0x10:
+                setattr(ctx, name, value)
+        return 1
+
+    def Wow64SetThreadContext(self, handle, ref):
+        ctx = ref._obj
+        if handle not in self.regs:
+            return 0
+        for name in ("Dr0", "Dr6", "Dr7") if ctx.ContextFlags & 0x10 else ():
+            self.regs[handle][name] = getattr(ctx, name)
+        return 1
+
+
+def test_arming_uses_the_debug_register_context(tmp_path):
+    runner = watch_runner(tmp_path, {})
+    runner.k = _ContextKernel({"h7": {"Dr7": 0x400}, "h8": {}})
+    del runner.debug_context, runner.context          # the real methods
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert runner.k.regs["h7"]["Dr0"] == 0x001AF31C and runner.k.regs["h7"]["Dr7"] & 1
+    assert runner.k.regs["h7"]["Dr7"] & 0x400 and all(f & 0x10 for f in runner.k.flags_seen)
+
+
+def test_a_thread_the_watch_cannot_arm_ends_the_run_with_an_error(tmp_path):
+    runner = watch_runner(tmp_path, {})
+    runner.k = _ContextKernel({"h7": {}})            # h8 cannot be read
+    del runner.debug_context, runner.context
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert runner.seconds == 0 and "8" in runner.watch_report()["error"]
+
+
+def test_a_watch_hit_that_is_also_a_trap_flag_step_is_logged_and_passed_on(tmp_path, monkeypatch):
+    memory = {}
+    runner = watch_runner(tmp_path, memory)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    seen = []
+    monkeypatch.setattr(rig.hybrid_run.Runner, "on_exception", lambda self, event: seen.append(event) or 99)
+    runner.contexts["h7"].Dr6, runner.contexts["h7"].Eip = 0x4001, 0x00401010
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x00401010)) == 99
+    assert runner.watch_report()["hits"] == 1 and len(seen) == 1
+
+
+def test_rows_past_the_limit_are_counted_as_dropped(tmp_path, monkeypatch):
+    monkeypatch.setattr(rig, "WATCH_ROW_LIMIT", 1)
+    runner = watch_runner(tmp_path, {})
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    for _ in range(3):
+        runner.contexts["h7"].Dr6 = 1
+        runner.on_exception(_Event(7, 0x4000001E, 0x00401010))
+    got = runner.watch_report()
+    assert (got["hits"], got["written"], got["dropped"]) == (3, 1, 2)
+
+
+def capture_runner(tmp_path, memory, captured):
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    runner.write_watch = None
+    memory[0x00846920] = 0x55                         # push ebp
+    runner.setup_capture(0x00846920, lambda va, ctx: captured.append((va, ctx.Eip, ctx.Esp)) or {"kept": ["c1"]})
+    return runner
+
+
+def test_capture_at_arms_the_function_at_the_stop_row_and_records_its_next_entry(tmp_path):
+    memory, captured = {}, []
+    runner = capture_runner(tmp_path, memory, captured)
+    assert runner.on_exception(_Event(7, 0x80000003, 0x38000018)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.seconds == 60 and memory[0x00846920] == 0xCC            # the run goes on to the entry
+    assert runner.stopped["row"] == 250
+    runner.contexts["h7"].Eip, runner.contexts["h7"].Esp = 0x00846921, 0x001AF84C
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x00846920)) == rig.hybrid_run.DBG_CONTINUE
+    assert captured == [(0x00846920, 0x00846920, 0x001AF84C)]             # EIP back on the entry
+    assert memory[0x00846920] == 0x55 and runner.seconds == 0
+    assert runner.capture_report() == {"va": "0x00846920", "after_row": 250, "result": {"kept": ["c1"]},
+                                       "draws": None, "error": None}
+
+
+def test_capture_at_reports_a_capture_error_and_still_ends_the_run(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    runner.write_watch = None
+    memory[0x00846920] = 0x55
+
+    def fails(va, ctx):
+        raise ValueError("unstable")
+    runner.setup_capture(0x00846920, fails)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(7, 0x4000001F, 0x00846920))
+    assert runner.seconds == 0 and "unstable" in runner.capture_report()["error"]
+
+
+def test_capture_at_needs_a_stop_row(tmp_path):
+    runner = watch_runner(tmp_path, {}, stop_row=None)
+    with pytest.raises(rig.RigError):
+        runner.setup_capture(0x00846920, lambda va, ctx: {})
+
+
+def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_not_armed(tmp_path):
+    memory = {0x005CE2D2: 0xE9}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0})
+    runner.arm_pins()
+    assert memory[0x005CE2D2] == 0xE9
+    (row,) = runner.pins_report()
+    assert not row["armed"] and "entry jump" in row["note"]
+
+
+def test_other_threads_are_suspended_while_a_pin_byte_is_restored(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    assert runner.k.suspended == ["h8"] and memory[0x005CE830] == 0x8B
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC
+
+
+def test_capture_at_needs_the_reach_breakpoints_off_and_no_pin_on_its_entry(tmp_path):
+    memory, captured = {}, []
+    runner = capture_runner(tmp_path, memory, captured)
+    runner.targets = [0x00846920]
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner = capture_runner(tmp_path, memory, captured)
+    runner.setup_pins([rig.Pin(0x00846920, 0, 0, 4, "test")])
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def test_no_capture_kept_or_another_thread_or_no_entry_is_an_error(tmp_path):
+    memory = {}
+    runner = capture_runner(tmp_path, memory, [])
+    runner.capturer = lambda va, ctx: {"kept": [], "unstable": 1}
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(7, 0x4000001F, 0x00846920))
+    assert "no capture kept" in runner.capture_report()["error"]
+    runner = capture_runner(tmp_path, memory, [])
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(8, 0x4000001F, 0x00846920))
+    assert "thread 8" in runner.capture_report()["error"]
+    runner = capture_runner(tmp_path, memory, [])
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert "not entered" in runner.capture_report()["error"]
+
+
+def test_a_thread_created_while_a_pin_byte_is_restored_is_held_too(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    runner.threads[9] = "h9"
+    runner.on_thread_created(9, "h9")
+    assert runner.k.suspended == ["h8", "h9"]
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert runner.k.suspended == []
+
+
+def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SuspendThread = lambda handle: 0xFFFFFFFF
+    with pytest.raises(rig.RigError, match="suspend"):
+        runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+
+
+def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    runner.release_pins()
+    assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC and not runner.pin_rearm
+
+
+def test_parity_says_when_the_hybrid_is_a_trial_build(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    assert rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))["unaccepted"] == []
+    (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": [], "unaccepted": ["0x00846920"]}))
+    got = rig.parity(base, steps, tmp_path / "out2", hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert got["unaccepted"] == ["0x00846920"]
+
+
+def test_parity_refuses_an_unreadable_manifest_before_starting_any_game(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    (built / "hybrid-manifest.json").write_text("{not json")
+    with pytest.raises(rig.RigError, match="manifest"):
+        rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert not list(out.glob("launch-*.log")) if out.exists() else True
+
+
+def test_every_shipped_scenario_uses_only_known_steps():
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json"]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json"}
+    for path in scenarios:
+        rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_an_unknown_step_is_refused_before_any_step_runs():
+    with pytest.raises(rig.RigError, match="step 2"):
+        rig.check_steps([{"wait": 1}, {"click": [1, 2]}, {"clik": [1, 2]}])
+    with pytest.raises(rig.RigError, match="one kind"):
+        rig.check_steps([{"wait": 1, "click": [1, 2]}])
+
+
+@pytest.mark.parametrize("step, why", [
+    ({"click": [1]}, "point"),
+    ({"clock": {"per_ms": 437}}, "at_ms"),
+    ({"continue_draws": {"at": [45, 121], "minimum": 46800}}, "minimum"),
+    ({"continue_stalls": {"at": [45, 121]}}, "total"),
+    ({"until_draws": [5]}, "until_draws"),
+    ({"wait": "3"}, "number"),
+    ({"shot": 4}, "name"),
+    ({"continue_draws": {"at": [1, 2], "min": 0, "tries": 1.5}}, "tries"),
+    ({"clock": {"at_ms": 86400000.0}}, "at_ms"),
+    ({"wait": -1}, "number"),
+    ({"until_draws": [5.5, 10]}, "until_draws"),
+])
+def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
+    with pytest.raises(rig.RigError, match=why):
+        rig.check_steps([{"wait": 1}, step])

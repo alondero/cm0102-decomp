@@ -889,7 +889,7 @@ LAB_006fc051:
             }
           }
           cm_fn_006bb8d0((void *)(iVar12),local_220.f);
-          cm_fn_00716e10(0);
+          (cm_fn_00716e10)((u32)iVar12, 0);   /* 0x006fc077: receiver is EBP (fn_006c87e0 result) */
 LAB_006fc07e:
           *(short *)(iVar12 + 0x35) = *(short *)(iVar12 + 0x35) + -0x19;
           return false;
@@ -1952,7 +1952,7 @@ LAB_006ffff5:
     goto LAB_006ffff5;
   case 0xb:
     if (((uVar18 & 0x80) == 0) || ((uVar18 & 1) != 0)) {
-      cVar5 = cm_fn_006f5b20(cVar5 == '\0');
+      cVar5 = (cm_fn_006f5b20)((u32)param_6, cVar5 == '\0');   /* 0x006feb3c: receiver is EDI (param_6) */
       if ((cVar5 == '\0') ||
          ((cVar5 = cm_fn_006f5b20(*(char *)(param_1 + 0x27) == '\0'), cVar5 == '\0' ||
           (2.0 <= local_264)))) {

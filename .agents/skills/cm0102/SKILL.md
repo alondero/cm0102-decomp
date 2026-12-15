@@ -5,7 +5,8 @@ description: Routes CM0102 faithful decompilation, subsystem recovery, evidence 
 
 # CM0102 project work
 
-Read `AGENTS.md` and follow its "How to work": the plan board
+Read `AGENTS.md` and `docs/PLAN.md` (goal, release bar, order of work, how to
+work), then follow "How to work": the plan board
 (`py -3.13 scripts/cmre_board.py show`) names the session's first step.
 
 Read `docs/agent/PLAYBOOK.md` and only the workflow its routing table selects;

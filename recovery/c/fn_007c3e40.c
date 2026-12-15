@@ -27,7 +27,7 @@
    at 0x007c3fc3–0x007c3fd7. */
 extern int CM_THISCALL cm_fn_0058f120(u32 *self, u32 arg1, u32 arg2);
 extern void cm_fn_005e8290(const char * param_1,const char * param_2,int param_3);
-extern u32 CM_CDECL cm_fn_00669950( u32 incoming_eax, u32 incoming_edx, u32 incoming_ecx, u32 club);
+extern u32 CM_CDECL __attribute__((regparm(3))) cm_fn_00669950( u32 incoming_eax, u32 incoming_edx, u32 incoming_ecx, u32 club);
 extern u32 CM_THISCALL cm_fn_0068d040(u32 self);
 extern u32 CM_THISCALL cm_fn_0068d1d0(u32 self);
 extern u32 CM_THISCALL cm_fn_007c3920(u32 self, u32 player, s8 kind);

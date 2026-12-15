@@ -117,7 +117,7 @@ def writer_lock(path: Path, wait: float):
         try:
             handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             break
-        except FileExistsError:
+        except (FileExistsError, PermissionError):   # Windows: a just-released lock can still be delete-pending
             if time.monotonic() >= deadline:
                 raise BoardError(f"another writer holds {lock}; remove it if no board command is running")
             time.sleep(0.05)
