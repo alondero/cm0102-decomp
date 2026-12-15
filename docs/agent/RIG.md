@@ -84,9 +84,14 @@ team. No menu offers an assistant pick: the squad View menu, then `Esc` and the 
 in click order; Continue then asks to proceed without captain and substitutes (Yes). The
 match only runs while the virtual clock runs (frozen, it stays at minute 0), so each half is
 started with the clock frozen at a fixed instant, then `{"clock": {"at_ms": M, "per_ms":
-437}}`; half time and full time stop the draws. On 15 Dec it ended in minute 48, where an
-injury (no substitutes picked) pauses the match on the tactics screen: 14,559,884 draws,
-originals byte-identical, main's hybrid matching all 14,503,820 compared draws.
+437}}`; half time and any pause stop the draws (a half took about three minutes of wall time
+in the probe, against a 900-second hold). Every click that makes the game draw (Continue,
+Yes, Kick Off, Re-start) is a `continue_draws` with the count it must pass, so a swallowed
+click is retried (up to four times); a copy that still misses shows only in its draw log, as
+do the Pkd clicks, which draw nothing. On 15 Dec (single clicks
+in place of those steps) it stopped in minute 48, where an injury with no substitutes picked
+pauses the match on the tactics screen: 14,559,884 draws, originals byte-identical, main's
+hybrid matching all 14,503,820 compared draws.
 
 ## The two headline numbers
 
