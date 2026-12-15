@@ -586,3 +586,54 @@ def test_recompiled_sources_compile_optimised():
     """At -O0 the recompiled C's frames reach 100 KB (fn_006181d0) and overrun the shadow stack's free bound; -O2
     keeps the largest under 400 bytes."""
     assert hybrid.RECOMPILED_OPT == "-O2"
+
+
+def test_recompiled_sources_are_the_generators_own(tmp_path, monkeypatch):
+    """`hybrid build --recompiled DIR` takes only what `cmre cpurec generate` wrote: each source listed with its
+    SHA-256, by the recompiler now in the checkout. An edited, unlisted, missing or stale source is refused."""
+    import json
+    from cmre import cpurec
+    out = tmp_path / "recomp"
+    out.mkdir()
+    src = _cpu_state(out, 0x00401000)
+    rows = [{"fn": "fn_00401000", "outcome": "generated", "sha256": hashlib.sha256(src.read_bytes()).hexdigest()},
+            {"fn": "fn_00402000", "outcome": "refused", "reason": "x"}]
+
+    def record(generator=None, extra=()):
+        (out / "generate.json").write_text(json.dumps({"generator": generator or cpurec.generator_digest(),
+                                                       "rows": rows + list(extra)}), encoding="utf-8")
+    record()
+    assert hybrid.recompiled_sources(out) == {0x00401000: src}
+    record(generator="0" * 16)
+    with pytest.raises(hybrid.HybridError, match="regenerate"):
+        hybrid.recompiled_sources(out)
+    record(extra=[{"fn": "fn_00403000", "outcome": "generated", "sha256": "0" * 64}])
+    with pytest.raises(hybrid.HybridError, match="fn_00403000 is listed"):
+        hybrid.recompiled_sources(out)
+    record()
+    _cpu_state(out, 0x00404000)
+    with pytest.raises(hybrid.HybridError, match="fn_00404000.c is not in"):
+        hybrid.recompiled_sources(out)
+    (out / "fn_00404000.c").unlink()
+    src.write_text(src.read_text(encoding="utf-8") + "int cm_extra;\n", encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="changed since"):
+        hybrid.recompiled_sources(out)
+    (out / "generate.json").unlink()
+    with pytest.raises(hybrid.HybridError, match="missing"):
+        hybrid.recompiled_sources(out)
+
+
+@needs_target
+@needs_gcc
+def test_a_variant_that_restores_a_recompiled_function_no_longer_lists_it(tmp_path):
+    from cmre import cpurec
+    src, why = cpurec.transliterate(0x00402090)
+    assert src, why
+    path = tmp_path / "recomp" / "fn_00402090.c"
+    path.parent.mkdir()
+    path.write_text(src, encoding="utf-8", newline="\n")
+    full = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                        recompiled={0x00402090: path})
+    assert full["recompiled"] == ["0x00402090"]
+    derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x00402090})
+    assert derived["recompiled"] == [] and "0x00402090" not in derived["unaccepted"]

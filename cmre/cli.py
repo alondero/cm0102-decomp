@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from contextlib import contextmanager
 from importlib import import_module, metadata
 import json
@@ -428,13 +429,15 @@ def cmd_cpurec(a) -> int:
         src, why = cpurec.transliterate(va)
         row = {'fn': f'fn_{va:08x}'}
         if src:
-            (a.out / f'fn_{va:08x}.c').write_text(src, encoding='utf-8', newline='\n')
-            row['outcome'] = 'generated'
+            path = a.out / f'fn_{va:08x}.c'
+            path.write_text(src, encoding='utf-8', newline='\n')
+            row.update(outcome='generated', sha256=hashlib.sha256(path.read_bytes()).hexdigest())
         else:
             row.update(outcome='refused', reason=why)
         rows.append(row)
     rows += [{'fn': f'fn_{va:08x}', 'outcome': 'skipped'} for va in sorted(skip & set(fns))]
-    (a.out / 'generate.json').write_text(json.dumps(rows, indent=1) + '\n', encoding='utf-8', newline='\n')
+    record = {'schema': 'cmre-cpurec-generate/1', 'generator': cpurec.generator_digest(), 'rows': rows}
+    (a.out / 'generate.json').write_text(json.dumps(record, indent=1) + '\n', encoding='utf-8', newline='\n')
     made = sum(r['outcome'] == 'generated' for r in rows)
     print(f'{made} generated, {sum(r["outcome"] == "refused" for r in rows)} refused, '
           f'{sum(r["outcome"] == "skipped" for r in rows)} skipped; {env.rel(a.out / "generate.json")}')
@@ -1041,8 +1044,7 @@ def cmd_hybrid(a) -> int:
             candidates[_va(fn)] = Path(path)
         recompiled = {}
         for directory in a.recompiled or ():
-            for path in sorted(directory.glob('fn_*.c')):
-                recompiled[_va(path.stem)] = path
+            recompiled.update(hybrid.recompiled_sources(directory))
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
                                 candidates=candidates, recompiled=recompiled)
     except hybrid.HybridError as exc:

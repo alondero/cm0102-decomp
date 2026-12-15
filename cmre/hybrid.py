@@ -98,6 +98,33 @@ def vm_only_reason(text: str, *, x87_bridge: bool = False, cpu_state: bool = Fal
 CPU_STATE_FORM = re.compile(r"\A/\* cmre-form: cpu-state ")
 
 
+def recompiled_sources(directory: Path) -> dict[int, Path]:
+    """The CPU-state sources `cmre cpurec generate` wrote to `directory`, as recorded in its generate.json: every
+    fn_XXXXXXXX.c there must be listed with the SHA-256 the generator wrote, by the generator now in this checkout
+    (`cpurec.generator_digest`). An edited, unlisted or stale source is refused: regenerate it."""
+    from . import cpurec
+    directory = Path(directory)
+    record = directory / "generate.json"
+    if not record.is_file():
+        raise HybridError(f"{record} is missing: write the sources with `cmre cpurec generate`")
+    data = json.loads(record.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("generator") != cpurec.generator_digest():
+        raise HybridError(f"{record} was written by another recompiler ({data.get('generator') if isinstance(data, dict) else 'none'}); "
+                          "regenerate the sources")
+    listed = {r["fn"]: r["sha256"] for r in data["rows"] if r.get("outcome") == "generated"}
+    out = {}
+    for path in sorted(directory.glob("fn_*.c")):
+        digest = listed.get(path.stem)
+        if digest is None:
+            raise HybridError(f"{path.name} is not in {record.name}: only generated sources are recompiled C")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise HybridError(f"{path.name} changed since `cmre cpurec generate` wrote it")
+        out[int(path.stem[3:], 16)] = path
+    if missing := sorted(set(listed) - {f"fn_{va:08x}" for va in out}):
+        raise HybridError(f"{missing[0]} is listed in {record.name} but missing")
+    return out
+
+
 def recompiled_reason(source: Path) -> str | None:
     """Why a CPU-state source cannot run in a hybrid, or None. The form mark must open the file: inline assembly is
     allowed only in sources the recompiler wrote, and every other VM-only transport stays refused."""
@@ -541,6 +568,8 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
     derived = dict(manifest, replaced=kept, replaced_functions=len(kept),
                    **({"unaccepted": [va for va in manifest["unaccepted"] if va not in restored]}
                       if "unaccepted" in manifest else {}),
+                   **({"recompiled": [va for va in manifest["recompiled"] if va not in restored]}
+                      if "recompiled" in manifest else {}),
                    replaced_body_bytes=sum(r["body_bytes"] for r in kept),
                    excluded={**manifest["excluded"], **restored},
                    derived_from={"output_sha256": manifest["output_sha256"], "restored": len(restored),

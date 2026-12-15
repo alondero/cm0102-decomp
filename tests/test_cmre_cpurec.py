@@ -33,10 +33,33 @@ def test_every_call_pushes_the_original_return_address_first():
 
 
 def _call_returns(va):
-    """Return VAs of the function's calls that leave the unit (every call but the inline __ftol conversion)."""
+    """Return VAs of the function's calls that leave the unit: every call, __ftol included."""
     lifted = translit.facts().discover(va)
-    return {a + len(r.raw) for a, r in lifted.insns.items()
-            if translit.is_call(r) and not (r.kind == "call" and r.target == translit.FTOL)}
+    return {a + len(r.raw) for a, r in lifted.insns.items() if translit.is_call(r)}
+
+
+def test_ftol_is_a_call_into_the_original_helper():
+    """The original `call __ftol` leaves its return address and the helper's frame in the dead stack, which this
+    game's stale-stack reads see; an inline conversion would leave neither."""
+    lifted = translit.facts().discover(0x005ce2d0)
+    sites = [a for a, r in lifted.insns.items() if r.kind == "call" and r.target == translit.FTOL]
+    src = _source(0x005ce2d0)
+    assert sites and "long long q" not in src
+    for a in sites:
+        ret = a + len(lifted.insns[a].raw)
+        assert (f"u32 tg = 0x{translit.FTOL:x}u; esp -= 4u; M32(esp) = 0x{ret:x}u; CM_CPU_OUT; cm_cpu_call(cpu, tg, "
+                f"(u32)cm_land_{ret:08x}, (u32)cm_go_{translit.FTOL:08x});") in src
+
+
+def test_a_tail_transfer_to_a_computed_or_own_target_is_refused():
+    """A tail transfer has no landing to restore the dead slot a computed target would ride in, and a self tail
+    would nest C frames the original loop never makes."""
+    for tg in ("eax", f"0x{ORIG:x}u"):
+        line = f"{{ u32 tg = {tg}; CM_CPU_OUT; cm_cpu_tail(cpu, tg); return; }}"
+        with pytest.raises(translit.Refuse, match="tail transfer"):
+            cpurec.route_calls(ORIG, [line])
+    out, stubs = cpurec.route_calls(ORIG, [f"{{ u32 tg = 0x{O1:x}u; CM_CPU_OUT; cm_cpu_tail(cpu, tg); return; }}"])
+    assert stubs == {O1} and f"cm_cpu_tail(cpu, tg, (u32)cm_go_{O1:08x});" in out[0]
 
 
 def test_the_entry_leaves_through_a_real_ret_with_the_original_pop():
@@ -97,8 +120,9 @@ def test_the_record_is_found_through_the_thread_not_a_fixed_address():
     """The gate-only placement at 0x02010000 is gone, and so is the TEB stack limit (it moves as the stack grows):
     records sit in the thread's slot of one shared table, found by the thread id with the flags kept in AX."""
     src = _source(0x006827d0)
-    assert "0x2010000" not in src and "%fs:8," not in src
+    assert "0x2010000" not in src
     assert src.count('"movl %fs:0x24, %ecx\\n"') == 2   # the entry and the landing
+    assert src.count('"movl %fs:8, %edx\\n"') == 2      # the gate's emulator: no thread id
     assert src.count('"lahf\\n"') == src.count('"sahf\\n"') == 2
     assert f'".comm {cpurec.SHADOW_SYMBOL}, {cpurec.SHADOW_SLOTS * cpurec.SHADOW_BYTES}\\n"' in src
 
@@ -162,16 +186,17 @@ def _link_pair(tmp_path, opt):
 
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
 @pytest.mark.parametrize("opt", ["-O0", "-O2"])
-@pytest.mark.parametrize("limit", ["reserved-base", "committed"])
+@pytest.mark.parametrize("limit", ["windows-thread", "gate"])
 def test_a_recompiled_function_entered_from_original_code_under_another_keeps_both_records(tmp_path, opt, limit):
     """A (recompiled) calls original O1, which calls recompiled B through B's patched entry; B calls original O3.
     A then calls original O2 through a computed target. Both activations need their own record and shadow frame;
     every return slot and the dead slot below the computed call hold what the original instructions leave.
 
     On Windows the TEB's stack limit is the lowest committed page, just below the deepest frame so far, and it moves
-    as the stack grows (the 15 Dec trial hybrid jumped to 0xffffffff when records lived there). The records live in
-    one table shared by every recompiled function, a slot per thread; the stack and the TEB keep only what the
-    original instructions write."""
+    as the stack grows (the 15 Dec trial hybrid jumped to 0xffffffff when records lived there). A Windows thread's
+    records live in one table shared by every recompiled function, a slot per thread; the stack and the TEB keep only
+    what the original instructions write. The gate's emulator has no thread id: its records sit at the stack limit,
+    the fixed base of a stack whose pages the comparison skips."""
     import unicorn
     from unicorn import x86_const as R
     blob, entry, shadow = _link_pair(tmp_path, opt)
@@ -197,9 +222,10 @@ def test_a_recompiled_function_entered_from_original_code_under_another_keeps_bo
     stale = bytes(range(256)) * (STACK_SIZE // 256)
     uc.mem_write(STACK, stale)
     esp0 = STACK + STACK_SIZE - 0x1000
-    stack_limit = STACK if limit == "reserved-base" else esp0 - 0x3000
+    tid = 0x1234 if limit == "windows-thread" else 0
+    stack_limit = esp0 - 0x3000 if tid else STACK
     teb = bytearray(struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, stack_limit, 0) + bytes(8) +
-                    struct.pack("<I", TEB) + bytes(8) + struct.pack("<I", 0x1234))      # thread id at fs:[0x24]
+                    struct.pack("<I", TEB) + bytes(8) + struct.pack("<I", tid))         # thread id at fs:[0x24]
     uc.mem_write(TEB, bytes(teb))
     gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
     uc.mem_write(GDT, gdt)
@@ -213,8 +239,9 @@ def test_a_recompiled_function_entered_from_original_code_under_another_keeps_bo
             R.UC_X86_REG_EDI: 0x2222, R.UC_X86_REG_EAX: 0, R.UC_X86_REG_ECX: 0x5555}
     for reg, value in regs.items():
         uc.reg_write(reg, value)
-    tops = []                     # the shadow top while O3 runs: below both A's and B's records, in one table
-    uc.hook_add(unicorn.UC_HOOK_CODE, lambda u, *_: tops.append(struct.unpack("<I", bytes(u.mem_read(shadow, 4)))[0]),
+    slot = shadow if tid else STACK
+    tops = []                     # the shadow top while O3 runs: below both A's and B's records, in one slot
+    uc.hook_add(unicorn.UC_HOOK_CODE, lambda u, *_: tops.append(struct.unpack("<I", bytes(u.mem_read(slot, 4)))[0]),
                 begin=O3, end=O3)
     uc.emu_start(ORIG, STOP, count=100_000)
     assert uc.reg_read(R.UC_X86_REG_EIP) == STOP
@@ -227,12 +254,14 @@ def test_a_recompiled_function_entered_from_original_code_under_another_keeps_bo
     # address inside B's call and B's own call's return address
     words = struct.unpack("<4I", bytes(uc.mem_read(esp0 - 16, 16)))
     assert words == (B_VA + 5, O1 + 7, 7, ORIG + 10)
-    # the thread's slot is the table's first: its shadow top is back at the top, marked and owned by the thread
-    top, mark, owner = struct.unpack("<III", bytes(uc.mem_read(shadow, 12)))
-    assert (top, mark, owner) == (shadow + cpurec.SHADOW_BYTES, cpurec.SHADOW_MARK, 0x1234)
-    assert len(tops) == 1 and tops[0] <= shadow + cpurec.SHADOW_BYTES - 2 * cpurec.RECORD_BYTES
-    # below the frames the original wrote, the stack holds what it held, and so does the TEB
-    assert bytes(uc.mem_read(STACK, esp0 - 16 - STACK)) == stale[:esp0 - 16 - STACK]
+    # the thread's slot (the table's first, or the gate's stack base): its shadow top is back at the top, and marked
+    top, mark = struct.unpack("<II", bytes(uc.mem_read(slot, 8)))
+    assert (top, mark) == (slot + cpurec.SHADOW_BYTES, cpurec.SHADOW_MARK)
+    assert struct.unpack("<I", bytes(uc.mem_read(shadow + 8, 4)))[0] == tid           # owned by the thread, or free
+    assert len(tops) == 1 and tops[0] <= slot + cpurec.SHADOW_BYTES - 2 * cpurec.RECORD_BYTES
+    # below the frames the original wrote (and above the gate's slot), the stack holds what it held; so does the TEB
+    floor = 0 if tid else cpurec.SHADOW_BYTES
+    assert bytes(uc.mem_read(STACK + floor, esp0 - 16 - STACK - floor)) == stale[floor:esp0 - 16 - STACK]
     assert bytes(uc.mem_read(TEB, len(teb))) == bytes(teb)
 
 
@@ -300,3 +329,110 @@ def test_x87_values_cross_the_entry_and_an_original_call_at_the_callers_precisio
     assert mantissa / 2 ** 63 * 2.0 ** ((sign_exp & 0x7FFF) - 16383) == expected
     assert struct.unpack("<d", bytes(uc.mem_read(ORIG + 0xa00, 8)))[0] == expected
     assert (struct.unpack("<I", bytes(uc.mem_read(ORIG + 0xa10, 4)))[0] >> 11) & 7 == 0   # TOP back at 0
+
+
+def _x87_lines(code: bytes, ea: str = "0u") -> list[str]:
+    """translit-form statements for original x87 instruction bytes, through the recompiler's decoder and emitter."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    out = []
+    for ins in md.disasm(code, ORIG):
+        x = cpurec.x87_decode(ins)
+        out += cpurec.x87_emit(x, ins, 0, ea)[0]
+    return out
+
+
+def _run_x87(tmp_path, opt, body, caller, data):
+    """A at ORIG from `body`, run from `caller` (placed at ORIG + 0x700, calling A at the given offset) with `data`
+    written first; returns the emulator stopped at the caller's end."""
+    import unicorn
+    from unicorn import x86_const as R
+    from cmre import hybrid
+    src = cpurec.emit_source(ORIG, body + [RET0])
+    path = tmp_path / f"fn_{ORIG:08x}.c"
+    path.write_text(src, encoding="utf-8", newline="\n")
+    obj, names, refusal = hybrid.compile_one(hybrid.Candidate(ORIG, path, "", 0), tmp_path, opt)
+    assert refusal is None, refusal
+    blob, symbols, _ = hybrid.link([obj], names, HYB, tmp_path)
+    code = bytearray(0x1000)
+    code[0:5] = b"\xe9" + struct.pack("<i", symbols[f"{hybrid.ENTRY_PREFIX}{ORIG:08x}"] - (ORIG + 5))
+    start = ORIG + 0x700
+    code[0x700:0x700 + len(caller)] = caller
+    for va, value in data.items():
+        code[va - ORIG:va - ORIG + len(value)] = value
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(ORIG, 0x1000)
+    uc.mem_write(ORIG, bytes(code))
+    uc.mem_map(HYB, (len(blob) + 0xFFF) & ~0xFFF)
+    uc.mem_write(HYB, blob)
+    for base, size in ((STACK, STACK_SIZE), (TEB, 0x1000), (GDT, 0x1000)):
+        uc.mem_map(base, size)
+    uc.mem_write(TEB, struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, STACK, 0) + bytes(8) + struct.pack("<I", TEB))
+    gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
+    uc.mem_write(GDT, gdt)
+    uc.reg_write(R.UC_X86_REG_GDTR, (0, GDT, len(gdt) - 1, 0))
+    uc.reg_write(R.UC_X86_REG_CS, 1 << 3)
+    for seg in (R.UC_X86_REG_SS, R.UC_X86_REG_DS, R.UC_X86_REG_ES, R.UC_X86_REG_GS):
+        uc.reg_write(seg, 2 << 3)
+    uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
+    uc.reg_write(R.UC_X86_REG_ESP, STACK + STACK_SIZE - 0x1000)
+    uc.emu_start(start, start + len(caller), count=100_000)
+    return uc
+
+
+def _call_a(at: int) -> bytes:
+    return b"\xe8" + struct.pack("<i", ORIG - (ORIG + 0x700 + at + 5))
+
+
+FNINIT_FLDCW = b"\xdb\xe3" + b"\xd9\x2d" + struct.pack("<I", ORIG + 0xa20)        # fninit; fldcw [cw]: 53-bit, masked
+CW = {ORIG + 0xa20: struct.pack("<H", 0x027F)}
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_push_onto_a_full_x87_stack_gives_the_masked_overflow_response(tmp_path, opt):
+    """Eight values live at entry; A's fld is a stack overflow. With invalid-operation masked the processor writes
+    the real indefinite, sets IE, SF and C1, and TOP still moves (Intel SDM vol. 1, 8.5.1.1)."""
+    caller = FNINIT_FLDCW + b"\xd9\xe8" * 8
+    caller += _call_a(len(caller))
+    caller += b"\xdb\x3d" + struct.pack("<I", ORIG + 0xa00)                        # fstp tbyte [out]
+    body = _x87_lines(b"\xdd\x05" + struct.pack("<I", ORIG + 0x800), f"0x{ORIG + 0x800:x}u")   # fld qword [2.0]
+    body += _x87_lines(b"\xdd\x3d" + struct.pack("<I", ORIG + 0xa10), f"0x{ORIG + 0xa10:x}u")  # fnstsw [sw]
+    uc = _run_x87(tmp_path, opt, body, caller, {**CW, ORIG + 0x800: struct.pack("<d", 2.0)})
+    assert bytes(uc.mem_read(ORIG + 0xa00, 10)) == bytes(7) + b"\xc0\xff\xff"     # the real indefinite
+    sw = struct.unpack("<H", bytes(uc.mem_read(ORIG + 0xa10, 2)))[0]
+    assert sw & 0x41 == 0x41 and sw & 0x200 and (sw >> 11) & 7 == 7
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+def test_reading_an_empty_x87_register_traps_instead_of_inventing_a_value(tmp_path):
+    """A stack underflow is not modelled: the C stops rather than compute with a value the original never had."""
+    import unicorn
+    caller = FNINIT_FLDCW
+    caller += _call_a(len(caller))
+    with pytest.raises(unicorn.UcError, match="UC_ERR_INSN_INVALID"):
+        _run_x87(tmp_path, "-O2", _x87_lines(b"\xd9\xe0"), caller, CW)               # fchs on an empty stack
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("insn, name", [(b"\xdd\xe1", "fucom"), (b"\xd8\xd1", "fcom")])  # fucom st(1); fcom st(1)
+def test_a_compare_runs_as_the_same_instruction(tmp_path, insn, name):
+    """FCOM signals invalid for a quiet NaN and FUCOM does not, so each runs as itself on the machine (Unicorn
+    raises neither); both report unordered (C3 C2 C0)."""
+    caller = FNINIT_FLDCW + b"\xdd\x05" + struct.pack("<I", ORIG + 0x800) + b"\xd9\xe8"   # fld [qnan]; fld1
+    caller += _call_a(len(caller))
+    body = _x87_lines(insn + b"\xdf\xe0") + [f"M32(0x{ORIG + 0xa10:x}u) = eax;"]          # ...; fnstsw ax
+    assert body[0] == f'FCOM("{name}", ST(0), ST(1));'
+    uc = _run_x87(tmp_path, "-O2", body, caller, {**CW, ORIG + 0x800: struct.pack("<d", float("nan"))})
+    sw = struct.unpack("<I", bytes(uc.mem_read(ORIG + 0xa10, 4)))[0] & 0xffff
+    assert sw & 0x4500 == 0x4500
+
+
+def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
+    """`cmre cpurec generate` records each source's hash under the recompiler's digest; `hybrid build --recompiled`
+    reads that record back."""
+    from cmre import cli, hybrid
+    monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
+    out = tmp_path / "recomp"
+    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_006df460"]) == 0
+    assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}

@@ -37,9 +37,11 @@ py -3.13 -m cmre hybrid build OUT --jobs 12 --workdir OUT/work --recompiled CM01
 
 `--gap` takes the original functions a hybrid run still executed (the rig's
 reach list); naming functions instead also works. `generate.json` records each
-refusal with its reason. A source is accepted for a build only if its first
-line carries the `cmre-form: cpu-state` mark: that is the one place inline
-assembly is allowed. Recompiled sources compile at `-O2`, because at `-O0` the
+refusal with its reason and each source's SHA-256 under the recompiler's digest.
+`--recompiled` takes only those sources, unedited and from the recompiler now in
+the checkout (otherwise regenerate), and each must open with the
+`cmre-form: cpu-state` mark: the one place inline assembly is allowed.
+Recompiled sources compile at `-O2`, because at `-O0` the
 largest frame reaches 100 KB. The manifest lists them under `recompiled`. A
 function whose patch window another function branches into is left out and
 listed under `excluded`.
@@ -53,8 +55,14 @@ jumped to `0xffffffff` within two minutes. A recompiled function
 entered from original code under another recompiled function therefore keeps
 both records. The x87 registers are part of the record: the entry saves the
 machine's x87 state and the C works on the saved registers (TOP, tags, the
-eight values) at the caller's control word. Calls into original code put
-everything back first.
+eight values) at the caller's control word. Calls into original code, `__ftol`
+included, restore the registers, the flags and the x87 state first.
+
+Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
+are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
+landing-pad address, PF and AF are not computed, and some x87 status detail
+(C1 after arithmetic, the instruction and data pointers) is not the original's.
+Stack underflow and unmasked x87 exceptions trap rather than guess.
 
 ## Run
 
