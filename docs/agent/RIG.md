@@ -144,6 +144,21 @@ each build, the bound and the game day.
    first differs. The stopped run's report also holds the registers and the draw's
    caller and bound.
 
+3. Or watch an address. Under the fixed layout every stack and heap address is the same in
+   each run, so a value can be followed to the instruction that wrote it:
+
+   ```powershell
+   py -3.13 -m cmre rig run GAME_DIR --steps STEPS.json --out OUT --tag NAME --write-watch 001af31c --watch-from 2700000 [--stop-row N]
+   ```
+
+   Inside draw `--watch-from` a hardware watch (debug register 0) on writes to those 4 bytes
+   (`VA:2` or `VA:1` for fewer) is armed on every thread. Each write is a row of
+   `OUT/watch-NAME.jsonl`: draws logged so far, `eip` (the instruction after the writer),
+   the function, the value after the write, and the code words on the stack. This is how
+   to find the frame that leaves a value an original function reads before writing it
+   ([ADR 0035](../adr/0035-whole-game-first.md) decision 7). Writes to a busy stack slot
+   are frequent: start the watch a few hundred thousand draws before the read.
+
 The fix then goes through the normal test-first path: a failing test, the fix, the
 per-function gate, and the same parity run.
 

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import bisect
 import ctypes
+import dataclasses
 import datetime
 import hashlib
 import json
@@ -124,6 +125,29 @@ def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
 
 STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
 NO_STOP = 0xFFFFFFFF
+SINGLE_STEP_CODES = (0x80000004, 0x4000001E)   # native and 32-bit (WOW64) single step: also data breakpoints
+CONTEXT_WITH_DEBUG = hybrid_run.WOW64_CONTEXT_ALL | 0x10   # WOW64_CONTEXT_DEBUG_REGISTERS
+WATCH_ROW_LIMIT = 2_000_000
+
+
+@dataclasses.dataclass(frozen=True)
+class Watch:
+    """A hardware watch on writes to `size` bytes at `address`, armed on every thread inside draw `from_row`."""
+    address: int
+    size: int = 4
+    from_row: int = 0
+
+
+def watch_registers(dr7: int, address: int | None, size: int = 4) -> tuple[int, int]:
+    """DR0 and DR7 for a watch on data writes to `size` (1, 2 or 4) aligned bytes at `address`; None clears it.
+    Only DR0's bits of DR7 change."""
+    lengths = {1: 0, 2: 1, 4: 3}
+    dr7 &= ~0x000F0003 & 0xFFFFFFFF
+    if address is None:
+        return 0, dr7
+    if size not in lengths or address % size:
+        raise RigError(f"a write watch covers 1, 2 or 4 aligned bytes, not {size} at {address:#010x}")
+    return address, dr7 | 0x1 | (0x1 << 16) | (lengths[size] << 18)
 
 
 def jmp_rel32(source_va: int, target_va: int) -> bytes:
@@ -354,6 +378,89 @@ class RigRunner(hybrid_run.Runner):
         self.patched: dict[str, str] = {}
         self.code_next = CODE_VA
         self.lock = threading.Lock()
+        self.write_watch, self.watch_out, self.watch_path = None, None, None
+        self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
+
+    def setup_watch(self, watch: Watch, path: Path) -> None:
+        self.write_watch, self.watch_path = watch, path
+        self.watch_out = path.open("w", encoding="utf-8", newline="\n")
+        self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
+
+    def first_stop_row(self) -> int:
+        """The row the stub breaks in first: where the watch is armed, else where the run ends."""
+        if self.write_watch is None:
+            return NO_STOP if self.stop_row is None else self.stop_row
+        if self.stop_row is not None and self.stop_row <= self.write_watch.from_row:
+            raise RigError(f"the watch starts at row {self.write_watch.from_row}, at or after the stop row {self.stop_row}")
+        return self.write_watch.from_row
+
+    def debug_context(self, handle):
+        ctx = hybrid_run._Wow64Context()
+        ctx.ContextFlags = CONTEXT_WITH_DEBUG
+        return ctx if self.k.Wow64GetThreadContext(handle, ctypes.byref(ctx)) else None
+
+    def arm_watch(self, handle) -> bool:
+        ctx = self.debug_context(handle)
+        if ctx is None:
+            return False
+        ctx.Dr0, ctx.Dr7 = watch_registers(ctx.Dr7, self.write_watch.address, self.write_watch.size)
+        ctx.Dr6 = 0
+        return bool(self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)))
+
+    def start_watch(self, event) -> int:
+        """Inside draw `watch.from_row`, every thread stopped: arm the watch on each, then let the stub go on to
+        log that draw. The next break is the stop row, if any."""
+        armed = [tid for tid, handle in sorted(self.threads.items()) if self.arm_watch(handle)]
+        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
+            raise RigError("write watch: cannot set the stop row")
+        self.watch_active = True
+        self.watch_started = {"row": self.write_watch.from_row, "ms": self.elapsed_ms(), "thread": event.dwThreadId,
+                              "threads_armed": armed, "threads": len(self.threads)}
+        return hybrid_run.DBG_CONTINUE
+
+    def on_thread_created(self, tid: int, handle) -> None:
+        if self.watch_active:
+            self.arm_watch(handle)
+
+    def on_watch(self, event) -> bool:
+        """A single step: when DR0's write watch caused it, record the write (EIP is the instruction after the
+        writer) and go on. False when the step is not the watch's."""
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.debug_context(handle) if handle else None
+        if ctx is None or not ctx.Dr6 & 1:
+            return False
+        ctx.Dr6 = 0
+        self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
+        self.watch_hits += 1
+        if self.watch_written >= WATCH_ROW_LIMIT:
+            return True
+        head = self.read(LOG_VA, 4)
+        where = self.attribution.where(ctx.Eip)
+        value = self.read(self.write_watch.address, self.write_watch.size)
+        stack = self.read(ctx.Esp, 256) or b""
+        frames = []
+        for (word,) in struct.iter_unpack("<I", stack[: len(stack) // 4 * 4]):
+            w = self.attribution.where(word)
+            if w["region"] in ("recovered-c", "original") and w.get("offset", 0) > 0 and "fn" in w:
+                frames.append(f"{w['fn']}+{w['offset']:#x}{'*' if w['region'] == 'recovered-c' else ''}")
+            if len(frames) >= 8:
+                break
+        row = {"draws": struct.unpack("<I", head)[0] if head else None, "eip": f"{ctx.Eip:#010x}",
+               "where": f"{where['fn']}+{where['offset']:#x}" if "fn" in where else where["region"],
+               "value": value.hex() if value else None, "esp": f"{ctx.Esp:#010x}", "frames": frames,
+               "thread": event.dwThreadId}
+        self.watch_out.write(json.dumps(row, separators=(",", ":")) + "\n")
+        self.watch_written += 1
+        return True
+
+    def watch_report(self) -> dict | None:
+        if self.write_watch is None:
+            return None
+        if self.watch_out:
+            self.watch_out.flush()
+        return {"address": f"{self.write_watch.address:#010x}", "size": self.write_watch.size, "from_row": self.write_watch.from_row,
+                "started": self.watch_started, "hits": self.watch_hits, "written": self.watch_written,
+                "path": str(self.watch_path)}
 
     def launch(self) -> None:
         six, pi = _StartupInfoEx(), hybrid_run._ProcessInformation()
@@ -417,7 +524,7 @@ class RigRunner(hybrid_run.Runner):
             raise RigError("draw log: the stop breakpoint is not where STOP_OFFSET says")
         self.place(at, stub)
         self.stop_va = at + STOP_OFFSET
-        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
+        if not self.write(LOG_VA + 4, _u32(self.first_stop_row())):
             raise RigError("draw log: cannot set the stop row")
         for start, end, _ in self.trap_ranges:
             body = self.read(start, end - start)
@@ -486,7 +593,10 @@ class RigRunner(hybrid_run.Runner):
         code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
         address = (event.u.Exception.ExceptionRecord.ExceptionAddress or 0) & 0xFFFFFFFF
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
-            return self.on_stop(event)
+            return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
+                self.on_stop(event)
+        if code in SINGLE_STEP_CODES and self.watch_active and self.on_watch(event):
+            return hybrid_run.DBG_CONTINUE
         if code == STATUS_WX86_BREAKPOINT and self.instance is None:
             self.patch_imports()  # the 32-bit loader's own breakpoint: imports are bound, no game code has run
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address not in self.saved:
@@ -657,7 +767,8 @@ class RigRunner(hybrid_run.Runner):
                       "trap_fill": {"functions": len({fn for _, _, fn in self.trap_ranges}),
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
-                      "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost}
+                      "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
+                      "write_watch": self.watch_report()}
         return out
 
 
@@ -839,7 +950,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         expected_sha256: str | None = None, game_args: tuple[str, ...] = ("-windowed", "-seed", "1"),
         virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
-        reach: bool = True, trap: bool = False) -> dict:
+        reach: bool = True, trap: bool = False, watch: Watch | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -848,7 +959,11 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
     only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
     any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
-    put back and the run goes on, so one run lists them all)."""
+    put back and the run goes on, so one run lists them all). With `watch`, a hardware watch on writes to its
+    address is armed on every thread inside draw `watch.from_row`; each write is a row of `out`/watch-TAG.jsonl
+    (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
+    Under the fixed address layout a stack address is the same in every run, so a slot an original function
+    reads before writing can be watched for the frame that leaves its value."""
     exe = Path(game_dir) / "cm0102.exe"
     digest = env.digest(exe)
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
@@ -869,6 +984,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None)
+    if watch is not None:
+        runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
+        runner.first_stop_row()
     game = LiveGame(runner, desktop, out / "shots", tag)
     scenario: dict = {"log": []}
 
@@ -897,6 +1015,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     finally:
         driver.join(timeout=30)
         runner.trace_out.close()
+        if runner.watch_out:
+            runner.watch_out.close()
         desktop.close()
     report["rig"]["standin_library"] = shim
     report["rig"]["gap"] = gap_list(report) if reach else None

@@ -722,3 +722,107 @@ def test_gap_list_counts_the_original_functions_a_run_executed():
     assert (got["original_functions"], got["original_bytes"], got["replaced_functions_reached"]) == (3, 830, 1)
     assert got["by_status"] == {"lifted": {"functions": 2, "bytes": 130}, "unrecovered": {"functions": 1, "bytes": 700}}
     assert got["largest"] == [["fn_00403000", "unrecovered", 700], ["fn_00402000", "lifted", 100]]
+
+
+def test_watch_registers_set_and_clear_a_write_watch_on_dr0():
+    assert rig.watch_registers(0x400, 0x001AF31C, 4) == (0x001AF31C, 0x400 | 0x1 | (0x1 << 16) | (0x3 << 18))
+    assert rig.watch_registers(0x400 | 0x000F0003, None, 4) == (0, 0x400)
+    assert rig.watch_registers(0, 0x001AF31E, 2)[1] == 0x1 | (0x1 << 16) | (0x1 << 18)
+    for address, size in ((0x001AF31E, 4), (0x001AF31C, 3)):
+        with pytest.raises(rig.RigError):
+            rig.watch_registers(0, address, size)
+
+
+def _Ctx(**regs):
+    ctx = rig.hybrid_run._Wow64Context()
+    for name, value in regs.items():
+        setattr(ctx, name, value)
+    return ctx
+
+
+class _Kernel:
+    def __init__(self):
+        self.set = []
+
+    def Wow64SetThreadContext(self, handle, ref):
+        self.set.append(handle)
+        return 1
+
+
+class _Event:
+    def __init__(self, tid, code, address):
+        class R:
+            ExceptionCode, ExceptionAddress, NumberParameters = code, address, 0
+        class E:
+            ExceptionRecord, dwFirstChance = R, 1
+        class U:
+            Exception = E
+        self.dwThreadId, self.u = tid, U
+
+
+def watch_runner(tmp_path, memory, *, stop_row=None):
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.process, runner.start = _Kernel(), 1, 0.0
+    runner.threads = {7: "h7", 8: "h8"}
+    runner.contexts = {"h7": _Ctx(), "h8": _Ctx()}
+    runner.debug_context = lambda handle: runner.contexts.get(handle)
+    runner.context = runner.debug_context
+    runner.read = lambda address, n: bytes(memory.get(address + i, 0) for i in range(n))
+    runner.write = lambda address, data: memory.update({address + i: b for i, b in enumerate(data)}) or True
+    runner.elapsed_ms = lambda: 5
+    runner.drain = lambda: None
+    runner.attribution = type("A", (), {"where": staticmethod(
+        lambda va: {"region": "original", "fn": "fn_00401000", "offset": va - 0x401000}
+        if 0x401000 <= va < 0x402000 else {"region": "other"})})()
+    runner.stop_row, runner.stop_va, runner.stopped = stop_row, 0x38000018, None
+    runner.snapshot_path, runner.seconds = None, 60
+    runner.watch = [(rig.DATE_OBJECT, 16)]             # the base runner's bytes read into every report
+    runner.setup_watch(rig.Watch(address=0x001AF31C, size=4, from_row=100), tmp_path / "watch-t.jsonl")
+    return runner
+
+
+def test_write_watch_arms_every_thread_at_its_row_then_waits_for_the_stop_row(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    assert runner.first_stop_row() == 100
+    assert runner.watch == [(rig.DATE_OBJECT, 16)]
+    assert runner.on_exception(_Event(7, 0x80000003, 0x38000018)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.seconds == 60 and runner.stopped is None              # the run goes on
+    assert all(c.Dr0 == 0x001AF31C and c.Dr7 & 1 for c in runner.contexts.values())
+    assert sorted(runner.k.set) == ["h7", "h8"]
+    assert struct.unpack("<I", runner.read(rig.LOG_VA + 4, 4))[0] == 250  # the next stop is the end
+    runner.contexts["h9"] = _Ctx()
+    runner.on_thread_created(9, "h9")
+    assert runner.contexts["h9"].Dr0 == 0x001AF31C
+
+
+def test_write_watch_records_each_write_with_its_writer_and_value(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    memory.update({rig.LOG_VA + i: b for i, b in enumerate(struct.pack("<I", 123))})
+    memory.update({0x001AF31C + i: b for i, b in enumerate(bytes.fromhex("1901d107"))})
+    memory.update({0x0012FF00 + i: b for i, b in enumerate(struct.pack("<II", 0x00401234, 0x00999999))})
+    runner.contexts["h7"].Dr6, runner.contexts["h7"].Eip, runner.contexts["h7"].Esp = 1, 0x00401010, 0x0012FF00
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x00401010)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.contexts["h7"].Dr6 == 0
+    runner.watch_out.flush()
+    (row,) = [json.loads(line) for line in (tmp_path / "watch-t.jsonl").read_text().splitlines()]
+    assert row == {"draws": 123, "eip": "0x00401010", "where": "fn_00401000+0x10", "value": "1901d107",
+                   "esp": "0x0012ff00", "frames": ["fn_00401000+0x234"], "thread": 7}
+    assert runner.watch_report()["hits"] == 1 and runner.watch_report()["started"]["row"] == 100
+
+
+def test_a_single_step_that_is_not_the_watch_goes_to_the_runner(tmp_path, monkeypatch):
+    runner = watch_runner(tmp_path, {})
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    seen = []
+    monkeypatch.setattr(rig.hybrid_run.Runner, "on_exception", lambda self, event: seen.append(event) or 99)
+    assert runner.on_exception(_Event(8, 0x4000001E, 0x00401010)) == 99   # Dr6 bit 0 clear
+    assert len(seen) == 1 and runner.watch_report()["hits"] == 0
+
+
+def test_write_watch_needs_a_start_row_before_the_stop_row(tmp_path):
+    runner = watch_runner(tmp_path, {}, stop_row=100)
+    with pytest.raises(rig.RigError):
+        runner.first_stop_row()

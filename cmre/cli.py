@@ -1026,12 +1026,16 @@ def cmd_rig(a) -> int:
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
-                             fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap)
+                             fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap,
+                             watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
+                                             int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
+                                             a.watch_from) if a.write_watch else None)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
+                              'write_watch': report['rig']['write_watch'],
                               'dialogs': scenario.get('dialogs'), 'last_step': (scenario['log'] or [None])[-1]},
                              indent=1))
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
@@ -1143,6 +1147,10 @@ def main(argv=None) -> int:
     s.add_argument('--trap', action='store_true',
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
+    s.add_argument('--write-watch', metavar='VA[:SIZE]',
+                   help='run: log every write to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl')
+    s.add_argument('--watch-from', type=int, default=0,
+                   help='run: arm the write watch inside the draw with this row number (default 0)')
     s.add_argument('--system-heap', dest='fixed_heap', action='store_false',
                    help="run: leave the game's memory imports with Windows (addresses then vary between runs)")
     s.add_argument('--steps', type=Path, help='run: scenario steps JSON')
