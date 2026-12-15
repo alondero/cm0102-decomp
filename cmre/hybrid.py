@@ -53,6 +53,8 @@ VM_ONLY = {
 # Recompiled sources are gated at -O0 and -O2; the hybrid runs -O2, whose frames fit the recompiler's per-thread
 # shadow stack (largest 272 bytes on the first-match gap, against 100 KB at -O0).
 RECOMPILED_OPT = "-O2"
+# the C computes under the game's own x87 control word, so GCC must not fold under an assumed rounding mode
+RECOMPILED_FLAGS = ["-frounding-math"]
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
 
 
@@ -315,7 +317,8 @@ def _symbols(obj: Path) -> list[tuple[str, str]]:
 def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set[str], str | None]:
     """(object with a renamed private entry, undefined original-boundary names, refusal reason)."""
     obj = workdir / f"fn_{c.va:08x}.o"
-    result = env.run_tool([env.tool("gcc"), *gate_c_flags(opt), str(c.source), "-o", str(obj)])
+    extra = RECOMPILED_FLAGS if CPU_STATE_FORM.match(c.source.read_text(encoding="utf-8", errors="replace")) else []
+    result = env.run_tool([env.tool("gcc"), *gate_c_flags(opt), *extra, str(c.source), "-o", str(obj)])
     if result.returncode:
         return None, set(), f"compile failed: {result.stderr.strip()[:300]}"
     entry, undefined = None, set()
@@ -693,6 +696,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["recompiled"] = [f"{va:#010x}" for va in sorted(selection.recompiled)
                                   if any(r["va"] == f"{va:#010x}" for r in rows)]
         manifest["recompiled_opt"] = RECOMPILED_OPT
+        manifest["recompiled_c_flags"] = gate_c_flags(RECOMPILED_OPT) + RECOMPILED_FLAGS
     problems = verify(original, hybrid, manifest)
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))

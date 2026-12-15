@@ -26,8 +26,10 @@ py -3.13 -m cmre hybrid variant OUT --from BUILT --exclude-file list.txt
 
 ## Recompiled functions (CPU-state C)
 
-Functions with no accepted C can run in the hybrid as recompiled C
-(ADR 0033 decision 2.2, [ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)).
+Functions can run in the hybrid as recompiled C
+(ADR 0033 decision 2.2, [ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)):
+one with no accepted C, or one whose accepted C the recompiled source then displaces
+in that build.
 The recompiler writes it from the user's executable; it stays local.
 
 ```powershell
@@ -40,8 +42,10 @@ reach list); naming functions instead also works. `generate.json` records each
 refusal with its reason and each source's SHA-256 under the recompiler's digest.
 `--recompiled` takes only those sources, unedited and from the recompiler now in
 the checkout (otherwise regenerate), and each must open with the
-`cmre-form: cpu-state` mark: the one place inline assembly is allowed.
-Recompiled sources compile at `-O2`, because at `-O0` the
+`cmre-form: cpu-state` mark: the one place inline assembly is allowed. This guards
+against accidental edits and stale output; it is not provenance, since anyone who
+edits a source can rewrite the record. Recompiled sources compile at `-O2` with
+`-frounding-math` (the manifest lists their flags under `recompiled_c_flags`), because at `-O0` the
 largest frame reaches 100 KB. The manifest lists them under `recompiled`. A
 function whose patch window another function branches into is left out and
 listed under `excluded`.
@@ -62,7 +66,10 @@ Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
 landing-pad address, PF and AF are not computed, and some x87 status detail
 (C1 after arithmetic, the instruction and data pointers) is not the original's.
-Stack underflow and unmasked x87 exceptions trap rather than guess.
+Where the original's behaviour is not modelled the C traps (`ud2`) rather than
+guess: unmasked x87 exceptions, DF set at a call boundary, a seventeenth thread.
+The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
+exception unmasked and does not signal stack underflow.
 
 ## Run
 

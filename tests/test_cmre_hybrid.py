@@ -31,7 +31,8 @@ def test_vm_only_sources_are_named():
 
 
 def test_patch_window_conflicts():
-    c = lambda va: hybrid.Candidate(va, None, "", 16)
+    def c(va):
+        return hybrid.Candidate(va, None, "", 16)
     entries = [0x1000, 0x1003, 0x2000, 0x3000]
     targets = {0x2002: {0x3000}, 0x3001: {0x3000}}
     out = hybrid.patch_conflicts([c(0x1000), c(0x2000), c(0x3000)], entries, targets)
@@ -582,6 +583,20 @@ def test_a_recompiled_source_must_be_an_inventory_function_and_not_also_a_candid
         hybrid.select(exclude={0x00401000}, recompiled={0x00401000: src})
 
 
+def test_only_a_cpu_state_source_compiles_with_rounding_math(tmp_path, monkeypatch):
+    seen = []
+
+    class Done:
+        returncode, stderr, stdout = 1, "stop", ""
+    monkeypatch.setattr(hybrid.env, "run_tool", lambda args: seen.append(args) or Done())
+    cpu = _cpu_state(tmp_path, 0x00401000)
+    plain = tmp_path / "fn_00402000.c"
+    plain.write_text("int x;\n", encoding="utf-8")
+    for path, va in ((cpu, 0x00401000), (plain, 0x00402000)):
+        hybrid.compile_one(hybrid.Candidate(va, path, "", 0), tmp_path, "-O2")
+    assert ["-frounding-math" in args for args in seen] == [True, False]
+
+
 def test_recompiled_sources_compile_optimised():
     """At -O0 the recompiled C's frames reach 100 KB (fn_006181d0) and overrun the shadow stack's free bound; -O2
     keeps the largest under 400 bytes."""
@@ -635,5 +650,6 @@ def test_a_variant_that_restores_a_recompiled_function_no_longer_lists_it(tmp_pa
     full = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
                         recompiled={0x00402090: path})
     assert full["recompiled"] == ["0x00402090"]
+    assert full["recompiled_c_flags"] == hybrid.gate_c_flags("-O2") + ["-frounding-math"]
     derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x00402090})
     assert derived["recompiled"] == [] and "0x00402090" not in derived["unaccepted"]

@@ -405,13 +405,52 @@ def test_a_push_onto_a_full_x87_stack_gives_the_masked_overflow_response(tmp_pat
 
 
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
-def test_reading_an_empty_x87_register_traps_instead_of_inventing_a_value(tmp_path):
-    """A stack underflow is not modelled: the C stops rather than compute with a value the original never had."""
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_reading_an_empty_x87_register_gives_the_masked_underflow_response(tmp_path, opt):
+    """A's fstp reads an empty ST(0). With invalid-operation masked the processor uses the real indefinite, sets IE
+    and SF, clears C1 and still pops (Intel SDM vol. 1, 8.5.1.1). Unicorn does neither, so the gate cannot show it."""
+    caller = FNINIT_FLDCW
+    caller += _call_a(len(caller))
+    body = _x87_lines(b"\xdd\x1d" + struct.pack("<I", ORIG + 0xa00), f"0x{ORIG + 0xa00:x}u")  # fstp qword [out]
+    body += _x87_lines(b"\xdd\x3d" + struct.pack("<I", ORIG + 0xa10), f"0x{ORIG + 0xa10:x}u")  # fnstsw [sw]
+    uc = _run_x87(tmp_path, opt, body, caller, CW)
+    assert bytes(uc.mem_read(ORIG + 0xa00, 8)) == bytes(6) + b"\xf8\xff"             # the indefinite, as a double
+    sw = struct.unpack("<H", bytes(uc.mem_read(ORIG + 0xa10, 2)))[0]
+    assert sw & 0x41 == 0x41 and not sw & 0x200 and (sw >> 11) & 7 == 1
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+def test_an_unmasked_stack_fault_traps(tmp_path):
+    """With invalid-operation unmasked the processor would raise an exception the C does not model: it stops."""
     import unicorn
     caller = FNINIT_FLDCW
     caller += _call_a(len(caller))
     with pytest.raises(unicorn.UcError, match="UC_ERR_INSN_INVALID"):
-        _run_x87(tmp_path, "-O2", _x87_lines(b"\xd9\xe0"), caller, CW)               # fchs on an empty stack
+        _run_x87(tmp_path, "-O2", _x87_lines(b"\xd9\xe0"), caller,                    # fchs on an empty stack
+                 {ORIG + 0xa20: struct.pack("<H", 0x027E)})
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+def test_a_set_direction_flag_traps(tmp_path):
+    """The C's string operations run forward, as the Win32 calling convention guarantees at a call boundary; entered
+    (or landed) with DF set, it stops rather than move the wrong way."""
+    import unicorn
+    caller = b"\xfd" + _call_a(1)                                                      # std; call A
+    with pytest.raises(unicorn.UcError, match="UC_ERR_INSN_INVALID"):
+        _run_x87(tmp_path, "-O2", ["eax = 1u;"], caller, {})
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+def test_a_pending_unmasked_x87_exception_traps(tmp_path):
+    """FNSAVE does not wait: an unmasked exception pending at entry would be lost, where the original's next x87
+    instruction takes it. The C stops instead."""
+    import unicorn
+    caller = b"\xdb\xe3" + b"\xd9\x2d" + struct.pack("<I", ORIG + 0xa20)            # fninit; fldcw [cw]
+    caller += b"\xd9\xee" + b"\xd9\xe8" + b"\xd8\xf1"                              # fldz; fld1; fdiv st(0), st(1)
+    caller += _call_a(len(caller))
+    with pytest.raises(unicorn.UcError, match="UC_ERR_INSN_INVALID"):
+        _run_x87(tmp_path, "-O2", _x87_lines(b"\xd9\xe0"), caller,                    # fchs
+                 {ORIG + 0xa20: struct.pack("<H", 0x027B)})                               # zero-divide unmasked
 
 
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")

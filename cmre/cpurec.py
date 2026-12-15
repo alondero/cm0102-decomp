@@ -36,16 +36,24 @@ calls and at the return are carried as they are, with no stack depth inferred. T
 original code restore the state (FRSTOR), and a landing saves the callee's (its float result included). Forms
 whose result C cannot state exactly (fsqrt, fsin, fcos, frndint, f2xm1, fscale, fpatan) and the compares
 (fcom, fucom, ftst: their condition codes and invalid-operation signalling differ) execute the same instruction
-on the values. A push onto a full stack gives the masked overflow response (the indefinite; IE, SF, C1); with
-invalid-operation unmasked, and on any read or pop of an empty register, the C traps.
+on the values. A push onto a full stack and a read of an empty register give the masked responses (the
+indefinite; IE and SF; C1 set for overflow, clear for underflow); with invalid-operation unmasked the C traps.
+Sources compile with -frounding-math, so GCC folds nothing under an assumed rounding mode.
 
 Known deviations (prototype; the rig's parity runs are the check, not the gate):
 - a callee reading its own return address sees the landing address (above);
 - PF and AF are kept from entry, not computed;
 - x87 status: C1 after arithmetic (the round-up indicator) is the last compare's or push's, and the sticky
-  exception flags are the machine's after the C's own x87 code, which raises what the original's arithmetic
-  raises but may add flags of its own; FIP, FCS, FOP, FDP and FDS keep the entry's values;
-- an exception that unwinds past a recompiled activation leaves the shadow top below it (space only).
+  exception flags are the machine's after the C's own x87 code, which GCC compiles: it performs the original's
+  operations but may add, drop or reorder flag-raising work around them; FIP, FCS, FOP, FDP and FDS keep the
+  entry's values;
+- an exception that unwinds past a recompiled activation leaves the shadow top below it (space only);
+- a slot stays with its thread: a seventeenth thread to enter recompiled code traps, and so does a recursion
+  that outgrows its slot (64 KB; -O2 frames are a few hundred bytes);
+- the C stops where the original's behaviour is not modelled: DF set at entry or after a call, an unmasked x87
+  exception pending at entry or after a call, an unmasked stack fault.
+The x87 registers are 10-byte values in 12-byte long doubles; the FNSAVE image packs them at 10 bytes, so
+cm_x87_in and cm_x87_out copy them in ascending order (a 12-byte copy reaches only the next slot, written after).
 Generation keeps per-function state in module variables, so `generate` holds a lock.
 """
 from __future__ import annotations
@@ -126,13 +134,13 @@ def generate(va: int) -> str:
 
 
 def _generate(va: int) -> str:
-    l = T.facts().discover(va)
-    if l.problems:
-        T.refuse("lift problem: " + l.problems[0])
-    insns = T.decode(l)
-    recs = l.insns
+    lift = T.facts().discover(va)
+    if lift.problems:
+        T.refuse("lift problem: " + lift.problems[0])
+    insns = T.decode(lift)
+    recs = lift.insns
     order = sorted(insns)
-    T.attach_tables(l, insns)
+    T.attach_tables(lift, insns)
     for a in order:
         r, ins = recs[a], insns[a]
         if r.kind in ("indirect_jmp", "import_jmp"):
@@ -559,7 +567,8 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "#define CM_CPU_OUT do { CM_X87_OUT; cpu->eax = eax; cpu->ecx = ecx; cpu->edx = edx; cpu->ebx = ebx; cpu->esp = esp; "
             "cpu->ebp = ebp; cpu->esi = esi; cpu->edi = edi; cpu->eflags = (cpu->eflags & ~0x8c1u) | (cf & 1u) | "
             "((zf & 1u) << 6) | ((sf & 1u) << 7) | ((of & 1u) << 11); } while (0)",
-            "#define CM_CPU_IN do { eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
+            # DF set at a call boundary is outside the Win32 convention, and the C's string operations run forward
+            "#define CM_CPU_IN do { if (cpu->eflags & 0x400u) __builtin_trap(); eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
             "ebp = cpu->ebp; esi = cpu->esi; edi = cpu->edi; cf = cpu->eflags & 1u; zf = (cpu->eflags >> 6) & 1u; "
             "sf = (cpu->eflags >> 7) & 1u; of = (cpu->eflags >> 11) & 1u; CM_X87_IN; } while (0)",
             f"void cm_cpu_{va:08x}(CMCpu *cpu);",
@@ -599,29 +608,35 @@ T._emit_cpu = _emit_cpu
 # thunks wrote, cm_x87_out writes it back for FRSTOR: the control word and the environment fields stay the
 # machine's, and the sticky exception flags the C's own arithmetic raised are added.
 X87_RUNTIME = [
+    "#define CM_FCW ((u32)*(vu16 *)(u32)(cpu->fpimg))",
+    "static void cm_indefinite(long double *v)",
+    "{",
+    "  *(vs64 *)(u32)v = (long long)0xc000000000000000ull; *(vu16 *)((u32)v + 8u) = 0xffffu;",
+    "}",
     "static long double *cm_st(CMCpu *cpu, u32 k)",
     "{",
     "  u32 r = (cpu->ftop + k) & 7u;",
-    "  if (((cpu->ftag >> (2u * r)) & 3u) == 3u) __builtin_trap();   /* stack underflow: not modelled */",
+    "  if (((cpu->ftag >> (2u * r)) & 3u) == 3u) {                 /* stack underflow */",
+    "    if (!(CM_FCW & 1u)) __builtin_trap();                     /* unmasked: not modelled */",
+    "    cm_indefinite(&cpu->fs[r]);                               /* masked: the real indefinite; */",
+    "    cpu->fexc |= 0x41u; cpu->fcc &= ~0x200u;                  /* IE, SF, C1 = 0; still empty */",
+    "  }",
     "  return &cpu->fs[r];",
     "}",
     "#define ST(k) (*cm_st(cpu, (k)))",
-    "#define CM_FCW ((u32)*(vu16 *)(u32)(cpu->fpimg))",
     "static void cm_fpush(CMCpu *cpu, long double v)",
     "{",
     "  u32 r = (cpu->ftop - 1u) & 7u;",
     "  cpu->fcc &= ~0x200u;",
     "  if (((cpu->ftag >> (2u * r)) & 3u) != 3u) {                 /* stack overflow */",
     "    if (!(CM_FCW & 1u)) __builtin_trap();                     /* unmasked: not modelled */",
-    "    *(vs64 *)(u32)&v = (long long)0xc000000000000000ull;      /* masked: the real indefinite */",
-    "    *(vu16 *)((u32)&v + 8u) = 0xffffu;",
+    "    cm_indefinite(&v);                                        /* masked: the real indefinite */",
     "    cpu->fexc |= 0x41u; cpu->fcc |= 0x200u;                   /* IE, SF, C1 */",
     "  }",
     "  cpu->ftop = r; cpu->fs[r] = v; cpu->ftag &= ~(3u << (2u * r));",
     "}",
     "#define FPUSH(v) cm_fpush(cpu, (v))",
-    "#define FPOP() do { if (((cpu->ftag >> (2u * cpu->ftop)) & 3u) == 3u) __builtin_trap(); "
-    "cpu->ftag |= 3u << (2u * cpu->ftop); cpu->ftop = (cpu->ftop + 1u) & 7u; } while (0)",
+    "#define FPOP() do { cpu->ftag |= 3u << (2u * cpu->ftop); cpu->ftop = (cpu->ftop + 1u) & 7u; } while (0)",
     "#define FSET(k, v) do { long double xsv_ = (v); u32 xr_ = (cpu->ftop + (k)) & 7u; cpu->fs[xr_] = xsv_; "
     "cpu->ftag &= ~(3u << (2u * xr_)); } while (0)",
     "#define CM_FSW (((*(vu16 *)(u32)(cpu->fpimg + 4) & 0x80ffu) | cm_x87_sticky() | cpu->fexc | cpu->fcc | "
@@ -639,6 +654,7 @@ X87_RUNTIME = [
     "static void cm_x87_in(CMCpu *cpu)",
     "{",
     "  u32 sw = *(vu16 *)(u32)(cpu->fpimg + 4), i;",
+    "  if (sw & 0x80u) __builtin_trap();     /* an unmasked exception pending: FNSAVE did not deliver it */",
     "  cpu->ftop = (sw >> 11) & 7u; cpu->fcc = sw & 0x4700u; cpu->fexc = 0u; cpu->ftag = *(vu16 *)(u32)(cpu->fpimg + 8);",
     "  for (i = 0; i < 8u; i++) cpu->fs[(cpu->ftop + i) & 7u] = *(vf80 *)(u32)(cpu->fpimg + 28 + 10 * i);",
     "}",
