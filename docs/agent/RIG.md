@@ -173,12 +173,14 @@ each build, the bound and the game day.
    instruction is still in the image, including the body of a replaced function (those bytes
    can still run); one on rebuilt code or inside a replaced function's entry jump is reported
    as not armed. A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
-   byte is restored for its one instruction, the game's other threads are suspended.
+   byte is restored for its one instruction, the game's other threads (and any created
+meanwhile) are suspended; ending the run mid-step re-arms the byte and resumes them.
 
 Snapshots of the original and a hybrid stopped at the same point in play have different
 row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator
-cursor (numbers consumed) and game date at the two stops are equal. The draw there may
-differ, which is the point of looking: the output gives both bounds and `same_draw`.
+position at the two stops is equal: the cursor, the value stored at the cursor's last table
+wrap (0x00de1f5c, new each cycle) and the game date. That holds at equal rows too. The draw
+there may differ, which is the point of looking: the output gives both bounds and `same_draw`.
 
 5. Capture the culprit's real input for the per-function gate. On the original, stop at the
    last matching draw before the call and record the next entry of the function:

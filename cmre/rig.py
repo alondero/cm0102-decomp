@@ -54,6 +54,7 @@ SHIM_STATE = struct.Struct("<34I")  # see struct state in rigshim/ddraw.c
 
 DRAW_ENTRY = 0x0090CFC0
 PRNG_CURSOR = 0x00DE1F60
+PRNG_REFRESH = 0x00DE1F5C  # the draw function stores a new value here each time the cursor wraps its table
 DATE_OBJECT = 0x00AE2C88
 DATE_DWORD = 0x00AE2C90
 DRAW_NAME = f"fn_{DRAW_ENTRY:08x}"
@@ -510,11 +511,36 @@ class RigRunner(hybrid_run.Runner):
         self.pin_rearm[event.dwThreadId] = address
         self.pin_hits[address] += 1
         # While the byte is restored no other thread may run the instruction unpinned: hold them until the re-arm.
-        self.pin_suspended = [h for tid, h in self.threads.items() if tid != event.dwThreadId]
-        for other in self.pin_suspended:
-            self.k.Wow64SuspendThread(other)
+        self.pin_suspended = []
+        for tid, other in self.threads.items():
+            if tid != event.dwThreadId:
+                self.hold(other)
         self.pin_threads.add(event.dwThreadId)  # informational: two threads at a pin is unusual for game code
         return hybrid_run.DBG_CONTINUE
+
+    def hold(self, handle) -> None:
+        if self.k.Wow64SuspendThread(handle) == 0xFFFFFFFF:
+            raise RigError("pin: cannot suspend a thread while the pin byte is restored")
+        self.pin_suspended.append(handle)
+
+    def release_held(self) -> None:
+        held, self.pin_suspended = self.pin_suspended, []
+        failed = [h for h in held if self.k.ResumeThread(h) == 0xFFFFFFFF]
+        if failed:
+            raise RigError(f"pin: cannot resume {len(failed)} held thread(s)")
+
+    def release_pins(self) -> None:
+        """The run ends while a pinned instruction is being stepped: re-arm the byte and let held threads go."""
+        rearm, self.pin_rearm = self.pin_rearm, {}
+        try:
+            for va in set(rearm.values()):
+                self.write(va, b"\xcc")
+        finally:
+            self.release_held()
+
+    def finish_detached(self) -> None:
+        self.release_pins()
+        super().finish_detached()
 
     def pins_error(self) -> str | None:
         return None
@@ -567,6 +593,8 @@ class RigRunner(hybrid_run.Runner):
         return hybrid_run.DBG_CONTINUE
 
     def on_thread_created(self, tid: int, handle) -> None:
+        if self.pin_rearm:
+            self.hold(handle)  # a pin byte is restored: a new thread must not run it unpinned either
         if self.watch_active and not self.arm_watch(handle):
             self.watch_error = f"write watch not armed on new thread {tid}: its writes would be missed"
             self.seconds = 0
@@ -755,11 +783,11 @@ class RigRunner(hybrid_run.Runner):
             return self.on_pin(event, address)
         if code in SINGLE_STEP_CODES and event.dwThreadId in self.pin_rearm:
             va = self.pin_rearm.pop(event.dwThreadId)
-            if not self.write(va, b"\xcc"):
-                raise RigError(f"pin: cannot re-arm {va:#010x}")
-            for other in self.pin_suspended:
-                self.k.ResumeThread(other)
-            self.pin_suspended = []
+            try:
+                if not self.write(va, b"\xcc"):
+                    raise RigError(f"pin: cannot re-arm {va:#010x}")
+            finally:
+                self.release_held()
             if self.watch_active:
                 self.on_watch(event)  # the pinned instruction may itself write the watched bytes
             return hybrid_run.DBG_CONTINUE
@@ -819,9 +847,10 @@ class RigRunner(hybrid_run.Runner):
             if frame:
                 caller, bound = struct.unpack("<II", frame)
                 self.stopped.update(caller=f"{caller:#010x}", bound=bound)
-        cursor, date = self.read(PRNG_CURSOR, 4), self.read(DATE_DWORD, 4)
-        if cursor and date:
+        cursor, refresh, date = (self.read(va, 4) for va in (PRNG_CURSOR, PRNG_REFRESH, DATE_DWORD))
+        if cursor and refresh and date:
             self.stopped.update(cursor=f"{struct.unpack('<I', cursor)[0]:#010x}",
+                                refresh=f"{struct.unpack('<I', refresh)[0]:#010x}",
                                 date=f"{struct.unpack('<I', date)[0]:#010x}")
         if self.snapshot_path:
             self.stopped["snapshot"] = self.snapshot(self.snapshot_path)
@@ -1384,15 +1413,17 @@ def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
     have (compared over the shorter one's length), regions of different length, protection or type, regions
     only one has."""
     metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
-    # A hybrid logs fewer draws (see `compare`), so the same point in play can have another row number there. Two
-    # stops are at the same generator position when the cursor (numbers consumed) and the game date agree. The
-    # draw there may differ (that is what snapdiff is for), so caller and bound are reported, not required: the
-    # caller's address is in rebuilt code when the caller is replaced, and the bound is the divergence itself.
-    points = [tuple(m["stopped"].get(k) for k in ("cursor", "date")) for m in metas]
-    if metas[0]["row"] != metas[1]["row"]:
-        if None in points[0] or points[0] != points[1]:
-            raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor and date "
-                           f"{points[0]} and {points[1]}: not the same point in play")
+    # A hybrid logs fewer draws (see `compare`), so the same point in play can have another row number there, and
+    # an equal row number proves nothing across builds. Two stops are at the same generator position when the
+    # cursor, the value stored at the cursor's last table wrap (it changes every cycle) and the game date agree.
+    # The draw there may differ (that is what snapdiff is for), so caller and bound are reported, not required:
+    # the caller's address is in rebuilt code when the caller is replaced, and the bound is the divergence itself.
+    # Snapshots recorded before the identity existed compare only at equal rows.
+    points = [tuple(m["stopped"].get(k) for k in ("cursor", "refresh", "date")) for m in metas]
+    recorded = None not in points[0] and None not in points[1]
+    if (recorded and points[0] != points[1]) or (not recorded and metas[0]["row"] != metas[1]["row"]):
+        raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor, refresh and date "
+                       f"{points[0]} and {points[1]}: not the same point in play")
     maps = [{r[0]: r for r in meta["regions"]} for meta in metas]
     shared = sorted(set(maps[0]) & set(maps[1]))
     out = {"row": metas[0]["row"] if metas[0]["row"] == metas[1]["row"] else [m["row"] for m in metas],

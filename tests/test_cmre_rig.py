@@ -135,7 +135,7 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
                 index.append([base, len(data), protect, 0x20000, offset])
                 offset += len(data)
         meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c", "cursor": "0x00aa2460",
-                                      "date": "0x07d100c2"}, "regions": index}
+                                      "refresh": "0x1234abcd", "date": "0x07d100c2"}, "regions": index}
         Path(f"{path}.json").write_text(json.dumps(meta), encoding="utf-8")
         return path
 
@@ -172,6 +172,18 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     meta["row"], meta["stopped"]["caller"] = 7, "0x00de8123"   # the caller is rebuilt in this build
     Path(f"{elsewhere}.json").write_text(json.dumps(meta))
     assert rig.snapshots_equal(rig.compare_snapshots(a, elsewhere))
+    cycled = snapshot("j.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{cycled}.json").read_text())
+    meta["row"], meta["stopped"]["refresh"] = 7, "0x0badf00d"   # one table cycle later: same cursor, new refresh
+    Path(f"{cycled}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, cycled)
+    same_row = snapshot("k.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{same_row}.json").read_text())
+    meta["stopped"]["cursor"] = "0x00aa2464"                    # equal row numbers prove nothing across builds
+    Path(f"{same_row}.json").write_text(json.dumps(meta))
+    with pytest.raises(rig.RigError):
+        rig.compare_snapshots(a, same_row)
     diverged = snapshot("g.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 44)
     meta = json.loads(Path(f"{diverged}.json").read_text())
     meta["row"] = 7                    # same generator position, a different draw: the divergence itself
@@ -1086,3 +1098,33 @@ def test_no_capture_kept_or_another_thread_or_no_entry_is_an_error(tmp_path):
     runner = capture_runner(tmp_path, memory, [])
     runner.on_exception(_Event(7, 0x80000003, 0x38000018))
     assert "not entered" in runner.capture_report()["error"]
+
+
+def test_a_thread_created_while_a_pin_byte_is_restored_is_held_too(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    runner.threads[9] = "h9"
+    runner.on_thread_created(9, "h9")
+    assert runner.k.suspended == ["h8", "h9"]
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert runner.k.suspended == []
+
+
+def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SuspendThread = lambda handle: 0xFFFFFFFF
+    with pytest.raises(rig.RigError, match="suspend"):
+        runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+
+
+def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    runner.release_pins()
+    assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC and not runner.pin_rearm
