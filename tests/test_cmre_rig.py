@@ -785,6 +785,7 @@ def watch_runner(tmp_path, memory, *, stop_row=None):
     runner.snapshot_path, runner.seconds = None, 60
     runner.watch = [(rig.DATE_OBJECT, 16)]             # the base runner's bytes read into every report
     runner.setup_pins([])                                # as the constructor does
+    runner.capture_va = None
     runner.setup_watch(rig.Watch(address=0x001AF31C, size=4, from_row=100), tmp_path / "watch-t.jsonl")
     return runner
 
@@ -948,3 +949,45 @@ def test_rows_past_the_limit_are_counted_as_dropped(tmp_path, monkeypatch):
         runner.on_exception(_Event(7, 0x4000001E, 0x00401010))
     got = runner.watch_report()
     assert (got["hits"], got["written"], got["dropped"]) == (3, 1, 2)
+
+
+def capture_runner(tmp_path, memory, captured):
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    runner.write_watch = None
+    memory[0x00846920] = 0x55                         # push ebp
+    runner.setup_capture(0x00846920, lambda va, ctx: captured.append((va, ctx.Eip, ctx.Esp)) or {"kept": ["c1"]})
+    return runner
+
+
+def test_capture_at_arms_the_function_at_the_stop_row_and_records_its_next_entry(tmp_path):
+    memory, captured = {}, []
+    runner = capture_runner(tmp_path, memory, captured)
+    assert runner.on_exception(_Event(7, 0x80000003, 0x38000018)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.seconds == 60 and memory[0x00846920] == 0xCC            # the run goes on to the entry
+    assert runner.stopped["row"] == 250
+    runner.contexts["h7"].Eip, runner.contexts["h7"].Esp = 0x00846921, 0x001AF84C
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x00846920)) == rig.hybrid_run.DBG_CONTINUE
+    assert captured == [(0x00846920, 0x00846920, 0x001AF84C)]             # EIP back on the entry
+    assert memory[0x00846920] == 0x55 and runner.seconds == 0
+    assert runner.capture_report() == {"va": "0x00846920", "after_row": 250, "result": {"kept": ["c1"]},
+                                       "draws": None, "error": None}
+
+
+def test_capture_at_reports_a_capture_error_and_still_ends_the_run(tmp_path):
+    memory = {}
+    runner = watch_runner(tmp_path, memory, stop_row=250)
+    runner.write_watch = None
+    memory[0x00846920] = 0x55
+
+    def fails(va, ctx):
+        raise ValueError("unstable")
+    runner.setup_capture(0x00846920, fails)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(7, 0x4000001F, 0x00846920))
+    assert runner.seconds == 0 and "unstable" in runner.capture_report()["error"]
+
+
+def test_capture_at_needs_a_stop_row(tmp_path):
+    runner = watch_runner(tmp_path, {}, stop_row=None)
+    with pytest.raises(rig.RigError):
+        runner.setup_capture(0x00846920, lambda va, ctx: {})

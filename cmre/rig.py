@@ -414,6 +414,39 @@ class RigRunner(hybrid_run.Runner):
         self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
         self.watch_error = None
         self.setup_pins([])
+        self.capture_va = None
+
+    def setup_capture(self, va: int, capturer) -> None:
+        """After the stop row, break at the next entry of the function at `va` and hand its thread context to
+        `capturer(va, ctx)`, which records the entry inputs (`record_capture`); the run then ends."""
+        if self.stop_row is None:
+            raise RigError("--capture-at needs --stop-row: the capture is of the next call after that draw")
+        self.capture_va, self.capturer = va, capturer
+        self.capture_saved, self.capture_result, self.capture_error, self.capture_draws = None, None, None, None
+
+    def on_capture(self, event) -> int:
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        self.write(self.capture_va, self.capture_saved)
+        self.capture_saved = None
+        head = self.read(LOG_VA, 4)
+        self.capture_draws = struct.unpack("<I", head)[0] if head and any(head) else None
+        try:
+            if ctx is None:
+                raise RigError("cannot read the thread context at the function entry")
+            ctx.Eip = self.capture_va
+            self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
+            self.capture_result = self.capturer(self.capture_va, ctx)
+        except Exception as exc:  # reported; the run ends either way
+            self.capture_error = repr(exc)
+        self.seconds = 0
+        return hybrid_run.DBG_CONTINUE
+
+    def capture_report(self) -> dict | None:
+        if self.capture_va is None:
+            return None
+        return {"va": f"{self.capture_va:#010x}", "after_row": self.stop_row, "result": self.capture_result,
+                "draws": self.capture_draws, "error": self.capture_error}
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset()) -> None:
         self.pins = {pin.va: pin for pin in pins}
@@ -681,6 +714,9 @@ class RigRunner(hybrid_run.Runner):
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
             return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
                 self.on_stop(event)
+        if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.capture_va \
+                and self.capture_saved is not None:
+            return self.on_capture(event)
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address in self.pin_saved \
                 and event.dwThreadId not in self.pin_rearm:
             return self.on_pin(event, address)
@@ -753,6 +789,11 @@ class RigRunner(hybrid_run.Runner):
                                 date=f"{struct.unpack('<I', date)[0]:#010x}")
         if self.snapshot_path:
             self.stopped["snapshot"] = self.snapshot(self.snapshot_path)
+        if self.capture_va is not None:
+            self.capture_saved = self.read(self.capture_va, 1)
+            if self.capture_saved is None or not self.write(self.capture_va, b"\xcc"):
+                raise RigError(f"capture: cannot place a breakpoint at {self.capture_va:#010x}")
+            return hybrid_run.DBG_CONTINUE  # on to the function's next entry
         self.seconds = 0  # the debug loop ends at its next pass; kill-on-exit ends the game
         return hybrid_run.DBG_CONTINUE
 
@@ -868,7 +909,8 @@ class RigRunner(hybrid_run.Runner):
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
                       "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
-                      "write_watch": self.watch_report(), "pins": self.pins_report()}
+                      "write_watch": self.watch_report(), "pins": self.pins_report(),
+                      "capture": self.capture_report()}
         return out
 
 
@@ -1050,7 +1092,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         expected_sha256: str | None = None, game_args: tuple[str, ...] = ("-windowed", "-seed", "1"),
         virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
-        reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None) -> dict:
+        reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
+        capture_at: int | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1064,7 +1107,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
     Under the fixed address layout a stack address is the same in every run, so a slot an original function
     reads before writing can be watched for the frame that leaves its value. With `pins`, each catalogued stale
-    read gets its fixed value (`Pin`), in every build alike."""
+    read gets its fixed value (`Pin`), in every build alike. With `capture_at` (the original only, with
+    `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
+    as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends."""
     exe = Path(game_dir) / "cm0102.exe"
     digest = env.digest(exe)
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
@@ -1086,6 +1131,10 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None)
     runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set())
+    if capture_at is not None:
+        if digest != env.TARGET_SHA256:
+            raise RigError("--capture-at records the original's inputs: run it on the pinned executable")
+        runner.setup_capture(capture_at, lambda va, ctx: record_capture(runner.pid, va, ctx))
     if watch is not None:
         runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
         runner.first_stop_row()
@@ -1125,6 +1174,29 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     report["scenario"] = scenario
     (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     return report
+
+
+def record_capture(pid: int, va: int, ctx) -> dict:
+    """Record the entry inputs of original function `va` from the halted game (ADR 0009 capture format).
+
+    The capture recorder refuses a process whose live code differs from the file; in the rig the draw-log hook
+    and any pins are such differences. Its emulator runs the file's code and reads only data pages from the
+    process, so here the executable file's identity is the check."""
+    from . import capture_record
+
+    class InRig(capture_record.Recorder):
+        def _check_identity(self) -> None:
+            size, name = wintypes.DWORD(1024), ctypes.create_unicode_buffer(1024)
+            if not self.k.QueryFullProcessImageNameW(self.process, 0, name, ctypes.byref(size)):
+                raise OSError(ctypes.get_last_error(), "cannot name the process image")
+            if env.digest(Path(name.value)) != env.TARGET_SHA256:
+                raise ValueError(f"{name.value} is not the pinned 3.9.68 executable")
+
+    recorder = InRig(pid, [va], per_function=1, log=lambda *_: None)
+    recorder.hits[va] = 1
+    recorder._capture(va, ctx)
+    return {"kept": recorder.kept[va], "regs": {"esp": f"{ctx.Esp:#010x}", "ecx": f"{ctx.Ecx:#010x}"},
+            **{key: recorder.stats[key] for key in ("unstable", "no-new-coverage", "settle_reruns")}}
 
 
 _LIFT_LABEL = re.compile(r"^v_([0-9a-f]{8}):\s*$")

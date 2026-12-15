@@ -176,6 +176,18 @@ Snapshots of the original and a hybrid stopped at the same point in play have di
 row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator
 cursor and game date at the two stops are equal.
 
+5. Capture the culprit's real input for the per-function gate. On the original, stop at the
+   last matching draw before the call and record the next entry of the function:
+
+   ```powershell
+   py -3.13 -m cmre rig run GAME --steps S --out OUT --tag cap --stop-row ROW --capture-at fn_X --pins PINS
+   ```
+
+   The report's `rig.capture.result.kept` names the capture (ADR 0009 format, stored under
+   `local/captures/`, never published). Replaying the accepted C on it in the gate shows the
+   defect as a mismatch (15 Dec: fn_00846920 returns 9.618 in the original and 0.0805 in C,
+   the values seen live). That mismatch is the failing test; fix the C until it passes.
+
 The fix then goes through the normal test-first path: a failing test, the fix, the
 per-function gate, and the same parity run.
 

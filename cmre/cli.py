@@ -1030,13 +1030,14 @@ def cmd_rig(a) -> int:
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
-                             pins=rig.load_pins(a.pins) if a.pins else None)
+                             pins=rig.load_pins(a.pins) if a.pins else None,
+                             capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
-                              'write_watch': report['rig']['write_watch'],
+                              'write_watch': report['rig']['write_watch'], 'capture': report['rig']['capture'],
                               'dialogs': scenario.get('dialogs'), 'last_step': (scenario['log'] or [None])[-1]},
                              indent=1))
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
@@ -1153,6 +1154,9 @@ def main(argv=None) -> int:
                         '(first 2,000,000; the rest are counted)')
     s.add_argument('--pins', type=Path,
                    help='run, parity: JSON list of catalogued stale reads to pin in every build (RIG.md)')
+    s.add_argument('--capture-at', metavar='FN',
+                   help='run (original, with --stop-row): record the entry inputs of the next call of this function '
+                        'after the stop row as a capture for the per-function gate (fn_XXXXXXXX or hex VA)')
     s.add_argument('--watch-from', type=int, default=0,
                    help='run: arm the write watch inside the draw with this row number (default 0)')
     s.add_argument('--system-heap', dest='fixed_heap', action='store_false',
