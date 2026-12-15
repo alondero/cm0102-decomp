@@ -1169,6 +1169,10 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"until_draws": [5]}, "until_draws"),
     ({"wait": "3"}, "number"),
     ({"shot": 4}, "name"),
+    ({"continue_draws": {"at": [1, 2], "min": 0, "tries": 1.5}}, "tries"),
+    ({"clock": {"at_ms": 86400000.0}}, "at_ms"),
+    ({"wait": -1}, "number"),
+    ({"until_draws": [5.5, 10]}, "until_draws"),
 ])
 def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
     with pytest.raises(rig.RigError, match=why):

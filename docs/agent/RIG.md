@@ -38,8 +38,9 @@ clicks Continue whenever the draw log stalls. On 15 Dec (pinned original) it rea
 mode does not advance under the rig. A scenario is checked as a whole before its first step
 runs (each step's kind and the fields it reads), so a typo late in a long scenario fails
 at once. Its bid clicks are single clicks after fixed waits and `continue_stalls` clicks on a
-wall-clock stall, so a swallowed or early click in one copy is possible: parity's two
-originals catch that as `original-not-repeatable`, and a scenario counts only once a
+wall-clock stall, so a swallowed or early click in one copy is possible. Parity compares
+draw logs, not clicks: such a click shows only if it changes one original's draws (verdict
+`original-not-repeatable`) or stops a run (`run-failed`). A scenario counts only once a
 parity run has shown its originals repeat.
 
 ## The two headline numbers
