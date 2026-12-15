@@ -1524,6 +1524,10 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
                     "base": str(base), "runs": [], "comparisons": [],
                     "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else []}
+    if hybrid_dir is not None:
+        # A trial build (`hybrid build --candidate`) runs sources that are not accepted: say so in the evidence.
+        built = json.loads((Path(hybrid_dir) / "hybrid-manifest.json").read_text(encoding="utf-8"))
+        result["unaccepted"] = built.get("unaccepted", [])
     failed = False
     for plan in plans:
         plan["process"].wait()

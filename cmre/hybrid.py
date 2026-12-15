@@ -87,6 +87,21 @@ def vm_only_reason(text: str, *, x87_bridge: bool = False) -> str | None:
     return None
 
 
+INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"]+)[>"]', re.M)
+
+
+def candidate_include_reason(source: Path) -> str | None:
+    """A trial source is unreviewed, and the VM-only scan reads only its own text: every include must name a
+    project header, and no file beside the source may shadow it (gcc looks there first for a quoted include)."""
+    headers = env.ROOT / "recovery" / "include"
+    for kind, name in INCLUDE.findall(source.read_text(encoding="utf-8", errors="replace")):
+        if kind != '"' or "/" in name or "\\" in name or not (headers / name).is_file():
+            return f"includes {name}, which is not a project header in recovery/include"
+        if (source.parent / name).exists() and source.parent.resolve() != headers.resolve():
+            return f"{source.parent / name} would shadow the project header {name}"
+    return None
+
+
 def open_defects() -> dict[int, str]:
     """Functions with an open confirmed defect in a farm run, mapped to the run's name. An unreadable run state
     stops the build: a defect list that cannot be read cannot clear any function."""
@@ -114,6 +129,9 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
             raise HybridError(f"candidate source for fn_{va:08x} is missing: {source}")
         if not (env.LEDGER_DIR / f"fn_{va:08x}.json").is_file():
             raise HybridError(f"candidate fn_{va:08x} has no ledger record")
+        reason = candidate_include_reason(Path(source))
+        if reason:
+            raise HybridError(f"candidate fn_{va:08x}: {reason}")
     defects = open_defects()
     for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
@@ -124,6 +142,8 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
         if only is not None and va not in only and va not in candidates:
             continue
         if exclude and va in exclude:
+            if va in candidates:
+                raise HybridError(f"candidate fn_{va:08x} is also excluded")
             out.excluded[va] = "excluded by request"
             continue
         if va in candidates:
@@ -131,8 +151,7 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
             data = source.read_bytes()
             reason = vm_only_reason(data.decode("utf-8", errors="replace"))
             if reason:
-                out.excluded[va] = reason
-                continue
+                raise HybridError(f"candidate fn_{va:08x} uses {reason}, which a hybrid cannot run")
             out.candidates.append(Candidate(va, source, hashlib.sha256(data).hexdigest(),
                                             int(record["extent"]["bytes"])))
             out.unaccepted.add(va)
@@ -571,6 +590,11 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
+    dropped = {va: selection.excluded.get(va, "not placed") for va in sorted(selection.unaccepted)
+               if not any(r["va"] == f"{va:#010x}" for r in rows)}
+    if dropped:
+        # A requested candidate is a requirement: dropping it would leave the function original without notice.
+        raise HybridError("candidate refused: " + "; ".join(f"fn_{va:08x}: {why}" for va, why in dropped.items()))
     if selection.unaccepted:
         # A trial build: these entries run sources that are not accepted. Evidence from it is about the candidates.
         manifest["unaccepted"] = [f"{va:#010x}" for va in sorted(selection.unaccepted)

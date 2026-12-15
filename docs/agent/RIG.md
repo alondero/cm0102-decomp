@@ -205,7 +205,9 @@ there may differ, which is the point of looking: the output gives both bounds an
    py -3.13 -m cmre hybrid build OUT --candidate fn_X=PATH
    ```
 
-   The manifest lists the function under `unaccepted`. Run parity with the same pins. If the
+   The manifest and the parity result list the function under `unaccepted`. A candidate the
+   build refuses fails the build, and it may include only project headers. Run parity with
+   the same pins. If the
    run now goes further and diverges somewhere else, capture there (step 5) and repeat. One
    capture covers only the paths that call took: on 15 Dec, fn_00846920's first capture led to
    three fixes; the trial build then diverged 247 draws later, and a second capture showed a

@@ -1128,3 +1128,11 @@ def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_pa
     runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
     runner.release_pins()
     assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC and not runner.pin_rearm
+
+
+def test_parity_says_when_the_hybrid_is_a_trial_build(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    assert rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))["unaccepted"] == []
+    (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": [], "unaccepted": ["0x00846920"]}))
+    got = rig.parity(base, steps, tmp_path / "out2", hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert got["unaccepted"] == ["0x00846920"]

@@ -472,3 +472,36 @@ def test_a_candidate_for_an_unknown_function_or_a_missing_file_is_refused(tmp_pa
     with pytest.raises(hybrid.HybridError, match="no ledger record"):
         hybrid.select(candidates={0x00409000: fix})
 
+
+
+def test_a_candidate_may_include_only_project_headers_that_nothing_beside_it_shadows(tmp_path, monkeypatch):
+    """gcc reads a quoted include from the candidate's own folder first; the VM-only scan sees only the file."""
+    ledger = _ledger_with_sources(tmp_path, (0x00401000,))
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
+    (tmp_path / "recovery/include").mkdir(parents=True)
+    (tmp_path / "recovery/include/cmre.h").write_text("", encoding="utf-8")
+    trial = tmp_path / "trial"
+    trial.mkdir()
+    fix = trial / "fix.c"
+    fix.write_text('#include "cmre.h"\nint cm_fixed;\n', encoding="utf-8")
+    assert hybrid.select(candidates={0x00401000: fix}).unaccepted == {0x00401000}
+    fix.write_text('#include "wrap.h"\nint cm_fixed;\n', encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="wrap.h"):
+        hybrid.select(candidates={0x00401000: fix})
+    fix.write_text('#include "cmre.h"\nint cm_fixed;\n', encoding="utf-8")
+    (trial / "cmre.h").write_text('static void hidden(void) { __asm__ volatile("nop"); }\n', encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="shadow"):
+        hybrid.select(candidates={0x00401000: fix})
+
+
+@needs_target
+@needs_ledger
+def test_a_candidate_the_build_refuses_fails_the_build(tmp_path, monkeypatch):
+    """An explicitly requested candidate is a requirement: a refusal must not leave the function silently original."""
+    fix = tmp_path / "fix.c"
+    fix.write_text('#include "cmre.h"\nint cm_fixed(;\n', encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="fn_00669340"):
+        hybrid.build(tmp_path / "out", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work",
+                     candidates={0x00669340: fix})
