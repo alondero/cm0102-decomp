@@ -167,12 +167,17 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     Path(f"{hybrid_row}.json").write_text(json.dumps(meta))
     assert rig.snapshots_equal(rig.compare_snapshots(a, hybrid_row))
     assert rig.compare_snapshots(a, hybrid_row)["row"] == [9, 7]
-    moved = snapshot("g.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 44)
-    meta = json.loads(Path(f"{moved}.json").read_text())
-    meta["row"] = 7                    # same cursor and date, another draw: not the same point
-    Path(f"{moved}.json").write_text(json.dumps(meta))
-    with pytest.raises(rig.RigError):
-        rig.compare_snapshots(a, moved)
+    elsewhere = snapshot("h.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{elsewhere}.json").read_text())
+    meta["row"], meta["stopped"]["caller"] = 7, "0x00de8123"   # the caller is rebuilt in this build
+    Path(f"{elsewhere}.json").write_text(json.dumps(meta))
+    assert rig.snapshots_equal(rig.compare_snapshots(a, elsewhere))
+    diverged = snapshot("g.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 44)
+    meta = json.loads(Path(f"{diverged}.json").read_text())
+    meta["row"] = 7                    # same generator position, a different draw: the divergence itself
+    Path(f"{diverged}.json").write_text(json.dumps(meta))
+    got = rig.compare_snapshots(a, diverged)
+    assert got["bound"] == [24, 44] and got["same_draw"] is False
     other = snapshot("c.bin", [], 1)
     meta = json.loads(Path(f"{other}.json").read_text())
     meta["row"], meta["stopped"]["cursor"] = 10, "0x00aa2464"
@@ -755,10 +760,18 @@ def _Ctx(**regs):
 
 class _Kernel:
     def __init__(self):
-        self.set = []
+        self.set, self.suspended = [], []
 
     def Wow64SetThreadContext(self, handle, ref):
         self.set.append(handle)
+        return 1
+
+    def Wow64SuspendThread(self, handle):
+        self.suspended.append(handle)
+        return 0
+
+    def ResumeThread(self, handle):
+        self.suspended.remove(handle)
         return 1
 
 
@@ -913,16 +926,6 @@ def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
         runner.arm_pins()
 
 
-def test_a_pin_hit_on_a_second_thread_is_reported_as_an_error(tmp_path):
-    memory = {}
-    runner = pin_runner(tmp_path, memory)
-    runner.arm_pins()
-    for tid in (7, 8):
-        runner.on_exception(_Event(tid, 0x4000001F, 0x005CE830))
-        runner.on_exception(_Event(tid, 0x4000001E, 0x005CE834))
-    assert "threads" in runner.pins_error()
-
-
 def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory)
@@ -1035,3 +1038,51 @@ def test_capture_at_needs_a_stop_row(tmp_path):
     runner = watch_runner(tmp_path, {}, stop_row=None)
     with pytest.raises(rig.RigError):
         runner.setup_capture(0x00846920, lambda va, ctx: {})
+
+
+def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_not_armed(tmp_path):
+    memory = {0x005CE2D2: 0xE9}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0})
+    runner.arm_pins()
+    assert memory[0x005CE2D2] == 0xE9
+    (row,) = runner.pins_report()
+    assert not row["armed"] and "entry jump" in row["note"]
+
+
+def test_other_threads_are_suspended_while_a_pin_byte_is_restored(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    assert runner.k.suspended == ["h8"] and memory[0x005CE830] == 0x8B
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC
+
+
+def test_capture_at_needs_the_reach_breakpoints_off_and_no_pin_on_its_entry(tmp_path):
+    memory, captured = {}, []
+    runner = capture_runner(tmp_path, memory, captured)
+    runner.targets = [0x00846920]
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner = capture_runner(tmp_path, memory, captured)
+    runner.setup_pins([rig.Pin(0x00846920, 0, 0, 4, "test")])
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def test_no_capture_kept_or_another_thread_or_no_entry_is_an_error(tmp_path):
+    memory = {}
+    runner = capture_runner(tmp_path, memory, [])
+    runner.capturer = lambda va, ctx: {"kept": [], "unstable": 1}
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(7, 0x4000001F, 0x00846920))
+    assert "no capture kept" in runner.capture_report()["error"]
+    runner = capture_runner(tmp_path, memory, [])
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    runner.on_exception(_Event(8, 0x4000001F, 0x00846920))
+    assert "thread 8" in runner.capture_report()["error"]
+    runner = capture_runner(tmp_path, memory, [])
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert "not entered" in runner.capture_report()["error"]

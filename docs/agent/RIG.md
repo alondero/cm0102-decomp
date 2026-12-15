@@ -171,19 +171,25 @@ each build, the bound and the game day.
    lists its pins with their hits, and parity depth is quoted with the pin count (for
    example "2,937,391 draws with 2 pins"). A pin is armed wherever its original
    instruction is still in the image, including the body of a replaced function (those bytes
-   can still run); one on rebuilt code is reported as not armed. A pin may not sit on a reach
-   or trap-fill breakpoint, and a pin hit on a second thread fails the run.
+   can still run); one on rebuilt code or inside a replaced function's entry jump is reported
+   as not armed. A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
+   byte is restored for its one instruction, the game's other threads are suspended.
 
 Snapshots of the original and a hybrid stopped at the same point in play have different
 row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator
-cursor, game date, calling site and bound at the two stops are equal.
+cursor (numbers consumed) and game date at the two stops are equal. The draw there may
+differ, which is the point of looking: the output gives both bounds and `same_draw`.
 
 5. Capture the culprit's real input for the per-function gate. On the original, stop at the
    last matching draw before the call and record the next entry of the function:
 
    ```powershell
-   py -3.13 -m cmre rig run GAME --steps S --out OUT --tag cap --stop-row ROW --capture-at fn_X --pins PINS
+   py -3.13 -m cmre rig run GAME --steps S --out OUT --tag cap --stop-row ROW --capture-at fn_X --pins PINS --no-reach
    ```
+
+   It needs `--no-reach` and the pinned executable. The run fails if no capture is kept (an
+   unstable replay), if the function is not entered after the stop row, or if another thread
+   enters it first.
 
    The report's `rig.capture.result.kept` names the capture (ADR 0009 format, stored under
    `local/captures/`, never published). Replaying the accepted C on it in the gate shows the

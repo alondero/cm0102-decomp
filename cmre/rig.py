@@ -435,8 +435,15 @@ class RigRunner(hybrid_run.Runner):
             if ctx is None:
                 raise RigError("cannot read the thread context at the function entry")
             ctx.Eip = self.capture_va
-            self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
+            if not self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)):
+                raise RigError("cannot reset EIP to the function entry")
+            stopped_on = (self.stopped or {}).get("thread")
+            if stopped_on is not None and event.dwThreadId != stopped_on:
+                raise RigError(f"the function was entered first on thread {event.dwThreadId}, not on thread "
+                               f"{stopped_on} that reached the stop row")
             self.capture_result = self.capturer(self.capture_va, ctx)
+            if not (self.capture_result or {}).get("kept"):
+                raise RigError(f"no capture kept: {self.capture_result}")
         except Exception as exc:  # reported; the run ends either way
             self.capture_error = repr(exc)
         self.seconds = 0
@@ -445,8 +452,11 @@ class RigRunner(hybrid_run.Runner):
     def capture_report(self) -> dict | None:
         if self.capture_va is None:
             return None
+        error = self.capture_error
+        if error is None and self.capture_result is None:
+            error = "the function was not entered after the stop row"
         return {"va": f"{self.capture_va:#010x}", "after_row": self.stop_row, "result": self.capture_result,
-                "draws": self.capture_draws, "error": self.capture_error}
+                "draws": self.capture_draws, "error": error}
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset()) -> None:
         self.pins = {pin.va: pin for pin in pins}
@@ -456,6 +466,7 @@ class RigRunner(hybrid_run.Runner):
         self.pin_hits = {pin.va: 0 for pin in pins}
         self.pin_notes: dict[int, str] = {}
         self.pin_threads: set[int] = set()
+        self.pin_suspended: list = []
 
     def arm_pins(self) -> None:
         """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
@@ -463,15 +474,18 @@ class RigRunner(hybrid_run.Runner):
         must be pinned as in the original. Only an instruction the build no longer holds (rebuilt code, the
         entry jump) is reported as not armed. A pin may not share a breakpoint with a reach target or trap fill."""
         traps = {va for start, end, _ in self.trap_ranges for va in self.pins if start <= va < end}
-        clash = sorted(set(self.pins) & set(self.targets) | traps)
+        clash = sorted(set(self.pins) & (set(self.targets) | {self.capture_va}) | traps)
         if clash:
-            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or "
-                           "trap fill; move the pin or run without them")
+            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target, the "
+                           "capture entry or trap fill; move the pin or run without them")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
             if where.get("region") != "original":
                 self.pin_notes[va] = f"not armed: the instruction is {where.get('region')} code in this build"
+                continue
+            if owner in self.replaced and va - owner < 5:
+                self.pin_notes[va] = f"not armed: inside the entry jump of replaced {where['fn']}"
                 continue
             if owner in self.replaced:
                 self.pin_notes[va] = f"armed in the original body of replaced {where['fn']}"
@@ -495,14 +509,14 @@ class RigRunner(hybrid_run.Runner):
             raise RigError(f"pin at {address:#010x}: cannot set the thread context; the pin would stay disarmed")
         self.pin_rearm[event.dwThreadId] = address
         self.pin_hits[address] += 1
-        # While the byte is restored another thread could run the read unpinned; the game draws on one thread,
-        # and a second thread at a pin is reported (pins_error) rather than assumed away.
-        self.pin_threads.add(event.dwThreadId)
+        # While the byte is restored no other thread may run the instruction unpinned: hold them until the re-arm.
+        self.pin_suspended = [h for tid, h in self.threads.items() if tid != event.dwThreadId]
+        for other in self.pin_suspended:
+            self.k.Wow64SuspendThread(other)
+        self.pin_threads.add(event.dwThreadId)  # informational: two threads at a pin is unusual for game code
         return hybrid_run.DBG_CONTINUE
 
     def pins_error(self) -> str | None:
-        if len(self.pin_threads) > 1:
-            return f"pins hit on threads {sorted(self.pin_threads)}: a pin is exact only on one thread"
         return None
 
     def pins_report(self) -> list[dict]:
@@ -743,6 +757,9 @@ class RigRunner(hybrid_run.Runner):
             va = self.pin_rearm.pop(event.dwThreadId)
             if not self.write(va, b"\xcc"):
                 raise RigError(f"pin: cannot re-arm {va:#010x}")
+            for other in self.pin_suspended:
+                self.k.ResumeThread(other)
+            self.pin_suspended = []
             if self.watch_active:
                 self.on_watch(event)  # the pinned instruction may itself write the watched bytes
             return hybrid_run.DBG_CONTINUE
@@ -809,6 +826,8 @@ class RigRunner(hybrid_run.Runner):
         if self.snapshot_path:
             self.stopped["snapshot"] = self.snapshot(self.snapshot_path)
         if self.capture_va is not None:
+            if self.capture_va in self.targets:
+                raise RigError("--capture-at shares its entry with a reach breakpoint: run with --no-reach")
             self.capture_saved = self.read(self.capture_va, 1)
             if self.capture_saved is None or not self.write(self.capture_va, b"\xcc"):
                 raise RigError(f"capture: cannot place a breakpoint at {self.capture_va:#010x}")
@@ -1151,6 +1170,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None)
     runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set())
     if capture_at is not None:
+        if reach:
+            raise RigError("--capture-at needs --no-reach (the reach breakpoints would claim the entry)")
         if digest != env.TARGET_SHA256:
             raise RigError("--capture-at records the original's inputs: run it on the pinned executable")
         runner.setup_capture(capture_at, lambda va, ctx: record_capture(runner.pid, va, ctx))
@@ -1363,19 +1384,20 @@ def compare_snapshots(a: Path, b: Path, *, limit: int = 40) -> dict:
     have (compared over the shorter one's length), regions of different length, protection or type, regions
     only one has."""
     metas = [json.loads(Path(f"{p}.json").read_text(encoding="utf-8")) for p in (a, b)]
+    # A hybrid logs fewer draws (see `compare`), so the same point in play can have another row number there. Two
+    # stops are at the same generator position when the cursor (numbers consumed) and the game date agree. The
+    # draw there may differ (that is what snapdiff is for), so caller and bound are reported, not required: the
+    # caller's address is in rebuilt code when the caller is replaced, and the bound is the divergence itself.
+    points = [tuple(m["stopped"].get(k) for k in ("cursor", "date")) for m in metas]
     if metas[0]["row"] != metas[1]["row"]:
-        # A hybrid logs fewer draws (see `compare`), so the same point in play has another row number there. It is
-        # the same point when the generator cursor, the game date, the calling site and the bound agree (the
-        # draw log's own identity is caller, bound and cursor).
-        points = [tuple(m["stopped"].get(k) for k in ("cursor", "date", "caller", "bound")) for m in metas]
         if None in points[0] or points[0] != points[1]:
-            raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor, date, caller "
-                           f"and bound "
+            raise RigError(f"snapshots are of rows {metas[0]['row']} and {metas[1]['row']} at cursor and date "
                            f"{points[0]} and {points[1]}: not the same point in play")
     maps = [{r[0]: r for r in meta["regions"]} for meta in metas]
     shared = sorted(set(maps[0]) & set(maps[1]))
     out = {"row": metas[0]["row"] if metas[0]["row"] == metas[1]["row"] else [m["row"] for m in metas],
            "bound": [m["stopped"].get("bound") for m in metas],
+           "same_draw": metas[0]["stopped"].get("bound") == metas[1]["stopped"].get("bound"),
            "size_differs": [f"{base:#010x}: {maps[0][base][1]:#x} and {maps[1][base][1]:#x}" for base in shared
                             if maps[0][base][1] != maps[1][base][1]],
            "kind_differs": [f"{base:#010x}: protection {maps[0][base][2]:#x} type {maps[0][base][3]:#x} and "
