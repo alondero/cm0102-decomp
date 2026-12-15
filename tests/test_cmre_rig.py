@@ -1136,3 +1136,11 @@ def test_parity_says_when_the_hybrid_is_a_trial_build(parity_dirs, tmp_path):
     (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": [], "unaccepted": ["0x00846920"]}))
     got = rig.parity(base, steps, tmp_path / "out2", hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
     assert got["unaccepted"] == ["0x00846920"]
+
+
+def test_parity_refuses_an_unreadable_manifest_before_starting_any_game(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    (built / "hybrid-manifest.json").write_text("{not json")
+    with pytest.raises(rig.RigError, match="manifest"):
+        rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
+    assert not list(out.glob("launch-*.log")) if out.exists() else True

@@ -1506,7 +1506,15 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     base, out = Path(base), Path(out)
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
+    unaccepted: list = []
     if hybrid_dir is not None:
+        # Read before any game starts. A trial build (`hybrid build --candidate`) runs sources that are not
+        # accepted: the result says so.
+        try:
+            built = json.loads((Path(hybrid_dir) / "hybrid-manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise RigError(f"cannot read the hybrid manifest in {hybrid_dir}: {exc}") from exc
+        unaccepted = built.get("unaccepted", [])
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     out.mkdir(parents=True, exist_ok=True)
@@ -1525,9 +1533,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                     "base": str(base), "runs": [], "comparisons": [],
                     "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else []}
     if hybrid_dir is not None:
-        # A trial build (`hybrid build --candidate`) runs sources that are not accepted: say so in the evidence.
-        built = json.loads((Path(hybrid_dir) / "hybrid-manifest.json").read_text(encoding="utf-8"))
-        result["unaccepted"] = built.get("unaccepted", [])
+        result["unaccepted"] = unaccepted
     failed = False
     for plan in plans:
         plan["process"].wait()

@@ -5,12 +5,14 @@ import struct
 
 import pefile
 import pytest
+from pathlib import Path
 import unicorn
 from unicorn import x86_const as X
 
 from cmre import env, hybrid
 
 needs_target = pytest.mark.skipif(not env.TARGET.is_file(), reason="supplied primary executable absent")
+needs_gcc = pytest.mark.skipif(not Path(env.tool("gcc")).is_file(), reason="MinGW gcc absent")
 needs_ledger = pytest.mark.skipif(not (env.LEDGER_DIR / "fn_005d6250.json").is_file(), reason="local ledger absent")
 
 STACK, STACK_SIZE, SENTINEL = 0x00200000, 0x10000, 0x00300000
@@ -442,6 +444,7 @@ def test_select_refuses_an_unreadable_farm_state(tmp_path, monkeypatch):
         hybrid.select()
 
 
+@needs_gcc
 def test_a_candidate_source_replaces_a_function_and_is_marked_unaccepted(tmp_path, monkeypatch):
     """Trying a fix at game scale before acceptance: the candidate replaces the accepted C (or fills a function with
     no C tier), its hash is recorded, and the selection says it is not accepted so no build passes it off as such."""
@@ -474,6 +477,7 @@ def test_a_candidate_for_an_unknown_function_or_a_missing_file_is_refused(tmp_pa
 
 
 
+@needs_gcc
 def test_a_candidate_may_include_only_project_headers_that_nothing_beside_it_shadows(tmp_path, monkeypatch):
     """gcc reads a quoted include from the candidate's own folder first; the VM-only scan sees only the file."""
     ledger = _ledger_with_sources(tmp_path, (0x00401000,))
@@ -488,11 +492,16 @@ def test_a_candidate_may_include_only_project_headers_that_nothing_beside_it_sha
     fix.write_text('#include "cmre.h"\nint cm_fixed;\n', encoding="utf-8")
     assert hybrid.select(candidates={0x00401000: fix}).unaccepted == {0x00401000}
     fix.write_text('#include "wrap.h"\nint cm_fixed;\n', encoding="utf-8")
+    (trial / "wrap.h").write_text("", encoding="utf-8")
     with pytest.raises(hybrid.HybridError, match="wrap.h"):
         hybrid.select(candidates={0x00401000: fix})
     fix.write_text('#include "cmre.h"\nint cm_fixed;\n', encoding="utf-8")
     (trial / "cmre.h").write_text('static void hidden(void) { __asm__ volatile("nop"); }\n', encoding="utf-8")
-    with pytest.raises(hybrid.HybridError, match="shadow"):
+    with pytest.raises(hybrid.HybridError, match="cmre.h"):           # beside it, it shadows the project header
+        hybrid.select(candidates={0x00401000: fix})
+    (trial / "cmre.h").unlink()
+    fix.write_text('#define H "wrap.h"\n#include /* hidden */ H\nint cm_fixed;\n', encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="wrap.h"):           # comments and macros in the directive
         hybrid.select(candidates={0x00401000: fix})
 
 

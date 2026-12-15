@@ -87,18 +87,21 @@ def vm_only_reason(text: str, *, x87_bridge: bool = False) -> str | None:
     return None
 
 
-INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"]+)[>"]', re.M)
-
-
 def candidate_include_reason(source: Path) -> str | None:
-    """A trial source is unreviewed, and the VM-only scan reads only its own text: every include must name a
-    project header, and no file beside the source may shadow it (gcc looks there first for a quoted include)."""
-    headers = env.ROOT / "recovery" / "include"
-    for kind, name in INCLUDE.findall(source.read_text(encoding="utf-8", errors="replace")):
-        if kind != '"' or "/" in name or "\\" in name or not (headers / name).is_file():
-            return f"includes {name}, which is not a project header in recovery/include"
-        if (source.parent / name).exists() and source.parent.resolve() != headers.resolve():
-            return f"{source.parent / name} would shadow the project header {name}"
+    """A trial source is unreviewed, and the VM-only scan reads only its own text. gcc lists every file the
+    translation reads (`-M`, after preprocessing, so comments and macros in directives are seen); each must be the
+    source itself, a project header in recovery/include, or a toolchain header."""
+    flags = [f for f in gate_c_flags("-O0") if f != "-c"]
+    result = env.run_tool([env.tool("gcc"), *flags, "-M", "-MT", "x", str(source)])
+    if result.returncode:
+        return f"preprocessing failed: {result.stderr.strip()[:300]}"
+    text = result.stdout.replace("\\\n", " ").replace("\\ ", "\0")
+    deps = [Path(item.replace("\0", " ")).resolve() for item in text.split()[1:]]
+    allowed = [(env.ROOT / "recovery" / "include").resolve(), Path(env.TOOLCHAIN).resolve().parent]
+    for dep in deps:
+        if dep == Path(source).resolve() or any(dep.is_relative_to(root) for root in allowed):
+            continue
+        return f"reads {dep}, which is not a project or toolchain header"
     return None
 
 
