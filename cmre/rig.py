@@ -376,6 +376,12 @@ FIXED_LAYOUT_POLICY = (2 << 8) | (2 << 16) | (2 << 20)
 CREATE_UNICODE_ENVIRONMENT = 0x00000400
 
 
+def windows_folder(source: dict[str, str] | None = None) -> str:
+    """The one launching-shell value the game environment keeps (`game_environment`); part of `reference_key`."""
+    found = {k.lower(): v for k, v in (os.environ if source is None else source).items()}
+    return found.get("systemroot") or found.get("windir") or r"C:\Windows"
+
+
 def game_environment(game_dir: Path, source: dict[str, str] | None = None) -> dict[str, str]:
     """The environment every game process gets, whatever shell started the rig.
 
@@ -383,8 +389,7 @@ def game_environment(game_dir: Path, source: dict[str, str] | None = None) -> di
     so one extra variable in the launching shell (PYTHONPATH, a Git Bash MSYSTEM) moves every later heap block,
     and this game reads leftover memory. Only the Windows folder is taken from `source` (case-insensitively);
     TEMP and TMP are the game's own folder."""
-    found = {k.lower(): v for k, v in (os.environ if source is None else source).items()}
-    root = found.get("systemroot") or found.get("windir") or r"C:\Windows"
+    root = windows_folder(source)
     return {"ComSpec": rf"{root}\system32\cmd.exe", "PATH": rf"{root}\system32;{root}", "SystemDrive": root[:2],
             "SystemRoot": root, "TEMP": str(game_dir), "TMP": str(game_dir), "windir": root}
 
@@ -1203,10 +1208,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     check_steps([command])
                     if "listen" in command:
                         raise RigError("listen cannot be nested")
-                    extra = execute(command)
                 except RigError as exc:
                     game.reply({"refused": str(exc), "command": command})
                     continue
+                extra = execute(command)  # a valid step the rig cannot carry out ends the scenario
                 game.reply({"done": command, "date": game.date(), "draws": game.draws(), **extra})
                 done += 1
             since = now()
@@ -1305,12 +1310,12 @@ class LiveGame(Game):
         complete = data[:data.rfind(b"\n") + 1]
         self.listen_offset += len(complete)
         out = []
-        for line in complete.decode("utf-8").splitlines():
-            if line.strip():
+        for raw in complete.splitlines():
+            if raw.strip():
                 try:
-                    out.append(json.loads(line))
-                except ValueError:
-                    out.append({"unreadable": line})
+                    out.append(json.loads(raw.decode("utf-8")))
+                except ValueError:  # includes UnicodeDecodeError
+                    out.append({"unreadable": raw.decode("utf-8", errors="replace")})
         return out
 
     def reply(self, row: dict) -> None:
@@ -1575,17 +1580,18 @@ def load_trace(path: Path, limit: int | None = None) -> list[tuple[int, int, int
     return rows if gap is None else rows[:gap]
 
 
-def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6) -> dict:
+def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
     """First draw where (calling function, bound, cursor) differ.
 
     Draws made by the draw routine itself are left out: for a large bound the original's routine calls
     itself through the hooked entry, while a hybrid's C routine calls its compiled copy directly, so only the
-    original logs them. The first row is skipped: it is drawn before the command-line seed applies.
+    original logs them. `every_row` keeps them, for two logs of the same build (originals, references).
+    The first row is skipped: it is drawn before the command-line seed applies.
     `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
     into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
     draw in each log, which is what `stop_row` takes."""
-    keep_a = [i for i, row in enumerate(a) if name_a(row[0]) != DRAW_NAME]
-    keep_b = [i for i, row in enumerate(b) if name_b(row[0]) != DRAW_NAME]
+    keep_a = [i for i, row in enumerate(a) if every_row or name_a(row[0]) != DRAW_NAME]
+    keep_b = [i for i, row in enumerate(b) if every_row or name_b(row[0]) != DRAW_NAME]
     common = min(len(keep_a), len(keep_b))
 
     def key(row, name):
@@ -1741,25 +1747,46 @@ def folder_digest(folder: Path) -> str:
 
 def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
     """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
-    data), the scenario, the pins, the stand-in library source and the rig controls. Equal keys, equal logs."""
+    data), the scenario, the pins, the stand-in library source, the rig controls and the Windows folder the
+    environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
+    `reference_path` finds a reference by its key."""
     parts = {"base": folder_digest(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
-             "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH}
+             "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
+             "windows": windows_folder()}
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
     return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
 
 
+def reference_path(root: Path, key: dict) -> Path:
+    """The folder holding the reference for `key`: any `*-KEY` folder, else where a new one is saved."""
+    found = sorted(p for p in Path(root).glob(f"*-{key['key']}") if (p / "trace.bin").is_file())
+    return found[0] if found else Path(root) / key["name"]
+
+
 def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
-    """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run
-    whose originals repeated qualifies; an existing reference is replaced only when asked."""
+    """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run of
+    two or more originals that repeated row for row qualifies, and never a scenario with a listen step (its
+    input is what was appended during the run). An existing reference, or one this run's originals disagreed
+    with, is replaced only when asked."""
     out = Path(out)
     result = json.loads((out / "parity.json").read_text(encoding="utf-8"))
-    if result.get("verdict") not in ("match", "hybrid-differs"):
-        raise RigError(f"{out}: verdict {result.get('verdict')!r}; a reference needs originals that repeat")
+    verdict = result.get("verdict")
+    if verdict == "original-differs-from-reference" and not replace:
+        raise RigError(f"{out}: the originals repeat but differ from the stored reference; pass replace to "
+                       "overwrite it")
+    if verdict not in ("match", "hybrid-differs", "original-differs-from-reference"):
+        raise RigError(f"{out}: verdict {verdict!r}; a reference needs originals that repeat")
+    originals = sum(1 for row in result.get("runs", []) if row["tag"].startswith("original"))
+    if originals < 2:
+        raise RigError(f"{out}: {originals} original run; a reference needs two originals that repeat")
+    if result.get("interactive") is not False:
+        raise RigError(f"{out}: the scenario has a listen step (or predates the check); its input is what was "
+                       "appended during the run, so it cannot be a reference")
     key = result.get("reference_key")
     if not key:
         raise RigError(f"{out}/parity.json has no reference key (made before references existed)")
-    target = Path(root) / key["name"]
+    target = reference_path(root, key)
     if (target / "trace.bin").exists() and not replace:
         raise RigError(f"a reference for {key['name']} already exists ({target}); pass replace to overwrite")
     target.mkdir(parents=True, exist_ok=True)
@@ -1799,6 +1826,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     key = reference_key(base, steps, pins)  # before any copy runs: the base folder as the runs start from it
+    scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
     for plan in plans:
         plan["dir"] = out / f"game-{plan['tag']}"
@@ -1814,7 +1842,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
                     "base": str(base), "runs": [], "comparisons": [],
                     "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else [],
-                    "reference_key": key}
+                    "reference_key": key, "interactive": any("listen" in step for step in scenario_steps)}
     if hybrid_dir is not None:
         result["unaccepted"] = unaccepted
     failed = False
@@ -1831,8 +1859,10 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
                "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
                "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
-        row["ok"] = bool(report) and not (row["error"] or row["dialogs"] or row["faults"]
-                                          or report.get("rig", {}).get("draws_lost"))
+        # A run stopped by its time limit can end mid-scenario with no fault or dialog: every step must be done.
+        row["completed"] = sum(1 for entry in scenario.get("log", []) if "done" in entry) == len(scenario_steps)
+        row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
+                                                               or report.get("rig", {}).get("draws_lost"))
         failed = failed or not row["ok"]
         result["runs"].append(row)
     if failed:
@@ -1844,7 +1874,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     verdict = "match"
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
-        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context)
+        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context,
+                      every_row=plan["exe"] is None)
         got["against"] = plan["tag"]
         result["comparisons"].append(got)
         same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
@@ -1853,13 +1884,13 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         elif not same and verdict == "match":
             verdict = "hybrid-differs"
     if references is not None:
-        stored = Path(references) / key["name"] / "trace.bin"
+        stored = reference_path(Path(references), key) / "trace.bin"
         if not stored.is_file():
             result["reference"] = {"missing": str(stored)}
         else:
-            got = compare(load_trace(stored), first, names, names, context=context)
-            result["reference"] = {"path": str(stored), **got}
+            got = compare(load_trace(stored), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
+            result["reference"] = {"path": str(stored), "identical": same, **got}
             if not same and verdict in ("match", "hybrid-differs"):
                 verdict = "original-differs-from-reference"
     result["verdict"] = verdict

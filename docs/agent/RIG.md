@@ -32,18 +32,23 @@ Without `--hybrid` it checks only that the original repeats. Exit code 0 means `
 Two originals of one parity run share every input of that run, so their agreement does not
 show that another session's run would agree. Each parity run therefore also compares its
 first original with a **stored reference**: the first original of an earlier parity run on
-the same base folder, scenario, pins, stand-in library and rig controls
-(`parity.json` `reference_key`). `reference` in `parity.json` holds the comparison, or
-`missing` when none is stored for this key. Store one after a parity run whose originals
-repeated:
+the same base folder, scenario content, pins, stand-in library, rig controls and Windows
+folder (`parity.json` `reference_key`). `reference` in `parity.json` holds the comparison
+(`identical`, and the first difference), or `missing` when none is stored for this key.
+Originals are compared with each other and with the reference row for row, including the
+draw routine's own draws that hybrid comparisons leave out. Store one after a parity run of
+two or more originals that repeated and completed every step:
 
 ```powershell
 py -3.13 -m cmre rig reference CM0102/Runtime/rig/NAME
 ```
 
 References live in `CM0102/Runtime/rig/references/SCENARIO-KEY/` (local; a five-days draw log
-is about 200 MB). `--replace` overwrites one, for example after a scenario change that keeps
-its file name: a changed scenario has a new key, so it simply has no reference yet.
+is about 200 MB) and are found by key, whatever the scenario file is called. A scenario with
+a `listen` step is never a reference: its input is what was appended during the run. A run
+whose step log is short of the scenario (a time limit ended it) is `run-failed`. `--replace`
+overwrites a reference, also from a run whose repeating originals differ from it, once the
+old one is known to be wrong.
 
 Found 15 Dec 2026: one five-days parity run drew 26 at row 5,298,669 where every later run
 drew 28. Its originals agreed because they shared the cause: the C runtime copies the command

@@ -373,6 +373,25 @@ def test_live_game_reads_whole_appended_lines_and_replies_to_a_file(tmp_path):
     assert json.loads((game.listen_dir / "results.jsonl").read_text()) == {"done": {"wait": 3}, "draws": 5}
 
 
+def test_a_listened_step_that_fails_to_run_ends_the_scenario():
+    """Only malformed steps are refused; a valid step the rig cannot carry out is a rig failure."""
+    game = ListeningGame([[{"clock": 437}]])
+
+    def broken(calls_per_ms, at_ms=None):
+        raise rig.RigError("could not set the virtual clock")
+    game.clock = broken
+    with pytest.raises(rig.RigError, match="virtual clock"):
+        steps_run(game, [{"listen": 60}])
+
+
+def test_a_listen_line_that_is_not_utf8_is_refused_not_fatal(tmp_path):
+    game = object.__new__(rig.LiveGame)
+    game.listen_dir, game.listen_offset = tmp_path, 0
+    (tmp_path / "commands.jsonl").write_bytes(b'\xff\xfe\n{"wait": 1}\n')
+    got = game.commands()
+    assert "unreadable" in got[0] and got[1] == {"wait": 1}
+
+
 def test_listen_refuses_a_bad_command_without_ending_the_run():
     game = ListeningGame([[{"teleport": 1}, {"click": [2, 3]}], [{"end": True}]])
     steps_run(game, [{"listen": 60}])
@@ -756,8 +775,10 @@ def fake_launcher(tmp_path, body):
         "game, out, tag = Path(sys.argv[1]), Path(sys.argv[sys.argv.index('--out') + 1]), "
         "sys.argv[sys.argv.index('--tag') + 1]\n"
         "hybrid = '--manifest' in sys.argv\n"
+        "steps = json.loads(Path(sys.argv[sys.argv.index('--steps') + 1]).read_text())\n"
         "rows = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(50)]\n"
-        "report = {'outcome': {'kind': 'deadline'}, 'faults': [], 'scenario': {'log': [], 'dialogs': []},"
+        "report = {'outcome': {'kind': 'deadline'}, 'faults': [],"
+        " 'scenario': {'log': [{'done': s} for s in steps], 'dialogs': []},"
         " 'rig': {'draws': len(rows), 'draws_lost': 0}}\n"
         + body +
         "\n(out / f'trace-{tag}.bin').write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))\n"
@@ -1343,6 +1364,85 @@ def test_a_reference_is_saved_only_from_originals_that_repeat(parity_dirs, tmp_p
     rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher, references=tmp_path / "r")
     with pytest.raises(rig.RigError, match="repeat"):
         rig.save_reference(out, tmp_path / "r")
+
+
+def test_reference_key_follows_the_windows_folder_the_environment_block_names(parity_dirs, monkeypatch):
+    base, _, steps, _ = parity_dirs
+    monkeypatch.setitem(rig.os.environ, "SystemRoot", r"C:\Windows")
+    a = rig.reference_key(base, steps, None)
+    monkeypatch.setitem(rig.os.environ, "SystemRoot", r"D:\WinNT")
+    assert rig.reference_key(base, steps, None)["key"] != a["key"]
+
+
+def _draw_routine_named(monkeypatch):
+    """Return addresses inside the draw routine name it, as for the original's own large-bound draws."""
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: type("A", (), {
+        "where": staticmethod(lambda a: {"fn": rig.DRAW_NAME if a == 0x0090cfd0 else "fn_006eaea0"})})())
+
+
+SELF_DRAW = "rows.append((0x0090cfd0, 9999, 0xab0000, 0x07d100c2))"
+
+
+def test_originals_and_the_reference_must_agree_row_for_row(parity_dirs, tmp_path, monkeypatch):
+    """The draw routine's own draws are left out of original-versus-hybrid comparisons only; two originals,
+    or an original and its reference, must log the same rows."""
+    _draw_routine_named(monkeypatch)
+    base, built, steps, out = parity_dirs
+    extra = fake_launcher(tmp_path, f"if tag == 'original-2': {SELF_DRAW}")
+    assert rig.parity(base, steps, out, launcher=extra)["verdict"] == "original-not-repeatable"
+    refs = tmp_path / "refs"
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(tmp_path / "a", refs)
+    both = fake_launcher(tmp_path, f"if not hybrid: {SELF_DRAW}")
+    got = rig.parity(base, steps, tmp_path / "b", hybrid_dir=built, launcher=both, references=refs)
+    assert got["verdict"] == "original-differs-from-reference" and got["reference"]["identical"] is False
+    assert got["comparisons"][1]["first_difference"] is None  # the hybrid comparison still leaves them out
+
+
+def test_a_reference_needs_two_originals_that_repeat_and_replace_follows_a_reference_mismatch(parity_dirs,
+                                                                                             tmp_path):
+    base, _, steps, _ = parity_dirs
+    refs = tmp_path / "refs"
+    rig.parity(base, steps, tmp_path / "one", originals=1, launcher=fake_launcher(tmp_path, ""), references=refs)
+    with pytest.raises(rig.RigError, match="two originals"):
+        rig.save_reference(tmp_path / "one", refs)
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(tmp_path / "a", refs)
+    shifted = fake_launcher(tmp_path, "rows[30] = (0x006eb53c, 26, rows[30][2], rows[30][3])")
+    odd = rig.parity(base, steps, tmp_path / "b", launcher=shifted, references=refs)
+    assert odd["verdict"] == "original-differs-from-reference"
+    with pytest.raises(rig.RigError, match="replace"):
+        rig.save_reference(tmp_path / "b", refs)
+    assert rig.save_reference(tmp_path / "b", refs, replace=True)["rows"] == 50
+    assert rig.parity(base, steps, tmp_path / "c", launcher=shifted, references=refs)["verdict"] == "match"
+
+
+def test_a_reference_is_found_by_key_whatever_the_scenario_file_is_called(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    refs = tmp_path / "refs"
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(tmp_path / "a", refs)
+    copy = tmp_path / "copy.json"
+    copy.write_bytes(steps.read_bytes())
+    got = rig.parity(base, copy, tmp_path / "b", launcher=fake_launcher(tmp_path, ""), references=refs)
+    assert got["reference"]["identical"] is True
+
+
+def test_a_listen_scenario_is_never_a_reference(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    steps.write_text('[{"listen": 5}]')
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=tmp_path / "r")
+    with pytest.raises(rig.RigError, match="listen"):
+        rig.save_reference(tmp_path / "a", tmp_path / "r")
+
+
+def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tmp_path):
+    """A hard time limit can end a run mid-scenario with no fault or dialog; its log ends at an arbitrary draw."""
+    base, _, steps, _ = parity_dirs
+    steps.write_text('[{"wait": 1}, {"wait": 2}]')
+    cut = fake_launcher(tmp_path, "report['scenario']['log'] = report['scenario']['log'][:1]")
+    got = rig.parity(base, steps, tmp_path / "a", launcher=cut, references=tmp_path / "r")
+    assert got["verdict"] == "run-failed" and not got["runs"][0]["completed"]
 
 
 def test_every_shipped_scenario_uses_only_known_steps():
