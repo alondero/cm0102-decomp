@@ -92,6 +92,10 @@ LISTING_GROUP = re.compile(rb"(?im)^[ \t*/#;\"'|]*(?:v_|loc_|sub_|0x)?(?:00)?[4-
 CREDENTIAL = re.compile(rb"gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
                         rb"|\bAKIA[0-9A-Z]{16}\b|sk-ant-[A-Za-z0-9_-]{20,}|\bxox[abprs]-[A-Za-z0-9-]{10,}"
                         rb"|AIza[0-9A-Za-z_-]{35}")
+# Recompiled (CPU-state) C is generated from the user's executable and stays local (ADR 0036). Its header line and
+# its register load are matched at the start of a line, so the generator's own source, which holds both inside
+# string literals, is not a finding.
+RECOMPILED = re.compile(rb"(?m)^/\* cmre-form: cpu-state|^[ \t]*CM_CPU_IN;[ \t]*\r?$")
 
 
 @dataclass(frozen=True, order=True)
@@ -341,6 +345,10 @@ def content_findings(path: str, data: bytes, index: OriginalIndex, source_review
     found.extend(instruction_listing_findings(path, data, source_reviews))
     for match in CREDENTIAL.finditer(data):
         found.append(Finding(path, "credential", f"line {_line(data, match.start())}: {match[0][:12].decode(errors='replace')}..."))
+    recompiled = RECOMPILED.search(data)
+    if recompiled:
+        found.append(Finding(path, "recompiled-c", f"line {_line(data, recompiled.start())}: CPU-state C generated "
+                                                   "from the executable stays local (ADR 0036)"))
     return sorted(set(found))
 
 

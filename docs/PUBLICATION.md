@@ -44,6 +44,7 @@ evidence stay in the authoritative checkout. Issue #22 tracks the migration.
 | `asset-path` | Paths under `CM0102/`, `tools/` or `recovery/{ledger,lifted,blocked}/`, game/build file types (`.exe`, `.dll`, `.lng`, `.dat`, ...), `NUL`, stack dumps. |
 | `binary` | Content that is not UTF-8 text or contains NUL bytes. |
 | `credential` | GitHub, AWS, Anthropic, Slack and Google key formats, and private-key headers. |
+| `recompiled-c` | CPU-state C from the recompiler (`cmre/cpurec.py`): a line starting `/* cmre-form: cpu-state` or a `CM_CPU_IN;` statement. The build generates it from the user's executable; it stays local ([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)). |
 | `private-history` | The commit shares ancestry with `refs/heads/main`. |
 | `accepted-mismatch` | A `recovery/c/fn_*.c` file in the published tree (or staged) whose bytes, after Git's line-ending normalisation, differ from the source its local ledger accepted. |
 

@@ -198,6 +198,19 @@ def test_credentials_are_found(originals, secret):
     assert kinds(pub.scan_blob("scripts/x.py", secret.encode(), originals["index"])) == ["credential"]
 
 
+def test_recompiled_cpu_state_c_is_found_but_the_recompiler_source_is_not(originals):
+    """ADR 0036: recompiled (CPU-state) C stays local; the build generates it from the user's executable."""
+    from cmre import cpurec
+    import inspect
+    generated = cpurec._emit_cpu(0x00401000, ["eax = ecx;"], set(), set())
+    assert kinds(pub.scan_blob("recovery/c/fn_00401000.c", generated.encode(), originals["index"])) == ["recompiled-c"]
+    headless = "\n".join(line for line in generated.splitlines() if "cmre-form" not in line)
+    assert "recompiled-c" in kinds(pub.scan_blob("x.c", headless.encode(), originals["index"]))
+    for module in (cpurec, pub):
+        assert "recompiled-c" not in kinds(pub.scan_blob("cmre/x.py", inspect.getsource(module).encode(),
+                                                         originals["index"]))
+
+
 @pytest.mark.parametrize("path", ["CM0102/Game/readme.txt", "tools/unshield/README", "build/out.exe",
                                   "recovery/rng/cm_rng.dll", "data/eng.lng", "NUL", "bash.exe.stackdump"])
 def test_supplied_and_build_paths_are_found(originals, path):
