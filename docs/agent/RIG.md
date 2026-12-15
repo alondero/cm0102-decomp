@@ -127,6 +127,12 @@ where the scenario ends at 29,394,532 draws. Its originals repeated draw for dra
 15 Dec when the machine was otherwise idle; with eight gate jobs and a build alongside,
 one original's match went quiet at minute 90 of match day 1 for the 30-second idle test
 and every later click missed. Run rig parity on an idle machine.
+On 15 Dec a hybrid of main's accepted C plus 369 recompiled functions (fn_005ce2d0, whose
+stale read is pinned, and fn_006fad40 kept original) matched the original's 29,285,006
+compared draws over the whole scenario and ran 28 original functions (170,076 bytes).
+With main's fn_006fad40 the hybrid, and main's own hybrid, stop at draw 28,714,899: an access
+violation in fn_006f4920, whose object fn_006fad40's C passes as `param_7` where the original
+passes EBP (open defect).
 
 ## The two headline numbers
 
