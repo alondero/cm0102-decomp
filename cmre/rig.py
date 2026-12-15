@@ -1118,11 +1118,12 @@ def _is_point(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and all(isinstance(c, int) and not isinstance(c, bool) for c in v)
 
 
-_COUNT_FIELDS = {"min", "tries", "max_clicks"}
+_COUNT_FIELDS = {"min", "more", "tries", "max_clicks"}
 
-# Fields each spec step reads: required, then optional (run_steps reads nothing else).
+# Fields each spec step reads: required, then optional (run_steps reads nothing else). continue_draws also needs
+# exactly one of "min" and "more" (`_step_value_problem`).
 _SPEC_FIELDS = {
-    "continue_draws": ({"at", "min"}, {"tries", "start", "hold", "idle"}),
+    "continue_draws": ({"at"}, {"min", "more", "tries", "start", "hold", "idle"}),
     "continue_stalls": ({"at", "total"}, {"stall", "max_clicks"}),
 }
 
@@ -1160,6 +1161,8 @@ def _step_value_problem(kind: str, value) -> str | None:
         return f"missing {sorted(missing)}, unknown {sorted(extra)}"
     if not _is_point(value["at"]):
         return f"needs a point [x, y] at 'at', not {value['at']!r}"
+    if kind == "continue_draws" and ("min" in value) == ("more" in value):
+        return "needs exactly one of 'min' (a draw count) and 'more' (draws past the step's start)"
     bad = [k for k, v in value.items()
            if k != "at" and not (_is_count(v) if k in _COUNT_FIELDS else _is_number(v))]
     return f"bad values for {bad} (counts are integers, times non-negative)" if bad else None
@@ -1176,7 +1179,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"clock": {"at_ms": m, "per_ms": n}}     jump the clock to m ms after its start, then run at n calls per
                                              millisecond; without "per_ms" it stays at m (frozen)
     {"continue_draws": {"at": [x, y], "min": n, "tries": 4, "start": 12, "hold": s, "idle": q}}
-        click until the log passes `min` (a first click after a screen change can be swallowed), then hold
+        click until the log passes `min`, or grows by more than `more` draws from the step's start (a first
+        click after a screen change can be swallowed; a hybrid's count runs behind the original's, so a click
+        late in a long scenario uses `more`), then hold
         for up to `hold` seconds. With `idle`, the hold ends once no draw has been logged for `idle` seconds
         (the game stopped for a decision), and running out of `hold` first marks the step `cut`
     {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40}}
@@ -1250,11 +1255,12 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 game.clock(spec)
         elif "continue_draws" in step:
             spec = step["continue_draws"]
+            floor = spec["min"] if "min" in spec else game.draws() + spec["more"]
             for _ in range(spec.get("tries", 4)):
-                if game.draws() > spec["min"]:
+                if game.draws() > floor:
                     break
                 game.click(*spec["at"])
-                wait_while(lambda: game.draws() <= spec["min"], spec.get("start", 12))
+                wait_while(lambda: game.draws() <= floor, spec.get("start", 12))
             idle, last, since, quiet = spec.get("idle"), game.draws(), now(), False
 
             def holding() -> bool:

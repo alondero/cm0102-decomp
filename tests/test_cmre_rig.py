@@ -1415,6 +1415,21 @@ def test_same_build_comparisons_compare_every_field_of_every_row(change):
     assert rig.compare(a, b, one, one, every_row=True)["first_difference"] in (0, 10)
 
 
+def test_continue_draws_more_counts_from_the_steps_own_start():
+    """A hybrid's log leaves out the draw routine's own draws, so its count runs behind the original's; a click
+    step that must make the game draw says how many draws past its own start, not an absolute count."""
+    game = FakeGame(swallow=1, draws_per_click=5)
+    game.count = 1000
+    steps_run(game, [{"continue_draws": {"at": [45, 121], "more": 0, "tries": 4, "start": 1, "hold": 1}}])
+    assert game.clicks == [(45, 121), (45, 121)] and game.count == 1005   # the first click was swallowed
+
+
+@pytest.mark.parametrize("spec", [{"at": [1, 2]}, {"at": [1, 2], "min": 5, "more": 0}])
+def test_continue_draws_needs_exactly_one_of_min_and_more(spec):
+    with pytest.raises(rig.RigError):
+        rig.check_steps([{"continue_draws": spec}])
+
+
 def test_a_step_cut_short_because_the_game_stopped_is_not_done():
     """At the run's time limit the game stops; a hold then returns early and must not count as done."""
     game = FakeGame()
