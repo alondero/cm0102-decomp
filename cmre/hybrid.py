@@ -50,6 +50,9 @@ VM_ONLY = {
     "register-exact call bridge": re.compile(r"cmre_regcall\.h|\bcm_regcall(?:_st0)?\s*\("),
     "inline assembly": re.compile(r"__asm__|\basm\s*\("),
 }
+# Recompiled sources are gated at -O0 and -O2; the hybrid runs -O2, whose frames fit the recompiler's per-thread
+# shadow stack (largest 272 bytes on the first-match gap, against 100 KB at -O0).
+RECOMPILED_OPT = "-O2"
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
 
 
@@ -70,21 +73,41 @@ class Selection:
     candidates: list[Candidate] = field(default_factory=list)
     excluded: dict[int, str] = field(default_factory=dict)
     unaccepted: set[int] = field(default_factory=set)  # candidate sources given for a trial build, not accepted C
+    recompiled: set[int] = field(default_factory=set)  # CPU-state recompiled sources (ADR 0036), a subset of unaccepted
 
 
 X87_SITE_MARKER = re.compile(r"cmre_x87_")  # owned original-instruction sites; the bridge header needs none
 
 
-def vm_only_reason(text: str, *, x87_bridge: bool = False) -> str | None:
+def vm_only_reason(text: str, *, x87_bridge: bool = False, cpu_state: bool = False) -> str | None:
     """The first VM-only transport `text` uses. With `x87_bridge`, ADR 0010's `cmre_x87.h` thunks are allowed: the
     thunk is plain compiled x86 that loads the operands and calls the original helper's VA, which is what the
-    emulator gate executes too (owned-site markers, `cmre_x87_<va>`, stay VM-only)."""
+    emulator gate executes too (owned-site markers, `cmre_x87_<va>`, stay VM-only). With `cpu_state`, the
+    recompiler's own thunks are allowed: its entry, transfer and landing code is inline assembly that runs the
+    same natively and in the gate."""
     for reason, pattern in VM_ONLY.items():
         if x87_bridge and reason == "x87 transport":
             pattern = X87_SITE_MARKER
+        if cpu_state and reason == "inline assembly":
+            continue
         if pattern.search(text):
             return reason
     return None
+
+
+CPU_STATE_FORM = re.compile(r"\A/\* cmre-form: cpu-state ")
+
+
+def recompiled_reason(source: Path) -> str | None:
+    """Why a CPU-state source cannot run in a hybrid, or None. The form mark must open the file: inline assembly is
+    allowed only in sources the recompiler wrote, and every other VM-only transport stays refused."""
+    text = Path(source).read_bytes().decode("utf-8", errors="replace")
+    if not CPU_STATE_FORM.match(text):
+        return "not a cpu-state source (no cmre-form: cpu-state mark on its first line)"
+    reason = vm_only_reason(text, cpu_state=True)
+    if reason:
+        return f"uses {reason}, which a hybrid cannot run"
+    return candidate_include_reason(Path(source))
 
 
 def candidate_include_reason(source: Path) -> str | None:
@@ -120,13 +143,36 @@ def open_defects() -> dict[int, str]:
 
 
 def select(only: set[int] | None = None, exclude: set[int] | None = None,
-           candidates: dict[int, Path] | None = None) -> Selection:
+           candidates: dict[int, Path] | None = None, recompiled: dict[int, Path] | None = None) -> Selection:
     """Accepted C tiers whose current source matches the ledger, needs no VM transport and has no open defect.
 
     `candidates` maps a function to a source to try in place of its accepted C (or for a function with none): a
-    fix tried at game scale before acceptance. Such a function is listed in `unaccepted`."""
+    fix tried at game scale before acceptance. Such a function is listed in `unaccepted`. `recompiled` maps a
+    function to a CPU-state source (`cmre cpurec`): generated from the user's executable and kept local (ADR 0036),
+    it replaces the function whether or not it has a ledger record, and is listed in `unaccepted` and
+    `recompiled`."""
     out = Selection()
     candidates = dict(candidates or {})
+    recompiled = dict(recompiled or {})
+    if both := sorted(set(candidates) & set(recompiled)):
+        raise HybridError(f"fn_{both[0]:08x} is both a candidate and a recompiled source")
+    if exclude and (both := sorted(set(recompiled) & exclude)):
+        raise HybridError(f"recompiled fn_{both[0]:08x} is also excluded")
+    if recompiled:
+        functions = inventory.load().functions
+        for va, source in sorted(recompiled.items()):
+            if va not in functions:
+                raise HybridError(f"recompiled fn_{va:08x} is not an inventory function")
+            if not Path(source).is_file():
+                raise HybridError(f"recompiled source for fn_{va:08x} is missing: {source}")
+            reason = recompiled_reason(Path(source))
+            if reason:
+                raise HybridError(f"recompiled fn_{va:08x}: {reason}")
+            data = Path(source).read_bytes()
+            out.candidates.append(Candidate(va, Path(source), hashlib.sha256(data).hexdigest(),
+                                            int(functions[va].body_bytes)))
+            out.unaccepted.add(va)
+            out.recompiled.add(va)
     for va, source in candidates.items():
         if not Path(source).is_file():
             raise HybridError(f"candidate source for fn_{va:08x} is missing: {source}")
@@ -140,6 +186,8 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
         record = json.loads(path.read_text(encoding="utf-8"))
         tier = record.get("c")
         va = int(record["va"], 16)
+        if va in recompiled:
+            continue
         if not tier and va not in candidates:
             continue
         if only is not None and va not in only and va not in candidates:
@@ -524,7 +572,8 @@ def check_tree(directory: Path) -> None:
 
 
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
-          jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None) -> dict:
+          jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
+          recompiled: dict[int, Path] | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest."""
     check_tree(output)
     if workdir:
@@ -536,7 +585,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     text_va = image_base + text.VirtualAddress
     text_bytes = text.get_data()[:text.Misc_VirtualSize]
     entries = sorted(inventory.load().functions)
-    selection = select(only, exclude, candidates)
+    selection = select(only, exclude, candidates, recompiled)
     targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
     selection.excluded.update(patch_conflicts(selection.candidates, entries, targets))
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]
@@ -544,7 +593,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     scratch.mkdir(parents=True, exist_ok=True)
     check_tree(scratch)
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        results = list(pool.map(lambda c: compile_one(c, scratch, opt), candidates))
+        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT if c.va in selection.recompiled
+                                                      else opt), candidates))
     objects, undefined, kept = [], set(), []
     for c, (obj, names, refusal) in zip(candidates, results):
         if refusal:
@@ -593,8 +643,14 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
-    dropped = {va: selection.excluded.get(va, "not placed") for va in sorted(selection.unaccepted)
-               if not any(r["va"] == f"{va:#010x}" for r in rows)}
+    placed = {r["va"] for r in rows}
+    dropped = {va: selection.excluded.get(va, "not placed") for va in sorted(selection.unaccepted - selection.recompiled)
+               if f"{va:#010x}" not in placed}
+    for va in selection.recompiled:
+        if f"{va:#010x}" not in placed:
+            # a recompiled batch is a measurement: each function left original is listed with its reason
+            selection.excluded.setdefault(va, "not placed")
+            manifest["excluded"][f"{va:#010x}"] = "recompiled source left out: " + selection.excluded[va]
     if dropped:
         # A requested candidate is a requirement: dropping it would leave the function original without notice.
         raise HybridError("candidate refused: " + "; ".join(f"fn_{va:08x}: {why}" for va, why in dropped.items()))
@@ -602,6 +658,11 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         # A trial build: these entries run sources that are not accepted. Evidence from it is about the candidates.
         manifest["unaccepted"] = [f"{va:#010x}" for va in sorted(selection.unaccepted)
                                   if any(r["va"] == f"{va:#010x}" for r in rows)]
+    if selection.recompiled:
+        # CPU-state recompiled C (ADR 0036): generated locally from the user's executable, never published
+        manifest["recompiled"] = [f"{va:#010x}" for va in sorted(selection.recompiled)
+                                  if any(r["va"] == f"{va:#010x}" for r in rows)]
+        manifest["recompiled_opt"] = RECOMPILED_OPT
     problems = verify(original, hybrid, manifest)
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))

@@ -410,6 +410,37 @@ def cmd_translit(a) -> int:
     return translit.main(argv)
 
 
+def cmd_cpurec(a) -> int:
+    """CPU-state recompiled C for a set of functions (ADR 0036: generated locally, never published)."""
+    from . import cpurec, hybrid
+    fns = [_va(f) for f in a.functions]
+    if a.gap:
+        report = json.loads(a.gap.read_text(encoding='utf-8'))
+        fns += [int(r['fn'][3:], 16) for r in report['reach']['reached'] if r['status'] != 'replaced']
+    skip = {_va(f) for f in a.skip or ()}
+    if not fns:
+        print('cpurec generate: name fn_XXXXXXXX IDs or --gap RUN.json', file=sys.stderr)
+        return 2
+    hybrid.check_tree(a.out)
+    a.out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for va in sorted(set(fns) - skip):
+        src, why = cpurec.transliterate(va)
+        row = {'fn': f'fn_{va:08x}'}
+        if src:
+            (a.out / f'fn_{va:08x}.c').write_text(src, encoding='utf-8', newline='\n')
+            row['outcome'] = 'generated'
+        else:
+            row.update(outcome='refused', reason=why)
+        rows.append(row)
+    rows += [{'fn': f'fn_{va:08x}', 'outcome': 'skipped'} for va in sorted(skip & set(fns))]
+    (a.out / 'generate.json').write_text(json.dumps(rows, indent=1) + '\n', encoding='utf-8', newline='\n')
+    made = sum(r['outcome'] == 'generated' for r in rows)
+    print(f'{made} generated, {sum(r["outcome"] == "refused" for r in rows)} refused, '
+          f'{sum(r["outcome"] == "skipped" for r in rows)} skipped; {env.rel(a.out / "generate.json")}')
+    return 0
+
+
 def cmd_mutate(a) -> int:
     from . import mutate
     va = _va(a.va)
@@ -1008,8 +1039,12 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: --candidate takes fn_X=PATH, not {spec!r}', file=sys.stderr)
                 return 2
             candidates[_va(fn)] = Path(path)
+        recompiled = {}
+        for directory in a.recompiled or ():
+            for path in sorted(directory.glob('fn_*.c')):
+                recompiled[_va(path.stem)] = path
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
-                                candidates=candidates)
+                                candidates=candidates, recompiled=recompiled)
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
@@ -1146,6 +1181,9 @@ def main(argv=None) -> int:
     s.add_argument('--exclude-file', type=Path, action='append', help='build/variant: file of fn IDs to keep original, one per line')
     s.add_argument('--candidate', action='append', metavar='fn_X=PATH',
                    help='build: try PATH in place of fn_X\'s accepted C (a trial build; the manifest lists it as unaccepted)')
+    s.add_argument('--recompiled', type=Path, action='append', metavar='DIR',
+                   help='build: replace each fn_XXXXXXXX.c in DIR with that CPU-state recompiled source '
+                        '(`cmre cpurec generate`; a trial build, listed as unaccepted and recompiled)')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
@@ -1317,6 +1355,13 @@ def main(argv=None) -> int:
             s.add_argument("--cases", type=int)
             s.add_argument("--budget", type=int)
         s.set_defaults(func=func, cases=None, budget=None)
+    s = sub.add_parser("cpurec", help="CPU-state recompiled C for hybrid trials (ADR 0036; local only, never published)")
+    s.add_argument("action", choices=("generate",))
+    s.add_argument("out", type=Path, help="directory for fn_XXXXXXXX.c sources and generate.json")
+    s.add_argument("functions", nargs="*", help="fn_XXXXXXXX IDs")
+    s.add_argument("--gap", type=Path, help="a rig run report: every original function it executed")
+    s.add_argument("--skip", action="append", metavar="fn_X", help="leave this function out (e.g. a lift that does not finish)")
+    s.set_defaults(func=cmd_cpurec)
     s = sub.add_parser("translit", help="generate mechanical C from the lifted instructions (scratch; not accepted)")
     s.add_argument("va")
     s.add_argument("--out", type=Path, required=True)

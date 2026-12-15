@@ -514,3 +514,75 @@ def test_a_candidate_the_build_refuses_fails_the_build(tmp_path, monkeypatch):
     with pytest.raises(hybrid.HybridError, match="fn_00669340"):
         hybrid.build(tmp_path / "out", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work",
                      candidates={0x00669340: fix})
+
+
+def _recompiled_env(tmp_path, monkeypatch, vas=(0x00401000,), inventory_vas=(0x00401000, 0x00403000)):
+    import types
+    ledger = _ledger_with_sources(tmp_path, vas)
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
+    functions = {va: types.SimpleNamespace(body_bytes=40 + i) for i, va in enumerate(inventory_vas)}
+    monkeypatch.setattr(hybrid.inventory, "load", lambda: types.SimpleNamespace(functions=functions))
+    (tmp_path / "recovery/include").mkdir(parents=True)
+    (tmp_path / "recovery/include/cmre.h").write_text("", encoding="utf-8")
+    out = tmp_path / "recomp"
+    out.mkdir()
+    return out
+
+
+def _cpu_state(folder, va, body="int cm_x;\n"):
+    path = folder / f"fn_{va:08x}.c"
+    path.write_text(f"/* cmre-form: cpu-state prototype (ADR 0033). VA 0x{va:08x} */\n" + body, encoding="utf-8")
+    return path
+
+
+@needs_gcc
+def test_a_recompiled_source_replaces_a_function_with_or_without_accepted_c(tmp_path, monkeypatch):
+    """Recompiled (CPU-state) C is generated from the user's executable: it takes the place of a function's
+    accepted C, or fills one that has none, and the selection lists it as recompiled and not accepted."""
+    out = _recompiled_env(tmp_path, monkeypatch)
+    a, b = _cpu_state(out, 0x00401000), _cpu_state(out, 0x00403000, '#include "cmre.h"\n'
+                                                   'static void f(void) { __asm__ volatile("nop"); }\n')
+    selection = hybrid.select(recompiled={0x00401000: a, 0x00403000: b})
+    by_va = {c.va: c for c in selection.candidates}
+    assert sorted(by_va) == [0x00401000, 0x00403000]                    # the ledger's C for 0x00401000 is not also used
+    assert by_va[0x00401000].source == a and by_va[0x00403000].source == b
+    assert by_va[0x00403000].body_bytes == 41                            # from the inventory, not a ledger record
+    assert by_va[0x00403000].source_sha256 == hashlib.sha256(b.read_bytes()).hexdigest()
+    assert selection.recompiled == selection.unaccepted == {0x00401000, 0x00403000}
+
+
+@needs_gcc
+def test_inline_assembly_is_allowed_only_in_a_source_the_recompiler_marked(tmp_path, monkeypatch):
+    out = _recompiled_env(tmp_path, monkeypatch)
+    asm = '#include "cmre.h"\nstatic void f(void) { __asm__ volatile("nop"); }\n'
+    plain = out / "plain.c"
+    plain.write_text(asm, encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="cpu-state"):
+        hybrid.select(recompiled={0x00403000: plain})
+    late = out / "late.c"
+    late.write_text("int cm_y;\n/* cmre-form: cpu-state prototype */\n" + asm, encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="cpu-state"):           # the mark must open the file
+        hybrid.select(recompiled={0x00403000: late})
+    with pytest.raises(hybrid.HybridError, match="inline assembly"):     # a candidate stays refused
+        hybrid.select(candidates={0x00401000: _cpu_state(out, 0x00401000, asm)})
+
+
+def test_a_recompiled_source_must_be_an_inventory_function_and_not_also_a_candidate_or_excluded(tmp_path, monkeypatch):
+    out = _recompiled_env(tmp_path, monkeypatch)
+    src = _cpu_state(out, 0x00401000)
+    with pytest.raises(hybrid.HybridError, match="not an inventory function"):
+        hybrid.select(recompiled={0x00409000: _cpu_state(out, 0x00409000)})
+    with pytest.raises(hybrid.HybridError, match="missing"):
+        hybrid.select(recompiled={0x00403000: out / "none.c"})
+    with pytest.raises(hybrid.HybridError, match="both a candidate and a recompiled"):
+        hybrid.select(candidates={0x00401000: src}, recompiled={0x00401000: src})
+    with pytest.raises(hybrid.HybridError, match="also excluded"):
+        hybrid.select(exclude={0x00401000}, recompiled={0x00401000: src})
+
+
+def test_recompiled_sources_compile_optimised():
+    """At -O0 the recompiled C's frames reach 100 KB (fn_006181d0) and overrun the shadow stack's free bound; -O2
+    keeps the largest under 400 bytes."""
+    assert hybrid.RECOMPILED_OPT == "-O2"

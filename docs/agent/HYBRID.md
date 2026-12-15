@@ -24,6 +24,35 @@ To keep functions original without relinking (seconds):
 py -3.13 -m cmre hybrid variant OUT --from BUILT --exclude-file list.txt
 ```
 
+## Recompiled functions (CPU-state C)
+
+Functions with no accepted C can run in the hybrid as recompiled C
+(ADR 0033 decision 2.2, [ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)).
+The recompiler writes it from the user's executable; it stays local.
+
+```powershell
+py -3.13 -m cmre cpurec generate CM0102/Analysis/cmre/cpu-recomp/src-NAME --gap CM0102/Runtime/rig/RUN/run-hybrid.json
+py -3.13 -m cmre hybrid build OUT --jobs 12 --workdir OUT/work --recompiled CM0102/Analysis/cmre/cpu-recomp/src-NAME
+```
+
+`--gap` takes the original functions a hybrid run still executed (the rig's
+reach list); naming functions instead also works. `generate.json` records each
+refusal with its reason. A source is accepted for a build only if its first
+line carries the `cmre-form: cpu-state` mark: that is the one place inline
+assembly is allowed. Recompiled sources compile at `-O2`, because at `-O0` the
+largest frame reaches 100 KB. The manifest lists them under `recompiled`. A
+function whose patch window another function branches into is left out and
+listed under `excluded`.
+
+Each function runs over the original stack with its registers in a record. Records live on a
+per-thread shadow stack in the bottom 64 KB of the thread's own stack
+(`fs:[8]`, the TEB stack limit), one per activation. A recompiled function
+entered from original code under another recompiled function therefore keeps
+both records. The x87 registers are part of the record: the entry saves the
+machine's x87 state and the C works on the saved registers (TOP, tags, the
+eight values) at the caller's control word. Calls into original code put
+everything back first.
+
 ## Run
 
 The game opens a window, so desktop use is Adam's call: ask whether he is away

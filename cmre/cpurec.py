@@ -7,35 +7,59 @@ transfers through `cm_cpu_call`; a `ret N` pops it and N bytes. The per-instruct
 translit's production emission (`emit(..., cpu=True)`); no calling convention, argument count or register
 input is inferred.
 
-For the per-function gate each source carries an assembly entry thunk named `cm_fn_<va>`. It copies the
-registers and EFLAGS into the record, runs the C on a private native stack and leaves through the return
-address the C popped. A call to code outside the translation unit enters the original through a thunk. That
-thunk swaps the return slot for a landing address while the callee runs, then restores the slot the callee
-left dead. The swap is a documented deviation: a callee reading its own return address sees the landing
-address.
+Each source carries an assembly entry thunk named `cm_fn_<va>`, so the same file runs in the per-function gate
+and in a hybrid at the original entry. The thunk copies the registers and EFLAGS into a record and runs the C on
+a shadow stack; it leaves through the return address the C popped.
 
-Known gaps (prototype): the x87 register stack is not yet in the record (functions with x87 instructions are
-refused); PF and AF are kept from entry, not computed; one global record (no threads). Generation keeps
-per-function state in module variables, so `generate` holds a lock.
+Records are per activation, on a per-thread shadow stack: the bottom SHADOW_BYTES of the thread's own stack,
+found through the TEB's stack limit (`fs:[8]`). The word at the limit holds the shadow top while original code
+runs; an entry thunk takes its record below it, so a recompiled function entered from original code that a
+recompiled function called keeps the caller's record intact. The gate's stack pages are not compared (ADR
+0002) and the original's frames never reach the bottom of a thread's stack, so the shadow stack leaves no trace
+the original would not. EAX crosses the first instructions of a thunk in XMM0, a register the Win32 ABI does not
+preserve across calls and the original never uses.
+
+A call to code outside the translation unit enters the original with every register in the record's state. A
+constant target is reached by a per-target stub that loads ECX last and jumps directly; a computed target (an
+import or indirect call) is read from the dead slot below ESP, which the landing restores. The return slot holds
+a per-call-site landing address while the callee runs and gets its original value back afterwards: a callee
+reading its own return address sees the landing address (a documented deviation).
+
+The x87 registers are in the record too. The entry thunk saves the machine's x87 state (FNSAVE) into the record
+and reloads the caller's control word, so the C computes at the game's precision and rounding; the C works on
+the saved registers by physical number with the machine's TOP and tag word, so values live at entry, across
+calls and at the return are carried as they are, with no stack depth inferred. The exit and every transfer into
+original code restore the state (FRSTOR), and a landing saves the callee's (its float result included). Forms
+whose result C cannot state exactly (fsqrt, fsin, fpatan, ...) execute the same instruction on the values.
+
+Known gaps (prototype): PF and AF are kept from entry, not computed; an exception that unwinds past a
+recompiled activation leaves the shadow top below it (space only). Generation keeps per-function state in module
+variables, so `generate` holds a lock.
 """
 from __future__ import annotations
 
+import re
 import threading
 
 from . import translit as T
 
 FLAGS = {"c", "z", "s", "o"}
 OFF = {"eax": 0, "ecx": 4, "edx": 8, "ebx": 12, "esp": 16, "ebp": 20, "esi": 24, "edi": 28, "eflags": 32,
-       "eip": 36, "saved_ret": 40, "ret_slot": 44, "native_esp": 48, "target": 52, "landing_slot": 56, "ret_pop": 60}
-ST0 = 64
-STACK_BYTES = 0x10000
-# Gate placement (prototype): record and private native stack at the bottom of the harness test stack, whose pages
-# the semantic profile does not compare (ADR 0002) and the original's frames do not reach (they start at 0x0203F000).
-STATE_VA = 0x02010000
-NATIVE_STACK_TOP = 0x02010000
+       "eip": 36, "saved_ret": 40, "ret_slot": 44, "native_esp": 48, "target": 52, "landing_slot": 56, "ret_pop": 60,
+       "prev_top": 64, "saved_below": 68, "go": 72, "ftop": 76, "fcc": 80, "ftag": 84}
+FS = 96          # long double fs[8]: the x87 registers by physical number
+FPIMG = 192      # the machine's FNSAVE image (108 bytes) as the thunks last saved or will restore it
+RECORD_BYTES = 0x140
+# Per-thread shadow stack: [limit, limit + SHADOW_BYTES) of the thread's stack, limit = fs:[8]. Control words at
+# the bottom: the shadow top (0x00), its validity mark (0x04) and a thunk's scratch (0x3c-0x48).
+SHADOW_BYTES = 0x10000
+SHADOW_MIN_FREE = 0x4000  # below a new record, room for the C frames; less is a trap, not an overlap
+SHADOW_MARK = 0x50434D43  # "CMCP"
+SCRATCH_ESP, SCRATCH_ECX, SCRATCH_EDX = 0x40, 0x44, 0x48
 UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "cld", "std", "bt", "bts", "btr", "btc", "bsf", "bsr",
                "cwde", "cbw", "cwd", "bswap", "xadd", "cmpxchg", "lock", "in", "out", "int", "int3", "ud2", "hlt",
                "enter", "loop", "jecxz", "jcxz", "xlatb", "lods", "shld", "shrd"}
+FORM_MARK = "cmre-form: cpu-state"
 
 
 def flag_liveness_cpu(order, insns, recs):
@@ -71,8 +95,8 @@ _STATE_LOCK = threading.Lock()
 
 
 def generate(va: int) -> str:
-    """One function's source. _pops, _fret and _lands are module state that _thunks reads back, so generation is
-    serialised: concurrent callers would mix one function's return pops and pads into another's thunks."""
+    """One function's source. _pops is module state that _emit_cpu reads back, so generation is
+    serialised: concurrent callers would mix one function's return pops into another's thunks."""
     with _STATE_LOCK:
         return _generate(va)
 
@@ -89,38 +113,188 @@ def _generate(va: int) -> str:
         r, ins = recs[a], insns[a]
         if r.kind in ("indirect_jmp", "import_jmp"):
             T.refuse(f"unsupported control transfer kind {r.kind}: VA dispatch not in the prototype")
-        if ins.mnemonic in ("fwait", "wait"):
-            T.refuse(f"x87 instruction {ins.mnemonic}")
         if ins.mnemonic in UNSUPPORTED:
             T.refuse(f"unsupported instruction {ins.mnemonic}")
+        if ins.mnemonic.split()[-1].startswith("f") and not 0xD8 <= ins.bytes[0] <= 0xDF and \
+                ins.mnemonic not in ("fwait", "wait"):
+            T.refuse(f"x87 instruction {ins.mnemonic}")
     pops = {int(insns[a].op_str, 0) if insns[a].op_str else 0 for a in order if recs[a].kind == "ret"}
     global _pops
     _pops = sorted(pops) or [0]
     _, live_out = flag_liveness_cpu(order, insns, recs)
-    # x87: MSVC leaves the register stack empty at calls except a callee's float result in st0. A direct callee's
-    # float return is read from its own body (translit.binary_fret); __ftol is the generator's inline conversion.
+    # x87: the registers live in the record with the machine's own TOP (`cpu->ftop`), so no depth is inferred: values
+    # live at entry, across calls and at returns are the machine's own. A callee's float result is just the stack
+    # the landing saved; __ftol is the generator's inline conversion of ST(0).
     callee_at = {}
     for a in order:
         r = recs[a]
         if T.is_call(r) or r.kind in ("tail_jmp", "tail_jcc"):
-            fret = False
-            if r.kind in ("call", "tail_jmp", "tail_jcc") and r.target != T.FTOL:
-                try:
-                    fret = T.binary_fret(T.callee_lift(r.target))
-                except T.Refuse:
-                    fret = False
-            callee_at[a] = _Callee("ftol" if r.kind == "call" and r.target == T.FTOL else "cpu", fret)
-    effect, xcache = T.fpu_effect_of(insns, recs, callee_at)
-    fpu_before, fpu_rets = T.fpu_walk(order, insns, recs, effect)
-    if len(fpu_rets) > 1 or fpu_rets - {0, 1}:
-        T.refuse(f"x87 stack depths {sorted(fpu_rets)} at the returns")
-    fpu_ret = fpu_rets == {1}
-    maxfp = max([fpu_before[a] + max(effect(a, fpu_before[a]), 0) for a in order] + [0])
-    global _fret
-    _fret = fpu_ret
-    fpu = (fpu_before, fpu_ret, maxfp, xcache)
-    return T.emit(va, order, insns, recs, callee_at, lambda a: 0, {}, 0, 0, "cdecl", set(), live_out, "void", 0,
-                  fpu, cpu=True)
+            callee_at[a] = _Callee("ftol" if r.kind == "call" and r.target == T.FTOL else "cpu", False)
+    xcache = {}
+    for a in order:
+        x = x87_decode(insns[a])
+        if x:
+            xcache[a] = x
+    fpu = ({a: 0 for a in order}, False, 0, xcache)
+    saved = T.x87_emit
+    T.x87_emit = x87_emit
+    try:
+        return T.emit(va, order, insns, recs, callee_at, lambda a: 0, {}, 0, 0, "cdecl", set(), live_out, "void", 0,
+                      fpu, cpu=True)
+    finally:
+        T.x87_emit = saved
+
+
+# ---------------------------------------------------------------- x87 over the record's run-time stack
+# Forms translit does not model whose result the C cannot state exactly execute the same x87 instruction on the
+# machine, with the operands taken from and the results put back into the record (EXEC: mnemonic, inputs, outputs
+# where 1 is ST(0) and 2 is ST(1), net pushes).
+EXEC = {(0xD9, 0xFA): ("fsqrt", 1, 1, 0), (0xD9, 0xFE): ("fsin", 1, 1, 0), (0xD9, 0xFF): ("fcos", 1, 1, 0),
+        (0xD9, 0xFC): ("frndint", 1, 1, 0), (0xD9, 0xF0): ("f2xm1", 1, 1, 0), (0xD9, 0xFD): ("fscale", 2, 2, 0),
+        (0xD9, 0xF3): ("fpatan", 2, 1, -1), (0xD9, 0xF1): ("fyl2x", 2, 1, -1), (0xD9, 0xF9): ("fyl2xp1", 2, 1, -1),
+        (0xD9, 0xF8): ("fprem", 2, 2, 0), (0xD9, 0xF5): ("fprem1", 2, 2, 0), (0xD9, 0xF2): ("fptan", 1, 2, 1),
+        (0xD9, 0xFB): ("fsincos", 1, 2, 1), (0xD9, 0xEB): ("fldpi", 0, 1, 1), (0xD9, 0xEA): ("fldl2e", 0, 1, 1),
+        (0xD9, 0xE9): ("fldl2t", 0, 1, 1), (0xD9, 0xEC): ("fldlg2", 0, 1, 1), (0xD9, 0xED): ("fldln2", 0, 1, 1),
+        (0xD9, 0xE5): ("fxam", 1, 0, 0)}
+# condition codes an executed instruction sets (C0 C1 C2 C3), copied from the machine's status word afterwards
+EXEC_CC = {"fprem", "fprem1", "fxam", "fptan", "fsin", "fcos", "fsincos"}
+
+
+def x87_decode(ins):
+    """translit.x87_decode plus the record model's own forms (control and status words, integer stores, unordered
+    compares, executed instructions)."""
+    raw = bytes(ins.bytes)
+    if ins.mnemonic in ("wait", "fwait"):
+        return T.X87("wait")
+    if not raw or not 0xD8 <= raw[0] <= 0xDF:
+        return None
+    b0, modrm = raw[0], raw[1]
+    mod, reg, rm = modrm >> 6, (modrm >> 3) & 7, modrm & 7
+    if mod == 3:
+        if (b0, modrm) in EXEC:
+            name, ins_, outs, push = EXEC[(b0, modrm)]
+            return T.X87("exec", push=max(push, 0), pop=max(-push, 0), op=(name, ins_, outs))
+        if b0 == 0xDB and modrm == 0xE2:
+            return T.X87("fnclex")
+        if b0 == 0xDD and reg in (4, 5):                      # fucom / fucomp st(i)
+            return T.X87("arith", pop=reg - 4, st=rm, dest=0, op="com")
+        if b0 == 0xDA and modrm == 0xE9:                      # fucompp
+            return T.X87("arith", pop=2, st=1, dest=None, op="comp")
+        if b0 == 0xD8 and reg in (2, 3):                      # fcom / fcomp st(i)
+            return T.X87("arith", pop=reg - 2, st=rm, dest=0, op="com")
+        if b0 == 0xDC and reg in (2, 3):                      # fcom / fcomp st(i), alternate encoding
+            return T.X87("arith", pop=reg - 2, st=rm, dest=0, op="com")
+    else:
+        if b0 == 0xD9 and reg == 5:
+            return T.X87("fldcw", mem=("i", 16))
+        if b0 == 0xD9 and reg == 7:
+            return T.X87("fnstcw", mem=("i", 16))
+        if b0 == 0xDD and reg == 7:
+            return T.X87("fnstsw_m", mem=("i", 16))
+        if (b0, reg) in ((0xDB, 2), (0xDB, 3), (0xDF, 2), (0xDF, 3), (0xDF, 7)):
+            bits = 32 if b0 == 0xDB else 64 if reg == 7 else 16
+            return T.X87("fist", pop=0 if reg == 2 else 1, mem=("i", bits))
+    return T.x87_decode(ins)
+
+
+def _load(mem, ea):
+    kind, bits = mem
+    if kind == "f":
+        t = {32: "vf32", 64: "vf64", 80: "vf80"}[bits]
+        return f"(long double)*({t} *)(u32)({ea})"
+    t = {16: "(s16)M16", 32: "(s32)M32", 64: "(long long)*(vs64 *)(u32)"}[bits]
+    return f"(long double){t}({ea})"
+
+
+def x87_emit(x, ins, fd, ea):
+    """translit.x87_emit's interface over the record: ST(k) is cpu->fs[(cpu->ftop + k) & 7]; `fd` is unused."""
+    st = []
+    if x.name == "wait":
+        return st, fd
+    if x.name == "fld":
+        st.append(f"FPUSH({_load(x.mem, ea) if x.mem else f'ST({x.st})'});")
+    elif x.name == "fconst":
+        st.append(f"FPUSH({x.op});")
+    elif x.name == "fst":
+        if x.mem:
+            t = {32: "vf32", 64: "vf64", 80: "vf80"}[x.mem[1]]
+            ct = {32: "float", 64: "double", 80: "long double"}[x.mem[1]]
+            st.append(f"*({t} *)(u32)({ea}) = ({ct})ST(0);")
+        elif x.st != 0:
+            st.append(f"ST({x.st}) = ST(0);")
+    elif x.name == "fxch":
+        if x.st:
+            st.append(f"{{ long double xt = ST(0); ST(0) = ST({x.st}); ST({x.st}) = xt; }}")
+    elif x.name == "fchs":
+        st.append("ST(0) = -ST(0);")
+    elif x.name == "fabs":
+        st.append("ST(0) = __builtin_fabsl(ST(0));")
+    elif x.name == "ftst":
+        st.append("FCOM(ST(0), 0.0L);")
+    elif x.name == "fnstsw":
+        st.append("eax = (eax & 0xffff0000u) | CM_FSW;")
+    elif x.name == "fnstsw_m":
+        st.append(f"M16({ea}) = (u16)CM_FSW;")
+    elif x.name == "fnstcw":
+        st.append(f"M16({ea}) = (u16)CM_FCW;")
+    elif x.name == "fldcw":
+        st.append(f"CM_FLDCW(M16({ea}));")
+    elif x.name == "fnclex":
+        st.append("CM_FNCLEX();")
+    elif x.name == "fist":
+        suffix, ct = {16: ("s", "s16"), 32: ("l", "s32"), 64: ("ll", "long long")}[x.mem[1]]
+        st.append(f"{{ {ct} xi; long double xv = ST(0); __asm__ volatile (\"fist{'p' if suffix == 'll' else ''}"
+                  f"{suffix} %0\" : \"=m\" (xi) : \"t\" (xv){' : \"st\"' if suffix == 'll' else ''}); "
+                  f"*({ {16: 'vu16', 32: 'vu32', 64: 'vs64'}[x.mem[1]] } *)(u32)({ea}) = "
+                  f"({ {16: 'u16', 32: 'u32', 64: 'long long'}[x.mem[1]] })xi; }}")
+    elif x.name == "arith":
+        if x.mem:
+            a, b = "ST(0)", _load(x.mem, ea)
+        elif x.dest == 0:
+            a, b = "ST(0)", f"ST({x.st})"
+        elif x.dest is None:
+            a, b = "ST(0)", "ST(1)"
+        else:
+            a, b = f"ST({x.dest})", "ST(0)"
+        if x.op in ("com", "comp"):
+            st.append(f"FCOM({a}, {b});")
+        else:
+            expr = {"add": f"{a} + {b}", "mul": f"{a} * {b}", "sub": f"{a} - {b}", "subr": f"{b} - {a}",
+                    "div": f"{a} / {b}", "divr": f"{b} / {a}"}[x.op]
+            st.append(f"{a} = {expr};")
+    elif x.name == "exec":
+        st.append(_exec(*x.op))
+        return st, fd
+    else:
+        T.refuse(f"x87 {x.name} not modelled")
+    st += ["FPOP();"] * x.pop
+    return st, fd
+
+
+def _exec(name, n_in, n_out, ):
+    """One machine x87 instruction over values taken from the record. GCC's "t"/"u" constraints place ST(0) and
+    ST(1); the record's stack is updated to what the instruction leaves."""
+    cc = "u16 xs; " if name in EXEC_CC else ""
+    sw = ' "fnstsw %w[s]\\n"' if name in EXEC_CC else ""
+    sw_out = ", [s] \"=a\" (xs)" if name in EXEC_CC else ""
+    keep = " CM_FCC(xs);" if name in EXEC_CC else ""
+    if n_in == 0:                                             # constant push
+        return f"{{ long double x0; __asm__ (\"{name}\" : \"=t\" (x0)); FPUSH(x0); }}"
+    if name == "fxam":
+        return (f"{{ {cc}long double x0 = ST(0); __asm__ volatile (\"fxam\\n\"{sw} : \"+t\" (x0){sw_out});{keep} }}")
+    if n_in == 1 and n_out == 1:
+        return (f"{{ {cc}long double x0 = ST(0); __asm__ volatile (\"{name}\\n\"{sw} : \"+t\" (x0){sw_out}); "
+                f"ST(0) = x0;{keep} }}")
+    if n_in == 2 and n_out == 2:                              # fscale, fprem: ST(0) changes, ST(1) is kept
+        return (f"{{ {cc}long double x0 = ST(0), x1 = ST(1); __asm__ volatile (\"{name}\\n\"{sw} : \"+t\" (x0){sw_out}"
+                f" : \"u\" (x1)); ST(0) = x0;{keep} }}")
+    if n_in == 2 and n_out == 1:                              # fpatan, fyl2x: ST(1) op ST(0), then pop
+        return (f"{{ long double x0 = ST(0), x1 = ST(1), xr; __asm__ volatile (\"{name}\" : \"=t\" (xr) : \"0\" (x0), "
+                f"\"u\" (x1) : \"st(1)\"); FPOP(); ST(0) = xr; }}")
+    if n_in == 1 and n_out == 2:                              # fptan, fsincos: ST(0) replaced, one push
+        return (f"{{ {cc}long double x0 = ST(0), xa, xb; __asm__ volatile (\"{name}\\n\"{sw} : \"=t\" (xa), \"=u\" (xb)"
+                f"{sw_out} : \"0\" (x0)); ST(0) = xb; FPUSH(xa);{keep} }}")
+    T.refuse(f"x87 form {name} not modelled")
 
 
 class _Callee:
@@ -129,60 +303,178 @@ class _Callee:
 
 
 _pops = [0]
-_fret = False
-_lands = {}
+
+# translit's call statements, with the target expression and (calls only) the landing pad
+_CALL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); (?P<mid>.*?)cm_cpu_call\(cpu, tg, \(u32\)cm_land_(?P<ret>[0-9a-f]{8})\);")
+_TAIL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); CM_CPU_OUT; cm_cpu_tail(?P<f>_f)?\(cpu, tg\);")
+_CONST = re.compile(r"0x([0-9a-f]+)u")
 
 
-def _thunks(va: int) -> list[str]:
-    s = f"{STATE_VA:#x}"
+def _constant(tg: str) -> int | None:
+    m = _CONST.fullmatch(tg.strip())
+    return int(m.group(1), 16) if m else None
+
+
+def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
+    """Add the transfer stub to each call and tail statement: `cm_go_<target>` for a constant target outside the
+    function, 0 for a computed one (the thunks then jump through the dead slot below ESP). Returns the lines and
+    the constant targets that need a stub."""
+    stubs: set[int] = set()
+
+    def go(tg: str) -> str:
+        t = _constant(tg)
+        if t is None or t == va:
+            return "0u"
+        stubs.add(t)
+        return f"(u32)cm_go_{t:08x}"
+
+    def call(m):
+        return (f"{{ u32 tg = {m['tg']}; {m['mid']}cm_cpu_call(cpu, tg, (u32)cm_land_{m['ret']}, {go(m['tg'])});")
+
+    def tail(m):
+        return f"{{ u32 tg = {m['tg']}; CM_CPU_OUT; cm_cpu_tail{m['f'] or ''}(cpu, tg, {go(m['tg'])});"
+
+    out = [_TAIL.sub(tail, _CALL.sub(call, line)) for line in body]
+    for line in out:
+        if ("cm_cpu_call(cpu, tg, (u32)cm_land_" in line and not re.search(r"cm_land_[0-9a-f]{8}, ", line)) or \
+                re.search(r"cm_cpu_tail(_f)?\(cpu, tg\)", line):
+            raise T.Refuse(f"call statement not routed: {line[:160]}")
+    return out, stubs
+
+
+def _o(name: str) -> int:
+    return OFF[name]
+
+
+def _load_state(base: str, last_jump: str) -> list[str]:
+    """Flags and every register from the record at `base` (ECX), ECX last; ESP is the record's."""
     o = OFF
-    regs = ("ecx", "edx", "ebx", "ebp", "esi", "edi")
-    save = [f"movl %{r}, {s}+{o[r]}" for r in regs]
-    load = [f"movl {s}+{o[r]}, %{r}" for r in regs]
-    entry = ([".text", f".globl _cm_fn_{va:08x}", f"_cm_fn_{va:08x}:",
-              f"movl %eax, {s}+{o['eax']}", f"movl %esp, {s}+{o['esp']}", f"movl ${NATIVE_STACK_TOP:#x}, %esp",
-              "pushfl", f"popl {s}+{o['eflags']}"] + save +
-             [f"pushl ${STATE_VA:#x}", f"call _cm_cpu_{va:08x}", "addl $4, %esp"] +
-             ([f"fldt {s}+{ST0}"] if _fret else []))
-    # leave like the original: through the return slot the C's `ret N` read, popping N (flags restored last)
-    for n in _pops:
-        entry += [f"cmpl ${n}, {s}+{o['ret_pop']}", f"je 2{n}f"]
-    entry += ["ud2"]
-    for n in _pops:
-        entry += [f"2{n}:", f"pushl {s}+{o['eflags']}", "popfl"] + load + \
-                 [f"movl {s}+{o['eax']}, %eax", f"movl {s}+{o['ret_slot']}, %esp", f"ret ${n}" if n else "ret"]
-    tail = ([".globl _cm_cpu_tail_original", "_cm_cpu_tail_original:", "movl 8(%esp), %eax",
-             f"movl %eax, {s}+{o['target']}", f"pushl {s}+{o['eflags']}", "popfl"] + load +
-            [f"movl {s}+{o['eax']}, %eax", f"movl {s}+{o['esp']}, %esp", f"jmp *{s}+{o['target']}"])
+    return ([f"pushl {o['eflags']}({base})", "popfl"] +
+            [f"movl {o[r]}({base}), %{r}" for r in ("eax", "edx", "ebx", "ebp", "esi", "edi")] +
+            [f"movl {o['esp']}({base}), %esp"] + last_jump.split("|"))
+
+
+def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -> list[str]:
+    o = OFF
+    ent = [
+        # EAX in XMM0 until the record exists; the thread's stack limit locates its shadow stack
+        "movd %eax, %xmm0",
+        "movl %fs:8, %eax",
+        f"movl %esp, {SCRATCH_ESP}(%eax)",
+        f"leal {SCRATCH_ESP}(%eax), %esp",
+        "pushfl",
+        "cld",
+        f"movl %ecx, {SCRATCH_ECX}(%eax)",
+        f"movl %edx, {SCRATCH_EDX}(%eax)",
+        # shadow top: the word at the limit once marked, else the top of a fresh shadow stack
+        f"leal {SHADOW_BYTES}(%eax), %ecx",
+        f"cmpl ${SHADOW_MARK:#x}, 4(%eax)",
+        "jne 1f",
+        "movl (%eax), %ecx",
+        "1:",
+        f"movl ${SHADOW_MARK:#x}, 4(%eax)",
+        f"leal {SHADOW_BYTES}(%eax), %edx",
+        "cmpl %edx, %ecx",
+        "ja 9f",
+        "movl %ecx, %edx",
+        f"leal -{RECORD_BYTES}(%ecx), %ecx",
+        "andl $-16, %ecx",
+        f"movl %edx, {o['prev_top']}(%ecx)",
+        # room for the C frames below the record, and the original stack still above the shadow stack
+        f"leal {SHADOW_MIN_FREE}(%eax), %edx",
+        "cmpl %edx, %ecx",
+        "jb 9f",
+        f"leal {SHADOW_BYTES}(%eax), %edx",
+        f"cmpl %edx, {SCRATCH_ESP}(%eax)",
+        "jbe 9f",
+        f"movl {SCRATCH_ESP}(%eax), %edx", f"movl %edx, {o['esp']}(%ecx)",
+        f"movl {SCRATCH_ESP - 4}(%eax), %edx", f"movl %edx, {o['eflags']}(%ecx)",
+        f"movl {SCRATCH_ECX}(%eax), %edx", f"movl %edx, {o['ecx']}(%ecx)",
+        f"movl {SCRATCH_EDX}(%eax), %edx", f"movl %edx, {o['edx']}(%ecx)",
+        f"movd %xmm0, {o['eax']}(%ecx)",
+        f"movl %ebx, {o['ebx']}(%ecx)", f"movl %ebp, {o['ebp']}(%ecx)",
+        f"movl %esi, {o['esi']}(%ecx)", f"movl %edi, {o['edi']}(%ecx)",
+        # the x87 state into the record; FNSAVE leaves the unit initialised, so the C runs under the caller's own
+        # control word (precision and rounding) on an empty register stack
+        f"fnsave {FPIMG}(%ecx)",
+        f"fldcw {FPIMG}(%ecx)",
+        # the C starts on a 16-byte aligned native stack below the record
+        "leal -12(%ecx), %esp",
+        "pushl %ecx",
+        f"call _cm_cpu_{va:08x}",
+        "leal 16(%esp), %ecx",
+        f"frstor {FPIMG}(%ecx)",
+        # this activation ends: the shadow top goes back to what it found
+        "movl %fs:8, %eax", f"movl {o['prev_top']}(%ecx), %edx", "movl %edx, (%eax)"]
+    # leave like the original: through the return slot the C's `ret N` read, popping N (flags restored first)
+    for n in pops:
+        ent += [f"cmpl ${n}, {o['ret_pop']}(%ecx)", f"je .Lcm_ret{n}"]
+    ent += ["9:", "ud2"]
+    for n in pops:
+        ent += [f".Lcm_ret{n}:"] + _load_state("%ecx", f"movl {o['ret_slot']}(%ecx), %esp|"
+                                                      f"movl {o['ecx']}(%ecx), %ecx|" + (f"ret ${n}" if n else "ret"))
+    # the jump stubs: a constant target directly, a computed one through the dead slot below ESP
+    # (an indirect jmp, so the gate sees the original's indirect transfer: a bad target stops it the same way)
+    go = [".globl _cm_cpu_go_slot", "_cm_cpu_go_slot:", f"movl {o['ecx']}(%ecx), %ecx", "jmp *-4(%esp)"]
+    for t in sorted(stubs):
+        go += [f".globl cmgo_{t:08x}", f"cmgo_{t:08x}:", f"movl {o['ecx']}(%ecx), %ecx", f"jmp _cm_fn_{t:08x}"]
+    transfer = [f"frstor {FPIMG}(%ecx)"] + _load_state("%ecx", f"jmp *{o['go']}(%ecx)")
+    tail = ([".globl _cm_cpu_tail_original", "_cm_cpu_tail_original:",
+             "movl 4(%esp), %ecx", "movl 8(%esp), %eax", f"movl %eax, {o['target']}(%ecx)", "movl 12(%esp), %ebx",
+             # the activation ends here: the target returns to this function's caller
+             "movl %fs:8, %edx", f"movl {o['prev_top']}(%ecx), %esi", "movl %esi, (%edx)",
+             "testl %ebx, %ebx", "jnz 1f",
+             f"movl {o['esp']}(%ecx), %esi", "movl %eax, -4(%esi)", "movl $_cm_cpu_go_slot, %ebx",
+             "1:", f"movl %ebx, {o['go']}(%ecx)"] + transfer)
     # enter an original callee with the record's state and the call site's own landing pad as return address; its
     # `ret` lands there, then the dead return slot gets back the original return address (unless the callee
-    # rewrote it). Each pad is labelled v_<original return VA>, so the gate's address map reads a pad address
-    # left in a dead slot (a fault inside the callee) as the original return address.
-    out = ([".globl _cm_cpu_call_original", "_cm_cpu_call_original:", "pushl %ebp", "pushl %ebx", "pushl %esi",
-            "pushl %edi", f"movl %esp, {s}+{o['native_esp']}", "movl 24(%esp), %eax", f"movl %eax, {s}+{o['target']}",
-            "movl 28(%esp), %edx", f"movl %edx, {s}+{o['landing_slot']}",
-            f"movl {s}+{o['esp']}, %eax", "movl (%eax), %ecx", f"movl %ecx, {s}+{o['saved_ret']}",
-            f"movl %eax, {s}+{o['ret_slot']}", "movl %edx, (%eax)", f"pushl {s}+{o['eflags']}", "popfl"] + load +
-           [f"movl {s}+{o['eax']}, %eax", f"movl {s}+{o['esp']}, %esp", f"jmp *{s}+{o['target']}",
-            "_cm_cpu_land:", f"movl %eax, {s}+{o['eax']}", f"movl %esp, {s}+{o['esp']}",
-            f"movl {s}+{o['native_esp']}, %esp", "pushfl", f"popl {s}+{o['eflags']}"] + save +
-           [f"movl {s}+{o['saved_ret']}, %eax", f"movl %eax, {s}+{o['eip']}", f"movl {s}+{o['ret_slot']}, %ecx",
-            f"movl {s}+{o['landing_slot']}, %edx", "cmpl %edx, (%ecx)", "jne 1f", "movl %eax, (%ecx)", "1:",
-            "popl %edi", "popl %esi", "popl %ebx", "popl %ebp", "ret"])
+    # rewrote it), and a dead slot below it that carried a computed target gets back its value. Each pad is labelled
+    # v_<original return VA>, so the gate's address map reads a pad address left in a dead slot (a fault inside the
+    # callee) as the original return address.
+    call = ([".globl _cm_cpu_call_original", "_cm_cpu_call_original:", "pushl %ebp", "pushl %ebx", "pushl %esi",
+             "pushl %edi", "movl 20(%esp), %ecx", f"movl %esp, {o['native_esp']}(%ecx)",
+             "movl 24(%esp), %eax", f"movl %eax, {o['target']}(%ecx)",
+             "movl 28(%esp), %edx", f"movl %edx, {o['landing_slot']}(%ecx)",
+             "movl 32(%esp), %ebx", f"movl %ebx, {o['go']}(%ecx)",
+             f"movl {o['esp']}(%ecx), %esi", "movl (%esi), %edi", f"movl %edi, {o['saved_ret']}(%ecx)",
+             f"movl %esi, {o['ret_slot']}(%ecx)", "movl %edx, (%esi)",
+             "testl %ebx, %ebx", "jnz 1f",
+             "movl -4(%esi), %edi", f"movl %edi, {o['saved_below']}(%ecx)", "movl %eax, -4(%esi)",
+             f"movl $_cm_cpu_go_slot, {o['go']}(%ecx)",
+             "1:",
+             # nested entries take their records below this frame
+             "movl %fs:8, %eax", "movl %esp, (%eax)"] + transfer)
+    land = (["_cm_cpu_land:", "movd %eax, %xmm0", "movl %fs:8, %eax", "movl (%eax), %eax", "movl 20(%eax), %eax",
+             # the callee's x87 state (its float result included) into the record
+             f"fnsave {FPIMG}(%eax)", f"fldcw {FPIMG}(%eax)",
+             f"movl %esp, {o['esp']}(%eax)", f"movl {o['native_esp']}(%eax), %esp",
+             "pushfl", f"popl {o['eflags']}(%eax)", "cld", f"movd %xmm0, {o['eax']}(%eax)"] +
+            [f"movl %{r}, {o[r]}(%eax)" for r in ("ecx", "edx", "ebx", "ebp", "esi", "edi")] +
+            ["movl %eax, %ecx", f"movl {o['saved_ret']}(%ecx), %eax", f"movl %eax, {o['eip']}(%ecx)",
+             f"movl {o['ret_slot']}(%ecx), %edx", f"movl {o['landing_slot']}(%ecx), %ebx",
+             "cmpl %ebx, (%edx)", "jne 1f", "movl %eax, (%edx)", "1:",
+             f"cmpl $_cm_cpu_go_slot, {o['go']}(%ecx)", "jne 2f",
+             f"movl {o['target']}(%ecx), %ebx", "cmpl %ebx, -4(%edx)", "jne 2f",
+             f"movl {o['saved_below']}(%ecx), %ebx", "movl %ebx, -4(%edx)", "2:",
+             "popl %edi", "popl %esi", "popl %ebx", "popl %ebp", "ret"])
     pads = ['.section .text$zz,\\"x\\"']
-    for ret, fret in sorted(_lands.items()):
-        pads += [f".globl v_{ret:08x}", f"v_{ret:08x}:"] + ([f"fstpt {s}+{ST0}"] if fret else []) + ["jmp _cm_cpu_land"]
-    out += pads + [".text"]
-    body = entry[3:]
+    for ret in sorted(lands):
+        pads += [f".globl v_{ret:08x}", f"v_{ret:08x}:", "jmp _cm_cpu_land"]
     naked = ([f"__attribute__((naked)) unsigned long long cm_fn_{va:08x}(void)", "{", "  __asm__("] +
-             [f'    "{line}\\n"' for line in body] + ["  );", "}"])
-    return naked + ["__asm__("] + [f'  "{line}\\n"' for line in tail + out] + [");"]
+             [f'    "{line}\\n"' for line in ent] + ["  );", "}"])
+    return naked + ["__asm__("] + [f'  "{line}\\n"' for line in [".text"] + go + tail + call + land + pads + [".text"]] \
+        + [");"]
 
 
-def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
-    global _lands
-    _lands = dict(lands or {})
-    out = [f"/* cmre-form: cpu-state prototype (ADR 0033). VA 0x{va:08x}, CM0102 3.9.68; generated by cmre cpurec "
+def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):  # translit's signature
+    lands = dict(lands or {})
+    body, stubs = route_calls(va, body)
+    body = [line.replace("{ long long q = (long long)(fp-1); ", "{ long long q = (long long)(ST(0)); FPOP(); ")
+            for line in body]
+    if any("(fp" in line for line in body):
+        T.refuse("static x87 operand left in a record-model source")
+    x87 = any(m in line for line in body for m in ("ST(", "FPUSH(", "CM_F"))
+    out = [f"/* {FORM_MARK} prototype (ADR 0033). VA 0x{va:08x}, CM0102 3.9.68; generated by cmre cpurec "
            f"over translit {T.TOOL_DIGEST}. Experiment: not accepted evidence. */",
            '#include "cmre.h"',
            '#pragma GCC diagnostic ignored "-Wunused-but-set-variable"',
@@ -190,6 +482,7 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
            '#pragma GCC diagnostic ignored "-Wunused-label"',
            '#pragma GCC diagnostic ignored "-Wunused-parameter"',
            '#pragma GCC diagnostic ignored "-Wunused-function"',
+           '#pragma GCC diagnostic ignored "-Warray-bounds"',
            "typedef volatile u8 __attribute__((may_alias)) vu8;",
            "typedef volatile u16 __attribute__((may_alias)) vu16;",
            "typedef volatile u32 __attribute__((may_alias)) vu32;",
@@ -207,43 +500,91 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
         out.extend(T.IDIV_HELPERS)
     out += ["#define M8(a) (*(vu8 *)(u32)(a))", "#define M16(a) (*(vu16 *)(u32)(a))",
             "#define M32(a) (*(vu32 *)(u32)(a))",
+            "#define CM_X87_OUT cm_x87_out(cpu)" if x87 else "#define CM_X87_OUT (void)0",
+            "#define CM_X87_IN cm_x87_in(cpu)" if x87 else "#define CM_X87_IN (void)0",
             "typedef struct { u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, eflags, eip, saved_ret, ret_slot, "
-            "native_esp, target, landing_slot, ret_pop; long double st0; } CMCpu;",
-            f"_Static_assert(__builtin_offsetof(CMCpu, st0) == {ST0}, \"CMCpu layout\");",
-            "void cm_cpu_call_original(CMCpu *cpu, u32 target, u32 landing);",
-            "void cm_cpu_tail_original(CMCpu *cpu, u32 target) __attribute__((noreturn));",
-            "#define CM_CPU_OUT do { cpu->eax = eax; cpu->ecx = ecx; cpu->edx = edx; cpu->ebx = ebx; cpu->esp = esp; "
+            "native_esp, target, landing_slot, ret_pop, prev_top, saved_below, go, ftop, fcc, ftag, pad[2]; "
+            "long double fs[8]; u8 fpimg[112]; } CMCpu;",
+            f"_Static_assert(__builtin_offsetof(CMCpu, ftag) == {OFF['ftag']}, \"CMCpu layout\");",
+            f"_Static_assert(__builtin_offsetof(CMCpu, fs) == {FS}, \"CMCpu layout\");",
+            f"_Static_assert(__builtin_offsetof(CMCpu, fpimg) == {FPIMG}, \"CMCpu layout\");",
+            f"_Static_assert(sizeof(CMCpu) <= {RECORD_BYTES}, \"CMCpu size\");",
+            "void cm_cpu_call_original(CMCpu *cpu, u32 target, u32 landing, u32 go);",
+            "void cm_cpu_tail_original(CMCpu *cpu, u32 target, u32 go) __attribute__((noreturn));",
+            "#define CM_CPU_OUT do { CM_X87_OUT; cpu->eax = eax; cpu->ecx = ecx; cpu->edx = edx; cpu->ebx = ebx; cpu->esp = esp; "
             "cpu->ebp = ebp; cpu->esi = esi; cpu->edi = edi; cpu->eflags = (cpu->eflags & ~0x8c1u) | (cf & 1u) | "
             "((zf & 1u) << 6) | ((sf & 1u) << 7) | ((of & 1u) << 11); } while (0)",
             "#define CM_CPU_IN do { eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
             "ebp = cpu->ebp; esi = cpu->esi; edi = cpu->edi; cf = cpu->eflags & 1u; zf = (cpu->eflags >> 6) & 1u; "
-            "sf = (cpu->eflags >> 7) & 1u; of = (cpu->eflags >> 11) & 1u; } while (0)",
+            "sf = (cpu->eflags >> 7) & 1u; of = (cpu->eflags >> 11) & 1u; CM_X87_IN; } while (0)",
             f"void cm_cpu_{va:08x}(CMCpu *cpu);",
-            "static void cm_cpu_call(CMCpu *cpu, u32 tg, u32 landing)",
+            "static void cm_cpu_call(CMCpu *cpu, u32 tg, u32 landing, u32 go)",
             "{",
             f"  if (tg == 0x{va:x}u) {{ cm_cpu_{va:08x}(cpu); return; }}",
-            "  cm_cpu_call_original(cpu, tg, landing);",
+            "  cm_cpu_call_original(cpu, tg, landing, go);",
             "}",
             "#define cm_cpu_tail_f cm_cpu_tail",
-            "static void cm_cpu_tail(CMCpu *cpu, u32 tg)",
+            "static void cm_cpu_tail(CMCpu *cpu, u32 tg, u32 go)",
             "{",
             f"  if (tg == 0x{va:x}u) {{ cm_cpu_{va:08x}(cpu); return; }}",
-            "  cm_cpu_tail_original(cpu, tg);",
+            "  cm_cpu_tail_original(cpu, tg, go);",
             "}"]
-    out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(_lands)]
-    out += _thunks(va)
+    if x87:
+        out += X87_RUNTIME
+    out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(lands)]
+    out += [f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in sorted(stubs)]
+    out += _thunks(va, _pops, lands, stubs)
     out += [f"void cm_cpu_{va:08x}(CMCpu *cpu)", "{",
             "  u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, cf, zf, sf, of;",
             "  CM_CPU_IN;"]
-    if maxfp or fpu_ret:
-        out += ["  u32 fsw __attribute__((unused)) = 0;",
-                "  long double " + ", ".join(f"fp{i} __attribute__((unused)) = 0.0L" for i in range(max(maxfp, 1))) + ";"]
     out += ["  " + b for b in body]
     out += ["  CM_CPU_OUT;", "}"]
     return "\n".join(out) + "\n"
 
 
 T._emit_cpu = _emit_cpu
+
+# The record's x87 registers, as the machine holds them: fs[] is indexed by physical register, ftop is TOP and
+# ftag the tag word, so ST(k) is fs[(ftop + k) & 7]. A push decrements TOP and tags the register valid, a pop tags it
+# empty and increments TOP; the registers' contents persist, as on the machine. cm_x87_in reads the FNSAVE image the
+# thunks wrote, cm_x87_out writes it back for FRSTOR: the control word and the environment fields stay the
+# machine's, and the sticky exception flags the C's own arithmetic raised are added.
+X87_RUNTIME = [
+    "#define ST(k) cpu->fs[(cpu->ftop + (k)) & 7u]",
+    "#define FPUSH(v) do { long double xpv_ = (v); cpu->ftop = (cpu->ftop - 1u) & 7u; cpu->fs[cpu->ftop] = xpv_; "
+    "cpu->ftag &= ~(3u << (2u * cpu->ftop)); } while (0)",
+    "#define FPOP() do { cpu->ftag |= 3u << (2u * cpu->ftop); cpu->ftop = (cpu->ftop + 1u) & 7u; } while (0)",
+    "#define CM_FCW ((u32)*(vu16 *)(u32)(cpu->fpimg))",
+    "#define CM_FSW (((*(vu16 *)(u32)(cpu->fpimg + 4) & 0x80ffu) | cm_x87_sticky() | cpu->fcc | (cpu->ftop << 11)) & 0xffffu)",
+    "#define CM_FCC(sw) (cpu->fcc = (u32)(sw) & 0x4700u)",
+    "#define FCOM(a, b) do { long double xa_ = (a), xb_ = (b); cpu->fcc = (xa_ > xb_) ? 0x0u : (xa_ < xb_) ? 0x100u : "
+    "(xa_ == xb_) ? 0x4000u : 0x4500u; } while (0)",
+    "#define CM_FLDCW(v) do { u16 xcw_ = (u16)(v); *(vu16 *)(u32)(cpu->fpimg) = xcw_; "
+    "__asm__ volatile (\"fldcw %0\" : : \"m\" (xcw_)); } while (0)",
+    "#define CM_FNCLEX() do { *(vu16 *)(u32)(cpu->fpimg + 4) &= 0x7f00u; __asm__ volatile (\"fnclex\"); } while (0)",
+    "static u32 cm_x87_sticky(void) { u16 sw; __asm__ volatile (\"fnstsw %0\" : \"=am\" (sw)); return sw & 0x3fu; }",
+    "static void cm_x87_in(CMCpu *cpu)",
+    "{",
+    "  u32 sw = *(vu16 *)(u32)(cpu->fpimg + 4), i;",
+    "  cpu->ftop = (sw >> 11) & 7u; cpu->fcc = sw & 0x4700u; cpu->ftag = *(vu16 *)(u32)(cpu->fpimg + 8);",
+    "  for (i = 0; i < 8u; i++) cpu->fs[(cpu->ftop + i) & 7u] = *(vf80 *)(u32)(cpu->fpimg + 28 + 10 * i);",
+    "}",
+    "static void cm_x87_out(CMCpu *cpu)",
+    "{",
+    "  u32 i;",
+    "  for (i = 0; i < 8u; i++) *(vf80 *)(u32)(cpu->fpimg + 28 + 10 * i) = cpu->fs[(cpu->ftop + i) & 7u];",
+    "  *(vu16 *)(u32)(cpu->fpimg + 4) = (u16)CM_FSW;",
+    "  *(vu16 *)(u32)(cpu->fpimg + 8) = (u16)cpu->ftag;",
+    "}",
+]
+
+
+def emit_source(va: int, body: list[str], *, pops=(0,), lands: dict[int, bool] | None = None) -> str:
+    """A source from statement lines in translit's cpu form (tests and synthetic checks of the thunks)."""
+    global _pops
+    with _STATE_LOCK:
+        _pops = sorted(pops)
+        return _emit_cpu(va, list(body), set(), set(), lands=lands or {})
 
 
 def transliterate(va: int):

@@ -1,5 +1,7 @@
 """CPU-state recompiler prototype (ADR 0033 decision 2.2): source shape on pinned functions."""
 import re
+import struct
+from pathlib import Path
 
 import pytest
 
@@ -23,7 +25,7 @@ def test_the_frame_stays_on_the_original_stack(va):
 def test_every_call_pushes_the_original_return_address_first():
     src = _source(0x006827d0)
     calls = re.findall(r"esp -= 4u; M32\(esp\) = 0x([0-9a-f]+)u; CM_CPU_OUT; cm_cpu_call\(cpu, tg, "
-                       r"\(u32\)cm_land_([0-9a-f]{8})\);", src)
+                       r"\(u32\)cm_land_([0-9a-f]{8}), (?:0u|\(u32\)cm_go_[0-9a-f]{8})\);", src)
     assert calls and all(int(ret, 16) == int(pad, 16) for ret, pad in calls)
     calls = [ret for ret, _ in calls]
     assert len(calls) == len(set(calls))
@@ -47,31 +49,30 @@ def test_the_entry_leaves_through_a_real_ret_with_the_original_pop():
     assert "__attribute__((naked)) unsigned long long cm_fn_006827d0(void)" in src
 
 
-def test_a_float_return_crosses_through_the_record():
-    """The C leaves its st0 result in the record; the entry thunk reloads it before the original-style ret."""
+def test_a_float_return_stays_on_the_records_x87_stack():
+    """The C leaves its result as ST(0) of the record; the exit thunk's FRSTOR puts the stack back on the machine."""
     src = _source(0x005d5a60)
-    assert "_Static_assert(__builtin_offsetof(CMCpu, st0) == 64" in src
-    assert '"fldt 0x2010000+64\\n"' in src
-    assert src.count("cpu->st0 = fp0; CM_CPU_OUT;") == src.count("cpu->ret_slot = esp;") > 0  # at every return
-    assert '"fldt 0x2010000+64\\n"' not in _source(0x006827d0)  # no float result, no reload
+    assert "st0" not in src and "fldt" not in src
+    assert '"frstor 192(%ecx)\\n"' in src
+    assert src.count("cpu->ret_slot = esp;") > 0
 
 
 def test_generation_holds_the_state_lock_while_the_thunks_read_it(monkeypatch):
-    """_pops, _fret and _lands are module state written by generate() and read by _thunks()."""
+    """_pops is module state written by generate() and read back when the thunks are emitted."""
     seen = []
     thunks = cpurec._thunks
 
-    def checked(va):
+    def checked(*args):
         seen.append(cpurec._STATE_LOCK.locked())
-        return thunks(va)
+        return thunks(*args)
     monkeypatch.setattr(cpurec, "_thunks", checked)
     _source(0x006827d0)
     assert seen == [True]
 
 
 def test_refusals_are_results_not_guesses():
-    src, why = cpurec.transliterate(0x006a5120)
-    assert src is None and "x87 stack depth" in why
+    src, why = cpurec.transliterate(0x006df460)
+    assert src is None and "imul width 8" in why
 
 
 def test_the_production_generator_emits_no_cpu_state():
@@ -90,3 +91,197 @@ def test_each_call_site_lands_on_a_pad_labelled_with_its_original_return_address
     for ret, _ in pads:
         assert f'"v_{ret}:\\n"' in src
     assert '.section .text$zz' in src
+
+
+def test_the_record_is_found_through_the_thread_not_a_fixed_address():
+    """The gate-only placement at 0x02010000 is gone: records sit on the thread's own shadow stack (fs:[8])."""
+    src = _source(0x006827d0)
+    assert "0x2010000" not in src
+    assert '"movl %fs:8, %eax\\n"' in src
+    assert src.count('"movd %eax, %xmm0\\n"') == 2  # the entry and the landing
+
+
+def test_a_constant_target_is_entered_by_a_direct_jump_and_a_computed_one_through_the_dead_slot():
+    src = _source(0x006827d0)
+    consts = set(re.findall(r"u32 tg = 0x([0-9a-f]+)u; esp -= 4u; M32\(esp\) = 0x[0-9a-f]+u; CM_CPU_OUT; "
+                            r"cm_cpu_call\(cpu, tg, \(u32\)cm_land_[0-9a-f]{8}, \(u32\)cm_go_([0-9a-f]{8})\);", src))
+    assert consts and all(int(t, 16) == int(go, 16) for t, go in consts)
+    for _, go in consts:
+        assert f'"cmgo_{go}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp _cm_fn_{go}\\n"' in src
+    computed = re.findall(r"u32 tg = (eax|\(u32\)M32\(0x[0-9a-f]+u\)|[^;]+); esp -= 4u;.*?cm_land_[0-9a-f]{8}, 0u\);", src)
+    assert computed  # fn_006827d0 calls through EAX and through the import table
+    assert "cm_cpu_call(cpu, tg, (u32)cm_land_" in src and not re.search(r"cm_land_[0-9a-f]{8}\);", src)
+
+
+ORIG = 0x00500000  # synthetic original code page
+O1, O2, B_VA, O3 = ORIG + 0x100, ORIG + 0x200, ORIG + 0x300, ORIG + 0x400
+HYB = 0x00600000
+STACK, STACK_SIZE, TEB, GDT, STOP = 0x02000000, 0x40000, 0x7FFDF000, 0x7FFD0000, 0x7FE00000
+RET0 = "cpu->ret_slot = esp; cpu->ret_pop = 0u; esp += 4u; CM_CPU_OUT; return;"
+
+
+def _call_line(tg: str, ret: int) -> str:
+    return (f"{{ u32 tg = {tg}; esp -= 4u; M32(esp) = 0x{ret:x}u; CM_CPU_OUT; "
+            f"cm_cpu_call(cpu, tg, (u32)cm_land_{ret:08x}); CM_CPU_IN; }}")
+
+
+def _have_toolchain() -> bool:
+    from cmre import env
+    try:
+        return all(Path(env.tool(t)).is_file() for t in ("gcc", "ld", "objcopy", "nm"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _desc(base, limit, access, flags):
+    return struct.pack("<HHBBBB", limit & 0xFFFF, base & 0xFFFF, (base >> 16) & 0xFF, access,
+                       ((limit >> 16) & 0xF) | (flags << 4), (base >> 24) & 0xFF)
+
+
+def _link_pair(tmp_path, opt):
+    """A at ORIG and B at B_VA as recompiled sources, compiled and linked as a hybrid would."""
+    from cmre import hybrid
+    a = cpurec.emit_source(ORIG, [_call_line("0x500100u", ORIG + 5), "eax = eax + 0x10u;",
+                                  _call_line("ebx", ORIG + 10), "eax = eax + edx;", RET0],
+                           lands={ORIG + 5: False, ORIG + 10: False})
+    b = cpurec.emit_source(B_VA, ["eax = M32(esp + 4u);", _call_line("0x500400u", B_VA + 5), RET0],
+                           lands={B_VA + 5: False})
+    objects, undefined = [], set()
+    for va, src in ((ORIG, a), (B_VA, b)):
+        path = tmp_path / f"fn_{va:08x}.c"
+        path.write_text(src, encoding="utf-8", newline="\n")
+        obj, names, refusal = hybrid.compile_one(hybrid.Candidate(va, path, "", 0), tmp_path, opt)
+        assert refusal is None, refusal
+        objects.append(obj)
+        undefined |= names
+    blob, symbols, _ = hybrid.link(objects, undefined, HYB, tmp_path)
+    return blob, {va: symbols[f"{hybrid.ENTRY_PREFIX}{va:08x}"] for va in (ORIG, B_VA)}
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_recompiled_function_entered_from_original_code_under_another_keeps_both_records(tmp_path, opt):
+    """A (recompiled) calls original O1, which calls recompiled B through B's patched entry; B calls original O3.
+    A then calls original O2 through a computed target. Both activations need their own record and shadow frame;
+    every return slot and the dead slot below the computed call hold what the original instructions leave."""
+    import unicorn
+    from unicorn import x86_const as R
+    blob, entry = _link_pair(tmp_path, opt)
+    code = bytearray(0x1000)
+
+    def put(va, data):
+        code[va - ORIG:va - ORIG + len(data)] = data
+
+    def jmp(src, dst):
+        return b"\xe9" + struct.pack("<i", dst - (src + 5))
+    put(ORIG, jmp(ORIG, entry[ORIG]))                                        # A's patched entry
+    put(O1, b"\x6a\x07" + b"\xe8" + struct.pack("<i", B_VA - (O1 + 7)) + b"\x83\xc4\x04\x40\xc3")  # push 7; call B
+    put(O2, b"\xba\x00\x01\x00\x00\xc3")                                     # mov edx, 0x100; ret
+    put(B_VA, jmp(B_VA, entry[B_VA]))                                        # B's patched entry
+    put(O3, b"\x01\xc0\xc3")                                                 # add eax, eax; ret
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(ORIG, 0x1000)
+    uc.mem_write(ORIG, bytes(code))
+    uc.mem_map(HYB, (len(blob) + 0xFFF) & ~0xFFF)
+    uc.mem_write(HYB, blob)
+    for base, size in ((STACK, STACK_SIZE), (TEB, 0x1000), (GDT, 0x1000), (STOP, 0x1000)):
+        uc.mem_map(base, size)
+    stale = bytes(range(256)) * (STACK_SIZE // 256)
+    uc.mem_write(STACK, stale)
+    uc.mem_write(TEB, struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, STACK, 0) + bytes(8) + struct.pack("<I", TEB))
+    gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
+    uc.mem_write(GDT, gdt)
+    uc.reg_write(R.UC_X86_REG_GDTR, (0, GDT, len(gdt) - 1, 0))
+    uc.reg_write(R.UC_X86_REG_CS, 1 << 3)
+    for seg in (R.UC_X86_REG_SS, R.UC_X86_REG_DS, R.UC_X86_REG_ES, R.UC_X86_REG_GS):
+        uc.reg_write(seg, 2 << 3)
+    uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
+    esp0 = STACK + STACK_SIZE - 0x1000
+    uc.mem_write(esp0, struct.pack("<I", STOP))
+    regs = {R.UC_X86_REG_ESP: esp0, R.UC_X86_REG_EBX: O2, R.UC_X86_REG_EBP: 0x3333, R.UC_X86_REG_ESI: 0x1111,
+            R.UC_X86_REG_EDI: 0x2222, R.UC_X86_REG_EAX: 0, R.UC_X86_REG_ECX: 0x5555}
+    for reg, value in regs.items():
+        uc.reg_write(reg, value)
+    uc.emu_start(ORIG, STOP, count=100_000)
+    assert uc.reg_read(R.UC_X86_REG_EIP) == STOP
+    assert uc.reg_read(R.UC_X86_REG_EAX) == ((7 + 7) + 1 + 0x10) + 0x100
+    assert uc.reg_read(R.UC_X86_REG_EDX) == 0x100
+    assert uc.reg_read(R.UC_X86_REG_ESP) == esp0 + 4
+    assert [uc.reg_read(r) for r in (R.UC_X86_REG_EBX, R.UC_X86_REG_EBP, R.UC_X86_REG_ESI, R.UC_X86_REG_EDI)] == \
+        [O2, 0x3333, 0x1111, 0x2222]
+    # what the original instructions leave below ESP: A's second return address, O1's argument, O1's return
+    # address inside B's call and B's own call's return address
+    words = struct.unpack("<4I", bytes(uc.mem_read(esp0 - 16, 16)))
+    assert words == (B_VA + 5, O1 + 7, 7, ORIG + 10)
+    # the shadow top is back at the top of the thread's shadow stack, which is marked
+    top, mark = struct.unpack("<II", bytes(uc.mem_read(STACK, 8)))
+    assert (top, mark) == (STACK + cpurec.SHADOW_BYTES, cpurec.SHADOW_MARK)
+    # nothing between the shadow stack and the frames the original wrote was touched
+    gap = bytes(uc.mem_read(STACK + cpurec.SHADOW_BYTES, esp0 - 16 - STACK - cpurec.SHADOW_BYTES))
+    assert gap == stale[cpurec.SHADOW_BYTES:esp0 - 16 - STACK]
+
+
+def test_the_x87_stack_is_the_records_with_a_run_time_depth():
+    """fn_006a5120's static depths disagree at a join; the record model keeps the machine's TOP instead."""
+    src = _source(0x006a5120)
+    assert "ST(" in src and "fp0" not in src
+    assert '"fnsave 192(%ecx)\\n"\n    "fldcw 192(%ecx)\\n"' in src   # the entry keeps the caller's control word
+    assert src.count('"frstor 192(%ecx)\\n"') == 3                    # at the exit, before a call and a tail jump
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_x87_values_cross_the_entry_and_an_original_call_at_the_callers_precision(tmp_path, opt):
+    """The caller leaves 3.0 in ST(0) and sets 53-bit precision. A loads 10.0, divides it by the caller's value and
+    pops, calls an original that adds 1.0 to the value it finds in ST(0), stores ST(0) as 80 bits and returns with it
+    still on the stack. The division and the addition round to 53 bits; the caller pops the result."""
+    import unicorn
+    from unicorn import x86_const as R
+    from cmre import hybrid
+    a = cpurec.emit_source(ORIG, ["FPUSH((long double)*(vf64 *)(u32)(0x500800u));", "ST(1) = ST(0) / ST(1); FPOP();",
+                                  _call_line("0x500100u", ORIG + 5), "*(vf80 *)(u32)(0x500900u) = ST(0);", RET0],
+                           lands={ORIG + 5: False})
+    path = tmp_path / f"fn_{ORIG:08x}.c"
+    path.write_text(a, encoding="utf-8", newline="\n")
+    obj, names, refusal = hybrid.compile_one(hybrid.Candidate(ORIG, path, "", 0), tmp_path, opt)
+    assert refusal is None, refusal
+    blob, symbols, _ = hybrid.link([obj], names, HYB, tmp_path)
+    entry = symbols[f"{hybrid.ENTRY_PREFIX}{ORIG:08x}"]
+    code = bytearray(0x1000)
+
+    def put(va, data):
+        code[va - ORIG:va - ORIG + len(data)] = data
+    put(ORIG, b"\xe9" + struct.pack("<i", entry - (ORIG + 5)))
+    put(O1, b"\xd9\xe8\xde\xc1\xc3")                                         # fld1; faddp st(1); ret
+    caller = ORIG + 0x700
+    run = (b"\xdb\xe3" + b"\xd9\x2d" + struct.pack("<I", ORIG + 0xa20) + b"\xdd\x05" + struct.pack("<I", ORIG + 0xa28) +
+           b"\xe8" + struct.pack("<i", ORIG - (caller + 19)) +
+           b"\xdd\x1d" + struct.pack("<I", ORIG + 0xa00) + b"\xdf\xe0" + b"\xa3" + struct.pack("<I", ORIG + 0xa10))
+    put(caller, run)              # fninit; fldcw; fld qword 3.0; call A; fstp qword; fnstsw ax; mov [..], eax
+    put(ORIG + 0x800, struct.pack("<d", 10.0))
+    put(ORIG + 0xa20, struct.pack("<H", 0x027F))
+    put(ORIG + 0xa28, struct.pack("<d", 3.0))
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(ORIG, 0x1000)
+    uc.mem_write(ORIG, bytes(code))
+    uc.mem_map(HYB, (len(blob) + 0xFFF) & ~0xFFF)
+    uc.mem_write(HYB, blob)
+    for base, size in ((STACK, STACK_SIZE), (TEB, 0x1000), (GDT, 0x1000)):
+        uc.mem_map(base, size)
+    uc.mem_write(TEB, struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, STACK, 0) + bytes(8) + struct.pack("<I", TEB))
+    gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
+    uc.mem_write(GDT, gdt)
+    uc.reg_write(R.UC_X86_REG_GDTR, (0, GDT, len(gdt) - 1, 0))
+    uc.reg_write(R.UC_X86_REG_CS, 1 << 3)
+    for seg in (R.UC_X86_REG_SS, R.UC_X86_REG_DS, R.UC_X86_REG_ES, R.UC_X86_REG_GS):
+        uc.reg_write(seg, 2 << 3)
+    uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
+    uc.reg_write(R.UC_X86_REG_ESP, STACK + STACK_SIZE - 0x1000)
+    uc.emu_start(caller, caller + len(run), count=100_000)
+    expected = 10.0 / 3.0 + 1.0                                               # each step rounded to 53 bits
+    stored = bytes(uc.mem_read(ORIG + 0x900, 10))
+    mantissa, sign_exp = struct.unpack("<QH", stored)
+    assert mantissa & 0x7FF == 0                                              # no bits below the 53rd
+    assert mantissa / 2 ** 63 * 2.0 ** ((sign_exp & 0x7FFF) - 16383) == expected
+    assert struct.unpack("<d", bytes(uc.mem_read(ORIG + 0xa00, 8)))[0] == expected
+    assert (struct.unpack("<I", bytes(uc.mem_read(ORIG + 0xa10, 4)))[0] >> 11) & 7 == 0   # TOP back at 0
