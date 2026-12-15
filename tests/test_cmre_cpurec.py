@@ -467,6 +467,17 @@ def test_a_compare_runs_as_the_same_instruction(tmp_path, insn, name):
     assert sw & 0x4500 == 0x4500
 
 
+def test_an_alu_operation_on_esp_is_the_operation():
+    """fn_00444930 aligns its frame with `and esp, 0xfffffff8`. translit, with the flags dead, writes any ALU
+    operation on ESP as an adjustment (`esp -= 0xfffffff8u`, ESP up by 8); the record model computes the
+    operation."""
+    src, why = cpurec.transliterate(0x00444930)
+    assert src, why
+    body = src[src.index(f"void cm_cpu_{0x00444930:08x}(CMCpu *cpu)\n{{"):]
+    assert "esp -= 0xfffffff8u;" not in body
+    assert "xr = (xa & xb) & 0xffffffffu;" in body and "esp = xr;" in body
+
+
 def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
     """`cmre cpurec generate` records each source's hash under the recompiler's digest; `hybrid build --recompiled`
     reads that record back."""

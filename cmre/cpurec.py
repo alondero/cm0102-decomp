@@ -154,6 +154,15 @@ def _generate(va: int) -> str:
     global _pops
     _pops = sorted(pops) or [0]
     _, live_out = flag_liveness_cpu(order, insns, recs)
+    # translit writes an ALU operation on ESP whose flags are dead as an adjustment, `esp +=` or `-= imm`, whatever
+    # the operation; right for add and sub only. With a flag live its cpu form computes the operation (the flag is
+    # dead, so its value is never read).
+    for a in order:
+        ins = insns[a]
+        ops = ins.operands
+        if ins.mnemonic in ("adc", "sbb", "cmp", "and", "or", "xor", "test") and ops and \
+                ops[0].type == T.X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp" and not live_out[a]:
+            live_out[a] = {"z"}
     # x87: the registers live in the record with the machine's own TOP (`cpu->ftop`), so no depth is inferred: values
     # live at entry, across calls and at returns are the machine's own. A callee's float result is just the stack
     # the landing saved. __ftol is called like any original function (translit's inline conversion is switched off
