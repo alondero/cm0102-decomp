@@ -1029,7 +1029,8 @@ def cmd_rig(a) -> int:
                              fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap,
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
-                                             a.watch_from) if a.write_watch else None)
+                                             a.watch_from) if a.write_watch else None,
+                             pins=rig.load_pins(a.pins) if a.pins else None)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
@@ -1053,7 +1054,7 @@ def cmd_rig(a) -> int:
                 print('rig parity: --steps and --out are required', file=sys.stderr)
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
-                                seconds=a.seconds)
+                                seconds=a.seconds, pins=a.pins)
             (a.out / 'parity.json').write_text(json.dumps(result, indent=1) + '\n', encoding='utf-8', newline='\n')
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' else 1
@@ -1149,6 +1150,8 @@ def main(argv=None) -> int:
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log every write to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl')
+    s.add_argument('--pins', type=Path,
+                   help='run, parity: JSON list of catalogued stale reads to pin in every build (RIG.md)')
     s.add_argument('--watch-from', type=int, default=0,
                    help='run: arm the write watch inside the draw with this row number (default 0)')
     s.add_argument('--system-heap', dest='fixed_heap', action='store_false',

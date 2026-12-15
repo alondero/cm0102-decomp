@@ -134,7 +134,8 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
                 out.write(data)
                 index.append([base, len(data), protect, 0x20000, offset])
                 offset += len(data)
-        meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c"}, "regions": index}
+        meta = {"row": 9, "stopped": {"bound": bound, "caller": "0x006eb53c", "cursor": "0x00aa2460",
+                                      "date": "0x07d100c2"}, "regions": index}
         Path(f"{path}.json").write_text(json.dumps(meta), encoding="utf-8")
         return path
 
@@ -160,9 +161,15 @@ def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     kinds = rig.compare_snapshots(a, executable)
     assert kinds["differing_bytes"] == 0 and len(kinds["kind_differs"]) == 3 and not rig.snapshots_equal(kinds)
     assert kinds["kind_differs"][0] == "0x009cd000: protection 0x4 type 0x20000 and protection 0x40 type 0x20000"
+    hybrid_row = snapshot("f.bin", [(0x9CD000, same), (0x1000000, same), (0x2000000, same)], 24)
+    meta = json.loads(Path(f"{hybrid_row}.json").read_text())
+    meta["row"] = 7                    # a hybrid logs fewer draws: same point in play, another row number
+    Path(f"{hybrid_row}.json").write_text(json.dumps(meta))
+    assert rig.snapshots_equal(rig.compare_snapshots(a, hybrid_row))
+    assert rig.compare_snapshots(a, hybrid_row)["row"] == [9, 7]
     other = snapshot("c.bin", [], 1)
     meta = json.loads(Path(f"{other}.json").read_text())
-    meta["row"] = 10
+    meta["row"], meta["stopped"]["cursor"] = 10, "0x00aa2464"
     Path(f"{other}.json").write_text(json.dumps(meta))
     with pytest.raises(rig.RigError):
         rig.compare_snapshots(a, other)
@@ -777,6 +784,7 @@ def watch_runner(tmp_path, memory, *, stop_row=None):
     runner.stop_row, runner.stop_va, runner.stopped = stop_row, 0x38000018, None
     runner.snapshot_path, runner.seconds = None, 60
     runner.watch = [(rig.DATE_OBJECT, 16)]             # the base runner's bytes read into every report
+    runner.setup_pins([])                                # as the constructor does
     runner.setup_watch(rig.Watch(address=0x001AF31C, size=4, from_row=100), tmp_path / "watch-t.jsonl")
     return runner
 
@@ -826,3 +834,54 @@ def test_write_watch_needs_a_start_row_before_the_stop_row(tmp_path):
     runner = watch_runner(tmp_path, {}, stop_row=100)
     with pytest.raises(rig.RigError):
         runner.first_stop_row()
+
+
+PINS = [{"va": "0x005ce830", "esp_disp": "0x70", "value": "0", "why": "fn_005ce2d0 reads local_83c unset"}]
+
+
+def test_load_pins_reads_the_catalogue_and_refuses_bad_entries(tmp_path):
+    path = tmp_path / "pins.json"
+    path.write_text(json.dumps(PINS), encoding="utf-8")
+    (pin,) = rig.load_pins(path)
+    assert (pin.va, pin.esp_disp, pin.value, pin.size) == (0x005CE830, 0x70, 0, 4)
+    for bad in ([{"va": "0x005ce830", "esp_disp": "0x70"}], [{**PINS[0], "why": ""}], [PINS[0], PINS[0]]):
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(rig.RigError):
+            rig.load_pins(path)
+
+
+def pin_runner(tmp_path, memory, code_region="original"):
+    runner = watch_runner(tmp_path, memory)
+    runner.attribution = type("A", (), {"where": staticmethod(
+        lambda va: {"region": code_region, "fn": "fn_005ce2d0", "offset": va - 0x005CE2D0})})()
+    memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("8b4c2470"))})
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0x12345678, 4, "test")])
+    return runner
+
+
+def test_a_pin_writes_its_value_into_the_slot_then_runs_the_instruction_and_rearms(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+    runner.contexts["h7"].Esp, runner.contexts["h7"].Eip = 0x001AF2AC, 0x005CE831
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.read(0x001AF2AC + 0x70, 4) == struct.pack("<I", 0x12345678)
+    assert memory[0x005CE830] == 0x8B and runner.contexts["h7"].Eip == 0x005CE830
+    assert runner.contexts["h7"].EFlags & 0x100
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x005CE834)) == rig.hybrid_run.DBG_CONTINUE
+    assert memory[0x005CE830] == 0xCC                       # armed again after the single step
+    (row,) = runner.pins_report()
+    assert row["hits"] == 1 and row["armed"] and row["va"] == "0x005ce830"
+
+
+def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory, code_region="recovered-c")
+    runner.attribution = type("A", (), {"where": staticmethod(lambda va: {"region": "original", "fn": "fn_005ce2d0",
+                                                                         "offset": 0x560, "status": "c-tier"})})()
+    runner.replaced = {0x005CE2D0}
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+    (row,) = runner.pins_report()
+    assert not row["armed"] and row["hits"] == 0 and "replaced" in row["note"]

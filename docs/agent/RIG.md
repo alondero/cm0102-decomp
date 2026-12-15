@@ -159,6 +159,21 @@ each build, the bound and the game day.
    ([ADR 0035](../adr/0035-whole-game-first.md) decision 7). Writes to a busy stack slot
    are frequent: start the watch a few hundred thousand draws before the read.
 
+4. Pin a known stale read. An original function that reads a stack slot before writing it
+   sees whatever an earlier frame left there, and rebuilt C lays frames out differently, so
+   a hybrid differs there however correct its functions are (CPU-state C keeps the original
+   layout and does not). Once the reader and the frame that leaves the value are named (step
+   3), add the read to [`cmre/rig_scenarios/pins.json`](../../cmre/rig_scenarios/pins.json)
+   and pass `--pins` to `run` or `parity`: before that instruction runs, every build writes
+   the same value into the slot, so parity goes on to the next difference. Each run report
+   lists its pins with their hits, and parity depth is quoted with the pin count (for
+   example "2,937,391 draws with 2 pins"). A pin inside a function the build replaces is
+   reported as not armed.
+
+Snapshots of the original and a hybrid stopped at the same point in play have different
+row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator
+cursor and game date at the two stops are equal.
+
 The fix then goes through the normal test-first path: a failing test, the fix, the
 per-function gate, and the same parity run.
 
