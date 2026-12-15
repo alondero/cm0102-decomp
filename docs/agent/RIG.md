@@ -93,7 +93,17 @@ made the game draw is logged `missed`; an original with one fails the parity, a 
 counted in `runs` and its comparison still names the difference. The Pkd clicks draw nothing
 and show only in the draw log. The clock runs while a hold waits out its idle time at half
 time or a pause; each restart sets it to a fixed instant again, and the byte-identical
-originals and the stored reference are the check that this idle time does not reach the log. `more` counts from the step's own start: a hybrid's log
+originals and the stored reference are the check that this idle time does not reach the log.
+
+After half time the match pauses in minute 48 for an injury (no substitutes picked); Ok on
+the tactics screen and Resume play on with ten to full time (14,816,702 draws). Continue,
+with the clock frozen, then gives the evening results, the Sat 21 Jul fixtures and match
+day 2, Rizespor v Arsenal, where the scenario ends on the squad screen at 23,479,105 draws.
+On 15 Dec its parity with a hybrid built from main matched: originals byte-identical over
+23,479,105 rows, hybrid matching all 23,391,832 compared draws; the hybrid still ran 394
+original functions (825,238 bytes). Match day 2 needs the injured Keown replaced: Team
+Selection Ok [445,573], his Pkd box [127,444] to unpick, the list's down arrow [770,482]
+five times, Edu's Pkd box [127,367], then Continue and Yes. `more` counts from the step's own start: a hybrid's log
 leaves out the draw routine's own draws, so an absolute `min` taken from the original's log
 is about 50,000 draws too high for it by match day, and the hybrid would click again. On 15 Dec (single clicks
 in place of those steps) it stopped in minute 48, where an injury with no substitutes picked
