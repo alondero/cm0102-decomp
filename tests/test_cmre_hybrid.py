@@ -380,8 +380,12 @@ def test_attribution_names_recovered_and_original_code():
 @needs_ledger
 def test_variant_restores_original_entries_without_relinking(tmp_path):
     original = env.target_bytes()
-    hybrid.build(tmp_path / "full", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work")
+    full = hybrid.build(tmp_path / "full", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work",
+                        candidates={0x005D6250: env.ROOT / "recovery/c/fn_005d6250.c",
+                                    0x00669340: env.ROOT / "recovery/c/fn_00669340.c"})
+    assert full["unaccepted"] == ["0x005d6250", "0x00669340"]  # a trial build says what it is
     derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x005D6250})
+    assert derived["unaccepted"] == ["0x00669340"]
     exe = (tmp_path / "less/cm0102.exe").read_bytes()
     assert hybrid.verify(original, exe, derived) == []
     assert [r["va"] for r in derived["replaced"]] == ["0x00669340"]
@@ -436,3 +440,35 @@ def test_select_refuses_an_unreadable_farm_state(tmp_path, monkeypatch):
     monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
     with pytest.raises(SystemExit, match="RUN1"):
         hybrid.select()
+
+
+def test_a_candidate_source_replaces_a_function_and_is_marked_unaccepted(tmp_path, monkeypatch):
+    """Trying a fix at game scale before acceptance: the candidate replaces the accepted C (or fills a function with
+    no C tier), its hash is recorded, and the selection says it is not accepted so no build passes it off as such."""
+    ledger = _ledger_with_sources(tmp_path, (0x00401000, 0x00402000))
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
+    fix = tmp_path / "fix.c"
+    fix.write_text("int cm_fixed;\n", encoding="utf-8")
+    selection = hybrid.select(candidates={0x00402000: fix})
+    by_va = {c.va: c for c in selection.candidates}
+    assert by_va[0x00402000].source == fix
+    assert by_va[0x00402000].source_sha256 == hashlib.sha256(fix.read_bytes()).hexdigest()
+    assert by_va[0x00402000].body_bytes == 16
+    assert selection.unaccepted == {0x00402000}
+    assert by_va[0x00401000].source.name == "fn_00401000.c"
+
+
+def test_a_candidate_for_an_unknown_function_or_a_missing_file_is_refused(tmp_path, monkeypatch):
+    ledger = _ledger_with_sources(tmp_path, (0x00401000,))
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "ANALYSIS", tmp_path / "CM0102/Analysis")
+    with pytest.raises(hybrid.HybridError, match="missing"):
+        hybrid.select(candidates={0x00401000: tmp_path / "none.c"})
+    fix = tmp_path / "fix.c"
+    fix.write_text("int cm_fixed;\n", encoding="utf-8")
+    with pytest.raises(hybrid.HybridError, match="no ledger record"):
+        hybrid.select(candidates={0x00409000: fix})
+

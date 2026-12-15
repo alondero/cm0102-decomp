@@ -196,6 +196,19 @@ differ, which is the point of looking: the output gives both bounds and `same_dr
    defect as a mismatch (15 Dec: fn_00846920 returns 9.618 in the original and 0.0805 in C,
    the values seen live). That mismatch is the failing test; fix the C until it passes.
 
+6. **Try the fix at game scale before accepting it.** A trial build puts the candidate source
+   in place of the accepted C:
+
+   ```
+   py -3.13 -m cmre hybrid build OUT --candidate fn_X=PATH
+   ```
+
+   The manifest lists the function under `unaccepted`. Run parity with the same pins. If the
+   run now goes further and diverges somewhere else, capture there (step 5) and repeat. One
+   capture covers only the paths that call took: on 15 Dec, fn_00846920's first capture led to
+   three fixes; the trial build then diverged 247 draws later, and a second capture showed a
+   fourth defect (a shared tail multiplied by 0.01 where the original uses 0.05).
+
 The fix then goes through the normal test-first path: a failing test, the fix, the
 per-function gate, and the same parity run.
 

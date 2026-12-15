@@ -69,6 +69,7 @@ class Candidate:
 class Selection:
     candidates: list[Candidate] = field(default_factory=list)
     excluded: dict[int, str] = field(default_factory=dict)
+    unaccepted: set[int] = field(default_factory=set)  # candidate sources given for a trial build, not accepted C
 
 
 X87_SITE_MARKER = re.compile(r"cmre_x87_")  # owned original-instruction sites; the bridge header needs none
@@ -100,20 +101,41 @@ def open_defects() -> dict[int, str]:
     return out
 
 
-def select(only: set[int] | None = None, exclude: set[int] | None = None) -> Selection:
-    """Accepted C tiers whose current source matches the ledger, needs no VM transport and has no open defect."""
+def select(only: set[int] | None = None, exclude: set[int] | None = None,
+           candidates: dict[int, Path] | None = None) -> Selection:
+    """Accepted C tiers whose current source matches the ledger, needs no VM transport and has no open defect.
+
+    `candidates` maps a function to a source to try in place of its accepted C (or for a function with none): a
+    fix tried at game scale before acceptance. Such a function is listed in `unaccepted`."""
     out = Selection()
+    candidates = dict(candidates or {})
+    for va, source in candidates.items():
+        if not Path(source).is_file():
+            raise HybridError(f"candidate source for fn_{va:08x} is missing: {source}")
+        if not (env.LEDGER_DIR / f"fn_{va:08x}.json").is_file():
+            raise HybridError(f"candidate fn_{va:08x} has no ledger record")
     defects = open_defects()
     for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
         tier = record.get("c")
-        if not tier:
-            continue
         va = int(record["va"], 16)
-        if only is not None and va not in only:
+        if not tier and va not in candidates:
+            continue
+        if only is not None and va not in only and va not in candidates:
             continue
         if exclude and va in exclude:
             out.excluded[va] = "excluded by request"
+            continue
+        if va in candidates:
+            source = Path(candidates[va])
+            data = source.read_bytes()
+            reason = vm_only_reason(data.decode("utf-8", errors="replace"))
+            if reason:
+                out.excluded[va] = reason
+                continue
+            out.candidates.append(Candidate(va, source, hashlib.sha256(data).hexdigest(),
+                                            int(record["extent"]["bytes"])))
+            out.unaccepted.add(va)
             continue
         if va in defects:
             out.excluded[va] = f"open defect in farm run {defects[va]}"
@@ -446,6 +468,8 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
             kept.append(row)
     unknown = keep_original - {int(r["va"], 16) for r in manifest["replaced"]}
     derived = dict(manifest, replaced=kept, replaced_functions=len(kept),
+                   **({"unaccepted": [va for va in manifest["unaccepted"] if va not in restored]}
+                      if "unaccepted" in manifest else {}),
                    replaced_body_bytes=sum(r["body_bytes"] for r in kept),
                    excluded={**manifest["excluded"], **restored},
                    derived_from={"output_sha256": manifest["output_sha256"], "restored": len(restored),
@@ -478,7 +502,7 @@ def check_tree(directory: Path) -> None:
 
 
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
-          jobs: int = 8, workdir: Path | None = None) -> dict:
+          jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest."""
     check_tree(output)
     if workdir:
@@ -490,7 +514,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     text_va = image_base + text.VirtualAddress
     text_bytes = text.get_data()[:text.Misc_VirtualSize]
     entries = sorted(inventory.load().functions)
-    selection = select(only, exclude)
+    selection = select(only, exclude, candidates)
     targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
     selection.excluded.update(patch_conflicts(selection.candidates, entries, targets))
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]
@@ -547,6 +571,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
+    if selection.unaccepted:
+        # A trial build: these entries run sources that are not accepted. Evidence from it is about the candidates.
+        manifest["unaccepted"] = [f"{va:#010x}" for va in sorted(selection.unaccepted)
+                                  if any(r["va"] == f"{va:#010x}" for r in rows)]
     problems = verify(original, hybrid, manifest)
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))

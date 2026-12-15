@@ -1001,12 +1001,24 @@ def cmd_hybrid(a) -> int:
         exclude |= {_va(line.split()[0]) for line in path.read_text(encoding='utf-8').splitlines()
                     if line.strip() and not line.startswith('#')}
     try:
-        manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir)
+        candidates = {}
+        for spec in a.candidate or ():
+            fn, sep, path = spec.partition('=')
+            if not sep:
+                print(f'hybrid: --candidate takes fn_X=PATH, not {spec!r}', file=sys.stderr)
+                return 2
+            candidates[_va(fn)] = Path(path)
+        manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
+                                candidates=candidates)
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
     print(json.dumps({k: manifest[k] for k in ('output_sha256', 'replaced_functions', 'replaced_body_bytes',
-                                               'original_boundaries', 'section')}, indent=1))
+                                               'original_boundaries', 'section', 'unaccepted') if k in manifest},
+                     indent=1))
+    if manifest.get('unaccepted'):
+        print(f"trial build: {len(manifest['unaccepted'])} entries run candidate sources, not accepted C",
+              file=sys.stderr)
     print(f"excluded {len(manifest['excluded'])}; manifest {env.rel(a.output / 'hybrid-manifest.json')}")
     return 0
 
@@ -1128,6 +1140,8 @@ def main(argv=None) -> int:
     s.add_argument('output', type=Path, help='build/verify: output directory; run: game directory or exe')
     s.add_argument('functions', nargs='*', help='build: only these fn_XXXXXXXX IDs (default: every eligible C tier); variant: keep these original')
     s.add_argument('--exclude-file', type=Path, action='append', help='build/variant: file of fn IDs to keep original, one per line')
+    s.add_argument('--candidate', action='append', metavar='fn_X=PATH',
+                   help='build: try PATH in place of fn_X\'s accepted C (a trial build; the manifest lists it as unaccepted)')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
