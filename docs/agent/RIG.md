@@ -31,6 +31,18 @@ two originals and a 4,569-function hybrid, run together, took 2.5 minutes in all
 originals were identical. The hybrid matched for 2,834,490 draws and then differed in
 `fn_005ce2d0`, the known read of an uninitialised local.
 
+`five-days.json` goes further: on Tue 17 Jul 2001 "Continue Game" stays greyed until the
+Barcelona bid for Bergkamp is answered, so it opens the bid, rejects it and confirms, then
+clicks Continue whenever the draw log stalls. On 15 Dec (pinned original) it reached
+12,377,055 draws in 24 minutes and stopped on Thu 19 Jul at the next bid (Roma). Holiday
+mode does not advance under the rig. A scenario is checked as a whole before its first step
+runs (each step's kind and the fields it reads), so a typo late in a long scenario fails
+at once. Its bid clicks are single clicks after fixed waits and `continue_stalls` clicks on a
+wall-clock stall, so a swallowed or early click in one copy is possible. Parity compares
+draw logs, not clicks: such a click shows only if it changes one original's draws (verdict
+`original-not-repeatable`) or stops a run (`run-failed`). A scenario counts only once a
+parity run has shown its originals repeat.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their

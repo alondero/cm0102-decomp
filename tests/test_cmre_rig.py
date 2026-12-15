@@ -1144,3 +1144,36 @@ def test_parity_refuses_an_unreadable_manifest_before_starting_any_game(parity_d
     with pytest.raises(rig.RigError, match="manifest"):
         rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
     assert not list(out.glob("launch-*.log")) if out.exists() else True
+
+
+def test_every_shipped_scenario_uses_only_known_steps():
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json"]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json"}
+    for path in scenarios:
+        rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_an_unknown_step_is_refused_before_any_step_runs():
+    with pytest.raises(rig.RigError, match="step 2"):
+        rig.check_steps([{"wait": 1}, {"click": [1, 2]}, {"clik": [1, 2]}])
+    with pytest.raises(rig.RigError, match="one kind"):
+        rig.check_steps([{"wait": 1, "click": [1, 2]}])
+
+
+@pytest.mark.parametrize("step, why", [
+    ({"click": [1]}, "point"),
+    ({"clock": {"per_ms": 437}}, "at_ms"),
+    ({"continue_draws": {"at": [45, 121], "minimum": 46800}}, "minimum"),
+    ({"continue_stalls": {"at": [45, 121]}}, "total"),
+    ({"until_draws": [5]}, "until_draws"),
+    ({"wait": "3"}, "number"),
+    ({"shot": 4}, "name"),
+    ({"continue_draws": {"at": [1, 2], "min": 0, "tries": 1.5}}, "tries"),
+    ({"clock": {"at_ms": 86400000.0}}, "at_ms"),
+    ({"wait": -1}, "number"),
+    ({"until_draws": [5.5, 10]}, "until_draws"),
+])
+def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
+    with pytest.raises(rig.RigError, match=why):
+        rig.check_steps([{"wait": 1}, step])
