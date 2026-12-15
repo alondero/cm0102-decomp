@@ -206,7 +206,13 @@ def test_recompiled_cpu_state_c_is_found_but_the_recompiler_source_is_not(origin
     assert kinds(pub.scan_blob("recovery/c/fn_00401000.c", generated.encode(), originals["index"])) == ["recompiled-c"]
     headless = "\n".join(line for line in generated.splitlines() if "cmre-form" not in line)
     assert "recompiled-c" in kinds(pub.scan_blob("x.c", headless.encode(), originals["index"]))
-    for module in (cpurec, pub):
+    pieces = ["\n".join(cpurec._thunks(0x00401000)),                         # entry, tail and call thunks alone
+              "  cm_cpu_call(cpu, 0x401234u, (u32)cm_land_" + "00401239); CM_CPU_IN; if (eax) goto v_401240;",
+              generated.replace("\n", "\r\n"), "﻿" + generated]
+    for piece in pieces:
+        assert "recompiled-c" in kinds(pub.scan_blob("x.c", piece.encode(), originals["index"])), piece[:60]
+    from cmre import translit
+    for module in (cpurec, pub, translit):
         assert "recompiled-c" not in kinds(pub.scan_blob("cmre/x.py", inspect.getsource(module).encode(),
                                                          originals["index"]))
 

@@ -92,10 +92,13 @@ LISTING_GROUP = re.compile(rb"(?im)^[ \t*/#;\"'|]*(?:v_|loc_|sub_|0x)?(?:00)?[4-
 CREDENTIAL = re.compile(rb"gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
                         rb"|\bAKIA[0-9A-Z]{16}\b|sk-ant-[A-Za-z0-9_-]{20,}|\bxox[abprs]-[A-Za-z0-9-]{10,}"
                         rb"|AIza[0-9A-Za-z_-]{35}")
-# Recompiled (CPU-state) C is generated from the user's executable and stays local (ADR 0036). Its header line and
-# its register load are matched at the start of a line, so the generator's own source, which holds both inside
-# string literals, is not a finding.
-RECOMPILED = re.compile(rb"(?m)^/\* cmre-form: cpu-state|^[ \t]*CM_CPU_IN;[ \t]*\r?$")
+# Recompiled (CPU-state) C is generated from the user's executable and stays local (ADR 0036). Every piece of it that
+# comes from the executable names a recompiled function or a call site's landing pad by its address
+# (cm_cpu_<VA>, cm_land_<VA>; thunks as _cm_cpu_<VA>); whole units also carry the header line and the register load
+# at the start of a line. The generator's source builds those names from format fields and holds the two lines
+# inside string literals, so it is not a finding. Accepted C names original callees cm_fn_<VA>, never these.
+RECOMPILED = re.compile(rb"(?m)^\W{0,3}/\* cmre-form: cpu-state|^[ \t]*CM_CPU_IN;[ \t]*\r?$"
+                        rb"|cm_(?:cpu|land)_[0-9a-f]{8}(?![0-9a-f])")
 
 
 @dataclass(frozen=True, order=True)
