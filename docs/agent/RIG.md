@@ -35,8 +35,9 @@ first original with a **stored reference**: the first original of an earlier par
 the same base folder, scenario content, pins, stand-in library, rig controls and Windows
 folder (`parity.json` `reference_key`). `reference` in `parity.json` holds the comparison
 (`identical`, and the first difference), or `missing` when none is stored for this key.
-Originals are compared with each other and with the reference row for row, including the
-draw routine's own draws that hybrid comparisons leave out. Store one after a parity run of
+Originals are compared with each other and with the reference row for row and field for
+field (the logs of one build must be byte-identical), including the draw routine's own draws
+and the first row that hybrid comparisons leave out. Store one after a parity run of
 two or more originals that repeated and completed every step:
 
 ```powershell
@@ -45,8 +46,10 @@ py -3.13 -m cmre rig reference CM0102/Runtime/rig/NAME
 
 References live in `CM0102/Runtime/rig/references/SCENARIO-KEY/` (local; a five-days draw log
 is about 200 MB) and are found by key, whatever the scenario file is called. A scenario with
-a `listen` step is never a reference: its input is what was appended during the run. A run
-whose step log is short of the scenario (a time limit ended it) is `run-failed`. `--replace`
+a `listen` step is never a reference: its input is what was appended during the run. A step
+the game stopped during (the time limit, an exit) is logged `stopped`, not done, and a run
+whose step log is short of the scenario is `run-failed`. Two reference folders for one key
+are refused. `--replace`
 overwrites a reference, also from a run whose repeating originals differ from it, once the
 old one is known to be wrong.
 

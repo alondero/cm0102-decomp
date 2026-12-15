@@ -1100,9 +1100,13 @@ def check_steps(steps: list[dict]) -> None:
             raise RigError(f"scenario step {i} ({kind}): {problem}")
 
 
+STEP_SECONDS_LIMIT = 7 * 24 * 3600
+
+
 def _is_number(v) -> bool:
-    """A non-negative number of seconds (time.sleep refuses a negative one)."""
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    """A non-negative number of seconds (time.sleep refuses a negative one), at most a week: JSON lines may
+    carry Infinity, and time.sleep overflows on huge values."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= STEP_SECONDS_LIMIT
 
 
 def _is_count(v) -> bool:
@@ -1289,6 +1293,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             log.append({"stopped": "game not running", "at": step})
             break
         extra = execute(step)
+        if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
+            log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra})
+            break
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra})
     return log
 
@@ -1585,8 +1592,8 @@ def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6,
 
     Draws made by the draw routine itself are left out: for a large bound the original's routine calls
     itself through the hooked entry, while a hybrid's C routine calls its compiled copy directly, so only the
-    original logs them. `every_row` keeps them, for two logs of the same build (originals, references).
-    The first row is skipped: it is drawn before the command-line seed applies.
+    original logs them. The first row is skipped: it is drawn before the command-line seed applies.
+    `every_row` is for two logs of the same build (originals, references): every row, every field, exactly.
     `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
     into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
     draw in each log, which is what `stop_row` takes."""
@@ -1595,9 +1602,10 @@ def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6,
     common = min(len(keep_a), len(keep_b))
 
     def key(row, name):
-        return (name(row[0]), row[1], row[2])
+        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
 
-    first = next((i for i in range(1, common) if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
+    first = next((i for i in range(0 if every_row else 1, common)
+                  if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
     out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
            "first_difference": first}
     if first is not None:
@@ -1761,6 +1769,8 @@ def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
 def reference_path(root: Path, key: dict) -> Path:
     """The folder holding the reference for `key`: any `*-KEY` folder, else where a new one is saved."""
     found = sorted(p for p in Path(root).glob(f"*-{key['key']}") if (p / "trace.bin").is_file())
+    if len(found) > 1:
+        raise RigError(f"several references for key {key['key']}: {[p.name for p in found]}; keep one")
     return found[0] if found else Path(root) / key["name"]
 
 

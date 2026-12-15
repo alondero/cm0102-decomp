@@ -1399,6 +1399,48 @@ def test_originals_and_the_reference_must_agree_row_for_row(parity_dirs, tmp_pat
     assert got["comparisons"][1]["first_difference"] is None  # the hybrid comparison still leaves them out
 
 
+@pytest.mark.parametrize("change", [
+    lambda rows: rows.__setitem__(0, (rows[0][0], rows[0][1], rows[0][2] + 4, rows[0][3])),  # row 0
+    lambda rows: rows.__setitem__(10, rows[10][:3] + (rows[10][3] + 1,)),                     # date only
+    lambda rows: rows.__setitem__(10, (rows[10][0] + 8,) + rows[10][1:]),                     # call site
+])
+def test_same_build_comparisons_compare_every_field_of_every_row(change):
+    """Originals and references are the same build: their logs must be byte-identical. Hybrid comparisons map
+    return addresses to functions and skip the first row; a same-build comparison does neither."""
+    a = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(20)]
+    b = list(a)
+    change(b)
+    one = lambda address: "fn_006eaea0"
+    assert rig.compare(a, b, one, one)["first_difference"] is None
+    assert rig.compare(a, b, one, one, every_row=True)["first_difference"] in (0, 10)
+
+
+def test_a_step_cut_short_because_the_game_stopped_is_not_done():
+    """At the run's time limit the game stops; a hold then returns early and must not count as done."""
+    game = FakeGame()
+
+    def limit_reached(seconds):
+        game.running = False
+    game.sleep = limit_reached
+    log = steps_run(game, [{"until_draws": [1_000_000, 3600]}])
+    assert not any("done" in row for row in log) and log[-1]["stopped"]
+
+
+def test_two_folders_for_one_reference_key_are_refused(tmp_path):
+    key = {"key": "abc", "name": "five-days-abc"}
+    for name in ("five-days-abc", "copy-abc"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "trace.bin").write_bytes(b"")
+    with pytest.raises(rig.RigError, match="several"):
+        rig.reference_path(tmp_path, key)
+
+
+@pytest.mark.parametrize("value", [float("inf"), 1e308, float("nan")])
+def test_step_times_must_be_finite_and_plausible(value):
+    with pytest.raises(rig.RigError):
+        rig.check_steps([{"wait": value}])
+
+
 def test_a_reference_needs_two_originals_that_repeat_and_replace_follows_a_reference_mismatch(parity_dirs,
                                                                                              tmp_path):
     base, _, steps, _ = parity_dirs
