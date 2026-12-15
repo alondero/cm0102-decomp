@@ -11,13 +11,15 @@ Each source carries an assembly entry thunk named `cm_fn_<va>`, so the same file
 and in a hybrid at the original entry. The thunk copies the registers and EFLAGS into a record and runs the C on
 a shadow stack; it leaves through the return address the C popped.
 
-Records are per activation, on a per-thread shadow stack: the bottom SHADOW_BYTES of the thread's own stack,
-found through the TEB's stack limit (`fs:[8]`). The word at the limit holds the shadow top while original code
-runs; an entry thunk takes its record below it, so a recompiled function entered from original code that a
-recompiled function called keeps the caller's record intact. The gate's stack pages are not compared (ADR
-0002) and the original's frames never reach the bottom of a thread's stack, so the shadow stack leaves no trace
-the original would not. EAX crosses the first instructions of a thunk in XMM0, a register the Win32 ABI does not
-preserve across calls and the original never uses.
+Records are per activation, on a per-thread shadow stack: a slot of one table (`SHADOW_SYMBOL`, a common symbol,
+so a hybrid links one copy), claimed by the thread id on the thread's first entry. Neither the original stack nor
+the TEB holds any of it: the TEB's stack limit is the lowest committed page and moves as the stack grows, and the
+original's dead stack is read by its stale-stack bugs. The word at the bottom of the slot holds the shadow top
+while original code runs; an entry thunk takes its record below it, so a recompiled function entered from original
+code that a recompiled function called keeps the caller's record intact. In the gate the table is part of the
+recovered image, whose pages are not compared (ADR 0002). EAX crosses the first instructions of a thunk in XMM0
+and the flags in AX, XMM1-4 hold the rest while the slot is found: the Win32 ABI does not preserve XMM registers
+across calls and the original never uses them.
 
 A call to code outside the translation unit enters the original with every register in the record's state. A
 constant target is reached by a per-target stub that loads ECX last and jumps directly; a computed target (an
@@ -46,12 +48,16 @@ from . import translit as T
 FLAGS = {"c", "z", "s", "o"}
 OFF = {"eax": 0, "ecx": 4, "edx": 8, "ebx": 12, "esp": 16, "ebp": 20, "esi": 24, "edi": 28, "eflags": 32,
        "eip": 36, "saved_ret": 40, "ret_slot": 44, "native_esp": 48, "target": 52, "landing_slot": 56, "ret_pop": 60,
-       "prev_top": 64, "saved_below": 68, "go": 72, "ftop": 76, "fcc": 80, "ftag": 84}
+       "prev_top": 64, "saved_below": 68, "go": 72, "ftop": 76, "fcc": 80, "ftag": 84, "shadow": 88}
 FS = 96          # long double fs[8]: the x87 registers by physical number
 FPIMG = 192      # the machine's FNSAVE image (108 bytes) as the thunks last saved or will restore it
 RECORD_BYTES = 0x140
-# Per-thread shadow stack: [limit, limit + SHADOW_BYTES) of the thread's stack, limit = fs:[8]. Control words at
-# the bottom: the shadow top (0x00), its validity mark (0x04) and a thunk's scratch (0x3c-0x48).
+# Shadow stacks: one table, a common symbol every recompiled source declares, so a hybrid links one copy and a gate
+# build has its own inside the recovered image (whose pages the comparison skips). A slot per thread, claimed by its
+# thread id (fs:[0x24]) on the thread's first entry. Control words at the bottom of a slot: the shadow top (0x00), its
+# validity mark (0x04), the owning thread id (0x08) and a thunk's scratch (0x3c-0x48).
+SHADOW_SYMBOL = "_cm_cpu_shadow"
+SHADOW_SLOTS = 16
 SHADOW_BYTES = 0x10000
 SHADOW_MIN_FREE = 0x4000  # below a new record, room for the C frames; less is a trap, not an overlap
 SHADOW_MARK = 0x50434D43  # "CMCP"
@@ -354,12 +360,37 @@ def _load_state(base: str, last_jump: str) -> list[str]:
             [f"movl {o['esp']}({base}), %esp"] + last_jump.split("|"))
 
 
+def _find_shadow() -> list[str]:
+    """The thread's shadow slot into EAX, with EAX already in XMM0. ECX, EDX and every flag keep their values: the
+    flags ride in AX (LAHF for SF ZF AF PF CF, SETO for OF; neither is changed by the search) and come back with
+    ADD AL,0x7F (OF) and SAHF. A thread takes the first free slot with LOCK CMPXCHG; with every slot owned, a trap.
+    Thread id 0 (the gate's emulator) owns the free first slot without claiming it."""
+    return [
+        "lahf", "seto %al", "movd %eax, %xmm1",
+        "movd %ecx, %xmm2", "movd %edx, %xmm3",
+        "movl %fs:0x24, %ecx",
+        f"movl ${SHADOW_SYMBOL}, %edx",
+        f"movl ${SHADOW_SLOTS}, %eax",
+        "71:",
+        "cmpl %ecx, 8(%edx)", "je 73f",
+        "cmpl $0, 8(%edx)", "jne 72f",
+        "movd %eax, %xmm4", "xorl %eax, %eax", "lock cmpxchgl %ecx, 8(%edx)", "movd %xmm4, %eax", "je 73f",
+        "72:",
+        f"addl ${SHADOW_BYTES:#x}, %edx", "decl %eax", "jnz 71b",
+        "ud2",
+        "73:",
+        "movd %edx, %xmm4", "movd %xmm3, %edx", "movd %xmm2, %ecx",
+        "movd %xmm1, %eax", "addb $0x7f, %al", "sahf",
+        "movd %xmm4, %eax",
+    ]
+
+
 def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -> list[str]:
     o = OFF
     ent = [
-        # EAX in XMM0 until the record exists; the thread's stack limit locates its shadow stack
+        # EAX in XMM0 until the record exists; the thread id locates its shadow stack
         "movd %eax, %xmm0",
-        "movl %fs:8, %eax",
+    ] + _find_shadow() + [
         f"movl %esp, {SCRATCH_ESP}(%eax)",
         f"leal {SCRATCH_ESP}(%eax), %esp",
         "pushfl",
@@ -380,13 +411,11 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
         f"leal -{RECORD_BYTES}(%ecx), %ecx",
         "andl $-16, %ecx",
         f"movl %edx, {o['prev_top']}(%ecx)",
-        # room for the C frames below the record, and the original stack still above the shadow stack
+        # room for the C frames below the record
         f"leal {SHADOW_MIN_FREE}(%eax), %edx",
         "cmpl %edx, %ecx",
         "jb 9f",
-        f"leal {SHADOW_BYTES}(%eax), %edx",
-        f"cmpl %edx, {SCRATCH_ESP}(%eax)",
-        "jbe 9f",
+        f"movl %eax, {o['shadow']}(%ecx)",
         f"movl {SCRATCH_ESP}(%eax), %edx", f"movl %edx, {o['esp']}(%ecx)",
         f"movl {SCRATCH_ESP - 4}(%eax), %edx", f"movl %edx, {o['eflags']}(%ecx)",
         f"movl {SCRATCH_ECX}(%eax), %edx", f"movl %edx, {o['ecx']}(%ecx)",
@@ -405,7 +434,7 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
         "leal 16(%esp), %ecx",
         f"frstor {FPIMG}(%ecx)",
         # this activation ends: the shadow top goes back to what it found
-        "movl %fs:8, %eax", f"movl {o['prev_top']}(%ecx), %edx", "movl %edx, (%eax)"]
+        f"movl {o['shadow']}(%ecx), %eax", f"movl {o['prev_top']}(%ecx), %edx", "movl %edx, (%eax)"]
     # leave like the original: through the return slot the C's `ret N` read, popping N (flags restored first)
     for n in pops:
         ent += [f"cmpl ${n}, {o['ret_pop']}(%ecx)", f"je .Lcm_ret{n}"]
@@ -422,7 +451,7 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
     tail = ([".globl _cm_cpu_tail_original", "_cm_cpu_tail_original:",
              "movl 4(%esp), %ecx", "movl 8(%esp), %eax", f"movl %eax, {o['target']}(%ecx)", "movl 12(%esp), %ebx",
              # the activation ends here: the target returns to this function's caller
-             "movl %fs:8, %edx", f"movl {o['prev_top']}(%ecx), %esi", "movl %esi, (%edx)",
+             f"movl {o['shadow']}(%ecx), %edx", f"movl {o['prev_top']}(%ecx), %esi", "movl %esi, (%edx)",
              "testl %ebx, %ebx", "jnz 1f",
              f"movl {o['esp']}(%ecx), %esi", "movl %eax, -4(%esi)", "movl $_cm_cpu_go_slot, %ebx",
              "1:", f"movl %ebx, {o['go']}(%ecx)"] + transfer)
@@ -443,8 +472,8 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
              f"movl $_cm_cpu_go_slot, {o['go']}(%ecx)",
              "1:",
              # nested entries take their records below this frame
-             "movl %fs:8, %eax", "movl %esp, (%eax)"] + transfer)
-    land = (["_cm_cpu_land:", "movd %eax, %xmm0", "movl %fs:8, %eax", "movl (%eax), %eax", "movl 20(%eax), %eax",
+             f"movl {o['shadow']}(%ecx), %eax", "movl %esp, (%eax)"] + transfer)
+    land = (["_cm_cpu_land:", "movd %eax, %xmm0"] + _find_shadow() + ["movl (%eax), %eax", "movl 20(%eax), %eax",
              # the callee's x87 state (its float result included) into the record
              f"fnsave {FPIMG}(%eax)", f"fldcw {FPIMG}(%eax)",
              f"movl %esp, {o['esp']}(%eax)", f"movl {o['native_esp']}(%eax), %esp",
@@ -457,7 +486,7 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
              f"movl {o['target']}(%ecx), %ebx", "cmpl %ebx, -4(%edx)", "jne 2f",
              f"movl {o['saved_below']}(%ecx), %ebx", "movl %ebx, -4(%edx)", "2:",
              "popl %edi", "popl %esi", "popl %ebx", "popl %ebp", "ret"])
-    pads = ['.section .text$zz,\\"x\\"']
+    pads = [f".comm {SHADOW_SYMBOL}, {SHADOW_SLOTS * SHADOW_BYTES}", '.section .text$zz,\\"x\\"']
     for ret in sorted(lands):
         pads += [f".globl v_{ret:08x}", f"v_{ret:08x}:", "jmp _cm_cpu_land"]
     naked = ([f"__attribute__((naked)) unsigned long long cm_fn_{va:08x}(void)", "{", "  __asm__("] +
@@ -503,7 +532,7 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "#define CM_X87_OUT cm_x87_out(cpu)" if x87 else "#define CM_X87_OUT (void)0",
             "#define CM_X87_IN cm_x87_in(cpu)" if x87 else "#define CM_X87_IN (void)0",
             "typedef struct { u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, eflags, eip, saved_ret, ret_slot, "
-            "native_esp, target, landing_slot, ret_pop, prev_top, saved_below, go, ftop, fcc, ftag, pad[2]; "
+            "native_esp, target, landing_slot, ret_pop, prev_top, saved_below, go, ftop, fcc, ftag, shadow, pad; "
             "long double fs[8]; u8 fpimg[112]; } CMCpu;",
             f"_Static_assert(__builtin_offsetof(CMCpu, ftag) == {OFF['ftag']}, \"CMCpu layout\");",
             f"_Static_assert(__builtin_offsetof(CMCpu, fs) == {FS}, \"CMCpu layout\");",

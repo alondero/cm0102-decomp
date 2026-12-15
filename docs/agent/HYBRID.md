@@ -45,8 +45,11 @@ function whose patch window another function branches into is left out and
 listed under `excluded`.
 
 Each function runs over the original stack with its registers in a record. Records live on a
-per-thread shadow stack in the bottom 64 KB of the thread's own stack
-(`fs:[8]`, the TEB stack limit), one per activation. A recompiled function
+per-thread shadow stack, one per activation: a 64 KB slot of one table that
+every recompiled source declares (16 slots, claimed by thread id). They are
+never placed on the thread's own stack: the TEB stack limit is the lowest
+committed page and moves as the stack grows, and the 15 Dec trial that used it
+jumped to `0xffffffff` within two minutes. A recompiled function
 entered from original code under another recompiled function therefore keeps
 both records. The x87 registers are part of the record: the entry saves the
 machine's x87 state and the C works on the saved registers (TOP, tags, the

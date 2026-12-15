@@ -94,11 +94,13 @@ def test_each_call_site_lands_on_a_pad_labelled_with_its_original_return_address
 
 
 def test_the_record_is_found_through_the_thread_not_a_fixed_address():
-    """The gate-only placement at 0x02010000 is gone: records sit on the thread's own shadow stack (fs:[8])."""
+    """The gate-only placement at 0x02010000 is gone, and so is the TEB stack limit (it moves as the stack grows):
+    records sit in the thread's slot of one shared table, found by the thread id with the flags kept in AX."""
     src = _source(0x006827d0)
-    assert "0x2010000" not in src
-    assert '"movl %fs:8, %eax\\n"' in src
-    assert src.count('"movd %eax, %xmm0\\n"') == 2  # the entry and the landing
+    assert "0x2010000" not in src and "%fs:8," not in src
+    assert src.count('"movl %fs:0x24, %ecx\\n"') == 2   # the entry and the landing
+    assert src.count('"lahf\\n"') == src.count('"sahf\\n"') == 2
+    assert f'".comm {cpurec.SHADOW_SYMBOL}, {cpurec.SHADOW_SLOTS * cpurec.SHADOW_BYTES}\\n"' in src
 
 
 def test_a_constant_target_is_entered_by_a_direct_jump_and_a_computed_one_through_the_dead_slot():
@@ -155,18 +157,24 @@ def _link_pair(tmp_path, opt):
         objects.append(obj)
         undefined |= names
     blob, symbols, _ = hybrid.link(objects, undefined, HYB, tmp_path)
-    return blob, {va: symbols[f"{hybrid.ENTRY_PREFIX}{va:08x}"] for va in (ORIG, B_VA)}
+    return blob, {va: symbols[f"{hybrid.ENTRY_PREFIX}{va:08x}"] for va in (ORIG, B_VA)}, symbols[cpurec.SHADOW_SYMBOL]
 
 
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
 @pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_a_recompiled_function_entered_from_original_code_under_another_keeps_both_records(tmp_path, opt):
+@pytest.mark.parametrize("limit", ["reserved-base", "committed"])
+def test_a_recompiled_function_entered_from_original_code_under_another_keeps_both_records(tmp_path, opt, limit):
     """A (recompiled) calls original O1, which calls recompiled B through B's patched entry; B calls original O3.
     A then calls original O2 through a computed target. Both activations need their own record and shadow frame;
-    every return slot and the dead slot below the computed call hold what the original instructions leave."""
+    every return slot and the dead slot below the computed call hold what the original instructions leave.
+
+    On Windows the TEB's stack limit is the lowest committed page, just below the deepest frame so far, and it moves
+    as the stack grows (the 15 Dec trial hybrid jumped to 0xffffffff when records lived there). The records live in
+    one table shared by every recompiled function, a slot per thread; the stack and the TEB keep only what the
+    original instructions write."""
     import unicorn
     from unicorn import x86_const as R
-    blob, entry = _link_pair(tmp_path, opt)
+    blob, entry, shadow = _link_pair(tmp_path, opt)
     code = bytearray(0x1000)
 
     def put(va, data):
@@ -188,7 +196,11 @@ def test_a_recompiled_function_entered_from_original_code_under_another_keeps_bo
         uc.mem_map(base, size)
     stale = bytes(range(256)) * (STACK_SIZE // 256)
     uc.mem_write(STACK, stale)
-    uc.mem_write(TEB, struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, STACK, 0) + bytes(8) + struct.pack("<I", TEB))
+    esp0 = STACK + STACK_SIZE - 0x1000
+    stack_limit = STACK if limit == "reserved-base" else esp0 - 0x3000
+    teb = bytearray(struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, stack_limit, 0) + bytes(8) +
+                    struct.pack("<I", TEB) + bytes(8) + struct.pack("<I", 0x1234))      # thread id at fs:[0x24]
+    uc.mem_write(TEB, bytes(teb))
     gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
     uc.mem_write(GDT, gdt)
     uc.reg_write(R.UC_X86_REG_GDTR, (0, GDT, len(gdt) - 1, 0))
@@ -196,12 +208,14 @@ def test_a_recompiled_function_entered_from_original_code_under_another_keeps_bo
     for seg in (R.UC_X86_REG_SS, R.UC_X86_REG_DS, R.UC_X86_REG_ES, R.UC_X86_REG_GS):
         uc.reg_write(seg, 2 << 3)
     uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
-    esp0 = STACK + STACK_SIZE - 0x1000
     uc.mem_write(esp0, struct.pack("<I", STOP))
     regs = {R.UC_X86_REG_ESP: esp0, R.UC_X86_REG_EBX: O2, R.UC_X86_REG_EBP: 0x3333, R.UC_X86_REG_ESI: 0x1111,
             R.UC_X86_REG_EDI: 0x2222, R.UC_X86_REG_EAX: 0, R.UC_X86_REG_ECX: 0x5555}
     for reg, value in regs.items():
         uc.reg_write(reg, value)
+    tops = []                     # the shadow top while O3 runs: below both A's and B's records, in one table
+    uc.hook_add(unicorn.UC_HOOK_CODE, lambda u, *_: tops.append(struct.unpack("<I", bytes(u.mem_read(shadow, 4)))[0]),
+                begin=O3, end=O3)
     uc.emu_start(ORIG, STOP, count=100_000)
     assert uc.reg_read(R.UC_X86_REG_EIP) == STOP
     assert uc.reg_read(R.UC_X86_REG_EAX) == ((7 + 7) + 1 + 0x10) + 0x100
@@ -213,12 +227,13 @@ def test_a_recompiled_function_entered_from_original_code_under_another_keeps_bo
     # address inside B's call and B's own call's return address
     words = struct.unpack("<4I", bytes(uc.mem_read(esp0 - 16, 16)))
     assert words == (B_VA + 5, O1 + 7, 7, ORIG + 10)
-    # the shadow top is back at the top of the thread's shadow stack, which is marked
-    top, mark = struct.unpack("<II", bytes(uc.mem_read(STACK, 8)))
-    assert (top, mark) == (STACK + cpurec.SHADOW_BYTES, cpurec.SHADOW_MARK)
-    # nothing between the shadow stack and the frames the original wrote was touched
-    gap = bytes(uc.mem_read(STACK + cpurec.SHADOW_BYTES, esp0 - 16 - STACK - cpurec.SHADOW_BYTES))
-    assert gap == stale[cpurec.SHADOW_BYTES:esp0 - 16 - STACK]
+    # the thread's slot is the table's first: its shadow top is back at the top, marked and owned by the thread
+    top, mark, owner = struct.unpack("<III", bytes(uc.mem_read(shadow, 12)))
+    assert (top, mark, owner) == (shadow + cpurec.SHADOW_BYTES, cpurec.SHADOW_MARK, 0x1234)
+    assert len(tops) == 1 and tops[0] <= shadow + cpurec.SHADOW_BYTES - 2 * cpurec.RECORD_BYTES
+    # below the frames the original wrote, the stack holds what it held, and so does the TEB
+    assert bytes(uc.mem_read(STACK, esp0 - 16 - STACK)) == stale[:esp0 - 16 - STACK]
+    assert bytes(uc.mem_read(TEB, len(teb))) == bytes(teb)
 
 
 def test_the_x87_stack_is_the_records_with_a_run_time_depth():

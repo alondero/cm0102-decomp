@@ -304,7 +304,8 @@ def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set
         return None, set(), f"no definition of cm_fn_{c.va:08x}"
     private = f"{ENTRY_PREFIX}{c.va:08x}"
     final = workdir / f"fn_{c.va:08x}.hybrid.o"
-    # Rename first, then localise every other definition so file-local helpers cannot collide.
+    # Rename first, then localise every other definition so file-local helpers cannot collide. (A common symbol,
+    # such as the recompiler's shadow-stack table, stays global: the link makes one copy.)
     for command in ([env.tool("objcopy"), f"--redefine-sym={entry}={private}", str(obj), str(final)],
                     [env.tool("objcopy"), f"--keep-global-symbol={private}", str(final)]):
         result = env.run_tool(command)
