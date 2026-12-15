@@ -110,6 +110,16 @@ in place of those steps) it stopped in minute 48, where an injury with no substi
 pauses the match on the tactics screen: 14,559,884 draws, originals byte-identical, main's
 hybrid matching all 14,503,820 compared draws.
 
+`second-match.json` continues first-match through match day 2 (Sat 21 Jul, Rizespor v
+Arsenal). It replaces Keown with Edu as above, kicks off with the running clock, and in
+minute 22 an injury to Vieira (no substitutes picked) pauses the match on the tactics
+screen; Ok [704,573] and one `continue_draws` that holds until half time play on. The
+match ends Rizespor 0-1 Arsenal; Continue then runs to the Mon 23 Jul evening fixtures,
+where the scenario ends at 29,394,532 draws. Its originals repeated draw for draw on
+15 Dec when the machine was otherwise idle; with eight gate jobs and a build alongside,
+one original's match went quiet at minute 90 of match day 1 for the 30-second idle test
+and every later click missed. Run rig parity on an idle machine.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their
