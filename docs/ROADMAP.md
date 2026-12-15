@@ -66,6 +66,7 @@ below are unchanged; tier-1 acceptance extends M3/M5 coverage, not M2, M4 or M6.
 | M3: First recovered executable slice | One bounded original routine compiled with a differential harness | Original and recovered routine agree on outputs, state effects, ABI, and representative edge cases; source is traceable to original instructions |
 | M4: Hybrid executable | Recovered routines execute within a working original process | Controlled scenarios remain equivalent after replacement; every remaining original-code dependency is listed; integration is reproducible |
 | M5: Subsystem recovery | Increasingly complete application source and shared data model | Each subsystem passes local differential checks and whole-game replay gates before replacing its original implementation |
+| R1: Patchable preview | A hybrid the user builds from their own installation, with patches as build options; original code may remain | The release bar in [ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md) decision 1 |
 | M6: Standalone faithful build | Source build with all application logic accounted for and no original executable code required at runtime; user-supplied assets permitted | Complete game and season scenarios, match behavior, save/load, and subsequent progression pass the defined parity suite; no unaccounted residual original code remains |
 | M7: Modernization | Platform and usability improvements on top of a frozen faithful reference | Each change states its intended behavioral differences and passes unchanged-behavior checks; the faithful baseline remains reproducible |
 
@@ -83,6 +84,14 @@ as mechanical C executes no original code. Readable rewrites follow and are
 validated against the M6 parity suite. Mechanical C stays reported apart from
 readable C.
 
+Product decisions (Adam, 2026-12-14): progress is measured on the whole game
+([ADR 0035](adr/0035-whole-game-first.md)); a patchable preview (R1 above) is
+released when its bar passes; recompiled C is generated on the user's machine from
+their executable and is not published
+([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)). After M6 the readable
+share rises to 100% before M7 freezes the reference. The current order of work is
+[PLAN.md](PLAN.md).
+
 Use [subsystem recovery](agent/SUBSYSTEM.md) to select connected source slices
 with observed layouts and explicit original-code/data/API dependencies. Apply
 [evidence review](agent/REVIEW.md) before claiming a wider gate. M2's consumed-input
@@ -92,7 +101,7 @@ and [RUNTIME-REPLAY.md](RUNTIME-REPLAY.md); neither lift coverage nor a GDI scen
 can substitute for primary-binary equivalence.
 
 Port planning can identify platform contracts before M6. Changing recovered game
-logic for the modern port starts after the standalone gate, following
+logic for the modern port starts after the M6 standalone gate and the fully readable stage, following
 [PORT.md](agent/PORT.md). Tool choices and the decomp.wtf/REA review are recorded
 in [DECOMPILATION-STRATEGY.md](DECOMPILATION-STRATEGY.md).
 

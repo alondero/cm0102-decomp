@@ -3,20 +3,25 @@
 Goal: decompile Championship Manager 01/02 **3.9.68** (`CM0102/Game/cm0102.exe`,
 SHA-256 `0c78e7da…f86`, preferred image base `0x00400000`) into buildable source
 that preserves original behaviour and bugs, then develop a native modern port.
-The sequence is recovered routines → validated subsystems → standalone faithful
-game → modern port. Modernization starts after the M6 standalone gate; port
-planning may document boundaries earlier. Progress to M6 is measured on the whole
+The stages are a patchable preview that plays like the original (R1) → standalone
+faithful game (M6) → fully readable source → modern port (M7). **Read
+[docs/PLAN.md](docs/PLAN.md) first**: one page with the goal, the release bar, the
+order of work and how to work. Modernization starts after M6 and the fully
+readable stage; port planning may document boundaries earlier. Progress is measured on the whole
 game ([ADR 0035](docs/adr/0035-whole-game-first.md)): `cmre rig parity` runs the
-original and a rebuilt game side by side off the desktop and reports how much
-original code the rebuilt one still executes and how far the two agree
-([docs/agent/RIG.md](docs/agent/RIG.md)). For milestone work, read the
+original and a rebuilt game side by side off the desktop and reports how far the
+two agree and how much original code the rebuilt one still executes
+([docs/agent/RIG.md](docs/agent/RIG.md)). Percent of bytes decompiled is reported
+after those two numbers. For milestone work, read the
 **Milestones and acceptance gates** table in [docs/ROADMAP.md](docs/ROADMAP.md),
 then the relevant gate. Method and tool decisions:
 [docs/DECOMPILATION-STRATEGY.md](docs/DECOMPILATION-STRATEGY.md).
 
 Users supply their own supported CM0102 installation. Publish the reconstructed
 engine and tooling; import original assets and databases locally. At M6, game
-logic runs from rebuilt source without executing or emulating original code.
+logic runs from rebuilt source: no original instruction is executed or
+interpreted at run time. Compiled recompiled C meets this
+([ADR 0036](docs/adr/0036-release-bar-and-local-recompiled-c.md)).
 Original files may remain inputs to local extraction and differential tests.
 
 ## How to work (read this, then the playbook)
@@ -30,9 +35,10 @@ and recent work with its reasons. It is local, and Adam watches it at
 2. Run `py -3.13 scripts/cmre_session.py start` once per parent session: doctor,
    status, baseline pytest, with an exit-code receipt. Resumes reuse that receipt;
    workers inherit it. Use `py -3.13` for all Python commands.
-3. Set a measured session target: until M6 readiness, a named deliverable with
-   its done-test ([ADR 0033](docs/adr/0033-m6-first-pivot-and-lighter-process.md));
-   otherwise `cmre_board.py target TEXT --field source_body_bytes --goal N`.
+3. Set a measured session target: a named deliverable with its done-test, judged
+   where it can be by parity depth or original code still executed
+   ([docs/PLAN.md](docs/PLAN.md)). An accepted-byte target
+   (`--field source_body_bytes --goal N`) is used only when the board names one.
    Keep the board current as the session moves, in short notes:
    `note` at each measured result, `done WHAT --why WHY` for each finished piece,
    `next` when the order changes
@@ -48,10 +54,11 @@ sections of `docs/HISTORY.md` and local transcripts; routine recovery uses
 `cmre show`, `explain`, and `next`.
 
 The [recovery farm](docs/agent/FARM.md) (cheap models translating, gate-testing
-and accepting) runs while `cmre_farm.py lanes RUN` shows ready supply or a
-defect-fix lane; the board says when that is. Composition and runtime
+and accepting) and per-function proof tooling are stopped for new work
+([ADR 0035](docs/adr/0035-whole-game-first.md)); they run again only when the board
+names them. Composition and runtime
 checkpoints follow [docs/agent/CAMPAIGN.md](docs/agent/CAMPAIGN.md).
-Report accepted C/legacy bytes, readable and mechanical C bytes
+Report parity depth and original code still executed first, then accepted C/legacy bytes, readable and mechanical C bytes
 ([ADR 0019](docs/adr/0019-mechanical-c-reported-apart.md)), test-verified C bytes,
 lift-inclusive recovery, composed calls and live integration separately. Reuse
 unchanged evidence; add checks for a named gap.
@@ -110,6 +117,9 @@ desktop and publication.
 - Preserve accepted source bytes and evidence while resolving scanner findings.
   For source reviews, scans, evidence retention and pushes, follow
   [docs/agent/PUBLICATION.md](docs/agent/PUBLICATION.md).
+- Recompiled (CPU-state) C stays local: publish the recompiler, and the build
+  generates that code from the user's executable
+  ([ADR 0036](docs/adr/0036-release-bar-and-local-recompiled-c.md)).
 - Keep a documented clean-clone setup using user-supplied files. Validate supported
   versions, leave supplied installations unchanged, regenerate local inputs and
   report missing checks explicitly. Distinguish current recovery setup from the

@@ -30,7 +30,8 @@ whole-game runs find. The whole-game run is the better test and was the scarce o
 ## Decision
 
 1. **Headline measure.** Progress to M6 is reported as two numbers from the scenario
-   suite, in this order:
+   suite (parity depth is reported first while R1 of
+   [ADR 0036](0036-release-bar-and-local-recompiled-c.md) is the next stage):
    - *original code still executed*: the functions and bytes of original `.text` that a
      suite run reaches in the current build (the gap list). M6 needs zero, shown by a
      build whose unrebuilt `.text` bytes are traps (decision 3);
@@ -107,5 +108,6 @@ scarce resource from review rounds to machine time.
   day-advance routine) leave screen code untested; one windowed run stays in the suite.
 - The first standalone image keeps original addresses and imports its data sections
   from the user's executable. Free layout is M7 work.
-- Publishing CPU-state C at scale is a publication decision for Adam, taken before the
-  first such batch is pushed.
+- Publishing CPU-state C at scale was a publication decision for Adam. Decided on
+  14 Dec: it is generated locally and not published
+  ([ADR 0036](0036-release-bar-and-local-recompiled-c.md)).

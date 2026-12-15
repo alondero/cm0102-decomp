@@ -22,6 +22,9 @@ credentials, raw disassembly/byte dumps and local recovery evidence outside
 published history and packages. This applies to public and private remotes.
 Hashes, function IDs, status summaries and documented reconstruction conclusions
 can be published when they contain no excluded payload.
+Recompiled (CPU-state) C, produced mechanically from the original instructions,
+stays local: the recompiler is published and each build generates that code from
+the user's executable ([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)).
 
 The current scanner covers source publication. It deliberately rejects build
 binaries and archives. A future engine-binary release needs its own reproducible
