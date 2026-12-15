@@ -1038,7 +1038,9 @@ def cmd_rig(a) -> int:
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
-                             fixed_heap=a.fixed_heap, reach=a.reach, trap=a.trap,
+                             fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
+                             alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
+                             reach=a.reach, trap=a.trap,
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
@@ -1070,10 +1072,12 @@ def cmd_rig(a) -> int:
                 print('rig parity: --steps and --out are required', file=sys.stderr)
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
-                                seconds=a.seconds, pins=a.pins)
-            (a.out / 'parity.json').write_text(json.dumps(result, indent=1) + '\n', encoding='utf-8', newline='\n')
+                                seconds=a.seconds, pins=a.pins, references=a.references)
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' else 1
+        if a.action == 'reference':
+            print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace), indent=1))
+            return 0
         if a.action == 'snapdiff':
             if len(a.paths) != 2:
                 print('rig snapdiff: give two snap-TAG.bin files', file=sys.stderr)
@@ -1155,10 +1159,14 @@ def main(argv=None) -> int:
     s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
     s.set_defaults(func=cmd_hybrid)
     s = sub.add_parser('rig', help='parity rig (ADR 0035): run a game copy off the desktop and compare draw logs')
-    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim'))
+    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference'))
     s.add_argument('paths', nargs='+', type=Path,
                    help='parity: base game folder (never run in); run/shim: game folder to run in; '
-                        'compare: two draw logs; snapdiff: two memory snapshots')
+                        'compare: two draw logs; snapdiff: two memory snapshots; '
+                        'reference: a parity output folder whose first original becomes the stored reference')
+    s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
+                   help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
+    s.add_argument('--replace', action='store_true', help='reference: overwrite the stored reference for this key')
     s.add_argument('--hybrid', type=Path, help='parity: built hybrid directory (omit to check the original repeats)')
     s.add_argument('--originals', type=int, default=2, help='parity: how many copies of the original to run')
     s.add_argument('--no-reach', dest='reach', action='store_false',
@@ -1178,6 +1186,11 @@ def main(argv=None) -> int:
                    help='run: arm the write watch inside the draw with this row number (default 0)')
     s.add_argument('--system-heap', dest='fixed_heap', action='store_false',
                    help="run: leave the game's memory imports with Windows (addresses then vary between runs)")
+    s.add_argument('--inherit-environment', dest='fixed_environment', action='store_false',
+                   help="run: give the game this shell's environment variables (heap layout then depends on them)")
+    s.add_argument('--direct-path', dest='fixed_path', action='store_false',
+                   help="run: start the game from its folder, not a fixed-length junction (heap layout then "
+                        "depends on the folder name's length)")
     s.add_argument('--steps', type=Path, help='run: scenario steps JSON')
     s.add_argument('--out', type=Path, help='run: directory for run-TAG.json, trace-TAG.bin and shots')
     s.add_argument('--tag', help='run: name of this run; also names its hidden desktop')
