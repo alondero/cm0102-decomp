@@ -211,6 +211,16 @@ def test_recompiled_cpu_state_c_is_found_but_the_recompiler_source_is_not(origin
               generated.replace("\n", "\r\n"), "﻿" + generated]
     for piece in pieces:
         assert "recompiled-c" in kinds(pub.scan_blob("x.c", piece.encode(), originals["index"])), piece[:60]
+    cpurec._emit_cpu(0x00401000, ["eax = ecx;"], set(), set(), lands={0x00401239: False})
+    thunks = cpurec._thunks(0x00401000)
+    second = "\n".join(thunks[thunks.index("__asm__("):])          # tail and call thunks and pads, no entry
+    assert "v_00401239" in second
+    tail = "  { u32 tg = 0x6be120u; CM_CPU_OUT; cm_cpu_tail(cpu, tg); return; }"
+    ret = "  cpu->ret_slot = esp; cpu->ret_pop = 12u; esp += 16u; CM_CPU_OUT; return;"
+    for name in ("x.c", "x.h", "x.s", "x.S", "x.inc", "x.asm"):
+        for piece in (second, tail, ret):
+            assert "recompiled-c" in kinds(pub.scan_blob(name, piece.encode(), originals["index"])), (name, piece[:40])
+    assert "recompiled-c" not in kinds(pub.scan_blob("x.py", f"EMIT = {ret!r}\n".encode(), originals["index"]))
     from cmre import translit
     for module in (cpurec, pub, translit):
         assert "recompiled-c" not in kinds(pub.scan_blob("cmre/x.py", inspect.getsource(module).encode(),

@@ -99,6 +99,12 @@ CREDENTIAL = re.compile(rb"gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,
 # inside string literals, so it is not a finding. Accepted C names original callees cm_fn_<VA>, never these.
 RECOMPILED = re.compile(rb"(?m)^\W{0,3}/\* cmre-form: cpu-state|^[ \t]*CM_CPU_IN;[ \t]*\r?$"
                         rb"|cm_(?:cpu|land)_[0-9a-f]{8}(?![0-9a-f])")
+# In C and assembly files, any token of the CPU-state record or its thunks also marks recompiler output, so a
+# fragment that names no address (a tail call, a return, the pad block) is still caught. Authored C never uses them;
+# the generator holds them only inside Python string literals.
+RECOMPILED_C_TOKENS = re.compile(rb"\bCM_CPU_(?:IN|OUT)\b|\bcpu->(?:ret_slot|ret_pop|saved_ret|landing_slot|native_esp)\b"
+                                 rb"|\bcm_cpu_(?:call|tail)(?:_f)?\s*\(|_cm_cpu_(?:land|call_original|tail_original)\b")
+C_LIKE = (".c", ".h", ".s", ".S", ".inc", ".asm")
 
 
 @dataclass(frozen=True, order=True)
@@ -348,7 +354,7 @@ def content_findings(path: str, data: bytes, index: OriginalIndex, source_review
     found.extend(instruction_listing_findings(path, data, source_reviews))
     for match in CREDENTIAL.finditer(data):
         found.append(Finding(path, "credential", f"line {_line(data, match.start())}: {match[0][:12].decode(errors='replace')}..."))
-    recompiled = RECOMPILED.search(data)
+    recompiled = RECOMPILED.search(data) or (path.endswith(C_LIKE) and RECOMPILED_C_TOKENS.search(data))
     if recompiled:
         found.append(Finding(path, "recompiled-c", f"line {_line(data, recompiled.start())}: CPU-state C generated "
                                                    "from the executable stays local (ADR 0036)"))
