@@ -1010,6 +1010,20 @@ class Game:
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
 
 
+STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
+                        "continue_draws", "continue_stalls"})
+
+
+def check_steps(steps: list[dict]) -> None:
+    """Refuse a malformed scenario before any step runs: a long scenario would otherwise fail where it is reached."""
+    for i, step in enumerate(steps):
+        if not isinstance(step, dict) or len(step) != 1:
+            raise RigError(f"scenario step {i} must name one kind: {step!r}")
+        (kind,) = step
+        if kind not in STEP_KINDS:
+            raise RigError(f"scenario step {i} has unknown kind {kind!r}")
+
+
 def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time) -> list[dict]:
     """Run scenario steps in order and return the step log.
 
@@ -1027,6 +1041,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40}}
         for `total` seconds, click whenever the log has not grown for `stall` seconds
     `stop_draws` ends holding steps once that many draws are logged."""
+    check_steps(steps)
     log: list[dict] = []
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:

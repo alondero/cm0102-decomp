@@ -1144,3 +1144,18 @@ def test_parity_refuses_an_unreadable_manifest_before_starting_any_game(parity_d
     with pytest.raises(rig.RigError, match="manifest"):
         rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
     assert not list(out.glob("launch-*.log")) if out.exists() else True
+
+
+def test_every_shipped_scenario_uses_only_known_steps():
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json"]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json"}
+    for path in scenarios:
+        rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_an_unknown_step_is_refused_before_any_step_runs():
+    with pytest.raises(rig.RigError, match="step 2"):
+        rig.check_steps([{"wait": 1}, {"click": [1, 2]}, {"clik": [1, 2]}])
+    with pytest.raises(rig.RigError, match="one kind"):
+        rig.check_steps([{"wait": 1, "click": [1, 2]}])
