@@ -1105,9 +1105,12 @@ L847966:
     if (*(u8 *)(eax + 0x33) != 0) goto L8479ab;
     {
         u32 p2v = (u32)param_2;
-        WD(0x80) = *(u16 *)(p2v + 0x80);
+        /* The word at +0x80 goes to a register only, with no frame store
+           (from 0x00847998); half of esi, rounded toward zero, is left in eax
+           and the shared tail stores it to frame slot 0x34. */
         esi = (u32)(s32)(s16)*(u16 *)(p2v + 0x80);
         edi = (edi & 0xffff0000u) | (u16)esi;
+        eax = (u32)((s32)esi / 2);
         goto L847a27;
     }
 L8479ab:
@@ -1169,10 +1172,12 @@ L847a2e:
             s32 v = (s32)(s16)*(u16 *)(*(u32 *)(ebx + 0x57) + 0x69);
             s32 half = (s32)(((s32)esi) / 2);
             ecx = (u32)v;
-            edx = (u32)(v * 3);
-            eax = (u32)(v + (s32)edx * 8);
-            edx = (u32)((s32)eax + (s32)eax * 4);
-            eax = (u32)(half + (s32)edx * 2);
+            /* 00847a70..00847a7b: eax = 125*v, then lea edx, [edx+eax*2]
+               leaves half + 250*v in edx, the value compared at 00847a8a. */
+            eax = (u32)(v * 3);
+            eax = (u32)(v + (s32)eax * 8);
+            eax = (u32)((s32)eax + (s32)eax * 4);
+            edx = (u32)(half + (s32)eax * 2);
             ecx = (u32)(v * 3);
             eax = (u32)(v + (s32)ecx * 8);
             eax = (u32)((s32)eax + (s32)eax * 4);
@@ -1298,15 +1303,12 @@ L847b8d:
         a = (long double)(s32)(s16)(u16)eax * (long double)CM_GLOBAL(double, 0x96a618);
         a = (long double)CM_GLOBAL(double, 0x9688a0) - a;
         b = (long double)(s32)(s16)(u16)edi;
-        c = b / a;
-        st0 = a * (long double)CM_GLOBAL(double, 0x968908) - b;
-        st1 = a * (long double)CM_GLOBAL(double, 0x968908);
-        st2 = c;
-        if (!(c <= st1)) {
-            st2 = c;
-        } else {
-            st2 = st1;
-        }
+        /* 00847c4e..00847c77: Q = D/T is stored to esp+0x1c and reloaded;
+           fsubr st(1) leaves R = D - T*K3; the larger is kept. */
+        DBL(0x1c) = (double)(b / a);
+        st1 = b - a * (long double)CM_GLOBAL(double, 0x968908);
+        st2 = (long double)DBL(0x1c);
+        if (!(st2 > st1)) st2 = st1;
         edi = (u32)((s32)(u32)(long long)(st2));
         goto L847ccb;
     }
@@ -1315,7 +1317,11 @@ L847c79:
         a = (long double)(s32)(s16)(u16)eax * (long double)CM_GLOBAL(double, 0x96a5c0);
         a = a + (long double)CM_GLOBAL(double, 0x968968);
         b = (long double)(s32)(s16)(u16)edi;
-        st0 = a * b;
+        /* The product is stored to frame slot 0x1c (0x00847c9f) and read
+           back, so the compare and result use the double value.  The
+           stored double stays in the slot for later reads (00849186). */
+        DBL(0x1c) = (double)(a * b);
+        st0 = (long double)DBL(0x1c);
         st1 = a * (long double)CM_GLOBAL(double, 0x968908) + b;
         st2 = (st0 < st1) ? st0 : st1;
         edi = (u32)((s32)(u32)(long long)(st2));
@@ -1722,31 +1728,34 @@ L8483a7:
         }
         goto L848532;
     }
+    /* 008483be: jump table at 00849ca4 (DW(0x44) - 2 = 0..4 -> 008483d5, 00848450,
+       00848408, 0084841c, 00848480).  The two bytes are loaded with fild and added
+       (faddp) before the scale and offset are applied. */
     switch ((s32)DW(0x44)) {
     case 2:
-        DBL(0x0c) = (double)(((long double)(s32)(s8)*(u8 *)(edi + 0x56) *
-                              (long double)CM_GLOBAL(double, 0x968ef0) +
-                              (long double)(s32)(s8)*(u8 *)(edi + 0x57) *
-                              (long double)CM_GLOBAL(double, 0x968a98) +
-                              (long double)CM_GLOBAL(double, 0x9689b0)) *
-                             (long double)DBL(0x0c));
-        goto L848498;
-    case 3:
-        DBL(0x0c) = (double)(((long double)(s32)(s8)*(u8 *)(edi + 0x56) *
-                              (long double)CM_GLOBAL(double, 0x968ef0) +
-                              (long double)(s32)(s8)*(u8 *)(edi + 0x57) *
-                              (long double)CM_GLOBAL(double, 0x968a98) +
+        DBL(0x0c) = (double)((((long double)(s32)(s8)*(u8 *)(edi + 0x56) +
+                               (long double)(s32)(s8)*(u8 *)(edi + 0x57)) *
+                              (long double)CM_GLOBAL(double, 0x967898) +
                               (long double)CM_GLOBAL(double, 0x968e40)) *
                              (long double)DBL(0x0c));
         goto L848498;
-    case 4:
-        DBL(0x0c) = (double)((long double)DBL(0x0c) * (long double)CM_GLOBAL(double, 0x968968));
-        if (esi != 0) {
-            *(u32 *)esi = *(u32 *)esi | 0x80000;
-        }
+    case 3:
+        DBL(0x0c) = (double)((((long double)(s32)(s8)*(u8 *)(edi + 0x56) +
+                               (long double)(s32)(s8)*(u8 *)(edi + 0x57)) *
+                              (long double)CM_GLOBAL(double, 0x967898) +
+                              (long double)CM_GLOBAL(double, 0x968e48)) *
+                             (long double)DBL(0x0c));
         goto L848498;
-    case 5:
+    case 4:
         DBL(0x0c) = (double)((long double)DBL(0x0c) * (long double)CM_GLOBAL(double, 0x9689e0));
+        if (esi == 0) goto L848498;
+        goto L848492;
+    case 5:
+        DBL(0x0c) = (double)((((long double)(s32)(s8)*(u8 *)(edi + 0x56) +
+                               (long double)(s32)(s8)*(u8 *)(edi + 0x57)) *
+                              (long double)CM_GLOBAL(double, 0x968d60) +
+                              (long double)CM_GLOBAL(double, 0x9689e0)) *
+                             (long double)DBL(0x0c));
         if (esi == 0) goto L848498;
         goto L848492;
     case 6:
@@ -2110,7 +2119,9 @@ L848a6d:
             eax = eax + ecx * 8;
             eax = eax + eax * 4;
             eax = eax << 2;
-            if ((s32)eax > (s32)esi) DW(0x68) = eax; else DW(0x68) = esi;
+            /* 00848a94..00848a9c: the larger of the two goes to edx, which
+               00848adb stores in slot 0x6c. */
+            edx = ((s32)eax > (s32)esi) ? eax : esi;
         } else {
             s32 v = (s32)(s16)*(u16 *)(*(u32 *)(ebx + 0x57) + 0x69);
             s32 half = (s32)esi / 2;
@@ -2119,17 +2130,19 @@ L848a6d:
             edx = (u32)(v * 3);
             eax = (u32)(v + (s32)edx * 8);
             edx = (u32)((s32)eax + (s32)eax * 4);
+            DW(0x34) = edx;  /* 00848aaf */
             e1 = half + (s32)edx * 2;
             ecx = (u32)(v * 3);
             eax = (u32)(v + (s32)ecx * 8);
             eax = (u32)((s32)eax + (s32)eax * 4);
             eax = eax << 2;
-            if ((s32)eax > e1) DW(0x68) = eax; else DW(0x68) = (u32)e1;
+            /* 00848acb..00848acf: edx keeps the larger value for 00848adb. */
+            edx = ((s32)eax > e1) ? eax : (u32)e1;
         }
         goto L848ad5;
     }
-    /* 00848ad3 moves edi into edx and falls through; it does not store
-       slot 0x68 on this path.  00848adb then stores edx in slot 0x6c. */
+    /* 00848ad3 moves edi into edx and falls through; 00848adb then stores
+       edx in slot 0x6c. */
     edx = edi;
     goto L848ad5;
 
@@ -2138,7 +2151,7 @@ L848ad5:
     DW(0x6c) = edx;
     if ((s32)eax > -1) {
         if (eax == CM_GLOBAL(u32, 0x9cf6f8)) {
-            if (!((s32)(s16)(u16)edi < 0x1388)) goto L848b09;
+            if ((s32)(s16)(u16)edi < 0x1388) goto L848b09;  /* 00848aec/00848af1 jl */
         } else {
             goto L848b09;
         }
@@ -2166,7 +2179,8 @@ L848b09:
     }
     edx = CM_GLOBAL(u32, 0xadadfc);
     edi = DW(0x30);
-    DW(0x6c) = (ebx & 0xffffu) | (DW(0x6c) & 0xffff0000u);
+    /* 00848b49..00848b54: edi is pushed as the argument; slot 0x6c keeps the
+       value stored at 00848adb. */
     eax = *(u32 *)(edx + eax * 4);
     ecx = *(u32 *)(eax + 8);
     eax = cm_fn_004a4850(ecx, edi);
@@ -2213,52 +2227,51 @@ L848bcf:
     {
         u32 tb = CM_GLOBAL(u32, 0xb67a44);
         s16 si69;
-        WD(0x80) = *(u16 *)(eax + 0xa);
+        /* The word at +0xa goes to a register only (0x00848c16). */
         si69 = (s16)*(u16 *)(eax + 0xa);
-        if (tb == 0) {
-            a = (long double)(s32)(s16)*(u16 *)(SLOT(0x6c)) *
-                (long double)CM_GLOBAL(double, 0x969040);
-            /* 00848d13 with the previous eax/esi untouched is not reachable */
-            goto L848d0c;
-        }
+        esi = (esi & 0xffff0000u) | (u16)si69;
+        /* 00848c1c: a zero table goes straight to 00848d13; esi keeps the
+           low word loaded at 00848c16. */
+        if (tb == 0) goto L848d13;
         {
             u32 id = *(u32 *)edi;
             u32 base = *(u32 *)tb;
             u32 a0;
+            s32 loc8;
             a0 = id * 9;
             a0 = id + a0 * 8;
-            loc = (u32)(s32)(s16)*(u16 *)(a0 + base + 8);
+            loc8 = (s32)(s16)*(u16 *)(a0 + base + 8);
             a0 = a0 + base;
             {
                 s32 c6 = (s32)(s16)*(u16 *)(a0 + 6);
                 s32 c10 = (s32)(s16)*(u16 *)(a0 + 0xa);
-                a = (long double)c10;
-                b = (long double)loc;
-                c = a + b;
-                c = c * (long double)CM_GLOBAL(double, 0x9689e0);
+                long double D = (long double)(s32)si69;
+                long double T, R, v;
+                /* 00848c3e..00848c67: (c10 + loc8) * 0.25 + c6 * 0.5 */
+                c = ((long double)c10 + (long double)loc8) * (long double)CM_GLOBAL(double, 0x9689e0);
                 c = c + (long double)c6 * (long double)CM_GLOBAL(double, 0x968968);
+                DW(0x34) = (u32)c6;
                 eax = (u32)((s32)(u32)(long long)(c));
                 if ((s16)(u16)eax < 0x1388) {
-                    long double A2 = (long double)(s32)(s16)(u16)eax *
-                                     (long double)CM_GLOBAL(double, 0x96a618);
-                    long double D = (long double)(s32)si69;
-                    long double Q;
-                    long double M2, N;
-                    A2 = (long double)CM_GLOBAL(double, 0x9688a0) - A2;
-                    Q = D / A2;
-                    N = A2 * (long double)CM_GLOBAL(double, 0x968908);
-                    M2 = (Q <= N) ? N : Q;
-                    esi = (u32)((s32)(u32)(long long)(M2));
+                    /* 00848c74..00848cbf: T = K2 - N*K1; Q = D/T is stored as a
+                       double and reloaded; R = D - T*K3; the larger is kept. */
+                    T = (long double)CM_GLOBAL(double, 0x9688a0) -
+                        (long double)(s32)(s16)(u16)eax * (long double)CM_GLOBAL(double, 0x96a618);
+                    DBL(0x34) = (double)(D / T);
+                    R = D - T * (long double)CM_GLOBAL(double, 0x968908);
+                    v = (long double)DBL(0x34);
+                    if (!(v > R)) v = R;
                 } else {
-                    long double A2 = (long double)(s32)(s16)(u16)eax *
-                                     (long double)CM_GLOBAL(double, 0x96a5c0);
-                    long double D = (long double)(s32)si69;
-                    long double P, S2;
-                    A2 = A2 + (long double)CM_GLOBAL(double, 0x968968);
-                    P = A2 * D;
-                    S2 = A2 * (long double)CM_GLOBAL(double, 0x968908) + D;
-                    esi = (u32)((s32)(u32)(long long)((P < S2) ? P : S2));
+                    /* 00848cc1..00848d08: T = N*K4 + 0.5; P = D*T is stored as a
+                       double and reloaded; R = T*K3 + D; the smaller is kept. */
+                    T = (long double)(s32)(s16)(u16)eax * (long double)CM_GLOBAL(double, 0x96a5c0) +
+                        (long double)CM_GLOBAL(double, 0x968968);
+                    DBL(0x34) = (double)(D * T);
+                    R = T * (long double)CM_GLOBAL(double, 0x968908) + D;
+                    v = (long double)DBL(0x34);
+                    if (!(v < R)) v = R;
                 }
+                esi = (u32)((s32)(u32)(long long)(v));
             }
         }
     }
@@ -2971,7 +2984,7 @@ L8498e9:
             }
             {
                 long double f21 = (long double)DBL(0x0c);
-                long double f19 = st2; /* product 0x44 */
+                long double f19 = (long double)DBL(0x44);  /* reloaded from frame slot 0x44 (0x00849aaf) */
                 long double e8 = (long double)DBL(0x1c);
                 long double X = (long double)DBL(0x5c);
                 if (!(f19 * (long double)CM_GLOBAL(double, 0x96a5d0) <= X)) {
@@ -2980,7 +2993,8 @@ L8498e9:
                 if (f19 > X) {
                     long double m = f19 * (long double)CM_GLOBAL(double, 0x968968);
                     if (m < X) m = X;
-                    f19 = ((long double)CM_GLOBAL(double, 0x968ea8) - e8) * f21;
+                    /* With m, P and A on the x87 stack (0x00849aff), the product is P*(K-e8). */
+                    f19 = ((long double)CM_GLOBAL(double, 0x968ea8) - e8) * f19;
                     f19 = (f19 + m * e8);
                     f19 = f19 * (long double)CM_GLOBAL(double, 0x967888);
                 }
@@ -3002,21 +3016,22 @@ L8498e9:
                         if (r < (long double)CM_GLOBAL(double, 0x967880)) {
                             long double k = ((long double)CM_GLOBAL(double, 0x968ea8) - e8) *
                                                 (long double)CM_GLOBAL(double, 0x967880) + e8;
-                            k = k * (long double)CM_GLOBAL(double, 0x967898);
+                            k = k * (long double)CM_GLOBAL(double, 0x967888);  /* 00849bbf */
                             k = k / (long double)DBL(0x34);
                             f21 = f21 * k;
                             RETURN_VALUE(f21);
                         }
                         if (r > (long double)CM_GLOBAL(double, 0x9688b0)) {
+                            /* 00849bf3..00849bfb: fld 10.0; fmulp -- one factor only. */
                             f21 = f21 * (long double)CM_GLOBAL(double, 0x9688b0);
-                            RETURN_VALUE((long double)CM_GLOBAL(double, 0x967880) * f21);
+                            RETURN_VALUE(f21);
                         }
                         if (r >= (long double)CM_GLOBAL(double, 0x967890)) {
                             RETURN_VALUE(r * f21);
                         }
                         {
                             long double k = ((long double)CM_GLOBAL(double, 0x968ea8) - e8) * r + e8;
-                            k = k * (long double)CM_GLOBAL(double, 0x967898);
+                            k = k * (long double)CM_GLOBAL(double, 0x967888);  /* 00849bbf, shared tail */
                             k = k / (long double)DBL(0x34);
                             f21 = f21 * k;
                             RETURN_VALUE(f21);
