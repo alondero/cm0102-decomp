@@ -48,6 +48,76 @@ def test_import_standins_follow_the_options():
         "VirtualFree", "GlobalAlloc", "GlobalFree"]
 
 
+def test_game_environment_does_not_depend_on_the_launching_shell(tmp_path):
+    """The C runtime copies every environment string into the heap at start-up, so an extra variable in the
+    launching shell (PYTHONPATH, MSYSTEM) moves every later heap block. Each game gets the same block."""
+    game = tmp_path / "game"
+    plain = {"SystemRoot": r"C:\Windows", "ComSpec": r"C:\Windows\system32\cmd.exe", "PATH": r"C:\tools",
+             "TEMP": r"C:\Users\u\AppData\Local\Temp"}
+    noisy = {"SYSTEMROOT": r"C:\Windows", "COMSPEC": r"C:\Windows\system32\cmd.exe", "Path": r"C:\other;C:\more",
+             "TEMP": r"C:\elsewhere", "PYTHONPATH": r"F:\src", "MSYSTEM": "MINGW64", "__MSVCRT_HEAP_SELECT": "x"}
+    block = rig.game_environment(game, plain)
+    assert block == rig.game_environment(game, noisy)
+    assert block == {"ComSpec": r"C:\Windows\system32\cmd.exe", "PATH": r"C:\Windows\system32;C:\Windows",
+                     "SystemDrive": "C:", "SystemRoot": r"C:\Windows", "TEMP": str(game), "TMP": str(game),
+                     "windir": r"C:\Windows"}
+    encoded = rig.environment_block(block)
+    assert encoded.endswith("\0\0") and encoded.split("\0")[:2] == [r"ComSpec=C:\Windows\system32\cmd.exe",
+                                                                     r"PATH=C:\Windows\system32;C:\Windows"]
+
+
+def test_game_alias_gives_every_game_folder_one_path_length(tmp_path):
+    """The C runtime copies the command line, whose first word is the executable's path, into the heap before
+    the game allocates anything: a 16-byte longer block moved every later block and changed draw 5,298,669
+    of five-days (15 Dec). Every game is started through a fixed-length junction to its folder."""
+    root = tmp_path / "at"
+    short, long_ = tmp_path / "g", tmp_path / "a much longer game folder name"
+    for folder in (short, long_):
+        folder.mkdir()
+        (folder / "cm0102.exe").write_bytes(folder.name.encode())
+    a, b = rig.game_alias(short, root), rig.game_alias(long_, root)
+    assert a != b and len(str(a)) == len(str(b)) == len(str(root)) + 1 + rig.ALIAS_NAME_LENGTH
+    assert (a / "cm0102.exe").read_bytes() == b"g" and (b / "cm0102.exe").read_bytes() == long_.name.encode()
+    assert rig.game_alias(short, root) == a  # a link left by an ended run is replaced
+    rig.release_alias(a)
+    assert not a.exists() and (short / "cm0102.exe").read_bytes() == b"g"
+
+
+def _launch_kernel(created):
+    import types
+
+    def init(attributes, count, flags, size):
+        size._obj.value = 48
+        return True
+
+    def create(app, command, pa, ta, inherit, flags, environment, cwd, startup, info):
+        created.update(flags=flags, environment=environment[:] if environment is not None else None, cwd=cwd)
+        info._obj.dwProcessId = 42
+        return True
+
+    k = types.SimpleNamespace()
+    for name, fn in {"InitializeProcThreadAttributeList": init, "UpdateProcThreadAttribute": lambda *a: True,
+                     "DeleteProcThreadAttributeList": lambda *a: None, "CreateProcessW": create,
+                     "CloseHandle": lambda *a: True, "DebugSetProcessKillOnExit": lambda *a: True}.items():
+        setattr(k, name, (lambda f: lambda *a: f(*a))(fn))
+    return k
+
+
+@pytest.mark.parametrize("environment", [None, {"SystemRoot": r"C:\Windows", "TEMP": r"C:\g"}])
+def test_launch_passes_the_fixed_environment_block(tmp_path, environment):
+    created = {}
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.desktop, runner.exe, runner.args = _launch_kernel(created), None, tmp_path / "cm0102.exe", []
+    runner.environment = environment
+    runner.launch()
+    assert runner.pid == 42
+    if environment is None:
+        assert created["environment"] is None and not created["flags"] & rig.CREATE_UNICODE_ENVIRONMENT
+    else:
+        assert created["flags"] & rig.CREATE_UNICODE_ENVIRONMENT
+        assert created["environment"] == "SystemRoot=C:\\Windows\0TEMP=C:\\g\0\0" + "\0"  # buffer's own NUL
+
+
 def test_plan_hook_moves_whole_instructions_of_the_original_entry():
     displaced, resume, size = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
     assert displaced == ORIGINAL_ENTRY[:6] and size == 6 and resume == rig.DRAW_ENTRY + 6
@@ -257,6 +327,75 @@ def test_stop_draws_ends_a_hold_early():
     game = FakeGame(swallow=0)
     steps_run(game, [{"continue_draws": {"at": [1, 1], "min": 50, "hold": 600}}], stop_draws=100)
     assert game.time == 0
+
+
+class ListeningGame(FakeGame):
+    """Commands arrive in batches, one batch per poll; each executed command's log row is replied."""
+
+    def __init__(self, batches, **kw):
+        super().__init__(swallow=0, **kw)
+        self.batches, self.replies = list(batches), []
+
+    def commands(self):
+        return self.batches.pop(0) if self.batches else []
+
+    def reply(self, row):
+        self.replies.append(row)
+
+
+def test_listen_runs_appended_steps_until_end_or_idle():
+    """A long scenario is authored by holding the game where it stops and probing clicks one at a time."""
+    game = ListeningGame([[{"click": [445, 573]}], [], [{"shot": "after-ok"}, {"wait": 2}], [{"end": True}],
+                          [{"click": [9, 9]}]])
+    log = steps_run(game, [{"listen": 60}, {"shot": "end"}])
+    assert game.clicks == [(445, 573)]
+    assert [r["done"] for r in game.replies] == [{"click": [445, 573]}, {"shot": "after-ok"}, {"wait": 2}]
+    assert log[0]["listened"] == 3 and log[1]["done"] == {"shot": "end"}
+
+    idle = ListeningGame([[{"click": [1, 1]}]])
+    steps_run(idle, [{"listen": 30}])
+    assert idle.clicks == [(1, 1)] and 30 <= idle.time < 40
+
+
+def test_live_game_reads_whole_appended_lines_and_replies_to_a_file(tmp_path):
+    game = object.__new__(rig.LiveGame)
+    game.listen_dir, game.listen_offset = tmp_path / "listen-x", 0
+    assert game.commands() == []
+    game.listen_dir.mkdir()
+    commands = game.listen_dir / "commands.jsonl"
+    commands.write_bytes(b'{"click": [1, 2]}\n{"shot": "a"}\n{"wait"')
+    assert game.commands() == [{"click": [1, 2]}, {"shot": "a"}]
+    with commands.open("ab") as f:
+        f.write(b': 3}\nnot json\n')
+    assert game.commands() == [{"wait": 3}, {"unreadable": "not json"}]
+    assert game.commands() == []
+    game.reply({"done": {"wait": 3}, "draws": 5})
+    assert json.loads((game.listen_dir / "results.jsonl").read_text()) == {"done": {"wait": 3}, "draws": 5}
+
+
+def test_a_listened_step_that_fails_to_run_ends_the_scenario():
+    """Only malformed steps are refused; a valid step the rig cannot carry out is a rig failure."""
+    game = ListeningGame([[{"clock": 437}]])
+
+    def broken(calls_per_ms, at_ms=None):
+        raise rig.RigError("could not set the virtual clock")
+    game.clock = broken
+    with pytest.raises(rig.RigError, match="virtual clock"):
+        steps_run(game, [{"listen": 60}])
+
+
+def test_a_listen_line_that_is_not_utf8_is_refused_not_fatal(tmp_path):
+    game = object.__new__(rig.LiveGame)
+    game.listen_dir, game.listen_offset = tmp_path, 0
+    (tmp_path / "commands.jsonl").write_bytes(b'\xff\xfe\n{"wait": 1}\n')
+    got = game.commands()
+    assert "unreadable" in got[0] and got[1] == {"wait": 1}
+
+
+def test_listen_refuses_a_bad_command_without_ending_the_run():
+    game = ListeningGame([[{"teleport": 1}, {"click": [2, 3]}], [{"end": True}]])
+    steps_run(game, [{"listen": 60}])
+    assert "unknown kind" in game.replies[0]["refused"] and game.clicks == [(2, 3)]
 
 
 def test_run_steps_stops_when_the_game_is_gone_and_refuses_unknown_steps():
@@ -636,8 +775,10 @@ def fake_launcher(tmp_path, body):
         "game, out, tag = Path(sys.argv[1]), Path(sys.argv[sys.argv.index('--out') + 1]), "
         "sys.argv[sys.argv.index('--tag') + 1]\n"
         "hybrid = '--manifest' in sys.argv\n"
+        "steps = json.loads(Path(sys.argv[sys.argv.index('--steps') + 1]).read_text())\n"
         "rows = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(50)]\n"
-        "report = {'outcome': {'kind': 'deadline'}, 'faults': [], 'scenario': {'log': [], 'dialogs': []},"
+        "report = {'outcome': {'kind': 'deadline'}, 'faults': [],"
+        " 'scenario': {'log': [{'done': s} for s in steps], 'dialogs': []},"
         " 'rig': {'draws': len(rows), 'draws_lost': 0}}\n"
         + body +
         "\n(out / f'trace-{tag}.bin').write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))\n"
@@ -785,6 +926,40 @@ class _Kernel:
     def ResumeThread(self, handle):
         self.suspended.remove(handle)
         return 1
+
+
+def _clock_runner(fail):
+    """A runner whose thread table the debug loop updates: `fail(handle, runner)` says whether a suspend fails."""
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.shim_state, runner.threads, written = _Kernel(), 0x3a003000, {7: "h7", 8: "h8"}, {}
+    suspend = runner.k.Wow64SuspendThread
+    runner.k.Wow64SuspendThread = lambda h: 0xFFFFFFFF if fail(h, runner) else suspend(h)
+    runner.write = lambda address, data: written.update({address: data}) or True
+    return runner, written
+
+
+def test_set_clock_retries_when_a_thread_ends_while_it_is_being_stopped(monkeypatch):
+    """15 Dec: a probe's first step failed with 'could not set the virtual clock' half a second into the run: a
+    start-up thread had ended, so suspending it failed, before the debug loop dropped it from the table."""
+    monkeypatch.setattr(rig.time, "sleep", lambda s: None)
+
+    def ended(handle, runner):
+        if handle == "h8":
+            runner.threads.pop(8, None)  # the debug loop handles the thread's exit event
+            return True
+        return False
+
+    runner, written = _clock_runner(ended)
+    runner.set_clock(437)
+    assert written == {0x3a003000 + rig.CLOCK_FIELD: rig._u32(437)} and runner.k.suspended == []
+
+
+def test_set_clock_gives_up_when_a_live_thread_cannot_be_stopped(monkeypatch):
+    monkeypatch.setattr(rig.time, "sleep", lambda s: None)
+    runner, written = _clock_runner(lambda handle, runner: handle == "h8")
+    with pytest.raises(rig.RigError, match="virtual clock"):
+        runner.set_clock(437)
+    assert written == {} and runner.k.suspended == []
 
 
 class _Event:
@@ -1144,6 +1319,172 @@ def test_parity_refuses_an_unreadable_manifest_before_starting_any_game(parity_d
     with pytest.raises(rig.RigError, match="manifest"):
         rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))
     assert not list(out.glob("launch-*.log")) if out.exists() else True
+
+
+def test_parity_checks_its_originals_against_a_stored_reference(parity_dirs, tmp_path):
+    """Two originals of one parity run can agree with each other and still differ from every other session's
+    run (15 Dec: draw 5,298,669 was 26 in one run, 28 in all others). A stored original trace per scenario
+    catches that."""
+    base, built, steps, out = parity_dirs
+    refs = tmp_path / "references"
+    first = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""), references=refs)
+    assert first["verdict"] == "match" and first["reference"]["missing"]
+    saved = rig.save_reference(out, refs)
+    assert saved["draws"] == 50 and (refs / saved["name"] / "trace.bin").is_file()
+    with pytest.raises(rig.RigError, match="already"):
+        rig.save_reference(out, refs)
+
+    again = rig.parity(base, steps, tmp_path / "again", hybrid_dir=built, launcher=fake_launcher(tmp_path, ""),
+                       references=refs)
+    assert again["verdict"] == "match" and again["reference"]["first_difference"] is None
+
+    shifted = fake_launcher(tmp_path, "if not hybrid: rows[30] = (0x006eb53c, 26, rows[30][2], rows[30][3])")
+    odd = rig.parity(base, steps, tmp_path / "odd", hybrid_dir=built, launcher=shifted, references=refs)
+    assert odd["verdict"] == "original-differs-from-reference"
+    assert odd["reference"]["first_difference"] == 30 and odd["comparisons"][0]["first_difference"] is None
+
+
+def test_a_reference_applies_only_to_the_same_scenario_base_and_pins(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    refs = tmp_path / "references"
+    rig.parity(base, steps, out, launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(out, refs)
+    steps.write_text('[{"wait": 1}]')
+    other = rig.parity(base, steps, tmp_path / "o2", launcher=fake_launcher(tmp_path, ""), references=refs)
+    assert other["reference"]["missing"] and other["verdict"] == "match"
+    steps.write_text("[]")
+    (base / "Data" / "index.dat").write_bytes(b"other data")
+    assert rig.parity(base, steps, tmp_path / "o3", launcher=fake_launcher(tmp_path, ""),
+                      references=refs)["reference"]["missing"]
+
+
+def test_a_reference_is_saved_only_from_originals_that_repeat(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, "if tag == 'original-2': rows = rows[:40]")
+    rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher, references=tmp_path / "r")
+    with pytest.raises(rig.RigError, match="repeat"):
+        rig.save_reference(out, tmp_path / "r")
+
+
+def test_reference_key_follows_the_windows_folder_the_environment_block_names(parity_dirs, monkeypatch):
+    base, _, steps, _ = parity_dirs
+    monkeypatch.setitem(rig.os.environ, "SystemRoot", r"C:\Windows")
+    a = rig.reference_key(base, steps, None)
+    monkeypatch.setitem(rig.os.environ, "SystemRoot", r"D:\WinNT")
+    assert rig.reference_key(base, steps, None)["key"] != a["key"]
+
+
+def _draw_routine_named(monkeypatch):
+    """Return addresses inside the draw routine name it, as for the original's own large-bound draws."""
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: type("A", (), {
+        "where": staticmethod(lambda a: {"fn": rig.DRAW_NAME if a == 0x0090cfd0 else "fn_006eaea0"})})())
+
+
+SELF_DRAW = "rows.append((0x0090cfd0, 9999, 0xab0000, 0x07d100c2))"
+
+
+def test_originals_and_the_reference_must_agree_row_for_row(parity_dirs, tmp_path, monkeypatch):
+    """The draw routine's own draws are left out of original-versus-hybrid comparisons only; two originals,
+    or an original and its reference, must log the same rows."""
+    _draw_routine_named(monkeypatch)
+    base, built, steps, out = parity_dirs
+    extra = fake_launcher(tmp_path, f"if tag == 'original-2': {SELF_DRAW}")
+    assert rig.parity(base, steps, out, launcher=extra)["verdict"] == "original-not-repeatable"
+    refs = tmp_path / "refs"
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(tmp_path / "a", refs)
+    both = fake_launcher(tmp_path, f"if not hybrid: {SELF_DRAW}")
+    got = rig.parity(base, steps, tmp_path / "b", hybrid_dir=built, launcher=both, references=refs)
+    assert got["verdict"] == "original-differs-from-reference" and got["reference"]["identical"] is False
+    assert got["comparisons"][1]["first_difference"] is None  # the hybrid comparison still leaves them out
+
+
+@pytest.mark.parametrize("change", [
+    lambda rows: rows.__setitem__(0, (rows[0][0], rows[0][1], rows[0][2] + 4, rows[0][3])),  # row 0
+    lambda rows: rows.__setitem__(10, rows[10][:3] + (rows[10][3] + 1,)),                     # date only
+    lambda rows: rows.__setitem__(10, (rows[10][0] + 8,) + rows[10][1:]),                     # call site
+])
+def test_same_build_comparisons_compare_every_field_of_every_row(change):
+    """Originals and references are the same build: their logs must be byte-identical. Hybrid comparisons map
+    return addresses to functions and skip the first row; a same-build comparison does neither."""
+    a = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(20)]
+    b = list(a)
+    change(b)
+    one = lambda address: "fn_006eaea0"
+    assert rig.compare(a, b, one, one)["first_difference"] is None
+    assert rig.compare(a, b, one, one, every_row=True)["first_difference"] in (0, 10)
+
+
+def test_a_step_cut_short_because_the_game_stopped_is_not_done():
+    """At the run's time limit the game stops; a hold then returns early and must not count as done."""
+    game = FakeGame()
+
+    def limit_reached(seconds):
+        game.running = False
+    game.sleep = limit_reached
+    log = steps_run(game, [{"until_draws": [1_000_000, 3600]}])
+    assert not any("done" in row for row in log) and log[-1]["stopped"]
+
+
+def test_two_folders_for_one_reference_key_are_refused(tmp_path):
+    key = {"key": "abc", "name": "five-days-abc"}
+    for name in ("five-days-abc", "copy-abc"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "trace.bin").write_bytes(b"")
+    with pytest.raises(rig.RigError, match="several"):
+        rig.reference_path(tmp_path, key)
+
+
+@pytest.mark.parametrize("value", [float("inf"), 1e308, float("nan")])
+def test_step_times_must_be_finite_and_plausible(value):
+    with pytest.raises(rig.RigError):
+        rig.check_steps([{"wait": value}])
+
+
+def test_a_reference_needs_two_originals_that_repeat_and_replace_follows_a_reference_mismatch(parity_dirs,
+                                                                                             tmp_path):
+    base, _, steps, _ = parity_dirs
+    refs = tmp_path / "refs"
+    rig.parity(base, steps, tmp_path / "one", originals=1, launcher=fake_launcher(tmp_path, ""), references=refs)
+    with pytest.raises(rig.RigError, match="two originals"):
+        rig.save_reference(tmp_path / "one", refs)
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(tmp_path / "a", refs)
+    shifted = fake_launcher(tmp_path, "rows[30] = (0x006eb53c, 26, rows[30][2], rows[30][3])")
+    odd = rig.parity(base, steps, tmp_path / "b", launcher=shifted, references=refs)
+    assert odd["verdict"] == "original-differs-from-reference"
+    with pytest.raises(rig.RigError, match="replace"):
+        rig.save_reference(tmp_path / "b", refs)
+    assert rig.save_reference(tmp_path / "b", refs, replace=True)["rows"] == 50
+    assert rig.parity(base, steps, tmp_path / "c", launcher=shifted, references=refs)["verdict"] == "match"
+
+
+def test_a_reference_is_found_by_key_whatever_the_scenario_file_is_called(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    refs = tmp_path / "refs"
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=refs)
+    rig.save_reference(tmp_path / "a", refs)
+    copy = tmp_path / "copy.json"
+    copy.write_bytes(steps.read_bytes())
+    got = rig.parity(base, copy, tmp_path / "b", launcher=fake_launcher(tmp_path, ""), references=refs)
+    assert got["reference"]["identical"] is True
+
+
+def test_a_listen_scenario_is_never_a_reference(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    steps.write_text('[{"listen": 5}]')
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""), references=tmp_path / "r")
+    with pytest.raises(rig.RigError, match="listen"):
+        rig.save_reference(tmp_path / "a", tmp_path / "r")
+
+
+def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tmp_path):
+    """A hard time limit can end a run mid-scenario with no fault or dialog; its log ends at an arbitrary draw."""
+    base, _, steps, _ = parity_dirs
+    steps.write_text('[{"wait": 1}, {"wait": 2}]')
+    cut = fake_launcher(tmp_path, "report['scenario']['log'] = report['scenario']['log'][:1]")
+    got = rig.parity(base, steps, tmp_path / "a", launcher=cut, references=tmp_path / "r")
+    assert got["verdict"] == "run-failed" and not got["runs"][0]["completed"]
 
 
 def test_every_shipped_scenario_uses_only_known_steps():

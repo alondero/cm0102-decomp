@@ -71,6 +71,7 @@ CLOCK_START = datetime.datetime(2001, 10, 12, 12, 0, 0)  # rigshim/ddraw.c CLOCK
 CLOCK_FIELD = 12 * 4                                     # offset of clock_calls_per_ms in the state record
 CLOCK_CALLS_FIELD, CLOCK_OFFSET_FIELD = 13 * 4, 16 * 4
 CLOCK_FROZEN = 0xFFFFFFFF                                # calls per millisecond that never add up to one
+CLOCK_ATTEMPTS = 40                                      # set_clock tries, 50 ms apart, while threads come and go
 CLOCK_STANDINS = {"GetSystemTimeAsFileTime": "cmre_filetime", "GetLocalTime": "cmre_systemtime",
                   "GetSystemTime": "cmre_systemtime", "GetTimeZoneInformation": "cmre_timezone"}
 NETWORK_STANDINS = {"WSAStartup": "cmre_wsastartup"}
@@ -372,6 +373,61 @@ MITIGATION_POLICY_ATTRIBUTE = 0x00020007
 # Always-off values (2) of: forced image relocation (bits 8-9), bottom-up randomisation of heaps and stacks
 # (bits 16-17), high-entropy randomisation (bits 20-21).
 FIXED_LAYOUT_POLICY = (2 << 8) | (2 << 16) | (2 << 20)
+CREATE_UNICODE_ENVIRONMENT = 0x00000400
+
+
+def windows_folder(source: dict[str, str] | None = None) -> str:
+    """The one launching-shell value the game environment keeps (`game_environment`); part of `reference_key`."""
+    found = {k.lower(): v for k, v in (os.environ if source is None else source).items()}
+    return found.get("systemroot") or found.get("windir") or r"C:\Windows"
+
+
+def game_environment(game_dir: Path, source: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment every game process gets, whatever shell started the rig.
+
+    The C runtime copies each environment string into the heap at start-up, before the game allocates anything,
+    so one extra variable in the launching shell (PYTHONPATH, a Git Bash MSYSTEM) moves every later heap block,
+    and this game reads leftover memory. Only the Windows folder is taken from `source` (case-insensitively);
+    TEMP and TMP are the game's own folder."""
+    root = windows_folder(source)
+    return {"ComSpec": rf"{root}\system32\cmd.exe", "PATH": rf"{root}\system32;{root}", "SystemDrive": root[:2],
+            "SystemRoot": root, "TEMP": str(game_dir), "TMP": str(game_dir), "windir": root}
+
+
+ALIAS_ROOT = Path(os.environ.get("CMRE_RIG_ALIAS_ROOT")
+                  or Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "cmre-rig")
+ALIAS_NAME_LENGTH = 16
+
+
+def game_alias(game_dir: Path, root: Path = ALIAS_ROOT) -> Path:
+    """A junction `root`/<16 hex digits> to `game_dir`, through which the game is started.
+
+    The C runtime copies the command line, whose first word is the executable's path, into the heap before
+    the game allocates anything, so a longer folder name moves every later heap block (measured 15 Dec: one
+    16-byte step changed a draw of five-days). The name is derived from the folder, so concurrent runs of
+    different folders get different junctions of one length."""
+    target = Path(os.path.abspath(game_dir))
+    link = Path(root) / hashlib.sha256(str(target).lower().encode()).hexdigest()[:ALIAS_NAME_LENGTH]
+    Path(root).mkdir(parents=True, exist_ok=True)
+    if os.path.lexists(link):
+        release_alias(link)
+    import _winapi
+    _winapi.CreateJunction(str(target), str(link))
+    return link
+
+
+def release_alias(link: Path) -> None:
+    """Remove the junction only; the game folder it points to is left alone."""
+    if os.path.isjunction(link):
+        os.rmdir(link)
+    elif os.path.lexists(link):
+        raise RigError(f"{link} is not a junction; not removing it")
+
+
+def environment_block(variables: dict[str, str]) -> str:
+    """A CreateProcessW Unicode environment block: NAME=value strings sorted case-insensitively, each ended by
+    a NUL, and a final NUL."""
+    return "".join(f"{k}={v}\0" for k, v in sorted(variables.items(), key=lambda kv: kv[0].upper())) + "\0"
 
 
 class _MemoryInfo(ctypes.Structure):  # MEMORY_BASIC_INFORMATION as a 64-bit caller sees it
@@ -397,8 +453,9 @@ class RigRunner(hybrid_run.Runner):
     def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
                  trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
                  snapshot_path: Path | None = None, trap_ranges: list[tuple[int, int, int]] | None = None,
-                 **kwargs):
+                 environment: dict[str, str] | None = None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.environment = environment
         self.trap_ranges, self.traps = sorted(trap_ranges or []), []
         self.trap_saved: dict[int, bytes] = {}
         self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
@@ -662,10 +719,14 @@ class RigRunner(hybrid_run.Runner):
             raise OSError(ctypes.get_last_error(), "could not prepare the fixed address layout")
         six.lpAttributeList = ctypes.cast(attributes, ctypes.c_void_p)
         command = " ".join([f'"{self.exe}"', *self.args])
+        flags = hybrid_run.DEBUG_ONLY_THIS_PROCESS | EXTENDED_STARTUPINFO_PRESENT
+        block = None
+        if self.environment is not None:
+            block = ctypes.create_unicode_buffer(environment_block(self.environment))
+            flags |= CREATE_UNICODE_ENVIRONMENT
         try:
-            if not k.CreateProcessW(str(self.exe), command, None, None, False,
-                                    hybrid_run.DEBUG_ONLY_THIS_PROCESS | EXTENDED_STARTUPINFO_PRESENT,
-                                    None, str(self.exe.parent),
+            if not k.CreateProcessW(str(self.exe), command, None, None, False, flags,
+                                    block, str(self.exe.parent),
                                     ctypes.cast(ctypes.pointer(six), ctypes.POINTER(hybrid_run._StartupInfo)),
                                     ctypes.byref(pi)):
                 raise OSError(ctypes.get_last_error(), f"CreateProcessW failed for {self.exe}")
@@ -744,19 +805,29 @@ class RigRunner(hybrid_run.Runner):
             self.patched[name] = export if ok else "write failed"
 
     def set_clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
-        """Change the virtual clock while the game's threads are stopped, so it never reads a half-set clock."""
-        handles = list(self.threads.values())
-        stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
-        try:
-            ok = len(stopped) == len(handles) and self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
-            if ok and at_ms is not None:
-                ok = (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
-                      and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))
-        finally:
-            for h in stopped:
-                self.k.ResumeThread(h)
-        if not ok:
-            raise RigError("could not set the virtual clock")
+        """Change the virtual clock while the game's threads are stopped, so it never reads a half-set clock.
+
+        A thread that has ended but whose exit event the debug loop has not handled yet cannot be suspended; the
+        attempt is repeated once the thread table has caught up (start-up threads end within milliseconds)."""
+        for _ in range(CLOCK_ATTEMPTS):
+            handles = list(self.threads.values())
+            stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
+            ok = False
+            try:
+                if len(stopped) == len(handles):
+                    ok = self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
+                    if ok and at_ms is not None:
+                        ok = (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
+                              and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))
+                    if not ok:
+                        break  # a failed write is not a race
+            finally:
+                for h in stopped:
+                    self.k.ResumeThread(h)
+            if ok:
+                return
+            time.sleep(0.05)
+        raise RigError("could not set the virtual clock")
 
     def write_readonly(self, address: int, data: bytes) -> bool:
         """Write into a page the image maps read-only (the import table), restoring its protection."""
@@ -1008,10 +1079,12 @@ class Game:
     def date(self) -> str: raise NotImplementedError
     def draws(self) -> int: raise NotImplementedError
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
+    def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
+    def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls"})
+                        "continue_draws", "continue_stalls", "listen"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1027,9 +1100,13 @@ def check_steps(steps: list[dict]) -> None:
             raise RigError(f"scenario step {i} ({kind}): {problem}")
 
 
+STEP_SECONDS_LIMIT = 7 * 24 * 3600
+
+
 def _is_number(v) -> bool:
-    """A non-negative number of seconds (time.sleep refuses a negative one)."""
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    """A non-negative number of seconds (time.sleep refuses a negative one), at most a week: JSON lines may
+    carry Infinity, and time.sleep overflows on huge values."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= STEP_SECONDS_LIMIT
 
 
 def _is_count(v) -> bool:
@@ -1051,7 +1128,7 @@ _SPEC_FIELDS = {
 
 
 def _step_value_problem(kind: str, value) -> str | None:
-    if kind in ("wait", "until_date_change"):
+    if kind in ("wait", "until_date_change", "listen"):
         return None if _is_number(value) else f"needs a number of seconds, not {value!r}"
     if kind == "click":
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
@@ -1104,6 +1181,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         (the game stopped for a decision), and running out of `hold` first marks the step `cut`
     {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40}}
         for `total` seconds, click whenever the log has not grown for `stall` seconds
+    {"listen": s}
+        hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
+        its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
     `stop_draws` ends holding steps once that many draws are logged."""
     check_steps(steps)
     log: list[dict] = []
@@ -1116,12 +1196,36 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def reached() -> bool:
         return bool(stop_draws) and game.draws() >= stop_draws
 
-    for step in steps:
-        if not game.alive():
-            log.append({"stopped": "game not running", "at": step})
-            break
+    def listen(idle: float) -> dict:
+        """Run steps the author appends (`game.commands()`) until {"end": true}, the game ends, or `idle` seconds
+        pass with no new step. A malformed step is refused in its reply; the run goes on."""
+        since, done = now(), 0
+        while game.alive() and now() - since < idle:
+            batch = game.commands()
+            if not batch:
+                sleep(1)
+                continue
+            for command in batch:
+                if command == {"end": True}:
+                    return {"listened": done}
+                try:
+                    check_steps([command])
+                    if "listen" in command:
+                        raise RigError("listen cannot be nested")
+                except RigError as exc:
+                    game.reply({"refused": str(exc), "command": command})
+                    continue
+                extra = execute(command)  # a valid step the rig cannot carry out ends the scenario
+                game.reply({"done": command, "date": game.date(), "draws": game.draws(), **extra})
+                done += 1
+            since = now()
+        return {"listened": done}
+
+    def execute(step: dict) -> dict:
         extra: dict = {}
-        if "wait" in step:
+        if "listen" in step:
+            extra = listen(step["listen"])
+        elif "wait" in step:
             sleep(step["wait"])
         elif "click" in step:
             game.click(*step["click"])
@@ -1182,13 +1286,49 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             extra = {"clicks": clicks}
         else:
             raise RigError(f"unknown scenario step {step!r}")
+        return extra
+
+    for step in steps:
+        if not game.alive():
+            log.append({"stopped": "game not running", "at": step})
+            break
+        extra = execute(step)
+        if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
+            log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra})
+            break
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra})
     return log
 
 
 class LiveGame(Game):
-    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str):
+    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None):
         self.runner, self.desktop, self.shots, self.tag = runner, desktop, shots, tag
+        self.listen_dir, self.listen_offset = listen_dir, 0
+
+    def commands(self) -> list[dict]:
+        """Whole lines appended to `listen_dir`/commands.jsonl since the last call; a line that is not JSON
+        comes back as {"unreadable": line}, which the step check refuses."""
+        path = self.listen_dir / "commands.jsonl" if self.listen_dir else None
+        if path is None or not path.is_file():
+            return []
+        with path.open("rb") as f:
+            f.seek(self.listen_offset)
+            data = f.read()
+        complete = data[:data.rfind(b"\n") + 1]
+        self.listen_offset += len(complete)
+        out = []
+        for raw in complete.splitlines():
+            if raw.strip():
+                try:
+                    out.append(json.loads(raw.decode("utf-8")))
+                except ValueError:  # includes UnicodeDecodeError
+                    out.append({"unreadable": raw.decode("utf-8", errors="replace")})
+        return out
+
+    def reply(self, row: dict) -> None:
+        self.listen_dir.mkdir(parents=True, exist_ok=True)
+        with (self.listen_dir / "results.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(row) + "\n")
 
     def window(self) -> int | None:
         for w in self.desktop.windows(self.runner.pid):
@@ -1239,7 +1379,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
-        capture_at: int | None = None) -> dict:
+        capture_at: int | None = None, fixed_environment: bool = True,
+        alias_root: Path | None = ALIAS_ROOT) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1255,13 +1396,30 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     reads before writing can be watched for the frame that leaves its value. With `pins`, each catalogued stale
     read gets its fixed value (`Pin`), in every build alike. With `capture_at` (the original only, with
     `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
-    as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends."""
-    exe = Path(game_dir) / "cm0102.exe"
-    digest = env.digest(exe)
+    as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends. With `fixed_environment`
+    the game gets `game_environment` instead of the launching shell's variables. With `alias_root` the game is
+    started through `game_alias`, so its path has one length whatever the folder is called."""
+    digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
-        raise RigError(f"{exe} has SHA-256 {digest}, expected {expected}")
+        raise RigError(f"{Path(game_dir) / 'cm0102.exe'} has SHA-256 {digest}, expected {expected}")
     shim = install_shim(Path(game_dir))
+    started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
+    try:
+        return _run_in(started_in, game_dir, steps, out, tag, digest, shim, manifest=manifest, game_args=game_args,
+                       virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
+                       stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
+                       reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
+                       fixed_environment=fixed_environment)
+    finally:
+        if alias_root is not None:
+            release_alias(started_in)
+
+
+def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
+            manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment) -> dict:
+    exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
     attribution = hybrid_run.attribution_for(manifest)
@@ -1275,7 +1433,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        standins=import_standins(virtual_clock, network, fixed_heap),
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
-                       snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None)
+                       snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
+                       environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
+                       else None)
     runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set())
     if capture_at is not None:
         if reach:
@@ -1286,7 +1446,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     if watch is not None:
         runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
         runner.first_stop_row()
-    game = LiveGame(runner, desktop, out / "shots", tag)
+    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}")
     scenario: dict = {"log": []}
 
     def drive() -> None:
@@ -1318,6 +1478,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
             runner.watch_out.close()
         desktop.close()
     report["rig"]["standin_library"] = shim
+    report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
+    report["rig"]["game_dir"] = str(game_dir)
+    report["rig"]["started_in"] = str(started_in)
     report["rig"]["gap"] = gap_list(report) if reach else None
     report["scenario"] = scenario
     (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -1424,23 +1587,25 @@ def load_trace(path: Path, limit: int | None = None) -> list[tuple[int, int, int
     return rows if gap is None else rows[:gap]
 
 
-def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6) -> dict:
+def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
     """First draw where (calling function, bound, cursor) differ.
 
     Draws made by the draw routine itself are left out: for a large bound the original's routine calls
     itself through the hooked entry, while a hybrid's C routine calls its compiled copy directly, so only the
     original logs them. The first row is skipped: it is drawn before the command-line seed applies.
+    `every_row` is for two logs of the same build (originals, references): every row, every field, exactly.
     `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
     into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
     draw in each log, which is what `stop_row` takes."""
-    keep_a = [i for i, row in enumerate(a) if name_a(row[0]) != DRAW_NAME]
-    keep_b = [i for i, row in enumerate(b) if name_b(row[0]) != DRAW_NAME]
+    keep_a = [i for i, row in enumerate(a) if every_row or name_a(row[0]) != DRAW_NAME]
+    keep_b = [i for i, row in enumerate(b) if every_row or name_b(row[0]) != DRAW_NAME]
     common = min(len(keep_a), len(keep_b))
 
     def key(row, name):
-        return (name(row[0]), row[1], row[2])
+        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
 
-    first = next((i for i in range(1, common) if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
+    first = next((i for i in range(0 if every_row else 1, common)
+                  if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
     out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
            "first_difference": first}
     if first is not None:
@@ -1574,14 +1739,88 @@ def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
     return {"copied": copied, "removed": removed}
 
 
+REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
+# Version of the controlled inputs a game run gets (rig controls table in RIG.md). A reference trace recorded
+# under other controls does not apply. 2: fixed environment block; 3: games started through `game_alias`.
+RIG_CONTROLS = 3
+
+
+def folder_digest(folder: Path) -> str:
+    """SHA-256 over every file of a game folder: relative path, size and content."""
+    h = hashlib.sha256()
+    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+        h.update(f"{path.relative_to(folder).as_posix()}\0{path.stat().st_size}\0{env.digest(path)}\n".encode())
+    return h.hexdigest()
+
+
+def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
+    """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
+    data), the scenario, the pins, the stand-in library source, the rig controls and the Windows folder the
+    environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
+    `reference_path` finds a reference by its key."""
+    parts = {"base": folder_digest(base), "steps": env.digest(Path(steps)),
+             "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
+             "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
+             "windows": windows_folder()}
+    key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
+    return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
+
+
+def reference_path(root: Path, key: dict) -> Path:
+    """The folder holding the reference for `key`: any `*-KEY` folder, else where a new one is saved."""
+    found = sorted(p for p in Path(root).glob(f"*-{key['key']}") if (p / "trace.bin").is_file())
+    if len(found) > 1:
+        raise RigError(f"several references for key {key['key']}: {[p.name for p in found]}; keep one")
+    return found[0] if found else Path(root) / key["name"]
+
+
+def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
+    """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run of
+    two or more originals that repeated row for row qualifies, and never a scenario with a listen step (its
+    input is what was appended during the run). An existing reference, or one this run's originals disagreed
+    with, is replaced only when asked."""
+    out = Path(out)
+    result = json.loads((out / "parity.json").read_text(encoding="utf-8"))
+    verdict = result.get("verdict")
+    if verdict == "original-differs-from-reference" and not replace:
+        raise RigError(f"{out}: the originals repeat but differ from the stored reference; pass replace to "
+                       "overwrite it")
+    if verdict not in ("match", "hybrid-differs", "original-differs-from-reference"):
+        raise RigError(f"{out}: verdict {verdict!r}; a reference needs originals that repeat")
+    originals = sum(1 for row in result.get("runs", []) if row["tag"].startswith("original"))
+    if originals < 2:
+        raise RigError(f"{out}: {originals} original run; a reference needs two originals that repeat")
+    if result.get("interactive") is not False:
+        raise RigError(f"{out}: the scenario has a listen step (or predates the check); its input is what was "
+                       "appended during the run, so it cannot be a reference")
+    key = result.get("reference_key")
+    if not key:
+        raise RigError(f"{out}/parity.json has no reference key (made before references existed)")
+    target = reference_path(root, key)
+    if (target / "trace.bin").exists() and not replace:
+        raise RigError(f"a reference for {key['name']} already exists ({target}); pass replace to overwrite")
+    target.mkdir(parents=True, exist_ok=True)
+    trace = out / "trace-original-1.bin"
+    shutil.copyfile(trace, target / "trace.bin")
+    first = load_trace(target / "trace.bin")
+    meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
+            "draws": result["runs"][0]["draws"], "trace_sha256": env.digest(target / "trace.bin"),
+            "saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    (target / "reference.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return meta
+
+
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
-           pins: Path | None = None) -> dict:
+           pins: Path | None = None, references: Path | None = None) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
     The verdict is "match" when every log is identical, "original-not-repeatable" when the originals differ
-    among themselves (the hybrid comparison then means nothing), "hybrid-differs", or "run-failed"."""
+    among themselves (the hybrid comparison then means nothing), "hybrid-differs", or "run-failed". With
+    `references`, the first original is also compared with the stored reference for this base, scenario and
+    pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
+    the reference was made in, so its hybrid comparison is not comparable with other sessions'."""
     base, out = Path(base), Path(out)
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
@@ -1596,6 +1835,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         unaccepted = built.get("unaccepted", [])
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
+    key = reference_key(base, steps, pins)  # before any copy runs: the base folder as the runs start from it
+    scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
     for plan in plans:
         plan["dir"] = out / f"game-{plan['tag']}"
@@ -1610,7 +1851,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
                     "base": str(base), "runs": [], "comparisons": [],
-                    "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else []}
+                    "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else [],
+                    "reference_key": key, "interactive": any("listen" in step for step in scenario_steps)}
     if hybrid_dir is not None:
         result["unaccepted"] = unaccepted
     failed = False
@@ -1627,19 +1869,23 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
                "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
                "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
-        row["ok"] = bool(report) and not (row["error"] or row["dialogs"] or row["faults"]
-                                          or report.get("rig", {}).get("draws_lost"))
+        # A run stopped by its time limit can end mid-scenario with no fault or dialog: every step must be done.
+        row["completed"] = sum(1 for entry in scenario.get("log", []) if "done" in entry) == len(scenario_steps)
+        row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
+                                                               or report.get("rig", {}).get("draws_lost"))
         failed = failed or not row["ok"]
         result["runs"].append(row)
     if failed:
         result["verdict"] = "run-failed"
+        (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
     first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
     names = namer(None)
     verdict = "match"
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
-        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context)
+        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context,
+                      every_row=plan["exe"] is None)
         got["against"] = plan["tag"]
         result["comparisons"].append(got)
         same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
@@ -1647,5 +1893,16 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             verdict = "original-not-repeatable"
         elif not same and verdict == "match":
             verdict = "hybrid-differs"
+    if references is not None:
+        stored = reference_path(Path(references), key) / "trace.bin"
+        if not stored.is_file():
+            result["reference"] = {"missing": str(stored)}
+        else:
+            got = compare(load_trace(stored), first, names, names, context=context, every_row=True)
+            same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
+            result["reference"] = {"path": str(stored), "identical": same, **got}
+            if not same and verdict in ("match", "hybrid-differs"):
+                verdict = "original-differs-from-reference"
     result["verdict"] = verdict
+    (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     return result
