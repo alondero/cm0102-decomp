@@ -3359,7 +3359,7 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
 
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
          live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None,
-         cdecl_pending=None):
+         cdecl_pending=None, cpu=False):
     cdecl_pending = cdecl_pending or {}
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
@@ -3368,6 +3368,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
             targets.add(recs[a].target)
         targets.update(getattr(recs[a], "jt", ()))
     body = []
+    cpu_calls = set()
+    cpu_lands = {}
     helpers = set()
     externs = {}
     bridge_externs = {}
@@ -3377,7 +3379,12 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         ctr[0] += 1
         return ctr[0]
 
-    def retstmt(fd=0):
+    def retstmt(fd=0, pop=None):
+        if cpu:
+            # CPU-state form (prototype): the return pops the original return address the caller pushed
+            n_ = ret_imm if pop is None else pop
+            st0 = "cpu->st0 = fp0; " if fd == 1 else ""
+            return f"cpu->ret_slot = esp; cpu->ret_pop = {n_}u; esp += {4 + n_}u; {st0}CM_CPU_OUT; return;"
         if oracle:
             fpd = " ".join(f"*(vf80 *)(u32)(0xb00600u + {16 * i}u) = fp{i};" for i in range(maxfp))
             return ORACLE_DUMP.replace("FD", str(fd)).replace("FPDUMP", fpd)
@@ -3420,7 +3427,34 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
 
         if a in targets:
             body.append(f"L_{a:08x}: /* 0x{a:08x} */ ;")
-        if is_call(r) or r.kind in ("tail_jmp", "tail_jcc"):
+        if cpu and r.kind == "call" and r.target == FTOL:
+            fd = fpu_before[a]
+            st.append(f"{{ long long q = (long long)(fp{fd - 1}); eax = (u32)q; edx = (u32)(q >> 32); }}")
+        elif cpu and (is_call(r) or r.kind in ("tail_jmp", "tail_jcc")):
+            tail = r.kind in ("tail_jmp", "tail_jcc")
+            if fpu_before[a]:
+                refuse(f"{fpu_before[a]} x87 value(s) live across the call at {a:#010x}")
+            fret = bool(getattr(callee_at.get(a), "fret", False))
+            if r.kind == "import_call":
+                tg = f"M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u)"
+            elif r.kind == "indirect_call":
+                tg = Op(ins, 0, 32).read()
+            else:
+                tg = f"0x{r.target:x}u"
+                cpu_calls.add(r.target)
+            push = "" if tail else f"esp -= 4u; M32(esp) = 0x{a + ins.size:x}u; "
+            if not tail:
+                cpu_lands[a + ins.size] = fret
+            call = (f"{{ u32 tg = {tg}; {push}CM_CPU_OUT; cm_cpu_call(cpu, tg, (u32)cm_land_{a + ins.size:08x}); "
+                    "CM_CPU_IN; " + ("fp0 = cpu->st0; " if fret else "") + "}")
+            if tail:
+                cnd = base[1:] if r.kind == "tail_jcc" else None
+                st.append(f"if ({COND[cnd][0]}) {{" if cnd else "{")
+                st.append(f"{{ u32 tg = {tg}; CM_CPU_OUT; cm_cpu_tail{'_f' if fret else ''}(cpu, tg); return; }}")
+                st.append("}")
+            else:
+                st.append(call)
+        elif is_call(r) or r.kind in ("tail_jmp", "tail_jcc"):
             c = callee_at[a]
             tail = r.kind in ("tail_jmp", "tail_jcc")
             if c.conv == "chkstk":
@@ -3512,7 +3546,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
                 if f_ in live:
                     st.append(f"{FLAGVAR[f_]} = (eax >> {bit}) & 1u;")
         elif r.kind == "ret":
-            st.append(retstmt(fpu_before[a]))
+            st.append(retstmt(fpu_before[a], (int(ins.op_str, 0) if ins.op_str else 0) if cpu else None))
         elif r.kind == "jmp":
             st.append(f"goto L_{r.target:08x};")
         elif r.kind == "jcc":
@@ -3553,7 +3587,11 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
         elif base == "leave":
             st.append("esp = ebp; ebp = M32(esp); esp += 4u;")
         elif base in ("add", "adc", "sub", "sbb", "cmp", "and", "or", "xor", "test"):
-            if ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
+            if cpu and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp" and live:
+                st.append("{")
+                alu(base)
+                st.append("}")
+            elif ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) == "esp":
                 n = ops[1].imm & 0xFFFFFFFF
                 st.append(f"esp {'+' if base == 'add' else '-'}= 0x{n:x}u;")
                 if live:
@@ -3801,6 +3839,8 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
     if trace is not None:
         trace.update(helpers=set(helpers), maxfp=maxfp, targets=set(targets))
 
+    if cpu:
+        return _emit_cpu(va, body, helpers, cpu_calls, maxfp, fpu_ret, cpu_lands)
     # entry
     hdr = []
     narg = arg_slots

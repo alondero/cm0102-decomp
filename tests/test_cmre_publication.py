@@ -198,6 +198,35 @@ def test_credentials_are_found(originals, secret):
     assert kinds(pub.scan_blob("scripts/x.py", secret.encode(), originals["index"])) == ["credential"]
 
 
+def test_recompiled_cpu_state_c_is_found_but_the_recompiler_source_is_not(originals):
+    """ADR 0036: recompiled (CPU-state) C stays local; the build generates it from the user's executable."""
+    from cmre import cpurec
+    import inspect
+    generated = cpurec._emit_cpu(0x00401000, ["eax = ecx;"], set(), set())
+    assert kinds(pub.scan_blob("recovery/c/fn_00401000.c", generated.encode(), originals["index"])) == ["recompiled-c"]
+    headless = "\n".join(line for line in generated.splitlines() if "cmre-form" not in line)
+    assert "recompiled-c" in kinds(pub.scan_blob("x.c", headless.encode(), originals["index"]))
+    pieces = ["\n".join(cpurec._thunks(0x00401000)),                         # entry, tail and call thunks alone
+              "  cm_cpu_call(cpu, 0x401234u, (u32)cm_land_" + "00401239); CM_CPU_IN; if (eax) goto v_401240;",
+              generated.replace("\n", "\r\n"), "﻿" + generated]
+    for piece in pieces:
+        assert "recompiled-c" in kinds(pub.scan_blob("x.c", piece.encode(), originals["index"])), piece[:60]
+    cpurec._emit_cpu(0x00401000, ["eax = ecx;"], set(), set(), lands={0x00401239: False})
+    thunks = cpurec._thunks(0x00401000)
+    second = "\n".join(thunks[thunks.index("__asm__("):])          # tail and call thunks and pads, no entry
+    assert "v_00401239" in second
+    tail = "  { u32 tg = 0x6be120u; CM_CPU_OUT; cm_cpu_tail(cpu, tg); return; }"
+    ret = "  cpu->ret_slot = esp; cpu->ret_pop = 12u; esp += 16u; CM_CPU_OUT; return;"
+    for name in ("x.c", "x.h", "x.s", "x.S", "x.inc", "x.asm"):
+        for piece in (second, tail, ret):
+            assert "recompiled-c" in kinds(pub.scan_blob(name, piece.encode(), originals["index"])), (name, piece[:40])
+    assert "recompiled-c" not in kinds(pub.scan_blob("x.py", f"EMIT = {ret!r}\n".encode(), originals["index"]))
+    from cmre import translit
+    for module in (cpurec, pub, translit):
+        assert "recompiled-c" not in kinds(pub.scan_blob("cmre/x.py", inspect.getsource(module).encode(),
+                                                         originals["index"]))
+
+
 @pytest.mark.parametrize("path", ["CM0102/Game/readme.txt", "tools/unshield/README", "build/out.exe",
                                   "recovery/rng/cm_rng.dll", "data/eng.lng", "NUL", "bash.exe.stackdump"])
 def test_supplied_and_build_paths_are_found(originals, path):
