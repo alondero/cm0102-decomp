@@ -55,6 +55,8 @@ VM_ONLY = {
 RECOMPILED_OPT = "-O2"
 # the C computes under the game's own x87 control word, so GCC must not fold under an assumed rounding mode
 RECOMPILED_FLAGS = ["-frounding-math"]
+# a recompiled call site's landing pad, labelled with the original return address it stands for
+LANDING = re.compile(r"v_([0-9a-f]{8})")
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
 
 
@@ -697,6 +699,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
                                   if any(r["va"] == f"{va:#010x}" for r in rows)]
         manifest["recompiled_opt"] = RECOMPILED_OPT
         manifest["recompiled_c_flags"] = gate_c_flags(RECOMPILED_OPT) + RECOMPILED_FLAGS
+        # an original callee returns to a pad, after every function's own text: the rig names it by this map
+        manifest["landings"] = {f"{address:#010x}": f"{int(m.group(1), 16):#010x}"
+                                for name, address in sorted(symbols.items(), key=lambda kv: kv[1])
+                                if (m := LANDING.fullmatch(name))}
     problems = verify(original, hybrid, manifest)
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))

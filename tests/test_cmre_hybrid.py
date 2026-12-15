@@ -379,6 +379,17 @@ def test_attribution_names_recovered_and_original_code():
     assert hybrid_run.reach_targets(at, (0x401000, 0x500000), manifest) == [0x403000, 0xDE7000, 0xDE7040]
 
 
+def test_a_landing_pad_is_named_by_the_function_it_returns_into():
+    """A recompiled function's call into original code returns to a landing pad, which the linker places after
+    every function's own text; the callee (the draw routine, say) logs the pad as its return address."""
+    from cmre import hybrid_run
+    at = hybrid_run.Attribution([(0xDE7000, 0xDE7040, 0x401000)], [0x401000, 0x402000], (0x400000, 0xDE7000),
+                                (0xDE7000, 0xDE8000), {0x401000: "replaced"}, (0x401000, 0x500000),
+                                landings={0xDE7F00: 0x401023})
+    assert at.where(0xDE7F00) == {"region": "recovered-c", "fn": "fn_00401000", "landing": "0x00401023"}
+    assert at.where(0xDE7F01) == {"region": "hybrid-data"}
+
+
 @needs_target
 @needs_ledger
 def test_variant_restores_original_entries_without_relinking(tmp_path):
@@ -653,3 +664,19 @@ def test_a_variant_that_restores_a_recompiled_function_no_longer_lists_it(tmp_pa
     assert full["recompiled_c_flags"] == hybrid.gate_c_flags("-O2") + ["-frounding-math"]
     derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x00402090})
     assert derived["recompiled"] == [] and "0x00402090" not in derived["unaccepted"]
+
+
+@needs_target
+@needs_gcc
+def test_a_recompiled_hybrid_lists_its_landing_pads(tmp_path):
+    from cmre import cpurec, hybrid_run
+    src, why = cpurec.transliterate(0x0079C7B0)
+    assert src, why
+    path = tmp_path / "recomp" / "fn_0079c7b0.c"
+    path.parent.mkdir()
+    path.write_text(src, encoding="utf-8", newline="\n")
+    manifest = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                            recompiled={0x0079C7B0: path})
+    assert manifest["landings"]
+    at = hybrid_run.attribution_for(manifest)
+    assert {at.where(int(pad, 16))["fn"] for pad in manifest["landings"]} == {"fn_0079c7b0"}
