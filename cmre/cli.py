@@ -1149,7 +1149,8 @@ def main(argv=None) -> int:
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
-                   help='run: log every write to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl')
+                   help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '
+                        '(first 2,000,000; the rest are counted)')
     s.add_argument('--pins', type=Path,
                    help='run, parity: JSON list of catalogued stale reads to pin in every build (RIG.md)')
     s.add_argument('--watch-from', type=int, default=0,

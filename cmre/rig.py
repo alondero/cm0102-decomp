@@ -412,6 +412,7 @@ class RigRunner(hybrid_run.Runner):
         self.lock = threading.Lock()
         self.write_watch, self.watch_out, self.watch_path = None, None, None
         self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
+        self.watch_error = None
         self.setup_pins([])
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset()) -> None:
@@ -461,6 +462,7 @@ class RigRunner(hybrid_run.Runner):
         self.write_watch, self.watch_path = watch, path
         self.watch_out = path.open("w", encoding="utf-8", newline="\n")
         self.watch_active, self.watch_started, self.watch_hits, self.watch_written = False, None, 0, 0
+        self.watch_error = None
 
     def first_stop_row(self) -> int:
         """The row the stub breaks in first: where the watch is armed, else where the run ends."""
@@ -492,11 +494,16 @@ class RigRunner(hybrid_run.Runner):
         self.watch_active = True
         self.watch_started = {"row": self.write_watch.from_row, "ms": self.elapsed_ms(), "thread": event.dwThreadId,
                               "threads_armed": armed, "threads": len(self.threads)}
+        missed = sorted(set(self.threads) - set(armed))
+        if missed:
+            self.watch_error = f"write watch not armed on threads {missed}: their writes would be missed"
+            self.seconds = 0  # a partial watch cannot name the last writer; end the run
         return hybrid_run.DBG_CONTINUE
 
     def on_thread_created(self, tid: int, handle) -> None:
-        if self.watch_active:
-            self.arm_watch(handle)
+        if self.watch_active and not self.arm_watch(handle):
+            self.watch_error = f"write watch not armed on new thread {tid}: its writes would be missed"
+            self.seconds = 0
 
     def on_watch(self, event) -> bool:
         """A single step: when DR0's write watch caused it, record the write (EIP is the instruction after the
@@ -505,11 +512,12 @@ class RigRunner(hybrid_run.Runner):
         ctx = self.debug_context(handle) if handle else None
         if ctx is None or not ctx.Dr6 & 1:
             return False
+        others = ctx.Dr6 & 0x400E  # a trap-flag step (BS) or another debug register: not only ours
         ctx.Dr6 = 0
         self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx))
         self.watch_hits += 1
         if self.watch_written >= WATCH_ROW_LIMIT:
-            return True
+            return not others
         head = self.read(LOG_VA, 4)
         where = self.attribution.where(ctx.Eip)
         value = self.read(self.write_watch.address, self.write_watch.size)
@@ -527,7 +535,7 @@ class RigRunner(hybrid_run.Runner):
                "thread": event.dwThreadId}
         self.watch_out.write(json.dumps(row, separators=(",", ":")) + "\n")
         self.watch_written += 1
-        return True
+        return not others
 
     def watch_report(self) -> dict | None:
         if self.write_watch is None:
@@ -536,7 +544,8 @@ class RigRunner(hybrid_run.Runner):
             self.watch_out.flush()
         return {"address": f"{self.write_watch.address:#010x}", "size": self.write_watch.size, "from_row": self.write_watch.from_row,
                 "started": self.watch_started, "hits": self.watch_hits, "written": self.watch_written,
-                "path": str(self.watch_path)}
+                "dropped": self.watch_hits - self.watch_written, "limit": WATCH_ROW_LIMIT,
+                "error": self.watch_error, "path": str(self.watch_path)}
 
     def launch(self) -> None:
         six, pi = _StartupInfoEx(), hybrid_run._ProcessInformation()

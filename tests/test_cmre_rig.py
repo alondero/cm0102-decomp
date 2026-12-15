@@ -885,3 +885,66 @@ def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
     assert memory[0x005CE830] == 0x8B
     (row,) = runner.pins_report()
     assert not row["armed"] and row["hits"] == 0 and "replaced" in row["note"]
+
+
+class _ContextKernel:
+    """Wow64Get/SetThreadContext over per-handle register dicts; debug registers only with the debug flag."""
+    def __init__(self, regs):
+        self.regs, self.flags_seen = regs, []
+
+    def Wow64GetThreadContext(self, handle, ref):
+        ctx = ref._obj
+        self.flags_seen.append(ctx.ContextFlags)
+        if handle not in self.regs:
+            return 0
+        for name, value in self.regs[handle].items():
+            if not name.startswith("Dr") or ctx.ContextFlags & 0x10:
+                setattr(ctx, name, value)
+        return 1
+
+    def Wow64SetThreadContext(self, handle, ref):
+        ctx = ref._obj
+        if handle not in self.regs:
+            return 0
+        for name in ("Dr0", "Dr6", "Dr7") if ctx.ContextFlags & 0x10 else ():
+            self.regs[handle][name] = getattr(ctx, name)
+        return 1
+
+
+def test_arming_uses_the_debug_register_context(tmp_path):
+    runner = watch_runner(tmp_path, {})
+    runner.k = _ContextKernel({"h7": {"Dr7": 0x400}, "h8": {}})
+    del runner.debug_context, runner.context          # the real methods
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert runner.k.regs["h7"]["Dr0"] == 0x001AF31C and runner.k.regs["h7"]["Dr7"] & 1
+    assert runner.k.regs["h7"]["Dr7"] & 0x400 and all(f & 0x10 for f in runner.k.flags_seen)
+
+
+def test_a_thread_the_watch_cannot_arm_ends_the_run_with_an_error(tmp_path):
+    runner = watch_runner(tmp_path, {})
+    runner.k = _ContextKernel({"h7": {}})            # h8 cannot be read
+    del runner.debug_context, runner.context
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    assert runner.seconds == 0 and "8" in runner.watch_report()["error"]
+
+
+def test_a_watch_hit_that_is_also_a_trap_flag_step_is_logged_and_passed_on(tmp_path, monkeypatch):
+    memory = {}
+    runner = watch_runner(tmp_path, memory)
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    seen = []
+    monkeypatch.setattr(rig.hybrid_run.Runner, "on_exception", lambda self, event: seen.append(event) or 99)
+    runner.contexts["h7"].Dr6, runner.contexts["h7"].Eip = 0x4001, 0x00401010
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x00401010)) == 99
+    assert runner.watch_report()["hits"] == 1 and len(seen) == 1
+
+
+def test_rows_past_the_limit_are_counted_as_dropped(tmp_path, monkeypatch):
+    monkeypatch.setattr(rig, "WATCH_ROW_LIMIT", 1)
+    runner = watch_runner(tmp_path, {})
+    runner.on_exception(_Event(7, 0x80000003, 0x38000018))
+    for _ in range(3):
+        runner.contexts["h7"].Dr6 = 1
+        runner.on_exception(_Event(7, 0x4000001E, 0x00401010))
+    got = runner.watch_report()
+    assert (got["hits"], got["written"], got["dropped"]) == (3, 1, 2)

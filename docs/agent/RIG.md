@@ -152,9 +152,11 @@ each build, the bound and the game day.
    ```
 
    Inside draw `--watch-from` a hardware watch (debug register 0) on writes to those 4 bytes
-   (`VA:2` or `VA:1` for fewer) is armed on every thread. Each write is a row of
-   `OUT/watch-NAME.jsonl`: draws logged so far, `eip` (the instruction after the writer),
-   the function, the value after the write, and the code words on the stack. This is how
+   (`VA:2` or `VA:1` for fewer) is armed on every thread; a thread it cannot arm ends the
+   run with an error. Each write is a row of `OUT/watch-NAME.jsonl`, up to 2,000,000 rows
+   (the report's `write_watch` counts `hits` and `dropped`): draws logged so far, `eip`
+   (the instruction after the writer), the function, the value after the write, and the
+   code words on the stack. This is how
    to find the frame that leaves a value an original function reads before writing it
    ([ADR 0035](../adr/0035-whole-game-first.md) decision 7). Writes to a busy stack slot
    are frequent: start the watch a few hundred thousand draws before the read.
