@@ -249,3 +249,14 @@ def test_code_below_the_entry_runs_only_when_reached(tmp_path, opt):
     the lowest decoded address."""
     code = b"\x40" + b"\xeb" + bytes([(-(PRE + 3)) & 0xFF])                               # inc eax; jmp pre
     _same(tmp_path, opt, code, [dict(eax=5)], pre=b"\x40\x40\xc3")                         # inc eax x2; ret
+
+
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("code", [
+    b"\x68\x78\x56\x34\x12" + b"\x8f\x05" + _addr(DATA + 0x10),                                # push imm; pop [m]
+    b"\x6a\x09" + b"\x8f\x44\x24\xf8" + b"\x8b\x44\x24\xf8",                                   # pop [esp-8]
+], ids=["pop-m32", "pop-esp-based"])
+def test_a_pop_to_memory_addresses_after_the_increment(tmp_path, opt, code):
+    """fn_0094521e (the runtime's local unwind) ends its SEH frame with `pop dword ptr fs:[0]`. An ESP-based
+    destination is addressed after ESP moves up (Intel SDM, POP)."""
+    _same(tmp_path, opt, code + b"\xc3", [dict(eax=1)])

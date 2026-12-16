@@ -42,7 +42,8 @@ record's state through the machine.
 Integer forms translit does not emit run the same way: a rotate through carry (rcr, rcl), a double shift (shld,
 shrd) and a one-operand 8- or 16-bit multiply execute as themselves on register copies of the operands, with the
 modelled flags loaded into EFLAGS before and read back after, so every flag is the machine's. The direction flag is
-the C's `df` between std and cld, and the string operations step by it. An import thunk (`jmp [slot]`) leaves
+the C's `df` between std and cld, and the string operations step by it. A pop to memory addresses its destination
+after ESP moves up. An import thunk (`jmp [slot]`) leaves
 through a stub that jumps through the same slot. Where the runtime library's code jumps into another function's
 body (a shared tail), the flow is followed and the shared instructions become part of this function's C; lift
 problems about Ghidra's body size or literal relocation do not stop generation, since the C uses the original
@@ -630,6 +631,12 @@ def cpu_form(ins, rec, live):
     if rec.kind == "import_jmp":   # through the import table slot, as the original
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
+    if base == "pop" and ins.operands[0].type == T.X.X86_OP_MEM:
+        d = T.Op(ins, 0, 32)
+        if d.w != 32:
+            T.refuse("pop operand width")
+        # the destination is addressed after ESP moves up (Intel SDM, POP)
+        return ["{", "u32 pv = M32(esp); esp += 4u;"] + d.setup() + [d.write("pv"), "}"]
     if base == "std":
         return ["df = 1u;"]
     if base == "cld":
