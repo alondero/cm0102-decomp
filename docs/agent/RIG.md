@@ -86,7 +86,9 @@ draw logs, not clicks: such a click shows only if it changes one original's draw
 parity run has shown its originals repeat. Its `continue_stalls` step has `"fruitless": 3`: it
 ends once three clicks in a row were each followed by a whole stall with neither a draw nor a
 date change. That is a timeout, not a check that the button is greyed: a click that draws
-only after more than three stalls also ends the step, and the parity run then shows it. Without that limit, the step went on
+only after more than three stalls also ends the step, and if both originals end it alike,
+parity does not show it. Here a Continue draws within seconds, and at the Roma bid 56 clicks
+over 1,100 seconds drew nothing. Without that limit, the step went on
 clicking the greyed Continue at the Roma bid until `max_clicks` ran out: 56 more clicks, 20
 seconds apart, about 1,100 seconds of a 2,488-second second-match run on 15 Dec.
 
@@ -99,8 +101,9 @@ match only runs while the virtual clock runs (frozen, it stays at minute 0), so 
 started with the clock frozen at a fixed instant, then `{"clock": {"at_ms": M, "per_ms":
 40}}`; half time and any pause stop the draws (a half takes 10 to 25 seconds of wall time
 at 40, about three minutes at 437, against a 900-second hold). The halves ran at 437 until
-16 Dec. At 40, with the stall change below, two originals of first-match and of
-second-match repeated each other and their 437 references in every column of every row. The
+16 Dec. At 40, with the stall change above, two originals of each scenario repeated each
+other in every column of every row, and matched the 437 runs: first-match its stored
+reference, second-match the one original of its 15 Dec two-original run that completed. The
 virtual clock is an input: 40 hands the game more virtual time per time-source call, so its
 waits end after fewer polls. That check covers the draw logs of these scenarios, on an idle
 machine. State that never reaches a draw is not compared at either rate. Every click that makes the game draw (Continue,
