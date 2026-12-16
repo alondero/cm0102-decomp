@@ -12,6 +12,7 @@ anything outside the function's region all block acceptance.
 """
 from __future__ import annotations
 
+import bisect
 import json
 import re
 from dataclasses import dataclass, field
@@ -302,11 +303,8 @@ def discover(va: int) -> Lifted:
             problems.append(f"decoded {covered} instruction bytes but Ghidra body is {fn.body_bytes}")
     elif covered != fn.body_bytes:
         problems.append(f"decoded {covered} instruction bytes but Ghidra body is {fn.body_bytes}")
-    for t in tables.values():
-        for p in range(t.va, t.va + 4 * len(t.targets)):
-            if any(i.va <= p < i.va + i.size for i in insns.values()):
-                problems.append(f"jump table {t.va:#010x} overlaps code")
-                break
+    for t in _tables_overlapping_code(tables, insns):
+        problems.append(f"jump table {t:#010x} overlaps code")
     return Lifted(va, fn.name, region_end, dict(sorted(insns.items())), tables, data,
                   sorted(callees), sorted(imports), problems, fn.body_bytes, extension, evidence, refusal or "")
 
@@ -744,8 +742,19 @@ def _literals(ins) -> list[int]:
     return out
 
 
+def _code_bytes(insns) -> set[int]:
+    return {p for i in insns.values() for p in range(i.va, i.va + i.size)}
+
+
+def _tables_overlapping_code(tables, insns) -> list[int]:
+    """Tables (in `tables` order) with a slot byte inside a decoded instruction."""
+    code = _code_bytes(insns)
+    return [t.va for t in tables.values() if any(p in code for p in range(t.va, t.va + 4 * len(t.targets)))]
+
+
 def _check_self_references(md, insns, tables, va, region_end, problems):
     starts = set(insns) | set(tables)
+    interior = _code_bytes(insns) - set(insns)   # bytes inside an instruction, after its first
     for rec in insns.values():
         if rec.kind in ("jcc", "jmp", "call", "tail_jmp", "tail_jcc", "table_jmp"):
             continue
@@ -754,7 +763,7 @@ def _check_self_references(md, insns, tables, va, region_end, problems):
             if va <= value < region_end:
                 if value in starts:
                     rec.substitutions[value] = label(value)
-                elif any(i.va < value < i.va + i.size for i in insns.values()):
+                elif value in interior:
                     problems.append(f"{rec.va:#010x} references inside instruction at {value:#010x}")
                 else:
                     rec.substitutions[value] = label(value)  # data start; emitted by _data_runs
@@ -776,6 +785,7 @@ def _data_runs(img, insns, tables, va, region_end, problems) -> list[DataRun]:
     for a, s in covered.items():
         occupied[a - va : a - va + s] = b"\1" * s
     runs: list[DataRun] = []
+    ordered = sorted(refs)
     p = va
     while p < end_used:
         if occupied[p - va]:
@@ -784,12 +794,13 @@ def _data_runs(img, insns, tables, va, region_end, problems) -> list[DataRun]:
         q = p
         while q < end_used and not occupied[q - va]:
             q += 1
-        cuts = sorted({p, q} | {r for r in refs if p < r < q})
+        cuts = [p] + ordered[bisect.bisect_right(ordered, p):bisect.bisect_left(ordered, q)] + [q]
         for s, e in zip(cuts, cuts[1:]):
             runs.append(DataRun(s, img.read(s, e - s)))
         p = q
+    starts = {d.va for d in runs}
     for r in refs:
-        if not any(d.va == r for d in runs):
+        if r not in starts:
             problems.append(f"data reference {r:#010x} does not start a data run")
     return runs
 
