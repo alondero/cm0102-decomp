@@ -268,7 +268,16 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
     if only is not None:
         for va in sorted(only - {c.va for c in out.candidates} - set(out.excluded)):
             out.excluded[va] = "no accepted C tier"
+    for va in sorted((exclude or set()) - set(out.excluded)):          # also those with no accepted C at all
+        out.excluded[va] = "excluded by request"
     return out
+
+
+def not_native(exclude: set[int] | None = None, candidates: dict[int, Path] | None = None) -> set[int]:
+    """Inventory functions a build would not replace with accepted C or a candidate, nor leave original on request:
+    what the CPU-state recompiler covers in a default build."""
+    selection = select(None, exclude, candidates)
+    return set(inventory.load().functions) - {c.va for c in selection.candidates} - set(exclude or ())
 
 
 def external_branch_targets(text_bytes: bytes, text_va: int, entries: list[int], text_end: int) -> dict[int, set[int]]:
@@ -621,8 +630,10 @@ def check_tree(directory: Path) -> None:
 
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
-          recompiled: dict[int, Path] | None = None) -> dict:
-    """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest."""
+          recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None) -> dict:
+    """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `not_recompiled` lists the
+    functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
+    original code and the manifest says why."""
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -634,6 +645,9 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     text_bytes = text.get_data()[:text.Misc_VirtualSize]
     entries = sorted(inventory.load().functions)
     selection = select(only, exclude, candidates, recompiled)
+    for va, why in (not_recompiled or {}).items():
+        earlier = selection.excluded.get(va)
+        selection.excluded[va] = f"{earlier}; recompiler: {why}" if earlier else f"recompiler: {why}"
     targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
     selection.excluded.update(patch_conflicts(selection.candidates, entries, targets))
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]

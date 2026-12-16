@@ -687,6 +687,115 @@ def test_a_recompiled_hybrid_lists_each_pin_hook_and_a_variant_drops_a_restored_
     assert derived["pin_hooks"] == {}
 
 
+@needs_target
+def test_not_native_is_every_inventory_function_without_placeable_accepted_c():
+    rest = hybrid.not_native()
+    assert 0x006701F0 in rest                                  # no accepted C
+    assert 0x006FAD40 not in rest                              # accepted C, matching its ledger hash
+    assert 0x006701F0 not in hybrid.not_native(exclude={0x006701F0})
+    native = {c.va for c in hybrid.select().candidates}
+    from cmre import inventory
+    assert rest == set(inventory.load().functions) - native
+
+
+@needs_target
+@needs_gcc
+def test_a_function_the_recompiler_gave_no_source_is_listed_with_its_reason(tmp_path):
+    manifest = hybrid.build(tmp_path / "out", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                            not_recompiled={0x006701F0: "timeout: no result in 300 s"})
+    assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
+
+
+def _wired_build(monkeypatch):
+    from cmre import cli, cpurec
+    calls = {}
+    monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x401000, 0x402000, 0x403000})
+
+    def generate_dir(out, vas, **kw):
+        calls["generate"] = (out, sorted(vas), kw)
+        return {"rows": [{"fn": "fn_00401000", "outcome": "generated"},
+                         {"fn": "fn_00402000", "outcome": "refused", "reason": "imul width 8"},
+                         {"fn": "fn_00403000", "outcome": "timeout", "reason": "no result in 300 s"}]}
+
+    monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d: {0x401000: Path(d) / "fn_00401000.c"})
+
+    def build(output, **kw):
+        calls["build"] = kw
+        return {"output_sha256": "0" * 64, "replaced_functions": 1, "replaced_body_bytes": 1,
+                "original_boundaries": 0, "section": {}, "excluded": {}}
+
+    monkeypatch.setattr(hybrid, "build", build)
+    return cli, calls
+
+
+def test_the_default_build_recompiles_every_function_without_accepted_c(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--pins", "cmre/rig_scenarios/pins.json"]) == 0
+    out, vas, kw = calls["generate"]
+    assert out == tmp_path / "w" / "recompiled" and vas == [0x401000, 0x402000, 0x403000]
+    assert kw["pins"] and kw["timeout"] == 300
+    assert calls["build"]["recompiled"] == {0x401000: tmp_path / "w" / "recompiled" / "fn_00401000.c"}
+    assert calls["build"]["not_recompiled"] == {0x402000: "refused: imul width 8",
+                                                0x403000: "timeout: no result in 300 s"}
+
+
+def test_an_explicit_recompiled_directory_cannot_be_the_generated_one(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--recompiled", str(tmp_path / "w" / "recompiled")]) != 0
+    assert "generate" not in calls and "build" not in calls
+
+
+def test_a_recompiler_refusal_is_a_command_error_not_a_traceback(tmp_path, monkeypatch, capsys):
+    from cmre import cpurec
+    cli, calls = _wired_build(monkeypatch)
+
+    def refuse(out, vas, **kw):
+        raise ValueError(f"{out} holds 1 fn_*.c not written by the recompiler")
+
+    monkeypatch.setattr(cpurec, "generate_dir", refuse)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out")]) == 1
+    assert "hybrid: recompiler: " in capsys.readouterr().err
+    assert "build" not in calls
+
+
+def test_a_protected_output_is_refused_before_anything_is_generated(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    assert cli.main(["hybrid", "build", str(env.ROOT / "CM0102" / "Game" / "hybrid-out")]) != 0
+    assert "generate" not in calls and "build" not in calls
+
+
+def test_the_default_pin_catalogue_is_the_checkouts_whatever_the_current_directory(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out")]) == 0
+    assert calls["generate"][2]["pins_source"] == env.ROOT / "cmre/rig_scenarios/pins.json"
+
+
+@needs_target
+def test_an_excluded_function_without_accepted_c_is_listed():
+    assert hybrid.select(exclude={0x006701F0}).excluded[0x006701F0] == "excluded by request"
+
+
+@needs_target
+@needs_gcc
+def test_a_recompiler_reason_is_added_to_an_earlier_one(tmp_path):
+    defects = hybrid.open_defects()
+    va = min(defects)
+    manifest = hybrid.build(tmp_path / "out", only={0x00669340, va}, jobs=2, workdir=tmp_path / "work",
+                            not_recompiled={va: "refused: imul width 8"})
+    assert manifest["excluded"][f"{va:#010x}"] == f"open defect in farm run {defects[va]}; recompiler: refused: imul width 8"
+
+
+@pytest.mark.parametrize("extra", [["--no-recompile"], ["fn_00669340"]])
+def test_no_recompile_or_named_functions_build_without_the_recompiler(tmp_path, monkeypatch, extra):
+    cli, calls = _wired_build(monkeypatch)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), *extra]) == 0
+    assert "generate" not in calls and calls["build"]["not_recompiled"] == {}
+
+
 def _section_bytes(exe, section_va):
     import pefile
     pe = pefile.PE(str(exe), fast_load=True)

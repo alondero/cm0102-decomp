@@ -561,3 +561,100 @@ def test_generate_records_the_pin_catalogue_it_was_given(tmp_path, monkeypatch):
     assert record["pins"] == {"path": str(pins), "sha256": hashlib.sha256(pins.read_bytes()).hexdigest(),
                               "vas": ["0x00402095"]}
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
+
+
+STUB = "cpurec_generate_stub:generate"
+
+
+def test_generate_dir_writes_listed_sources_and_its_record(tmp_path):
+    cpurec.generate_dir(tmp_path, [0xA], target=STUB)                     # an earlier run's source
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x6, 0x7], pins={0x10: 0x70}, skip={0x7}, target=STUB)
+    assert record["schema"] == cpurec.GENERATE_SCHEMA and record["generator"] == cpurec.generator_digest()
+    rows = {r["fn"]: r for r in record["rows"]}
+    assert rows["fn_00000001"]["outcome"] == "generated" and rows["fn_00000006"]["outcome"] == "generated"
+    assert rows["fn_00000002"] == {"fn": "fn_00000002", "outcome": "refused", "reason": "unsupported instruction x"}
+    assert rows["fn_00000007"] == {"fn": "fn_00000007", "outcome": "skipped"}
+    written = sorted(p.name for p in tmp_path.glob("fn_*.c"))
+    assert written == ["fn_00000001.c", "fn_00000006.c"]
+    source = (tmp_path / "fn_00000001.c").read_bytes()
+    assert source == b"/* fn 0x1 pins [16] */\n"                              # the pins reach the generator
+    assert rows["fn_00000001"]["sha256"] == hashlib.sha256(source).hexdigest()
+    assert json.loads((tmp_path / "generate.json").read_text(encoding="utf-8")) == record
+
+
+def test_generate_dir_in_workers_records_a_hang_a_crash_and_an_error_and_carries_on(tmp_path):
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x3, 0x4, 0x5, 0x6], jobs=2, timeout=8, target=STUB)
+    outcome = {r["fn"]: r["outcome"] for r in record["rows"]}
+    assert outcome == {"fn_00000001": "generated", "fn_00000002": "refused", "fn_00000003": "timeout",
+                       "fn_00000004": "error", "fn_00000005": "error", "fn_00000006": "generated"}
+    reasons = {r["fn"]: r.get("reason") for r in record["rows"]}
+    assert reasons["fn_00000004"] == "RuntimeError: boom" and reasons["fn_00000005"] == "worker exited 3"
+    assert [r["fn"] for r in record["rows"]] == sorted(outcome)
+
+def test_generate_dir_refuses_a_directory_holding_sources_it_did_not_write(tmp_path):
+    (tmp_path / "fn_00401000.c").write_text("accepted source", encoding="utf-8")
+    with pytest.raises(ValueError, match="not written by the recompiler"):
+        cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    assert (tmp_path / "fn_00401000.c").read_text(encoding="utf-8") == "accepted source"
+
+
+def test_generate_dir_replaces_only_its_own_earlier_sources(tmp_path):
+    cpurec.generate_dir(tmp_path, [0x1, 0x6], target=STUB)
+    cpurec.generate_dir(tmp_path, [0x6], target=STUB)
+    assert sorted(p.name for p in tmp_path.glob("fn_*.c")) == ["fn_00000006.c"]
+
+
+def test_generate_dir_refuses_a_source_edited_since_it_wrote_it(tmp_path):
+    cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    (tmp_path / "fn_00000001.c").write_text("/* edited */\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="edited since"):
+        cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    assert (tmp_path / "fn_00000001.c").read_text(encoding="utf-8") == "/* edited */\n"
+
+
+def test_generate_dir_creates_nothing_under_the_recovery_tree(tmp_path, monkeypatch):
+    from cmre import env
+    fake = tmp_path / "recovery"                       # never the real tree: a wrong guard must only touch tmp_path
+    fake.mkdir()
+    monkeypatch.setattr(env, "RECOVERY", fake)
+    with pytest.raises(ValueError, match="recovery"):
+        cpurec.generate_dir(fake / "cpu", [0x1], target=STUB)
+    assert not (fake / "cpu").exists()
+
+
+def test_generate_dir_refuses_recovery_sources(tmp_path, monkeypatch):
+    from cmre import env
+    fake = tmp_path / "recovery"                       # never the real tree: a wrong guard must only touch tmp_path
+    (fake / "c").mkdir(parents=True)
+    (fake / "c" / "generate.json").write_text('{"schema": "cmre-cpurec-generate/1", "rows": []}', encoding="utf-8")
+    monkeypatch.setattr(env, "RECOVERY", fake)
+    with pytest.raises(ValueError, match="recovery"):
+        cpurec.generate_dir(fake / "c", [0x1], target=STUB)
+    assert (fake / "c" / "generate.json").exists()
+
+
+def test_a_function_without_a_source_row_leaves_no_file_behind(tmp_path, monkeypatch):
+    """A worker killed after writing its source (or dying before sending the row) must not leave an unlisted file,
+    which would make the build refuse the whole directory."""
+    monkeypatch.setenv("CPUREC_STUB_DIR", str(tmp_path))
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x8, 0x9], jobs=2, timeout=8, target=STUB)
+    outcome = {r["fn"]: r["outcome"] for r in record["rows"]}
+    assert outcome == {"fn_00000001": "generated", "fn_00000008": "timeout", "fn_00000009": "error"}
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["fn_00000001.c", "generate.json"]
+
+
+def test_a_workers_start_up_is_not_charged_to_its_first_function(tmp_path, monkeypatch):
+    monkeypatch.setenv("CPUREC_STUB_IMPORT_DELAY", "6")
+    record = cpurec.generate_dir(tmp_path, [0x1], jobs=1, timeout=3, target=STUB)
+    assert [r["outcome"] for r in record["rows"]] == ["generated"]
+
+
+def test_skipped_rows_sort_with_the_rest(tmp_path):
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x6, 0x7], skip={0x1}, target=STUB)
+    assert [r["fn"] for r in record["rows"]] == ["fn_00000001", "fn_00000006", "fn_00000007"]
+
+
+def test_a_worker_running_another_generator_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(cpurec, "generator_digest", lambda: "parent")
+    with pytest.raises(RuntimeError, match="generator"):
+        cpurec.generate_dir(tmp_path, [0x1], jobs=1, timeout=30, target=STUB)

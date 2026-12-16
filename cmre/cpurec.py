@@ -720,3 +720,197 @@ def transliterate(va: int, pins: dict[int, int] | None = None):
         return generate(va, pins), None
     except T.Refuse as e:
         return None, str(e)
+
+
+GENERATE_SCHEMA = "cmre-cpurec-generate/1"
+STARTUP_TIMEOUT = 600                     # seconds for a worker to import the recompiler and report ready
+
+
+def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
+    row = {"fn": f"fn_{va:08x}"}
+    if src:
+        path = out / f"fn_{va:08x}.c"
+        part = path.with_name(path.name + ".part")
+        part.write_text(src, encoding="utf-8", newline="\n")
+        digest = hashlib.sha256(part.read_bytes()).hexdigest()
+        part.replace(path)                                           # a killed writer leaves only a .part file
+        row.update(outcome="generated", sha256=digest)
+    else:
+        row.update(outcome="refused", reason=why)
+    return row
+
+
+def _worker(conn, out: str, pins: dict[int, int], target: str) -> None:
+    """One generating process: receives VAs until None, answers each with its row and the generator it ran."""
+    import importlib
+    module, _, name = target.partition(":")
+    fn = getattr(importlib.import_module(module), name)
+    conn.send(("ready", generator_digest()))                         # start-up is not charged to a function
+    while (va := conn.recv()) is not None:
+        try:
+            src, why = fn(va, pins)
+            row = _row(va, Path(out), src, why)
+        except Exception as exc:                                       # noqa: BLE001 - recorded per function
+            row = {"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"{type(exc).__name__}: {exc}"[:400]}
+        conn.send(("row", row))
+
+
+def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
+                         target: str) -> list[dict]:
+    """Rows for `vas` from `jobs` worker processes, each fed through its own pipe so that one past `timeout` seconds
+    (a lift that does not finish) is killed alone and recorded as `timeout`. Every worker must have run this
+    process's generator (the record states one digest)."""
+    import multiprocessing as mp
+    import time
+    from multiprocessing.connection import wait
+    ctx = mp.get_context("spawn")
+    expected = generator_digest()
+    queue, rows, slots = list(reversed(vas)), [], {}
+
+    def retire(conn, kill=False):
+        process = slots.pop(conn)[0]
+        if kill:
+            process.kill()
+        process.join(10)
+        if process.is_alive():
+            process.kill()
+            process.join(10)
+        conn.close()
+        return process
+
+    def feed(conn):
+        if not queue:
+            try:
+                conn.send(None)
+            except OSError:
+                pass
+            retire(conn)
+            return
+        va = queue.pop()
+        slots[conn][1:] = [va, time.monotonic()]                       # assigned before it is sent: never lost
+        try:
+            conn.send(va)
+        except OSError:                                                # the worker is gone: its function is an error
+            process = retire(conn, kill=True)
+            rows.append({"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"worker exited {process.exitcode}"})
+            spawn()
+
+    def spawn():
+        if not queue:
+            return
+        parent, child = ctx.Pipe()
+        process = ctx.Process(target=_worker, args=(child, str(out), pins, target), daemon=True)
+        process.start()
+        child.close()
+        slots[parent] = [process, None, time.monotonic()]              # fed once it reports ready
+
+    try:
+        for _ in range(min(jobs, len(vas))):
+            spawn()
+        while slots:
+            for conn in wait(list(slots), timeout=1):
+                if conn not in slots:
+                    continue
+                try:
+                    kind, body = conn.recv()
+                except (EOFError, OSError):                            # the process died: its function is an error
+                    va = slots[conn][1]
+                    process = retire(conn, kill=True)
+                    if va is None:
+                        raise RuntimeError(f"a recompiler worker exited {process.exitcode} before starting")
+                    rows.append({"fn": f"fn_{va:08x}", "outcome": "error",
+                                 "reason": f"worker exited {process.exitcode}"})
+                    spawn()
+                    continue
+                if kind == "ready":
+                    if body != expected:
+                        raise RuntimeError(f"a worker ran generator {body}, not this checkout's {expected}")
+                else:
+                    rows.append(body)
+                feed(conn)
+            now = time.monotonic()
+            for conn, (process, va, started) in list(slots.items()):
+                if va is None and now - started > STARTUP_TIMEOUT:
+                    raise RuntimeError(f"a recompiler worker did not start within {STARTUP_TIMEOUT} s")
+            if timeout is not None:
+                for conn, (process, va, started) in list(slots.items()):
+                    if va is not None and now - started > timeout:
+                        retire(conn, kill=True)
+                        rows.append({"fn": f"fn_{va:08x}", "outcome": "timeout",
+                                     "reason": f"no result in {timeout:g} s"})
+                        spawn()
+    finally:
+        for conn in list(slots):
+            retire(conn, kill=True)
+    return rows
+
+
+def _refuse_recovery(out: Path) -> None:
+    from . import env
+    resolved, recovery = Path(out).resolve(), Path(env.RECOVERY).resolve()
+    if resolved == recovery or recovery in resolved.parents:
+        raise ValueError(f"refusing to generate recompiled C into the recovery tree: {out}")
+
+
+def _clear_own_output(out: Path) -> None:
+    """Remove the sources an earlier generate_dir run wrote to `out` (as its generate.json lists them). A directory
+    in the recovery tree, or one holding any fn_*.c no record lists, is refused: those are not the recompiler's."""
+    import json
+    _refuse_recovery(out)
+    listed = {}
+    record = out / "generate.json"
+    if record.is_file():
+        data = json.loads(record.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("schema") != GENERATE_SCHEMA:
+            raise ValueError(f"{record} is not a recompiler record; choose another directory")
+        listed = {r["fn"]: r.get("sha256") for r in data.get("rows", []) if r.get("outcome") == "generated"}
+    strangers = sorted(p.name for p in out.glob("fn_*.c")
+                       if listed.get(p.stem) != hashlib.sha256(p.read_bytes()).hexdigest())
+    if strangers:
+        raise ValueError(f"{out} holds {len(strangers)} fn_*.c not written by the recompiler or edited since "
+                         f"(e.g. {strangers[0]}); choose another directory")
+    for path in [*out.glob("fn_*.c"), *out.glob("fn_*.c.part")]:
+        path.unlink()
+    record.unlink(missing_ok=True)
+
+
+def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_source: Path | None = None,
+                 skip=(), jobs: int = 1, timeout: float | None = None,
+                 target: str = "cmre.cpurec:transliterate") -> dict:
+    """Write each function's source to `out` and the record `generate.json` (the build reads only listed sources).
+    With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
+    recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from. Only
+    `out`'s own earlier output is replaced (_clear_own_output)."""
+    import json
+    out = Path(out)
+    if timeout is not None and not (0 < timeout < float("inf")):
+        raise ValueError(f"timeout must be a positive number of seconds, not {timeout!r}")
+    _refuse_recovery(out)                                              # before anything is created
+    out.mkdir(parents=True, exist_ok=True)
+    _clear_own_output(out)
+    pins = dict(pins or {})
+    skip = set(skip)
+    todo = sorted(set(vas) - skip)
+    if jobs > 1 or timeout is not None:
+        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target)
+    else:
+        import importlib
+        module, _, name = target.partition(":")
+        fn = getattr(importlib.import_module(module), name)
+        rows = [_row(va, out, *fn(va, pins)) for va in todo]
+    if sorted(r["fn"] for r in rows) != [f"fn_{va:08x}" for va in todo]:
+        raise RuntimeError("the recompiler did not give exactly one row per function")
+    for row in rows:                                                  # a killed or failed worker's file is not a source
+        if row["outcome"] != "generated":
+            (out / f"{row['fn']}.c").unlink(missing_ok=True)
+    for part in out.glob("fn_*.c.part"):
+        part.unlink()
+    rows += [{"fn": f"fn_{va:08x}", "outcome": "skipped"} for va in sorted(skip & set(vas))]
+    rows.sort(key=lambda r: r["fn"])
+    record = {"schema": GENERATE_SCHEMA, "generator": generator_digest(), "rows": rows}
+    if pins_source is not None:
+        # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins
+        record["pins"] = {"path": str(pins_source), "sha256": hashlib.sha256(Path(pins_source).read_bytes()).hexdigest(),
+                          "vas": [f"{va:#010x}" for va in sorted(pins)]}
+    (out / "generate.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return record
