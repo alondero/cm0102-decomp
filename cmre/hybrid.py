@@ -302,8 +302,54 @@ def external_branch_targets(text_bytes: bytes, text_va: int, entries: list[int],
     return out
 
 
-def patch_conflicts(candidates: list[Candidate], entries: list[int], targets: dict[int, set[int]]) -> dict[int, str]:
-    """Entries whose 5-byte window another function enters or overlaps."""
+def _direct_target(md, raw: bytes, va: int) -> int | None:
+    for _, _, mnemonic, op_str in md.disasm_lite(raw, va, 1):
+        if (mnemonic.startswith("j") or mnemonic == "call" or mnemonic.startswith("loop")) and op_str.startswith("0x"):
+            try:
+                return int(op_str, 16)
+            except ValueError:
+                return None
+    return None
+
+
+def lifted_branch_into(fn: int, lo: int, hi: int) -> bool | None:
+    """Does function `fn` branch into [lo, hi), read from its lift instead of a linear sweep? Its lifted instructions'
+    direct targets, its jump tables' entries, and each of its data runs decoded from its own start (code the lift did
+    not reach still counts; a run in Ghidra-defined data or a jump table does not). None when the lift cannot say."""
+    from . import translit
+    try:
+        lifted = translit.facts().discover(fn)
+    except Exception:                                                # noqa: BLE001 - unknown means keep the conflict
+        return None
+    if not lifted.insns:
+        return None
+    inv = inventory.load()
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.skipdata = True
+    targets = {insn.target for insn in lifted.insns.values() if insn.target is not None}
+    for insn in lifted.insns.values():
+        if insn.target is None and (t := _direct_target(md, insn.raw, insn.va)) is not None:
+            targets.add(t)
+    table_bytes = set()
+    for table in lifted.tables.values():
+        targets |= set(table.targets)
+        table_bytes |= set(range(table.va, table.va + 4 * len(table.targets)))
+    for run in lifted.data:
+        if run.va in table_bytes or inv.in_defined_data(run.va):
+            continue
+        for _, _, mnemonic, op_str in md.disasm_lite(run.raw, run.va):
+            if (mnemonic.startswith("j") or mnemonic == "call" or mnemonic.startswith("loop")) and op_str.startswith("0x"):
+                try:
+                    targets.add(int(op_str, 16))
+                except ValueError:
+                    pass
+    return any(lo <= t < hi for t in targets)
+
+
+def patch_conflicts(candidates: list[Candidate], entries: list[int], targets: dict[int, set[int]],
+                    confirm=None) -> dict[int, str]:
+    """Entries whose 5-byte window another function enters or overlaps. `targets` is the conservative linear sweep;
+    `confirm(source, lo, hi)` (e.g. lifted_branch_into) may rule a source out: only an answer of False does."""
     out = {}
     for c in candidates:
         i = bisect.bisect_right(entries, c.va)
@@ -312,9 +358,11 @@ def patch_conflicts(candidates: list[Candidate], entries: list[int], targets: di
             out[c.va] = f"next inventory entry {following:#010x} inside the patch window"
             continue
         for offset in range(1, PATCH_SIZE):
-            sources = targets.get(c.va + offset, set()) - {c.va}
+            sources = sorted(targets.get(c.va + offset, set()) - {c.va})
+            if confirm is not None:
+                sources = [s for s in sources if confirm(s, c.va + 1, c.va + PATCH_SIZE) is not False]
             if sources:
-                out[c.va] = f"{min(sources):#010x} branches to {c.va + offset:#010x} inside the patch window"
+                out[c.va] = f"{sources[0]:#010x} branches to {c.va + offset:#010x} inside the patch window"
                 break
     return out
 
@@ -646,7 +694,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     for va, why in (not_recompiled or {}).items():
         selection.excluded.setdefault(va, f"recompiler: {why}")
     targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
-    selection.excluded.update(patch_conflicts(selection.candidates, entries, targets))
+    selection.excluded.update(patch_conflicts(selection.candidates, entries, targets, confirm=lifted_branch_into))
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]
     scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
     scratch.mkdir(parents=True, exist_ok=True)

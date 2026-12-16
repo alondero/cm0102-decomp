@@ -9,7 +9,7 @@ from pathlib import Path
 import unicorn
 from unicorn import x86_const as X
 
-from cmre import env, hybrid
+from cmre import env, hybrid, inventory
 
 needs_target = pytest.mark.skipif(not env.TARGET.is_file(), reason="supplied primary executable absent")
 needs_gcc = pytest.mark.skipif(not Path(env.tool("gcc")).is_file(), reason="MinGW gcc absent")
@@ -704,6 +704,39 @@ def test_a_function_the_recompiler_gave_no_source_is_listed_with_its_reason(tmp_
     manifest = hybrid.build(tmp_path / "out", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
                             not_recompiled={0x006701F0: "timeout: no result in 300 s"})
     assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
+
+
+@needs_target
+@pytest.mark.parametrize("va,source", [(0x005E5AD0, 0x005E5160), (0x00453BC0, 0x00453120),
+                                       (0x00567AC0, 0x00564080), (0x00567AE0, 0x00564080)])
+def test_a_branch_misread_from_data_or_tables_does_not_keep_a_function_original(va, source):
+    """The linear sweep from 0x005e5160 runs through its jump tables, loses alignment and reads 0x005e5aa1 as
+    `js 0x005e5ad4`; the bytes belong to `mov eax, [0x00ae3178]` at 0x005e5aa0 (a data run of the lift)."""
+    entries = sorted(inventory.load().functions)
+    c = hybrid.Candidate(va, Path("x.c"), "0" * 64, 16)
+    sweep = hybrid.patch_conflicts([c], entries, _sweep(entries))
+    assert sweep[va].startswith(f"{source:#010x} branches to")              # the conservative sweep's reading
+    assert hybrid.lifted_branch_into(source, va + 1, va + hybrid.PATCH_SIZE) is False
+    assert hybrid.patch_conflicts([c], entries, _sweep(entries), confirm=hybrid.lifted_branch_into) == {}
+
+
+def test_a_conflict_stays_unless_the_lift_rules_it_out(monkeypatch):
+    entries = [0x401000, 0x401100]
+    targets = {0x401102: {0x401000}}
+    c = hybrid.Candidate(0x401100, Path("x.c"), "0" * 64, 16)
+    for answer in (True, None):                       # a real branch, or the lift could not tell
+        assert 0x401100 in hybrid.patch_conflicts([c], entries, targets, confirm=lambda *a, r=answer: r)
+    assert hybrid.patch_conflicts([c], entries, targets, confirm=lambda *a: False) == {}
+
+
+def _sweep(entries):
+    import pefile
+    original = env.target_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+    text_va = pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress
+    data = text.get_data()[:text.Misc_VirtualSize]
+    return hybrid.external_branch_targets(data, text_va, entries, text_va + len(data))
 
 
 def _wired_build(monkeypatch):
