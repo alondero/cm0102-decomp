@@ -1892,8 +1892,34 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
-    first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
+    # a pin works at an original instruction: in code the hybrid replaces it cannot fire, and the stale read it
+    # pins comes out otherwise
+    hits = {}
+    for row, plan in zip(result["runs"], plans):
+        if plan["exe"] is None:
+            for va, _armed, count in row["pins"]:
+                hits[va] = max(hits.get(va, 0), count)
+    result["pins_unmatched"] = [{"va": f"{va:#010x}", "tag": row["tag"], "original_hits": hits[va], "hits": count}
+                                for row, plan in zip(result["runs"], plans) if plan["exe"] is not None
+                                for va, _armed, count in row["pins"] if hits.get(va) and not count]
     names = namer(None)
+    if all(plan["exe"] is not None for plan in plans):
+        # a hybrid alone: the stored reference stands in for the originals, compared as a hybrid's log is
+        manifest = json.loads(plans[0]["manifest"].read_text(encoding="utf-8")) if plans[0]["manifest"] else None
+        stored = reference_path(Path(references), key) / "trace.bin" if references is not None else None
+        if stored is None or not stored.is_file():
+            result["reference"] = {"missing": str(stored)}
+            result["verdict"] = "unchecked"
+        else:
+            got = compare(load_trace(stored), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names,
+                          namer(manifest), context=context)
+            got["against"] = plans[0]["tag"]
+            same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
+            result["reference"] = {"path": str(stored), "identical": same, **got}
+            result["verdict"] = "match" if same else "hybrid-differs"
+        (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
+        return result
+    first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
     verdict = "match"
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None

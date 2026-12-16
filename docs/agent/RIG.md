@@ -27,6 +27,14 @@ Without `--hybrid` it checks only that the original repeats. Exit code 0 means `
 `OUT/parity.json` keeps the result; `OUT/run-TAG.json`, `trace-TAG.bin` and
 `shots/TAG-*.png` are each run's report, draw log and screenshots.
 
+`--originals 0` runs the hybrid alone and compares it with the stored reference the way a
+hybrid is compared with an original (function, bound and cursor; verdict `match` or
+`hybrid-differs`, `unchecked` with no reference): half the memory and CPU of a full run.
+`pins_unmatched` lists each pin an original hit that a hybrid never did. A pin fires at an
+original instruction, so it cannot fire inside a function the hybrid replaces, and the stale
+read it pins then comes out otherwise: keep pinned functions original in a recompiled build
+(on 15 Dec recompiled fn_005ce2d0 parted from the original at draw 2,834,600).
+
 ### Stored references
 
 Two originals of one parity run share every input of that run, so their agreement does not
@@ -109,6 +117,22 @@ is about 50,000 draws too high for it by match day, and the hybrid would click a
 in place of those steps) it stopped in minute 48, where an injury with no substitutes picked
 pauses the match on the tactics screen: 14,559,884 draws, originals byte-identical, main's
 hybrid matching all 14,503,820 compared draws.
+
+`second-match.json` continues first-match through match day 2 (Sat 21 Jul, Rizespor v
+Arsenal). It replaces Keown with Edu as above, kicks off with the running clock, and in
+minute 22 an injury to Vieira (no substitutes picked) pauses the match on the tactics
+screen; Ok [704,573] and one `continue_draws` that holds until half time play on. The
+match ends Rizespor 0-1 Arsenal; Continue then runs to the Mon 23 Jul evening fixtures,
+where the scenario ends at 29,394,532 draws. Its originals repeated draw for draw on
+15 Dec when the machine was otherwise idle; with eight gate jobs and a build alongside,
+one original's match went quiet at minute 90 of match day 1 for the 30-second idle test
+and every later click missed. Run rig parity on an idle machine.
+On 15 Dec a hybrid of main's accepted C plus 369 recompiled functions (fn_005ce2d0, whose
+stale read is pinned, and fn_006fad40 kept original) matched the original's 29,285,006
+compared draws over the whole scenario and ran 28 original functions (170,076 bytes).
+With main's fn_006fad40 the hybrid, and main's own hybrid, stop at draw 28,714,899: an access
+violation in fn_006f4920, whose object fn_006fad40's C passes as `param_7` where the original
+passes EBP (open defect).
 
 ## The two headline numbers
 

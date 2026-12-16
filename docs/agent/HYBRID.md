@@ -24,6 +24,56 @@ To keep functions original without relinking (seconds):
 py -3.13 -m cmre hybrid variant OUT --from BUILT --exclude-file list.txt
 ```
 
+## Recompiled functions (CPU-state C)
+
+Functions can run in the hybrid as recompiled C
+(ADR 0033 decision 2.2, [ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)):
+one with no accepted C, or one whose accepted C the recompiled source then displaces
+in that build.
+The recompiler writes it from the user's executable; it stays local.
+
+```powershell
+py -3.13 -m cmre cpurec generate CM0102/Analysis/cmre/cpu-recomp/src-NAME --gap CM0102/Runtime/rig/RUN/run-hybrid.json
+py -3.13 -m cmre hybrid build OUT --jobs 12 --workdir OUT/work --recompiled CM0102/Analysis/cmre/cpu-recomp/src-NAME
+```
+
+`--gap` takes the original functions a hybrid run still executed (the rig's
+reach list); naming functions instead also works. `generate.json` records each
+refusal with its reason and each source's SHA-256 under the recompiler's digest.
+`--recompiled` takes only those sources, unedited and from the recompiler now in
+the checkout (otherwise regenerate), and each must open with the
+`cmre-form: cpu-state` mark: the one place inline assembly is allowed. This guards
+against accidental edits and stale output; it is not provenance, since anyone who
+edits a source can rewrite the record. Recompiled sources compile at `-O2` with
+`-frounding-math` (the manifest lists their flags under `recompiled_c_flags`), because at `-O0` the
+largest frame reaches 100 KB. The manifest lists them under `recompiled`. A
+function whose patch window another function branches into is left out and
+listed under `excluded`.
+
+Each function runs over the original stack with its registers in a record. Records live on a
+per-thread shadow stack, one per activation: a 64 KB slot of one table that
+every recompiled source declares (16 slots, claimed by thread id). They are
+never placed on the thread's own stack: the TEB stack limit is the lowest
+committed page and moves as the stack grows, and the 15 Dec trial that used it
+jumped to `0xffffffff` within two minutes. A recompiled function
+entered from original code under another recompiled function therefore keeps
+both records. The x87 registers are part of the record: the entry saves the
+machine's x87 state and the C works on the saved registers (TOP, tags, the
+eight values) at the caller's control word. Calls into original code, `__ftol`
+included, hand over the registers, the flags and the x87 registers first, with
+the deviations listed below.
+
+Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
+are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
+landing-pad address, PF and AF are not computed, and some x87 status detail
+(C1, ES and B after arithmetic, tag classes, the instruction and data pointers)
+is not the original's, and a computed call's callee sees its target in the dead
+word below its return slot.
+Where the original's behaviour is not modelled the C traps (`ud2`) rather than
+guess: unmasked x87 exceptions, DF set at a call boundary, a seventeenth thread.
+The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
+exception unmasked and does not signal stack underflow.
+
 ## Run
 
 The game opens a window, so desktop use is Adam's call: ask whether he is away

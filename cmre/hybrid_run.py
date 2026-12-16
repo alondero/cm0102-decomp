@@ -85,9 +85,15 @@ class Attribution:
     hybrid: tuple[int, int] | None = None           # .cmre section [start, end)
     status: dict[int, str] = field(default_factory=dict)  # original va -> recovery status
     text: tuple[int, int] | None = None             # original .text [start, end); other image bytes are data
+    landings: dict[int, int] = field(default_factory=dict)  # recompiled C's landing pad -> original return VA
 
     def where(self, address: int) -> dict:
         if self.hybrid and self.hybrid[0] <= address < self.hybrid[1]:
+            if address in self.landings:
+                # an original callee's return into recompiled C: named by the function the original returns into
+                ret = self.landings[address]
+                i = bisect.bisect_right(self.entries, ret) - 1
+                return {"region": "recovered-c", "fn": f"fn_{self.entries[i]:08x}", "landing": f"{ret:#010x}"}
             i = bisect.bisect_right(self.compiled, (address, 0xFFFFFFFF, 0xFFFFFFFF)) - 1
             if i >= 0 and self.compiled[i][0] <= address < self.compiled[i][1]:
                 start, _, va = self.compiled[i]
@@ -122,8 +128,9 @@ def attribution_for(manifest: dict | None) -> Attribution:
             status[int(row["va"], 16)] = "replaced"
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
+    landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
     return Attribution(sorted(compiled), sorted(inventory.load().functions), (primary.base, end), hybrid, status,
-                       (primary.text.va, primary.text.end))
+                       (primary.text.va, primary.text.end), landings)
 
 
 def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dict | None = None) -> list[int]:
