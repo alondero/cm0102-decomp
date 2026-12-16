@@ -17,8 +17,13 @@ generated into `WORKDIR/recompiled` (or `OUT/recompiled` without `--workdir`)
 with the rig's pin catalogue (`--pins`, default `cmre/rig_scenarios/pins.json`).
 A function the recompiler refuses, or does not finish within
 `--recompile-timeout` seconds (default 300), stays original and the manifest
-lists it under `excluded` as `recompiler: ...`. `--no-recompile`, or naming
-functions, builds accepted C only. A function with an open confirmed defect in
+lists it under `excluded` with `recompiler: ...` (after any earlier reason).
+Accepted C dropped after selection (a patch-window conflict, a compile or link
+failure) also stays original, listed, without falling back to recompiled C in
+that build. `--jobs` sets both compile and recompiler processes. The recompiler
+writes only into its own directory and replaces only the sources its
+`generate.json` lists. `--no-recompile`, or naming functions, generates nothing
+(sources given with `--recompiled` are still used). A function with an open confirmed defect in
 any farm run (`CM0102/Analysis/cmre/farm/*/state.json`) gets no accepted C: its
 accepted C is known wrong. On 13 Dec, `fn_006eecb0`'s dropped `_CIpow` moved a
 live game's draw sequence. The manifest lists each replaced entry, its compiled
