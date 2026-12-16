@@ -23,6 +23,6 @@
  {"click": [704, 573]},
  {"wait": 4},
  {"shot": "confirmed"},
- {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60}},
+ {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60, "fruitless": 3}},
  {"shot": "end"}
 ]
