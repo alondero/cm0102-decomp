@@ -1,4 +1,5 @@
 """CPU-state recompiler prototype (ADR 0033 decision 2.2): source shape on pinned functions."""
+import json
 import re
 import struct
 from pathlib import Path
@@ -514,3 +515,83 @@ def test_an_import_thunk_jumps_through_its_slot(va, slot):
     src = _source(va)
     assert f"u32 tg = M32(0x{slot:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gi_{slot:08x});" in src
     assert f'"cmgi_{slot:08x}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp *0x{slot:x}\\n"' in src
+
+
+TEXT_START, FN_A = 0x00400F00, 0x00401000   # .text begins below the first inventory region
+FN_B, FN_C = FN_A + 0x80, FN_A + 0x100
+CASES = (FN_A + 0xC, FN_A + 0xD, FN_A + 0xE)
+
+
+def _walk(monkeypatch, tmp_path, table, slots, declared=None, slots_at=None):
+    """discover_across over a dispatch in FN_A, `cmp eax, 2; ja; jmp [eax*4 + table]`, with `slots` (dwords from
+    `slots_at`, default `table`) in the image and an optional `lift_jump_tables` row in FN_A's hint."""
+    from types import SimpleNamespace
+
+    from cmre import env, image
+    mem = bytearray(b"\xcc" * 0x1100)
+
+    def put(va, raw):
+        mem[va - TEXT_START:va - TEXT_START + len(raw)] = raw
+    jmp = b"\xff\x24\x85" + struct.pack("<I", table)
+    put(FN_A, b"\x83\xf8\x02\x77\x07" + jmp + b"\xc3\xc3\xc3")
+    put(FN_B + 0x10, b"\xc3")
+    for n, s in enumerate(slots):
+        put((slots_at or table) + 4 * n, struct.pack("<I", s))
+    img = image.Image.__new__(image.Image)
+    img.sections, img.imports = [image.Section(".text", TEXT_START, len(mem), bytes(mem), 0x60000020)], {}
+    entries = [FN_A, FN_B, FN_C]
+    inv = SimpleNamespace(functions={e: SimpleNamespace(noreturn=False) for e in entries}, entries_sorted=entries,
+                          next_entry_after=lambda a: next((e for e in entries if e > a), TEXT_START + len(mem)))
+    monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(inventory=inv))
+    monkeypatch.setattr(image, "primary", lambda: img)
+    monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
+    if declared is not None:
+        lo, hi = declared
+        first = table + 4 * lo
+        raw = bytes(mem[first - TEXT_START:first - TEXT_START + 4 * (hi - lo + 1)])
+        row = {"bytes": jmp.hex(), "index_range": [lo, hi], "table_sha256": env.digest_bytes(raw), "evidence": "test"}
+        (tmp_path / f"fn_{FN_A:08x}.json").write_text(
+            json.dumps({"lift_jump_tables": {f"{FN_A + 5:#010x}": row}}), encoding="utf-8")
+    return lambda: cpurec.discover_across(FN_A)
+
+
+def test_an_inferred_table_ending_at_data_is_read_to_its_end(monkeypatch, tmp_path):
+    walked = _walk(monkeypatch, tmp_path, FN_A + 0x10, [CASES[0], CASES[1], 0xCCCCCCCC])()
+    assert walked.tables[FN_A + 0x10].targets == [CASES[0], CASES[1]]
+    assert walked.insns[FN_A + 5].kind == "table_jmp"
+
+
+@pytest.mark.parametrize("table, slots", [
+    (FN_A + 0x10, [CASES[0], CASES[1], FN_B + 0x10]),
+    (FN_A + 0x10, [CASES[0], CASES[1], TEXT_START + 0x80]),
+    (FN_B - 8, [CASES[0], CASES[1], FN_B + 0x10]),
+], ids=["target-in-neighbour-region", "target-in-text-outside-regions", "slots-run-past-the-region"])
+def test_an_inferred_table_cut_off_at_a_plausible_code_target_is_refused(monkeypatch, tmp_path, table, slots):
+    """The scan stops at a slot naming code outside the dispatch owner's region (or at the region's end, where the
+    next dword names code): the table may continue, so the switch would trap on a real case."""
+    walk = _walk(monkeypatch, tmp_path, table, slots)
+    with pytest.raises(translit.Refuse, match=r"jump table .* stops at .* code"):
+        walk()
+
+
+@pytest.mark.parametrize("stop", [0xCCCCCCCC, FN_B + 0x10], ids=["data-after", "code-target-after"])
+def test_a_declared_table_is_used_for_its_dispatch(monkeypatch, tmp_path, stop):
+    walked = _walk(monkeypatch, tmp_path, FN_A + 0x10, [CASES[0], CASES[1], stop], declared=(0, 0))()
+    assert {va: tb.targets for va, tb in walked.tables.items()} == {FN_A + 0x10: [CASES[0]]}
+
+
+def test_a_declared_table_the_inferred_scan_disagrees_with_is_refused(monkeypatch, tmp_path):
+    """Declared slots below the dispatch's displacement are slots the inferred scan never read."""
+    walk = _walk(monkeypatch, tmp_path, FN_A + 0x14, [CASES[2], CASES[0], CASES[1], 0xCCCCCCCC], declared=(-1, 1),
+                 slots_at=FN_A + 0x10)
+    with pytest.raises(translit.Refuse, match="declared jump table .* disagree"):
+        walk()
+
+
+def test_a_declared_table_that_no_longer_matches_the_image_is_refused(monkeypatch, tmp_path):
+    walk = _walk(monkeypatch, tmp_path, FN_A + 0x10, [CASES[0], CASES[1], 0xCCCCCCCC], declared=(0, 1))
+    row = json.loads((tmp_path / f"fn_{FN_A:08x}.json").read_text(encoding="utf-8"))
+    row["lift_jump_tables"][f"{FN_A + 5:#010x}"]["table_sha256"] = "0" * 64
+    (tmp_path / f"fn_{FN_A:08x}.json").write_text(json.dumps(row), encoding="utf-8")
+    with pytest.raises(translit.Refuse, match="declared jump table .* physical slot bytes changed"):
+        walk()

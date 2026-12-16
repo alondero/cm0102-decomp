@@ -225,10 +225,64 @@ def _owner_region(inv, a):
     return (entries[k], end) if a < end else None
 
 
+def _declarations(owner: int) -> dict:
+    """lift's declared jump tables (`lift_jump_tables`) in the hint of the function at `owner`, by dispatch VA."""
+    import json
+
+    from . import env, lift
+    hint = env.HINTS_DIR / f"fn_{owner:08x}.json"
+    rows = json.loads(hint.read_text(encoding="utf-8")).get("lift_jump_tables", {}) if hint.exists() else {}
+    try:
+        lift.validate_table_hints(rows)
+    except ValueError as exc:
+        T.refuse(f"lift problem: fn_{owner:08x} hint: {exc}")
+    return {int(site, 16): row for site, row in rows.items()}
+
+
+def _names_code(inv, img, p) -> int | None:
+    """The dword at `p` where it names an address in .text or in an inventory function's region, else None."""
+    try:
+        d = img.dword(p)
+    except KeyError:
+        return None
+    return d if img.text.va <= d < img.text.end or _owner_region(inv, d) is not None else None
+
+
+def _table(inv, img, insns, rec, a, base):
+    """(first slot, targets) of the table dispatch `rec` at `a` through `base`, read within the region of the function
+    holding the dispatch: that function's declared table where lift has one, else the slots up to the first that does
+    not name code in the region. An inferred table cut off at a slot (or at the region's end) where the next dword
+    still names code may continue there, and a declared one must lie within the slots the scan reads: both refuse."""
+    from . import lift
+    start, end = _owner_region(inv, a)
+    if not start <= base < end:
+        T.refuse(f"lift problem: jump table {base:#x} outside the region at {a:#010x}")
+    p, inferred = base, []
+    while p + 4 <= end and start <= img.dword(p) < end and p not in insns:
+        inferred.append(img.dword(p))
+        p += 4
+    row = _declarations(start).get(a)
+    if row is not None:
+        try:
+            first, low, targets = lift._declared_table(img, rec, base, row, start, end)
+        except ValueError as exc:
+            T.refuse(f"lift problem: declared jump table at {a:#010x}: {exc}")
+        if low < 0 or first + 4 * len(targets) > p:
+            T.refuse(f"lift problem: declared jump table at {a:#010x} and the inferred scan disagree: slots "
+                     f"{first:#010x}..{first + 4 * len(targets):#010x} declared, {base:#010x}..{p:#010x} read")
+        return first, targets
+    if not inferred:
+        T.refuse(f"lift problem: empty jump table at {base:#010x} from {a:#010x}")
+    if p not in insns and (d := _names_code(inv, img, p)) is not None:
+        T.refuse(f"lift problem: inferred jump table at {base:#010x} from {a:#010x} stops at {p:#010x}, whose dword "
+                 f"{d:#010x} still names code: the table may continue past the region of fn_{start:08x}")
+    return base, inferred
+
+
 def discover_across(va: int):
     """lift.discover's walk with every non-entry branch target followed, whichever function's region holds it.
-    A branch to an entry is a tail transfer and a call must reach an entry, as in lift; an inferred jump table is
-    read within the region of the function holding its dispatch. Refuses where lift would stop for any other
+    A branch to an entry is a tail transfer and a call must reach an entry, as in lift; a jump table is read within
+    the region of the function holding its dispatch (see _table). Refuses where lift would stop for any other
     reason."""
     import capstone as cs
     from capstone import x86_const as K
@@ -284,16 +338,8 @@ def discover_across(va: int):
                         break
                 elif (jump and uncond and op.type == K.X86_OP_MEM and op.mem.base == 0 and op.mem.index != 0
                       and op.mem.scale == 4 and lift._flat_dword_jump(ins)):
-                    start, end = _owner_region(inv, a)
-                    if not start <= op.mem.disp < end:
-                        T.refuse(f"lift problem: jump table {op.mem.disp:#x} outside the region at {a:#010x}")
-                    p, targets = op.mem.disp, []
-                    while p + 4 <= end and start <= img.dword(p) < end and p not in insns:
-                        targets.append(img.dword(p))
-                        p += 4
-                    if not targets:
-                        T.refuse(f"lift problem: empty jump table at {op.mem.disp:#010x} from {a:#010x}")
-                    tables[op.mem.disp] = lift.Table(op.mem.disp, targets)
+                    first, targets = _table(inv, img, insns, rec, a, op.mem.disp)
+                    tables[first] = lift.Table(first, targets)
                     rec.kind = "table_jmp"
                     work.extend(targets)
                     break
