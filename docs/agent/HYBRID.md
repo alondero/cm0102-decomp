@@ -82,14 +82,27 @@ eight values) at the caller's control word. Calls into original code, `__ftol`
 included, hand over the registers, the flags and the x87 registers first, with
 the deviations listed below.
 
+Some forms run as the same instruction on the machine over the record's values,
+so their results and flags (PF and AF, x87 condition codes) are the processor's
+own: rotates through carry, double shifts, 8- and 16-bit one-operand multiplies,
+and the x87 forms C cannot state exactly (transcendentals, the constants such as
+`fldpi`, FNSAVE/FRSTOR). The C's direction flag comes from the caller and from
+each callee, `std`/`cld` set it and the string operations follow it. An
+import thunk's `jmp [slot]` leaves through a stub that jumps through the same
+slot. When runtime-library code jumps into another function's body (a shared
+tail), the recompiler follows the flow, so the shared code becomes part of the C.
+
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
-landing-pad address, PF and AF are not computed, and some x87 status detail
-(C1, ES and B after arithmetic, tag classes, the instruction and data pointers)
+landing-pad address, PF and AF are not computed by ordinary arithmetic, and
+some x87 status detail (C1, ES and B after the C's own arithmetic, tag classes,
+the instruction and data pointers)
 is not the original's, and a computed call's callee sees its target in the dead
 word below its return slot.
 Where the original's behaviour is not modelled the C traps (`ud2`) rather than
-guess: unmasked x87 exceptions, DF set at a call boundary, a seventeenth thread.
+guess: unmasked x87 exceptions, a seventeenth thread. Lift's objection to a
+decode larger than Ghidra's body is set aside only when it is unproven
+reachability; every other body objection still refuses.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
 exception unmasked and does not signal stack underflow.
 
