@@ -3357,6 +3357,11 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
     return out
 
 
+# The CPU-state recompiler's own instruction forms (cmre.cpurec sets it): (ins, rec, live flags) -> statements, or
+# None where translit's own emission applies. Only the cpu form consults it.
+_cpu_form = None
+
+
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
          live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None,
          cdecl_pending=None, cpu=False):
@@ -3427,7 +3432,10 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
 
         if a in targets:
             body.append(f"L_{a:08x}: /* 0x{a:08x} */ ;")
-        if cpu and r.kind == "call" and r.target == FTOL:
+        cpu_form = _cpu_form(ins, r, live) if cpu and _cpu_form is not None else None
+        if cpu_form is not None:
+            st.extend(cpu_form)
+        elif cpu and r.kind == "call" and r.target == FTOL:
             fd = fpu_before[a]
             st.append(f"{{ long long q = (long long)(fp{fd - 1}); eax = (u32)q; edx = (u32)(q >> 32); }}")
         elif cpu and (is_call(r) or r.kind in ("tail_jmp", "tail_jcc")):

@@ -94,8 +94,8 @@ def test_generation_holds_the_state_lock_while_the_thunks_read_it(monkeypatch):
 
 
 def test_refusals_are_results_not_guesses():
-    src, why = cpurec.transliterate(0x006df460)
-    assert src is None and "imul width 8" in why
+    src, why = cpurec.transliterate(0x00944f2c)
+    assert src is None and "unsupported control transfer kind indirect_jmp" in why
 
 
 def test_the_production_generator_emits_no_cpu_state():
@@ -484,5 +484,33 @@ def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
     from cmre import cli, hybrid
     monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
     out = tmp_path / "recomp"
-    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_006df460"]) == 0
+    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_00944f2c"]) == 0
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
+
+
+@pytest.mark.parametrize("va, tail", [(0x0094c3a0, 0x0094c411), (0x00946540, 0x00946530), (0x00945a60, 0x00946546),
+                                      (0x0094bb70, 0x0094bb90)])
+def test_a_tail_shared_with_another_function_is_part_of_the_c(va, tail):
+    """The runtime library's string routines jump into one another's bodies (fn_0094c3a0's copy loop is
+    fn_0094c3b0's). lift stops there; the recompiler follows the flow, so the shared code runs as this C."""
+    assert "outside region" in " ".join(translit.facts().discover(va).problems)
+    src = _source(va)
+    assert f"L_{tail:08x}:" in src
+    lifted = cpurec.discover(va)
+    assert tail in lifted.insns and lifted.problems == []
+
+
+def test_the_largest_gap_function_generates():
+    """fn_006701f0 (49.7 KB): lift's region checks were quadratic in its 341 inferred jump tables, and its case
+    bodies lie outside Ghidra's body (a body-size problem the record model does not depend on)."""
+    lifted = translit.facts().discover(0x006701f0)
+    assert [p for p in lifted.problems if "Ghidra body" not in p] == []
+    src = _source(0x006701f0)
+    assert src.count("switch (") >= 300
+
+
+@pytest.mark.parametrize("va, slot", [(0x00944c10, 0x0096720c), (0x00944c1c, 0x0096700c)])
+def test_an_import_thunk_jumps_through_its_slot(va, slot):
+    src = _source(va)
+    assert f"u32 tg = M32(0x{slot:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gi_{slot:08x});" in src
+    assert f'"cmgi_{slot:08x}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp *0x{slot:x}\\n"' in src

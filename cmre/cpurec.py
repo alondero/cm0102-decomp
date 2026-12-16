@@ -34,9 +34,19 @@ and reloads the caller's control word, so the C computes at the game's precision
 the saved registers by physical number with the machine's TOP and tag word, so values live at entry, across
 calls and at the return are carried as they are, with no stack depth inferred. The exit and every transfer into
 original code restore the state (FRSTOR), and a landing saves the callee's (its float result included). Forms
-whose result C cannot state exactly (fsqrt, fsin, fcos, frndint, f2xm1, fscale, fpatan) and the compares
-(fcom, fucom, ftst: their condition codes and invalid-operation signalling differ) execute the same instruction
-on the values. A push onto a full stack and a read of an empty register give the masked responses (the
+whose result C cannot state exactly (fsqrt, fsin, fcos, frndint, f2xm1, fscale, fpatan, fyl2x, fyl2xp1, the
+constants fldpi, fldl2e, fldl2t, fldlg2 and fldln2) and the compares (fcom, fucom, ftst: their condition codes and
+invalid-operation signalling differ) execute the same instruction on the values; FNSAVE and FRSTOR pass the
+record's state through the machine.
+
+Integer forms translit does not emit run the same way: a rotate through carry (rcr, rcl), a double shift (shld,
+shrd) and a one-operand 8- or 16-bit multiply execute as themselves on register copies of the operands, with the
+modelled flags loaded into EFLAGS before and read back after, so every flag is the machine's. The direction flag is
+the C's `df` between std and cld, and the string operations step by it. An import thunk (`jmp [slot]`) leaves
+through a stub that jumps through the same slot. Where the runtime library's code jumps into another function's
+body (a shared tail), the flow is followed and the shared instructions become part of this function's C; lift
+problems about Ghidra's body size or literal relocation do not stop generation, since the C uses the original
+addresses as numbers. A push onto a full stack and a read of an empty register give the masked responses (the
 indefinite; IE and SF; C1 set for overflow, clear for underflow); with invalid-operation unmasked the C traps.
 Sources compile with -frounding-math, so GCC folds nothing under an assumed rounding mode.
 
@@ -63,6 +73,7 @@ Generation keeps per-function state in module variables, so `generate` holds a l
 """
 from __future__ import annotations
 
+import bisect
 import hashlib
 import re
 import threading
@@ -88,9 +99,9 @@ SHADOW_BYTES = 0x10000
 SHADOW_MIN_FREE = 0x4000  # below a new record, room for the C frames; less is a trap, not an overlap
 SHADOW_MARK = 0x50434D43  # "CMCP"
 SCRATCH_ESP, SCRATCH_ECX, SCRATCH_EDX = 0x40, 0x44, 0x48
-UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "cld", "std", "bt", "bts", "btr", "btc", "bsf", "bsr",
+UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "bt", "bts", "btr", "btc", "bsf", "bsr",
                "cwde", "cbw", "cwd", "bswap", "xadd", "cmpxchg", "lock", "in", "out", "int", "int3", "ud2", "hlt",
-               "enter", "loop", "jecxz", "jcxz", "xlatb", "lods", "shld", "shrd"}
+               "enter", "loop", "jecxz", "jcxz", "xlatb", "lods"}
 FORM_MARK = "cmre-form: cpu-state"
 
 
@@ -98,9 +109,9 @@ def flag_liveness_cpu(order, insns, recs):
     """translit.flag_liveness with calls and returns reading every modelled flag (they cross into the record)."""
     eff = {}
     for a in order:
-        uses, defs = T.flag_effect(insns[a])
+        uses, defs = flag_effect(insns[a])
         k = recs[a].kind
-        if k == "ret" or T.is_call(recs[a]) or k in ("tail_jmp", "tail_jcc"):
+        if k == "ret" or T.is_call(recs[a]) or k in ("tail_jmp", "tail_jcc", "import_jmp"):
             uses = set(uses) | FLAGS
         if T.is_call(recs[a]):
             defs = set(defs) | FLAGS
@@ -138,17 +149,165 @@ def generate(va: int) -> str:
         return _generate(va)
 
 
+def source_from_lift(lifted) -> str:
+    """The source for an already discovered flow (tests and synthetic checks of instruction forms)."""
+    with _STATE_LOCK:
+        return _source(lifted.va, lifted)
+
+
+# lift problems about the original's layout that the record model does not depend on: its C reads and writes the
+# process's own memory at the original addresses, so a literal is a number, never a label to relocate, and the code
+# it runs is the decoded flow, whatever Ghidra's body says
+TOLERATED = [re.compile(p) for p in (
+    r"decoded \d+ instruction bytes but Ghidra body is \d+",
+    r"0x[0-9a-f]{8} references inside instruction at 0x[0-9a-f]{8}",
+    r"data reference 0x[0-9a-f]{8} does not start a data run",
+    r"referenced data at 0x[0-9a-f]{8} begins PC-relative control flow; auxiliary code requires evidenced recovery")]
+OUTSIDE = re.compile(r"branch to 0x[0-9a-f]{8} outside region at 0x[0-9a-f]{8}")
+
+
+def discover(va: int):
+    """The function's flow: lift's, or (where lift stops at a branch into another function's body, a tail the
+    runtime library shares) the flow followed through it, so the shared code is part of this function's C."""
+    lifted = T.facts().discover(va)
+    problems = [p for p in lifted.problems if not any(t.fullmatch(p) for t in TOLERATED)]
+    if problems and all(OUTSIDE.fullmatch(p) for p in problems):
+        lifted = discover_across(va)
+    elif problems:
+        T.refuse("lift problem: " + problems[0])
+    return lifted
+
+
+def _owner_region(inv, a):
+    """[entry, next entry) of the inventory function whose region holds `a`, or None."""
+    entries = inv.__dict__.get("_cpurec_entries")
+    if entries is None:
+        entries = inv.__dict__["_cpurec_entries"] = sorted(inv.functions)
+    k = bisect.bisect_right(entries, a) - 1
+    if k < 0:
+        return None
+    end = inv.next_entry_after(entries[k])
+    return (entries[k], end) if a < end else None
+
+
+def discover_across(va: int):
+    """lift.discover's walk with every non-entry branch target followed, whichever function's region holds it.
+    A branch to an entry is a tail transfer and a call must reach an entry, as in lift; an inferred jump table is
+    read within the region of the function holding its dispatch. Refuses where lift would stop for any other
+    reason."""
+    import capstone as cs
+    from capstone import x86_const as K
+    from . import image, lift
+
+    inv, img = T.facts().inventory, image.primary()
+    md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_32)
+    md.detail = True
+    insns, tables, callees, imports, work = {}, {}, set(), set(), [va]
+    while work:
+        a = work.pop()
+        while a not in insns:
+            if _owner_region(inv, a) is None:
+                T.refuse(f"lift problem: control flow leaves the inventory's regions at {a:#010x}")
+            ins = next(md.disasm(img.read_upto(a, 16), a, count=1), None)
+            if ins is None:
+                T.refuse(f"lift problem: undecodable instruction at {a:#010x}")
+            rec = lift.Insn(a, bytes(ins.bytes), ins.mnemonic, ins.op_str)
+            insns[a] = rec
+            m = ins.mnemonic
+            if m in lift.STOP_MNEMONICS or m.startswith("ret"):
+                rec.kind = "ret"
+                break
+            jump, call = ins.group(cs.CS_GRP_JUMP), ins.group(cs.CS_GRP_CALL)
+            if jump or call:
+                op = ins.operands[0]
+                uncond = m == "jmp"
+                if op.type == K.X86_OP_IMM:
+                    t = op.imm & 0xFFFFFFFF
+                    rec.target = t
+                    if call:
+                        if not (t == va or t in inv.functions):
+                            T.refuse(f"lift problem: call to non-entry {t:#010x} at {a:#010x}")
+                        rec.kind = "call"
+                        if t != va:
+                            callees.add(t)
+                        if t in inv.functions and inv.functions[t].noreturn:
+                            break
+                    elif t in inv.functions and t != va:
+                        rec.kind = "tail_jmp" if uncond else "tail_jcc"
+                        callees.add(t)
+                        if uncond:
+                            break
+                    else:
+                        rec.kind = "jmp" if uncond else "jcc"
+                        work.append(t)
+                        if uncond:
+                            break
+                elif op.type == K.X86_OP_MEM and op.mem.base == 0 and op.mem.index == 0 and op.mem.disp in img.imports:
+                    imports.add(img.imports[op.mem.disp])
+                    rec.kind = "import_call" if call else "import_jmp"
+                    if not call or img.imports[op.mem.disp] in lift.NORETURN_IMPORTS:
+                        break
+                elif (jump and uncond and op.type == K.X86_OP_MEM and op.mem.base == 0 and op.mem.index != 0
+                      and op.mem.scale == 4 and lift._flat_dword_jump(ins)):
+                    start, end = _owner_region(inv, a)
+                    if not start <= op.mem.disp < end:
+                        T.refuse(f"lift problem: jump table {op.mem.disp:#x} outside the region at {a:#010x}")
+                    p, targets = op.mem.disp, []
+                    while p + 4 <= end and start <= img.dword(p) < end and p not in insns:
+                        targets.append(img.dword(p))
+                        p += 4
+                    if not targets:
+                        T.refuse(f"lift problem: empty jump table at {op.mem.disp:#010x} from {a:#010x}")
+                    tables[op.mem.disp] = lift.Table(op.mem.disp, targets)
+                    rec.kind = "table_jmp"
+                    work.extend(targets)
+                    break
+                else:
+                    rec.kind = "indirect_call" if call else "indirect_jmp"
+                    if not call:
+                        break
+            a += ins.size
+    for t in lift._tables_overlapping_code(tables, insns):
+        T.refuse(f"lift problem: jump table {t:#010x} overlaps code")
+    return lift.Lifted(va, "", inv.next_entry_after(va), dict(sorted(insns.items())), tables, [], sorted(callees),
+                       sorted(imports), [], 0)
+
+
+def _emission_order(va, recs):
+    """The C runs the instructions in this order from its first statement: the entry first, then up the
+    addresses, then any code below the entry (a shared tail the function jumps back into)."""
+    addresses = sorted(recs)
+    return [a for a in addresses if a >= va] + [a for a in addresses if a < va]
+
+
+def _check_flow(order, recs):
+    """No two instructions may overlap, and an instruction that falls through must be followed in the C by the
+    next one decoded."""
+    addresses = sorted(order)
+    for a, b in zip(addresses, addresses[1:]):
+        if b < a + recs[a].size:
+            T.refuse(f"overlapping decoded instructions at {a:#010x} and {b:#010x}")
+    for k, a in enumerate(order):
+        r = recs[a]
+        if r.kind in ("plain", "jcc", "tail_jcc", "indirect_call") or \
+                (r.kind == "call" and not T.callee_noreturn(r.target)):
+            if k + 1 == len(order) or order[k + 1] != a + r.size:
+                T.refuse(f"{a:#010x} falls through to {a + r.size:#010x}, which does not follow it in the C")
+
+
 def _generate(va: int) -> str:
-    lift = T.facts().discover(va)
-    if lift.problems:
-        T.refuse("lift problem: " + lift.problems[0])
+    return _source(va, discover(va))
+
+
+def _source(va: int, lift) -> str:
     insns = T.decode(lift)
     recs = lift.insns
-    order = sorted(insns)
+    order = _emission_order(va, recs)
+    _check_flow(order, recs)
     T.attach_tables(lift, insns)
     for a in order:
         r, ins = recs[a], insns[a]
-        if r.kind in ("indirect_jmp", "import_jmp"):
+        if r.kind == "indirect_jmp":
             T.refuse(f"unsupported control transfer kind {r.kind}: VA dispatch not in the prototype")
         if ins.mnemonic in UNSUPPORTED:
             T.refuse(f"unsupported instruction {ins.mnemonic}")
@@ -198,7 +357,10 @@ def _generate(va: int) -> str:
 # where 1 is ST(0) and 2 is ST(1), net pushes).
 EXEC = {(0xD9, 0xFA): ("fsqrt", 1, 1, 0), (0xD9, 0xFE): ("fsin", 1, 1, 0), (0xD9, 0xFF): ("fcos", 1, 1, 0),
         (0xD9, 0xFC): ("frndint", 1, 1, 0), (0xD9, 0xF0): ("f2xm1", 1, 1, 0), (0xD9, 0xFD): ("fscale", 2, 2, 0),
-        (0xD9, 0xF3): ("fpatan", 2, 1, -1)}
+        (0xD9, 0xF3): ("fpatan", 2, 1, -1), (0xD9, 0xF1): ("fyl2x", 2, 1, -1), (0xD9, 0xF9): ("fyl2xp1", 2, 1, -1),
+        # the constants are rounded to the control word's precision and rounding mode
+        (0xD9, 0xE9): ("fldl2t", 0, 1, 1), (0xD9, 0xEA): ("fldl2e", 0, 1, 1), (0xD9, 0xEB): ("fldpi", 0, 1, 1),
+        (0xD9, 0xEC): ("fldlg2", 0, 1, 1), (0xD9, 0xED): ("fldln2", 0, 1, 1)}
 # condition codes an executed instruction sets (C2 for an operand out of range), copied from the machine
 EXEC_CC = {"fsin", "fcos"}
 
@@ -234,6 +396,8 @@ def x87_decode(ins):
             return T.X87("fnstcw", mem=("i", 16))
         if b0 == 0xDD and reg == 7:
             return T.X87("fnstsw_m", mem=("i", 16))
+        if b0 == 0xDD and reg in (4, 6):                      # frstor / fnsave: the 108-byte state image
+            return T.X87("frstor" if reg == 4 else "fnsave", mem=("state", 108 * 8))
         if (b0, reg) in ((0xDB, 2), (0xDB, 3), (0xDF, 2), (0xDF, 3), (0xDF, 7)):
             bits = 32 if b0 == 0xDB else 64 if reg == 7 else 16
             return T.X87("fist", pop=0 if reg == 2 else 1, mem=("i", bits))
@@ -284,6 +448,8 @@ def x87_emit(x, ins, fd, ea):
         st.append(f"CM_FLDCW(M16({ea}));")
     elif x.name == "fnclex":
         st.append("CM_FNCLEX();")
+    elif x.name in ("fnsave", "frstor"):
+        st.append(f"cm_{x.name}(cpu, {ea});")
     elif x.name == "fist":
         suffix, ct = {16: ("s", "s16"), 32: ("l", "s32"), 64: ("ll", "long long")}[x.mem[1]]
         st.append(f"{{ {ct} xi; long double xv = ST(0); __asm__ volatile (\"fist{'p' if suffix == 'll' else ''}"
@@ -327,10 +493,155 @@ def _exec(name, n_in, n_out):
     if n_in == 2 and n_out == 2:                              # fscale: ST(0) changes, ST(1) is kept
         return (f"{{ {cc}long double x0 = ST(0), x1 = ST(1); __asm__ volatile (\"{name}\\n\"{sw} : \"+t\" (x0){sw_out}"
                 f" : \"u\" (x1)); ST(0) = x0;{keep} }}")
-    if n_in == 2 and n_out == 1:                              # fpatan: ST(1) = atan(ST(1) / ST(0)), then pop
+    if n_in == 0 and n_out == 1:                              # a constant, pushed onto the record's stack
+        return f"{{ long double x0; __asm__ volatile (\"{name}\" : \"=t\" (x0)); FPUSH(x0); }}"
+    if n_in == 2 and n_out == 1:                              # fpatan, fyl2x(p1): ST(1) = f(ST(1), ST(0)), pop
         return (f"{{ long double x0 = ST(0), x1 = ST(1), xr; __asm__ volatile (\"{name}\" : \"=t\" (xr) : \"0\" (x0), "
                 f"\"u\" (x1) : \"st(1)\"); FPOP(); ST(0) = xr; }}")
     T.refuse(f"x87 form {name} not modelled")
+
+
+# ---------------------------------------------------------------- the record model's own integer forms
+# Forms translit does not emit. Rotates through carry, double shifts and the narrow one-operand multiplies run as
+# the same instruction on the machine, over register copies of the operands, with the modelled flags loaded into
+# EFLAGS first and read back after: the result and every flag (CF and OF of a multi-bit rotate or a double shift,
+# the flags a count of zero leaves alone, the flags Intel leaves undefined) are the machine's own. A memory operand
+# is read once and written once, as the original's read-modify-write. PF and AF stay the entry's (see above).
+MACHINE_FLAGS_IN = "(cf & 1u) | ((zf & 1u) << 6) | ((sf & 1u) << 7) | ((of & 1u) << 11) | 2u"
+MACHINE_FLAGS_OUT = "cf = xf & 1u; zf = (xf >> 6) & 1u; sf = (xf >> 7) & 1u; of = (xf >> 11) & 1u;"
+SUFFIX = {8: ("b", "b"), 16: ("w", "w"), 32: ("l", "k")}          # AT&T size suffix, operand modifier
+STRING_OPS = {"movs", "stos", "scas", "cmps"}
+
+
+def _machine_form(ins):
+    """'rotate', 'double' or 'multiply' when the instruction runs as itself on the machine, else None."""
+    base, ops = ins.mnemonic.split()[-1], ins.operands
+    if base in ("rcr", "rcl") and len(ops) == 2:
+        return "rotate"
+    if base in ("shld", "shrd") and len(ops) == 3:
+        return "double"
+    if base in ("mul", "imul") and len(ops) == 1 and ops[0].size in (1, 2):
+        return "multiply"
+    return None
+
+
+def flag_effect(ins):
+    """translit.flag_effect, with a form run on the machine reading and writing every modelled flag."""
+    if _machine_form(ins):
+        return set(FLAGS), set(FLAGS)
+    return T.flag_effect(ins)
+
+
+def _asm(text, outs, ins_=""):
+    return (f'__asm__ volatile ("pushl %[f]\\n\\tpopfl\\n\\t{text}\\n\\tpushfl\\n\\tpopl %[f]" : {outs}, '
+            f'[f] "+r" (xf){" : " + ins_ if ins_ else " :"} : "cc");')
+
+
+def _count(ins, op):
+    """The shift count as AT&T text and its input operand (CL rides in ECX)."""
+    if op.type == T.X.X86_OP_IMM:
+        return f"${op.imm & 0xFF}", ""
+    if op.type == T.X.X86_OP_REG and ins.reg_name(op.reg) == "cl":
+        return "%%cl", '"c" (ecx)'
+    T.refuse("shift count operand")
+
+
+def _machine(ins):
+    form = _machine_form(ins)
+    base, ops = ins.mnemonic.split()[-1], ins.operands
+    st = ["{"]
+    if form == "multiply":
+        s = T.Op(ins, 0)
+        st += s.setup()
+        sfx, mod = SUFFIX[s.w]
+        st.append(f"u32 xs = {s.read()}, xa = eax, xd = edx, xf = {MACHINE_FLAGS_IN};")
+        if s.w == 8:     # AX = AL * r/m8
+            st.append(_asm(f"{base}{sfx} %{mod}[s]", '"+a" (xa)', '[s] "q" (xs)'))
+            st.append("eax = (eax & 0xffff0000u) | (xa & 0xffffu);")
+        else:            # DX:AX = AX * r/m16
+            st.append(_asm(f"{base}{sfx} %{mod}[s]", '"+a" (xa), "+d" (xd)', '[s] "r" (xs)'))
+            st.append("eax = (eax & 0xffff0000u) | (xa & 0xffffu); edx = (edx & 0xffff0000u) | (xd & 0xffffu);")
+    else:
+        d = T.Op(ins, 0)
+        if d.kind == "imm":
+            T.refuse("write to immediate")
+        sfx, mod = SUFFIX[d.w]
+        dc = '"+q" (xa)' if d.w == 8 else '"+r" (xa)'
+        st += d.setup()
+        if form == "rotate":
+            cnt, cin = _count(ins, ops[1])
+            st.append(f"u32 xa = {d.read()}, xf = {MACHINE_FLAGS_IN};")
+            st.append(_asm(f"{base}{sfx} {cnt}, %{mod}[a]", f"[a] {dc}", cin))
+        else:
+            s = T.Op(ins, 1, d.w)
+            if s.kind != "reg":
+                T.refuse(f"{base} source operand")
+            cnt, cin = _count(ins, ops[2])
+            st.append(f"u32 xa = {d.read()}, xb = {s.read()}, xf = {MACHINE_FLAGS_IN};")
+            st.append(_asm(f"{base}{sfx} {cnt}, %{mod}[b], %{mod}[a]", f"[a] {dc}",
+                           '[b] "r" (xb)' + (", " + cin if cin else "")))
+        st.append(d.write("xa"))
+    st += [MACHINE_FLAGS_OUT, "}"]
+    return st
+
+
+def _string(ins, live):
+    """translit's string operations, stepping by the modelled direction flag."""
+    parts = ins.mnemonic.split()
+    base = parts[-1]
+    prefix = parts[0] if len(parts) > 1 else None
+    op = base[:4]
+    w = {"b": 8, "w": 16, "d": 32}[base[-1]]
+    n = w // 8
+    M = f"0x{T.MASK[w]:x}u"
+    acc = {8: "(u32)(u8)eax", 16: "(u32)(u16)eax", 32: "eax"}[w]
+    if prefix not in (None, "rep", "repe", "repne"):
+        T.refuse(f"prefix {prefix}")
+    if op == "movs":
+        one = f"M{w}(edi) = M{w}(esi); esi += xd; edi += xd;"
+    elif op == "stos":
+        one = f"M{w}(edi) = (u{w}){acc}; edi += xd;"
+    elif op == "scas":
+        one = f"xa = {acc}; xb = (u32)M{w}(edi); edi += xd; did = 1u;"
+    else:
+        one = f"xa = (u32)M{w}(esi); xb = (u32)M{w}(edi); esi += xd; edi += xd; did = 1u;"
+    cmpk = op in ("scas", "cmps")
+    st = ["{", f"u32 xd = df ? 0x{-n & 0xFFFFFFFF:x}u : {n}u;"]
+    if cmpk:
+        st.append("u32 xa = 0u, xb = 0u, did = 0u;")
+    if prefix:
+        brk = ""
+        if cmpk and prefix != "rep":
+            brk = " if (xa == xb) break;" if prefix == "repne" else " if (xa != xb) break;"
+        st.append(f"while (ecx != 0u) {{ {one} ecx -= 1u;{brk} }}")
+    else:
+        st.append(one)
+    if cmpk:
+        st.append(f"if (did) {{ u32 xr = (xa - xb) & {M};")
+        st.extend(T.flags_stmts(live, w, "xa", "xb", "xr", "sub"))
+        st.append("}")
+    st.append("}")
+    return st
+
+
+def cpu_form(ins, rec, live):
+    """translit's hook (`translit._cpu_form`): the record model's statements for one instruction, or None."""
+    base = ins.mnemonic.split()[-1]
+    if rec.kind == "import_jmp":   # through the import table slot, as the original
+        return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
+                "return; }"]
+    if base == "std":
+        return ["df = 1u;"]
+    if base == "cld":
+        return ["df = 0u;"]
+    if base[:4] in STRING_OPS and len(base) == 5 and base[4] in "bwd":
+        return _string(ins, live)
+    if _machine_form(ins):
+        return _machine(ins)
+    return None
+
+
+T._cpu_form = cpu_form
 
 
 class _Callee:
@@ -344,6 +655,7 @@ _pops = [0]
 _CALL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); (?P<mid>.*?)cm_cpu_call\(cpu, tg, \(u32\)cm_land_(?P<ret>[0-9a-f]{8})\);")
 _TAIL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); CM_CPU_OUT; cm_cpu_tail(?P<f>_f)?\(cpu, tg\);")
 _CONST = re.compile(r"0x([0-9a-f]+)u")
+_IAT = re.compile(r"M32\(0x([0-9a-f]{1,8})u\)")
 
 
 def _constant(tg: str) -> int | None:
@@ -354,9 +666,10 @@ def _constant(tg: str) -> int | None:
 def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
     """Add the transfer stub to each call and tail statement: `cm_go_<target>` for a constant target outside the
     function, 0 for a computed call (the thunks then jump through the dead slot below ESP, which the landing
-    restores). A tail transfer has no landing, so one with a computed target, or to the function itself, is refused.
-    Returns the lines and the constant targets that need a stub."""
-    stubs: set[int] = set()
+    restores). A tail transfer has no landing, so one with a computed target, or to the function itself, is refused;
+    one through an import table slot (an import thunk's `jmp [slot]`) leaves through a stub that jumps through the
+    same slot. Returns the lines and the stubs: constant targets, and ("iat", slot) for an import slot."""
+    stubs: set = set()
 
     def go(tg: str) -> str:
         t = _constant(tg)
@@ -369,6 +682,11 @@ def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
         return (f"{{ u32 tg = {m['tg']}; {m['mid']}cm_cpu_call(cpu, tg, (u32)cm_land_{m['ret']}, {go(m['tg'])});")
 
     def tail(m):
+        slot = _IAT.fullmatch(m['tg'].strip())
+        if slot:
+            s = int(slot.group(1), 16)
+            stubs.add(("iat", s))
+            return f"{{ u32 tg = {m['tg']}; CM_CPU_OUT; cm_cpu_tail{m['f'] or ''}(cpu, tg, (u32)cm_gi_{s:08x});"
         g = go(m['tg'])
         if g == "0u":           # the target would ride in the dead slot below ESP, never restored; a self tail loops
             raise T.Refuse(f"tail transfer to a computed or own target: {m['tg']}")
@@ -487,8 +805,10 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
     # the jump stubs: a constant target directly, a computed one through the dead slot below ESP
     # (an indirect jmp, so the gate sees the original's indirect transfer: a bad target stops it the same way)
     go = [".globl _cm_cpu_go_slot", "_cm_cpu_go_slot:", f"movl {o['ecx']}(%ecx), %ecx", "jmp *-4(%esp)"]
-    for t in sorted(stubs):
+    for t in sorted(t for t in stubs if isinstance(t, int)):
         go += [f".globl cmgo_{t:08x}", f"cmgo_{t:08x}:", f"movl {o['ecx']}(%ecx), %ecx", f"jmp _cm_fn_{t:08x}"]
+    for _, s in sorted(t for t in stubs if not isinstance(t, int)):
+        go += [f".globl cmgi_{s:08x}", f"cmgi_{s:08x}:", f"movl {o['ecx']}(%ecx), %ecx", f"jmp *0x{s:x}"]
     transfer = [f"frstor {FPIMG}(%ecx)"] + _load_state("%ecx", f"jmp *{o['go']}(%ecx)")
     tail = ([".globl _cm_cpu_tail_original", "_cm_cpu_tail_original:",
              "movl 4(%esp), %ecx", "movl 8(%esp), %eax", f"movl %eax, {o['target']}(%ecx)", "movl 12(%esp), %ebx",
@@ -540,7 +860,7 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
     body, stubs = route_calls(va, body)
     if any("(fp" in line for line in body):
         T.refuse("static x87 operand left in a record-model source")
-    x87 = any(m in line for line in body for m in ("ST(", "FPUSH(", "CM_F"))
+    x87 = any(m in line for line in body for m in ("ST(", "FPUSH(", "CM_F", "cm_fnsave(", "cm_frstor("))
     out = [f"/* {FORM_MARK} prototype (ADR 0033). VA 0x{va:08x}, CM0102 3.9.68; generated by cmre cpurec "
            f"over translit {T.TOOL_DIGEST}. Experiment: not accepted evidence. */",
            '#include "cmre.h"',
@@ -579,12 +899,13 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "void cm_cpu_call_original(CMCpu *cpu, u32 target, u32 landing, u32 go);",
             "void cm_cpu_tail_original(CMCpu *cpu, u32 target, u32 go) __attribute__((noreturn));",
             "#define CM_CPU_OUT do { CM_X87_OUT; cpu->eax = eax; cpu->ecx = ecx; cpu->edx = edx; cpu->ebx = ebx; cpu->esp = esp; "
-            "cpu->ebp = ebp; cpu->esi = esi; cpu->edi = edi; cpu->eflags = (cpu->eflags & ~0x8c1u) | (cf & 1u) | "
-            "((zf & 1u) << 6) | ((sf & 1u) << 7) | ((of & 1u) << 11); } while (0)",
-            # DF set at a call boundary is outside the Win32 convention, and the C's string operations run forward
+            "cpu->ebp = ebp; cpu->esi = esi; cpu->edi = edi; cpu->eflags = (cpu->eflags & ~0xcc1u) | (cf & 1u) | "
+            "((zf & 1u) << 6) | ((sf & 1u) << 7) | ((df & 1u) << 10) | ((of & 1u) << 11); } while (0)",
+            # DF set at a call boundary is outside the Win32 convention: the C stops. Inside the function the
+            # direction flag is `df` (std, cld), which the string operations step by and the exits hand over.
             "#define CM_CPU_IN do { if (cpu->eflags & 0x400u) __builtin_trap(); eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
             "ebp = cpu->ebp; esi = cpu->esi; edi = cpu->edi; cf = cpu->eflags & 1u; zf = (cpu->eflags >> 6) & 1u; "
-            "sf = (cpu->eflags >> 7) & 1u; of = (cpu->eflags >> 11) & 1u; CM_X87_IN; } while (0)",
+            "sf = (cpu->eflags >> 7) & 1u; of = (cpu->eflags >> 11) & 1u; df = 0u; CM_X87_IN; } while (0)",
             f"void cm_cpu_{va:08x}(CMCpu *cpu);",
             "static void cm_cpu_call(CMCpu *cpu, u32 tg, u32 landing, u32 go)",
             "{",
@@ -604,10 +925,12 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
     if x87:
         out += X87_RUNTIME
     out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(lands)]
-    out += [f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in sorted(stubs)]
+    out += [f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in sorted(t for t in stubs if isinstance(t, int))]
+    out += [f'extern char cm_gi_{s:08x}[] __asm__("cmgi_{s:08x}");'
+            for _, s in sorted(t for t in stubs if not isinstance(t, int))]
     out += _thunks(va, _pops, lands, stubs)
     out += [f"void cm_cpu_{va:08x}(CMCpu *cpu)", "{",
-            "  u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, cf, zf, sf, of;",
+            "  u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, cf, zf, sf, of, df;",
             "  CM_CPU_IN;"]
     out += ["  " + b for b in body]
     out += ["  CM_CPU_OUT;", "}"]
@@ -678,6 +1001,23 @@ X87_RUNTIME = [
     "  for (i = 0; i < 8u; i++) *(vf80 *)(u32)(cpu->fpimg + 28 + 10 * i) = cpu->fs[(cpu->ftop + i) & 7u];",
     "  *(vu16 *)(u32)(cpu->fpimg + 4) = (u16)CM_FSW;",
     "  *(vu16 *)(u32)(cpu->fpimg + 8) = (u16)cpu->ftag;",
+    "}",
+    # FNSAVE and FRSTOR run on the machine over the record's image: the record's state goes onto the machine and the
+    # machine writes the original's image (FNSAVE then initialises the unit, as the original's); FRSTOR's state is
+    # read back into the record, its control word onto the machine. Every x87 register is clobbered.
+    "#define CM_X87_ALL \"st\", \"st(1)\", \"st(2)\", \"st(3)\", \"st(4)\", \"st(5)\", \"st(6)\", \"st(7)\"",
+    "static void cm_fnsave(CMCpu *cpu, u32 m)",
+    "{",
+    "  cm_x87_out(cpu);",
+    "  __asm__ volatile (\"frstor %0\\n\\tfnsave (%1)\\n\\tfnsave %0\\n\\tfldcw %0\" : \"+m\" (*(u8 (*)[108])cpu->fpimg) "
+    ": \"r\" (m) : \"memory\", CM_X87_ALL);",
+    "  cm_x87_in(cpu);",
+    "}",
+    "static void cm_frstor(CMCpu *cpu, u32 m)",
+    "{",
+    "  __asm__ volatile (\"frstor (%1)\\n\\tfnsave %0\\n\\tfldcw %0\" : \"=m\" (*(u8 (*)[108])cpu->fpimg) "
+    ": \"r\" (m) : \"memory\", CM_X87_ALL);",
+    "  cm_x87_in(cpu);",
     "}",
 ]
 

@@ -63,6 +63,15 @@ eight values) at the caller's control word. Calls into original code, `__ftol`
 included, hand over the registers, the flags and the x87 registers first, with
 the deviations listed below.
 
+Some forms run as the same instruction on the machine over the record's values,
+so their results and flags are the processor's own: rotates through carry,
+double shifts, 8- and 16-bit one-operand multiplies, and the x87 forms C cannot
+state exactly (transcendentals, the constants such as `fldpi`, FNSAVE/FRSTOR).
+`std`/`cld` set the C's direction flag, which the string operations follow. An
+import thunk's `jmp [slot]` leaves through a stub that jumps through the same
+slot. When runtime-library code jumps into another function's body (a shared
+tail), the recompiler follows the flow, so the shared code becomes part of the C.
+
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
 landing-pad address, PF and AF are not computed, and some x87 status detail
