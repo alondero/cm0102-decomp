@@ -431,13 +431,13 @@ def test_an_unmasked_stack_fault_traps(tmp_path):
 
 
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
-def test_a_set_direction_flag_traps(tmp_path):
-    """The C's string operations run forward, as the Win32 calling convention guarantees at a call boundary; entered
-    (or landed) with DF set, it stops rather than move the wrong way."""
-    import unicorn
+def test_a_set_direction_flag_is_the_callers(tmp_path):
+    """DF clear at a call boundary is the Win32 convention, not the machine's rule: entered with DF set, the C's
+    `df` is set and goes back out with the other flags."""
+    from unicorn import x86_const as R
     caller = b"\xfd" + _call_a(1)                                                      # std; call A
-    with pytest.raises(unicorn.UcError, match="UC_ERR_INSN_INVALID"):
-        _run_x87(tmp_path, "-O2", ["eax = 1u;"], caller, {})
+    uc = _run_x87(tmp_path, "-O2", ["eax = df;"], caller, {})
+    assert uc.reg_read(R.UC_X86_REG_EAX) == 1 and uc.reg_read(R.UC_X86_REG_EFLAGS) & 0x400
 
 
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")

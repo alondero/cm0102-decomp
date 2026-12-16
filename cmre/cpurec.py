@@ -41,13 +41,14 @@ record's state through the machine.
 
 Integer forms translit does not emit run the same way: a rotate through carry (rcr, rcl), a double shift (shld,
 shrd) and a one-operand 8- or 16-bit multiply execute as themselves on register copies of the operands, with the
-modelled flags loaded into EFLAGS before and read back after, so every flag is the machine's. The direction flag is
-the C's `df` between std and cld, and the string operations step by it. A pop to memory addresses its destination
-after ESP moves up. An import thunk (`jmp [slot]`) leaves
+modelled flags loaded into EFLAGS before and read back after (PF and AF with them), so every flag is the machine's. The direction flag is
+the C's `df`: the caller's at entry, a callee's after its return, set by std and cld, stepped by the string
+operations and handed on with the other flags. A pop to memory moves ESP by the operand's size and addresses its
+destination after the move. An import thunk (`jmp [slot]`) leaves
 through a stub that jumps through the same slot. Where the runtime library's code jumps into another function's
 body (a shared tail), the flow is followed and the shared instructions become part of this function's C; lift
-problems about Ghidra's body size or literal relocation do not stop generation, since the C uses the original
-addresses as numbers. A push onto a full stack and a read of an empty register give the masked responses (the
+problems about literal relocation do not stop generation, since the C uses the original addresses as numbers, and
+neither does a decode larger than Ghidra's body whose only objection is unproven reachability (see BODY). A push onto a full stack and a read of an empty register give the masked responses (the
 indefinite; IE and SF; C1 set for overflow, clear for underflow); with invalid-operation unmasked the C traps.
 Sources compile with -frounding-math, so GCC folds nothing under an assumed rounding mode.
 
@@ -56,8 +57,10 @@ Known deviations (prototype; the rig's parity runs are the check, not the gate):
   the slot keeps the landing address and the activation's shadow space is not reclaimed;
 - a callee reached by a computed call sees its target in the dead word below its return slot, where the
   original leaves the earlier stack contents (the landing puts them back);
-- PF and AF are kept from entry, not computed;
-- x87 status: C1 after arithmetic (the round-up indicator) is the last compare's or push's, and the sticky
+- PF and AF are not computed by translit's operations: they are the entry's, a callee's after a call, or the
+  machine's after a form run on the machine;
+- x87 status: C1 after the C's own arithmetic (the round-up indicator) is the last compare's, push's or executed
+  instruction's (an executed instruction's condition codes are the machine's), and the sticky
   exception flags are the machine's after the C's own x87 code, which GCC compiles: it performs the original's
   operations but may add, drop or reorder flag-raising work around them; ES and B keep the entry's values;
   FIP, FCS, FOP, FDP and FDS keep the entry's values;
@@ -66,8 +69,8 @@ Known deviations (prototype; the rig's parity runs are the check, not the gate):
 - an exception that unwinds past a recompiled activation leaves the shadow top below it (space only);
 - a slot stays with its thread: a seventeenth thread to enter recompiled code traps, and so does a recursion
   that outgrows its slot (64 KB; -O2 frames are a few hundred bytes);
-- the C stops where the original's behaviour is not modelled: DF set at entry or after a call, an unmasked x87
-  exception pending at entry or after a call, an unmasked stack fault.
+- the C stops where the original's behaviour is not modelled: an unmasked x87 exception pending at entry or after
+  a call, an unmasked stack fault.
 The x87 registers are 10-byte values in 12-byte long doubles; the FNSAVE image packs them at 10 bytes, so
 cm_x87_in and cm_x87_out copy them in ascending order (a 12-byte copy reaches only the next slot, written after).
 Generation keeps per-function state in module variables, so `generate` holds a lock.
@@ -157,26 +160,57 @@ def source_from_lift(lifted) -> str:
 
 
 # lift problems about the original's layout that the record model does not depend on: its C reads and writes the
-# process's own memory at the original addresses, so a literal is a number, never a label to relocate, and the code
-# it runs is the decoded flow, whatever Ghidra's body says
+# process's own memory at the original addresses, so a literal is a number, never a label to relocate
 TOLERATED = [re.compile(p) for p in (
-    r"decoded \d+ instruction bytes but Ghidra body is \d+",
     r"0x[0-9a-f]{8} references inside instruction at 0x[0-9a-f]{8}",
     r"data reference 0x[0-9a-f]{8} does not start a data run",
     r"referenced data at 0x[0-9a-f]{8} begins PC-relative control flow; auxiliary code requires evidenced recovery")]
 OUTSIDE = re.compile(r"branch to 0x[0-9a-f]{8} outside region at 0x[0-9a-f]{8}")
+# A decode larger than Ghidra's body is tolerated only where lift's one objection to the extra bytes is that it
+# cannot prove them reachable once the edges it cannot vouch for are cut. In the C those edges run only where the
+# original's do: a table dispatch switches on the original's own table value and stops on any value it does not
+# list, and the code after a call runs only if the call returns. Every other objection (a short decode, body bytes
+# left undecoded, extension bytes in another function's body or in Ghidra-defined data, overlapping instructions,
+# no body export) keeps lift's refusal.
+BODY = re.compile(r"decoded (\d+) instruction bytes but Ghidra body is (\d+)")
+UNPROVEN_REACH = re.compile(r"extension instruction 0x[0-9a-f]{8} is not reachable from the entry after cutting "
+                            r"indirect-call, import-call, non-returning-call and unproven-table edges")
+
+
+def _tolerated(lifted, problem: str) -> bool:
+    if any(t.fullmatch(problem) for t in TOLERATED):
+        return True
+    m = BODY.fullmatch(problem)
+    return bool(m) and int(m[1]) > int(m[2]) and bool(UNPROVEN_REACH.fullmatch(lifted.body_extension_refusal or ""))
 
 
 def discover(va: int):
     """The function's flow: lift's, or (where lift stops at a branch into another function's body, a tail the
     runtime library shares) the flow followed through it, so the shared code is part of this function's C."""
     lifted = T.facts().discover(va)
-    problems = [p for p in lifted.problems if not any(t.fullmatch(p) for t in TOLERATED)]
-    if problems and all(OUTSIDE.fullmatch(p) for p in problems):
+    problems = [p for p in lifted.problems if not _tolerated(lifted, p)]
+    outside = [p for p in problems if OUTSIDE.fullmatch(p)]
+    # lift stops at the branch into the shared tail, so its decode can fall short of Ghidra's body, which holds the
+    # tail: followed across, the flow must then decode every byte of the body
+    short = [p for p in problems if (m := BODY.fullmatch(p)) and int(m[1]) < int(m[2])]
+    if outside and len(outside) + len(short) == len(problems):
         lifted = discover_across(va)
+        if short:
+            body = _body_bytes(va)
+            if body is None:
+                T.refuse(f"lift problem: {short[0]}; no Ghidra body export to check the followed flow against")
+            missing = sorted(body - {p for i in lifted.insns.values() for p in range(i.va, i.va + i.size)})
+            if missing:
+                T.refuse(f"lift problem: {short[0]}; followed across, {len(missing)} Ghidra body bytes are still not "
+                         f"decoded (first {missing[0]:#010x})")
     elif problems:
         T.refuse("lift problem: " + problems[0])
     return lifted
+
+
+def _body_bytes(va: int) -> set[int] | None:
+    from .lift import _body_set
+    return _body_set(T.facts().inventory, va)
 
 
 def _owner_region(inv, a):
@@ -291,9 +325,23 @@ def _check_flow(order, recs):
     for k, a in enumerate(order):
         r = recs[a]
         if r.kind in ("plain", "jcc", "tail_jcc", "indirect_call") or \
-                (r.kind == "call" and not T.callee_noreturn(r.target)):
+                (r.kind == "call" and not T.callee_noreturn(r.target)) or \
+                (r.kind == "import_call" and _import_returns(_import_slot(r))):
             if k + 1 == len(order) or order[k + 1] != a + r.size:
                 T.refuse(f"{a:#010x} falls through to {a + r.size:#010x}, which does not follow it in the C")
+
+
+def _import_slot(rec) -> int:
+    m = re.search(r"\[(0x[0-9a-f]+)\]", rec.op_str)
+    if not m:
+        T.refuse(f"import call operand {rec.op_str!r} at {rec.va:#010x}")
+    return int(m[1], 16)
+
+
+def _import_returns(slot: int) -> bool:
+    """False for the imports lift stops after (ExitProcess and the like): no fall-through to place."""
+    from .lift import NORETURN_IMPORTS
+    return T.facts().import_name(slot) not in NORETURN_IMPORTS
 
 
 def _generate(va: int) -> str:
@@ -359,11 +407,12 @@ def _source(va: int, lift) -> str:
 EXEC = {(0xD9, 0xFA): ("fsqrt", 1, 1, 0), (0xD9, 0xFE): ("fsin", 1, 1, 0), (0xD9, 0xFF): ("fcos", 1, 1, 0),
         (0xD9, 0xFC): ("frndint", 1, 1, 0), (0xD9, 0xF0): ("f2xm1", 1, 1, 0), (0xD9, 0xFD): ("fscale", 2, 2, 0),
         (0xD9, 0xF3): ("fpatan", 2, 1, -1), (0xD9, 0xF1): ("fyl2x", 2, 1, -1), (0xD9, 0xF9): ("fyl2xp1", 2, 1, -1),
-        # the constants are rounded to the control word's precision and rounding mode
+        # the constants are rounded by the control word's rounding mode (precision control does not apply)
         (0xD9, 0xE9): ("fldl2t", 0, 1, 1), (0xD9, 0xEA): ("fldl2e", 0, 1, 1), (0xD9, 0xEB): ("fldpi", 0, 1, 1),
         (0xD9, 0xEC): ("fldlg2", 0, 1, 1), (0xD9, 0xED): ("fldln2", 0, 1, 1)}
-# condition codes an executed instruction sets (C2 for an operand out of range), copied from the machine
-EXEC_CC = {"fsin", "fcos"}
+# condition codes an executed instruction sets (C1 for a result rounded up, C2 for an operand out of range), copied
+# from the machine; a constant's C1 is the push's
+EXEC_CC = {name for name, n_in, _, _ in EXEC.values() if n_in}
 
 
 def x87_decode(ins):
@@ -497,8 +546,8 @@ def _exec(name, n_in, n_out):
     if n_in == 0 and n_out == 1:                              # a constant, pushed onto the record's stack
         return f"{{ long double x0; __asm__ volatile (\"{name}\" : \"=t\" (x0)); FPUSH(x0); }}"
     if n_in == 2 and n_out == 1:                              # fpatan, fyl2x(p1): ST(1) = f(ST(1), ST(0)), pop
-        return (f"{{ long double x0 = ST(0), x1 = ST(1), xr; __asm__ volatile (\"{name}\" : \"=t\" (xr) : \"0\" (x0), "
-                f"\"u\" (x1) : \"st(1)\"); FPOP(); ST(0) = xr; }}")
+        return (f"{{ {cc}long double x0 = ST(0), x1 = ST(1), xr; __asm__ volatile (\"{name}\\n\"{sw} : \"=t\" (xr)"
+                f"{sw_out} : \"0\" (x0), \"u\" (x1) : \"st(1)\"); FPOP(); ST(0) = xr;{keep} }}")
     T.refuse(f"x87 form {name} not modelled")
 
 
@@ -507,9 +556,12 @@ def _exec(name, n_in, n_out):
 # the same instruction on the machine, over register copies of the operands, with the modelled flags loaded into
 # EFLAGS first and read back after: the result and every flag (CF and OF of a multi-bit rotate or a double shift,
 # the flags a count of zero leaves alone, the flags Intel leaves undefined) are the machine's own. A memory operand
-# is read once and written once, as the original's read-modify-write. PF and AF stay the entry's (see above).
-MACHINE_FLAGS_IN = "(cf & 1u) | ((zf & 1u) << 6) | ((sf & 1u) << 7) | ((of & 1u) << 11) | 2u"
-MACHINE_FLAGS_OUT = "cf = xf & 1u; zf = (xf >> 6) & 1u; sf = (xf >> 7) & 1u; of = (xf >> 11) & 1u;"
+# is read once and written once, as the original's read-modify-write. PF and AF, which the record keeps in
+# cpu->eflags (translit's own operations do not compute them), go in and come back the same way.
+MACHINE_FLAGS_IN = ("(cpu->eflags & 0x14u) | (cf & 1u) | ((zf & 1u) << 6) | ((sf & 1u) << 7) | ((of & 1u) << 11) | "
+                    "2u")
+MACHINE_FLAGS_OUT = ("cf = xf & 1u; zf = (xf >> 6) & 1u; sf = (xf >> 7) & 1u; of = (xf >> 11) & 1u; "
+                     "cpu->eflags = (cpu->eflags & ~0x14u) | (xf & 0x14u);")
 SUFFIX = {8: ("b", "b"), 16: ("w", "w"), 32: ("l", "k")}          # AT&T size suffix, operand modifier
 STRING_OPS = {"movs", "stos", "scas", "cmps"}
 
@@ -632,11 +684,11 @@ def cpu_form(ins, rec, live):
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
     if base == "pop" and ins.operands[0].type == T.X.X86_OP_MEM:
-        d = T.Op(ins, 0, 32)
-        if d.w != 32:
-            T.refuse("pop operand width")
-        # the destination is addressed after ESP moves up (Intel SDM, POP)
-        return ["{", "u32 pv = M32(esp); esp += 4u;"] + d.setup() + [d.write("pv"), "}"]
+        d = T.Op(ins, 0)
+        if d.w not in (16, 32):
+            T.refuse(f"pop operand width {d.w}")
+        # a word or a dword, ESP up by its size; the destination is addressed after ESP moves (Intel SDM, POP)
+        return ["{", f"u32 pv = M{d.w}(esp); esp += {d.w // 8}u;"] + d.setup() + [d.write("pv"), "}"]
     if base == "std":
         return ["df = 1u;"]
     if base == "cld":
@@ -908,11 +960,13 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "#define CM_CPU_OUT do { CM_X87_OUT; cpu->eax = eax; cpu->ecx = ecx; cpu->edx = edx; cpu->ebx = ebx; cpu->esp = esp; "
             "cpu->ebp = ebp; cpu->esi = esi; cpu->edi = edi; cpu->eflags = (cpu->eflags & ~0xcc1u) | (cf & 1u) | "
             "((zf & 1u) << 6) | ((sf & 1u) << 7) | ((df & 1u) << 10) | ((of & 1u) << 11); } while (0)",
-            # DF set at a call boundary is outside the Win32 convention: the C stops. Inside the function the
-            # direction flag is `df` (std, cld), which the string operations step by and the exits hand over.
-            "#define CM_CPU_IN do { if (cpu->eflags & 0x400u) __builtin_trap(); eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
+            # the direction flag is `df`: the caller's at entry and a callee's at its return (the thunks keep the
+            # machine's own DF clear while the C runs), set by std and cld, stepped by the string operations and
+            # handed to callees and to the caller with the other flags
+            "#define CM_CPU_IN do { eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
             "ebp = cpu->ebp; esi = cpu->esi; edi = cpu->edi; cf = cpu->eflags & 1u; zf = (cpu->eflags >> 6) & 1u; "
-            "sf = (cpu->eflags >> 7) & 1u; of = (cpu->eflags >> 11) & 1u; df = 0u; CM_X87_IN; } while (0)",
+            "sf = (cpu->eflags >> 7) & 1u; df = (cpu->eflags >> 10) & 1u; of = (cpu->eflags >> 11) & 1u; "
+            "CM_X87_IN; } while (0)",
             f"void cm_cpu_{va:08x}(CMCpu *cpu);",
             "static void cm_cpu_call(CMCpu *cpu, u32 tg, u32 landing, u32 go)",
             "{",
