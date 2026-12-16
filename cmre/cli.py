@@ -422,11 +422,15 @@ def cmd_cpurec(a) -> int:
     if not fns:
         print('cpurec generate: name fn_XXXXXXXX IDs or --gap RUN.json', file=sys.stderr)
         return 2
+    pins = {}
+    if a.pins:
+        from . import rig
+        pins = {pin.va: pin.esp_disp for pin in rig.load_pins(a.pins)}
     hybrid.check_tree(a.out)
     a.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for va in sorted(set(fns) - skip):
-        src, why = cpurec.transliterate(va)
+        src, why = cpurec.transliterate(va, pins)
         row = {'fn': f'fn_{va:08x}'}
         if src:
             path = a.out / f'fn_{va:08x}.c'
@@ -437,6 +441,10 @@ def cmd_cpurec(a) -> int:
         rows.append(row)
     rows += [{'fn': f'fn_{va:08x}', 'outcome': 'skipped'} for va in sorted(skip & set(fns))]
     record = {'schema': 'cmre-cpurec-generate/1', 'generator': cpurec.generator_digest(), 'rows': rows}
+    if a.pins:
+        # the catalogue the sources call pin hooks for (cpurec.pin_statement); the rig arms only its own run's pins
+        record['pins'] = {'path': str(a.pins), 'sha256': hashlib.sha256(a.pins.read_bytes()).hexdigest(),
+                          'vas': [f'{va:#010x}' for va in sorted(pins)]}
     (a.out / 'generate.json').write_text(json.dumps(record, indent=1) + '\n', encoding='utf-8', newline='\n')
     made = sum(r['outcome'] == 'generated' for r in rows)
     print(f'{made} generated, {sum(r["outcome"] == "refused" for r in rows)} refused, '
@@ -1363,6 +1371,8 @@ def main(argv=None) -> int:
     s.add_argument("functions", nargs="*", help="fn_XXXXXXXX IDs")
     s.add_argument("--gap", type=Path, help="a rig run report: every original function it executed")
     s.add_argument("--skip", action="append", metavar="fn_X", help="leave this function out (e.g. a lift that does not finish)")
+    s.add_argument("--pins", type=Path, help="rig pin catalogue (cmre/rig_scenarios/pins.json): each pinned instruction "
+                   "calls its function's pin hook, where `cmre rig --pins` writes the pin")
     s.set_defaults(func=cmd_cpurec)
     s = sub.add_parser("translit", help="generate mechanical C from the lifted instructions (scratch; not accepted)")
     s.add_argument("va")

@@ -131,14 +131,35 @@ def generator_digest() -> str:
     return hashlib.sha256(Path(__file__).read_bytes() + T.TOOL_DIGEST.encode()).hexdigest()[:16]
 
 
-def generate(va: int) -> str:
+def generate(va: int, pins: dict[int, int] | None = None) -> str:
     """One function's source. _pops is module state that _emit_cpu reads back, so generation is
-    serialised: concurrent callers would mix one function's return pops into another's thunks."""
+    serialised: concurrent callers would mix one function's return pops into another's thunks.
+
+    `pins` maps a rig pin's instruction VA to its ESP displacement (cmre/rig_scenarios/pins.json): before each
+    such instruction of this function the C calls the function's pin hook (`pin_statement`)."""
     with _STATE_LOCK:
-        return _generate(va)
+        return _generate(va, pins or {})
 
 
-def _generate(va: int) -> str:
+# A rig pin (ADR 0035 decision 7) is a breakpoint on an original instruction; recompiled C never runs it. The C calls
+# a hook instead: one per pinned instruction, a bare `ret` whose symbol `cm_rig_pin_<function>_<pin VA>` names what it
+# covers (the hybrid build keeps every symbol but the entry file-local, so the names stay distinct), with the slot's
+# address and the pinned VA. The rig breaks on the hooks of its own pins and writes them. Without a debugger the hook
+# only returns. The call runs on the shadow stack and is opaque to GCC, so the instruction's volatile read follows
+# it; it is also an optimisation boundary, so the compiled code around it is not byte-for-byte that of a source
+# generated without pins (the x87 flag caveat above applies to both).
+PIN_HOOK_PREFIX = "cm_rig_pin_"
+_PIN_CALL = re.compile(rf"{PIN_HOOK_PREFIX}([0-9a-f]{{8}}_[0-9a-f]{{8}})\(")
+
+
+def pin_statement(esp_disp: int, va: int) -> str:
+    """The hook call before the pinned instruction at `va`; its name also carries the displacement baked into the
+    slot address, so the build lists it and the rig refuses a run that pins `va` at another one."""
+    disp = esp_disp & 0xFFFFFFFF
+    return f"{PIN_HOOK_PREFIX}{va:08x}_{disp:08x}((u32)(esp + 0x{disp:x}u), 0x{va:x}u);"
+
+
+def _generate(va: int, pins: dict[int, int]) -> str:
     lift = T.facts().discover(va)
     if lift.problems:
         T.refuse("lift problem: " + lift.problems[0])
@@ -187,7 +208,7 @@ def _generate(va: int) -> str:
     T.x87_emit, T.FTOL = x87_emit, -1
     try:
         return T.emit(va, order, insns, recs, callee_at, lambda a: 0, {}, 0, 0, "cdecl", set(), live_out, "void", 0,
-                      fpu, cpu=True)
+                      fpu, cpu=True, marks={a: [pin_statement(pins[a], a)] for a in order if a in pins})
     finally:
         T.x87_emit, T.FTOL = saved
 
@@ -605,6 +626,10 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
         out += X87_RUNTIME
     out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(lands)]
     out += [f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in sorted(stubs)]
+    for pin in sorted({m.group(1) for line in body for m in _PIN_CALL.finditer(line)}):
+        hook = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}"
+        out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',
+                f'__asm__(".text\\n.globl {hook}\\n{hook}:\\nret\\n");']
     out += _thunks(va, _pops, lands, stubs)
     out += [f"void cm_cpu_{va:08x}(CMCpu *cpu)", "{",
             "  u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, cf, zf, sf, of;",
@@ -690,8 +715,8 @@ def emit_source(va: int, body: list[str], *, pops=(0,), lands: dict[int, bool] |
         return _emit_cpu(va, list(body), set(), set(), lands=lands or {})
 
 
-def transliterate(va: int):
+def transliterate(va: int, pins: dict[int, int] | None = None):
     try:
-        return generate(va), None
+        return generate(va, pins), None
     except T.Refuse as e:
         return None, str(e)

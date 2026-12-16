@@ -57,6 +57,16 @@ RECOMPILED_OPT = "-O2"
 RECOMPILED_FLAGS = ["-frounding-math"]
 # a recompiled call site's landing pad, labelled with the original return address it stands for
 LANDING = re.compile(r"v_([0-9a-f]{8})")
+# a recompiled function's rig pin hook (cpurec.PIN_HOOK_PREFIX), named after the function and the pinned instruction
+PIN_HOOK = re.compile(r"cm_rig_pin_([0-9a-f]{8})_([0-9a-f]{8})_([0-9a-f]{8})")
+
+
+def pin_hooks(symbols: dict[str, int], placed: set[int]) -> dict[str, dict[str, str]]:
+    """Hook address -> {fn, va, esp_disp}: one per pinned instruction of each recompiled function the build placed
+    (`placed`), with the ESP displacement baked into its slot address; the rig breaks on the hooks of its run's pins."""
+    return {f"{address:#010x}": {"fn": f"fn_{m.group(1)}", "va": f"0x{m.group(2)}", "esp_disp": f"0x{m.group(3)}"}
+            for name, address in sorted(symbols.items(), key=lambda kv: kv[1])
+            if (m := PIN_HOOK.fullmatch(name)) and int(m.group(1), 16) in placed}
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
 
 
@@ -575,6 +585,9 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
                       if "unaccepted" in manifest else {}),
                    **({"recompiled": [va for va in manifest["recompiled"] if va not in restored]}
                       if "recompiled" in manifest else {}),
+                   **({"pin_hooks": {at: hook for at, hook in manifest["pin_hooks"].items()
+                                     if f"{int(hook['fn'][3:], 16):#010x}" not in restored}}
+                      if "pin_hooks" in manifest else {}),
                    replaced_body_bytes=sum(r["body_bytes"] for r in kept),
                    excluded={**manifest["excluded"], **restored},
                    derived_from={"output_sha256": manifest["output_sha256"], "restored": len(restored),
@@ -703,6 +716,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["landings"] = {f"{address:#010x}": f"{int(m.group(1), 16):#010x}"
                                 for name, address in sorted(symbols.items(), key=lambda kv: kv[1])
                                 if (m := LANDING.fullmatch(name))}
+        if hooks := pin_hooks(symbols, {int(va, 16) for va in manifest["recompiled"]}):
+            manifest["pin_hooks"] = hooks
     problems = verify(original, hybrid, manifest)
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))
