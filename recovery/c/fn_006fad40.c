@@ -105,7 +105,8 @@ extern void cm_fn_00945934(u32 param_1);
 #define cm_fn_006eecb0(...) (cm_fn_006eecb0)(__VA_ARGS__)
 #define cm_fn_006f0630() (cm_fn_006f0630)((u32)param_1,0)
 #define cm_fn_006f09b0(...) (cm_fn_006f09b0)((u32)param_1,__VA_ARGS__)
-#define cm_fn_006f4920(...) (cm_fn_006f4920)((void *)(u32)param_7,__VA_ARGS__)
+/* 0x006fc6ab: mov ecx, ebp; EBP holds fn_006c87e0's result (iVar12, 0x006fb4f9) or 0 (0x006fb4fd) */
+#define cm_fn_006f4920(...) (cm_fn_006f4920)((void *)(u32)iVar12,__VA_ARGS__)
 #define cm_fn_006f5b20(...) (cm_fn_006f5b20)((u32)param_1,__VA_ARGS__)
 #define cm_fn_00700360(...) (cm_fn_00700360)(CM_F6AD40_MATCH,__VA_ARGS__)
 #define cm_fn_00700370(...) (cm_fn_00700370)(CM_F6AD40_MATCH,__VA_ARGS__)
