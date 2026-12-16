@@ -1164,7 +1164,8 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "continue_draws" and ("min" in value) == ("more" in value):
         return "needs exactly one of 'min' (a draw count) and 'more' (draws past the step's start)"
     bad = [k for k, v in value.items()
-           if k != "at" and not (_is_count(v) if k in _COUNT_FIELDS else _is_number(v))]
+           if k != "at" and not (_is_count(v) if k in _COUNT_FIELDS else _is_number(v))
+           or k == "fruitless" and v == 0]  # 0 would end the step before its first click
     return f"bad values for {bad} (counts are integers, times non-negative)" if bad else None
 
 
@@ -1186,8 +1187,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         (the game stopped for a decision), and running out of `hold` first marks the step `cut`. The row's
         `longest_gap` is the longest wait for a new draw before the last one (polled every 2 s)
     {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40, "fruitless": n}}
-        for `total` seconds, click whenever the log has not grown for `stall` seconds; with `fruitless`, end
-        (logged `"fruitless": true`) once n clicks in a row have drawn nothing (a greyed button)
+        for `total` seconds, click whenever the log has not grown for `stall` seconds; with `fruitless` (1 or
+        more), end (logged `"fruitless": true`) once n clicks in a row were each followed by `stall` seconds
+        with neither a draw nor a date change (a greyed button; a draw slower than that also ends it). Each
+        click is logged with the draws and date just before it
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
@@ -1290,14 +1293,16 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if count != last:
                     last, since = count, now()
                 elif now() - since >= spec.get("stall", 25):
-                    fruitless = fruitless + 1 if clicks and clicks[-1]["draws"] == count else 0
+                    date = game.date()
+                    moved = not clicks or clicks[-1]["draws"] != count or clicks[-1]["date"] != date
+                    fruitless = 0 if moved else fruitless + 1
                     if "fruitless" in spec and fruitless >= spec["fruitless"]:
                         extra["fruitless"] = True
                         break
                     if len(clicks) >= spec.get("max_clicks", 40):
                         break
                     game.click(*spec["at"])
-                    clicks.append({"draws": count, "date": game.date()})
+                    clicks.append({"draws": count, "date": date})
                     since = now()
                 sleep(2)
             extra = {"clicks": clicks, **extra}

@@ -495,6 +495,37 @@ def test_continue_stalls_fruitless_count_restarts_when_a_click_draws():
     assert log[0]["fruitless"] is True
 
 
+def test_continue_stalls_a_click_that_moves_the_date_is_not_fruitless():
+    """A Continue that advances a day without drawing (seen 16 Dec, 18 -> 19 Jul) is progress, not a greyed button."""
+    game = FakeGame(swallow=0)
+    days = iter(["c600d107", "c700d107", "c800d107"])   # each of the first three clicks advances a day
+    date = ["c500d107"]
+
+    def click(x_, y_):
+        game.clicks.append((x_, y_))
+        date[0] = next(days, date[0])
+    game.click, game.date = click, lambda: date[0]
+    log = steps_run(game, [{"continue_stalls": {"at": [1, 1], "total": 2400, "stall": 20, "fruitless": 2}}])
+    assert [c["date"] for c in log[0]["clicks"]] == ["c500d107", "c600d107", "c700d107", "c800d107", "c800d107"]
+    assert log[0]["fruitless"] is True
+
+
+def test_continue_stalls_ends_when_the_game_stops_or_stop_draws_is_reached():
+    gone = StuckGame(passes=1)
+    original = gone.click
+
+    def click_then_exit(x_, y_):
+        original(x_, y_)
+        gone.running = False
+    gone.click = click_then_exit
+    log = steps_run(gone, [{"continue_stalls": {"at": [1, 1], "total": 2400, "stall": 20, "fruitless": 3}}])
+    assert len(gone.clicks) == 1 and "stopped" in log[0]
+    reached = StuckGame(passes=5)
+    log = steps_run(reached, [{"continue_stalls": {"at": [1, 1], "total": 2400, "stall": 20, "fruitless": 3}}],
+                    stop_draws=200)
+    assert len(reached.clicks) == 2 and "fruitless" not in log[0]
+
+
 def test_run_steps_logs_seconds_since_the_scenario_started():
     game = FakeGame(swallow=0)
     log = steps_run(game, [{"wait": 5}, {"wait": 2.5}, {"click": [1, 1]}])
@@ -1642,6 +1673,8 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"clock": {"at_ms": 86400000.0}}, "at_ms"),
     ({"wait": -1}, "number"),
     ({"until_draws": [5.5, 10]}, "until_draws"),
+    ({"continue_stalls": {"at": [1, 2], "total": 60, "fruitless": 0}}, "fruitless"),
+    ({"continue_stalls": {"at": [1, 2], "total": 60, "fruitless": 2.5}}, "fruitless"),
 ])
 def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
     with pytest.raises(rig.RigError, match=why):
