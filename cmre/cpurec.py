@@ -729,47 +729,74 @@ def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
     row = {"fn": f"fn_{va:08x}"}
     if src:
         path = out / f"fn_{va:08x}.c"
-        path.write_text(src, encoding="utf-8", newline="\n")
-        row.update(outcome="generated", sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+        part = path.with_name(path.name + ".part")
+        part.write_text(src, encoding="utf-8", newline="\n")
+        digest = hashlib.sha256(part.read_bytes()).hexdigest()
+        part.replace(path)                                           # a killed writer leaves only a .part file
+        row.update(outcome="generated", sha256=digest)
     else:
         row.update(outcome="refused", reason=why)
     return row
 
 
 def _worker(conn, out: str, pins: dict[int, int], target: str) -> None:
-    """One generating process: receives VAs until None, answers each with its row."""
+    """One generating process: receives VAs until None, answers each with its row and the generator it ran."""
     import importlib
     module, _, name = target.partition(":")
     fn = getattr(importlib.import_module(module), name)
+    ran = generator_digest()
     while (va := conn.recv()) is not None:
         try:
             src, why = fn(va, pins)
             row = _row(va, Path(out), src, why)
         except Exception as exc:                                       # noqa: BLE001 - recorded per function
             row = {"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"{type(exc).__name__}: {exc}"[:400]}
-        conn.send(row)
+        conn.send((ran, row))
 
 
 def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
                          target: str) -> list[dict]:
     """Rows for `vas` from `jobs` worker processes, each fed through its own pipe so that one past `timeout` seconds
-    (a lift that does not finish) is killed alone and recorded as `timeout`."""
+    (a lift that does not finish) is killed alone and recorded as `timeout`. Every worker must have run this
+    process's generator (the record states one digest)."""
     import multiprocessing as mp
     import time
     from multiprocessing.connection import wait
     ctx = mp.get_context("spawn")
+    expected = generator_digest()
     queue, rows, slots = list(reversed(vas)), [], {}
 
+    def retire(conn, kill=False):
+        process = slots.pop(conn)[0]
+        if kill:
+            process.kill()
+        process.join(10)
+        if process.is_alive():
+            process.kill()
+            process.join(10)
+        conn.close()
+        return process
+
     def feed(conn):
-        if queue:
-            va = queue.pop()
+        if not queue:
+            try:
+                conn.send(None)
+            except OSError:
+                pass
+            retire(conn)
+            return
+        va = queue.pop()
+        slots[conn][1:] = [va, time.monotonic()]                       # assigned before it is sent: never lost
+        try:
             conn.send(va)
-            slots[conn][1:] = [va, time.monotonic()]
-        else:
-            conn.send(None)
-            slots.pop(conn)[0].join(10)
+        except OSError:                                                # the worker is gone: its function is an error
+            process = retire(conn, kill=True)
+            rows.append({"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"worker exited {process.exitcode}"})
+            spawn()
 
     def spawn():
+        if not queue:
+            return
         parent, child = ctx.Pipe()
         process = ctx.Process(target=_worker, args=(child, str(out), pins, target), daemon=True)
         process.start()
@@ -777,30 +804,62 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
         slots[parent] = [process, None, 0.0]
         feed(parent)
 
-    for _ in range(min(jobs, len(vas))):
-        spawn()
-    while slots:
-        for conn in wait(list(slots), timeout=1):
-            try:
-                rows.append(conn.recv())
-                feed(conn)
-            except EOFError:                                           # the process died: its function is an error
-                process, va, _ = slots.pop(conn)
-                process.join(10)
-                rows.append({"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"worker exited {process.exitcode}"})
-                if queue:
+    try:
+        for _ in range(min(jobs, len(vas))):
+            spawn()
+        while slots:
+            for conn in wait(list(slots), timeout=1):
+                if conn not in slots:
+                    continue
+                try:
+                    ran, row = conn.recv()
+                except (EOFError, OSError):                            # the process died: its function is an error
+                    va = slots[conn][1]
+                    process = retire(conn, kill=True)
+                    rows.append({"fn": f"fn_{va:08x}", "outcome": "error",
+                                 "reason": f"worker exited {process.exitcode}"})
                     spawn()
-        if timeout is not None:
-            now = time.monotonic()
-            for conn, (process, va, started) in list(slots.items()):
-                if va is not None and now - started > timeout:
-                    process.kill()
-                    process.join(10)
-                    slots.pop(conn)
-                    rows.append({"fn": f"fn_{va:08x}", "outcome": "timeout", "reason": f"no result in {timeout:g} s"})
-                    if queue:
+                    continue
+                if ran != expected:
+                    raise RuntimeError(f"a worker ran generator {ran}, not this checkout's {expected}")
+                rows.append(row)
+                feed(conn)
+            if timeout is not None:
+                now = time.monotonic()
+                for conn, (process, va, started) in list(slots.items()):
+                    if va is not None and now - started > timeout:
+                        retire(conn, kill=True)
+                        rows.append({"fn": f"fn_{va:08x}", "outcome": "timeout",
+                                     "reason": f"no result in {timeout:g} s"})
                         spawn()
+    finally:
+        for conn in list(slots):
+            retire(conn, kill=True)
     return rows
+
+
+def _clear_own_output(out: Path) -> None:
+    """Remove the sources an earlier generate_dir run wrote to `out` (as its generate.json lists them). A directory
+    in the recovery tree, or one holding any fn_*.c no record lists, is refused: those are not the recompiler's."""
+    import json
+    from . import env
+    resolved, recovery = out.resolve(), Path(env.RECOVERY).resolve()
+    if resolved == recovery or recovery in resolved.parents:
+        raise ValueError(f"refusing to generate recompiled C into the recovery tree: {out}")
+    listed = set()
+    record = out / "generate.json"
+    if record.is_file():
+        data = json.loads(record.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("schema") != GENERATE_SCHEMA:
+            raise ValueError(f"{record} is not a recompiler record; choose another directory")
+        listed = {r["fn"] for r in data.get("rows", []) if r.get("outcome") == "generated"}
+    strangers = sorted(p.name for p in out.glob("fn_*.c") if p.stem not in listed)
+    if strangers:
+        raise ValueError(f"{out} holds {len(strangers)} fn_*.c not written by the recompiler (e.g. {strangers[0]}); "
+                         "choose another directory")
+    for path in [*out.glob("fn_*.c"), *out.glob("fn_*.c.part")]:
+        path.unlink()
+    record.unlink(missing_ok=True)
 
 
 def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_source: Path | None = None,
@@ -808,12 +867,14 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
                  target: str = "cmre.cpurec:transliterate") -> dict:
     """Write each function's source to `out` and the record `generate.json` (the build reads only listed sources).
     With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
-    recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from."""
+    recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from. Only
+    `out`'s own earlier output is replaced (_clear_own_output)."""
     import json
     out = Path(out)
+    if timeout is not None and not (0 < timeout < float("inf")):
+        raise ValueError(f"timeout must be a positive number of seconds, not {timeout!r}")
     out.mkdir(parents=True, exist_ok=True)
-    for stale in [*out.glob("fn_*.c"), out / "generate.json"]:      # an earlier run's sources would be unlisted
-        stale.unlink(missing_ok=True)
+    _clear_own_output(out)
     pins = dict(pins or {})
     skip = set(skip)
     todo = sorted(set(vas) - skip)
@@ -824,8 +885,15 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
         module, _, name = target.partition(":")
         fn = getattr(importlib.import_module(module), name)
         rows = [_row(va, out, *fn(va, pins)) for va in todo]
-    rows.sort(key=lambda r: r["fn"])
+    if sorted(r["fn"] for r in rows) != [f"fn_{va:08x}" for va in todo]:
+        raise RuntimeError("the recompiler did not give exactly one row per function")
+    for row in rows:                                                  # a killed or failed worker's file is not a source
+        if row["outcome"] != "generated":
+            (out / f"{row['fn']}.c").unlink(missing_ok=True)
+    for part in out.glob("fn_*.c.part"):
+        part.unlink()
     rows += [{"fn": f"fn_{va:08x}", "outcome": "skipped"} for va in sorted(skip & set(vas))]
+    rows.sort(key=lambda r: r["fn"])
     record = {"schema": GENERATE_SCHEMA, "generator": generator_digest(), "rows": rows}
     if pins_source is not None:
         # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins

@@ -1044,11 +1044,19 @@ def cmd_hybrid(a) -> int:
             # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
             # here from the user's executable with the rig's pin catalogue
             from . import cpurec, rig
-            rest = sorted(hybrid.not_native(exclude, candidates) - set(recompiled))
+            hybrid.check_tree(a.output)                    # refuse a protected place before writing anything
+            if a.workdir:
+                hybrid.check_tree(a.workdir)
             out = (a.workdir or a.output) / 'recompiled'
-            pins = {pin.va: pin.esp_disp for pin in rig.load_pins(a.pins)} if a.pins else {}
+            if any(Path(d).resolve() == out.resolve() for d in a.recompiled or ()):
+                print(f'hybrid: {out} is where the build generates recompiled C; give --recompiled another '
+                      'directory or omit it', file=sys.stderr)
+                return 2
+            rest = sorted(hybrid.not_native(exclude, candidates) - set(recompiled))
+            pins_path = a.pins if a.pins.is_absolute() else env.ROOT / a.pins
+            pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
             print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
-            record = cpurec.generate_dir(out, rest, pins=pins, pins_source=a.pins, jobs=a.jobs,
+            record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
                                          timeout=a.recompile_timeout)
             not_recompiled = {int(r['fn'][3:], 16): f"{r['outcome']}: {r.get('reason', '')}".rstrip(': ')
                               for r in record['rows'] if r['outcome'] != 'generated'}
@@ -1198,11 +1206,11 @@ def main(argv=None) -> int:
                    help='build: leave functions without accepted C original instead of recompiling them (the default '
                         'build recompiles every one; naming functions also turns it off)')
     s.add_argument('--pins', type=Path, default=Path('cmre/rig_scenarios/pins.json'),
-                   help='build: rig pin catalogue the recompiled sources call hooks for')
+                   help='build: rig pin catalogue the recompiled sources call hooks for (relative to the checkout)')
     s.add_argument('--recompile-timeout', type=float, default=300,
                    help='build: seconds per function before the recompiler gives up on it (it stays original)')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
-    s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles')
+    s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
     s.add_argument('--from', dest='source', type=Path, help='variant: built hybrid directory to derive from')
     s.add_argument('--manifest', type=Path, help='run: hybrid manifest (omit to run the pinned original)')

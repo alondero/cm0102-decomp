@@ -774,6 +774,41 @@ def test_the_default_build_recompiles_every_function_without_accepted_c(tmp_path
                                                 0x403000: "timeout: no result in 300 s"}
 
 
+def test_an_explicit_recompiled_directory_cannot_be_the_generated_one(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--recompiled", str(tmp_path / "w" / "recompiled")]) != 0
+    assert "generate" not in calls and "build" not in calls
+
+
+def test_a_protected_output_is_refused_before_anything_is_generated(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    assert cli.main(["hybrid", "build", str(env.ROOT / "CM0102" / "Game" / "hybrid-out")]) != 0
+    assert "generate" not in calls and "build" not in calls
+
+
+def test_the_default_pin_catalogue_is_the_checkouts_whatever_the_current_directory(tmp_path, monkeypatch):
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out")]) == 0
+    assert calls["generate"][2]["pins_source"] == env.ROOT / "cmre/rig_scenarios/pins.json"
+
+
+@needs_target
+def test_an_excluded_function_without_accepted_c_is_listed():
+    assert hybrid.select(exclude={0x006701F0}).excluded[0x006701F0] == "excluded by request"
+
+
+@needs_target
+@needs_gcc
+def test_a_recompiler_reason_is_added_to_an_earlier_one(tmp_path):
+    defects = hybrid.open_defects()
+    va = min(defects)
+    manifest = hybrid.build(tmp_path / "out", only={0x00669340, va}, jobs=2, workdir=tmp_path / "work",
+                            not_recompiled={va: "refused: imul width 8"})
+    assert manifest["excluded"][f"{va:#010x}"] == f"open defect in farm run {defects[va]}; recompiler: refused: imul width 8"
+
+
 @pytest.mark.parametrize("extra", [["--no-recompile"], ["fn_00669340"]])
 def test_no_recompile_or_named_functions_build_without_the_recompiler(tmp_path, monkeypatch, extra):
     cli, calls = _wired_build(monkeypatch)

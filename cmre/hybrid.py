@@ -268,6 +268,8 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
     if only is not None:
         for va in sorted(only - {c.va for c in out.candidates} - set(out.excluded)):
             out.excluded[va] = "no accepted C tier"
+    for va in sorted((exclude or set()) - set(out.excluded)):          # also those with no accepted C at all
+        out.excluded[va] = "excluded by request"
     return out
 
 
@@ -692,7 +694,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     entries = sorted(inventory.load().functions)
     selection = select(only, exclude, candidates, recompiled)
     for va, why in (not_recompiled or {}).items():
-        selection.excluded.setdefault(va, f"recompiler: {why}")
+        earlier = selection.excluded.get(va)
+        selection.excluded[va] = f"{earlier}; recompiler: {why}" if earlier else f"recompiler: {why}"
     targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
     selection.excluded.update(patch_conflicts(selection.candidates, entries, targets, confirm=lifted_branch_into))
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]
