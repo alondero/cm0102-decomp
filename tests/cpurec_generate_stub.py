@@ -3,6 +3,8 @@ import os
 import time
 from pathlib import Path
 
+time.sleep(float(os.environ.get("CPUREC_STUB_IMPORT_DELAY", "0")))   # a slow start-up (import, digest)
+
 
 def _leave_file(va):
     """A source left on disk as if the worker had written it before being killed or dying."""

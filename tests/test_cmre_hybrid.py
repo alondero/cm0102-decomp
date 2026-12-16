@@ -748,6 +748,19 @@ def test_an_explicit_recompiled_directory_cannot_be_the_generated_one(tmp_path, 
     assert "generate" not in calls and "build" not in calls
 
 
+def test_a_recompiler_refusal_is_a_command_error_not_a_traceback(tmp_path, monkeypatch, capsys):
+    from cmre import cpurec
+    cli, calls = _wired_build(monkeypatch)
+
+    def refuse(out, vas, **kw):
+        raise ValueError(f"{out} holds 1 fn_*.c not written by the recompiler")
+
+    monkeypatch.setattr(cpurec, "generate_dir", refuse)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out")]) == 1
+    assert "hybrid: recompiler: " in capsys.readouterr().err
+    assert "build" not in calls
+
+
 def test_a_protected_output_is_refused_before_anything_is_generated(tmp_path, monkeypatch):
     cli, calls = _wired_build(monkeypatch)
     assert cli.main(["hybrid", "build", str(env.ROOT / "CM0102" / "Game" / "hybrid-out")]) != 0

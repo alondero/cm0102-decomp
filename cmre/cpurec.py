@@ -723,6 +723,7 @@ def transliterate(va: int, pins: dict[int, int] | None = None):
 
 
 GENERATE_SCHEMA = "cmre-cpurec-generate/1"
+STARTUP_TIMEOUT = 600                     # seconds for a worker to import the recompiler and report ready
 
 
 def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
@@ -744,14 +745,14 @@ def _worker(conn, out: str, pins: dict[int, int], target: str) -> None:
     import importlib
     module, _, name = target.partition(":")
     fn = getattr(importlib.import_module(module), name)
-    ran = generator_digest()
+    conn.send(("ready", generator_digest()))                         # start-up is not charged to a function
     while (va := conn.recv()) is not None:
         try:
             src, why = fn(va, pins)
             row = _row(va, Path(out), src, why)
         except Exception as exc:                                       # noqa: BLE001 - recorded per function
             row = {"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"{type(exc).__name__}: {exc}"[:400]}
-        conn.send((ran, row))
+        conn.send(("row", row))
 
 
 def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
@@ -801,8 +802,7 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
         process = ctx.Process(target=_worker, args=(child, str(out), pins, target), daemon=True)
         process.start()
         child.close()
-        slots[parent] = [process, None, 0.0]
-        feed(parent)
+        slots[parent] = [process, None, time.monotonic()]              # fed once it reports ready
 
     try:
         for _ in range(min(jobs, len(vas))):
@@ -812,20 +812,27 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
                 if conn not in slots:
                     continue
                 try:
-                    ran, row = conn.recv()
+                    kind, body = conn.recv()
                 except (EOFError, OSError):                            # the process died: its function is an error
                     va = slots[conn][1]
                     process = retire(conn, kill=True)
+                    if va is None:
+                        raise RuntimeError(f"a recompiler worker exited {process.exitcode} before starting")
                     rows.append({"fn": f"fn_{va:08x}", "outcome": "error",
                                  "reason": f"worker exited {process.exitcode}"})
                     spawn()
                     continue
-                if ran != expected:
-                    raise RuntimeError(f"a worker ran generator {ran}, not this checkout's {expected}")
-                rows.append(row)
+                if kind == "ready":
+                    if body != expected:
+                        raise RuntimeError(f"a worker ran generator {body}, not this checkout's {expected}")
+                else:
+                    rows.append(body)
                 feed(conn)
+            now = time.monotonic()
+            for conn, (process, va, started) in list(slots.items()):
+                if va is None and now - started > STARTUP_TIMEOUT:
+                    raise RuntimeError(f"a recompiler worker did not start within {STARTUP_TIMEOUT} s")
             if timeout is not None:
-                now = time.monotonic()
                 for conn, (process, va, started) in list(slots.items()):
                     if va is not None and now - started > timeout:
                         retire(conn, kill=True)
@@ -838,25 +845,30 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
     return rows
 
 
+def _refuse_recovery(out: Path) -> None:
+    from . import env
+    resolved, recovery = Path(out).resolve(), Path(env.RECOVERY).resolve()
+    if resolved == recovery or recovery in resolved.parents:
+        raise ValueError(f"refusing to generate recompiled C into the recovery tree: {out}")
+
+
 def _clear_own_output(out: Path) -> None:
     """Remove the sources an earlier generate_dir run wrote to `out` (as its generate.json lists them). A directory
     in the recovery tree, or one holding any fn_*.c no record lists, is refused: those are not the recompiler's."""
     import json
-    from . import env
-    resolved, recovery = out.resolve(), Path(env.RECOVERY).resolve()
-    if resolved == recovery or recovery in resolved.parents:
-        raise ValueError(f"refusing to generate recompiled C into the recovery tree: {out}")
-    listed = set()
+    _refuse_recovery(out)
+    listed = {}
     record = out / "generate.json"
     if record.is_file():
         data = json.loads(record.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("schema") != GENERATE_SCHEMA:
             raise ValueError(f"{record} is not a recompiler record; choose another directory")
-        listed = {r["fn"] for r in data.get("rows", []) if r.get("outcome") == "generated"}
-    strangers = sorted(p.name for p in out.glob("fn_*.c") if p.stem not in listed)
+        listed = {r["fn"]: r.get("sha256") for r in data.get("rows", []) if r.get("outcome") == "generated"}
+    strangers = sorted(p.name for p in out.glob("fn_*.c")
+                       if listed.get(p.stem) != hashlib.sha256(p.read_bytes()).hexdigest())
     if strangers:
-        raise ValueError(f"{out} holds {len(strangers)} fn_*.c not written by the recompiler (e.g. {strangers[0]}); "
-                         "choose another directory")
+        raise ValueError(f"{out} holds {len(strangers)} fn_*.c not written by the recompiler or edited since "
+                         f"(e.g. {strangers[0]}); choose another directory")
     for path in [*out.glob("fn_*.c"), *out.glob("fn_*.c.part")]:
         path.unlink()
     record.unlink(missing_ok=True)
@@ -873,6 +885,7 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     out = Path(out)
     if timeout is not None and not (0 < timeout < float("inf")):
         raise ValueError(f"timeout must be a positive number of seconds, not {timeout!r}")
+    _refuse_recovery(out)                                              # before anything is created
     out.mkdir(parents=True, exist_ok=True)
     _clear_own_output(out)
     pins = dict(pins or {})

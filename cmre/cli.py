@@ -1054,10 +1054,14 @@ def cmd_hybrid(a) -> int:
                 return 2
             rest = sorted(hybrid.not_native(exclude, candidates) - set(recompiled))
             pins_path = a.pins if a.pins.is_absolute() else env.ROOT / a.pins
-            pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
-            print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
-            record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
-                                         timeout=a.recompile_timeout)
+            try:
+                pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
+                print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
+                record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
+                                             timeout=a.recompile_timeout)
+            except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
+                print(f'hybrid: recompiler: {exc}', file=sys.stderr)
+                return 1
             not_recompiled = {int(r['fn'][3:], 16): f"{r['outcome']}: {r.get('reason', '')}".rstrip(': ')
                               for r in record['rows'] if r['outcome'] != 'generated'}
             recompiled.update(hybrid.recompiled_sources(out))

@@ -604,6 +604,24 @@ def test_generate_dir_replaces_only_its_own_earlier_sources(tmp_path):
     assert sorted(p.name for p in tmp_path.glob("fn_*.c")) == ["fn_00000006.c"]
 
 
+def test_generate_dir_refuses_a_source_edited_since_it_wrote_it(tmp_path):
+    cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    (tmp_path / "fn_00000001.c").write_text("/* edited */\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="edited since"):
+        cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    assert (tmp_path / "fn_00000001.c").read_text(encoding="utf-8") == "/* edited */\n"
+
+
+def test_generate_dir_creates_nothing_under_the_recovery_tree(tmp_path, monkeypatch):
+    from cmre import env
+    fake = tmp_path / "recovery"                       # never the real tree: a wrong guard must only touch tmp_path
+    fake.mkdir()
+    monkeypatch.setattr(env, "RECOVERY", fake)
+    with pytest.raises(ValueError, match="recovery"):
+        cpurec.generate_dir(fake / "cpu", [0x1], target=STUB)
+    assert not (fake / "cpu").exists()
+
+
 def test_generate_dir_refuses_recovery_sources(tmp_path, monkeypatch):
     from cmre import env
     fake = tmp_path / "recovery"                       # never the real tree: a wrong guard must only touch tmp_path
@@ -623,6 +641,12 @@ def test_a_function_without_a_source_row_leaves_no_file_behind(tmp_path, monkeyp
     outcome = {r["fn"]: r["outcome"] for r in record["rows"]}
     assert outcome == {"fn_00000001": "generated", "fn_00000008": "timeout", "fn_00000009": "error"}
     assert sorted(p.name for p in tmp_path.iterdir()) == ["fn_00000001.c", "generate.json"]
+
+
+def test_a_workers_start_up_is_not_charged_to_its_first_function(tmp_path, monkeypatch):
+    monkeypatch.setenv("CPUREC_STUB_IMPORT_DELAY", "6")
+    record = cpurec.generate_dir(tmp_path, [0x1], jobs=1, timeout=3, target=STUB)
+    assert [r["outcome"] for r in record["rows"]] == ["generated"]
 
 
 def test_skipped_rows_sort_with_the_rest(tmp_path):
