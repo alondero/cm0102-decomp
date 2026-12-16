@@ -1,4 +1,6 @@
 """CPU-state recompiler prototype (ADR 0033 decision 2.2): source shape on pinned functions."""
+import hashlib
+import json
 import re
 import struct
 from pathlib import Path
@@ -342,9 +344,10 @@ def _x87_lines(code: bytes, ea: str = "0u") -> list[str]:
     return out
 
 
-def _run_x87(tmp_path, opt, body, caller, data):
+def _run_x87(tmp_path, opt, body, caller, data, prepare=None):
     """A at ORIG from `body`, run from `caller` (placed at ORIG + 0x700, calling A at the given offset) with `data`
-    written first; returns the emulator stopped at the caller's end."""
+    written first; returns the emulator stopped at the caller's end. `prepare(uc, symbols)` runs just before the
+    start, with the link's symbols."""
     import unicorn
     from unicorn import x86_const as R
     from cmre import hybrid
@@ -376,6 +379,8 @@ def _run_x87(tmp_path, opt, body, caller, data):
         uc.reg_write(seg, 2 << 3)
     uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
     uc.reg_write(R.UC_X86_REG_ESP, STACK + STACK_SIZE - 0x1000)
+    if prepare is not None:
+        prepare(uc, symbols)
     uc.emu_start(start, start + len(caller), count=100_000)
     return uc
 
@@ -485,4 +490,73 @@ def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
     monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
     out = tmp_path / "recomp"
     assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_006df460"]) == 0
+    assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
+
+
+def test_a_pinned_read_calls_the_functions_pin_hook_with_its_slot_just_before_the_instruction():
+    """A rig pin (ADR 0035 decision 7) is a breakpoint on an original instruction, which a recompiled function never
+    runs. Generated with the pin catalogue, the C calls its own hook with the slot's address and the pinned VA right
+    before that instruction's statements; the rig breaks on the hook. Pins of other functions add nothing."""
+    pins = {0x005CE84F: 0x70, 0x005CE830: 0x70, 0x00401000: 4}
+    src = cpurec.generate(0x005CE2D0, pins=pins)
+    lines = [line.strip() for line in src.splitlines()]
+    at = lines.index(cpurec.pin_statement(0x70, 0x005CE84F))
+    assert lines[at + 1] == "ecx = (u32)M32((u32)(esp + 0x70u));"            # the read at 0x005ce84f
+    assert lines.count(cpurec.pin_statement(0x70, 0x005CE830)) == 1
+    assert sum(line.startswith(cpurec.PIN_HOOK_PREFIX) for line in lines) == 2
+    # one hook per pinned instruction, named after the function and the pin, so a build lists exactly what it covers
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce84f"' in src and f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce830"' in src
+    assert "00401000" not in src
+    assert cpurec.PIN_HOOK_PREFIX not in cpurec.generate(0x005CE2D0)
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("rig", [False, True])
+def test_the_pin_hook_returns_untouched_without_the_rig_and_the_read_sees_what_the_rig_wrote(tmp_path, opt, rig):
+    """Without a debugger the hook is a bare return: the read finds the stale stack word, as the original does. With
+    the rig's breakpoint on it, the value written into the slot there is what the read gets (the load is not hoisted
+    above the call at -O2). The call runs on the shadow stack: the original stack keeps every other byte."""
+    import unicorn
+    from unicorn import x86_const as R
+    from cmre import hybrid
+    esp0 = STACK + STACK_SIZE - 0x1000
+    slot, pin_va = esp0 - 4 - 0x80 + 0x70, ORIG + 0x40
+    body = ["esp -= 0x80u;", cpurec.pin_statement(0x70, pin_va), "eax = M32(esp + 0x70u);", "esp += 0x80u;"]
+    seen, before = [], {}
+
+    def prepare(uc, symbols):
+        hooks = hybrid.pin_hooks(symbols, {ORIG})
+        (hook,) = hooks
+        assert hooks[hook] == {"fn": f"fn_{ORIG:08x}", "va": f"{pin_va:#010x}"}
+        assert hybrid.pin_hooks(symbols, set()) == {}            # a function the build did not place lists none
+        uc.mem_write(slot, struct.pack("<I", 0xDEADBEEF))
+        before["stack"] = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))
+
+        def at_hook(u, address, size, _):
+            esp = u.reg_read(R.UC_X86_REG_ESP)
+            seen.append(struct.unpack("<II", bytes(u.mem_read(esp + 4, 8))))
+            u.mem_write(seen[-1][0], struct.pack("<I", 0x12345678))
+        if rig:
+            uc.hook_add(unicorn.UC_HOOK_CODE, at_hook, begin=int(hook, 16), end=int(hook, 16))
+
+    uc = _run_x87(tmp_path, opt, body, _call_a(0), {}, prepare)
+    assert uc.reg_read(R.UC_X86_REG_EAX) == (0x12345678 if rig else 0xDEADBEEF)
+    assert seen == ([(slot, pin_va)] if rig else [])
+    after = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))
+    hole = slot - (esp0 - 0x200)
+    assert after[:hole] + after[hole + 4:] == before["stack"][:hole] + before["stack"][hole + 4:]
+
+
+def test_generate_records_the_pin_catalogue_it_was_given(tmp_path, monkeypatch):
+    from cmre import cli, hybrid
+    monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
+    pins = tmp_path / "pins.json"
+    pins.write_text(json.dumps([{"va": "0x00402095", "esp_disp": "0x8", "value": "0", "why": "test"}]),
+                    encoding="utf-8")
+    out = tmp_path / "recomp"
+    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "--pins", str(pins)]) == 0
+    record = json.loads((out / "generate.json").read_text(encoding="utf-8"))
+    assert record["pins"] == {"path": str(pins), "sha256": hashlib.sha256(pins.read_bytes()).hexdigest(),
+                              "vas": ["0x00402095"]}
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}

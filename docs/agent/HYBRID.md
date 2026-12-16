@@ -38,7 +38,9 @@ py -3.13 -m cmre hybrid build OUT --jobs 12 --workdir OUT/work --recompiled CM01
 ```
 
 `--gap` takes the original functions a hybrid run still executed (the rig's
-reach list); naming functions instead also works. `generate.json` records each
+reach list); naming functions instead also works. `--pins cmre/rig_scenarios/pins.json`
+makes each pinned instruction call its own rig pin hook first
+([RIG.md](RIG.md#finding-a-culprit), step 4); the catalogue is recorded with the sources. `generate.json` records each
 refusal with its reason and each source's SHA-256 under the recompiler's digest.
 `--recompiled` takes only those sources, unedited and from the recompiler now in
 the checkout (otherwise regenerate), and each must open with the

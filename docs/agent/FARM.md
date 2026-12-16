@@ -30,43 +30,31 @@ session: Haiku by default (3 of 4 eval translates, about 5 minutes each; the
 time. Measure a model with the [model eval](MODEL-EVAL.md) before
 giving it a ladder rung or a role default.
 
-The eval of 2026-12-09 (`eval-20261209`, two samples per task) measured two
-OpenCode Go models. Muse Ember 1.1 (`opencode-go/muse-ember-1.1-free`; Adam,
-2026-12-09: free for about a week) passed 6 of 8 translates, both samples of
-every task except t-medium. Its passes took about 4 minutes and all eight
-translates about 6, faster than every farm model measured; only Claude Haiku,
-which translates in sessions rather than on the farm, was faster (about 5 minutes
-over all four of its translates). Muse was right on 8 of 8 audits, about 3 minutes
-each, with no false alarm on either clean control. Its 3 false findings were
-extra findings beside the seeded copylen defect. DeepSeek v4.1 Flash
-(`opencode-go/deepseek-v4.1-flash`, default effort) passed 5 of 8. It is the third
-model to pass t-medium, after SWE-2.1 and SubQ Savant, but both t-easy samples
-reached the 30-minute limit: their cell `result.json` files record 20 and 27 steps
-and about 92k reasoning tokens each. It also raised a false alarm on clean control
-7775c0 in both samples. So it belongs on the escalation rung and never audits.
-While Muse is free, use this ladder and auditor (the **recommended farm models**
-that the start commands below use):
+Muse Ember 1.1 is no longer free (Adam, 2026-12-16): it is on no ladder and in no
+role. DeepSeek v4.1 Flash (`opencode-go/deepseek-v4.1-flash`, default effort)
+received a new checkpoint on 2026-12-15, so the eval of 2026-12-09 (5 of 8
+translates, a false alarm on clean control 7775c0) no longer describes it. The
+eval of 2026-12-16 (`eval-20261216`, two samples per task) measured the new
+checkpoint: 8 of 8 translates (about 14 minutes each; the slowest, a t-medium
+sample, 24), 8 of 8 audits right with no false alarm on either clean control (its
+2 false findings were extras beside the seeded copylen defect), and 4 of 4
+confirmations right. The **recommended farm models**, used by the start commands
+below:
 
 ```text
---ladder "opencode-go/muse-ember-1.1-free|minimax-coding-plan/MiniMax-M3.1-Flash,devin/swe-2-1-medium|opencode-go/deepseek-v4.1-flash"
---audit-model opencode-go/muse-ember-1.1-free
+--ladder "opencode-go/deepseek-v4.1-flash|minimax-coding-plan/MiniMax-M3.1-Flash,devin/swe-2-1-medium"
+--audit-model opencode-go/iceman-contributor-free
 --model-cap devin=2,devin/swe-2-1-medium=1,opencode-go/deepseek-v4.1-flash=3
 ```
 
-Rung 1 gives each job to whichever of Muse and M3.1 Flash has fewer running
-jobs (Muse on a tie). Rung 2 adds DeepSeek beside SWE-2.1, which is capped at
-one job. The DeepSeek cap bounds concurrent jobs only, which slows how fast
-DeepSeek uses the Go 5-hour window. Reaching that limit pauses Go's free models
-too, Muse included, unless the limit message says to switch to a free model.
-In the `probe` of 2026-12-10, every model above answered, as did Iceman;
+Rung 1 gives each job to whichever of DeepSeek and M3.1 Flash has fewer running
+jobs; rung 2 is SWE-2.1, capped at one job. The DeepSeek cap bounds concurrent
+jobs only, which slows how fast DeepSeek uses the Go 5-hour window; reaching that
+limit pauses Go's free models too, Iceman included, unless the limit message says
+to switch to a free model. In the `probe` of 2026-12-10,
 `commandcode/deepseek/deepseek-v4.1-flash` returned an error, so it is not on
-the ladder. When Muse's route fails or is limited, rung 1 carries on with M3.1
-Flash. The farm does not know when the free week ends: then remove Muse with
-`set RUN --ladder ...` and set the auditor back with
-`set RUN --audit-model opencode-go/iceman-contributor-free`. Do the same when
-`probe` reports Muse `UNAVAILABLE`. A retired auditor falls back to the ladder's
-models from the last one back, so DeepSeek, which raised false alarms, would
-audit. `#low` DeepSeek effort was not measured in this eval.
+the ladder. A retired auditor falls back to the ladder's models from the last one
+back. `#low` DeepSeek effort was not measured.
 
 ## Live pipeline dashboard
 

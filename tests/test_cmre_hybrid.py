@@ -668,6 +668,35 @@ def test_a_variant_that_restores_a_recompiled_function_no_longer_lists_it(tmp_pa
 
 @needs_target
 @needs_gcc
+def test_a_recompiled_hybrid_lists_each_pin_hook_and_a_variant_drops_a_restored_functions(tmp_path):
+    from cmre import cpurec, translit
+    second = sorted(translit.facts().discover(0x00402090).insns)[1]
+    src, why = cpurec.transliterate(0x00402090, {second: 8})
+    assert src, why
+    path = tmp_path / "recomp" / "fn_00402090.c"
+    path.parent.mkdir()
+    path.write_text(src, encoding="utf-8", newline="\n")
+    full = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                        recompiled={0x00402090: path})
+    (hook,) = full["pin_hooks"].values()
+    assert hook == {"fn": "fn_00402090", "va": f"{second:#010x}"}
+    section = int(full["section"]["va"], 16)
+    at = int(next(iter(full["pin_hooks"])), 16) - section
+    assert _section_bytes(tmp_path / "full/cm0102.exe", section)[at] == 0xC3          # a bare ret
+    derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x00402090})
+    assert derived["pin_hooks"] == {}
+
+
+def _section_bytes(exe, section_va):
+    import pefile
+    pe = pefile.PE(str(exe), fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    (s,) = [s for s in pe.sections if base + s.VirtualAddress == section_va]
+    return s.get_data()
+
+
+@needs_target
+@needs_gcc
 def test_a_recompiled_hybrid_lists_its_landing_pads(tmp_path):
     from cmre import cpurec, hybrid_run
     src, why = cpurec.transliterate(0x0079C7B0)

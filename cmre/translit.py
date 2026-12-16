@@ -3359,8 +3359,11 @@ def flags_stmts(live, w, a, b, r, kind, cin=None):
 
 def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_slots, conv, inputs,
          live_out_f, ret_kind, ret_imm, fpu, oracle=False, notes=(), bridged=frozenset(), trace=None,
-         cdecl_pending=None, cpu=False):
+         cdecl_pending=None, cpu=False, marks=None):
+    """`marks` maps an instruction VA to statements placed before its own (after its label): the CPU-state
+    recompiler's rig pin hooks."""
     cdecl_pending = cdecl_pending or {}
+    marks = marks or {}
     fpu_before, fpu_ret, maxfp, xcache = fpu
     targets = set()
     for a in order:
@@ -3427,6 +3430,7 @@ def emit(va, order, insns, recs, callee_at, nstack_at, depth_at, maxdepth, arg_s
 
         if a in targets:
             body.append(f"L_{a:08x}: /* 0x{a:08x} */ ;")
+        body.extend(marks.get(a, ()))
         if cpu and r.kind == "call" and r.target == FTOL:
             fd = fpu_before[a]
             st.append(f"{{ long long q = (long long)(fp{fd - 1}); eax = (u32)q; edx = (u32)(q >> 32); }}")

@@ -1331,6 +1331,79 @@ def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_not_armed(tmp_path):
     assert not row["armed"] and "entry jump" in row["note"]
 
 
+HOOK, HOOK2 = 0x38001000, 0x38001010     # cm_rig_pin_005ce2d0_005ce830 and _005ce84f in a hybrid's section
+
+
+def hook_runner(tmp_path, memory, pins=None):
+    runner = pin_runner(tmp_path, memory)
+    memory[HOOK] = memory[HOOK2] = 0xC3
+    runner.setup_pins(pins or [rig.Pin(0x005CE830, 0x70, 0x12345678, 4, "test")], {0x005CE2D0},
+                      hooks={HOOK: ("fn_005ce2d0", 0x005CE830), HOOK2: ("fn_005ce2d0", 0x005CE84F)},
+                      recompiled={0x005CE2D0})
+    return runner
+
+
+def _hook_call(memory, esp, ret, slot, va):
+    memory.update({esp + i: b for i, b in enumerate(struct.pack("<III", ret, slot, va))})
+
+
+def test_a_pin_inside_recompiled_code_is_written_at_its_hook_which_then_returns(tmp_path):
+    """Recompiled C never runs the pinned original instruction; it calls its function's pin hook with the slot and
+    the VA first. The breakpoint there writes the pin and returns to the caller (the hook is a bare `ret`), so the
+    byte stays armed and no other thread is held."""
+    memory = {}
+    runner = hook_runner(tmp_path, memory)
+    runner.arm_pins()
+    assert memory[HOOK] == 0xCC and memory[0x005CE830] == 0xCC          # the original body stays armed too
+    assert memory[HOOK2] == 0xC3                                         # not pinned in this run: no debugger event
+    ctx = runner.contexts["h7"]
+    ctx.Esp, ctx.Eip = 0x0019F000, HOOK + 1
+    _hook_call(memory, 0x0019F000, 0x38000500, 0x001AF2AC + 0x70, 0x005CE830)
+    assert runner.on_exception(_Event(7, 0x80000003, HOOK)) == rig.hybrid_run.DBG_CONTINUE
+    assert runner.read(0x001AF2AC + 0x70, 4) == struct.pack("<I", 0x12345678)
+    assert (ctx.Eip, ctx.Esp) == (0x38000500, 0x0019F004)
+    assert memory[HOOK] == 0xCC and runner.k.suspended == [] and runner.k.set == ["h7"]
+    (row,) = runner.pins_report()
+    assert row["armed"] and row["hits"] == 1 and row["hook_hits"] == 1 and "fn_005ce2d0" in row["note"]
+
+
+def test_a_hook_whose_call_names_another_pin_ends_the_run(tmp_path):
+    memory = {}
+    runner = hook_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.contexts["h7"].Esp = 0x0019F000
+    _hook_call(memory, 0x0019F000, 0x38000500, 0x001AF2AC + 0x70, 0x005CE84F)
+    with pytest.raises(rig.RigError):
+        runner.on_exception(_Event(7, 0x80000003, HOOK))
+    assert runner.read(0x001AF2AC + 0x70, 4) == bytes(4)
+
+
+def test_no_hook_is_armed_without_pins(tmp_path):
+    memory = {HOOK: 0xC3}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([], {0x005CE2D0}, hooks={HOOK: ("fn_005ce2d0", 0x005CE830)}, recompiled={0x005CE2D0})
+    runner.arm_pins()
+    assert memory[HOOK] == 0xC3
+
+
+def test_a_pin_inside_a_function_recompiled_without_its_hook_is_refused(tmp_path):
+    """The run's catalogue and the one the sources were generated with must agree: a pinned read inside recompiled C
+    with no hook for it would read the leftover value, and parity would differ for a reason the report hides."""
+    memory = {}
+    runner = hook_runner(tmp_path, memory, pins=[rig.Pin(0x005CE900, 0x10, 0, 4, "not generated")])
+    memory.update({0x005CE900: 0x8B})
+    with pytest.raises(rig.RigError, match="generated without"):
+        runner.arm_pins()
+
+
+def test_a_hook_that_is_not_a_bare_return_is_refused(tmp_path):
+    memory = {}
+    runner = hook_runner(tmp_path, memory)
+    memory[HOOK] = 0x55
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
 def test_other_threads_are_suspended_while_a_pin_byte_is_restored(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory)
