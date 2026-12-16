@@ -1118,13 +1118,13 @@ def _is_point(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and all(isinstance(c, int) and not isinstance(c, bool) for c in v)
 
 
-_COUNT_FIELDS = {"min", "more", "tries", "max_clicks"}
+_COUNT_FIELDS = {"min", "more", "tries", "max_clicks", "fruitless"}
 
 # Fields each spec step reads: required, then optional (run_steps reads nothing else). continue_draws also needs
 # exactly one of "min" and "more" (`_step_value_problem`).
 _SPEC_FIELDS = {
     "continue_draws": ({"at"}, {"min", "more", "tries", "start", "hold", "idle"}),
-    "continue_stalls": ({"at", "total"}, {"stall", "max_clicks"}),
+    "continue_stalls": ({"at", "total"}, {"stall", "max_clicks", "fruitless"}),
 }
 
 
@@ -1183,9 +1183,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         click after a screen change can be swallowed; a hybrid's count runs behind the original's, so a click
         late in a long scenario uses `more`), then hold; a step whose clicks never passed is logged `missed`
         for up to `hold` seconds. With `idle`, the hold ends once no draw has been logged for `idle` seconds
-        (the game stopped for a decision), and running out of `hold` first marks the step `cut`
-    {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40}}
-        for `total` seconds, click whenever the log has not grown for `stall` seconds
+        (the game stopped for a decision), and running out of `hold` first marks the step `cut`. The row's
+        `longest_gap` is the longest wait for a new draw before the last one (polled every 2 s)
+    {"continue_stalls": {"at": [x, y], "total": s, "stall": 25, "max_clicks": 40, "fruitless": n}}
+        for `total` seconds, click whenever the log has not grown for `stall` seconds; with `fruitless`, end
+        (logged `"fruitless": true`) once n clicks in a row have drawn nothing (a greyed button)
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
@@ -1262,50 +1264,62 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 game.click(*spec["at"])
                 wait_while(lambda: game.draws() <= floor, spec.get("start", 12))
             missed = game.draws() <= floor  # no click made the game draw: the scenario is not where it says
-            idle, last, since, quiet = spec.get("idle"), game.draws(), now(), False
+            idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), False, 0.0
 
             def holding() -> bool:
-                nonlocal last, since, quiet
+                nonlocal last, since, quiet, longest
                 count = game.draws()
                 if count != last:
+                    longest = max(longest, now() - since)
                     last, since = count, now()
                 quiet = idle is not None and now() - since >= idle
                 return not (reached() or quiet)
 
             wait_while(holding, spec.get("hold", 60), poll=2.0)
+            extra = {"longest_gap": round(longest, 1)}  # the idle a hold needs must be longer than this
             if idle is not None and game.alive() and not (quiet or reached()):
-                extra = {"cut": True}  # still drawing when the hold ran out: the log ends at an arbitrary draw
+                extra["cut"] = True  # still drawing when the hold ran out: the log ends at an arbitrary draw
             if missed:
                 extra = {**extra, "missed": True}
         elif "continue_stalls" in step:
             spec = step["continue_stalls"]
-            end, clicks = now() + spec["total"], []
+            end, clicks, fruitless = now() + spec["total"], [], 0
             last, since = game.draws(), now()
             while now() < end and game.alive() and not reached():
                 count = game.draws()
                 if count != last:
                     last, since = count, now()
                 elif now() - since >= spec.get("stall", 25):
+                    fruitless = fruitless + 1 if clicks and clicks[-1]["draws"] == count else 0
+                    if "fruitless" in spec and fruitless >= spec["fruitless"]:
+                        extra["fruitless"] = True
+                        break
                     if len(clicks) >= spec.get("max_clicks", 40):
                         break
                     game.click(*spec["at"])
                     clicks.append({"draws": count, "date": game.date()})
                     since = now()
                 sleep(2)
-            extra = {"clicks": clicks}
+            extra = {"clicks": clicks, **extra}
         else:
             raise RigError(f"unknown scenario step {step!r}")
         return extra
 
+    start = now()
+
+    def seconds() -> float:
+        return round(now() - start, 1)
+
     for step in steps:
         if not game.alive():
-            log.append({"stopped": "game not running", "at": step})
+            log.append({"stopped": "game not running", "at": step, "s": seconds()})
             break
         extra = execute(step)
         if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
-            log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra})
+            log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra,
+                        "s": seconds()})
             break
-        log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra})
+        log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
     return log
 
 

@@ -83,7 +83,10 @@ at once. Its bid clicks are single clicks after fixed waits and `continue_stalls
 wall-clock stall, so a swallowed or early click in one copy is possible. Parity compares
 draw logs, not clicks: such a click shows only if it changes one original's draws (verdict
 `original-not-repeatable`) or stops a run (`run-failed`). A scenario counts only once a
-parity run has shown its originals repeat.
+parity run has shown its originals repeat. Its `continue_stalls` step has `"fruitless": 3`: it
+ends once three clicks in a row have drawn nothing. Without that limit, the step went on
+clicking the greyed Continue at the Roma bid until `max_clicks` ran out: 56 more clicks, 20
+seconds apart, about 1,100 seconds of a 2,488-second second-match run on 15 Dec.
 
 `first-match.json` continues from five-days: it answers the Roma bid the same way, presses
 Continue until match day (Thu 19 Jul, Trabzonspor v Arsenal, 14,226,193 draws), and picks a
@@ -203,7 +206,8 @@ DirectSound's object pointers, and what Windows itself leaves on the stack.
 ## Scenarios
 
 A scenario is a JSON list of steps; each is logged with the game date and the draw
-count after it.
+count after it, and `s`, the wall-clock seconds since the first step began (where a run's
+time goes).
 
 ```json
 [{"clock": 437}, {"wait": 60},

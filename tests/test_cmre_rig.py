@@ -401,7 +401,7 @@ def test_listen_refuses_a_bad_command_without_ending_the_run():
 def test_run_steps_stops_when_the_game_is_gone_and_refuses_unknown_steps():
     game = FakeGame()
     game.running = False
-    assert steps_run(game, [{"wait": 1}]) == [{"stopped": "game not running", "at": {"wait": 1}}]
+    assert steps_run(game, [{"wait": 1}]) == [{"stopped": "game not running", "at": {"wait": 1}, "s": 0.0}]
     with pytest.raises(rig.RigError):
         steps_run(FakeGame(), [{"teleport": 1}])
 
@@ -432,10 +432,73 @@ def test_continue_draws_with_idle_ends_when_the_game_stops_drawing():
     assert 50 <= game.time <= 60 and len(game.clicks) == 1      # 30 s of drawing, 20 s of quiet
 
 
+class GappyGame(DrawingGame):
+    """Draws like DrawingGame but stops drawing between seconds 10 and 18 of play."""
+    def draws(self):
+        if self.started is None:
+            return 0
+        t = self.time - self.started
+        return super().draws() if t < 10 else (101 if t < 18 else min(self.stops_at, 101 + int((t - 18) * 10)))
+
+
+def test_continue_draws_logs_the_longest_gap_between_draws_before_the_quiet():
+    """The idle a hold needs is longer than any gap while the game still plays: the log shows that gap."""
+    game = GappyGame(stops_at=300)
+    step = {"continue_draws": {"at": [45, 121], "min": 0, "start": 5, "hold": 500, "idle": 12}}
+    log = steps_run(game, [step])
+    assert log[0]["draws"] == 300 and 8 <= log[0]["longest_gap"] <= 10
+
+
 def test_continue_draws_marks_a_hold_that_runs_out_while_drawing():
     game = DrawingGame(stops_at=100000)
     step = {"continue_draws": {"at": [45, 121], "min": 0, "start": 5, "hold": 40, "idle": 20}}
     assert steps_run(game, [step])[0]["cut"] is True
+
+
+class StuckGame(FakeGame):
+    """Each click draws 100 until `passes` clicks have drawn; later clicks draw nothing (a greyed button)."""
+    def __init__(self, passes):
+        super().__init__(swallow=0)
+        self.passes = passes
+
+    def click(self, x_, y_):
+        self.clicks.append((x_, y_))
+        if len(self.clicks) <= self.passes:
+            self.count += 100
+
+
+def test_continue_stalls_ends_after_fruitless_clicks_in_a_row():
+    game = StuckGame(passes=2)
+    step = {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60, "fruitless": 3}}
+    log = steps_run(game, [step])
+    assert len(game.clicks) == 5 and log[0]["fruitless"] is True   # 2 that drew, 3 that did not
+    assert game.time < 140
+
+
+def test_continue_stalls_without_fruitless_clicks_to_its_limit():
+    game = StuckGame(passes=2)
+    log = steps_run(game, [{"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 10}}])
+    assert len(game.clicks) == 10 and "fruitless" not in log[0]
+
+
+def test_continue_stalls_fruitless_count_restarts_when_a_click_draws():
+    """A swallowed click (the same count twice, then a draw) does not add to a later run of fruitless clicks."""
+    game = FakeGame(swallow=0)
+    script = iter([0, 100, 100, 200])               # draws after clicks 1..4; later clicks draw nothing
+
+    def click(x_, y_):
+        game.clicks.append((x_, y_))
+        game.count = next(script, game.count)
+    game.click = click
+    log = steps_run(game, [{"continue_stalls": {"at": [1, 1], "total": 2400, "stall": 20, "fruitless": 2}}])
+    assert [c["draws"] for c in log[0]["clicks"]] == [0, 0, 100, 100, 200, 200]
+    assert log[0]["fruitless"] is True
+
+
+def test_run_steps_logs_seconds_since_the_scenario_started():
+    game = FakeGame(swallow=0)
+    log = steps_run(game, [{"wait": 5}, {"wait": 2.5}, {"click": [1, 1]}])
+    assert [row["s"] for row in log] == [5.0, 7.5, 7.5]
 
 
 def test_compare_names_callers_per_build_and_skips_row_zero():
