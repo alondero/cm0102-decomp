@@ -11,12 +11,19 @@ py -3.13 -m cmre hybrid build CM0102/Analysis/cmre/hybrid/DATE-all --jobs 12 --w
 py -3.13 -m cmre hybrid verify CM0102/Analysis/cmre/hybrid/DATE-all
 ```
 
-About 3 minutes for every eligible accepted C tier. A function with an open
-confirmed defect in any farm run (`CM0102/Analysis/cmre/farm/*/state.json`)
-stays original: its accepted C is known wrong. On 13 Dec, `fn_006eecb0`'s
-dropped `_CIpow` moved a live game's draw sequence. The manifest lists each
-replaced entry, its compiled range and every exclusion with its reason. The
-build is deterministic: the same ledgers and sources give the same SHA-256.
+This is the normal build: every eligible accepted C tier, and every other
+inventory function as [recompiled C](#recompiled-functions-cpu-state-c),
+generated into `WORKDIR/recompiled` (or `OUT/recompiled` without `--workdir`)
+with the rig's pin catalogue (`--pins`, default `cmre/rig_scenarios/pins.json`).
+A function the recompiler refuses, or does not finish within
+`--recompile-timeout` seconds (default 300), stays original and the manifest
+lists it under `excluded` as `recompiler: ...`. `--no-recompile`, or naming
+functions, builds accepted C only. A function with an open confirmed defect in
+any farm run (`CM0102/Analysis/cmre/farm/*/state.json`) gets no accepted C: its
+accepted C is known wrong. On 13 Dec, `fn_006eecb0`'s dropped `_CIpow` moved a
+live game's draw sequence. The manifest lists each replaced entry, its compiled
+range and every exclusion with its reason. The build is deterministic: the same
+ledgers and sources give the same SHA-256.
 
 To keep functions original without relinking (seconds):
 
@@ -37,8 +44,12 @@ py -3.13 -m cmre cpurec generate CM0102/Analysis/cmre/cpu-recomp/src-NAME --gap 
 py -3.13 -m cmre hybrid build OUT --jobs 12 --workdir OUT/work --recompiled CM0102/Analysis/cmre/cpu-recomp/src-NAME
 ```
 
-`--gap` takes the original functions a hybrid run still executed (the rig's
-reach list); naming functions instead also works. `--pins cmre/rig_scenarios/pins.json`
+The default build does this for every function without accepted C; the
+commands above are for a chosen set. `--gap` takes the original functions a
+hybrid run still executed (the rig's reach list); naming functions or `--all`
+(every function a native build leaves original) also works. `--jobs N
+--timeout S` generate in N worker processes and record a function not finished
+in S seconds as `timeout`. `--pins cmre/rig_scenarios/pins.json`
 makes each pinned instruction call its own rig pin hook first
 ([RIG.md](RIG.md#finding-a-culprit), step 4); the catalogue is recorded with the sources. `generate.json` records each
 refusal with its reason and each source's SHA-256 under the recompiler's digest.

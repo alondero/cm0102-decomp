@@ -720,3 +720,116 @@ def transliterate(va: int, pins: dict[int, int] | None = None):
         return generate(va, pins), None
     except T.Refuse as e:
         return None, str(e)
+
+
+GENERATE_SCHEMA = "cmre-cpurec-generate/1"
+
+
+def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
+    row = {"fn": f"fn_{va:08x}"}
+    if src:
+        path = out / f"fn_{va:08x}.c"
+        path.write_text(src, encoding="utf-8", newline="\n")
+        row.update(outcome="generated", sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    else:
+        row.update(outcome="refused", reason=why)
+    return row
+
+
+def _worker(conn, out: str, pins: dict[int, int], target: str) -> None:
+    """One generating process: receives VAs until None, answers each with its row."""
+    import importlib
+    module, _, name = target.partition(":")
+    fn = getattr(importlib.import_module(module), name)
+    while (va := conn.recv()) is not None:
+        try:
+            src, why = fn(va, pins)
+            row = _row(va, Path(out), src, why)
+        except Exception as exc:                                       # noqa: BLE001 - recorded per function
+            row = {"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"{type(exc).__name__}: {exc}"[:400]}
+        conn.send(row)
+
+
+def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
+                         target: str) -> list[dict]:
+    """Rows for `vas` from `jobs` worker processes, each fed through its own pipe so that one past `timeout` seconds
+    (a lift that does not finish) is killed alone and recorded as `timeout`."""
+    import multiprocessing as mp
+    import time
+    from multiprocessing.connection import wait
+    ctx = mp.get_context("spawn")
+    queue, rows, slots = list(reversed(vas)), [], {}
+
+    def feed(conn):
+        if queue:
+            va = queue.pop()
+            conn.send(va)
+            slots[conn][1:] = [va, time.monotonic()]
+        else:
+            conn.send(None)
+            slots.pop(conn)[0].join(10)
+
+    def spawn():
+        parent, child = ctx.Pipe()
+        process = ctx.Process(target=_worker, args=(child, str(out), pins, target), daemon=True)
+        process.start()
+        child.close()
+        slots[parent] = [process, None, 0.0]
+        feed(parent)
+
+    for _ in range(min(jobs, len(vas))):
+        spawn()
+    while slots:
+        for conn in wait(list(slots), timeout=1):
+            try:
+                rows.append(conn.recv())
+                feed(conn)
+            except EOFError:                                           # the process died: its function is an error
+                process, va, _ = slots.pop(conn)
+                process.join(10)
+                rows.append({"fn": f"fn_{va:08x}", "outcome": "error", "reason": f"worker exited {process.exitcode}"})
+                if queue:
+                    spawn()
+        if timeout is not None:
+            now = time.monotonic()
+            for conn, (process, va, started) in list(slots.items()):
+                if va is not None and now - started > timeout:
+                    process.kill()
+                    process.join(10)
+                    slots.pop(conn)
+                    rows.append({"fn": f"fn_{va:08x}", "outcome": "timeout", "reason": f"no result in {timeout:g} s"})
+                    if queue:
+                        spawn()
+    return rows
+
+
+def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_source: Path | None = None,
+                 skip=(), jobs: int = 1, timeout: float | None = None,
+                 target: str = "cmre.cpurec:transliterate") -> dict:
+    """Write each function's source to `out` and the record `generate.json` (the build reads only listed sources).
+    With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
+    recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from."""
+    import json
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for stale in [*out.glob("fn_*.c"), out / "generate.json"]:      # an earlier run's sources would be unlisted
+        stale.unlink(missing_ok=True)
+    pins = dict(pins or {})
+    skip = set(skip)
+    todo = sorted(set(vas) - skip)
+    if jobs > 1 or timeout is not None:
+        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target)
+    else:
+        import importlib
+        module, _, name = target.partition(":")
+        fn = getattr(importlib.import_module(module), name)
+        rows = [_row(va, out, *fn(va, pins)) for va in todo]
+    rows.sort(key=lambda r: r["fn"])
+    rows += [{"fn": f"fn_{va:08x}", "outcome": "skipped"} for va in sorted(skip & set(vas))]
+    record = {"schema": GENERATE_SCHEMA, "generator": generator_digest(), "rows": rows}
+    if pins_source is not None:
+        # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins
+        record["pins"] = {"path": str(pins_source), "sha256": hashlib.sha256(Path(pins_source).read_bytes()).hexdigest(),
+                          "vas": [f"{va:#010x}" for va in sorted(pins)]}
+    (out / "generate.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return record

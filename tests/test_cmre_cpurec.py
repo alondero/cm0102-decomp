@@ -561,3 +561,32 @@ def test_generate_records_the_pin_catalogue_it_was_given(tmp_path, monkeypatch):
     assert record["pins"] == {"path": str(pins), "sha256": hashlib.sha256(pins.read_bytes()).hexdigest(),
                               "vas": ["0x00402095"]}
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
+
+
+STUB = "cpurec_generate_stub:generate"
+
+
+def test_generate_dir_writes_listed_sources_and_its_record(tmp_path):
+    (tmp_path / "fn_00000009.c").write_text("stale", encoding="utf-8")      # an earlier run's source
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x6, 0x7], pins={0x10: 0x70}, skip={0x7}, target=STUB)
+    assert record["schema"] == cpurec.GENERATE_SCHEMA and record["generator"] == cpurec.generator_digest()
+    rows = {r["fn"]: r for r in record["rows"]}
+    assert rows["fn_00000001"]["outcome"] == "generated" and rows["fn_00000006"]["outcome"] == "generated"
+    assert rows["fn_00000002"] == {"fn": "fn_00000002", "outcome": "refused", "reason": "unsupported instruction x"}
+    assert rows["fn_00000007"] == {"fn": "fn_00000007", "outcome": "skipped"}
+    written = sorted(p.name for p in tmp_path.glob("fn_*.c"))
+    assert written == ["fn_00000001.c", "fn_00000006.c"]
+    source = (tmp_path / "fn_00000001.c").read_bytes()
+    assert source == b"/* fn 0x1 pins [16] */\n"                              # the pins reach the generator
+    assert rows["fn_00000001"]["sha256"] == hashlib.sha256(source).hexdigest()
+    assert json.loads((tmp_path / "generate.json").read_text(encoding="utf-8")) == record
+
+
+def test_generate_dir_in_workers_records_a_hang_a_crash_and_an_error_and_carries_on(tmp_path):
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x3, 0x4, 0x5, 0x6], jobs=2, timeout=8, target=STUB)
+    outcome = {r["fn"]: r["outcome"] for r in record["rows"]}
+    assert outcome == {"fn_00000001": "generated", "fn_00000002": "refused", "fn_00000003": "timeout",
+                       "fn_00000004": "error", "fn_00000005": "error", "fn_00000006": "generated"}
+    reasons = {r["fn"]: r.get("reason") for r in record["rows"]}
+    assert reasons["fn_00000004"] == "RuntimeError: boom" and reasons["fn_00000005"] == "worker exited 3"
+    assert [r["fn"] for r in record["rows"]] == sorted(outcome)
