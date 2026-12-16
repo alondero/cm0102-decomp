@@ -505,7 +505,8 @@ def test_a_pinned_read_calls_the_functions_pin_hook_with_its_slot_just_before_th
     assert lines.count(cpurec.pin_statement(0x70, 0x005CE830)) == 1
     assert sum(line.startswith(cpurec.PIN_HOOK_PREFIX) for line in lines) == 2
     # one hook per pinned instruction, named after the function and the pin, so a build lists exactly what it covers
-    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce84f"' in src and f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce830"' in src
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce84f_00000070"' in src
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce830_00000070"' in src
     assert "00401000" not in src
     assert cpurec.PIN_HOOK_PREFIX not in cpurec.generate(0x005CE2D0)
 
@@ -528,7 +529,7 @@ def test_the_pin_hook_returns_untouched_without_the_rig_and_the_read_sees_what_t
     def prepare(uc, symbols):
         hooks = hybrid.pin_hooks(symbols, {ORIG})
         (hook,) = hooks
-        assert hooks[hook] == {"fn": f"fn_{ORIG:08x}", "va": f"{pin_va:#010x}"}
+        assert hooks[hook] == {"fn": f"fn_{ORIG:08x}", "va": f"{pin_va:#010x}", "esp_disp": "0x00000070"}
         assert hybrid.pin_hooks(symbols, set()) == {}            # a function the build did not place lists none
         uc.mem_write(slot, struct.pack("<I", 0xDEADBEEF))
         before["stack"] = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))

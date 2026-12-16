@@ -149,11 +149,14 @@ def generate(va: int, pins: dict[int, int] | None = None) -> str:
 # it; it is also an optimisation boundary, so the compiled code around it is not byte-for-byte that of a source
 # generated without pins (the x87 flag caveat above applies to both).
 PIN_HOOK_PREFIX = "cm_rig_pin_"
-_PIN_CALL = re.compile(rf"{PIN_HOOK_PREFIX}([0-9a-f]{{8}})\(")
+_PIN_CALL = re.compile(rf"{PIN_HOOK_PREFIX}([0-9a-f]{{8}}_[0-9a-f]{{8}})\(")
 
 
 def pin_statement(esp_disp: int, va: int) -> str:
-    return f"{PIN_HOOK_PREFIX}{va:08x}((u32)(esp + 0x{esp_disp & 0xFFFFFFFF:x}u), 0x{va:x}u);"
+    """The hook call before the pinned instruction at `va`; its name also carries the displacement baked into the
+    slot address, so the build lists it and the rig refuses a run that pins `va` at another one."""
+    disp = esp_disp & 0xFFFFFFFF
+    return f"{PIN_HOOK_PREFIX}{va:08x}_{disp:08x}((u32)(esp + 0x{disp:x}u), 0x{va:x}u);"
 
 
 def _generate(va: int, pins: dict[int, int]) -> str:

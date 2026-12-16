@@ -1338,7 +1338,7 @@ def hook_runner(tmp_path, memory, pins=None):
     runner = pin_runner(tmp_path, memory)
     memory[HOOK] = memory[HOOK2] = 0xC3
     runner.setup_pins(pins or [rig.Pin(0x005CE830, 0x70, 0x12345678, 4, "test")], {0x005CE2D0},
-                      hooks={HOOK: ("fn_005ce2d0", 0x005CE830), HOOK2: ("fn_005ce2d0", 0x005CE84F)},
+                      hooks={HOOK: ("fn_005ce2d0", 0x005CE830, 0x70), HOOK2: ("fn_005ce2d0", 0x005CE84F, 0x70)},
                       recompiled={0x005CE2D0})
     return runner
 
@@ -1367,6 +1367,22 @@ def test_a_pin_inside_recompiled_code_is_written_at_its_hook_which_then_returns(
     assert row["armed"] and row["hits"] == 1 and row["hook_hits"] == 1 and "fn_005ce2d0" in row["note"]
 
 
+@pytest.mark.parametrize("size", [1, 2])
+def test_a_hook_writes_only_the_pins_size_at_a_negative_displacement(tmp_path, size):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    memory[HOOK] = 0xC3
+    runner.setup_pins([rig.Pin(0x005CE830, -0x10, 0x1234, size, "test")], {0x005CE2D0},
+                      hooks={HOOK: ("fn_005ce2d0", 0x005CE830, 0xFFFFFFF0)}, recompiled={0x005CE2D0})
+    runner.arm_pins()
+    slot = 0x001AF2AC - 0x10
+    memory.update({slot + i: 0xEE for i in range(4)})
+    runner.contexts["h7"].Esp = 0x0019F000
+    _hook_call(memory, 0x0019F000, 0x38000500, slot, 0x005CE830)
+    runner.on_exception(_Event(7, 0x80000003, HOOK))
+    assert runner.read(slot, 4) == (0x1234).to_bytes(4, "little")[:size] + b"\xee" * (4 - size)
+
+
 def test_a_hook_whose_call_names_another_pin_ends_the_run(tmp_path):
     memory = {}
     runner = hook_runner(tmp_path, memory)
@@ -1381,7 +1397,7 @@ def test_a_hook_whose_call_names_another_pin_ends_the_run(tmp_path):
 def test_no_hook_is_armed_without_pins(tmp_path):
     memory = {HOOK: 0xC3}
     runner = pin_runner(tmp_path, memory)
-    runner.setup_pins([], {0x005CE2D0}, hooks={HOOK: ("fn_005ce2d0", 0x005CE830)}, recompiled={0x005CE2D0})
+    runner.setup_pins([], {0x005CE2D0}, hooks={HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, recompiled={0x005CE2D0})
     runner.arm_pins()
     assert memory[HOOK] == 0xC3
 
@@ -1393,6 +1409,15 @@ def test_a_pin_inside_a_function_recompiled_without_its_hook_is_refused(tmp_path
     runner = hook_runner(tmp_path, memory, pins=[rig.Pin(0x005CE900, 0x10, 0, 4, "not generated")])
     memory.update({0x005CE900: 0x8B})
     with pytest.raises(rig.RigError, match="generated without"):
+        runner.arm_pins()
+
+
+def test_a_pin_whose_displacement_differs_from_the_one_its_hook_was_generated_with_is_refused(tmp_path):
+    """The hook computes the slot from the displacement baked into the source; a run pinning the same instruction at
+    another displacement would write a different slot in each build."""
+    memory = {}
+    runner = hook_runner(tmp_path, memory, pins=[rig.Pin(0x005CE830, 0x74, 0, 4, "moved slot")])
+    with pytest.raises(rig.RigError, match="displacement"):
         runner.arm_pins()
 
 

@@ -58,13 +58,13 @@ RECOMPILED_FLAGS = ["-frounding-math"]
 # a recompiled call site's landing pad, labelled with the original return address it stands for
 LANDING = re.compile(r"v_([0-9a-f]{8})")
 # a recompiled function's rig pin hook (cpurec.PIN_HOOK_PREFIX), named after the function and the pinned instruction
-PIN_HOOK = re.compile(r"cm_rig_pin_([0-9a-f]{8})_([0-9a-f]{8})")
+PIN_HOOK = re.compile(r"cm_rig_pin_([0-9a-f]{8})_([0-9a-f]{8})_([0-9a-f]{8})")
 
 
 def pin_hooks(symbols: dict[str, int], placed: set[int]) -> dict[str, dict[str, str]]:
-    """Hook address -> {fn, va}: one per pinned instruction of each recompiled function the build placed (`placed`);
-    the rig breaks on the hooks of its run's pins."""
-    return {f"{address:#010x}": {"fn": f"fn_{m.group(1)}", "va": f"0x{m.group(2)}"}
+    """Hook address -> {fn, va, esp_disp}: one per pinned instruction of each recompiled function the build placed
+    (`placed`), with the ESP displacement baked into its slot address; the rig breaks on the hooks of its run's pins."""
+    return {f"{address:#010x}": {"fn": f"fn_{m.group(1)}", "va": f"0x{m.group(2)}", "esp_disp": f"0x{m.group(3)}"}
             for name, address in sorted(symbols.items(), key=lambda kv: kv[1])
             if (m := PIN_HOOK.fullmatch(name)) and int(m.group(1), 16) in placed}
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")

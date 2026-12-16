@@ -679,7 +679,7 @@ def test_a_recompiled_hybrid_lists_each_pin_hook_and_a_variant_drops_a_restored_
     full = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
                         recompiled={0x00402090: path})
     (hook,) = full["pin_hooks"].values()
-    assert hook == {"fn": "fn_00402090", "va": f"{second:#010x}"}
+    assert hook == {"fn": "fn_00402090", "va": f"{second:#010x}", "esp_disp": "0x00000008"}
     section = int(full["section"]["va"], 16)
     at = int(next(iter(full["pin_hooks"])), 16) - section
     assert _section_bytes(tmp_path / "full/cm0102.exe", section)[at] == 0xC3          # a bare ret
