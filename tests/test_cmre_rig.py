@@ -564,8 +564,42 @@ def test_compare_ignores_draws_the_draw_routine_makes_itself():
 def test_load_trace_stops_at_a_gap_marker(tmp_path):
     path = tmp_path / "t.bin"
     path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10) + b"\x01\x02")
-    assert rig.load_trace(path) == [(1, 2, 3, 4)]
-    assert rig.load_trace(path, limit=1) == [(1, 2, 3, 4)]
+    assert rig.load_trace(path).tolist() == [[1, 2, 3, 4]]
+    assert rig.load_trace(path, limit=1).tolist() == [[1, 2, 3, 4]]
+    empty = tmp_path / "empty.bin"
+    empty.write_bytes(b"")
+    assert len(rig.load_trace(empty)) == 0
+
+
+def test_long_traces_load_and_compare_without_an_object_per_draw(tmp_path):
+    """A league season logs 161 M draws. One Python tuple per draw needed ~30 GB a trace (MemoryError on 17 Dec),
+    so a trace is mapped from its file and compared in arrays."""
+    import tracemalloc
+    import numpy as np
+    n = 1_000_000
+    i = np.arange(n, dtype=np.uint32)
+    rows = np.empty((n, 4), dtype="<u4")
+    rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 3] = 0x401000 + (i % 7) * 0x10, i % 1000, 0xAA0000 + 4 * (i % 1000), 1
+    a, b = tmp_path / "a.bin", tmp_path / "b.bin"
+    rows.tofile(a)
+    rows[n - 5, 1] += 1
+    rows.tofile(b)
+    del rows, i
+
+    def name(address):
+        return f"fn_{address:08x}"
+    tracemalloc.start()
+    try:
+        hybrid = rig.compare(rig.load_trace(a), rig.load_trace(b), name, name)
+        same = rig.compare(rig.load_trace(a), rig.load_trace(b), name, name, every_row=True)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert hybrid["first_difference"] == same["first_difference"] == n - 5
+    assert hybrid["rows"] == hybrid["draws"] == [n, n] and hybrid["row"] == [n - 5, n - 5]
+    assert {"row": [n - 5, n - 5], "a": ["fn_00401030", 995, "0xaa0f8c"],
+            "b": ["fn_00401030", 996, "0xaa0f8c"]} in hybrid["context"]
+    assert peak < 64 * 2**20, f"peak {peak / 2**20:.0f} MiB"
 
 
 def test_png_565_encodes_pure_colours():
