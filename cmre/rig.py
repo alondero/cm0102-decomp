@@ -1681,15 +1681,18 @@ def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -
 # --- comparison -------------------------------------------------------------------------------------------------
 
 CHUNK_ROWS = 1 << 22
+MAX_ROWS = 2**32 - 1
 
 
 def load_trace(path: Path, limit: int | None = None):
     """Draw-log records up to the first gap marker, as an N x 4 array of uint32 mapped from the file (a league
-    season logs 161 M draws): return address, bound, cursor, date dword."""
+    season logs 161 M draws): return address, bound, cursor, date dword. `limit` slices the rows like a list
+    (`rows[:limit]`) before the gap marker is looked for. The array maps the file read-only: drop it before
+    replacing or deleting that file."""
     import numpy as np
-    count = Path(path).stat().st_size // 16
-    if limit is not None:
-        count = min(count, limit)
+    count = len(range(Path(path).stat().st_size // 16)[:limit])
+    if count > MAX_ROWS:
+        raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
     if not count:
         return np.empty((0, 4), dtype="<u4")
     rows = np.memmap(path, dtype="<u4", mode="r", shape=(count, 4))
@@ -1701,8 +1704,17 @@ def load_trace(path: Path, limit: int | None = None):
 
 
 def _as_rows(rows):
+    """A draw log as an N x 4 uint32 array: `load_trace`'s, or a list of rows checked field by field."""
     import numpy as np
-    return rows if isinstance(rows, np.ndarray) else np.asarray(rows, dtype="<u4").reshape(-1, 4)
+    if isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
+        out = rows
+    elif any(len(row) != 4 or any(not 0 <= int(v) <= 0xFFFFFFFF for v in row) for row in rows):
+        raise ValueError("a draw log is rows of four uint32 fields (return address, bound, cursor, date)")
+    else:
+        out = np.array(rows, dtype="<u4").reshape(-1, 4)
+    if len(out) > MAX_ROWS:
+        raise RigError(f"{len(out)} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
+    return out
 
 
 def _kept(rows, name, every_row: bool, index: dict):

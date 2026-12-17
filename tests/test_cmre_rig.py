@@ -590,6 +590,9 @@ def test_long_traces_load_and_compare_without_an_object_per_draw(tmp_path):
         return f"fn_{address:08x}"
     tracemalloc.start()
     try:
+        np.ones(4 * 2**20, dtype=np.uint8)
+        assert tracemalloc.get_traced_memory()[1] >= 4 * 2**20, "numpy allocations must be traced for this bound"
+        tracemalloc.reset_peak()
         hybrid = rig.compare(rig.load_trace(a), rig.load_trace(b), name, name)
         same = rig.compare(rig.load_trace(a), rig.load_trace(b), name, name, every_row=True)
         peak = tracemalloc.get_traced_memory()[1]
@@ -600,6 +603,81 @@ def test_long_traces_load_and_compare_without_an_object_per_draw(tmp_path):
     assert {"row": [n - 5, n - 5], "a": ["fn_00401030", 995, "0xaa0f8c"],
             "b": ["fn_00401030", 996, "0xaa0f8c"]} in hybrid["context"]
     assert peak < 64 * 2**20, f"peak {peak / 2**20:.0f} MiB"
+
+
+def _old_compare(a, b, name_a, name_b, *, context=6, every_row=False):
+    """compare as it was before draw logs were arrays: the oracle for the chunked one."""
+    keep_a = [i for i, row in enumerate(a) if every_row or name_a(row[0]) != rig.DRAW_NAME]
+    keep_b = [i for i, row in enumerate(b) if every_row or name_b(row[0]) != rig.DRAW_NAME]
+    common = min(len(keep_a), len(keep_b))
+
+    def key(row, name):
+        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
+    first = next((i for i in range(0 if every_row else 1, common)
+                  if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
+    out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
+           "first_difference": first}
+    if first is not None:
+        ra, rb = a[keep_a[first]], b[keep_b[first]]
+        out["row"] = [keep_a[first], keep_b[first]]
+        out["day"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF]
+        out["context"] = [{"row": [keep_a[i], keep_b[i]],
+                           "a": [name_a(a[keep_a[i]][0]), a[keep_a[i]][1], f"{a[keep_a[i]][2]:#x}"],
+                           "b": [name_b(b[keep_b[i]][0]), b[keep_b[i]][1], f"{b[keep_b[i]][2]:#x}"]}
+                          for i in range(max(1, first - context), min(common, first + 3))]
+    return out
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_chunked_compare_and_load_equal_the_old_ones_across_chunk_edges(tmp_path, monkeypatch, seed):
+    """Random small logs with 3-row chunks: draw-routine rows, high-bit fields, unequal and one-row logs, a gap
+    marker anywhere (row zero included), differences at chunk edges, every limit."""
+    import random
+    monkeypatch.setattr(rig, "CHUNK_ROWS", 3)
+    rnd = random.Random(seed)
+    inner = rig.DRAW_ENTRY + 0x40
+    callers = [0x401000, 0x402000, 0xDE8000, inner, 0xFFFFFFF0]
+    names = {0x401000: "fn_00401000", 0x402000: "fn_00402000", 0xDE8000: "fn_00401000", inner: rig.DRAW_NAME,
+             0xFFFFFFF0: "fn_fffffff0"}
+
+    def log(n):
+        return [(rnd.choice(callers), rnd.choice([0, 3, 2**31, 2**32 - 1]), rnd.randrange(2**32),
+                 rnd.choice([0x07D100C2, 0xFFFFFFFF])) for _ in range(n)]
+    a = log(rnd.randrange(0, 12))
+    b = list(a[: rnd.randrange(0, len(a) + 1)]) + log(rnd.randrange(0, 3))
+    if b and rnd.random() < 0.7:
+        i = rnd.randrange(len(b))
+        b[i] = (b[i][0], b[i][1] ^ 1, b[i][2], b[i][3])
+    paths = []
+    for tag, rows in (("a", a), ("b", b)):
+        if rows and rnd.random() < 0.3:
+            rows = rows[:]
+            rows.insert(rnd.randrange(len(rows) + 1), (rig.GAP_MARK, 0, 0, 0))
+        path = tmp_path / f"{tag}.bin"
+        path.write_bytes(b"".join(struct.pack("<4I", *row) for row in rows) + b"\x01" * rnd.randrange(16))
+        paths.append(path)
+    limit = rnd.choice([None, None, 0, 1, 2, 5, -1, -3, 40])
+    old = []
+    for path in paths:
+        data = path.read_bytes()
+        if limit is not None:
+            data = data[: 16 * limit]
+        rows = list(struct.iter_unpack("<IIII", data[: len(data) // 16 * 16]))
+        gap = next((i for i, row in enumerate(rows) if row[0] == rig.GAP_MARK), None)
+        old.append(rows if gap is None else rows[:gap])
+    new = [rig.load_trace(path, limit) for path in paths]
+    assert [n.tolist() for n in new] == [[list(row) for row in rows] for rows in old]
+    for every_row in (False, True):
+        assert rig.compare(*new, names.get, names.get, every_row=every_row) == \
+            _old_compare(*old, names.get, names.get, every_row=every_row)
+
+
+def test_compare_refuses_rows_that_are_not_four_uint32_fields():
+    def name(address):
+        return "fn_00401000"
+    for bad in ([(1, 2, 3)], [(1, 2, 3, 4, 5)], [(1, 2, 3, -1)], [(1, 2, 3, 2**32)]):
+        with pytest.raises(ValueError, match="four uint32"):
+            rig.compare(bad, bad, name, name)
 
 
 def test_png_565_encodes_pure_colours():
