@@ -1584,7 +1584,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["started_in"] = str(started_in)
     report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
-    (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
 

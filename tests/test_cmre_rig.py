@@ -1838,8 +1838,8 @@ def _status_runner(tmp_path):
 
 
 def _held_replace(monkeypatch, failures):
-    """Path.replace raising as Windows does while a reader holds the target open, `failures` times."""
-    real, calls = Path.replace, []
+    """Path.replace raising as Windows does while a reader holds the target open, `failures` times; sleeps counted."""
+    real, calls, sleeps = Path.replace, [], []
 
     def replace(self, target):
         calls.append(target)
@@ -1847,27 +1847,48 @@ def _held_replace(monkeypatch, failures):
             raise PermissionError(5, "Access is denied")
         return real(self, target)
     monkeypatch.setattr(Path, "replace", replace)
-    monkeypatch.setattr(rig.hybrid_run.time, "sleep", lambda s: None)
-    return calls
+    monkeypatch.setattr(rig.hybrid_run.time, "sleep", sleeps.append)
+    return calls, sleeps
 
 
-def test_a_status_write_waits_out_a_reader_holding_the_file(tmp_path, monkeypatch):
-    """A reader of run-*.json (a poll, an indexer) briefly blocks the rename on Windows: the run must not end there."""
+def test_a_progress_status_write_tries_once_and_the_next_catches_up(tmp_path, monkeypatch):
+    """A reader of run-*.json (a poll, an indexer) blocks the rename on Windows. The progress write runs inside the
+    debugger loop, so it neither sleeps nor raises; the next one, five seconds on, writes."""
     runner = _status_runner(tmp_path)
-    calls = _held_replace(monkeypatch, 3)
+    calls, sleeps = _held_replace(monkeypatch, 1)
     runner.write_status()
-    assert len(calls) == 4 and json.loads(runner.status_path.read_text(encoding="utf-8"))["outcome"]["kind"] == "running"
+    assert len(calls) == 1 and not sleeps and not runner.status_path.exists()
+    runner.write_status()
+    assert json.loads(runner.status_path.read_text(encoding="utf-8"))["outcome"]["kind"] == "running"
 
 
-def test_a_periodic_status_write_is_skipped_while_the_file_stays_held(tmp_path, monkeypatch):
+def test_the_final_status_write_waits_out_a_reader(tmp_path, monkeypatch):
     runner = _status_runner(tmp_path)
-    _held_replace(monkeypatch, 10**6)
-    runner.write_status()                                   # progress only: the next write catches up
-    assert not runner.status_path.exists()
+    calls, sleeps = _held_replace(monkeypatch, 3)
+    runner.write_status({"outcome": {"kind": "exited"}})
+    assert len(calls) == 4 and len(sleeps) == 3
+    assert json.loads(runner.status_path.read_text(encoding="utf-8")) == {"outcome": {"kind": "exited"}}
 
 
 def test_the_final_status_write_still_fails_loudly_while_the_file_stays_held(tmp_path, monkeypatch):
     runner = _status_runner(tmp_path)
-    _held_replace(monkeypatch, 10**6)
+    calls, _ = _held_replace(monkeypatch, 10**6)
     with pytest.raises(PermissionError):
         runner.write_status({"outcome": {"kind": "exited"}})
+    assert len(calls) == rig.hybrid_run.FINAL_WRITE_ATTEMPTS
+
+
+def test_the_run_report_and_the_capture_status_use_the_same_writer(tmp_path, monkeypatch):
+    """The rig's final run-TAG.json (written after the runner's own final status) and capture record's status file
+    go through the same temporary-file rename, so a reader never sees a partial file."""
+    import inspect
+    from cmre import capture_record
+    assert "hybrid_run.write_json(out / f\"run-{tag}.json\", report, final=True)" in inspect.getsource(rig._run_in)
+    recorder = capture_record.Recorder.__new__(capture_record.Recorder)
+    recorder.inv = type("I", (), {"functions": {}})()
+    recorder.targets, recorder.summary = [], lambda: {"done": 1}
+    calls, sleeps = _held_replace(monkeypatch, 1)
+    recorder._status(tmp_path / "capture.json", final=False)
+    assert len(calls) == 1 and not (tmp_path / "capture.json").exists()
+    recorder._status(tmp_path / "capture.json", final=True)
+    assert json.loads((tmp_path / "capture.json").read_text(encoding="utf-8")) == {"summary": {"done": 1}, "functions": {}}
