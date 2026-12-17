@@ -546,6 +546,14 @@ class RigRunner(hybrid_run.Runner):
         if clash:
             raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or the "
                            "capture entry; move the pin or run without them")
+        # Accepted C runs none of the original's instructions and has no pin hook: a pin in its function never
+        # fires, and the rebuilt code reads its own leftover. hybrid build recompiles every pinned function.
+        for va in sorted(self.pins):
+            fn = self.attribution.where(va).get("fn")
+            if fn and int(fn[3:], 16) in self.replaced - self.recompiled:
+                raise RigError(f"pin {va:#010x} is inside {fn}, which this build replaced with native C that cannot be "
+                               "pinned: rebuild with the run's catalogue (`hybrid build --pins` recompiles pinned "
+                               "functions)")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
