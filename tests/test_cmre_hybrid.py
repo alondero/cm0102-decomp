@@ -967,8 +967,9 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
 
 
 def _wired_build(monkeypatch):
-    from cmre import cli, cpurec
+    from cmre import cli, cpurec, inventory
     calls = {}
+    monkeypatch.setattr(inventory, "load", _small_inventory)        # no pinned function unless a test says so
     monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x401000, 0x402000, 0x403000})
 
     def generate_dir(out, vas, **kw):
@@ -987,6 +988,51 @@ def _wired_build(monkeypatch):
 
     monkeypatch.setattr(hybrid, "build", build)
     return cli, calls
+
+
+def _pinned_inventory():
+    from cmre import inventory
+    fns = {va: inventory.Function(va, f"FUN_{va:08x}", 0x20, "", False) for va in (0x401000, 0x404000)}
+    return inventory.Inventory(fns, {}, {}, sorted(fns), {va: ((va, va + 0x20),) for va in fns})
+
+
+def _pins_file(tmp_path, *vas):
+    path = tmp_path / "pins.json"
+    path.write_text(json.dumps([{"va": f"{va:#010x}", "esp_disp": "0x10", "value": "0", "why": "test"} for va in vas]),
+                    encoding="utf-8")
+    return path
+
+
+def test_a_pinned_function_with_accepted_c_is_recompiled(tmp_path, monkeypatch):
+    """A pin acts only where the rig controls the frame: original code, or recompiled C through its hook. Accepted C
+    runs none of the original's instructions, so a function holding a pin is recompiled even when it has accepted C."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    pins = _pins_file(tmp_path, 0x404010)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--pins", str(pins)]) == 0
+    out, vas, kw = calls["generate"]
+    assert vas == [0x401000, 0x402000, 0x403000, 0x404000] and kw["pins"] == {0x404010: 0x10}
+
+
+def test_a_build_refuses_a_pinned_function_whose_accepted_c_would_run(tmp_path, monkeypatch, capsys):
+    """A pinned function the recompiler refuses keeps its accepted C, where the pin never fires: the build stops.
+    Without accepted C it stays original code, where the rig pins it at its instruction, so that build goes on."""
+    from cmre import cpurec, inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+
+    def generate_dir(out, vas, **kw):
+        calls["generate"] = (out, sorted(vas), kw)
+        return {"rows": [{"fn": f"fn_{va:08x}", "outcome": "refused", "reason": "imul width 8"}
+                         if va in (0x402000, 0x404000) else {"fn": f"fn_{va:08x}", "outcome": "generated"}
+                         for va in vas]}
+    monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
+    args = ["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"), "--pins"]
+    assert cli.main(args + [str(_pins_file(tmp_path, 0x404010))]) == 1
+    assert "fn_00404000" in capsys.readouterr().err and "build" not in calls
+    assert cli.main(args + [str(_pins_file(tmp_path, 0x402010))]) == 0 and "build" in calls
 
 
 def test_the_default_build_recompiles_every_function_without_accepted_c(tmp_path, monkeypatch):

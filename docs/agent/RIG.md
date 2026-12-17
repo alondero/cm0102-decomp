@@ -42,7 +42,11 @@ baked into the source's slot address. With `--pins` the rig breaks on the hooks 
 (and only those), writes the pin and returns. Each pin's report row counts those writes as
 `hook_hits` (included in `hits`). A run is refused when its pin lies inside a recompiled function
 that has no hook for it, or whose hook was generated with another displacement: regenerate with
-the run's catalogue. Without a
+the run's catalogue. A pin inside a function the build replaced with accepted (native) C can
+never fire, so that run is refused too. `hybrid build --pins` therefore recompiles every pinned
+function, even one with accepted C, and stops if the recompiler refuses one that would otherwise
+run its accepted C. (A pinned function without accepted C that the recompiler refuses stays
+original code, where the breakpoint pins it.) Without a
 debugger the hook only returns; the call is still a boundary for the compiler, so code around it
 is not byte-for-byte that of a source generated without pins.
 
