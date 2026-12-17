@@ -1,4 +1,6 @@
 """CPU-state recompiler prototype (ADR 0033 decision 2.2): source shape on pinned functions."""
+import hashlib
+import json
 import re
 import struct
 from pathlib import Path
@@ -342,9 +344,10 @@ def _x87_lines(code: bytes, ea: str = "0u") -> list[str]:
     return out
 
 
-def _run_x87(tmp_path, opt, body, caller, data):
+def _run_x87(tmp_path, opt, body, caller, data, prepare=None):
     """A at ORIG from `body`, run from `caller` (placed at ORIG + 0x700, calling A at the given offset) with `data`
-    written first; returns the emulator stopped at the caller's end."""
+    written first; returns the emulator stopped at the caller's end. `prepare(uc, symbols)` runs just before the
+    start, with the link's symbols."""
     import unicorn
     from unicorn import x86_const as R
     from cmre import hybrid
@@ -376,6 +379,8 @@ def _run_x87(tmp_path, opt, body, caller, data):
         uc.reg_write(seg, 2 << 3)
     uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
     uc.reg_write(R.UC_X86_REG_ESP, STACK + STACK_SIZE - 0x1000)
+    if prepare is not None:
+        prepare(uc, symbols)
     uc.emu_start(start, start + len(caller), count=100_000)
     return uc
 
@@ -486,3 +491,170 @@ def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
     out = tmp_path / "recomp"
     assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_006df460"]) == 0
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
+
+
+def test_a_pinned_read_calls_the_functions_pin_hook_with_its_slot_just_before_the_instruction():
+    """A rig pin (ADR 0035 decision 7) is a breakpoint on an original instruction, which a recompiled function never
+    runs. Generated with the pin catalogue, the C calls its own hook with the slot's address and the pinned VA right
+    before that instruction's statements; the rig breaks on the hook. Pins of other functions add nothing."""
+    pins = {0x005CE84F: 0x70, 0x005CE830: 0x70, 0x00401000: 4}
+    src = cpurec.generate(0x005CE2D0, pins=pins)
+    lines = [line.strip() for line in src.splitlines()]
+    at = lines.index(cpurec.pin_statement(0x70, 0x005CE84F))
+    assert lines[at + 1] == "ecx = (u32)M32((u32)(esp + 0x70u));"            # the read at 0x005ce84f
+    assert lines.count(cpurec.pin_statement(0x70, 0x005CE830)) == 1
+    assert sum(line.startswith(cpurec.PIN_HOOK_PREFIX) for line in lines) == 2
+    # one hook per pinned instruction, named after the function and the pin, so a build lists exactly what it covers
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce84f_00000070"' in src
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce830_00000070"' in src
+    assert "00401000" not in src
+    assert cpurec.PIN_HOOK_PREFIX not in cpurec.generate(0x005CE2D0)
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("rig", [False, True])
+def test_the_pin_hook_returns_untouched_without_the_rig_and_the_read_sees_what_the_rig_wrote(tmp_path, opt, rig):
+    """Without a debugger the hook is a bare return: the read finds the stale stack word, as the original does. With
+    the rig's breakpoint on it, the value written into the slot there is what the read gets (the load is not hoisted
+    above the call at -O2). The call runs on the shadow stack: the original stack keeps every other byte."""
+    import unicorn
+    from unicorn import x86_const as R
+    from cmre import hybrid
+    esp0 = STACK + STACK_SIZE - 0x1000
+    slot, pin_va = esp0 - 4 - 0x80 + 0x70, ORIG + 0x40
+    body = ["esp -= 0x80u;", cpurec.pin_statement(0x70, pin_va), "eax = M32(esp + 0x70u);", "esp += 0x80u;"]
+    seen, before = [], {}
+
+    def prepare(uc, symbols):
+        hooks = hybrid.pin_hooks(symbols, {ORIG})
+        (hook,) = hooks
+        assert hooks[hook] == {"fn": f"fn_{ORIG:08x}", "va": f"{pin_va:#010x}", "esp_disp": "0x00000070"}
+        assert hybrid.pin_hooks(symbols, set()) == {}            # a function the build did not place lists none
+        uc.mem_write(slot, struct.pack("<I", 0xDEADBEEF))
+        before["stack"] = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))
+
+        def at_hook(u, address, size, _):
+            esp = u.reg_read(R.UC_X86_REG_ESP)
+            seen.append(struct.unpack("<II", bytes(u.mem_read(esp + 4, 8))))
+            u.mem_write(seen[-1][0], struct.pack("<I", 0x12345678))
+        if rig:
+            uc.hook_add(unicorn.UC_HOOK_CODE, at_hook, begin=int(hook, 16), end=int(hook, 16))
+
+    uc = _run_x87(tmp_path, opt, body, _call_a(0), {}, prepare)
+    assert uc.reg_read(R.UC_X86_REG_EAX) == (0x12345678 if rig else 0xDEADBEEF)
+    assert seen == ([(slot, pin_va)] if rig else [])
+    after = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))
+    hole = slot - (esp0 - 0x200)
+    assert after[:hole] + after[hole + 4:] == before["stack"][:hole] + before["stack"][hole + 4:]
+
+
+def test_generate_records_the_pin_catalogue_it_was_given(tmp_path, monkeypatch):
+    from cmre import cli, hybrid
+    monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
+    pins = tmp_path / "pins.json"
+    pins.write_text(json.dumps([{"va": "0x00402095", "esp_disp": "0x8", "value": "0", "why": "test"}]),
+                    encoding="utf-8")
+    out = tmp_path / "recomp"
+    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "--pins", str(pins)]) == 0
+    record = json.loads((out / "generate.json").read_text(encoding="utf-8"))
+    assert record["pins"] == {"path": str(pins), "sha256": hashlib.sha256(pins.read_bytes()).hexdigest(),
+                              "vas": ["0x00402095"]}
+    assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
+
+
+STUB = "cpurec_generate_stub:generate"
+
+
+def test_generate_dir_writes_listed_sources_and_its_record(tmp_path):
+    cpurec.generate_dir(tmp_path, [0xA], target=STUB)                     # an earlier run's source
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x6, 0x7], pins={0x10: 0x70}, skip={0x7}, target=STUB)
+    assert record["schema"] == cpurec.GENERATE_SCHEMA and record["generator"] == cpurec.generator_digest()
+    rows = {r["fn"]: r for r in record["rows"]}
+    assert rows["fn_00000001"]["outcome"] == "generated" and rows["fn_00000006"]["outcome"] == "generated"
+    assert rows["fn_00000002"] == {"fn": "fn_00000002", "outcome": "refused", "reason": "unsupported instruction x"}
+    assert rows["fn_00000007"] == {"fn": "fn_00000007", "outcome": "skipped"}
+    written = sorted(p.name for p in tmp_path.glob("fn_*.c"))
+    assert written == ["fn_00000001.c", "fn_00000006.c"]
+    source = (tmp_path / "fn_00000001.c").read_bytes()
+    assert source == b"/* fn 0x1 pins [16] */\n"                              # the pins reach the generator
+    assert rows["fn_00000001"]["sha256"] == hashlib.sha256(source).hexdigest()
+    assert json.loads((tmp_path / "generate.json").read_text(encoding="utf-8")) == record
+
+
+def test_generate_dir_in_workers_records_a_hang_a_crash_and_an_error_and_carries_on(tmp_path):
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x3, 0x4, 0x5, 0x6], jobs=2, timeout=8, target=STUB)
+    outcome = {r["fn"]: r["outcome"] for r in record["rows"]}
+    assert outcome == {"fn_00000001": "generated", "fn_00000002": "refused", "fn_00000003": "timeout",
+                       "fn_00000004": "error", "fn_00000005": "error", "fn_00000006": "generated"}
+    reasons = {r["fn"]: r.get("reason") for r in record["rows"]}
+    assert reasons["fn_00000004"] == "RuntimeError: boom" and reasons["fn_00000005"] == "worker exited 3"
+    assert [r["fn"] for r in record["rows"]] == sorted(outcome)
+
+def test_generate_dir_refuses_a_directory_holding_sources_it_did_not_write(tmp_path):
+    (tmp_path / "fn_00401000.c").write_text("accepted source", encoding="utf-8")
+    with pytest.raises(ValueError, match="not written by the recompiler"):
+        cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    assert (tmp_path / "fn_00401000.c").read_text(encoding="utf-8") == "accepted source"
+
+
+def test_generate_dir_replaces_only_its_own_earlier_sources(tmp_path):
+    cpurec.generate_dir(tmp_path, [0x1, 0x6], target=STUB)
+    cpurec.generate_dir(tmp_path, [0x6], target=STUB)
+    assert sorted(p.name for p in tmp_path.glob("fn_*.c")) == ["fn_00000006.c"]
+
+
+def test_generate_dir_refuses_a_source_edited_since_it_wrote_it(tmp_path):
+    cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    (tmp_path / "fn_00000001.c").write_text("/* edited */\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="edited since"):
+        cpurec.generate_dir(tmp_path, [0x1], target=STUB)
+    assert (tmp_path / "fn_00000001.c").read_text(encoding="utf-8") == "/* edited */\n"
+
+
+def test_generate_dir_creates_nothing_under_the_recovery_tree(tmp_path, monkeypatch):
+    from cmre import env
+    fake = tmp_path / "recovery"                       # never the real tree: a wrong guard must only touch tmp_path
+    fake.mkdir()
+    monkeypatch.setattr(env, "RECOVERY", fake)
+    with pytest.raises(ValueError, match="recovery"):
+        cpurec.generate_dir(fake / "cpu", [0x1], target=STUB)
+    assert not (fake / "cpu").exists()
+
+
+def test_generate_dir_refuses_recovery_sources(tmp_path, monkeypatch):
+    from cmre import env
+    fake = tmp_path / "recovery"                       # never the real tree: a wrong guard must only touch tmp_path
+    (fake / "c").mkdir(parents=True)
+    (fake / "c" / "generate.json").write_text('{"schema": "cmre-cpurec-generate/1", "rows": []}', encoding="utf-8")
+    monkeypatch.setattr(env, "RECOVERY", fake)
+    with pytest.raises(ValueError, match="recovery"):
+        cpurec.generate_dir(fake / "c", [0x1], target=STUB)
+    assert (fake / "c" / "generate.json").exists()
+
+
+def test_a_function_without_a_source_row_leaves_no_file_behind(tmp_path, monkeypatch):
+    """A worker killed after writing its source (or dying before sending the row) must not leave an unlisted file,
+    which would make the build refuse the whole directory."""
+    monkeypatch.setenv("CPUREC_STUB_DIR", str(tmp_path))
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x8, 0x9], jobs=2, timeout=8, target=STUB)
+    outcome = {r["fn"]: r["outcome"] for r in record["rows"]}
+    assert outcome == {"fn_00000001": "generated", "fn_00000008": "timeout", "fn_00000009": "error"}
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["fn_00000001.c", "generate.json"]
+
+
+def test_a_workers_start_up_is_not_charged_to_its_first_function(tmp_path, monkeypatch):
+    monkeypatch.setenv("CPUREC_STUB_IMPORT_DELAY", "6")
+    record = cpurec.generate_dir(tmp_path, [0x1], jobs=1, timeout=3, target=STUB)
+    assert [r["outcome"] for r in record["rows"]] == ["generated"]
+
+
+def test_skipped_rows_sort_with_the_rest(tmp_path):
+    record = cpurec.generate_dir(tmp_path, [0x1, 0x6, 0x7], skip={0x1}, target=STUB)
+    assert [r["fn"] for r in record["rows"]] == ["fn_00000001", "fn_00000006", "fn_00000007"]
+
+
+def test_a_worker_running_another_generator_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(cpurec, "generator_digest", lambda: "parent")
+    with pytest.raises(RuntimeError, match="generator"):
+        cpurec.generate_dir(tmp_path, [0x1], jobs=1, timeout=30, target=STUB)

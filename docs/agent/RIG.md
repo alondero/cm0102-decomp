@@ -31,9 +31,20 @@ Without `--hybrid` it checks only that the original repeats. Exit code 0 means `
 hybrid is compared with an original (function, bound and cursor; verdict `match` or
 `hybrid-differs`, `unchecked` with no reference): half the memory and CPU of a full run.
 `pins_unmatched` lists each pin an original hit that a hybrid never did. A pin fires at an
-original instruction, so it cannot fire inside a function the hybrid replaces, and the stale
-read it pins then comes out otherwise: keep pinned functions original in a recompiled build
-(on 15 Dec recompiled fn_005ce2d0 parted from the original at draw 2,834,600).
+original instruction, so it cannot fire inside a function the hybrid replaces with accepted C,
+and the stale read it pins then comes out otherwise (on 15 Dec recompiled fn_005ce2d0, generated
+without pins, parted from the original at draw 2,834,600). Recompiled C generated with
+`cmre cpurec generate ... --pins cmre/rig_scenarios/pins.json` calls a pin hook right before
+each pinned instruction, with the slot's address and the pinned VA: one hook per pinned
+instruction, a bare `ret` named `cm_rig_pin_<function VA>_<pin VA>_<ESP displacement>`, listed
+in the manifest's `pin_hooks` for each recompiled function the build placed. The displacement is
+baked into the source's slot address. With `--pins` the rig breaks on the hooks of its own pins
+(and only those), writes the pin and returns. Each pin's report row counts those writes as
+`hook_hits` (included in `hits`). A run is refused when its pin lies inside a recompiled function
+that has no hook for it, or whose hook was generated with another displacement: regenerate with
+the run's catalogue. Without a
+debugger the hook only returns; the call is still a boundary for the compiler, so code around it
+is not byte-for-byte that of a source generated without pins.
 
 ### Stored references
 

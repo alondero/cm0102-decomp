@@ -516,9 +516,16 @@ class RigRunner(hybrid_run.Runner):
         return {"va": f"{self.capture_va:#010x}", "after_row": self.stop_row, "result": self.capture_result,
                 "draws": self.capture_draws, "error": error}
 
-    def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset()) -> None:
+    def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset(),
+                   hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset()) -> None:
+        """`hooks` maps each pin hook's address to its recompiled function, pinned VA and the ESP displacement baked
+        into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions."""
         self.pins = {pin.va: pin for pin in pins}
         self.replaced = set(replaced)
+        self.pin_hooks = dict(hooks or {})
+        self.recompiled = set(recompiled)
+        self.hook_saved: dict[int, bytes] = {}
+        self.hook_hits = {pin.va: 0 for pin in pins}
         self.pin_saved: dict[int, bytes] = {}
         self.pin_rearm: dict[int, int] = {}
         self.pin_hits = {pin.va: 0 for pin in pins}
@@ -551,6 +558,51 @@ class RigRunner(hybrid_run.Runner):
             if byte is None or not self.write(va, b"\xcc"):
                 raise RigError(f"pin: cannot place a breakpoint at {va:#010x}")
             self.pin_saved[va] = byte
+        # Recompiled C calls a hook before each pinned instruction it was generated with (cpurec.pin_statement); only
+        # the hooks of this run's pins are armed, the rest stay bare returns.
+        hooked = set()
+        for address, (fn, va, esp_disp) in sorted(self.pin_hooks.items()):
+            if va not in self.pins:
+                continue
+            if (esp_disp - self.pins[va].esp_disp) & 0xFFFFFFFF:
+                raise RigError(f"pin {va:#010x} is at ESP displacement {self.pins[va].esp_disp:#x} in this run but "
+                               f"{fn}'s hook was generated with {esp_disp:#x}: regenerate with the run's catalogue")
+            byte = self.read(address, 1)
+            if byte != b"\xc3" or not self.write(address, b"\xcc"):
+                raise RigError(f"pin hook of {va:#010x} in {fn} at {address:#010x}: no `ret` there to break on")
+            self.hook_saved[address] = byte
+            hooked.add(va)
+            self.pin_notes[va] = (self.pin_notes[va] + "; " if va in self.pin_notes else "") + \
+                f"armed at its pin hook in recompiled {fn}"
+        # A pinned read inside recompiled C with no hook would read the leftover: parity would differ for a reason
+        # the report hides. The run's catalogue must be the one the sources were generated with.
+        for va in sorted(set(self.pins) - hooked):
+            fn = self.attribution.where(va).get("fn")
+            if fn and int(fn[3:], 16) in self.recompiled:
+                raise RigError(f"pin {va:#010x} is inside recompiled {fn}, generated without it: regenerate with "
+                               "`cmre cpurec generate --pins` and rebuild, or run with the catalogue it was built with")
+
+    def on_pin_hook(self, event, address: int) -> int:
+        """A pin hook, `cm_rig_pin_<va>(slot, va)` (cdecl): write the pin into `slot`, then return as the hook's `ret`
+        would. The byte stays armed: no thread runs it unpinned."""
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        frame = self.read(ctx.Esp, 12) if ctx is not None else None
+        if frame is None or len(frame) != 12:
+            raise RigError(f"pin hook at {address:#010x}: cannot read the call's arguments")
+        ret, slot, va = struct.unpack("<III", frame)
+        fn, expected, _ = self.pin_hooks[address]
+        if va != expected:
+            raise RigError(f"pin hook of {expected:#010x} in {fn} at {address:#010x} was called for {va:#010x}")
+        pin = self.pins[va]
+        if not self.write(slot, (pin.value & ((1 << (8 * pin.size)) - 1)).to_bytes(pin.size, "little")):
+            raise RigError(f"pin hook at {address:#010x}: cannot write the slot of {va:#010x}")
+        self.pin_hits[va] += 1
+        self.hook_hits[va] += 1
+        ctx.Eip, ctx.Esp = ret, (ctx.Esp + 4) & 0xFFFFFFFF
+        if not self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)):
+            raise RigError(f"pin hook at {address:#010x}: cannot set the thread context")
+        return hybrid_run.DBG_CONTINUE
 
     def on_pin(self, event, address: int) -> int:
         """Write the pinned value into the slot, run the original instruction once, re-arm after it."""
@@ -605,7 +657,8 @@ class RigRunner(hybrid_run.Runner):
     def pins_report(self) -> list[dict]:
         return [{"va": f"{pin.va:#010x}", "esp_disp": f"{pin.esp_disp:#x}", "value": f"{pin.value:#x}",
                  "size": pin.size, "why": pin.why, "armed": pin.va in self.pin_saved, "hits": self.pin_hits[pin.va],
-                 "note": self.pin_notes.get(pin.va, "")} for pin in sorted(self.pins.values(), key=lambda p: p.va)]
+                 "hook_hits": self.hook_hits[pin.va], "note": self.pin_notes.get(pin.va, "")}
+                for pin in sorted(self.pins.values(), key=lambda p: p.va)]
 
     def setup_watch(self, watch: Watch, path: Path) -> None:
         self.write_watch, self.watch_path = watch, path
@@ -852,6 +905,8 @@ class RigRunner(hybrid_run.Runner):
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address in self.pin_saved \
                 and event.dwThreadId not in self.pin_rearm:
             return self.on_pin(event, address)
+        if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address in self.hook_saved:
+            return self.on_pin_hook(event, address)
         if code in SINGLE_STEP_CODES and event.dwThreadId in self.pin_rearm:
             va = self.pin_rearm.pop(event.dwThreadId)
             try:
@@ -1464,7 +1519,10 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
                        else None)
-    runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set())
+    runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set(),
+                      {int(at, 16): (hook["fn"], int(hook["va"], 16), int(hook["esp_disp"], 16))
+                       for at, hook in manifest.get("pin_hooks", {}).items()} if manifest else None,
+                      {int(va, 16) for va in manifest.get("recompiled", [])} if manifest else set())
     if capture_at is not None:
         if reach:
             raise RigError("--capture-at needs --no-reach (the reach breakpoints would claim the entry)")
@@ -1911,8 +1969,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
-    # a pin works at an original instruction: in code the hybrid replaces it cannot fire, and the stale read it
-    # pins comes out otherwise
+    # a pin works at an original instruction or at a recompiled function's pin hook: in replaced code with neither
+    # it cannot fire, and the stale read it pins comes out otherwise
     hits = {}
     for row, plan in zip(result["runs"], plans):
         if plan["exe"] is None:

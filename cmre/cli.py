@@ -418,29 +418,23 @@ def cmd_cpurec(a) -> int:
     if a.gap:
         report = json.loads(a.gap.read_text(encoding='utf-8'))
         fns += [int(r['fn'][3:], 16) for r in report['reach']['reached'] if r['status'] != 'replaced']
+    if a.all:
+        fns += sorted(hybrid.not_native())
     skip = {_va(f) for f in a.skip or ()}
     if not fns:
-        print('cpurec generate: name fn_XXXXXXXX IDs or --gap RUN.json', file=sys.stderr)
+        print('cpurec generate: name fn_XXXXXXXX IDs, --gap RUN.json or --all', file=sys.stderr)
         return 2
+    pins = {}
+    if a.pins:
+        from . import rig
+        pins = {pin.va: pin.esp_disp for pin in rig.load_pins(a.pins)}
     hybrid.check_tree(a.out)
-    a.out.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for va in sorted(set(fns) - skip):
-        src, why = cpurec.transliterate(va)
-        row = {'fn': f'fn_{va:08x}'}
-        if src:
-            path = a.out / f'fn_{va:08x}.c'
-            path.write_text(src, encoding='utf-8', newline='\n')
-            row.update(outcome='generated', sha256=hashlib.sha256(path.read_bytes()).hexdigest())
-        else:
-            row.update(outcome='refused', reason=why)
-        rows.append(row)
-    rows += [{'fn': f'fn_{va:08x}', 'outcome': 'skipped'} for va in sorted(skip & set(fns))]
-    record = {'schema': 'cmre-cpurec-generate/1', 'generator': cpurec.generator_digest(), 'rows': rows}
-    (a.out / 'generate.json').write_text(json.dumps(record, indent=1) + '\n', encoding='utf-8', newline='\n')
-    made = sum(r['outcome'] == 'generated' for r in rows)
-    print(f'{made} generated, {sum(r["outcome"] == "refused" for r in rows)} refused, '
-          f'{sum(r["outcome"] == "skipped" for r in rows)} skipped; {env.rel(a.out / "generate.json")}')
+    record = cpurec.generate_dir(a.out, fns, pins=pins, pins_source=a.pins, skip=skip, jobs=a.jobs,
+                                 timeout=a.timeout)
+    counts = {k: sum(r['outcome'] == k for r in record['rows']) for k in ('generated', 'refused', 'timeout', 'error',
+                                                                         'skipped')}
+    print(', '.join(f'{n} {k}' for k, n in counts.items() if n or k in ('generated', 'refused'))
+          + f'; {env.rel(a.out / "generate.json")}')
     return 0
 
 
@@ -1045,8 +1039,34 @@ def cmd_hybrid(a) -> int:
         recompiled = {}
         for directory in a.recompiled or ():
             recompiled.update(hybrid.recompiled_sources(directory))
+        not_recompiled = {}
+        if not a.no_recompile and only is None:
+            # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
+            # here from the user's executable with the rig's pin catalogue
+            from . import cpurec, rig
+            hybrid.check_tree(a.output)                    # refuse a protected place before writing anything
+            if a.workdir:
+                hybrid.check_tree(a.workdir)
+            out = (a.workdir or a.output) / 'recompiled'
+            if any(Path(d).resolve() == out.resolve() for d in a.recompiled or ()):
+                print(f'hybrid: {out} is where the build generates recompiled C; give --recompiled another '
+                      'directory or omit it', file=sys.stderr)
+                return 2
+            rest = sorted(hybrid.not_native(exclude, candidates) - set(recompiled))
+            pins_path = a.pins if a.pins.is_absolute() else env.ROOT / a.pins
+            try:
+                pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
+                print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
+                record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
+                                             timeout=a.recompile_timeout)
+            except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
+                print(f'hybrid: recompiler: {exc}', file=sys.stderr)
+                return 1
+            not_recompiled = {int(r['fn'][3:], 16): f"{r['outcome']}: {r.get('reason', '')}".rstrip(': ')
+                              for r in record['rows'] if r['outcome'] != 'generated'}
+            recompiled.update(hybrid.recompiled_sources(out))
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
-                                candidates=candidates, recompiled=recompiled)
+                                candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled)
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
@@ -1186,8 +1206,15 @@ def main(argv=None) -> int:
     s.add_argument('--recompiled', type=Path, action='append', metavar='DIR',
                    help='build: replace each fn_XXXXXXXX.c in DIR with that CPU-state recompiled source '
                         '(`cmre cpurec generate`; a trial build, listed as unaccepted and recompiled)')
+    s.add_argument('--no-recompile', action='store_true',
+                   help='build: leave functions without accepted C original instead of recompiling them (the default '
+                        'build recompiles every one; naming functions also turns it off)')
+    s.add_argument('--pins', type=Path, default=Path('cmre/rig_scenarios/pins.json'),
+                   help='build: rig pin catalogue the recompiled sources call hooks for (relative to the checkout)')
+    s.add_argument('--recompile-timeout', type=float, default=300,
+                   help='build: seconds per function before the recompiler gives up on it (it stays original)')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
-    s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles')
+    s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
     s.add_argument('--from', dest='source', type=Path, help='variant: built hybrid directory to derive from')
     s.add_argument('--manifest', type=Path, help='run: hybrid manifest (omit to run the pinned original)')
@@ -1363,6 +1390,13 @@ def main(argv=None) -> int:
     s.add_argument("functions", nargs="*", help="fn_XXXXXXXX IDs")
     s.add_argument("--gap", type=Path, help="a rig run report: every original function it executed")
     s.add_argument("--skip", action="append", metavar="fn_X", help="leave this function out (e.g. a lift that does not finish)")
+    s.add_argument("--all", action="store_true",
+                   help="every inventory function a native hybrid build would not replace with accepted C")
+    s.add_argument("--jobs", type=int, default=1, help="generating processes")
+    s.add_argument("--timeout", type=float, help="seconds per function before it is recorded as timeout (runs in "
+                                                 "worker processes)")
+    s.add_argument("--pins", type=Path, help="rig pin catalogue (cmre/rig_scenarios/pins.json): each pinned instruction "
+                   "calls its function's pin hook, where `cmre rig --pins` writes the pin")
     s.set_defaults(func=cmd_cpurec)
     s = sub.add_parser("translit", help="generate mechanical C from the lifted instructions (scratch; not accepted)")
     s.add_argument("va")
