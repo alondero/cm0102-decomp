@@ -869,7 +869,6 @@ def cmd_callee_abi(a) -> int:
 
 def cmd_native(a) -> int:
     """ADR 0025 (proposed): native in-situ A/B diagnostics. Never accepts or retracts a ledger."""
-    import hashlib
     from . import native_ab, native_coverage, native_receipt, native_select
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
     if a.action == 'select':
@@ -1038,23 +1037,26 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: --candidate takes fn_X=PATH, not {spec!r}', file=sys.stderr)
                 return 2
             candidates[_va(fn)] = Path(path)
-        recompiled = {}
-        for directory in a.recompiled or ():
-            recompiled.update(hybrid.recompiled_sources(directory))
-        not_recompiled = {}
         gap = None
         if a.gap_entries:
-            if a.no_recompile or only is not None:
-                print('hybrid: --gap-entries needs the recompiling build (no --functions, no --no-recompile)',
-                      file=sys.stderr)
+            if a.no_recompile or only is not None or a.recompiled:
+                print('hybrid: --gap-entries needs the recompiling build that generates every source itself '
+                      '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
                 return 2
             # code the pinned inventory never lists, entered from outside (a .text gap audit's units): each becomes
             # a function of this process's inventory and of every recompiler worker's, so it is recompiled and patched
             from . import inventory
             units = inventory.code_units(a.gap_entries)
-            refused = inventory.load().extend(units)
+            # its entry jump would overwrite bytes past the unit, which the table does not say are free
+            small = {va: "smaller than the 5-byte entry jump" for va, size in units.items() if size < hybrid.PATCH_SIZE}
+            refused = {**small, **inventory.load().extend({va: s for va, s in units.items() if va not in small})}
             gap = {"source": str(a.gap_entries), "sha256": env.digest(a.gap_entries),
-                   "entries": {va: size for va, size in units.items() if va not in refused}, "refused": refused}
+                   "entries": {va: size for va, size in units.items() if va not in refused},
+                   "refused": {va: refused[va] for va in sorted(refused)}}
+        recompiled = {}
+        for directory in a.recompiled or ():
+            recompiled.update(hybrid.recompiled_sources(directory))
+        not_recompiled = {}
         if not a.no_recompile and only is None:
             # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
             # here from the user's executable with the rig's pin catalogue
@@ -1079,7 +1081,7 @@ def cmd_hybrid(a) -> int:
                 return 1
             not_recompiled = {int(r['fn'][3:], 16): f"{r['outcome']}: {r.get('reason', '')}".rstrip(': ')
                               for r in record['rows'] if r['outcome'] != 'generated'}
-            recompiled.update(hybrid.recompiled_sources(out))
+            recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None))
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
                                 candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled,
                                 gap_entries=gap)
@@ -1115,7 +1117,7 @@ def cmd_rig(a) -> int:
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
                              fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
                              alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
-                             reach=a.reach, trap=a.trap, reach_units=a.reach_units,
+                             reach=a.reach, trap=a.trap,
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
@@ -1261,9 +1263,6 @@ def main(argv=None) -> int:
                    help='run: no breakpoints on function entries, so no gap list')
     s.add_argument('--trap', action='store_true',
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
-    s.add_argument('--reach-units', type=Path, metavar='UNITS_TSV',
-                   help='run: also watch the first byte of each live code unit of a .text gap audit; the gap list '
-                        'names those entered as outside-inventory')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

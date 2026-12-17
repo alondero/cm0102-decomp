@@ -112,10 +112,19 @@ def vm_only_reason(text: str, *, x87_bridge: bool = False, cpu_state: bool = Fal
 CPU_STATE_FORM = re.compile(r"\A/\* cmre-form: cpu-state ")
 
 
-def recompiled_sources(directory: Path) -> dict[int, Path]:
+def gap_summary(gap: dict, replaced: list[dict]) -> dict:
+    """The manifest's gap_entries: the added entries (VA -> bytes), and how many of them and how many bytes have a
+    patched entry. A linked or unplaced added entry is not counted: original code entering it runs the original."""
+    placed = [r for r in replaced if r["va"] in gap["added"]]
+    return {"source": gap["source"], "sha256": gap["sha256"], "added": gap["added"], "placed": len(placed),
+            "bytes": sum(r["body_bytes"] for r in placed), "refused": gap["refused"]}
+
+
+def recompiled_sources(directory: Path, entries: dict[int, int] | None = None) -> dict[int, Path]:
     """The CPU-state sources `cmre cpurec generate` wrote to `directory`, as recorded in its generate.json: every
     fn_XXXXXXXX.c there must be listed with the SHA-256 the generator wrote, by the generator now in this checkout
-    (`cpurec.generator_digest`). An edited, unlisted or stale source is refused: regenerate it."""
+    (`cpurec.generator_digest`). An edited, unlisted or stale source is refused: regenerate it. So is one generated
+    with other gap entries than `entries` (they move the region ends the recompiler lifts within)."""
     from . import cpurec
     directory = Path(directory)
     record = directory / "generate.json"
@@ -125,6 +134,8 @@ def recompiled_sources(directory: Path) -> dict[int, Path]:
     if not isinstance(data, dict) or data.get("generator") != cpurec.generator_digest():
         raise HybridError(f"{record} was written by another recompiler ({data.get('generator') if isinstance(data, dict) else 'none'}); "
                           "regenerate the sources")
+    if data.get("entries", {}) != {f"{va:#010x}": size for va, size in sorted((entries or {}).items())}:
+        raise HybridError(f"{record} was generated with other gap entries than this build's; regenerate the sources")
     listed = {r["fn"]: r["sha256"] for r in data["rows"] if r.get("outcome") == "generated"}
     out = {}
     for path in sorted(directory.glob("fn_*.c")):
@@ -658,6 +669,8 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
                    **({"pin_hooks": {at: hook for at, hook in manifest["pin_hooks"].items()
                                      if f"{int(hook['fn'][3:], 16):#010x}" not in restored}}
                       if "pin_hooks" in manifest else {}),
+                   **({"gap_entries": gap_summary(manifest["gap_entries"], kept)}
+                      if "gap_entries" in manifest else {}),
                    replaced_body_bytes=sum(r["body_bytes"] for r in kept),
                    excluded={**manifest["excluded"], **restored},
                    derived_from={"output_sha256": manifest["output_sha256"], "restored": len(restored),
@@ -805,10 +818,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["linked_body_bytes"] = sum(r["body_bytes"] for r in linked_rows)
         manifest["linked"] = linked_rows
     if gap_entries is not None:
-        outside = [r for r in rows + linked_rows if r.get("outside_inventory")]
-        manifest["gap_entries"] = {"source": gap_entries["source"], "sha256": gap_entries["sha256"],
-                                   "entries": len(outside), "bytes": sum(r["body_bytes"] for r in outside),
-                                   "refused": {f"{va:#010x}": why for va, why in sorted(gap_entries["refused"].items())}}
+        manifest["gap_entries"] = gap_summary(
+            {"source": gap_entries["source"], "sha256": gap_entries["sha256"],
+             "added": {f"{va:#010x}": size for va, size in sorted(gap_entries["entries"].items())},
+             "refused": {f"{va:#010x}": why for va, why in sorted(gap_entries["refused"].items())}}, rows)
     rows = rows + linked_rows  # both placed: a linked function runs compiled when compiled code calls it
     placed = {r["va"] for r in rows}
     dropped = {va: selection.excluded.get(va, "not placed") for va in sorted(selection.unaccepted - selection.recompiled)

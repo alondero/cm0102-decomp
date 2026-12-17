@@ -951,9 +951,17 @@ class RigRunner(hybrid_run.Runner):
         handle = self.threads.get(event.dwThreadId)
         ctx = self.context(handle) if handle else None
         restored = ctx is not None
-        for start, _, owner in self.trap_ranges:
+        for start, end, owner in self.trap_ranges:
             if owner == function and start in self.trap_saved:
                 restored = self.write(start, self.trap_saved.pop(start)) and restored
+                # the original instructions run from now on: a pin among them holds for them as in the original
+                for va in sorted(v for v in self.pins if start <= v < end and v not in self.pin_saved):
+                    byte = self.read(va, 1)
+                    if byte is None or not self.write(va, b"\xcc"):
+                        restored = False
+                        continue
+                    self.pin_saved[va] = byte
+                    self.pin_notes[va] = f"armed once a trap restored the original body of fn_{function:08x}"
         if not restored:
             self.seconds = 0  # cannot continue faithfully
             return hybrid_run.DBG_CONTINUE
@@ -1468,7 +1476,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
-        alias_root: Path | None = ALIAS_ROOT, reach_units: Path | None = None) -> dict:
+        alias_root: Path | None = ALIAS_ROOT) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1477,10 +1485,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
     only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
     any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
-    put back and the run goes on, so one run lists them all). With `reach_units` (a .text gap audit's
-    units.tsv), the first byte of each live code unit the inventory never listed is watched like a function
-    entry, and the gap list names the units entered as outside-inventory with their sizes. (Filling those units
-    whole is unsafe: some hold data the game reads, such as a jump table after the code.) With `watch`, a
+    put back and the run goes on, so one run lists them all). With `watch`, a
     hardware watch on writes to its
     address is armed on every thread inside draw `watch.from_row`; each write is a row of `out`/watch-TAG.jsonl
     (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
@@ -1502,7 +1507,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment, reach_units=reach_units)
+                       fixed_environment=fixed_environment)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1510,20 +1515,17 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, reach_units=None) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
     attribution = hybrid_run.attribution_for(manifest)
-    units = gap_units(reach_units) if reach_units else {}
-    if units:
-        jumps = {int(row["va"], 16) + i for row in (manifest or {}).get("replaced", []) for i in range(5)}
-        attribution = hybrid_run.with_units(attribution, units, avoid=jumps)
-    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")
+    fill = trap_fill_ranges(manifest) if trap else None
+    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     runner = RigRunner(exe, list(game_args), attribution, targets, seconds=seconds,
-                       trap_ranges=trap_fill_ranges(manifest) if trap else None,
+                       trap_ranges=fill,
                        status_path=out / f"run-{tag}.json", detach=False,
                        watch=[(DATE_OBJECT, 16)], desktop=desktop,
                        standins=import_standins(virtual_clock, network, fixed_heap),
@@ -1580,12 +1582,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
-    if reach and units:
-        from . import inventory
-        sizes = {va: f.body_bytes for va, f in inventory.load().functions.items()}
-        report["rig"]["gap"] = gap_list(report, sizes={**units, **sizes})
-    else:
-        report["rig"]["gap"] = gap_list(report) if reach else None
+    report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
     (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     return report
@@ -1655,12 +1652,6 @@ def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tup
             out += [(lo, hi, va) for lo, hi in
                     lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
     return sorted(out)
-
-
-def gap_units(units: Path) -> dict[int, int]:
-    """Start -> size of each live code unit of a .text gap audit (units.tsv with start, end, kind, live)."""
-    from . import inventory
-    return inventory.code_units(units)
 
 
 def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -> dict:

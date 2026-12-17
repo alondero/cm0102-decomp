@@ -95,10 +95,35 @@ C++ static initialisers called from the start-up table, chunks entered from
 outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such a
 table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
 the inventory of the build and of every recompiler worker
-(`inventory.Inventory.extend`; one inside a function's body is refused and
-listed). Each one is then recompiled and patched like any function. Its row
-carries `outside_inventory`, and the manifest's `gap_entries` gives the source
-table, its hash and the counts. Choose the rows: a gap audit's "code" unit can be
+(`inventory.Inventory.extend`, before anything lifts). Each one is then
+recompiled and patched like any function. These are refused and listed:
+
+- an entry whose bytes overlap a function's body;
+- one whose first 5 bytes hold Ghidra-defined data;
+- one with no bytes;
+- one smaller than the 5-byte entry jump, which would overwrite bytes the table
+  does not describe.
+
+Recompiled sources record the entries they were generated with, because those
+entries move region ends. So the build refuses `--recompiled` together with
+`--gap-entries`. A patched row carries `outside_inventory`. The manifest's
+`gap_entries` lists:
+
+- the added entries with their sizes;
+- how many were placed (patched), and their bytes;
+- the refusals.
+
+A variant recounts these. The rig watches an added entry that stays original
+under status `outside-inventory`, with its size, if it was not compiled. A linked
+one is watched under status `linked`. Known limits:
+
+- A trap run does not fill a patched added entry's body. The fill needs a lifted
+  listing to keep data unfilled, and added entries have none. Original code
+  entering such a body after its jump goes unreported.
+- The window check (`patch_conflicts`) sees direct branches only. A jump-table
+  target inside an added entry's first 5 bytes is not found. The same is true of
+  inventory functions.
+- Parity runs are the check on the chosen rows. Choose the rows: a gap audit's "code" unit can be
 data (a jump table after a function), and a JMP written over data changes the
 game. `rig run --reach-units` names the units a run enters, but a breakpoint on
 a data byte can break the run too, so trust only the hits it reports.

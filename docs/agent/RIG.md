@@ -188,6 +188,18 @@ Measured on 14 Dec: 2,952,314 bytes of 4,553 functions filled, the scenario ran 
 same draw count as the plain hybrid, and one dependency appeared: lifted `fn_0094e673`
 jumps to `fn_0094c3b0`+97.
 
+A pin inside filled bytes is not armed at first, because the rebuilt function serves it
+through its hook. A trap that puts that body back arms the pin, so the original
+instructions that now run read the pinned value.
+
+The fill and the reach list cover inventory functions, plus the entries a build added
+with `hybrid build --gap-entries` ([HYBRID.md](HYBRID.md)). Any such entry left original is
+watched as `outside-inventory`, with its size. Other code no inventory function lists runs
+unseen; examples are C++ static initialisers and handlers registered by pointer. Do not
+breakpoint or fill a .text gap audit's units to find it. Some "code" units are data the
+game reads: on 17 Dec a whole-unit fill crashed second-match in 2 s, and first-byte
+breakpoints ended it in 19 s.
+
 ## What you need
 
 - The disc image mounted read-only (`CM0102/InstallMedia/CM0102.iso`), as for any run.
