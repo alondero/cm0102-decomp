@@ -70,6 +70,41 @@ def pin_hooks(symbols: dict[str, int], placed: set[int]) -> dict[str, dict[str, 
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
 
 
+def pin_owner(manifest: dict | None):
+    """The function a pin belongs to, judged alike by the build and the rig: the inventory body holding the pin,
+    else a gap entry the build added (manifest `gap_entries.added`) whose bytes hold it. A pin in no function's body
+    belongs to none, however near an entry: replacing a function neither overwrites nor bypasses it."""
+    import bisect
+
+    from . import inventory
+    inv = inventory.load()
+    if not inv.bodies:
+        raise HybridError("no body exports: a pin's function cannot be told; regenerate the body exports")
+    added = sorted((int(va, 16), size) for va, size in
+                   (((manifest or {}).get("gap_entries") or {}).get("added") or {}).items())
+    starts = [va for va, _ in added]
+
+    def owner(va: int) -> int | None:
+        if (found := inv.body_owner(va)) is not None:
+            return found
+        i = bisect.bisect_right(starts, va) - 1
+        return added[i][0] if i >= 0 and va < added[i][0] + added[i][1] else None
+    return owner
+
+
+def native_functions(manifest: dict) -> set[int]:
+    """Functions a build runs as native C (accepted or candidate): patched or linked, and not recompiled. Native C
+    runs none of the original's instructions and has no pin hook, so a pin in one never fires."""
+    rows = list(manifest.get("replaced", [])) + list(manifest.get("linked", []))
+    return {int(r["va"], 16) for r in rows} - {int(va, 16) for va in manifest.get("recompiled", [])}
+
+
+def native_pinned(manifest: dict, vas) -> list[int]:
+    """The functions holding any of these pins that the build placed as native C."""
+    owner, native = pin_owner(manifest), native_functions(manifest)
+    return sorted({found for va in vas if (found := owner(va)) in native})
+
+
 class HybridError(Exception):
     pass
 

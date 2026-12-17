@@ -1003,6 +1003,27 @@ def _pins_file(tmp_path, *vas):
     return path
 
 
+def test_a_pin_belongs_to_its_body_owner_or_to_the_gap_entry_holding_it(monkeypatch):
+    """The build and the rig name a pin's function alike: the Ghidra body holding it, else a gap entry the build
+    added whose bytes hold it; a pin in no body belongs to no function, however near an entry."""
+    from cmre import inventory
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    owner = hybrid.pin_owner({"gap_entries": {"added": {"0x00403000": 16}}})
+    assert [owner(va) for va in (0x404010, 0x401030, 0x403008, 0x403010)] == [0x404000, None, 0x403000, None]
+    assert hybrid.pin_owner(None)(0x404010) == 0x404000
+
+
+def test_native_pinned_names_patched_and_linked_native_functions_only(monkeypatch):
+    from cmre import inventory
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    manifest = {"replaced": [{"va": "0x00401000"}], "linked": [{"va": "0x00404000"}], "recompiled": ["0x00401000"]}
+    assert hybrid.native_pinned(manifest, [0x401010, 0x404010, 0x401030]) == [0x404000]
+    assert hybrid.native_pinned({"replaced": [{"va": "0x00404000"}]}, [0x404010]) == [0x404000]
+    monkeypatch.setattr(inventory, "load", lambda: inventory.Inventory({}, {}, {}, [], {}))
+    with pytest.raises(hybrid.HybridError, match="body exports"):
+        hybrid.native_pinned(manifest, [0x404010])
+
+
 def test_a_pinned_function_with_accepted_c_is_recompiled(tmp_path, monkeypatch):
     """A pin acts only where the rig controls the frame: original code, or recompiled C through its hook. Accepted C
     runs none of the original's instructions, so a function holding a pin is recompiled even when it has accepted C."""
@@ -1016,23 +1037,32 @@ def test_a_pinned_function_with_accepted_c_is_recompiled(tmp_path, monkeypatch):
     assert vas == [0x401000, 0x402000, 0x403000, 0x404000] and kw["pins"] == {0x404010: 0x10}
 
 
-def test_a_build_refuses_a_pinned_function_whose_accepted_c_would_run(tmp_path, monkeypatch, capsys):
-    """A pinned function the recompiler refuses keeps its accepted C, where the pin never fires: the build stops.
-    Without accepted C it stays original code, where the rig pins it at its instruction, so that build goes on."""
-    from cmre import cpurec, inventory
+def test_a_build_that_places_a_pinned_function_as_native_c_fails(tmp_path, monkeypatch, capsys):
+    """Judged on what the build placed: a pinned function patched or linked as native C (its recompiled source
+    refused, say) cannot be pinned, so the build exits 1 and says which; one left original code can."""
+    from cmre import inventory
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
-
-    def generate_dir(out, vas, **kw):
-        calls["generate"] = (out, sorted(vas), kw)
-        return {"rows": [{"fn": f"fn_{va:08x}", "outcome": "refused", "reason": "imul width 8"}
-                         if va in (0x402000, 0x404000) else {"fn": f"fn_{va:08x}", "outcome": "generated"}
-                         for va in vas]}
-    monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
+    placed = {"replaced": [{"va": "0x00401000"}], "linked": [{"va": "0x00404000"}], "recompiled": ["0x00401000"]}
+    monkeypatch.setattr(hybrid, "build", lambda output, **kw: calls.update(build=kw) or {
+        "output_sha256": "0" * 64, "replaced_functions": 1, "replaced_body_bytes": 1, "original_boundaries": 0,
+        "section": {}, "excluded": {}, **placed})
     args = ["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"), "--pins"]
     assert cli.main(args + [str(_pins_file(tmp_path, 0x404010))]) == 1
-    assert "fn_00404000" in capsys.readouterr().err and "build" not in calls
-    assert cli.main(args + [str(_pins_file(tmp_path, 0x402010))]) == 0 and "build" in calls
+    assert "fn_00404000" in capsys.readouterr().err
+    assert cli.main(args + [str(_pins_file(tmp_path, 0x401010))]) == 0
+
+
+def test_a_pinned_candidate_is_refused(tmp_path, monkeypatch, capsys):
+    """A --candidate source is native C too: it cannot hold a pin."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    source = tmp_path / "fn_00404000.c"
+    source.write_text("int x;\n", encoding="utf-8")
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"), "--pins",
+                     str(_pins_file(tmp_path, 0x404010)), "--candidate", f"fn_00404000={source}"]) == 2
+    assert "candidate" in capsys.readouterr().err and "generate" not in calls
 
 
 def test_the_default_build_recompiles_every_function_without_accepted_c(tmp_path, monkeypatch):

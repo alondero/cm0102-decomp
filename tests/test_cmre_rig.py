@@ -1515,6 +1515,38 @@ def test_a_pin_inside_a_function_replaced_by_native_c_is_refused(tmp_path, va):
     assert memory[va] == 0x8B
 
 
+def test_a_pin_inside_a_linked_native_function_is_refused(tmp_path):
+    """A linked function keeps its original entry but runs as native C whenever compiled code calls it: there the pin
+    has neither its instruction nor a hook."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0, 4, "test")], linked={0x005CE2D0})
+    with pytest.raises(rig.RigError, match="native C"):
+        runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+
+
+def test_a_pin_belongs_to_the_function_the_build_names_not_the_nearest_entry(tmp_path):
+    """The rig names a pin's function with the build's rule (hybrid.pin_owner): a pin in no body, past a replaced
+    entry, is original code the replacement neither overwrites nor bypasses, so it is armed."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0, 4, "test")], {0x005CE2D0}, owner=lambda va: None)
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+
+
+def test_a_run_names_pin_owners_and_native_functions_from_the_manifest(monkeypatch):
+    from cmre import hybrid
+    monkeypatch.setattr(hybrid, "pin_owner", lambda manifest: lambda va: ("owner", manifest["tag"], va))
+    manifest = {"tag": 1, "replaced": [{"va": "0x00401000"}], "linked": [{"va": "0x00404000"}],
+                "recompiled": ["0x00401000"], "pin_hooks": {}}
+    kw = rig.pin_setup(manifest, [rig.Pin(0x00404010, 0x10, 0, 1, "test")])
+    assert kw["replaced"] == {0x401000} and kw["linked"] == {0x404000} and kw["recompiled"] == {0x401000}
+    assert kw["owner"](0x404010) == ("owner", 1, 0x404010)
+    assert rig.pin_setup(None, [])["owner"] is None
+
+
 def hook_runner(tmp_path, memory, pins=None):
     runner = pin_runner(tmp_path, memory)
     memory[HOOK] = memory[HOOK2] = 0xC3
