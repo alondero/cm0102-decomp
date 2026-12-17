@@ -1046,7 +1046,7 @@ def cmd_hybrid(a) -> int:
             # code the pinned inventory never lists, entered from outside (a .text gap audit's units): each becomes
             # a function of this process's inventory and of every recompiler worker's, so it is recompiled and patched
             from . import inventory
-            units = inventory.code_units(a.gap_entries)
+            units = hybrid.without_alignment(inventory.code_units(a.gap_entries), hybrid.image_bytes)
             # its entry jump would overwrite bytes past the unit, which the table does not say are free
             small = {va: "smaller than the 5-byte entry jump" for va, size in units.items() if size < hybrid.PATCH_SIZE}
             refused = {**small, **inventory.load().extend({va: s for va, s in units.items() if va not in small})}
