@@ -2067,3 +2067,38 @@ def test_the_run_report_and_the_capture_status_use_the_same_writer(tmp_path, mon
     assert len(calls) == 1 and not (tmp_path / "capture.json").exists()
     recorder._status(tmp_path / "capture.json", final=True)
     assert json.loads((tmp_path / "capture.json").read_text(encoding="utf-8")) == {"summary": {"done": 1}, "functions": {}}
+
+def test_the_debug_loop_samples_and_drains_on_time_while_events_never_stop(monkeypatch):
+    """17 Dec: two originals lost 14-35M draws each in a season's continue_stalls steps. The loop sampled (and so
+    drained the draw ring) only when WaitForDebugEvent timed out, after 25 ms without a debug event; pins and the
+    clock kept events coming for minutes, the ring (8M entries) lapped. Sampling and status writes go by the clock."""
+    from cmre import hybrid_run
+    now = [100.0]
+    monkeypatch.setattr(hybrid_run.time, "monotonic", lambda: now[0])
+
+    class Kernel:
+        continued = 0
+
+        def WaitForDebugEvent(self, ref, ms):
+            now[0] += 0.010                       # an event every 10 ms: the wait never times out
+            ref._obj.dwDebugEventCode = 8          # OUTPUT_DEBUG_STRING_EVENT: continued, nothing else
+            return 1
+
+        def ContinueDebugEvent(self, pid, tid, status):
+            Kernel.continued += 1
+            return 1
+
+    runner = object.__new__(hybrid_run.Runner)
+    runner.k, runner.seconds, runner.sample_ms, runner.detach = Kernel(), 12.0, 25, False
+    runner.process, runner.threads, runner.outcome = 1, {}, None
+    samples, statuses = [], []
+    runner.launch = lambda: None
+    runner.sample = lambda: samples.append(now[0])
+    runner.write_status = lambda report=None: statuses.append((now[0], report))
+    runner.report = lambda: {"done": True}
+    runner.run()
+    assert Kernel.continued > 1000
+    gaps = [b - a for a, b in zip([100.0] + samples, samples)]
+    assert len(samples) >= 12 / (0.025 + 0.011) and max(gaps) < 0.025 + 0.011    # one event past the interval
+    progress = [t for t, report in statuses if report is None]
+    assert len(progress) >= 2 and statuses[-1] == (statuses[-1][0], {"done": True})

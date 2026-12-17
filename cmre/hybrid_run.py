@@ -347,18 +347,23 @@ class Runner:
     def run(self) -> dict:
         self.launch()
         self.start = time.monotonic()
-        last_status = 0.0
+        last_status = last_sample = 0.0
         event = _DebugEvent()
         while True:
             if time.monotonic() - self.start >= self.seconds:
                 self.finish_detached()
                 break
-            if not self.k.WaitForDebugEvent(ctypes.byref(event), self.sample_ms):
-                if self.process:
-                    self.sample()
-                if time.monotonic() - last_status > 5:
-                    last_status = time.monotonic()
-                    self.write_status()
+            got = self.k.WaitForDebugEvent(ctypes.byref(event), self.sample_ms)
+            # by the clock, not only when a wait times out: breakpoints can keep events coming for minutes, and the
+            # rig's sample drains the draw ring, which laps if it waits for a quiet moment
+            now = time.monotonic()
+            if self.process and now - last_sample >= self.sample_ms / 1000:
+                last_sample = now
+                self.sample()
+            if now - last_status > 5:
+                last_status = now
+                self.write_status()
+            if not got:
                 continue
             status = DBG_CONTINUE
             code = event.dwDebugEventCode
