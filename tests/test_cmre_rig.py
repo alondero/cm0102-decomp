@@ -2003,3 +2003,46 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
 def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
     with pytest.raises(rig.RigError, match=why):
         rig.check_steps([{"wait": 1}, step])
+
+
+def _status_runner(tmp_path):
+    runner = rig.hybrid_run.Runner.__new__(rig.hybrid_run.Runner)
+    runner.status_path = tmp_path / "run-hybrid.json"
+    runner.report = lambda: {"outcome": {"kind": "running"}}
+    return runner
+
+
+def _held_replace(monkeypatch, failures):
+    """Path.replace raising as Windows does while a reader holds the target open, `failures` times."""
+    real, calls = Path.replace, []
+
+    def replace(self, target):
+        calls.append(target)
+        if len(calls) <= failures:
+            raise PermissionError(5, "Access is denied")
+        return real(self, target)
+    monkeypatch.setattr(Path, "replace", replace)
+    monkeypatch.setattr(rig.hybrid_run.time, "sleep", lambda s: None)
+    return calls
+
+
+def test_a_status_write_waits_out_a_reader_holding_the_file(tmp_path, monkeypatch):
+    """A reader of run-*.json (a poll, an indexer) briefly blocks the rename on Windows: the run must not end there."""
+    runner = _status_runner(tmp_path)
+    calls = _held_replace(monkeypatch, 3)
+    runner.write_status()
+    assert len(calls) == 4 and json.loads(runner.status_path.read_text(encoding="utf-8"))["outcome"]["kind"] == "running"
+
+
+def test_a_periodic_status_write_is_skipped_while_the_file_stays_held(tmp_path, monkeypatch):
+    runner = _status_runner(tmp_path)
+    _held_replace(monkeypatch, 10**6)
+    runner.write_status()                                   # progress only: the next write catches up
+    assert not runner.status_path.exists()
+
+
+def test_the_final_status_write_still_fails_loudly_while_the_file_stays_held(tmp_path, monkeypatch):
+    runner = _status_runner(tmp_path)
+    _held_replace(monkeypatch, 10**6)
+    with pytest.raises(PermissionError):
+        runner.write_status({"outcome": {"kind": "exited"}})
