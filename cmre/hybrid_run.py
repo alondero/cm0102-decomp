@@ -126,18 +126,36 @@ def attribution_for(manifest: dict | None) -> Attribution:
             start, stop = (int(x, 16) for x in row["compiled_text"])
             compiled.append((start, stop, int(row["va"], 16)))
             status[int(row["va"], 16)] = "replaced"
+        for row in manifest.get("linked", []):
+            # compiled callers run the compiled body; original code entering it still runs the original
+            start, stop = (int(x, 16) for x in row["compiled_text"])
+            compiled.append((start, stop, int(row["va"], 16)))
+            status[int(row["va"], 16)] = "linked"
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
     landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
-    return Attribution(sorted(compiled), sorted(inventory.load().functions), (primary.base, end), hybrid, status,
+    # an entry the build added to the inventory (gap_entries) names its code too; left original, it is watched
+    added = {int(va, 16) for va in ((manifest or {}).get("gap_entries") or {}).get("added", {})}
+    for va in added:
+        status.setdefault(va, "outside-inventory")
+    entries = set(inventory.load().functions) | {va for _, _, va in compiled} | added
+    return Attribution(sorted(compiled), sorted(entries), (primary.base, end), hybrid, status,
                        (primary.text.va, primary.text.end), landings)
+
+
+def gap_sizes(manifest: dict | None) -> dict[int, int]:
+    """Bytes per entry for a gap list: inventory bodies, and the entries a build added (gap_entries)."""
+    from . import inventory
+    sizes = {va: f.body_bytes for va, f in inventory.load().functions.items()}
+    added = ((manifest or {}).get("gap_entries") or {}).get("added", {})
+    return {**{int(va, 16): size for va, size in added.items()}, **sizes}
 
 
 def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dict | None = None) -> list[int]:
     """Entries to watch: every original entry in .text not replaced by compiled C, and each compiled entry."""
     out = [va for va in attribution.entries if text[0] <= va < text[1] and attribution.status.get(va) != "replaced"]
     if manifest:
-        out += [int(row["compiled_va"], 16) for row in manifest["replaced"]]
+        out += [int(row["compiled_va"], 16) for row in manifest["replaced"] + manifest.get("linked", [])]
     return out
 
 

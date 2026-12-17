@@ -977,6 +977,30 @@ def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing
     assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
+def test_code_units_take_live_code_rows_only(tmp_path):
+    from cmre import inventory
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n"
+                     "00401000\t00401010\tcode?\tTrue\n"
+                     "00402000\t00402010\tcode\tFalse\n"
+                     "00403000\t00403040\tdata-text-ptr-table\tTrue\n", encoding="utf-8")
+    assert inventory.code_units(units) == {0x401000: 0x10}
+
+
+def test_an_outside_inventory_entry_is_counted_with_its_size():
+    report = {"reach": {"reached": [{"fn": "fn_00717db0", "status": "outside-inventory"}]}}
+    gap = rig.gap_list(report, sizes={0x717DB0: 2936})
+    assert gap["original_functions"] == 1 and gap["by_status"] == {"outside-inventory": {"functions": 1, "bytes": 2936}}
+
+
+def test_trap_fill_covers_a_linked_function_after_its_entry_byte(tmp_path):
+    """A linked function keeps its original window, and an original branch into it (the reason it is linked)
+    lands at va+1..va+4: the trap run fills from va+1. The entry byte keeps the reach breakpoint."""
+    (tmp_path / "fn_00401000.S").write_text(LISTING, encoding="utf-8")
+    manifest = {"replaced": [], "linked": [{"va": "0x00401000", "body_bytes": 23}]}
+    assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401001, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
+
+
 def test_gap_list_counts_the_original_functions_a_run_executed():
     report = {"reach": {"reached": [
         {"fn": "fn_00401000", "status": "replaced", "first_ms": 1},
@@ -1196,15 +1220,42 @@ def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_
     assert row["armed"] and "replaced" in row["note"]
 
 
-def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
+def test_a_pin_on_a_reach_target_is_refused(tmp_path):
     runner = pin_runner(tmp_path, {})
     runner.targets, runner.trap_ranges = [0x005CE830], []
     with pytest.raises(rig.RigError):
         runner.arm_pins()
-    runner = pin_runner(tmp_path, {})
-    runner.targets, runner.trap_ranges = [], [(0x005CE2D0, 0x005CF000, 0x005CE2D0)]
-    with pytest.raises(rig.RigError):
-        runner.arm_pins()
+
+
+def test_a_pin_under_trap_fill_is_left_to_the_fill(tmp_path):
+    """A trap run fills the replaced body: original bytes running there are what it reports (its pin hook serves
+    the rebuilt function), so the pin is not armed and says why."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.targets, runner.trap_ranges = [], [(0x005CE2D5, 0x005CF000, 0x005CE2D0)]
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+    (row,) = runner.pins_report()
+    assert not row["armed"] and "trap fill" in row["note"]
+
+
+def test_a_pin_under_trap_fill_is_armed_once_a_trap_puts_its_body_back(tmp_path):
+    """The restored original instructions then run, so the pin must hold for them as in the original."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.traps, runner.drained = [], 0
+    runner.trap_ranges = [(0x005CE82C, 0x005CE834, 0x005CE2D0)]
+    runner.trap_saved = {0x005CE82C: bytes.fromhex("909090908b4c2470")}
+    memory.update({0x005CE82C + i: 0xCC for i in range(8)})
+    runner.arm_pins()
+    runner.contexts["h7"].Eip = 0x005CE82D
+    assert runner.on_trap(_Event(7, 0x80000003, 0x005CE82C), 0x80000003, 0x005CE82C, 0x005CE2D0) == \
+        rig.hybrid_run.DBG_CONTINUE
+    assert [memory[0x005CE82C + i] for i in range(8)] == [0x90, 0x90, 0x90, 0x90, 0xCC, 0x4C, 0x24, 0x70]
+    (row,) = runner.pins_report()
+    assert row["armed"] and "restored" in row["note"]
 
 
 def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):

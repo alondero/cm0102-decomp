@@ -18,9 +18,10 @@ with the rig's pin catalogue (`--pins`, default `cmre/rig_scenarios/pins.json`).
 A function the recompiler refuses, or does not finish within
 `--recompile-timeout` seconds (default 300), stays original and the manifest
 lists it under `excluded` with `recompiler: ...` (after any earlier reason).
-Accepted C dropped after selection (a patch-window conflict, a failed compile,
-or no entry found after linking) also stays original, listed, without falling
-back to recompiled C in that build; a failed link stops the build. `--jobs`
+Accepted C dropped after selection (a failed compile, no entry found after
+linking, or a patch-window conflict that cannot be linked, below) also stays
+original, listed, without falling back to recompiled C in that build; a failed
+link stops the build. `--jobs`
 sets both compile and recompiler processes. The recompiler refuses the recovery
 tree and any directory holding a `fn_*.c` its own `generate.json` does not list
 with that hash; it replaces those sources and its leftover `.part` files. `--no-recompile`, or naming functions, generates nothing
@@ -65,9 +66,67 @@ the checkout (otherwise regenerate), and each must open with the
 against accidental edits and stale output; it is not provenance, since anyone who
 edits a source can rewrite the record. Recompiled sources compile at `-O2` with
 `-frounding-math` (the manifest lists their flags under `recompiled_c_flags`), because at `-O0` the
-largest frame reaches 100 KB. The manifest lists them under `recompiled`. A
-function whose patch window another function branches into is left out and
+largest frame reaches 100 KB. The manifest lists them under `recompiled`.
+
+A function whose 5-byte entry window holds the next inventory entry, or that
+another function may branch into (by the conservative linear sweep, which can
+read data or misaligned operands as a branch), keeps its original entry bytes;
+only the next function's own JMP may cover the end of its window. It is still
+compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
+every direct call or jump from compiled code (accepted C calls, recompiled
+`cmgo_` stubs) runs it as C. Original code entering it, and a computed call
+through the original VA, run the original. A symbol used as a value (a function
+pointer stored, passed or compared: an absolute relocation) would change too, so
+a function whose address any compiled object takes (its own object included,
+where any absolute relocation into its own code counts) stays original and is
+listed under `excluded` with the objects named. So does one that compiled code
+transfers to at va+1..va+4, since those original bytes would run whatever the
+link binds. The manifest lists linked functions under `linked` with the reason
+(a row whose symbol no compiled object names is listed all the same). A rig run
+watches both entries and reports an original-entry hit under status `linked`; a
+trap run fills its body from va+1, where such a branch lands. Entered at va, its
+first instruction then decodes the fill as operands, so the reach breakpoint on
+va is what reports that entry. A variant cannot restore a linked function: rebuild
+with `--exclude`. A linked function that fails to compile stays original and is
 listed under `excluded`.
+
+The pinned inventory misses live code: handlers registered only by pointer,
+C++ static initialisers called from the start-up table, chunks entered from
+outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such a
+table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
+the inventory of the build and of every recompiler worker
+(`inventory.Inventory.extend`, before anything lifts). Each one is then
+recompiled and patched like any function. These are refused and listed:
+
+- an entry whose bytes overlap a function's body;
+- one whose first 5 bytes hold Ghidra-defined data;
+- one with no bytes;
+- one smaller than the 5-byte entry jump, which would overwrite bytes the table
+  does not describe.
+
+Recompiled sources record the entries they were generated with, because those
+entries move region ends. So the build refuses `--recompiled` together with
+`--gap-entries`. A patched row carries `outside_inventory`. The manifest's
+`gap_entries` lists:
+
+- the added entries with their sizes;
+- how many were placed (patched), and their bytes;
+- the refusals.
+
+A variant recounts these. The rig watches an added entry that stays original
+under status `outside-inventory`, with its size, if it was not compiled. A linked
+one is watched under status `linked`. Known limits:
+
+- A trap run does not fill a patched added entry's body. The fill needs a lifted
+  listing to keep data unfilled, and added entries have none. Original code
+  entering such a body after its jump goes unreported.
+- The window check (`patch_conflicts`) sees direct branches only. A jump-table
+  target inside an added entry's first 5 bytes is not found. The same is true of
+  inventory functions.
+- Parity runs are the check on the chosen rows. Choose the rows: a gap audit's "code" unit can be
+data (a jump table after a function), and a JMP written over data changes the
+game. `rig run --reach-units` names the units a run enters, but a breakpoint on
+a data byte can break the run too, so trust only the hits it reports.
 
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that
@@ -82,14 +141,27 @@ eight values) at the caller's control word. Calls into original code, `__ftol`
 included, hand over the registers, the flags and the x87 registers first, with
 the deviations listed below.
 
+Some forms run as the same instruction on the machine over the record's values,
+so their results and flags (PF and AF, x87 condition codes) are the processor's
+own: rotates through carry, double shifts, 8- and 16-bit one-operand multiplies,
+and the x87 forms C cannot state exactly (transcendentals, the constants such as
+`fldpi`, FNSAVE/FRSTOR). The C's direction flag comes from the caller and from
+each callee, `std`/`cld` set it and the string operations follow it. An
+import thunk's `jmp [slot]` leaves through a stub that jumps through the same
+slot. When runtime-library code jumps into another function's body (a shared
+tail), the recompiler follows the flow, so the shared code becomes part of the C.
+
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a
-landing-pad address, PF and AF are not computed, and some x87 status detail
-(C1, ES and B after arithmetic, tag classes, the instruction and data pointers)
+landing-pad address, PF and AF are not computed by ordinary arithmetic, and
+some x87 status detail (C1, ES and B after the C's own arithmetic, tag classes,
+the instruction and data pointers)
 is not the original's, and a computed call's callee sees its target in the dead
 word below its return slot.
 Where the original's behaviour is not modelled the C traps (`ud2`) rather than
-guess: unmasked x87 exceptions, DF set at a call boundary, a seventeenth thread.
+guess: unmasked x87 exceptions, a seventeenth thread. Lift's objection to a
+decode larger than Ghidra's body is set aside only when it is unproven
+reachability; every other body objection still refuses.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
 exception unmasked and does not signal stack underflow.
 

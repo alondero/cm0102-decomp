@@ -1,5 +1,6 @@
 """Native hybrid executable: splice, verification and execution through a patched entry."""
 import hashlib
+import json
 import os
 import struct
 
@@ -39,6 +40,142 @@ def test_patch_window_conflicts():
     assert "next inventory entry" in out[0x1000]
     assert "branches to 0x00002002" in out[0x2000]
     assert 0x3000 not in out  # a function's own branch into its window dies with its body
+
+
+def _two_objects(tmp_path):
+    """A caller fn_00001000 that calls fn_00002000, each compiled the way a build compiles a candidate."""
+    caller, callee = tmp_path / "fn_00001000.c", tmp_path / "fn_00002000.c"
+    caller.write_text("int cm_fn_00002000(int x);\nint cm_fn_00001000(int x);\n"
+                      "int cm_fn_00001000(int x) { return cm_fn_00002000(x) + 1; }\n", encoding="utf-8")
+    callee.write_text("int cm_fn_00002000(int x);\nint cm_fn_00002000(int x) { return x * 3; }\n", encoding="utf-8")
+    objects, undefined = [], set()
+    for va, source in ((0x1000, caller), (0x2000, callee)):
+        obj, names, refusal = hybrid.compile_one(hybrid.Candidate(va, source, "", 16), tmp_path, "-O0")
+        assert refusal is None, refusal
+        objects.append(obj)
+        undefined |= names
+    return objects, undefined
+
+
+def _run_linked(blob, base, entry, arg):
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(base, (len(blob) + 0xFFF) & ~0xFFF)
+    uc.mem_write(base, blob)
+    uc.mem_map(STACK, STACK_SIZE)
+    uc.mem_map(SENTINEL, 0x1000)
+    esp = STACK + STACK_SIZE - 0x100
+    uc.mem_write(esp, struct.pack("<II", SENTINEL, arg))
+    uc.reg_write(X.UC_X86_REG_ESP, esp)
+    uc.emu_start(entry, SENTINEL, count=10_000)
+    return uc.reg_read(X.UC_X86_REG_EAX)
+
+
+@needs_gcc
+def test_a_linked_callee_is_called_at_its_compiled_entry(tmp_path):
+    """An unpatched (linked) function: compiled callers reach its compiled body by symbol, not its original VA."""
+    objects, undefined = _two_objects(tmp_path)
+    base = 0x01000000
+    blob, symbols, _ = hybrid.link(objects, undefined, base, tmp_path, linked={0x2000})
+    assert _run_linked(blob, base, symbols[f"{hybrid.ENTRY_PREFIX}00001000"], 5) == 16
+    script = (tmp_path / "boundaries.ld").read_text(encoding="utf-8")
+    assert f"{hybrid.ENTRY_PREFIX}00002000" in script and "0x2000" not in script
+
+
+@needs_gcc
+def test_an_unlinked_callee_stays_an_original_boundary(tmp_path):
+    objects, undefined = _two_objects(tmp_path)
+    hybrid.link(objects, undefined, 0x01000000, tmp_path)
+    assert '"_cm_fn_00002000" = 0x2000;' in (tmp_path / "boundaries.ld").read_text(encoding="utf-8")
+
+
+@needs_target
+@needs_ledger
+def test_a_patch_conflict_is_linked_and_its_entry_left_original(tmp_path, monkeypatch):
+    """A function whose 5-byte window another function may enter keeps its original bytes; it is still
+    compiled, and compiled callers call that body (manifest `linked`), so it is not listed as excluded."""
+    original = env.target_bytes()
+    monkeypatch.setattr(hybrid, "patch_conflicts",
+                        lambda candidates, entries, targets: {0x00669340: "0x00669000 branches to 0x00669341 inside "
+                                                                          "the patch window"})
+    manifest = hybrid.build(tmp_path / "out", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work")
+    assert [r["va"] for r in manifest["replaced"]] == ["0x005d6250"]
+    assert [r["va"] for r in manifest["linked"]] == ["0x00669340"]
+    assert "branches to 0x00669341" in manifest["linked"][0]["why"]
+    assert "0x00669340" not in manifest["excluded"]
+    exe = (tmp_path / "out/cm0102.exe").read_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    offset = pe.get_offset_from_rva(0x00669340 - pe.OPTIONAL_HEADER.ImageBase)
+    assert exe[offset:offset + 5] == original[offset:offset + 5]
+    assert hybrid.verify(original, exe, manifest) == []
+    tampered = bytearray(exe)
+    tampered[offset] ^= 0xFF
+    assert any("0x00669340" in p for p in hybrid.verify(original, bytes(tampered), manifest))
+
+
+@needs_gcc
+def test_address_uses_name_objects_that_take_a_functions_address(tmp_path):
+    """A pointer to a function must stay its original VA: only call and jump references may bind elsewhere."""
+    taker, caller = tmp_path / "fn_00003000.c", tmp_path / "fn_00004000.c"
+    taker.write_text("int cm_fn_00002000(int x);\nunsigned cm_fn_00003000(void);\n"
+                     "unsigned cm_fn_00003000(void) { return (unsigned)cm_fn_00002000; }\n", encoding="utf-8")
+    caller.write_text("int cm_fn_00002000(int x);\nint cm_fn_00004000(int x);\n"
+                      "int cm_fn_00004000(int x) { return cm_fn_00002000(x); }\n", encoding="utf-8")
+    objects = [hybrid.compile_one(hybrid.Candidate(va, source, "", 16), tmp_path, "-O0")[0]
+               for va, source in ((0x3000, taker), (0x4000, caller))]
+    assert hybrid.address_uses(objects, 0x2000) == ["fn_00003000.hybrid.o"]
+    assert hybrid.address_uses(objects[1:], 0x2000) == []
+
+
+@needs_gcc
+def test_address_uses_see_a_function_taking_its_own_address(tmp_path):
+    """Its own object defines the symbol (renamed to the private entry), so the use is not an undefined name."""
+    source = tmp_path / "fn_00005000.c"
+    source.write_text("unsigned cm_fn_00005000(void);\n"
+                      "unsigned cm_fn_00005000(void) { return (unsigned)cm_fn_00005000; }\n", encoding="utf-8")
+    obj = hybrid.compile_one(hybrid.Candidate(0x5000, source, "", 16), tmp_path, "-O0")[0]
+    assert hybrid.address_uses([obj], 0x5000) == ["fn_00005000.hybrid.o"]
+
+
+def test_window_entries_name_boundary_targets_inside_a_window():
+    """Compiled code transferring to va+1..va+4 runs those original bytes: such a function is not linked."""
+    names = {"_cm_fn_00401000", "_cm_fn_00402003", "@cm_fn_00402004@8", "_cm_fn_00402005"}
+    assert hybrid.window_entries(names, 0x402000) == [0x402003, 0x402004]
+    assert hybrid.window_entries(names, 0x401000) == []
+
+
+@needs_target
+@needs_ledger
+def test_a_patch_conflict_whose_address_is_taken_stays_original(tmp_path, monkeypatch):
+    """fn_005a2250 passes cm_fn_00540080 to original code as a callback: linking it would change that pointer."""
+    monkeypatch.setattr(hybrid, "patch_conflicts",
+                        lambda candidates, entries, targets: {0x00540080: "next inventory entry 0x00540083 inside "
+                                                                          "the patch window"})
+    manifest = hybrid.build(tmp_path / "out", only={0x005A2250, 0x00540080}, jobs=2, workdir=tmp_path / "work")
+    assert "linked" not in manifest
+    assert [r["va"] for r in manifest["replaced"]] == ["0x005a2250"]
+    assert "address is taken in fn_005a2250" in manifest["excluded"]["0x00540080"]
+    assert '"_cm_fn_00540080" = 0x540080;' in (tmp_path / "work/boundaries.ld").read_text(encoding="utf-8")
+
+
+@needs_target
+def test_a_linked_window_may_hold_the_next_functions_patch(tmp_path):
+    """A 3-byte function before a replaced one: the following entry's JMP covers the end of its window."""
+    original = env.target_bytes()
+    va = 0x00952EC2
+    data, manifest, offset, base = _splice_one(original, va + 3, blob=b"\xc3" * 64)
+    manifest["section"]["ranges"] = [[f"{base:#010x}", f"{base + 48:#010x}"]]
+    manifest["linked"] = [{"va": f"{va:#010x}", "compiled_va": f"{base + 32:#010x}",
+                           "compiled_text": [f"{base + 32:#010x}", f"{base + 48:#010x}"],
+                           "original_bytes": original[offset - 3:offset + 2].hex()}]
+    manifest["replaced"][0]["compiled_text"] = [f"{base:#010x}", f"{base + 32:#010x}"]
+    assert hybrid.verify(original, data, manifest) == []
+    tampered = bytearray(data)
+    tampered[offset - 2] ^= 0xFF
+    assert any("0x00952ec2" in p for p in hybrid.verify(original, bytes(tampered), manifest))
+    # inside the section but in no linked .text range
+    outside = dict(manifest, linked=[dict(manifest["linked"][0], compiled_va=f"{base + 48:#010x}",
+                                          compiled_text=[f"{base + 48:#010x}", f"{base + 64:#010x}"])])
+    assert any("0x00952ec2" in p and "linked .text" in p for p in hybrid.verify(original, data, outside))
 
 
 def _splice_one(original, va, blob=b"\xc3" * 16):
@@ -379,6 +516,21 @@ def test_attribution_names_recovered_and_original_code():
     assert hybrid_run.reach_targets(at, (0x401000, 0x500000), manifest) == [0x403000, 0xDE7000, 0xDE7040]
 
 
+@needs_target
+def test_a_linked_function_is_watched_at_both_entries_and_named_linked_when_original_runs():
+    """Its compiled body is recovered C; its original entry still runs if original code enters it, and the gap
+    then names it `linked`."""
+    from cmre import hybrid_run
+    manifest = {"replaced": [], "section": {"va": "0x00f00000", "bytes": 0x1000},
+                "linked": [{"va": "0x00669340", "compiled_va": "0x00f00000",
+                            "compiled_text": ["0x00f00000", "0x00f00040"]}]}
+    at = hybrid_run.attribution_for(manifest)
+    assert at.where(0x00F00004) == {"region": "recovered-c", "fn": "fn_00669340", "offset": 4}
+    assert at.where(0x00669340)["status"] == "linked"
+    targets = hybrid_run.reach_targets(at, at.text, manifest)
+    assert 0x00669340 in targets and 0x00F00000 in targets
+
+
 def test_a_landing_pad_is_named_by_the_function_it_returns_into():
     """A recompiled function's call into original code returns to a landing pad, which the linker places after
     every function's own text; the callee (the draw routine, say) logs the pad as its return address."""
@@ -706,6 +858,114 @@ def test_a_function_the_recompiler_gave_no_source_is_listed_with_its_reason(tmp_
     assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
 
 
+def _small_inventory():
+    from cmre import inventory
+    fn = inventory.Function(0x401000, "FUN_00401000", 0x20, "", False)
+    return inventory.Inventory({0x401000: fn}, {}, {}, [0x401000], {0x401000: ((0x401000, 0x401020),)})
+
+
+def test_extend_adds_entries_outside_every_body_and_splits_regions():
+    inv = _small_inventory()
+    assert inv.next_entry_after(0x401000) != 0x401040
+    refused = inv.extend({0x401040: 0x10, 0x401010: 8, 0x401000: 4})
+    assert refused == {0x401010: "overlaps the body of fn_00401000", 0x401000: "already an inventory function"}
+    assert inv.functions[0x401040].body_bytes == 0x10 and inv.supplementary == {0x401040}
+    assert inv.next_entry_after(0x401000) == 0x401040 and inv.body_owner(0x401045) == 0x401040
+
+
+def test_extend_refuses_overlaps_empty_ranges_and_an_inventory_without_bodies():
+    inv = _small_inventory()
+    refused = inv.extend({0x400FF8: 0x10, 0x401030: 0, 0x401040: 8, 0x401044: 8})
+    assert refused == {0x400FF8: "overlaps the body of fn_00401000", 0x401030: "no bytes",
+                       0x401044: "overlaps the body of fn_00401040"}
+    data = _small_inventory()
+    data.data_ranges = ((0x401052, 0x401060),)
+    assert data.extend({0x401050: 0x10}) == {0x401050: "its entry jump would cover defined data at 0x00401052"}
+    bare = _small_inventory()
+    bare.bodies = {}
+    with pytest.raises(ValueError, match="body exports"):
+        bare.extend({0x401040: 8})
+
+
+def test_recompiled_sources_are_bound_to_the_gap_entries_they_were_generated_with(tmp_path):
+    from cmre import cpurec
+    out = tmp_path / "rec"
+    out.mkdir()
+    record = {"schema": cpurec.GENERATE_SCHEMA, "generator": cpurec.generator_digest(), "rows": [],
+              "entries": {"0x00401040": 8}}
+    (out / "generate.json").write_text(json.dumps(record), encoding="utf-8")
+    assert hybrid.recompiled_sources(out, entries={0x401040: 8}) == {}
+    with pytest.raises(hybrid.HybridError, match="gap entries"):
+        hybrid.recompiled_sources(out)
+    with pytest.raises(hybrid.HybridError, match="gap entries"):
+        hybrid.recompiled_sources(out, entries={0x401040: 8, 0x401050: 8})
+
+
+def test_gap_entries_extend_the_inventory_for_the_recompiler_and_reach_the_build(tmp_path, monkeypatch):
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    inv = _small_inventory()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n00401040\t00401050\tcode\tTrue\n00401010\t00401018\tcode\tTrue\n"
+                     "00401060\t00401063\tcode\tTrue\n", encoding="utf-8")
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--pins", "cmre/rig_scenarios/pins.json", "--gap-entries", str(units)]) == 0
+    assert calls["generate"][2]["entries"] == {0x401040: 0x10}
+    gap = calls["build"]["gap_entries"]
+    assert gap["entries"] == {0x401040: 0x10}
+    assert gap["refused"] == {0x401010: "overlaps the body of fn_00401000",
+                              0x401060: "smaller than the 5-byte entry jump"}
+    assert gap["source"] == str(units) and len(gap["sha256"]) == 64
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--gap-entries", str(units), "--recompiled", str(tmp_path / "old")]) == 2
+
+
+@needs_target
+@needs_gcc
+def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
+    """0x004c6d40 is a static initialiser the start-up table calls (.data 0x00987010); no inventory function lists it."""
+    from cmre import cpurec, inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        assert inv.extend({0x004C6D40: 22}) == {}
+        src, why = cpurec.transliterate(0x004C6D40)
+        assert src, why
+        path = tmp_path / "recomp" / "fn_004c6d40.c"
+        path.parent.mkdir()
+        path.write_text(src, encoding="utf-8", newline="\n")
+        gap = {"source": "units.tsv", "sha256": "0" * 64, "entries": {0x004C6D40: 22, 0x004C6D70: 22},
+               "refused": {}}
+        manifest = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                                recompiled={0x004C6D40: path}, gap_entries=gap,
+                                not_recompiled={0x004C6D70: "refused: test"})
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+    (row,) = [r for r in manifest["replaced"] if r["va"] == "0x004c6d40"]
+    assert row["outside_inventory"] and row["body_bytes"] == 22
+    assert manifest["gap_entries"] == {"source": "units.tsv", "sha256": "0" * 64,
+                                       "added": {"0x004c6d40": 22, "0x004c6d70": 22}, "placed": 1, "bytes": 22,
+                                       "refused": {}}
+    out = tmp_path / "full"
+    assert hybrid.verify(env.target_bytes(), (out / "cm0102.exe").read_bytes(), manifest) == []
+    from cmre import hybrid_run
+    at = hybrid_run.attribution_for(manifest)
+    assert at.where(0x004C6D41)["fn"] == "fn_004c6d40" and at.where(0x004C6D41)["status"] == "replaced"
+    # an added entry left original is watched and named, with its size for the gap list
+    assert at.where(0x004C6D71) == {"region": "original", "fn": "fn_004c6d70", "offset": 1,
+                                    "status": "outside-inventory"}
+    assert 0x004C6D70 in hybrid_run.reach_targets(at, at.text, manifest)
+    assert hybrid_run.gap_sizes(manifest)[0x004C6D70] == 22
+    derived = hybrid.variant(out, tmp_path / "less", {0x004C6D40})
+    assert derived["gap_entries"]["placed"] == 0 and derived["gap_entries"]["bytes"] == 0
+
+
 def _wired_build(monkeypatch):
     from cmre import cli, cpurec
     calls = {}
@@ -718,7 +978,7 @@ def _wired_build(monkeypatch):
                          {"fn": "fn_00403000", "outcome": "timeout", "reason": "no result in 300 s"}]}
 
     monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d: {0x401000: Path(d) / "fn_00401000.c"})
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {0x401000: Path(d) / "fn_00401000.c"})
 
     def build(output, **kw):
         calls["build"] = kw

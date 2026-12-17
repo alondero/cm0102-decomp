@@ -869,7 +869,6 @@ def cmd_callee_abi(a) -> int:
 
 def cmd_native(a) -> int:
     """ADR 0025 (proposed): native in-situ A/B diagnostics. Never accepts or retracts a ledger."""
-    import hashlib
     from . import native_ab, native_coverage, native_receipt, native_select
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
     if a.action == 'select':
@@ -1021,7 +1020,9 @@ def cmd_hybrid(a) -> int:
     if a.action == 'verify':
         manifest = json.loads((a.output / 'hybrid-manifest.json').read_text(encoding='utf-8'))
         problems = hybrid.verify(env.target_bytes(), (a.output / 'cm0102.exe').read_bytes(), manifest)
-        print('\n'.join(problems) or f"ok  {manifest['replaced_functions']} entries, {manifest['output_sha256']}")
+        print('\n'.join(problems) or f"ok  {manifest['replaced_functions']} entries"
+              f"{', %d linked' % manifest['linked_functions'] if manifest.get('linked_functions') else ''}, "
+              f"{manifest['output_sha256']}")
         return 1 if problems else 0
     only = {_va(f) for f in a.functions} if a.functions else None
     exclude = set()
@@ -1036,6 +1037,22 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: --candidate takes fn_X=PATH, not {spec!r}', file=sys.stderr)
                 return 2
             candidates[_va(fn)] = Path(path)
+        gap = None
+        if a.gap_entries:
+            if a.no_recompile or only is not None or a.recompiled:
+                print('hybrid: --gap-entries needs the recompiling build that generates every source itself '
+                      '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
+                return 2
+            # code the pinned inventory never lists, entered from outside (a .text gap audit's units): each becomes
+            # a function of this process's inventory and of every recompiler worker's, so it is recompiled and patched
+            from . import inventory
+            units = inventory.code_units(a.gap_entries)
+            # its entry jump would overwrite bytes past the unit, which the table does not say are free
+            small = {va: "smaller than the 5-byte entry jump" for va, size in units.items() if size < hybrid.PATCH_SIZE}
+            refused = {**small, **inventory.load().extend({va: s for va, s in units.items() if va not in small})}
+            gap = {"source": str(a.gap_entries), "sha256": env.digest(a.gap_entries),
+                   "entries": {va: size for va, size in units.items() if va not in refused},
+                   "refused": {va: refused[va] for va in sorted(refused)}}
         recompiled = {}
         for directory in a.recompiled or ():
             recompiled.update(hybrid.recompiled_sources(directory))
@@ -1058,20 +1075,23 @@ def cmd_hybrid(a) -> int:
                 pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
-                                             timeout=a.recompile_timeout)
+                                             timeout=a.recompile_timeout, entries=gap["entries"] if gap else None)
             except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
                 print(f'hybrid: recompiler: {exc}', file=sys.stderr)
                 return 1
             not_recompiled = {int(r['fn'][3:], 16): f"{r['outcome']}: {r.get('reason', '')}".rstrip(': ')
                               for r in record['rows'] if r['outcome'] != 'generated'}
-            recompiled.update(hybrid.recompiled_sources(out))
+            recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None))
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
-                                candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled)
+                                candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled,
+                                gap_entries=gap)
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
     print(json.dumps({k: manifest[k] for k in ('output_sha256', 'replaced_functions', 'replaced_body_bytes',
-                                               'original_boundaries', 'section', 'unaccepted') if k in manifest},
+                                               'linked_functions', 'linked_body_bytes', 'original_boundaries',
+                                               'section', 'unaccepted')
+                      if k in manifest},
                      indent=1))
     if manifest.get('unaccepted'):
         print(f"trial build: {len(manifest['unaccepted'])} entries run candidate sources, not accepted C",
@@ -1213,6 +1233,9 @@ def main(argv=None) -> int:
                    help='build: rig pin catalogue the recompiled sources call hooks for (relative to the checkout)')
     s.add_argument('--recompile-timeout', type=float, default=300,
                    help='build: seconds per function before the recompiler gives up on it (it stays original)')
+    s.add_argument('--gap-entries', type=Path, metavar='UNITS_TSV',
+                   help='build: also recompile and patch each live code unit of this table (start, end, kind, live '
+                        'columns, as a .text gap audit writes): code the inventory never lists, entered from outside')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')

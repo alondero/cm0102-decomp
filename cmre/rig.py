@@ -537,15 +537,20 @@ class RigRunner(hybrid_run.Runner):
         """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
         body of a replaced function: those bytes can still run (a dependency the trap run reports), and then they
         must be pinned as in the original. Only an instruction the build no longer holds (rebuilt code, the
-        entry jump) is reported as not armed. A pin may not share a breakpoint with a reach target or trap fill."""
+        entry jump) is reported as not armed, and so is one under trap fill: a trap run reports those original bytes
+        running, and the rebuilt function serves the pin (its hook). A pin may not share a breakpoint with a reach
+        target or the capture entry."""
         traps = {va for start, end, _ in self.trap_ranges for va in self.pins if start <= va < end}
-        clash = sorted(set(self.pins) & (set(self.targets) | {self.capture_va}) | traps)
+        clash = sorted(set(self.pins) & (set(self.targets) | {self.capture_va}))
         if clash:
-            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target, the "
-                           "capture entry or trap fill; move the pin or run without them")
+            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or the "
+                           "capture entry; move the pin or run without them")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
+            if va in traps:
+                self.pin_notes[va] = f"not armed: trap fill covers it in {where.get('fn', 'original code')}"
+                continue
             if where.get("region") != "original":
                 self.pin_notes[va] = f"not armed: the instruction is {where.get('region')} code in this build"
                 continue
@@ -946,9 +951,17 @@ class RigRunner(hybrid_run.Runner):
         handle = self.threads.get(event.dwThreadId)
         ctx = self.context(handle) if handle else None
         restored = ctx is not None
-        for start, _, owner in self.trap_ranges:
+        for start, end, owner in self.trap_ranges:
             if owner == function and start in self.trap_saved:
                 restored = self.write(start, self.trap_saved.pop(start)) and restored
+                # the original instructions run from now on: a pin among them holds for them as in the original
+                for va in sorted(v for v in self.pins if start <= v < end and v not in self.pin_saved):
+                    byte = self.read(va, 1)
+                    if byte is None or not self.write(va, b"\xcc"):
+                        restored = False
+                        continue
+                    self.pin_saved[va] = byte
+                    self.pin_notes[va] = f"armed once a trap restored the original body of fn_{function:08x}"
         if not restored:
             self.seconds = 0  # cannot continue faithfully
             return hybrid_run.DBG_CONTINUE
@@ -1472,7 +1485,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
     only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
     any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
-    put back and the run goes on, so one run lists them all). With `watch`, a hardware watch on writes to its
+    put back and the run goes on, so one run lists them all). With `watch`, a
+    hardware watch on writes to its
     address is armed on every thread inside draw `watch.from_row`; each write is a row of `out`/watch-TAG.jsonl
     (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
     Under the fixed address layout a stack address is the same in every run, so a slot an original function
@@ -1506,11 +1520,12 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
     attribution = hybrid_run.attribution_for(manifest)
-    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")
+    fill = trap_fill_ranges(manifest) if trap else None
+    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     runner = RigRunner(exe, list(game_args), attribution, targets, seconds=seconds,
-                       trap_ranges=trap_fill_ranges(manifest) if trap else None,
+                       trap_ranges=fill,
                        status_path=out / f"run-{tag}.json", detach=False,
                        watch=[(DATE_OBJECT, 16)], desktop=desktop,
                        standins=import_standins(virtual_clock, network, fixed_heap),
@@ -1567,7 +1582,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
-    report["rig"]["gap"] = gap_list(report) if reach else None
+    report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
     (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     return report
@@ -1624,16 +1639,18 @@ def lifted_instruction_ranges(text: str, start: int, end: int) -> list[tuple[int
 
 def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tuple[int, int, int]]:
     """(start, end, function) for the instruction bytes of each replaced function after its 5-byte entry
-    jump. Data inside a body stays: replaced code may still read it. A function with no lifted listing is
-    left alone."""
+    jump, and of each linked function after its entry byte. Data inside a body stays: replaced code may still
+    read it. A function with no lifted listing is left alone."""
     lifted_dir = lifted_dir or env.LIFTED_DIR
     out = []
-    for row in manifest["replaced"]:
+    # a linked function keeps its whole original window, which an original branch can enter at va+1..va+4;
+    # its entry byte keeps the reach breakpoint
+    for row, start in ([(r, 5) for r in manifest["replaced"]] + [(r, 1) for r in manifest.get("linked", [])]):
         va = int(row["va"], 16)
         listing = lifted_dir / f"fn_{va:08x}.S"
         if listing.is_file():
             out += [(lo, hi, va) for lo, hi in
-                    lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + 5, va + row["body_bytes"])]
+                    lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
     return sorted(out)
 
 
