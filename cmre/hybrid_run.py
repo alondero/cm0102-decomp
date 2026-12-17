@@ -426,4 +426,17 @@ class Runner:
         self.status_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.status_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
-        tmp.replace(self.status_path)
+        # On Windows the rename fails while any reader (a poll, an indexer) holds the target open. A periodic write
+        # only reports progress, so it gives up after about a second and the next one catches up; the final one,
+        # which carries the report, keeps trying for about ten and then fails loudly.
+        attempts = 20 if report is None else 200
+        for attempt in range(attempts):
+            try:
+                tmp.replace(self.status_path)
+                return
+            except PermissionError:
+                if attempt == attempts - 1:
+                    if report is None:
+                        return
+                    raise
+                time.sleep(0.05)
