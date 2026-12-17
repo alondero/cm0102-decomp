@@ -41,6 +41,76 @@ def test_patch_window_conflicts():
     assert 0x3000 not in out  # a function's own branch into its window dies with its body
 
 
+def _two_objects(tmp_path):
+    """A caller fn_00001000 that calls fn_00002000, each compiled the way a build compiles a candidate."""
+    caller, callee = tmp_path / "fn_00001000.c", tmp_path / "fn_00002000.c"
+    caller.write_text("int cm_fn_00002000(int x);\nint cm_fn_00001000(int x);\n"
+                      "int cm_fn_00001000(int x) { return cm_fn_00002000(x) + 1; }\n", encoding="utf-8")
+    callee.write_text("int cm_fn_00002000(int x);\nint cm_fn_00002000(int x) { return x * 3; }\n", encoding="utf-8")
+    objects, undefined = [], set()
+    for va, source in ((0x1000, caller), (0x2000, callee)):
+        obj, names, refusal = hybrid.compile_one(hybrid.Candidate(va, source, "", 16), tmp_path, "-O0")
+        assert refusal is None, refusal
+        objects.append(obj)
+        undefined |= names
+    return objects, undefined
+
+
+def _run_linked(blob, base, entry, arg):
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(base, (len(blob) + 0xFFF) & ~0xFFF)
+    uc.mem_write(base, blob)
+    uc.mem_map(STACK, STACK_SIZE)
+    uc.mem_map(SENTINEL, 0x1000)
+    esp = STACK + STACK_SIZE - 0x100
+    uc.mem_write(esp, struct.pack("<II", SENTINEL, arg))
+    uc.reg_write(X.UC_X86_REG_ESP, esp)
+    uc.emu_start(entry, SENTINEL, count=10_000)
+    return uc.reg_read(X.UC_X86_REG_EAX)
+
+
+@needs_gcc
+def test_a_linked_callee_is_called_at_its_compiled_entry(tmp_path):
+    """An unpatched (linked) function: compiled callers reach its compiled body by symbol, not its original VA."""
+    objects, undefined = _two_objects(tmp_path)
+    base = 0x01000000
+    blob, symbols, _ = hybrid.link(objects, undefined, base, tmp_path, linked={0x2000})
+    assert _run_linked(blob, base, symbols[f"{hybrid.ENTRY_PREFIX}00001000"], 5) == 16
+    script = (tmp_path / "boundaries.ld").read_text(encoding="utf-8")
+    assert f"{hybrid.ENTRY_PREFIX}00002000" in script and "0x2000" not in script
+
+
+@needs_gcc
+def test_an_unlinked_callee_stays_an_original_boundary(tmp_path):
+    objects, undefined = _two_objects(tmp_path)
+    hybrid.link(objects, undefined, 0x01000000, tmp_path)
+    assert '"_cm_fn_00002000" = 0x2000;' in (tmp_path / "boundaries.ld").read_text(encoding="utf-8")
+
+
+@needs_target
+@needs_ledger
+def test_a_patch_conflict_is_linked_and_its_entry_left_original(tmp_path, monkeypatch):
+    """A function whose 5-byte window another function may enter keeps its original bytes; it is still
+    compiled, and compiled callers call that body (manifest `linked`), so it is not listed as excluded."""
+    original = env.target_bytes()
+    monkeypatch.setattr(hybrid, "patch_conflicts",
+                        lambda candidates, entries, targets: {0x00669340: "0x00669000 branches to 0x00669341 inside "
+                                                                          "the patch window"})
+    manifest = hybrid.build(tmp_path / "out", only={0x005D6250, 0x00669340}, jobs=2, workdir=tmp_path / "work")
+    assert [r["va"] for r in manifest["replaced"]] == ["0x005d6250"]
+    assert [r["va"] for r in manifest["linked"]] == ["0x00669340"]
+    assert "branches to 0x00669341" in manifest["linked"][0]["why"]
+    assert "0x00669340" not in manifest["excluded"]
+    exe = (tmp_path / "out/cm0102.exe").read_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    offset = pe.get_offset_from_rva(0x00669340 - pe.OPTIONAL_HEADER.ImageBase)
+    assert exe[offset:offset + 5] == original[offset:offset + 5]
+    assert hybrid.verify(original, exe, manifest) == []
+    tampered = bytearray(exe)
+    tampered[offset] ^= 0xFF
+    assert any("0x00669340" in p for p in hybrid.verify(original, bytes(tampered), manifest))
+
+
 def _splice_one(original, va, blob=b"\xc3" * 16):
     pe = pefile.PE(data=original, fast_load=True)
     base = hybrid.image_end(pe)
@@ -377,6 +447,21 @@ def test_attribution_names_recovered_and_original_code():
     assert hybrid_run.reach_targets(at, (0x401000, 0x500000)) == [0x403000]
     manifest = {"replaced": [{"compiled_va": "0x00de7000"}, {"compiled_va": "0x00de7040"}]}
     assert hybrid_run.reach_targets(at, (0x401000, 0x500000), manifest) == [0x403000, 0xDE7000, 0xDE7040]
+
+
+@needs_target
+def test_a_linked_function_is_watched_at_both_entries_and_named_linked_when_original_runs():
+    """Its compiled body is recovered C; its original entry still runs if original code enters it, and the gap
+    then names it `linked`."""
+    from cmre import hybrid_run
+    manifest = {"replaced": [], "section": {"va": "0x00f00000", "bytes": 0x1000},
+                "linked": [{"va": "0x00669340", "compiled_va": "0x00f00000",
+                            "compiled_text": ["0x00f00000", "0x00f00040"]}]}
+    at = hybrid_run.attribution_for(manifest)
+    assert at.where(0x00F00004) == {"region": "recovered-c", "fn": "fn_00669340", "offset": 4}
+    assert at.where(0x00669340)["status"] == "linked"
+    targets = hybrid_run.reach_targets(at, at.text, manifest)
+    assert 0x00669340 in targets and 0x00F00000 in targets
 
 
 def test_a_landing_pad_is_named_by_the_function_it_returns_into():

@@ -65,9 +65,18 @@ the checkout (otherwise regenerate), and each must open with the
 against accidental edits and stale output; it is not provenance, since anyone who
 edits a source can rewrite the record. Recompiled sources compile at `-O2` with
 `-frounding-math` (the manifest lists their flags under `recompiled_c_flags`), because at `-O0` the
-largest frame reaches 100 KB. The manifest lists them under `recompiled`. A
-function whose patch window another function branches into is left out and
-listed under `excluded`.
+largest frame reaches 100 KB. The manifest lists them under `recompiled`.
+
+A function whose 5-byte entry window another function may branch into (by the
+conservative linear sweep, which can read data or misaligned operands as a
+branch) keeps its original entry bytes. It is still compiled: the link binds
+every compiled caller's call to its compiled body, so it runs as C wherever
+compiled code calls it, and original code entering it runs the original. The
+manifest lists it under `linked` with the reason. A rig run watches both entries
+and reports an original-entry hit under status `linked`; a trap run fills its body
+past the window. A variant cannot restore a linked function: rebuild with
+`--exclude`. Only a linked function that fails to compile is left out and listed
+under `excluded`.
 
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that

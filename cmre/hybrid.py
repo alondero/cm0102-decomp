@@ -413,13 +413,18 @@ def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
     return out
 
 
-def link(objects: list[Path], undefined: set[str], base_va: int, workdir: Path) -> tuple[bytes, dict[str, int], list[tuple[int, int]]]:
+def link(objects: list[Path], undefined: set[str], base_va: int, workdir: Path,
+         linked: set[int] = frozenset()) -> tuple[bytes, dict[str, int], list[tuple[int, int]]]:
     """Link objects so the first section starts at base_va; return (bytes from base_va, symbols, section ranges).
 
-    The ld map is left in workdir as hybrid-image.map."""
+    A call to a function in `linked` binds to its compiled entry; every other one to the original VA (for a
+    replaced function, its patched entry). The ld map is left in workdir as hybrid-image.map."""
+    def target(name: str) -> str:
+        va = int(DECORATED.match(name).group(1), 16)
+        return f"{ENTRY_PREFIX}{va:08x}" if va in linked else f"{va:#x}"
     script = workdir / "boundaries.ld"
-    script.write_text("".join(f'"{name}" = {int(DECORATED.match(name).group(1), 16):#x};\n'
-                              for name in sorted(undefined)), encoding="utf-8", newline="\n")
+    script.write_text("".join(f'"{name}" = {target(name)};\n' for name in sorted(undefined)),
+                      encoding="utf-8", newline="\n")
     response = workdir / "objects.rsp"
     response.write_text("\n".join(o.as_posix() for o in objects) + "\n", encoding="utf-8", newline="\n")
     out = workdir / "hybrid-image.exe"
@@ -509,7 +514,7 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     # retargeted into another function. (A wholesale rewritten manifest needs a rebuild to
     # detect: builds are deterministic, so compare a fresh build's output_sha256.)
     spans = sorted((int(r["compiled_text"][0], 16), int(r["compiled_text"][1], 16), r["va"])
-                   for r in manifest["replaced"] if "compiled_text" in r)
+                   for r in manifest["replaced"] + manifest.get("linked", []) if "compiled_text" in r)
     for (_, end_a, va_a), (start_b, _, va_b) in zip(spans, spans[1:]):
         if start_b < end_a:
             problems.append(f"{va_a} and {va_b}: compiled ranges overlap")
@@ -535,6 +540,20 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
             problems.append(f"{row['va']}: patch bytes differ from the manifest")
         if jmp_rel32(va, int(row["compiled_va"], 16)).hex() != row["patch_bytes"]:
             problems.append(f"{row['va']}: patch does not jump to the compiled entry")
+    replaced = {row["va"] for row in manifest["replaced"]}
+    for row in manifest.get("linked", []):
+        # compiled callers call it at compiled_va; its entry window keeps the original bytes
+        compiled = int(row["compiled_va"], 16)
+        low, high = (int(x, 16) for x in row["compiled_text"])
+        if not (section_va <= low <= compiled < high <= section_end):
+            problems.append(f"{row['va']}: linked compiled_va {row['compiled_va']} is outside its compiled range")
+        if row["va"] in replaced:
+            problems.append(f"{row['va']}: both replaced and linked")
+        offset = pe.get_offset_from_rva(int(row["va"], 16) - base)
+        if original[offset:offset + PATCH_SIZE].hex() != row["original_bytes"]:
+            problems.append(f"{row['va']}: manifest original bytes differ from the target")
+        if hybrid[offset:offset + PATCH_SIZE] != original[offset:offset + PATCH_SIZE]:
+            problems.append(f"{row['va']}: linked entry window is not the original bytes")
     for s in pe.sections:
         start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
         if restored[start:end] != original[start:end]:
@@ -577,6 +596,10 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
     data = bytearray((source / "cm0102.exe").read_bytes())
     if verify(original, bytes(data), manifest):
         raise HybridError(f"{source} fails verification; rebuild it before deriving variants")
+    if bound := sorted(keep_original & {int(r["va"], 16) for r in manifest.get("linked", [])}):
+        # its compiled callers call the compiled body by symbol: only a rebuild with --exclude changes that
+        raise HybridError("linked functions cannot be restored by a variant; rebuild excluding "
+                          + ", ".join(f"fn_{va:08x}" for va in bound))
     pe = pefile.PE(data=original, fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     kept, restored = [], {}
@@ -649,8 +672,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         earlier = selection.excluded.get(va)
         selection.excluded[va] = f"{earlier}; recompiler: {why}" if earlier else f"recompiler: {why}"
     targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
-    selection.excluded.update(patch_conflicts(selection.candidates, entries, targets))
     candidates = [c for c in selection.candidates if c.va not in selection.excluded]
+    # A function whose entry window another function may branch into keeps its original bytes there. It is still
+    # compiled and linked: compiled callers call its compiled body, and original code entering it runs the original.
+    unpatched = {va: why for va, why in patch_conflicts(candidates, entries, targets).items()}
     scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
     scratch.mkdir(parents=True, exist_ok=True)
     check_tree(scratch)
@@ -667,25 +692,35 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         kept.append(c)
     if not objects:
         raise HybridError("no function can be replaced")
+    for va in set(unpatched) - {c.va for c in kept}:
+        # not compiled: it stays original, and so do its callers' calls
+        selection.excluded[va] = f"{unpatched.pop(va)}; {selection.excluded[va]}"
     base = image_end(pe)
-    blob, symbols, ranges = link(objects, undefined, base, scratch)
+    blob, symbols, ranges = link(objects, undefined, base, scratch, linked=set(unpatched))
     placed = text_ranges((scratch / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
-    patches, rows = {}, []
+    patches, rows, linked_rows = {}, [], []
     for c in kept:
         target = symbols.get(f"{ENTRY_PREFIX}{c.va:08x}")
+        problem = None
         if target is None or not (base <= target < base + len(blob)):
-            selection.excluded[c.va] = "compiled entry missing from the linked image"
+            problem = "compiled entry missing from the linked image"
+        elif c.va not in placed or not (placed[c.va][0] <= target < placed[c.va][1]):
+            problem = "compiled entry outside its object's mapped .text"
+        if problem and c.va in unpatched:
+            raise HybridError(f"fn_{c.va:08x}: {problem}, and its callers are linked to it")
+        if problem:
+            selection.excluded[c.va] = problem
             continue
-        if c.va not in placed or not (placed[c.va][0] <= target < placed[c.va][1]):
-            selection.excluded[c.va] = "compiled entry outside its object's mapped .text"
+        offset = pe.get_offset_from_rva(c.va - image_base)
+        row = {"va": f"{c.va:#010x}", "body_bytes": c.body_bytes, "source": env.rel(c.source),
+               "source_sha256": c.source_sha256, "compiled_va": f"{target:#010x}",
+               "compiled_text": [f"{placed[c.va][0]:#010x}", f"{placed[c.va][1]:#010x}"],
+               "original_bytes": original[offset:offset + PATCH_SIZE].hex()}
+        if c.va in unpatched:
+            linked_rows.append({**row, "why": unpatched[c.va]})
             continue
         patches[c.va] = target
-        offset = pe.get_offset_from_rva(c.va - image_base)
-        rows.append({"va": f"{c.va:#010x}", "body_bytes": c.body_bytes, "source": env.rel(c.source),
-                     "source_sha256": c.source_sha256, "compiled_va": f"{target:#010x}",
-                     "compiled_text": [f"{placed[c.va][0]:#010x}", f"{placed[c.va][1]:#010x}"],
-                     "original_bytes": original[offset:offset + PATCH_SIZE].hex(),
-                     "patch_bytes": jmp_rel32(c.va, target).hex()})
+        rows.append({**row, "patch_bytes": jmp_rel32(c.va, target).hex()})
     hybrid = splice(original, blob, patches)
     manifest = {
         "schema": SCHEMA,
@@ -705,6 +740,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
+    if linked_rows:
+        manifest["linked_functions"] = len(linked_rows)
+        manifest["linked"] = linked_rows
+    rows = rows + linked_rows  # both placed: a linked function runs compiled when compiled code calls it
     placed = {r["va"] for r in rows}
     dropped = {va: selection.excluded.get(va, "not placed") for va in sorted(selection.unaccepted - selection.recompiled)
                if f"{va:#010x}" not in placed}
