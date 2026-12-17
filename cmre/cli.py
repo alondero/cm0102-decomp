@@ -1071,7 +1071,8 @@ def cmd_hybrid(a) -> int:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
     print(json.dumps({k: manifest[k] for k in ('output_sha256', 'replaced_functions', 'replaced_body_bytes',
-                                               'original_boundaries', 'section', 'unaccepted') if k in manifest},
+                                               'linked_functions', 'original_boundaries', 'section', 'unaccepted')
+                      if k in manifest},
                      indent=1))
     if manifest.get('unaccepted'):
         print(f"trial build: {len(manifest['unaccepted'])} entries run candidate sources, not accepted C",

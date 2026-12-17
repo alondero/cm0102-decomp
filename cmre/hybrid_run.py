@@ -126,6 +126,11 @@ def attribution_for(manifest: dict | None) -> Attribution:
             start, stop = (int(x, 16) for x in row["compiled_text"])
             compiled.append((start, stop, int(row["va"], 16)))
             status[int(row["va"], 16)] = "replaced"
+        for row in manifest.get("linked", []):
+            # compiled callers run the compiled body; original code entering it still runs the original
+            start, stop = (int(x, 16) for x in row["compiled_text"])
+            compiled.append((start, stop, int(row["va"], 16)))
+            status[int(row["va"], 16)] = "linked"
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
     landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
@@ -137,7 +142,7 @@ def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dic
     """Entries to watch: every original entry in .text not replaced by compiled C, and each compiled entry."""
     out = [va for va in attribution.entries if text[0] <= va < text[1] and attribution.status.get(va) != "replaced"]
     if manifest:
-        out += [int(row["compiled_va"], 16) for row in manifest["replaced"]]
+        out += [int(row["compiled_va"], 16) for row in manifest["replaced"] + manifest.get("linked", [])]
     return out
 
 

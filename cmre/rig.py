@@ -1628,7 +1628,7 @@ def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tup
     left alone."""
     lifted_dir = lifted_dir or env.LIFTED_DIR
     out = []
-    for row in manifest["replaced"]:
+    for row in manifest["replaced"] + manifest.get("linked", []):
         va = int(row["va"], 16)
         listing = lifted_dir / f"fn_{va:08x}.S"
         if listing.is_file():
