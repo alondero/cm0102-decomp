@@ -1624,16 +1624,18 @@ def lifted_instruction_ranges(text: str, start: int, end: int) -> list[tuple[int
 
 def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tuple[int, int, int]]:
     """(start, end, function) for the instruction bytes of each replaced function after its 5-byte entry
-    jump. Data inside a body stays: replaced code may still read it. A function with no lifted listing is
-    left alone."""
+    jump, and of each linked function after its entry byte. Data inside a body stays: replaced code may still
+    read it. A function with no lifted listing is left alone."""
     lifted_dir = lifted_dir or env.LIFTED_DIR
     out = []
-    for row in manifest["replaced"] + manifest.get("linked", []):
+    # a linked function keeps its whole original window, which an original branch can enter at va+1..va+4;
+    # its entry byte keeps the reach breakpoint
+    for row, start in ([(r, 5) for r in manifest["replaced"]] + [(r, 1) for r in manifest.get("linked", [])]):
         va = int(row["va"], 16)
         listing = lifted_dir / f"fn_{va:08x}.S"
         if listing.is_file():
             out += [(lo, hi, va) for lo, hi in
-                    lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + 5, va + row["body_bytes"])]
+                    lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
     return sorted(out)
 
 

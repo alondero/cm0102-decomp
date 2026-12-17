@@ -18,9 +18,10 @@ with the rig's pin catalogue (`--pins`, default `cmre/rig_scenarios/pins.json`).
 A function the recompiler refuses, or does not finish within
 `--recompile-timeout` seconds (default 300), stays original and the manifest
 lists it under `excluded` with `recompiler: ...` (after any earlier reason).
-Accepted C dropped after selection (a patch-window conflict, a failed compile,
-or no entry found after linking) also stays original, listed, without falling
-back to recompiled C in that build; a failed link stops the build. `--jobs`
+Accepted C dropped after selection (a failed compile, no entry found after
+linking, or a patch-window conflict that cannot be linked, below) also stays
+original, listed, without falling back to recompiled C in that build; a failed
+link stops the build. `--jobs`
 sets both compile and recompiler processes. The recompiler refuses the recovery
 tree and any directory holding a `fn_*.c` its own `generate.json` does not list
 with that hash; it replaces those sources and its leftover `.part` files. `--no-recompile`, or naming functions, generates nothing
@@ -67,16 +68,22 @@ edits a source can rewrite the record. Recompiled sources compile at `-O2` with
 `-frounding-math` (the manifest lists their flags under `recompiled_c_flags`), because at `-O0` the
 largest frame reaches 100 KB. The manifest lists them under `recompiled`.
 
-A function whose 5-byte entry window another function may branch into (by the
-conservative linear sweep, which can read data or misaligned operands as a
-branch) keeps its original entry bytes. It is still compiled: the link binds
-every compiled caller's call to its compiled body, so it runs as C wherever
-compiled code calls it, and original code entering it runs the original. The
-manifest lists it under `linked` with the reason. A rig run watches both entries
-and reports an original-entry hit under status `linked`; a trap run fills its body
-past the window. A variant cannot restore a linked function: rebuild with
-`--exclude`. Only a linked function that fails to compile is left out and listed
-under `excluded`.
+A function whose 5-byte entry window holds the next inventory entry, or that
+another function may branch into (by the conservative linear sweep, which can
+read data or misaligned operands as a branch), keeps its original entry bytes;
+only the next function's own JMP may cover the end of its window. It is still
+compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
+every direct call or jump from compiled code (accepted C calls, recompiled
+`cmgo_` stubs) runs it as C. Original code entering it, and a computed call
+through the original VA, run the original. A symbol used as a value (a function
+pointer stored, passed or compared: an absolute relocation) would change too, so
+a function whose address any compiled object takes stays original and is listed
+under `excluded` with the objects named. The manifest lists linked functions
+under `linked` with the reason. A rig run watches both entries and reports an
+original-entry hit under status `linked`; a trap run fills its body from va+1,
+where such a branch lands. A variant cannot restore a linked function: rebuild
+with `--exclude`. A linked function that fails to compile stays original and is
+listed under `excluded`.
 
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that

@@ -1021,7 +1021,9 @@ def cmd_hybrid(a) -> int:
     if a.action == 'verify':
         manifest = json.loads((a.output / 'hybrid-manifest.json').read_text(encoding='utf-8'))
         problems = hybrid.verify(env.target_bytes(), (a.output / 'cm0102.exe').read_bytes(), manifest)
-        print('\n'.join(problems) or f"ok  {manifest['replaced_functions']} entries, {manifest['output_sha256']}")
+        print('\n'.join(problems) or f"ok  {manifest['replaced_functions']} entries"
+              f"{', %d linked' % manifest['linked_functions'] if manifest.get('linked_functions') else ''}, "
+              f"{manifest['output_sha256']}")
         return 1 if problems else 0
     only = {_va(f) for f in a.functions} if a.functions else None
     exclude = set()
@@ -1071,7 +1073,8 @@ def cmd_hybrid(a) -> int:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
     print(json.dumps({k: manifest[k] for k in ('output_sha256', 'replaced_functions', 'replaced_body_bytes',
-                                               'linked_functions', 'original_boundaries', 'section', 'unaccepted')
+                                               'linked_functions', 'linked_body_bytes', 'original_boundaries',
+                                               'section', 'unaccepted')
                       if k in manifest},
                      indent=1))
     if manifest.get('unaccepted'):

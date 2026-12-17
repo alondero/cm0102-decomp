@@ -365,6 +365,26 @@ def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set
     return final, undefined, None
 
 
+_RELOCATION = re.compile(r"^[0-9a-f]+\s+(\S+)\s+(\S+)$")
+
+
+def address_uses(objects: list[Path], va: int) -> list[str]:
+    """Objects that use fn_<va>'s symbol as a value (an absolute relocation: a pointer stored, passed or compared)
+    rather than as a call or jump target (DISP32). Such a value must stay the original VA."""
+    out = []
+    for obj in objects:
+        result = env.run_tool([env.tool("objdump"), "-r", str(obj)])
+        if result.returncode:
+            raise HybridError(f"objdump failed for {obj.name}: {result.stderr.strip()[:300]}")
+        for line in result.stdout.splitlines():
+            match = _RELOCATION.match(line.strip())
+            symbol = match and DECORATED.match(match.group(2))
+            if symbol and int(symbol.group(1), 16) == va and match.group(1) != "DISP32":
+                out.append(obj.name)
+                break
+    return out
+
+
 def image_end(pe: pefile.PE) -> int:
     o = pe.OPTIONAL_HEADER
     align = o.SectionAlignment
@@ -541,18 +561,22 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         if jmp_rel32(va, int(row["compiled_va"], 16)).hex() != row["patch_bytes"]:
             problems.append(f"{row['va']}: patch does not jump to the compiled entry")
     replaced = {row["va"] for row in manifest["replaced"]}
+    # bytes a replaced entry's JMP owns: the end of a short linked function's window can be the next one's patch
+    patched = {va + k for va in (int(r["va"], 16) for r in manifest["replaced"]) for k in range(PATCH_SIZE)}
     for row in manifest.get("linked", []):
         # compiled callers call it at compiled_va; its entry window keeps the original bytes
-        compiled = int(row["compiled_va"], 16)
+        va, compiled = int(row["va"], 16), int(row["compiled_va"], 16)
         low, high = (int(x, 16) for x in row["compiled_text"])
+        if linked and not any(a <= low and high <= b for a, b in linked):
+            problems.append(f"{row['va']}: linked compiled range is not inside a linked .text range")
         if not (section_va <= low <= compiled < high <= section_end):
             problems.append(f"{row['va']}: linked compiled_va {row['compiled_va']} is outside its compiled range")
         if row["va"] in replaced:
             problems.append(f"{row['va']}: both replaced and linked")
-        offset = pe.get_offset_from_rva(int(row["va"], 16) - base)
+        offset = pe.get_offset_from_rva(va - base)
         if original[offset:offset + PATCH_SIZE].hex() != row["original_bytes"]:
             problems.append(f"{row['va']}: manifest original bytes differ from the target")
-        if hybrid[offset:offset + PATCH_SIZE] != original[offset:offset + PATCH_SIZE]:
+        if any(hybrid[offset + k] != original[offset + k] for k in range(PATCH_SIZE) if va + k not in patched):
             problems.append(f"{row['va']}: linked entry window is not the original bytes")
     for s in pe.sections:
         start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
@@ -682,19 +706,29 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT if c.va in selection.recompiled
                                                       else opt), candidates))
-    objects, undefined, kept = [], set(), []
+    compiled = {}
     for c, (obj, names, refusal) in zip(candidates, results):
         if refusal:
             selection.excluded[c.va] = refusal
             continue
-        objects.append(obj)
-        undefined |= names
-        kept.append(c)
+        compiled[c.va] = (c, obj, names)
+    for va in sorted(unpatched):
+        if va not in compiled:
+            # not compiled: it stays original, and so do its callers' calls
+            selection.excluded[va] = f"{unpatched.pop(va)}; {selection.excluded[va]}"
+            continue
+        users = [obj for _, obj, names in compiled.values()
+                 if any(int(DECORATED.match(n).group(1), 16) == va for n in names)]
+        if taken := address_uses(users, va):
+            # binding the symbol would change the pointer's value too: it stays the original VA, so does the function
+            selection.excluded[va] = (f"{unpatched.pop(va)}; its address is taken in "
+                                      f"{', '.join(name.split('.')[0] for name in taken)}")
+            del compiled[va]
+    kept = [c for c, _, _ in compiled.values()]
+    objects = [obj for _, obj, _ in compiled.values()]
+    undefined = set().union(*(names for _, _, names in compiled.values()))
     if not objects:
         raise HybridError("no function can be replaced")
-    for va in set(unpatched) - {c.va for c in kept}:
-        # not compiled: it stays original, and so do its callers' calls
-        selection.excluded[va] = f"{unpatched.pop(va)}; {selection.excluded[va]}"
     base = image_end(pe)
     blob, symbols, ranges = link(objects, undefined, base, scratch, linked=set(unpatched))
     placed = text_ranges((scratch / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
@@ -736,12 +770,14 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "stack_commit": pe.OPTIONAL_HEADER.SizeOfStackReserve,
         "replaced_functions": len(rows),
         "replaced_body_bytes": sum(r["body_bytes"] for r in rows),
-        "original_boundaries": len(undefined),
+        # names the link bound to an original VA (a linked function's names are bound to its compiled body)
+        "original_boundaries": sum(int(DECORATED.match(n).group(1), 16) not in unpatched for n in undefined),
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
     if linked_rows:
         manifest["linked_functions"] = len(linked_rows)
+        manifest["linked_body_bytes"] = sum(r["body_bytes"] for r in linked_rows)
         manifest["linked"] = linked_rows
     rows = rows + linked_rows  # both placed: a linked function runs compiled when compiled code calls it
     placed = {r["va"] for r in rows}

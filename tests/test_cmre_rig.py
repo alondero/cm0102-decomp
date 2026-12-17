@@ -977,12 +977,12 @@ def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing
     assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
-def test_trap_fill_covers_linked_functions_past_their_original_entry_window(tmp_path):
-    """A linked function's compiled callers call its compiled body: original code reaching its body is a
-    dependency the trap run must report, as for a replaced one."""
+def test_trap_fill_covers_a_linked_function_after_its_entry_byte(tmp_path):
+    """A linked function keeps its original window, and an original branch into it (the reason it is linked)
+    lands at va+1..va+4: the trap run fills from va+1. The entry byte keeps the reach breakpoint."""
     (tmp_path / "fn_00401000.S").write_text(LISTING, encoding="utf-8")
     manifest = {"replaced": [], "linked": [{"va": "0x00401000", "body_bytes": 23}]}
-    assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
+    assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401001, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
 def test_gap_list_counts_the_original_functions_a_run_executed():

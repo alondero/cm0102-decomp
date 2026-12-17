@@ -111,6 +111,55 @@ def test_a_patch_conflict_is_linked_and_its_entry_left_original(tmp_path, monkey
     assert any("0x00669340" in p for p in hybrid.verify(original, bytes(tampered), manifest))
 
 
+@needs_gcc
+def test_address_uses_name_objects_that_take_a_functions_address(tmp_path):
+    """A pointer to a function must stay its original VA: only call and jump references may bind elsewhere."""
+    taker, caller = tmp_path / "fn_00003000.c", tmp_path / "fn_00004000.c"
+    taker.write_text("int cm_fn_00002000(int x);\nunsigned cm_fn_00003000(void);\n"
+                     "unsigned cm_fn_00003000(void) { return (unsigned)cm_fn_00002000; }\n", encoding="utf-8")
+    caller.write_text("int cm_fn_00002000(int x);\nint cm_fn_00004000(int x);\n"
+                      "int cm_fn_00004000(int x) { return cm_fn_00002000(x); }\n", encoding="utf-8")
+    objects = [hybrid.compile_one(hybrid.Candidate(va, source, "", 16), tmp_path, "-O0")[0]
+               for va, source in ((0x3000, taker), (0x4000, caller))]
+    assert hybrid.address_uses(objects, 0x2000) == ["fn_00003000.hybrid.o"]
+    assert hybrid.address_uses(objects[1:], 0x2000) == []
+
+
+@needs_target
+@needs_ledger
+def test_a_patch_conflict_whose_address_is_taken_stays_original(tmp_path, monkeypatch):
+    """fn_005a2250 passes cm_fn_00540080 to original code as a callback: linking it would change that pointer."""
+    monkeypatch.setattr(hybrid, "patch_conflicts",
+                        lambda candidates, entries, targets: {0x00540080: "next inventory entry 0x00540083 inside "
+                                                                          "the patch window"})
+    manifest = hybrid.build(tmp_path / "out", only={0x005A2250, 0x00540080}, jobs=2, workdir=tmp_path / "work")
+    assert "linked" not in manifest
+    assert [r["va"] for r in manifest["replaced"]] == ["0x005a2250"]
+    assert "address is taken in fn_005a2250" in manifest["excluded"]["0x00540080"]
+    assert '"_cm_fn_00540080" = 0x540080;' in (tmp_path / "work/boundaries.ld").read_text(encoding="utf-8")
+
+
+@needs_target
+def test_a_linked_window_may_hold_the_next_functions_patch(tmp_path):
+    """A 3-byte function before a replaced one: the following entry's JMP covers the end of its window."""
+    original = env.target_bytes()
+    va = 0x00952EC2
+    data, manifest, offset, base = _splice_one(original, va + 3, blob=b"\xc3" * 64)
+    manifest["section"]["ranges"] = [[f"{base:#010x}", f"{base + 48:#010x}"]]
+    manifest["linked"] = [{"va": f"{va:#010x}", "compiled_va": f"{base + 32:#010x}",
+                           "compiled_text": [f"{base + 32:#010x}", f"{base + 48:#010x}"],
+                           "original_bytes": original[offset - 3:offset + 2].hex()}]
+    manifest["replaced"][0]["compiled_text"] = [f"{base:#010x}", f"{base + 32:#010x}"]
+    assert hybrid.verify(original, data, manifest) == []
+    tampered = bytearray(data)
+    tampered[offset - 2] ^= 0xFF
+    assert any("0x00952ec2" in p for p in hybrid.verify(original, bytes(tampered), manifest))
+    # inside the section but in no linked .text range
+    outside = dict(manifest, linked=[dict(manifest["linked"][0], compiled_va=f"{base + 48:#010x}",
+                                          compiled_text=[f"{base + 48:#010x}", f"{base + 64:#010x}"])])
+    assert any("0x00952ec2" in p and "linked .text" in p for p in hybrid.verify(original, data, outside))
+
+
 def _splice_one(original, va, blob=b"\xc3" * 16):
     pe = pefile.PE(data=original, fast_load=True)
     base = hybrid.image_end(pe)
