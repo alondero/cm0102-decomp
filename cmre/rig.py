@@ -951,9 +951,17 @@ class RigRunner(hybrid_run.Runner):
         handle = self.threads.get(event.dwThreadId)
         ctx = self.context(handle) if handle else None
         restored = ctx is not None
-        for start, _, owner in self.trap_ranges:
+        for start, end, owner in self.trap_ranges:
             if owner == function and start in self.trap_saved:
                 restored = self.write(start, self.trap_saved.pop(start)) and restored
+                # the original instructions run from now on: a pin among them holds for them as in the original
+                for va in sorted(v for v in self.pins if start <= v < end and v not in self.pin_saved):
+                    byte = self.read(va, 1)
+                    if byte is None or not self.write(va, b"\xcc"):
+                        restored = False
+                        continue
+                    self.pin_saved[va] = byte
+                    self.pin_notes[va] = f"armed once a trap restored the original body of fn_{function:08x}"
         if not restored:
             self.seconds = 0  # cannot continue faithfully
             return hybrid_run.DBG_CONTINUE
@@ -1515,15 +1523,17 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
     attribution = hybrid_run.attribution_for(manifest)
-    units = gap_units(reach_units) if reach_units else {}
-    if units:
-        jumps = {int(row["va"], 16) + i for row in (manifest or {}).get("replaced", []) for i in range(5)}
-        attribution = hybrid_run.with_units(attribution, units, avoid=jumps)
-    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")
+    fill = trap_fill_ranges(manifest) if trap else None
+    units, units_left = {}, {}
+    if reach_units:
+        from . import inventory
+        units, units_left = watchable_units(gap_units(reach_units), manifest, fill, inventory.load())
+        attribution = hybrid_run.with_units(attribution, units)
+    targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     runner = RigRunner(exe, list(game_args), attribution, targets, seconds=seconds,
-                       trap_ranges=trap_fill_ranges(manifest) if trap else None,
+                       trap_ranges=fill,
                        status_path=out / f"run-{tag}.json", detach=False,
                        watch=[(DATE_OBJECT, 16)], desktop=desktop,
                        standins=import_standins(virtual_clock, network, fixed_heap),
@@ -1580,10 +1590,13 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
-    if reach and units:
+    if reach and reach_units:
+        # a unit's bytes are its whole extent in the audit (it may end in data), not decoded instruction bytes
         from . import inventory
         sizes = {va: f.body_bytes for va, f in inventory.load().functions.items()}
         report["rig"]["gap"] = gap_list(report, sizes={**units, **sizes})
+        report["rig"]["reach_units"] = {"source": str(reach_units), "watched": len(units),
+                                        "left_out": {f"{va:#010x}": why for va, why in units_left.items()}}
     else:
         report["rig"]["gap"] = gap_list(report) if reach else None
     report["scenario"] = scenario
@@ -1655,6 +1668,32 @@ def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tup
             out += [(lo, hi, va) for lo, hi in
                     lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
     return sorted(out)
+
+
+def watchable_units(units: dict[int, int], manifest: dict | None, fill: list[tuple[int, int, int]] | None,
+                    inv) -> tuple[dict[int, int], dict[int, str]]:
+    """The units whose start may take a reach breakpoint, and each other one with the reason: a start that is an
+    inventory function or lies in one's body (it is not code the inventory misses), one inside a replaced or
+    linked function's 5-byte entry window, and one under trap fill, whose restore would erase the breakpoint
+    before its first hit."""
+    windows = sorted((int(r["va"], 16), int(r["va"], 16) + 5) for r in
+                     (manifest or {}).get("replaced", []) + (manifest or {}).get("linked", []))
+    fill = sorted(fill or [])
+    kept, left = {}, {}
+    for va, size in sorted(units.items()):
+        i = bisect.bisect_right(windows, (va, 0xFFFFFFFF)) - 1
+        j = bisect.bisect_right(fill, (va, 0xFFFFFFFF, 0xFFFFFFFF)) - 1
+        if va in inv.functions:
+            left[va] = "an inventory function"
+        elif (owner := inv.body_owner(va)) is not None:
+            left[va] = f"inside the body of fn_{owner:08x}"
+        elif i >= 0 and windows[i][0] <= va < windows[i][1]:
+            left[va] = f"in the entry window of fn_{windows[i][0]:08x}"
+        elif j >= 0 and fill[j][0] <= va < fill[j][1]:
+            left[va] = f"under trap fill of fn_{fill[j][2]:08x}"
+        else:
+            kept[va] = size
+    return kept, left
 
 
 def gap_units(units: Path) -> dict[int, int]:

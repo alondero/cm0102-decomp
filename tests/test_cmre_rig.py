@@ -986,13 +986,18 @@ def test_gap_units_take_live_code_only(tmp_path):
     assert rig.gap_units(units) == {0x401000: 0x10}
 
 
-def test_a_gap_unit_inside_a_replaced_entry_jump_is_not_watched():
-    """A unit after a function shorter than the 5-byte jump starts inside that jump: a breakpoint there would
-    break the jump, so it is left out."""
-    at = rig.hybrid_run.Attribution([], [0x401000], (0x400000, 0xA00000), None, {0x401000: "replaced"},
-                                    (0x401000, 0x96A000))
-    at = rig.hybrid_run.with_units(at, {0x401003: 8, 0x401010: 8}, avoid=set(range(0x401000, 0x401005)))
-    assert at.entries == [0x401000, 0x401010]
+def test_watchable_units_leave_out_starts_another_breakpoint_or_owner_covers():
+    """A start on or in an inventory function, in a replaced or linked entry window, or under trap fill (a trap's
+    restore would erase it before its first hit) is left out with the reason."""
+    inv = type("I", (), {"functions": {0x401000: None, 0x405000: None},
+                         "body_owner": staticmethod(lambda va: 0x401000 if 0x401000 <= va < 0x401100 else None)})()
+    manifest = {"replaced": [{"va": "0x00402000"}], "linked": [{"va": "0x00403000"}]}
+    units = {0x401010: 8, 0x405000: 8, 0x402003: 8, 0x403002: 8, 0x404010: 8, 0x406000: 8}
+    kept, left = rig.watchable_units(units, manifest, [(0x404000, 0x404020, 0x404000)], inv)
+    assert kept == {0x406000: 8}
+    assert left == {0x401010: "inside the body of fn_00401000", 0x405000: "an inventory function",
+                    0x402003: "in the entry window of fn_00402000", 0x403002: "in the entry window of fn_00403000",
+                    0x404010: "under trap fill of fn_00404000"}
 
 
 def test_gap_units_are_watched_and_counted_as_code_outside_the_inventory(tmp_path):
@@ -1258,6 +1263,24 @@ def test_a_pin_under_trap_fill_is_left_to_the_fill(tmp_path):
     assert memory[0x005CE830] == 0x8B
     (row,) = runner.pins_report()
     assert not row["armed"] and "trap fill" in row["note"]
+
+
+def test_a_pin_under_trap_fill_is_armed_once_a_trap_puts_its_body_back(tmp_path):
+    """The restored original instructions then run, so the pin must hold for them as in the original."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.traps, runner.drained = [], 0
+    runner.trap_ranges = [(0x005CE82C, 0x005CE834, 0x005CE2D0)]
+    runner.trap_saved = {0x005CE82C: bytes.fromhex("909090908b4c2470")}
+    memory.update({0x005CE82C + i: 0xCC for i in range(8)})
+    runner.arm_pins()
+    runner.contexts["h7"].Eip = 0x005CE82D
+    assert runner.on_trap(_Event(7, 0x80000003, 0x005CE82C), 0x80000003, 0x005CE82C, 0x005CE2D0) == \
+        rig.hybrid_run.DBG_CONTINUE
+    assert [memory[0x005CE82C + i] for i in range(8)] == [0x90, 0x90, 0x90, 0x90, 0xCC, 0x4C, 0x24, 0x70]
+    (row,) = runner.pins_report()
+    assert row["armed"] and "restored" in row["note"]
 
 
 def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):
