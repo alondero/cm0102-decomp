@@ -1811,8 +1811,9 @@ def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     for path in folder.glob("pins-*.json"):
         assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
     season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
-    # fn_006c9cd0's local [esp+0x16], pinned at entry to the byte the original read where the season parted
-    assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0)}
+    # stale local bytes found on the season, each pinned before its function's body to the byte the original read
+    # where the season parted: fn_006c9cd0's [esp+0x16] and fn_00697c40's [esp+0x2b]
+    assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0), (0x00697C61, 0x1B, 1, 0x41)}
 
 
 def test_an_unknown_step_is_refused_before_any_step_runs():
