@@ -842,19 +842,24 @@ def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack
     uc.mem_write(esp0, struct.pack("<I", STOP) + (struct.pack("<I", O3) if base == "esp" else b""))
     for name, value in regs.items():
         uc.reg_write(getattr(R, f"UC_X86_REG_{name.upper()}"), value)
-    flags_in = 0x2 | 0x1 | 0x40 | 0x80 | 0x400 | 0x800                       # CF ZF SF DF OF
+    flags_in = 0x2 | 0x1 | 0x4 | 0x10 | 0x40 | 0x80 | 0x400 | 0x800          # CF PF AF ZF SF DF OF
     uc.reg_write(R.UC_X86_REG_EFLAGS, flags_in)
-    reads = []
+    reads, writes = [], []
     if slot is not None:
         uc.hook_add(unicorn.UC_HOOK_MEM_READ, lambda u, access, addr, size, value, data: reads.append(addr),
                     begin=slot, end=slot + 3)
+    # every write to the original's stack around ESP, with the instruction that made it
+    uc.hook_add(unicorn.UC_HOOK_MEM_WRITE,
+                lambda u, access, addr, size, value, data: writes.append((u.reg_read(R.UC_X86_REG_EIP), addr)),
+                begin=esp0 - 0x40, end=esp0 + 7)
     uc.emu_start(ORIG, STOP, count=100_000)
     assert uc.reg_read(R.UC_X86_REG_EIP) == STOP
     assert uc.reg_read(R.UC_X86_REG_EAX) == 2 * regs["eax"] and uc.reg_read(R.UC_X86_REG_ESP) == esp0 + 4
-    assert uc.reg_read(R.UC_X86_REG_EDX) & 0xCD5 == flags_in & 0xCD5             # O3 saw A's CF ZF SF DF OF
+    assert uc.reg_read(R.UC_X86_REG_EDX) & 0xCD5 == flags_in & 0xCD5             # O3 saw A's CF PF AF ZF SF DF OF
     assert [uc.reg_read(getattr(R, f"UC_X86_REG_{r.upper()}")) for r in ("ecx", "ebx", "ebp", "esi", "edi")] == \
         [regs[r] for r in ("ecx", "ebx", "ebp", "esi", "edi")]
     assert reads == ([] if slot is None else [slot])                              # the original's one read
+    assert writes == [(O3, esp0 - 4)]                                             # only O3's own pushfd
     below = esp0 - 0x40 - STACK                                                   # O3's pushfd left its flags word
     want = stale[below:below + 0x3C] + struct.pack("<I", uc.reg_read(R.UC_X86_REG_EDX))
     assert bytes(uc.mem_read(esp0 - 0x40, 0x40)) == want

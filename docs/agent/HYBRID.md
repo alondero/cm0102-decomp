@@ -159,7 +159,11 @@ landing-pad address, PF and AF are not computed by ordinary arithmetic, and
 some x87 status detail (C1, ES and B after the C's own arithmetic, tag classes,
 the instruction and data pointers)
 is not the original's, and a computed call's callee sees its target in the dead
-word below its return slot.
+word below its return slot. A computed call or tail jump whose target lies in the
+second to fifth byte of a replaced function runs that function's entry patch, not
+its original bytes (static branch targets are checked at build time; computed
+ones are not), and a computed target in a replaced function's original bytes is
+reported by the trap run.
 Where the original's behaviour is not modelled the C traps (`ud2`) rather than
 guess: unmasked x87 exceptions, a seventeenth thread. Lift's objection to a
 decode larger than Ghidra's body is set aside only when it is unproven
