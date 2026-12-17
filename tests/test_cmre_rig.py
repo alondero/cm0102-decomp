@@ -1213,7 +1213,8 @@ def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
 def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_can_still_run(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory)
-    runner.replaced = {0x005CE2D0}
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, 0xC3
     runner.arm_pins()
     assert memory[0x005CE830] == 0xCC
     (row,) = runner.pins_report()
@@ -1232,7 +1233,8 @@ def test_a_pin_under_trap_fill_is_left_to_the_fill(tmp_path):
     the rebuilt function), so the pin is not armed and says why."""
     memory = {}
     runner = pin_runner(tmp_path, memory)
-    runner.replaced = {0x005CE2D0}
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, 0xC3
     runner.targets, runner.trap_ranges = [], [(0x005CE2D5, 0x005CF000, 0x005CE2D0)]
     runner.arm_pins()
     assert memory[0x005CE830] == 0x8B
@@ -1244,7 +1246,8 @@ def test_a_pin_under_trap_fill_is_armed_once_a_trap_puts_its_body_back(tmp_path)
     """The restored original instructions then run, so the pin must hold for them as in the original."""
     memory = {}
     runner = pin_runner(tmp_path, memory)
-    runner.replaced = {0x005CE2D0}
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, 0xC3
     runner.traps, runner.drained = [], 0
     runner.trap_ranges = [(0x005CE82C, 0x005CE834, 0x005CE2D0)]
     runner.trap_saved = {0x005CE82C: bytes.fromhex("909090908b4c2470")}
@@ -1372,17 +1375,31 @@ def test_capture_at_needs_a_stop_row(tmp_path):
         runner.setup_capture(0x00846920, lambda va, ctx: {})
 
 
-def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_not_armed(tmp_path):
-    memory = {0x005CE2D2: 0xE9}
-    runner = pin_runner(tmp_path, memory)
-    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0})
-    runner.arm_pins()
-    assert memory[0x005CE2D2] == 0xE9
-    (row,) = runner.pins_report()
-    assert not row["armed"] and "entry jump" in row["note"]
-
-
 HOOK, HOOK2 = 0x38001000, 0x38001010     # cm_rig_pin_005ce2d0_005ce830 and _005ce84f in a hybrid's section
+
+
+def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_served_by_its_hook_only(tmp_path):
+    memory = {0x005CE2D2: 0xE9, HOOK: 0xC3}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0},
+                      hooks={HOOK: ("fn_005ce2d0", 0x005CE2D2, 0x70)}, recompiled={0x005CE2D0})
+    runner.arm_pins()
+    assert memory[0x005CE2D2] == 0xE9 and memory[HOOK] == 0xCC
+    (row,) = runner.pins_report()
+    assert "entry jump" in row["note"] and "pin hook" in row["note"]
+
+
+@pytest.mark.parametrize("va", [0x005CE830, 0x005CE2D2])
+def test_a_pin_inside_a_function_replaced_by_native_c_is_refused(tmp_path, va):
+    """Accepted C runs none of the original's instructions and has no pin hook, so a pin in its function would never
+    fire and the rebuilt code would read its own leftover: parity would differ for a reason the report hides.
+    hybrid build recompiles every pinned function for that reason."""
+    memory = {va: 0x8B}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(va, 0x70, 0, 4, "test")], {0x005CE2D0})
+    with pytest.raises(rig.RigError, match="native C"):
+        runner.arm_pins()
+    assert memory[va] == 0x8B
 
 
 def hook_runner(tmp_path, memory, pins=None):
