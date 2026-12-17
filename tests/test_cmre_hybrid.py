@@ -858,6 +858,18 @@ def test_a_function_the_recompiler_gave_no_source_is_listed_with_its_reason(tmp_
     assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
 
 
+@needs_target
+@needs_gcc
+def test_a_refused_pinned_function_with_accepted_c_stays_original_code(tmp_path):
+    """The build sends a pinned function with accepted C to the recompiler; if it refuses, not_recompiled excludes
+    the function, so its accepted C is not compiled either and the original instructions (pinned by breakpoint) run."""
+    manifest = hybrid.build(tmp_path / "out", only={0x00669340, 0x006FAD40}, jobs=2, workdir=tmp_path / "work",
+                            not_recompiled={0x006FAD40: "refused: test"})
+    assert manifest["excluded"]["0x006fad40"].startswith("recompiler: refused: test")
+    assert "0x006fad40" not in {r["va"] for r in manifest["replaced"] + manifest.get("linked", [])}
+    assert hybrid.native_pinned(manifest, [0x006FAD41]) == []
+
+
 def _small_inventory():
     from cmre import inventory
     fn = inventory.Function(0x401000, "FUN_00401000", 0x20, "", False)
