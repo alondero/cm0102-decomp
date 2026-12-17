@@ -19,10 +19,10 @@ A function holding a pin is recompiled even when it has accepted C: a pin acts
 only in original code or through a recompiled function's hook, never in native C
 (see [RIG.md](RIG.md#one-command)). A function the recompiler
 refuses, or does not finish within `--recompile-timeout` seconds (default 300),
-keeps its accepted C if it has one, else stays original, and the manifest
-lists it under `excluded` with `recompiler: ...` (after any earlier reason).
-The build exits 1 when a pinned function ends up placed as native C, and 2 when
-one has a `--candidate` source.
+stays original (a pinned one with accepted C too), and the manifest lists it
+under `excluded` with `recompiler: ...` (after any earlier reason). The build
+exits 2 when a pinned function has a `--candidate` source, and 1 if a pinned
+function were ever placed as native C (a guard; no current path does).
 Accepted C dropped after selection (a failed compile, no entry found after
 linking, or a patch-window conflict that cannot be linked, below) also stays
 original, listed, without falling back to recompiled C in that build; a failed

@@ -46,11 +46,12 @@ the run's catalogue. A pin inside a function the build runs as native C (accepte
 patched or linked) can never fire, so that run is refused too. The build and the rig both name a
 pin's function by the inventory body holding it, or the gap entry whose bytes do
 (`hybrid.pin_owner`); a pin in no body belongs to no function. `hybrid build --pins` therefore
-recompiles every pinned function, even one with accepted C, refuses a pinned `--candidate`, and
-exits 1 when, after placement, a pinned function still runs as native C (the recompiler refused
-it). A pinned function the build leaves original code is pinned by its breakpoint. Builds made
-with `--no-recompile`, `--functions` or `--recompiled` get no such check, so the rig refuses them
-if a pin lands in native C. Without a
+recompiles every pinned function, even one with accepted C, and refuses a pinned `--candidate`.
+A pinned function the recompiler refuses is excluded and stays original code, pinned by its
+breakpoint; a guard after placement exits 1 if a pinned function were ever placed as native C.
+Builds made with `--no-recompile` or `--functions` skip all of this, and supplied `--recompiled`
+sources are not checked for their hooks at build time: the rig refuses such runs if a pin lands
+in native C or in recompiled C without its hook. Without a
 debugger the hook only returns; the call is still a boundary for the compiler, so code around it
 is not byte-for-byte that of a source generated without pins.
 

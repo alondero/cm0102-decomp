@@ -1101,12 +1101,12 @@ def cmd_hybrid(a) -> int:
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
                                 candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled,
                                 gap_entries=gap)
-        # judged on what was placed: a pinned function the recompiler refused keeps its accepted C, while one the
-        # build left original code (no accepted C, or dropped at placement) is pinned at its instruction
+        # An invariant guard, judged on what was placed: a pinned function the recompiler refuses is excluded
+        # (not_recompiled), so it stays original code, pinned at its instruction, and is never placed as native C.
+        # Any future path that places one as native C would make its pin silent; stop the build instead.
         if pins and (native := hybrid.native_pinned(manifest, pins)):
             print(f'hybrid: pinned {", ".join(f"fn_{va:08x}" for va in native)} placed as native C, where a pin '
-                  'never fires (see not_recompiled in the recompiler record): fix the refusal or drop the pin; '
-                  'the rig refuses this build with these pins', file=sys.stderr)
+                  'never fires; the rig refuses this build with these pins', file=sys.stderr)
             return 1
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
