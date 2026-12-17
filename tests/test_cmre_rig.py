@@ -1831,7 +1831,7 @@ def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tm
 
 def test_every_shipped_scenario_uses_only_known_steps():
     folder = Path(rig.__file__).parent / "rig_scenarios"
-    scenarios = [p for p in folder.glob("*.json") if not p.name.startswith("pins")]
+    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json" and not p.name.startswith("pins-")]
     assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json"}
     for path in scenarios:
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
@@ -1844,6 +1844,9 @@ def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     shared = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins.json")}
     for path in folder.glob("pins-*.json"):
         assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
+    season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
+    # fn_006c9cd0's local [esp+0x16], pinned at entry to the byte the original read where the season parted
+    assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0)}
 
 
 def test_an_unknown_step_is_refused_before_any_step_runs():

@@ -162,10 +162,11 @@ passes EBP (open defect).
 (team picks, kick-off with the running clock, injury pauses), then Continue to the
 Premier Division's first results on Sat 18 Aug 2001. That is 161,266,285 draws and about
 75 minutes. A draw log is then 2.4 GB, so keep 10 GB free on the drive for a parity run.
-Two originals repeated every row on 17 Dec. Run it with its own pin catalogue,
-`pins-season.json`: the shared pins plus a stale read in fn_006c9cd0 found on this scenario.
-A build generated with that catalogue also serves the other scenarios, whose runs break only
-on their own pins.
+Two originals repeated every row on 17 Dec. Use its own pin catalogue, `pins-season.json`,
+for both the build (`hybrid build --pins`; the default is `pins.json`) and every season run
+(`rig run` or `parity --pins`). It holds the shared pins plus a stale read in fn_006c9cd0
+found on this scenario. A build generated with it also serves the other scenarios, whose
+runs break only on their own pins.
 
 ## The two headline numbers
 
