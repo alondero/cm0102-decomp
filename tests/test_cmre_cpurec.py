@@ -104,9 +104,10 @@ def test_refusals_are_results_not_guesses():
                                            (0x00944f2c, 0x00944f31, "ffe0")])    # jmp eax: the CRT's continuation
 def test_an_indirect_jump_leaves_through_a_stub_that_repeats_it(va, site, raw):
     """A computed tail jump has no landing to restore a dead slot below ESP, so its target cannot ride there. Its
-    stub repeats the original jump instead, on the original's registers: nothing is written below ESP."""
+    stub repeats the original jump instead, on the original's registers: nothing is written below ESP, and the C
+    does not read the operand (the replayed jump's read is the original's only one)."""
     src = _source(va)
-    assert f"CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw}); return; }}" in src
+    assert f"{{ u32 tg = 0u; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw}); return; }}" in src
     stub = ",".join(f"0x{raw[i:i + 2]}" for i in range(0, len(raw), 2))
     assert f'"cmgj_{site:08x}_{raw}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  ".byte {stub}\\n"' in src
 
@@ -784,17 +785,23 @@ def test_a_declared_table_that_no_longer_matches_the_image_is_refused(monkeypatc
         walk()
 
 
+# (jump bytes, register holding the slot's base, slot offset from it): memory forms read the slot, `jmp eax` reads none
+TAIL_FORMS = [("ff6230", "edx", 0x30), ("ff6130", "ecx", 0x30), ("ff642404", "esp", 4), ("ffe0", None, None)]
+
+
 @pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
 @pytest.mark.parametrize("opt", ["-O0", "-O2"])
-def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack_as_the_original(tmp_path, opt):
-    """A (recompiled) ends in `jmp [edx+0x30]` to original O3 (`add eax, eax; ret`), which returns to A's caller.
-    The original jump writes nothing, so every byte below ESP keeps its stale value."""
+@pytest.mark.parametrize("raw, base, disp", TAIL_FORMS)
+def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack_as_the_original(tmp_path, opt, raw,
+                                                                                                  base, disp):
+    """A (recompiled) ends in a computed tail jump to original O3 (`pushfd; pop edx; add eax, eax; ret`), which
+    returns to A's caller. The original jump reads its operand once and writes nothing, so the slot is read once,
+    every byte below ESP keeps its stale value, and O3 sees A's flags and direction flag."""
     import unicorn
     from unicorn import x86_const as R
     from cmre import hybrid
     site, table = ORIG + 0x20, ORIG + 0x800
-    src = cpurec.emit_source(ORIG, [f"{{ u32 tg = M32(edx + 0x30u); CM_CPU_OUT; cm_cpu_tail(cpu, tg, "
-                                    f"(u32)cm_gj_{site:08x}_ff6230); return; }}"])
+    src = cpurec.emit_source(ORIG, [cpurec.tail_replay(site, bytes.fromhex(raw))])
     path = tmp_path / f"fn_{ORIG:08x}.c"
     path.write_text(src, encoding="utf-8", newline="\n")
     obj, names, refusal = hybrid.compile_one(hybrid.Candidate(ORIG, path, "", 0), tmp_path, opt)
@@ -803,18 +810,26 @@ def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack
     code = bytearray(0x1000)
     entry = symbols[f"{hybrid.ENTRY_PREFIX}{ORIG:08x}"]
     code[0:5] = b"\xe9" + struct.pack("<i", entry - (ORIG + 5))                  # A's patched entry
-    code[O3 - ORIG:O3 - ORIG + 3] = b"\x01\xc0\xc3"                              # add eax, eax; ret
-    code[table + 0x30 - ORIG:table + 0x34 - ORIG] = struct.pack("<I", O3)         # the vtable slot
+    code[O3 - ORIG:O3 - ORIG + 5] = b"\x9c\x5a\x01\xc0\xc3"                      # pushfd; pop edx; add eax, eax; ret
     uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
     uc.mem_map(ORIG, 0x1000)
-    uc.mem_write(ORIG, bytes(code))
-    uc.mem_map(HYB, (len(blob) + 0xFFF) & ~0xFFF)
+    for base_, size in ((HYB, (len(blob) + 0xFFF) & ~0xFFF), (STACK, STACK_SIZE), (TEB, 0x1000), (GDT, 0x1000),
+                        (STOP, 0x1000)):
+        uc.mem_map(base_, size)
     uc.mem_write(HYB, blob)
-    for base, size in ((STACK, STACK_SIZE), (TEB, 0x1000), (GDT, 0x1000), (STOP, 0x1000)):
-        uc.mem_map(base, size)
     stale = bytes(range(256)) * (STACK_SIZE // 256)
     uc.mem_write(STACK, stale)
     esp0 = STACK + STACK_SIZE - 0x1000
+    regs = {"esp": esp0, "eax": 21, "edx": table, "ecx": table, "ebx": 0x4444, "ebp": 0x3333, "esi": 0x1111,
+            "edi": 0x2222}
+    if base is None:
+        regs["eax"] = O3
+        slot = None
+    else:
+        slot = regs[base] + disp
+        if base != "esp":                                                         # the vtable slot; [esp+4] is below
+            code[slot - ORIG:slot - ORIG + 4] = struct.pack("<I", O3)
+    uc.mem_write(ORIG, bytes(code))
     uc.mem_write(TEB, struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, STACK, 0) + bytes(8) +
                  struct.pack("<I", TEB) + bytes(12))                                  # thread id 0: the gate's slot
     gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
@@ -824,16 +839,22 @@ def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack
     for seg in (R.UC_X86_REG_SS, R.UC_X86_REG_DS, R.UC_X86_REG_ES, R.UC_X86_REG_GS):
         uc.reg_write(seg, 2 << 3)
     uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
-    uc.mem_write(esp0, struct.pack("<I", STOP))
-    for reg, value in {R.UC_X86_REG_ESP: esp0, R.UC_X86_REG_EAX: 21, R.UC_X86_REG_EDX: table,
-                       R.UC_X86_REG_ECX: 0x5555, R.UC_X86_REG_EBX: 0x4444, R.UC_X86_REG_EBP: 0x3333,
-                       R.UC_X86_REG_ESI: 0x1111, R.UC_X86_REG_EDI: 0x2222}.items():
-        uc.reg_write(reg, value)
+    uc.mem_write(esp0, struct.pack("<I", STOP) + (struct.pack("<I", O3) if base == "esp" else b""))
+    for name, value in regs.items():
+        uc.reg_write(getattr(R, f"UC_X86_REG_{name.upper()}"), value)
+    flags_in = 0x2 | 0x1 | 0x40 | 0x80 | 0x400 | 0x800                       # CF ZF SF DF OF
+    uc.reg_write(R.UC_X86_REG_EFLAGS, flags_in)
+    reads = []
+    if slot is not None:
+        uc.hook_add(unicorn.UC_HOOK_MEM_READ, lambda u, access, addr, size, value, data: reads.append(addr),
+                    begin=slot, end=slot + 3)
     uc.emu_start(ORIG, STOP, count=100_000)
     assert uc.reg_read(R.UC_X86_REG_EIP) == STOP
-    assert uc.reg_read(R.UC_X86_REG_EAX) == 42 and uc.reg_read(R.UC_X86_REG_ESP) == esp0 + 4
-    assert [uc.reg_read(r) for r in (R.UC_X86_REG_ECX, R.UC_X86_REG_EDX, R.UC_X86_REG_EBX, R.UC_X86_REG_EBP,
-                                     R.UC_X86_REG_ESI, R.UC_X86_REG_EDI)] == \
-        [0x5555, table, 0x4444, 0x3333, 0x1111, 0x2222]
-    below = esp0 - 0x40 - STACK
-    assert bytes(uc.mem_read(esp0 - 0x40, 0x40)) == stale[below:below + 0x40]
+    assert uc.reg_read(R.UC_X86_REG_EAX) == 2 * regs["eax"] and uc.reg_read(R.UC_X86_REG_ESP) == esp0 + 4
+    assert uc.reg_read(R.UC_X86_REG_EDX) & 0xCD5 == flags_in & 0xCD5             # O3 saw A's CF ZF SF DF OF
+    assert [uc.reg_read(getattr(R, f"UC_X86_REG_{r.upper()}")) for r in ("ecx", "ebx", "ebp", "esi", "edi")] == \
+        [regs[r] for r in ("ecx", "ebx", "ebp", "esi", "edi")]
+    assert reads == ([] if slot is None else [slot])                              # the original's one read
+    below = esp0 - 0x40 - STACK                                                   # O3's pushfd left its flags word
+    want = stale[below:below + 0x3C] + struct.pack("<I", uc.reg_read(R.UC_X86_REG_EDX))
+    assert bytes(uc.mem_read(esp0 - 0x40, 0x40)) == want

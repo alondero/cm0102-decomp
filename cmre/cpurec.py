@@ -24,10 +24,11 @@ every one in data after a function's last instruction).
 
 A call to code outside the translation unit enters the original with every register in the record's state. A
 constant target is reached by a per-target stub that loads ECX last and jumps directly; a computed target (an
-import or indirect call) is read from the dead slot below ESP, which the landing restores (a tail transfer has no
-landing, so one to a computed target is refused, and so is one to the function itself). __ftol is called like any
-other original function. The return slot holds a per-call-site landing address while the callee runs and gets its
-original value back afterwards: a callee reading its own return address sees the landing address.
+import or indirect call) is read from the dead slot below ESP, which the landing restores. A tail transfer has no
+landing: an indirect tail jump leaves through a stub that repeats the original jump on the original's registers,
+an import thunk's through one that jumps through its slot, and a tail transfer to the function itself is refused.
+__ftol is called like any other original function. The return slot holds a per-call-site landing address while the
+callee runs and gets its original value back afterwards: a callee reading its own return address sees the landing address.
 
 The x87 registers are in the record too. The entry thunk saves the machine's x87 state (FNSAVE) into the record
 and reloads the caller's control word, so the C computes at the game's precision and rounding; the C works on
@@ -747,12 +748,7 @@ def cpu_form(ins, rec, live):
     """translit's hook (`translit._cpu_form`): the record model's statements for one instruction, or None."""
     base = ins.mnemonic.split()[-1]
     if rec.kind == "indirect_jmp":
-        # A computed tail jump (`jmp [edx+0x30]`, `jmp eax`). It has no landing to restore a dead slot below ESP, so
-        # the target cannot ride there: it leaves through a stub that repeats the original jump on the original's
-        # registers (its bytes are in the stub's name), writing nothing. `tg` is the target, for the record.
-        raw = bytes(ins.bytes).hex()
-        return [f"{{ u32 tg = {T.Op(ins, 0, 32).read()}; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{ins.address:08x}_{raw}); "
-                "return; }"]
+        return [tail_replay(ins.address, bytes(ins.bytes))]
     if rec.kind == "import_jmp":   # through the import table slot, as the original
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
@@ -796,12 +792,21 @@ def _constant(tg: str) -> int | None:
     return int(m.group(1), 16) if m else None
 
 
+def tail_replay(site: int, raw: bytes) -> str:
+    """A computed tail jump (`jmp [edx+0x30]`, `jmp eax`). It has no landing to restore a dead slot below ESP, so its
+    target cannot ride there: it leaves through a stub that repeats the original jump, bytes and all (they are in the
+    stub's name), on the original's registers, so it writes nothing. The C reads nothing either: the replayed jump's
+    read of its operand is the original's only one (any width, segment or addressing form)."""
+    return f"{{ u32 tg = 0u; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw.hex()}); return; }}"
+
+
 def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
     """Add the transfer stub to each call and tail statement: `cm_go_<target>` for a constant target outside the
     function, 0 for a computed call (the thunks then jump through the dead slot below ESP, which the landing
-    restores). A tail transfer has no landing, so one with a computed target, or to the function itself, is refused;
+    restores). A tail transfer has no landing, so one riding the dead slot, or to the function itself, is refused;
     one through an import table slot (an import thunk's `jmp [slot]`) leaves through a stub that jumps through the
-    same slot. Returns the lines and the stubs: constant targets, and ("iat", slot) for an import slot."""
+    same slot, and an indirect tail jump (tail_replay) through a stub that repeats it. Returns the lines and the
+    stubs: constant targets, ("iat", slot) for an import slot and ("jmp", site, bytes) for a replayed jump."""
     stubs: set = set()
 
     def go(tg: str) -> str:
