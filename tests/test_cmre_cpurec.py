@@ -677,6 +677,38 @@ def test_a_tail_shared_with_another_function_is_part_of_the_c(va, tail):
     assert tail in lifted.insns and lifted.problems == []
 
 
+@pytest.mark.parametrize("va, size, passes", [
+    (0x00830FE0, 768, True),    # ends c3 90: lift decodes 767, the undecoded last byte is one alignment nop
+    (0x004AFBA0, 48, True),     # ends c0 c3 90
+    (0x0068DA34, 396, False),   # decodes 42 of 396: the undecoded bytes are code and data, not a padding tail
+])
+def test_a_short_decode_is_tolerated_only_for_a_padding_tail(va, size, passes):
+    """A .text gap audit ends a code unit only at a padding run of two or more bytes, so an added entry can keep the
+    lone nop before the next function. lift's flow never reaches it; the body bytes it leaves undecoded must be
+    exactly that trailing nop/int3 run, and every decoded byte must lie in the body."""
+    from cmre import inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        assert inv.extend({va: size}) == {}
+        translit.facts()._lifted.pop(va, None)
+        assert any("Ghidra body is" in p for p in translit.facts().discover(va).problems)
+        if passes:
+            lifted = cpurec.discover(va)
+            assert max(i.va + i.size for i in lifted.insns.values()) == va + size - 1
+        else:
+            with pytest.raises(translit.Refuse, match="Ghidra body is"):
+                cpurec.discover(va)
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+        translit.facts()._lifted.pop(va, None)
+
+
 def test_the_largest_gap_function_generates():
     """fn_006701f0 (49.7 KB): lift's region checks were quadratic in its 341 inferred jump tables, and its case
     bodies lie outside Ghidra's body (a body-size problem the record model does not depend on)."""
