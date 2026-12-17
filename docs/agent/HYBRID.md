@@ -99,6 +99,7 @@ the inventory of the build and of every recompiler worker
 recompiled and patched like any function. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
+- one whose first 5 bytes hold Ghidra-defined data;
 - one with no bytes;
 - one smaller than the 5-byte entry jump, which would overwrite bytes the table
   does not describe.
@@ -112,8 +113,17 @@ entries move region ends. So the build refuses `--recompiled` together with
 - how many were placed (patched), and their bytes;
 - the refusals.
 
-A variant recounts these. The rig watches an added entry that stays original (not
-compiled, or linked) under status `outside-inventory`, with its size. Choose the rows: a gap audit's "code" unit can be
+A variant recounts these. The rig watches an added entry that stays original
+under status `outside-inventory`, with its size, if it was not compiled. A linked
+one is watched under status `linked`. Known limits:
+
+- A trap run does not fill a patched added entry's body. The fill needs a lifted
+  listing to keep data unfilled, and added entries have none. Original code
+  entering such a body after its jump goes unreported.
+- The window check (`patch_conflicts`) sees direct branches only. A jump-table
+  target inside an added entry's first 5 bytes is not found. The same is true of
+  inventory functions.
+- Parity runs are the check on the chosen rows. Choose the rows: a gap audit's "code" unit can be
 data (a jump table after a function), and a JMP written over data changes the
 game. `rig run --reach-units` names the units a run enters, but a breakpoint on
 a data byte can break the run too, so trust only the hits it reports.

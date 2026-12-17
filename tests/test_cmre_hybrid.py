@@ -878,6 +878,9 @@ def test_extend_refuses_overlaps_empty_ranges_and_an_inventory_without_bodies():
     refused = inv.extend({0x400FF8: 0x10, 0x401030: 0, 0x401040: 8, 0x401044: 8})
     assert refused == {0x400FF8: "overlaps the body of fn_00401000", 0x401030: "no bytes",
                        0x401044: "overlaps the body of fn_00401040"}
+    data = _small_inventory()
+    data.data_ranges = ((0x401052, 0x401060),)
+    assert data.extend({0x401050: 0x10}) == {0x401050: "its entry jump would cover defined data at 0x00401052"}
     bare = _small_inventory()
     bare.bodies = {}
     with pytest.raises(ValueError, match="body exports"):

@@ -59,6 +59,9 @@ class Inventory:
                 refused[va] = "no bytes"
             elif overlap is not None:
                 refused[va] = f"overlaps the body of fn_{overlap:08x}"
+            elif (data := next((a for a in range(va, va + 5) if self.in_defined_data(a)), None)) is not None:
+                # the hybrid writes a 5-byte jump at an entry: Ghidra-defined data there is read, not run
+                refused[va] = f"its entry jump would cover defined data at {data:#010x}"
             else:
                 self.functions[va] = Function(va, f"fn_{va:08x}", size, "", False)
                 self.bodies[va] = ((va, va + size),)
