@@ -370,19 +370,33 @@ _RELOCATION = re.compile(r"^[0-9a-f]+\s+(\S+)\s+(\S+)$")
 
 def address_uses(objects: list[Path], va: int) -> list[str]:
     """Objects that use fn_<va>'s symbol as a value (an absolute relocation: a pointer stored, passed or compared)
-    rather than as a call or jump target (DISP32). Such a value must stay the original VA."""
+    rather than as a call or jump target (DISP32). Such a value must stay the original VA. The function's own
+    object refers to its own code through a section symbol plus an offset, so there any absolute relocation into
+    a .text section (or to its private entry) counts."""
     out = []
+    own = f"{ENTRY_PREFIX}{va:08x}"
     for obj in objects:
         result = env.run_tool([env.tool("objdump"), "-r", str(obj)])
         if result.returncode:
             raise HybridError(f"objdump failed for {obj.name}: {result.stderr.strip()[:300]}")
+        itself = obj.name == f"fn_{va:08x}.hybrid.o"
         for line in result.stdout.splitlines():
             match = _RELOCATION.match(line.strip())
-            symbol = match and DECORATED.match(match.group(2))
-            if symbol and int(symbol.group(1), 16) == va and match.group(1) != "DISP32":
+            if not match or match.group(1) == "DISP32":
+                continue
+            symbol = DECORATED.match(match.group(2))
+            if (match.group(2) == own or (symbol and int(symbol.group(1), 16) == va)
+                    or (itself and match.group(2).startswith(".text"))):
                 out.append(obj.name)
                 break
     return out
+
+
+def window_entries(names: set[str], va: int) -> list[int]:
+    """Boundary targets va+1..va+4: compiled code that transfers into fn_<va>'s entry window runs those original
+    bytes whatever the link binds."""
+    return sorted({int(m.group(1), 16) for m in map(DECORATED.match, names)
+                   if va < int(m.group(1), 16) < va + PATCH_SIZE})
 
 
 def image_end(pe: pefile.PE) -> int:
@@ -717,8 +731,14 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             # not compiled: it stays original, and so do its callers' calls
             selection.excluded[va] = f"{unpatched.pop(va)}; {selection.excluded[va]}"
             continue
-        users = [obj for _, obj, names in compiled.values()
-                 if any(int(DECORATED.match(n).group(1), 16) == va for n in names)]
+        if inside := window_entries(set().union(*(names for _, _, names in compiled.values())), va):
+            # linking would not change those transfers; keep the function wholly original and say why
+            selection.excluded[va] = (f"{unpatched.pop(va)}; compiled code enters its window at "
+                                      f"{', '.join(f'{t:#010x}' for t in inside)}")
+            del compiled[va]
+            continue
+        users = [obj for other, obj, names in compiled.values()
+                 if other.va == va or any(int(DECORATED.match(n).group(1), 16) == va for n in names)]
         if taken := address_uses(users, va):
             # binding the symbol would change the pointer's value too: it stays the original VA, so does the function
             selection.excluded[va] = (f"{unpatched.pop(va)}; its address is taken in "

@@ -77,11 +77,16 @@ every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
 through the original VA, run the original. A symbol used as a value (a function
 pointer stored, passed or compared: an absolute relocation) would change too, so
-a function whose address any compiled object takes stays original and is listed
-under `excluded` with the objects named. The manifest lists linked functions
-under `linked` with the reason. A rig run watches both entries and reports an
-original-entry hit under status `linked`; a trap run fills its body from va+1,
-where such a branch lands. A variant cannot restore a linked function: rebuild
+a function whose address any compiled object takes (its own object included,
+where any absolute relocation into its own code counts) stays original and is
+listed under `excluded` with the objects named. So does one that compiled code
+transfers to at va+1..va+4, since those original bytes would run whatever the
+link binds. The manifest lists linked functions under `linked` with the reason
+(a row whose symbol no compiled object names is listed all the same). A rig run
+watches both entries and reports an original-entry hit under status `linked`; a
+trap run fills its body from va+1, where such a branch lands. Entered at va, its
+first instruction then decodes the fill as operands, so the reach breakpoint on
+va is what reports that entry. A variant cannot restore a linked function: rebuild
 with `--exclude`. A linked function that fails to compile stays original and is
 listed under `excluded`.
 

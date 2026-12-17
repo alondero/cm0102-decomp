@@ -125,6 +125,23 @@ def test_address_uses_name_objects_that_take_a_functions_address(tmp_path):
     assert hybrid.address_uses(objects[1:], 0x2000) == []
 
 
+@needs_gcc
+def test_address_uses_see_a_function_taking_its_own_address(tmp_path):
+    """Its own object defines the symbol (renamed to the private entry), so the use is not an undefined name."""
+    source = tmp_path / "fn_00005000.c"
+    source.write_text("unsigned cm_fn_00005000(void);\n"
+                      "unsigned cm_fn_00005000(void) { return (unsigned)cm_fn_00005000; }\n", encoding="utf-8")
+    obj = hybrid.compile_one(hybrid.Candidate(0x5000, source, "", 16), tmp_path, "-O0")[0]
+    assert hybrid.address_uses([obj], 0x5000) == ["fn_00005000.hybrid.o"]
+
+
+def test_window_entries_name_boundary_targets_inside_a_window():
+    """Compiled code transferring to va+1..va+4 runs those original bytes: such a function is not linked."""
+    names = {"_cm_fn_00401000", "_cm_fn_00402003", "@cm_fn_00402004@8", "_cm_fn_00402005"}
+    assert hybrid.window_entries(names, 0x402000) == [0x402003, 0x402004]
+    assert hybrid.window_entries(names, 0x401000) == []
+
+
 @needs_target
 @needs_ledger
 def test_a_patch_conflict_whose_address_is_taken_stays_original(tmp_path, monkeypatch):
