@@ -158,6 +158,15 @@ With main's fn_006fad40 the hybrid, and main's own hybrid, stop at draw 28,714,8
 violation in fn_006f4920, whose object fn_006fad40's C passes as `param_7` where the original
 passes EBP (open defect).
 
+`season.json` continues second-match to the first league match day: three more match days
+(team picks, kick-off with the running clock, injury pauses), then Continue to the
+Premier Division's first results on Sat 18 Aug 2001. That is 161,266,285 draws and about
+75 minutes. A draw log is then 2.4 GB, so keep 10 GB free on the drive for a parity run.
+Two originals repeated every row on 17 Dec. Run it with its own pin catalogue,
+`pins-season.json`: the shared pins plus a stale read in fn_006c9cd0 found on this scenario.
+A build generated with that catalogue also serves the other scenarios, whose runs break only
+on their own pins.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their

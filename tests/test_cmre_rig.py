@@ -1797,10 +1797,19 @@ def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tm
 
 def test_every_shipped_scenario_uses_only_known_steps():
     folder = Path(rig.__file__).parent / "rig_scenarios"
-    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json"]
-    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json"}
+    scenarios = [p for p in folder.glob("*.json") if not p.name.startswith("pins")]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json"}
     for path in scenarios:
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
+    """A scenario-specific catalogue (pins-SCENARIO.json) holds the shared pins plus its own, so a build generated
+    with it has a hook for every pin of either."""
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    shared = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins.json")}
+    for path in folder.glob("pins-*.json"):
+        assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
 
 
 def test_an_unknown_step_is_refused_before_any_step_runs():
