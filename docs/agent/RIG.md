@@ -42,11 +42,15 @@ baked into the source's slot address. With `--pins` the rig breaks on the hooks 
 (and only those), writes the pin and returns. Each pin's report row counts those writes as
 `hook_hits` (included in `hits`). A run is refused when its pin lies inside a recompiled function
 that has no hook for it, or whose hook was generated with another displacement: regenerate with
-the run's catalogue. A pin inside a function the build replaced with accepted (native) C can
-never fire, so that run is refused too. `hybrid build --pins` therefore recompiles every pinned
-function, even one with accepted C, and stops if the recompiler refuses one that would otherwise
-run its accepted C. (A pinned function without accepted C that the recompiler refuses stays
-original code, where the breakpoint pins it.) Without a
+the run's catalogue. A pin inside a function the build runs as native C (accepted or candidate C,
+patched or linked) can never fire, so that run is refused too. The build and the rig both name a
+pin's function by the inventory body holding it, or the gap entry whose bytes do
+(`hybrid.pin_owner`); a pin in no body belongs to no function. `hybrid build --pins` therefore
+recompiles every pinned function, even one with accepted C, refuses a pinned `--candidate`, and
+exits 1 when, after placement, a pinned function still runs as native C (the recompiler refused
+it). A pinned function the build leaves original code is pinned by its breakpoint. Builds made
+with `--no-recompile`, `--functions` or `--recompiled` get no such check, so the rig refuses them
+if a pin lands in native C. Without a
 debugger the hook only returns; the call is still a boundary for the compiler, so code around it
 is not byte-for-byte that of a source generated without pins.
 
@@ -325,8 +329,9 @@ each build, the bound and the game day.
    lists its pins with their hits, and parity depth is quoted with the pin count (for
    example "2,937,391 draws with 2 pins"). A pin is armed wherever its original
    instruction is still in the image, including the body of a replaced function (those bytes
-   can still run); one on rebuilt code or inside a replaced function's entry jump is reported
-   as not armed. A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
+   can still run); one on rebuilt code or inside a recompiled function's entry jump is
+   reported as not armed (its pin hook serves it), and a run with a pin in a function the
+   build runs as native C is refused (above). A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
    byte is restored for its one instruction, the game's other threads (and any created
 meanwhile) are suspended; ending the run mid-step re-arms the byte and resumes them.
 

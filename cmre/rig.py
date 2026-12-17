@@ -153,6 +153,23 @@ class Pin:
     why: str = ""
 
 
+def pin_setup(manifest: dict | None, pins: list) -> dict:
+    """RigRunner.setup_pins's view of a build manifest: what it placed and how a pin's function is named."""
+    from . import hybrid
+    if not manifest:
+        return {"owner": None}
+    try:
+        owner = hybrid.pin_owner(manifest) if pins else None
+    except hybrid.HybridError as exc:
+        raise RigError(f"pins: {exc}") from exc
+    return {"replaced": {int(row["va"], 16) for row in manifest["replaced"]},
+            "hooks": {int(at, 16): (hook["fn"], int(hook["va"], 16), int(hook["esp_disp"], 16))
+                      for at, hook in manifest.get("pin_hooks", {}).items()},
+            "recompiled": {int(va, 16) for va in manifest.get("recompiled", [])},
+            "linked": {int(row["va"], 16) for row in manifest.get("linked", [])},
+            "owner": owner}
+
+
 def load_pins(path: Path) -> list[Pin]:
     """Pins from a JSON list of {"va", "esp_disp", "value", "size"?, "why"}; numbers may be hex strings."""
     def number(entry, key):
@@ -517,13 +534,18 @@ class RigRunner(hybrid_run.Runner):
                 "draws": self.capture_draws, "error": error}
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset(),
-                   hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset()) -> None:
+                   hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset(),
+                   linked: set[int] = frozenset(), owner=None) -> None:
         """`hooks` maps each pin hook's address to its recompiled function, pinned VA and the ESP displacement baked
-        into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions."""
+        into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions and `linked` the
+        functions it compiled without patching their entry. `owner` names a pin's function as the build does
+        (hybrid.pin_owner); without it the run's attribution does."""
         self.pins = {pin.va: pin for pin in pins}
         self.replaced = set(replaced)
         self.pin_hooks = dict(hooks or {})
         self.recompiled = set(recompiled)
+        self.linked = set(linked)
+        self.pin_owner = owner
         self.hook_saved: dict[int, bytes] = {}
         self.hook_hits = {pin.va: 0 for pin in pins}
         self.pin_saved: dict[int, bytes] = {}
@@ -532,6 +554,12 @@ class RigRunner(hybrid_run.Runner):
         self.pin_notes: dict[int, str] = {}
         self.pin_threads: set[int] = set()
         self.pin_suspended: list = []
+
+    def owner_of(self, va: int) -> int | None:
+        if self.pin_owner is not None:
+            return self.pin_owner(va)
+        fn = self.attribution.where(va).get("fn")
+        return int(fn[3:], 16) if fn else None
 
     def arm_pins(self) -> None:
         """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
@@ -545,14 +573,15 @@ class RigRunner(hybrid_run.Runner):
         if clash:
             raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or the "
                            "capture entry; move the pin or run without them")
-        # Accepted C runs none of the original's instructions and has no pin hook: a pin in its function never
-        # fires, and the rebuilt code reads its own leftover. hybrid build recompiles every pinned function.
+        # Native C (patched, or linked and called from compiled code) runs none of the original's instructions and
+        # has no pin hook: a pin in its function never fires, and the rebuilt code reads its own leftover. hybrid
+        # build recompiles every pinned function.
+        native = (self.replaced | self.linked) - self.recompiled
         for va in sorted(self.pins):
-            fn = self.attribution.where(va).get("fn")
-            if fn and int(fn[3:], 16) in self.replaced - self.recompiled:
-                raise RigError(f"pin {va:#010x} is inside {fn}, which this build replaced with native C that cannot be "
-                               "pinned: rebuild with the run's catalogue (`hybrid build --pins` recompiles pinned "
-                               "functions)")
+            if (owner := self.owner_of(va)) in native:
+                raise RigError(f"pin {va:#010x} is inside fn_{owner:08x}, which this build runs as native C that "
+                               "cannot be pinned: rebuild with the run's catalogue (`hybrid build --pins` recompiles "
+                               "pinned functions)")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
@@ -590,9 +619,8 @@ class RigRunner(hybrid_run.Runner):
         # A pinned read inside recompiled C with no hook would read the leftover: parity would differ for a reason
         # the report hides. The run's catalogue must be the one the sources were generated with.
         for va in sorted(set(self.pins) - hooked):
-            fn = self.attribution.where(va).get("fn")
-            if fn and int(fn[3:], 16) in self.recompiled:
-                raise RigError(f"pin {va:#010x} is inside recompiled {fn}, generated without it: regenerate with "
+            if (owner := self.owner_of(va)) in self.recompiled:
+                raise RigError(f"pin {va:#010x} is inside recompiled fn_{owner:08x}, generated without it: regenerate with "
                                "`cmre cpurec generate --pins` and rebuild, or run with the catalogue it was built with")
 
     def on_pin_hook(self, event, address: int) -> int:
@@ -1542,10 +1570,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
                        else None)
-    runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set(),
-                      {int(at, 16): (hook["fn"], int(hook["va"], 16), int(hook["esp_disp"], 16))
-                       for at, hook in manifest.get("pin_hooks", {}).items()} if manifest else None,
-                      {int(va, 16) for va in manifest.get("recompiled", [])} if manifest else set())
+    runner.setup_pins(pins or [], **pin_setup(manifest, pins or []))
     if capture_at is not None:
         if reach:
             raise RigError("--capture-at needs --no-reach (the reach breakpoints would claim the entry)")
