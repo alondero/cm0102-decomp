@@ -134,8 +134,20 @@ def attribution_for(manifest: dict | None) -> Attribution:
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
     landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
-    return Attribution(sorted(compiled), sorted(inventory.load().functions), (primary.base, end), hybrid, status,
+    # a manifest row may be an entry the build added to the inventory (gap_entries): it names its code too
+    entries = set(inventory.load().functions) | {va for _, _, va in compiled}
+    return Attribution(sorted(compiled), sorted(entries), (primary.base, end), hybrid, status,
                        (primary.text.va, primary.text.end), landings)
+
+
+def with_units(attribution: Attribution, units: dict[int, int], avoid: set[int] = frozenset()) -> Attribution:
+    """The attribution with each unit start (code no inventory function lists, from a .text gap audit) as an entry
+    of its own, status outside-inventory: watched like a function entry, and the code after it named by it.
+    A start in `avoid` (bytes of a replaced function's entry jump) is left out."""
+    extra = {va for va in units if va not in attribution.status and va not in avoid}
+    status = {**attribution.status, **{va: "outside-inventory" for va in extra}}
+    return Attribution(attribution.compiled, sorted(set(attribution.entries) | extra), attribution.image,
+                       attribution.hybrid, status, attribution.text, attribution.landings)
 
 
 def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dict | None = None) -> list[int]:

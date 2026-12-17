@@ -1042,6 +1042,19 @@ def cmd_hybrid(a) -> int:
         for directory in a.recompiled or ():
             recompiled.update(hybrid.recompiled_sources(directory))
         not_recompiled = {}
+        gap = None
+        if a.gap_entries:
+            if a.no_recompile or only is not None:
+                print('hybrid: --gap-entries needs the recompiling build (no --functions, no --no-recompile)',
+                      file=sys.stderr)
+                return 2
+            # code the pinned inventory never lists, entered from outside (a .text gap audit's units): each becomes
+            # a function of this process's inventory and of every recompiler worker's, so it is recompiled and patched
+            from . import inventory
+            units = inventory.code_units(a.gap_entries)
+            refused = inventory.load().extend(units)
+            gap = {"source": str(a.gap_entries), "sha256": env.digest(a.gap_entries),
+                   "entries": {va: size for va, size in units.items() if va not in refused}, "refused": refused}
         if not a.no_recompile and only is None:
             # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
             # here from the user's executable with the rig's pin catalogue
@@ -1060,7 +1073,7 @@ def cmd_hybrid(a) -> int:
                 pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
-                                             timeout=a.recompile_timeout)
+                                             timeout=a.recompile_timeout, entries=gap["entries"] if gap else None)
             except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
                 print(f'hybrid: recompiler: {exc}', file=sys.stderr)
                 return 1
@@ -1068,7 +1081,8 @@ def cmd_hybrid(a) -> int:
                               for r in record['rows'] if r['outcome'] != 'generated'}
             recompiled.update(hybrid.recompiled_sources(out))
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
-                                candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled)
+                                candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled,
+                                gap_entries=gap)
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1
@@ -1101,7 +1115,7 @@ def cmd_rig(a) -> int:
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
                              fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
                              alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
-                             reach=a.reach, trap=a.trap,
+                             reach=a.reach, trap=a.trap, reach_units=a.reach_units,
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
@@ -1217,6 +1231,9 @@ def main(argv=None) -> int:
                    help='build: rig pin catalogue the recompiled sources call hooks for (relative to the checkout)')
     s.add_argument('--recompile-timeout', type=float, default=300,
                    help='build: seconds per function before the recompiler gives up on it (it stays original)')
+    s.add_argument('--gap-entries', type=Path, metavar='UNITS_TSV',
+                   help='build: also recompile and patch each live code unit of this table (start, end, kind, live '
+                        'columns, as a .text gap audit writes): code the inventory never lists, entered from outside')
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
@@ -1244,6 +1261,9 @@ def main(argv=None) -> int:
                    help='run: no breakpoints on function entries, so no gap list')
     s.add_argument('--trap', action='store_true',
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
+    s.add_argument('--reach-units', type=Path, metavar='UNITS_TSV',
+                   help='run: also watch the first byte of each live code unit of a .text gap audit; the gap list '
+                        'names those entered as outside-inventory')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

@@ -77,13 +77,31 @@ every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
 through the original VA, run the original. A symbol used as a value (a function
 pointer stored, passed or compared: an absolute relocation) would change too, so
-a function whose address any compiled object takes stays original and is listed
-under `excluded` with the objects named. The manifest lists linked functions
-under `linked` with the reason. A rig run watches both entries and reports an
-original-entry hit under status `linked`; a trap run fills its body from va+1,
-where such a branch lands. A variant cannot restore a linked function: rebuild
+a function whose address any compiled object takes (its own object included,
+where any absolute relocation into its own code counts) stays original and is
+listed under `excluded` with the objects named. So does one that compiled code
+transfers to at va+1..va+4, since those original bytes would run whatever the
+link binds. The manifest lists linked functions under `linked` with the reason
+(a row whose symbol no compiled object names is listed all the same). A rig run
+watches both entries and reports an original-entry hit under status `linked`; a
+trap run fills its body from va+1, where such a branch lands. Entered at va, its
+first instruction then decodes the fill as operands, so the reach breakpoint on
+va is what reports that entry. A variant cannot restore a linked function: rebuild
 with `--exclude`. A linked function that fails to compile stays original and is
 listed under `excluded`.
+
+The pinned inventory misses live code: handlers registered only by pointer,
+C++ static initialisers called from the start-up table, chunks entered from
+outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such a
+table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
+the inventory of the build and of every recompiler worker
+(`inventory.Inventory.extend`; one inside a function's body is refused and
+listed). Each one is then recompiled and patched like any function. Its row
+carries `outside_inventory`, and the manifest's `gap_entries` gives the source
+table, its hash and the counts. Choose the rows: a gap audit's "code" unit can be
+data (a jump table after a function), and a JMP written over data changes the
+game. `rig run --reach-units` names the units a run enters, but a breakpoint on
+a data byte can break the run too, so trust only the hits it reports.
 
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that

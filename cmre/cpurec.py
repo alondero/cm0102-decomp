@@ -1188,9 +1188,13 @@ def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
     return row
 
 
-def _worker(conn, out: str, pins: dict[int, int], target: str) -> None:
-    """One generating process: receives VAs until None, answers each with its row and the generator it ran."""
+def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int, int] | None = None) -> None:
+    """One generating process: receives VAs until None, answers each with its row and the generator it ran.
+    `entries` extend its inventory first (inventory.Inventory.extend), as they did the parent's."""
     import importlib
+    if entries:
+        from . import inventory
+        inventory.load().extend(entries)
     module, _, name = target.partition(":")
     fn = getattr(importlib.import_module(module), name)
     conn.send(("ready", generator_digest()))                         # start-up is not charged to a function
@@ -1204,7 +1208,7 @@ def _worker(conn, out: str, pins: dict[int, int], target: str) -> None:
 
 
 def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
-                         target: str) -> list[dict]:
+                         target: str, entries: dict[int, int] | None = None) -> list[dict]:
     """Rows for `vas` from `jobs` worker processes, each fed through its own pipe so that one past `timeout` seconds
     (a lift that does not finish) is killed alone and recorded as `timeout`. Every worker must have run this
     process's generator (the record states one digest)."""
@@ -1247,7 +1251,7 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
         if not queue:
             return
         parent, child = ctx.Pipe()
-        process = ctx.Process(target=_worker, args=(child, str(out), pins, target), daemon=True)
+        process = ctx.Process(target=_worker, args=(child, str(out), pins, target, entries), daemon=True)
         process.start()
         child.close()
         slots[parent] = [process, None, time.monotonic()]              # fed once it reports ready
@@ -1324,11 +1328,12 @@ def _clear_own_output(out: Path) -> None:
 
 def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_source: Path | None = None,
                  skip=(), jobs: int = 1, timeout: float | None = None,
-                 target: str = "cmre.cpurec:transliterate") -> dict:
+                 target: str = "cmre.cpurec:transliterate", entries: dict[int, int] | None = None) -> dict:
     """Write each function's source to `out` and the record `generate.json` (the build reads only listed sources).
     With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
     recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from. Only
-    `out`'s own earlier output is replaced (_clear_own_output)."""
+    `out`'s own earlier output is replaced (_clear_own_output). `entries` (VA -> bytes) extend the inventory every
+    generator sees (inventory.Inventory.extend), and the record lists them."""
     import json
     out = Path(out)
     if timeout is not None and not (0 < timeout < float("inf")):
@@ -1340,9 +1345,12 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     skip = set(skip)
     todo = sorted(set(vas) - skip)
     if jobs > 1 or timeout is not None:
-        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target)
+        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target, entries)
     else:
         import importlib
+        if entries:
+            from . import inventory
+            inventory.load().extend(entries)
         module, _, name = target.partition(":")
         fn = getattr(importlib.import_module(module), name)
         rows = [_row(va, out, *fn(va, pins)) for va in todo]
@@ -1356,6 +1364,8 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     rows += [{"fn": f"fn_{va:08x}", "outcome": "skipped"} for va in sorted(skip & set(vas))]
     rows.sort(key=lambda r: r["fn"])
     record = {"schema": GENERATE_SCHEMA, "generator": generator_digest(), "rows": rows}
+    if entries:
+        record["entries"] = {f"{va:#010x}": size for va, size in sorted(entries.items())}
     if pins_source is not None:
         # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins
         record["pins"] = {"path": str(pins_source), "sha256": hashlib.sha256(Path(pins_source).read_bytes()).hexdigest(),

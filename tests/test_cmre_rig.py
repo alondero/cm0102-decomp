@@ -977,6 +977,42 @@ def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing
     assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
+def test_gap_units_take_live_code_only(tmp_path):
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n"
+                     "00401000\t00401010\tcode?\tTrue\n"
+                     "00402000\t00402010\tcode\tFalse\n"
+                     "00403000\t00403040\tdata-text-ptr-table\tTrue\n", encoding="utf-8")
+    assert rig.gap_units(units) == {0x401000: 0x10}
+
+
+def test_a_gap_unit_inside_a_replaced_entry_jump_is_not_watched():
+    """A unit after a function shorter than the 5-byte jump starts inside that jump: a breakpoint there would
+    break the jump, so it is left out."""
+    at = rig.hybrid_run.Attribution([], [0x401000], (0x400000, 0xA00000), None, {0x401000: "replaced"},
+                                    (0x401000, 0x96A000))
+    at = rig.hybrid_run.with_units(at, {0x401003: 8, 0x401010: 8}, avoid=set(range(0x401000, 0x401005)))
+    assert at.entries == [0x401000, 0x401010]
+
+
+def test_gap_units_are_watched_and_counted_as_code_outside_the_inventory(tmp_path):
+    """--reach-units: each live code unit of the gap audit is an entry of its own, watched like a function entry;
+    a run that enters one reports it as outside-inventory with its unit size."""
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n00717db0\t00718928\tcode\tTrue\n00718928\t00718930\tpadding\tFalse\n",
+                     encoding="utf-8")
+    assert rig.gap_units(units) == {0x717DB0: 0x718928 - 0x717DB0}
+    at = rig.hybrid_run.Attribution([], [0x717CC0, 0x718930], (0x400000, 0xA00000), None,
+                                    {0x717CC0: "replaced"}, (0x401000, 0x96A000))
+    at = rig.hybrid_run.with_units(at, rig.gap_units(units))
+    assert at.where(0x718610) == {"region": "original", "fn": "fn_00717db0", "offset": 0x860,
+                                  "status": "outside-inventory"}
+    assert 0x717DB0 in rig.hybrid_run.reach_targets(at, at.text)
+    report = {"reach": {"reached": [{"fn": "fn_00717db0", "status": "outside-inventory"}]}}
+    gap = rig.gap_list(report, sizes={0x717DB0: 2936})
+    assert gap["original_functions"] == 1 and gap["by_status"] == {"outside-inventory": {"functions": 1, "bytes": 2936}}
+
+
 def test_trap_fill_covers_a_linked_function_after_its_entry_byte(tmp_path):
     """A linked function keeps its original window, and an original branch into it (the reason it is linked)
     lands at va+1..va+4: the trap run fills from va+1. The entry byte keeps the reach breakpoint."""
@@ -1204,15 +1240,24 @@ def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_
     assert row["armed"] and "replaced" in row["note"]
 
 
-def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
+def test_a_pin_on_a_reach_target_is_refused(tmp_path):
     runner = pin_runner(tmp_path, {})
     runner.targets, runner.trap_ranges = [0x005CE830], []
     with pytest.raises(rig.RigError):
         runner.arm_pins()
-    runner = pin_runner(tmp_path, {})
-    runner.targets, runner.trap_ranges = [], [(0x005CE2D0, 0x005CF000, 0x005CE2D0)]
-    with pytest.raises(rig.RigError):
-        runner.arm_pins()
+
+
+def test_a_pin_under_trap_fill_is_left_to_the_fill(tmp_path):
+    """A trap run fills the replaced body: original bytes running there are what it reports (its pin hook serves
+    the rebuilt function), so the pin is not armed and says why."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.targets, runner.trap_ranges = [], [(0x005CE2D5, 0x005CF000, 0x005CE2D0)]
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+    (row,) = runner.pins_report()
+    assert not row["armed"] and "trap fill" in row["note"]
 
 
 def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):
