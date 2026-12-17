@@ -857,6 +857,72 @@ def test_a_function_the_recompiler_gave_no_source_is_listed_with_its_reason(tmp_
     assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
 
 
+def _small_inventory():
+    from cmre import inventory
+    fn = inventory.Function(0x401000, "FUN_00401000", 0x20, "", False)
+    return inventory.Inventory({0x401000: fn}, {}, {}, [0x401000], {0x401000: ((0x401000, 0x401020),)})
+
+
+def test_extend_adds_entries_outside_every_body_and_splits_regions():
+    inv = _small_inventory()
+    assert inv.next_entry_after(0x401000) != 0x401040
+    refused = inv.extend({0x401040: 0x10, 0x401010: 8, 0x401000: 4})
+    assert refused == {0x401010: "inside the body of fn_00401000", 0x401000: "already an inventory function"}
+    assert inv.functions[0x401040].body_bytes == 0x10 and inv.supplementary == {0x401040}
+    assert inv.next_entry_after(0x401000) == 0x401040 and inv.body_owner(0x401045) == 0x401040
+
+
+def test_gap_entries_extend_the_inventory_for_the_recompiler_and_reach_the_build(tmp_path, monkeypatch):
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    inv = _small_inventory()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n00401040\t00401050\tcode\tTrue\n00401010\t00401018\tcode\tTrue\n",
+                     encoding="utf-8")
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--pins", "cmre/rig_scenarios/pins.json", "--gap-entries", str(units)]) == 0
+    assert calls["generate"][2]["entries"] == {0x401040: 0x10}
+    gap = calls["build"]["gap_entries"]
+    assert gap["entries"] == {0x401040: 0x10} and gap["refused"] == {0x401010: "inside the body of fn_00401000"}
+    assert gap["source"] == str(units) and len(gap["sha256"]) == 64
+
+
+@needs_target
+@needs_gcc
+def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
+    """0x004c6d40 is a static initialiser the start-up table calls (.data 0x00987010); no inventory function lists it."""
+    from cmre import cpurec, inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        assert inv.extend({0x004C6D40: 22}) == {}
+        src, why = cpurec.transliterate(0x004C6D40)
+        assert src, why
+        path = tmp_path / "recomp" / "fn_004c6d40.c"
+        path.parent.mkdir()
+        path.write_text(src, encoding="utf-8", newline="\n")
+        gap = {"source": "units.tsv", "sha256": "0" * 64, "entries": {0x004C6D40: 22}, "refused": {}}
+        manifest = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                                recompiled={0x004C6D40: path}, gap_entries=gap)
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+    (row,) = [r for r in manifest["replaced"] if r["va"] == "0x004c6d40"]
+    assert row["outside_inventory"] and row["body_bytes"] == 22
+    assert manifest["gap_entries"] == {"source": "units.tsv", "sha256": "0" * 64, "entries": 1, "bytes": 22,
+                                       "refused": {}}
+    out = tmp_path / "full"
+    assert hybrid.verify(env.target_bytes(), (out / "cm0102.exe").read_bytes(), manifest) == []
+    from cmre import hybrid_run
+    where = hybrid_run.attribution_for(manifest).where(0x004C6D41)
+    assert where["fn"] == "fn_004c6d40" and where["status"] == "replaced"
+
+
 def _wired_build(monkeypatch):
     from cmre import cli, cpurec
     calls = {}

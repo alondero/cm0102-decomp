@@ -134,7 +134,9 @@ def attribution_for(manifest: dict | None) -> Attribution:
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
     landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
-    return Attribution(sorted(compiled), sorted(inventory.load().functions), (primary.base, end), hybrid, status,
+    # a manifest row may be an entry the build added to the inventory (gap_entries): it names its code too
+    entries = set(inventory.load().functions) | {va for _, _, va in compiled}
+    return Attribution(sorted(compiled), sorted(entries), (primary.base, end), hybrid, status,
                        (primary.text.va, primary.text.end), landings)
 
 

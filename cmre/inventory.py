@@ -8,6 +8,7 @@ import csv
 import json
 from dataclasses import dataclass, field
 from functools import cache
+from pathlib import Path
 
 from . import env
 
@@ -32,6 +33,30 @@ class Inventory:
     bodies: dict[int, tuple[tuple[int, int], ...]] = field(default_factory=dict)
     data_ranges: tuple[tuple[int, int], ...] = ()
     _owner_index: list | None = field(default=None, repr=False, compare=False)
+    # entries `extend` added in this process: code the pinned exports never listed
+    supplementary: set[int] = field(default_factory=set)
+
+    def extend(self, entries: dict[int, int]) -> dict[int, str]:
+        """Add each entry (VA -> bytes) as a function of this loaded inventory, in this process only: code that the
+        pinned exports never list, such as a handler registered only by pointer (a .text gap audit's units). Its
+        region then ends the region of the function before it. An entry that is already a function, or that lies in
+        a function's body, is not added; the result maps each such VA to the reason."""
+        import bisect
+
+        refused = {}
+        for va, size in sorted(entries.items()):
+            if va in self.functions:
+                refused[va] = "already an inventory function"
+            elif (owner := self.body_owner(va)) is not None:
+                refused[va] = f"inside the body of fn_{owner:08x}"
+            else:
+                self.functions[va] = Function(va, f"fn_{va:08x}", size, "", False)
+                self.bodies[va] = ((va, va + size),)
+                bisect.insort(self.entries_sorted, va)
+                self.supplementary.add(va)
+                self._owner_index = None
+        self.__dict__.pop("_cpurec_entries", None)                     # cpurec's sorted entries (_owner_region)
+        return {va: refused[va] for va in entries if va in refused}
 
     def body_owner(self, va: int) -> int | None:
         """Entry of the function whose Ghidra body contains ``va``, if any (bodies are disjoint)."""
@@ -60,6 +85,14 @@ class Inventory:
 
         i = bisect.bisect_right(self.entries_sorted, va)
         return self.entries_sorted[i] if i < len(self.entries_sorted) else image.primary().text.end
+
+
+def code_units(path) -> dict[int, int]:
+    """Start -> bytes of each live code unit of a .text gap audit (units.tsv with start, end, kind, live)."""
+    with Path(path).open(encoding="utf-8", newline="") as fh:
+        return {int(row["start"], 16): int(row["end"], 16) - int(row["start"], 16)
+                for row in csv.DictReader(fh, delimiter="\t")
+                if row["live"] == "True" and row["kind"] in ("code", "code?")}
 
 
 def _check_pins() -> None:

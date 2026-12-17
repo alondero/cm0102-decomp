@@ -691,10 +691,13 @@ def check_tree(directory: Path) -> None:
 
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
-          recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None) -> dict:
+          recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
+          gap_entries: dict | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `not_recompiled` lists the
     functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
-    original code and the manifest says why."""
+    original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
+    reason}) describes the entries the caller added to the inventory (inventory.Inventory.extend): their rows are
+    marked outside_inventory and the manifest counts them."""
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -770,6 +773,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
                "source_sha256": c.source_sha256, "compiled_va": f"{target:#010x}",
                "compiled_text": [f"{placed[c.va][0]:#010x}", f"{placed[c.va][1]:#010x}"],
                "original_bytes": original[offset:offset + PATCH_SIZE].hex()}
+        if gap_entries and c.va in gap_entries["entries"]:
+            row["outside_inventory"] = True
         if c.va in unpatched:
             linked_rows.append({**row, "why": unpatched[c.va]})
             continue
@@ -799,6 +804,11 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["linked_functions"] = len(linked_rows)
         manifest["linked_body_bytes"] = sum(r["body_bytes"] for r in linked_rows)
         manifest["linked"] = linked_rows
+    if gap_entries is not None:
+        outside = [r for r in rows + linked_rows if r.get("outside_inventory")]
+        manifest["gap_entries"] = {"source": gap_entries["source"], "sha256": gap_entries["sha256"],
+                                   "entries": len(outside), "bytes": sum(r["body_bytes"] for r in outside),
+                                   "refused": {f"{va:#010x}": why for va, why in sorted(gap_entries["refused"].items())}}
     rows = rows + linked_rows  # both placed: a linked function runs compiled when compiled code calls it
     placed = {r["va"] for r in rows}
     dropped = {va: selection.excluded.get(va, "not placed") for va in sorted(selection.unaccepted - selection.recompiled)

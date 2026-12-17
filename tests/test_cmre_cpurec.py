@@ -582,6 +582,13 @@ def test_generate_dir_writes_listed_sources_and_its_record(tmp_path):
     assert json.loads((tmp_path / "generate.json").read_text(encoding="utf-8")) == record
 
 
+def test_generate_dir_extends_each_workers_inventory_with_its_entries(tmp_path):
+    record = cpurec.generate_dir(tmp_path, [0xB], jobs=1, timeout=120, target=STUB, entries={0x004C6D40: 22})
+    assert record["rows"][0]["outcome"] == "generated"
+    assert (tmp_path / "fn_0000000b.c").read_text(encoding="utf-8") == "/* supplementary [5008704] */\n"
+    assert record["entries"] == {"0x004c6d40": 22}
+
+
 def test_generate_dir_in_workers_records_a_hang_a_crash_and_an_error_and_carries_on(tmp_path):
     record = cpurec.generate_dir(tmp_path, [0x1, 0x2, 0x3, 0x4, 0x5, 0x6], jobs=2, timeout=8, target=STUB)
     outcome = {r["fn"]: r["outcome"] for r in record["rows"]}

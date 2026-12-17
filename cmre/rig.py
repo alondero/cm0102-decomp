@@ -1659,11 +1659,8 @@ def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tup
 
 def gap_units(units: Path) -> dict[int, int]:
     """Start -> size of each live code unit of a .text gap audit (units.tsv with start, end, kind, live)."""
-    import csv
-    with Path(units).open(encoding="utf-8", newline="") as fh:
-        return {int(row["start"], 16): int(row["end"], 16) - int(row["start"], 16)
-                for row in csv.DictReader(fh, delimiter="\t")
-                if row["live"] == "True" and row["kind"] in ("code", "code?")}
+    from . import inventory
+    return inventory.code_units(units)
 
 
 def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -> dict:

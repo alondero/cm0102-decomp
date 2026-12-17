@@ -26,4 +26,7 @@ def generate(va, pins):
         os._exit(4)                           # dies after its file is written
     if va == 0x2:
         return None, "unsupported instruction x"
+    if va == 0xB:                             # the worker's inventory, as generate_dir's entries extended it
+        from cmre import inventory
+        return f"/* supplementary {sorted(inventory.load().supplementary)} */\n", None
     return f"/* fn {va:#x} pins {sorted(pins)} */\n", None

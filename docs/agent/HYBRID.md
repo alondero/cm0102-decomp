@@ -90,6 +90,19 @@ va is what reports that entry. A variant cannot restore a linked function: rebui
 with `--exclude`. A linked function that fails to compile stays original and is
 listed under `excluded`.
 
+The pinned inventory misses live code: handlers registered only by pointer,
+C++ static initialisers called from the start-up table, chunks entered from
+outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such a
+table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
+the inventory of the build and of every recompiler worker
+(`inventory.Inventory.extend`; one inside a function's body is refused and
+listed). Each one is then recompiled and patched like any function. Its row
+carries `outside_inventory`, and the manifest's `gap_entries` gives the source
+table, its hash and the counts. Choose the rows: a gap audit's "code" unit can be
+data (a jump table after a function), and a JMP written over data changes the
+game. `rig run --reach-units` names the units a run enters, but a breakpoint on
+a data byte can break the run too, so trust only the hits it reports.
+
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that
 every recompiled source declares (16 slots, claimed by thread id). They are
