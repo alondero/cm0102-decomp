@@ -134,10 +134,21 @@ def attribution_for(manifest: dict | None) -> Attribution:
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
     landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
-    # a manifest row may be an entry the build added to the inventory (gap_entries): it names its code too
-    entries = set(inventory.load().functions) | {va for _, _, va in compiled}
+    # an entry the build added to the inventory (gap_entries) names its code too; left original, it is watched
+    added = {int(va, 16) for va in ((manifest or {}).get("gap_entries") or {}).get("added", {})}
+    for va in added:
+        status.setdefault(va, "outside-inventory")
+    entries = set(inventory.load().functions) | {va for _, _, va in compiled} | added
     return Attribution(sorted(compiled), sorted(entries), (primary.base, end), hybrid, status,
                        (primary.text.va, primary.text.end), landings)
+
+
+def gap_sizes(manifest: dict | None) -> dict[int, int]:
+    """Bytes per entry for a gap list: inventory bodies, and the entries a build added (gap_entries)."""
+    from . import inventory
+    sizes = {va: f.body_bytes for va, f in inventory.load().functions.items()}
+    added = ((manifest or {}).get("gap_entries") or {}).get("added", {})
+    return {**{int(va, 16): size for va, size in added.items()}, **sizes}
 
 
 def with_units(attribution: Attribution, units: dict[int, int]) -> Attribution:

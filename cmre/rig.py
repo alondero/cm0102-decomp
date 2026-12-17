@@ -1590,15 +1590,14 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
-    if reach and reach_units:
+    if reach:
         # a unit's bytes are its whole extent in the audit (it may end in data), not decoded instruction bytes
-        from . import inventory
-        sizes = {va: f.body_bytes for va, f in inventory.load().functions.items()}
-        report["rig"]["gap"] = gap_list(report, sizes={**units, **sizes})
+        report["rig"]["gap"] = gap_list(report, sizes={**units, **hybrid_run.gap_sizes(manifest)})
+    else:
+        report["rig"]["gap"] = None
+    if reach_units:
         report["rig"]["reach_units"] = {"source": str(reach_units), "watched": len(units),
                                         "left_out": {f"{va:#010x}": why for va, why in units_left.items()}}
-    else:
-        report["rig"]["gap"] = gap_list(report) if reach else None
     report["scenario"] = scenario
     (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     return report

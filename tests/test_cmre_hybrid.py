@@ -1,5 +1,6 @@
 """Native hybrid executable: splice, verification and execution through a patched entry."""
 import hashlib
+import json
 import os
 import struct
 
@@ -867,9 +868,34 @@ def test_extend_adds_entries_outside_every_body_and_splits_regions():
     inv = _small_inventory()
     assert inv.next_entry_after(0x401000) != 0x401040
     refused = inv.extend({0x401040: 0x10, 0x401010: 8, 0x401000: 4})
-    assert refused == {0x401010: "inside the body of fn_00401000", 0x401000: "already an inventory function"}
+    assert refused == {0x401010: "overlaps the body of fn_00401000", 0x401000: "already an inventory function"}
     assert inv.functions[0x401040].body_bytes == 0x10 and inv.supplementary == {0x401040}
     assert inv.next_entry_after(0x401000) == 0x401040 and inv.body_owner(0x401045) == 0x401040
+
+
+def test_extend_refuses_overlaps_empty_ranges_and_an_inventory_without_bodies():
+    inv = _small_inventory()
+    refused = inv.extend({0x400FF8: 0x10, 0x401030: 0, 0x401040: 8, 0x401044: 8})
+    assert refused == {0x400FF8: "overlaps the body of fn_00401000", 0x401030: "no bytes",
+                       0x401044: "overlaps the body of fn_00401040"}
+    bare = _small_inventory()
+    bare.bodies = {}
+    with pytest.raises(ValueError, match="body exports"):
+        bare.extend({0x401040: 8})
+
+
+def test_recompiled_sources_are_bound_to_the_gap_entries_they_were_generated_with(tmp_path):
+    from cmre import cpurec
+    out = tmp_path / "rec"
+    out.mkdir()
+    record = {"schema": cpurec.GENERATE_SCHEMA, "generator": cpurec.generator_digest(), "rows": [],
+              "entries": {"0x00401040": 8}}
+    (out / "generate.json").write_text(json.dumps(record), encoding="utf-8")
+    assert hybrid.recompiled_sources(out, entries={0x401040: 8}) == {}
+    with pytest.raises(hybrid.HybridError, match="gap entries"):
+        hybrid.recompiled_sources(out)
+    with pytest.raises(hybrid.HybridError, match="gap entries"):
+        hybrid.recompiled_sources(out, entries={0x401040: 8, 0x401050: 8})
 
 
 def test_gap_entries_extend_the_inventory_for_the_recompiler_and_reach_the_build(tmp_path, monkeypatch):
@@ -878,14 +904,18 @@ def test_gap_entries_extend_the_inventory_for_the_recompiler_and_reach_the_build
     inv = _small_inventory()
     monkeypatch.setattr(inventory, "load", lambda: inv)
     units = tmp_path / "units.tsv"
-    units.write_text("start\tend\tkind\tlive\n00401040\t00401050\tcode\tTrue\n00401010\t00401018\tcode\tTrue\n",
-                     encoding="utf-8")
+    units.write_text("start\tend\tkind\tlive\n00401040\t00401050\tcode\tTrue\n00401010\t00401018\tcode\tTrue\n"
+                     "00401060\t00401063\tcode\tTrue\n", encoding="utf-8")
     assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
                      "--pins", "cmre/rig_scenarios/pins.json", "--gap-entries", str(units)]) == 0
     assert calls["generate"][2]["entries"] == {0x401040: 0x10}
     gap = calls["build"]["gap_entries"]
-    assert gap["entries"] == {0x401040: 0x10} and gap["refused"] == {0x401010: "inside the body of fn_00401000"}
+    assert gap["entries"] == {0x401040: 0x10}
+    assert gap["refused"] == {0x401010: "overlaps the body of fn_00401000",
+                              0x401060: "smaller than the 5-byte entry jump"}
     assert gap["source"] == str(units) and len(gap["sha256"]) == 64
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--gap-entries", str(units), "--recompiled", str(tmp_path / "old")]) == 2
 
 
 @needs_target
@@ -902,9 +932,11 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
         path = tmp_path / "recomp" / "fn_004c6d40.c"
         path.parent.mkdir()
         path.write_text(src, encoding="utf-8", newline="\n")
-        gap = {"source": "units.tsv", "sha256": "0" * 64, "entries": {0x004C6D40: 22}, "refused": {}}
+        gap = {"source": "units.tsv", "sha256": "0" * 64, "entries": {0x004C6D40: 22, 0x004C6D70: 22},
+               "refused": {}}
         manifest = hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
-                                recompiled={0x004C6D40: path}, gap_entries=gap)
+                                recompiled={0x004C6D40: path}, gap_entries=gap,
+                                not_recompiled={0x004C6D70: "refused: test"})
     finally:
         inv.functions.clear(), inv.functions.update(saved[0])
         inv.entries_sorted[:] = saved[1]
@@ -914,13 +946,21 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
         inv.__dict__.pop("_cpurec_entries", None)
     (row,) = [r for r in manifest["replaced"] if r["va"] == "0x004c6d40"]
     assert row["outside_inventory"] and row["body_bytes"] == 22
-    assert manifest["gap_entries"] == {"source": "units.tsv", "sha256": "0" * 64, "entries": 1, "bytes": 22,
+    assert manifest["gap_entries"] == {"source": "units.tsv", "sha256": "0" * 64,
+                                       "added": {"0x004c6d40": 22, "0x004c6d70": 22}, "placed": 1, "bytes": 22,
                                        "refused": {}}
     out = tmp_path / "full"
     assert hybrid.verify(env.target_bytes(), (out / "cm0102.exe").read_bytes(), manifest) == []
     from cmre import hybrid_run
-    where = hybrid_run.attribution_for(manifest).where(0x004C6D41)
-    assert where["fn"] == "fn_004c6d40" and where["status"] == "replaced"
+    at = hybrid_run.attribution_for(manifest)
+    assert at.where(0x004C6D41)["fn"] == "fn_004c6d40" and at.where(0x004C6D41)["status"] == "replaced"
+    # an added entry left original is watched and named, with its size for the gap list
+    assert at.where(0x004C6D71) == {"region": "original", "fn": "fn_004c6d70", "offset": 1,
+                                    "status": "outside-inventory"}
+    assert 0x004C6D70 in hybrid_run.reach_targets(at, at.text, manifest)
+    assert hybrid_run.gap_sizes(manifest)[0x004C6D70] == 22
+    derived = hybrid.variant(out, tmp_path / "less", {0x004C6D40})
+    assert derived["gap_entries"]["placed"] == 0 and derived["gap_entries"]["bytes"] == 0
 
 
 def _wired_build(monkeypatch):
@@ -935,7 +975,7 @@ def _wired_build(monkeypatch):
                          {"fn": "fn_00403000", "outcome": "timeout", "reason": "no result in 300 s"}]}
 
     monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d: {0x401000: Path(d) / "fn_00401000.c"})
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {0x401000: Path(d) / "fn_00401000.c"})
 
     def build(output, **kw):
         calls["build"] = kw
