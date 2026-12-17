@@ -901,19 +901,37 @@ def test_recompiled_sources_are_bound_to_the_gap_entries_they_were_generated_wit
         hybrid.recompiled_sources(out, entries={0x401040: 8, 0x401050: 8})
 
 
+def test_gap_units_lose_the_alignment_bytes_that_end_them():
+    code = {0x401000: b"\x33\xc0\xc3\x90", 0x401010: b"\xc2\x04\x00\xcc\x90\xcc", 0x401020: b"\x90\x90",
+            0x401030: b"\xb8\x90\x90\x90\x90", 0x401040: b"\x90\x8b\xc1\xc3"}
+    trimmed = hybrid.without_alignment({va: len(b) for va, b in code.items()}, lambda va, n: code[va][:n])
+    # a trimmed byte that was an instruction's last (0x401030's mov eax, imm32) makes lift's decode run past the
+    # body, which lift refuses or extends by its own rules: the trim never lets less code through
+    assert trimmed == {0x401000: 3, 0x401010: 3, 0x401020: 0, 0x401030: 1, 0x401040: 4}
+
+
+@needs_target
+def test_image_bytes_reads_the_pinned_text():
+    assert hybrid.image_bytes(0x004011C0, 6) == bytes.fromhex("6633c0c20400")
+
+
 def test_gap_entries_extend_the_inventory_for_the_recompiler_and_reach_the_build(tmp_path, monkeypatch):
     from cmre import inventory
     cli, calls = _wired_build(monkeypatch)
     inv = _small_inventory()
     monkeypatch.setattr(inventory, "load", lambda: inv)
+    # 0x401040's unit ends in a lone nop and 0x401070's in two int3, both alignment its code never reaches
+    code = {0x401040: b"\x55" * 15 + b"\x90", 0x401010: b"\x55" * 8, 0x401060: b"\x55" * 3,
+            0x401070: b"\x55" * 6 + b"\xcc\xcc"}
+    monkeypatch.setattr(hybrid, "image_bytes", lambda va, n: code[va][:n])
     units = tmp_path / "units.tsv"
     units.write_text("start\tend\tkind\tlive\n00401040\t00401050\tcode\tTrue\n00401010\t00401018\tcode\tTrue\n"
-                     "00401060\t00401063\tcode\tTrue\n", encoding="utf-8")
+                     "00401060\t00401063\tcode\tTrue\n00401070\t00401078\tcode\tTrue\n", encoding="utf-8")
     assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
                      "--pins", "cmre/rig_scenarios/pins.json", "--gap-entries", str(units)]) == 0
-    assert calls["generate"][2]["entries"] == {0x401040: 0x10}
+    assert calls["generate"][2]["entries"] == {0x401040: 0xF, 0x401070: 6}
     gap = calls["build"]["gap_entries"]
-    assert gap["entries"] == {0x401040: 0x10}
+    assert gap["entries"] == {0x401040: 0xF, 0x401070: 6}
     assert gap["refused"] == {0x401010: "overlaps the body of fn_00401000",
                               0x401060: "smaller than the 5-byte entry jump"}
     assert gap["source"] == str(units) and len(gap["sha256"]) == 64

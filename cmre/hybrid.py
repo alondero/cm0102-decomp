@@ -112,6 +112,25 @@ def vm_only_reason(text: str, *, x87_bridge: bool = False, cpu_state: bool = Fal
 CPU_STATE_FORM = re.compile(r"\A/\* cmre-form: cpu-state ")
 
 
+ALIGNMENT = b"\x90\xcc"   # nop and int3, the linker's and compiler's fill between functions
+
+
+def image_bytes(va: int, size: int) -> bytes:
+    """`size` bytes of the pinned executable at `va`."""
+    from . import image
+    return image.primary().read(va, size)
+
+
+def without_alignment(units: dict[int, int], read=None) -> dict[int, int]:
+    """Each code unit (VA -> bytes) less the alignment bytes that end it. A .text gap audit ends a unit at a run of
+    two or more, so a unit keeps a lone one before the next, which its code never runs; lift then refuses a body
+    whose decode stops short of its last byte. Where a trimmed byte was in fact an instruction's last (an immediate
+    ending in 0x90), the decode runs past the shorter body and lift's own extension rules refuse or keep it, so the
+    trim never lets less code through."""
+    read = read or image_bytes
+    return {va: len(read(va, size).rstrip(ALIGNMENT)) for va, size in units.items()}
+
+
 def gap_summary(gap: dict, replaced: list[dict]) -> dict:
     """The manifest's gap_entries: the added entries (VA -> bytes), and how many of them and how many bytes have a
     patched entry. A linked or unplaced added entry is not counted: original code entering it runs the original."""
