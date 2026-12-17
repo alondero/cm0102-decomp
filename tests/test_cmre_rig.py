@@ -1219,15 +1219,24 @@ def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_
     assert row["armed"] and "replaced" in row["note"]
 
 
-def test_a_pin_on_a_reach_target_or_trap_range_is_refused(tmp_path):
+def test_a_pin_on_a_reach_target_is_refused(tmp_path):
     runner = pin_runner(tmp_path, {})
     runner.targets, runner.trap_ranges = [0x005CE830], []
     with pytest.raises(rig.RigError):
         runner.arm_pins()
-    runner = pin_runner(tmp_path, {})
-    runner.targets, runner.trap_ranges = [], [(0x005CE2D0, 0x005CF000, 0x005CE2D0)]
-    with pytest.raises(rig.RigError):
-        runner.arm_pins()
+
+
+def test_a_pin_under_trap_fill_is_left_to_the_fill(tmp_path):
+    """A trap run fills the replaced body: original bytes running there are what it reports (its pin hook serves
+    the rebuilt function), so the pin is not armed and says why."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = {0x005CE2D0}
+    runner.targets, runner.trap_ranges = [], [(0x005CE2D5, 0x005CF000, 0x005CE2D0)]
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+    (row,) = runner.pins_report()
+    assert not row["armed"] and "trap fill" in row["note"]
 
 
 def test_a_pin_whose_context_write_fails_ends_the_run(tmp_path):

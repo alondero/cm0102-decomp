@@ -537,15 +537,20 @@ class RigRunner(hybrid_run.Runner):
         """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
         body of a replaced function: those bytes can still run (a dependency the trap run reports), and then they
         must be pinned as in the original. Only an instruction the build no longer holds (rebuilt code, the
-        entry jump) is reported as not armed. A pin may not share a breakpoint with a reach target or trap fill."""
+        entry jump) is reported as not armed, and so is one under trap fill: a trap run reports those original bytes
+        running, and the rebuilt function serves the pin (its hook). A pin may not share a breakpoint with a reach
+        target or the capture entry."""
         traps = {va for start, end, _ in self.trap_ranges for va in self.pins if start <= va < end}
-        clash = sorted(set(self.pins) & (set(self.targets) | {self.capture_va}) | traps)
+        clash = sorted(set(self.pins) & (set(self.targets) | {self.capture_va}))
         if clash:
-            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target, the "
-                           "capture entry or trap fill; move the pin or run without them")
+            raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or the "
+                           "capture entry; move the pin or run without them")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
+            if va in traps:
+                self.pin_notes[va] = f"not armed: trap fill covers it in {where.get('fn', 'original code')}"
+                continue
             if where.get("region") != "original":
                 self.pin_notes[va] = f"not armed: the instruction is {where.get('region')} code in this build"
                 continue
