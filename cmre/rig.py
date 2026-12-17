@@ -939,8 +939,12 @@ class RigRunner(hybrid_run.Runner):
         """Original bytes of a replaced function were executed: a dependency its replacement does not cover.
         It is recorded, that function's original body is put back, and the game continues at the same address,
         so one run lists every such dependency."""
-        row = self.describe(event, code, "original bytes of a replaced function executed", address, True,
+        outside = function not in self.attribution.status  # a gap unit: code the inventory never listed
+        row = self.describe(event, code, "original code outside the inventory executed" if outside
+                            else "original bytes of a replaced function executed", address, True,
                             self.attribution.where(address))
+        if outside:
+            row["gap_unit"] = f"{function:#010x}"
         row["draws"] = self.drained
         self.traps.append(row)
         handle = self.threads.get(event.dwThreadId)
@@ -1463,7 +1467,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
-        alias_root: Path | None = ALIAS_ROOT) -> dict:
+        alias_root: Path | None = ALIAS_ROOT, trap_units: Path | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1472,7 +1476,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
     only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
     any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
-    put back and the run goes on, so one run lists them all). With `watch`, a hardware watch on writes to its
+    put back and the run goes on, so one run lists them all). With `trap_units` (a gap audit units.tsv), live
+    code the inventory never listed is filled too, each unit on its own (`gap_unit_ranges`). With `watch`, a hardware watch on writes to its
     address is armed on every thread inside draw `watch.from_row`; each write is a row of `out`/watch-TAG.jsonl
     (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
     Under the fixed address layout a stack address is the same in every run, so a slot an original function
@@ -1493,7 +1498,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment)
+                       fixed_environment=fixed_environment, trap_units=trap_units)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1501,7 +1506,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_units=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -1509,8 +1514,13 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")
+    if trap_units and not trap:
+        raise RigError("trap units need trap fill")
+    fill = trap_fill_ranges(manifest) if trap else None
+    if fill is not None and trap_units:
+        fill = sorted(fill + gap_unit_ranges(trap_units, fill))
     runner = RigRunner(exe, list(game_args), attribution, targets, seconds=seconds,
-                       trap_ranges=trap_fill_ranges(manifest) if trap else None,
+                       trap_ranges=fill,
                        status_path=out / f"run-{tag}.json", detach=False,
                        watch=[(DATE_OBJECT, 16)], desktop=desktop,
                        standins=import_standins(virtual_clock, network, fixed_heap),
@@ -1636,6 +1646,22 @@ def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tup
         if listing.is_file():
             out += [(lo, hi, va) for lo, hi in
                     lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
+    return sorted(out)
+
+
+def gap_unit_ranges(units: Path, taken: list[tuple[int, int, int]]) -> list[tuple[int, int, int]]:
+    """(start, end, unit start) for each live code unit of a .text gap audit (a units.tsv with start, end, kind
+    and live columns): code the inventory never listed, such as handlers registered only by pointer. A unit that
+    overlaps `taken` (the other fill ranges) is left out."""
+    import csv
+    out = []
+    with Path(units).open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh, delimiter="\t"):
+            if row["live"] != "True" or row["kind"] not in ("code", "code?"):
+                continue
+            start, end = int(row["start"], 16), int(row["end"], 16)
+            if not any(lo < end and start < hi for lo, hi, _ in taken):
+                out.append((start, end, start))
     return sorted(out)
 
 

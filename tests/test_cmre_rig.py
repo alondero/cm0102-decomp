@@ -977,6 +977,21 @@ def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing
     assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
+def test_gap_unit_ranges_take_live_code_units_outside_every_other_fill(tmp_path):
+    """Live code the inventory never listed (gap audit units.tsv) is filled too, each unit its own owner; data,
+    padding, dead code and anything overlapping another fill range stay."""
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n"
+                     "00717db0\t00718928\tcode\tTrue\n"
+                     "00718928\t00718930\tpadding\tFalse\n"
+                     "00401000\t00401010\tcode?\tTrue\n"
+                     "00402000\t00402010\tcode\tFalse\n"
+                     "00403000\t00403040\tdata-text-ptr-table\tTrue\n"
+                     "00404000\t00404010\tcode\tTrue\n", encoding="utf-8")
+    taken = [(0x404008, 0x404020, 0x404000)]
+    assert rig.gap_unit_ranges(units, taken) == [(0x401000, 0x401010, 0x401000), (0x717DB0, 0x718928, 0x717DB0)]
+
+
 def test_trap_fill_covers_a_linked_function_after_its_entry_byte(tmp_path):
     """A linked function keeps its original window, and an original branch into it (the reason it is linked)
     lands at va+1..va+4: the trap run fills from va+1. The entry byte keeps the reach breakpoint."""
