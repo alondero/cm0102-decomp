@@ -709,6 +709,33 @@ def test_a_short_decode_is_tolerated_only_for_a_padding_tail(va, size, passes):
         translit.facts()._lifted.pop(va, None)
 
 
+def test_a_padding_tail_is_tolerated_only_in_a_table_free_gap_entry(monkeypatch):
+    """lift's inferred-table scan can stop early without a problem, so an undecoded trailing nop may be a table
+    target it never queued: a function with any jump table keeps the refusal. So does an inventory function, whose
+    Ghidra body the audit did not draw."""
+    from types import SimpleNamespace
+
+    from cmre import image
+    va, body = 0x00401000, {0x00401000, 0x00401001, 0x00401002}
+    memory = {0x00401002: 0x90}
+    monkeypatch.setattr(image, "primary", lambda: SimpleNamespace(read=lambda a, n: bytes(memory[a + i] for i in range(n))))
+    monkeypatch.setattr(cpurec, "_body_bytes", lambda a: body)
+    supplementary = {va}
+    monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(inventory=SimpleNamespace(supplementary=supplementary)))
+    problem = "decoded 2 instruction bytes but Ghidra body is 3"
+    ret = SimpleNamespace(va=va, size=2)
+    assert cpurec._padding_tail(SimpleNamespace(va=va, insns={va: ret}, tables={}), problem)
+    assert not cpurec._padding_tail(SimpleNamespace(va=va, insns={va: ret}, tables={0x00401040: object()}), problem)
+    supplementary.clear()
+    assert not cpurec._padding_tail(SimpleNamespace(va=va, insns={va: ret}, tables={}), problem)
+    supplementary.add(va)
+    memory[0x00401002] = 0xC3
+    assert not cpurec._padding_tail(SimpleNamespace(va=va, insns={va: ret}, tables={}), problem)
+    memory[0x00401002] = 0x90
+    outside = SimpleNamespace(va=0x00401003, size=1)
+    assert not cpurec._padding_tail(SimpleNamespace(va=va, insns={va: ret, 0x00401003: outside}, tables={}), problem)
+
+
 def test_the_largest_gap_function_generates():
     """fn_006701f0 (49.7 KB): lift's region checks were quadratic in its 341 inferred jump tables, and its case
     bodies lie outside Ghidra's body (a body-size problem the record model does not depend on)."""

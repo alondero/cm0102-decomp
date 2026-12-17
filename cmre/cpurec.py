@@ -193,7 +193,7 @@ OUTSIDE = re.compile(r"branch to 0x[0-9a-f]{8} outside region at 0x[0-9a-f]{8}")
 # original's do: a table dispatch switches on the original's own table value and stops on any value it does not
 # list, and the code after a call runs only if the call returns. Every other objection (a short decode, body bytes
 # left undecoded, extension bytes in another function's body or in Ghidra-defined data, overlapping instructions,
-# no body export) keeps lift's refusal.
+# no body export) keeps lift's refusal, except a gap entry's trailing alignment bytes (_padding_tail).
 BODY = re.compile(r"decoded (\d+) instruction bytes but Ghidra body is (\d+)")
 UNPROVEN_REACH = re.compile(r"extension instruction 0x[0-9a-f]{8} is not reachable from the entry after cutting "
                             r"indirect-call, import-call, non-returning-call and unproven-table edges")
@@ -210,12 +210,14 @@ PADDING = b"\x90\xcc"   # nop and int3, the fill between functions
 
 
 def _padding_tail(lifted, problem: str) -> bool:
-    """A decode short of Ghidra's body whose undecoded bytes are exactly the body's last bytes, every one a nop or
-    int3, with every decoded byte inside the body. A .text gap audit ends a code unit only at a padding run of two
-    or more, so an added entry can keep the lone alignment byte before the next function; lift's flow (fall-through,
-    direct branches, resolved tables) never reaches it, so no instruction of the C stands for it."""
+    """In an entry a .text gap audit added (inventory `supplementary`) with no jump table, a decode short of its
+    body whose undecoded bytes are exactly the body's last bytes, every one a nop or int3, with every decoded byte
+    inside the body. The audit ends a code unit only at a padding run of two or more, so an added entry can keep the
+    lone alignment byte before the next function. Without a table, lift's flow (fall-through and direct branches)
+    covers every byte the code can reach; an inferred table's scan can stop early without a problem, so a function
+    with any table keeps the refusal, as does an inventory function, whose body Ghidra drew."""
     m = BODY.fullmatch(problem)
-    if not m or int(m[1]) >= int(m[2]):
+    if not m or int(m[1]) >= int(m[2]) or lifted.tables or lifted.va not in T.facts().inventory.supplementary:
         return False
     body = _body_bytes(lifted.va)
     if not body:
