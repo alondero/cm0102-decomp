@@ -159,6 +159,32 @@ def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dic
     return out
 
 
+def write_json(path: Path, data, *, final: bool) -> bool:
+    """Write `data` as JSON to `path` through a temporary file and a rename, so a reader never sees a partial file.
+    On Windows the rename fails while any reader (a poll, an indexer) holds `path` open. A progress write (`final`
+    False) runs inside a debugger loop, so it tries once and skips (returning False; the next one catches up) rather
+    than stall a pending debug event. A final write, made after the loop, retries for about ten seconds and then
+    raises."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
+    attempts = FINAL_WRITE_ATTEMPTS if final else 1
+    for attempt in range(attempts):
+        try:
+            tmp.replace(path)
+            return True
+        except PermissionError:
+            if attempt == attempts - 1:
+                if final:
+                    raise
+                return False
+            time.sleep(0.05)
+    return False
+
+
+FINAL_WRITE_ATTEMPTS = 200
+
+
 class Runner:
     def __init__(self, exe: Path, args: list[str], attribution: Attribution, targets: list[int], *,
                  seconds: float, sample_ms: int = 25, status_path: Path | None = None, detach: bool = True,
@@ -422,21 +448,4 @@ class Runner:
     def write_status(self, report: dict | None = None) -> None:
         if not self.status_path:
             return
-        data = report or self.report()
-        self.status_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.status_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
-        # On Windows the rename fails while any reader (a poll, an indexer) holds the target open. A periodic write
-        # only reports progress, so it gives up after about a second and the next one catches up; the final one,
-        # which carries the report, keeps trying for about ten and then fails loudly.
-        attempts = 20 if report is None else 200
-        for attempt in range(attempts):
-            try:
-                tmp.replace(self.status_path)
-                return
-            except PermissionError:
-                if attempt == attempts - 1:
-                    if report is None:
-                        return
-                    raise
-                time.sleep(0.05)
+        write_json(self.status_path, report or self.report(), final=report is not None)

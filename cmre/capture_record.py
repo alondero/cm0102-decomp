@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
-import json
 import struct
 import time
 import zlib
@@ -396,7 +395,7 @@ class Recorder:
                     last_status = now
                     plateau.update(now, reached=sum(1 for va in self.targets if self.hits[va]))
                     if status_path is not None:
-                        self._status(status_path)
+                        self._status(status_path, final=False)
         finally:
             if plateau.fired:
                 self.stats["stopped"] = plateau.reason()
@@ -405,7 +404,7 @@ class Recorder:
                     self._disarm(va)
                 k.DebugActiveProcessStop(self.pid)
             if status_path is not None:
-                self._status(status_path)
+                self._status(status_path, final=True)
         return self.summary()
 
     def summary(self) -> dict:
@@ -417,11 +416,10 @@ class Recorder:
                 "byte_coverage_at_least_0.6": len(good), "bytes_at_least_0.6": sum(sizes[va] for va in good),
                 "armed": len(self.armed), "done": len(self.done)}
 
-    def _status(self, path: Path) -> None:
+    def _status(self, path: Path, *, final: bool) -> None:
         sizes = {va: self.inv.functions[va].body_bytes or 1 for va in self.targets}
         detail = {f"fn_{va:08x}": {"hits": self.hits[va], "captures": self.kept[va],
                                    "byte_coverage": round(len(self.covered[va]) / sizes[va], 4)}
                   for va in self.targets if self.hits[va]}
-        temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"summary": self.summary(), "functions": detail}, indent=1), encoding="utf-8")
-        temporary.replace(path)
+        from .hybrid_run import write_json
+        write_json(path, {"summary": self.summary(), "functions": detail}, final=final)
