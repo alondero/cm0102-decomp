@@ -115,7 +115,7 @@ def flag_liveness_cpu(order, insns, recs):
     for a in order:
         uses, defs = flag_effect(insns[a])
         k = recs[a].kind
-        if k == "ret" or T.is_call(recs[a]) or k in ("tail_jmp", "tail_jcc", "import_jmp"):
+        if k == "ret" or T.is_call(recs[a]) or k in ("tail_jmp", "tail_jcc", "import_jmp", "indirect_jmp"):
             uses = set(uses) | FLAGS
         if T.is_call(recs[a]):
             defs = set(defs) | FLAGS
@@ -424,8 +424,6 @@ def _source(va: int, lift, pins: dict[int, int]) -> str:
     T.attach_tables(lift, insns)
     for a in order:
         r, ins = recs[a], insns[a]
-        if r.kind == "indirect_jmp":
-            T.refuse(f"unsupported control transfer kind {r.kind}: VA dispatch not in the prototype")
         if ins.mnemonic in UNSUPPORTED:
             T.refuse(f"unsupported instruction {ins.mnemonic}")
         if ins.mnemonic.split()[-1].startswith("f") and not 0xD8 <= ins.bytes[0] <= 0xDF and \
@@ -748,6 +746,13 @@ def _string(ins, live):
 def cpu_form(ins, rec, live):
     """translit's hook (`translit._cpu_form`): the record model's statements for one instruction, or None."""
     base = ins.mnemonic.split()[-1]
+    if rec.kind == "indirect_jmp":
+        # A computed tail jump (`jmp [edx+0x30]`, `jmp eax`). It has no landing to restore a dead slot below ESP, so
+        # the target cannot ride there: it leaves through a stub that repeats the original jump on the original's
+        # registers (its bytes are in the stub's name), writing nothing. `tg` is the target, for the record.
+        raw = bytes(ins.bytes).hex()
+        return [f"{{ u32 tg = {T.Op(ins, 0, 32).read()}; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{ins.address:08x}_{raw}); "
+                "return; }"]
     if rec.kind == "import_jmp":   # through the import table slot, as the original
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
@@ -783,6 +788,7 @@ _CALL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); (?P<mid>.*?)cm_cpu_call\(cpu, tg
 _TAIL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); CM_CPU_OUT; cm_cpu_tail(?P<f>_f)?\(cpu, tg\);")
 _CONST = re.compile(r"0x([0-9a-f]+)u")
 _IAT = re.compile(r"M32\(0x([0-9a-f]{1,8})u\)")
+_REPLAY = re.compile(r"\(u32\)cm_gj_([0-9a-f]{8})_([0-9a-f]{2,30})\)")   # a computed tail jump's replay stub
 
 
 def _constant(tg: str) -> int | None:
@@ -820,6 +826,7 @@ def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
         return f"{{ u32 tg = {m['tg']}; CM_CPU_OUT; cm_cpu_tail{m['f'] or ''}(cpu, tg, {g});"
 
     out = [_TAIL.sub(tail, _CALL.sub(call, line)) for line in body]
+    stubs |= {("jmp", int(m[1], 16), m[2]) for line in out for m in _REPLAY.finditer(line)}
     for line in out:
         if ("cm_cpu_call(cpu, tg, (u32)cm_land_" in line and not re.search(r"cm_land_[0-9a-f]{8}, ", line)) or \
                 re.search(r"cm_cpu_tail(_f)?\(cpu, tg\)", line):
@@ -934,8 +941,13 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
     go = [".globl _cm_cpu_go_slot", "_cm_cpu_go_slot:", f"movl {o['ecx']}(%ecx), %ecx", "jmp *-4(%esp)"]
     for t in sorted(t for t in stubs if isinstance(t, int)):
         go += [f".globl cmgo_{t:08x}", f"cmgo_{t:08x}:", f"movl {o['ecx']}(%ecx), %ecx", f"jmp _cm_fn_{t:08x}"]
-    for _, s in sorted(t for t in stubs if not isinstance(t, int)):
+    for _, s in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "iat"):
         go += [f".globl cmgi_{s:08x}", f"cmgi_{s:08x}:", f"movl {o['ecx']}(%ecx), %ecx", f"jmp *0x{s:x}"]
+    # a computed tail jump's stub: the original jump's own bytes, run on the original's registers
+    for _, site, raw in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "jmp"):
+        name = f"cmgj_{site:08x}_{raw}"
+        go += [f".globl {name}", f"{name}:", f"movl {o['ecx']}(%ecx), %ecx",
+               ".byte " + ",".join(f"0x{raw[i:i + 2]}" for i in range(0, len(raw), 2))]
     transfer = [f"frstor {FPIMG}(%ecx)"] + _load_state("%ecx", f"jmp *{o['go']}(%ecx)")
     tail = ([".globl _cm_cpu_tail_original", "_cm_cpu_tail_original:",
              "movl 4(%esp), %ecx", "movl 8(%esp), %eax", f"movl %eax, {o['target']}(%ecx)", "movl 12(%esp), %ebx",
@@ -1056,7 +1068,9 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
     out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(lands)]
     out += [f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in sorted(t for t in stubs if isinstance(t, int))]
     out += [f'extern char cm_gi_{s:08x}[] __asm__("cmgi_{s:08x}");'
-            for _, s in sorted(t for t in stubs if not isinstance(t, int))]
+            for _, s in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "iat")]
+    out += [f'extern char cm_gj_{site:08x}_{raw}[] __asm__("cmgj_{site:08x}_{raw}");'
+            for _, site, raw in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "jmp")]
     for pin in sorted({m.group(1) for line in body for m in _PIN_CALL.finditer(line)}):
         hook = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}"
         out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',

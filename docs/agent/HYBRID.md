@@ -148,7 +148,9 @@ and the x87 forms C cannot state exactly (transcendentals, the constants such as
 `fldpi`, FNSAVE/FRSTOR). The C's direction flag comes from the caller and from
 each callee, `std`/`cld` set it and the string operations follow it. An
 import thunk's `jmp [slot]` leaves through a stub that jumps through the same
-slot. When runtime-library code jumps into another function's body (a shared
+slot. Any other computed tail jump (`jmp eax`, `jmp [edx+0x30]`) leaves through a
+stub that holds the original jump's own bytes and runs them on the original's
+registers, so it writes nothing below ESP. When runtime-library code jumps into another function's body (a shared
 tail), the recompiler follows the flow, so the shared code becomes part of the C.
 
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations

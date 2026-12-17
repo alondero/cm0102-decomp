@@ -96,8 +96,19 @@ def test_generation_holds_the_state_lock_while_the_thunks_read_it(monkeypatch):
 
 
 def test_refusals_are_results_not_guesses():
-    src, why = cpurec.transliterate(0x00944f2c)
-    assert src is None and "unsupported control transfer kind indirect_jmp" in why
+    src, why = cpurec.transliterate(0x0094a58c)
+    assert src is None and "call into own region" in why
+
+
+@pytest.mark.parametrize("va, site, raw", [(0x009450ec, 0x00945156, "ff6318"),   # jmp [ebx+0x18]
+                                           (0x00944f2c, 0x00944f31, "ffe0")])    # jmp eax: the CRT's continuation
+def test_an_indirect_jump_leaves_through_a_stub_that_repeats_it(va, site, raw):
+    """A computed tail jump has no landing to restore a dead slot below ESP, so its target cannot ride there. Its
+    stub repeats the original jump instead, on the original's registers: nothing is written below ESP."""
+    src = _source(va)
+    assert f"CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw}); return; }}" in src
+    stub = ",".join(f"0x{raw[i:i + 2]}" for i in range(0, len(raw), 2))
+    assert f'"cmgj_{site:08x}_{raw}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  ".byte {stub}\\n"' in src
 
 
 def test_the_production_generator_emits_no_cpu_state():
@@ -489,7 +500,7 @@ def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
     from cmre import cli, hybrid
     monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
     out = tmp_path / "recomp"
-    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_00944f2c"]) == 0
+    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_0094a58c"]) == 0
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
 
 
@@ -771,3 +782,58 @@ def test_a_declared_table_that_no_longer_matches_the_image_is_refused(monkeypatc
     (tmp_path / f"fn_{FN_A:08x}.json").write_text(json.dumps(row), encoding="utf-8")
     with pytest.raises(translit.Refuse, match="declared jump table .* physical slot bytes changed"):
         walk()
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack_as_the_original(tmp_path, opt):
+    """A (recompiled) ends in `jmp [edx+0x30]` to original O3 (`add eax, eax; ret`), which returns to A's caller.
+    The original jump writes nothing, so every byte below ESP keeps its stale value."""
+    import unicorn
+    from unicorn import x86_const as R
+    from cmre import hybrid
+    site, table = ORIG + 0x20, ORIG + 0x800
+    src = cpurec.emit_source(ORIG, [f"{{ u32 tg = M32(edx + 0x30u); CM_CPU_OUT; cm_cpu_tail(cpu, tg, "
+                                    f"(u32)cm_gj_{site:08x}_ff6230); return; }}"])
+    path = tmp_path / f"fn_{ORIG:08x}.c"
+    path.write_text(src, encoding="utf-8", newline="\n")
+    obj, names, refusal = hybrid.compile_one(hybrid.Candidate(ORIG, path, "", 0), tmp_path, opt)
+    assert refusal is None, refusal
+    blob, symbols, _ = hybrid.link([obj], names, HYB, tmp_path)
+    code = bytearray(0x1000)
+    entry = symbols[f"{hybrid.ENTRY_PREFIX}{ORIG:08x}"]
+    code[0:5] = b"\xe9" + struct.pack("<i", entry - (ORIG + 5))                  # A's patched entry
+    code[O3 - ORIG:O3 - ORIG + 3] = b"\x01\xc0\xc3"                              # add eax, eax; ret
+    code[table + 0x30 - ORIG:table + 0x34 - ORIG] = struct.pack("<I", O3)         # the vtable slot
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    uc.mem_map(ORIG, 0x1000)
+    uc.mem_write(ORIG, bytes(code))
+    uc.mem_map(HYB, (len(blob) + 0xFFF) & ~0xFFF)
+    uc.mem_write(HYB, blob)
+    for base, size in ((STACK, STACK_SIZE), (TEB, 0x1000), (GDT, 0x1000), (STOP, 0x1000)):
+        uc.mem_map(base, size)
+    stale = bytes(range(256)) * (STACK_SIZE // 256)
+    uc.mem_write(STACK, stale)
+    esp0 = STACK + STACK_SIZE - 0x1000
+    uc.mem_write(TEB, struct.pack("<IIII", 0xFFFFFFFF, STACK + STACK_SIZE, STACK, 0) + bytes(8) +
+                 struct.pack("<I", TEB) + bytes(12))                                  # thread id 0: the gate's slot
+    gdt = bytes(8) + _desc(0, 0xFFFFF, 0x9A, 0xC) + _desc(0, 0xFFFFF, 0x92, 0xC) + _desc(TEB, 0xFFF, 0x92, 0x4)
+    uc.mem_write(GDT, gdt)
+    uc.reg_write(R.UC_X86_REG_GDTR, (0, GDT, len(gdt) - 1, 0))
+    uc.reg_write(R.UC_X86_REG_CS, 1 << 3)
+    for seg in (R.UC_X86_REG_SS, R.UC_X86_REG_DS, R.UC_X86_REG_ES, R.UC_X86_REG_GS):
+        uc.reg_write(seg, 2 << 3)
+    uc.reg_write(R.UC_X86_REG_FS, 3 << 3)
+    uc.mem_write(esp0, struct.pack("<I", STOP))
+    for reg, value in {R.UC_X86_REG_ESP: esp0, R.UC_X86_REG_EAX: 21, R.UC_X86_REG_EDX: table,
+                       R.UC_X86_REG_ECX: 0x5555, R.UC_X86_REG_EBX: 0x4444, R.UC_X86_REG_EBP: 0x3333,
+                       R.UC_X86_REG_ESI: 0x1111, R.UC_X86_REG_EDI: 0x2222}.items():
+        uc.reg_write(reg, value)
+    uc.emu_start(ORIG, STOP, count=100_000)
+    assert uc.reg_read(R.UC_X86_REG_EIP) == STOP
+    assert uc.reg_read(R.UC_X86_REG_EAX) == 42 and uc.reg_read(R.UC_X86_REG_ESP) == esp0 + 4
+    assert [uc.reg_read(r) for r in (R.UC_X86_REG_ECX, R.UC_X86_REG_EDX, R.UC_X86_REG_EBX, R.UC_X86_REG_EBP,
+                                     R.UC_X86_REG_ESI, R.UC_X86_REG_EDI)] == \
+        [0x5555, table, 0x4444, 0x3333, 0x1111, 0x2222]
+    below = esp0 - 0x40 - STACK
+    assert bytes(uc.mem_read(esp0 - 0x40, 0x40)) == stale[below:below + 0x40]
