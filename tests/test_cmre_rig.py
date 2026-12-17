@@ -675,7 +675,8 @@ def test_chunked_compare_and_load_equal_the_old_ones_across_chunk_edges(tmp_path
 def test_compare_refuses_rows_that_are_not_four_uint32_fields():
     def name(address):
         return "fn_00401000"
-    for bad in ([(1, 2, 3)], [(1, 2, 3, 4, 5)], [(1, 2, 3, -1)], [(1, 2, 3, 2**32)]):
+    for bad in ([(1, 2, 3)], [(1, 2, 3, 4, 5)], [(1, 2, 3, -1)], [(1, 2, 3, 2**32)], [(1, 2, 1.5, 4)],
+                [(1, 2, 3, 4), (1, 2, 1.5, 4)]):
         with pytest.raises(ValueError, match="four uint32"):
             rig.compare(bad, bad, name, name)
 

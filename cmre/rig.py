@@ -31,6 +31,7 @@ import dataclasses
 import datetime
 import hashlib
 import json
+import numbers
 import os
 import re
 import shutil
@@ -1708,7 +1709,8 @@ def _as_rows(rows):
     import numpy as np
     if isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
         out = rows
-    elif any(len(row) != 4 or any(not 0 <= int(v) <= 0xFFFFFFFF for v in row) for row in rows):
+    elif any(len(row) != 4 or any(not isinstance(v, numbers.Integral) or not 0 <= v <= 0xFFFFFFFF for v in row)
+             for row in rows):
         raise ValueError("a draw log is rows of four uint32 fields (return address, bound, cursor, date)")
     else:
         out = np.array(rows, dtype="<u4").reshape(-1, 4)
