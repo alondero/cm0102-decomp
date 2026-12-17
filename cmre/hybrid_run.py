@@ -151,16 +151,6 @@ def gap_sizes(manifest: dict | None) -> dict[int, int]:
     return {**{int(va, 16): size for va, size in added.items()}, **sizes}
 
 
-def with_units(attribution: Attribution, units: dict[int, int]) -> Attribution:
-    """The attribution with each unit start (code no inventory function lists, from a .text gap audit; the caller
-    leaves out starts that are not, rig.watchable_units) as an entry of its own, status outside-inventory: watched
-    like a function entry, and the code after it named by it."""
-    extra = {va for va in units if va not in attribution.status}
-    status = {**attribution.status, **{va: "outside-inventory" for va in extra}}
-    return Attribution(attribution.compiled, sorted(set(attribution.entries) | extra), attribution.image,
-                       attribution.hybrid, status, attribution.text, attribution.landings)
-
-
 def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dict | None = None) -> list[int]:
     """Entries to watch: every original entry in .text not replaced by compiled C, and each compiled entry."""
     out = [va for va in attribution.entries if text[0] <= va < text[1] and attribution.status.get(va) != "replaced"]

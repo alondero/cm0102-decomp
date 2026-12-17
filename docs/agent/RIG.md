@@ -192,22 +192,13 @@ A pin inside filled bytes is not armed at first, because the rebuilt function se
 through its hook. A trap that puts that body back arms the pin, so the original
 instructions that now run read the pinned value.
 
-The fill and the reach list cover inventory functions only. Code no inventory function
-lists, such as C++ static initialisers and handlers registered by pointer, runs unseen.
-`rig run --reach-units UNITS_TSV` also watches the first byte of each live code unit of a
-.text gap audit, and the gap list names the units entered as `outside-inventory`. Their
-sizes are whole unit extents, not decoded instruction bytes.
-
-The rig leaves out a start that is:
-
-- an inventory function, or inside one's body;
-- inside a replaced or linked entry window;
-- under trap fill.
-
-The report lists each left-out start under `rig.reach_units.left_out`. Some audit "code"
-units are data: on 17 Dec a whole-unit fill crashed second-match in 2 s, and first-byte
-breakpoints ended it in 19 s. So take only the hits as fact. `hybrid build --gap-entries`
-([HYBRID.md](HYBRID.md)) recompiles such units.
+The fill and the reach list cover inventory functions, plus the entries a build added
+with `hybrid build --gap-entries` ([HYBRID.md](HYBRID.md)). Any such entry left original is
+watched as `outside-inventory`, with its size. Other code no inventory function lists runs
+unseen; examples are C++ static initialisers and handlers registered by pointer. Do not
+breakpoint or fill a .text gap audit's units to find it. Some "code" units are data the
+game reads: on 17 Dec a whole-unit fill crashed second-match in 2 s, and first-byte
+breakpoints ended it in 19 s.
 
 ## What you need
 

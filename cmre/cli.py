@@ -869,7 +869,6 @@ def cmd_callee_abi(a) -> int:
 
 def cmd_native(a) -> int:
     """ADR 0025 (proposed): native in-situ A/B diagnostics. Never accepts or retracts a ledger."""
-    import hashlib
     from . import native_ab, native_coverage, native_receipt, native_select
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
     if a.action == 'select':
@@ -1118,7 +1117,7 @@ def cmd_rig(a) -> int:
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
                              fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
                              alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
-                             reach=a.reach, trap=a.trap, reach_units=a.reach_units,
+                             reach=a.reach, trap=a.trap,
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
@@ -1264,9 +1263,6 @@ def main(argv=None) -> int:
                    help='run: no breakpoints on function entries, so no gap list')
     s.add_argument('--trap', action='store_true',
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
-    s.add_argument('--reach-units', type=Path, metavar='UNITS_TSV',
-                   help='run: also watch the first byte of each live code unit of a .text gap audit; the gap list '
-                        'names those entered as outside-inventory')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '
