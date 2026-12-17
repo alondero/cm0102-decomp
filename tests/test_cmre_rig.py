@@ -977,19 +977,40 @@ def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing
     assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
-def test_gap_unit_ranges_take_live_code_units_outside_every_other_fill(tmp_path):
-    """Live code the inventory never listed (gap audit units.tsv) is filled too, each unit its own owner; data,
-    padding, dead code and anything overlapping another fill range stay."""
+def test_gap_units_take_live_code_only(tmp_path):
     units = tmp_path / "units.tsv"
     units.write_text("start\tend\tkind\tlive\n"
-                     "00717db0\t00718928\tcode\tTrue\n"
-                     "00718928\t00718930\tpadding\tFalse\n"
                      "00401000\t00401010\tcode?\tTrue\n"
                      "00402000\t00402010\tcode\tFalse\n"
-                     "00403000\t00403040\tdata-text-ptr-table\tTrue\n"
-                     "00404000\t00404010\tcode\tTrue\n", encoding="utf-8")
-    taken = [(0x404008, 0x404020, 0x404000)]
-    assert rig.gap_unit_ranges(units, taken) == [(0x401000, 0x401010, 0x401000), (0x717DB0, 0x718928, 0x717DB0)]
+                     "00403000\t00403040\tdata-text-ptr-table\tTrue\n", encoding="utf-8")
+    assert rig.gap_units(units) == {0x401000: 0x10}
+
+
+def test_a_gap_unit_inside_a_replaced_entry_jump_is_not_watched():
+    """A unit after a function shorter than the 5-byte jump starts inside that jump: a breakpoint there would
+    break the jump, so it is left out."""
+    at = rig.hybrid_run.Attribution([], [0x401000], (0x400000, 0xA00000), None, {0x401000: "replaced"},
+                                    (0x401000, 0x96A000))
+    at = rig.hybrid_run.with_units(at, {0x401003: 8, 0x401010: 8}, avoid=set(range(0x401000, 0x401005)))
+    assert at.entries == [0x401000, 0x401010]
+
+
+def test_gap_units_are_watched_and_counted_as_code_outside_the_inventory(tmp_path):
+    """--reach-units: each live code unit of the gap audit is an entry of its own, watched like a function entry;
+    a run that enters one reports it as outside-inventory with its unit size."""
+    units = tmp_path / "units.tsv"
+    units.write_text("start\tend\tkind\tlive\n00717db0\t00718928\tcode\tTrue\n00718928\t00718930\tpadding\tFalse\n",
+                     encoding="utf-8")
+    assert rig.gap_units(units) == {0x717DB0: 0x718928 - 0x717DB0}
+    at = rig.hybrid_run.Attribution([], [0x717CC0, 0x718930], (0x400000, 0xA00000), None,
+                                    {0x717CC0: "replaced"}, (0x401000, 0x96A000))
+    at = rig.hybrid_run.with_units(at, rig.gap_units(units))
+    assert at.where(0x718610) == {"region": "original", "fn": "fn_00717db0", "offset": 0x860,
+                                  "status": "outside-inventory"}
+    assert 0x717DB0 in rig.hybrid_run.reach_targets(at, at.text)
+    report = {"reach": {"reached": [{"fn": "fn_00717db0", "status": "outside-inventory"}]}}
+    gap = rig.gap_list(report, sizes={0x717DB0: 2936})
+    assert gap["original_functions"] == 1 and gap["by_status"] == {"outside-inventory": {"functions": 1, "bytes": 2936}}
 
 
 def test_trap_fill_covers_a_linked_function_after_its_entry_byte(tmp_path):

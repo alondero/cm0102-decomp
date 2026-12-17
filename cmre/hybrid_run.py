@@ -138,6 +138,16 @@ def attribution_for(manifest: dict | None) -> Attribution:
                        (primary.text.va, primary.text.end), landings)
 
 
+def with_units(attribution: Attribution, units: dict[int, int], avoid: set[int] = frozenset()) -> Attribution:
+    """The attribution with each unit start (code no inventory function lists, from a .text gap audit) as an entry
+    of its own, status outside-inventory: watched like a function entry, and the code after it named by it.
+    A start in `avoid` (bytes of a replaced function's entry jump) is left out."""
+    extra = {va for va in units if va not in attribution.status and va not in avoid}
+    status = {**attribution.status, **{va: "outside-inventory" for va in extra}}
+    return Attribution(attribution.compiled, sorted(set(attribution.entries) | extra), attribution.image,
+                       attribution.hybrid, status, attribution.text, attribution.landings)
+
+
 def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dict | None = None) -> list[int]:
     """Entries to watch: every original entry in .text not replaced by compiled C, and each compiled entry."""
     out = [va for va in attribution.entries if text[0] <= va < text[1] and attribution.status.get(va) != "replaced"]
