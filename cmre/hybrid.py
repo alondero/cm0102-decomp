@@ -702,6 +702,10 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
         else:
             kept.append(row)
     unknown = keep_original - {int(r["va"], 16) for r in manifest["replaced"]}
+    if fallback := {va: why for va, why in manifest.get("native_fallback", {}).items() if va not in restored}:
+        manifest = dict(manifest, native_fallback=fallback)
+    else:
+        manifest = {k: v for k, v in manifest.items() if k != "native_fallback"}
     derived = dict(manifest, replaced=kept, replaced_functions=len(kept),
                    **({"unaccepted": [va for va in manifest["unaccepted"] if va not in restored]}
                       if "unaccepted" in manifest else {}),

@@ -564,6 +564,17 @@ def test_variant_restores_original_entries_without_relinking(tmp_path):
     assert entered
 
 
+@needs_target
+@needs_gcc
+def test_a_variant_that_restores_a_native_fallback_function_no_longer_lists_it(tmp_path):
+    """native_fallback says a function runs accepted C; a variant that restores it to original code drops the row."""
+    hybrid.build(tmp_path / "full", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                 native_fallback={0x00669340: "recompiler: refused: test"})
+    derived = hybrid.variant(tmp_path / "full", tmp_path / "less", {0x00669340})
+    assert "native_fallback" not in derived
+    assert derived["excluded"]["0x00669340"] == "kept original by variant"
+
+
 def _ledger_with_sources(root, vas):
     import json
     ledger = root / "ledger"
