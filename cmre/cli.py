@@ -1143,8 +1143,18 @@ def cmd_hybrid(a) -> int:
                                     native_fallback=dict(native_fallback))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
+            excluded = manifest['excluded']
             left = {va: why for va in sorted(accepted & set(recompiled))
-                    if (why := manifest['excluded'].get(f'{va:#010x}', '')).startswith('recompiled source left out')}
+                    if (why := excluded.get(f'{va:#010x}', '')).startswith('recompiled source left out')
+                    and 'compiled code enters its window' not in why}
+            # one kept out because other recompiled code enters its window: that code goes back to its accepted C
+            # (as a build without this option has it), and the function itself stays recompiled
+            for key, why in sorted(excluded.items()):
+                va = int(key, 16)
+                if 'compiled code enters its window' in why and ' from ' in why:
+                    for name in why.rsplit(' from ', 1)[1].split(', '):
+                        if (entrant := _va(name)) in accepted and entrant in recompiled:
+                            left.setdefault(entrant, f"its recompiled code enters fn_{va:08x}'s window")
             if not left:
                 break
             print(f'hybrid: {len(left)} accepted functions left out as recompiled C; building them as accepted C',

@@ -35,9 +35,14 @@ original; exit 1 if one were placed as native C.
 trials), so the whole image keeps the original's frames. An accepted function
 the recompiler gives no source, or that the link leaves out (another function
 branches into its patch window and its own object takes its address), runs its
-accepted C instead: the build is rebuilt once per such round and the manifest
-lists them under `native_fallback` with the reason. A function without accepted
-C still stays original. On 18 Dec such a build matched all four stored
+accepted C instead. Where recompiled code enters another function's entry
+window (the exclusion names it: `... from fn_X`), that code's function goes
+back to its accepted C, as a build without the option has it, and the entered
+function stays recompiled. The build is rebuilt once per such round; the
+manifest lists under `native_fallback` each function placed as accepted C this
+way, with the reason. A function without accepted C still stays original. Each
+round writes the output, so a build that fails in a later round (exit 1) leaves
+an earlier round's image: rebuild rather than use it. On 18 Dec such a build matched all four stored
 scenarios and the whole season with no original code
 ([RIG.md](RIG.md#scenarios)).
 Accepted C dropped after selection (a failed compile, no entry found after

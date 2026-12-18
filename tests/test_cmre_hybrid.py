@@ -1207,6 +1207,53 @@ def test_recompile_accepted_rebuilds_with_accepted_c_for_a_source_the_link_left_
         0x404000: "recompiled source left out: 0x00403f00 branches to 0x00404002 inside the patch window"}
 
 
+def test_window_entrants_names_the_compiled_functions_entering_an_entry_window():
+    names = {0x401000: {"_cm_fn_00404002", "_cm_fn_00405000"}, 0x402000: {"_cm_fn_00404000"},
+             0x403000: {"_cm_fn_00404004", "_cm_fn_00404001"}}
+    assert hybrid.window_entrants(names, 0x404000) == {0x401000: [0x404002], 0x403000: [0x404001, 0x404004]}
+
+
+def test_recompile_accepted_gives_accepted_c_to_recompiled_code_that_enters_an_accepted_window(tmp_path,
+                                                                                             monkeypatch):
+    """Recompiled code can jump into another accepted function's entry window (a cmgo stub to a mid-window
+    target), which keeps that function original; falling the victim back would not help, since the entering code
+    stays. The entering function goes back to its accepted C instead, as a build without the option has it, and
+    the victim stays recompiled."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x402000, 0x403000})
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {
+        0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
+    builds = []
+
+    def build(output, **kw):
+        builds.append(kw)
+        why = ("recompiled source left out: 0x00403f00 branches to 0x00404001 inside the patch window; compiled "
+               "code enters its window at 0x00404002 from fn_00401000")
+        excluded = {"0x00404000": why} if 0x401000 in kw["recompiled"] else {}
+        return {"output_sha256": "0" * 64, "replaced_functions": 1, "replaced_body_bytes": 1,
+                "original_boundaries": 0, "section": {}, "excluded": excluded}
+
+    monkeypatch.setattr(hybrid, "build", build)
+    assert cli.main(_build_args(tmp_path, "--recompile-accepted")) == 0
+    assert len(builds) == 2
+    assert 0x401000 not in builds[1]["recompiled"] and 0x404000 in builds[1]["recompiled"]
+    assert builds[1]["native_fallback"] == {0x401000: "its recompiled code enters fn_00404000's window"}
+
+
+@needs_target
+@needs_gcc
+def test_native_fallback_lists_only_functions_placed_as_native_c(tmp_path):
+    """The manifest says a function fell back to accepted C only where the build placed it; one that ended
+    original keeps its exclusion reason and no native_fallback row."""
+    manifest = hybrid.build(tmp_path / "out", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                            not_recompiled={0x006701F0: "timeout: no result in 300 s"},
+                            native_fallback={0x00669340: "recompiler: refused: test", 0x006701F0: "left out"})
+    assert manifest["native_fallback"] == {"0x00669340": "recompiler: refused: test"}
+    assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
+
+
 def test_recompile_accepted_leaves_a_refused_pinned_function_original(tmp_path, monkeypatch):
     """A pin never fires in native C, so a pinned accepted function the recompiler refuses stays original code,
     as without this option, rather than falling back to its accepted C."""
