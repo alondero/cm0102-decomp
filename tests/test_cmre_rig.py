@@ -3,6 +3,7 @@ No game is launched here."""
 import datetime
 import json
 import struct
+import threading
 import sys
 from pathlib import Path
 import zlib
@@ -116,6 +117,139 @@ def test_launch_passes_the_fixed_environment_block(tmp_path, environment):
     else:
         assert created["flags"] & rig.CREATE_UNICODE_ENVIRONMENT
         assert created["environment"] == "SystemRoot=C:\\Windows\0TEMP=C:\\g\0\0" + "\0"  # buffer's own NUL
+
+
+def _ring_runner(tmp_path, monkeypatch, ring=8):
+    """A runner draining a fake draw ring of `ring` entries: `mem` is the ring region from LOG_VA."""
+    monkeypatch.setattr(rig, "LOG_RING", ring)
+    mem = bytearray(16 + 16 * ring)
+    runner = object.__new__(rig.RigRunner)
+    runner.process, runner.lock = 1, threading.Lock()
+    runner.trace_out = (tmp_path / "trace.bin").open("wb")
+    monkeypatch.setattr(rig, "RECHECK_AGE", 0)
+    runner.drained = runner.lost = runner.disagree = runner.unchecked = 0
+    runner.tails, runner.disagree_rows, runner.status_path = [], [], None
+    runner.read = lambda address, size: bytes(mem[address - rig.LOG_VA:address - rig.LOG_VA + size])
+    return runner, mem
+
+
+def _entry(i):
+    return struct.pack("<IIII", 0x00401000 + i, 10 + i, 0x00AB0000 + 4 * i, 0x07D100E0)
+
+
+def _put(mem, count, entries):
+    for i, data in entries.items():
+        slot = 16 + 16 * (i % (len(mem) // 16 - 1))
+        mem[slot:slot + 16] = data
+    mem[0:4] = struct.pack("<I", count)
+
+
+def test_a_drain_counts_and_names_trace_rows_whose_slots_read_differently_later(tmp_path, monkeypatch):
+    """Season run w15 (18 Dec): 66 trace rows held what their ring slots held one lap earlier, though the game drew
+    as w14 did. A slot keeps its entry until the game laps the ring, so a later drain reads the earlier drain's rows
+    again; rows that read differently are counted and named, and the trace keeps what was copied (which copy is
+    right is not known). The model here: the first copy saw the earlier lap."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 8, {i: _entry(i) for i in range(8)})
+    runner.drain()                                        # rows 0..7
+    _put(mem, 12, {8: _entry(8)})                         # rows 9..11 still read as what slots 1..3 held
+    runner.drain()                                        # a lap earlier: rows 1..3
+    _put(mem, 13, {i: _entry(i) for i in range(9, 13)})   # the game's entries are in place now
+    runner.drain()
+    runner.trace_out.close()
+    copied = [_entry(i) for i in range(9)] + [_entry(i) for i in (1, 2, 3)] + [_entry(12)]
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(copied)
+    assert runner.disagree == 3 and runner.disagree_rows == [9, 10, 11] and runner.lost == 0
+
+
+def test_a_drain_leaves_rows_alone_when_the_slots_read_again_agree(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    runner.drain()
+    _put(mem, 9, {i: _entry(i) for i in range(5, 9)})
+    runner.drain()
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(9))
+    assert runner.disagree == 0 and runner.unchecked == 2  # slots of rows 0, 1: draws 8 (done) and 9 (may be writing)
+
+
+def test_a_drain_does_not_compare_rows_whose_slots_the_game_has_since_lapped(tmp_path, monkeypatch):
+    """Once the game has written past a row's slot again, that slot holds a newer entry: the row is unchecked."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 6, {i: _entry(i) for i in range(6)})
+    runner.drain()
+    _put(mem, 15, {i: _entry(i) for i in range(7, 15)})  # slots of rows 0..6 now hold rows 8..14
+    runner.drain()
+    runner.trace_out.close()
+    rows = (tmp_path / "trace.bin").read_bytes()
+    assert rows[:96] == b"".join(_entry(i) for i in range(6)) and runner.disagree == 0
+    assert runner.lost == 1 and runner.unchecked == 6  # row 6 was never copied before its slot was reused
+
+
+def test_a_drain_leaves_a_row_whose_slot_the_game_reaches_again_while_it_is_read(tmp_path, monkeypatch):
+    """The game runs while rows are read again: a row whose slot a newer draw may have written (its row number is
+    not above the count read afterwards less one ring) proves nothing either way and is counted as unchecked."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 8, {i: _entry(i) for i in range(8)})
+    runner.drain()
+    plain = runner.read
+
+    def racing(address, size):
+        if address == rig.LOG_ENTRIES + 16:              # reading rows 1..7 again: draws 8 and 9 land meanwhile
+            _put(mem, 9, {8: _entry(8)})
+            mem[16 + 16:16 + 32] = _entry(9)             # draw 9 is writing slot 1; the count still says 9
+        return plain(address, size)
+
+    runner.read = racing
+    _put(mem, 8, {})
+    mem[16:32] = _entry(8)                               # draw 8 is writing slot 0; the count still says 8
+    runner.drain()
+    runner.read = plain
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes()[:128] == b"".join(_entry(i) for i in range(8))
+    assert runner.disagree == 0 and runner.unchecked == 2
+
+
+def test_the_final_status_reads_the_last_drains_rows_again_and_reports_the_counts(tmp_path, monkeypatch):
+    """The last drain's rows are read again at the end of the run, and the report carries the counts after it."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 6, {i: _entry(i) for i in range(4)})       # rows 4, 5 read as an earlier lap's (zero) slots
+    report = {"rig": {"draws": 0}}
+    runner.drain()
+    _put(mem, 6, {4: _entry(4), 5: _entry(5)})
+    runner.write_status(report)
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(4)) + bytes(32)
+    assert {k: report["rig"][k] for k in ("draws", "draws_lost", "draws_disagree", "draws_disagree_rows",
+                                          "draws_unchecked")} == \
+        {"draws": 6, "draws_lost": 0, "draws_disagree": 2, "draws_disagree_rows": [4, 5], "draws_unchecked": 0}
+
+
+def test_the_final_status_counts_rows_it_cannot_read_again(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    runner.drain()
+    runner.read = lambda address, size: None             # the game has exited
+    report = {"rig": {}}
+    runner.write_status(report)
+    runner.trace_out.close()
+    assert report["rig"]["draws_unchecked"] == 3 and report["rig"]["draws_disagree"] == 0
+
+
+def test_a_drain_waits_before_it_reads_rows_again(tmp_path, monkeypatch):
+    """A drain soon after another does not read its rows again yet; the next one after RECHECK_AGE does."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    monkeypatch.setattr(rig, "RECHECK_AGE", 3600)
+    _put(mem, 4, {i: _entry(i) for i in range(3)})       # row 3 reads as an earlier lap's (zero) slot
+    runner.drain()
+    _put(mem, 5, {3: _entry(3), 4: _entry(4)})
+    runner.drain()
+    assert runner.disagree == 0 and len(runner.tails) == 2
+    monkeypatch.setattr(rig, "RECHECK_AGE", 0)
+    _put(mem, 6, {5: _entry(5)})
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.disagree_rows == [3]
 
 
 def test_plan_hook_moves_whole_instructions_of_the_original_entry():
@@ -1046,6 +1180,14 @@ def test_parity_reports_an_original_that_does_not_repeat(parity_dirs, tmp_path):
     base, built, steps, out = parity_dirs
     launcher = fake_launcher(tmp_path, "if tag == 'original-2': rows = rows[:40]")
     assert rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)["verdict"] == "original-not-repeatable"
+
+
+def test_parity_fails_a_run_whose_rows_read_differently_later(parity_dirs, tmp_path):
+    """Neither copy of such a row is known to be right, so the run is failed and run again, not compared."""
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, "if hybrid: report['rig']['draws_disagree'] = 66")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
+    assert got["verdict"] == "run-failed" and got["comparisons"] == [] and not got["runs"][2]["ok"]
 
 
 def test_parity_stops_at_a_failed_run(parity_dirs, tmp_path):
