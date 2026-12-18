@@ -445,6 +445,12 @@ def window_entries(names: set[str], va: int) -> list[int]:
                    if va < int(m.group(1), 16) < va + PATCH_SIZE})
 
 
+def window_entrants(names: dict[int, set[str]], va: int) -> dict[int, list[int]]:
+    """The compiled functions (by VA, with their boundary names) whose code transfers into fn_<va>'s entry window,
+    each with the targets it enters."""
+    return {other: inside for other, own in sorted(names.items()) if (inside := window_entries(own, va))}
+
+
 def image_end(pe: pefile.PE) -> int:
     o = pe.OPTIONAL_HEADER
     align = o.SectionAlignment
@@ -696,6 +702,10 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
         else:
             kept.append(row)
     unknown = keep_original - {int(r["va"], 16) for r in manifest["replaced"]}
+    if fallback := {va: why for va, why in manifest.get("native_fallback", {}).items() if va not in restored}:
+        manifest = dict(manifest, native_fallback=fallback)
+    else:
+        manifest = {k: v for k, v in manifest.items() if k != "native_fallback"}
     derived = dict(manifest, replaced=kept, replaced_functions=len(kept),
                    **({"unaccepted": [va for va in manifest["unaccepted"] if va not in restored]}
                       if "unaccepted" in manifest else {}),
@@ -740,7 +750,7 @@ def check_tree(directory: Path) -> None:
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
-          gap_entries: dict | None = None) -> dict:
+          gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `not_recompiled` lists the
     functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
     original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
@@ -784,8 +794,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             continue
         if inside := window_entries(set().union(*(names for _, _, names in compiled.values())), va):
             # linking would not change those transfers; keep the function wholly original and say why
+            entrants = window_entrants({other.va: names for other, _, names in compiled.values()}, va)
             selection.excluded[va] = (f"{unpatched.pop(va)}; compiled code enters its window at "
-                                      f"{', '.join(f'{t:#010x}' for t in inside)}")
+                                      f"{', '.join(f'{t:#010x}' for t in inside)} from "
+                                      f"{', '.join(f'fn_{e:08x}' for e in entrants)}")
             del compiled[va]
             continue
         users = [obj for other, obj, names in compiled.values()
@@ -848,6 +860,11 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
+    placed_native = {int(r["va"], 16) for r in rows + linked_rows} - selection.recompiled
+    if fallback := {va: why for va, why in (native_fallback or {}).items() if va in placed_native}:
+        # asked for as recompiled C (`--recompile-accepted`) but placed as accepted C, with why; one that ended
+        # original is not listed here (its exclusion says why)
+        manifest["native_fallback"] = {f"{va:#010x}": why for va, why in sorted(fallback.items())}
     if linked_rows:
         manifest["linked_functions"] = len(linked_rows)
         manifest["linked_body_bytes"] = sum(r["body_bytes"] for r in linked_rows)

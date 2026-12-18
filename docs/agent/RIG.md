@@ -175,9 +175,14 @@ Two originals repeated every row on 17 Dec. Use its own pin catalogue, `pins-sea
 for both the build (`hybrid build --pins`; the default is `pins.json`) and every season run
 (`rig run` or `parity --pins`). It holds the shared pins plus a stale read in fn_006c9cd0
 found on this scenario. A build generated with it also serves the other scenarios, whose
-runs break only on their own pins. Build season hybrids with
-`--recompile-file cmre/rig_scenarios/recompile-season.txt` too (step 4 of
-[Finding a culprit](#finding-a-culprit)).
+runs break only on their own pins. Build season hybrids with `--recompile-accepted`: native C
+lays frames out differently, and the season reads stale stack the original's frames leave
+(the day-212 penalty shootout reads an unwritten flag word holding an earlier call's heap
+pointer). A build that ran 4,578 accepted functions as recompiled C and six as accepted C
+matched all 160,759,900 season draws and the four other scenarios with no original code on
+18 Dec; a mixed build with only `recompile-season.txt` parted at draw 70,224,230. The list
+(step 4 of [Finding a culprit](#finding-a-culprit)) remains for builds that keep accepted C
+native.
 
 ## The two headline numbers
 
@@ -296,6 +301,19 @@ Two rules keep a scenario repeatable:
 
 `hybrid-differs` gives the first differing draw: its row number, the calling function in
 each build, the bound and the game day.
+
+First rule out the trace copy. In season run w15 (18 Dec), 66 rows equalled the rows exactly
+one ring lap (8,388,608) earlier in the same trace, and the trace agreed again after them;
+every other row matched another build's run. How the copy came to hold them is not
+established. The rig now reads each drain's newest rows (up to 65,536) again once, 250 ms
+after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
+newer lap can have reached. Rows that read differently fail the run (`run-failed`, with
+`rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
+trace keeps what was first copied. `draws_unchecked` counts rows that were not compared: older
+than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
+possibly reached by a newer lap; it does not fail a run. The check detects copies that
+disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
+an earlier lap, run the scenario again.
 
 1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file
    list.txt` takes seconds, and several variants can run at once, each with

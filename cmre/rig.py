@@ -66,6 +66,9 @@ LOG_ENTRIES = LOG_VA + 16
 CODE_VA = LOG_ENTRIES + 16 * LOG_RING   # stubs live after the ring
 REGION_BYTES = 16 + 16 * LOG_RING + 0x10000
 GAP_MARK = 0xFFFFFFFF
+RECHECK_ROWS = 1 << 16                  # the newest rows of a drain, read again later
+RECHECK_AGE = 0.25                      # seconds before a drain's rows are read again
+DISAGREE_ROWS_KEPT = 20                 # row numbers of rows that read differently, kept for the report
 
 MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE = 0x3000, 0x40
 CLOCK_START = datetime.datetime(2001, 10, 12, 12, 0, 0)  # rigshim/ddraw.c CLOCK_BASE_*
@@ -480,7 +483,9 @@ class RigRunner(hybrid_run.Runner):
         self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
         self.shim_state = exports["cmre_ddraw_state"]
         self.trace_out = trace_path.open("wb")
-        self.drained = self.lost = 0
+        self.drained = self.lost = self.disagree = self.unchecked = 0
+        self.disagree_rows: list[int] = []
+        self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
         self.hook: dict = {}
         self.instance = None
         self.patched: dict[str, str] = {}
@@ -1082,6 +1087,62 @@ class RigRunner(hybrid_run.Runner):
         Path(f"{path}.json").write_text(json.dumps(meta) + "\n", encoding="utf-8", newline="\n")
         return {"path": str(path), "regions": len(index), "bytes": offset}
 
+    def recheck(self, count: int, every: bool = False) -> None:
+        """Read the newest rows of earlier drains again, once RECHECK_AGE has passed (all of them if `every`), and
+        count the rows that read differently. Season run w15 (18 Dec) left 66 trace rows holding what their ring
+        slots held one lap earlier while the game drew as w14 did; how the copy came to hold them is not
+        established, so neither copy is taken as right: a run with such rows fails (`draws_disagree`) and is run
+        again. A row is compared only if no newer lap can have reached its slot: its number must be above the count
+        read after the re-read less one ring (the draw at the count may be writing). Rows that cannot be read again,
+        or that a newer lap may have reached, are counted as unchecked."""
+        now = time.monotonic()
+        due = [t for t in self.tails if every or now - t[2] >= RECHECK_AGE]
+        if not due:
+            return
+        self.tails = [t for t in self.tails if not (every or now - t[2] >= RECHECK_AGE)]
+        read, differ = [], []
+        for first, written, _ in due:
+            end = first + len(written) // 16
+            row = min(end, max(first, count - LOG_RING + 1))
+            self.unchecked += row - first
+            while row < end:
+                slot = row % LOG_RING
+                n = min(end - row, LOG_RING - slot)
+                fresh = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
+                if fresh is None:
+                    self.unchecked += end - row
+                    break
+                read.append((row, n))
+                at = 16 * (row - first)
+                if fresh != written[at:at + 16 * n]:
+                    differ += [row + i for i in range(n)
+                               if fresh[16 * i:16 * i + 16] != written[at + 16 * i:at + 16 * i + 16]]
+                row += n
+        if not read:
+            return
+        head = self.read(LOG_VA, 4)
+        safe_above = struct.unpack("<I", head)[0] - LOG_RING if head else None
+        for row, n in read:  # rows a newer lap may have reached during the re-read prove nothing either way
+            self.unchecked += n if safe_above is None else max(0, min(row + n, safe_above + 1) - row)
+        for row in differ:
+            if safe_above is not None and row > safe_above:
+                self.disagree += 1
+                if len(self.disagree_rows) < DISAGREE_ROWS_KEPT:
+                    self.disagree_rows.append(row)
+
+    def settle(self) -> None:
+        """At the end of a run: read the rows of the last drains again, waiting until RECHECK_AGE has passed."""
+        with self.lock:
+            if self.tails:
+                time.sleep(max(0.0, RECHECK_AGE - (time.monotonic() - self.tails[-1][2])))
+                head = self.read(LOG_VA, 4) if self.process else None
+                if head is None:
+                    self.unchecked += sum(len(t[1]) // 16 for t in self.tails)
+                    self.tails = []
+                else:
+                    self.recheck(struct.unpack("<I", head)[0], every=True)
+            self.trace_out.flush()
+
     def drain(self) -> None:
         """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden."""
         if not self.process:
@@ -1091,11 +1152,13 @@ class RigRunner(hybrid_run.Runner):
             if head is None:
                 return
             count = struct.unpack("<I", head)[0]
+            self.recheck(count)
             if count - self.drained > LOG_RING:
                 lost = count - self.drained - LOG_RING
                 self.lost += lost
                 self.drained = count - LOG_RING
                 self.trace_out.write(struct.pack("<IIII", GAP_MARK, lost & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
+            start, keep, kept = self.drained, [], 0  # the newest copied blobs, enough for RECHECK_ROWS rows
             while self.drained < count:
                 slot = self.drained % LOG_RING
                 n = min(count - self.drained, LOG_RING - slot, 65536)
@@ -1103,7 +1166,15 @@ class RigRunner(hybrid_run.Runner):
                 if blob is None:
                     break
                 self.trace_out.write(blob)
+                keep.append(blob)
+                kept += len(blob)
+                while kept - len(keep[0]) >= 16 * RECHECK_ROWS:
+                    kept -= len(keep.pop(0))
                 self.drained += n
+            if keep:
+                data = b"".join(keep)[-16 * RECHECK_ROWS:]
+                self.unchecked += self.drained - start - len(data) // 16  # older rows are never read again
+                self.tails.append((self.drained - len(data) // 16, data, time.monotonic()))
             self.trace_out.flush()
 
     def sample(self) -> None:
@@ -1112,6 +1183,11 @@ class RigRunner(hybrid_run.Runner):
 
     def write_status(self, report: dict | None = None) -> None:
         self.drain()
+        if report is not None:  # the final status: the last rows read again, and the counts after that
+            self.settle()
+            report.setdefault("rig", {}).update(draws=self.drained, draws_lost=self.lost,
+                                                draws_disagree=self.disagree, draws_disagree_rows=self.disagree_rows,
+                                                draws_unchecked=self.unchecked)
         super().write_status(report)
 
     def date(self) -> str:
@@ -1152,6 +1228,8 @@ class RigRunner(hybrid_run.Runner):
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
                       "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
+                      "draws_disagree": self.disagree, "draws_disagree_rows": self.disagree_rows,
+                      "draws_unchecked": self.unchecked,
                       "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
                       "capture": self.capture_report()}
         return out
@@ -2087,6 +2165,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         row["missed"] = sum(1 for entry in scenario.get("log", []) if entry.get("missed"))
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
                                                                or report.get("rig", {}).get("draws_lost")
+                                                               or report.get("rig", {}).get("draws_disagree")
                                                                or (plan["exe"] is None and row["missed"]))
         failed = failed or not row["ok"]
         result["runs"].append(row)

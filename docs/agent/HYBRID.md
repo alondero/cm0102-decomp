@@ -30,6 +30,23 @@ the same rules: refused with `--functions`, `--no-recompile`, `--recompiled`, an
 `--exclude-file` naming one, a `--candidate` for one or an ID that is not a
 function of the build's inventory (exit 2); one the recompiler refuses stays
 original; exit 1 if one were placed as native C.
+`--recompile-accepted` recompiles every function with accepted C as well
+(pinned and listed ones keep their own rules; `--candidate` sources stay
+trials), so the whole image keeps the original's frames. An accepted function
+the recompiler gives no source, or whose recompiled source the build leaves out
+for any reason (another function branches into its patch window and its own
+object takes its address, a failed compile, no usable entry), runs its accepted
+C instead. Where recompiled code enters another function's entry
+window (the exclusion names it: `... from fn_X`), that code's function goes
+back to its accepted C, as a build without the option has it, and the entered
+function stays recompiled. The build is rebuilt once per such round; the
+manifest lists under `native_fallback` each function placed as accepted C this
+way, with the reason (a variant that restores one drops its row). A function
+without accepted C still stays original. Each
+round writes the output, so a build that fails in a later round (exit 1) leaves
+an earlier round's image: rebuild rather than use it. On 18 Dec such a build matched all four stored
+scenarios and the whole season with no original code
+([RIG.md](RIG.md#scenarios)).
 Accepted C dropped after selection (a failed compile, no entry found after
 linking, or a patch-window conflict that cannot be linked, below) also stays
 original, listed, without falling back to recompiled C in that build; a failed
