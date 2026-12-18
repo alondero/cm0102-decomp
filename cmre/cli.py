@@ -1043,6 +1043,11 @@ def cmd_hybrid(a) -> int:
         print(f'hybrid: fn_{held[0]:08x} is in a --recompile-file and kept original by --exclude-file',
               file=sys.stderr)
         return 2
+    if a.recompile_accepted and (a.no_recompile or only is not None or a.recompiled):
+        print('hybrid: --recompile-accepted needs the recompiling build that generates every source itself '
+              '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
+        return 2
+    accepted, native_fallback = set(), {}
     try:
         candidates = {}
         for spec in a.candidate or ():
@@ -1111,7 +1116,13 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: fn_{held[0]:08x} is in a --recompile-file and has a --candidate source, native C '
                       'that keeps no original frame: drop one', file=sys.stderr)
                 return 2
-            rest = sorted((hybrid.not_native(exclude, candidates) | pinned | framed) - set(recompiled))
+            without_c = hybrid.not_native(exclude, candidates)
+            if a.recompile_accepted:
+                # accepted C as well: recompiled C keeps the original's frames, so stale-stack reads see what the
+                # original's do; pinned and listed functions keep their own rules, candidates stay trials
+                accepted = (set(inventory.load().functions) - without_c - set(exclude) - set(candidates)
+                            - pinned - framed)
+            rest = sorted((without_c | pinned | framed | accepted) - set(recompiled))
             try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
@@ -1121,10 +1132,26 @@ def cmd_hybrid(a) -> int:
                 return 1
             not_recompiled = {int(r['fn'][3:], 16): f"{r['outcome']}: {r.get('reason', '')}".rstrip(': ')
                               for r in record['rows'] if r['outcome'] != 'generated'}
+            # an accepted function the recompiler gives no source runs its accepted C, never original code
+            native_fallback = {va: f'recompiler: {not_recompiled.pop(va)}'
+                               for va in sorted(accepted & set(not_recompiled))}
             recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None))
-        manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
-                                candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled,
-                                gap_entries=gap)
+        while True:
+            manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs,
+                                    workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),
+                                    not_recompiled=not_recompiled, gap_entries=gap,
+                                    native_fallback=dict(native_fallback))
+            # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
+            # built again on its accepted C (each round drops at least one, so this ends)
+            left = {va: why for va in sorted(accepted & set(recompiled))
+                    if (why := manifest['excluded'].get(f'{va:#010x}', '')).startswith('recompiled source left out')}
+            if not left:
+                break
+            print(f'hybrid: {len(left)} accepted functions left out as recompiled C; building them as accepted C',
+                  file=sys.stderr, flush=True)
+            for va, why in left.items():
+                del recompiled[va]
+                native_fallback[va] = why
         # An invariant guard, judged on what was placed: a pinned function the recompiler refuses is excluded
         # (not_recompiled), so it stays original code, pinned at its instruction, and is never placed as native C.
         # Any future path that places one as native C would make its pin silent; stop the build instead.
@@ -1275,6 +1302,9 @@ def main(argv=None) -> int:
     s.add_argument('--recompile-file', type=Path, action='append',
                    help='build: file of fn IDs run as recompiled C even with accepted C, one per line (# comments): '
                         'functions whose original frame a later stale-stack read depends on')
+    s.add_argument('--recompile-accepted', action='store_true',
+                   help='build: run functions with accepted C as recompiled C too (original frames); one the '
+                        'recompiler or the link cannot place runs its accepted C (manifest native_fallback)')
     s.add_argument('--candidate', action='append', metavar='fn_X=PATH',
                    help='build: try PATH in place of fn_X\'s accepted C (a trial build; the manifest lists it as unaccepted)')
     s.add_argument('--recompiled', type=Path, action='append', metavar='DIR',

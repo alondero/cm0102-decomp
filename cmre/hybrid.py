@@ -740,7 +740,7 @@ def check_tree(directory: Path) -> None:
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
-          gap_entries: dict | None = None) -> dict:
+          gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `not_recompiled` lists the
     functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
     original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
@@ -848,6 +848,9 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
+    if native_fallback:
+        # asked for as recompiled C (`--recompile-accepted`) but placed as accepted C, with why
+        manifest["native_fallback"] = {f"{va:#010x}": why for va, why in sorted(native_fallback.items())}
     if linked_rows:
         manifest["linked_functions"] = len(linked_rows)
         manifest["linked_body_bytes"] = sum(r["body_bytes"] for r in linked_rows)

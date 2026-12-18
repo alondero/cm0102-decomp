@@ -175,9 +175,14 @@ Two originals repeated every row on 17 Dec. Use its own pin catalogue, `pins-sea
 for both the build (`hybrid build --pins`; the default is `pins.json`) and every season run
 (`rig run` or `parity --pins`). It holds the shared pins plus a stale read in fn_006c9cd0
 found on this scenario. A build generated with it also serves the other scenarios, whose
-runs break only on their own pins. Build season hybrids with
-`--recompile-file cmre/rig_scenarios/recompile-season.txt` too (step 4 of
-[Finding a culprit](#finding-a-culprit)).
+runs break only on their own pins. Build season hybrids with `--recompile-accepted`: native C
+lays frames out differently, and the season reads stale stack the original's frames leave
+(the day-212 penalty shootout reads an unwritten flag word holding an earlier call's heap
+pointer). A build that ran 4,578 accepted functions as recompiled C and six as accepted C
+matched all 160,759,900 season draws and the four other scenarios with no original code on
+18 Dec; a mixed build with only `recompile-season.txt` parted at draw 70,224,230. The list
+(step 4 of [Finding a culprit](#finding-a-culprit)) remains for builds that keep accepted C
+native.
 
 ## The two headline numbers
 

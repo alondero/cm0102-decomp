@@ -1149,6 +1149,90 @@ def test_a_named_function_the_recompiler_refuses_is_passed_on_as_not_recompiled(
     assert 0x404000 not in calls["build"]["recompiled"]
 
 
+def _build_args(tmp_path, *extra):
+    return ["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"), *extra]
+
+
+def test_recompile_accepted_sends_every_accepted_function_to_the_recompiler(tmp_path, monkeypatch):
+    """Recompiled C keeps the original's frames, so a build where accepted C too runs recompiled reproduces the
+    stale-stack reads native frames change (the whole season matched only so, 18 Dec)."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    assert cli.main(_build_args(tmp_path, "--recompile-accepted")) == 0
+    out, vas, kw = calls["generate"]
+    assert 0x404000 in vas                       # accepted (not in not_native), so recompiled as well
+    assert calls["build"]["native_fallback"] == {}
+
+
+def test_recompile_accepted_keeps_accepted_c_where_the_recompiler_gives_no_source(tmp_path, monkeypatch):
+    """An accepted function the recompiler refuses runs its accepted C, not original code: the build stays free
+    of original instructions, and the manifest says which functions fell back and why."""
+    from cmre import cpurec, inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    monkeypatch.setattr(cpurec, "generate_dir", lambda out, vas, **kw: {"rows": [
+        {"fn": f"fn_{va:08x}", "outcome": "refused" if va in (0x404000, 0x402000) else "generated",
+         "reason": "unsupported instruction bts"} for va in vas]})
+    assert cli.main(_build_args(tmp_path, "--recompile-accepted")) == 0
+    kw = calls["build"]
+    assert 0x404000 not in kw["not_recompiled"] and 0x404000 not in kw["recompiled"]
+    assert kw["native_fallback"] == {0x404000: "recompiler: refused: unsupported instruction bts"}
+    assert kw["not_recompiled"][0x402000] == "refused: unsupported instruction bts"   # no accepted C: original
+
+
+def test_recompile_accepted_rebuilds_with_accepted_c_for_a_source_the_link_left_out(tmp_path, monkeypatch):
+    """The build can leave a recompiled source out only after compiling it (another function branches into its
+    patch window and its own object takes its address). An accepted function so left out is built again on its
+    accepted C; a function without accepted C stays original."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {
+        0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
+    builds = []
+
+    def build(output, **kw):
+        builds.append(kw)
+        left = "recompiled source left out: 0x00403f00 branches to 0x00404002 inside the patch window"
+        excluded = {"0x00404000": left} if 0x404000 in kw["recompiled"] else {}
+        return {"output_sha256": "0" * 64, "replaced_functions": 1, "replaced_body_bytes": 1,
+                "original_boundaries": 0, "section": {}, "excluded": excluded}
+
+    monkeypatch.setattr(hybrid, "build", build)
+    assert cli.main(_build_args(tmp_path, "--recompile-accepted")) == 0
+    assert len(builds) == 2
+    assert 0x404000 in builds[0]["recompiled"] and 0x404000 not in builds[1]["recompiled"]
+    assert builds[1]["native_fallback"] == {
+        0x404000: "recompiled source left out: 0x00403f00 branches to 0x00404002 inside the patch window"}
+
+
+def test_recompile_accepted_leaves_a_refused_pinned_function_original(tmp_path, monkeypatch):
+    """A pin never fires in native C, so a pinned accepted function the recompiler refuses stays original code,
+    as without this option, rather than falling back to its accepted C."""
+    from cmre import cpurec, inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    monkeypatch.setattr(cpurec, "generate_dir", lambda out, vas, **kw: {"rows": [
+        {"fn": f"fn_{va:08x}", "outcome": "refused" if va == 0x404000 else "generated", "reason": "test"}
+        for va in vas]})
+    assert cli.main(_build_args(tmp_path, "--recompile-accepted", "--pins",
+                                str(_pins_file(tmp_path, 0x404010)))) == 0
+    assert calls["build"]["not_recompiled"][0x404000] == "refused: test"
+    assert calls["build"]["native_fallback"] == {}
+
+
+@pytest.mark.parametrize("extra", [["--no-recompile"], ["fn_00401000"], ["--recompiled", "DIR"]])
+def test_recompile_accepted_needs_the_recompiling_build(tmp_path, monkeypatch, capsys, extra):
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    extra = [str(tmp_path) if e == "DIR" else e for e in extra]
+    assert cli.main(_build_args(tmp_path, "--recompile-accepted", *extra)) == 2
+    assert "--recompile-accepted" in capsys.readouterr().err
+    assert "build" not in calls and "generate" not in calls
+
+
 def test_a_pinned_candidate_is_refused(tmp_path, monkeypatch, capsys):
     """A --candidate source is native C too: it cannot hold a pin."""
     from cmre import inventory
