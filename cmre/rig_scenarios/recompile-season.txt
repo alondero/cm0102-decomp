@@ -1,0 +1,14 @@
+# Functions a season hybrid runs as recompiled C even with accepted C (`hybrid build --recompile-file`):
+# the frame owners behind a stale-stack read the original makes and no constant pin fits.
+#
+# fn_0041a360 hands fn_0068d0d0 (0x0041a58e, count 0xd) a 13-byte record at [esp+0x18] whose last byte nothing
+# writes; fn_0068cfc0 copies it into a list entry whose byte +0xc fn_004190d0 tests (0x004191d2) to choose its
+# draws. In the original that byte is the low byte of edi pushed by fn_0068d1f0's prologue (0x0068d1f8), called
+# from fn_004190d0 at 0x0041927e just before fn_0041a360 at 0x00419288; edi there is fn_004190d0's loop counter
+# (0x004190e7 / 0x0041915c xor edi,edi; 0x00419135 / 0x004191c1 inc edi). Rig write watches on the slot
+# (0x001afb14, season, 18 Dec) saw that push store 0x00 at trace row 29,345,444, the last write before the copy at
+# row 29,345,447; the w8 hybrid, running both as native C, left 0xa8 and drew 1 where the original drew 17 and 30
+# (season draw 60,017,725, day 210). Pinning 0x00 stalled both originals at 14,200,576 draws: the counter differs
+# per call. Recompiled C keeps both frames and the counter in edi.
+fn_004190d0  keeps edi (its loop counter) and the stack depth at its call to fn_0068d1f0
+fn_0068d1f0  its push edi (0x0068d1f8) leaves the byte fn_0041a360's record carries at +0xc

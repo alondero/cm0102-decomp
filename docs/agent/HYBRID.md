@@ -23,6 +23,13 @@ stays original (a pinned one with accepted C too), and the manifest lists it
 under `excluded` with `recompiler: ...` (after any earlier reason). The build
 exits 2 when a pinned function has a `--candidate` source, and 1 if a pinned
 function were ever placed as native C (a guard; no current path does).
+`--recompile-file FILE` (one fn ID per line, `#` comments) names more functions
+to recompile despite accepted C: the frame owners behind a stale-stack read that
+no constant pin fits ([RIG.md](RIG.md#finding-a-culprit), step 4). They follow
+the same rules: refused with `--functions`, `--no-recompile`, `--recompiled`, an
+`--exclude-file` naming one, a `--candidate` for one or an ID that is not a
+function of the build's inventory (exit 2); one the recompiler refuses stays
+original; exit 1 if one were placed as native C.
 Accepted C dropped after selection (a failed compile, no entry found after
 linking, or a patch-window conflict that cannot be linked, below) also stays
 original, listed, without falling back to recompiled C in that build; a failed
