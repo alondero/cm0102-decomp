@@ -175,7 +175,9 @@ Two originals repeated every row on 17 Dec. Use its own pin catalogue, `pins-sea
 for both the build (`hybrid build --pins`; the default is `pins.json`) and every season run
 (`rig run` or `parity --pins`). It holds the shared pins plus a stale read in fn_006c9cd0
 found on this scenario. A build generated with it also serves the other scenarios, whose
-runs break only on their own pins.
+runs break only on their own pins. Build season hybrids with
+`--recompile-file cmre/rig_scenarios/recompile-season.txt` too (step 4 of
+[Finding a culprit](#finding-a-culprit)).
 
 ## The two headline numbers
 
@@ -345,6 +347,18 @@ each build, the bound and the game day.
    build runs as native C is refused (above). A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
    byte is restored for its one instruction, the game's other threads (and any created
 meanwhile) are suspended; ending the run mid-step re-arms the byte and resumes them.
+
+   A pin fits only a value that is the same on every call that reaches the read. When the
+   frame that leaves it writes something that changes per call (a loop counter it pushes,
+   say), pinning one value sends the originals elsewhere: on 18 Dec, pinning
+   fn_0041a360's record byte to the 0x00 seen at the season divergence stalled both
+   originals at 14,200,576 draws. Then run that frame's owners as recompiled C instead,
+   which keeps the original frames and register values: list them, each with its reason,
+   in a file given to `hybrid build --recompile-file` (the season's is
+   [`cmre/rig_scenarios/recompile-season.txt`](../../cmre/rig_scenarios/recompile-season.txt)).
+   The build recompiles each even with accepted C, refuses one also excluded or given a
+   `--candidate` source, and fails if it ever placed one as native C. The originals are
+   untouched, so stored references stay valid.
 
 Snapshots of the original and a hybrid stopped at the same point in play have different
 row numbers (the hybrid logs fewer draws); `snapdiff` compares them when the generator

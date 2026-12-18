@@ -1029,6 +1029,20 @@ def cmd_hybrid(a) -> int:
     for path in a.exclude_file or ():
         exclude |= {_va(line.split()[0]) for line in path.read_text(encoding='utf-8').splitlines()
                     if line.strip() and not line.startswith('#')}
+    # functions whose original frame a later stale-stack read depends on: their accepted C keeps no such frame, so
+    # they run as recompiled C, as pinned functions do
+    framed = set()
+    for path in a.recompile_file or ():
+        framed |= {_va(line.split()[0]) for line in path.read_text(encoding='utf-8').splitlines()
+                   if line.strip() and not line.startswith('#')}
+    if framed and (a.no_recompile or only is not None or a.recompiled):
+        print('hybrid: --recompile-file needs the recompiling build that generates every source itself '
+              '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
+        return 2
+    if held := sorted(framed & exclude):
+        print(f'hybrid: fn_{held[0]:08x} is in a --recompile-file and kept original by --exclude-file',
+              file=sys.stderr)
+        return 2
     try:
         candidates = {}
         for spec in a.candidate or ():
@@ -1087,7 +1101,11 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: pinned fn_{held[0]:08x} has a --candidate source, native C where its pin never '
                       'fires: drop the candidate or the pin', file=sys.stderr)
                 return 2
-            rest = sorted((hybrid.not_native(exclude, candidates) | pinned) - set(recompiled))
+            if held := sorted(framed & set(candidates)):
+                print(f'hybrid: fn_{held[0]:08x} is in a --recompile-file and has a --candidate source, native C '
+                      'that keeps no original frame: drop one', file=sys.stderr)
+                return 2
+            rest = sorted((hybrid.not_native(exclude, candidates) | pinned | framed) - set(recompiled))
             try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
@@ -1107,6 +1125,10 @@ def cmd_hybrid(a) -> int:
         if pins and (native := hybrid.native_pinned(manifest, pins)):
             print(f'hybrid: pinned {", ".join(f"fn_{va:08x}" for va in native)} placed as native C, where a pin '
                   'never fires; the rig refuses this build with these pins', file=sys.stderr)
+            return 1
+        if native := sorted(framed & hybrid.native_functions(manifest)):
+            print(f'hybrid: {", ".join(f"fn_{va:08x}" for va in native)} from a --recompile-file placed as native '
+                  'C, which keeps no original frame', file=sys.stderr)
             return 1
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
@@ -1244,6 +1266,9 @@ def main(argv=None) -> int:
     s.add_argument('output', type=Path, help='build/verify: output directory; run: game directory or exe')
     s.add_argument('functions', nargs='*', help='build: only these fn_XXXXXXXX IDs (default: every eligible C tier); variant: keep these original')
     s.add_argument('--exclude-file', type=Path, action='append', help='build/variant: file of fn IDs to keep original, one per line')
+    s.add_argument('--recompile-file', type=Path, action='append',
+                   help='build: file of fn IDs run as recompiled C even with accepted C, one per line (# comments): '
+                        'functions whose original frame a later stale-stack read depends on')
     s.add_argument('--candidate', action='append', metavar='fn_X=PATH',
                    help='build: try PATH in place of fn_X\'s accepted C (a trial build; the manifest lists it as unaccepted)')
     s.add_argument('--recompiled', type=Path, action='append', metavar='DIR',

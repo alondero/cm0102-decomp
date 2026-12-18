@@ -1965,6 +1965,18 @@ def test_every_shipped_scenario_uses_only_known_steps():
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
 
 
+def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
+    """`hybrid build --recompile-file` reads the first word of each line that is not a comment; each line of a
+    shipped list also says why its function keeps the original frame."""
+    import re
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    lists = sorted(folder.glob("recompile-*.txt"))
+    assert [p.name for p in lists] == ["recompile-season.txt"]
+    for path in lists:
+        rows = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
+        assert rows and all(re.fullmatch(r"fn_[0-9a-f]{8}\s{2,}\S.*", row) for row in rows), path.name
+
+
 def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     """A scenario-specific catalogue (pins-SCENARIO.json) holds the shared pins plus its own, so a build generated
     with it has a hook for every pin of either."""
