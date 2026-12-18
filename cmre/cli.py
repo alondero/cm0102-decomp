@@ -1101,6 +1101,12 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: pinned fn_{held[0]:08x} has a --candidate source, native C where its pin never '
                       'fires: drop the candidate or the pin', file=sys.stderr)
                 return 2
+            # a mistyped ID would fail in the recompiler and leave the function meant here native C
+            from . import inventory
+            if unknown := sorted(framed - set(inventory.load().functions)):
+                print(f'hybrid: --recompile-file names fn_{unknown[0]:08x}, not a function of this build\'s '
+                      'inventory', file=sys.stderr)
+                return 2
             if held := sorted(framed & set(candidates)):
                 print(f'hybrid: fn_{held[0]:08x} is in a --recompile-file and has a --candidate source, native C '
                       'that keeps no original frame: drop one', file=sys.stderr)

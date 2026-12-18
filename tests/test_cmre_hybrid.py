@@ -1101,7 +1101,7 @@ def test_a_build_that_places_a_named_recompile_function_as_native_c_fails(tmp_pa
 
 
 @pytest.mark.parametrize("extra", [["--no-recompile"], ["fn_00401000"], ["--exclude-file", "SELF"],
-                                   ["--candidate", "fn_00404000=SOURCE"]])
+                                   ["--candidate", "fn_00404000=SOURCE"], ["--recompiled", "DIR"]])
 def test_a_recompile_file_the_build_cannot_honour_is_refused(tmp_path, monkeypatch, capsys, extra):
     """Only the recompiling build places recompiled C, and a function cannot be both recompiled and kept original
     or tried as a candidate source, so each of these is refused before anything is built."""
@@ -1111,12 +1111,42 @@ def test_a_recompile_file_the_build_cannot_honour_is_refused(tmp_path, monkeypat
     named = _recompile_file(tmp_path, "fn_00404000")
     source = tmp_path / "fn_00404000.c"
     source.write_text("int x;\n", encoding="utf-8")
-    extra = [str(named) if e == "SELF" else e.replace("SOURCE", str(source)) for e in extra]
+    extra = [str(named) if e == "SELF" else str(tmp_path) if e == "DIR" else e.replace("SOURCE", str(source))
+             for e in extra]
     assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
                      "--recompile-file", str(named)] + extra) == 2
     err = capsys.readouterr().err
     assert "--recompile-file" in err
     assert "build" not in calls and "generate" not in calls
+
+
+def test_a_recompile_file_naming_no_inventory_function_is_refused(tmp_path, monkeypatch, capsys):
+    """A mistyped ID would reach the recompiler, fail there and leave the function meant native C, so the build
+    refuses any listed ID that is not a function of its inventory (gap entries included) before generating."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    named = _recompile_file(tmp_path, "fn_00404000", "fn_00404001  a typo")
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--recompile-file", str(named)]) == 2
+    assert "fn_00404001" in capsys.readouterr().err
+    assert "build" not in calls and "generate" not in calls
+
+
+def test_a_named_function_the_recompiler_refuses_is_passed_on_as_not_recompiled(tmp_path, monkeypatch):
+    """As for a pinned function: the build is told the recompiler gave it no source, so it excludes the function and
+    the original code runs (test_a_refused_pinned_function_with_accepted_c_stays_original_code), never its C."""
+    from cmre import cpurec, inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    monkeypatch.setattr(cpurec, "generate_dir", lambda out, vas, **kw: {"rows": [
+        {"fn": f"fn_{va:08x}", "outcome": "refused" if va == 0x404000 else "generated", "reason": "test"}
+        for va in vas]})
+    named = _recompile_file(tmp_path, "fn_00404000")
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--recompile-file", str(named)]) == 0
+    assert calls["build"]["not_recompiled"][0x404000] == "refused: test"
+    assert 0x404000 not in calls["build"]["recompiled"]
 
 
 def test_a_pinned_candidate_is_refused(tmp_path, monkeypatch, capsys):
