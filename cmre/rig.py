@@ -31,6 +31,7 @@ import dataclasses
 import datetime
 import hashlib
 import json
+import numbers
 import os
 import re
 import shutil
@@ -151,6 +152,23 @@ class Pin:
     value: int
     size: int = 4
     why: str = ""
+
+
+def pin_setup(manifest: dict | None, pins: list) -> dict:
+    """RigRunner.setup_pins's view of a build manifest: what it placed and how a pin's function is named."""
+    from . import hybrid
+    if not manifest:
+        return {"owner": None}
+    try:
+        owner = hybrid.pin_owner(manifest) if pins else None
+    except hybrid.HybridError as exc:
+        raise RigError(f"pins: {exc}") from exc
+    return {"replaced": {int(row["va"], 16) for row in manifest["replaced"]},
+            "hooks": {int(at, 16): (hook["fn"], int(hook["va"], 16), int(hook["esp_disp"], 16))
+                      for at, hook in manifest.get("pin_hooks", {}).items()},
+            "recompiled": {int(va, 16) for va in manifest.get("recompiled", [])},
+            "linked": {int(row["va"], 16) for row in manifest.get("linked", [])},
+            "owner": owner}
 
 
 def load_pins(path: Path) -> list[Pin]:
@@ -517,13 +535,18 @@ class RigRunner(hybrid_run.Runner):
                 "draws": self.capture_draws, "error": error}
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset(),
-                   hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset()) -> None:
+                   hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset(),
+                   linked: set[int] = frozenset(), owner=None) -> None:
         """`hooks` maps each pin hook's address to its recompiled function, pinned VA and the ESP displacement baked
-        into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions."""
+        into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions and `linked` the
+        functions it compiled without patching their entry. `owner` names a pin's function as the build does
+        (hybrid.pin_owner); without it the run's attribution does."""
         self.pins = {pin.va: pin for pin in pins}
         self.replaced = set(replaced)
         self.pin_hooks = dict(hooks or {})
         self.recompiled = set(recompiled)
+        self.linked = set(linked)
+        self.pin_owner = owner
         self.hook_saved: dict[int, bytes] = {}
         self.hook_hits = {pin.va: 0 for pin in pins}
         self.pin_saved: dict[int, bytes] = {}
@@ -532,6 +555,12 @@ class RigRunner(hybrid_run.Runner):
         self.pin_notes: dict[int, str] = {}
         self.pin_threads: set[int] = set()
         self.pin_suspended: list = []
+
+    def owner_of(self, va: int) -> int | None:
+        if self.pin_owner is not None:
+            return self.pin_owner(va)
+        fn = self.attribution.where(va).get("fn")
+        return int(fn[3:], 16) if fn else None
 
     def arm_pins(self) -> None:
         """Breakpoint on each pin's instruction wherever its original bytes are in the image. That includes the
@@ -545,6 +574,15 @@ class RigRunner(hybrid_run.Runner):
         if clash:
             raise RigError(f"pins at {[f'{va:#010x}' for va in clash]} share a breakpoint with a reach target or the "
                            "capture entry; move the pin or run without them")
+        # Native C (patched, or linked and called from compiled code) runs none of the original's instructions and
+        # has no pin hook: a pin in its function never fires, and the rebuilt code reads its own leftover. hybrid
+        # build recompiles every pinned function.
+        native = (self.replaced | self.linked) - self.recompiled
+        for va in sorted(self.pins):
+            if (owner := self.owner_of(va)) in native:
+                raise RigError(f"pin {va:#010x} is inside fn_{owner:08x}, which this build runs as native C that "
+                               "cannot be pinned: rebuild with the run's catalogue (`hybrid build --pins` recompiles "
+                               "pinned functions)")
         for va in sorted(self.pins):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
@@ -582,9 +620,8 @@ class RigRunner(hybrid_run.Runner):
         # A pinned read inside recompiled C with no hook would read the leftover: parity would differ for a reason
         # the report hides. The run's catalogue must be the one the sources were generated with.
         for va in sorted(set(self.pins) - hooked):
-            fn = self.attribution.where(va).get("fn")
-            if fn and int(fn[3:], 16) in self.recompiled:
-                raise RigError(f"pin {va:#010x} is inside recompiled {fn}, generated without it: regenerate with "
+            if (owner := self.owner_of(va)) in self.recompiled:
+                raise RigError(f"pin {va:#010x} is inside recompiled fn_{owner:08x}, generated without it: regenerate with "
                                "`cmre cpurec generate --pins` and rebuild, or run with the catalogue it was built with")
 
     def on_pin_hook(self, event, address: int) -> int:
@@ -1534,10 +1571,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
                        else None)
-    runner.setup_pins(pins or [], {int(row["va"], 16) for row in manifest["replaced"]} if manifest else set(),
-                      {int(at, 16): (hook["fn"], int(hook["va"], 16), int(hook["esp_disp"], 16))
-                       for at, hook in manifest.get("pin_hooks", {}).items()} if manifest else None,
-                      {int(va, 16) for va in manifest.get("recompiled", [])} if manifest else set())
+    runner.setup_pins(pins or [], **pin_setup(manifest, pins or []))
     if capture_at is not None:
         if reach:
             raise RigError("--capture-at needs --no-reach (the reach breakpoints would claim the entry)")
@@ -1584,7 +1618,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["started_in"] = str(started_in)
     report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
-    (out / f"run-{tag}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
 
@@ -1680,17 +1714,64 @@ def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -
 
 # --- comparison -------------------------------------------------------------------------------------------------
 
-def load_trace(path: Path, limit: int | None = None) -> list[tuple[int, int, int, int]]:
-    """Draw-log records up to the first gap marker: (return address, bound, cursor, date dword)."""
-    data = Path(path).read_bytes()
-    if limit is not None:
-        data = data[: 16 * limit]
-    rows = list(struct.iter_unpack("<IIII", data[: len(data) // 16 * 16]))
-    gap = next((i for i, row in enumerate(rows) if row[0] == GAP_MARK), None)
-    return rows if gap is None else rows[:gap]
+CHUNK_ROWS = 1 << 22
+MAX_ROWS = 2**32 - 1
 
 
-def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
+def load_trace(path: Path, limit: int | None = None):
+    """Draw-log records up to the first gap marker, as an N x 4 array of uint32 mapped from the file (a league
+    season logs 161 M draws): return address, bound, cursor, date dword. `limit` slices the rows like a list
+    (`rows[:limit]`) before the gap marker is looked for. The array maps the file read-only: drop it before
+    replacing or deleting that file."""
+    import numpy as np
+    count = len(range(Path(path).stat().st_size // 16)[:limit])
+    if count > MAX_ROWS:
+        raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
+    if not count:
+        return np.empty((0, 4), dtype="<u4")
+    rows = np.memmap(path, dtype="<u4", mode="r", shape=(count, 4))
+    for start in range(0, count, CHUNK_ROWS):
+        gap = np.flatnonzero(rows[start:start + CHUNK_ROWS, 0] == GAP_MARK)
+        if len(gap):
+            return rows[: start + int(gap[0])]
+    return rows
+
+
+def _as_rows(rows):
+    """A draw log as an N x 4 uint32 array: `load_trace`'s, or a list of rows checked field by field."""
+    import numpy as np
+    if isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
+        out = rows
+    elif any(len(row) != 4 or any(not isinstance(v, numbers.Integral) or not 0 <= v <= 0xFFFFFFFF for v in row)
+             for row in rows):
+        raise ValueError("a draw log is rows of four uint32 fields (return address, bound, cursor, date)")
+    else:
+        out = np.array(rows, dtype="<u4").reshape(-1, 4)
+    if len(out) > MAX_ROWS:
+        raise RigError(f"{len(out)} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
+    return out
+
+
+def _kept(rows, name, every_row: bool, index: dict):
+    """The row numbers compared, and a function id per compared row: each distinct return address is named once,
+    and `index` (shared by both logs) maps a name to its id."""
+    import numpy as np
+    addresses = np.unique(rows[:, 0]) if len(rows) else np.empty(0, dtype="<u4")
+    labels = [name(int(address)) for address in addresses]
+    ids = np.array([index.setdefault(label, len(index)) for label in labels], dtype=np.int32)
+    drawn = np.array([label == DRAW_NAME and not every_row for label in labels], dtype=bool)
+    keep, keep_ids = [], []
+    for start in range(0, len(rows), CHUNK_ROWS):
+        at = np.searchsorted(addresses, rows[start:start + CHUNK_ROWS, 0])
+        mine = np.flatnonzero(~drawn[at])
+        keep.append((mine + start).astype(np.uint32))
+        keep_ids.append(ids[at[mine]])
+    if not keep:
+        return np.empty(0, dtype=np.uint32), np.empty(0, dtype=np.int32)
+    return np.concatenate(keep), np.concatenate(keep_ids)
+
+
+def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
     """First draw where (calling function, bound, cursor) differ.
 
     Draws made by the draw routine itself are left out: for a large bound the original's routine calls
@@ -1699,25 +1780,52 @@ def compare(a: list[tuple], b: list[tuple], name_a, name_b, *, context: int = 6,
     `every_row` is for two logs of the same build (originals, references): every row, every field, exactly.
     `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
     into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
-    draw in each log, which is what `stop_row` takes."""
-    keep_a = [i for i, row in enumerate(a) if every_row or name_a(row[0]) != DRAW_NAME]
-    keep_b = [i for i, row in enumerate(b) if every_row or name_b(row[0]) != DRAW_NAME]
-    common = min(len(keep_a), len(keep_b))
+    draw in each log, which is what `stop_row` takes. The logs are N x 4 arrays (`load_trace`) or row lists,
+    compared a chunk at a time."""
+    import numpy as np
+    a, b = _as_rows(a), _as_rows(b)
+    first = None
+    if every_row:
+        draws = [len(a), len(b)]
+        common = min(draws)
+        for start in range(0, common, CHUNK_ROWS):
+            end = min(common, start + CHUNK_ROWS)
+            differs = np.flatnonzero((a[start:end] != b[start:end]).any(axis=1))
+            if len(differs):
+                first = start + int(differs[0])
+                break
 
-    def key(row, name):
-        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
+        def row_a(i):
+            return i
+        row_b = row_a
+    else:
+        index: dict[str, int] = {}
+        keep_a, ids_a = _kept(a, name_a, False, index)
+        keep_b, ids_b = _kept(b, name_b, False, index)
+        draws = [len(keep_a), len(keep_b)]
+        common = min(draws)
+        for start in range(1, common, CHUNK_ROWS):
+            end = min(common, start + CHUNK_ROWS)
+            ra, rb = a[keep_a[start:end]], b[keep_b[start:end]]
+            differs = np.flatnonzero((ids_a[start:end] != ids_b[start:end])
+                                     | (ra[:, 1] != rb[:, 1]) | (ra[:, 2] != rb[:, 2]))
+            if len(differs):
+                first = start + int(differs[0])
+                break
 
-    first = next((i for i in range(0 if every_row else 1, common)
-                  if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
-    out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
-           "first_difference": first}
+        def row_a(i):
+            return int(keep_a[i])
+
+        def row_b(i):
+            return int(keep_b[i])
+    out = {"rows": [len(a), len(b)], "draws": draws, "compared": common, "first_difference": first}
     if first is not None:
-        ra, rb = a[keep_a[first]], b[keep_b[first]]
-        out["row"] = [keep_a[first], keep_b[first]]
-        out["day"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF]
-        out["context"] = [{"row": [keep_a[i], keep_b[i]],
-                           "a": [name_a(a[keep_a[i]][0]), a[keep_a[i]][1], f"{a[keep_a[i]][2]:#x}"],
-                           "b": [name_b(b[keep_b[i]][0]), b[keep_b[i]][1], f"{b[keep_b[i]][2]:#x}"]}
+        ra, rb = a[row_a(first)], b[row_b(first)]
+        out["row"] = [row_a(first), row_b(first)]
+        out["day"] = [int(ra[3]) & 0xFFFF, int(rb[3]) & 0xFFFF]
+        out["context"] = [{"row": [row_a(i), row_b(i)],
+                           "a": [name_a(int(a[row_a(i)][0])), int(a[row_a(i)][1]), f"{int(a[row_a(i)][2]):#x}"],
+                           "b": [name_b(int(b[row_b(i)][0])), int(b[row_b(i)][1]), f"{int(b[row_b(i)][2]):#x}"]}
                           for i in range(max(1, first - context), min(common, first + 3))]
     return out
 

@@ -322,6 +322,13 @@ UNREACHED = (f"extension instruction {ORIG + 4:#010x} is not reachable from the 
              "import-call, non-returning-call and unproven-table edges")
 
 
+class _NoGapEntries:
+    supplementary = frozenset()
+
+
+_NO_GAP_ENTRIES = _NoGapEntries()
+
+
 @pytest.mark.parametrize("covered, body, refusal, tolerated", [
     (8, 6, UNREACHED, True),
     (6, 8, "", False),
@@ -339,6 +346,8 @@ def test_only_a_larger_decode_refused_for_unproven_reachability_is_tolerated(mon
     lifted = _lift_result(covered, body, refusal)
 
     class Facts:
+        inventory = _NO_GAP_ENTRIES          # an inventory function: no entry the gap audit added
+
         def discover(self, va):
             return lifted
     monkeypatch.setattr(translit, "facts", lambda: Facts())
@@ -515,6 +524,8 @@ def test_a_short_decode_stopped_at_a_shared_tail_must_cover_the_body_once_follow
     across = _lift_result(8, 6, "")
 
     class Facts:
+        inventory = _NO_GAP_ENTRIES          # an inventory function: no entry the gap audit added
+
         def discover(self, va):
             return lifted
     monkeypatch.setattr(translit, "facts", lambda: Facts())

@@ -1056,7 +1056,7 @@ def cmd_hybrid(a) -> int:
         recompiled = {}
         for directory in a.recompiled or ():
             recompiled.update(hybrid.recompiled_sources(directory))
-        not_recompiled = {}
+        not_recompiled, pins = {}, {}
         if not a.no_recompile and only is None:
             # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
             # here from the user's executable with the rig's pin catalogue
@@ -1069,10 +1069,26 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: {out} is where the build generates recompiled C; give --recompiled another '
                       'directory or omit it', file=sys.stderr)
                 return 2
-            rest = sorted(hybrid.not_native(exclude, candidates) - set(recompiled))
             pins_path = a.pins if a.pins.is_absolute() else env.ROOT / a.pins
             try:
                 pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
+            except (ValueError, OSError, rig.RigError) as exc:
+                print(f'hybrid: pins: {exc}', file=sys.stderr)
+                return 1
+            # a pin acts only where the rig controls the frame (original code, or recompiled C through its hook):
+            # accepted C runs none of the original's instructions, so a pinned function is recompiled even with it
+            try:
+                owner = hybrid.pin_owner(None)                  # gap entries are already in this inventory
+            except hybrid.HybridError as exc:
+                print(f'hybrid: pins: {exc}', file=sys.stderr)
+                return 1
+            pinned = {found for va in pins if (found := owner(va)) is not None} - set(exclude or ())
+            if held := sorted(pinned & set(candidates)):
+                print(f'hybrid: pinned fn_{held[0]:08x} has a --candidate source, native C where its pin never '
+                      'fires: drop the candidate or the pin', file=sys.stderr)
+                return 2
+            rest = sorted((hybrid.not_native(exclude, candidates) | pinned) - set(recompiled))
+            try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
                                              timeout=a.recompile_timeout, entries=gap["entries"] if gap else None)
@@ -1085,6 +1101,13 @@ def cmd_hybrid(a) -> int:
         manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs, workdir=a.workdir,
                                 candidates=candidates, recompiled=recompiled, not_recompiled=not_recompiled,
                                 gap_entries=gap)
+        # An invariant guard, judged on what was placed: a pinned function the recompiler refuses is excluded
+        # (not_recompiled), so it stays original code, pinned at its instruction, and is never placed as native C.
+        # Any future path that places one as native C would make its pin silent; stop the build instead.
+        if pins and (native := hybrid.native_pinned(manifest, pins)):
+            print(f'hybrid: pinned {", ".join(f"fn_{va:08x}" for va in native)} placed as native C, where a pin '
+                  'never fires; the rig refuses this build with these pins', file=sys.stderr)
+            return 1
     except hybrid.HybridError as exc:
         print(f'hybrid: {exc}', file=sys.stderr)
         return 1

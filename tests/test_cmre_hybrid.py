@@ -858,6 +858,18 @@ def test_a_function_the_recompiler_gave_no_source_is_listed_with_its_reason(tmp_
     assert manifest["excluded"]["0x006701f0"] == "recompiler: timeout: no result in 300 s"
 
 
+@needs_target
+@needs_gcc
+def test_a_refused_pinned_function_with_accepted_c_stays_original_code(tmp_path):
+    """The build sends a pinned function with accepted C to the recompiler; if it refuses, not_recompiled excludes
+    the function, so its accepted C is not compiled either and the original instructions (pinned by breakpoint) run."""
+    manifest = hybrid.build(tmp_path / "out", only={0x00669340, 0x006FAD40}, jobs=2, workdir=tmp_path / "work",
+                            not_recompiled={0x006FAD40: "refused: test"})
+    assert manifest["excluded"]["0x006fad40"].startswith("recompiler: refused: test")
+    assert "0x006fad40" not in {r["va"] for r in manifest["replaced"] + manifest.get("linked", [])}
+    assert hybrid.native_pinned(manifest, [0x006FAD41]) == []
+
+
 def _small_inventory():
     from cmre import inventory
     fn = inventory.Function(0x401000, "FUN_00401000", 0x20, "", False)
@@ -967,8 +979,9 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
 
 
 def _wired_build(monkeypatch):
-    from cmre import cli, cpurec
+    from cmre import cli, cpurec, inventory
     calls = {}
+    monkeypatch.setattr(inventory, "load", _small_inventory)        # no pinned function unless a test says so
     monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x401000, 0x402000, 0x403000})
 
     def generate_dir(out, vas, **kw):
@@ -987,6 +1000,81 @@ def _wired_build(monkeypatch):
 
     monkeypatch.setattr(hybrid, "build", build)
     return cli, calls
+
+
+def _pinned_inventory():
+    from cmre import inventory
+    fns = {va: inventory.Function(va, f"FUN_{va:08x}", 0x20, "", False) for va in (0x401000, 0x404000)}
+    return inventory.Inventory(fns, {}, {}, sorted(fns), {va: ((va, va + 0x20),) for va in fns})
+
+
+def _pins_file(tmp_path, *vas):
+    path = tmp_path / "pins.json"
+    path.write_text(json.dumps([{"va": f"{va:#010x}", "esp_disp": "0x10", "value": "0", "why": "test"} for va in vas]),
+                    encoding="utf-8")
+    return path
+
+
+def test_a_pin_belongs_to_its_body_owner_or_to_the_gap_entry_holding_it(monkeypatch):
+    """The build and the rig name a pin's function alike: the Ghidra body holding it, else a gap entry the build
+    added whose bytes hold it; a pin in no body belongs to no function, however near an entry."""
+    from cmre import inventory
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    owner = hybrid.pin_owner({"gap_entries": {"added": {"0x00403000": 16}}})
+    assert [owner(va) for va in (0x404010, 0x401030, 0x403008, 0x403010)] == [0x404000, None, 0x403000, None]
+    assert hybrid.pin_owner(None)(0x404010) == 0x404000
+
+
+def test_native_pinned_names_patched_and_linked_native_functions_only(monkeypatch):
+    from cmre import inventory
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    manifest = {"replaced": [{"va": "0x00401000"}], "linked": [{"va": "0x00404000"}], "recompiled": ["0x00401000"]}
+    assert hybrid.native_pinned(manifest, [0x401010, 0x404010, 0x401030]) == [0x404000]
+    assert hybrid.native_pinned({"replaced": [{"va": "0x00404000"}]}, [0x404010]) == [0x404000]
+    monkeypatch.setattr(inventory, "load", lambda: inventory.Inventory({}, {}, {}, [], {}))
+    with pytest.raises(hybrid.HybridError, match="body exports"):
+        hybrid.native_pinned(manifest, [0x404010])
+
+
+def test_a_pinned_function_with_accepted_c_is_recompiled(tmp_path, monkeypatch):
+    """A pin acts only where the rig controls the frame: original code, or recompiled C through its hook. Accepted C
+    runs none of the original's instructions, so a function holding a pin is recompiled even when it has accepted C."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    pins = _pins_file(tmp_path, 0x404010)
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
+                     "--pins", str(pins)]) == 0
+    out, vas, kw = calls["generate"]
+    assert vas == [0x401000, 0x402000, 0x403000, 0x404000] and kw["pins"] == {0x404010: 0x10}
+
+
+def test_a_build_that_places_a_pinned_function_as_native_c_fails(tmp_path, monkeypatch, capsys):
+    """Judged on what the build placed: a pinned function patched or linked as native C (its recompiled source
+    refused, say) cannot be pinned, so the build exits 1 and says which; one left original code can."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    placed = {"replaced": [{"va": "0x00401000"}], "linked": [{"va": "0x00404000"}], "recompiled": ["0x00401000"]}
+    monkeypatch.setattr(hybrid, "build", lambda output, **kw: calls.update(build=kw) or {
+        "output_sha256": "0" * 64, "replaced_functions": 1, "replaced_body_bytes": 1, "original_boundaries": 0,
+        "section": {}, "excluded": {}, **placed})
+    args = ["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"), "--pins"]
+    assert cli.main(args + [str(_pins_file(tmp_path, 0x404010))]) == 1
+    assert "fn_00404000" in capsys.readouterr().err
+    assert cli.main(args + [str(_pins_file(tmp_path, 0x401010))]) == 0
+
+
+def test_a_pinned_candidate_is_refused(tmp_path, monkeypatch, capsys):
+    """A --candidate source is native C too: it cannot hold a pin."""
+    from cmre import inventory
+    cli, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(inventory, "load", _pinned_inventory)
+    source = tmp_path / "fn_00404000.c"
+    source.write_text("int x;\n", encoding="utf-8")
+    assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"), "--pins",
+                     str(_pins_file(tmp_path, 0x404010)), "--candidate", f"fn_00404000={source}"]) == 2
+    assert "candidate" in capsys.readouterr().err and "generate" not in calls
 
 
 def test_the_default_build_recompiles_every_function_without_accepted_c(tmp_path, monkeypatch):

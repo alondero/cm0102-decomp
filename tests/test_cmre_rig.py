@@ -564,8 +564,121 @@ def test_compare_ignores_draws_the_draw_routine_makes_itself():
 def test_load_trace_stops_at_a_gap_marker(tmp_path):
     path = tmp_path / "t.bin"
     path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10) + b"\x01\x02")
-    assert rig.load_trace(path) == [(1, 2, 3, 4)]
-    assert rig.load_trace(path, limit=1) == [(1, 2, 3, 4)]
+    assert rig.load_trace(path).tolist() == [[1, 2, 3, 4]]
+    assert rig.load_trace(path, limit=1).tolist() == [[1, 2, 3, 4]]
+    empty = tmp_path / "empty.bin"
+    empty.write_bytes(b"")
+    assert len(rig.load_trace(empty)) == 0
+
+
+def test_long_traces_load_and_compare_without_an_object_per_draw(tmp_path):
+    """A league season logs 161 M draws. One Python tuple per draw needed ~30 GB a trace (MemoryError on 17 Dec),
+    so a trace is mapped from its file and compared in arrays."""
+    import tracemalloc
+    import numpy as np
+    n = 1_000_000
+    i = np.arange(n, dtype=np.uint32)
+    rows = np.empty((n, 4), dtype="<u4")
+    rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 3] = 0x401000 + (i % 7) * 0x10, i % 1000, 0xAA0000 + 4 * (i % 1000), 1
+    a, b = tmp_path / "a.bin", tmp_path / "b.bin"
+    rows.tofile(a)
+    rows[n - 5, 1] += 1
+    rows.tofile(b)
+    del rows, i
+
+    def name(address):
+        return f"fn_{address:08x}"
+    tracemalloc.start()
+    try:
+        np.ones(4 * 2**20, dtype=np.uint8)
+        assert tracemalloc.get_traced_memory()[1] >= 4 * 2**20, "numpy allocations must be traced for this bound"
+        tracemalloc.reset_peak()
+        hybrid = rig.compare(rig.load_trace(a), rig.load_trace(b), name, name)
+        same = rig.compare(rig.load_trace(a), rig.load_trace(b), name, name, every_row=True)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert hybrid["first_difference"] == same["first_difference"] == n - 5
+    assert hybrid["rows"] == hybrid["draws"] == [n, n] and hybrid["row"] == [n - 5, n - 5]
+    assert {"row": [n - 5, n - 5], "a": ["fn_00401030", 995, "0xaa0f8c"],
+            "b": ["fn_00401030", 996, "0xaa0f8c"]} in hybrid["context"]
+    assert peak < 64 * 2**20, f"peak {peak / 2**20:.0f} MiB"
+
+
+def _old_compare(a, b, name_a, name_b, *, context=6, every_row=False):
+    """compare as it was before draw logs were arrays: the oracle for the chunked one."""
+    keep_a = [i for i, row in enumerate(a) if every_row or name_a(row[0]) != rig.DRAW_NAME]
+    keep_b = [i for i, row in enumerate(b) if every_row or name_b(row[0]) != rig.DRAW_NAME]
+    common = min(len(keep_a), len(keep_b))
+
+    def key(row, name):
+        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
+    first = next((i for i in range(0 if every_row else 1, common)
+                  if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
+    out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
+           "first_difference": first}
+    if first is not None:
+        ra, rb = a[keep_a[first]], b[keep_b[first]]
+        out["row"] = [keep_a[first], keep_b[first]]
+        out["day"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF]
+        out["context"] = [{"row": [keep_a[i], keep_b[i]],
+                           "a": [name_a(a[keep_a[i]][0]), a[keep_a[i]][1], f"{a[keep_a[i]][2]:#x}"],
+                           "b": [name_b(b[keep_b[i]][0]), b[keep_b[i]][1], f"{b[keep_b[i]][2]:#x}"]}
+                          for i in range(max(1, first - context), min(common, first + 3))]
+    return out
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_chunked_compare_and_load_equal_the_old_ones_across_chunk_edges(tmp_path, monkeypatch, seed):
+    """Random small logs with 3-row chunks: draw-routine rows, high-bit fields, unequal and one-row logs, a gap
+    marker anywhere (row zero included), differences at chunk edges, every limit."""
+    import random
+    monkeypatch.setattr(rig, "CHUNK_ROWS", 3)
+    rnd = random.Random(seed)
+    inner = rig.DRAW_ENTRY + 0x40
+    callers = [0x401000, 0x402000, 0xDE8000, inner, 0xFFFFFFF0]
+    names = {0x401000: "fn_00401000", 0x402000: "fn_00402000", 0xDE8000: "fn_00401000", inner: rig.DRAW_NAME,
+             0xFFFFFFF0: "fn_fffffff0"}
+
+    def log(n):
+        return [(rnd.choice(callers), rnd.choice([0, 3, 2**31, 2**32 - 1]), rnd.randrange(2**32),
+                 rnd.choice([0x07D100C2, 0xFFFFFFFF])) for _ in range(n)]
+    a = log(rnd.randrange(0, 12))
+    b = list(a[: rnd.randrange(0, len(a) + 1)]) + log(rnd.randrange(0, 3))
+    if b and rnd.random() < 0.7:
+        i = rnd.randrange(len(b))
+        b[i] = (b[i][0], b[i][1] ^ 1, b[i][2], b[i][3])
+    paths = []
+    for tag, rows in (("a", a), ("b", b)):
+        if rows and rnd.random() < 0.3:
+            rows = rows[:]
+            rows.insert(rnd.randrange(len(rows) + 1), (rig.GAP_MARK, 0, 0, 0))
+        path = tmp_path / f"{tag}.bin"
+        path.write_bytes(b"".join(struct.pack("<4I", *row) for row in rows) + b"\x01" * rnd.randrange(16))
+        paths.append(path)
+    limit = rnd.choice([None, None, 0, 1, 2, 5, -1, -3, 40])
+    old = []
+    for path in paths:
+        data = path.read_bytes()
+        if limit is not None:
+            data = data[: 16 * limit]
+        rows = list(struct.iter_unpack("<IIII", data[: len(data) // 16 * 16]))
+        gap = next((i for i, row in enumerate(rows) if row[0] == rig.GAP_MARK), None)
+        old.append(rows if gap is None else rows[:gap])
+    new = [rig.load_trace(path, limit) for path in paths]
+    assert [n.tolist() for n in new] == [[list(row) for row in rows] for rows in old]
+    for every_row in (False, True):
+        assert rig.compare(*new, names.get, names.get, every_row=every_row) == \
+            _old_compare(*old, names.get, names.get, every_row=every_row)
+
+
+def test_compare_refuses_rows_that_are_not_four_uint32_fields():
+    def name(address):
+        return "fn_00401000"
+    for bad in ([(1, 2, 3)], [(1, 2, 3, 4, 5)], [(1, 2, 3, -1)], [(1, 2, 3, 2**32)], [(1, 2, 1.5, 4)],
+                [(1, 2, 3, 4), (1, 2, 1.5, 4)]):
+        with pytest.raises(ValueError, match="four uint32"):
+            rig.compare(bad, bad, name, name)
 
 
 def test_png_565_encodes_pure_colours():
@@ -1213,7 +1326,8 @@ def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
 def test_a_pin_in_the_original_bytes_of_a_replaced_function_is_armed_since_they_can_still_run(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory)
-    runner.replaced = {0x005CE2D0}
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, 0xC3
     runner.arm_pins()
     assert memory[0x005CE830] == 0xCC
     (row,) = runner.pins_report()
@@ -1232,7 +1346,8 @@ def test_a_pin_under_trap_fill_is_left_to_the_fill(tmp_path):
     the rebuilt function), so the pin is not armed and says why."""
     memory = {}
     runner = pin_runner(tmp_path, memory)
-    runner.replaced = {0x005CE2D0}
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, 0xC3
     runner.targets, runner.trap_ranges = [], [(0x005CE2D5, 0x005CF000, 0x005CE2D0)]
     runner.arm_pins()
     assert memory[0x005CE830] == 0x8B
@@ -1244,7 +1359,8 @@ def test_a_pin_under_trap_fill_is_armed_once_a_trap_puts_its_body_back(tmp_path)
     """The restored original instructions then run, so the pin must hold for them as in the original."""
     memory = {}
     runner = pin_runner(tmp_path, memory)
-    runner.replaced = {0x005CE2D0}
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}, 0xC3
     runner.traps, runner.drained = [], 0
     runner.trap_ranges = [(0x005CE82C, 0x005CE834, 0x005CE2D0)]
     runner.trap_saved = {0x005CE82C: bytes.fromhex("909090908b4c2470")}
@@ -1372,17 +1488,63 @@ def test_capture_at_needs_a_stop_row(tmp_path):
         runner.setup_capture(0x00846920, lambda va, ctx: {})
 
 
-def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_not_armed(tmp_path):
-    memory = {0x005CE2D2: 0xE9}
-    runner = pin_runner(tmp_path, memory)
-    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0})
-    runner.arm_pins()
-    assert memory[0x005CE2D2] == 0xE9
-    (row,) = runner.pins_report()
-    assert not row["armed"] and "entry jump" in row["note"]
-
-
 HOOK, HOOK2 = 0x38001000, 0x38001010     # cm_rig_pin_005ce2d0_005ce830 and _005ce84f in a hybrid's section
+
+
+def test_a_pin_in_the_entry_jump_of_a_replaced_function_is_served_by_its_hook_only(tmp_path):
+    memory = {0x005CE2D2: 0xE9, HOOK: 0xC3}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE2D2, 0x70, 0, 4, "test")], {0x005CE2D0},
+                      hooks={HOOK: ("fn_005ce2d0", 0x005CE2D2, 0x70)}, recompiled={0x005CE2D0})
+    runner.arm_pins()
+    assert memory[0x005CE2D2] == 0xE9 and memory[HOOK] == 0xCC
+    (row,) = runner.pins_report()
+    assert "entry jump" in row["note"] and "pin hook" in row["note"]
+
+
+@pytest.mark.parametrize("va", [0x005CE830, 0x005CE2D2])
+def test_a_pin_inside_a_function_replaced_by_native_c_is_refused(tmp_path, va):
+    """Accepted C runs none of the original's instructions and has no pin hook, so a pin in its function would never
+    fire and the rebuilt code would read its own leftover: parity would differ for a reason the report hides.
+    hybrid build recompiles every pinned function for that reason."""
+    memory = {va: 0x8B}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(va, 0x70, 0, 4, "test")], {0x005CE2D0})
+    with pytest.raises(rig.RigError, match="native C"):
+        runner.arm_pins()
+    assert memory[va] == 0x8B
+
+
+def test_a_pin_inside_a_linked_native_function_is_refused(tmp_path):
+    """A linked function keeps its original entry but runs as native C whenever compiled code calls it: there the pin
+    has neither its instruction nor a hook."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0, 4, "test")], linked={0x005CE2D0})
+    with pytest.raises(rig.RigError, match="native C"):
+        runner.arm_pins()
+    assert memory[0x005CE830] == 0x8B
+
+
+def test_a_pin_belongs_to_the_function_the_build_names_not_the_nearest_entry(tmp_path):
+    """The rig names a pin's function with the build's rule (hybrid.pin_owner): a pin in no body, past a replaced
+    entry, is original code the replacement neither overwrites nor bypasses, so it is armed."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0, 4, "test")], {0x005CE2D0}, owner=lambda va: None)
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xCC
+
+
+def test_a_run_names_pin_owners_and_native_functions_from_the_manifest(monkeypatch):
+    from cmre import hybrid
+    monkeypatch.setattr(hybrid, "pin_owner", lambda manifest: lambda va: ("owner", manifest["tag"], va))
+    manifest = {"tag": 1, "replaced": [{"va": "0x00401000"}], "linked": [{"va": "0x00404000"}],
+                "recompiled": ["0x00401000"], "pin_hooks": {}}
+    kw = rig.pin_setup(manifest, [rig.Pin(0x00404010, 0x10, 0, 1, "test")])
+    assert kw["replaced"] == {0x401000} and kw["linked"] == {0x404000} and kw["recompiled"] == {0x401000}
+    assert kw["owner"](0x404010) == ("owner", 1, 0x404010)
+    assert rig.pin_setup(None, [])["owner"] is None
 
 
 def hook_runner(tmp_path, memory, pins=None):
@@ -1797,10 +1959,23 @@ def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tm
 
 def test_every_shipped_scenario_uses_only_known_steps():
     folder = Path(rig.__file__).parent / "rig_scenarios"
-    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json"]
-    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json"}
+    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json" and not p.name.startswith("pins-")]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json"}
     for path in scenarios:
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
+    """A scenario-specific catalogue (pins-SCENARIO.json) holds the shared pins plus its own, so a build generated
+    with it has a hook for every pin of either."""
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    shared = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins.json")}
+    for path in folder.glob("pins-*.json"):
+        assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
+    season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
+    # stale local bytes found on the season, each pinned before its function's body to the byte the original read
+    # where the season parted: fn_006c9cd0's [esp+0x16], fn_00697c40's [esp+0x2b] and fn_0041add0's record byte
+    assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0), (0x00697C61, 0x1B, 1, 0x41), (0x0041ADEB, 0x10, 1, 0x06)}
 
 
 def test_an_unknown_step_is_refused_before_any_step_runs():
@@ -1828,3 +2003,102 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
 def test_a_malformed_step_value_is_refused_before_any_step_runs(step, why):
     with pytest.raises(rig.RigError, match=why):
         rig.check_steps([{"wait": 1}, step])
+
+
+def _status_runner(tmp_path):
+    runner = rig.hybrid_run.Runner.__new__(rig.hybrid_run.Runner)
+    runner.status_path = tmp_path / "run-hybrid.json"
+    runner.report = lambda: {"outcome": {"kind": "running"}}
+    return runner
+
+
+def _held_replace(monkeypatch, failures):
+    """Path.replace raising as Windows does while a reader holds the target open, `failures` times; sleeps counted."""
+    real, calls, sleeps = Path.replace, [], []
+
+    def replace(self, target):
+        calls.append(target)
+        if len(calls) <= failures:
+            raise PermissionError(5, "Access is denied")
+        return real(self, target)
+    monkeypatch.setattr(Path, "replace", replace)
+    monkeypatch.setattr(rig.hybrid_run.time, "sleep", sleeps.append)
+    return calls, sleeps
+
+
+def test_a_progress_status_write_tries_once_and_the_next_catches_up(tmp_path, monkeypatch):
+    """A reader of run-*.json (a poll, an indexer) blocks the rename on Windows. The progress write runs inside the
+    debugger loop, so it neither sleeps nor raises; the next one, five seconds on, writes."""
+    runner = _status_runner(tmp_path)
+    calls, sleeps = _held_replace(monkeypatch, 1)
+    runner.write_status()
+    assert len(calls) == 1 and not sleeps and not runner.status_path.exists()
+    runner.write_status()
+    assert json.loads(runner.status_path.read_text(encoding="utf-8"))["outcome"]["kind"] == "running"
+
+
+def test_the_final_status_write_waits_out_a_reader(tmp_path, monkeypatch):
+    runner = _status_runner(tmp_path)
+    calls, sleeps = _held_replace(monkeypatch, 3)
+    runner.write_status({"outcome": {"kind": "exited"}})
+    assert len(calls) == 4 and len(sleeps) == 3
+    assert json.loads(runner.status_path.read_text(encoding="utf-8")) == {"outcome": {"kind": "exited"}}
+
+
+def test_the_final_status_write_still_fails_loudly_while_the_file_stays_held(tmp_path, monkeypatch):
+    runner = _status_runner(tmp_path)
+    calls, _ = _held_replace(monkeypatch, 10**6)
+    with pytest.raises(PermissionError):
+        runner.write_status({"outcome": {"kind": "exited"}})
+    assert len(calls) == rig.hybrid_run.FINAL_WRITE_ATTEMPTS
+
+
+def test_the_run_report_and_the_capture_status_use_the_same_writer(tmp_path, monkeypatch):
+    """The rig's final run-TAG.json (written after the runner's own final status) and capture record's status file
+    go through the same temporary-file rename, so a reader never sees a partial file."""
+    import inspect
+    from cmre import capture_record
+    assert "hybrid_run.write_json(out / f\"run-{tag}.json\", report, final=True)" in inspect.getsource(rig._run_in)
+    recorder = capture_record.Recorder.__new__(capture_record.Recorder)
+    recorder.inv = type("I", (), {"functions": {}})()
+    recorder.targets, recorder.summary = [], lambda: {"done": 1}
+    calls, sleeps = _held_replace(monkeypatch, 1)
+    recorder._status(tmp_path / "capture.json", final=False)
+    assert len(calls) == 1 and not (tmp_path / "capture.json").exists()
+    recorder._status(tmp_path / "capture.json", final=True)
+    assert json.loads((tmp_path / "capture.json").read_text(encoding="utf-8")) == {"summary": {"done": 1}, "functions": {}}
+
+def test_the_debug_loop_samples_and_drains_on_time_while_events_never_stop(monkeypatch):
+    """17 Dec: two originals lost 14-35M draws each in a season's continue_stalls steps. The loop sampled (and so
+    drained the draw ring) only when WaitForDebugEvent timed out, after 25 ms without a debug event; pins and the
+    clock kept events coming for minutes, the ring (8M entries) lapped. Sampling and status writes go by the clock."""
+    from cmre import hybrid_run
+    now = [100.0]
+    monkeypatch.setattr(hybrid_run.time, "monotonic", lambda: now[0])
+
+    class Kernel:
+        continued = 0
+
+        def WaitForDebugEvent(self, ref, ms):
+            now[0] += 0.010                       # an event every 10 ms: the wait never times out
+            ref._obj.dwDebugEventCode = 8          # OUTPUT_DEBUG_STRING_EVENT: continued, nothing else
+            return 1
+
+        def ContinueDebugEvent(self, pid, tid, status):
+            Kernel.continued += 1
+            return 1
+
+    runner = object.__new__(hybrid_run.Runner)
+    runner.k, runner.seconds, runner.sample_ms, runner.detach = Kernel(), 12.0, 25, False
+    runner.process, runner.threads, runner.outcome = 1, {}, None
+    samples, statuses = [], []
+    runner.launch = lambda: None
+    runner.sample = lambda: samples.append(now[0])
+    runner.write_status = lambda report=None: statuses.append((now[0], report))
+    runner.report = lambda: {"done": True}
+    runner.run()
+    assert Kernel.continued > 1000
+    gaps = [b - a for a, b in zip([100.0] + samples, samples)]
+    assert len(samples) >= 12 / (0.025 + 0.011) and max(gaps) < 0.025 + 0.011    # one event past the interval
+    progress = [t for t, report in statuses if report is None]
+    assert len(progress) >= 2 and statuses[-1] == (statuses[-1][0], {"done": True})

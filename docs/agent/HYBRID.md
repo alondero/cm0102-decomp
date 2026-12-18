@@ -15,9 +15,14 @@ This is the normal build: every eligible accepted C tier, and every other
 inventory function as [recompiled C](#recompiled-functions-cpu-state-c),
 generated into `WORKDIR/recompiled` (or `OUT/recompiled` without `--workdir`)
 with the rig's pin catalogue (`--pins`, default `cmre/rig_scenarios/pins.json`).
-A function the recompiler refuses, or does not finish within
-`--recompile-timeout` seconds (default 300), stays original and the manifest
-lists it under `excluded` with `recompiler: ...` (after any earlier reason).
+A function holding a pin is recompiled even when it has accepted C: a pin acts
+only in original code or through a recompiled function's hook, never in native C
+(see [RIG.md](RIG.md#one-command)). A function the recompiler
+refuses, or does not finish within `--recompile-timeout` seconds (default 300),
+stays original (a pinned one with accepted C too), and the manifest lists it
+under `excluded` with `recompiler: ...` (after any earlier reason). The build
+exits 2 when a pinned function has a `--candidate` source, and 1 if a pinned
+function were ever placed as native C (a guard; no current path does).
 Accepted C dropped after selection (a failed compile, no entry found after
 linking, or a patch-window conflict that cannot be linked, below) also stays
 original, listed, without falling back to recompiled C in that build; a failed
@@ -148,7 +153,9 @@ and the x87 forms C cannot state exactly (transcendentals, the constants such as
 `fldpi`, FNSAVE/FRSTOR). The C's direction flag comes from the caller and from
 each callee, `std`/`cld` set it and the string operations follow it. An
 import thunk's `jmp [slot]` leaves through a stub that jumps through the same
-slot. When runtime-library code jumps into another function's body (a shared
+slot. Any other computed tail jump (`jmp eax`, `jmp [edx+0x30]`) leaves through a
+stub that holds the original jump's own bytes and runs them on the original's
+registers, so it writes nothing below ESP. When runtime-library code jumps into another function's body (a shared
 tail), the recompiler follows the flow, so the shared code becomes part of the C.
 
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
@@ -157,7 +164,11 @@ landing-pad address, PF and AF are not computed by ordinary arithmetic, and
 some x87 status detail (C1, ES and B after the C's own arithmetic, tag classes,
 the instruction and data pointers)
 is not the original's, and a computed call's callee sees its target in the dead
-word below its return slot.
+word below its return slot. A computed call or tail jump whose target lies in the
+second to fifth byte of a replaced function runs that function's entry patch, not
+its original bytes (static branch targets are checked at build time; computed
+ones are not), and a computed target in a replaced function's original bytes is
+reported by the trap run.
 Where the original's behaviour is not modelled the C traps (`ud2`) rather than
 guess: unmasked x87 exceptions, a seventeenth thread. Lift's objection to a
 decode larger than Ghidra's body is set aside only when it is unproven

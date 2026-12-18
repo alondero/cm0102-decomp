@@ -42,7 +42,16 @@ baked into the source's slot address. With `--pins` the rig breaks on the hooks 
 (and only those), writes the pin and returns. Each pin's report row counts those writes as
 `hook_hits` (included in `hits`). A run is refused when its pin lies inside a recompiled function
 that has no hook for it, or whose hook was generated with another displacement: regenerate with
-the run's catalogue. Without a
+the run's catalogue. A pin inside a function the build runs as native C (accepted or candidate C,
+patched or linked) can never fire, so that run is refused too. The build and the rig both name a
+pin's function by the inventory body holding it, or the gap entry whose bytes do
+(`hybrid.pin_owner`); a pin in no body belongs to no function. `hybrid build --pins` therefore
+recompiles every pinned function, even one with accepted C, and refuses a pinned `--candidate`.
+A pinned function the recompiler refuses is excluded and stays original code, pinned by its
+breakpoint; a guard after placement exits 1 if a pinned function were ever placed as native C.
+Builds made with `--no-recompile` or `--functions` skip all of this, and supplied `--recompiled`
+sources are not checked for their hooks at build time: the rig refuses such runs if a pin lands
+in native C or in recompiled C without its hook. Without a
 debugger the hook only returns; the call is still a boundary for the compiler, so code around it
 is not byte-for-byte that of a source generated without pins.
 
@@ -157,6 +166,16 @@ compared draws over the whole scenario and ran 28 original functions (170,076 by
 With main's fn_006fad40 the hybrid, and main's own hybrid, stop at draw 28,714,899: an access
 violation in fn_006f4920, whose object fn_006fad40's C passes as `param_7` where the original
 passes EBP (open defect).
+
+`season.json` continues second-match to the first league match day: three more match days
+(team picks, kick-off with the running clock, injury pauses), then Continue to the
+Premier Division's first results on Sat 18 Aug 2001. That is 161,266,285 draws and about
+75 minutes. A draw log is then 2.4 GB, so keep 10 GB free on the drive for a parity run.
+Two originals repeated every row on 17 Dec. Use its own pin catalogue, `pins-season.json`,
+for both the build (`hybrid build --pins`; the default is `pins.json`) and every season run
+(`rig run` or `parity --pins`). It holds the shared pins plus a stale read in fn_006c9cd0
+found on this scenario. A build generated with it also serves the other scenarios, whose
+runs break only on their own pins.
 
 ## The two headline numbers
 
@@ -321,8 +340,9 @@ each build, the bound and the game day.
    lists its pins with their hits, and parity depth is quoted with the pin count (for
    example "2,937,391 draws with 2 pins"). A pin is armed wherever its original
    instruction is still in the image, including the body of a replaced function (those bytes
-   can still run); one on rebuilt code or inside a replaced function's entry jump is reported
-   as not armed. A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
+   can still run); one on rebuilt code or inside a recompiled function's entry jump is
+   reported as not armed (its pin hook serves it), and a run with a pin in a function the
+   build runs as native C is refused (above). A pin may not sit on a reach, capture or trap-fill breakpoint. While a pin's
    byte is restored for its one instruction, the game's other threads (and any created
 meanwhile) are suspended; ending the run mid-step re-arms the byte and resumes them.
 
