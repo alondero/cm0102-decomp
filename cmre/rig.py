@@ -1131,7 +1131,7 @@ class RigRunner(hybrid_run.Runner):
                     self.disagree_rows.append(row)
 
     def settle(self) -> None:
-        """At the end of a run: read the rows of the last drains again, once RECHECK_AGE has passed."""
+        """At the end of a run: read the rows of the last drains again, waiting until RECHECK_AGE has passed."""
         with self.lock:
             if self.tails:
                 time.sleep(max(0.0, RECHECK_AGE - (time.monotonic() - self.tails[-1][2])))
@@ -1158,7 +1158,7 @@ class RigRunner(hybrid_run.Runner):
                 self.lost += lost
                 self.drained = count - LOG_RING
                 self.trace_out.write(struct.pack("<IIII", GAP_MARK, lost & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
-            copied = []
+            start, keep, kept = self.drained, [], 0  # the newest copied blobs, enough for RECHECK_ROWS rows
             while self.drained < count:
                 slot = self.drained % LOG_RING
                 n = min(count - self.drained, LOG_RING - slot, 65536)
@@ -1166,16 +1166,14 @@ class RigRunner(hybrid_run.Runner):
                 if blob is None:
                     break
                 self.trace_out.write(blob)
-                copied.append(blob)
+                keep.append(blob)
+                kept += len(blob)
+                while kept - len(keep[0]) >= 16 * RECHECK_ROWS:
+                    kept -= len(keep.pop(0))
                 self.drained += n
-            if copied:
-                keep, need = [], 16 * RECHECK_ROWS
-                for blob in reversed(copied):
-                    keep.append(blob[-need:])
-                    need -= len(keep[-1])
-                    if need <= 0:
-                        break
-                data = b"".join(reversed(keep))
+            if keep:
+                data = b"".join(keep)[-16 * RECHECK_ROWS:]
+                self.unchecked += self.drained - start - len(data) // 16  # older rows are never read again
                 self.tails.append((self.drained - len(data) // 16, data, time.monotonic()))
             self.trace_out.flush()
 

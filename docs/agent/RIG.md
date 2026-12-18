@@ -306,12 +306,13 @@ First rule out the trace copy. In season run w15 (18 Dec), 66 rows equalled the 
 one ring lap (8,388,608) earlier in the same trace, and the trace agreed again after them;
 every other row matched another build's run. How the copy came to hold them is not
 established. The rig now reads each drain's newest rows (up to 65,536) again once, 250 ms
-after the drain or at the end of the run if that comes first, comparing only rows no newer
-lap can have reached. Rows that read differently fail the run (`run-failed`, with
+after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
+newer lap can have reached. Rows that read differently fail the run (`run-failed`, with
 `rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
-trace keeps what was first copied. `draws_unchecked` counts rows that could not be read again
-or that a newer lap may have reached (the rows of a game that exited, for example); it does
-not fail a run. A row that reads stale both times is not caught: if a difference looks like
+trace keeps what was first copied. `draws_unchecked` counts rows that were not compared: older
+than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
+possibly reached by a newer lap; it does not fail a run. The check detects copies that
+disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
 an earlier lap, run the scenario again.
 
 1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file

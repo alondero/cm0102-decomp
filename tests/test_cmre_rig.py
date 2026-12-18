@@ -210,6 +210,17 @@ def test_a_drain_leaves_a_row_whose_slot_the_game_reaches_again_while_it_is_read
     assert runner.disagree == 0 and runner.unchecked == 2
 
 
+def test_a_drain_counts_rows_older_than_its_kept_tail_as_unchecked(tmp_path, monkeypatch):
+    """A drain keeps only its newest RECHECK_ROWS rows to read again; the older ones are never compared."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    monkeypatch.setattr(rig, "RECHECK_ROWS", 3)
+    _put(mem, 7, {i: _entry(i) for i in range(7)})
+    runner.drain()
+    assert runner.unchecked == 4 and [(first, len(data) // 16) for first, data, _ in runner.tails] == [(4, 3)]
+    runner.write_status({"rig": {}})
+    assert runner.unchecked == 4 and runner.disagree == 0
+
+
 def test_the_final_status_reads_the_last_drains_rows_again_and_reports_the_counts(tmp_path, monkeypatch):
     """The last drain's rows are read again at the end of the run, and the report carries the counts after it."""
     runner, mem = _ring_runner(tmp_path, monkeypatch)
