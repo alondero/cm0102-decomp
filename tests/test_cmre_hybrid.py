@@ -951,6 +951,16 @@ def test_extend_takes_an_entry_whose_prologue_ghidra_read_as_a_string():
     assert 0x401050 in inv.functions
 
 
+def test_extend_refuses_a_string_that_only_decodes_as_instructions():
+    """"AAA1" and a NUL decode exactly (inc ecx x3; xor [eax],eax) yet may be text the game reads: only register
+    pushes and a `push 0` are a prologue. A long data item is refused without reading past what that shape needs."""
+    code = {0x401050: b"AAA1\x00\x90\x90\x90", 0x401070: b"QSVWQSVWQSj\x00" + b"\x90" * 4}
+    read = lambda va, n: next(b[va - a:va - a + n] for a, b in code.items() if a <= va < a + len(b))
+    inv = _small_inventory()
+    inv.data_ranges = ((0x401050, 0x401055), (0x401070, 0x401070 + 0x100000))
+    assert set(inv.extend({0x401050: 8, 0x401070: 16}, read=read)) == {0x401050, 0x401070}
+
+
 def test_recompiled_sources_are_bound_to_the_gap_entries_they_were_generated_with(tmp_path):
     from cmre import cpurec
     out = tmp_path / "rec"

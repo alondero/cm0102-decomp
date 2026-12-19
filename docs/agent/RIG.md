@@ -214,8 +214,8 @@ Measured on 14 Dec: 2,952,314 bytes of 4,553 functions filled, the scenario ran 
 same draw count as the plain hybrid, and one dependency appeared: lifted `fn_0094e673`
 jumps to `fn_0094c3b0`+97.
 
-The listing fill covers inventory functions with a lifted listing, inside their Ghidra
-bodies. To fill every instruction the build recompiled, gap entries and flows past a
+The listing fill covers inventory functions with a lifted listing, over entry to entry
+plus body bytes. To fill every instruction the build recompiled, gap entries and flows past a
 Ghidra body included, decode the build's flows once and pass them in:
 
 ```powershell
@@ -227,7 +227,10 @@ py -3.13 -m cmre rig run OUT/game-hybrid --steps STEPS.json --out OUT --tag trap
 `cpurec.discover` on every recompiled function; one it now refuses is an error, and the
 file is bound to the build's output hash. The fill never covers a patched window (an entry
 inside another function's flow is still jumped to from original code), and each byte has
-one owner, so a trap restores that function's bytes only.
+one owner, so a trap restores that function's bytes only. A run with no trap is
+unaffected by ownership; after a trap, bytes of the trapped flow that another function
+owns stay filled until they trap too, and two flows decoding the same bytes at
+different alignments could leave a restored instruction partly filled.
 
 A pin inside filled bytes is not armed at first, because the rebuilt function serves it
 through its hook. A trap that puts that body back arms the pin, so the original

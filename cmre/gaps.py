@@ -6,8 +6,8 @@ executable and splits it into units (code, data, padding), marks the units reach
 (`live`), and records what enters each unit at its start (`entered`). `select` turns the live code units into
 gap entries: every unit entered at its start by a call, an address constant or a data word becomes a candidate,
 and a fixpoint with the recompiler as judge drops the candidates it refuses and adds the direct call targets it
-asks for. `hybrid build --gap-entries` reads the result. Both steps read only the executable and the pinned
-inventory, so a clean clone with the user's game regenerates the same table."""
+asks for. `hybrid build --gap-entries` reads the result. Both steps read the executable, the pinned inventory and
+the recompiler's inputs as the build has them, so no hand-curated table is needed."""
 from __future__ import annotations
 
 import bisect
@@ -80,6 +80,11 @@ class Text:
         return self.bytes[va - self.va:va - self.va + n]
 
 
+def listed_bodies(inv) -> list[tuple[int, tuple]]:
+    """(entry, Ghidra body ranges) of every function of a loaded inventory, for `audit`."""
+    return [(va, inv.bodies.get(va) or ((va, va + f.body_bytes),)) for va, f in inv.functions.items()]
+
+
 def prologue_kind(b: bytes) -> str:
     if any(p.match(b) for p in PROLOGUE_STRONG):
         return "strong"
@@ -88,8 +93,11 @@ def prologue_kind(b: bytes) -> str:
     return "none"
 
 
-def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
-    """Units of every gap between listed bodies ((entry, body bytes), any order), in address order."""
+def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
+    """Units of every gap between listed bodies, in address order. `bodies` holds (entry, ranges) with each Ghidra
+    body's [start, end) ranges (a body can be several ranges; a hole between two is a gap). Every listed range is
+    swept for its references; a range followed by a gap is swept on through it. A unit's owner is the function whose
+    range precedes its gap."""
     import capstone
     from capstone import x86_const as X
 
@@ -97,12 +105,12 @@ def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
     md.detail = True
     branch = {X.X86_GRP_JUMP, X.X86_GRP_CALL}
     tva, tend = text.va, text.end
-    funcs = sorted(bodies)
-    gaps = []
-    for i, (va, size) in enumerate(funcs):
-        s, e = va + size, funcs[i + 1][0] if i + 1 < len(funcs) else tend
-        if e > s:
-            gaps.append((s, e, va))
+    ranges = sorted((a, b, va) for va, rs in bodies for a, b in rs)
+    gaps = []  # (start, end, owner, start of the range before it)
+    for i, (a, b, va) in enumerate(ranges):
+        e = ranges[i + 1][0] if i + 1 < len(ranges) else tend
+        if e > b:
+            gaps.append((b, e, va, a))
     gstarts = [g[0] for g in gaps]
 
     def gap_of(a):
@@ -125,7 +133,7 @@ def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
             got = None
             for ins in md.disasm(text.bytes[pos - tva:pos - tva + 16], pos, 1):
                 got = ins
-            if got is None or got.address + got.size > end + 15:
+            if got is None or got.address + got.size > end:  # one running past the end is not this span's
                 items.append(("x", pos))
                 pos += 1
             else:
@@ -149,15 +157,19 @@ def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
                     emit("tblmem" if o.mem.index else "absmem", v)
 
     refs = defaultdict(list)  # gap target -> (kind, referrer, site) from listed code
-    known_last, chunks = {}, []
-    for gi, (gs, ge, owner) in enumerate(gaps):
+    known_last, chunks = {}, []  # known_last: gap index -> last instruction of the range before it
+    gap_after = {g[3]: gi for gi, g in enumerate(gaps)}
+    for ra, rb, owner in ranges:
+        gi = gap_after.get(ra) if ra in gap_after and gaps[gap_after[ra]][0] == rb else None
+        gs, ge = (gaps[gi][0], gaps[gi][1]) if gi is not None else (rb, rb)
         cur = None
-        for it in sweep(owner, ge):
+        for it in sweep(ra, ge):
             a = it[1].address if it[0] == "i" else it[1]
-            if a < gs:  # the listed body
+            if a < gs:  # the listed range
                 if it[0] == "i":
                     ins = it[1]
-                    known_last[owner] = (ins.mnemonic, set(ins.groups))
+                    if gi is not None:
+                        known_last[gi] = (ins.mnemonic, set(ins.groups))
                     refs_of(ins, lambda k, t, a=a: refs[t].append((k, f"fn_{owner:08x}", a)) if gap_of(t) >= 0 else None)
                 continue
             if it[0] == "p":
@@ -218,7 +230,8 @@ def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
         tk, insns, inval = table_kind(b, s), c["insns"], c["inval"]
         if tk and inval > 0:
             c["kind"] = "data-" + tk
-            vals = struct.unpack_from("<%dI" % (len(b) // 4), b, 0)
+            off = (-s) % 4  # the aligned words table_kind judged
+            vals = struct.unpack_from("<%dI" % ((len(b) - off) // 4), b, off)
             c["targets"] = [(s, "tblword", v) for v in vals if tva <= v < tend]
             continue
         if tk and len(insns) < len(b) / 4:
@@ -301,8 +314,8 @@ def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
     for p, q in fallthrough:
         edges[p].add(q)
         units[p].falls = True
-    for gi, (s, e, owner) in enumerate(gaps):
-        m, groups = known_last.get(owner, (None, set()))
+    for gi, (s, e, owner, _) in enumerate(gaps):
+        m, groups = known_last.get(gi, (None, set()))
         k = unit_of(s)
         if m is not None and not (m in TERMINATORS or X.X86_GRP_RET in groups) and k >= 0 and units[k].start == s:
             units[k].ext.append(("fallthrough", f"fn_{owner:08x}", s))
@@ -420,11 +433,17 @@ def candidates(rows: list[dict], tables: list[tuple[int, int]] | None = None) ->
     (start, end) ranges: a word inside one is a switch case of its own function, not an entry). A data word can be
     an integer that happens to look like a code address: the recompiler and the parity rig judge what remains.
     Without `tables` (no flows decoded yet) no .text word counts."""
-    starts = [a for a, _ in tables or ()]
+    merged: list[list[int]] = []
+    for a, b in sorted(tables or ()):  # tables can overlap (shared or nested domains): join them first
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    starts = [a for a, _ in merged]
 
     def in_table(word):
         k = bisect.bisect_right(starts, word) - 1
-        return k >= 0 and word < tables[k][1]
+        return k >= 0 and word < merged[k][1]
 
     out = set()
     for va, r in _code(rows).items():

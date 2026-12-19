@@ -128,7 +128,9 @@ the inventory of the build and of every recompiler worker
 recompiled and patched like any function. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
-- one whose first 5 bytes hold Ghidra-defined data;
+- one whose first 5 bytes hold Ghidra-defined data, unless that item is a
+  register-saving prologue Ghidra's string analysis read as text: one or more
+  `push r32` and a `push 0` exactly (`QSVWj` and a NUL), covering the 5 bytes;
 - one with no bytes;
 - one smaller than the 5-byte entry jump, which would overwrite bytes the table
   does not describe.
@@ -158,13 +160,18 @@ data (a jump table after a function), and a JMP written over data changes the
 game. `rig run --reach-units` names the units a run enters, but a breakpoint on
 a data byte can break the run too, so trust only the hits it reports.
 
-`py -3.13 -m cmre gaps --out DIR` writes the table from the user's executable and
-the pinned inventory, so a clean clone regenerates it (`cmre/gaps.py`):
+`py -3.13 -m cmre gaps --out DIR` writes the table from the user's executable, the
+pinned inventory and the recompiler, with its local inputs as the build has them
+(declared jump tables in `recovery/hints/`), so no hand-curated table is needed
+(`cmre/gaps.py`):
 
-- `DIR/units.tsv` is the .text gap audit: each gap between listed bodies split
-  into code, data and padding units, which are live (reachable from listed code
-  or data), and what enters each unit at its start (`entered`: call, imm, data,
-  text-dword, gap-dword, jmp) from listed code, gap code or data.
+- `DIR/units.tsv` is the .text gap audit: each gap between Ghidra body ranges (a
+  hole inside a multi-range body included) split at runs of padding into chunks,
+  and each chunk into code, data, padding or unknown units; which are live
+  (reachable from listed code or data); and what enters each unit at its start
+  (`entered`: call, imm, data, text-dword, gap-dword, jmp, tblmem, absmem,
+  tblword) from listed code, gap code or data. Every listed range is swept for
+  its references; an instruction running past the end of its span is not its.
 - `DIR/entries.tsv` is the selection. A candidate is a live code unit of at least
   5 bytes entered at its start by a call, an address constant, a data-section
   word, or a .text word that no recompiled flow reads as a jump table (a word in

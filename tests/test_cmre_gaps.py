@@ -31,7 +31,8 @@ CODE = (b"\xe8" + struct.pack("<i", 0x401010 - 0x401005) + b"\x68" + struct.pack
 
 def units_by_start():
     text = text_of(CODE, rdata=struct.pack("<I", 0x401030))
-    return {u.start: u for u in gaps.audit(text, [(0x401000, 11), (0x401050, 4)])}
+    return {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x40100B),)),
+                                                   (0x401050, ((0x401050, 0x401054),))])}
 
 
 def test_the_audit_records_what_enters_each_gap_unit_at_its_start():
@@ -49,7 +50,7 @@ def test_the_audit_records_what_enters_each_gap_unit_at_its_start():
 def test_a_word_in_gap_code_enters_a_unit_and_is_recorded():
     # the word at 0x401050 lies in a gap when no listed body covers it
     text = text_of(CODE, rdata=struct.pack("<I", 0x401030))
-    units = {u.start: u for u in gaps.audit(text, [(0x401000, 11)])}
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x40100B),))])}
     word = next(u for u in units.values() if u.start <= 0x401050 < u.end)
     assert word.kind != "code"
     assert units[0x401040].entered == {"gap-dword"} and units[0x401040].text_words == [0x401050]
@@ -128,6 +129,45 @@ def test_the_audit_records_a_unit_that_runs_on_into_the_next():
     # listed: call 0x401010; push 0x401014; ret, then a gap chunk: sub esp,0x14; push esi | pop esi; add esp,0x14; ret
     code = (b"\xe8" + struct.pack("<i", 0x401010 - 0x401005) + b"\x68" + struct.pack("<I", 0x401014) + b"\xc3"
             + b"\xcc" * 5 + b"\x83\xec\x14\x56" + b"\x5e\x83\xc4\x14\xc3" + b"\xcc" * 7)
-    units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, 11)])}
+    units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, ((0x401000, 0x40100B),))])}
     assert (units[0x401010].size, units[0x401010].falls, units[0x401010].entered) == (4, True, {"call"})
     assert (units[0x401014].falls, units[0x401014].entered) == (False, {"imm"})
+
+
+def test_the_audit_takes_ghidra_bodies_range_by_range():
+    """fn_0041bc20's body is three ranges: the hole between two ranges is a gap, and a range after the first is the
+    function's own code, never a gap unit. References come from every listed range."""
+    # 0x401000 range 1: call 0x401010; jmp 0x401020           (10 bytes)
+    # 0x40100a..0x401010 padding; 0x401010: the hole's code (push ebp; mov ebp,esp; pop ebp; ret)
+    # 0x401015..0x401020 padding; 0x401020 range 2: push 0x401030; ret   (6 bytes)
+    # 0x401026..0x401030 padding; 0x401030: a gap unit entered by range 2's constant
+    code = (b"\xe8" + struct.pack("<i", 0x401010 - 0x401005) + b"\xe9" + struct.pack("<i", 0x401020 - 0x40100A)
+            + b"\xcc" * 6 + BODY + b"\xcc" * 11 + b"\x68" + struct.pack("<I", 0x401030) + b"\xc3" + b"\xcc" * 10
+            + BODY + b"\xcc" * 11)
+    units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, ((0x401000, 0x40100A), (0x401020, 0x401026)))])}
+    code_units = {va: (u.entered, u.owner) for va, u in units.items() if u.kind == "code"}
+    assert code_units == {0x401010: ({"call"}, 0x401000), 0x401030: ({"imm"}, 0x401000)}
+
+
+def test_an_instruction_crossing_the_end_of_a_gap_is_not_the_gap_s_code():
+    # listed 0x401000 (ret); gap code at 0x401010, then `push 0x401030` at 0x401015 running into listed 0x401018
+    code = (b"\xc3" + b"\xcc" * 15 + BODY + b"\x68" + struct.pack("<I", 0x401030) + b"\xc3"
+            + b"\xcc" * (0x401030 - 0x40101B) + BODY + b"\xcc" * 11)
+    units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, ((0x401000, 0x401001),)),
+                                                          (0x401018, ((0x401018, 0x40101B),))])}
+    assert units[0x401030].entered == set() and not units[0x401030].live
+
+
+def test_an_unaligned_pointer_table_names_the_words_it_was_judged_by():
+    # gap from 0x401001: three bytes, three aligned .text pointers to 0x401040, an invalid byte
+    words = struct.pack("<III", 0x401040, 0x401040, 0x401040)
+    code = b"\xc3" + b"\xff" * 3 + words + b"\xff" + b"\xcc" * (0x401040 - 0x401011) + BODY + b"\xcc" * 11
+    units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, ((0x401000, 0x401001),))])}
+    table = next(u for u in units.values() if u.start <= 0x401004 < u.end)
+    assert table.kind.startswith("data-") and "tblword" in units[0x401040].entered
+
+
+def test_jump_table_ranges_that_overlap_still_cover_their_words():
+    table = rows(a401300="text-dword")
+    table[0]["text_words"] = "00402008"
+    assert gaps.candidates(table, tables=[(0x402000, 0x402020), (0x402004, 0x402006)]) == set()

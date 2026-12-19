@@ -57,7 +57,9 @@ py -3.13 -m cmre hybrid build OUT --recompile-accepted --gap-entries local/gap-e
 ```
 
 `cmre gaps` regenerates the gap entries (code the pinned inventory never lists)
-from the executable and the inventory alone, so no hand-curated table is needed.
+from the executable, the inventory and the recompiler, so no hand-curated table
+is needed. The recompiler reads declared jump tables from the local
+`recovery/hints/`, as the build does; without them both decode less.
 A function that must be linked from its accepted C (an original branch lands in
 its entry window) stays original when that source is local-only and absent, as in
 a source-only clone; the manifest lists it under `excluded`.

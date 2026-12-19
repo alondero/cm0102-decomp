@@ -444,7 +444,7 @@ def cmd_gaps(a) -> int:
     hybrid.check_tree(a.out)  # refuse a protected place before writing anything
     a.out.mkdir(parents=True, exist_ok=True)
     text = gaps.Text(env.target_bytes())
-    units = gaps.audit(text, [(f.va, f.body_bytes) for f in inventory.load().functions.values()])
+    units = gaps.audit(text, gaps.listed_bodies(inventory.load()))
     gaps.write_units(a.out / 'units.tsv', units, text)
     rows = gaps.read_units(a.out / 'units.tsv')
     log: list = []

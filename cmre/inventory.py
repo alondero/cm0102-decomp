@@ -74,25 +74,19 @@ class Inventory:
         return {va: refused[va] for va in entries if va in refused}
 
     def _prologue_string(self, va: int, read=None) -> bool:
-        """Ghidra's data at `va` is a string that is really the entry's prologue: a printable ASCII run and a NUL,
-        starting at `va` and decoding from there as whole instructions that end where the string ends
-        (`push ecx; push ebx; push esi; push edi; push 0` is "QSVWj" and a NUL). Every byte of the entry jump
-        must lie in it."""
-        import capstone
-
+        """Ghidra's data at `va` is a register-saving prologue its string analysis read as text: the item starts at
+        `va`, covers the 5 bytes of the entry jump, and is exactly one or more `push r32` (0x50-0x57, printable as
+        P..W) and a `push 0` (6a 00, "j" and the NUL), as in `push ecx; push ebx; push esi; push edi; push 0` =
+        "QSVWj". Nothing else counts: printable bytes that merely decode ("AAA1" and a NUL) can be text the game
+        reads. The item is read only if it is no longer than that shape can be."""
         item = self.defined_data_item(va)
-        if item is None or item[0] != va or item[1] < va + 5:
+        if item is None or item[0] != va or not va + 5 <= item[1] <= va + 10:
             return False
         if read is None:
             from . import image
             read = image.primary().read
         b = read(va, item[1] - va)
-        if not (len(b) >= 2 and b[-1] == 0 and all(0x20 <= c < 0x7F for c in b[:-1])):
-            return False
-        end = va
-        for ins in capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(b, va):
-            end = ins.address + ins.size
-        return end == item[1]
+        return len(b) >= 3 and b[-2:] == b"\x6a\x00" and all(0x50 <= c <= 0x57 for c in b[:-2])
 
     def body_owner(self, va: int) -> int | None:
         """Entry of the function whose Ghidra body contains ``va``, if any (bodies are disjoint)."""
