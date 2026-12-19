@@ -146,16 +146,38 @@ A variant recounts these. The rig watches an added entry that stays original
 under status `outside-inventory`, with its size, if it was not compiled. A linked
 one is watched under status `linked`. Known limits:
 
-- A trap run does not fill a patched added entry's body. The fill needs a lifted
-  listing to keep data unfilled, and added entries have none. Original code
-  entering such a body after its jump goes unreported.
+- A plain trap run does not fill a patched added entry's body: the listing fill
+  needs a lifted listing, and added entries have none. `rig trap-ranges` with
+  `rig run --trap-flows` fills every instruction the build recompiled, added
+  entries and flows past a Ghidra body included ([RIG.md](RIG.md#trap-run)).
 - The window check (`patch_conflicts`) sees direct branches only. A jump-table
   target inside an added entry's first 5 bytes is not found. The same is true of
   inventory functions.
-- Parity runs are the check on the chosen rows. Choose the rows: a gap audit's "code" unit can be
+- Parity runs are the check on the chosen rows: a gap audit's "code" unit can be
 data (a jump table after a function), and a JMP written over data changes the
 game. `rig run --reach-units` names the units a run enters, but a breakpoint on
 a data byte can break the run too, so trust only the hits it reports.
+
+`py -3.13 -m cmre gaps --out DIR` writes the table from the user's executable and
+the pinned inventory, so a clean clone regenerates it (`cmre/gaps.py`):
+
+- `DIR/units.tsv` is the .text gap audit: each gap between listed bodies split
+  into code, data and padding units, which are live (reachable from listed code
+  or data), and what enters each unit at its start (`entered`: call, imm, data,
+  text-dword, gap-dword, jmp) from listed code, gap code or data.
+- `DIR/entries.tsv` is the selection. A candidate is a live code unit of at least
+  5 bytes entered at its start by a call, an address constant, a data-section
+  word, or a .text word that no recompiled flow reads as a jump table (a word in
+  one is a switch case of its own function). Rounds of `cpurec.discover`, with
+  the inventory extended in fresh workers, drop a refused candidate and the one
+  that cut a refused function's region, and add a code unit the recompiler finds
+  a direct call to. When nothing changes, every function is decoded; their jump
+  tables decide which .text words are pointers, which may start another round.
+  A data word can be an integer that looks like a code address; such an entry
+  only splits a region, and the recompiler and parity runs judge it.
+- `DIR/selection-log.json` records each round.
+
+Give `DIR/entries.tsv` to `hybrid build --gap-entries`.
 
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that

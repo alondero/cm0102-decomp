@@ -438,6 +438,26 @@ def cmd_cpurec(a) -> int:
     return 0
 
 
+def cmd_gaps(a) -> int:
+    """The .text gap audit and the gap entries a hybrid build adds (cmre/gaps.py), from the user's executable."""
+    from . import gaps, hybrid, inventory
+    hybrid.check_tree(a.out)  # refuse a protected place before writing anything
+    a.out.mkdir(parents=True, exist_ok=True)
+    text = gaps.Text(env.target_bytes())
+    units = gaps.audit(text, [(f.va, f.body_bytes) for f in inventory.load().functions.values()])
+    gaps.write_units(a.out / 'units.tsv', units, text)
+    rows = gaps.read_units(a.out / 'units.tsv')
+    log: list = []
+    try:
+        entries = gaps.select(rows, jobs=a.jobs, log=log)
+    finally:
+        (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
+    gaps.write_entries(a.out / 'entries.tsv', rows, entries)
+    print(json.dumps({'units': len(rows), 'entries': len(entries), 'entry_bytes': sum(entries.values()),
+                      'rounds': len(log), 'entries_tsv': str(a.out / 'entries.tsv')}))
+    return 0
+
+
 def cmd_mutate(a) -> int:
     from . import mutate
     va = _va(a.va)
@@ -1285,6 +1305,12 @@ def main(argv=None) -> int:
     env.check_python()
     p = argparse.ArgumentParser(prog="cmre", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
+    s = sub.add_parser('gaps', help='audit the code between listed functions and select the gap entries '
+                                    'hybrid build --gap-entries recompiles')
+    s.add_argument('--out', type=Path, required=True,
+                   help='folder for units.tsv, entries.tsv (give it to hybrid build --gap-entries) and selection-log.json')
+    s.add_argument('--jobs', type=int, default=8, help='recompiler processes')
+    s.set_defaults(func=cmd_gaps)
     s = sub.add_parser('mutate', help='report surviving C operator and constant mutants')
     s.add_argument('va')
     s.add_argument('--plan', type=Path, help='strict UTF-8 named control plan; selected controls only')
