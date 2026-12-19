@@ -447,8 +447,7 @@ def cmd_gaps(a) -> int:
     bodies = gaps.listed_bodies(inventory.load())
     units = gaps.audit(text, bodies)
     gaps.write_units(a.out / 'units.tsv', units, text)
-    # asked for: code the runtime's initialiser walk calls is an entry, at a unit's start or inside one
-    # (off by default: with the two interior initialisers recompiled, first-match's bid response does not take)
+    # unless turned off: code the runtime's initialiser walk calls is an entry, at a unit's start or inside one
     evidence = gaps.initialiser_entries(text, bodies, gaps.read_units(a.out / 'units.tsv')) \
         if a.initialiser_entries else {}
     rows = gaps.split_rows(gaps.read_units(a.out / 'units.tsv'), evidence)
@@ -1316,8 +1315,8 @@ def main(argv=None) -> int:
                    help='folder for units.tsv, entries.tsv (give it to hybrid build --gap-entries) and selection-log.json')
     s.add_argument('--jobs', type=int, default=8, help='recompiler processes')
     s.add_argument('--initialiser-entries', action=argparse.BooleanOptionalAction, default=True,
-                   help='take each word of the C runtime\'s initialiser tables as an entry (on by default; '
-                        'docs/agent/HYBRID.md)')
+                   help='take each non-null word of the C runtime\'s initialiser tables that lies in live gap code '
+                        'as an entry (on by default; docs/agent/HYBRID.md)')
     s.set_defaults(func=cmd_gaps)
     s = sub.add_parser('mutate', help='report surviving C operator and constant mutants')
     s.add_argument('va')

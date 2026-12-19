@@ -198,9 +198,13 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   A hybrid with both recompiled (w22, 19 Dec) matched all five stored
   references with the flow trap (three-days 5,273,497, five-days 12,713,952,
   first-match 23,391,832, second-match 29,285,006 and season 160,759,900
-  draws). Its first-match runs on a loaded machine had stalled at the 17 Jul
-  bid (draws identical up to 5,273,503): `continue_stalls` clicks on a timer,
-  and the same builds matched when rerun on a quiet machine.
+  draws). Its first-match runs on a loaded machine had stopped at the 17 Jul
+  bid (draws identical up to 5,273,503, reports left incomplete): the
+  scenario's fixed waits and timer-driven clicks are input-timing sensitive
+  under load, and the same executables matched when rerun on a quiet machine
+  (twice for w22). The scenarios do not exercise the exit callbacks the
+  initialisers register (0x00453bb0, 0x005e2600): the rig ends the game at a
+  deadline, not by an orderly exit.
   A table word inside a listed function's body, not at its entry, is not
   covered by this rule. The call site is read by a linear decode of the listed
   body, as for every other listed reference.
