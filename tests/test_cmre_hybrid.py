@@ -935,6 +935,22 @@ def test_extend_refuses_overlaps_empty_ranges_and_an_inventory_without_bodies():
         bare.extend({0x401040: 8})
 
 
+def test_extend_takes_an_entry_whose_prologue_ghidra_read_as_a_string():
+    """Ghidra's string analysis reads `push ecx; push ebx; push esi; push edi; push 0` as "QSVWj" and a NUL
+    (fn_004257f0, a handler whose address code takes). A string that decodes from the entry as whole instructions
+    ending where it ends is that prologue, not data; any other data at the entry still refuses it."""
+    code = {0x401050: bytes.fromhex("515356576a00") + b"\x8b\xc1\xc3",   # "QSVWj\0", then mov eax,ecx; ret
+            0x401070: b"AB\x00\x00\x90\x90",                              # "AB\0": add [eax],al runs past it
+            0x401090: (0x401000).to_bytes(4, "little") * 2}               # a pointer table
+    read = lambda va, n: next(b[va - a:va - a + n] for a, b in code.items() if a <= va < a + len(b))
+    inv = _small_inventory()
+    inv.data_ranges = ((0x401050, 0x401056), (0x401070, 0x401073), (0x401090, 0x401098))
+    assert inv.extend({0x401050: 9, 0x401070: 6, 0x401090: 8}, read=read) == {
+        0x401070: "its entry jump would cover defined data at 0x00401070",
+        0x401090: "its entry jump would cover defined data at 0x00401090"}
+    assert 0x401050 in inv.functions
+
+
 def test_recompiled_sources_are_bound_to_the_gap_entries_they_were_generated_with(tmp_path):
     from cmre import cpurec
     out = tmp_path / "rec"
