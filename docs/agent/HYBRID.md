@@ -128,9 +128,10 @@ the inventory of the build and of every recompiler worker
 recompiled and patched like any function. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
-- one whose first 5 bytes hold Ghidra-defined data, unless that item is a
-  register-saving prologue Ghidra's string analysis read as text: one or more
-  `push r32` and a `push 0` exactly (`QSVWj` and a NUL), covering the 5 bytes;
+- one whose first 5 bytes hold Ghidra-defined data (13 handlers whose address
+  code takes start with `push r32...; push 0`, which Ghidra's string analysis
+  defined as text such as "QSVWj"; they stay original until a reviewed rule
+  can tell such a prologue from data);
 - one with no bytes;
 - one smaller than the 5-byte entry jump, which would overwrite bytes the table
   does not describe.
@@ -179,7 +180,10 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   the inventory extended in fresh workers, drop a refused candidate and the one
   that cut a refused function's region, and add a code unit the recompiler finds
   a direct call to. When nothing changes, every function is decoded; their jump
-  tables decide which .text words are pointers, which may start another round.
+  tables decide which .text words are pointers, which may start another round;
+  a candidate held only for .text words those tables now cover is dropped, so
+  the settled set has none. A unit under 5 bytes is no candidate: a code address
+  taken there stays original code and its listed or gap flow is what runs.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - `DIR/selection-log.json` records each round.

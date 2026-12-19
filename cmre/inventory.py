@@ -36,13 +36,12 @@ class Inventory:
     # entries `extend` added in this process: code the pinned exports never listed
     supplementary: set[int] = field(default_factory=set)
 
-    def extend(self, entries: dict[int, int], read=None) -> dict[int, str]:
+    def extend(self, entries: dict[int, int]) -> dict[int, str]:
         """Add each entry (VA -> bytes) as a function of this loaded inventory, in this process only: code that the
         pinned exports never list, such as a handler registered only by pointer (a .text gap audit's units). Its
         region then ends the region of the function before it. Extend before anything lifts: lifts already cached
         keep their old regions. An entry that is already a function, has no bytes, or whose bytes overlap a
-        function's body (an added one's included) is not added; the result maps each such VA to the reason.
-        `read` (va, size) -> bytes reads the executable (default: the pinned image)."""
+        function's body (an added one's included) is not added; the result maps each such VA to the reason."""
         import bisect
 
         if not self.bodies:
@@ -60,8 +59,7 @@ class Inventory:
                 refused[va] = "no bytes"
             elif overlap is not None:
                 refused[va] = f"overlaps the body of fn_{overlap:08x}"
-            elif (data := next((a for a in range(va, va + 5) if self.in_defined_data(a)), None)) is not None \
-                    and not self._prologue_string(va, read):
+            elif (data := next((a for a in range(va, va + 5) if self.in_defined_data(a)), None)) is not None:
                 # the hybrid writes a 5-byte jump at an entry: Ghidra-defined data there is read, not run
                 refused[va] = f"its entry jump would cover defined data at {data:#010x}"
             else:
@@ -72,21 +70,6 @@ class Inventory:
                 self._owner_index = None
         self.__dict__.pop("_cpurec_entries", None)                     # cpurec's sorted entries (_owner_region)
         return {va: refused[va] for va in entries if va in refused}
-
-    def _prologue_string(self, va: int, read=None) -> bool:
-        """Ghidra's data at `va` is a register-saving prologue its string analysis read as text: the item starts at
-        `va`, covers the 5 bytes of the entry jump, and is exactly one or more `push r32` (0x50-0x57, printable as
-        P..W) and a `push 0` (6a 00, "j" and the NUL), as in `push ecx; push ebx; push esi; push edi; push 0` =
-        "QSVWj". Nothing else counts: printable bytes that merely decode ("AAA1" and a NUL) can be text the game
-        reads. The item is read only if it is no longer than that shape can be."""
-        item = self.defined_data_item(va)
-        if item is None or item[0] != va or not va + 5 <= item[1] <= va + 10:
-            return False
-        if read is None:
-            from . import image
-            read = image.primary().read
-        b = read(va, item[1] - va)
-        return len(b) >= 3 and b[-2:] == b"\x6a\x00" and all(0x50 <= c <= 0x57 for c in b[:-2])
 
     def body_owner(self, va: int) -> int | None:
         """Entry of the function whose Ghidra body contains ``va``, if any (bodies are disjoint)."""

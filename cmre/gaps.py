@@ -31,7 +31,7 @@ PROLOGUE_WEAK = [re.compile(p, re.S) for p in (
     rb"\xc2", rb"\x0f\xb6\x44\x24", rb"\x8a\x44\x24", rb"\xd9\x44\x24", rb"\x80\x3d", rb"\x83\x3d", rb"\x39\x0d",
     rb"\x8b\x0d", rb"\x8b\x15", rb"\x68")]
 COLUMNS = ("start", "end", "size", "owner_fn", "bucket", "kind", "prologue", "split", "entry_hit", "live", "via",
-           "n_ext", "first_referrers", "entered", "text_words", "falls", "head")
+           "n_ext", "first_referrers", "entered", "text_words", "head")
 ENTERING = ("call", "imm", "data", "text-dword", "gap-dword")  # kinds of reference that make a unit start an entry
 
 
@@ -49,7 +49,6 @@ class Unit:
     entry_hit: bool = False
     entered: set = field(default_factory=set)  # reference kinds that target the start, from any code or data
     text_words: list = field(default_factory=list)  # .text words holding the start (jump table entries or pointers)
-    falls: bool = False  # its last instruction runs on into the next unit of its chunk
     bucket: str = ""
 
     @property
@@ -81,8 +80,13 @@ class Text:
 
 
 def listed_bodies(inv) -> list[tuple[int, tuple]]:
-    """(entry, Ghidra body ranges) of every function of a loaded inventory, for `audit`."""
-    return [(va, inv.bodies.get(va) or ((va, va + f.body_bytes),)) for va, f in inv.functions.items()]
+    """(entry, Ghidra body ranges) of every function of a loaded inventory, for `audit`. Without the body exports
+    for every function the gaps cannot be told, so this refuses."""
+    missing = [va for va in inv.functions if not inv.bodies.get(va)]
+    if missing:
+        raise ValueError(f"{len(missing)} functions have no body ranges (first {min(missing):#010x}): "
+                         "regenerate the body exports")
+    return [(va, inv.bodies[va]) for va in inv.functions]
 
 
 def prologue_kind(b: bytes) -> str:
@@ -313,7 +317,6 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
                 edges[ks].add(kt)
     for p, q in fallthrough:
         edges[p].add(q)
-        units[p].falls = True
     for gi, (s, e, owner, _) in enumerate(gaps):
         m, groups = known_last.get(gi, (None, set()))
         k = unit_of(s)
@@ -388,7 +391,7 @@ def write_units(path: Path, units: list[Unit], text: Text) -> None:
             w.writerow([f"{u.start:08x}", f"{u.end:08x}", u.size, f"fn_{u.owner:08x}", u.bucket, u.kind, u.prologue,
                         u.split, u.entry_hit, u.live, u.via, len(u.ext),
                         ";".join(f"{k}:{s}" for k, s, _ in u.ext[:4]), ";".join(sorted(u.entered)),
-                        ";".join(f"{a:08x}" for a in sorted(set(u.text_words))), u.falls, text.at(u.start, 12).hex()])
+                        ";".join(f"{a:08x}" for a in sorted(set(u.text_words))), text.at(u.start, 12).hex()])
 
 
 def read_units(path: Path) -> list[dict]:
@@ -397,34 +400,21 @@ def read_units(path: Path) -> list[dict]:
 
 
 def _code(rows: list[dict]) -> dict[int, dict]:
-    """Live code units of at least 5 bytes (an entry jump's size), by start. A smaller unit entered by a call, an
-    address constant or a data word that runs on into the next unit of its chunk (a .text word split it there) takes
-    the units after it until it has 5 bytes, unless one of them is so entered itself; the units it took are no
-    units of their own here."""
-    live = [r for r in rows if r["live"] == "True" and r["kind"] in ("code", "code?")]
-    out, taken = {}, set()
-    for i, r in enumerate(live):
-        start, end = int(r["start"], 16), int(r["end"], 16)
-        if start in taken:
-            continue
-        if end - start < 5 and _kinds(r) & {"call", "imm", "data"}:
-            j, run = i, []
-            while end - start < 5 and live[j].get("falls") == "True" and j + 1 < len(live) \
-                    and int(live[j + 1]["start"], 16) == end and live[j + 1]["owner_fn"] == r["owner_fn"] \
-                    and not _kinds(live[j + 1]) & {"call", "imm", "data"}:  # an entry of its own stays one
-                j += 1
-                run.append(int(live[j]["start"], 16))
-                end = int(live[j]["end"], 16)
-            if end - start >= 5:
-                taken |= set(run)
-                r = {**r, "end": f"{end:08x}", "size": str(end - start)}
-        if end - start >= 5:
-            out[start] = r
-    return out
+    """Live code units of at least 5 bytes (an entry jump's size), by start."""
+    return {int(r["start"], 16): r for r in rows if r["live"] == "True" and r["kind"] in ("code", "code?")
+            and int(r["end"], 16) - int(r["start"], 16) >= 5}
 
 
 def _kinds(row: dict) -> set[str]:
     return set(filter(None, row["entered"].split(";")))
+
+
+def stale(rows: list[dict], cands: set[int], tables: list[tuple[int, int]], called: set[int]) -> set[int]:
+    """Candidates held only for .text words that `tables` now covers: no call, constant or data word enters them
+    and no gap code was found calling them (`called`), so the flows' own switch cases are all that named them."""
+    keep = candidates(rows, tables)
+    return {va for va in cands - keep - called
+            if not _kinds(next(r for r in rows if int(r["start"], 16) == va)) & {"call", "imm", "data"}}
 
 
 def candidates(rows: list[dict], tables: list[tuple[int, int]] | None = None) -> set[int]:
@@ -470,6 +460,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
     pinned = sorted(inventory.load().functions)
     cands = candidates(rows)
     dropped: set[int] = set()  # never tried again: a pointer word or a call cannot bring one back
+    called: set[int] = set()  # added because gap code calls them
     tables: list[tuple[int, int]] = []
     for _ in range(40):
         refused = _extend_refusals({va: code[va] for va in cands})
@@ -490,19 +481,23 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         if drop or add:
             cands = (cands - drop) | add
             dropped |= drop
+            called |= add
             continue
         every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
         bad = {va: why for va, (why, _, _) in every.items() if why}
         tables = sorted({t for _, (_, _, ts) in every.items() for t in ts})
         more = candidates(rows, tables) - cands - dropped
+        old = stale(rows, cands, tables, called)
         log.append({"candidates": len(cands), "functions": len(every), "refused": len(bad), "tables": len(tables),
-                    "pointer_words_added": len(more)})
+                    "pointer_words_added": len(more), "stale": len(old),
+                    "detail": {"stale": [f"{va:#010x}" for va in sorted(old)]}})
         if bad:
             raise ValueError(f"{len(bad)} functions refused with the settled candidates (first {min(bad):#010x}: "
                              f"{bad[min(bad)]})")
-        if not more:
+        if not more and not old:
             return {va: int(code[va]["size"]) for va in sorted(cands)}
-        cands |= more
+        cands = (cands | more) - old
+        dropped |= old
     raise ValueError("gap entry selection did not settle in 40 rounds")
 
 
@@ -571,11 +566,10 @@ def _discover_one(va: int) -> tuple:
 
 
 def write_entries(path: Path, rows: list[dict], entries: dict[int, int]) -> None:
-    """The selected units' rows, in the units table's columns (what `inventory.code_units` reads), each ending
-    where its entry does (a small unit that took the units after it, `_code`)."""
+    """The selected units' rows, in the units table's columns (what `inventory.code_units` reads)."""
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
         w.writeheader()
         for r in rows:
-            if (va := int(r["start"], 16)) in entries:
-                w.writerow({**r, "end": f"{va + entries[va]:08x}", "size": str(entries[va])})
+            if int(r["start"], 16) in entries:
+                w.writerow(r)
