@@ -160,3 +160,167 @@ def test_the_gaps_cannot_be_told_without_every_function_s_body_ranges():
     Inv.bodies[0x401050] = ((0x401050, 0x401060), (0x401070, 0x401080))
     assert gaps.listed_bodies(Inv()) == [(0x401000, ((0x401000, 0x401010),)),
                                          (0x401050, ((0x401050, 0x401060), (0x401070, 0x401080)))]
+
+
+# the CRT's initialiser walk: for (p = begin; p < end; ++p) if (*p) (*p)();
+WALK = bytes.fromhex("57" "8b7c2408" "3b7c240c" "730d" "8b17" "85d2" "7402" "ffd2" "83c704" "ebed" "5f" "c3")
+
+
+def walk_text(table_words, walk=WALK):
+    # 0x401000 caller: push end; push begin; call 0x401100; ret. 0x401100 the walk. 0x401200.. gap code.
+    begin, end = 0x500000, 0x500000 + 4 * len(table_words)
+    code = bytearray(b"\xcc" * 0x300)
+    caller = b"\x68" + struct.pack("<I", end) + b"\x68" + struct.pack("<I", begin)
+    caller += b"\xe8" + struct.pack("<i", 0x401100 - (TVA + len(caller) + 5)) + b"\xc3"
+    code[0:len(caller)] = caller
+    code[0x100:0x100 + len(walk)] = walk
+    code[0x200:0x21e] = BODY * 6
+    text = text_of(bytes(code), rdata=struct.pack(f"<{len(table_words)}I", *table_words))
+    bodies = [(0x401000, ((0x401000, 0x401000 + len(caller)),)), (0x401100, ((0x401100, 0x401100 + len(walk)),))]
+    return text, bodies
+
+
+def test_the_crt_initialiser_walk_is_recognised_by_its_instructions():
+    text, bodies = walk_text([0])
+    assert gaps.initialiser_walks(text, bodies) == {0x401100}
+    stride8 = WALK.replace(bytes.fromhex("83c704"), bytes.fromhex("83c708"))
+    no_test = WALK.replace(bytes.fromhex("85d2" "7402"), bytes.fromhex("9090" "9090"))
+    for other in (stride8, no_test):
+        text, bodies = walk_text([0], walk=other)
+        assert gaps.initialiser_walks(text, bodies) == set()
+
+
+def test_every_word_of_a_table_the_walk_is_given_is_an_entry():
+    text, bodies = walk_text([0, 0x401000, 0x40120a, 0x401200])
+    rows = [{"start": "00401200", "end": "0040121e", "size": "30", "live": "True", "kind": "code",
+             "owner_fn": "fn_00401100", "entered": "data", "text_words": ""}]
+    assert gaps.initialiser_entries(text, bodies, rows) == {
+        0x40120a: "initialiser table 0x00500000..0x00500010 walked by fn_00401100",
+        0x401200: "initialiser table 0x00500000..0x00500010 walked by fn_00401100"}
+
+
+def test_a_table_entry_inside_a_unit_splits_it_and_marks_both_rows():
+    table = rows(a401100="data")
+    table[0].update(end="00401140", size="64")
+    out = {r["start"]: r for r in gaps.split_rows(table, {0x401100: "initialiser table", 0x401120: "initialiser table"})}
+    assert (out["00401100"]["end"], out["00401100"]["evidence"]) == ("00401120", "initialiser table")
+    assert "init" in out["00401100"]["entered"].split(";")
+    assert (out["00401120"]["end"], out["00401120"]["size"], out["00401120"]["entered"]) == ("00401140", "32", "init")
+    assert gaps.candidates(list(out.values())) == {0x401100, 0x401120}
+
+
+def test_a_candidate_whose_flow_falls_back_into_its_entry_is_refused_as_the_generator_would(monkeypatch):
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
+                                                                       mnemonic=kind, op_str="")
+    # a loop head below the entry that falls into it: the C runs the entry first, so nothing follows it there
+    looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
+    why, targets, _ = gaps._discover_one(0x401000)
+    assert "falls through to 0x00401000" in why
+    straight = {0x401000: insn(0x401000, 2, "jcc", 0x401003), 0x401002: insn(0x401002, 1), 0x401003: insn(0x401003, 1, "ret")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=straight, tables={}))
+    assert gaps._discover_one(0x401000) == (None, [0x401003], [])
+
+
+def test_a_candidate_another_flow_branches_into_past_its_start_is_cut():
+    seen = {0x403000: {0x401003, 0x402000, 0x402005}, 0x402000: {0x402003}}  # 0x402000's own branch is a label in its C
+    assert gaps.window_cut({0x401000, 0x402000}, seen) == {0x401000}
+
+
+def test_the_order_check_is_asked_for_the_extended_entries_only(monkeypatch):
+    import concurrent.futures as cf
+    asked = []
+
+    class Pool:
+        def __init__(self, jobs, initializer, initargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def map(self, fn, *iterables, chunksize=1):
+            return [fn(*args) for args in zip(*iterables)]
+
+    monkeypatch.setattr(cf, "ProcessPoolExecutor", Pool)
+    monkeypatch.setattr(gaps, "_discover_one", lambda va, check_order=True: asked.append((va, check_order)) or (None, [], []))
+    gaps._discover_all({0x401050: 16}, [0x401000, 0x401050], 2)
+    assert asked == [(0x401000, False), (0x401050, True)]
+
+
+def test_a_table_outside_every_data_section_is_ignored():
+    text, bodies = walk_text([0x401200])
+    caller = b"\x68" + struct.pack("<I", 0x900010) + b"\x68" + struct.pack("<I", 0x900000)
+    caller += b"\xe8" + struct.pack("<i", 0x401100 - (TVA + len(caller) + 5)) + b"\xc3"
+    text.bytes = caller + text.bytes[len(caller):]
+    rows = [{"start": "00401200", "end": "0040121e", "size": "30", "live": "True", "kind": "code",
+             "owner_fn": "fn_00401100", "entered": "data", "text_words": ""}]
+    assert gaps.initialiser_entries(text, bodies, rows) == {}
+
+
+def test_a_walk_with_a_segment_override_or_a_narrow_read_is_not_the_walk():
+    fs_read = WALK.replace(bytes.fromhex("8b17"), bytes.fromhex("648b17"))
+    word_read = WALK.replace(bytes.fromhex("8b17" "85d2"), bytes.fromhex("668b17" "85d2"))
+    for other in (fs_read, word_read):
+        text, bodies = walk_text([0], walk=other)
+        assert gaps.initialiser_walks(text, bodies) == set()
+
+
+def test_loop_and_jecxz_targets_count_for_the_window(monkeypatch):
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insn = lambda va, raw, mnemonic: SimpleNamespace(va=va, size=len(raw), kind="plain", target=None, mnemonic=mnemonic,
+                                                     op_str="", raw=raw)
+    insns = {0x401000: insn(0x401000, b"\xe2\x10", "loop"),          # to 0x401012
+             0x401002: insn(0x401002, b"\xe3\xf0", "jecxz"),         # back to 0x400ff4
+             0x401004: insn(0x401004, b"\x67\xe3\x05", "jcxz"),     # to 0x40100c
+             0x401007: SimpleNamespace(va=0x401007, size=1, kind="ret", target=None, mnemonic="ret", op_str="", raw=b"\xc3")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=insns, tables={}))
+    assert gaps._discover_one(0x401000) == (None, [0x400FF4, 0x40100C, 0x401012], [])
+
+
+def test_a_flow_the_order_check_refuses_still_names_its_targets(monkeypatch):
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
+                                                                       mnemonic=kind, op_str="", raw=b"")
+    looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
+    why, targets, _ = gaps._discover_one(0x401000)
+    assert "falls through" in why and targets == [0x400ffe]
+
+
+def test_only_a_candidate_s_own_flow_takes_the_generator_s_order_check(monkeypatch):
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
+                                                                       mnemonic=kind, op_str="")
+    looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
+    assert gaps._discover_one(0x401000, check_order=False)[0] is None   # a listed function the build would judge itself
+    assert "falls through" in gaps._discover_one(0x401000, check_order=True)[0]
+
+
+def test_initialiser_entries_are_taken_only_when_asked(tmp_path, monkeypatch):
+    from cmre import cli, env, inventory
+    asked, split = [], []
+    row = {"start": "00401000", "end": "00401010", "size": "16", "live": "True", "kind": "code", "entered": "call"}
+    monkeypatch.setattr(env, "target_bytes", lambda: b"")
+    monkeypatch.setattr(gaps, "Text", lambda data: None)
+    monkeypatch.setattr(inventory, "load", lambda: None)
+    monkeypatch.setattr(gaps, "listed_bodies", lambda inv: [])
+    monkeypatch.setattr(gaps, "audit", lambda text, bodies: [])
+    monkeypatch.setattr(gaps, "write_units", lambda path, units, text: None)
+    monkeypatch.setattr(gaps, "read_units", lambda path: [dict(row)])
+    monkeypatch.setattr(gaps, "initialiser_entries", lambda text, bodies, rows: asked.append(1) or {0x401008: "table"})
+    monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: split.append(evidence) or rows)
+    monkeypatch.setattr(gaps, "select", lambda rows, jobs, log: {})
+    monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: None)
+    assert cli.main(["gaps", "--out", str(tmp_path / "a")]) == 0
+    assert (asked, split) == ([], [{}])
+    assert cli.main(["gaps", "--out", str(tmp_path / "b"), "--initialiser-entries"]) == 0
+    assert (asked, split[-1]) == ([1], {0x401008: "table"})

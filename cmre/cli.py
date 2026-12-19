@@ -444,10 +444,15 @@ def cmd_gaps(a) -> int:
     hybrid.check_tree(a.out)  # refuse a protected place before writing anything
     a.out.mkdir(parents=True, exist_ok=True)
     text = gaps.Text(env.target_bytes())
-    units = gaps.audit(text, gaps.listed_bodies(inventory.load()))
+    bodies = gaps.listed_bodies(inventory.load())
+    units = gaps.audit(text, bodies)
     gaps.write_units(a.out / 'units.tsv', units, text)
-    rows = gaps.read_units(a.out / 'units.tsv')
-    log: list = []
+    # asked for: code the runtime's initialiser walk calls is an entry, at a unit's start or inside one
+    # (off by default: with the two interior initialisers recompiled, first-match's bid response does not take)
+    evidence = gaps.initialiser_entries(text, bodies, gaps.read_units(a.out / 'units.tsv')) \
+        if a.initialiser_entries else {}
+    rows = gaps.split_rows(gaps.read_units(a.out / 'units.tsv'), evidence)
+    log: list = [{"initialiser_entries": {f"{va:#010x}": why for va, why in sorted(evidence.items())}}]
     try:
         entries = gaps.select(rows, jobs=a.jobs, log=log)
     finally:
@@ -1310,6 +1315,8 @@ def main(argv=None) -> int:
     s.add_argument('--out', type=Path, required=True,
                    help='folder for units.tsv, entries.tsv (give it to hybrid build --gap-entries) and selection-log.json')
     s.add_argument('--jobs', type=int, default=8, help='recompiler processes')
+    s.add_argument('--initialiser-entries', action='store_true',
+                   help='also take each word of the C runtime\'s initialiser tables as an entry (docs/agent/HYBRID.md)')
     s.set_defaults(func=cmd_gaps)
     s = sub.add_parser('mutate', help='report surviving C operator and constant mutants')
     s.add_argument('va')
