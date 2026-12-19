@@ -186,7 +186,39 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   taken there stays original code and its listed or gap flow is what runs.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
-- `DIR/selection-log.json` records each round.
+- With `--initialiser-entries` (off by default), before the rounds
+  `gaps.initialiser_entries` reads the tables the C runtime's initialiser walk
+  calls through (`initialiser_walks`: a listed
+  function whose instructions are `for (p = begin; p < end; ++p) if (*p) (*p)();`
+  over its two stack arguments, given `push end; push begin; call walk`). Every
+  non-null word of such a table in a live gap code unit is an entry: one inside
+  a unit splits it (`entered` = `init`), and its row's `evidence` column names
+  the table. On the pinned binary this adds the static initialisers 0x00453b90
+  and 0x005e25d0, which lie inside units and ran as original code at start-up.
+  It is off by default because a hybrid with either of them recompiled
+  (w22, 19 Dec) loses first-match at the bid response: the scripted Respond,
+  Reject does not take and the game idles from draw 5,273,503, though draws
+  match up to there. The four other scenarios match in full with the flow
+  trap (three-days 5,273,497, five-days 12,713,952, second-match 29,285,006
+  and season 160,759,900 draws). A variant of that build with both restored
+  passes first-match; with either one alone it fails. The cause is not yet
+  known.
+  A table word inside a listed function's body, not at its entry, is not
+  covered by this rule. The call site is read by a linear decode of the listed
+  body, as for every other listed reference.
+- In each round a candidate's own flow must also pass the generator's order
+  check (`cpurec._check_flow` over `_emission_order`, the check `_source` runs:
+  code below the entry may not fall into it); the generator can still refuse
+  an entry for other reasons, and the build then leaves it original. After the
+  rounds settle, a candidate that another flow decoded in any round branches
+  into past its start (a direct or `loop`/`jecxz` target, or a jump table
+  target, inside the 5 bytes its entry jump overwrites) is dropped
+  (`window_cut`), and the rounds run again. A flow refused after decoding (by
+  the order check) still counts. A flow `cpurec.discover` itself refuses gives
+  no targets, and neither does one it never reached. The build's linear scan
+  still finds such a flow's direct branches into a window, but not its jump
+  table targets; parity runs are the check for those.
+- `DIR/selection-log.json` records those entries, then each round.
 
 Give `DIR/entries.tsv` to `hybrid build --gap-entries`.
 

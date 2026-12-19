@@ -32,6 +32,7 @@ PROLOGUE_WEAK = [re.compile(p, re.S) for p in (
     rb"\x8b\x0d", rb"\x8b\x15", rb"\x68")]
 COLUMNS = ("start", "end", "size", "owner_fn", "bucket", "kind", "prologue", "split", "entry_hit", "live", "via",
            "n_ext", "first_referrers", "entered", "text_words", "head")
+DIRECT = {"call", "imm", "data", "init"}  # evidence that enters a unit at its start without a jump table's say
 ENTERING = ("call", "imm", "data", "text-dword", "gap-dword")  # kinds of reference that make a unit start an entry
 
 
@@ -77,6 +78,103 @@ class Text:
 
     def at(self, va: int, n: int) -> bytes:
         return self.bytes[va - self.va:va - self.va + n]
+
+
+def initialiser_walks(text: Text, bodies: list[tuple[int, tuple]]) -> set[int]:
+    """Listed functions that are the C runtime's initialiser walk, `for (p = begin; p < end; ++p) if (*p) (*p)();`
+    with `begin` and `end` its two stack arguments, told by their instructions: push R; mov R,[esp+8];
+    cmp R,[esp+0xc]; jae EXIT; mov Q,[R]; test Q,Q; je NEXT; call Q; NEXT: add R,4; jmp CMP; EXIT: pop R; ret.
+    Such a function calls every non-null word of the table it is given."""
+    import capstone
+    from capstone import x86 as X
+
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    out = set()
+    for va, ranges in bodies:
+        if len(ranges) != 1:
+            continue
+        a, b = ranges[0]
+        ins = list(md.disasm(text.at(a, b - a), a))
+        if [i.mnemonic for i in ins] != ["push", "mov", "cmp", "jae", "mov", "test", "je", "call", "add", "jmp", "pop",
+                                          "ret"] or ins[-1].address + ins[-1].size != b:
+            continue
+        op = [i.operands for i in ins]
+        reg = lambda o: o.type == X.X86_OP_REG and o.reg
+        stack = lambda o, d: o.type == X.X86_OP_MEM and o.mem.base == X.X86_REG_ESP and not o.mem.index and o.mem.disp == d
+        r, q = reg(op[0][0]), reg(op[4][0])
+        dword = all(o.size == 4 and (o.type != X.X86_OP_MEM or not o.mem.segment) for ops in op for o in ops)
+        if (dword and r and q and r != q and X.X86_REG_ESP not in (r, q)
+                and reg(op[1][0]) == r and stack(op[1][1], 8) and reg(op[2][0]) == r and stack(op[2][1], 0xC)
+                and op[3][0].imm == ins[10].address
+                and op[4][1].type == X.X86_OP_MEM and op[4][1].mem.base == r and not op[4][1].mem.index
+                and op[4][1].mem.disp == 0
+                and reg(op[5][0]) == q and reg(op[5][1]) == q and op[6][0].imm == ins[8].address
+                and reg(op[7][0]) == q and reg(op[8][0]) == r and op[8][1].type == X.X86_OP_IMM and op[8][1].imm == 4
+                and op[9][0].imm == ins[2].address and reg(op[10][0]) == r and not op[11]):
+            out.add(va)
+    return out
+
+
+def initialiser_entries(text: Text, bodies: list[tuple[int, tuple]], rows: list[dict]) -> dict[int, str]:
+    """Code (VA -> evidence) the initialiser walks call: listed code passes a walk its table as `push end; push begin;
+    call walk`, both immediates, begin < end in a data section; every non-null word of the table is called. Words
+    that are listed functions need no entry; words in a live gap code unit are entries."""
+    import capstone
+    from capstone import x86 as X
+
+    walks = initialiser_walks(text, bodies)
+    functions = {va for va, _ in bodies}
+    spans = sorted((int(r["start"], 16), int(r["end"], 16)) for r in rows
+                   if r["live"] == "True" and r["kind"] in ("code", "code?"))
+    starts = [a for a, _ in spans]
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    out = {}
+    for _, ranges in bodies:
+        for a, b in ranges:
+            ins = list(md.disasm(text.at(a, b - a), a))
+            for i in range(2, len(ins)):
+                c, p0, p1 = ins[i], ins[i - 1], ins[i - 2]
+                if not (c.mnemonic == "call" and c.operands[0].type == X.X86_OP_IMM
+                        and (c.operands[0].imm & 0xFFFFFFFF) in walks
+                        and all(p.mnemonic == "push" and p.operands[0].type == X.X86_OP_IMM and p.operands[0].size == 4
+                                for p in (p0, p1))):
+                    continue
+                walk = c.operands[0].imm & 0xFFFFFFFF
+                begin, end = p0.operands[0].imm & 0xFFFFFFFF, p1.operands[0].imm & 0xFFFFFFFF
+                section = next(((sva, data) for _, sva, data in text.data_sections
+                                if sva <= begin and end <= sva + len(data)), None) \
+                    if begin < end and (end - begin) % 4 == 0 else None
+                if section is None:
+                    continue
+                sva, data = section
+                why = f"initialiser table {begin:#010x}..{end:#010x} walked by fn_{walk:08x}"
+                for w in struct.unpack_from(f"<{(end - begin) // 4}I", data, begin - sva):
+                    k = bisect.bisect_right(starts, w) - 1
+                    if w and w not in functions and k >= 0 and w < spans[k][1]:
+                        out.setdefault(w, why)
+    return out
+
+
+def split_rows(rows: list[dict], evidence: dict[int, str]) -> list[dict]:
+    """The units table with an `evidence` column: an entry with evidence at a unit's start marks that row (entered
+    gains `init`); one inside a unit splits it there, the new row entered by `init`. Values outside every live code
+    unit are ignored."""
+    out = [{**r, "evidence": r.get("evidence", "")} for r in rows]
+    for va, why in sorted(evidence.items()):
+        for i, r in enumerate(out):
+            s, e = int(r["start"], 16), int(r["end"], 16)
+            if not (s <= va < e and r["live"] == "True" and r["kind"] in ("code", "code?")):
+                continue
+            if va == s:
+                out[i] = {**r, "evidence": why, "entered": ";".join(sorted(_kinds(r) | {"init"}))}
+            else:
+                out[i] = {**r, "end": f"{va:08x}", "size": str(va - s)}
+                out.insert(i + 1, {**r, "start": f"{va:08x}", "size": str(e - va), "entered": "init",
+                                   "evidence": why, "text_words": "", "first_referrers": ""})
+            break
+    return out
 
 
 def listed_bodies(inv) -> list[tuple[int, tuple]]:
@@ -414,7 +512,7 @@ def stale(rows: list[dict], cands: set[int], tables: list[tuple[int, int]], call
     and no gap code was found calling them (`called`), so the flows' own switch cases are all that named them."""
     keep = candidates(rows, tables)
     return {va for va in cands - keep - called
-            if not _kinds(next(r for r in rows if int(r["start"], 16) == va)) & {"call", "imm", "data"}}
+            if not _kinds(next(r for r in rows if int(r["start"], 16) == va)) & DIRECT}
 
 
 def candidates(rows: list[dict], tables: list[tuple[int, int]] | None = None) -> set[int]:
@@ -438,7 +536,7 @@ def candidates(rows: list[dict], tables: list[tuple[int, int]] | None = None) ->
     out = set()
     for va, r in _code(rows).items():
         kinds = _kinds(r)
-        if kinds & {"call", "imm", "data"} or \
+        if kinds & DIRECT or \
                 (tables is not None and kinds & {"text-dword", "gap-dword"}
                  and any(not in_table(int(w, 16)) for w in r["text_words"].split(";") if w)):
             out.add(va)
@@ -462,6 +560,8 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
     dropped: set[int] = set()  # never tried again: a pointer word or a call cannot bring one back
     called: set[int] = set()  # added because gap code calls them
     tables: list[tuple[int, int]] = []
+    seen: dict[int, set[int]] = defaultdict(set)  # flow -> its branch targets, from every round: a flow dropped
+    #                                              later still runs (as original code) and still branches there
     for _ in range(40):
         refused = _extend_refusals({va: code[va] for va in cands})
         cands -= set(refused)
@@ -471,6 +571,8 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         probe = sorted(cands | set(before.values()))
         got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
         refusals = {va: why for va, (why, _, _) in got.items() if why}
+        for va, (why, ts, _) in got.items():
+            seen[va] |= set(ts)
         drop, add = decide(refusals, cands, set(code), dropped, entries)
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
@@ -488,9 +590,14 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         tables = sorted({t for _, (_, _, ts) in every.items() for t in ts})
         more = candidates(rows, tables) - cands - dropped
         old = stale(rows, cands, tables, called)
+        for va, (_, ts, _) in every.items():
+            seen[va] |= set(ts)
+        cut = window_cut(cands, seen)
         log.append({"candidates": len(cands), "functions": len(every), "refused": len(bad), "tables": len(tables),
-                    "pointer_words_added": len(more), "stale": len(old),
-                    "detail": {"stale": [f"{va:#010x}" for va in sorted(old)]}})
+                    "pointer_words_added": len(more), "stale": len(old), "window_cut": len(cut),
+                    "detail": {"stale": [f"{va:#010x}" for va in sorted(old)],
+                               "window_cut": [f"{va:#010x}" for va in sorted(cut)]}})
+        old |= cut
         if bad:
             raise ValueError(f"{len(bad)} functions refused with the settled candidates (first {min(bad):#010x}: "
                              f"{bad[min(bad)]})")
@@ -549,20 +656,63 @@ def _extend(entries: dict[int, int]) -> None:
 
 
 def _discover_all(entries: dict[int, int], vas: list[int], jobs: int) -> dict[int, tuple]:
-    """va -> (refusal or None, instruction ranges, jump table ranges) with the inventory extended by `entries`."""
+    """va -> `_discover_one` with the inventory extended by `entries`; the generator's order check runs on the
+    entries' own flows only (a listed function the build judges itself)."""
     from concurrent.futures import ProcessPoolExecutor
 
     with ProcessPoolExecutor(jobs, initializer=_extend, initargs=(entries,)) as pool:
-        return dict(zip(vas, pool.map(_discover_one, vas, chunksize=16)))
+        return dict(zip(vas, pool.map(_discover_one, vas, [va in entries for va in vas], chunksize=16)))
 
 
-def _discover_one(va: int) -> tuple:
+LOOPS = {"loop", "loope", "loopne", "loopz", "loopnz", "jecxz", "jcxz"}  # branches lift records as plain
+
+
+def _loop_target(insn) -> int:
+    """Where a loop/jecxz/jcxz branches: each ends in a signed 8-bit displacement from the next instruction."""
+    return (insn.va + insn.size + int.from_bytes(insn.raw[-1:], "little", signed=True)) & 0xFFFFFFFF
+
+
+def _discover_one(va: int, check_order: bool = True) -> tuple:
+    """(refusal or None, branch and jump-table targets, jump table ranges) of the flow cpurec decodes from `va`.
+    With `check_order` it is refused also where the generator would refuse its order (an instruction falling through
+    to one the C does not place next, such as code below the entry falling into it). A flow refused after decoding
+    still names its targets: left original, it still branches there."""
     from . import cpurec
     try:
         lifted = cpurec.discover(va)
     except (Exception, SystemExit) as exc:  # a refusal
         return str(exc) or type(exc).__name__, [], []
-    return None, [], sorted((t.va, t.va + 4 * len(t.targets)) for t in lifted.tables.values())
+    targets = {i.target for i in lifted.insns.values() if i.target is not None}
+    targets |= {_loop_target(i) for i in lifted.insns.values() if i.mnemonic in LOOPS}
+    targets |= {t for table in lifted.tables.values() for t in table.targets}
+    ranges = sorted((t.va, t.va + 4 * len(t.targets)) for t in lifted.tables.values())
+    why = None
+    if check_order:
+        try:
+            cpurec._check_flow(cpurec._emission_order(va, lifted.insns), lifted.insns)
+        except (Exception, SystemExit) as exc:  # a refusal
+            why = str(exc) or type(exc).__name__
+    return why, sorted(targets), ranges
+
+
+def window_cut(cands: set[int], seen: dict[int, set[int]]) -> set[int]:
+    """Candidates another flow (`seen`: flow -> branch and jump-table targets, from any round) branches into past their
+    start, inside the 5 bytes an entry jump overwrites: that branch would land in the jump, and the build could only
+    keep such a function wholly original. A candidate's own branches are labels in its C."""
+    by_target: dict[int, set[int]] = defaultdict(set)
+    for source, targets in seen.items():
+        for t in targets:
+            by_target[t].add(source)
+    found = sorted(by_target)
+    out = set()
+    for c in cands:
+        k = bisect.bisect_right(found, c)
+        while k < len(found) and found[k] < c + 5:
+            if by_target[found[k]] - {c}:
+                out.add(c)
+                break
+            k += 1
+    return out
 
 
 def write_entries(path: Path, rows: list[dict], entries: dict[int, int]) -> None:
