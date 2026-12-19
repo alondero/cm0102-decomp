@@ -45,6 +45,25 @@ also require original media/inspection manifests. They do not yet provide a
 general installation selector. A source-only clone alone cannot run the full
 recovery acceptance suite; report absent prerequisites rather than inventing them.
 
+## Whole-game hybrid build (recovery contributors only)
+
+The parity rig's whole-game builds ([agent/HYBRID.md](agent/HYBRID.md)) are made
+locally from the supplied executable; the recompiled C they contain stays local
+(ADR 0036). With the setup above complete (pinned inventory present):
+
+```powershell
+py -3.13 -m cmre gaps --out local/gap-entries
+py -3.13 -m cmre hybrid build OUT --recompile-accepted --gap-entries local/gap-entries/entries.tsv --pins cmre/rig_scenarios/pins-season.json
+```
+
+`cmre gaps` regenerates the gap entries (code the pinned inventory never lists)
+from the executable, the inventory and the recompiler, so no hand-curated table
+is needed. The recompiler reads declared jump tables from the local
+`recovery/hints/`, as the build does; without them both decode less.
+A function that must be linked from its accepted C (an original branch lands in
+its entry window) stays original when that source is local-only and absent, as in
+a source-only clone; the manifest lists it under `excluded`.
+
 ## Local inventory entry revision (recovery contributors only)
 
 The current recovery inventory selects one coherent seeded analysis/map pair

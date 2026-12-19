@@ -1243,6 +1243,41 @@ def test_trap_fill_covers_instructions_of_replaced_functions_that_have_a_listing
     assert rig.trap_fill_ranges(manifest, tmp_path) == [(0x401005, 0x40100D, 0x401000), (0x401014, 0x401017, 0x401000)]
 
 
+def test_trap_fill_adds_recompiled_flows_but_never_a_patched_window(tmp_path):
+    """A recompiled function's flow can run past its Ghidra body, and a gap entry has no listing: the flows the
+    build decoded are filled too. Every patched window stays, even inside another function's flow (that entry is
+    still jumped to from original code), and each byte has one owner, so no saved body holds breakpoints."""
+    (tmp_path / "fn_00401000.S").write_text(LISTING, encoding="utf-8")
+    manifest = {"replaced": [{"va": "0x00401000", "body_bytes": 23, "patch_bytes": "e900000000"},
+                             {"va": "0x00401020", "body_bytes": 8, "patch_bytes": "e900000000"}]}
+    flows = {0x401000: [(0x401000, 0x40100D), (0x401014, 0x401030)],  # past the body, over 0x401020's window
+             0x401020: [(0x401020, 0x401030)]}
+    assert rig.trap_fill_ranges(manifest, tmp_path, flows=flows) == [
+        (0x401005, 0x40100D, 0x401000), (0x401014, 0x401020, 0x401000), (0x401025, 0x401030, 0x401000)]
+
+
+def test_a_flow_is_its_decoded_instructions_joined_and_a_refusal_is_reported(monkeypatch):
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insns = {va: SimpleNamespace(va=va, size=size) for va, size in ((0x401000, 2), (0x401002, 3), (0x401010, 1))}
+    monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=insns))
+    assert rig._flow_ranges(0x401000) == (0x401000, [(0x401000, 0x401005), (0x401010, 0x401011)], None)
+
+    def refuse(va):
+        raise SystemExit("lift problem: control flow leaves region")
+    monkeypatch.setattr(cpurec, "discover", refuse)
+    assert rig._flow_ranges(0x401000) == (0x401000, [], "lift problem: control flow leaves region")
+
+
+def test_a_trap_flows_file_holds_for_its_build_only(tmp_path):
+    manifest = {"output_sha256": "ab" * 32, "replaced": []}
+    path = tmp_path / "flows.json"
+    rig.write_trap_flows(path, manifest, {0x401000: [(0x401000, 0x401010)]})
+    assert rig.load_trap_flows(path, manifest) == {0x401000: [(0x401000, 0x401010)]}
+    with pytest.raises(rig.RigError, match="another build"):
+        rig.load_trap_flows(path, {**manifest, "output_sha256": "cd" * 32})
+
+
 def test_code_units_take_live_code_rows_only(tmp_path):
     from cmre import inventory
     units = tmp_path / "units.tsv"

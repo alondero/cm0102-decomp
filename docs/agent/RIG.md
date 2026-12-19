@@ -214,12 +214,30 @@ Measured on 14 Dec: 2,952,314 bytes of 4,553 functions filled, the scenario ran 
 same draw count as the plain hybrid, and one dependency appeared: lifted `fn_0094e673`
 jumps to `fn_0094c3b0`+97.
 
+The listing fill covers inventory functions with a lifted listing, over entry to entry
+plus body bytes. To fill every instruction the build recompiled, gap entries and flows past a
+Ghidra body included, decode the build's flows once and pass them in:
+
+```powershell
+py -3.13 -m cmre rig trap-ranges BUILD/hybrid-manifest.json --out BUILD/trap-flows.json --jobs 8
+py -3.13 -m cmre rig run OUT/game-hybrid --steps STEPS.json --out OUT --tag trap --manifest BUILD/hybrid-manifest.json --trap-flows BUILD/trap-flows.json
+```
+
+`trap-ranges` extends the inventory with the manifest's `gap_entries.added` and runs
+`cpurec.discover` on every recompiled function; one it now refuses is an error, and the
+file is bound to the build's output hash. The fill never covers a patched window (an entry
+inside another function's flow is still jumped to from original code), and each byte has
+one owner, so a trap restores that function's bytes only. A run with no trap is
+unaffected by ownership; after a trap, bytes of the trapped flow that another function
+owns stay filled until they trap too, and two flows decoding the same bytes at
+different alignments could leave a restored instruction partly filled.
+
 A pin inside filled bytes is not armed at first, because the rebuilt function serves it
 through its hook. A trap that puts that body back arms the pin, so the original
 instructions that now run read the pinned value.
 
-The fill and the reach list cover inventory functions, plus the entries a build added
-with `hybrid build --gap-entries` ([HYBRID.md](HYBRID.md)). Any such entry left original is
+The reach list covers inventory functions, plus the entries a build added
+with `hybrid build --gap-entries` ([HYBRID.md](HYBRID.md)); `--trap-flows` fills both. Any such entry left original is
 watched as `outside-inventory`, with its size. Other code no inventory function lists runs
 unseen; examples are C++ static initialisers and handlers registered by pointer. Do not
 breakpoint or fill a .text gap audit's units to find it. Some "code" units are data the

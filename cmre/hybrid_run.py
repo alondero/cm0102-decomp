@@ -203,6 +203,7 @@ class Runner:
         self.first_chance: dict[str, int] = {}
         self.samples: dict[str, int] = {}
         self.sample_regions: dict[str, int] = {}
+        self.original_eips: dict[int, int] = {}   # EIP in the original .text -> samples
         self.sample_total = 0
         self.outcome = None
         self.start = 0.0
@@ -317,6 +318,8 @@ class Runner:
                 continue
             where = self.attribution.where(ctx.Eip)
             region = where["region"]
+            if region == "original":
+                self.original_eips[ctx.Eip] = self.original_eips.get(ctx.Eip, 0) + 1
             if region == "outside":
                 # Attribute time in system code to the nearest game return address on the stack (heuristic).
                 stack = self.read(ctx.Esp, 512) or b""
@@ -330,6 +333,21 @@ class Runner:
             if "fn" in where:
                 key = f"{where['fn']} {where['region']}{' ' + where['status'] if 'status' in where else ''}"
                 self.samples[key] = self.samples.get(key, 0) + 1
+
+    def original_samples(self) -> list[dict]:
+        """Each sampled EIP in the original .text, by address, with the function and offset holding it."""
+        out = []
+        for eip, count in sorted(self.original_eips.items()):
+            w = self.attribution.where(eip)
+            row = {"eip": f"{eip:#010x}", "where": f"{w['fn']}+{w['offset']:#x}" if "fn" in w else w["region"]}
+            if "status" in w:
+                row["status"] = w["status"]
+            out.append({**row, "samples": count})
+        return out
+
+    def report_original_samples(self, limit: int = 500) -> dict:
+        """original_samples for the report: how many distinct EIPs there were, and the first `limit` by address."""
+        return {"distinct": len(self.original_eips), "listed": self.original_samples()[:limit]}
 
     # loop ---------------------------------------------------------------------
     def launch(self) -> None:
@@ -448,7 +466,8 @@ class Runner:
                 "reach": {"functions": len(functions), "by_status": by_status, "reached": functions},
                 "watch": {f"{a:#010x}": (self.read(a, n) or b"").hex() for a, n in self.watch} if self.process else {},
                 "samples": {"total": self.sample_total, "regions": self.sample_regions,
-                            "top": sorted(self.samples.items(), key=lambda kv: -kv[1])[:200]}}
+                            "top": sorted(self.samples.items(), key=lambda kv: -kv[1])[:200],
+                            "original": self.report_original_samples()}}
 
     def write_status(self, report: dict | None = None) -> None:
         if not self.status_path:

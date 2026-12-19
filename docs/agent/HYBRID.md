@@ -128,7 +128,10 @@ the inventory of the build and of every recompiler worker
 recompiled and patched like any function. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
-- one whose first 5 bytes hold Ghidra-defined data;
+- one whose first 5 bytes hold Ghidra-defined data (13 handlers whose address
+  code takes start with `push r32...; push 0`, which Ghidra's string analysis
+  defined as text such as "QSVWj"; they stay original until a reviewed rule
+  can tell such a prologue from data);
 - one with no bytes;
 - one smaller than the 5-byte entry jump, which would overwrite bytes the table
   does not describe.
@@ -146,16 +149,46 @@ A variant recounts these. The rig watches an added entry that stays original
 under status `outside-inventory`, with its size, if it was not compiled. A linked
 one is watched under status `linked`. Known limits:
 
-- A trap run does not fill a patched added entry's body. The fill needs a lifted
-  listing to keep data unfilled, and added entries have none. Original code
-  entering such a body after its jump goes unreported.
+- A plain trap run does not fill a patched added entry's body: the listing fill
+  needs a lifted listing, and added entries have none. `rig trap-ranges` with
+  `rig run --trap-flows` fills every instruction the build recompiled, added
+  entries and flows past a Ghidra body included ([RIG.md](RIG.md#trap-run)).
 - The window check (`patch_conflicts`) sees direct branches only. A jump-table
   target inside an added entry's first 5 bytes is not found. The same is true of
   inventory functions.
-- Parity runs are the check on the chosen rows. Choose the rows: a gap audit's "code" unit can be
+- Parity runs are the check on the chosen rows: a gap audit's "code" unit can be
 data (a jump table after a function), and a JMP written over data changes the
 game. `rig run --reach-units` names the units a run enters, but a breakpoint on
 a data byte can break the run too, so trust only the hits it reports.
+
+`py -3.13 -m cmre gaps --out DIR` writes the table from the user's executable, the
+pinned inventory and the recompiler, with its local inputs as the build has them
+(declared jump tables in `recovery/hints/`), so no hand-curated table is needed
+(`cmre/gaps.py`):
+
+- `DIR/units.tsv` is the .text gap audit: each gap between Ghidra body ranges (a
+  hole inside a multi-range body included) split at runs of padding into chunks,
+  and each chunk into code, data, padding or unknown units; which are live
+  (reachable from listed code or data); and what enters each unit at its start
+  (`entered`: call, imm, data, text-dword, gap-dword, jmp, tblmem, absmem,
+  tblword) from listed code, gap code or data. Every listed range is swept for
+  its references; an instruction running past the end of its span is not its.
+- `DIR/entries.tsv` is the selection. A candidate is a live code unit of at least
+  5 bytes entered at its start by a call, an address constant, a data-section
+  word, or a .text word that no recompiled flow reads as a jump table (a word in
+  one is a switch case of its own function). Rounds of `cpurec.discover`, with
+  the inventory extended in fresh workers, drop a refused candidate and the one
+  that cut a refused function's region, and add a code unit the recompiler finds
+  a direct call to. When nothing changes, every function is decoded; their jump
+  tables decide which .text words are pointers, which may start another round;
+  a candidate held only for .text words those tables now cover is dropped, so
+  the settled set has none. A unit under 5 bytes is no candidate: a code address
+  taken there stays original code and its listed or gap flow is what runs.
+  A data word can be an integer that looks like a code address; such an entry
+  only splits a region, and the recompiler and parity runs judge it.
+- `DIR/selection-log.json` records each round.
+
+Give `DIR/entries.tsv` to `hybrid build --gap-entries`.
 
 Each function runs over the original stack with its registers in a record. Records live on a
 per-thread shadow stack, one per activation: a 64 KB slot of one table that
