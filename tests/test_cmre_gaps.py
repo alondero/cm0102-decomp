@@ -56,9 +56,9 @@ def test_a_word_in_gap_code_enters_a_unit_and_is_recorded():
 
 
 def rows(**entered):
-    return [{"start": f"{va:08x}", "size": "16", "live": "True", "kind": "code", "entered": kinds,
-             "text_words": "00402000" if "dword" in kinds else ""} for va, kinds in
-            ((int(k[1:], 16), v) for k, v in entered.items())]
+    return [{"start": f"{va:08x}", "end": f"{va + 16:08x}", "size": "16", "live": "True", "kind": "code",
+             "owner_fn": "fn_00400000", "entered": kinds, "text_words": "00402000" if "dword" in kinds else ""}
+            for va, kinds in ((int(k[1:], 16), v) for k, v in entered.items())]
 
 
 def test_candidates_take_calls_constants_data_and_text_words_outside_jump_tables():
@@ -70,7 +70,7 @@ def test_candidates_take_calls_constants_data_and_text_words_outside_jump_tables
 
 def test_a_small_or_dead_unit_is_no_candidate():
     table = rows(a401000="call")
-    assert gaps.candidates([{**table[0], "size": "4"}]) == set()
+    assert gaps.candidates([{**table[0], "size": "4", "end": "00401004"}]) == set()
     assert gaps.candidates([{**table[0], "live": "False"}]) == set()
 
 
@@ -99,3 +99,35 @@ def test_a_candidate_that_cuts_the_flow_before_it_is_dropped_not_the_function_it
                 0x403000: "lift problem: branch to 0x00403010 outside region at 0x00403008"}
     drop, _ = gaps.decide(refusals, cands, set(cands), set(), entries=entries)
     assert drop == {0x401080, 0x402000, 0x403000}
+
+
+def test_a_called_unit_too_small_for_an_entry_jump_takes_the_unit_it_runs_into(tmp_path):
+    """fn_006a8810 (sub esp,0x14; ...) is called, but a .text word at its 5th byte split the audit's unit there:
+    4 bytes cannot hold an entry jump. A unit entered by a call, constant or data word that runs on into the next
+    unit of the same chunk becomes one entry over both; the unit it took is no candidate of its own."""
+    table = rows(a401000="call", a401100="text-dword", a401200="imm")
+    table[0].update(end="00401004", size="4", falls="True")
+    table[1].update(start="00401004", end="00401030", size="44")
+    assert gaps.candidates(table, tables=[]) == {0x401000, 0x401200}
+    assert gaps.candidates([{**table[0], "falls": "False"}] + table[1:], tables=[]) == {0x401004, 0x401200}
+    called = [table[0], {**table[1], "entered": "imm"}, table[2]]  # an entry of its own is not taken
+    assert gaps.candidates(called, tables=[]) == {0x401004, 0x401200}
+    out = tmp_path / "entries.tsv"
+    gaps.write_entries(out, table, {0x401000: 0x30, 0x401200: 16})
+    assert [(r["start"], r["end"], r["size"]) for r in gaps.read_units(out)] == [
+        ("00401000", "00401030", "48"), ("00401200", "00401210", "16")]
+
+
+def test_a_small_unit_with_a_gap_after_it_is_still_no_candidate():
+    table = rows(a401000="call", a401100="imm")
+    table[0].update(end="00401004", size="4", falls="True")
+    assert gaps.candidates(table, tables=[]) == {0x401100}
+
+
+def test_the_audit_records_a_unit_that_runs_on_into_the_next():
+    # listed: call 0x401010; push 0x401014; ret, then a gap chunk: sub esp,0x14; push esi | pop esi; add esp,0x14; ret
+    code = (b"\xe8" + struct.pack("<i", 0x401010 - 0x401005) + b"\x68" + struct.pack("<I", 0x401014) + b"\xc3"
+            + b"\xcc" * 5 + b"\x83\xec\x14\x56" + b"\x5e\x83\xc4\x14\xc3" + b"\xcc" * 7)
+    units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, 11)])}
+    assert (units[0x401010].size, units[0x401010].falls, units[0x401010].entered) == (4, True, {"call"})
+    assert (units[0x401014].falls, units[0x401014].entered) == (False, {"imm"})

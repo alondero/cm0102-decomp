@@ -31,7 +31,7 @@ PROLOGUE_WEAK = [re.compile(p, re.S) for p in (
     rb"\xc2", rb"\x0f\xb6\x44\x24", rb"\x8a\x44\x24", rb"\xd9\x44\x24", rb"\x80\x3d", rb"\x83\x3d", rb"\x39\x0d",
     rb"\x8b\x0d", rb"\x8b\x15", rb"\x68")]
 COLUMNS = ("start", "end", "size", "owner_fn", "bucket", "kind", "prologue", "split", "entry_hit", "live", "via",
-           "n_ext", "first_referrers", "entered", "text_words", "head")
+           "n_ext", "first_referrers", "entered", "text_words", "falls", "head")
 ENTERING = ("call", "imm", "data", "text-dword", "gap-dword")  # kinds of reference that make a unit start an entry
 
 
@@ -49,6 +49,7 @@ class Unit:
     entry_hit: bool = False
     entered: set = field(default_factory=set)  # reference kinds that target the start, from any code or data
     text_words: list = field(default_factory=list)  # .text words holding the start (jump table entries or pointers)
+    falls: bool = False  # its last instruction runs on into the next unit of its chunk
     bucket: str = ""
 
     @property
@@ -299,6 +300,7 @@ def audit(text: Text, bodies: list[tuple[int, int]]) -> list[Unit]:
                 edges[ks].add(kt)
     for p, q in fallthrough:
         edges[p].add(q)
+        units[p].falls = True
     for gi, (s, e, owner) in enumerate(gaps):
         m, groups = known_last.get(owner, (None, set()))
         k = unit_of(s)
@@ -373,7 +375,7 @@ def write_units(path: Path, units: list[Unit], text: Text) -> None:
             w.writerow([f"{u.start:08x}", f"{u.end:08x}", u.size, f"fn_{u.owner:08x}", u.bucket, u.kind, u.prologue,
                         u.split, u.entry_hit, u.live, u.via, len(u.ext),
                         ";".join(f"{k}:{s}" for k, s, _ in u.ext[:4]), ";".join(sorted(u.entered)),
-                        ";".join(f"{a:08x}" for a in sorted(set(u.text_words))), text.at(u.start, 12).hex()])
+                        ";".join(f"{a:08x}" for a in sorted(set(u.text_words))), u.falls, text.at(u.start, 12).hex()])
 
 
 def read_units(path: Path) -> list[dict]:
@@ -382,9 +384,30 @@ def read_units(path: Path) -> list[dict]:
 
 
 def _code(rows: list[dict]) -> dict[int, dict]:
-    """Live code units of at least 5 bytes (an entry jump's size), by start."""
-    return {int(r["start"], 16): r for r in rows
-            if r["live"] == "True" and r["kind"] in ("code", "code?") and int(r["size"]) >= 5}
+    """Live code units of at least 5 bytes (an entry jump's size), by start. A smaller unit entered by a call, an
+    address constant or a data word that runs on into the next unit of its chunk (a .text word split it there) takes
+    the units after it until it has 5 bytes, unless one of them is so entered itself; the units it took are no
+    units of their own here."""
+    live = [r for r in rows if r["live"] == "True" and r["kind"] in ("code", "code?")]
+    out, taken = {}, set()
+    for i, r in enumerate(live):
+        start, end = int(r["start"], 16), int(r["end"], 16)
+        if start in taken:
+            continue
+        if end - start < 5 and _kinds(r) & {"call", "imm", "data"}:
+            j, run = i, []
+            while end - start < 5 and live[j].get("falls") == "True" and j + 1 < len(live) \
+                    and int(live[j + 1]["start"], 16) == end and live[j + 1]["owner_fn"] == r["owner_fn"] \
+                    and not _kinds(live[j + 1]) & {"call", "imm", "data"}:  # an entry of its own stays one
+                j += 1
+                run.append(int(live[j]["start"], 16))
+                end = int(live[j]["end"], 16)
+            if end - start >= 5:
+                taken |= set(run)
+                r = {**r, "end": f"{end:08x}", "size": str(end - start)}
+        if end - start >= 5:
+            out[start] = r
+    return out
 
 
 def _kinds(row: dict) -> set[str]:
@@ -529,10 +552,11 @@ def _discover_one(va: int) -> tuple:
 
 
 def write_entries(path: Path, rows: list[dict], entries: dict[int, int]) -> None:
-    """The selected units' rows, in the units table's columns (what `inventory.code_units` reads)."""
+    """The selected units' rows, in the units table's columns (what `inventory.code_units` reads), each ending
+    where its entry does (a small unit that took the units after it, `_code`)."""
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
         w.writeheader()
         for r in rows:
-            if int(r["start"], 16) in entries:
-                w.writerow(r)
+            if (va := int(r["start"], 16)) in entries:
+                w.writerow({**r, "end": f"{va + entries[va]:08x}", "size": str(entries[va])})
