@@ -1591,7 +1591,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
-        alias_root: Path | None = ALIAS_ROOT) -> dict:
+        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1600,7 +1600,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     With `reach`, the report's `rig.gap` lists the original functions the run executed. With `trap` (a hybrid
     only), the bodies of replaced functions are filled with breakpoints in the running process, so executing
     any original byte of a replaced function is reported in `rig.trap_fill` (that function's body is then
-    put back and the run goes on, so one run lists them all). With `watch`, a
+    put back and the run goes on, so one run lists them all); `trap_flows` (`write_trap_flows`, for this build)
+    widens the fill to every instruction the build recompiled. With `watch`, a
     hardware watch on writes to its
     address is armed on every thread inside draw `watch.from_row`; each write is a row of `out`/watch-TAG.jsonl
     (draws logged so far, the instruction after the writer, the value written, the code words on the stack).
@@ -1622,7 +1623,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment)
+                       fixed_environment=fixed_environment, trap_flows=trap_flows)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1630,14 +1631,15 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
     attribution = hybrid_run.attribution_for(manifest)
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")
-    fill = trap_fill_ranges(manifest) if trap else None
+    fill = trap_fill_ranges(manifest, flows=load_trap_flows(trap_flows, manifest) if trap_flows else None) \
+        if trap else None
     targets = hybrid_run.reach_targets(attribution, attribution.text, manifest) if reach else []
     runner = RigRunner(exe, list(game_args), attribution, targets, seconds=seconds,
                        trap_ranges=fill,
@@ -1749,21 +1751,118 @@ def lifted_instruction_ranges(text: str, start: int, end: int) -> list[tuple[int
     return [(lo, hi) for lo, hi in out]
 
 
-def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None) -> list[tuple[int, int, int]]:
+def trap_fill_ranges(manifest: dict, lifted_dir: Path | None = None,
+                     flows: dict[int, list[tuple[int, int]]] | None = None) -> list[tuple[int, int, int]]:
     """(start, end, function) for the instruction bytes of each replaced function after its 5-byte entry
     jump, and of each linked function after its entry byte. Data inside a body stays: replaced code may still
-    read it. A function with no lifted listing is left alone."""
+    read it. A function with no lifted listing is left alone, unless `flows` (function -> the instruction ranges
+    its recompiled flow decoded, `recompiled_flow_ranges`) covers it: those are filled too, a flow past the Ghidra
+    body or a gap entry's included. No patched window is filled (an entry inside another function's flow is still
+    jumped to from original code), and each byte has one owner, the first function to claim it."""
     lifted_dir = lifted_dir or env.LIFTED_DIR
-    out = []
+    claims = []
     # a linked function keeps its whole original window, which an original branch can enter at va+1..va+4;
     # its entry byte keeps the reach breakpoint
     for row, start in ([(r, 5) for r in manifest["replaced"]] + [(r, 1) for r in manifest.get("linked", [])]):
         va = int(row["va"], 16)
         listing = lifted_dir / f"fn_{va:08x}.S"
         if listing.is_file():
-            out += [(lo, hi, va) for lo, hi in
-                    lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
-    return sorted(out)
+            claims += [(lo, hi, va) for lo, hi in
+                       lifted_instruction_ranges(listing.read_text(encoding="utf-8"), va + start, va + row["body_bytes"])]
+    if not flows:
+        return sorted(claims)
+    claims += [(lo, hi, va) for va in sorted(flows) for lo, hi in flows[va]]
+    kept = [(int(r["va"], 16), int(r["va"], 16) + (len(bytes.fromhex(r.get("patch_bytes") or "")) or 5))
+            for r in manifest["replaced"]] + [(int(r["va"], 16), int(r["va"], 16) + 1) for r in manifest.get("linked", [])]
+    taken: list[tuple[int, int]] = sorted(kept)
+    out = []
+    for lo, hi, va in claims:  # listings first, then flows in function order
+        for a, b in _subtract([(lo, hi)], taken):
+            out.append((a, b, va))
+            bisect.insort(taken, (a, b))
+    merged: list[tuple[int, int, int]] = []
+    for a, b, va in sorted(out):  # one owner's adjacent pieces (a listing range, then its flow beyond) join
+        if merged and merged[-1][1] == a and merged[-1][2] == va:
+            merged[-1] = (merged[-1][0], b, va)
+        else:
+            merged.append((a, b, va))
+    return merged
+
+
+def _subtract(spans: list[tuple[int, int]], taken: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """The parts of `spans` outside the sorted ranges `taken`."""
+    out = []
+    for lo, hi in spans:
+        i = max(0, bisect.bisect_right(taken, (lo, 0xFFFFFFFF)) - 1)
+        while i < len(taken) and taken[i][0] < hi:
+            a, b = taken[i]
+            if b > lo:
+                if a > lo:
+                    out.append((lo, a))
+                lo = max(lo, b)
+            i += 1
+        if lo < hi:
+            out.append((lo, hi))
+    return out
+
+
+def recompiled_flow_ranges(manifest: dict, jobs: int = 8) -> dict[int, list[tuple[int, int]]]:
+    """Function -> the instruction ranges cpurec decodes for it, for every function the build recompiled, with the
+    inventory extended by the gap entries the build added (manifest `gap_entries.added`). A function it now refuses
+    raises: this code no longer recompiles what that build did."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    added = {int(va, 16): size for va, size in ((manifest.get("gap_entries") or {}).get("added") or {}).items()}
+    vas = [int(va, 16) for va in manifest.get("recompiled", [])]
+    out, refused = {}, {}
+    with ProcessPoolExecutor(jobs, initializer=_extend_inventory, initargs=(added,)) as pool:
+        for va, spans, why in pool.map(_flow_ranges, vas, chunksize=32):
+            if why:
+                refused[va] = why
+            else:
+                out[va] = spans
+    if refused:
+        va = min(refused)
+        raise RigError(f"{len(refused)} recompiled functions no longer recompile (first fn_{va:08x}: {refused[va]})")
+    return out
+
+
+def _extend_inventory(added: dict[int, int]) -> None:
+    from . import inventory
+    refused = inventory.load().extend(added)
+    if refused:
+        va = min(refused)
+        raise RigError(f"gap entry {va:#010x} the build added is refused now: {refused[va]}")
+
+
+def _flow_ranges(va: int) -> tuple[int, list[tuple[int, int]], str | None]:
+    from . import cpurec
+    try:
+        lifted = cpurec.discover(va)
+    except (Exception, SystemExit) as exc:  # a refusal
+        return va, [], str(exc) or type(exc).__name__
+    spans: list[list[int]] = []
+    for lo, hi in sorted((i.va, i.va + i.size) for i in lifted.insns.values()):
+        if spans and lo <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], hi)
+        else:
+            spans.append([lo, hi])
+    return va, [(lo, hi) for lo, hi in spans], None
+
+
+def write_trap_flows(path: Path, manifest: dict, flows: dict[int, list[tuple[int, int]]]) -> None:
+    """Store `recompiled_flow_ranges` for the build whose manifest this is."""
+    Path(path).write_text(json.dumps({"output_sha256": manifest["output_sha256"],
+                                      "flows": {f"{va:#010x}": spans for va, spans in sorted(flows.items())}}),
+                          encoding="utf-8", newline="\n")
+
+
+def load_trap_flows(path: Path, manifest: dict) -> dict[int, list[tuple[int, int]]]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if data.get("output_sha256") != manifest.get("output_sha256"):
+        raise RigError(f"{path} holds the flows of another build ({data.get('output_sha256')}, "
+                       f"not {manifest.get('output_sha256')})")
+    return {int(va, 16): [tuple(s) for s in spans] for va, spans in data["flows"].items()}
 
 
 def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -> dict:

@@ -1205,7 +1205,7 @@ def cmd_rig(a) -> int:
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
                              fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
                              alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
-                             reach=a.reach, trap=a.trap,
+                             reach=a.reach, trap=a.trap or bool(a.trap_flows), trap_flows=a.trap_flows,
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
@@ -1224,6 +1224,16 @@ def cmd_rig(a) -> int:
                          or rig_report['trap_fill']['traps'] or rig_report['pins_error']
                          or (rig_report['write_watch'] or {}).get('error')
                          or (rig_report['capture'] or {}).get('error')) else 0
+        if a.action == 'trap-ranges':
+            if len(a.paths) != 1 or not a.out:
+                print('rig trap-ranges: give the build\'s hybrid-manifest.json and --out FLOWS_JSON', file=sys.stderr)
+                return 2
+            built = manifest(a.paths[0])
+            flows = rig.recompiled_flow_ranges(built, jobs=a.jobs)
+            rig.write_trap_flows(a.out, built, flows)
+            print(json.dumps({'functions': len(flows),
+                              'bytes': sum(hi - lo for spans in flows.values() for lo, hi in spans)}))
+            return 0
         if a.action == 'compare':
             if len(a.paths) != 2:
                 print('rig compare: give two draw-log files', file=sys.stderr)
@@ -1343,11 +1353,12 @@ def main(argv=None) -> int:
     s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
     s.set_defaults(func=cmd_hybrid)
     s = sub.add_parser('rig', help='parity rig (ADR 0035): run a game copy off the desktop and compare draw logs')
-    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference'))
+    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference', 'trap-ranges'))
     s.add_argument('paths', nargs='+', type=Path,
                    help='parity: base game folder (never run in); run/shim: game folder to run in; '
                         'compare: two draw logs; snapdiff: two memory snapshots; '
-                        'reference: a parity output folder whose first original becomes the stored reference')
+                        'reference: a parity output folder whose first original becomes the stored reference; '
+                        'trap-ranges: a hybrid-manifest.json')
     s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
                    help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
     s.add_argument('--replace', action='store_true', help='reference: overwrite the stored reference for this key')
@@ -1357,6 +1368,9 @@ def main(argv=None) -> int:
                    help='run: no breakpoints on function entries, so no gap list')
     s.add_argument('--trap', action='store_true',
                    help='run: fill the original bodies of replaced functions with breakpoints (hybrid only)')
+    s.add_argument('--jobs', type=int, default=8, help='trap-ranges: recompiler processes')
+    s.add_argument('--trap-flows', type=Path, metavar='FLOWS_JSON',
+                   help='run --trap: also fill every instruction the build recompiled (from rig trap-ranges)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '
