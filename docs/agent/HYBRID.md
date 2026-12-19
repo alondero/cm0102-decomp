@@ -181,6 +181,14 @@ slot. Any other computed tail jump (`jmp eax`, `jmp [edx+0x30]`) leaves through 
 stub that holds the original jump's own bytes and runs them on the original's
 registers, so it writes nothing below ESP. When runtime-library code jumps into another function's body (a shared
 tail), the recompiler follows the flow, so the shared code becomes part of the C.
+A `call L` into the function's own region, where L is `jmp E` to an entry (the
+runtime's terminate and unexpected), is recompiled as `call E`. The flow continues
+after a RaiseException call whose next instruction Ghidra's body holds
+(fn_009529d2 reads the exception record back), and the followed flow must then
+decode that body exactly. Lift does not count Ghidra data items against the decode
+where Ghidra never disassembled the function (a body shorter than its entry
+instruction), nor, in a gap entry, where every instruction over the item is
+reached with lift's unproven edges cut; its evidence names those bytes.
 
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a

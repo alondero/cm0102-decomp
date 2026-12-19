@@ -529,7 +529,7 @@ def test_a_short_decode_stopped_at_a_shared_tail_must_cover_the_body_once_follow
         def discover(self, va):
             return lifted
     monkeypatch.setattr(translit, "facts", lambda: Facts())
-    monkeypatch.setattr(cpurec, "discover_across", lambda va: across)
+    monkeypatch.setattr(cpurec, "discover_across", lambda va, raises=frozenset(): across)
     monkeypatch.setattr(cpurec, "_body_bytes", lambda va: set(range(ORIG, ORIG + (6 if covers else 10))))
     if covers:
         assert cpurec.discover(ORIG) is across

@@ -91,6 +91,13 @@ class Inventory:
         i = bisect.bisect_right(self.data_ranges, (va, 1 << 40)) - 1
         return i >= 0 and self.data_ranges[i][0] <= va < self.data_ranges[i][1]
 
+    def defined_data_item(self, va: int) -> tuple[int, int] | None:
+        """The Ghidra-defined data range [start, end) holding va, or None."""
+        import bisect
+
+        i = bisect.bisect_right(self.data_ranges, (va, 1 << 40)) - 1
+        return self.data_ranges[i] if i >= 0 and self.data_ranges[i][0] <= va < self.data_ranges[i][1] else None
+
     def next_entry_after(self, va: int) -> int:
         import bisect
 

@@ -196,6 +196,8 @@ OUTSIDE = re.compile(r"branch to 0x[0-9a-f]{8} outside region at 0x[0-9a-f]{8}")
 # left undecoded, extension bytes in another function's body or in Ghidra-defined data, overlapping instructions,
 # no body export) keeps lift's refusal, except a gap entry's trailing alignment bytes (_padding_tail).
 BODY = re.compile(r"decoded (\d+) instruction bytes but Ghidra body is (\d+)")
+OWN_CALL = re.compile(r"call into own region at (0x[0-9a-f]{8}) -> (0x[0-9a-f]{8})")
+RAISE = "KERNEL32.dll!RaiseException"
 UNPROVEN_REACH = re.compile(r"extension instruction 0x[0-9a-f]{8} is not reachable from the entry after cutting "
                             r"indirect-call, import-call, non-returning-call and unproven-table edges")
 
@@ -237,12 +239,17 @@ def discover(va: int):
     runtime library shares) the flow followed through it, so the shared code is part of this function's C."""
     lifted = T.facts().discover(va)
     problems = [p for p in lifted.problems if not _tolerated(lifted, p) and not _padding_tail(lifted, p)]
+    own = [p for p in problems if OWN_CALL.fullmatch(p)]
+    problems = [p for p in problems if p not in own]
     outside = [p for p in problems if OUTSIDE.fullmatch(p)]
     # lift stops at the branch into the shared tail, so its decode can fall short of Ghidra's body, which holds the
     # tail: followed across, the flow must then decode every byte of the body
     short = [p for p in problems if (m := BODY.fullmatch(p)) and int(m[1]) < int(m[2])]
-    if outside and len(outside) + len(short) == len(problems):
-        lifted = discover_across(va)
+    raises = _continued_raises(va, lifted) if short and len(short) == len(problems) else set()
+    if own and (outside or raises or problems):
+        T.refuse("lift problem: " + own[0])
+    if (outside or raises) and len(outside) + len(short) == len(problems):
+        lifted = discover_across(va, raises)
         if short:
             body = _body_bytes(va)
             if body is None:
@@ -251,9 +258,53 @@ def discover(va: int):
             if missing:
                 T.refuse(f"lift problem: {short[0]}; followed across, {len(missing)} Ghidra body bytes are still not "
                          f"decoded (first {missing[0]:#010x})")
+            beyond = sorted({p for i in lifted.insns.values() for p in range(i.va, i.va + i.size)} - body)
+            if raises and beyond:
+                T.refuse(f"lift problem: {short[0]}; followed past RaiseException, {len(beyond)} decoded bytes lie "
+                         f"outside Ghidra's body (first {beyond[0]:#010x})")
     elif problems:
         T.refuse("lift problem: " + problems[0])
+    elif own:
+        lifted = _jump_stub_calls(lifted, own)
     return lifted
+
+
+def _jump_stub_calls(lifted, own):
+    """lift's flow with each `call L` into the function's own region, where L is `jmp E` to an inventory entry, filed
+    as `call E` (the runtime's terminate and unexpected end `call L; L: jmp E`): the call pushes its return address
+    and the jump goes to E, which is what `call E` from the same place does. Any other call into the region keeps
+    lift's refusal. lift's own records are not changed."""
+    import dataclasses
+    inv = T.facts().inventory
+    insns, callees = dict(lifted.insns), set(lifted.callees)
+    for p in own:
+        m = OWN_CALL.fullmatch(p)
+        a, t = int(m[1], 16), int(m[2], 16)
+        call, stub = insns.get(a), insns.get(t)
+        if call is None or call.raw[:1] != b"\xe8" or stub is None or stub.kind != "tail_jmp" or \
+                stub.mnemonic != "jmp" or stub.target not in inv.functions:
+            T.refuse(f"lift problem: {p}, which is not a jump to an entry")
+        insns[a] = dataclasses.replace(call, kind="call", target=stub.target)
+        callees.add(stub.target)
+    return dataclasses.replace(lifted, insns=insns, callees=sorted(callees),
+                               problems=[p for p in lifted.problems if p not in own])
+
+
+def _continued_raises(va: int, lifted) -> set[int]:
+    """The RaiseException calls after which lift stops but Ghidra's body holds the next instruction: the caller
+    reads the exception record back once a handler continues the exception (fn_009529d2, the runtime's
+    floating-point raiser, is the game's one RaiseException call). The flow is followed past them; the followed
+    flow must then decode Ghidra's body exactly. One below the entry is refused: the C places code below the entry
+    last, so its fall-through would not follow it."""
+    sites = [a for a, r in lifted.insns.items() if r.kind == "import_call" and a + r.size not in lifted.insns
+             and T.facts().import_name(_import_slot(r)) == RAISE]
+    if not sites:
+        return set()
+    body = _body_bytes(va) or set()
+    raises = {a for a in sites if a + lifted.insns[a].size in body}
+    if any(a < va for a in raises):
+        T.refuse(f"lift problem: RaiseException at {min(raises):#010x}, below the entry, continues into its body")
+    return raises
 
 
 def _body_bytes(va: int) -> set[int] | None:
@@ -327,11 +378,11 @@ def _table(inv, img, insns, rec, a, base):
     return base, inferred
 
 
-def discover_across(va: int):
+def discover_across(va: int, raises=frozenset()):
     """lift.discover's walk with every non-entry branch target followed, whichever function's region holds it.
     A branch to an entry is a tail transfer and a call must reach an entry, as in lift; a jump table is read within
-    the region of the function holding its dispatch (see _table). Refuses where lift would stop for any other
-    reason."""
+    the region of the function holding its dispatch (see _table). The walk continues past the RaiseException calls
+    at the addresses in `raises` (see _continued_raises). Refuses where lift would stop for any other reason."""
     import capstone as cs
     from capstone import x86_const as K
     from . import image, lift
@@ -382,7 +433,7 @@ def discover_across(va: int):
                 elif op.type == K.X86_OP_MEM and op.mem.base == 0 and op.mem.index == 0 and op.mem.disp in img.imports:
                     imports.add(img.imports[op.mem.disp])
                     rec.kind = "import_call" if call else "import_jmp"
-                    if not call or img.imports[op.mem.disp] in lift.NORETURN_IMPORTS:
+                    if not call or (img.imports[op.mem.disp] in lift.NORETURN_IMPORTS and a not in raises):
                         break
                 elif (jump and uncond and op.type == K.X86_OP_MEM and op.mem.base == 0 and op.mem.index != 0
                       and op.mem.scale == 4 and lift._flat_dword_jump(ins)):

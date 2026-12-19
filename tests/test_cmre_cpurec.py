@@ -95,9 +95,87 @@ def test_generation_holds_the_state_lock_while_the_thunks_read_it(monkeypatch):
     assert seen == [True]
 
 
-def test_refusals_are_results_not_guesses():
+def test_refusals_are_results_not_guesses(monkeypatch):
+    def refuse(va):
+        cpurec.T.refuse("lift problem: a test refusal")
+    monkeypatch.setattr(cpurec, "discover", refuse)
     src, why = cpurec.transliterate(0x0094a58c)
-    assert src is None and "call into own region" in why
+    assert src is None and "a test refusal" in why
+
+
+@pytest.mark.parametrize("va, site, stub, callee", [(0x0094a58c, 0x0094a5d8, 0x0094a5dd, 0x0094f564),
+                                                    (0x0094a5e2, 0x0094a62e, 0x0094a633, 0x0094a58c)])
+def test_a_call_to_a_jump_to_an_entry_in_its_own_region_is_a_call_to_that_entry(va, site, stub, callee):
+    """The runtime's terminate and unexpected end `call L; L: jmp E`. The call pushes L and the jump goes to E, which
+    is what `call E` from the same place does: E is called with the original return address L, and lands at L."""
+    lifted = cpurec.discover(va)
+    assert lifted.insns[site].kind == "call" and lifted.insns[site].target == callee and callee in lifted.callees
+    assert lifted.insns[stub].kind == "tail_jmp" and lifted.insns[stub].target == callee
+    assert translit.facts().discover(va).insns[site].kind == "plain"  # lift's own record is left as it was
+    assert not any("call into own region" in p for p in lifted.problems)
+    src = _source(va)
+    assert (f"u32 tg = 0x{callee:x}u; esp -= 4u; M32(esp) = 0x{stub:x}u; CM_CPU_OUT; cm_cpu_call(cpu, tg, "
+            f"(u32)cm_land_{stub:08x}, (u32)cm_go_{callee:08x});") in src
+
+
+def test_a_call_into_its_own_region_that_is_no_jump_to_an_entry_is_refused(monkeypatch):
+    import dataclasses
+    real = translit.facts().discover(0x0094a5e2)
+    insns = dict(real.insns)
+    insns[0x0094a633] = dataclasses.replace(insns[0x0094a633], kind="plain", target=None)
+    fake = dataclasses.replace(real, insns=insns)
+    monkeypatch.setattr(cpurec.T.facts(), "discover", lambda va: fake)
+    with pytest.raises(translit.Refuse, match="call into own region at 0x0094a62e -> 0x0094a633, which is not"):
+        cpurec.discover(0x0094a5e2)
+
+
+def test_raise_exception_falls_through_where_ghidras_body_holds_the_next_instruction():
+    """fn_009529d2, the runtime's floating-point exception raiser, reads the exception record back after
+    RaiseException returns (a handler continued it). lift stops after RaiseException; Ghidra's body holds the next
+    152 bytes, and followed across the call the flow decodes that body exactly."""
+    lifted = cpurec.discover(0x009529d2)
+    assert lifted.insns[0x00952be7].kind == "import_call" and 0x00952bed in lifted.insns
+    decoded = {p for r in lifted.insns.values() for p in range(r.va, r.va + r.size)}
+    assert decoded == cpurec._body_bytes(0x009529d2)
+    ret = 0x00952bed
+    assert (f"{{ u32 tg = M32(0x967130u); esp -= 4u; M32(esp) = 0x{ret:x}u; CM_CPU_OUT; cm_cpu_call(cpu, tg, "
+            f"(u32)cm_land_{ret:08x}, 0u); CM_CPU_IN; }}\n  eax = (u32)M32((u32)(ebp + 0x8u));") in _source(0x009529d2)
+
+
+def test_raise_exception_stays_final_where_ghidras_body_ends_at_the_call(monkeypatch):
+    body = cpurec._body_bytes(0x009529d2)
+    monkeypatch.setattr(cpurec, "_body_bytes", lambda va: {p for p in body if p < 0x00952bed})
+    with pytest.raises(translit.Refuse, match="decoded 539 instruction bytes but Ghidra body is 691$"):
+        cpurec.discover(0x009529d2)
+
+
+def test_a_flow_followed_past_raise_exception_must_not_decode_beyond_ghidras_body(monkeypatch):
+    body = cpurec._body_bytes(0x009529d2)
+    last = max(body)
+    monkeypatch.setattr(cpurec, "_body_bytes", lambda va: body - {last})
+    with pytest.raises(translit.Refuse, match=f"followed past RaiseException, 1 decoded bytes lie outside Ghidra's "
+                                              f"body \\(first {last:#010x}\\)"):
+        cpurec.discover(0x009529d2)
+
+
+def test_a_continued_raise_exception_below_the_entry_is_refused(monkeypatch):
+    """The C places code below the entry last, so a fall-through from there would not follow its call."""
+    lifted = translit.facts().discover(0x009529d2)
+    body = cpurec._body_bytes(0x009529d2)
+    assert cpurec._continued_raises(0x009529d2, lifted) == {0x00952be7}
+    monkeypatch.setattr(cpurec, "_body_bytes", lambda va: body)
+    with pytest.raises(translit.Refuse, match="RaiseException at 0x00952be7, below the entry"):
+        cpurec._continued_raises(0x00952bf0, lifted)
+
+
+def test_a_function_ghidra_never_disassembled_is_recompiled_from_its_flow():
+    """fn_0074bbd0 (35,666 bytes, Ghidra body one byte): lift's only objection is that it cannot prove every
+    extension instruction reachable, which the recompiler tolerates (its C runs only the original's edges)."""
+    lifted = cpurec.discover(0x0074bbd0)
+    assert len(lifted.insns) > 11000
+    assert 0x0074be3f in lifted.insns            # a call over bytes Ghidra typed as data (0x0074be38..)
+    ret = 0x0074be44
+    assert f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' in _source(0x0074bbd0)  # its return lands
 
 
 @pytest.mark.parametrize("va, site, raw", [(0x009450ec, 0x00945156, "ff6318"),   # jmp [ebx+0x18]
@@ -501,7 +579,7 @@ def test_generated_sources_are_what_a_hybrid_build_takes(tmp_path, monkeypatch):
     from cmre import cli, hybrid
     monkeypatch.setattr(hybrid, "check_tree", lambda path: None)
     out = tmp_path / "recomp"
-    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_0094a58c"]) == 0
+    assert cli.main(["cpurec", "generate", str(out), "fn_00402090", "fn_00946fa0"]) == 0  # jecxz: refused
     assert hybrid.recompiled_sources(out) == {0x00402090: out / "fn_00402090.c"}
 
 
