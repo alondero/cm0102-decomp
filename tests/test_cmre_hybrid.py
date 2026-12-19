@@ -552,14 +552,16 @@ def test_a_sample_in_original_code_is_reported_by_its_address():
                                 (0x401000, 0x500000))
     runner = object.__new__(hybrid_run.Runner)
     runner.attribution = at
-    runner.threads = {1: 11, 2: 12, 3: 13, 4: 14}
+    runner.threads = {1: 11, 2: 12, 3: 13, 4: 14, 5: 15}
     runner.samples, runner.sample_regions, runner.sample_total, runner.original_eips = {}, {}, 0, {}
-    eips = {11: 0x402000, 12: 0x402000, 13: 0x402007, 14: 0xDE7010}
+    eips = {11: 0x402000, 12: 0x402000, 13: 0x402007, 14: 0xDE7010, 15: 0x77000000}
     runner.k = SimpleNamespace(Wow64SuspendThread=lambda h: 0, ResumeThread=lambda h: 0)
-    runner.context = lambda h: SimpleNamespace(Eip=eips[h], Esp=0)
-    runner.read = lambda address, size: None
+    runner.context = lambda h: SimpleNamespace(Eip=eips[h], Esp=0x1000 if h == 15 else 0)
+    # system code whose stack holds an original return address: attributed, but not an EIP in original code
+    runner.read = lambda address, size: (0x402010).to_bytes(4, "little") if address == 0x1000 else None
     runner.sample()
-    assert runner.sample_regions == {"original": 3, "recovered-c": 1}
+    assert runner.sample_regions == {"original": 3, "recovered-c": 1, "system-from-original": 1}
+    assert runner.report_original_samples() == {"distinct": 2, "listed": runner.original_samples()}
     assert runner.original_samples() == [
         {"eip": "0x00402000", "where": "fn_00402000+0x0", "status": "replaced", "samples": 2},
         {"eip": "0x00402007", "where": "fn_00402000+0x7", "status": "replaced", "samples": 1}]

@@ -345,6 +345,10 @@ class Runner:
             out.append({**row, "samples": count})
         return out
 
+    def report_original_samples(self, limit: int = 500) -> dict:
+        """original_samples for the report: how many distinct EIPs there were, and the first `limit` by address."""
+        return {"distinct": len(self.original_eips), "listed": self.original_samples()[:limit]}
+
     # loop ---------------------------------------------------------------------
     def launch(self) -> None:
         si, pi = _StartupInfo(), _ProcessInformation()
@@ -463,7 +467,7 @@ class Runner:
                 "watch": {f"{a:#010x}": (self.read(a, n) or b"").hex() for a, n in self.watch} if self.process else {},
                 "samples": {"total": self.sample_total, "regions": self.sample_regions,
                             "top": sorted(self.samples.items(), key=lambda kv: -kv[1])[:200],
-                            "original": self.original_samples()[:500]}}
+                            "original": self.report_original_samples()}}
 
     def write_status(self, report: dict | None = None) -> None:
         if not self.status_path:
