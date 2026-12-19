@@ -121,6 +121,50 @@ def test_extension_byte_in_defined_data_is_refused(monkeypatch, tmp_path):
     assert "defined data" in lifted.body_extension_refusal
 
 
+def test_defined_data_does_not_count_where_ghidra_never_disassembled_the_function(monkeypatch, tmp_path):
+    """A Ghidra body shorter than the entry instruction (fn_0074bbd0: one byte) means Ghidra never disassembled the
+    function, so its data items over the decoded code are not evidence against it; the other clauses still hold."""
+    build(monkeypatch, tmp_path, {F: XOR_JMP, F + 0x10: EXT}, [(F, F + 1)], data=[(F + 0x11, F + 0x12)])
+    lifted = lift.discover(F)
+    assert lifted.problems == [] and lifted.body_extension_bytes == 6
+
+
+def test_data_over_reached_code_does_not_count_in_a_gap_entry(monkeypatch, tmp_path):
+    """A gap entry (`Inventory.extend`, a .text audit unit) is code Ghidra has no function for. A data item over
+    instructions the entry reaches with clause iii's edges cut is Ghidra typing code it never disassembled
+    (fn_004eda90: the address in `mov [0x00ae1878], eax`, a dword over `push 0; push 0`); the evidence says those
+    bytes were not counted."""
+    inv = build(monkeypatch, tmp_path, {F: XOR_JMP, F + 0x10: EXT}, [(F, F + 4)], data=[(F + 0x10, F + 0x13)])
+    inv.supplementary.add(F)
+    lifted = lift.discover(F)
+    assert lifted.problems == [] and lifted.body_extension_bytes == 3
+    assert ("3 bytes of Ghidra-defined data over code reached with those edges cut not counted"
+            in lifted.body_extension_evidence)
+    assert "no byte in another function's body or Ghidra-defined data" not in lifted.body_extension_evidence
+
+
+def test_data_over_code_not_reached_still_counts_in_a_gap_entry(monkeypatch, tmp_path):
+    # call dword ptr [eax] ; ret -- the ret after an indirect call is not reached with those edges cut (a table after a function
+    # is reached no better)
+    inv = build(monkeypatch, tmp_path, {F: bytes.fromhex("ff10c3")}, [(F, F + 2)], data=[(F + 2, F + 3)])
+    inv.supplementary.add(F)
+    lifted = lift.discover(F)
+    assert refused(lifted) and "defined data" in lifted.body_extension_refusal
+
+
+def test_data_still_counts_in_a_function_ghidra_disassembled(monkeypatch, tmp_path):
+    build(monkeypatch, tmp_path, {F: XOR_JMP, F + 0x10: EXT}, [(F, F + 4)], data=[(F + 0x10, F + 0x13)])
+    lifted = lift.discover(F)
+    assert refused(lifted) and "defined data" in lifted.body_extension_refusal
+
+
+def test_another_functions_body_still_counts_where_ghidra_never_disassembled_the_function(monkeypatch, tmp_path):
+    build(monkeypatch, tmp_path, {F: XOR_JMP, F + 0x10: EXT}, [(F, F + 1)],
+          g_body=((G, G + 1), (F + 0x12, F + 0x13)))
+    lifted = lift.discover(F)
+    assert refused(lifted) and "another function" in lifted.body_extension_refusal
+
+
 def test_extension_byte_in_another_functions_body_is_refused(monkeypatch, tmp_path):
     build(monkeypatch, tmp_path, {F: XOR_JMP, F + 0x10: EXT}, [(F, F + 4)],
           g_body=((G, G + 1), (F + 0x12, F + 0x13)))

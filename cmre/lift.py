@@ -324,7 +324,8 @@ def _extension_refusal(inv, img, md, va, fn, insns, table_sites) -> str | None:
     did not resolve, fall-through it left undefined). The extension is accepted only when
       (0)   no two decoded instructions overlap (a jump into the middle of an instruction),
       (i)   every address of the Ghidra body is covered by a decoded instruction,
-      (ii)  no extension byte lies in another function's body or in a Ghidra-defined data item,
+      (ii)  no extension byte lies in another function's body or in a Ghidra-defined data item
+            (see _data_not_counted for the data items that are no evidence against the decode),
       (iii) every extension instruction is reachable from the entry once the edges the lifter
             cannot vouch for are cut: fall-through after an indirect call, after any import
             call, after a direct call to a callee that is not proven to return (see
@@ -348,18 +349,52 @@ def _extension_refusal(inv, img, md, va, fn, insns, table_sites) -> str | None:
     if missing:
         return f"{len(missing)} Ghidra body bytes are not decoded (first {missing[0]:#010x})"
     extension = sorted(decoded - body)
+    walked: list[set[int]] = []
+
+    def reached() -> set[int]:
+        if not walked:
+            walked.append(_reachable(inv, img, md, va, insns, table_sites, body))
+        return walked[0]
     for p in extension:
         owner = inv.body_owner(p)
         if owner is not None:
             return f"extension byte {p:#010x} lies in the body of another function {owner:#010x}"
-        if inv.in_defined_data(p):
+        if inv.in_defined_data(p) and not _data_not_counted(inv, va, fn, insns, ordered, reached, p):
             return f"extension byte {p:#010x} lies in a Ghidra-defined data item"
-    reached = _reachable(inv, img, md, va, insns, table_sites, body)
     for rec in ordered:
-        if rec.va not in reached and any(p not in body for p in range(rec.va, rec.va + rec.size)):
+        if rec.va not in reached() and any(p not in body for p in range(rec.va, rec.va + rec.size)):
             return (f"extension instruction {rec.va:#010x} is not reachable from the entry after "
                     "cutting indirect-call, import-call, non-returning-call and unproven-table edges")
     return None
+
+
+def _never_disassembled(fn, va, insns) -> bool:
+    """Ghidra's body is shorter than the entry instruction: Ghidra never disassembled the function
+    (fn_0074bbd0, a one-byte body)."""
+    return va in insns and fn.body_bytes < insns[va].size
+
+
+def _data_not_counted(inv, va, fn, insns, ordered, reached, p) -> bool:
+    """Whether the Ghidra-defined data item at extension byte p is no evidence against the decode:
+    - in a function Ghidra never disassembled (_never_disassembled), its data analysis of those
+      bytes saw no code there;
+    - in a gap entry `Inventory.extend` added (code Ghidra has no function for), where every
+      instruction over the item is reached from the entry with clause (iii)'s edges cut (a
+      path-insensitive walk, as clause (iii) is): bytes Ghidra typed without disassembling them
+      (fn_004eda90: the address in `mov [0x00ae1878], eax`, a dword over `push 0; push 0`). A table
+      after a function is reached by no such edge. Any other item counts."""
+    import bisect
+
+    if _never_disassembled(fn, va, insns):
+        return True
+    if va not in inv.supplementary:
+        return False
+    item = inv.defined_data_item(p)
+    starts = [r.va for r in ordered]
+    over = {ordered[i].va for q in range(item[0], item[1])
+            if (i := bisect.bisect_right(starts, q) - 1) >= 0 and q < ordered[i].va + ordered[i].size}
+    covered = all(any(r <= q < r + insns[r].size for r in over) for q in range(item[0], item[1]))
+    return covered and over <= reached()
 
 
 def _extension_evidence(inv, va, insns) -> str:
@@ -373,9 +408,17 @@ def _extension_evidence(inv, va, insns) -> str:
         else:
             runs.append([rec.va, rec.va + rec.size])
     total = sum(b - a for a, b in runs)
-    return (f"{total} bytes in {len(runs)} run(s); body fully decoded; no byte in another function's "
-            "body or Ghidra-defined data; every instruction reachable with indirect-call, import-call, "
-            "non-returning-call and inferred-table edges cut")
+    data = sum(inv.in_defined_data(p) for a, b in runs for p in range(a, b))
+    if not data:
+        where = "no byte in another function's body or Ghidra-defined data"
+    else:
+        count = f"{data} byte{'s' if data != 1 else ''} of Ghidra-defined data"
+        where = ("no byte in another function's body; " +
+                 (f"{count} not counted (Ghidra never disassembled the function)"
+                  if _never_disassembled(inv.functions[va], va, insns) else
+                  f"{count} over code reached with those edges cut not counted (code Ghidra has no function for)"))
+    return (f"{total} bytes in {len(runs)} run(s); body fully decoded; {where}; every instruction reachable "
+            "with indirect-call, import-call, non-returning-call and inferred-table edges cut")
 
 
 def _flat_dword_jump(ins) -> bool:

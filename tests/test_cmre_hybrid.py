@@ -1224,6 +1224,14 @@ def test_window_entrants_names_the_compiled_functions_entering_an_entry_window()
     assert hybrid.window_entrants(names, 0x404000) == {0x401000: [0x404002], 0x403000: [0x404001, 0x404004]}
 
 
+def test_a_call_to_another_functions_entry_inside_a_window_does_not_enter_it():
+    """fn_00952ec2 is three bytes, so fn_00952ec5's entry lies in its window; recompiled fn_009529d2 calls
+    fn_00952ec5, which runs fn_00952ec5 (compiled or original), never fn_00952ec2's window bytes."""
+    names = {0x9529d2: {"_cm_fn_00952ec5"}, 0x401000: {"_cm_fn_00952ec3"}}
+    assert hybrid.window_entries(names[0x9529d2], 0x952ec2, entries={0x952ec2, 0x952ec5}) == []
+    assert hybrid.window_entrants(names, 0x952ec2, entries={0x952ec2, 0x952ec5}) == {0x401000: [0x952ec3]}
+
+
 def test_recompile_accepted_gives_accepted_c_to_recompiled_code_that_enters_an_accepted_window(tmp_path,
                                                                                              monkeypatch):
     """Recompiled code can jump into another accepted function's entry window (a cmgo stub to a mid-window

@@ -137,12 +137,14 @@ def test_extension_behind_an_unproven_call_is_refused(va):
 
 
 @needs_inputs
-def test_one_byte_ghidra_body_over_defined_data_is_refused():
-    # fn_0074bbd0: Ghidra's body is one byte; the decode runs through Ghidra-defined data.
+def test_one_byte_ghidra_body_is_refused_only_for_unproven_reach():
+    # fn_0074bbd0: Ghidra's body is one byte, shorter than its entry `push -1`, so Ghidra never disassembled it and
+    # its data items over the decode (0x0074bbd1, 0x0074be38..) do not count; lift still cannot prove every
+    # extension instruction reachable, so it keeps the refusal (cpurec tolerates exactly that one).
     lifted = lift.discover(0x0074BBD0)
     assert lifted.ghidra_body_bytes == 1 and lifted.body_extension_bytes == 0
     assert any("Ghidra body" in p for p in lifted.problems)
-    assert "defined data" in lifted.body_extension_refusal
+    assert "defined data" not in lifted.body_extension_refusal and "not reachable" in lifted.body_extension_refusal
 
 
 @needs_inputs

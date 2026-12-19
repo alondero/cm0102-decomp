@@ -438,17 +438,18 @@ def address_uses(objects: list[Path], va: int) -> list[str]:
     return out
 
 
-def window_entries(names: set[str], va: int) -> list[int]:
+def window_entries(names: set[str], va: int, entries=frozenset()) -> list[int]:
     """Boundary targets va+1..va+4: compiled code that transfers into fn_<va>'s entry window runs those original
-    bytes whatever the link binds."""
-    return sorted({int(m.group(1), 16) for m in map(DECORATED.match, names)
-                   if va < int(m.group(1), 16) < va + PATCH_SIZE})
+    bytes whatever the link binds. A target that is another function's entry (one of `entries`) runs that function,
+    compiled or original, not fn_<va>'s bytes (fn_00952ec5 inside three-byte fn_00952ec2's window)."""
+    return sorted({t for m in map(DECORATED.match, names)
+                   if va < (t := int(m.group(1), 16)) < va + PATCH_SIZE and t not in entries})
 
 
-def window_entrants(names: dict[int, set[str]], va: int) -> dict[int, list[int]]:
+def window_entrants(names: dict[int, set[str]], va: int, entries=frozenset()) -> dict[int, list[int]]:
     """The compiled functions (by VA, with their boundary names) whose code transfers into fn_<va>'s entry window,
     each with the targets it enters."""
-    return {other: inside for other, own in sorted(names.items()) if (inside := window_entries(own, va))}
+    return {other: inside for other, own in sorted(names.items()) if (inside := window_entries(own, va, entries))}
 
 
 def image_end(pe: pefile.PE) -> int:
@@ -766,6 +767,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     text_va = image_base + text.VirtualAddress
     text_bytes = text.get_data()[:text.Misc_VirtualSize]
     entries = sorted(inventory.load().functions)
+    entry_set = set(entries)
     selection = select(only, exclude, candidates, recompiled)
     for va, why in (not_recompiled or {}).items():
         earlier = selection.excluded.get(va)
@@ -792,9 +794,9 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             # not compiled: it stays original, and so do its callers' calls
             selection.excluded[va] = f"{unpatched.pop(va)}; {selection.excluded[va]}"
             continue
-        if inside := window_entries(set().union(*(names for _, _, names in compiled.values())), va):
+        if inside := window_entries(set().union(*(names for _, _, names in compiled.values())), va, entry_set):
             # linking would not change those transfers; keep the function wholly original and say why
-            entrants = window_entrants({other.va: names for other, _, names in compiled.values()}, va)
+            entrants = window_entrants({other.va: names for other, _, names in compiled.values()}, va, entry_set)
             selection.excluded[va] = (f"{unpatched.pop(va)}; compiled code enters its window at "
                                       f"{', '.join(f'{t:#010x}' for t in inside)} from "
                                       f"{', '.join(f'fn_{e:08x}' for e in entrants)}")
