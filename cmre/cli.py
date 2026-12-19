@@ -1315,8 +1315,9 @@ def main(argv=None) -> int:
     s.add_argument('--out', type=Path, required=True,
                    help='folder for units.tsv, entries.tsv (give it to hybrid build --gap-entries) and selection-log.json')
     s.add_argument('--jobs', type=int, default=8, help='recompiler processes')
-    s.add_argument('--initialiser-entries', action='store_true',
-                   help='also take each word of the C runtime\'s initialiser tables as an entry (docs/agent/HYBRID.md)')
+    s.add_argument('--initialiser-entries', action=argparse.BooleanOptionalAction, default=True,
+                   help='take each word of the C runtime\'s initialiser tables as an entry (on by default; '
+                        'docs/agent/HYBRID.md)')
     s.set_defaults(func=cmd_gaps)
     s = sub.add_parser('mutate', help='report surviving C operator and constant mutants')
     s.add_argument('va')

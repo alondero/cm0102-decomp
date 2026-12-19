@@ -305,7 +305,7 @@ def test_only_a_candidate_s_own_flow_takes_the_generator_s_order_check(monkeypat
     assert "falls through" in gaps._discover_one(0x401000, check_order=True)[0]
 
 
-def test_initialiser_entries_are_taken_only_when_asked(tmp_path, monkeypatch):
+def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     from cmre import cli, env, inventory
     asked, split = [], []
     row = {"start": "00401000", "end": "00401010", "size": "16", "live": "True", "kind": "code", "entered": "call"}
@@ -320,7 +320,7 @@ def test_initialiser_entries_are_taken_only_when_asked(tmp_path, monkeypatch):
     monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: split.append(evidence) or rows)
     monkeypatch.setattr(gaps, "select", lambda rows, jobs, log: {})
     monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: None)
-    assert cli.main(["gaps", "--out", str(tmp_path / "a")]) == 0
+    assert cli.main(["gaps", "--out", str(tmp_path / "a"), "--no-initialiser-entries"]) == 0
     assert (asked, split) == ([], [{}])
-    assert cli.main(["gaps", "--out", str(tmp_path / "b"), "--initialiser-entries"]) == 0
+    assert cli.main(["gaps", "--out", str(tmp_path / "b")]) == 0
     assert (asked, split[-1]) == ([1], {0x401008: "table"})
