@@ -170,13 +170,18 @@ one is watched under status `linked`. Known limits:
   entries and flows past a Ghidra body included ([RIG.md](RIG.md#trap-run)).
 - A trap run sees only what a scenario runs. `cmre gaps-residue --flows
   B/trap-flows.json --units DIR/units.tsv --out R.json` judges the rest by
-  reachability: of the gap code and unknown units' bytes no recompiled flow
-  covers, it names those that recursive descent reaches from any reference in
-  the file (a flow's branch target, immediate or `lea` address; a dword at any
-  alignment outside the flows; a branch decoded at any byte offset outside
-  them), apart from a table only that unreachable code reads. Coincidences can
-  only add live bytes. Every listed function is recompiled or accepted C, so
-  these bytes are the original code a build can still run.
+  reachability. Its universe is every .text byte no recompiled flow covers
+  (less the jump tables those flows read), whatever the audit called it. A
+  byte is live when recursive descent reaches it, to a fixed point, from a
+  flow's branch target, immediate, `lea` address or table word; from the same
+  operands of live uncovered code; or from a dword at any alignment in the
+  data sections and the data-like uncovered bytes. The one exception is a
+  table only unreached uncovered code can read: its words count once anything
+  else names one of its slots or the bytes just before it, or once its reader
+  is reached. Coincidences can only add live bytes; what only unaligned words
+  reach is reported apart, as are computed jumps in the flows. Every listed
+  function is recompiled or accepted C, so the live bytes are the original
+  code a build can still run.
 - The window check (`patch_conflicts`) sees direct branches only. A jump-table
   target inside an added entry's first 5 bytes is not found. The same is true of
   inventory functions.

@@ -621,11 +621,11 @@ def test_discovery_names_a_flows_immediate_operands(monkeypatch):
     assert constants == [0x453BB0, 0x453BC0]                     # the displacement 0x402010 is no constant
 
 
-def residue_case(rdata=b"", flow_extra=b"", stray=b""):
-    """0x401000 flow: push 0x401020; [flow_extra]; ret. Uncovered live units: A 0x401020 (the flow pushes it),
-    B 0x401030 (an .rdata word at 0x500000 when given), C 0x401040 (nothing names it), D 0x401050 `jmp
-    [eax*4+0x500010]` with cases at 0x401057 and 0x401058 listed in .rdata at 0x500010. `stray` lies at 0x401070,
-    outside every flow and unit."""
+def residue_case(rdata=b"", flow_extra=b"", stray=b"", kinds=None, stray_kind=None):
+    """0x401000 flow: push 0x401020; [flow_extra]; ret. Uncovered: A 0x401020 (the flow pushes it), B 0x401030 (an
+    .rdata word at 0x500000 names it), C 0x401040 (nothing names it), D 0x401050 `jmp [eax*4+0x500010]` with cases
+    at 0x401057 and 0x401058 listed in .rdata at 0x500010, and `stray` at 0x401070 (a unit of `stray_kind`, else in
+    no unit, so data-like). Returns live bytes by unit start."""
     flow = b"\x68" + struct.pack("<I", 0x401020) + flow_extra + b"\xc3"
     code = bytearray(b"\xcc" * 0x80)
     code[0:len(flow)] = flow
@@ -633,62 +633,75 @@ def residue_case(rdata=b"", flow_extra=b"", stray=b""):
         code[at:at + 5] = BODY
     code[0x50:0x59] = b"\xff\x24\x85" + struct.pack("<I", 0x500010) + b"\xc3\xc3"
     code[0x70:0x70 + len(stray)] = stray
-    text = text_of(bytes(code), rdata=rdata)
-    row = lambda s, e: {"start": f"{s:08x}", "end": f"{e:08x}", "size": str(e - s), "live": "True", "kind": "code"}
+    kinds = kinds or {}
+    row = lambda s, e: {"start": f"{s:08x}", "end": f"{e:08x}", "size": str(e - s), "live": "True",
+                        "kind": kinds.get(s, "code")}
     rows = [row(0x401020, 0x401025), row(0x401030, 0x401035), row(0x401040, 0x401045), row(0x401050, 0x401059)]
-    got = gaps.residue(text, {0x401000: [(0x401000, 0x401000 + len(flow))]}, rows)
-    return {int(k, 16): v["live"] for k, v in got["units"].items()}, got
+    if stray_kind:
+        rows.append({**row(0x401070, 0x401070 + len(stray)), "kind": stray_kind})
+    got = gaps.residue(text_of(bytes(code), rdata=rdata), {0x401000: [(0x401000, 0x401000 + len(flow))]}, rows)
+    return {int(k, 16) if k.startswith("0x") else k: v["live"] for k, v in got["live"].items()}, got
 
 
 TABLE = struct.pack("<4I", 0x401030, 0, 0, 0) + struct.pack("<2I", 0x401057, 0x401058)
 
 
-def test_residue_seeds_flow_operands_data_words_and_nothing_else():
+def test_residue_seeds_flow_operands_and_data_words():
     live, got = residue_case(rdata=TABLE)
-    assert live[0x401020] == 5 and live[0x401030] == 5 and live[0x401040] == 0
-    assert got["summary"]["uncovered_bytes"] == 5 + 5 + 5 + 9
+    assert live.get(0x401020) == 5 and live.get(0x401030) == 5 and 0x401040 not in live
+    assert got["summary"]["uncovered_bytes"] == 0x80 - 6
 
 
 def test_residue_leaves_a_table_only_its_own_unreachable_code_reads_out():
     """0x00950257 (the runtime's FDIV dispatcher): nothing names its entry; its case table in .data names its
     interior, and only its own `jmp [eax*4+table]` reads that table. The island is unreachable."""
     live, _ = residue_case(rdata=TABLE)
-    assert live[0x401050] == 0
+    assert 0x401050 not in live
 
 
-def test_residue_counts_a_table_live_once_anything_else_names_a_slot_or_its_head():
+def test_residue_releases_a_table_once_anything_else_names_a_slot_or_its_head():
     """An SEH scope table: the parent pushes the record's head (its level dword), not the code words after it."""
     for named in (0x500008, 0x50000C, 0x500014):
         live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", named))
-        assert live[0x401050] == 2, hex(named)   # both cases
+        assert live.get(0x401050) == 2, hex(named)   # both cases
     live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", 0x500012))
-    assert live[0x401050] == 0                   # not a slot of the table
+    assert 0x401050 not in live                      # not a slot of the table
 
 
-def test_residue_seeds_a_branch_decoded_anywhere_outside_the_flows():
-    live, _ = residue_case(rdata=TABLE, stray=b"\xeb" + bytes([(0x401040 - 0x401072) & 0xFF]))
-    assert live[0x401040] == 5
+def test_residue_releases_a_table_once_its_reader_is_reached():
+    """The fixed point: D's own jump reads its table; once something reaches D, D's cases are live too."""
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", 0x401050))
+    assert live.get(0x401050) == 9
+
+
+def test_residue_releases_a_table_nothing_names_at_all():
+    """A table whose reader cannot be found (no flow, word or uncovered code names it) is taken as read."""
+    live, _ = residue_case(rdata=TABLE + struct.pack("<2I", 0, 0) + struct.pack("<2I", 0x401040, 0x401040))
+    assert live.get(0x401040) == 5
+
+
+def test_residue_follows_references_out_of_reached_code_only():
+    """An immediate inside uncovered code names another unit only once that code is reached, and a branch inside
+    unreached bytes is no reference (review r1: references out of uncovered code need a fixed point)."""
+    pusher = b"\x68" + struct.pack("<I", 0x401040) + b"\xc3"            # at 0x401070: push 0x401040; ret
+    live, _ = residue_case(rdata=TABLE, stray=pusher, stray_kind="code")
+    assert 0x401040 not in live
+    reach = b"\x68" + struct.pack("<I", 0x401070)
+    live, _ = residue_case(rdata=TABLE, stray=pusher, stray_kind="code", flow_extra=reach)
+    assert live.get(0x401040) == 5 and live.get(0x401070) == 6
+    looper = b"\xe2" + bytes([(0x401040 - 0x401072) & 0xFF]) + b"\xc3"   # loop 0x401040
+    live, _ = residue_case(rdata=TABLE, stray=looper, stray_kind="code", flow_extra=reach)
+    assert live.get(0x401040) == 5
+    live, _ = residue_case(rdata=TABLE, stray=pusher)                     # data-like bytes: any word counts
+    assert live.get(0x401040) == 5
 
 
 def test_residue_takes_a_flows_data_read_as_no_transfer_but_its_lea_as_one():
     """`movzx ecx, byte [eax+T]` reads a byte table (0x00741f20's); `lea eax, [T]` takes an address."""
     live, _ = residue_case(rdata=TABLE, flow_extra=b"\x0f\xb6\x88" + struct.pack("<I", 0x401040))
-    assert live[0x401040] == 0
+    assert 0x401040 not in live
     live, _ = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401040))
-    assert live[0x401040] == 5
-
-
-def test_residue_judges_reachability_whatever_the_audit_said_of_liveness():
-    """A unit the audit judged dead or unknown is uncovered too; a reference makes it live."""
-    flow = b"\x68" + struct.pack("<I", 0x401020) + b"\xc3"
-    code = bytearray(b"\xcc" * 0x40)
-    code[0:len(flow)] = flow
-    code[0x20:0x25] = BODY
-    row = {"start": "00401020", "end": "00401025", "size": "5", "live": "False", "kind": "unknown"}
-    got = gaps.residue(text_of(bytes(code)), {0x401000: [(0x401000, 0x401006)]}, [row])
-    assert got["units"]["0x00401020"]["live"] == 5
-    data = dict(row, kind="data-text-ptr-table")
-    assert gaps.residue(text_of(bytes(code)), {0x401000: [(0x401000, 0x401006)]}, [data])["units"] == {}
+    assert live.get(0x401040) == 5
 
 
 def test_residue_reads_a_flows_words_only_at_its_instruction_boundaries():
@@ -697,4 +710,29 @@ def test_residue_reads_a_flows_words_only_at_its_instruction_boundaries():
     extra = b"\xb4\x40\x10\x40\x00"
     assert struct.pack("<I", 0x401040) in extra
     live, _ = residue_case(rdata=TABLE, flow_extra=extra)
-    assert live[0x401040] == 0
+    assert 0x401040 not in live
+
+
+def test_residue_never_decodes_a_table_a_flow_reads():
+    """fn_004ba8f0's switch table at 0x004bb390: a flow reads it through a displacement, so its words are data; a
+    coincidental .data word naming a byte inside it seeds nothing."""
+    table = struct.pack("<3I", 0x401020, 0x401020, 0x401020)              # at 0x401070, read by the flow
+    read = b"\xff\x24\x85" + struct.pack("<I", 0x401070)
+    live, got = residue_case(rdata=TABLE + struct.pack("<I", 0x401074), stray=table, flow_extra=read)
+    assert "outside units" not in live and 0x401070 not in live
+    assert got["summary"]["uncovered_bytes"] == 0x80 - 6 - len(read) - len(table)
+
+
+def test_residue_counts_unaligned_words_apart():
+    """A word at an unaligned address still seeds (a packed record may hold a pointer) but what only such words
+    reach is reported apart: in the stored .data those are mostly coincidences."""
+    _, got = residue_case(rdata=TABLE + b"\x00" + struct.pack("<I", 0x401040))
+    assert got["summary"]["live_original_bytes"] == 15
+    assert got["summary"]["live_only_from_unaligned_words"] == 5
+
+
+def test_residue_lists_a_flows_computed_jumps():
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\xff\xe0")             # jmp eax
+    assert got["summary"]["computed_jumps_in_flows"] == 1
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\xff\x24\x85" + struct.pack("<I", 0x500010))
+    assert got["summary"]["computed_jumps_in_flows"] == 0                  # an indexed table: its words count
