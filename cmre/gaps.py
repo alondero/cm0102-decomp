@@ -571,8 +571,8 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         before = {va: entries[bisect.bisect_left(entries, va) - 1] for va in cands if entries[0] < va}
         probe = sorted(cands | set(before.values()))
         got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
-        refusals = {va: why for va, (why, _, _) in got.items() if why}
-        for va, (why, ts, _) in got.items():
+        refusals = {va: why for va, (why, *_) in got.items() if why}
+        for va, (why, ts, *_) in got.items():
             seen[va] |= set(ts)
         drop, add = decide(refusals, cands, set(code), dropped, entries)
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
@@ -587,11 +587,13 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
             called |= add
             continue
         every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
-        bad = {va: why for va, (why, _, _) in every.items() if why}
-        tables = sorted({t for _, (_, _, ts) in every.items() for t in ts})
-        more = candidates(rows, tables) - cands - dropped
+        bad = {va: why for va, (why, *_) in every.items() if why}
+        tables = sorted({t for _, (_, _, ts, _) in every.items() for t in ts})
+        named = constant_entries(rows, {va: cs for va, (_, _, _, cs) in every.items()})
+        code.update({va: r for r in rows if (va := int(r["start"], 16)) in named})
+        more = (candidates(rows, tables) | named) - cands - dropped
         old = stale(rows, cands, tables, called)
-        for va, (_, ts, _) in every.items():
+        for va, (_, ts, *_) in every.items():
             seen[va] |= set(ts)
         cut = window_cut(cands, seen)
         log.append({"candidates": len(cands), "functions": len(every), "refused": len(bad), "tables": len(tables),
@@ -693,7 +695,21 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
             cpurec._check_flow(cpurec._emission_order(va, lifted.insns), lifted.insns)
         except (Exception, SystemExit) as exc:  # a refusal
             why = str(exc) or type(exc).__name__
-    return why, sorted(targets), ranges
+    return why, sorted(targets), ranges, sorted(set().union(*map(_immediates, lifted.insns.values())))
+
+
+def _immediates(insn) -> set[int]:
+    """The immediate operands an instruction names (a pushed or stored constant), not memory displacements."""
+    return {int(m, 16) for m in re.findall(r"0x[0-9a-f]+", re.sub(r"\[[^\]]*\]", "", insn.op_str))}
+
+
+def constant_entries(rows: list[dict], constants: dict[int, list[int]]) -> set[int]:
+    """Code units (live or not) whose start a decoded flow names as an immediate operand: an address constant, the
+    evidence `candidates` takes from the audit's linear sweep, here read from the decoded instructions (a sweep of
+    a unit that starts with a jump table can miss them)."""
+    starts = {int(r["start"], 16) for r in rows if r["kind"] in ("code", "code?")
+              and int(r["end"], 16) > int(r["start"], 16)}
+    return starts & {c for named in constants.values() for c in named}
 
 
 def window_cut(cands: set[int], seen: dict[int, set[int]]) -> set[int]:

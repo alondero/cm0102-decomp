@@ -961,7 +961,10 @@ def test_extend_refuses_overlaps_empty_ranges_and_an_inventory_without_bodies():
                        0x401044: "overlaps the body of fn_00401040"}
     data = _small_inventory()
     data.data_ranges = ((0x401052, 0x401060),)
-    assert data.extend({0x401050: 0x10}) == {0x401050: "its entry jump would cover defined data at 0x00401052"}
+    assert data.extend({0x401050: 0x10}) == {}                   # added: the build links it, never patches it
+    assert data.entry_jump_blocker(0x401050, 0x10) == "its entry jump would cover defined data at 0x00401052"
+    assert data.entry_jump_blocker(0x401040, 3) == "smaller than the 5-byte entry jump"
+    assert data.entry_jump_blocker(0x401040, 8) is None
     bare = _small_inventory()
     bare.bodies = {}
     with pytest.raises(ValueError, match="body exports"):
@@ -1044,6 +1047,21 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
     assert hybrid_run.gap_sizes(manifest)[0x004C6D70] == 22
     derived = hybrid.variant(out, tmp_path / "less", {0x004C6D40})
     assert derived["gap_entries"]["placed"] == 0 and derived["gap_entries"]["bytes"] == 0
+
+
+def test_gap_entries_the_entry_jump_cannot_cover_are_linked(monkeypatch):
+    """The build leaves unpatched exactly what the generator dispatches: one shared rule."""
+    from cmre import cpurec, inventory
+    inv = _small_inventory()
+    inv.data_ranges = ((0x401052, 0x401060),)
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    entries = {0x401050: 0x10, 0x401070: 3, 0x401080: 8}
+    assert cpurec.dispatch_set(entries) == frozenset({0x401050, 0x401070})
+    assert hybrid.unpatched_gap_entries({"entries": entries}) == {
+        0x401050: "its entry jump would cover defined data at 0x00401052: linked, never patched; computed calls "
+                  "from recompiled code reach it through the dispatch",
+        0x401070: "smaller than the 5-byte entry jump: linked, never patched; computed calls from recompiled code "
+                  "reach it through the dispatch"}
 
 
 @needs_target

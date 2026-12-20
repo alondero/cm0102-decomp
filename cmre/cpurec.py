@@ -114,8 +114,13 @@ DISPATCH: frozenset[int] = frozenset()
 
 
 def dispatch_set(entries: dict[int, int] | None) -> frozenset[int]:
-    """The gap entries (VA -> bytes) too short for the entry jump: their computed calls are dispatched."""
-    return frozenset(va for va, size in (entries or {}).items() if size < ENTRY_JUMP)
+    """The gap entries (VA -> bytes) the build links without patching (inventory.entry_jump_blocker: shorter than
+    the entry jump, or defined data under it): their computed calls are dispatched."""
+    if not entries:
+        return frozenset()
+    from . import inventory
+    inv = inventory.load()
+    return frozenset(va for va, size in entries.items() if inv.entry_jump_blocker(va, size))
 UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "bt", "bts", "btr", "btc", "bsf", "bsr",
                "cwde", "cbw", "cwd", "bswap", "xadd", "cmpxchg", "lock", "in", "out", "int", "int3", "ud2", "hlt",
                "enter", "loop", "jecxz", "jcxz", "xlatb", "lods"}

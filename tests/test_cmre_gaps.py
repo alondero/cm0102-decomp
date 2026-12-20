@@ -216,11 +216,11 @@ def test_a_candidate_whose_flow_falls_back_into_its_entry_is_refused_as_the_gene
     # a loop head below the entry that falls into it: the C runs the entry first, so nothing follows it there
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
-    why, targets, _ = gaps._discover_one(0x401000)
+    why, targets, *_ = gaps._discover_one(0x401000)
     assert "falls through to 0x00401000" in why
     straight = {0x401000: insn(0x401000, 2, "jcc", 0x401003), 0x401002: insn(0x401002, 1), 0x401003: insn(0x401003, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=straight, tables={}))
-    assert gaps._discover_one(0x401000) == (None, [0x401003], [])
+    assert gaps._discover_one(0x401000)[:3] == (None, [0x401003], [])
 
 
 def test_a_candidate_another_flow_branches_into_past_its_start_is_cut():
@@ -279,7 +279,7 @@ def test_loop_and_jecxz_targets_count_for_the_window(monkeypatch):
              0x401004: insn(0x401004, b"\x67\xe3\x05", "jcxz"),     # to 0x40100c
              0x401007: SimpleNamespace(va=0x401007, size=1, kind="ret", target=None, mnemonic="ret", op_str="", raw=b"\xc3")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=insns, tables={}))
-    assert gaps._discover_one(0x401000) == (None, [0x400FF4, 0x40100C, 0x401012], [])
+    assert gaps._discover_one(0x401000)[:3] == (None, [0x400FF4, 0x40100C, 0x401012], [])
 
 
 def test_a_flow_the_order_check_refuses_still_names_its_targets(monkeypatch):
@@ -289,7 +289,7 @@ def test_a_flow_the_order_check_refuses_still_names_its_targets(monkeypatch):
                                                                        mnemonic=kind, op_str="", raw=b"")
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
-    why, targets, _ = gaps._discover_one(0x401000)
+    why, targets, *_ = gaps._discover_one(0x401000)
     assert "falls through" in why and targets == [0x400ffe]
 
 
@@ -330,3 +330,25 @@ def test_a_short_live_code_unit_is_a_candidate():
     short = {**rows(a5961c0="imm")[0], "size": "3", "end": "005961c3"}
     assert gaps.candidates([short]) == {0x5961c0}
     assert gaps.candidates([{**short, "end": "005961c0"}]) == set()            # empty: nothing to enter
+
+
+def test_a_unit_a_decoded_flow_names_as_a_constant_is_a_candidate():
+    """`push 0x453bb0` in an initialiser's flow (an exit callback for atexit): the audit's linear sweep of a unit that
+    starts with a jump table never decodes it, so the unit is marked unreferenced; the decoded flow names it."""
+    table = [{**rows(a453bb0="imm")[0], "live": "False", "entered": "", "end": "00453bba", "size": "10"},
+             {**rows(a453bc0="imm")[0], "live": "False", "entered": "", "kind": "data", "end": "00453bd0",
+              "size": "16"}]
+    assert gaps.constant_entries(table, {0x401000: [0x453BB0, 0x453BC0, 0x453BB4, 7]}) == {0x453BB0}
+
+
+def test_discovery_names_a_flows_immediate_operands(monkeypatch):
+    from cmre import cpurec, lift
+    insns = {0x401000: lift.Insn(0x401000, bytes.fromhex("68b03b4500"), "push", "0x453bb0"),
+             0x401005: lift.Insn(0x401005, bytes.fromhex("8b0d10204000"), "mov", "ecx, dword ptr [0x402010]"),
+             0x40100b: lift.Insn(0x40100b, bytes.fromhex("c7442404c03b4500"), "mov", "dword ptr [esp + 4], 0x453bc0"),
+             0x401013: lift.Insn(0x401013, bytes.fromhex("c3"), "ret", "")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: type("L", (), {"insns": insns, "tables": {}})())
+    monkeypatch.setattr(cpurec, "_check_flow", lambda order, insns: None)
+    monkeypatch.setattr(cpurec, "_emission_order", lambda va, insns: [])
+    why, targets, ranges, constants = gaps._discover_one(0x401000)
+    assert constants == [0x453BB0, 0x453BC0]

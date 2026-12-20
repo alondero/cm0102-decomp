@@ -414,6 +414,18 @@ def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set
 _RELOCATION = re.compile(r"^[0-9a-f]+\s+(\S+)\s+(\S+)$")
 
 
+def unpatched_gap_entries(gap_entries: dict | None) -> dict[int, str]:
+    """Gap entries whose entry jump cannot be written (inventory.entry_jump_blocker), with why: each is linked,
+    never patched. Compiled callers call its C by symbol, and the generator dispatches computed calls to it from the
+    same rule (cpurec.dispatch_set)."""
+    entries = (gap_entries or {}).get("entries") or {}
+    if not entries:
+        return {}
+    inv = inventory.load()
+    return {va: f"{why}: linked, never patched; computed calls from recompiled code reach it through the dispatch"
+            for va, size in sorted(entries.items()) if (why := inv.entry_jump_blocker(va, size))}
+
+
 def address_uses(objects: list[Path], va: int) -> list[str]:
     """Objects that use fn_<va>'s symbol as a value (an absolute relocation: a pointer stored, passed or compared)
     rather than as a call or jump target (DISP32). Such a value must stay the original VA. The function's own
@@ -824,12 +836,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     # A function whose entry window another function may branch into keeps its original bytes there. It is still
     # compiled and linked: compiled callers call its compiled body, and original code entering it runs the original.
     unpatched = {va: why for va, why in patch_conflicts(candidates, entries, targets).items()}
-    # a gap entry under the entry jump: patching it would overwrite bytes past its end, which nothing shows are its
-    # own. It is linked: compiled callers call its C by symbol, and the generator dispatches computed calls to it
-    for va, size in ((gap_entries or {}).get("entries") or {}).items():
-        if size < PATCH_SIZE:
-            unpatched.setdefault(va, f"smaller than the {PATCH_SIZE}-byte entry jump: linked, never patched; "
-                                     "computed calls from recompiled code reach it through the dispatch")
+    for va, why in unpatched_gap_entries(gap_entries).items():
+        unpatched.setdefault(va, why)
     scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
     scratch.mkdir(parents=True, exist_ok=True)
     check_tree(scratch)

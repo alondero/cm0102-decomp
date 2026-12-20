@@ -1023,7 +1023,9 @@ def test_short_entries_are_dispatched_from_computed_calls(monkeypatch):
 def test_the_generator_dispatches_the_short_entries_it_was_given(tmp_path, monkeypatch):
     from cmre import inventory
     seen = []
-    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"extend": lambda self, e: {}})())
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {
+        "extend": lambda self, e: {},
+        "entry_jump_blocker": lambda self, va, size: "short" if size < 5 else None})())
     monkeypatch.setattr(cpurec, "transliterate", lambda va, pins=None: (seen.append(cpurec.DISPATCH) or "x", None))
     monkeypatch.setattr(cpurec, "_refuse_recovery", lambda out: None)
     record = cpurec.generate_dir(tmp_path / "g", [0x401000], target="cmre.cpurec:transliterate",

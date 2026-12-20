@@ -134,9 +134,12 @@ outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such 
 table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
 the inventory of the build and of every recompiler worker
 (`inventory.Inventory.extend`, before anything lifts). Each one is then
-recompiled and patched like any function, except one smaller than the 5-byte
-entry jump: patching it would overwrite bytes past its end that nothing shows
-are its own, so it is linked and never patched. Compiled callers call its C by
+recompiled and patched like any function, except one whose entry jump cannot
+be written (`Inventory.entry_jump_blocker`): one smaller than the 5-byte jump,
+whose patch would overwrite bytes past its end that nothing shows are its own,
+or one with Ghidra-defined data under the jump (13 handlers whose address code
+takes start with `push r32...; push 0`, which Ghidra's string analysis defined
+as text such as "QSVWj"). Such an entry is linked and never patched. Compiled callers call its C by
 symbol, and a computed call from recompiled code to its address takes a
 constant-target stub to its C (`cpurec.DISPATCH`, which the generator sets
 from the same entries: each source's `cm_cpu_call` switches on those
@@ -145,10 +148,6 @@ code reaching them, or a computed tail jump (which replays the original jump),
 runs them, and the flow trap reports it. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
-- one whose first 5 bytes hold Ghidra-defined data (13 handlers whose address
-  code takes start with `push r32...; push 0`, which Ghidra's string analysis
-  defined as text such as "QSVWj"; they stay original until a reviewed rule
-  can tell such a prologue from data);
 - one with no bytes.
 
 Recompiled sources record the entries they were generated with, because those
@@ -198,7 +197,11 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
   the settled set has none. A unit under 5 bytes is a candidate too: the build
-  links it without patching (above).
+  links it without patching (above). So is a code unit, live in the audit or
+  not, whose start a settled flow names as an immediate operand
+  (`constant_entries`: an address constant read from decoded instructions,
+  such as the exit callback 0x00453bb0 an initialiser passes to atexit, which
+  the audit's linear sweep of a unit starting with a jump table misses).
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),

@@ -59,9 +59,6 @@ class Inventory:
                 refused[va] = "no bytes"
             elif overlap is not None:
                 refused[va] = f"overlaps the body of fn_{overlap:08x}"
-            elif (data := next((a for a in range(va, va + 5) if self.in_defined_data(a)), None)) is not None:
-                # the hybrid writes a 5-byte jump at an entry: Ghidra-defined data there is read, not run
-                refused[va] = f"its entry jump would cover defined data at {data:#010x}"
             else:
                 self.functions[va] = Function(va, f"fn_{va:08x}", size, "", False)
                 self.bodies[va] = ((va, va + size),)
@@ -70,6 +67,17 @@ class Inventory:
                 self._owner_index = None
         self.__dict__.pop("_cpurec_entries", None)                     # cpurec's sorted entries (_owner_region)
         return {va: refused[va] for va in entries if va in refused}
+
+    def entry_jump_blocker(self, va: int, size: int) -> str | None:
+        """Why a hybrid cannot write its 5-byte entry jump at this added entry, or None: the entry is shorter than
+        the jump (the bytes after it are not shown to be its own), or Ghidra-defined data lies under the jump (read,
+        perhaps, not run). Such an entry is linked, never patched (hybrid.unpatched_gap_entries), and computed calls
+        from recompiled code reach it through the generator's dispatch (cpurec.dispatch_set)."""
+        if size < 5:
+            return "smaller than the 5-byte entry jump"
+        if (data := next((a for a in range(va, va + 5) if self.in_defined_data(a)), None)) is not None:
+            return f"its entry jump would cover defined data at {data:#010x}"
+        return None
 
     def body_owner(self, va: int) -> int | None:
         """Entry of the function whose Ghidra body contains ``va``, if any (bodies are disjoint)."""
