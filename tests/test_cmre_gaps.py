@@ -97,8 +97,27 @@ def test_a_unit_that_may_be_data_is_dropped_itself_never_the_entry_after_it():
     entries = sorted(cands)
     refusals = {0x42E379: "lift problem: control flow leaves region at 0x0042e381",
                 0x401000: "lift problem: control flow leaves region at 0x00401080"}
-    drop, _ = gaps.decide(refusals, cands, set(cands), set(), entries=entries, weak={0x42E379})
+    drop, _ = gaps.decide(refusals, cands, set(cands), set(), entries=entries, weak={0x42E379},
+                          firm={0x42E381, 0x401080})
     assert drop == {0x42E379, 0x401080}
+
+
+def test_a_weak_unit_keeps_the_ordinary_rules_against_anything_but_a_firm_entry():
+    """Weakness only settles a boundary against a firm entry (direct evidence, not on defined data): a weak flow
+    running into a word-held candidate drops that cutter, and one calling a non-entry adds the callee."""
+    cands = {0x46DD20, 0x46DD57, 0x500000}
+    refusals = {0x46DD20: "lift problem: control flow leaves region at 0x0046dd57",
+                0x500000: "lift problem: call to non-entry 0x00500100 at 0x00500010"}
+    drop, add = gaps.decide(refusals, cands, set(cands) | {0x500100}, set(), entries=sorted(cands),
+                            weak={0x46DD20, 0x500000}, firm=set())
+    assert drop == {0x46DD57} and add == {0x500100}
+
+
+def test_a_short_unit_is_weak_only_for_defined_data_inside_it():
+    from cmre import inventory
+    table = [{**rows(a401000="imm")[0], "end": "00401003", "size": "3"}, *rows(a401010="imm")]
+    inv = type("I", (), {"in_defined_data": lambda self, va: va in (0x401003, 0x401012)})()
+    assert gaps.weak_units(table, inv) == {0x401010}
 
 
 def test_select_names_the_units_that_start_on_defined_data_weak(monkeypatch):
@@ -110,13 +129,13 @@ def test_select_names_the_units_that_start_on_defined_data_weak(monkeypatch):
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
     seen = {}
 
-    def decide(refusals, cands, code, dropped, entries, weak=frozenset()):
-        seen["weak"] = weak
+    def decide(refusals, cands, code, dropped, entries, weak=frozenset(), firm=frozenset()):
+        seen["weak"], seen["firm"] = weak, firm
         return set(), set()
     monkeypatch.setattr(gaps, "decide", decide)
     monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
     gaps.select(table, jobs=1)
-    assert seen["weak"] == {0x401100}
+    assert seen["weak"] == {0x401100} and seen["firm"] == {0x401000}
 
 
 def test_a_candidate_that_cuts_the_flow_before_it_is_dropped_not_the_function_it_cut():

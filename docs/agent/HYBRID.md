@@ -204,7 +204,10 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   evidence `flow-imm` and becomes a candidate like one the audit saw named: the
   exit callback 0x00453bb0 an initialiser passes to atexit, which the audit's
   linear sweep of a unit starting with a jump table misses. `entries.tsv`
-  carries the mark, so the build reads it as a live code row.
+  carries the mark, so the build reads it as a live code row. A unit with Ghidra-defined data in its entry window
+  (`weak_units`) may be data decoded as code: when its flow runs into a firm
+  entry (direct evidence, no defined data in its window), the weak unit is
+  dropped, not that entry; against anything else the ordinary rules hold.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),

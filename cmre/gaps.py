@@ -561,9 +561,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
     code = _code(rows)
     inv = inventory.load()
     pinned = sorted(inv.functions)
-    # a unit starting on Ghidra-defined data may be data: refused, it goes itself (decide)
-    weak = {int(r["start"], 16) for r in rows if r["kind"] in ("code", "code?")
-            and any(inv.in_defined_data(a) for a in range(int(r["start"], 16), int(r["start"], 16) + 5))}
+    weak = weak_units(rows, inv)      # may be data: one running into a firm entry goes itself (decide)
     cands = candidates(rows)
     dropped: set[int] = set()  # never tried again: a pointer word or a call cannot bring one back
     called: set[int] = set()  # added because gap code calls them
@@ -583,7 +581,8 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         for va, (why, ts, _, cs) in got.items():
             seen[va] |= set(ts)
             constants |= set(cs)
-        drop, add = decide(refusals, cands, set(code), dropped, entries, weak)
+        firm = {va for va, r in code.items() if _kinds(r) & DIRECT} - weak
+        drop, add = decide(refusals, cands, set(code), dropped, entries, weak, firm)
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
                     "detail": {"extend_refused": {f"{va:#010x}": why for va, why in sorted(refused.items())},
@@ -624,8 +623,20 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
     raise ValueError("gap entry selection did not settle in 40 rounds")
 
 
+def weak_units(rows: list[dict], inv) -> set[int]:
+    """Code units with Ghidra-defined data inside them within the 5-byte entry window: they may be data decoded as
+    code (and the build links them, inventory.entry_jump_blocker)."""
+    out = set()
+    for r in rows:
+        start, end = int(r["start"], 16), int(r["end"], 16)
+        if r["kind"] in ("code", "code?") and any(inv.in_defined_data(a) for a in range(start, min(start + 5, end))):
+            out.add(start)
+    return out
+
+
 def decide(refusals: dict[int, str], cands: set[int], code: set[int], dropped: set[int],
-           entries: list[int], weak: set[int] = frozenset()) -> tuple[set[int], set[int]]:
+           entries: list[int], weak: set[int] = frozenset(),
+           firm: set[int] = frozenset()) -> tuple[set[int], set[int]]:
     """One round's changes from the recompiler's refusals (function -> reason), with `entries` the sorted entries
     of that round: the candidates to drop and the live code units to add.
 
@@ -634,8 +645,9 @@ def decide(refusals: dict[int, str], cands: set[int], code: set[int], dropped: s
       beyond it) drops the next entry if that is a candidate at or before the address: the cutter, often a switch
       case held in a .text word or an integer in .data that looks like a code address.
     - Otherwise a refused candidate is dropped, and a refused listed function drops the candidate after it.
-    A `weak` candidate (one starting on Ghidra-defined data, which may be data decoded as code) is dropped itself
-    when refused, never the entry after it."""
+    A `weak` candidate (Ghidra-defined data inside its entry window: it may be data decoded as code) whose flow
+    runs past its region into a `firm` entry (direct evidence, no defined data in its window) is dropped itself, not
+    that entry; against anything else the ordinary rules hold."""
     drop, add = set(), set()
     for va, why in refusals.items():
         call = re.search(r"call to non-entry (0x[0-9a-f]+)", why)
@@ -643,12 +655,10 @@ def decide(refusals: dict[int, str], cands: set[int], code: set[int], dropped: s
                          r"|jump table (0x[0-9a-f]+) outside the region", why)
         k = bisect.bisect_right(entries, va)
         after = entries[k] if k < len(entries) else None
-        if va in weak and va in cands:
-            drop.add(va)
-        elif call and int(call[1], 16) in code and int(call[1], 16) not in cands | dropped:
+        if call and int(call[1], 16) in code and int(call[1], 16) not in cands | dropped:
             add.add(int(call[1], 16))
         elif past and after in cands and after <= int(next(g for g in past.groups() if g), 16):
-            drop.add(after)
+            drop.add(va if va in weak and va in cands and after in firm else after)
         elif va in cands:
             drop.add(va)
         else:
