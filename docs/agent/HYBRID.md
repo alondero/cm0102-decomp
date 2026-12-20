@@ -186,7 +186,7 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   taken there stays original code and its listed or gap flow is what runs.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
-- With `--initialiser-entries` (off by default), before the rounds
+- Before the rounds (unless `--no-initialiser-entries`),
   `gaps.initialiser_entries` reads the tables the C runtime's initialiser walk
   calls through (`initialiser_walks`: a listed
   function whose instructions are `for (p = begin; p < end; ++p) if (*p) (*p)();`
@@ -195,14 +195,16 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   a unit splits it (`entered` = `init`), and its row's `evidence` column names
   the table. On the pinned binary this adds the static initialisers 0x00453b90
   and 0x005e25d0, which lie inside units and ran as original code at start-up.
-  It is off by default because a hybrid with either of them recompiled
-  (w22, 19 Dec) loses first-match at the bid response: the scripted Respond,
-  Reject does not take and the game idles from draw 5,273,503, though draws
-  match up to there. The four other scenarios match in full with the flow
-  trap (three-days 5,273,497, five-days 12,713,952, second-match 29,285,006
-  and season 160,759,900 draws). A variant of that build with both restored
-  passes first-match; with either one alone it fails. The cause is not yet
-  known.
+  A hybrid with both recompiled (w22, 19 Dec) matched all five stored
+  references with the flow trap (three-days 5,273,497, five-days 12,713,952,
+  first-match 23,391,832, second-match 29,285,006 and season 160,759,900
+  draws). Its first-match runs on a loaded machine had stopped at the 17 Jul
+  bid (draws identical up to 5,273,503, reports left incomplete): the
+  scenario's fixed waits and timer-driven clicks are input-timing sensitive
+  under load, and the same executables matched when rerun on a quiet machine
+  (twice for w22). The scenarios do not exercise the exit callbacks the
+  initialisers register (0x00453bb0, 0x005e2600): the rig ends the game at a
+  deadline, not by an orderly exit.
   A table word inside a listed function's body, not at its entry, is not
   covered by this rule. The call site is read by a linear decode of the listed
   body, as for every other listed reference.
