@@ -209,6 +209,17 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   entry (direct evidence, a call the recompiler found included, and no
   defined data in its window), the weak unit is
   dropped, not that entry; against anything else the ordinary rules hold.
+  A weak unit gives no evidence: a call decoded from it adds no callee (it
+  goes itself) and its immediates name no unit. These rules are heuristics
+  and incomplete (a firm entry can be dropped because its evidence turns up
+  in a later round, and dropped is final); each gap leaves the
+  unit as original code, which the trap fill reports if a scenario runs it.
+  A unit starting inside the instruction at an address a data-section word or
+  listed code's call, jmp or imm names (`straddled_starts`) is never a
+  candidate: the audit's linear sweep lost the instruction boundary there, and
+  an entry jump would overwrite the named instruction (0x0042e381, inside the
+  `mov` at 0x0042e380 that an .rdata word names). The named address itself is
+  no unit start then, so it stays original.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),

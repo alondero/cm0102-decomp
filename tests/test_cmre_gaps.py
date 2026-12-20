@@ -102,23 +102,75 @@ def test_a_unit_that_may_be_data_is_dropped_itself_never_the_entry_after_it():
     assert drop == {0x42E379, 0x401080}
 
 
-def test_a_weak_unit_keeps_the_ordinary_rules_against_anything_but_a_firm_entry():
+def test_a_weak_unit_keeps_the_cutter_rule_against_anything_but_a_firm_entry():
     """Weakness only settles a boundary against a firm entry (direct evidence, not on defined data): a weak flow
-    running into a word-held candidate drops that cutter, and one calling a non-entry adds the callee."""
-    cands = {0x46DD20, 0x46DD57, 0x500000}
-    refusals = {0x46DD20: "lift problem: control flow leaves region at 0x0046dd57",
-                0x500000: "lift problem: call to non-entry 0x00500100 at 0x00500010"}
-    drop, add = gaps.decide(refusals, cands, set(cands) | {0x500100}, set(), entries=sorted(cands),
-                            weak={0x46DD20, 0x500000}, firm=set())
-    assert drop == {0x46DD57} and add == {0x500100}
+    running into a word-held candidate drops that cutter."""
+    cands = {0x46DD20, 0x46DD57}
+    refusals = {0x46DD20: "lift problem: control flow leaves region at 0x0046dd57"}
+    drop, add = gaps.decide(refusals, cands, set(cands), set(), entries=sorted(cands), weak={0x46DD20}, firm=set())
+    assert drop == {0x46DD57} and add == set()
+
+
+def test_a_call_decoded_from_a_weak_unit_adds_nothing():
+    """A weak unit may be data: a call decoded from it is no evidence for its callee. Refused for it, the weak
+    unit goes; a unit that can be code still adds the unit it calls."""
+    cands = {0x500000, 0x600000}
+    refusals = {0x500000: "lift problem: call to non-entry 0x00500100 at 0x00500010",
+                0x600000: "lift problem: call to non-entry 0x00600100 at 0x00600010"}
+    drop, add = gaps.decide(refusals, cands, set(cands) | {0x500100, 0x600100}, set(), entries=sorted(cands),
+                            weak={0x500000}, firm=set())
+    assert drop == {0x500000} and add == {0x600100}
+
+
+def test_a_weak_flows_immediates_name_no_entry(monkeypatch):
+    """A weak flow's constants are no evidence either: only a flow that can be code names a unit (flow-imm)."""
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="imm") + [{**rows(a401200="")[0], "live": "False"},
+                                                   {**rows(a401300="")[0], "live": "False"}]
+    inv = type("I", (), {"functions": {0x400F00: None},
+                         "in_defined_data": lambda self, va: 0x401100 <= va < 0x401104})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    names = {0x401000: [0x401200], 0x401100: [0x401300]}
+    monkeypatch.setattr(gaps, "_discover_all",
+                        lambda entries, vas, jobs: {va: (None, [], [], names.get(va, [])) for va in vas})
+    assert set(gaps.select(table, jobs=1)) == {0x401000, 0x401100, 0x401200}
+
+
+def test_a_unit_starting_inside_an_instruction_a_pointer_names_is_refused():
+    """0x0042e381 decoded as a unit start (a misaligned sweep over a jump table and padding), but an .rdata word
+    names 0x0042e380, whose `mov edx,[ecx+0x2c]` covers it: an entry jump there would overwrite that instruction.
+    Only a data-section word or listed code's call, jmp or imm counts (a .text word may be an immediate's bytes)."""
+    code = b"\x90" * 8 + b"\x8b\x51\x2c\x8b\x41\x30\xc3"
+    text = text_of(code)
+    unit = lambda s, e, *ext: gaps.Unit(s, e, "code", "none", "entry-ref", 0x400000, ext=list(ext))
+    units = [unit(0x401000, 0x401009, ("data.rdata", "00500000", 0x401008)),
+             unit(0x401009, 0x40100C),
+             unit(0x40100C, 0x40100F, ("text-dword", "00401100", 0x40100B))]
+    got = gaps.straddled_starts(text, units)
+    assert set(got) == {0x401009}
+    assert "0x00401008" in got[0x401009] and "00500000" in got[0x401009]
+    assert gaps.straddled_starts(None, []) == {}
+
+
+def test_select_never_takes_a_refused_start(monkeypatch):
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="imm")
+    inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
+    log = []
+    assert set(gaps.select(table, jobs=1, log=log, refuse={0x401100: "inside 0x004010ff"})) == {0x401000}
+    assert log[0]["refused_starts"] == {"0x00401100": "inside 0x004010ff"}
 
 
 def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
-    """A direct call the recompiler found is direct evidence: the unit it added is firm against a weak flow."""
+    """A direct call the recompiler found in a flow that can be code is direct evidence: the unit it added is firm
+    against a weak flow."""
     from cmre import inventory
     table = rows(a401000="imm", a401100="")
-    inv = type("I", (), {"functions": {0x400F00: None},
-                         "in_defined_data": lambda self, va: 0x401000 <= va < 0x401004})()
+    inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
     monkeypatch.setattr(inventory, "load", lambda: inv)
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
     firms = []
@@ -389,7 +441,8 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     monkeypatch.setattr(gaps, "read_units", lambda path: [dict(row)])
     monkeypatch.setattr(gaps, "initialiser_entries", lambda text, bodies, rows: asked.append(1) or {0x401008: "table"})
     monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: split.append(evidence) or rows)
-    monkeypatch.setattr(gaps, "select", lambda rows, jobs, log: {})
+    monkeypatch.setattr(gaps, "straddled_starts", lambda text, units: {})
+    monkeypatch.setattr(gaps, "select", lambda rows, jobs, log, refuse: {})
     monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: None)
     assert cli.main(["gaps", "--out", str(tmp_path / "a"), "--no-initialiser-entries"]) == 0
     assert (asked, split) == ([], [{}])
