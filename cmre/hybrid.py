@@ -417,8 +417,9 @@ _RELOCATION = re.compile(r"^[0-9a-f]+\s+(\S+)\s+(\S+)$")
 def address_uses(objects: list[Path], va: int) -> list[str]:
     """Objects that use fn_<va>'s symbol as a value (an absolute relocation: a pointer stored, passed or compared)
     rather than as a call or jump target (DISP32). Such a value must stay the original VA. The function's own
-    object refers to its own code through a section symbol plus an offset, so there any absolute relocation into
-    a .text section (or to its private entry) counts."""
+    object refers to its own code through a section symbol plus an offset (the addend, held in place): there an
+    absolute relocation against a .text section counts when it points at the entry (`_own_entry_targets`) or when
+    that cannot be read."""
     out = []
     own = f"{ENTRY_PREFIX}{va:08x}"
     for obj in objects:
@@ -426,16 +427,52 @@ def address_uses(objects: list[Path], va: int) -> list[str]:
         if result.returncode:
             raise HybridError(f"objdump failed for {obj.name}: {result.stderr.strip()[:300]}")
         itself = obj.name == f"fn_{va:08x}.hybrid.o"
+        section_relocations = []
         for line in result.stdout.splitlines():
             match = _RELOCATION.match(line.strip())
             if not match or match.group(1) == "DISP32":
                 continue
             symbol = DECORATED.match(match.group(2))
-            if (match.group(2) == own or (symbol and int(symbol.group(1), 16) == va)
-                    or (itself and match.group(2).startswith(".text"))):
+            if match.group(2) == own or (symbol and int(symbol.group(1), 16) == va):
                 out.append(obj.name)
                 break
+            if itself and match.group(2).startswith(".text"):
+                section_relocations.append((match.group(2), int(line.split()[0], 16)))
+        else:
+            if section_relocations and _own_entry_targets(obj, own, section_relocations):
+                out.append(obj.name)
     return out
+
+
+def _own_entry_targets(obj: Path, own: str, relocations: list[tuple[str, int]]) -> bool:
+    """Whether any of these dir32 relocations (section symbol, position of the relocated word) holds the entry's
+    offset as its addend. The entry is in the object's first section, `.text`; a relocation against another .text
+    section cannot point at it. True when the entry's place or a word cannot be read: the caller then counts the
+    use."""
+    table = env.run_tool([env.tool("objdump"), "-t", str(obj)])
+    sections = env.run_tool([env.tool("objdump"), "-h", str(obj)])
+    dump = env.run_tool([env.tool("objdump"), "-s", "-j", ".text", str(obj)])
+    if table.returncode or sections.returncode or dump.returncode:
+        raise HybridError(f"objdump failed for {obj.name}")
+    entry = next((int(f.split()[-2], 16) for f in table.stdout.splitlines()
+                  if f.split() and f.split()[-1] == own and "(sec  1)" in f), None)
+    first = next((line.split()[1] for line in sections.stdout.splitlines()
+                  if line.split()[:1] == ["0"] and len(line.split()) > 1), None)
+    if entry is None or first != ".text":
+        return True
+    offsets = [offset for name, offset in relocations if name == ".text"]
+    data = bytearray()
+    for line in dump.stdout.splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and re.fullmatch(r"[0-9a-f]{4,8}", parts[0]) and int(parts[0], 16) == len(data):
+            for word in parts[1:5]:
+                if not re.fullmatch(r"[0-9a-f]{2,8}", word):
+                    break
+                data += bytes.fromhex(word)
+    for offset in offsets:
+        if offset + 4 > len(data) or int.from_bytes(data[offset:offset + 4], "little") == entry:
+            return True
+    return False
 
 
 def window_entries(names: set[str], va: int, entries=frozenset()) -> list[int]:
@@ -777,6 +814,12 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     # A function whose entry window another function may branch into keeps its original bytes there. It is still
     # compiled and linked: compiled callers call its compiled body, and original code entering it runs the original.
     unpatched = {va: why for va, why in patch_conflicts(candidates, entries, targets).items()}
+    # a gap entry under the entry jump: patching it would overwrite bytes past its end, which nothing shows are its
+    # own. It is linked: compiled callers call its C by symbol, and the generator dispatches computed calls to it
+    for va, size in ((gap_entries or {}).get("entries") or {}).items():
+        if size < PATCH_SIZE:
+            unpatched.setdefault(va, f"smaller than the {PATCH_SIZE}-byte entry jump: linked, never patched; "
+                                     "computed calls from recompiled code reach it through the dispatch")
     scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
     scratch.mkdir(parents=True, exist_ok=True)
     check_tree(scratch)

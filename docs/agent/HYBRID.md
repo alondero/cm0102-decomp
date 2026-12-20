@@ -125,16 +125,22 @@ outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such 
 table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
 the inventory of the build and of every recompiler worker
 (`inventory.Inventory.extend`, before anything lifts). Each one is then
-recompiled and patched like any function. These are refused and listed:
+recompiled and patched like any function, except one smaller than the 5-byte
+entry jump: patching it would overwrite bytes past its end that nothing shows
+are its own, so it is linked and never patched. Compiled callers call its C by
+symbol, and a computed call from recompiled code to its address takes a
+constant-target stub to its C (`cpurec.DISPATCH`, which the generator sets
+from the same entries: each source's `cm_cpu_call` switches on those
+addresses when its stub is 0). Its original bytes stay as they were; original
+code reaching them, or a computed tail jump (which replays the original jump),
+runs them, and the flow trap reports it. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
 - one whose first 5 bytes hold Ghidra-defined data (13 handlers whose address
   code takes start with `push r32...; push 0`, which Ghidra's string analysis
   defined as text such as "QSVWj"; they stay original until a reviewed rule
   can tell such a prologue from data);
-- one with no bytes;
-- one smaller than the 5-byte entry jump, which would overwrite bytes the table
-  does not describe.
+- one with no bytes.
 
 Recompiled sources record the entries they were generated with, because those
 entries move region ends. So the build refuses `--recompiled` together with
@@ -173,8 +179,8 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   (`entered`: call, imm, data, text-dword, gap-dword, jmp, tblmem, absmem,
   tblword) from listed code, gap code or data. Every listed range is swept for
   its references; an instruction running past the end of its span is not its.
-- `DIR/entries.tsv` is the selection. A candidate is a live code unit of at least
-  5 bytes entered at its start by a call, an address constant, a data-section
+- `DIR/entries.tsv` is the selection. A candidate is a live code unit entered at
+  its start by a call, an address constant, a data-section
   word, or a .text word that no recompiled flow reads as a jump table (a word in
   one is a switch case of its own function). Rounds of `cpurec.discover`, with
   the inventory extended in fresh workers, drop a refused candidate and the one
@@ -182,8 +188,8 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   a direct call to. When nothing changes, every function is decoded; their jump
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
-  the settled set has none. A unit under 5 bytes is no candidate: a code address
-  taken there stays original code and its listed or gap flow is what runs.
+  the settled set has none. A unit under 5 bytes is a candidate too: the build
+  links it without patching (above).
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),

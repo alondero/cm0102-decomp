@@ -498,9 +498,10 @@ def read_units(path: Path) -> list[dict]:
 
 
 def _code(rows: list[dict]) -> dict[int, dict]:
-    """Live code units of at least 5 bytes (an entry jump's size), by start."""
+    """Live code units, by start. One under the 5-byte entry jump is linked, never patched (hybrid.build): its C
+    runs when compiled code calls it, directly or through a computed call (cpurec.DISPATCH)."""
     return {int(r["start"], 16): r for r in rows if r["live"] == "True" and r["kind"] in ("code", "code?")
-            and int(r["end"], 16) - int(r["start"], 16) >= 5}
+            and int(r["end"], 16) > int(r["start"], 16)}
 
 
 def _kinds(row: dict) -> set[str]:

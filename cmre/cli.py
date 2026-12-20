@@ -1090,9 +1090,9 @@ def cmd_hybrid(a) -> int:
             # a function of this process's inventory and of every recompiler worker's, so it is recompiled and patched
             from . import inventory
             units = inventory.code_units(a.gap_entries)
-            # its entry jump would overwrite bytes past the unit, which the table does not say are free
-            small = {va: "smaller than the 5-byte entry jump" for va, size in units.items() if size < hybrid.PATCH_SIZE}
-            refused = {**small, **inventory.load().extend({va: s for va, s in units.items() if va not in small})}
+            # one under the 5-byte entry jump is linked, never patched (hybrid.build; computed calls reach it
+            # through the generator's dispatch, cpurec.DISPATCH)
+            refused = inventory.load().extend(units)
             gap = {"source": str(a.gap_entries), "sha256": env.digest(a.gap_entries),
                    "entries": {va: size for va, size in units.items() if va not in refused},
                    "refused": {va: refused[va] for va in sorted(refused)}}

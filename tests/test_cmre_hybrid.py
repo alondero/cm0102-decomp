@@ -136,6 +136,17 @@ def test_address_uses_see_a_function_taking_its_own_address(tmp_path):
     assert hybrid.address_uses([obj], 0x5000) == ["fn_00005000.hybrid.o"]
 
 
+@needs_gcc
+def test_address_uses_ignore_an_objects_references_to_its_own_helpers(tmp_path):
+    """A recompiled source's stubs name their own helpers by address (`movl $_cm_cpu_go_slot`): a .text relocation
+    that does not point at the entry is not the function's address."""
+    source = tmp_path / "fn_00006000.c"
+    source.write_text("static void helper(void) {}\nunsigned cm_fn_00006000(void);\n"
+                      "unsigned cm_fn_00006000(void) { return (unsigned)helper; }\n", encoding="utf-8")
+    obj = hybrid.compile_one(hybrid.Candidate(0x6000, source, "", 16), tmp_path, "-O0")[0]
+    assert hybrid.address_uses([obj], 0x6000) == []
+
+
 def test_window_entries_name_boundary_targets_inside_a_window():
     """Compiled code transferring to va+1..va+4 runs those original bytes: such a function is not linked."""
     names = {"_cm_fn_00401000", "_cm_fn_00402003", "@cm_fn_00402004@8", "_cm_fn_00402005"}
@@ -959,11 +970,10 @@ def test_gap_entries_extend_the_inventory_for_the_recompiler_and_reach_the_build
                      "00401060\t00401063\tcode\tTrue\n", encoding="utf-8")
     assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
                      "--pins", "cmre/rig_scenarios/pins.json", "--gap-entries", str(units)]) == 0
-    assert calls["generate"][2]["entries"] == {0x401040: 0x10}
+    assert calls["generate"][2]["entries"] == {0x401040: 0x10, 0x401060: 3}
     gap = calls["build"]["gap_entries"]
-    assert gap["entries"] == {0x401040: 0x10}
-    assert gap["refused"] == {0x401010: "overlaps the body of fn_00401000",
-                              0x401060: "smaller than the 5-byte entry jump"}
+    assert gap["entries"] == {0x401040: 0x10, 0x401060: 3}       # the short one is linked, never patched
+    assert gap["refused"] == {0x401010: "overlaps the body of fn_00401000"}
     assert gap["source"] == str(units) and len(gap["sha256"]) == 64
     assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--workdir", str(tmp_path / "w"),
                      "--gap-entries", str(units), "--recompiled", str(tmp_path / "old")]) == 2
@@ -1012,6 +1022,43 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
     assert hybrid_run.gap_sizes(manifest)[0x004C6D70] == 22
     derived = hybrid.variant(out, tmp_path / "less", {0x004C6D40})
     assert derived["gap_entries"]["placed"] == 0 and derived["gap_entries"]["bytes"] == 0
+
+
+@needs_target
+@needs_gcc
+def test_a_short_gap_entry_is_linked_and_its_bytes_left_original(tmp_path):
+    """0x005961c0 (mov eax, ecx; ret: 3 bytes) is reached by pointer. Its entry jump would overwrite the padding
+    after it, so it is compiled and linked, never patched: computed calls from recompiled code reach it through the
+    generator's dispatch (cpurec.DISPATCH)."""
+    from cmre import cpurec, inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        assert inv.extend({0x005961C0: 3}) == {}
+        src, why = cpurec.transliterate(0x005961C0)
+        assert src, why
+        path = tmp_path / "recomp" / "fn_005961c0.c"
+        path.parent.mkdir()
+        path.write_text(src, encoding="utf-8", newline="\n")
+        gap = {"source": "units.tsv", "sha256": "0" * 64, "entries": {0x005961C0: 3}, "refused": {}}
+        manifest = hybrid.build(tmp_path / "out", only={0x00669340}, jobs=2, workdir=tmp_path / "work",
+                                recompiled={0x005961C0: path}, gap_entries=gap)
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+    (row,) = manifest["linked"]
+    assert row["va"] == "0x005961c0" and row["outside_inventory"]
+    assert row["why"].startswith("smaller than the 5-byte entry jump")
+    original = env.target_bytes()
+    exe = (tmp_path / "out/cm0102.exe").read_bytes()
+    pe = pefile.PE(data=original, fast_load=True)
+    offset = pe.get_offset_from_rva(0x005961C0 - pe.OPTIONAL_HEADER.ImageBase)
+    assert exe[offset:offset + 5] == original[offset:offset + 5]
+    assert hybrid.verify(original, exe, manifest) == []
 
 
 def _wired_build(monkeypatch):

@@ -1000,3 +1000,33 @@ def test_a_recompiled_indirect_tail_jump_reaches_its_target_and_leaves_the_stack
     below = esp0 - 0x40 - STACK                                                   # O3's pushfd left its flags word
     want = stale[below:below + 0x3C] + struct.pack("<I", uc.reg_read(R.UC_X86_REG_EDX))
     assert bytes(uc.mem_read(esp0 - 0x40, 0x40)) == want
+
+
+def test_short_entries_are_dispatched_from_computed_calls(monkeypatch):
+    """A gap entry under the 5-byte entry jump is never patched: a computed call from recompiled code reaches its C
+    through a constant-target stub instead of the original bytes; constant calls already reach it by symbol."""
+    from cmre import hybrid
+    assert cpurec.ENTRY_JUMP == hybrid.PATCH_SIZE
+    assert cpurec.dispatch_set({0x5961C0: 3, 0x93A710: 1, 0x401000: 5}) == frozenset({0x5961C0, 0x93A710})
+    monkeypatch.setattr(cpurec, "DISPATCH", frozenset({0x5961C0, 0x93A710, 0x006827D0}))
+    src = _source(0x006827d0)                                  # calls through EAX and the import table
+    assert ("  if (!go) switch (tg) {\n    case 0x5961c0u: go = (u32)cm_go_005961c0; break;\n"
+            "    case 0x93a710u: go = (u32)cm_go_0093a710; break;\n  }\n"
+            "  cm_cpu_call_original(cpu, tg, landing, go);") in src
+    assert "case 0x6827d0u" not in src                         # its own entry is called directly
+    for t in ("005961c0", "0093a710"):
+        assert f'"cmgo_{t}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp _cm_fn_{t}\\n"' in src
+    monkeypatch.setattr(cpurec, "DISPATCH", frozenset())
+    assert "switch (tg)" not in _source(0x006827d0)
+
+
+def test_the_generator_dispatches_the_short_entries_it_was_given(tmp_path, monkeypatch):
+    from cmre import inventory
+    seen = []
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"extend": lambda self, e: {}})())
+    monkeypatch.setattr(cpurec, "transliterate", lambda va, pins=None: (seen.append(cpurec.DISPATCH) or "x", None))
+    monkeypatch.setattr(cpurec, "_refuse_recovery", lambda out: None)
+    record = cpurec.generate_dir(tmp_path / "g", [0x401000], target="cmre.cpurec:transliterate",
+                                 entries={0x401000: 8, 0x5961C0: 3})
+    assert seen == [frozenset({0x5961C0})]
+    assert record["dispatch"] == ["0x005961c0"]

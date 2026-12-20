@@ -104,6 +104,17 @@ SHADOW_BYTES = 0x10000
 SHADOW_MIN_FREE = 0x4000  # below a new record, room for the C frames; less is a trap, not an overlap
 SHADOW_MARK = 0x50434D43  # "CMCP"
 SCRATCH_ESP, SCRATCH_ECX, SCRATCH_EDX = 0x40, 0x44, 0x48
+# A hybrid enters a function through a 5-byte jump written over its first bytes (hybrid.PATCH_SIZE). An entry
+# shorter than that is never patched: the build links it (compiled callers call its C by symbol), and a computed
+# call from recompiled code to one of these addresses (`DISPATCH`, set from the build's gap entries) takes a
+# constant-target stub to its C instead of entering the original bytes. Original code reaching them runs them.
+ENTRY_JUMP = 5
+DISPATCH: frozenset[int] = frozenset()
+
+
+def dispatch_set(entries: dict[int, int] | None) -> frozenset[int]:
+    """The gap entries (VA -> bytes) too short for the entry jump: their computed calls are dispatched."""
+    return frozenset(va for va, size in (entries or {}).items() if size < ENTRY_JUMP)
 UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "bt", "bts", "btr", "btc", "bsf", "bsr",
                "cwde", "cbw", "cwd", "bswap", "xadd", "cmpxchg", "lock", "in", "out", "int", "int3", "ud2", "hlt",
                "enter", "loop", "jecxz", "jcxz", "xlatb", "lods"}
@@ -1078,6 +1089,9 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
 def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):  # translit's signature
     lands = dict(lands or {})
     body, stubs = route_calls(va, body)
+    # a computed call (stub 0) may target a short entry the build links but never patches
+    dispatch = sorted(DISPATCH - {va}) if any(", 0u);" in line for line in body) else []
+    stubs |= set(dispatch)
     if any("(fp" in line for line in body):
         T.refuse("static x87 operand left in a record-model source")
     x87 = any(m in line for line in body for m in ("ST(", "FPUSH(", "CM_F", "cm_fnsave(", "cm_frstor("))
@@ -1129,6 +1143,7 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "sf = (cpu->eflags >> 7) & 1u; df = (cpu->eflags >> 10) & 1u; of = (cpu->eflags >> 11) & 1u; "
             "CM_X87_IN; } while (0)",
             f"void cm_cpu_{va:08x}(CMCpu *cpu);",
+        ] + [f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in dispatch] + [
             "static void cm_cpu_call(CMCpu *cpu, u32 tg, u32 landing, u32 go)",
             "{",
             f"  if (tg == 0x{va:x}u) {{",
@@ -1137,6 +1152,8 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             f"    cm_cpu_{va:08x}(cpu);",
             "    return;",
             "  }",
+        ] + ((["  if (!go) switch (tg) {"] + [f"    case 0x{t:x}u: go = (u32)cm_go_{t:08x}; break;" for t in dispatch]
+               + ["  }"]) if dispatch else []) + [
             "  cm_cpu_call_original(cpu, tg, landing, go);",
             "}",
             "#define cm_cpu_tail_f cm_cpu_tail",
@@ -1287,9 +1304,11 @@ def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int
     """One generating process: receives VAs until None, answers each with its row and the generator it ran.
     `entries` extend its inventory first (inventory.Inventory.extend), as they did the parent's."""
     import importlib
+    global DISPATCH
     if entries:
         from . import inventory
         inventory.load().extend(entries)
+    DISPATCH = dispatch_set(entries)
     module, _, name = target.partition(":")
     fn = getattr(importlib.import_module(module), name)
     conn.send(("ready", generator_digest()))                         # start-up is not charged to a function
@@ -1428,7 +1447,8 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
     recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from. Only
     `out`'s own earlier output is replaced (_clear_own_output). `entries` (VA -> bytes) extend the inventory every
-    generator sees (inventory.Inventory.extend), and the record lists them."""
+    generator sees (inventory.Inventory.extend), and the record lists them; those under the entry jump are
+    dispatched from computed calls (`DISPATCH`)."""
     import json
     out = Path(out)
     if timeout is not None and not (0 < timeout < float("inf")):
@@ -1443,12 +1463,17 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
         rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target, entries)
     else:
         import importlib
+        global DISPATCH
         if entries:
             from . import inventory
             inventory.load().extend(entries)
         module, _, name = target.partition(":")
         fn = getattr(importlib.import_module(module), name)
-        rows = [_row(va, out, *fn(va, pins)) for va in todo]
+        earlier, DISPATCH = DISPATCH, dispatch_set(entries)
+        try:
+            rows = [_row(va, out, *fn(va, pins)) for va in todo]
+        finally:
+            DISPATCH = earlier
     if sorted(r["fn"] for r in rows) != [f"fn_{va:08x}" for va in todo]:
         raise RuntimeError("the recompiler did not give exactly one row per function")
     for row in rows:                                                  # a killed or failed worker's file is not a source
@@ -1461,6 +1486,7 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     record = {"schema": GENERATE_SCHEMA, "generator": generator_digest(), "rows": rows}
     if entries:
         record["entries"] = {f"{va:#010x}": size for va, size in sorted(entries.items())}
+        record["dispatch"] = [f"{va:#010x}" for va in sorted(dispatch_set(entries))]
     if pins_source is not None:
         # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins
         record["pins"] = {"path": str(pins_source), "sha256": hashlib.sha256(Path(pins_source).read_bytes()).hexdigest(),
