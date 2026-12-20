@@ -414,6 +414,24 @@ def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set
 _RELOCATION = re.compile(r"^[0-9a-f]+\s+(\S+)\s+(\S+)$")
 
 
+def _text_image() -> tuple[bytes, int]:
+    """The target's .text bytes (to its virtual size) and their VA."""
+    pe = pefile.PE(data=env.target_bytes(), fast_load=True)
+    text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+    return text.get_data()[:text.Misc_VirtualSize], pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress
+
+
+def entry_conflicts() -> dict[int, str]:
+    """`patch_conflicts` over every function of the loaded inventory (gap entries included once extended): the
+    functions build() links instead of patching for that reason, among those it compiles. The CLI computes it before
+    generating, so the generator dispatches computed calls to them (cpurec.generate_dir `dispatch`); a function
+    that is then not compiled, or not linked, is reached the same either way."""
+    text_bytes, text_va = _text_image()
+    entries = sorted(inventory.load().functions)
+    targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
+    return patch_conflicts([Candidate(va, Path(), "", 0) for va in entries], entries, targets)
+
+
 def unpatched_gap_entries(gap_entries: dict | None) -> dict[int, str]:
     """Gap entries whose entry jump cannot be written (inventory.entry_jump_blocker), with why: each is linked,
     never patched. Compiled callers call its C by symbol, and the generator dispatches computed calls to it from the

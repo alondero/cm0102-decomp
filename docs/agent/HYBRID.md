@@ -104,10 +104,10 @@ only the next function's own JMP may cover the end of its window. It is still
 compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
 every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
-through the original VA, run the original (except a computed call from
-recompiled code to a short gap entry, which the generator dispatches; below.
-An inventory function linked for a patch conflict is not dispatched: computed
-calls to it still run its original bytes).
+through the original VA, run the original, except a computed call from
+recompiled code: the CLI computes these conflicts before generating
+(`hybrid.entry_conflicts`) and the generator dispatches computed calls to them
+to their C, as it does for linked gap entries (below).
 A symbol used as a value (a function pointer stored, passed or compared: an
 absolute relocation) would change too, so a function whose address any compiled
 object takes (its own object included, where a data word pointing into its own
@@ -142,8 +142,8 @@ takes start with `push r32...; push 0`, which Ghidra's string analysis defined
 as text such as "QSVWj"). Such an entry is linked and never patched. Compiled callers call its C by
 symbol, and a computed call from recompiled code to its address takes a
 constant-target stub to its C (`cpurec.DISPATCH`, which the generator sets
-from the same entries: each source's `cm_cpu_call` switches on those
-addresses when its stub is 0). Its original bytes stay as they were; original
+from the same entries and the patch conflicts: each source's `cm_cpu_call`
+switches on those addresses when its stub is 0). Its original bytes stay as they were; original
 code reaching them, or a computed tail jump (which replays the original jump),
 runs them, and the flow trap reports it. These are refused and listed:
 

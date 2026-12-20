@@ -1064,6 +1064,17 @@ def test_gap_entries_the_entry_jump_cannot_cover_are_linked(monkeypatch):
                   "reach it through the dispatch"}
 
 
+def test_entry_conflicts_are_the_builds_patch_conflicts(monkeypatch):
+    """What the CLI hands the generator to dispatch is what build() will link: patch_conflicts over the inventory."""
+    text = bytes.fromhex("eb06" + "90" * 6 + "c3" + "90" * 7 + "c3" + "90" * 15)   # 0x401000: jmp 0x401008
+    monkeypatch.setattr(hybrid, "_text_image", lambda: (text, 0x401000))
+    monkeypatch.setattr(hybrid.inventory, "load", lambda: type("I", (), {
+        "functions": {0x401000: None, 0x401006: None, 0x401010: None, 0x401012: None}})())
+    assert hybrid.entry_conflicts() == {
+        0x401006: "0x00401000 branches to 0x00401008 inside the patch window",
+        0x401010: "next inventory entry 0x00401012 inside the patch window"}
+
+
 @needs_target
 @needs_gcc
 def test_a_short_gap_entry_is_linked_and_its_bytes_left_original(tmp_path):

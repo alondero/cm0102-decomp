@@ -1149,8 +1149,11 @@ def cmd_hybrid(a) -> int:
             rest = sorted((without_c | pinned | framed | accepted) - set(recompiled))
             try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
+                # the functions build() will link for a patch conflict: computed calls from recompiled code reach
+                # their C through the generator's dispatch, as they reach linked gap entries
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
-                                             timeout=a.recompile_timeout, entries=gap["entries"] if gap else None)
+                                             timeout=a.recompile_timeout, entries=gap["entries"] if gap else None,
+                                             dispatch=set(hybrid.entry_conflicts()))
             except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
                 print(f'hybrid: recompiler: {exc}', file=sys.stderr)
                 return 1
