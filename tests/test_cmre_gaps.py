@@ -604,3 +604,82 @@ def test_discovery_names_a_flows_immediate_operands(monkeypatch):
     monkeypatch.setattr(cpurec, "_emission_order", lambda va, insns: [])
     why, targets, ranges, constants = gaps._discover_one(0x401000)
     assert constants == [0x453BB0, 0x453BC0]                     # the displacement 0x402010 is no constant
+
+
+def residue_case(rdata=b"", flow_extra=b"", stray=b""):
+    """0x401000 flow: push 0x401020; [flow_extra]; ret. Uncovered live units: A 0x401020 (the flow pushes it),
+    B 0x401030 (an .rdata word at 0x500000 when given), C 0x401040 (nothing names it), D 0x401050 `jmp
+    [eax*4+0x500010]` with cases at 0x401057 and 0x401058 listed in .rdata at 0x500010. `stray` lies at 0x401070,
+    outside every flow and unit."""
+    flow = b"\x68" + struct.pack("<I", 0x401020) + flow_extra + b"\xc3"
+    code = bytearray(b"\xcc" * 0x80)
+    code[0:len(flow)] = flow
+    for at in (0x20, 0x30, 0x40):
+        code[at:at + 5] = BODY
+    code[0x50:0x59] = b"\xff\x24\x85" + struct.pack("<I", 0x500010) + b"\xc3\xc3"
+    code[0x70:0x70 + len(stray)] = stray
+    text = text_of(bytes(code), rdata=rdata)
+    row = lambda s, e: {"start": f"{s:08x}", "end": f"{e:08x}", "size": str(e - s), "live": "True", "kind": "code"}
+    rows = [row(0x401020, 0x401025), row(0x401030, 0x401035), row(0x401040, 0x401045), row(0x401050, 0x401059)]
+    got = gaps.residue(text, {0x401000: [(0x401000, 0x401000 + len(flow))]}, rows)
+    return {int(k, 16): v["live"] for k, v in got["units"].items()}, got
+
+
+TABLE = struct.pack("<4I", 0x401030, 0, 0, 0) + struct.pack("<2I", 0x401057, 0x401058)
+
+
+def test_residue_seeds_flow_operands_data_words_and_nothing_else():
+    live, got = residue_case(rdata=TABLE)
+    assert live[0x401020] == 5 and live[0x401030] == 5 and live[0x401040] == 0
+    assert got["summary"]["uncovered_bytes"] == 5 + 5 + 5 + 9
+
+
+def test_residue_leaves_a_table_only_its_own_unreachable_code_reads_out():
+    """0x00950257 (the runtime's FDIV dispatcher): nothing names its entry; its case table in .data names its
+    interior, and only its own `jmp [eax*4+table]` reads that table. The island is unreachable."""
+    live, _ = residue_case(rdata=TABLE)
+    assert live[0x401050] == 0
+
+
+def test_residue_counts_a_table_live_once_anything_else_names_a_slot_or_its_head():
+    """An SEH scope table: the parent pushes the record's head (its level dword), not the code words after it."""
+    for named in (0x500008, 0x50000C, 0x500014):
+        live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", named))
+        assert live[0x401050] == 2, hex(named)   # both cases
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", 0x500012))
+    assert live[0x401050] == 0                   # not a slot of the table
+
+
+def test_residue_seeds_a_branch_decoded_anywhere_outside_the_flows():
+    live, _ = residue_case(rdata=TABLE, stray=b"\xeb" + bytes([(0x401040 - 0x401072) & 0xFF]))
+    assert live[0x401040] == 5
+
+
+def test_residue_takes_a_flows_data_read_as_no_transfer_but_its_lea_as_one():
+    """`movzx ecx, byte [eax+T]` reads a byte table (0x00741f20's); `lea eax, [T]` takes an address."""
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x0f\xb6\x88" + struct.pack("<I", 0x401040))
+    assert live[0x401040] == 0
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401040))
+    assert live[0x401040] == 5
+
+
+def test_residue_judges_reachability_whatever_the_audit_said_of_liveness():
+    """A unit the audit judged dead or unknown is uncovered too; a reference makes it live."""
+    flow = b"\x68" + struct.pack("<I", 0x401020) + b"\xc3"
+    code = bytearray(b"\xcc" * 0x40)
+    code[0:len(flow)] = flow
+    code[0x20:0x25] = BODY
+    row = {"start": "00401020", "end": "00401025", "size": "5", "live": "False", "kind": "unknown"}
+    got = gaps.residue(text_of(bytes(code)), {0x401000: [(0x401000, 0x401006)]}, [row])
+    assert got["units"]["0x00401020"]["live"] == 5
+    data = dict(row, kind="data-text-ptr-table")
+    assert gaps.residue(text_of(bytes(code)), {0x401000: [(0x401000, 0x401006)]}, [data])["units"] == {}
+
+
+def test_residue_reads_a_flows_words_only_at_its_instruction_boundaries():
+    """A dword spanning a flow's instructions is no reference: `mov ah, 0x40; adc [eax+0], al` (b4 40 10 40 00)
+    spells 0x401040 only across an instruction boundary."""
+    extra = b"\xb4\x40\x10\x40\x00"
+    assert struct.pack("<I", 0x401040) in extra
+    live, _ = residue_case(rdata=TABLE, flow_extra=extra)
+    assert live[0x401040] == 0

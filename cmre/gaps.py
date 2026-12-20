@@ -914,3 +914,162 @@ def write_entries(path: Path, rows: list[dict], entries: dict[int, int]) -> None
         for r in rows:
             if int(r["start"], 16) in entries:
                 w.writerow(r)
+
+
+def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict]) -> dict:
+    """The original code a hybrid build leaves in place, judged by reachability. `flows`: each recompiled function's
+    decoded [start, end) spans (`rig trap-ranges`' trap-flows.json); `rows`: the audit's units (`read_units`).
+
+    Uncovered: every byte of a code, code? or unknown unit outside every flow, whatever the audit judged of its
+    liveness (reachability decides here; data, padding and zero-fill units are not code). A byte is live original
+    when recursive
+    descent (fall-through and direct branches, stopping at a return or an unconditional jump; a computed transfer
+    it meets is listed) reaches it from a seed. The seeds are over-inclusive, so a coincidence can only make a
+    byte look live, never dead:
+      - in the flows, read at their own instruction boundaries: every direct branch target, immediate and `lea`
+        displacement (an address taken) that is an uncovered address; another displacement reads data (a pointer
+        it loads is a dword, seeded below);
+      - everywhere else (data sections and .text outside the flows): every dword at any alignment that is an
+        uncovered address, and every rel8/rel32 jmp, jcc or call decoded at any byte offset whose target is one,
+        except the words of a table only the uncovered bytes read: a run of two or more .text-valued words at a
+        4-byte step that a dword inside the uncovered bytes names at one of its slots, and that nothing else names
+        at a slot or in the HEAD bytes before it (a structure's head before its code words, as an SEH scope table's
+        level, which its parent pushes).
+    Every other uncovered byte is reached by no reference in the file."""
+    import capstone
+    from capstone import x86_const as X
+
+    HEAD = 8
+    tva, tend, tb = text.va, text.end, text.bytes
+    cov: list[list[int]] = []
+    for a, b in sorted(s for spans in flows.values() for s in spans):
+        if cov and a <= cov[-1][1]:
+            cov[-1][1] = max(cov[-1][1], b)
+        else:
+            cov.append([a, b])
+    cstarts = [a for a, _ in cov]
+
+    def covered(a):
+        k = bisect.bisect_right(cstarts, a) - 1
+        return k >= 0 and a < cov[k][1]
+
+    unit_of: dict[int, int] = {}
+    for r in rows:
+        if r["kind"] in ("code", "code?", "unknown"):
+            s, e = int(r["start"], 16), int(r["end"], 16)
+            unit_of.update((a, s) for a in range(s, e) if not covered(a))
+    unc = set(unit_of)
+
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    flow_ops: dict[int, list[int]] = defaultdict(list)  # value -> flow instructions naming it (any image address)
+    flow_seeds: dict[int, int] = {}                      # branch targets, immediates, lea displacements
+    for a, b in cov:
+        for i in md.disasm(tb[a - tva:b - tva], a):
+            for o in i.operands:
+                v = o.imm if o.type == X.X86_OP_IMM else o.mem.disp if o.type == X.X86_OP_MEM else None
+                if v is not None:
+                    flow_ops[v & 0xFFFFFFFF].append(i.address)
+                    if o.type == X.X86_OP_IMM or i.mnemonic == "lea":
+                        flow_seeds.setdefault(v & 0xFFFFFFFF, i.address)
+
+    # every dword outside the flows, at any alignment: (value, its address, whether it lies in uncovered bytes)
+    spaces = [(".text", tva, tb)] + [(n, va, d) for n, va, d in text.data_sections]
+    words = []
+    for name, base, data in spaces:
+        for off in range(len(data) - 3):
+            at = base + off
+            if name == ".text" and covered(at) and covered(at + 3):
+                continue  # inside a flow: its operands are read at instruction boundaries
+            words.append((int.from_bytes(data[off:off + 4], "little"), at, all(at + k in unc for k in range(4))))
+
+    def is_text(v):
+        return tva <= v < tend
+
+    def run_of(at):
+        """The run of .text-valued words at a 4-byte step through the word at `at`: (start, end)."""
+        for name, base, data in spaces:
+            if base <= at < base + len(data):
+                a = at
+                while a - 4 >= base and is_text(int.from_bytes(data[a - 4 - base:a - base], "little")):
+                    a -= 4
+                b = at + 4
+                while b + 4 <= base + len(data) and is_text(int.from_bytes(data[b - base:b + 4 - base], "little")):
+                    b += 4
+                return a, b
+        return at, at + 4
+
+    named = sorted([(v, inside) for v, _, inside in words] + [(v, False) for v in flow_ops])
+    nvals = [v for v, _ in named]
+
+    def names(x, y, slot_from, inside):
+        """Whether a reference (from the uncovered bytes or not, per `inside`) names a slot of [x, y) or the
+        HEAD bytes before it."""
+        k = bisect.bisect_left(nvals, x - HEAD)
+        while k < len(nvals) and nvals[k] < y:
+            v, ins = named[k]
+            if ins == inside and (v < x and not inside or v >= x and (v - slot_from) % 4 == 0):
+                return True
+            k += 1
+        return False
+
+    seeds: dict[int, str] = {}
+    runs: dict[int, tuple[int, int]] = {}
+    for v, at, inside in words:
+        if v not in unc or inside:
+            continue
+        x, y = runs.setdefault(at, run_of(at))
+        if y - x >= 8 and names(x, y, x, True) and not names(x, y, x, False):
+            continue  # a table only the uncovered bytes read
+        seeds.setdefault(v, f"word at {at:#010x}")
+    for v, site in flow_seeds.items():
+        if v in unc:
+            seeds.setdefault(v, f"flow operand at {site:#010x}")
+    for off in range(len(tb) - 1):
+        site = tva + off
+        if site in unc or covered(site):
+            continue
+        op = tb[off]
+        if op in (0xE8, 0xE9) and off + 5 <= len(tb):
+            t = site + 5 + int.from_bytes(tb[off + 1:off + 5], "little", signed=True)
+        elif op == 0x0F and off + 6 <= len(tb) and 0x80 <= tb[off + 1] <= 0x8F:
+            t = site + 6 + int.from_bytes(tb[off + 2:off + 6], "little", signed=True)
+        elif op == 0xEB or 0x70 <= op <= 0x7F:
+            t = site + 2 + int.from_bytes(tb[off + 1:off + 2], "little", signed=True)
+        else:
+            continue
+        if (t & 0xFFFFFFFF) in unc:
+            seeds.setdefault(t & 0xFFFFFFFF, f"branch decoded at {site:#010x}")
+
+    live: dict[int, int] = {}
+    computed = []
+    work = [(s, s) for s in seeds]
+    while work:
+        a, root = work.pop()
+        while a in unc and a not in live:
+            i = next(md.disasm(tb[a - tva:a - tva + 16], a, 1), None)
+            if i is None:
+                break
+            live.update((p, root) for p in range(a, a + i.size) if p not in live)
+            groups = set(i.groups)
+            if groups & {X.X86_GRP_JUMP, X.X86_GRP_CALL}:
+                if i.operands[0].type == X.X86_OP_IMM:
+                    work.append((i.operands[0].imm & 0xFFFFFFFF, root))
+                else:
+                    computed.append(f"{a:#010x}: {i.mnemonic} {i.op_str}")
+            if i.mnemonic in ("ret", "retn", "jmp"):
+                break
+            a += i.size
+
+    per: dict[int, dict] = {}
+    for a in sorted(unc):
+        u = per.setdefault(unit_of[a], {"uncovered": 0, "live": 0, "roots": {}})
+        u["uncovered"] += 1
+        if a in live:
+            u["live"] += 1
+            u["roots"][f"{live[a]:#010x}"] = seeds[live[a]]
+    return {"summary": {"uncovered_bytes": len(unc), "uncovered_units": len(per),
+                        "live_original_bytes": sum(a in live for a in unc),
+                        "live_original_units": sum(1 for u in per.values() if u["live"]),
+                        "unreachable_bytes": sum(a not in live for a in unc), "computed_in_live": computed},
+            "units": {f"{s:#010x}": u for s, u in sorted(per.items())}}

@@ -466,6 +466,17 @@ def cmd_gaps(a) -> int:
     return 0
 
 
+def cmd_gaps_residue(a) -> int:
+    """The original code a hybrid build leaves in place, by reachability (gaps.residue), from the user's executable."""
+    from . import gaps
+    flows = {int(k, 16): [tuple(s) for s in v]
+             for k, v in json.loads(a.flows.read_text(encoding='utf-8'))['flows'].items()}
+    got = gaps.residue(gaps.Text(env.target_bytes()), flows, gaps.read_units(a.units))
+    a.out.write_text(json.dumps(got, indent=1), encoding='utf-8', newline='\n')
+    print(json.dumps(got['summary'], indent=1))
+    return 0
+
+
 def cmd_mutate(a) -> int:
     from . import mutate
     va = _va(a.va)
@@ -1328,6 +1339,12 @@ def main(argv=None) -> int:
                    help='take each non-null word of the C runtime\'s initialiser tables that lies in live gap code '
                         'as an entry (on by default; docs/agent/HYBRID.md)')
     s.set_defaults(func=cmd_gaps)
+    s = sub.add_parser('gaps-residue', help='which original code a hybrid build leaves in place is reachable '
+                                            '(docs/agent/HYBRID.md)')
+    s.add_argument('--flows', type=Path, required=True, help="the build's trap-flows.json (rig trap-ranges)")
+    s.add_argument('--units', type=Path, required=True, help="the selection's units.tsv (cmre gaps)")
+    s.add_argument('--out', type=Path, required=True, help='residue JSON to write')
+    s.set_defaults(func=cmd_gaps_residue)
     s = sub.add_parser('mutate', help='report surviving C operator and constant mutants')
     s.add_argument('va')
     s.add_argument('--plan', type=Path, help='strict UTF-8 named control plan; selected controls only')
