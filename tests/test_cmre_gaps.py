@@ -218,6 +218,44 @@ def test_select_never_takes_a_refused_start(monkeypatch):
     assert log[0]["refused_starts"] == {"0x00401100": "inside 0x004010ff"}
 
 
+def test_select_trims_a_candidate_to_the_prefix_its_flow_decodes(monkeypatch):
+    """0x0094b7a1 (exp's entry in the runtime's x87 module): the audit's unit runs on over code no reference names,
+    so the flow decodes 69 of its 255 bytes and cpurec refuses the short decode. The candidate is tried again cut to
+    the decoded prefix; what follows stays original code, for the residue to judge."""
+    from cmre import inventory
+    table = rows(a401000="imm")
+    inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    short = "lift problem: decoded 5 instruction bytes but Ghidra body is 16"
+
+    def discover(entries, vas, jobs):
+        return {va: ((short, [], [], [], 5) if entries.get(va) == 16 else (None, [], [], [])) for va in vas}
+    monkeypatch.setattr(gaps, "_discover_all", discover)
+    log = []
+    assert gaps.select(table, jobs=1, log=log) == {0x401000: 5}
+    assert log[1]["detail"]["trimmed"] == {"0x00401000": 5}
+
+
+def test_a_short_decode_names_its_prefix_only_where_contiguous_and_table_free():
+    from cmre import inventory, translit
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        gaps._extend({0x0094B7A1: 255})
+        translit.facts()._lifted.pop(0x0094B7A1, None)
+        why, *_, prefix = gaps._discover_one(0x0094B7A1)
+        assert "decoded 69 instruction bytes but Ghidra body is 255" in why and prefix == 69
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+        translit.facts()._lifted.pop(0x0094B7A1, None)
+
+
 def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
     """A direct call the recompiler found in a flow that can be code is direct evidence: the unit it added is firm
     against a weak flow."""

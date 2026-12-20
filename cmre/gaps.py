@@ -643,7 +643,10 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
     is decoded; the jump tables those flows read decide which .text words are pointers, which can add candidates
     and start another round. The result is what `hybrid build --gap-entries` extends the inventory with.
     `refuse` (start -> why, `straddled_starts`) are never candidates. A `weak` unit (it may be data) gives no evidence:
-    a call decoded from it adds nothing (it goes itself) and its immediates name no unit."""
+    a call decoded from it adds nothing (it goes itself) and its immediates name no unit. A candidate refused only for
+    a decode short of its unit, where the flow is a table-free prefix of the unit (`_decoded_prefix`), is tried once
+    more cut to that prefix: the audit splits a unit at every address its evidence names, so no reference names the
+    bytes after it, and they stay original code (its row's size and end change)."""
     from . import inventory
 
     log = log if log is not None else []
@@ -660,6 +663,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
     seen: dict[int, set[int]] = defaultdict(set)  # flow -> its branch targets, from every round: a flow dropped
     #                                              later still runs (as original code) and still branches there
     constants: set[int] = set()                   # the immediates of every flow decoded, from every round
+    trimmed: dict[int, int] = {}                  # candidate -> the decoded prefix it was cut to
     for _ in range(40):
         refused = _extend_refusals({va: code[va] for va in cands})
         cands -= set(refused)
@@ -669,7 +673,13 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
         probe = sorted(cands | set(before.values()))
         got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
         refusals = {va: why for va, (why, *_) in got.items() if why}
-        for va, (why, ts, _, cs) in got.items():
+        cut_to = {va: rest[0] for va, (why, _, _, _, *rest) in got.items()
+                  if why and rest and va in cands and va not in trimmed}
+        for va, n in cut_to.items():
+            trimmed[va] = n
+            code[va]["size"], code[va]["end"] = str(n), f"{va + n:08x}"
+            del refusals[va]
+        for va, (why, ts, _, cs, *_) in got.items():
             seen[va] |= set(ts)
             constants |= set(cs) if va not in weak else set()
         firm = ({va for va, r in code.items() if _kinds(r) & DIRECT} | called) - weak   # a found call is direct too
@@ -677,18 +687,19 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
                     "detail": {"extend_refused": {f"{va:#010x}": why for va, why in sorted(refused.items())},
+                               "trimmed": {f"{va:#010x}": n for va, n in sorted(cut_to.items())},
                                "refusals": {f"{va:#010x}": why[:200] for va, why in sorted(refusals.items())},
                                "dropped": [f"{va:#010x}" for va in sorted(drop)],
                                "added": [f"{va:#010x}" for va in sorted(add)]}})
-        if drop or add:
+        if drop or add or cut_to:
             cands = (cands - drop) | add
             dropped |= drop
             called |= add
             continue
         every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
         bad = {va: why for va, (why, *_) in every.items() if why}
-        tables = sorted({t for _, (_, _, ts, _) in every.items() for t in ts})
-        for va, (_, _, _, cs) in every.items():
+        tables = sorted({t for _, (_, _, ts, *_) in every.items() for t in ts})
+        for va, (_, _, _, cs, *_) in every.items():
             constants |= set(cs) if va not in weak else set()
         # a unit a flow names as an immediate (from any round: a flow dropped later still runs, as original code)
         # is live code entered at its start, like one the audit saw named; marked, `candidates` takes it
@@ -797,16 +808,37 @@ def _loop_target(insn) -> int:
     return (insn.va + insn.size + int.from_bytes(insn.raw[-1:], "little", signed=True)) & 0xFFFFFFFF
 
 
+SHORT = re.compile(r"lift problem: (decoded (\d+) instruction bytes but Ghidra body is (\d+))")
+
+
+def _decoded_prefix(va: int, why: str) -> int:
+    """Where cpurec refused only a decode short of the body: the bytes of lift's flow when they are exactly the
+    body's first ones and the flow reads no jump table (an inferred table's scan can stop early without a problem,
+    so a flow with one may leave reachable bytes undecoded), else 0."""
+    from . import cpurec
+    m = SHORT.fullmatch(why)
+    if not m or int(m[2]) >= int(m[3]):
+        return 0
+    lifted = cpurec.T.facts().discover(va)
+    if lifted.problems != [m[1]] or lifted.tables:
+        return 0
+    covered = {p for i in lifted.insns.values() for p in range(i.va, i.va + i.size)}
+    return len(covered) if covered == set(range(va, va + len(covered))) else 0
+
+
 def _discover_one(va: int, check_order: bool = True) -> tuple:
-    """(refusal or None, branch and jump-table targets, jump table ranges) of the flow cpurec decodes from `va`.
-    With `check_order` it is refused also where the generator would refuse its order (an instruction falling through
-    to one the C does not place next, such as code below the entry falling into it). A flow refused after decoding
-    still names its targets: left original, it still branches there."""
+    """(refusal or None, branch and jump-table targets, jump table ranges, immediates[, decoded prefix]) of the flow
+    cpurec decodes from `va`. With `check_order` it is refused also where the generator would refuse its order (an
+    instruction falling through to one the C does not place next, such as code below the entry falling into it). A
+    flow refused after decoding still names its targets: left original, it still branches there. A refusal of a short
+    decode names the decoded prefix (`_decoded_prefix`) where it has one."""
     from . import cpurec
     try:
         lifted = cpurec.discover(va)
     except (Exception, SystemExit) as exc:  # a refusal
-        return str(exc) or type(exc).__name__, [], [], []
+        why = str(exc) or type(exc).__name__
+        prefix = _decoded_prefix(va, why)
+        return (why, [], [], [], prefix) if prefix else (why, [], [], [])
     targets = {i.target for i in lifted.insns.values() if i.target is not None}
     targets |= {_loop_target(i) for i in lifted.insns.values() if i.mnemonic in LOOPS}
     targets |= {t for table in lifted.tables.values() for t in table.targets}

@@ -859,6 +859,93 @@ def test_a_padding_tail_is_tolerated_only_in_a_table_free_gap_entry(monkeypatch)
     assert not cpurec._padding_tail(SimpleNamespace(va=va, insns={va: ret, 0x00401003: outside}, tables={}), problem)
 
 
+@pytest.mark.parametrize("va, size, parent, into", [
+    (0x0094C212, 15, 0x0094C0FE, 0x0094C221),   # handler: mov esp,[ebp-0x18] runs on into its parent's code
+    (0x0094A114, 16, 0x0094A0A3, 0x0094A0D5),   # and branches back into the parent's first range
+    (0x0094E47D, 5, 0x0094E432, 0x0094E482),
+])
+def test_an_exception_funclet_runs_on_into_its_parents_code(va, size, parent, into):
+    """An SEH filter or handler sits in a hole of its parent's Ghidra body (reached through the parent's scope
+    table, never its flow) and continues into the parent's code. As a gap entry its decode runs past the audit's
+    unit into the parent's body; the C holds that code too, as for a shared tail."""
+    from cmre import inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        assert inv.extend({va: size}) == {}
+        translit.facts()._lifted.pop(va, None)
+        assert f"another function {parent:#010x}" in translit.facts().discover(va).body_extension_refusal
+        lifted = cpurec.discover(va)
+        assert into in lifted.insns
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+        translit.facts()._lifted.pop(va, None)
+
+
+def test_a_call_to_a_jump_stub_in_a_neighbours_region_is_a_call_to_its_entry():
+    """fn_0094a58c ends `call L; L: jmp E` (the runtime's terminate stub). With its exception filter (0x0094a5c9) and
+    handler (0x0094a5cd) added as gap entries, L lies in the handler's region; the call still pushes its return
+    address and the jump still goes to E, so it is filed as `call E`, in the parent's walk and in the handler's."""
+    from cmre import inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    added = {0x0094A5C9: 4, 0x0094A5CD: 3}
+    try:
+        assert inv.extend(added) == {}
+        for va in (0x0094A58C, *added):
+            translit.facts()._lifted.pop(va, None)
+        parent = cpurec.discover(0x0094A58C)
+        assert parent.insns[0x0094A5D8].kind == "call" and parent.insns[0x0094A5D8].target == 0x0094F564
+        assert parent.insns[0x0094A5DD].kind == "tail_jmp"   # where the call returns to: `jmp E` again
+        handler = cpurec.discover(0x0094A5CD)
+        assert handler.insns[0x0094A5D8].target == 0x0094F564
+        assert cpurec.discover(0x0094A5C9).insns[0x0094A5CC].kind == "ret"
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+        for va in (0x0094A58C, *added):
+            translit.facts()._lifted.pop(va, None)
+
+
+def test_a_funclet_decode_is_tolerated_only_inside_its_parents_hole(monkeypatch):
+    """The longer decode is tolerated only in a table-free gap entry inside a hole between two body ranges of the
+    function whose body the extra bytes lie in, with every extra byte in that body."""
+    from types import SimpleNamespace
+    va, parent = 0x00401010, 0x00401000
+    bodies = {parent: ((0x00401000, 0x00401010), (0x00401020, 0x00401030)), va: ((0x00401010, 0x00401014),)}
+    supplementary = {va}
+    inv = SimpleNamespace(supplementary=supplementary, bodies=bodies)
+    monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(inventory=inv))
+    monkeypatch.setattr(cpurec, "_body_bytes", lambda a: {q for x, y in bodies.get(a, ()) for q in range(x, y)})
+    why = f"extension byte 0x00401020 lies in the body of another function {parent:#010x}"
+    problem = "decoded 12 instruction bytes but Ghidra body is 4"
+    insns = {va: SimpleNamespace(va=va, size=4), 0x00401020: SimpleNamespace(va=0x00401020, size=8)}
+
+    def lifted(**kw):
+        return SimpleNamespace(**{"va": va, "insns": insns, "tables": {}, "body_extension_refusal": why} | kw)
+    assert cpurec._funclet(lifted(), problem)
+    assert not cpurec._funclet(lifted(tables={0x00401040: object()}), problem)
+    assert not cpurec._funclet(lifted(), "decoded 2 instruction bytes but Ghidra body is 4")
+    assert not cpurec._funclet(lifted(body_extension_refusal="extension instruction 0x00401020 is not reachable"),
+                               problem)
+    stray = dict(insns) | {0x00401040: SimpleNamespace(va=0x00401040, size=2)}
+    assert not cpurec._funclet(lifted(insns=stray), problem)        # an extra byte outside the parent's body
+    supplementary.clear()
+    assert not cpurec._funclet(lifted(), problem)                   # an inventory function keeps lift's refusal
+    supplementary.add(va)
+    bodies[parent] = ((0x00401000, 0x00401030),)
+    assert not cpurec._funclet(lifted(), problem)                   # not in a hole of the parent's body
+
+
 def test_the_largest_gap_function_generates():
     """fn_006701f0 (49.7 KB): lift's region checks were quadratic in its 341 inferred jump tables, and its case
     bodies lie outside Ghidra's body (a body-size problem the record model does not depend on)."""

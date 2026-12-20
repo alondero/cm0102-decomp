@@ -214,8 +214,11 @@ OUTSIDE = re.compile(r"branch to 0x[0-9a-f]{8} outside region at 0x[0-9a-f]{8}")
 # original's do: a table dispatch switches on the original's own table value and stops on any value it does not
 # list, and the code after a call runs only if the call returns. Every other objection (a short decode, body bytes
 # left undecoded, extension bytes in another function's body or in Ghidra-defined data, overlapping instructions,
-# no body export) keeps lift's refusal, except a gap entry's trailing alignment bytes (_padding_tail).
+# no body export) keeps lift's refusal, except a gap entry's trailing alignment bytes (_padding_tail) and an
+# exception funclet's run into its parent's code (_funclet).
 BODY = re.compile(r"decoded (\d+) instruction bytes but Ghidra body is (\d+)")
+EXT_BODY = re.compile(r"extension byte 0x[0-9a-f]{8} lies in the body of another function (0x[0-9a-f]{8})")
+NONENTRY_CALL = re.compile(r"call to non-entry (0x[0-9a-f]{8}) at 0x[0-9a-f]{8}")
 OWN_CALL = re.compile(r"call into own region at (0x[0-9a-f]{8}) -> (0x[0-9a-f]{8})")
 RAISE = "KERNEL32.dll!RaiseException"
 UNPROVEN_REACH = re.compile(r"extension instruction 0x[0-9a-f]{8} is not reachable from the entry after cutting "
@@ -254,14 +257,54 @@ def _padding_tail(lifted, problem: str) -> bool:
     return set(image.primary().read(missing[0], len(missing))) <= set(PADDING)
 
 
+def _stub_entry(t: int) -> int | None:
+    """The inventory entry E where the instruction at `t` is `jmp E` (the runtime's `call L; L: jmp E`), else None."""
+    import capstone as cs
+
+    from . import image
+    md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_32)
+    md.detail = True
+    ins = next(md.disasm(image.primary().read_upto(t, 16), t, count=1), None)
+    if ins is None or ins.mnemonic != "jmp" or ins.operands[0].type != cs.x86_const.X86_OP_IMM:
+        return None
+    e = ins.operands[0].imm & 0xFFFFFFFF
+    return e if e in T.facts().inventory.functions else None
+
+
+def _funclet(lifted, problem: str) -> bool:
+    """In a table-free entry a .text gap audit added (inventory `supplementary`) that lies in a hole between two body
+    ranges of one inventory function P, a decode longer than its body whose every byte past that body lies in P's
+    body. An exception filter or handler sits inside its parent: the parent's scope table names it, its flow never
+    reaches it, so Ghidra left it out of the parent's body, and a handler runs on into the parent's code (`mov esp,
+    [ebp-0x18]` and back to the code after the guarded block). Its C holds that code as well, as the C of a tail
+    shared with another function does (discover_across): the same instructions on the same CPU state."""
+    m = BODY.fullmatch(problem)
+    inv = T.facts().inventory
+    if not m or int(m[1]) <= int(m[2]) or lifted.tables or lifted.va not in inv.supplementary:
+        return False
+    e = EXT_BODY.fullmatch(lifted.body_extension_refusal or "")
+    if not e:
+        return False
+    parent = int(e[1], 16)
+    ranges = sorted(inv.bodies.get(parent, ()))
+    if not any(b1 <= lifted.va < a2 for (_, b1), (a2, _) in zip(ranges, ranges[1:])):
+        return False
+    extra = {q for i in lifted.insns.values() for q in range(i.va, i.va + i.size)} - (_body_bytes(lifted.va) or set())
+    return bool(extra) and extra <= (_body_bytes(parent) or set())
+
+
 def discover(va: int):
     """The function's flow: lift's, or (where lift stops at a branch into another function's body, a tail the
     runtime library shares) the flow followed through it, so the shared code is part of this function's C."""
     lifted = T.facts().discover(va)
-    problems = [p for p in lifted.problems if not _tolerated(lifted, p) and not _padding_tail(lifted, p)]
+    problems = [p for p in lifted.problems
+                if not _tolerated(lifted, p) and not _padding_tail(lifted, p) and not _funclet(lifted, p)]
     own = [p for p in problems if OWN_CALL.fullmatch(p)]
     problems = [p for p in problems if p not in own]
-    outside = [p for p in problems if OUTSIDE.fullmatch(p)]
+    # a call to `jmp E` in another function's region (a gap entry cut the stub off): the walk files it as `call E`
+    stubs = [p for p in problems if (m := NONENTRY_CALL.fullmatch(p)) and _stub_entry(int(m[1], 16)) is not None]
+    problems = [p for p in problems if p not in stubs]
+    outside = [p for p in problems if OUTSIDE.fullmatch(p)] + stubs
     # lift stops at the branch into the shared tail, so its decode can fall short of Ghidra's body, which holds the
     # tail: followed across, the flow must then decode every byte of the body
     short = [p for p in problems if (m := BODY.fullmatch(p)) and int(m[1]) < int(m[2])]
@@ -434,7 +477,10 @@ def discover_across(va: int, raises=frozenset()):
                     rec.target = t
                     if call:
                         if not (t == va or t in inv.functions):
-                            T.refuse(f"lift problem: call to non-entry {t:#010x} at {a:#010x}")
+                            # `call L; L: jmp E` pushes the return address and goes to E, as `call E` does
+                            if (t := _stub_entry(t)) is None:
+                                T.refuse(f"lift problem: call to non-entry {op.imm & 0xFFFFFFFF:#010x} at {a:#010x}")
+                            rec.target = t
                         rec.kind = "call"
                         if t != va:
                             callees.add(t)
