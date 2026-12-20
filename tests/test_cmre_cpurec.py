@@ -928,6 +928,24 @@ def test_only_a_gap_entry_runs_on_into_the_next_entry(monkeypatch):
         cpurec.discover(0x00401000)
 
 
+def test_a_funclet_followed_across_stays_table_free(monkeypatch):
+    """Review r2: _funclet's no-table condition holds for the flow the C is made from, so a funclet whose walk
+    across (into the parent's first range) meets a jump table refuses."""
+    from types import SimpleNamespace
+    long_ = "decoded 30 instruction bytes but Ghidra body is 15"
+    out = "branch to 0x00401100 outside region at 0x00401010"
+    lifted = SimpleNamespace(va=0x00401000, problems=[long_, out], tables={}, insns={}, body_extension_refusal="")
+    inv = SimpleNamespace(supplementary={0x00401000}, functions={})
+    monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(discover=lambda va: lifted, inventory=inv))
+    monkeypatch.setattr(cpurec, "_funclet", lambda l, p: p == long_)
+    across = SimpleNamespace(tables={}, insns={})
+    monkeypatch.setattr(cpurec, "discover_across", lambda va, raises=frozenset(): across)
+    assert cpurec.discover(0x00401000) is across
+    across.tables = {0x00401200: None}
+    with pytest.raises(translit.Refuse, match="jump table"):
+        cpurec.discover(0x00401000)
+
+
 def test_a_call_to_a_jump_stub_in_a_neighbours_region_is_a_call_to_its_entry():
     """fn_0094a58c ends `call L; L: jmp E` (the runtime's terminate stub). With its exception filter (0x0094a5c9) and
     handler (0x0094a5cd) added as gap entries, L lies in the handler's region; the call still pushes its return

@@ -298,6 +298,7 @@ def discover(va: int):
     """The function's flow: lift's, or (where lift stops at a branch into another function's body, a tail the
     runtime library shares) the flow followed through it, so the shared code is part of this function's C."""
     lifted = T.facts().discover(va)
+    funclet = any(_funclet(lifted, p) for p in lifted.problems)
     problems = [p for p in lifted.problems
                 if not _tolerated(lifted, p) and not _padding_tail(lifted, p) and not _funclet(lifted, p)]
     own = [p for p in problems if OWN_CALL.fullmatch(p)]
@@ -319,6 +320,8 @@ def discover(va: int):
         T.refuse("lift problem: " + own[0])
     if (outside or raises or stubs) and len(outside) + len(short) == len(problems):
         lifted = discover_across(va, raises)
+        if funclet and lifted.tables:
+            T.refuse("lift problem: an exception funclet's flow followed across reads a jump table")
         if short:
             body = _body_bytes(va)
             if body is None:
