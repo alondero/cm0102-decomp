@@ -173,17 +173,22 @@ one is watched under status `linked`. Known limits:
   reachability. Its universe is every .text byte no recompiled flow covers,
   whatever the audit called it. A byte is live when recursive descent reaches
   it, to a fixed point and from every instruction start it is given
-  (overlapping streams included), from a flow's branch target, immediate,
-  `lea` address or table word; from the same operands of live uncovered code;
-  or from a dword at any alignment in the data sections and the data-like
-  uncovered bytes. The one exception is a table only unreached uncovered code
-  can read: its words count once anything else names one of its slots or the
-  bytes just before it, or once its reader is reached. Coincidences can only
-  add live bytes. What only seeds into a table a flow reads reach, and then
-  what only unaligned words reach, are reported apart, as are the flows'
-  computed calls and jumps, which the reachability does not model. Every
-  listed function is recompiled or accepted C, so the live bytes are the
-  original code a build can still run.
+  (overlapping streams and overlapping flows included). The seeds are a flow's
+  branch target, immediate, `lea` address or table word; the same operands of
+  live uncovered code; and a dword at any alignment in the data sections and
+  the data-like uncovered bytes. The one exception is a table only unreached
+  uncovered code can read: its words count once anything else names one of
+  its slots or the bytes just before it, or once its reader is reached.
+  Coincidences can only add live bytes. `live_from_aligned_references` is
+  what aligned references reach without entering a recompiled body. Reported
+  apart, in order, is what only these reach: seeds into a table a flow reads;
+  seeds into, or code running on into, a recompiled body's original bytes
+  (a build patches only the entry); and unaligned words. Static words name
+  body interiors by coincidence (strings, bitmaps), and from any one the
+  descent reaches the whole program. A trap run, which fills those bytes,
+  covers that path instead. The flows' computed calls and jumps are listed:
+  the reachability does not model them. Every listed function is recompiled
+  or accepted C, so the live bytes are the original code a build can still run.
 - The window check (`patch_conflicts`) sees direct branches only. A jump-table
   target inside an added entry's first 5 bytes is not found. The same is true of
   inventory functions.

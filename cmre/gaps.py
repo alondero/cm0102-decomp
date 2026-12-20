@@ -941,12 +941,16 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
         uncovered bytes not yet reached: a run is released once a flow operand, a word outside it or a reached
         instruction names one of its slots or the HEAD bytes before it (a structure's head, such as the level an
         SEH scope table record starts with), and also when nothing at all names it.
-    The descent decodes from every instruction start it is given, so overlapping streams are each followed. What
-    only seeds into a table a flow reads reach (such a table's length is not proven, so its bytes stay uncovered),
-    and then what only words at unaligned addresses reach, are reported apart, in that order. Every other uncovered
-    byte is reached by no reference in the file. Computed transfers in the flows can land anywhere and are listed as
-    unresolved, but for a `jmp [slot]` at an import slot and a `jmp [reg*4+T]` whose T holds a .text word (in .text
-    or a data section), whose words seed above."""
+    The descent decodes from every instruction start it is given, so overlapping streams are each followed, and runs
+    on through uncovered bytes and a recompiled body's original bytes alike (a build patches only an entry; an entry
+    is the patched jump into C). A flow's own branch targets and table cases make only uncovered bytes live (its C
+    takes them); every other reference also makes a recompiled body's original bytes live. Reported apart, in this
+    order, is what only these reach: seeds into a table a flow reads (its length is not proven, so its bytes stay
+    uncovered); seeds into, or code that runs on into, a recompiled body (static words name body interiors by
+    coincidence, strings and bitmaps among them, and from any one the descent reaches the whole program; a trap run
+    fills those bytes instead); words at unaligned addresses. Computed transfers in the flows can land anywhere and
+    are listed as unresolved, but for a `jmp [slot]` at an import slot and a `jmp [reg*4+T]` whose T holds a .text
+    word (in .text or a data section), whose words seed above."""
     import capstone
     from capstone import x86_const as X
 
@@ -972,6 +976,9 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
 
     def is_unc(v):
         return tva <= v < tend and unc[v - tva]
+
+    def is_text(v):
+        return tva <= v < tend
 
     def table_words(t):
         """The .text-valued words of a `[reg*4+t]` table in .text: (address, value) from t on."""
@@ -1018,21 +1025,35 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
         return seeds_, vals
 
     imports = getattr(text, "imports", set())
-    flow_seeds, flow_vals, flow_jumps, flow_tables = {}, [], [], bytearray(n)
-    for a, b in cov:
-        for i in md.disasm(tb[a - tva:b - tva], a):
+    entries = set(flows)
+    # flow_own: a flow's branch targets and table cases (its C's own; they make only uncovered bytes live);
+    # flow_seeds: the addresses it takes, which a computed transfer can reach anywhere
+    flow_own, flow_seeds, flow_vals, flow_jumps, flow_tables = {}, {}, [], [], bytearray(n)
+    case_words = set()  # addresses of the words of tables flows read
+    for a, b in sorted({sp for spans in flows.values() for sp in spans}):  # each flow on its own: they may overlap
+        for i in md.disasm(tb[max(a, tva) - tva:max(min(b, tend), tva) - tva], max(a, tva)):
             sd, vals = operands(i)
+            groups = set(i.groups)
+            own = groups & {X.X86_GRP_JUMP, X.X86_GRP_CALL} and i.operands and i.operands[0].type == X.X86_OP_IMM
             for v in sd:
-                flow_seeds.setdefault(v, i.address)
+                (flow_own if own else flow_seeds).setdefault(v, i.address)
             flow_vals += vals
             seeded = False
             for o in i.operands:
                 if (t := table_base(o)) is not None:
                     for at, v in table_words(t):
-                        flow_seeds.setdefault(v, i.address)
+                        flow_own.setdefault(v, i.address)
                         flow_tables[at - tva:at - tva + 4] = b"\x01" * 4
+                        case_words.add(at)
                         seeded = True
-            groups = set(i.groups)
+                elif data_table(o):
+                    t = o.mem.disp & 0xFFFFFFFF
+                    for _, base, data in text.data_sections:
+                        if base <= t <= base + len(data) - 4:
+                            while t <= base + len(data) - 4 and is_text(int.from_bytes(data[t - base:t - base + 4],
+                                                                                      "little")):
+                                case_words.add(t)
+                                t += 4
             if groups & {X.X86_GRP_JUMP, X.X86_GRP_CALL} and i.operands and i.operands[0].type != X.X86_OP_IMM:
                 o = i.operands[0]
                 thunk = i.mnemonic == "jmp" and o.type == X.X86_OP_MEM and o.mem.base == 0 and o.mem.index == 0 \
@@ -1057,9 +1078,6 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
                 data_words.append((int.from_bytes(data[off:off + 4], "little"), at))
 
     # table runs among the data-like words
-    def is_text(v):
-        return tva <= v < tend
-
     runs, run_of = [], {}
     textword = {at for v, at in data_words if is_text(v)}
     for at in sorted(textword):
@@ -1092,12 +1110,14 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
         released[k] = released[k] or not potential[k]
 
     seeds: dict[int, str] = {}
-    work, held, weak = [], {1: [], 2: []}, set()
+    work, held, weak = [], {1: [], 2: [], 3: []}, set()
 
-    def seed(v, why, at=None):
-        if not is_unc(v) or v in seeds:
+    def seed(v, why, at=None, own=False):
+        """`own`: only an uncovered target counts (a flow's own branch or case); any other reference also makes an
+        original byte inside a recompiled body live, but for an entry (the patched jump into its C)."""
+        if not is_text(v) or v in seeds or not (unc[v - tva] or not own and v not in entries):
             return
-        need = 2 if at is not None and at % 4 else 1 if flow_tables[v - tva] else 0
+        need = 3 if at is not None and at % 4 else 2 if not unc[v - tva] else 1 if flow_tables[v - tva] else 0
         if need > phase:
             held[need].append((v, why, at))
             return
@@ -1107,12 +1127,14 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
             weak.add(v)
 
     phase = 0
+    for v, site in flow_own.items():
+        seed(v, f"flow branch or case at {site:#010x}", own=True)
     for v, site in flow_seeds.items():
         seed(v, f"flow operand at {site:#010x}")
     for v, at in data_words:
         k = run_of.get(at)
         if k is None or released[k]:
-            seed(v, f"word at {at:#010x}", at)
+            seed(v, f"word at {at:#010x}", at, own=at in case_words)
     pending_words = defaultdict(list)
     for v, at in data_words:
         k = run_of.get(at)
@@ -1123,23 +1145,28 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
         if not released[k]:
             released[k] = True
             for v, at in pending_words.pop(k, ()):
-                seed(v, f"word at {at:#010x} (table named {why})", at)
+                seed(v, f"word at {at:#010x} (table named {why})", at, own=at in case_words)
 
     live: dict[int, int] = {}
     starts: set[int] = set()
     computed = []
     upto = {}
-    while work or phase < 2:
+    while work or phase < 3:
         if not work:
-            # phase 1: seeds into a table a flow reads; phase 2: words at unaligned addresses (a packed record's
-            # pointer, or a coincidence)
+            # phase 1: seeds into a table a flow reads; phase 2: seeds into a recompiled body's original bytes, and
+            # code that runs on into them; phase 3: words at unaligned addresses (a packed record's pointer, or a
+            # coincidence)
             upto[phase] = len(live)
             phase += 1
             for v, why, at in held[phase]:
-                seed(v, why, at)
+                seed(v, why, at, own=at in case_words)
             continue
         a, root = work.pop()
-        while is_unc(a) and a not in starts:
+        # original code runs on through uncovered and recompiled bodies' bytes alike, up to an entry's patched jump
+        while is_text(a) and a not in starts and (a == root or a not in entries):
+            if phase < 2 and not unc[a - tva]:
+                held[2].append((a, f"runs on from {root:#010x}", None))
+                break
             starts.add(a)
             i = next(md.disasm(tb[a - tva:a - tva + 16], a, 1), None)
             if i is None:
@@ -1150,9 +1177,8 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
             for o in i.operands:
                 if (t := table_base(o)) is not None:
                     for at, v in table_words(t):
-                        if is_unc(at):
-                            for p in range(at, at + 4):
-                                live.setdefault(p, root)
+                        for p in range(at, at + 4):
+                            live.setdefault(p, root)
                         sd.append(v)
             for v in sd:
                 seed(v, f"operand of reached {a:#010x}")
@@ -1173,23 +1199,28 @@ def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict
 
     ustarts = sorted(unit_at)
     per: dict[str, dict] = {}
-    total = 0
+    total = inside = 0
     for k in range(n):
-        if not unc[k]:
-            continue
-        total += 1
+        total += unc[k]
         a = tva + k
         if a not in live:
             continue
         g = group(a)
-        key = f"{g:#010x}" if g is not None else "outside units"
+        if not unc[k]:
+            inside += 1
+            key = "in recompiled bodies"
+        else:
+            key = f"{g:#010x}" if g is not None else "outside units"
         u = per.setdefault(key, {"live": 0, "unaligned_only": 0, "roots": {}})
         u["live"] += 1
         u["unaligned_only"] += live[a] in weak
         u["roots"].setdefault(f"{live[a]:#010x}", seeds[live[a]])
     return {"summary": {"uncovered_bytes": total, "live_original_bytes": len(live),
+                        "live_in_recompiled_bodies": inside,
+                        "live_from_aligned_references": upto[0],
                         "live_only_from_seeds_into_flow_tables": upto[1] - upto[0],
-                        "live_only_from_unaligned_words": len(live) - upto[1],
+                        "live_only_via_recompiled_bodies": upto[2] - upto[1],
+                        "live_only_from_unaligned_words": len(live) - upto[2],
                         "live_original_groups": len(per), "computed_in_live": computed,
                         "computed_transfers_in_flows": len(flow_jumps)},
             "computed_transfers_in_flows": flow_jumps, "live": per}

@@ -630,7 +630,7 @@ def test_discovery_names_a_flows_immediate_operands(monkeypatch):
     assert constants == [0x453BB0, 0x453BC0]                     # the displacement 0x402010 is no constant
 
 
-def residue_case(rdata=b"", flow_extra=b"", stray=b"", kinds=None, stray_kind=None):
+def residue_case(rdata=b"", flow_extra=b"", stray=b"", kinds=None, stray_kind=None, more_flows=None):
     """0x401000 flow: push 0x401020; [flow_extra]; ret. Uncovered: A 0x401020 (the flow pushes it), B 0x401030 (an
     .rdata word at 0x500000 names it), C 0x401040 (nothing names it), D 0x401050 `jmp [eax*4+0x500010]` with cases
     at 0x401057 and 0x401058 listed in .rdata at 0x500010, and `stray` at 0x401070 (a unit of `stray_kind`, else in
@@ -648,7 +648,8 @@ def residue_case(rdata=b"", flow_extra=b"", stray=b"", kinds=None, stray_kind=No
     rows = [row(0x401020, 0x401025), row(0x401030, 0x401035), row(0x401040, 0x401045), row(0x401050, 0x401059)]
     if stray_kind:
         rows.append({**row(0x401070, 0x401070 + len(stray)), "kind": stray_kind})
-    got = gaps.residue(text_of(bytes(code), rdata=rdata), {0x401000: [(0x401000, 0x401000 + len(flow))]}, rows)
+    flows = {0x401000: [(0x401000, 0x401000 + len(flow))]} | (more_flows or {})
+    got = gaps.residue(text_of(bytes(code), rdata=rdata), flows, rows)
     return {int(k, 16) if k.startswith("0x") else k: v["live"] for k, v in got["live"].items()}, got
 
 
@@ -753,6 +754,39 @@ def test_residue_decodes_an_overlapping_instruction_stream():
     extra = b"\x68" + struct.pack("<I", 0x401071) + b"\x68" + struct.pack("<I", 0x401070)
     live, _ = residue_case(rdata=TABLE, stray=stray, stray_kind="code", flow_extra=extra)
     assert live.get(0x401040) == 5
+
+
+def test_residue_decodes_each_flow_on_its_own():
+    """Review r3: two recompiled flows can overlap at different alignments. 0x401005: b8 e8 35 00 00 (one flow's
+    mov eax, imm32) hides 0x401006: e8 35 00 00 00, another flow's call 0x401040."""
+    extra = b"\xb8\xe8\x35\x00\x00\x00"
+    live, _ = residue_case(rdata=TABLE, flow_extra=extra)
+    assert 0x401040 not in live
+    live, _ = residue_case(rdata=TABLE, flow_extra=extra, more_flows={0x401006: [(0x401006, 0x40100B)]})
+    assert live.get(0x401040) == 5
+
+
+def test_residue_counts_original_bytes_inside_a_recompiled_body():
+    """Review r3: a build patches only a recompiled function's entry; the rest of its original bytes stay. Reached
+    original code that jumps into the body runs those bytes, and so does a computed transfer to an address a flow
+    takes; its own branch targets and table cases are its C's, and an entry is the patched jump into C."""
+    extra = b"\x90\x90"                                                     # 0x40100a: nop; nop; then ret
+    reach = b"\x68" + struct.pack("<I", 0x401070)
+    into = b"\xe9" + struct.pack("<i", 0x40100A - 0x401075)
+    _, got = residue_case(rdata=TABLE, flow_extra=reach + extra, stray=into, stray_kind="code")
+    assert got["summary"]["live_in_recompiled_bodies"] == 3                # nop; nop; ret
+    assert got["summary"]["live_only_via_recompiled_bodies"] == 3            # reported apart
+    assert got["summary"]["live_from_aligned_references"] == 10 + 5          # A, B and the jmp at 0x401070
+    falls = b"\x90" * 0x10                                                  # 0x401070..: runs on to 0x401080
+    _, got = residue_case(rdata=TABLE, more_flows={0x401078: [(0x401078, 0x40107c)]}, stray=falls,
+                          stray_kind="code", flow_extra=reach)
+    assert got["summary"]["live_from_aligned_references"] == 10 + 8          # A, B, and nops up to the entry
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401006))
+    assert got["summary"]["live_in_recompiled_bodies"] > 0                  # lea eax, [interior]
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\xeb\x00")               # jmp +0: its own branch
+    assert got["summary"]["live_in_recompiled_bodies"] == 0
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401000))
+    assert got["summary"]["live_in_recompiled_bodies"] == 0                 # its entry: the patched jump
 
 
 def test_residue_counts_unaligned_words_apart():
