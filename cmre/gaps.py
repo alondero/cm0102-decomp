@@ -222,29 +222,71 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
         k = bisect.bisect_right(gstarts, a) - 1
         return k if k >= 0 and gaps[k][0] <= a < gaps[k][1] else -1
 
-    def sweep(start, end):
-        """Instructions synced from `start`; an instruction-aligned run of 2+ padding bytes ends a chunk."""
-        items, pos = [], start
+    def table_end(t, end):
+        """End of the jump table at `t`: its run of .text words, or None where fewer than two."""
+        p = t
+        while p + 4 <= end and tva <= struct.unpack_from("<I", text.bytes, p - tva)[0] < tend:
+            p += 4
+        return p if p - t >= 8 else None
+
+    def sweep(start, end, gap_start=None, tables=None):
+        """Items synced from `start`; an instruction-aligned run of 2+ padding bytes ends a chunk. A ("g", pos) item
+        marks the first position at or past `gap_start`. From there, a position in `tables` (where code reads a jump
+        table through `[reg*4+T]`, gap code read so far included) that starts two or more .text words is a ("t",
+        start, end) item, never decoded: decoding a table runs the sweep off its alignment into the function after
+        it, whose start then never starts a unit (0x0042e380). An instruction that would straddle such a table
+        ends at it as a ("p") run, and so does one that holds two or more padding bytes just before a 16-aligned
+        address it crosses (the bytes before the padding are ("x") items): the padding aligns the next function
+        (0x007e5c00)."""
+        pos, announced = start, gap_start is None
         while pos < end:
+            in_gap = gap_start is not None and pos >= gap_start
+            if in_gap and not announced:
+                announced = True
+                yield ("g", pos)
+            if in_gap and tables is not None and pos in tables and (te := table_end(pos, end)) is not None:
+                yield ("t", pos, te)
+                pos = te
+                continue
             b0 = text.bytes[pos - tva]
             if b0 in PADDING_BYTES:
                 q = pos
                 while q < end and text.bytes[q - tva] == b0:
                     q += 1
                 if q - pos >= 2:
-                    items.append(("p", pos, q))
+                    yield ("p", pos, q)
                     pos = q
                     continue
             got = None
             for ins in md.disasm(text.bytes[pos - tva:pos - tva + 16], pos, 1):
                 got = ins
             if got is None or got.address + got.size > end:  # one running past the end is not this span's
-                items.append(("x", pos))
+                yield ("x", pos)
                 pos += 1
-            else:
-                items.append(("i", got))
-                pos += got.size
-        return items
+                continue
+            if in_gap and tables is not None:
+                for o in got.operands:
+                    if o.type == X.X86_OP_MEM and o.mem.base == 0 and o.mem.index and o.mem.scale == 4:
+                        if pos < (t := o.mem.disp & 0xFFFFFFFF) < end:
+                            tables.add(t)
+                cut = next((t for t in range(pos + 1, pos + got.size) if t in tables and table_end(t, end)), None)
+                if cut is not None:
+                    yield ("p", pos, cut)
+                    pos = cut
+                    continue
+            if in_gap and (al := (pos + 16) & ~15) < pos + got.size:
+                b = text.bytes[al - 1 - tva]
+                q = al - 1
+                while q > pos and text.bytes[q - 1 - tva] == b:
+                    q -= 1
+                if b in PADDING_BYTES and al - q >= 2:
+                    for x in range(pos, q):
+                        yield ("x", x)
+                    yield ("p", q, al)
+                    pos = al
+                    continue
+            yield ("i", got)
+            pos += got.size
 
     def refs_of(ins, emit):
         groups, ops = set(ins.groups), ins.operands
@@ -264,20 +306,31 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
     refs = defaultdict(list)  # gap target -> (kind, referrer, site) from listed code
     known_last, chunks = {}, []  # known_last: gap index -> last instruction of the range before it
     gap_after = {g[3]: gi for gi, g in enumerate(gaps)}
-    for ra, rb, owner in ranges:
+    tables, pending = set(), []
+    for ra, rb, owner in ranges:  # listed code first, so that every table it reads is known before a gap decodes
         gi = gap_after.get(ra) if ra in gap_after and gaps[gap_after[ra]][0] == rb else None
         gs, ge = (gaps[gi][0], gaps[gi][1]) if gi is not None else (rb, rb)
+        items = sweep(ra, ge, gs, tables)
+        for it in items:
+            if it[0] == "g":
+                break
+            if it[0] == "i":
+                ins = it[1]
+                if gi is not None:
+                    known_last[gi] = (ins.mnemonic, set(ins.groups))
+                refs_of(ins, lambda k, t, a=ins.address, o=owner: refs[t].append((k, f"fn_{o:08x}", a))
+                        if gap_of(t) >= 0 else None)
+        pending.append((gi, items))
+    tables |= {t for t, lst in refs.items() if any(k == "tblmem" for k, _, _ in lst)}
+    for gi, items in pending:
         cur = None
-        for it in sweep(ra, ge):
+        for it in items:
             a = it[1].address if it[0] == "i" else it[1]
-            if a < gs:  # the listed range
-                if it[0] == "i":
-                    ins = it[1]
-                    if gi is not None:
-                        known_last[gi] = (ins.mnemonic, set(ins.groups))
-                    refs_of(ins, lambda k, t, a=a: refs[t].append((k, f"fn_{owner:08x}", a)) if gap_of(t) >= 0 else None)
-                continue
             if it[0] == "p":
+                cur = None
+                continue
+            if it[0] == "t":
+                chunks.append({"gap": gi, "start": it[1], "end": it[2], "insns": [], "inval": 0, "table": True})
                 cur = None
                 continue
             if cur is None:
@@ -326,6 +379,10 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
         s, e = c["start"], c["end"]
         b = text.at(s, e - s)
         c["pro"], c["targets"] = prologue_kind(b), []
+        if c.get("table"):
+            c["kind"] = "data-text-ptr-table"
+            c["targets"] = [(s, "tblword", v) for v in struct.unpack_from("<%dI" % (len(b) // 4), b)]
+            continue
         if set(b) <= {0x00}:
             c["kind"] = "zero-fill"
             continue

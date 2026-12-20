@@ -49,6 +49,57 @@ def test_the_audit_records_what_enters_each_gap_unit_at_its_start():
     assert units[0x401040].entered == {"text-dword"} and units[0x401040].text_words == [0x401050]
 
 
+FN = b"\x55\x8b\xec\x5d\xc3"   # push ebp; mov ebp,esp; pop ebp; ret
+
+
+def test_the_sweep_steps_over_a_jump_table_listed_code_reads():
+    """0x0042e340: fn_0042de50's `jmp [eax*4+table]` reads a table in the gap after it. Decoded as instructions the
+    table runs the sweep off by a byte, through the padding and into the function after it (0x0042e380, named by an
+    .rdata word): its start was never an instruction start, so never a unit. The sweep takes the table's words as
+    data and resumes after them."""
+    code = (b"\xff\x24\x85" + struct.pack("<I", 0x401008) + b"\xc3"        # 0x401000 listed: jmp [eax*4+0x401008]
+            + struct.pack("<3I", 0x401014, 0x401014, 0x401014) + FN + b"\xcc" * 8)
+    text = text_of(code, rdata=struct.pack("<I", 0x401014))
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401008),))])}
+    assert units[0x401014].kind == "code" and units[0x401014].entered >= {"data"}
+    assert units[0x401008].kind == "data-text-ptr-table" and units[0x401008].end == 0x401014
+
+
+def test_the_sweep_steps_over_a_jump_table_gap_code_reads():
+    """0x00640560: gap code (0x00640480) reads the table after it; the function after the table (0x00640590, which
+    listed code pushes) starts a unit."""
+    code = (b"\x68" + struct.pack("<I", 0x401019) + b"\xc3"                # 0x401000 listed: push 0x401019; ret
+            + b"\xff\x24\x8d" + struct.pack("<I", 0x40100D)               # 0x401006 gap: jmp [ecx*4+0x40100d]
+            + struct.pack("<3I", 0x401019, 0x401019, 0x401019) + FN + b"\xcc" * 8)
+    text = text_of(code)
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401006),))])}
+    assert units[0x401019].kind == "code" and "imm" in units[0x401019].entered
+    assert units[0x40100D].kind == "data-text-ptr-table" and units[0x40100D].end == 0x401019
+
+
+def test_the_sweep_resyncs_where_an_instruction_swallows_alignment_padding():
+    """0x007e5c00: decoding a byte index table lands a `02 90 <disp32>` that eats the nop padding before the next
+    function and its first bytes. An instruction that holds two or more padding bytes just before a 16-aligned
+    address it crosses ends there: the padding is a run, the function after it a unit."""
+    code = (b"\x68" + struct.pack("<I", 0x401010) + b"\xc3"               # 0x401000 listed: push 0x401010; ret
+            + b"\x02" * 7 + b"\x90" * 3 + FN + b"\xcc" * 11)                 # 0x401006 gap; 0x401010: FN
+    text = text_of(code)
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401006),))])}
+    assert units[0x401010].kind == "code" and "imm" in units[0x401010].entered
+    assert not any(u.start < 0x401010 < u.end for u in units.values())
+
+
+def test_a_table_read_needs_two_text_words():
+    """A read through `[reg*4+T]` whose first two words are not both .text addresses is not taken as a table: the
+    sweep decodes on (a scaled read of a data array, or a misdecoded displacement)."""
+    code = (b"\xff\x24\x85" + struct.pack("<I", 0x401008) + b"\xc3"
+            + struct.pack("<I", 0x401014) + b"\x90\x90\x90\x90" + b"\x90" * 4 + FN + b"\xcc" * 8)
+    text = text_of(code)
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401008),))])}
+    assert not any(u.kind == "data-text-ptr-table" and u.start == 0x401008 and u.end == 0x40100C
+                   for u in units.values())
+
+
 def test_a_word_in_gap_code_enters_a_unit_and_is_recorded():
     # the word at 0x401050 lies in a gap when no listed body covers it
     text = text_of(CODE, rdata=struct.pack("<I", 0x401030))
