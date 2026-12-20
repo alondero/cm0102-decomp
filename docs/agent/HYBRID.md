@@ -198,11 +198,13 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
   the settled set has none. A unit under 5 bytes is a candidate too: the build
-  links it without patching (above). So is a code unit, live in the audit or
-  not, whose start a settled flow names as an immediate operand
-  (`constant_entries`: an address constant read from decoded instructions,
-  such as the exit callback 0x00453bb0 an initialiser passes to atexit, which
-  the audit's linear sweep of a unit starting with a jump table misses).
+  links it without patching (above). A code unit whose start a decoded flow of
+  any round names as an immediate operand (capstone's typed immediates, never a
+  branch target or a displacement: `constant_entries`) is marked live with the
+  evidence `flow-imm` and becomes a candidate like one the audit saw named: the
+  exit callback 0x00453bb0 an initialiser passes to atexit, which the audit's
+  linear sweep of a unit starting with a jump table misses. `entries.tsv`
+  carries the mark, so the build reads it as a live code row.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),

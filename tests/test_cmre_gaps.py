@@ -212,7 +212,7 @@ def test_a_candidate_whose_flow_falls_back_into_its_entry_is_refused_as_the_gene
     from types import SimpleNamespace
     from cmre import cpurec
     insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
-                                                                       mnemonic=kind, op_str="")
+                                                                       mnemonic=kind, op_str="", raw=b"\x90" * size)
     # a loop head below the entry that falls into it: the C runs the entry first, so nothing follows it there
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
@@ -297,7 +297,7 @@ def test_only_a_candidate_s_own_flow_takes_the_generator_s_order_check(monkeypat
     from types import SimpleNamespace
     from cmre import cpurec
     insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
-                                                                       mnemonic=kind, op_str="")
+                                                                       mnemonic=kind, op_str="", raw=b"\x90" * size)
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
     assert gaps._discover_one(0x401000, check_order=False)[0] is None   # a listed function the build would judge itself
@@ -338,9 +338,41 @@ def test_a_unit_a_decoded_flow_names_as_a_constant_is_a_candidate():
     table = [{**rows(a453bb0="imm")[0], "live": "False", "entered": "", "end": "00453bba", "size": "10"},
              {**rows(a453bc0="imm")[0], "live": "False", "entered": "", "kind": "data", "end": "00453bd0",
               "size": "16"}]
-    assert gaps.constant_entries(table, {0x401000: [0x453BB0, 0x453BC0, 0x453BB4, 7]}) == {0x453BB0}
+    assert gaps.constant_entries(table, {0x453BB0, 0x453BC0, 0x453BB4, 7}) == {0x453BB0}
 
 
+def test_a_flows_immediates_are_its_typed_immediate_operands():
+    from cmre import lift
+    def imm(raw):
+        return gaps._immediates(lift.Insn(0x401000, bytes.fromhex(raw), "", ""))
+    assert imm("68b03b4500") == {0x453BB0}                       # push 0x453bb0
+    assert imm("c7442404c03b4500") == {0x453BC0}                 # mov dword ptr [esp + 4], 0x453bc0
+    assert imm("c705b03b450001000000") == {1}                    # mov dword ptr [0x453bb0], 1: a displacement
+    assert imm("83c0cc") == {0xFFFFFFCC}                         # add eax, -0x34
+    assert imm("e8ab2b0500") == set()                            # call 0x453bb0: a branch target, not a constant
+    assert imm("e9ab2b0500") == set() and imm("e2fe") == set() and imm("e3fe") == set()
+    assert imm("ea b03b4500 1b00".replace(" ", "")) == set()     # a far jump's pointer
+
+
+def test_a_refused_discovery_has_the_same_fields_as_a_decoded_one(monkeypatch):
+    from cmre import cpurec
+    monkeypatch.setattr(cpurec, "discover", lambda va: (_ for _ in ()).throw(ValueError("no")))
+    assert gaps._discover_one(0x401000) == ("no", [], [], [])
+
+
+def test_a_unit_only_a_flow_constant_names_is_selected_and_reaches_the_build(tmp_path, monkeypatch):
+    """Named by `push imm` in a listed function's flow and by nothing the audit saw: selected, kept in the rounds
+    after (it is not stale), marked live in the entries table with the evidence, and read back for the build."""
+    from cmre import inventory
+    table = [{**rows(a401100="imm")[0], "live": "False", "entered": ""}]
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"functions": {0x401000: None}})())
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {
+        va: (None, [], [], [0x401100] if va == 0x401000 else []) for va in vas})
+    assert gaps.select(table, jobs=1) == {0x401100: 16}
+    assert table[0]["live"] == "True" and "flow-imm" in table[0]["entered"].split(";")
+    gaps.write_entries(tmp_path / "entries.tsv", table, {0x401100: 16})
+    assert inventory.code_units(tmp_path / "entries.tsv") == {0x401100: 16}
 def test_discovery_names_a_flows_immediate_operands(monkeypatch):
     from cmre import cpurec, lift
     insns = {0x401000: lift.Insn(0x401000, bytes.fromhex("68b03b4500"), "push", "0x453bb0"),
@@ -351,4 +383,4 @@ def test_discovery_names_a_flows_immediate_operands(monkeypatch):
     monkeypatch.setattr(cpurec, "_check_flow", lambda order, insns: None)
     monkeypatch.setattr(cpurec, "_emission_order", lambda va, insns: [])
     why, targets, ranges, constants = gaps._discover_one(0x401000)
-    assert constants == [0x453BB0, 0x453BC0]
+    assert constants == [0x453BB0, 0x453BC0]                     # the displacement 0x402010 is no constant

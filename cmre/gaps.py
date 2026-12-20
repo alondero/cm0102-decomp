@@ -19,6 +19,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import capstone
+
 PADDING_BYTES = (0xCC, 0x90)
 TERMINATORS = {"ret", "retn", "jmp", "ud2", "int3", "hlt"}
 PROLOGUE_STRONG = [re.compile(p, re.S) for p in (
@@ -32,7 +34,8 @@ PROLOGUE_WEAK = [re.compile(p, re.S) for p in (
     rb"\x8b\x0d", rb"\x8b\x15", rb"\x68")]
 COLUMNS = ("start", "end", "size", "owner_fn", "bucket", "kind", "prologue", "split", "entry_hit", "live", "via",
            "n_ext", "first_referrers", "entered", "text_words", "head")
-DIRECT = {"call", "imm", "data", "init"}  # evidence that enters a unit at its start without a jump table's say
+DIRECT = {"call", "imm", "data", "init", "flow-imm"}  # evidence that enters a unit at its start without a jump
+#                                                      table's say ("flow-imm": an immediate of a decoded flow)
 ENTERING = ("call", "imm", "data", "text-dword", "gap-dword")  # kinds of reference that make a unit start an entry
 
 
@@ -563,6 +566,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
     tables: list[tuple[int, int]] = []
     seen: dict[int, set[int]] = defaultdict(set)  # flow -> its branch targets, from every round: a flow dropped
     #                                              later still runs (as original code) and still branches there
+    constants: set[int] = set()                   # the immediates of every flow decoded, from every round
     for _ in range(40):
         refused = _extend_refusals({va: code[va] for va in cands})
         cands -= set(refused)
@@ -572,8 +576,9 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         probe = sorted(cands | set(before.values()))
         got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
         refusals = {va: why for va, (why, *_) in got.items() if why}
-        for va, (why, ts, *_) in got.items():
+        for va, (why, ts, _, cs) in got.items():
             seen[va] |= set(ts)
+            constants |= set(cs)
         drop, add = decide(refusals, cands, set(code), dropped, entries)
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
@@ -589,9 +594,13 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
         bad = {va: why for va, (why, *_) in every.items() if why}
         tables = sorted({t for _, (_, _, ts, _) in every.items() for t in ts})
-        named = constant_entries(rows, {va: cs for va, (_, _, _, cs) in every.items()})
-        code.update({va: r for r in rows if (va := int(r["start"], 16)) in named})
-        more = (candidates(rows, tables) | named) - cands - dropped
+        for _, (_, _, _, cs) in every.items():
+            constants |= set(cs)
+        # a unit a flow names as an immediate (from any round: a flow dropped later still runs, as original code)
+        # is live code entered at its start, like one the audit saw named; marked, `candidates` takes it
+        mark_named(rows, constant_entries(rows, constants))
+        code = _code(rows)
+        more = candidates(rows, tables) - cands - dropped
         old = stale(rows, cands, tables, called)
         for va, (_, ts, *_) in every.items():
             seen[va] |= set(ts)
@@ -684,7 +693,7 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
     try:
         lifted = cpurec.discover(va)
     except (Exception, SystemExit) as exc:  # a refusal
-        return str(exc) or type(exc).__name__, [], []
+        return str(exc) or type(exc).__name__, [], [], []
     targets = {i.target for i in lifted.insns.values() if i.target is not None}
     targets |= {_loop_target(i) for i in lifted.insns.values() if i.mnemonic in LOOPS}
     targets |= {t for table in lifted.tables.values() for t in table.targets}
@@ -699,17 +708,37 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
 
 
 def _immediates(insn) -> set[int]:
-    """The immediate operands an instruction names (a pushed or stored constant), not memory displacements."""
-    return {int(m, 16) for m in re.findall(r"0x[0-9a-f]+", re.sub(r"\[[^\]]*\]", "", insn.op_str))}
+    """The immediate operands of one decoded instruction (capstone's typed operands, as the audit reads its `imm`
+    kind; a negative one as its 32-bit pattern): a pushed, stored or compared constant. A branch or call has none,
+    its target is no constant, and a memory displacement is no immediate."""
+    cs = _decoder()
+    for i in cs.disasm(insn.raw, insn.va):
+        if any(i.group(g) for g in (capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL, capstone.CS_GRP_BRANCH_RELATIVE)):
+            return set()
+        return {o.imm & 0xFFFFFFFF for o in i.operands if o.type == capstone.x86.X86_OP_IMM}
+    return set()
 
 
-def constant_entries(rows: list[dict], constants: dict[int, list[int]]) -> set[int]:
-    """Code units (live or not) whose start a decoded flow names as an immediate operand: an address constant, the
-    evidence `candidates` takes from the audit's linear sweep, here read from the decoded instructions (a sweep of
-    a unit that starts with a jump table can miss them)."""
-    starts = {int(r["start"], 16) for r in rows if r["kind"] in ("code", "code?")
-              and int(r["end"], 16) > int(r["start"], 16)}
-    return starts & {c for named in constants.values() for c in named}
+def _decoder():
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    cs.detail = True
+    return cs
+
+
+def constant_entries(rows: list[dict], constants: set[int]) -> set[int]:
+    """Code units (live in the audit or not) whose start is one of `constants`, the immediates of decoded flows:
+    the evidence `candidates` takes as `imm` from the audit's linear sweep, read from the decoded instructions (a
+    sweep of a unit that starts with a jump table can miss them)."""
+    return {va for r in rows if r["kind"] in ("code", "code?") and int(r["end"], 16) > (va := int(r["start"], 16))
+            and va in constants}
+
+
+def mark_named(rows: list[dict], named: set[int]) -> None:
+    """Mark each row whose start a flow names as live, entered by `flow-imm` (in place: the entries table the
+    caller writes from these rows then says why, and the build reads them as live code units)."""
+    for i, r in enumerate(rows):
+        if int(r["start"], 16) in named and "flow-imm" not in _kinds(r):
+            rows[i] = {**r, "live": "True", "entered": ";".join(sorted(_kinds(r) | {"flow-imm"}))}
 
 
 def window_cut(cands: set[int], seen: dict[int, set[int]]) -> set[int]:
