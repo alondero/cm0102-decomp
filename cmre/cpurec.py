@@ -57,7 +57,8 @@ Known deviations (prototype; the rig's parity runs are the check, not the gate):
 - a callee reading its own return address sees the landing address (above); one that rewrites it never lands, so
   the slot keeps the landing address and the activation's shadow space is not reclaimed;
 - a callee reached by a computed call sees its target in the dead word below its return slot, where the
-  original leaves the earlier stack contents (the landing puts them back);
+  original leaves the earlier stack contents (the landing puts them back); a dispatched call (`DISPATCH`) takes the
+  constant-target path and leaves that word as the original does;
 - PF and AF are not computed by translit's operations: they are the entry's, a callee's after a call, or the
   machine's after a form run on the machine;
 - x87 status: C1 after the C's own arithmetic (the round-up indicator) is the last compare's, push's or executed

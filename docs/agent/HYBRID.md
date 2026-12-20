@@ -104,10 +104,13 @@ only the next function's own JMP may cover the end of its window. It is still
 compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
 every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
-through the original VA, run the original. A symbol used as a value (a function
-pointer stored, passed or compared: an absolute relocation) would change too, so
-a function whose address any compiled object takes (its own object included,
-where any absolute relocation into its own code counts) stays original and is
+through the original VA, run the original (except a computed call from
+recompiled code to a short gap entry, which the generator dispatches; below).
+A symbol used as a value (a function pointer stored, passed or compared: an
+absolute relocation) would change too, so a function whose address any compiled
+object takes (its own object included, where a data word pointing into its own
+code counts, and so does a word in its code holding its entry's offset) stays
+original and is
 listed under `excluded` with the objects named. So does one that compiled code
 transfers to at va+1..va+4, since those original bytes would run whatever the
 link binds. The manifest lists linked functions under `linked` with the reason
@@ -115,7 +118,10 @@ link binds. The manifest lists linked functions under `linked` with the reason
 watches both entries and reports an original-entry hit under status `linked`; a
 trap run fills its body from va+1, where such a branch lands. Entered at va, its
 first instruction then decodes the fill as operands, so the reach breakpoint on
-va is what reports that entry. A variant cannot restore a linked function: rebuild
+va is what reports that entry. A one-byte linked function (a lone `ret`) has
+no byte after va to fill: after the reach breakpoint's first hit, and in a run
+without it, nothing reports its original bytes running. A variant cannot restore
+a linked function: rebuild
 with `--exclude`. A linked function that fails to compile stays original and is
 listed under `excluded`.
 
@@ -269,7 +275,8 @@ landing-pad address, PF and AF are not computed by ordinary arithmetic, and
 some x87 status detail (C1, ES and B after the C's own arithmetic, tag classes,
 the instruction and data pointers)
 is not the original's, and a computed call's callee sees its target in the dead
-word below its return slot. A computed call or tail jump whose target lies in the
+word below its return slot (not a dispatched one: it takes the constant-target
+path, which leaves that word as the original's computed call does). A computed call or tail jump whose target lies in the
 second to fifth byte of a replaced function runs that function's entry patch, not
 its original bytes (static branch targets are checked at build time; computed
 ones are not), and a computed target in a replaced function's original bytes is

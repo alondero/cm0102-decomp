@@ -418,8 +418,8 @@ def address_uses(objects: list[Path], va: int) -> list[str]:
     """Objects that use fn_<va>'s symbol as a value (an absolute relocation: a pointer stored, passed or compared)
     rather than as a call or jump target (DISP32). Such a value must stay the original VA. The function's own
     object refers to its own code through a section symbol plus an offset (the addend, held in place): there an
-    absolute relocation against a .text section counts when it points at the entry (`_own_entry_targets`) or when
-    that cannot be read."""
+    absolute relocation against a .text section counts when it is held in another section (a data word pointing into
+    the code), or, held in .text itself, when it points at the entry (`_own_entry_targets`) or that cannot be read."""
     out = []
     own = f"{ENTRY_PREFIX}{va:08x}"
     for obj in objects:
@@ -427,8 +427,11 @@ def address_uses(objects: list[Path], va: int) -> list[str]:
         if result.returncode:
             raise HybridError(f"objdump failed for {obj.name}: {result.stderr.strip()[:300]}")
         itself = obj.name == f"fn_{va:08x}.hybrid.o"
-        section_relocations = []
+        section_relocations, within = [], None
         for line in result.stdout.splitlines():
+            if heading := re.match(r"RELOCATION RECORDS FOR \[(.+)\]:", line.strip()):
+                within = heading.group(1)
+                continue
             match = _RELOCATION.match(line.strip())
             if not match or match.group(1) == "DISP32":
                 continue
@@ -437,6 +440,10 @@ def address_uses(objects: list[Path], va: int) -> list[str]:
                 out.append(obj.name)
                 break
             if itself and match.group(2).startswith(".text"):
+                if within != ".text":
+                    # a word in data (a pointer, a jump table) pointing into the code: read only .text's own words
+                    out.append(obj.name)
+                    break
                 section_relocations.append((match.group(2), int(line.split()[0], 16)))
         else:
             if section_relocations and _own_entry_targets(obj, own, section_relocations):

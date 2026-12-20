@@ -147,6 +147,17 @@ def test_address_uses_ignore_an_objects_references_to_its_own_helpers(tmp_path):
     assert hybrid.address_uses([obj], 0x6000) == []
 
 
+@needs_gcc
+def test_address_uses_see_a_self_pointer_held_in_data(tmp_path):
+    """A pointer to the function itself in .data is a relocation in .data against .text: it is the address."""
+    source = tmp_path / "fn_00007000.c"
+    source.write_text("unsigned cm_fn_00007000(void);\n"
+                      "static unsigned (*volatile self)(void) = cm_fn_00007000;\n"
+                      "unsigned cm_fn_00007000(void) { return (unsigned)self; }\n", encoding="utf-8")
+    obj = hybrid.compile_one(hybrid.Candidate(0x7000, source, "", 16), tmp_path, "-O0")[0]
+    assert hybrid.address_uses([obj], 0x7000) == ["fn_00007000.hybrid.o"]
+
+
 def test_window_entries_name_boundary_targets_inside_a_window():
     """Compiled code transferring to va+1..va+4 runs those original bytes: such a function is not linked."""
     names = {"_cm_fn_00401000", "_cm_fn_00402003", "@cm_fn_00402004@8", "_cm_fn_00402005"}
