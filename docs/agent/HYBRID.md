@@ -104,10 +104,16 @@ only the next function's own JMP may cover the end of its window. It is still
 compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
 every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
-through the original VA, run the original. A symbol used as a value (a function
-pointer stored, passed or compared: an absolute relocation) would change too, so
-a function whose address any compiled object takes (its own object included,
-where any absolute relocation into its own code counts) stays original and is
+through the original VA, run the original (except a computed call from
+recompiled code to a short gap entry, which the generator dispatches; below.
+An inventory function linked for a patch conflict is not dispatched: computed
+calls to it still run its original bytes).
+A symbol used as a value (a function pointer stored, passed or compared: an
+absolute relocation) would change too, so a function whose address any compiled
+object takes (its own object included, where a data word pointing into its own
+code counts, and so does a word in its code that names no other symbol of the
+object exactly) stays
+original and is
 listed under `excluded` with the objects named. So does one that compiled code
 transfers to at va+1..va+4, since those original bytes would run whatever the
 link binds. The manifest lists linked functions under `linked` with the reason
@@ -115,7 +121,10 @@ link binds. The manifest lists linked functions under `linked` with the reason
 watches both entries and reports an original-entry hit under status `linked`; a
 trap run fills its body from va+1, where such a branch lands. Entered at va, its
 first instruction then decodes the fill as operands, so the reach breakpoint on
-va is what reports that entry. A variant cannot restore a linked function: rebuild
+va is what reports that entry. A one-byte linked function (a lone `ret`) has
+no byte after va to fill: after the reach breakpoint's first hit, and in a run
+without it, nothing reports its original bytes running. A variant cannot restore
+a linked function: rebuild
 with `--exclude`. A linked function that fails to compile stays original and is
 listed under `excluded`.
 
@@ -125,16 +134,22 @@ outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such 
 table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
 the inventory of the build and of every recompiler worker
 (`inventory.Inventory.extend`, before anything lifts). Each one is then
-recompiled and patched like any function. These are refused and listed:
+recompiled and patched like any function, except one smaller than the 5-byte
+entry jump: patching it would overwrite bytes past its end that nothing shows
+are its own, so it is linked and never patched. Compiled callers call its C by
+symbol, and a computed call from recompiled code to its address takes a
+constant-target stub to its C (`cpurec.DISPATCH`, which the generator sets
+from the same entries: each source's `cm_cpu_call` switches on those
+addresses when its stub is 0). Its original bytes stay as they were; original
+code reaching them, or a computed tail jump (which replays the original jump),
+runs them, and the flow trap reports it. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
 - one whose first 5 bytes hold Ghidra-defined data (13 handlers whose address
   code takes start with `push r32...; push 0`, which Ghidra's string analysis
   defined as text such as "QSVWj"; they stay original until a reviewed rule
   can tell such a prologue from data);
-- one with no bytes;
-- one smaller than the 5-byte entry jump, which would overwrite bytes the table
-  does not describe.
+- one with no bytes.
 
 Recompiled sources record the entries they were generated with, because those
 entries move region ends. So the build refuses `--recompiled` together with
@@ -173,8 +188,8 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   (`entered`: call, imm, data, text-dword, gap-dword, jmp, tblmem, absmem,
   tblword) from listed code, gap code or data. Every listed range is swept for
   its references; an instruction running past the end of its span is not its.
-- `DIR/entries.tsv` is the selection. A candidate is a live code unit of at least
-  5 bytes entered at its start by a call, an address constant, a data-section
+- `DIR/entries.tsv` is the selection. A candidate is a live code unit entered at
+  its start by a call, an address constant, a data-section
   word, or a .text word that no recompiled flow reads as a jump table (a word in
   one is a switch case of its own function). Rounds of `cpurec.discover`, with
   the inventory extended in fresh workers, drop a refused candidate and the one
@@ -182,8 +197,8 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   a direct call to. When nothing changes, every function is decoded; their jump
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
-  the settled set has none. A unit under 5 bytes is no candidate: a code address
-  taken there stays original code and its listed or gap flow is what runs.
+  the settled set has none. A unit under 5 bytes is a candidate too: the build
+  links it without patching (above).
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),
@@ -263,7 +278,8 @@ landing-pad address, PF and AF are not computed by ordinary arithmetic, and
 some x87 status detail (C1, ES and B after the C's own arithmetic, tag classes,
 the instruction and data pointers)
 is not the original's, and a computed call's callee sees its target in the dead
-word below its return slot. A computed call or tail jump whose target lies in the
+word below its return slot (not a dispatched one: it takes the constant-target
+path, which leaves that word as the original's computed call does). A computed call or tail jump whose target lies in the
 second to fifth byte of a replaced function runs that function's entry patch, not
 its original bytes (static branch targets are checked at build time; computed
 ones are not), and a computed target in a replaced function's original bytes is

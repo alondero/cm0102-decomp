@@ -71,9 +71,8 @@ def test_candidates_take_calls_constants_data_and_text_words_outside_jump_tables
     assert gaps.candidates(table, tables=[(0x401ff0, 0x402010)]) == {0x401000, 0x401100, 0x401200}
 
 
-def test_a_small_or_dead_unit_is_no_candidate():
+def test_a_dead_unit_is_no_candidate():
     table = rows(a401000="call")
-    assert gaps.candidates([{**table[0], "size": "4", "end": "00401004"}]) == set()
     assert gaps.candidates([{**table[0], "live": "False"}]) == set()
 
 
@@ -324,3 +323,10 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     assert (asked, split) == ([], [{}])
     assert cli.main(["gaps", "--out", str(tmp_path / "b")]) == 0
     assert (asked, split[-1]) == ([1], {0x401008: "table"})
+
+
+def test_a_short_live_code_unit_is_a_candidate():
+    """Under the 5-byte entry jump it is linked, never patched (the build), so the bytes after it do not matter."""
+    short = {**rows(a5961c0="imm")[0], "size": "3", "end": "005961c3"}
+    assert gaps.candidates([short]) == {0x5961c0}
+    assert gaps.candidates([{**short, "end": "005961c0"}]) == set()            # empty: nothing to enter
