@@ -105,11 +105,14 @@ compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
 every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
 through the original VA, run the original (except a computed call from
-recompiled code to a short gap entry, which the generator dispatches; below).
+recompiled code to a short gap entry, which the generator dispatches; below.
+An inventory function linked for a patch conflict is not dispatched: computed
+calls to it still run its original bytes).
 A symbol used as a value (a function pointer stored, passed or compared: an
 absolute relocation) would change too, so a function whose address any compiled
 object takes (its own object included, where a data word pointing into its own
-code counts, and so does a word in its code holding its entry's offset) stays
+code counts, and so does a word in its code that names no other symbol of the
+object exactly) stays
 original and is
 listed under `excluded` with the objects named. So does one that compiled code
 transfers to at va+1..va+4, since those original bytes would run whatever the

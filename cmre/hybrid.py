@@ -452,10 +452,11 @@ def address_uses(objects: list[Path], va: int) -> list[str]:
 
 
 def _own_entry_targets(obj: Path, own: str, relocations: list[tuple[str, int]]) -> bool:
-    """Whether any of these dir32 relocations (section symbol, position of the relocated word) holds the entry's
-    offset as its addend. The entry is in the object's first section, `.text`; a relocation against another .text
-    section cannot point at it. True when the entry's place or a word cannot be read: the caller then counts the
-    use."""
+    """Whether any of these dir32 relocations held in .text (section symbol, position of the relocated word) may
+    point at the entry: a relocation against .text counts unless its addend is exactly the offset of another
+    symbol defined there (a stub or helper of the object's own); the entry, or the entry plus a constant, counts. A
+    relocation against another .text section cannot point at the entry, which is in the first section, `.text`.
+    True when the entry's place or a word cannot be read: the caller then counts the use."""
     table = env.run_tool([env.tool("objdump"), "-t", str(obj)])
     sections = env.run_tool([env.tool("objdump"), "-h", str(obj)])
     dump = env.run_tool([env.tool("objdump"), "-s", "-j", ".text", str(obj)])
@@ -463,6 +464,8 @@ def _own_entry_targets(obj: Path, own: str, relocations: list[tuple[str, int]]) 
         raise HybridError(f"objdump failed for {obj.name}")
     entry = next((int(f.split()[-2], 16) for f in table.stdout.splitlines()
                   if f.split() and f.split()[-1] == own and "(sec  1)" in f), None)
+    others = {int(f.split()[-2], 16) for f in table.stdout.splitlines()
+              if "(sec  1)" in f and f.split()[-1] not in (own, ".text")} - {entry}
     first = next((line.split()[1] for line in sections.stdout.splitlines()
                   if line.split()[:1] == ["0"] and len(line.split()) > 1), None)
     if entry is None or first != ".text":
@@ -477,7 +480,7 @@ def _own_entry_targets(obj: Path, own: str, relocations: list[tuple[str, int]]) 
                     break
                 data += bytes.fromhex(word)
     for offset in offsets:
-        if offset + 4 > len(data) or int.from_bytes(data[offset:offset + 4], "little") == entry:
+        if offset + 4 > len(data) or int.from_bytes(data[offset:offset + 4], "little") not in others:
             return True
     return False
 

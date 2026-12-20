@@ -158,6 +158,17 @@ def test_address_uses_see_a_self_pointer_held_in_data(tmp_path):
     assert hybrid.address_uses([obj], 0x7000) == ["fn_00007000.hybrid.o"]
 
 
+@needs_gcc
+def test_address_uses_see_an_offset_from_the_entry(tmp_path):
+    """A word holding the entry's offset plus a constant names no other symbol: it is the address, displaced."""
+    source = tmp_path / "fn_00008000.c"
+    source.write_text("unsigned cm_fn_00008000(void);\n"
+                      "unsigned cm_fn_00008000(void) { return (unsigned)((char *)cm_fn_00008000 + 4); }\n",
+                      encoding="utf-8")
+    obj = hybrid.compile_one(hybrid.Candidate(0x8000, source, "", 16), tmp_path, "-O0")[0]
+    assert hybrid.address_uses([obj], 0x8000) == ["fn_00008000.hybrid.o"]
+
+
 def test_window_entries_name_boundary_targets_inside_a_window():
     """Compiled code transferring to va+1..va+4 runs those original bytes: such a function is not linked."""
     names = {"_cm_fn_00401000", "_cm_fn_00402003", "@cm_fn_00402004@8", "_cm_fn_00402005"}
