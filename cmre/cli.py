@@ -429,8 +429,10 @@ def cmd_cpurec(a) -> int:
         from . import rig
         pins = {pin.va: pin.esp_disp for pin in rig.load_pins(a.pins)}
     hybrid.check_tree(a.out)
+    # the functions a hybrid build links for a patch conflict: its computed calls reach their C (hybrid.build
+    # refuses sources generated with another set)
     record = cpurec.generate_dir(a.out, fns, pins=pins, pins_source=a.pins, skip=skip, jobs=a.jobs,
-                                 timeout=a.timeout)
+                                 timeout=a.timeout, dispatch=set(hybrid.entry_conflicts()))
     counts = {k: sum(r['outcome'] == k for r in record['rows']) for k in ('generated', 'refused', 'timeout', 'error',
                                                                          'skipped')}
     print(', '.join(f'{n} {k}' for k, n in counts.items() if n or k in ('generated', 'refused'))
@@ -451,9 +453,11 @@ def cmd_gaps(a) -> int:
     evidence = gaps.initialiser_entries(text, bodies, gaps.read_units(a.out / 'units.tsv')) \
         if a.initialiser_entries else {}
     rows = gaps.split_rows(gaps.read_units(a.out / 'units.tsv'), evidence)
+    straddled = gaps.straddled_starts(text, units, starts={int(r['start'], 16) for r in rows
+                                                           if r['kind'] in ('code', 'code?')})
     log: list = [{"initialiser_entries": {f"{va:#010x}": why for va, why in sorted(evidence.items())}}]
     try:
-        entries = gaps.select(rows, jobs=a.jobs, log=log)
+        entries = gaps.select(rows, jobs=a.jobs, log=log, refuse=straddled)
     finally:
         (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     gaps.write_entries(a.out / 'entries.tsv', rows, entries)
@@ -1097,8 +1101,10 @@ def cmd_hybrid(a) -> int:
                    "entries": {va: size for va, size in units.items() if va not in refused},
                    "refused": {va: refused[va] for va in sorted(refused)}}
         recompiled = {}
+        conflicts = set(hybrid.entry_conflicts()) if a.recompiled or not (a.no_recompile or only is not None) \
+            else set()
         for directory in a.recompiled or ():
-            recompiled.update(hybrid.recompiled_sources(directory))
+            recompiled.update(hybrid.recompiled_sources(directory, dispatch=conflicts))
         not_recompiled, pins = {}, {}
         if not a.no_recompile and only is None:
             # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
@@ -1149,8 +1155,11 @@ def cmd_hybrid(a) -> int:
             rest = sorted((without_c | pinned | framed | accepted) - set(recompiled))
             try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
+                # the functions build() will link for a patch conflict: computed calls from recompiled code reach
+                # their C through the generator's dispatch, as they reach linked gap entries
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
-                                             timeout=a.recompile_timeout, entries=gap["entries"] if gap else None)
+                                             timeout=a.recompile_timeout, entries=gap["entries"] if gap else None,
+                                             dispatch=conflicts)
             except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
                 print(f'hybrid: recompiler: {exc}', file=sys.stderr)
                 return 1
@@ -1159,7 +1168,8 @@ def cmd_hybrid(a) -> int:
             # an accepted function the recompiler gives no source runs its accepted C, never original code
             native_fallback = {va: f'recompiler: {not_recompiled.pop(va)}'
                                for va in sorted(accepted & set(not_recompiled))}
-            recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None))
+            recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None,
+                                                        dispatch=conflicts))
         while True:
             manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs,
                                     workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),

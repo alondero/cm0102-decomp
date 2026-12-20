@@ -19,6 +19,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import capstone
+
 PADDING_BYTES = (0xCC, 0x90)
 TERMINATORS = {"ret", "retn", "jmp", "ud2", "int3", "hlt"}
 PROLOGUE_STRONG = [re.compile(p, re.S) for p in (
@@ -32,7 +34,8 @@ PROLOGUE_WEAK = [re.compile(p, re.S) for p in (
     rb"\x8b\x0d", rb"\x8b\x15", rb"\x68")]
 COLUMNS = ("start", "end", "size", "owner_fn", "bucket", "kind", "prologue", "split", "entry_hit", "live", "via",
            "n_ext", "first_referrers", "entered", "text_words", "head")
-DIRECT = {"call", "imm", "data", "init"}  # evidence that enters a unit at its start without a jump table's say
+DIRECT = {"call", "imm", "data", "init", "flow-imm"}  # evidence that enters a unit at its start without a jump
+#                                                      table's say ("flow-imm": an immediate of a decoded flow)
 ENTERING = ("call", "imm", "data", "text-dword", "gap-dword")  # kinds of reference that make a unit start an entry
 
 
@@ -544,25 +547,62 @@ def candidates(rows: list[dict], tables: list[tuple[int, int]] | None = None) ->
     return out
 
 
-def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int, int]:
+def straddled_starts(text: Text, units: list[Unit], starts: set[int] | None = None) -> dict[int, str]:
+    """Code unit starts (`starts`, by default the audit units'; pass the rows' starts after `split_rows`) inside the
+    instruction at an address a data-section word or listed code's call, jmp or imm names (start -> why). Either
+    the audit's linear sweep lost the instruction boundary there (a jump table or padding decoded as code) or the
+    word is an integer; either way an entry jump at such a start could overwrite the named instruction, so the start
+    is refused (a real entry refused here stays original code). A .text word is not asked: it may be an immediate's
+    bytes."""
+    import capstone
+
+    starts = sorted(starts if starts is not None else (u.start for u in units if u.kind in ("code", "code?")))
+    if not starts:
+        return {}
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    out: dict[int, str] = {}
+    for u in units:
+        for kind, src, t in u.ext:
+            if not (kind in ("call", "jmp", "imm") or kind.startswith("data")):
+                continue
+            ins = next(md.disasm(text.at(t, 16), t, 1), None)
+            if ins is None:
+                continue
+            k = bisect.bisect_right(starts, t)
+            while k < len(starts) and starts[k] < t + ins.size:
+                out.setdefault(starts[k], f"starts inside `{ins.mnemonic} {ins.op_str}` at {t:#010x}, "
+                                          f"which {kind} {src} names")
+                k += 1
+    return out
+
+
+def select(rows: list[dict], jobs: int = 8, log: list | None = None,
+           refuse: dict[int, str] | None = None) -> dict[int, int]:
     """Gap entries (start -> bytes) from an audit's units: `candidates` that the recompiler accepts, together with
     every function whose region they cut. Each round extends the inventory in fresh worker processes and runs
     cpurec.discover on the candidates and the functions before them: a refused candidate is dropped, a refused
     function drops the candidate that cut its region (or the one its flow ran into), and a direct call to a live
     code unit's start the recompiler finds no entry for adds that unit. When the candidates hold, every function
     is decoded; the jump tables those flows read decide which .text words are pointers, which can add candidates
-    and start another round. The result is what `hybrid build --gap-entries` extends the inventory with."""
+    and start another round. The result is what `hybrid build --gap-entries` extends the inventory with.
+    `refuse` (start -> why, `straddled_starts`) are never candidates. A `weak` unit (it may be data) gives no evidence:
+    a call decoded from it adds nothing (it goes itself) and its immediates name no unit."""
     from . import inventory
 
     log = log if log is not None else []
     code = _code(rows)
-    pinned = sorted(inventory.load().functions)
-    cands = candidates(rows)
-    dropped: set[int] = set()  # never tried again: a pointer word or a call cannot bring one back
+    inv = inventory.load()
+    pinned = sorted(inv.functions)
+    weak = weak_units(rows, inv)      # may be data: one running into a firm entry goes itself (decide)
+    refuse = refuse or {}
+    log.append({"refused_starts": {f"{va:#010x}": why for va, why in sorted(refuse.items())}})
+    dropped: set[int] = set(refuse)  # never tried again: a pointer word or a call cannot bring one back
+    cands = candidates(rows) - dropped
     called: set[int] = set()  # added because gap code calls them
     tables: list[tuple[int, int]] = []
     seen: dict[int, set[int]] = defaultdict(set)  # flow -> its branch targets, from every round: a flow dropped
     #                                              later still runs (as original code) and still branches there
+    constants: set[int] = set()                   # the immediates of every flow decoded, from every round
     for _ in range(40):
         refused = _extend_refusals({va: code[va] for va in cands})
         cands -= set(refused)
@@ -571,10 +611,12 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         before = {va: entries[bisect.bisect_left(entries, va) - 1] for va in cands if entries[0] < va}
         probe = sorted(cands | set(before.values()))
         got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
-        refusals = {va: why for va, (why, _, _) in got.items() if why}
-        for va, (why, ts, _) in got.items():
+        refusals = {va: why for va, (why, *_) in got.items() if why}
+        for va, (why, ts, _, cs) in got.items():
             seen[va] |= set(ts)
-        drop, add = decide(refusals, cands, set(code), dropped, entries)
+            constants |= set(cs) if va not in weak else set()
+        firm = ({va for va, r in code.items() if _kinds(r) & DIRECT} | called) - weak   # a found call is direct too
+        drop, add = decide(refusals, cands, set(code), dropped, entries, weak, firm)
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
                     "detail": {"extend_refused": {f"{va:#010x}": why for va, why in sorted(refused.items())},
@@ -587,11 +629,17 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
             called |= add
             continue
         every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
-        bad = {va: why for va, (why, _, _) in every.items() if why}
-        tables = sorted({t for _, (_, _, ts) in every.items() for t in ts})
+        bad = {va: why for va, (why, *_) in every.items() if why}
+        tables = sorted({t for _, (_, _, ts, _) in every.items() for t in ts})
+        for va, (_, _, _, cs) in every.items():
+            constants |= set(cs) if va not in weak else set()
+        # a unit a flow names as an immediate (from any round: a flow dropped later still runs, as original code)
+        # is live code entered at its start, like one the audit saw named; marked, `candidates` takes it
+        mark_named(rows, constant_entries(rows, constants))
+        code = _code(rows)
         more = candidates(rows, tables) - cands - dropped
         old = stale(rows, cands, tables, called)
-        for va, (_, ts, _) in every.items():
+        for va, (_, ts, *_) in every.items():
             seen[va] |= set(ts)
         cut = window_cut(cands, seen)
         log.append({"candidates": len(cands), "functions": len(every), "refused": len(bad), "tables": len(tables),
@@ -609,16 +657,33 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
     raise ValueError("gap entry selection did not settle in 40 rounds")
 
 
+def weak_units(rows: list[dict], inv) -> set[int]:
+    """Code units with Ghidra-defined data inside them within the 5-byte entry window: they may be data decoded as
+    code (and the build links them, inventory.entry_jump_blocker)."""
+    out = set()
+    for r in rows:
+        start, end = int(r["start"], 16), int(r["end"], 16)
+        if r["kind"] in ("code", "code?") and any(inv.in_defined_data(a) for a in range(start, min(start + 5, end))):
+            out.add(start)
+    return out
+
+
 def decide(refusals: dict[int, str], cands: set[int], code: set[int], dropped: set[int],
-           entries: list[int]) -> tuple[set[int], set[int]]:
+           entries: list[int], weak: set[int] = frozenset(),
+           firm: set[int] = frozenset()) -> tuple[set[int], set[int]]:
     """One round's changes from the recompiler's refusals (function -> reason), with `entries` the sorted entries
     of that round: the candidates to drop and the live code units to add.
 
-    - A direct call to a code unit's start with no entry adds that unit.
+    - A direct call to a code unit's start with no entry adds that unit, unless the caller is `weak` (it may be
+      data, so its call is no evidence): then the caller goes.
     - A flow that needs an address past its region end (it leaves the region, branches or reads a jump table
       beyond it) drops the next entry if that is a candidate at or before the address: the cutter, often a switch
       case held in a .text word or an integer in .data that looks like a code address.
-    - Otherwise a refused candidate is dropped, and a refused listed function drops the candidate after it."""
+    - Otherwise a refused candidate is dropped, and a refused listed function drops the candidate after it.
+    A `weak` candidate (Ghidra-defined data inside its entry window: it may be data decoded as code) whose flow
+    runs past its region into a `firm` entry (direct evidence, a call the recompiler found included, and no defined
+    data in its window) is dropped itself, not
+    that entry; against anything else the ordinary rules hold."""
     drop, add = set(), set()
     for va, why in refusals.items():
         call = re.search(r"call to non-entry (0x[0-9a-f]+)", why)
@@ -626,10 +691,12 @@ def decide(refusals: dict[int, str], cands: set[int], code: set[int], dropped: s
                          r"|jump table (0x[0-9a-f]+) outside the region", why)
         k = bisect.bisect_right(entries, va)
         after = entries[k] if k < len(entries) else None
-        if call and int(call[1], 16) in code and int(call[1], 16) not in cands | dropped:
+        if call and va in weak and va in cands:
+            drop.add(va)
+        elif call and int(call[1], 16) in code and int(call[1], 16) not in cands | dropped:
             add.add(int(call[1], 16))
         elif past and after in cands and after <= int(next(g for g in past.groups() if g), 16):
-            drop.add(after)
+            drop.add(va if va in weak and va in cands and after in firm else after)
         elif va in cands:
             drop.add(va)
         else:
@@ -682,7 +749,7 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
     try:
         lifted = cpurec.discover(va)
     except (Exception, SystemExit) as exc:  # a refusal
-        return str(exc) or type(exc).__name__, [], []
+        return str(exc) or type(exc).__name__, [], [], []
     targets = {i.target for i in lifted.insns.values() if i.target is not None}
     targets |= {_loop_target(i) for i in lifted.insns.values() if i.mnemonic in LOOPS}
     targets |= {t for table in lifted.tables.values() for t in table.targets}
@@ -693,7 +760,41 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
             cpurec._check_flow(cpurec._emission_order(va, lifted.insns), lifted.insns)
         except (Exception, SystemExit) as exc:  # a refusal
             why = str(exc) or type(exc).__name__
-    return why, sorted(targets), ranges
+    return why, sorted(targets), ranges, sorted(set().union(*map(_immediates, lifted.insns.values())))
+
+
+def _immediates(insn) -> set[int]:
+    """The immediate operands of one decoded instruction (capstone's typed operands, as the audit reads its `imm`
+    kind; a negative one as its 32-bit pattern): a pushed, stored or compared constant. A branch or call has none,
+    its target is no constant, and a memory displacement is no immediate."""
+    cs = _decoder()
+    for i in cs.disasm(insn.raw, insn.va):
+        if any(i.group(g) for g in (capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL, capstone.CS_GRP_BRANCH_RELATIVE)):
+            return set()
+        return {o.imm & 0xFFFFFFFF for o in i.operands if o.type == capstone.x86.X86_OP_IMM}
+    return set()
+
+
+def _decoder():
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    cs.detail = True
+    return cs
+
+
+def constant_entries(rows: list[dict], constants: set[int]) -> set[int]:
+    """Code units (live in the audit or not) whose start is one of `constants`, the immediates of decoded flows:
+    the evidence `candidates` takes as `imm` from the audit's linear sweep, read from the decoded instructions (a
+    sweep of a unit that starts with a jump table can miss them)."""
+    return {va for r in rows if r["kind"] in ("code", "code?") and int(r["end"], 16) > (va := int(r["start"], 16))
+            and va in constants}
+
+
+def mark_named(rows: list[dict], named: set[int]) -> None:
+    """Mark each row whose start a flow names as live, entered by `flow-imm` (in place: the entries table the
+    caller writes from these rows then says why, and the build reads them as live code units)."""
+    for i, r in enumerate(rows):
+        if int(r["start"], 16) in named and "flow-imm" not in _kinds(r):
+            rows[i] = {**r, "live": "True", "entered": ";".join(sorted(_kinds(r) | {"flow-imm"}))}
 
 
 def window_cut(cands: set[int], seen: dict[int, set[int]]) -> set[int]:

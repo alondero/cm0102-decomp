@@ -104,10 +104,10 @@ only the next function's own JMP may cover the end of its window. It is still
 compiled, and the link binds its `cm_fn_<va>` symbol to its compiled body, so
 every direct call or jump from compiled code (accepted C calls, recompiled
 `cmgo_` stubs) runs it as C. Original code entering it, and a computed call
-through the original VA, run the original (except a computed call from
-recompiled code to a short gap entry, which the generator dispatches; below.
-An inventory function linked for a patch conflict is not dispatched: computed
-calls to it still run its original bytes).
+through the original VA, run the original, except a computed call from
+recompiled code: the CLI computes these conflicts before generating
+(`hybrid.entry_conflicts`) and the generator dispatches computed calls to them
+to their C, as it does for linked gap entries (below).
 A symbol used as a value (a function pointer stored, passed or compared: an
 absolute relocation) would change too, so a function whose address any compiled
 object takes (its own object included, where a data word pointing into its own
@@ -134,21 +134,21 @@ outside. `hybrid build --gap-entries UNITS_TSV` adds each live code row of such 
 table (start, end, kind, live: the format of a .text gap audit's units.tsv) to
 the inventory of the build and of every recompiler worker
 (`inventory.Inventory.extend`, before anything lifts). Each one is then
-recompiled and patched like any function, except one smaller than the 5-byte
-entry jump: patching it would overwrite bytes past its end that nothing shows
-are its own, so it is linked and never patched. Compiled callers call its C by
+recompiled and patched like any function, except one whose entry jump cannot
+be written (`Inventory.entry_jump_blocker`): one smaller than the 5-byte jump,
+whose patch would overwrite bytes past its end that nothing shows are its own,
+or one with Ghidra-defined data under the jump (13 handlers whose address code
+takes start with `push r32...; push 0`, which Ghidra's string analysis defined
+as text such as "QSVWj"). Such an entry is linked and never patched. Compiled callers call its C by
 symbol, and a computed call from recompiled code to its address takes a
 constant-target stub to its C (`cpurec.DISPATCH`, which the generator sets
-from the same entries: each source's `cm_cpu_call` switches on those
-addresses when its stub is 0). Its original bytes stay as they were; original
-code reaching them, or a computed tail jump (which replays the original jump),
-runs them, and the flow trap reports it. These are refused and listed:
+from the same entries and the patch conflicts: each source's `cm_cpu_call`
+switches on those addresses when its stub is 0, and `cm_cpu_tail` switches a computed tail
+jump's target, which the C then reads before the replayed jump reads it again).
+Its original bytes stay as they were; original code reaching them runs them,
+and the flow trap reports it. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
-- one whose first 5 bytes hold Ghidra-defined data (13 handlers whose address
-  code takes start with `push r32...; push 0`, which Ghidra's string analysis
-  defined as text such as "QSVWj"; they stay original until a reviewed rule
-  can tell such a prologue from data);
 - one with no bytes.
 
 Recompiled sources record the entries they were generated with, because those
@@ -198,7 +198,37 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
   the settled set has none. A unit under 5 bytes is a candidate too: the build
-  links it without patching (above).
+  links it without patching (above). A code unit whose start a decoded flow of
+  any round names as an immediate operand (capstone's typed immediates, never a
+  branch target or a displacement: `constant_entries`) is marked live with the
+  evidence `flow-imm` and becomes a candidate like one the audit saw named: the
+  exit callback 0x00453bb0 an initialiser passes to atexit, which the audit's
+  linear sweep of a unit starting with a jump table misses. `entries.tsv`
+  carries the mark, so the build reads it as a live code row. A unit with Ghidra-defined data in its entry window
+  (`weak_units`) may be data decoded as code: when its flow runs into a firm
+  entry (direct evidence, a call the recompiler found included, and no
+  defined data in its window), the weak unit is
+  dropped, not that entry; against anything else the ordinary rules hold.
+  Within the rounds a weak unit's own flow gives no evidence: a call the
+  recompiler decodes from it adds no callee (it goes itself) and its
+  immediates name no unit. Its bytes can still give evidence elsewhere: the
+  audit's linear sweep records calls and immediates from every gap chunk
+  without asking whether they are weak, and a dropped unit's bytes can fall
+  into the region of the entry before it, whose flow then counts them as its
+  own. These rules are heuristics and incomplete (a firm entry can be dropped
+  because its evidence turns up in a later round, and dropped is final). A
+  unit they leave out stays original code unless a neighbouring selected flow
+  decodes its bytes; the trap fill reports original code a scenario runs.
+  A unit starting inside the instruction at an address a data-section word or
+  listed code's call, jmp or imm names (`straddled_starts`, asked of the rows
+  after the initialiser split) is never a candidate, because an entry jump
+  there could overwrite the named instruction. Either the audit's linear
+  sweep lost the instruction boundary (0x0042e381, inside the `mov` at
+  0x0042e380 that an .rdata word names, after a jump table decoded one byte
+  off) or the word is an integer (on the pinned binary 11 more refusals, all
+  ASCII-like words in .data naming units no selection took). A refused real
+  entry stays original; the named address is no unit start, so it stays
+  original too.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),
@@ -261,7 +291,11 @@ each callee, `std`/`cld` set it and the string operations follow it. An
 import thunk's `jmp [slot]` leaves through a stub that jumps through the same
 slot. Any other computed tail jump (`jmp eax`, `jmp [edx+0x30]`) leaves through a
 stub that holds the original jump's own bytes and runs them on the original's
-registers, so it writes nothing below ESP. When runtime-library code jumps into another function's body (a shared
+registers, so it writes nothing below ESP; with a dispatch, the plain near form
+(FF /4, no prefix) is read in C first, and a target the build links leaves
+through its constant-target stub instead (`cpurec.tail_target`). `hybrid build
+--recompiled DIR` refuses sources generated with another dispatch than the
+build's. When runtime-library code jumps into another function's body (a shared
 tail), the recompiler follows the flow, so the shared code becomes part of the C.
 A `call L` into the function's own region, where L is `jmp E` to an entry (the
 runtime's terminate and unexpected), is recompiled as `call E`. The flow continues

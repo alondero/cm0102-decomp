@@ -190,6 +190,39 @@ def test_an_indirect_jump_leaves_through_a_stub_that_repeats_it(va, site, raw):
     assert f'"cmgj_{site:08x}_{raw}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  ".byte {stub}\\n"' in src
 
 
+@pytest.mark.parametrize("va, site, raw, tg", [(0x009450ec, 0x00945156, "ff6318", "(u32)M32((u32)(ebx + 0x18u))"),
+                                               (0x00944f2c, 0x00944f31, "ffe0", "eax")])
+def test_an_indirect_jump_to_a_dispatched_address_leaves_through_its_constant_stub(monkeypatch, va, site, raw, tg):
+    """`jmp [edx+0x30]` through a vtable can reach a linked function (0x00583470, `ret 4`, fills 510 .rdata words).
+    With a dispatch the C reads the target (the original's operand, before the registers go out) and a dispatched
+    one leaves through its constant-target stub; any other still replays the original jump."""
+    monkeypatch.setattr(cpurec, "DISPATCH", frozenset({0x583470, 0x5DCE00}))
+    src = _source(va)
+    assert f"{{ u32 tg = {tg}; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw}); return; }}" in src
+    assert ("static void cm_cpu_tail(CMCpu *cpu, u32 tg, u32 go)\n{\n  switch (tg) {\n"
+            "    case 0x583470u: go = (u32)cm_go_00583470; break;\n"
+            "    case 0x5dce00u: go = (u32)cm_go_005dce00; break;\n  }\n"
+            "  cm_cpu_tail_original(cpu, tg, go);") in src
+    assert '"cmgo_00583470:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp _cm_fn_00583470\\n"' in src
+
+
+@pytest.mark.parametrize("raw", ["66ff6230",      # jmp word ptr [edx+0x30]: a 16-bit near target
+                                 "ff6a30",        # jmp far [edx+0x30]
+                                 "67ff6730",      # jmp [bx+0x30]: 16-bit addressing
+                                 "64ff6230",      # jmp fs:[edx+0x30]
+                                 "2eff6230"])     # a segment override
+def test_a_tail_jump_the_c_does_not_read_exactly_is_replayed_without_a_read(monkeypatch, raw):
+    import capstone
+    monkeypatch.setattr(cpurec, "DISPATCH", frozenset({0x583470}))
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    ins = next(md.disasm(bytes.fromhex(raw), 0x401000))
+    assert cpurec.tail_target(ins) == "0u"
+    plain = next(md.disasm(bytes.fromhex("ff6230"), 0x401000))
+    assert cpurec.tail_target(plain) == "(u32)M32((u32)(edx + 0x30u))"
+    assert cpurec.tail_target(next(md.disasm(bytes.fromhex("ffe0"), 0x401000))) == "eax"
+
+
 def test_the_production_generator_emits_no_cpu_state():
     src, why = translit.transliterate(0x006827d0)
     assert (src is None) != (why is None)
@@ -1023,10 +1056,22 @@ def test_short_entries_are_dispatched_from_computed_calls(monkeypatch):
 def test_the_generator_dispatches_the_short_entries_it_was_given(tmp_path, monkeypatch):
     from cmre import inventory
     seen = []
-    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"extend": lambda self, e: {}})())
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {
+        "extend": lambda self, e: {},
+        "entry_jump_blocker": lambda self, va, size: "short" if size < 5 else None})())
     monkeypatch.setattr(cpurec, "transliterate", lambda va, pins=None: (seen.append(cpurec.DISPATCH) or "x", None))
     monkeypatch.setattr(cpurec, "_refuse_recovery", lambda out: None)
     record = cpurec.generate_dir(tmp_path / "g", [0x401000], target="cmre.cpurec:transliterate",
                                  entries={0x401000: 8, 0x5961C0: 3})
     assert seen == [frozenset({0x5961C0})]
     assert record["dispatch"] == ["0x005961c0"]
+    seen.clear()
+    record = cpurec.generate_dir(tmp_path / "h", [0x401000], target="cmre.cpurec:transliterate",
+                                 entries={0x401000: 8, 0x5961C0: 3}, dispatch={0x42E381, 0x401000})
+    assert seen == [frozenset({0x5961C0, 0x42E381, 0x401000})]     # the build's other linked functions as well
+    assert record["dispatch"] == ["0x00401000", "0x0042e381", "0x005961c0"]
+    handed = []
+    monkeypatch.setattr(cpurec, "_generate_in_workers", lambda *args: handed.append(args[-1]) or [
+        {"fn": "fn_00401000", "outcome": "generated"}])
+    cpurec.generate_dir(tmp_path / "i", [0x401000], jobs=2, entries={0x401000: 8}, dispatch={0x42E381})
+    assert handed == [frozenset({0x42E381})]                           # each worker adds it to its own DISPATCH

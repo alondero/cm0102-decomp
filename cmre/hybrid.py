@@ -155,11 +155,14 @@ def gap_summary(gap: dict, replaced: list[dict]) -> dict:
             "bytes": sum(r["body_bytes"] for r in placed), "refused": gap["refused"]}
 
 
-def recompiled_sources(directory: Path, entries: dict[int, int] | None = None) -> dict[int, Path]:
+def recompiled_sources(directory: Path, entries: dict[int, int] | None = None,
+                       dispatch: set[int] | None = None) -> dict[int, Path]:
     """The CPU-state sources `cmre cpurec generate` wrote to `directory`, as recorded in its generate.json: every
     fn_XXXXXXXX.c there must be listed with the SHA-256 the generator wrote, by the generator now in this checkout
     (`cpurec.generator_digest`). An edited, unlisted or stale source is refused: regenerate it. So is one generated
-    with other gap entries than `entries` (they move the region ends the recompiler lifts within)."""
+    with other gap entries than `entries` (they move the region ends the recompiler lifts within), and, given the
+    build's `dispatch` (entry_conflicts), one whose recorded dispatch is not that set with the linked gap entries:
+    its computed calls would enter a linked function's original bytes."""
     from . import cpurec
     directory = Path(directory)
     record = directory / "generate.json"
@@ -171,6 +174,11 @@ def recompiled_sources(directory: Path, entries: dict[int, int] | None = None) -
                           "regenerate the sources")
     if data.get("entries", {}) != {f"{va:#010x}": size for va, size in sorted((entries or {}).items())}:
         raise HybridError(f"{record} was generated with other gap entries than this build's; regenerate the sources")
+    if dispatch is not None:
+        expected = set(dispatch) | set(cpurec.dispatch_set(entries))
+        if {int(v, 16) for v in data.get("dispatch", [])} != expected:
+            raise HybridError(f"{record} was generated with another dispatch than this build's {len(expected)} linked "
+                              "functions; regenerate the sources (`cmre cpurec generate` gives the build's)")
     listed = {r["fn"]: r["sha256"] for r in data["rows"] if r.get("outcome") == "generated"}
     out = {}
     for path in sorted(directory.glob("fn_*.c")):
@@ -412,6 +420,36 @@ def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set
 
 
 _RELOCATION = re.compile(r"^[0-9a-f]+\s+(\S+)\s+(\S+)$")
+
+
+def _text_image() -> tuple[bytes, int]:
+    """The target's .text bytes (to its virtual size) and their VA."""
+    pe = pefile.PE(data=env.target_bytes(), fast_load=True)
+    text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+    return text.get_data()[:text.Misc_VirtualSize], pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress
+
+
+def entry_conflicts() -> dict[int, str]:
+    """`patch_conflicts` over every function of the loaded inventory (gap entries included once extended): the
+    functions build() links instead of patching for that reason, among those it compiles. The CLI computes it before
+    generating, so the generator dispatches computed calls to them (cpurec.generate_dir `dispatch`); a function
+    that is then not compiled, or not linked, is reached the same either way."""
+    text_bytes, text_va = _text_image()
+    entries = sorted(inventory.load().functions)
+    targets = external_branch_targets(text_bytes, text_va, entries, text_va + len(text_bytes))
+    return patch_conflicts([Candidate(va, Path(), "", 0) for va in entries], entries, targets)
+
+
+def unpatched_gap_entries(gap_entries: dict | None) -> dict[int, str]:
+    """Gap entries whose entry jump cannot be written (inventory.entry_jump_blocker), with why: each is linked,
+    never patched. Compiled callers call its C by symbol, and the generator dispatches computed calls to it from the
+    same rule (cpurec.dispatch_set)."""
+    entries = (gap_entries or {}).get("entries") or {}
+    if not entries:
+        return {}
+    inv = inventory.load()
+    return {va: f"{why}: linked, never patched; computed calls from recompiled code reach it through the dispatch"
+            for va, size in sorted(entries.items()) if (why := inv.entry_jump_blocker(va, size))}
 
 
 def address_uses(objects: list[Path], va: int) -> list[str]:
@@ -824,12 +862,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     # A function whose entry window another function may branch into keeps its original bytes there. It is still
     # compiled and linked: compiled callers call its compiled body, and original code entering it runs the original.
     unpatched = {va: why for va, why in patch_conflicts(candidates, entries, targets).items()}
-    # a gap entry under the entry jump: patching it would overwrite bytes past its end, which nothing shows are its
-    # own. It is linked: compiled callers call its C by symbol, and the generator dispatches computed calls to it
-    for va, size in ((gap_entries or {}).get("entries") or {}).items():
-        if size < PATCH_SIZE:
-            unpatched.setdefault(va, f"smaller than the {PATCH_SIZE}-byte entry jump: linked, never patched; "
-                                     "computed calls from recompiled code reach it through the dispatch")
+    for va, why in unpatched_gap_entries(gap_entries).items():
+        unpatched.setdefault(va, why)
     scratch = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="cmre-hybrid-"))
     scratch.mkdir(parents=True, exist_ok=True)
     check_tree(scratch)

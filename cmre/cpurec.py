@@ -59,6 +59,8 @@ Known deviations (prototype; the rig's parity runs are the check, not the gate):
 - a callee reached by a computed call sees its target in the dead word below its return slot, where the
   original leaves the earlier stack contents (the landing puts them back); a dispatched call (`DISPATCH`) takes the
   constant-target path and leaves that word as the original does;
+- with a dispatch, a computed tail jump's operand is read by the C to choose its stub, and read again by the
+  replayed jump when the target is not dispatched (the original reads it once; nothing is written);
 - PF and AF are not computed by translit's operations: they are the entry's, a callee's after a call, or the
   machine's after a form run on the machine;
 - x87 status: C1 after the C's own arithmetic (the round-up indicator) is the last compare's, push's or executed
@@ -107,15 +109,21 @@ SHADOW_MARK = 0x50434D43  # "CMCP"
 SCRATCH_ESP, SCRATCH_ECX, SCRATCH_EDX = 0x40, 0x44, 0x48
 # A hybrid enters a function through a 5-byte jump written over its first bytes (hybrid.PATCH_SIZE). An entry
 # shorter than that is never patched: the build links it (compiled callers call its C by symbol), and a computed
-# call from recompiled code to one of these addresses (`DISPATCH`, set from the build's gap entries) takes a
-# constant-target stub to its C instead of entering the original bytes. Original code reaching them runs them.
+# call from recompiled code to one of these addresses (`DISPATCH`: the build's gap entries it links, and the
+# functions it links for a patch conflict, hybrid.entry_conflicts) takes a constant-target stub to its C instead of
+# entering the original bytes. Original code reaching them runs them.
 ENTRY_JUMP = 5
 DISPATCH: frozenset[int] = frozenset()
 
 
 def dispatch_set(entries: dict[int, int] | None) -> frozenset[int]:
-    """The gap entries (VA -> bytes) too short for the entry jump: their computed calls are dispatched."""
-    return frozenset(va for va, size in (entries or {}).items() if size < ENTRY_JUMP)
+    """The gap entries (VA -> bytes) the build links without patching (inventory.entry_jump_blocker: shorter than
+    the entry jump, or defined data under it): their computed calls are dispatched."""
+    if not entries:
+        return frozenset()
+    from . import inventory
+    inv = inventory.load()
+    return frozenset(va for va, size in entries.items() if inv.entry_jump_blocker(va, size))
 UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "bt", "bts", "btr", "btc", "bsf", "bsr",
                "cwde", "cbw", "cwd", "bswap", "xadd", "cmpxchg", "lock", "in", "out", "int", "int3", "ud2", "hlt",
                "enter", "loop", "jecxz", "jcxz", "xlatb", "lods"}
@@ -836,7 +844,7 @@ def cpu_form(ins, rec, live):
     """translit's hook (`translit._cpu_form`): the record model's statements for one instruction, or None."""
     base = ins.mnemonic.split()[-1]
     if rec.kind == "indirect_jmp":
-        return [tail_replay(ins.address, bytes(ins.bytes))]
+        return [tail_replay(ins.address, bytes(ins.bytes), tail_target(ins))]
     if rec.kind == "import_jmp":   # through the import table slot, as the original
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
@@ -880,12 +888,28 @@ def _constant(tg: str) -> int | None:
     return int(m.group(1), 16) if m else None
 
 
-def tail_replay(site: int, raw: bytes) -> str:
+def tail_target(ins) -> str:
+    """The C read of a computed tail jump's target, for the dispatch to choose a stub: only with a dispatch, and only
+    for the plain near form the C reads exactly (FF /4 with no prefix: no operand- or address-size override and no
+    segment, a dword operand). Any other form reads nothing ("0u") and is replayed as it is."""
+    raw = bytes(ins.bytes)
+    if not DISPATCH or len(raw) < 2 or raw[0] != 0xFF or (raw[1] >> 3) & 7 != 4 or ins.operands[0].size != 4:
+        return "0u"
+    try:
+        return T.Op(ins, 0, 32).read()
+    except T.Refuse:
+        return "0u"
+
+
+def tail_replay(site: int, raw: bytes, tg: str = "0u") -> str:
     """A computed tail jump (`jmp [edx+0x30]`, `jmp eax`). It has no landing to restore a dead slot below ESP, so its
     target cannot ride there: it leaves through a stub that repeats the original jump, bytes and all (they are in the
-    stub's name), on the original's registers, so it writes nothing. The C reads nothing either: the replayed jump's
-    read of its operand is the original's only one (any width, segment or addressing form)."""
-    return f"{{ u32 tg = 0u; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw.hex()}); return; }}"
+    stub's name), on the original's registers, so it writes nothing. Without a dispatch the C reads nothing either:
+    the replayed jump's read of its operand is the original's only one (any width, segment or addressing form).
+    With one (`DISPATCH`), `tg` reads the operand first, and cm_cpu_tail sends a dispatched target through its
+    constant-target stub instead; any other target is replayed, so its operand is read a second time (a read only:
+    nothing is written)."""
+    return f"{{ u32 tg = {tg}; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw.hex()}); return; }}"
 
 
 def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
@@ -1090,8 +1114,9 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
 def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):  # translit's signature
     lands = dict(lands or {})
     body, stubs = route_calls(va, body)
-    # a computed call (stub 0) may target a short entry the build links but never patches
-    dispatch = sorted(DISPATCH - {va}) if any(", 0u);" in line for line in body) else []
+    # a computed call (stub 0) or a computed tail jump (a replay) may target a function the build links but never
+    # patches
+    dispatch = sorted(DISPATCH - {va}) if any(", 0u);" in line or "(u32)cm_gj_" in line for line in body) else []
     stubs |= set(dispatch)
     if any("(fp" in line for line in body):
         T.refuse("static x87 operand left in a record-model source")
@@ -1160,6 +1185,8 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "#define cm_cpu_tail_f cm_cpu_tail",
             "static void cm_cpu_tail(CMCpu *cpu, u32 tg, u32 go)",
             "{",
+        ] + ((["  switch (tg) {"] + [f"    case 0x{t:x}u: go = (u32)cm_go_{t:08x}; break;" for t in dispatch]
+               + ["  }"]) if dispatch else []) + [
             "  cm_cpu_tail_original(cpu, tg, go);",
             "}"]
     if x87:
@@ -1301,7 +1328,8 @@ def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
     return row
 
 
-def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int, int] | None = None) -> None:
+def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int, int] | None = None,
+            dispatch: frozenset[int] = frozenset()) -> None:
     """One generating process: receives VAs until None, answers each with its row and the generator it ran.
     `entries` extend its inventory first (inventory.Inventory.extend), as they did the parent's."""
     import importlib
@@ -1309,7 +1337,7 @@ def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int
     if entries:
         from . import inventory
         inventory.load().extend(entries)
-    DISPATCH = dispatch_set(entries)
+    DISPATCH = dispatch_set(entries) | dispatch
     module, _, name = target.partition(":")
     fn = getattr(importlib.import_module(module), name)
     conn.send(("ready", generator_digest()))                         # start-up is not charged to a function
@@ -1323,7 +1351,8 @@ def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int
 
 
 def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
-                         target: str, entries: dict[int, int] | None = None) -> list[dict]:
+                         target: str, entries: dict[int, int] | None = None,
+                         dispatch: frozenset[int] = frozenset()) -> list[dict]:
     """Rows for `vas` from `jobs` worker processes, each fed through its own pipe so that one past `timeout` seconds
     (a lift that does not finish) is killed alone and recorded as `timeout`. Every worker must have run this
     process's generator (the record states one digest)."""
@@ -1366,7 +1395,7 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
         if not queue:
             return
         parent, child = ctx.Pipe()
-        process = ctx.Process(target=_worker, args=(child, str(out), pins, target, entries), daemon=True)
+        process = ctx.Process(target=_worker, args=(child, str(out), pins, target, entries, dispatch), daemon=True)
         process.start()
         child.close()
         slots[parent] = [process, None, time.monotonic()]              # fed once it reports ready
@@ -1443,13 +1472,15 @@ def _clear_own_output(out: Path) -> None:
 
 def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_source: Path | None = None,
                  skip=(), jobs: int = 1, timeout: float | None = None,
-                 target: str = "cmre.cpurec:transliterate", entries: dict[int, int] | None = None) -> dict:
+                 target: str = "cmre.cpurec:transliterate", entries: dict[int, int] | None = None,
+                 dispatch=()) -> dict:
     """Write each function's source to `out` and the record `generate.json` (the build reads only listed sources).
     With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
     recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from. Only
     `out`'s own earlier output is replaced (_clear_own_output). `entries` (VA -> bytes) extend the inventory every
-    generator sees (inventory.Inventory.extend), and the record lists them; those under the entry jump are
-    dispatched from computed calls (`DISPATCH`)."""
+    generator sees (inventory.Inventory.extend), and the record lists them; those the build links are dispatched
+    from computed calls (`DISPATCH`), together with `dispatch`: the functions it links for a patch conflict
+    (hybrid.entry_conflicts)."""
     import json
     out = Path(out)
     if timeout is not None and not (0 < timeout < float("inf")):
@@ -1460,8 +1491,9 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     pins = dict(pins or {})
     skip = set(skip)
     todo = sorted(set(vas) - skip)
+    extra = frozenset(dispatch)
     if jobs > 1 or timeout is not None:
-        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target, entries)
+        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target, entries, extra)
     else:
         import importlib
         global DISPATCH
@@ -1470,7 +1502,7 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
             inventory.load().extend(entries)
         module, _, name = target.partition(":")
         fn = getattr(importlib.import_module(module), name)
-        earlier, DISPATCH = DISPATCH, dispatch_set(entries)
+        earlier, DISPATCH = DISPATCH, dispatch_set(entries) | extra
         try:
             rows = [_row(va, out, *fn(va, pins)) for va in todo]
         finally:
@@ -1487,7 +1519,8 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     record = {"schema": GENERATE_SCHEMA, "generator": generator_digest(), "rows": rows}
     if entries:
         record["entries"] = {f"{va:#010x}": size for va, size in sorted(entries.items())}
-        record["dispatch"] = [f"{va:#010x}" for va in sorted(dispatch_set(entries))]
+    if routed := dispatch_set(entries) | extra:
+        record["dispatch"] = [f"{va:#010x}" for va in sorted(routed)]
     if pins_source is not None:
         # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins
         record["pins"] = {"path": str(pins_source), "sha256": hashlib.sha256(Path(pins_source).read_bytes()).hexdigest(),

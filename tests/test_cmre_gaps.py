@@ -90,6 +90,132 @@ def test_a_round_drops_what_the_recompiler_refuses_and_adds_what_it_calls():
     assert drop == {0x401100, 0x401200, 0x401300} and add == {0x401400}
 
 
+def test_a_unit_that_may_be_data_is_dropped_itself_never_the_entry_after_it():
+    """0x0042e379 starts on Ghidra-defined data (`weak`): decoded as code it runs into 0x0042e381, a real entry
+    (named by an immediate). Its refusal drops itself; only a unit that can be code may name a cutter."""
+    cands = {0x42E379, 0x42E381, 0x401000, 0x401080}
+    entries = sorted(cands)
+    refusals = {0x42E379: "lift problem: control flow leaves region at 0x0042e381",
+                0x401000: "lift problem: control flow leaves region at 0x00401080"}
+    drop, _ = gaps.decide(refusals, cands, set(cands), set(), entries=entries, weak={0x42E379},
+                          firm={0x42E381, 0x401080})
+    assert drop == {0x42E379, 0x401080}
+
+
+def test_a_weak_unit_keeps_the_cutter_rule_against_anything_but_a_firm_entry():
+    """Weakness only settles a boundary against a firm entry (direct evidence, not on defined data): a weak flow
+    running into a word-held candidate drops that cutter."""
+    cands = {0x46DD20, 0x46DD57}
+    refusals = {0x46DD20: "lift problem: control flow leaves region at 0x0046dd57"}
+    drop, add = gaps.decide(refusals, cands, set(cands), set(), entries=sorted(cands), weak={0x46DD20}, firm=set())
+    assert drop == {0x46DD57} and add == set()
+
+
+def test_a_call_decoded_from_a_weak_unit_adds_nothing():
+    """A weak unit may be data: a call decoded from it is no evidence for its callee. Refused for it, the weak
+    unit goes; a unit that can be code still adds the unit it calls."""
+    cands = {0x500000, 0x600000}
+    refusals = {0x500000: "lift problem: call to non-entry 0x00500100 at 0x00500010",
+                0x600000: "lift problem: call to non-entry 0x00600100 at 0x00600010"}
+    drop, add = gaps.decide(refusals, cands, set(cands) | {0x500100, 0x600100}, set(), entries=sorted(cands),
+                            weak={0x500000}, firm=set())
+    assert drop == {0x500000} and add == {0x600100}
+
+
+def test_a_weak_flows_immediates_name_no_entry(monkeypatch):
+    """A weak flow's constants are no evidence either: only a flow that can be code names a unit (flow-imm)."""
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="imm") + [{**rows(a401200="")[0], "live": "False"},
+                                                   {**rows(a401300="")[0], "live": "False"}]
+    inv = type("I", (), {"functions": {0x400F00: None},
+                         "in_defined_data": lambda self, va: 0x401100 <= va < 0x401104})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    names = {0x401000: [0x401200], 0x401100: [0x401300]}
+    monkeypatch.setattr(gaps, "_discover_all",
+                        lambda entries, vas, jobs: {va: (None, [], [], names.get(va, [])) for va in vas})
+    assert set(gaps.select(table, jobs=1)) == {0x401000, 0x401100, 0x401200}
+
+
+def test_a_unit_starting_inside_an_instruction_a_pointer_names_is_refused():
+    """0x0042e381 decoded as a unit start (a misaligned sweep over a jump table and padding), but an .rdata word
+    names 0x0042e380, whose `mov edx,[ecx+0x2c]` covers it: an entry jump there would overwrite that instruction.
+    Only a data-section word or listed code's call, jmp or imm counts (a .text word may be an immediate's bytes)."""
+    code = b"\x90" * 8 + b"\x8b\x51\x2c\x8b\x41\x30\xc3"
+    text = text_of(code)
+    unit = lambda s, e, *ext: gaps.Unit(s, e, "code", "none", "entry-ref", 0x400000, ext=list(ext))
+    units = [unit(0x401000, 0x401009, ("data.rdata", "00500000", 0x401008)),
+             unit(0x401009, 0x40100C),
+             unit(0x40100C, 0x40100F, ("text-dword", "00401100", 0x40100B))]
+    got = gaps.straddled_starts(text, units)
+    assert set(got) == {0x401009}
+    assert "0x00401008" in got[0x401009] and "00500000" in got[0x401009]
+    assert gaps.straddled_starts(None, []) == {}
+    # a start the initialiser split adds after the audit is asked too
+    assert set(gaps.straddled_starts(text, units, starts={0x401000, 0x40100A, 0x40100C})) == {0x40100A}
+
+
+def test_select_never_takes_a_refused_start(monkeypatch):
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="imm")
+    inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
+    log = []
+    assert set(gaps.select(table, jobs=1, log=log, refuse={0x401100: "inside 0x004010ff"})) == {0x401000}
+    assert log[0]["refused_starts"] == {"0x00401100": "inside 0x004010ff"}
+
+
+def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
+    """A direct call the recompiler found in a flow that can be code is direct evidence: the unit it added is firm
+    against a weak flow."""
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="")
+    inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    firms = []
+
+    def discover(entries, vas, jobs):
+        return {va: ("lift problem: call to non-entry 0x00401100 at 0x00401002" if va == 0x401000 and
+                     0x401100 not in entries else None, [], [], []) for va in vas}
+
+    def decide(refusals, cands, code, dropped, entries, weak=frozenset(), firm=frozenset()):
+        firms.append(set(firm))
+        return gaps.__dict__["_decide"](refusals, cands, code, dropped, entries, weak, firm)
+    monkeypatch.setattr(gaps, "_decide", gaps.decide, raising=False)
+    monkeypatch.setattr(gaps, "decide", decide)
+    monkeypatch.setattr(gaps, "_discover_all", discover)
+    gaps.select(table, jobs=1)
+    assert 0x401100 in firms[-1]
+
+
+def test_a_short_unit_is_weak_only_for_defined_data_inside_it():
+    from cmre import inventory
+    table = [{**rows(a401000="imm")[0], "end": "00401003", "size": "3"}, *rows(a401010="imm")]
+    inv = type("I", (), {"in_defined_data": lambda self, va: va in (0x401003, 0x401012)})()
+    assert gaps.weak_units(table, inv) == {0x401010}
+
+
+def test_select_names_the_units_that_start_on_defined_data_weak(monkeypatch):
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="imm")
+    inv = type("I", (), {"functions": {0x400F00: None},
+                         "in_defined_data": lambda self, va: 0x401102 <= va < 0x401110})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    seen = {}
+
+    def decide(refusals, cands, code, dropped, entries, weak=frozenset(), firm=frozenset()):
+        seen["weak"], seen["firm"] = weak, firm
+        return set(), set()
+    monkeypatch.setattr(gaps, "decide", decide)
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
+    gaps.select(table, jobs=1)
+    assert seen["weak"] == {0x401100} and seen["firm"] == {0x401000}
+
+
 def test_a_candidate_that_cuts_the_flow_before_it_is_dropped_not_the_function_it_cut():
     """A candidate inside an earlier unit's flow (a switch case held in a .text word, or an integer in .data that
     looks like a code address) ends that unit's region: the cut unit refuses for a branch or a jump table past its
@@ -212,15 +338,15 @@ def test_a_candidate_whose_flow_falls_back_into_its_entry_is_refused_as_the_gene
     from types import SimpleNamespace
     from cmre import cpurec
     insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
-                                                                       mnemonic=kind, op_str="")
+                                                                       mnemonic=kind, op_str="", raw=b"\x90" * size)
     # a loop head below the entry that falls into it: the C runs the entry first, so nothing follows it there
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
-    why, targets, _ = gaps._discover_one(0x401000)
+    why, targets, *_ = gaps._discover_one(0x401000)
     assert "falls through to 0x00401000" in why
     straight = {0x401000: insn(0x401000, 2, "jcc", 0x401003), 0x401002: insn(0x401002, 1), 0x401003: insn(0x401003, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=straight, tables={}))
-    assert gaps._discover_one(0x401000) == (None, [0x401003], [])
+    assert gaps._discover_one(0x401000)[:3] == (None, [0x401003], [])
 
 
 def test_a_candidate_another_flow_branches_into_past_its_start_is_cut():
@@ -279,7 +405,7 @@ def test_loop_and_jecxz_targets_count_for_the_window(monkeypatch):
              0x401004: insn(0x401004, b"\x67\xe3\x05", "jcxz"),     # to 0x40100c
              0x401007: SimpleNamespace(va=0x401007, size=1, kind="ret", target=None, mnemonic="ret", op_str="", raw=b"\xc3")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=insns, tables={}))
-    assert gaps._discover_one(0x401000) == (None, [0x400FF4, 0x40100C, 0x401012], [])
+    assert gaps._discover_one(0x401000)[:3] == (None, [0x400FF4, 0x40100C, 0x401012], [])
 
 
 def test_a_flow_the_order_check_refuses_still_names_its_targets(monkeypatch):
@@ -289,7 +415,7 @@ def test_a_flow_the_order_check_refuses_still_names_its_targets(monkeypatch):
                                                                        mnemonic=kind, op_str="", raw=b"")
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
-    why, targets, _ = gaps._discover_one(0x401000)
+    why, targets, *_ = gaps._discover_one(0x401000)
     assert "falls through" in why and targets == [0x400ffe]
 
 
@@ -297,7 +423,7 @@ def test_only_a_candidate_s_own_flow_takes_the_generator_s_order_check(monkeypat
     from types import SimpleNamespace
     from cmre import cpurec
     insn = lambda va, size, kind="plain", target=None: SimpleNamespace(va=va, size=size, kind=kind, target=target,
-                                                                       mnemonic=kind, op_str="")
+                                                                       mnemonic=kind, op_str="", raw=b"\x90" * size)
     looped = {0x400ffe: insn(0x400ffe, 2), 0x401000: insn(0x401000, 2, "jcc", 0x400ffe), 0x401002: insn(0x401002, 1, "ret")}
     monkeypatch.setattr(cpurec, "discover", lambda va: SimpleNamespace(insns=looped, tables={}))
     assert gaps._discover_one(0x401000, check_order=False)[0] is None   # a listed function the build would judge itself
@@ -317,12 +443,16 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     monkeypatch.setattr(gaps, "read_units", lambda path: [dict(row)])
     monkeypatch.setattr(gaps, "initialiser_entries", lambda text, bodies, rows: asked.append(1) or {0x401008: "table"})
     monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: split.append(evidence) or rows)
-    monkeypatch.setattr(gaps, "select", lambda rows, jobs, log: {})
+    asked_starts = []
+    monkeypatch.setattr(gaps, "straddled_starts",
+                        lambda text, units, starts=None: asked_starts.append(starts) or {})
+    monkeypatch.setattr(gaps, "select", lambda rows, jobs, log, refuse: {})
     monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: None)
     assert cli.main(["gaps", "--out", str(tmp_path / "a"), "--no-initialiser-entries"]) == 0
     assert (asked, split) == ([], [{}])
     assert cli.main(["gaps", "--out", str(tmp_path / "b")]) == 0
     assert (asked, split[-1]) == ([1], {0x401008: "table"})
+    assert asked_starts[-1] == {0x401000}   # the starts select sees, after the initialiser split (here the stub's rows)
 
 
 def test_a_short_live_code_unit_is_a_candidate():
@@ -330,3 +460,58 @@ def test_a_short_live_code_unit_is_a_candidate():
     short = {**rows(a5961c0="imm")[0], "size": "3", "end": "005961c3"}
     assert gaps.candidates([short]) == {0x5961c0}
     assert gaps.candidates([{**short, "end": "005961c0"}]) == set()            # empty: nothing to enter
+
+
+def test_a_unit_a_decoded_flow_names_as_a_constant_is_a_candidate():
+    """`push 0x453bb0` in an initialiser's flow (an exit callback for atexit): the audit's linear sweep of a unit that
+    starts with a jump table never decodes it, so the unit is marked unreferenced; the decoded flow names it."""
+    table = [{**rows(a453bb0="imm")[0], "live": "False", "entered": "", "end": "00453bba", "size": "10"},
+             {**rows(a453bc0="imm")[0], "live": "False", "entered": "", "kind": "data", "end": "00453bd0",
+              "size": "16"}]
+    assert gaps.constant_entries(table, {0x453BB0, 0x453BC0, 0x453BB4, 7}) == {0x453BB0}
+
+
+def test_a_flows_immediates_are_its_typed_immediate_operands():
+    from cmre import lift
+    def imm(raw):
+        return gaps._immediates(lift.Insn(0x401000, bytes.fromhex(raw), "", ""))
+    assert imm("68b03b4500") == {0x453BB0}                       # push 0x453bb0
+    assert imm("c7442404c03b4500") == {0x453BC0}                 # mov dword ptr [esp + 4], 0x453bc0
+    assert imm("c705b03b450001000000") == {1}                    # mov dword ptr [0x453bb0], 1: a displacement
+    assert imm("83c0cc") == {0xFFFFFFCC}                         # add eax, -0x34
+    assert imm("e8ab2b0500") == set()                            # call 0x453bb0: a branch target, not a constant
+    assert imm("e9ab2b0500") == set() and imm("e2fe") == set() and imm("e3fe") == set()
+    assert imm("ea b03b4500 1b00".replace(" ", "")) == set()     # a far jump's pointer
+
+
+def test_a_refused_discovery_has_the_same_fields_as_a_decoded_one(monkeypatch):
+    from cmre import cpurec
+    monkeypatch.setattr(cpurec, "discover", lambda va: (_ for _ in ()).throw(ValueError("no")))
+    assert gaps._discover_one(0x401000) == ("no", [], [], [])
+
+
+def test_a_unit_only_a_flow_constant_names_is_selected_and_reaches_the_build(tmp_path, monkeypatch):
+    """Named by `push imm` in a listed function's flow and by nothing the audit saw: selected, kept in the rounds
+    after (it is not stale), marked live in the entries table with the evidence, and read back for the build."""
+    from cmre import inventory
+    table = [{**rows(a401100="imm")[0], "live": "False", "entered": ""}]
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"functions": {0x401000: None},
+                                                                  "in_defined_data": lambda self, va: False})())
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {
+        va: (None, [], [], [0x401100] if va == 0x401000 else []) for va in vas})
+    assert gaps.select(table, jobs=1) == {0x401100: 16}
+    assert table[0]["live"] == "True" and "flow-imm" in table[0]["entered"].split(";")
+    gaps.write_entries(tmp_path / "entries.tsv", table, {0x401100: 16})
+    assert inventory.code_units(tmp_path / "entries.tsv") == {0x401100: 16}
+def test_discovery_names_a_flows_immediate_operands(monkeypatch):
+    from cmre import cpurec, lift
+    insns = {0x401000: lift.Insn(0x401000, bytes.fromhex("68b03b4500"), "push", "0x453bb0"),
+             0x401005: lift.Insn(0x401005, bytes.fromhex("8b0d10204000"), "mov", "ecx, dword ptr [0x402010]"),
+             0x40100b: lift.Insn(0x40100b, bytes.fromhex("c7442404c03b4500"), "mov", "dword ptr [esp + 4], 0x453bc0"),
+             0x401013: lift.Insn(0x401013, bytes.fromhex("c3"), "ret", "")}
+    monkeypatch.setattr(cpurec, "discover", lambda va: type("L", (), {"insns": insns, "tables": {}})())
+    monkeypatch.setattr(cpurec, "_check_flow", lambda order, insns: None)
+    monkeypatch.setattr(cpurec, "_emission_order", lambda va, insns: [])
+    why, targets, ranges, constants = gaps._discover_one(0x401000)
+    assert constants == [0x453BB0, 0x453BC0]                     # the displacement 0x402010 is no constant

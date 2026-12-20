@@ -870,6 +870,28 @@ def test_recompiled_sources_are_the_generators_own(tmp_path, monkeypatch):
         hybrid.recompiled_sources(out)
 
 
+def test_recompiled_sources_must_dispatch_what_the_build_links(tmp_path):
+    """Sources generated without the build's dispatch (`cmre cpurec generate` alone) would send computed calls to a
+    function the build links into its original bytes: refused unless the record's dispatch is the build's."""
+    import json
+    from cmre import cpurec
+    out = tmp_path / "recomp"
+    out.mkdir()
+    src = _cpu_state(out, 0x00401000)
+    rows = [{"fn": "fn_00401000", "outcome": "generated", "sha256": hashlib.sha256(src.read_bytes()).hexdigest()}]
+
+    def record(**extra):
+        (out / "generate.json").write_text(json.dumps({"generator": cpurec.generator_digest(), "rows": rows,
+                                                       **extra}), encoding="utf-8")
+    record()
+    with pytest.raises(hybrid.HybridError, match="dispatch"):
+        hybrid.recompiled_sources(out, dispatch={0x42E381})
+    record(dispatch=["0x0042e381"])
+    assert hybrid.recompiled_sources(out, dispatch={0x42E381}) == {0x00401000: src}
+    with pytest.raises(hybrid.HybridError, match="dispatch"):
+        hybrid.recompiled_sources(out, dispatch={0x42E381, 0x823079})
+
+
 @needs_target
 @needs_gcc
 def test_a_variant_that_restores_a_recompiled_function_no_longer_lists_it(tmp_path):
@@ -961,7 +983,10 @@ def test_extend_refuses_overlaps_empty_ranges_and_an_inventory_without_bodies():
                        0x401044: "overlaps the body of fn_00401040"}
     data = _small_inventory()
     data.data_ranges = ((0x401052, 0x401060),)
-    assert data.extend({0x401050: 0x10}) == {0x401050: "its entry jump would cover defined data at 0x00401052"}
+    assert data.extend({0x401050: 0x10}) == {}                   # added: the build links it, never patches it
+    assert data.entry_jump_blocker(0x401050, 0x10) == "its entry jump would cover defined data at 0x00401052"
+    assert data.entry_jump_blocker(0x401040, 3) == "smaller than the 5-byte entry jump"
+    assert data.entry_jump_blocker(0x401040, 8) is None
     bare = _small_inventory()
     bare.bodies = {}
     with pytest.raises(ValueError, match="body exports"):
@@ -1046,6 +1071,32 @@ def test_a_gap_entry_is_recompiled_patched_and_attributed(tmp_path):
     assert derived["gap_entries"]["placed"] == 0 and derived["gap_entries"]["bytes"] == 0
 
 
+def test_gap_entries_the_entry_jump_cannot_cover_are_linked(monkeypatch):
+    """The build leaves unpatched exactly what the generator dispatches: one shared rule."""
+    from cmre import cpurec, inventory
+    inv = _small_inventory()
+    inv.data_ranges = ((0x401052, 0x401060),)
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    entries = {0x401050: 0x10, 0x401070: 3, 0x401080: 8}
+    assert cpurec.dispatch_set(entries) == frozenset({0x401050, 0x401070})
+    assert hybrid.unpatched_gap_entries({"entries": entries}) == {
+        0x401050: "its entry jump would cover defined data at 0x00401052: linked, never patched; computed calls "
+                  "from recompiled code reach it through the dispatch",
+        0x401070: "smaller than the 5-byte entry jump: linked, never patched; computed calls from recompiled code "
+                  "reach it through the dispatch"}
+
+
+def test_entry_conflicts_are_the_builds_patch_conflicts(monkeypatch):
+    """What the CLI hands the generator to dispatch is what build() will link: patch_conflicts over the inventory."""
+    text = bytes.fromhex("eb06" + "90" * 6 + "c3" + "90" * 7 + "c3" + "90" * 15)   # 0x401000: jmp 0x401008
+    monkeypatch.setattr(hybrid, "_text_image", lambda: (text, 0x401000))
+    monkeypatch.setattr(hybrid.inventory, "load", lambda: type("I", (), {
+        "functions": {0x401000: None, 0x401006: None, 0x401010: None, 0x401012: None}})())
+    assert hybrid.entry_conflicts() == {
+        0x401006: "0x00401000 branches to 0x00401008 inside the patch window",
+        0x401010: "next inventory entry 0x00401012 inside the patch window"}
+
+
 @needs_target
 @needs_gcc
 def test_a_short_gap_entry_is_linked_and_its_bytes_left_original(tmp_path):
@@ -1096,7 +1147,7 @@ def _wired_build(monkeypatch):
                          {"fn": "fn_00403000", "outcome": "timeout", "reason": "no result in 300 s"}]}
 
     monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {0x401000: Path(d) / "fn_00401000.c"})
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {0x401000: Path(d) / "fn_00401000.c"})
 
     def build(output, **kw):
         calls["build"] = kw
@@ -1293,7 +1344,7 @@ def test_recompile_accepted_rebuilds_with_accepted_c_for_a_source_the_link_left_
     from cmre import inventory
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {
         0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
     builds = []
 
@@ -1336,7 +1387,7 @@ def test_recompile_accepted_gives_accepted_c_to_recompiled_code_that_enters_an_a
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
     monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x402000, 0x403000})
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {
         0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
     builds = []
 
