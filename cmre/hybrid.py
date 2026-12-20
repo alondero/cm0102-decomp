@@ -155,11 +155,14 @@ def gap_summary(gap: dict, replaced: list[dict]) -> dict:
             "bytes": sum(r["body_bytes"] for r in placed), "refused": gap["refused"]}
 
 
-def recompiled_sources(directory: Path, entries: dict[int, int] | None = None) -> dict[int, Path]:
+def recompiled_sources(directory: Path, entries: dict[int, int] | None = None,
+                       dispatch: set[int] | None = None) -> dict[int, Path]:
     """The CPU-state sources `cmre cpurec generate` wrote to `directory`, as recorded in its generate.json: every
     fn_XXXXXXXX.c there must be listed with the SHA-256 the generator wrote, by the generator now in this checkout
     (`cpurec.generator_digest`). An edited, unlisted or stale source is refused: regenerate it. So is one generated
-    with other gap entries than `entries` (they move the region ends the recompiler lifts within)."""
+    with other gap entries than `entries` (they move the region ends the recompiler lifts within), and, given the
+    build's `dispatch` (entry_conflicts), one whose recorded dispatch is not that set with the linked gap entries:
+    its computed calls would enter a linked function's original bytes."""
     from . import cpurec
     directory = Path(directory)
     record = directory / "generate.json"
@@ -171,6 +174,11 @@ def recompiled_sources(directory: Path, entries: dict[int, int] | None = None) -
                           "regenerate the sources")
     if data.get("entries", {}) != {f"{va:#010x}": size for va, size in sorted((entries or {}).items())}:
         raise HybridError(f"{record} was generated with other gap entries than this build's; regenerate the sources")
+    if dispatch is not None:
+        expected = set(dispatch) | set(cpurec.dispatch_set(entries))
+        if {int(v, 16) for v in data.get("dispatch", [])} != expected:
+            raise HybridError(f"{record} was generated with another dispatch than this build's {len(expected)} linked "
+                              "functions; regenerate the sources (`cmre cpurec generate` gives the build's)")
     listed = {r["fn"]: r["sha256"] for r in data["rows"] if r.get("outcome") == "generated"}
     out = {}
     for path in sorted(directory.glob("fn_*.c")):

@@ -870,6 +870,28 @@ def test_recompiled_sources_are_the_generators_own(tmp_path, monkeypatch):
         hybrid.recompiled_sources(out)
 
 
+def test_recompiled_sources_must_dispatch_what_the_build_links(tmp_path):
+    """Sources generated without the build's dispatch (`cmre cpurec generate` alone) would send computed calls to a
+    function the build links into its original bytes: refused unless the record's dispatch is the build's."""
+    import json
+    from cmre import cpurec
+    out = tmp_path / "recomp"
+    out.mkdir()
+    src = _cpu_state(out, 0x00401000)
+    rows = [{"fn": "fn_00401000", "outcome": "generated", "sha256": hashlib.sha256(src.read_bytes()).hexdigest()}]
+
+    def record(**extra):
+        (out / "generate.json").write_text(json.dumps({"generator": cpurec.generator_digest(), "rows": rows,
+                                                       **extra}), encoding="utf-8")
+    record()
+    with pytest.raises(hybrid.HybridError, match="dispatch"):
+        hybrid.recompiled_sources(out, dispatch={0x42E381})
+    record(dispatch=["0x0042e381"])
+    assert hybrid.recompiled_sources(out, dispatch={0x42E381}) == {0x00401000: src}
+    with pytest.raises(hybrid.HybridError, match="dispatch"):
+        hybrid.recompiled_sources(out, dispatch={0x42E381, 0x823079})
+
+
 @needs_target
 @needs_gcc
 def test_a_variant_that_restores_a_recompiled_function_no_longer_lists_it(tmp_path):
@@ -1125,7 +1147,7 @@ def _wired_build(monkeypatch):
                          {"fn": "fn_00403000", "outcome": "timeout", "reason": "no result in 300 s"}]}
 
     monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {0x401000: Path(d) / "fn_00401000.c"})
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {0x401000: Path(d) / "fn_00401000.c"})
 
     def build(output, **kw):
         calls["build"] = kw
@@ -1322,7 +1344,7 @@ def test_recompile_accepted_rebuilds_with_accepted_c_for_a_source_the_link_left_
     from cmre import inventory
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {
         0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
     builds = []
 
@@ -1365,7 +1387,7 @@ def test_recompile_accepted_gives_accepted_c_to_recompiled_code_that_enters_an_a
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
     monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x402000, 0x403000})
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None: {
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {
         0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
     builds = []
 

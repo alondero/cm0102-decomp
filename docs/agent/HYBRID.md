@@ -267,7 +267,11 @@ each callee, `std`/`cld` set it and the string operations follow it. An
 import thunk's `jmp [slot]` leaves through a stub that jumps through the same
 slot. Any other computed tail jump (`jmp eax`, `jmp [edx+0x30]`) leaves through a
 stub that holds the original jump's own bytes and runs them on the original's
-registers, so it writes nothing below ESP. When runtime-library code jumps into another function's body (a shared
+registers, so it writes nothing below ESP; with a dispatch, the plain near form
+(FF /4, no prefix) is read in C first, and a target the build links leaves
+through its constant-target stub instead (`cpurec.tail_target`). `hybrid build
+--recompiled DIR` refuses sources generated with another dispatch than the
+build's. When runtime-library code jumps into another function's body (a shared
 tail), the recompiler follows the flow, so the shared code becomes part of the C.
 A `call L` into the function's own region, where L is `jmp E` to an entry (the
 runtime's terminate and unexpected), is recompiled as `call E`. The flow continues

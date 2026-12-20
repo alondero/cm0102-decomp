@@ -844,13 +844,7 @@ def cpu_form(ins, rec, live):
     """translit's hook (`translit._cpu_form`): the record model's statements for one instruction, or None."""
     base = ins.mnemonic.split()[-1]
     if rec.kind == "indirect_jmp":
-        tg = "0u"
-        if DISPATCH:            # the target chooses a dispatched stub: read it as the original's operand
-            try:
-                tg = T.Op(ins, 0, 32).read()
-            except T.Refuse:
-                pass
-        return [tail_replay(ins.address, bytes(ins.bytes), tg)]
+        return [tail_replay(ins.address, bytes(ins.bytes), tail_target(ins))]
     if rec.kind == "import_jmp":   # through the import table slot, as the original
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
@@ -892,6 +886,19 @@ _REPLAY = re.compile(r"\(u32\)cm_gj_([0-9a-f]{8})_([0-9a-f]{2,30})\)")   # a com
 def _constant(tg: str) -> int | None:
     m = _CONST.fullmatch(tg.strip())
     return int(m.group(1), 16) if m else None
+
+
+def tail_target(ins) -> str:
+    """The C read of a computed tail jump's target, for the dispatch to choose a stub: only with a dispatch, and only
+    for the plain near form the C reads exactly (FF /4 with no prefix: no operand- or address-size override and no
+    segment, a dword operand). Any other form reads nothing ("0u") and is replayed as it is."""
+    raw = bytes(ins.bytes)
+    if not DISPATCH or len(raw) < 2 or raw[0] != 0xFF or (raw[1] >> 3) & 7 != 4 or ins.operands[0].size != 4:
+        return "0u"
+    try:
+        return T.Op(ins, 0, 32).read()
+    except T.Refuse:
+        return "0u"
 
 
 def tail_replay(site: int, raw: bytes, tg: str = "0u") -> str:

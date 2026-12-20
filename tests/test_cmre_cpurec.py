@@ -206,6 +206,23 @@ def test_an_indirect_jump_to_a_dispatched_address_leaves_through_its_constant_st
     assert '"cmgo_00583470:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp _cm_fn_00583470\\n"' in src
 
 
+@pytest.mark.parametrize("raw", ["66ff6230",      # jmp word ptr [edx+0x30]: a 16-bit near target
+                                 "ff6a30",        # jmp far [edx+0x30]
+                                 "67ff6730",      # jmp [bx+0x30]: 16-bit addressing
+                                 "64ff6230",      # jmp fs:[edx+0x30]
+                                 "2eff6230"])     # a segment override
+def test_a_tail_jump_the_c_does_not_read_exactly_is_replayed_without_a_read(monkeypatch, raw):
+    import capstone
+    monkeypatch.setattr(cpurec, "DISPATCH", frozenset({0x583470}))
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    ins = next(md.disasm(bytes.fromhex(raw), 0x401000))
+    assert cpurec.tail_target(ins) == "0u"
+    plain = next(md.disasm(bytes.fromhex("ff6230"), 0x401000))
+    assert cpurec.tail_target(plain) == "(u32)M32((u32)(edx + 0x30u))"
+    assert cpurec.tail_target(next(md.disasm(bytes.fromhex("ffe0"), 0x401000))) == "eax"
+
+
 def test_the_production_generator_emits_no_cpu_state():
     src, why = translit.transliterate(0x006827d0)
     assert (src is None) != (why is None)
