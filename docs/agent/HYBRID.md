@@ -221,7 +221,7 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
   the settled set has none. A candidate refused only for a decode short of its
-  unit, whose flow reads no jump table and is exactly the unit's first bytes, is
+  unit, whose flow makes no computed jump and is exactly the unit's first bytes, is
   tried once more cut to that prefix (`_decoded_prefix`; 0x0094b7a1, exp's entry
   in the runtime's x87 module): the audit splits a unit at every address its
   evidence names, so no reference names the bytes after it, and they stay
@@ -229,7 +229,9 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   body (the scope table names it, the parent's flow never reaches it); as a gap
   entry its decode runs on into the parent's body (`cpurec._funclet`), and a call
   to the runtime's `call L; L: jmp E` stub cut off into such an entry's region
-  is filed as `call E`. A unit under 5 bytes is a candidate too: the build
+  is filed as `call E`. A gap entry that falls into an inventory entry
+  (0x0094a27a sets three registers and runs on into 0x0094a282) is followed
+  across, so its C holds that entry's code as well. A unit under 5 bytes is a candidate too: the build
   links it without patching (above). A code unit whose start a decoded flow of
   any round names as an immediate operand (capstone's typed immediates, never a
   branch target or a displacement: `constant_entries`) is marked live with the

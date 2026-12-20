@@ -887,6 +887,47 @@ def test_an_exception_funclet_runs_on_into_its_parents_code(va, size, parent, in
         translit.facts()._lifted.pop(va, None)
 
 
+def test_a_gap_entry_that_falls_into_an_entry_runs_on_into_it():
+    """0x0094a27a (a handler an .rdata scope table names) sets three registers and falls into inventory entry
+    0x0094a282. Its C holds that entry's code too: the same instructions on the same CPU state, as a tail shared
+    with another function. An inventory function falling into the next keeps lift's refusal."""
+    from cmre import inventory
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        assert inv.extend({0x0094A27A: 8}) == {}
+        translit.facts()._lifted.pop(0x0094A27A, None)
+        assert "control flow leaves region at 0x0094a282" in translit.facts().discover(0x0094A27A).problems
+        lifted = cpurec.discover(0x0094A27A)
+        assert {0x0094A27A, 0x0094A282, 0x0094A298} <= set(lifted.insns)
+        assert lifted.insns[0x0094A27F].kind == "plain"
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+        translit.facts()._lifted.pop(0x0094A27A, None)
+
+
+def test_only_a_gap_entry_runs_on_into_the_next_entry(monkeypatch):
+    from types import SimpleNamespace
+    fall = "control flow leaves region at 0x00401100"
+    lifted = SimpleNamespace(va=0x00401000, problems=[fall], tables={}, insns={}, body_extension_refusal="")
+    inv = SimpleNamespace(supplementary=set(), functions={0x00401100: None})
+    monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(discover=lambda va: lifted, inventory=inv))
+    across = SimpleNamespace(marker="across", insns={})
+    monkeypatch.setattr(cpurec, "discover_across", lambda va, raises=frozenset(): across)
+    with pytest.raises(translit.Refuse, match="leaves region"):
+        cpurec.discover(0x00401000)
+    inv.supplementary.add(0x00401000)
+    assert cpurec.discover(0x00401000) is across
+    inv.functions = {}
+    with pytest.raises(translit.Refuse, match="leaves region"):
+        cpurec.discover(0x00401000)
+
+
 def test_a_call_to_a_jump_stub_in_a_neighbours_region_is_a_call_to_its_entry():
     """fn_0094a58c ends `call L; L: jmp E` (the runtime's terminate stub). With its exception filter (0x0094a5c9) and
     handler (0x0094a5cd) added as gap entries, L lies in the handler's region; the call still pushes its return

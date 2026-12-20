@@ -218,6 +218,7 @@ OUTSIDE = re.compile(r"branch to 0x[0-9a-f]{8} outside region at 0x[0-9a-f]{8}")
 # exception funclet's run into its parent's code (_funclet).
 BODY = re.compile(r"decoded (\d+) instruction bytes but Ghidra body is (\d+)")
 EXT_BODY = re.compile(r"extension byte 0x[0-9a-f]{8} lies in the body of another function (0x[0-9a-f]{8})")
+LEAVES = re.compile(r"control flow leaves region at (0x[0-9a-f]{8})")
 NONENTRY_CALL = re.compile(r"call to non-entry (0x[0-9a-f]{8}) at 0x[0-9a-f]{8}")
 OWN_CALL = re.compile(r"call into own region at (0x[0-9a-f]{8}) -> (0x[0-9a-f]{8})")
 RAISE = "KERNEL32.dll!RaiseException"
@@ -304,7 +305,12 @@ def discover(va: int):
     # a call to `jmp E` in another function's region (a gap entry cut the stub off): the walk files it as `call E`
     stubs = [p for p in problems if (m := NONENTRY_CALL.fullmatch(p)) and _stub_entry(int(m[1], 16)) is not None]
     problems = [p for p in problems if p not in stubs]
-    outside = [p for p in problems if OUTSIDE.fullmatch(p)]
+    # a gap entry that falls into an inventory entry (a handler that sets registers and runs on into a block the
+    # scope table also names): followed across, its C holds that entry's code, the same instructions on the same CPU
+    # state. An inventory function that does so (its last call not marked noreturn) keeps the refusal.
+    inv = T.facts().inventory
+    outside = [p for p in problems if OUTSIDE.fullmatch(p) or (
+        va in inv.supplementary and (m := LEAVES.fullmatch(p)) and int(m[1], 16) in inv.functions)]
     # lift stops at the branch into the shared tail, so its decode can fall short of Ghidra's body, which holds the
     # tail: followed across, the flow must then decode every byte of the body
     short = [p for p in problems if (m := BODY.fullmatch(p)) and int(m[1]) < int(m[2])]
