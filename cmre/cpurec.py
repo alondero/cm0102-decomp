@@ -304,14 +304,14 @@ def discover(va: int):
     # a call to `jmp E` in another function's region (a gap entry cut the stub off): the walk files it as `call E`
     stubs = [p for p in problems if (m := NONENTRY_CALL.fullmatch(p)) and _stub_entry(int(m[1], 16)) is not None]
     problems = [p for p in problems if p not in stubs]
-    outside = [p for p in problems if OUTSIDE.fullmatch(p)] + stubs
+    outside = [p for p in problems if OUTSIDE.fullmatch(p)]
     # lift stops at the branch into the shared tail, so its decode can fall short of Ghidra's body, which holds the
     # tail: followed across, the flow must then decode every byte of the body
     short = [p for p in problems if (m := BODY.fullmatch(p)) and int(m[1]) < int(m[2])]
     raises = _continued_raises(va, lifted) if short and len(short) == len(problems) else set()
-    if own and (outside or raises or problems):
+    if own and (outside or raises or stubs or problems):
         T.refuse("lift problem: " + own[0])
-    if (outside or raises) and len(outside) + len(short) == len(problems):
+    if (outside or raises or stubs) and len(outside) + len(short) == len(problems):
         lifted = discover_across(va, raises)
         if short:
             body = _body_bytes(va)

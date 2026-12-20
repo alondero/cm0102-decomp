@@ -916,6 +916,23 @@ def test_a_call_to_a_jump_stub_in_a_neighbours_region_is_a_call_to_its_entry():
             translit.facts()._lifted.pop(va, None)
 
 
+def test_a_stub_call_alone_is_followed_across(monkeypatch):
+    """lift's only problem a call to `jmp E` outside the region: the walk files it as `call E` (review r1: the
+    routing once counted the stub against itself and returned lift's record)."""
+    from types import SimpleNamespace
+    stub = "call to non-entry 0x00401100 at 0x00401010"
+    lifted = SimpleNamespace(va=0x00401000, problems=[stub], tables={}, insns={}, body_extension_refusal="")
+    monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(discover=lambda va: lifted,
+                                                                   inventory=SimpleNamespace(supplementary=set())))
+    monkeypatch.setattr(cpurec, "_stub_entry", lambda t: 0x00402000 if t == 0x00401100 else None)
+    across = SimpleNamespace(marker="across")
+    monkeypatch.setattr(cpurec, "discover_across", lambda va, raises=frozenset(): across)
+    assert cpurec.discover(0x00401000) is across
+    lifted.problems = [stub, "jump table 0x00401200 overlaps code"]
+    with pytest.raises(translit.Refuse, match="overlaps code"):
+        cpurec.discover(0x00401000)
+
+
 def test_a_funclet_decode_is_tolerated_only_inside_its_parents_hole(monkeypatch):
     """The longer decode is tolerated only in a table-free gap entry inside a hole between two body ranges of the
     function whose body the extra bytes lie in, with every extra byte in that body."""

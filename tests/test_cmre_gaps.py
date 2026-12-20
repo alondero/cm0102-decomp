@@ -256,6 +256,21 @@ def test_a_short_decode_names_its_prefix_only_where_contiguous_and_table_free():
         translit.facts()._lifted.pop(0x0094B7A1, None)
 
 
+def test_a_prefix_with_a_computed_jump_is_not_trimmed(monkeypatch):
+    """A computed jump in the prefix may reach the bytes after it (review r1), so no prefix is named."""
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insn = lambda va, size, kind: SimpleNamespace(va=va, size=size, kind=kind)
+    why = "lift problem: decoded 7 instruction bytes but Ghidra body is 16"
+    flow = {0x401000: insn(0x401000, 2, "plain"), 0x401002: insn(0x401002, 5, "plain")}
+    lifted = SimpleNamespace(problems=["decoded 7 instruction bytes but Ghidra body is 16"], tables={}, insns=flow)
+    monkeypatch.setattr(cpurec, "T", SimpleNamespace(facts=lambda: SimpleNamespace(discover=lambda va: lifted)))
+    assert gaps._decoded_prefix(0x401000, why) == 7
+    for kind in ("indirect_jmp", "table_jmp"):
+        lifted.insns = dict(flow) | {0x401002: insn(0x401002, 5, kind)}
+        assert gaps._decoded_prefix(0x401000, why) == 0, kind
+
+
 def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
     """A direct call the recompiler found in a flow that can be code is direct evidence: the unit it added is firm
     against a weak flow."""

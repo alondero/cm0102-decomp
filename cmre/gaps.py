@@ -813,14 +813,15 @@ SHORT = re.compile(r"lift problem: (decoded (\d+) instruction bytes but Ghidra b
 
 def _decoded_prefix(va: int, why: str) -> int:
     """Where cpurec refused only a decode short of the body: the bytes of lift's flow when they are exactly the
-    body's first ones and the flow reads no jump table (an inferred table's scan can stop early without a problem,
-    so a flow with one may leave reachable bytes undecoded), else 0."""
+    body's first ones and the flow makes no computed jump (an inferred table's scan can stop early without a
+    problem, and any other computed jump can land anywhere, so either may reach bytes left undecoded), else 0."""
     from . import cpurec
     m = SHORT.fullmatch(why)
     if not m or int(m[2]) >= int(m[3]):
         return 0
     lifted = cpurec.T.facts().discover(va)
-    if lifted.problems != [m[1]] or lifted.tables:
+    if lifted.problems != [m[1]] or lifted.tables or \
+            any(i.kind in ("indirect_jmp", "table_jmp") for i in lifted.insns.values()):
         return 0
     covered = {p for i in lifted.insns.values() for p in range(i.va, i.va + i.size)}
     return len(covered) if covered == set(range(va, va + len(covered))) else 0
