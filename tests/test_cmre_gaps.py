@@ -151,6 +151,8 @@ def test_a_unit_starting_inside_an_instruction_a_pointer_names_is_refused():
     assert set(got) == {0x401009}
     assert "0x00401008" in got[0x401009] and "00500000" in got[0x401009]
     assert gaps.straddled_starts(None, []) == {}
+    # a start the initialiser split adds after the audit is asked too
+    assert set(gaps.straddled_starts(text, units, starts={0x401000, 0x40100A, 0x40100C})) == {0x40100A}
 
 
 def test_select_never_takes_a_refused_start(monkeypatch):
@@ -441,13 +443,16 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     monkeypatch.setattr(gaps, "read_units", lambda path: [dict(row)])
     monkeypatch.setattr(gaps, "initialiser_entries", lambda text, bodies, rows: asked.append(1) or {0x401008: "table"})
     monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: split.append(evidence) or rows)
-    monkeypatch.setattr(gaps, "straddled_starts", lambda text, units: {})
+    asked_starts = []
+    monkeypatch.setattr(gaps, "straddled_starts",
+                        lambda text, units, starts=None: asked_starts.append(starts) or {})
     monkeypatch.setattr(gaps, "select", lambda rows, jobs, log, refuse: {})
     monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: None)
     assert cli.main(["gaps", "--out", str(tmp_path / "a"), "--no-initialiser-entries"]) == 0
     assert (asked, split) == ([], [{}])
     assert cli.main(["gaps", "--out", str(tmp_path / "b")]) == 0
     assert (asked, split[-1]) == ([1], {0x401008: "table"})
+    assert asked_starts[-1] == {0x401000}   # the starts select sees, after the initialiser split (here the stub's rows)
 
 
 def test_a_short_live_code_unit_is_a_candidate():

@@ -209,17 +209,26 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   entry (direct evidence, a call the recompiler found included, and no
   defined data in its window), the weak unit is
   dropped, not that entry; against anything else the ordinary rules hold.
-  A weak unit gives no evidence: a call decoded from it adds no callee (it
-  goes itself) and its immediates name no unit. These rules are heuristics
-  and incomplete (a firm entry can be dropped because its evidence turns up
-  in a later round, and dropped is final); each gap leaves the
-  unit as original code, which the trap fill reports if a scenario runs it.
+  Within the rounds a weak unit's own flow gives no evidence: a call the
+  recompiler decodes from it adds no callee (it goes itself) and its
+  immediates name no unit. Its bytes can still give evidence elsewhere: the
+  audit's linear sweep records calls and immediates from every gap chunk
+  without asking whether they are weak, and a dropped unit's bytes can fall
+  into the region of the entry before it, whose flow then counts them as its
+  own. These rules are heuristics and incomplete (a firm entry can be dropped
+  because its evidence turns up in a later round, and dropped is final). A
+  unit they leave out stays original code unless a neighbouring selected flow
+  decodes its bytes; the trap fill reports original code a scenario runs.
   A unit starting inside the instruction at an address a data-section word or
-  listed code's call, jmp or imm names (`straddled_starts`) is never a
-  candidate: the audit's linear sweep lost the instruction boundary there, and
-  an entry jump would overwrite the named instruction (0x0042e381, inside the
-  `mov` at 0x0042e380 that an .rdata word names). The named address itself is
-  no unit start then, so it stays original.
+  listed code's call, jmp or imm names (`straddled_starts`, asked of the rows
+  after the initialiser split) is never a candidate, because an entry jump
+  there could overwrite the named instruction. Either the audit's linear
+  sweep lost the instruction boundary (0x0042e381, inside the `mov` at
+  0x0042e380 that an .rdata word names, after a jump table decoded one byte
+  off) or the word is an integer (on the pinned binary 11 more refusals, all
+  ASCII-like words in .data naming units no selection took). A refused real
+  entry stays original; the named address is no unit start, so it stays
+  original too.
   A data word can be an integer that looks like a code address; such an entry
   only splits a region, and the recompiler and parity runs judge it.
 - Before the rounds (unless `--no-initialiser-entries`),

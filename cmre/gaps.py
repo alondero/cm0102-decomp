@@ -547,14 +547,16 @@ def candidates(rows: list[dict], tables: list[tuple[int, int]] | None = None) ->
     return out
 
 
-def straddled_starts(text: Text, units: list[Unit]) -> dict[int, str]:
-    """Code unit starts inside the instruction at an address a data-section word or listed code's call, jmp or imm
-    names (start -> why): the audit's linear sweep lost the instruction boundary there (a jump table or padding
-    decoded as code), and an entry jump at such a start would overwrite the named instruction. A .text word is not
-    asked: it may be an immediate's bytes."""
+def straddled_starts(text: Text, units: list[Unit], starts: set[int] | None = None) -> dict[int, str]:
+    """Code unit starts (`starts`, by default the audit units'; pass the rows' starts after `split_rows`) inside the
+    instruction at an address a data-section word or listed code's call, jmp or imm names (start -> why). Either
+    the audit's linear sweep lost the instruction boundary there (a jump table or padding decoded as code) or the
+    word is an integer; either way an entry jump at such a start could overwrite the named instruction, so the start
+    is refused (a real entry refused here stays original code). A .text word is not asked: it may be an immediate's
+    bytes."""
     import capstone
 
-    starts = sorted(u.start for u in units if u.kind in ("code", "code?"))
+    starts = sorted(starts if starts is not None else (u.start for u in units if u.kind in ("code", "code?")))
     if not starts:
         return {}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)

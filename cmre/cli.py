@@ -448,12 +448,13 @@ def cmd_gaps(a) -> int:
     text = gaps.Text(env.target_bytes())
     bodies = gaps.listed_bodies(inventory.load())
     units = gaps.audit(text, bodies)
-    straddled = gaps.straddled_starts(text, units)
     gaps.write_units(a.out / 'units.tsv', units, text)
     # unless turned off: code the runtime's initialiser walk calls is an entry, at a unit's start or inside one
     evidence = gaps.initialiser_entries(text, bodies, gaps.read_units(a.out / 'units.tsv')) \
         if a.initialiser_entries else {}
     rows = gaps.split_rows(gaps.read_units(a.out / 'units.tsv'), evidence)
+    straddled = gaps.straddled_starts(text, units, starts={int(r['start'], 16) for r in rows
+                                                           if r['kind'] in ('code', 'code?')})
     log: list = [{"initialiser_entries": {f"{va:#010x}": why for va, why in sorted(evidence.items())}}]
     try:
         entries = gaps.select(rows, jobs=a.jobs, log=log, refuse=straddled)
