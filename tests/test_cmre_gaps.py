@@ -90,6 +90,35 @@ def test_a_round_drops_what_the_recompiler_refuses_and_adds_what_it_calls():
     assert drop == {0x401100, 0x401200, 0x401300} and add == {0x401400}
 
 
+def test_a_unit_that_may_be_data_is_dropped_itself_never_the_entry_after_it():
+    """0x0042e379 starts on Ghidra-defined data (`weak`): decoded as code it runs into 0x0042e381, a real entry
+    (named by an immediate). Its refusal drops itself; only a unit that can be code may name a cutter."""
+    cands = {0x42E379, 0x42E381, 0x401000, 0x401080}
+    entries = sorted(cands)
+    refusals = {0x42E379: "lift problem: control flow leaves region at 0x0042e381",
+                0x401000: "lift problem: control flow leaves region at 0x00401080"}
+    drop, _ = gaps.decide(refusals, cands, set(cands), set(), entries=entries, weak={0x42E379})
+    assert drop == {0x42E379, 0x401080}
+
+
+def test_select_names_the_units_that_start_on_defined_data_weak(monkeypatch):
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="imm")
+    inv = type("I", (), {"functions": {0x400F00: None},
+                         "in_defined_data": lambda self, va: 0x401102 <= va < 0x401110})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    seen = {}
+
+    def decide(refusals, cands, code, dropped, entries, weak=frozenset()):
+        seen["weak"] = weak
+        return set(), set()
+    monkeypatch.setattr(gaps, "decide", decide)
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
+    gaps.select(table, jobs=1)
+    assert seen["weak"] == {0x401100}
+
+
 def test_a_candidate_that_cuts_the_flow_before_it_is_dropped_not_the_function_it_cut():
     """A candidate inside an earlier unit's flow (a switch case held in a .text word, or an integer in .data that
     looks like a code address) ends that unit's region: the cut unit refuses for a branch or a jump table past its
@@ -365,7 +394,8 @@ def test_a_unit_only_a_flow_constant_names_is_selected_and_reaches_the_build(tmp
     after (it is not stale), marked live in the entries table with the evidence, and read back for the build."""
     from cmre import inventory
     table = [{**rows(a401100="imm")[0], "live": "False", "entered": ""}]
-    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"functions": {0x401000: None}})())
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"functions": {0x401000: None},
+                                                                  "in_defined_data": lambda self, va: False})())
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
     monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {
         va: (None, [], [], [0x401100] if va == 0x401000 else []) for va in vas})
