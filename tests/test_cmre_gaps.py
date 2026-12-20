@@ -113,6 +113,30 @@ def test_a_weak_unit_keeps_the_ordinary_rules_against_anything_but_a_firm_entry(
     assert drop == {0x46DD57} and add == {0x500100}
 
 
+def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
+    """A direct call the recompiler found is direct evidence: the unit it added is firm against a weak flow."""
+    from cmre import inventory
+    table = rows(a401000="imm", a401100="")
+    inv = type("I", (), {"functions": {0x400F00: None},
+                         "in_defined_data": lambda self, va: 0x401000 <= va < 0x401004})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    firms = []
+
+    def discover(entries, vas, jobs):
+        return {va: ("lift problem: call to non-entry 0x00401100 at 0x00401002" if va == 0x401000 and
+                     0x401100 not in entries else None, [], [], []) for va in vas}
+
+    def decide(refusals, cands, code, dropped, entries, weak=frozenset(), firm=frozenset()):
+        firms.append(set(firm))
+        return gaps.__dict__["_decide"](refusals, cands, code, dropped, entries, weak, firm)
+    monkeypatch.setattr(gaps, "_decide", gaps.decide, raising=False)
+    monkeypatch.setattr(gaps, "decide", decide)
+    monkeypatch.setattr(gaps, "_discover_all", discover)
+    gaps.select(table, jobs=1)
+    assert 0x401100 in firms[-1]
+
+
 def test_a_short_unit_is_weak_only_for_defined_data_inside_it():
     from cmre import inventory
     table = [{**rows(a401000="imm")[0], "end": "00401003", "size": "3"}, *rows(a401010="imm")]

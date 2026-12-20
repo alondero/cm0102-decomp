@@ -581,7 +581,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None) -> dict[int
         for va, (why, ts, _, cs) in got.items():
             seen[va] |= set(ts)
             constants |= set(cs)
-        firm = {va for va, r in code.items() if _kinds(r) & DIRECT} - weak
+        firm = ({va for va, r in code.items() if _kinds(r) & DIRECT} | called) - weak   # a found call is direct too
         drop, add = decide(refusals, cands, set(code), dropped, entries, weak, firm)
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
@@ -646,7 +646,8 @@ def decide(refusals: dict[int, str], cands: set[int], code: set[int], dropped: s
       case held in a .text word or an integer in .data that looks like a code address.
     - Otherwise a refused candidate is dropped, and a refused listed function drops the candidate after it.
     A `weak` candidate (Ghidra-defined data inside its entry window: it may be data decoded as code) whose flow
-    runs past its region into a `firm` entry (direct evidence, no defined data in its window) is dropped itself, not
+    runs past its region into a `firm` entry (direct evidence, a call the recompiler found included, and no defined
+    data in its window) is dropped itself, not
     that entry; against anything else the ordinary rules hold."""
     drop, add = set(), set()
     for va, why in refusals.items():
