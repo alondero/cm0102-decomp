@@ -143,9 +143,10 @@ as text such as "QSVWj"). Such an entry is linked and never patched. Compiled ca
 symbol, and a computed call from recompiled code to its address takes a
 constant-target stub to its C (`cpurec.DISPATCH`, which the generator sets
 from the same entries and the patch conflicts: each source's `cm_cpu_call`
-switches on those addresses when its stub is 0). Its original bytes stay as they were; original
-code reaching them, or a computed tail jump (which replays the original jump),
-runs them, and the flow trap reports it. These are refused and listed:
+switches on those addresses when its stub is 0, and `cm_cpu_tail` switches a computed tail
+jump's target, which the C then reads before the replayed jump reads it again).
+Its original bytes stay as they were; original code reaching them runs them,
+and the flow trap reports it. These are refused and listed:
 
 - an entry whose bytes overlap a function's body;
 - one with no bytes.

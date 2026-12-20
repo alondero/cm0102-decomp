@@ -59,6 +59,8 @@ Known deviations (prototype; the rig's parity runs are the check, not the gate):
 - a callee reached by a computed call sees its target in the dead word below its return slot, where the
   original leaves the earlier stack contents (the landing puts them back); a dispatched call (`DISPATCH`) takes the
   constant-target path and leaves that word as the original does;
+- with a dispatch, a computed tail jump's operand is read by the C to choose its stub, and read again by the
+  replayed jump when the target is not dispatched (the original reads it once; nothing is written);
 - PF and AF are not computed by translit's operations: they are the entry's, a callee's after a call, or the
   machine's after a form run on the machine;
 - x87 status: C1 after the C's own arithmetic (the round-up indicator) is the last compare's, push's or executed
@@ -842,7 +844,13 @@ def cpu_form(ins, rec, live):
     """translit's hook (`translit._cpu_form`): the record model's statements for one instruction, or None."""
     base = ins.mnemonic.split()[-1]
     if rec.kind == "indirect_jmp":
-        return [tail_replay(ins.address, bytes(ins.bytes))]
+        tg = "0u"
+        if DISPATCH:            # the target chooses a dispatched stub: read it as the original's operand
+            try:
+                tg = T.Op(ins, 0, 32).read()
+            except T.Refuse:
+                pass
+        return [tail_replay(ins.address, bytes(ins.bytes), tg)]
     if rec.kind == "import_jmp":   # through the import table slot, as the original
         return [f"{{ u32 tg = M32(0x{ins.operands[0].mem.disp & 0xFFFFFFFF:x}u); CM_CPU_OUT; cm_cpu_tail(cpu, tg); "
                 "return; }"]
@@ -886,12 +894,15 @@ def _constant(tg: str) -> int | None:
     return int(m.group(1), 16) if m else None
 
 
-def tail_replay(site: int, raw: bytes) -> str:
+def tail_replay(site: int, raw: bytes, tg: str = "0u") -> str:
     """A computed tail jump (`jmp [edx+0x30]`, `jmp eax`). It has no landing to restore a dead slot below ESP, so its
     target cannot ride there: it leaves through a stub that repeats the original jump, bytes and all (they are in the
-    stub's name), on the original's registers, so it writes nothing. The C reads nothing either: the replayed jump's
-    read of its operand is the original's only one (any width, segment or addressing form)."""
-    return f"{{ u32 tg = 0u; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw.hex()}); return; }}"
+    stub's name), on the original's registers, so it writes nothing. Without a dispatch the C reads nothing either:
+    the replayed jump's read of its operand is the original's only one (any width, segment or addressing form).
+    With one (`DISPATCH`), `tg` reads the operand first, and cm_cpu_tail sends a dispatched target through its
+    constant-target stub instead; any other target is replayed, so its operand is read a second time (a read only:
+    nothing is written)."""
+    return f"{{ u32 tg = {tg}; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw.hex()}); return; }}"
 
 
 def route_calls(va: int, body: list[str]) -> tuple[list[str], set[int]]:
@@ -1096,8 +1107,9 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
 def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):  # translit's signature
     lands = dict(lands or {})
     body, stubs = route_calls(va, body)
-    # a computed call (stub 0) may target a short entry the build links but never patches
-    dispatch = sorted(DISPATCH - {va}) if any(", 0u);" in line for line in body) else []
+    # a computed call (stub 0) or a computed tail jump (a replay) may target a function the build links but never
+    # patches
+    dispatch = sorted(DISPATCH - {va}) if any(", 0u);" in line or "(u32)cm_gj_" in line for line in body) else []
     stubs |= set(dispatch)
     if any("(fp" in line for line in body):
         T.refuse("static x87 operand left in a record-model source")
@@ -1166,6 +1178,8 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "#define cm_cpu_tail_f cm_cpu_tail",
             "static void cm_cpu_tail(CMCpu *cpu, u32 tg, u32 go)",
             "{",
+        ] + ((["  switch (tg) {"] + [f"    case 0x{t:x}u: go = (u32)cm_go_{t:08x}; break;" for t in dispatch]
+               + ["  }"]) if dispatch else []) + [
             "  cm_cpu_tail_original(cpu, tg, go);",
             "}"]
     if x87:

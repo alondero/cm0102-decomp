@@ -190,6 +190,22 @@ def test_an_indirect_jump_leaves_through_a_stub_that_repeats_it(va, site, raw):
     assert f'"cmgj_{site:08x}_{raw}:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  ".byte {stub}\\n"' in src
 
 
+@pytest.mark.parametrize("va, site, raw, tg", [(0x009450ec, 0x00945156, "ff6318", "(u32)M32((u32)(ebx + 0x18u))"),
+                                               (0x00944f2c, 0x00944f31, "ffe0", "eax")])
+def test_an_indirect_jump_to_a_dispatched_address_leaves_through_its_constant_stub(monkeypatch, va, site, raw, tg):
+    """`jmp [edx+0x30]` through a vtable can reach a linked function (0x00583470, `ret 4`, fills 510 .rdata words).
+    With a dispatch the C reads the target (the original's operand, before the registers go out) and a dispatched
+    one leaves through its constant-target stub; any other still replays the original jump."""
+    monkeypatch.setattr(cpurec, "DISPATCH", frozenset({0x583470, 0x5DCE00}))
+    src = _source(va)
+    assert f"{{ u32 tg = {tg}; CM_CPU_OUT; cm_cpu_tail(cpu, tg, (u32)cm_gj_{site:08x}_{raw}); return; }}" in src
+    assert ("static void cm_cpu_tail(CMCpu *cpu, u32 tg, u32 go)\n{\n  switch (tg) {\n"
+            "    case 0x583470u: go = (u32)cm_go_00583470; break;\n"
+            "    case 0x5dce00u: go = (u32)cm_go_005dce00; break;\n  }\n"
+            "  cm_cpu_tail_original(cpu, tg, go);") in src
+    assert '"cmgo_00583470:\\n"\n  "movl 4(%ecx), %ecx\\n"\n  "jmp _cm_fn_00583470\\n"' in src
+
+
 def test_the_production_generator_emits_no_cpu_state():
     src, why = translit.transliterate(0x006827d0)
     assert (src is None) != (why is None)
