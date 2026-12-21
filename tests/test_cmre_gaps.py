@@ -148,6 +148,22 @@ def test_a_jump_ended_run_holding_another_named_start_stays_unknown():
     assert {u.start: u for u in gaps.audit(text_of(runon), entry)}[0x40100B].kind == "unknown"
 
 
+def test_a_jump_ended_run_entered_inside_by_gap_code_stays_unknown():
+    """Review r1 (unit tails): a direct jump from gap code, or any other reference, into a run's interior names a
+    fragment there as surely as listed code does, so data D falling into a fragment A that gap code jumps to stays
+    unknown."""
+    a = 0x401021
+    frag = b"\xb8" + struct.pack("<I", 0x401100) + b"\xe9" + struct.pack("<i", 0x401000 - (a + 10))
+    code = (b"\xc3" + b"\xcc" * 15                                            # 0x401000 listed: ret
+            + b"\xe9" + struct.pack("<i", a - 0x401015) + b"\xcc\xcc"          # 0x401010 G: jmp A
+            + b"\x02" * 10 + frag + b"\xcc" + FN + b"\xcc" * 11)              # 0x401017 D; 0x401021 A + pad; FN
+    listed = [(0x401000, ((0x401000, 0x401001),)), (0x40102C, ((0x40102C, 0x401031),))]
+    units = {u.start: u for u in gaps.audit(text_of(code, rdata=struct.pack("<2I", 0x401010, 0x401017)), listed)}
+    assert units[0x401010].kind == "code"
+    assert all(u.kind == "unknown" for at, u in units.items() if 0x401017 <= at < 0x40102C), \
+        {hex(at): u.kind for at, u in units.items()}
+
+
 def test_a_table_read_needs_two_text_words():
     """A read through `[reg*4+T]` whose first two words are not both .text addresses is not taken as a table: the
     sweep decodes on (a scaled read of a data array, or a misdecoded displacement)."""

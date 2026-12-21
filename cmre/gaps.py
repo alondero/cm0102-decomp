@@ -418,7 +418,9 @@ def audit(text: Text, bodies: list[tuple[int, tuple]], noreturn: frozenset | set
     for c in chunks:
         entry_like |= {t for _, k, t in c["targets"] if k in ("call", "imm")}
 
-    named = sorted(entry_like)
+    # every address anything names, of any kind: an interior one (a gap jump, a table slot, a data read) blocks
+    # promoting a whole unit
+    named = sorted(entry_like | set(refs) | {t for c in chunks for _, _, t in c["targets"]})
 
     def ends_whole(c) -> bool:
         """An unknown chunk stays one unit; it is code when its own clean decode ends, but for one trailing
