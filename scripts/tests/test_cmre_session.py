@@ -594,8 +594,15 @@ def test_checkpoint_preserves_parent_gate_failures_outside_function_work_state(t
     assert len(text.splitlines()) <= 40
 
 
-def test_the_full_suite_is_spread_over_worker_processes_unless_told_otherwise():
-    """7,077 tests took 60 minutes one after another; whole files go to workers, so a file's tests stay together."""
+def test_the_full_suite_is_spread_over_worker_processes_unless_told_otherwise(monkeypatch):
+    """7,077 tests took 60 minutes one after another; whole files go to workers, so a file's tests stay together.
+    A machine without pytest-xdist (the CI runner) runs the suite in one process."""
+    import importlib.util
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name == "xdist" else real(name, *a))
+    assert session.pytest_parallel({}, cpus=24) == []
+    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == []
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: object() if name == "xdist" else real(name, *a))
     assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile"]
     assert session.pytest_parallel({}, cpus=4) == ["-n", "2", "--dist", "loadfile"]
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == ["-n", "6", "--dist", "loadfile"]
