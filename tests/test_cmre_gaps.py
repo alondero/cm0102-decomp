@@ -49,6 +49,66 @@ def test_the_audit_records_what_enters_each_gap_unit_at_its_start():
     assert units[0x401040].entered == {"text-dword"} and units[0x401040].text_words == [0x401050]
 
 
+FN = b"\x55\x8b\xec\x5d\xc3"   # push ebp; mov ebp,esp; pop ebp; ret
+
+
+def test_the_sweep_steps_over_a_jump_table_listed_code_reads():
+    """0x0042e340: fn_0042de50's `jmp [eax*4+table]` reads a table in the gap after it. Decoded as instructions the
+    table runs the sweep off by a byte, through the padding and into the function after it (0x0042e380, named by an
+    .rdata word): its start was never an instruction start, so never a unit. The sweep takes the table's words as
+    data and resumes after them."""
+    code = (b"\xff\x24\x85" + struct.pack("<I", 0x401008) + b"\xc3"        # 0x401000 listed: jmp [eax*4+0x401008]
+            + struct.pack("<3I", 0x401014, 0x401014, 0x401014) + FN + b"\xcc" * 8)
+    text = text_of(code, rdata=struct.pack("<I", 0x401014))
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401008),))])}
+    assert units[0x401014].kind == "code" and units[0x401014].entered >= {"data"}
+    assert units[0x401008].kind == "data-text-ptr-table" and units[0x401008].end == 0x401014
+
+
+def test_only_a_scale_4_read_by_listed_code_makes_a_table():
+    """Review r2: a word-indexed or byte-indexed lookup is no table of pointers, in listed code as in gap code."""
+    for scale, sib in ((4, b"\x85"), (2, b"\x45"), (1, b"\x05"), (8, b"\xc5")):
+        code = (b"\x0f\xb7\x04" + sib + struct.pack("<I", 0x401009) + b"\xc3"   # movzx eax, word [eax*S+0x401009]
+                + struct.pack("<2I", 0x401011, 0x401011) + FN + b"\xcc" * 8)
+        units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, ((0x401000, 0x401009),))])}
+        assert (units[0x401009].kind == "data-text-ptr-table") == (scale == 4), scale
+
+
+def test_the_sweep_steps_over_a_jump_table_gap_code_reads():
+    """0x00640560: gap code (0x00640480) reads the table after it; the function after the table (0x00640590, which
+    listed code pushes) starts a unit."""
+    code = (b"\x68" + struct.pack("<I", 0x401019) + b"\xc3"                # 0x401000 listed: push 0x401019; ret
+            + b"\xff\x24\x8d" + struct.pack("<I", 0x40100D)               # 0x401006 gap: jmp [ecx*4+0x40100d]
+            + struct.pack("<3I", 0x401019, 0x401019, 0x401019) + FN + b"\xcc" * 8)
+    text = text_of(code)
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401006),))])}
+    assert units[0x401019].kind == "code" and "imm" in units[0x401019].entered
+    assert units[0x40100D].kind == "data-text-ptr-table" and units[0x40100D].end == 0x401019
+
+
+def test_the_sweep_resyncs_where_an_instruction_swallows_alignment_padding():
+    """0x007e5c00: decoding a byte index table lands a `02 90 <disp32>` that eats the nop padding before the next
+    function and its first bytes. An instruction that holds two or more padding bytes just before a 16-aligned
+    address it crosses ends there: the padding is a run, the function after it a unit."""
+    code = (b"\x68" + struct.pack("<I", 0x401010) + b"\xc3"               # 0x401000 listed: push 0x401010; ret
+            + b"\x02" * 7 + b"\x90" * 3 + FN + b"\xcc" * 11)                 # 0x401006 gap; 0x401010: FN
+    text = text_of(code)
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401006),))])}
+    assert units[0x401010].kind == "code" and "imm" in units[0x401010].entered
+    assert not any(u.start < 0x401010 < u.end for u in units.values())
+
+
+def test_a_table_read_needs_two_text_words():
+    """A read through `[reg*4+T]` whose first two words are not both .text addresses is not taken as a table: the
+    sweep decodes on (a scaled read of a data array, or a misdecoded displacement)."""
+    code = (b"\xff\x24\x85" + struct.pack("<I", 0x401008) + b"\xc3"
+            + struct.pack("<I", 0x401014) + b"\x90\x90\x90\x90" + b"\x90" * 4 + FN + b"\xcc" * 8)
+    text = text_of(code)
+    units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401008),))])}
+    assert not any(u.kind == "data-text-ptr-table" and u.start == 0x401008 and u.end == 0x40100C
+                   for u in units.values())
+
+
 def test_a_word_in_gap_code_enters_a_unit_and_is_recorded():
     # the word at 0x401050 lies in a gap when no listed body covers it
     text = text_of(CODE, rdata=struct.pack("<I", 0x401030))
@@ -165,6 +225,59 @@ def test_select_never_takes_a_refused_start(monkeypatch):
     log = []
     assert set(gaps.select(table, jobs=1, log=log, refuse={0x401100: "inside 0x004010ff"})) == {0x401000}
     assert log[0]["refused_starts"] == {"0x00401100": "inside 0x004010ff"}
+
+
+def test_select_trims_a_candidate_to_the_prefix_its_flow_decodes(monkeypatch):
+    """0x0094b7a1 (exp's entry in the runtime's x87 module): the audit's unit runs on over code no reference names,
+    so the flow decodes 69 of its 255 bytes and cpurec refuses the short decode. The candidate is tried again cut to
+    the decoded prefix; what follows stays original code, for the residue to judge."""
+    from cmre import inventory
+    table = rows(a401000="imm")
+    inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
+    monkeypatch.setattr(inventory, "load", lambda: inv)
+    monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
+    short = "lift problem: decoded 5 instruction bytes but Ghidra body is 16"
+
+    def discover(entries, vas, jobs):
+        return {va: ((short, [], [], [], 5) if entries.get(va) == 16 else (None, [], [], [])) for va in vas}
+    monkeypatch.setattr(gaps, "_discover_all", discover)
+    log = []
+    assert gaps.select(table, jobs=1, log=log) == {0x401000: 5}
+    assert log[1]["detail"]["trimmed"] == {"0x00401000": 5}
+
+
+def test_a_short_decode_names_its_prefix_only_where_contiguous_and_table_free():
+    from cmre import inventory, translit
+    inv = inventory.load()
+    saved = dict(inv.functions), list(inv.entries_sorted), dict(inv.bodies), set(inv.supplementary)
+    try:
+        gaps._extend({0x0094B7A1: 255})
+        translit.facts()._lifted.pop(0x0094B7A1, None)
+        why, *_, prefix = gaps._discover_one(0x0094B7A1)
+        assert "decoded 69 instruction bytes but Ghidra body is 255" in why and prefix == 69
+    finally:
+        inv.functions.clear(), inv.functions.update(saved[0])
+        inv.entries_sorted[:] = saved[1]
+        inv.bodies.clear(), inv.bodies.update(saved[2])
+        inv.supplementary.clear(), inv.supplementary.update(saved[3])
+        inv._owner_index = None
+        inv.__dict__.pop("_cpurec_entries", None)
+        translit.facts()._lifted.pop(0x0094B7A1, None)
+
+
+def test_a_prefix_with_a_computed_jump_is_not_trimmed(monkeypatch):
+    """A computed jump or call in the prefix may reach the bytes after it (reviews r1, r2), so no prefix is named."""
+    from types import SimpleNamespace
+    from cmre import cpurec
+    insn = lambda va, size, kind: SimpleNamespace(va=va, size=size, kind=kind)
+    why = "lift problem: decoded 7 instruction bytes but Ghidra body is 16"
+    flow = {0x401000: insn(0x401000, 2, "plain"), 0x401002: insn(0x401002, 5, "plain")}
+    lifted = SimpleNamespace(problems=["decoded 7 instruction bytes but Ghidra body is 16"], tables={}, insns=flow)
+    monkeypatch.setattr(cpurec, "T", SimpleNamespace(facts=lambda: SimpleNamespace(discover=lambda va: lifted)))
+    assert gaps._decoded_prefix(0x401000, why) == 7
+    for kind in ("indirect_jmp", "table_jmp", "indirect_call"):
+        lifted.insns = dict(flow) | {0x401002: insn(0x401002, 5, kind)}
+        assert gaps._decoded_prefix(0x401000, why) == 0, kind
 
 
 def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
@@ -515,3 +628,175 @@ def test_discovery_names_a_flows_immediate_operands(monkeypatch):
     monkeypatch.setattr(cpurec, "_emission_order", lambda va, insns: [])
     why, targets, ranges, constants = gaps._discover_one(0x401000)
     assert constants == [0x453BB0, 0x453BC0]                     # the displacement 0x402010 is no constant
+
+
+def residue_case(rdata=b"", flow_extra=b"", stray=b"", kinds=None, stray_kind=None, more_flows=None):
+    """0x401000 flow: push 0x401020; [flow_extra]; ret. Uncovered: A 0x401020 (the flow pushes it), B 0x401030 (an
+    .rdata word at 0x500000 names it), C 0x401040 (nothing names it), D 0x401050 `jmp [eax*4+0x500010]` with cases
+    at 0x401057 and 0x401058 listed in .rdata at 0x500010, and `stray` at 0x401070 (a unit of `stray_kind`, else in
+    no unit, so data-like). Returns live bytes by unit start."""
+    flow = b"\x68" + struct.pack("<I", 0x401020) + flow_extra + b"\xc3"
+    code = bytearray(b"\xcc" * 0x80)
+    code[0:len(flow)] = flow
+    for at in (0x20, 0x30, 0x40):
+        code[at:at + 5] = BODY
+    code[0x50:0x59] = b"\xff\x24\x85" + struct.pack("<I", 0x500010) + b"\xc3\xc3"
+    code[0x70:0x70 + len(stray)] = stray
+    kinds = kinds or {}
+    row = lambda s, e: {"start": f"{s:08x}", "end": f"{e:08x}", "size": str(e - s), "live": "True",
+                        "kind": kinds.get(s, "code")}
+    rows = [row(0x401020, 0x401025), row(0x401030, 0x401035), row(0x401040, 0x401045), row(0x401050, 0x401059)]
+    if stray_kind:
+        rows.append({**row(0x401070, 0x401070 + len(stray)), "kind": stray_kind})
+    flows = {0x401000: [(0x401000, 0x401000 + len(flow))]} | (more_flows or {})
+    got = gaps.residue(text_of(bytes(code), rdata=rdata), flows, rows)
+    return {int(k, 16) if k.startswith("0x") else k: v["live"] for k, v in got["live"].items()}, got
+
+
+TABLE = struct.pack("<4I", 0x401030, 0, 0, 0) + struct.pack("<2I", 0x401057, 0x401058)
+
+
+def test_residue_seeds_flow_operands_and_data_words():
+    live, got = residue_case(rdata=TABLE)
+    assert live.get(0x401020) == 5 and live.get(0x401030) == 5 and 0x401040 not in live
+    assert got["summary"]["uncovered_bytes"] == 0x80 - 6
+
+
+def test_residue_leaves_a_table_only_its_own_unreachable_code_reads_out():
+    """0x00950257 (the runtime's FDIV dispatcher): nothing names its entry; its case table in .data names its
+    interior, and only its own `jmp [eax*4+table]` reads that table. The island is unreachable."""
+    live, _ = residue_case(rdata=TABLE)
+    assert 0x401050 not in live
+
+
+def test_residue_releases_a_table_once_anything_else_names_a_slot_or_its_head():
+    """An SEH scope table: the parent pushes the record's head (its level dword), not the code words after it."""
+    for named in (0x500008, 0x50000C, 0x500014):
+        live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", named))
+        assert live.get(0x401050) == 2, hex(named)   # both cases
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", 0x500012))
+    assert 0x401050 not in live                      # not a slot of the table
+
+
+def test_residue_releases_a_table_once_its_reader_is_reached():
+    """The fixed point: D's own jump reads its table; once something reaches D, D's cases are live too."""
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x68" + struct.pack("<I", 0x401050))
+    assert live.get(0x401050) == 9
+
+
+def test_residue_releases_a_table_nothing_names_at_all():
+    """A table whose reader cannot be found (no flow, word or uncovered code names it) is taken as read."""
+    live, _ = residue_case(rdata=TABLE + struct.pack("<2I", 0, 0) + struct.pack("<2I", 0x401040, 0x401040))
+    assert live.get(0x401040) == 5
+
+
+def test_residue_follows_references_out_of_reached_code_only():
+    """An immediate inside uncovered code names another unit only once that code is reached, and a branch inside
+    unreached bytes is no reference (review r1: references out of uncovered code need a fixed point)."""
+    pusher = b"\x68" + struct.pack("<I", 0x401040) + b"\xc3"            # at 0x401070: push 0x401040; ret
+    live, _ = residue_case(rdata=TABLE, stray=pusher, stray_kind="code")
+    assert 0x401040 not in live
+    reach = b"\x68" + struct.pack("<I", 0x401070)
+    live, _ = residue_case(rdata=TABLE, stray=pusher, stray_kind="code", flow_extra=reach)
+    assert live.get(0x401040) == 5 and live.get(0x401070) == 6
+    looper = b"\xe2" + bytes([(0x401040 - 0x401072) & 0xFF]) + b"\xc3"   # loop 0x401040
+    live, _ = residue_case(rdata=TABLE, stray=looper, stray_kind="code", flow_extra=reach)
+    assert live.get(0x401040) == 5
+    live, _ = residue_case(rdata=TABLE, stray=pusher)                     # data-like bytes: any word counts
+    assert live.get(0x401040) == 5
+
+
+def test_residue_takes_a_flows_data_read_as_no_transfer_but_its_lea_as_one():
+    """`movzx ecx, byte [eax+T]` reads a byte table (0x00741f20's); `lea eax, [T]` takes an address."""
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x0f\xb6\x88" + struct.pack("<I", 0x401040))
+    assert 0x401040 not in live
+    live, _ = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401040))
+    assert live.get(0x401040) == 5
+
+
+def test_residue_reads_a_flows_words_only_at_its_instruction_boundaries():
+    """A dword spanning a flow's instructions is no reference: `mov ah, 0x40; adc [eax+0], al` (b4 40 10 40 00)
+    spells 0x401040 only across an instruction boundary."""
+    extra = b"\xb4\x40\x10\x40\x00"
+    assert struct.pack("<I", 0x401040) in extra
+    live, _ = residue_case(rdata=TABLE, flow_extra=extra)
+    assert 0x401040 not in live
+
+
+def test_residue_counts_what_only_seeds_into_a_flow_read_table_reach_apart():
+    """fn_004ba8f0's switch table at 0x004bb390: a flow reads it, and unaligned .data words name bytes inside it.
+    The table's length is not proven (review r2), so its bytes stay uncovered and such a seed still counts, but
+    what only seeds into it reach is reported apart."""
+    table = struct.pack("<3I", 0x401020, 0x401020, 0x401020)              # at 0x401070, read by the flow
+    read = b"\xff\x24\x85" + struct.pack("<I", 0x401070)
+    live, got = residue_case(rdata=TABLE + struct.pack("<2I", 0, 0x401074), stray=table, flow_extra=read)
+    assert got["summary"]["uncovered_bytes"] == 0x80 - 6 - len(read)
+    assert live.get("outside units") and got["summary"]["live_only_from_seeds_into_flow_tables"] > 0
+
+
+def test_residue_reports_every_computed_transfer_in_the_flows():
+    """Review r2: computed calls too; an absolute `jmp [m]` is an import thunk only at an import slot, and an
+    indexed `jmp [r*4+T]` a table only where T holds .text words."""
+    flows = lambda extra: residue_case(rdata=TABLE, flow_extra=extra)[1]["summary"]["computed_transfers_in_flows"]
+    assert flows(b"\xff\xd0") == 1                                          # call eax
+    assert flows(b"\xff\x25" + struct.pack("<I", 0x500000)) == 1            # jmp [0x500000], no import slot
+    assert flows(b"\xff\x24\x85" + struct.pack("<I", 0x401040)) == 1       # jmp [eax*4+T], T holds no .text word
+    assert flows(b"\xff\x24\x85" + struct.pack("<I", 0x500010)) == 0       # its words are dwords
+    _, got = residue_case(rdata=TABLE, stray=struct.pack("<2I", 0x401020, 0x401020),
+                          flow_extra=b"\xff\x24\x85" + struct.pack("<I", 0x401070))
+    assert got["summary"]["computed_transfers_in_flows"] == 0               # a .text table: its words seed
+
+
+def test_residue_decodes_an_overlapping_instruction_stream():
+    """Review r2: a seed into the middle of an instruction already reached decodes its own stream.
+    0x401070: b8 e9 ca ff ff (mov eax, imm32) hides 0x401071: e9 ca ff ff ff (jmp 0x401040)."""
+    stray = b"\xb8\xe9\xca\xff\xff\xff\xc3"
+    extra = b"\x68" + struct.pack("<I", 0x401071) + b"\x68" + struct.pack("<I", 0x401070)
+    live, _ = residue_case(rdata=TABLE, stray=stray, stray_kind="code", flow_extra=extra)
+    assert live.get(0x401040) == 5
+
+
+def test_residue_decodes_each_flow_on_its_own():
+    """Review r3: two recompiled flows can overlap at different alignments. 0x401005: b8 e8 35 00 00 (one flow's
+    mov eax, imm32) hides 0x401006: e8 35 00 00 00, another flow's call 0x401040."""
+    extra = b"\xb8\xe8\x35\x00\x00\x00"
+    live, _ = residue_case(rdata=TABLE, flow_extra=extra)
+    assert 0x401040 not in live
+    live, _ = residue_case(rdata=TABLE, flow_extra=extra, more_flows={0x401006: [(0x401006, 0x40100B)]})
+    assert live.get(0x401040) == 5
+
+
+def test_residue_counts_original_bytes_inside_a_recompiled_body():
+    """Review r3: a build patches only a recompiled function's entry; the rest of its original bytes stay. Reached
+    original code that jumps into the body runs those bytes, and so does a computed transfer to an address a flow
+    takes; its own branch targets and table cases are its C's, and an entry is the patched jump into C."""
+    extra = b"\x90\x90"                                                     # 0x40100a: nop; nop; then ret
+    reach = b"\x68" + struct.pack("<I", 0x401070)
+    into = b"\xe9" + struct.pack("<i", 0x40100A - 0x401075)
+    _, got = residue_case(rdata=TABLE, flow_extra=reach + extra, stray=into, stray_kind="code")
+    assert got["summary"]["live_in_recompiled_bodies"] == 3                # nop; nop; ret
+    assert got["summary"]["live_only_via_recompiled_bodies"] == 3            # reported apart
+    assert got["summary"]["live_from_aligned_references"] == 10 + 5          # A, B and the jmp at 0x401070
+    falls = b"\x90" * 0x10                                                  # 0x401070..: runs on to 0x401080
+    _, got = residue_case(rdata=TABLE, more_flows={0x401078: [(0x401078, 0x40107c)]}, stray=falls,
+                          stray_kind="code", flow_extra=reach)
+    assert got["summary"]["live_from_aligned_references"] == 10 + 8          # A, B, and nops up to the entry
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401006))
+    assert got["summary"]["live_in_recompiled_bodies"] > 0                  # lea eax, [interior]
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\xeb\x00")               # jmp +0: its own branch
+    assert got["summary"]["live_in_recompiled_bodies"] == 0
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\x8d\x05" + struct.pack("<I", 0x401000))
+    assert got["summary"]["live_in_recompiled_bodies"] == 0                 # its entry: the patched jump
+
+
+def test_residue_counts_unaligned_words_apart():
+    """A word at an unaligned address still seeds (a packed record may hold a pointer) but what only such words
+    reach is reported apart: in the stored .data those are mostly coincidences."""
+    _, got = residue_case(rdata=TABLE + b"\x00" + struct.pack("<I", 0x401040))
+    assert got["summary"]["live_original_bytes"] == 15
+    assert got["summary"]["live_only_from_unaligned_words"] == 5
+
+
+def test_residue_lists_a_flows_computed_jumps():
+    _, got = residue_case(rdata=TABLE, flow_extra=b"\xff\xe0")             # jmp eax
+    assert got["summary"]["computed_transfers_in_flows"] == 1

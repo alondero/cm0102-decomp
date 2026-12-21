@@ -168,6 +168,27 @@ one is watched under status `linked`. Known limits:
   needs a lifted listing, and added entries have none. `rig trap-ranges` with
   `rig run --trap-flows` fills every instruction the build recompiled, added
   entries and flows past a Ghidra body included ([RIG.md](RIG.md#trap-run)).
+- A trap run sees only what a scenario runs. `cmre gaps-residue --flows
+  B/trap-flows.json --units DIR/units.tsv --out R.json` judges the rest by
+  reachability. Its universe is every .text byte no recompiled flow covers,
+  whatever the audit called it. A byte is live when recursive descent reaches
+  it, to a fixed point and from every instruction start it is given
+  (overlapping streams and overlapping flows included). The seeds are a flow's
+  branch target, immediate, `lea` address or table word; the same operands of
+  live uncovered code; and a dword at any alignment in the data sections and
+  the data-like uncovered bytes. The one exception is a table only unreached
+  uncovered code can read: its words count once anything else names one of
+  its slots or the bytes just before it, or once its reader is reached.
+  Coincidences can only add live bytes. `live_from_aligned_references` is
+  what aligned references reach without entering a recompiled body. Reported
+  apart, in order, is what only these reach: seeds into a table a flow reads;
+  seeds into, or code running on into, a recompiled body's original bytes
+  (a build patches only the entry); and unaligned words. Static words name
+  body interiors by coincidence (strings, bitmaps), and from any one the
+  descent reaches the whole program. A trap run, which fills those bytes,
+  covers that path instead. The flows' computed calls and jumps are listed:
+  the reachability does not model them. Every listed function is recompiled
+  or accepted C, so the live bytes are the original code a build can still run.
 - The window check (`patch_conflicts`) sees direct branches only. A jump-table
   target inside an added entry's first 5 bytes is not found. The same is true of
   inventory functions.
@@ -188,6 +209,15 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   (`entered`: call, imm, data, text-dword, gap-dword, jmp, tblmem, absmem,
   tblword) from listed code, gap code or data. Every listed range is swept for
   its references; an instruction running past the end of its span is not its.
+  Listed code is swept first, so a jump table it reads through `[reg*4+T]` is
+  known before any gap decodes, and gap code adds its own forward table reads as
+  it is swept: a table position starting two or more .text words is a
+  data-text-ptr-table unit, never decoded (decoding one ran the sweep off its
+  alignment into the function after it: 0x0042e380 behind fn_0042de50's table,
+  0x00640590 behind gap code's tables at 0x00640560). An instruction straddling
+  such a table, or holding two or more padding bytes just before a 16-aligned
+  address it crosses, ends at that address (0x007e5c00, after a byte index
+  table decoded as code).
 - `DIR/entries.tsv` is the selection. A candidate is a live code unit entered at
   its start by a call, an address constant, a data-section
   word, or a .text word that no recompiled flow reads as a jump table (a word in
@@ -197,7 +227,18 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   a direct call to. When nothing changes, every function is decoded; their jump
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
-  the settled set has none. A unit under 5 bytes is a candidate too: the build
+  the settled set has none. A candidate refused only for a decode short of its
+  unit, whose flow makes no computed jump and is exactly the unit's first bytes, is
+  tried once more cut to that prefix (`_decoded_prefix`; 0x0094b7a1, exp's entry
+  in the runtime's x87 module): the audit splits a unit at every address its
+  evidence names, so no reference names the bytes after it, and they stay
+  original code. An exception filter or handler sits in a hole of its parent's
+  body (the scope table names it, the parent's flow never reaches it); as a gap
+  entry its decode runs on into the parent's body (`cpurec._funclet`), and a call
+  to the runtime's `call L; L: jmp E` stub cut off into such an entry's region
+  is filed as `call E`. A gap entry that falls into an inventory entry
+  (0x0094a27a sets three registers and runs on into 0x0094a282) is followed
+  across, so its C holds that entry's code as well. A unit under 5 bytes is a candidate too: the build
   links it without patching (above). A code unit whose start a decoded flow of
   any round names as an immediate operand (capstone's typed immediates, never a
   branch target or a displacement: `constant_entries`) is marked live with the
@@ -223,10 +264,9 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   listed code's call, jmp or imm names (`straddled_starts`, asked of the rows
   after the initialiser split) is never a candidate, because an entry jump
   there could overwrite the named instruction. Either the audit's linear
-  sweep lost the instruction boundary (0x0042e381, inside the `mov` at
-  0x0042e380 that an .rdata word names, after a jump table decoded one byte
-  off) or the word is an integer (on the pinned binary 11 more refusals, all
-  ASCII-like words in .data naming units no selection took). A refused real
+  sweep lost the instruction boundary (0x0042e381 inside the `mov` at
+  0x0042e380, before the sweep stepped over jump tables) or the word is an
+  integer (ASCII-like words in .data naming units no selection took). A refused real
   entry stays original; the named address is no unit start, so it stays
   original too.
   A data word can be an integer that looks like a code address; such an entry

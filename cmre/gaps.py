@@ -78,6 +78,8 @@ class Text:
             s = sections[name]
             n = s.SizeOfRawData if name == ".rsrc" else min(s.SizeOfRawData, s.Misc_VirtualSize)
             self.data_sections.append((name, base + s.VirtualAddress, data[s.PointerToRawData:s.PointerToRawData + n]))
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
+        self.imports = {imp.address for e in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ()) for imp in e.imports}
 
     def at(self, va: int, n: int) -> bytes:
         return self.bytes[va - self.va:va - self.va + n]
@@ -222,29 +224,71 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
         k = bisect.bisect_right(gstarts, a) - 1
         return k if k >= 0 and gaps[k][0] <= a < gaps[k][1] else -1
 
-    def sweep(start, end):
-        """Instructions synced from `start`; an instruction-aligned run of 2+ padding bytes ends a chunk."""
-        items, pos = [], start
+    def table_end(t, end):
+        """End of the jump table at `t`: its run of .text words, or None where fewer than two."""
+        p = t
+        while p + 4 <= end and tva <= struct.unpack_from("<I", text.bytes, p - tva)[0] < tend:
+            p += 4
+        return p if p - t >= 8 else None
+
+    def sweep(start, end, gap_start=None, tables=None):
+        """Items synced from `start`; an instruction-aligned run of 2+ padding bytes ends a chunk. A ("g", pos) item
+        marks the first position at or past `gap_start`. From there, a position in `tables` (where code reads a jump
+        table through `[reg*4+T]`, gap code read so far included) that starts two or more .text words is a ("t",
+        start, end) item, never decoded: decoding a table runs the sweep off its alignment into the function after
+        it, whose start then never starts a unit (0x0042e380). An instruction that would straddle such a table
+        ends at it as a ("p") run, and so does one that holds two or more padding bytes just before a 16-aligned
+        address it crosses (the bytes before the padding are ("x") items): the padding aligns the next function
+        (0x007e5c00)."""
+        pos, announced = start, gap_start is None
         while pos < end:
+            in_gap = gap_start is not None and pos >= gap_start
+            if in_gap and not announced:
+                announced = True
+                yield ("g", pos)
+            if in_gap and tables is not None and pos in tables and (te := table_end(pos, end)) is not None:
+                yield ("t", pos, te)
+                pos = te
+                continue
             b0 = text.bytes[pos - tva]
             if b0 in PADDING_BYTES:
                 q = pos
                 while q < end and text.bytes[q - tva] == b0:
                     q += 1
                 if q - pos >= 2:
-                    items.append(("p", pos, q))
+                    yield ("p", pos, q)
                     pos = q
                     continue
             got = None
             for ins in md.disasm(text.bytes[pos - tva:pos - tva + 16], pos, 1):
                 got = ins
             if got is None or got.address + got.size > end:  # one running past the end is not this span's
-                items.append(("x", pos))
+                yield ("x", pos)
                 pos += 1
-            else:
-                items.append(("i", got))
-                pos += got.size
-        return items
+                continue
+            if in_gap and tables is not None:
+                for o in got.operands:
+                    if o.type == X.X86_OP_MEM and o.mem.base == 0 and o.mem.index and o.mem.scale == 4:
+                        if pos < (t := o.mem.disp & 0xFFFFFFFF) < end:
+                            tables.add(t)
+                cut = next((t for t in range(pos + 1, pos + got.size) if t in tables and table_end(t, end)), None)
+                if cut is not None:
+                    yield ("p", pos, cut)
+                    pos = cut
+                    continue
+            if in_gap and (al := (pos + 16) & ~15) < pos + got.size:
+                b = text.bytes[al - 1 - tva]
+                q = al - 1
+                while q > pos and text.bytes[q - 1 - tva] == b:
+                    q -= 1
+                if b in PADDING_BYTES and al - q >= 2:
+                    for x in range(pos, q):
+                        yield ("x", x)
+                    yield ("p", q, al)
+                    pos = al
+                    continue
+            yield ("i", got)
+            pos += got.size
 
     def refs_of(ins, emit):
         groups, ops = set(ins.groups), ins.operands
@@ -260,24 +304,37 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
                 v = o.mem.disp & 0xFFFFFFFF
                 if tva <= v < tend:
                     emit("tblmem" if o.mem.index else "absmem", v)
+                    if o.mem.index and o.mem.scale == 4:
+                        scaled.add(v)
 
     refs = defaultdict(list)  # gap target -> (kind, referrer, site) from listed code
     known_last, chunks = {}, []  # known_last: gap index -> last instruction of the range before it
     gap_after = {g[3]: gi for gi, g in enumerate(gaps)}
-    for ra, rb, owner in ranges:
+    tables, pending, scaled = set(), [], set()  # scaled: targets of [reg*4+T] reads (pointer tables)
+    for ra, rb, owner in ranges:  # listed code first, so that every table it reads is known before a gap decodes
         gi = gap_after.get(ra) if ra in gap_after and gaps[gap_after[ra]][0] == rb else None
         gs, ge = (gaps[gi][0], gaps[gi][1]) if gi is not None else (rb, rb)
+        items = sweep(ra, ge, gs, tables)
+        for it in items:
+            if it[0] == "g":
+                break
+            if it[0] == "i":
+                ins = it[1]
+                if gi is not None:
+                    known_last[gi] = (ins.mnemonic, set(ins.groups))
+                refs_of(ins, lambda k, t, a=ins.address, o=owner: refs[t].append((k, f"fn_{o:08x}", a))
+                        if gap_of(t) >= 0 else None)
+        pending.append((gi, items))
+    tables |= {t for t in refs if t in scaled}
+    for gi, items in pending:
         cur = None
-        for it in sweep(ra, ge):
+        for it in items:
             a = it[1].address if it[0] == "i" else it[1]
-            if a < gs:  # the listed range
-                if it[0] == "i":
-                    ins = it[1]
-                    if gi is not None:
-                        known_last[gi] = (ins.mnemonic, set(ins.groups))
-                    refs_of(ins, lambda k, t, a=a: refs[t].append((k, f"fn_{owner:08x}", a)) if gap_of(t) >= 0 else None)
-                continue
             if it[0] == "p":
+                cur = None
+                continue
+            if it[0] == "t":
+                chunks.append({"gap": gi, "start": it[1], "end": it[2], "insns": [], "inval": 0, "table": True})
                 cur = None
                 continue
             if cur is None:
@@ -326,6 +383,10 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
         s, e = c["start"], c["end"]
         b = text.at(s, e - s)
         c["pro"], c["targets"] = prologue_kind(b), []
+        if c.get("table"):
+            c["kind"] = "data-text-ptr-table"
+            c["targets"] = [(s, "tblword", v) for v in struct.unpack_from("<%dI" % (len(b) // 4), b)]
+            continue
         if set(b) <= {0x00}:
             c["kind"] = "zero-fill"
             continue
@@ -586,7 +647,10 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
     is decoded; the jump tables those flows read decide which .text words are pointers, which can add candidates
     and start another round. The result is what `hybrid build --gap-entries` extends the inventory with.
     `refuse` (start -> why, `straddled_starts`) are never candidates. A `weak` unit (it may be data) gives no evidence:
-    a call decoded from it adds nothing (it goes itself) and its immediates name no unit."""
+    a call decoded from it adds nothing (it goes itself) and its immediates name no unit. A candidate refused only for
+    a decode short of its unit, where the flow is a table-free prefix of the unit (`_decoded_prefix`), is tried once
+    more cut to that prefix: the audit splits a unit at every address its evidence names, so no reference names the
+    bytes after it, and they stay original code (its row's size and end change)."""
     from . import inventory
 
     log = log if log is not None else []
@@ -603,6 +667,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
     seen: dict[int, set[int]] = defaultdict(set)  # flow -> its branch targets, from every round: a flow dropped
     #                                              later still runs (as original code) and still branches there
     constants: set[int] = set()                   # the immediates of every flow decoded, from every round
+    trimmed: dict[int, int] = {}                  # candidate -> the decoded prefix it was cut to
     for _ in range(40):
         refused = _extend_refusals({va: code[va] for va in cands})
         cands -= set(refused)
@@ -612,7 +677,13 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
         probe = sorted(cands | set(before.values()))
         got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
         refusals = {va: why for va, (why, *_) in got.items() if why}
-        for va, (why, ts, _, cs) in got.items():
+        cut_to = {va: rest[0] for va, (why, _, _, _, *rest) in got.items()
+                  if why and rest and va in cands and va not in trimmed}
+        for va, n in cut_to.items():
+            trimmed[va] = n
+            code[va]["size"], code[va]["end"] = str(n), f"{va + n:08x}"
+            del refusals[va]
+        for va, (why, ts, _, cs, *_) in got.items():
             seen[va] |= set(ts)
             constants |= set(cs) if va not in weak else set()
         firm = ({va for va, r in code.items() if _kinds(r) & DIRECT} | called) - weak   # a found call is direct too
@@ -620,18 +691,19 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
         log.append({"candidates": len(cands), "extend_refused": len(refused), "probed": len(probe),
                     "refused": len(refusals), "dropped": len(drop), "added": len(add),
                     "detail": {"extend_refused": {f"{va:#010x}": why for va, why in sorted(refused.items())},
+                               "trimmed": {f"{va:#010x}": n for va, n in sorted(cut_to.items())},
                                "refusals": {f"{va:#010x}": why[:200] for va, why in sorted(refusals.items())},
                                "dropped": [f"{va:#010x}" for va in sorted(drop)],
                                "added": [f"{va:#010x}" for va in sorted(add)]}})
-        if drop or add:
+        if drop or add or cut_to:
             cands = (cands - drop) | add
             dropped |= drop
             called |= add
             continue
         every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
         bad = {va: why for va, (why, *_) in every.items() if why}
-        tables = sorted({t for _, (_, _, ts, _) in every.items() for t in ts})
-        for va, (_, _, _, cs) in every.items():
+        tables = sorted({t for _, (_, _, ts, *_) in every.items() for t in ts})
+        for va, (_, _, _, cs, *_) in every.items():
             constants |= set(cs) if va not in weak else set()
         # a unit a flow names as an immediate (from any round: a flow dropped later still runs, as original code)
         # is live code entered at its start, like one the audit saw named; marked, `candidates` takes it
@@ -740,16 +812,39 @@ def _loop_target(insn) -> int:
     return (insn.va + insn.size + int.from_bytes(insn.raw[-1:], "little", signed=True)) & 0xFFFFFFFF
 
 
+SHORT = re.compile(r"lift problem: (decoded (\d+) instruction bytes but Ghidra body is (\d+))")
+
+
+def _decoded_prefix(va: int, why: str) -> int:
+    """Where cpurec refused only a decode short of the body: the bytes of lift's flow when they are exactly the
+    body's first ones and the flow makes no computed jump or call (an inferred table's scan can stop early without
+    a problem, and any other computed transfer can land anywhere, so either may reach bytes left undecoded), else
+    0."""
+    from . import cpurec
+    m = SHORT.fullmatch(why)
+    if not m or int(m[2]) >= int(m[3]):
+        return 0
+    lifted = cpurec.T.facts().discover(va)
+    if lifted.problems != [m[1]] or lifted.tables or \
+            any(i.kind in ("indirect_jmp", "table_jmp", "indirect_call") for i in lifted.insns.values()):
+        return 0
+    covered = {p for i in lifted.insns.values() for p in range(i.va, i.va + i.size)}
+    return len(covered) if covered == set(range(va, va + len(covered))) else 0
+
+
 def _discover_one(va: int, check_order: bool = True) -> tuple:
-    """(refusal or None, branch and jump-table targets, jump table ranges) of the flow cpurec decodes from `va`.
-    With `check_order` it is refused also where the generator would refuse its order (an instruction falling through
-    to one the C does not place next, such as code below the entry falling into it). A flow refused after decoding
-    still names its targets: left original, it still branches there."""
+    """(refusal or None, branch and jump-table targets, jump table ranges, immediates[, decoded prefix]) of the flow
+    cpurec decodes from `va`. With `check_order` it is refused also where the generator would refuse its order (an
+    instruction falling through to one the C does not place next, such as code below the entry falling into it). A
+    flow refused after decoding still names its targets: left original, it still branches there. A refusal of a short
+    decode names the decoded prefix (`_decoded_prefix`) where it has one."""
     from . import cpurec
     try:
         lifted = cpurec.discover(va)
     except (Exception, SystemExit) as exc:  # a refusal
-        return str(exc) or type(exc).__name__, [], [], []
+        why = str(exc) or type(exc).__name__
+        prefix = _decoded_prefix(va, why)
+        return (why, [], [], [], prefix) if prefix else (why, [], [], [])
     targets = {i.target for i in lifted.insns.values() if i.target is not None}
     targets |= {_loop_target(i) for i in lifted.insns.values() if i.mnemonic in LOOPS}
     targets |= {t for table in lifted.tables.values() for t in table.targets}
@@ -825,3 +920,307 @@ def write_entries(path: Path, rows: list[dict], entries: dict[int, int]) -> None
         for r in rows:
             if int(r["start"], 16) in entries:
                 w.writerow(r)
+
+
+def residue(text: Text, flows: dict[int, list[tuple[int, int]]], rows: list[dict]) -> dict:
+    """The original code a hybrid build leaves in place, judged by reachability. `flows`: each recompiled function's
+    decoded [start, end) spans (`rig trap-ranges`' trap-flows.json); `rows`: the audit's units (`read_units`), used
+    only to tell code-like bytes (code, code? and unknown units) from data-like ones.
+
+    Uncovered: every .text byte no flow covers. A byte is live original when recursive descent (fall-through and
+    direct branches, loop forms included, stopping at a return or an unconditional jump; a computed transfer it meets
+    is listed) reaches it from a seed, to a fixed point. The seeds are over-inclusive, so a coincidence can only make
+    a byte look live, never dead:
+      - a recompiled flow's direct branch targets, immediates and `lea` displacements (an address taken), read at its
+        own instruction boundaries, and the words of a `[reg*4+T]` table it reads (the .text-valued words from T on);
+        any other displacement reads data (a pointer it loads is a dword, below);
+      - the same operands of every uncovered instruction the descent has reached, and the words of a jump table it
+        reads (counted live with it);
+      - every dword at any alignment in the data sections and in uncovered data-like .text bytes, except the words of
+        a table run (two or more .text-valued words at a 4-byte step) whose only possible readers are code-like
+        uncovered bytes not yet reached: a run is released once a flow operand, a word outside it or a reached
+        instruction names one of its slots or the HEAD bytes before it (a structure's head, such as the level an
+        SEH scope table record starts with), and also when nothing at all names it.
+    The descent decodes from every instruction start it is given, so overlapping streams are each followed, and runs
+    on through uncovered bytes and a recompiled body's original bytes alike (a build patches only an entry; an entry
+    is the patched jump into C). A flow's own branch targets and table cases make only uncovered bytes live (its C
+    takes them); every other reference also makes a recompiled body's original bytes live. Reported apart, in this
+    order, is what only these reach: seeds into a table a flow reads (its length is not proven, so its bytes stay
+    uncovered); seeds into, or code that runs on into, a recompiled body (static words name body interiors by
+    coincidence, strings and bitmaps among them, and from any one the descent reaches the whole program; a trap run
+    fills those bytes instead); words at unaligned addresses. Computed transfers in the flows can land anywhere and
+    are listed as unresolved, but for a `jmp [slot]` at an import slot and a `jmp [reg*4+T]` whose T holds a .text
+    word (in .text or a data section), whose words seed above."""
+    import capstone
+    from capstone import x86_const as X
+
+    HEAD = 8
+    tva, tend, tb = text.va, text.end, text.bytes
+    n = len(tb)
+    cov: list[list[int]] = []
+    for a, b in sorted(sp for spans in flows.values() for sp in spans):
+        if cov and a <= cov[-1][1]:
+            cov[-1][1] = max(cov[-1][1], b)
+        else:
+            cov.append([a, b])
+    unc = bytearray(b"\x01") * n  # 1: uncovered
+    for a, b in cov:
+        unc[max(a, tva) - tva:max(min(b, tend), tva) - tva] = bytes(max(min(b, tend), tva) - max(a, tva))
+    codeish = bytearray(n)         # 1: inside a code, code? or unknown unit
+    unit_at = {}
+    for r in rows:
+        s0, e0 = int(r["start"], 16), int(r["end"], 16)
+        if r["kind"] in ("code", "code?", "unknown"):
+            codeish[s0 - tva:e0 - tva] = b"\x01" * (e0 - s0)
+        unit_at[s0] = e0
+
+    def is_unc(v):
+        return tva <= v < tend and unc[v - tva]
+
+    def is_text(v):
+        return tva <= v < tend
+
+    def table_words(t):
+        """The .text-valued words of a `[reg*4+t]` table in .text: (address, value) from t on."""
+        out = []
+        while tva <= t <= tend - 4 and tva <= (v := int.from_bytes(tb[t - tva:t - tva + 4], "little")) < tend:
+            out.append((t, v))
+            t += 4
+        return out
+
+    def data_table(o):
+        """A `[reg*4+T]` operand whose T lies in a data section and holds a .text word (its words are dwords)."""
+        if o.type != X.X86_OP_MEM or o.mem.base or not o.mem.index or o.mem.scale != 4:
+            return False
+        t = o.mem.disp & 0xFFFFFFFF
+        for _, base, data in text.data_sections:
+            if base <= t <= base + len(data) - 4:
+                return tva <= int.from_bytes(data[t - base:t - base + 4], "little") < tend
+        return False
+
+    def table_base(o):
+        if o.type == X.X86_OP_MEM and o.mem.base == 0 and o.mem.index and o.mem.scale == 4:
+            t = o.mem.disp & 0xFFFFFFFF
+            if tva <= t < tend:
+                return t
+        return None
+
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    LOOPS_ = ("loop", "loope", "loopne", "loopz", "loopnz", "jecxz", "jcxz")
+
+    def operands(i):
+        """(transfer seeds, every operand value) of one decoded instruction."""
+        seeds_, vals = [], []
+        for o in i.operands:
+            if o.type == X.X86_OP_IMM:
+                v = o.imm & 0xFFFFFFFF
+                seeds_.append(v)
+                vals.append(v)
+            elif o.type == X.X86_OP_MEM:
+                v = o.mem.disp & 0xFFFFFFFF
+                vals.append(v)
+                if i.mnemonic == "lea":
+                    seeds_.append(v)
+        return seeds_, vals
+
+    imports = getattr(text, "imports", set())
+    entries = set(flows)
+    # flow_own: a flow's branch targets and table cases (its C's own; they make only uncovered bytes live);
+    # flow_seeds: the addresses it takes, which a computed transfer can reach anywhere
+    flow_own, flow_seeds, flow_vals, flow_jumps, flow_tables = {}, {}, [], [], bytearray(n)
+    case_words = set()  # addresses of the words of tables flows read
+    for a, b in sorted({sp for spans in flows.values() for sp in spans}):  # each flow on its own: they may overlap
+        for i in md.disasm(tb[max(a, tva) - tva:max(min(b, tend), tva) - tva], max(a, tva)):
+            sd, vals = operands(i)
+            groups = set(i.groups)
+            own = groups & {X.X86_GRP_JUMP, X.X86_GRP_CALL} and i.operands and i.operands[0].type == X.X86_OP_IMM
+            for v in sd:
+                (flow_own if own else flow_seeds).setdefault(v, i.address)
+            flow_vals += vals
+            seeded = False
+            for o in i.operands:
+                if (t := table_base(o)) is not None:
+                    for at, v in table_words(t):
+                        flow_own.setdefault(v, i.address)
+                        flow_tables[at - tva:at - tva + 4] = b"\x01" * 4
+                        case_words.add(at)
+                        seeded = True
+                elif data_table(o):
+                    t = o.mem.disp & 0xFFFFFFFF
+                    for _, base, data in text.data_sections:
+                        if base <= t <= base + len(data) - 4:
+                            while t <= base + len(data) - 4 and is_text(int.from_bytes(data[t - base:t - base + 4],
+                                                                                      "little")):
+                                case_words.add(t)
+                                t += 4
+            if groups & {X.X86_GRP_JUMP, X.X86_GRP_CALL} and i.operands and i.operands[0].type != X.X86_OP_IMM:
+                o = i.operands[0]
+                thunk = i.mnemonic == "jmp" and o.type == X.X86_OP_MEM and o.mem.base == 0 and o.mem.index == 0 \
+                    and (o.mem.disp & 0xFFFFFFFF) in imports
+                table = i.mnemonic == "jmp" and (seeded or data_table(o))
+                if not (thunk or table):
+                    flow_jumps.append(f"{i.address:#010x}: {i.mnemonic} {i.op_str}")
+
+    # dwords: data-like words (sections, uncovered data-like .text) and potential readers (code-like uncovered .text)
+    spaces = [(".text", tva, tb)] + [(nm, va, d) for nm, va, d in text.data_sections]
+    data_words, raw_code_words = [], []
+    for name, base, data in spaces:
+        for off in range(len(data) - 3):
+            at = base + off
+            if name == ".text":
+                k = at - tva
+                if not (unc[k] and unc[k + 1] and unc[k + 2] and unc[k + 3]):
+                    continue  # (part of) a flow: its operands are read at instruction boundaries
+                v = int.from_bytes(data[off:off + 4], "little")
+                (raw_code_words if codeish[k] or codeish[k + 3] else data_words).append((v, at))
+            else:
+                data_words.append((int.from_bytes(data[off:off + 4], "little"), at))
+
+    # table runs among the data-like words
+    runs, run_of = [], {}
+    textword = {at for v, at in data_words if is_text(v)}
+    for at in sorted(textword):
+        if at in run_of or at - 4 in textword:
+            continue
+        b = at
+        while b in textword:
+            b += 4
+        if b - at >= 8:
+            for w in range(at, b, 4):
+                run_of[w] = len(runs)
+            runs.append((at, b))
+    namers: dict[int, list[int]] = defaultdict(list)  # address a run answers to (a slot or its head) -> runs
+    for k, (x, y) in enumerate(runs):
+        for addr in list(range(x - HEAD, x)) + list(range(x, y, 4)):
+            namers[addr].append(k)
+    released = [False] * len(runs)
+    potential = [False] * len(runs)
+    for v in flow_vals:
+        for k in namers.get(v, ()):
+            released[k] = True
+    for v, at in data_words:
+        for k in namers.get(v, ()):
+            if not runs[k][0] <= at < runs[k][1]:
+                released[k] = True
+    for v, at in raw_code_words:
+        for k in namers.get(v, ()):
+            potential[k] = True
+    for k in range(len(runs)):
+        released[k] = released[k] or not potential[k]
+
+    seeds: dict[int, str] = {}
+    work, held, weak = [], {1: [], 2: [], 3: []}, set()
+
+    def seed(v, why, at=None, own=False):
+        """`own`: only an uncovered target counts (a flow's own branch or case); any other reference also makes an
+        original byte inside a recompiled body live, but for an entry (the patched jump into its C)."""
+        if not is_text(v) or v in seeds or not (unc[v - tva] or not own and v not in entries):
+            return
+        need = 3 if at is not None and at % 4 else 2 if not unc[v - tva] else 1 if flow_tables[v - tva] else 0
+        if need > phase:
+            held[need].append((v, why, at))
+            return
+        seeds[v] = why
+        work.append((v, v))
+        if phase:
+            weak.add(v)
+
+    phase = 0
+    for v, site in flow_own.items():
+        seed(v, f"flow branch or case at {site:#010x}", own=True)
+    for v, site in flow_seeds.items():
+        seed(v, f"flow operand at {site:#010x}")
+    for v, at in data_words:
+        k = run_of.get(at)
+        if k is None or released[k]:
+            seed(v, f"word at {at:#010x}", at, own=at in case_words)
+    pending_words = defaultdict(list)
+    for v, at in data_words:
+        k = run_of.get(at)
+        if k is not None and not released[k]:
+            pending_words[k].append((v, at))
+
+    def release(k, why):
+        if not released[k]:
+            released[k] = True
+            for v, at in pending_words.pop(k, ()):
+                seed(v, f"word at {at:#010x} (table named {why})", at, own=at in case_words)
+
+    live: dict[int, int] = {}
+    starts: set[int] = set()
+    computed = []
+    upto = {}
+    while work or phase < 3:
+        if not work:
+            # phase 1: seeds into a table a flow reads; phase 2: seeds into a recompiled body's original bytes, and
+            # code that runs on into them; phase 3: words at unaligned addresses (a packed record's pointer, or a
+            # coincidence)
+            upto[phase] = len(live)
+            phase += 1
+            for v, why, at in held[phase]:
+                seed(v, why, at, own=at in case_words)
+            continue
+        a, root = work.pop()
+        # original code runs on through uncovered and recompiled bodies' bytes alike, up to an entry's patched jump
+        while is_text(a) and a not in starts and (a == root or a not in entries):
+            if phase < 2 and not unc[a - tva]:
+                held[2].append((a, f"runs on from {root:#010x}", None))
+                break
+            starts.add(a)
+            i = next(md.disasm(tb[a - tva:a - tva + 16], a, 1), None)
+            if i is None:
+                break
+            for p in range(a, a + i.size):
+                live.setdefault(p, root)
+            sd, vals = operands(i)
+            for o in i.operands:
+                if (t := table_base(o)) is not None:
+                    for at, v in table_words(t):
+                        for p in range(at, at + 4):
+                            live.setdefault(p, root)
+                        sd.append(v)
+            for v in sd:
+                seed(v, f"operand of reached {a:#010x}")
+            for v in vals:
+                for k in namers.get(v, ()):
+                    release(k, f"by reached {a:#010x}")
+            groups = set(i.groups)
+            if groups & {X.X86_GRP_JUMP, X.X86_GRP_CALL} or i.mnemonic in LOOPS_:
+                if i.operands and i.operands[0].type != X.X86_OP_IMM:
+                    computed.append(f"{a:#010x}: {i.mnemonic} {i.op_str}")
+            if i.mnemonic in ("ret", "retn", "jmp"):
+                break
+            a += i.size
+
+    def group(a):
+        k = bisect.bisect_right(ustarts, a) - 1
+        return ustarts[k] if k >= 0 and a < unit_at[ustarts[k]] else None
+
+    ustarts = sorted(unit_at)
+    per: dict[str, dict] = {}
+    total = inside = 0
+    for k in range(n):
+        total += unc[k]
+        a = tva + k
+        if a not in live:
+            continue
+        g = group(a)
+        if not unc[k]:
+            inside += 1
+            key = "in recompiled bodies"
+        else:
+            key = f"{g:#010x}" if g is not None else "outside units"
+        u = per.setdefault(key, {"live": 0, "unaligned_only": 0, "roots": {}})
+        u["live"] += 1
+        u["unaligned_only"] += live[a] in weak
+        u["roots"].setdefault(f"{live[a]:#010x}", seeds[live[a]])
+    return {"summary": {"uncovered_bytes": total, "live_original_bytes": len(live),
+                        "live_in_recompiled_bodies": inside,
+                        "live_from_aligned_references": upto[0],
+                        "live_only_from_seeds_into_flow_tables": upto[1] - upto[0],
+                        "live_only_via_recompiled_bodies": upto[2] - upto[1],
+                        "live_only_from_unaligned_words": len(live) - upto[2],
+                        "live_original_groups": len(per), "computed_in_live": computed,
+                        "computed_transfers_in_flows": len(flow_jumps)},
+            "computed_transfers_in_flows": flow_jumps, "live": per}
