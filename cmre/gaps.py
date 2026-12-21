@@ -17,6 +17,7 @@ import struct
 from array import array
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 import capstone
@@ -896,7 +897,9 @@ def _immediates(insn) -> set[int]:
     return set()
 
 
+@cache
 def _decoder():
+    """One decoder for the process (a selection worker is one thread): building one costs more than a decode."""
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     cs.detail = True
     return cs

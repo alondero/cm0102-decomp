@@ -869,3 +869,20 @@ def test_residue_counts_unaligned_words_apart():
 def test_residue_lists_a_flows_computed_jumps():
     _, got = residue_case(rdata=TABLE, flow_extra=b"\xff\xe0")             # jmp eax
     assert got["summary"]["computed_transfers_in_flows"] == 1
+
+
+def test_reading_immediates_builds_one_decoder(monkeypatch):
+    """A probe read each instruction's immediates through a decoder of its own: 44,576 decoders for 119 flows, 42%
+    of the probes' time (21 Dec profile)."""
+    from cmre import lift
+    built = []
+    real = gaps.capstone.Cs
+    monkeypatch.setattr(gaps.capstone, "Cs", lambda *args: built.append(args) or real(*args))
+    gaps._decoder.cache_clear()
+    try:
+        found = [gaps._immediates(lift.Insn(0x401000 + 5 * n, bytes.fromhex(raw), "", ""))
+                 for n, raw in enumerate(["6800104000", "e8fb0f0000", "b878563412", "c3", "6800104000"])]
+    finally:
+        gaps._decoder.cache_clear()
+    assert found == [{0x401000}, set(), {0x12345678}, set(), {0x401000}]
+    assert len(built) == 1
