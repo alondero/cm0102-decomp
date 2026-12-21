@@ -217,7 +217,15 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   0x00640590 behind gap code's tables at 0x00640560). An instruction straddling
   such a table, or holding two or more padding bytes just before a 16-aligned
   address it crosses, ends at that address (0x007e5c00, after a byte index
-  table decoded as code).
+  table decoded as code). A run that decodes cleanly but returns nowhere stays
+  one unknown unit, unless its own last instruction, but for one trailing
+  int3 or nop, is an unconditional jump or a direct call to a function the
+  inventory marks noreturn, and nothing names an address inside it: then the
+  whole unit is code. Windows calls the C++ exception-handler stubs game
+  frames register (`mov eax, funcinfo; jmp __CxxFrameHandler` and one int3,
+  0x00953b85) while an exception unwinds. A unit running on into the entry
+  after it stays unknown (0x005752e0): a byte table decodes the same way
+  (0x008b9700).
 - `DIR/entries.tsv` is the selection. A candidate is a live code unit entered at
   its start by a call, an address constant, a data-section
   word, or a .text word that no recompiled flow reads as a jump table (a word in

@@ -1,5 +1,6 @@
 """The .text gap audit and gap entry selection (cmre/gaps.py), on hand-made code."""
 import struct
+from types import SimpleNamespace
 
 import pytest
 
@@ -96,6 +97,55 @@ def test_the_sweep_resyncs_where_an_instruction_swallows_alignment_padding():
     units = {u.start: u for u in gaps.audit(text, [(0x401000, ((0x401000, 0x401006),))])}
     assert units[0x401010].kind == "code" and "imm" in units[0x401010].entered
     assert not any(u.start < 0x401010 < u.end for u in units.values())
+
+
+def test_a_whole_unit_ending_in_a_jump_before_one_pad_byte_is_code():
+    """0x00953b85, a C++ exception handler stub (`mov eax, funcinfo; jmp __CxxFrameHandler`) a game function pushes
+    as its frame's handler, keeps the one int3 before the next function: a padding run needs two bytes. Windows calls
+    it while a C++ exception unwinds, so it must be code; its own last instruction but that byte ends it."""
+    for pad in (b"\xcc", b"\x90"):
+        stub = b"\xb8" + struct.pack("<I", 0x401100) + b"\xe9" + struct.pack("<i", 0x401000 - 0x401015)
+        code = (b"\x68" + struct.pack("<I", 0x40100B) + b"\xc3"               # 0x401000 listed: push 0x40100b
+                + b"\xcc" * 5 + stub + pad + FN + b"\xcc" * 11)               # 0x40100b: stub + pad; 0x401016 listed
+        units = {u.start: u for u in gaps.audit(text_of(code), [(0x401000, ((0x401000, 0x401006),)),
+                                                                (0x401016, ((0x401016, 0x40101B),))])}
+        assert units[0x40100B].kind == "code" and units[0x40100B].end == 0x401016, pad
+
+
+def test_a_unit_ending_in_a_call_that_never_returns_before_one_pad_byte_is_code():
+    """0x00937d70, a callback fn_009375d0 stores, ends `push 0x1101; push eax; call 0x0094791c`, which never
+    returns (the inventory says so). An indirect call names no target."""
+    listed = [(0x401000, ((0x401000, 0x401006),)), (0x401020, ((0x401020, 0x401025),))]
+    code = (b"\x68" + struct.pack("<I", 0x40100B) + b"\xc3"
+            + b"\xcc" * 5 + b"\x68\x01\x11\x00\x00\xe8" + struct.pack("<i", 0x401020 - 0x401015)
+            + b"\x90" + b"\xcc" * 10 + FN + b"\xcc" * 11)                     # call, one nop, then int3 padding
+    assert {u.start: u for u in gaps.audit(text_of(code), listed)}[0x40100B].kind == "unknown"
+    units = {u.start: u for u in gaps.audit(text_of(code), listed, noreturn={0x401020})}
+    assert units[0x40100B].kind == "code" and units[0x40100B].end == 0x401016
+    code = (b"\x68" + struct.pack("<I", 0x40100B) + b"\xc3"
+            + b"\xcc" * 5 + b"\x68\x01\x11\x00\x00\xff\xd0"                      # push 0x1101; call eax
+            + b"\x90" + b"\xcc" * 13 + FN + b"\xcc" * 11)
+    assert {u.start: u for u in gaps.audit(text_of(code), listed, noreturn={0x401020, 0})}[0x40100B].kind == "unknown"
+
+
+def test_a_jump_ended_run_holding_another_named_start_stays_unknown():
+    """Review r3 (gap tails): data D decoding as fall-through into a named fragment A that ends `jmp; int3` must not
+    become code through A's ending. A whole unit is promoted only when nothing names an address inside it, so D, A
+    and the run they form all stay unknown, and so does a unit running on into the entry after it (0x005752e0, and a
+    byte table such as 0x008b9700 that decodes up to fn_008b9740)."""
+    frag = b"\xb8" + struct.pack("<I", 0x401100) + b"\xe9" + struct.pack("<i", 0x401000 - 0x40101A)
+    code = (b"\x68" + struct.pack("<I", 0x401015) + b"\xc3"                   # 0x401000 listed: push 0x401015 (A)
+            + b"\xcc" * 5 + b"\x02\x02\x02\x02\x02\x02\x02\x02\x02\x02"    # 0x40100b: D, `add al, [edx]` x5
+            + frag + b"\xcc" + b"\xcc" * 5 + FN + b"\xcc" * 11)              # 0x401015: A + pad; 0x401020 listed
+    listed = [(0x401000, ((0x401000, 0x401006),)), (0x401020, ((0x401020, 0x401025),))]
+    rdata = struct.pack("<I", 0x40100B)                                       # a data word names D
+    units = {u.start: u for u in gaps.audit(text_of(code, rdata=rdata), listed)}
+    assert all(u.kind == "unknown" for a, u in units.items() if 0x40100B <= a < 0x401020), \
+        {hex(a): u.kind for a, u in units.items()}
+    runon = (b"\x68" + struct.pack("<I", 0x40100B) + b"\xc3"
+             + b"\xcc" * 5 + b"\xb8\x01\x00\x00\x00" + FN + b"\xcc" * 11)     # mov eax, 1; runs on into 0x401010
+    entry = [(0x401000, ((0x401000, 0x401006),)), (0x401010, ((0x401010, 0x401015),))]
+    assert {u.start: u for u in gaps.audit(text_of(runon), entry)}[0x40100B].kind == "unknown"
 
 
 def test_a_table_read_needs_two_text_words():
@@ -549,9 +599,11 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     row = {"start": "00401000", "end": "00401010", "size": "16", "live": "True", "kind": "code", "entered": "call"}
     monkeypatch.setattr(env, "target_bytes", lambda: b"")
     monkeypatch.setattr(gaps, "Text", lambda data: None)
-    monkeypatch.setattr(inventory, "load", lambda: None)
+    monkeypatch.setattr(inventory, "load", lambda: SimpleNamespace(functions={
+        0x401020: SimpleNamespace(noreturn=True), 0x401030: SimpleNamespace(noreturn=False)}))
     monkeypatch.setattr(gaps, "listed_bodies", lambda inv: [])
-    monkeypatch.setattr(gaps, "audit", lambda text, bodies: [])
+    seen = []
+    monkeypatch.setattr(gaps, "audit", lambda text, bodies, noreturn=frozenset(): seen.append(set(noreturn)) or [])
     monkeypatch.setattr(gaps, "write_units", lambda path, units, text: None)
     monkeypatch.setattr(gaps, "read_units", lambda path: [dict(row)])
     monkeypatch.setattr(gaps, "initialiser_entries", lambda text, bodies, rows: asked.append(1) or {0x401008: "table"})
@@ -566,6 +618,7 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     assert cli.main(["gaps", "--out", str(tmp_path / "b")]) == 0
     assert (asked, split[-1]) == ([1], {0x401008: "table"})
     assert asked_starts[-1] == {0x401000}   # the starts select sees, after the initialiser split (here the stub's rows)
+    assert seen[-1] == {0x401020}           # the inventory's noreturn functions reach the audit
 
 
 def test_a_short_live_code_unit_is_a_candidate():
