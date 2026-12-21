@@ -64,7 +64,9 @@ class Inventory:
                 self.bodies[va] = ((va, va + size),)
                 bisect.insort(self.entries_sorted, va)
                 self.supplementary.add(va)
-                self._owner_index = None
+                # it overlaps no body, so the index stays sorted and disjoint with it put in place: what
+                # body_owner would build from the bodies now (rebuilding per entry made 3,492 entries take 16 s)
+                bisect.insort(self._owner_index, (va, va + size, va))
         self.__dict__.pop("_cpurec_entries", None)                     # cpurec's sorted entries (_owner_region)
         return {va: refused[va] for va in entries if va in refused}
 

@@ -39,6 +39,22 @@ def condense(args: tuple[str, ...], lines: list[str]) -> list[str]:
             and not line.rstrip().endswith("%]")]
 
 
+def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
+    """pytest-xdist options for the full suite: half the processors, at most 12 workers, each test file whole on
+    one worker (`--dist loadfile`), so tests that share a file's fixtures and state run as they do one after another.
+    CMRE_PYTEST_JOBS sets the worker count; 0 or 1 runs the suite in this one process, as does a missing xdist."""
+    import importlib.util
+
+    environ = os.environ if environ is None else environ
+    raw = environ.get("CMRE_PYTEST_JOBS", "")
+    if raw and not raw.isdigit():
+        raise ValueError(f"CMRE_PYTEST_JOBS must be a whole number of worker processes, not {raw!r}")
+    jobs = int(raw) if raw else min(12, (cpus if cpus is not None else os.cpu_count() or 1) // 2)
+    if jobs < 2 or importlib.util.find_spec("xdist") is None:
+        return []
+    return ["-n", str(jobs), "--dist", "loadfile"]
+
+
 def progress(before: dict, after: dict) -> dict:
     return {k: after.get(k, 0) - before.get(k, 0) for k in PROGRESS_KEYS}
 
@@ -494,6 +510,10 @@ class Journal:
                 self.save()
                 print(f"Reused full pytest: {previous['receipt']} step {previous['step']}", flush=True)
                 return 0
+            # the same tests over worker processes; the recorded command stays the one reuse matches
+            if parallel := pytest_parallel():
+                argv += parallel
+                step["parallel"] = parallel
         self.save()
         print("Running: " + " ".join(step["command"]), flush=True)
         child_env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", NO_COLOR="1")

@@ -592,3 +592,36 @@ def test_checkpoint_preserves_parent_gate_failures_outside_function_work_state(t
     text = (tmp_path / "docs/NEXT-SESSION-PROMPT.md").read_text()
     assert str(failed) in text and "FAILED tests/test_x.py::test_original_contract" in text
     assert len(text.splitlines()) <= 40
+
+
+def test_the_full_suite_is_spread_over_worker_processes_unless_told_otherwise():
+    """7,077 tests took 60 minutes one after another; whole files go to workers, so a file's tests stay together."""
+    assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile"]
+    assert session.pytest_parallel({}, cpus=4) == ["-n", "2", "--dist", "loadfile"]
+    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == ["-n", "6", "--dist", "loadfile"]
+    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "0"}, cpus=24) == []
+    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "1"}, cpus=24) == []
+    assert session.pytest_parallel({}, cpus=1) == []
+    with pytest.raises(ValueError, match="CMRE_PYTEST_JOBS"):
+        session.pytest_parallel({"CMRE_PYTEST_JOBS": "many"}, cpus=24)
+
+
+def test_the_pytest_step_runs_in_parallel_and_its_receipt_says_so(tmp_path, monkeypatch):
+    from cmre import session_evidence
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    monkeypatch.setattr(session_evidence, "identity", lambda root, **kw: {"inputs": "same"})
+    monkeypatch.setattr(session_evidence, "find", lambda *a: None)
+    monkeypatch.setattr(session, "pytest_parallel", lambda *a, **kw: ["-n", "3", "--dist", "loadfile"])
+    seen = []
+    real_popen = session.subprocess.Popen
+
+    def launch(argv, **kwargs):
+        seen.append(argv)
+        return real_popen([sys.executable, "-c", "print('1 passed')"], **kwargs)
+    monkeypatch.setattr(session.subprocess, "Popen", launch)
+    journal = session.Journal(tmp_path / "receipt", "check")
+    assert journal.execute(("pytest",)) == 0
+    assert seen[0][1:] == ["-m", "pytest", "-n", "3", "--dist", "loadfile"]
+    step = json.loads(journal.path.read_text(encoding="utf-8"))["steps"][0]
+    assert step["command"] == ["py", "-3.13", "-m", "pytest"]          # what a later session matches to reuse it
+    assert step["parallel"] == ["-n", "3", "--dist", "loadfile"]

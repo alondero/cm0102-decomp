@@ -51,7 +51,11 @@ Accepted C dropped after selection (a failed compile, no entry found after
 linking, or a patch-window conflict that cannot be linked, below) also stays
 original, listed, without falling back to recompiled C in that build; a failed
 link stops the build. `--jobs`
-sets both compile and recompiler processes. The recompiler refuses the recovery
+sets both compile and recompiler processes. `--object-cache DIR` keeps each
+recompiled source's object under a hash of everything that decides it (source
+bytes, compile flags, the compiler tools, and the project and compiler headers),
+so the next build compiles only sources that changed; the folder is local and
+safe to delete. Accepted and candidate C are always compiled. The recompiler refuses the recovery
 tree and any directory holding a `fn_*.c` its own `generate.json` does not list
 with that hash; it replaces those sources and its leftover `.part` files. `--no-recompile`, or naming functions, generates nothing
 (sources given with `--recompiled` are still used). A function with an open confirmed defect in

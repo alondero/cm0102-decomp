@@ -21,11 +21,14 @@ from __future__ import annotations
 import bisect
 import hashlib
 import json
+import os
 import re
 import struct
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 import capstone
@@ -237,8 +240,17 @@ def open_defects() -> dict[int, str]:
     return out
 
 
+def recompiled_reasons(sources: dict[int, Path], jobs: int = 1) -> dict[int, str | None]:
+    """`recompiled_reason` of each existing source, `jobs` at a time (each preprocesses its source with gcc); a
+    missing source is left out."""
+    present = {va: Path(source) for va, source in sorted(sources.items()) if Path(source).is_file()}
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        return dict(zip(present, pool.map(recompiled_reason, present.values())))
+
+
 def select(only: set[int] | None = None, exclude: set[int] | None = None,
-           candidates: dict[int, Path] | None = None, recompiled: dict[int, Path] | None = None) -> Selection:
+           candidates: dict[int, Path] | None = None, recompiled: dict[int, Path] | None = None,
+           jobs: int = 1) -> Selection:
     """Accepted C tiers whose current source matches the ledger, needs no VM transport and has no open defect.
 
     `candidates` maps a function to a source to try in place of its accepted C (or for a function with none): a
@@ -255,12 +267,13 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
         raise HybridError(f"recompiled fn_{both[0]:08x} is also excluded")
     if recompiled:
         functions = inventory.load().functions
-        for va, source in sorted(recompiled.items()):
+        reasons = recompiled_reasons(recompiled, jobs)
+        for va, source in sorted(recompiled.items()):         # the first problem by address, as when checked in turn
             if va not in functions:
                 raise HybridError(f"recompiled fn_{va:08x} is not an inventory function")
-            if not Path(source).is_file():
+            if va not in reasons:
                 raise HybridError(f"recompiled source for fn_{va:08x} is missing: {source}")
-            reason = recompiled_reason(Path(source))
+            reason = reasons[va]
             if reason:
                 raise HybridError(f"recompiled fn_{va:08x}: {reason}")
             data = Path(source).read_bytes()
@@ -389,10 +402,95 @@ def _symbols(obj: Path) -> list[tuple[str, str]]:
     return [(line.split()[-2], line.split()[-1]) for line in result.stdout.splitlines() if len(line.split()) >= 2]
 
 
-def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set[str], str | None]:
-    """(object with a renamed private entry, undefined original-boundary names, refusal reason)."""
+OBJECT_CACHE_SCHEMA = "cmre-hybrid-object/1"
+
+
+@cache
+def _header_digest(root: str) -> str:
+    """Every header a hybrid source may read (candidate_include_reason): the project's, and the compiler's own."""
+    h = hashlib.sha256()
+    roots = [Path(root) / "recovery" / "include"]
+    for name in ("include", "include-fixed"):
+        found = env.run_tool([env.tool("gcc"), f"-print-file-name={name}"]).stdout.strip()
+        if found and Path(found).is_dir():
+            roots.append(Path(found))
+    for base in roots:
+        for path in sorted(p for p in base.rglob("*") if p.is_file()):
+            h.update(path.relative_to(base).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+        h.update(b"\1")
+    return h.hexdigest()
+
+
+# a CPU-state source's form mark when it is the whole first line: one comment, closed where the line ends
+_FORM_MARK_LINE = re.compile(rb"\A/\* cmre-form: cpu-state (?:(?!\*/)[^\r\n])*\*/\r?\n")
+
+
+def keyed_source(data: bytes) -> bytes:
+    """`data` as the object cache keys it. The recompiler stamps the form mark with a hash of the tool's files
+    (cpurec.generator_digest's translit release), so every source changes with any tool edit. Where the mark is
+    the whole first line it is a comment and nothing else: it cannot change the object, and is keyed without its
+    text. A first line holding anything after the comment, or not closing it, is keyed as written."""
+    return _FORM_MARK_LINE.sub(b"/* cmre-form: cpu-state */\n", data, count=1)
+
+
+def object_key(c: Candidate, data: bytes, opt: str, extra: list[str]) -> str:
+    """What decides compile_one's object: the function, its source bytes (`keyed_source`), the flags (the include
+    directory by its content, not its path), the tools that run, and every header the source may read. gcc names
+    the source in the object by its base name only, fn_<va>.c, which the function's VA fixes."""
+    include = f"-I{env.ROOT / 'recovery/include'}"
+    flags = ["-I<include>" if f == include else f for f in gate_c_flags(opt)] + list(extra)
+    parts = [OBJECT_CACHE_SCHEMA, f"{c.va:08x}", c.source.name, hashlib.sha256(keyed_source(data)).hexdigest(), flags,
+             env.toolchain_identity(), _tool_digest(env.tool("objcopy")), _header_digest(str(env.ROOT))]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+
+@cache
+def _tool_digest(path: str) -> str:
+    return env.digest(Path(path))
+
+
+def _cached_object(cache: Path, key: str, final: Path) -> set[str] | None:
+    """Copy the object stored under `key` to `final` and return its boundary names; None when there is none, or
+    the stored object is not the one its record describes (it is then compiled again and stored afresh)."""
+    stored, record = cache / key[:2] / f"{key}.o", cache / key[:2] / f"{key}.json"
+    try:
+        meta = json.loads(record.read_text(encoding="utf-8"))
+        blob = stored.read_bytes()
+    except (OSError, ValueError):
+        return None
+    if not isinstance(meta, dict) or meta.get("sha256") != hashlib.sha256(blob).hexdigest() \
+            or not isinstance(meta.get("undefined"), list):
+        return None
+    final.write_bytes(blob)
+    return set(meta["undefined"])
+
+
+def _store_object(cache: Path, key: str, final: Path, undefined: set[str]) -> None:
+    """Record first-to-last through temporary names, so a reader never sees half an entry."""
+    folder = cache / key[:2]
+    folder.mkdir(parents=True, exist_ok=True)
+    blob = final.read_bytes()
+    meta = json.dumps({"schema": OBJECT_CACHE_SCHEMA, "sha256": hashlib.sha256(blob).hexdigest(),
+                       "undefined": sorted(undefined)})
+    for name, data in ((f"{key}.o", blob), (f"{key}.json", meta.encode())):
+        partial = folder / f"{name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        partial.write_bytes(data)
+        os.replace(partial, folder / name)
+
+
+def compile_one(c: Candidate, workdir: Path, opt: str,
+                cache: Path | None = None) -> tuple[Path | None, set[str], str | None]:
+    """(object with a renamed private entry, undefined original-boundary names, refusal reason). With `cache`, an
+    object compiled before from the same inputs (`object_key`) is copied from there in place of compiling; a
+    refusal is never stored."""
     obj = workdir / f"fn_{c.va:08x}.o"
-    extra = RECOMPILED_FLAGS if CPU_STATE_FORM.match(c.source.read_text(encoding="utf-8", errors="replace")) else []
+    data = c.source.read_bytes()
+    extra = RECOMPILED_FLAGS if CPU_STATE_FORM.match(data.decode("utf-8", errors="replace")) else []
+    key = object_key(c, data, opt, extra) if cache else None
+    if key:
+        names = _cached_object(Path(cache), key, workdir / f"fn_{c.va:08x}.hybrid.o")
+        if names is not None:
+            return workdir / f"fn_{c.va:08x}.hybrid.o", names, None
     result = env.run_tool([env.tool("gcc"), *gate_c_flags(opt), *extra, str(c.source), "-o", str(obj)])
     if result.returncode:
         return None, set(), f"compile failed: {result.stderr.strip()[:300]}"
@@ -416,6 +514,8 @@ def compile_one(c: Candidate, workdir: Path, opt: str) -> tuple[Path | None, set
         result = env.run_tool(command)
         if result.returncode:
             return None, set(), f"objcopy failed: {result.stderr.strip()[:300]}"
+    if key:
+        _store_object(Path(cache), key, final, undefined)
     return final, undefined, None
 
 
@@ -452,41 +552,83 @@ def unpatched_gap_entries(gap_entries: dict | None) -> dict[int, str]:
             for va, size in sorted(entries.items()) if (why := inv.entry_jump_blocker(va, size))}
 
 
-def address_uses(objects: list[Path], va: int) -> list[str]:
+def absolute_relocations(obj: Path) -> list[tuple[str | None, str, int]]:
+    """(holding section, symbol, position) of each relocation of `obj` that is not a call or jump displacement and
+    names a function (its decorated name or a private entry) or a .text section, in the object's order: all that
+    `address_uses` reads, whichever function it is asked about."""
+    result = env.run_tool([env.tool("objdump"), "-r", str(obj)])
+    if result.returncode:
+        raise HybridError(f"objdump failed for {obj.name}: {result.stderr.strip()[:300]}")
+    out, within = [], None
+    for line in result.stdout.splitlines():
+        if heading := re.match(r"RELOCATION RECORDS FOR \[(.+)\]:", line.strip()):
+            within = heading.group(1)
+            continue
+        match = _RELOCATION.match(line.strip())
+        if not match or match.group(1) == "DISP32":
+            continue
+        symbol = match.group(2)
+        if symbol.startswith(ENTRY_PREFIX) or symbol.startswith(".text") or DECORATED.match(symbol):
+            out.append((within, symbol, int(line.split()[0], 16)))
+    return out
+
+
+def address_uses(objects: list[Path], va: int, relocations: dict | None = None) -> list[str]:
     """Objects that use fn_<va>'s symbol as a value (an absolute relocation: a pointer stored, passed or compared)
     rather than as a call or jump target (DISP32). Such a value must stay the original VA. The function's own
     object refers to its own code through a section symbol plus an offset (the addend, held in place): there an
     absolute relocation against a .text section counts when it is held in another section (a data word pointing into
-    the code), or, held in .text itself, when it points at the entry (`_own_entry_targets`) or that cannot be read."""
+    the code), or, held in .text itself, when it points at the entry (`_own_entry_targets`) or that cannot be read.
+    `relocations` (object -> `absolute_relocations`) is filled as objects are read, so a caller asking about many
+    functions reads each object once."""
     out = []
     own = f"{ENTRY_PREFIX}{va:08x}"
+    table = relocations if relocations is not None else {}
     for obj in objects:
-        result = env.run_tool([env.tool("objdump"), "-r", str(obj)])
-        if result.returncode:
-            raise HybridError(f"objdump failed for {obj.name}: {result.stderr.strip()[:300]}")
+        if obj not in table:
+            table[obj] = absolute_relocations(obj)
         itself = obj.name == f"fn_{va:08x}.hybrid.o"
-        section_relocations, within = [], None
-        for line in result.stdout.splitlines():
-            if heading := re.match(r"RELOCATION RECORDS FOR \[(.+)\]:", line.strip()):
-                within = heading.group(1)
-                continue
-            match = _RELOCATION.match(line.strip())
-            if not match or match.group(1) == "DISP32":
-                continue
-            symbol = DECORATED.match(match.group(2))
-            if match.group(2) == own or (symbol and int(symbol.group(1), 16) == va):
+        section_relocations = []
+        for within, name, position in table[obj]:
+            symbol = DECORATED.match(name)
+            if name == own or (symbol and int(symbol.group(1), 16) == va):
                 out.append(obj.name)
                 break
-            if itself and match.group(2).startswith(".text"):
+            if itself and name.startswith(".text"):
                 if within != ".text":
                     # a word in data (a pointer, a jump table) pointing into the code: read only .text's own words
                     out.append(obj.name)
                     break
-                section_relocations.append((match.group(2), int(line.split()[0], 16)))
+                section_relocations.append((name, position))
         else:
             if section_relocations and _own_entry_targets(obj, own, section_relocations):
                 out.append(obj.name)
     return out
+
+
+class Boundaries:
+    """The boundary names of the compiled functions (VA -> the cm_fn names its object leaves undefined), indexed by
+    the address named, so that build() answers per linked function what it otherwise scans every object's names for."""
+
+    def __init__(self, names: dict[int, set[str]]):
+        self.targets = {va: {int(DECORATED.match(n).group(1), 16) for n in own} for va, own in names.items()}
+        self.namers: dict[int, set[int]] = {}
+        for va, targets in self.targets.items():
+            for t in targets:
+                self.namers.setdefault(t, set()).add(va)
+
+    def drop(self, va: int) -> None:
+        """`va` is no longer compiled: its names count for nothing."""
+        for t in self.targets.pop(va, ()):
+            self.namers[t].discard(va)
+
+    def window(self, va: int, entries=frozenset()) -> list[int]:
+        """`window_entries` over every compiled function's names."""
+        return [t for t in range(va + 1, va + PATCH_SIZE) if self.namers.get(t) and t not in entries]
+
+    def users(self, va: int) -> set[int]:
+        """The compiled functions whose object may hold fn_<va>'s address: itself, and those naming it."""
+        return ({va} if va in self.targets else set()) | self.namers.get(va, set())
 
 
 def _own_entry_targets(obj: Path, own: str, relocations: list[tuple[str, int]]) -> bool:
@@ -836,8 +978,11 @@ def check_tree(directory: Path) -> None:
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
-          gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None) -> dict:
-    """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `not_recompiled` lists the
+          gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
+          object_cache: Path | None = None) -> dict:
+    """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
+    that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
+    the sources that changed; other sources are always compiled. `not_recompiled` lists the
     functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
     original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
     reason}) describes the entries the caller added to the inventory (inventory.Inventory.extend): their rows are
@@ -853,7 +998,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     text_bytes = text.get_data()[:text.Misc_VirtualSize]
     entries = sorted(inventory.load().functions)
     entry_set = set(entries)
-    selection = select(only, exclude, candidates, recompiled)
+    selection = select(only, exclude, candidates, recompiled, jobs)
     for va, why in (not_recompiled or {}).items():
         earlier = selection.excluded.get(va)
         selection.excluded[va] = f"{earlier}; recompiler: {why}" if earlier else f"recompiler: {why}"
@@ -868,34 +1013,42 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     scratch.mkdir(parents=True, exist_ok=True)
     check_tree(scratch)
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT if c.va in selection.recompiled
-                                                      else opt), candidates))
-    compiled = {}
-    for c, (obj, names, refusal) in zip(candidates, results):
-        if refusal:
-            selection.excluded[c.va] = refusal
-            continue
-        compiled[c.va] = (c, obj, names)
+        # only a recompiled source is kept by its inputs: select() showed it reads project and toolchain headers only
+        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT, object_cache)
+                                if c.va in selection.recompiled else compile_one(c, scratch, opt), candidates))
+        compiled = {}
+        for c, (obj, names, refusal) in zip(candidates, results):
+            if refusal:
+                selection.excluded[c.va] = refusal
+                continue
+            compiled[c.va] = (c, obj, names)
+        boundaries = Boundaries({va: names for va, (_, _, names) in compiled.items()})
+        # every object a linked function's address may be held in, read once each and `jobs` at a time
+        asked = sorted(set().union(*(boundaries.users(va) for va in unpatched if va in compiled)))
+        relocations = dict(zip((compiled[va][1] for va in asked),
+                               pool.map(absolute_relocations, (compiled[va][1] for va in asked))))
     for va in sorted(unpatched):
         if va not in compiled:
             # not compiled: it stays original, and so do its callers' calls
             selection.excluded[va] = f"{unpatched.pop(va)}; {selection.excluded[va]}"
             continue
-        if inside := window_entries(set().union(*(names for _, _, names in compiled.values())), va, entry_set):
+        if inside := boundaries.window(va, entry_set):
             # linking would not change those transfers; keep the function wholly original and say why
             entrants = window_entrants({other.va: names for other, _, names in compiled.values()}, va, entry_set)
             selection.excluded[va] = (f"{unpatched.pop(va)}; compiled code enters its window at "
                                       f"{', '.join(f'{t:#010x}' for t in inside)} from "
                                       f"{', '.join(f'fn_{e:08x}' for e in entrants)}")
             del compiled[va]
+            boundaries.drop(va)
             continue
-        users = [obj for other, obj, names in compiled.values()
-                 if other.va == va or any(int(DECORATED.match(n).group(1), 16) == va for n in names)]
-        if taken := address_uses(users, va):
+        named = boundaries.users(va)
+        users = [obj for other, obj, _ in compiled.values() if other.va in named]
+        if taken := address_uses(users, va, relocations):
             # binding the symbol would change the pointer's value too: it stays the original VA, so does the function
             selection.excluded[va] = (f"{unpatched.pop(va)}; its address is taken in "
                                       f"{', '.join(name.split('.')[0] for name in taken)}")
             del compiled[va]
+            boundaries.drop(va)
     kept = [c for c, _, _ in compiled.values()]
     objects = [obj for _, obj, _ in compiled.values()]
     undefined = set().union(*(names for _, _, names in compiled.values()))
