@@ -1125,6 +1125,8 @@ def cmd_hybrid(a) -> int:
             hybrid.check_tree(a.output)                    # refuse a protected place before writing anything
             if a.workdir:
                 hybrid.check_tree(a.workdir)
+            if a.object_cache:
+                hybrid.check_tree(a.object_cache)
             out = (a.workdir or a.output) / 'recompiled'
             if any(Path(d).resolve() == out.resolve() for d in a.recompiled or ()):
                 print(f'hybrid: {out} is where the build generates recompiled C; give --recompiled another '

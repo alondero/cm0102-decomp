@@ -240,12 +240,18 @@ def open_defects() -> dict[int, str]:
     return out
 
 
-def recompiled_reasons(sources: dict[int, Path], jobs: int = 1) -> dict[int, str | None]:
+def recompiled_reasons(sources: dict[int, Path], jobs: int = 1) -> dict[int, str | None | Exception]:
     """`recompiled_reason` of each existing source, `jobs` at a time (each preprocesses its source with gcc); a
-    missing source is left out."""
+    missing source is left out. A check that raised gives its exception as the value: the caller raises it when it
+    comes to that source, so a problem with an earlier one is still the one reported."""
+    def checked(source: Path):
+        try:
+            return recompiled_reason(source)
+        except Exception as exc:                          # raised by select(), in its turn
+            return exc
     present = {va: Path(source) for va, source in sorted(sources.items()) if Path(source).is_file()}
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        return dict(zip(present, pool.map(recompiled_reason, present.values())))
+        return dict(zip(present, pool.map(checked, present.values())))
 
 
 def select(only: set[int] | None = None, exclude: set[int] | None = None,
@@ -274,6 +280,8 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
             if va not in reasons:
                 raise HybridError(f"recompiled source for fn_{va:08x} is missing: {source}")
             reason = reasons[va]
+            if isinstance(reason, Exception):
+                raise reason
             if reason:
                 raise HybridError(f"recompiled fn_{va:08x}: {reason}")
             data = Path(source).read_bytes()
@@ -402,23 +410,42 @@ def _symbols(obj: Path) -> list[tuple[str, str]]:
     return [(line.split()[-2], line.split()[-1]) for line in result.stdout.splitlines() if len(line.split()) >= 2]
 
 
-OBJECT_CACHE_SCHEMA = "cmre-hybrid-object/1"
+OBJECT_CACHE_SCHEMA = "cmre-hybrid-object/2"
 
 
-@cache
-def _header_digest(root: str) -> str:
-    """Every header a hybrid source may read (candidate_include_reason): the project's, and the compiler's own."""
+def _files_digest(root: str, toolchain: str) -> str:
+    """Every file a compile may read, by name and content: the project's headers, and the whole toolchain around
+    its bin folder. gcc is a driver (cc1, as and the specs do the work), and a source may include any header under
+    that root (candidate_include_reason)."""
     h = hashlib.sha256()
-    roots = [Path(root) / "recovery" / "include"]
-    for name in ("include", "include-fixed"):
-        found = env.run_tool([env.tool("gcc"), f"-print-file-name={name}"]).stdout.strip()
-        if found and Path(found).is_dir():
-            roots.append(Path(found))
-    for base in roots:
+    for base in (Path(root) / "recovery" / "include", Path(toolchain).resolve().parent):
         for path in sorted(p for p in base.rglob("*") if p.is_file()):
             h.update(path.relative_to(base).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
         h.update(b"\1")
     return h.hexdigest()
+
+
+@cache
+def _files_digest_once(root: str, toolchain: str) -> str:
+    """`_files_digest`, read once in a process: the toolchain is some 700 MB."""
+    return _files_digest(root, toolchain)
+
+
+@cache
+def _pipeline_digest() -> str:
+    """The steps that turn a source into its object and its boundary names, as written in this module: a change to
+    them is a change to what a stored entry means."""
+    import inspect
+    steps = (compile_one, gate_c_flags, _symbols, keyed_source)
+    return hashlib.sha256("\n".join([*map(inspect.getsource, steps), ENTRY_PREFIX, DECORATED.pattern,
+                                     _FORM_MARK_LINE.pattern.decode(), *RECOMPILED_FLAGS]).encode()).hexdigest()
+
+
+def _build_environment() -> dict[str, str | None]:
+    """The environment variables gcc reads (validation.BUILD_ENVIRONMENT), which every tool inherits (env.tool_env),
+    and PATH's first place, where gcc finds what its own folders lack."""
+    from .validation import BUILD_ENVIRONMENT
+    return {name: os.environ.get(name) for name in BUILD_ENVIRONMENT} | {"toolchain": str(env.TOOLCHAIN)}
 
 
 # a CPU-state source's form mark when it is the whole first line: one comment, closed where the line ends
@@ -435,43 +462,52 @@ def keyed_source(data: bytes) -> bytes:
 
 def object_key(c: Candidate, data: bytes, opt: str, extra: list[str]) -> str:
     """What decides compile_one's object: the function, its source bytes (`keyed_source`), the flags (the include
-    directory by its content, not its path), the tools that run, and every header the source may read. gcc names
-    the source in the object by its base name only, fn_<va>.c, which the function's VA fixes."""
+    directory by its content, not its path), the steps themselves (`_pipeline_digest`), the environment gcc reads,
+    and every file a compile may read (`_files_digest`: project headers and the whole toolchain). gcc names the
+    source in the object by its base name only, fn_<va>.c, which the function's VA fixes."""
     include = f"-I{env.ROOT / 'recovery/include'}"
     flags = ["-I<include>" if f == include else f for f in gate_c_flags(opt)] + list(extra)
     parts = [OBJECT_CACHE_SCHEMA, f"{c.va:08x}", c.source.name, hashlib.sha256(keyed_source(data)).hexdigest(), flags,
-             env.toolchain_identity(), _tool_digest(env.tool("objcopy")), _header_digest(str(env.ROOT))]
+             _pipeline_digest(), _build_environment(), env.toolchain_identity(),
+             _files_digest_once(str(env.ROOT), str(env.TOOLCHAIN))]
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
-@cache
-def _tool_digest(path: str) -> str:
-    return env.digest(Path(path))
+def _record_check(key: str, object_sha256: str, undefined: list[str]) -> str:
+    """Binds a stored record's boundary names to its key and object: the names decide what the build links."""
+    return hashlib.sha256(json.dumps([OBJECT_CACHE_SCHEMA, key, object_sha256, undefined]).encode()).hexdigest()
 
 
 def _cached_object(cache: Path, key: str, final: Path) -> set[str] | None:
     """Copy the object stored under `key` to `final` and return its boundary names; None when there is none, or
-    the stored object is not the one its record describes (it is then compiled again and stored afresh)."""
+    the stored object or names are not the ones its record was written with (it is then compiled again and stored
+    afresh)."""
     stored, record = cache / key[:2] / f"{key}.o", cache / key[:2] / f"{key}.json"
     try:
         meta = json.loads(record.read_text(encoding="utf-8"))
         blob = stored.read_bytes()
     except (OSError, ValueError):
         return None
-    if not isinstance(meta, dict) or meta.get("sha256") != hashlib.sha256(blob).hexdigest() \
-            or not isinstance(meta.get("undefined"), list):
+    names = meta.get("undefined") if isinstance(meta, dict) else None
+    if not isinstance(names, list) or not all(isinstance(n, str) and DECORATED.match(n) for n in names):
+        return None
+    digest = hashlib.sha256(blob).hexdigest()
+    if meta.get("sha256") != digest or meta.get("check") != _record_check(key, digest, names):
         return None
     final.write_bytes(blob)
-    return set(meta["undefined"])
+    return set(names)
 
 
 def _store_object(cache: Path, key: str, final: Path, undefined: set[str]) -> None:
-    """Record first-to-last through temporary names, so a reader never sees half an entry."""
+    """Record first-to-last through temporary names, so a reader never sees half an entry. The folder written is
+    checked like any output (a planted link into a protected tree is refused)."""
     folder = cache / key[:2]
+    check_output(folder)
     folder.mkdir(parents=True, exist_ok=True)
     blob = final.read_bytes()
-    meta = json.dumps({"schema": OBJECT_CACHE_SCHEMA, "sha256": hashlib.sha256(blob).hexdigest(),
-                       "undefined": sorted(undefined)})
+    digest, names = hashlib.sha256(blob).hexdigest(), sorted(undefined)
+    meta = json.dumps({"schema": OBJECT_CACHE_SCHEMA, "sha256": digest, "undefined": names,
+                       "check": _record_check(key, digest, names)})
     for name, data in ((f"{key}.o", blob), (f"{key}.json", meta.encode())):
         partial = folder / f"{name}.{os.getpid()}.{threading.get_ident()}.tmp"
         partial.write_bytes(data)
@@ -990,6 +1026,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
+    if object_cache:
+        check_tree(Path(object_cache))  # objects are stored there (each subfolder is checked as it is written)
     original = env.target_bytes()
     pe = pefile.PE(data=original, fast_load=True)
     text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")

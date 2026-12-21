@@ -104,17 +104,21 @@ def test_the_object_cache_returns_the_compiled_object_without_compiling(tmp_path
 
 
 @needs_gcc
-@pytest.mark.parametrize("change", ["source", "opt", "headers", "toolchain"])
+@pytest.mark.parametrize("change", ["source", "opt", "files", "toolchain", "environment", "pipeline"])
 def test_the_object_cache_misses_when_an_input_of_the_compile_changes(tmp_path, monkeypatch, change):
     cache = tmp_path / "cache"
     (tmp_path / "one").mkdir()
     (tmp_path / "two").mkdir()
     hybrid.compile_one(_source(tmp_path / "one", "fn_00002000.c"), tmp_path / "one", "-O2", cache)
     body, opt = ("x = x * 5;" if change == "source" else "x = x * 3;"), ("-O0" if change == "opt" else "-O2")
-    if change == "headers":
-        monkeypatch.setattr(hybrid, "_header_digest", lambda root: "other headers")
+    if change == "files":
+        monkeypatch.setattr(hybrid, "_files_digest_once", lambda root, toolchain: "other headers or tools")
     if change == "toolchain":
         monkeypatch.setattr(env, "toolchain_identity", lambda: {"gcc": {"version": "another", "sha256": "0"}})
+    if change == "environment":
+        monkeypatch.setenv("SOURCE_DATE_EPOCH", "1")       # gcc reads it; validation.BUILD_ENVIRONMENT lists it
+    if change == "pipeline":
+        monkeypatch.setattr(hybrid, "_pipeline_digest", lambda: "another compile_one")
     calls = _counting(monkeypatch)
     obj, names, refusal = hybrid.compile_one(_source(tmp_path / "two", "fn_00002000.c", body), tmp_path / "two",
                                              opt, cache)
@@ -143,12 +147,14 @@ def test_the_object_cache_sets_aside_the_form_marks_tool_stamp(tmp_path, monkeyp
     again = hybrid.compile_one(_marked(tmp_path / "two", mark.format("624e28e3edb5ae48")), tmp_path / "two", "-O2", cache)
     assert [tool for tool, _ in calls if tool == "gcc"] == []
     assert again[0].read_bytes() == first[0].read_bytes() and again[1:] == first[1:]
-    # code after the comment on that line, or a comment the line does not close, is part of the program
-    for folder, line in (("three", "/* cmre-form: cpu-state a */ static int unused_a;\n"),
-                         ("four", "/* cmre-form: cpu-state a\n*/ static int unused_b;\n")):
-        del calls[:]
-        hybrid.compile_one(_marked(tmp_path / folder, line), tmp_path / folder, "-O0", cache)
-        assert [tool for tool, _ in calls if tool == "gcc"] == ["gcc"]
+    # code after the comment on that line, or a comment the line does not close, is part of the program: two such
+    # sources that differ only inside the comment are still two programs to the cache (review r1)
+    for folder, line in (("three", "/* cmre-form: cpu-state {} */ static int unused_a;\n"),
+                         ("four", "/* cmre-form: cpu-state {}\n*/ static int unused_b;\n")):
+        for stamp in ("a", "b"):
+            del calls[:]
+            hybrid.compile_one(_marked(tmp_path / folder, line.format(stamp)), tmp_path / folder, "-O2", cache)
+            assert [tool for tool, _ in calls if tool == "gcc"] == ["gcc"]
     assert hybrid.keyed_source(b"/* cmre-form: cpu-state a */ int x;\n") == b"/* cmre-form: cpu-state a */ int x;\n"
     assert hybrid.keyed_source(b"/* cmre-form: cpu-state a */ /* b */\nint x;\n") == \
         b"/* cmre-form: cpu-state a */ /* b */\nint x;\n"
@@ -197,3 +203,96 @@ def test_extend_keeps_the_body_index_in_step_instead_of_rebuilding_it_per_entry(
     inv._owner_index = None
     monkeypatch.undo()
     assert inv.body_owner(0x402045) == 0x402040 and inv._owner_index == kept
+
+
+def test_the_cache_key_reads_every_file_a_compile_may_read(tmp_path):
+    """Review r1: gcc is a driver (cc1, as and its specs do the work), and a source may include any header under the
+    toolchain root (candidate_include_reason), not only the compiler's own include folders."""
+    root, toolchain = tmp_path / "checkout", tmp_path / "mingw" / "bin"
+    (root / "recovery" / "include").mkdir(parents=True)
+    (root / "recovery" / "include" / "cmre.h").write_text("#define A 1\n", encoding="utf-8")
+    toolchain.mkdir(parents=True)
+    (toolchain / "gcc.exe").write_bytes(b"driver")
+    system = toolchain.parent / "x86_64-w64-mingw32" / "include" / "stdint.h"
+    system.parent.mkdir(parents=True)
+    system.write_text("typedef int t;\n", encoding="utf-8")
+    cc1 = toolchain.parent / "libexec" / "cc1.exe"
+    cc1.parent.mkdir()
+    cc1.write_bytes(b"compiler proper")
+    first = hybrid._files_digest(str(root), str(toolchain))
+    assert first == hybrid._files_digest(str(root), str(toolchain))
+    seen = {first}
+    for path, data in ((system, b"typedef long t;\n"), (cc1, b"another compiler"),
+                       (root / "recovery" / "include" / "cmre.h", b"#define A 2\n")):
+        path.write_bytes(data)
+        seen.add(hybrid._files_digest(str(root), str(toolchain)))
+    (toolchain.parent / "libexec" / "as.exe").write_bytes(b"added")
+    seen.add(hybrid._files_digest(str(root), str(toolchain)))
+    assert len(seen) == 5
+
+
+@needs_gcc
+@pytest.mark.parametrize("damage", ["a name changed", "a name added", "not names", "no check"])
+def test_the_object_cache_compiles_again_when_its_record_of_the_names_is_damaged(tmp_path, monkeypatch, damage):
+    """Review r1: the boundary names decide what the build links; a record whose names were altered while its object
+    hash still matched was believed."""
+    import json
+    cache = tmp_path / "cache"
+    (tmp_path / "one").mkdir()
+    (tmp_path / "two").mkdir()
+    first = hybrid.compile_one(_source(tmp_path / "one", "fn_00002000.c"), tmp_path / "one", "-O2", cache)
+    record = next(cache.rglob("*.json"))
+    meta = json.loads(record.read_text(encoding="utf-8"))
+    if damage == "a name changed":
+        meta["undefined"] = ["_cm_fn_00009001"]
+    elif damage == "a name added":
+        meta["undefined"].append("_cm_fn_00001234")
+    elif damage == "not names":
+        meta["undefined"] = [7]
+    else:
+        del meta["check"]
+    record.write_text(json.dumps(meta), encoding="utf-8")
+    calls = _counting(monkeypatch)
+    again = hybrid.compile_one(_source(tmp_path / "two", "fn_00002000.c"), tmp_path / "two", "-O2", cache)
+    assert [tool for tool, _ in calls if tool == "gcc"] == ["gcc"]
+    assert again[1:] == first[1:] == ({"_cm_fn_00009000"}, None)
+
+
+def test_the_object_cache_is_never_a_protected_folder(tmp_path):
+    """Review r1: the cache is written like the output and the work folder, so it is refused where they are."""
+    final = tmp_path / "fn_00002000.hybrid.o"
+    final.write_bytes(b"object")
+    for protected in hybrid.PROTECTED:
+        inside = env.ROOT / protected / "object-cache"
+        with pytest.raises(hybrid.HybridError, match="protected"):
+            hybrid.build(tmp_path / "out", object_cache=inside)
+        with pytest.raises(hybrid.HybridError, match="protected"):
+            hybrid._store_object(inside, "ab" + "0" * 62, final, set())
+        assert not inside.exists()
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_source_check_that_fails_does_not_overtake_an_earlier_problem(tmp_path, monkeypatch):
+    """Review r1: checked in turn, a missing source at a lower address was reported before a later source was read
+    at all; checked together, the later one's failure must still wait its turn."""
+    from types import SimpleNamespace
+    (tmp_path / "fn_00003000.c").write_text("", encoding="utf-8")
+    (tmp_path / "fn_00001000.c").write_text("", encoding="utf-8")
+
+    def reason(source):
+        if source.name == "fn_00003000.c":
+            raise OSError("gcc could not start")
+        return None
+    monkeypatch.setattr(hybrid, "recompiled_reason", reason)
+    monkeypatch.setattr(hybrid.inventory, "load",
+                        lambda: SimpleNamespace(functions={va: SimpleNamespace(body_bytes=4)
+                                                               for va in (0x1000, 0x2000, 0x3000)}))
+    sources = {0x1000: tmp_path / "fn_00001000.c", 0x2000: tmp_path / "missing.c", 0x3000: tmp_path / "fn_00003000.c"}
+    with pytest.raises(hybrid.HybridError, match="fn_00002000 is missing"):
+        hybrid.select(recompiled=dict(sources), jobs=2)
+    del sources[0x2000]
+    with pytest.raises(OSError, match="gcc could not start"):
+        hybrid.select(recompiled=dict(sources), jobs=2)
+    sources[0x0500] = tmp_path / "fn_00001000.c"
+    with pytest.raises(hybrid.HybridError, match="fn_00000500 is not an inventory function"):
+        hybrid.select(recompiled=dict(sources), jobs=2)
