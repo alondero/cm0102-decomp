@@ -200,7 +200,7 @@ def prologue_kind(b: bytes) -> str:
     return "none"
 
 
-def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
+def audit(text: Text, bodies: list[tuple[int, tuple]], noreturn: frozenset | set = frozenset()) -> list[Unit]:
     """Units of every gap between listed bodies, in address order. `bodies` holds (entry, ranges) with each Ghidra
     body's [start, end) ranges (a body can be several ranges; a hole between two is a gap). Every listed range is
     swept for its references; a range followed by a gap is swept on through it. A unit's owner is the function whose
@@ -418,12 +418,38 @@ def audit(text: Text, bodies: list[tuple[int, tuple]]) -> list[Unit]:
     for c in chunks:
         entry_like |= {t for _, k, t in c["targets"] if k in ("call", "imm")}
 
+    # every address anything names, of any kind: an interior one (a gap jump, a table slot, a data read) blocks
+    # promoting a whole unit
+    named = sorted(entry_like | set(refs) | {t for c in chunks for _, _, t in c["targets"]})
+
+    def ends_whole(c) -> bool:
+        """An unknown chunk stays one unit; it is code when its own clean decode ends, but for one trailing
+        alignment byte (a padding run needs two), in an unconditional jump or a direct call to a function the
+        inventory marks noreturn, and nothing names an address inside it (a named fragment after data that decodes
+        as fall-through would lend the data its ending)."""
+        insns, s, e = c["insns"], c["start"], c["end"]
+        if c["inval"] or not insns or insns[0].address != s:
+            return False
+        end = e
+        if len(insns) > 1 and insns[-1].size == 1 and insns[-1].mnemonic in ("int3", "nop") and insns[-1].address == e - 1:
+            insns, end = insns[:-1], e - 1
+        last = insns[-1]
+        if last.address + last.size != end:
+            return False
+        k = bisect.bisect_right(named, s)
+        if k < len(named) and named[k] < e:
+            return False
+        return last.mnemonic == "jmp" or (
+            X.X86_GRP_CALL in set(last.groups) and bool(last.operands) and last.operands[0].type == X.X86_OP_IMM
+            and (last.operands[0].imm & 0xFFFFFFFF) in noreturn)
+
     units: list[Unit] = []
     fallthrough = []
     for c in chunks:
         s, e, owner = c["start"], c["end"], gaps[c["gap"]][2]
         if c["kind"] not in ("code", "code?"):
-            units.append(Unit(s, e, c["kind"], c["pro"], "whole", owner))
+            units.append(Unit(s, e, "code" if c["kind"] == "unknown" and ends_whole(c) else c["kind"], c["pro"],
+                              "whole", owner))
             continue
         insns = c["insns"]
         index = {ins.address: k for k, ins in enumerate(insns)}

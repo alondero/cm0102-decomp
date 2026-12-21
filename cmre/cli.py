@@ -446,8 +446,9 @@ def cmd_gaps(a) -> int:
     hybrid.check_tree(a.out)  # refuse a protected place before writing anything
     a.out.mkdir(parents=True, exist_ok=True)
     text = gaps.Text(env.target_bytes())
-    bodies = gaps.listed_bodies(inventory.load())
-    units = gaps.audit(text, bodies)
+    inv = inventory.load()
+    bodies = gaps.listed_bodies(inv)
+    units = gaps.audit(text, bodies, noreturn={va for va, f in inv.functions.items() if f.noreturn})
     gaps.write_units(a.out / 'units.tsv', units, text)
     # unless turned off: code the runtime's initialiser walk calls is an entry, at a unit's start or inside one
     evidence = gaps.initialiser_entries(text, bodies, gaps.read_units(a.out / 'units.tsv')) \
