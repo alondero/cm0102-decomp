@@ -655,17 +655,19 @@ def _parallel_journal(tmp_path, monkeypatch, outputs):
     return session.Journal(tmp_path / "receipt", "check"), seen
 
 
-def test_files_whose_tests_fail_among_parallel_workers_are_run_again_in_one_process(tmp_path, monkeypatch):
+def test_a_suite_with_failures_among_parallel_workers_is_run_again_whole_in_one_process(tmp_path, monkeypatch):
     """21 Dec: two closing checks on a machine at 90% load each lost one test that races other processes (a 1 s
-    deadline; a file still held), a different one each time, and both pass alone. The whole file of such a test
-    is run again in one process (its tests in their order, as a worker ran them); the receipt keeps both results,
-    and no later session reuses the step (tests/test_cmre_session_evidence.py)."""
+    deadline; a file still held), a different one each time, and both pass alone. A run of part of the suite
+    is no equal of a whole one (review r2), so the whole suite is run again in one process with the worker plugin
+    off, as it ran before there were workers; the receipt keeps both results, and no later session reuses the step
+    (tests/test_cmre_session_evidence.py)."""
     failed = ("FAILED tests/test_a.py::test_one[x - 1] - TimeoutError: late\nERROR tests/test_b.py::test_two\n"
               "FAILED tests/test_a.py::test_three - x\n2 failed, 1 error")
     journal, seen = _parallel_journal(tmp_path, monkeypatch, [(failed, 1), ("9 passed", 0)])
     assert journal.execute(("pytest",)) == 0
     assert seen[0][1:] == ["-m", "pytest", "-n", "3", "--dist", "loadfile"]
-    assert seen[1][1:] == ["-m", "pytest", "tests/test_a.py", "tests/test_b.py"]
+    # the plugin is off: a -n from PYTEST_ADDOPTS or a config file is then an unknown option, and the run fails
+    assert seen[1][1:] == ["-m", "pytest", "-p", "no:xdist"]
     step = json.loads(journal.path.read_text(encoding="utf-8"))["steps"][0]
     assert step["exit_code"] == 0
     assert step["parallel_failures"] == ["tests/test_a.py", "tests/test_b.py"]
@@ -674,7 +676,7 @@ def test_files_whose_tests_fail_among_parallel_workers_are_run_again_in_one_proc
     assert "2 failed, 1 error" in log and "9 passed" in log
 
 
-def test_a_file_that_fails_again_in_one_process_fails_the_step(tmp_path, monkeypatch):
+def test_a_suite_that_fails_again_in_one_process_fails_the_step(tmp_path, monkeypatch):
     journal, seen = _parallel_journal(tmp_path, monkeypatch, [("FAILED tests/test_a.py::test_one - x\n1 failed", 1),
                                                               ("FAILED tests/test_a.py::test_one - x\n1 failed", 1)])
     assert journal.execute(("pytest",)) == 1
