@@ -632,3 +632,64 @@ def test_the_pytest_step_runs_in_parallel_and_its_receipt_says_so(tmp_path, monk
     step = json.loads(journal.path.read_text(encoding="utf-8"))["steps"][0]
     assert step["command"] == ["py", "-3.13", "-m", "pytest"]          # what a later session matches to reuse it
     assert step["parallel"] == ["-n", "3", "--dist", "loadfile"]
+
+
+def _parallel_journal(tmp_path, monkeypatch, outputs):
+    """A journal whose pytest runs print `outputs` in turn (text, exit code); returns it and the commands run."""
+    from cmre import session_evidence
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    monkeypatch.setattr(session_evidence, "identity", lambda root, **kw: {"inputs": "same"})
+    monkeypatch.setattr(session_evidence, "find", lambda *a: None)
+    monkeypatch.setattr(session, "pytest_parallel", lambda *a, **kw: ["-n", "3", "--dist", "loadfile"])
+    seen, real_popen, pending = [], session.subprocess.Popen, list(outputs)
+
+    def launch(argv, **kwargs):
+        seen.append(argv)
+        text, code = pending.pop(0)
+        return real_popen([sys.executable, "-c", f"import sys; print({text!r}); sys.exit({code})"], **kwargs)
+    monkeypatch.setattr(session.subprocess, "Popen", launch)
+    return session.Journal(tmp_path / "receipt", "check"), seen
+
+
+def test_tests_that_fail_among_parallel_workers_are_run_again_in_one_process(tmp_path, monkeypatch):
+    """21 Dec: two closing checks on a machine at 90% load each lost one test that races other processes (a 1 s
+    deadline; a file still held), a different one each time, and both pass alone. Such a test is run again in one
+    process; the receipt keeps both results."""
+    failed = "FAILED tests/test_a.py::test_one[x-1] - TimeoutError: late\nERROR tests/test_b.py::test_two\n1 failed"
+    journal, seen = _parallel_journal(tmp_path, monkeypatch, [(failed, 1), ("2 passed", 0)])
+    assert journal.execute(("pytest",)) == 0
+    assert seen[0][1:] == ["-m", "pytest", "-n", "3", "--dist", "loadfile"]
+    assert seen[1][1:] == ["-m", "pytest", "tests/test_a.py::test_one[x-1]", "tests/test_b.py::test_two"]
+    step = json.loads(journal.path.read_text(encoding="utf-8"))["steps"][0]
+    assert step["exit_code"] == 0
+    assert step["parallel_failures"] == ["tests/test_a.py::test_one[x-1]", "tests/test_b.py::test_two"]
+    assert step["parallel_exit_code"] == 1 and step["serial_rerun_exit_code"] == 0
+    log = (journal.path.parent / step["log"]).read_text(encoding="utf-8")
+    assert "1 failed" in log and "2 passed" in log
+
+
+def test_a_test_that_fails_again_in_one_process_fails_the_step(tmp_path, monkeypatch):
+    journal, seen = _parallel_journal(tmp_path, monkeypatch, [("FAILED tests/test_a.py::test_one - x\n1 failed", 1),
+                                                              ("FAILED tests/test_a.py::test_one - x\n1 failed", 1)])
+    assert journal.execute(("pytest",)) == 1
+    step = json.loads(journal.path.read_text(encoding="utf-8"))["steps"][0]
+    assert step["exit_code"] == 1 and step["serial_rerun_exit_code"] == 1
+
+
+@pytest.mark.parametrize("output, code", [
+    ("\n".join(f"FAILED tests/test_a.py::test_{n} - x" for n in range(session.SERIAL_RERUN_LIMIT + 1)), 1),
+    ("1 failed", 1),                                       # failed, and names no test
+    ("FAILED tests/test_a.py::test_one - x", 2),           # interrupted or an internal error, not test failures
+])
+def test_a_parallel_run_that_is_not_a_few_named_failures_is_not_run_again(tmp_path, monkeypatch, output, code):
+    journal, seen = _parallel_journal(tmp_path, monkeypatch, [(output, code)])
+    assert journal.execute(("pytest",)) == code
+    assert len(seen) == 1
+    assert "serial_rerun_exit_code" not in json.loads(journal.path.read_text(encoding="utf-8"))["steps"][0]
+
+
+def test_a_failed_tests_name_is_read_whole():
+    lines = ["....F\n", "FAILED tests/test_a.py::test_one[a name changed] - AssertionError: x - y\n",
+             "FAILED tests/test_a.py::test_one[a name changed] - again\n", "ERROR tests/test_b.py::test_two\n"]
+    assert session.parallel_failures(lines) == ["tests/test_a.py::test_one[a name changed]", "tests/test_b.py::test_two"]
+    assert session.parallel_failures(["ERROR tests/test_c.py - ImportError: no module\n"]) == []
