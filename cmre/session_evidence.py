@@ -47,14 +47,15 @@ def identity(root: Path, *, scope: str = 'full') -> dict:
 
 
 def successful_step(path: Path, expected: dict) -> dict | None:
-    """Only an actual completed full-suite step can seed reuse (no chains)."""
+    """Only an actual completed full-suite step can seed reuse (no chains). A step whose parallel run failed and
+    whose failing files then passed in one process (`parallel_failures`) is good for its own session only."""
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
         for index, step in enumerate(data.get('steps', [])):
             if (step.get('command') == ['py', '-3.13', '-m', 'pytest']
                     and step.get('state') == 'finished' and step.get('exit_code') == 0
                     and step.get('inputs_before') == expected == step.get('inputs_after')
-                    and step.get('evidence') == 'executed'):
+                    and step.get('evidence') == 'executed' and 'parallel_failures' not in step):
                 log = path.parent / step['log']
                 if log.is_file() and env.digest(log) == step.get('log_sha256'):
                     return {'receipt': str(path.resolve()), 'sha256': env.digest(path),

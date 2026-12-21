@@ -55,22 +55,28 @@ def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
     return ["-n", str(jobs), "--dist", "loadfile"]
 
 
-SERIAL_RERUN_LIMIT = 10  # more failures than this are no accident of load: the run stands as it is
+SERIAL_RERUN_LIMIT = 10  # failures in more test files than this are no accident of load: the run stands as it is
+# output that says the run itself broke (a worker died, pytest failed inside): not a test's own failure
+_BROKEN_RUN = re.compile(r"node down|crashed|INTERNALERROR|Not properly terminated", re.IGNORECASE)
 
 
-def parallel_failures(lines: list[str]) -> list[str]:
-    """The tests pytest's summary names as FAILED or ERROR, in order and once each; none when there are more than
-    SERIAL_RERUN_LIMIT, or when a named item is not a test (`file::test`, as a collection error is not)."""
-    found = []
+def parallel_failures(lines: list[str], root: Path) -> list[str]:
+    """The test files, in order and once each, of the tests pytest's summary names as FAILED or ERROR; none (the
+    run stands as it is) unless every such line names `file.py::test` with the file present under `root`, the
+    files number at most SERIAL_RERUN_LIMIT, and no line says the run itself broke. A whole file is what one
+    worker ran (`--dist loadfile`), so its tests meet again in their own order."""
+    files = []
     for line in lines:
-        # an id may hold spaces (a parameter's name); " - " starts pytest's reason. A wrongly cut id is not found
-        # by the second run, which then fails the step
-        match = re.match(r"(?:FAILED|ERROR) (.+?)(?: - .*)?$", line.rstrip("\r\n"))
-        if match and match.group(1) not in found:
-            found.append(match.group(1))
-    if len(found) > SERIAL_RERUN_LIMIT or not all("::" in item for item in found):
-        return []
-    return found
+        if _BROKEN_RUN.search(line):
+            return []
+        if not line.startswith(("FAILED ", "ERROR ")):
+            continue
+        name, separator, _ = line.split(" ", 1)[1].partition("::")
+        if not separator or not name.endswith(".py") or not (root / name).is_file():
+            return []
+        if name not in files:
+            files.append(name)
+    return files if len(files) <= SERIAL_RERUN_LIMIT else []
 
 
 def progress(before: dict, after: dict) -> dict:
@@ -554,11 +560,13 @@ class Journal:
                 code = process.wait()
                 for line in condense(args, captured):
                     print(line, end="", flush=True)
-                again = parallel_failures(captured) if code == 1 and step.get("parallel") else []
+                again = parallel_failures(captured, ROOT) if code == 1 and step.get("parallel") else []
                 if again:
-                    # tests that race other processes can fail only because the workers load the machine: each
-                    # is run again here in one process, and that result is the step's
-                    print(f"Running again in one process: {len(again)} failed among parallel workers", flush=True)
+                    # tests that race other processes can fail only because the workers load the machine: their
+                    # files are run again here in one process, and that result is the step's. Such a step is
+                    # never reused by a later session (session_evidence.successful_step)
+                    print(f"Running again in one process: {len(again)} file(s) with failures among parallel "
+                          "workers", flush=True)
                     step.update(parallel_failures=again, parallel_exit_code=code)
                     self.save()
                     log.write("\n==== run again in one process: " + " ".join(again) + "\n")
@@ -567,6 +575,8 @@ class Journal:
                     process = subprocess.Popen([sys.executable, "-m", *args, *again], cwd=ROOT, env=child_env,
                                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                                encoding="utf-8", errors="replace", start_new_session=os.name != "nt")
+                    step["pid"] = process.pid
+                    self.save()
                     captured = []
                     for line in process.stdout:
                         log.write(line)

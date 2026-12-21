@@ -30,7 +30,8 @@ def test_full_suite_reuse_preserves_receipt_and_log(tmp_path):
 @pytest.mark.parametrize('change', [
     {'state': 'running'}, {'exit_code': 1}, {'evidence': 'reused'},
     {'command': ['py', '-3.13', '-m', 'pytest', '-k', 'focused']},
-    {'inputs_after': {'files': 'changed'}}, {'inputs_before': {'files': 'changed'}}])
+    {'inputs_after': {'files': 'changed'}}, {'inputs_before': {'files': 'changed'}},
+    {'parallel_failures': ['tests/test_a.py'], 'parallel_exit_code': 1, 'serial_rerun_exit_code': 0}])
 def test_failed_incomplete_focused_and_changed_inputs_cannot_seed_reuse(tmp_path, change):
     inputs = {'files': {'test.py': 'one'}}
     assert evidence.successful_step(receipt(tmp_path, inputs, **change), inputs) is None
