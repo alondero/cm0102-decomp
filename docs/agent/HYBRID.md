@@ -53,9 +53,13 @@ original, listed, without falling back to recompiled C in that build; a failed
 link stops the build. `--jobs`
 sets both compile and recompiler processes. `--object-cache DIR` keeps each
 recompiled source's object under a hash of everything that decides it (source
-bytes, compile flags, the compiler tools, and the project and compiler headers),
-so the next build compiles only sources that changed; the folder is local and
-safe to delete. Accepted and candidate C are always compiled. The recompiler refuses the recovery
+bytes apart from the recompiler's stamp in the first-line comment, compile
+flags, the compile steps' own code, the environment gcc reads, and every file
+of the project headers and the toolchain), so the next build compiles only
+sources that changed; the folder is local and safe to delete. The cache stands
+aside (every source is compiled) when `GCC_EXEC_PREFIX`, `COMPILER_PATH` or an
+include-path variable is set, or gcc finds its compiler or assembler outside
+the toolchain folder. Accepted and candidate C are always compiled. The recompiler refuses the recovery
 tree and any directory holding a `fn_*.c` its own `generate.json` does not list
 with that hash; it replaces those sources and its leftover `.part` files. `--no-recompile`, or naming functions, generates nothing
 (sources given with `--recompiled` are still used). A function with an open confirmed defect in

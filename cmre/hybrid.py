@@ -436,9 +436,45 @@ def _pipeline_digest() -> str:
     """The steps that turn a source into its object and its boundary names, as written in this module: a change to
     them is a change to what a stored entry means."""
     import inspect
-    steps = (compile_one, gate_c_flags, _symbols, keyed_source)
+    steps = (compile_one, gate_c_flags, _symbols, keyed_source, env.tool, env.tool_env, env.run_tool)
     return hashlib.sha256("\n".join([*map(inspect.getsource, steps), ENTRY_PREFIX, DECORATED.pattern,
                                      _FORM_MARK_LINE.pattern.decode(), *RECOMPILED_FLAGS]).encode()).hexdigest()
+
+
+# variables that point gcc at programs or headers outside the toolchain's own tree, which the key does not read
+CACHE_REDIRECTS = ("GCC_EXEC_PREFIX", "COMPILER_PATH", "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH")
+
+
+@cache
+def _programs(toolchain: str) -> tuple[str, ...]:
+    """Where this gcc finds its compiler proper and its assembler (a bare name means: looked up on PATH)."""
+    return tuple(env.run_tool([env.tool("gcc"), f"-print-prog-name={name}"]).stdout.strip() for name in ("cc1", "as"))
+
+
+def cache_refusal() -> str | None:
+    """Why the object cache is not used here, or None. The key reads every file under the toolchain's root; a
+    compile that may use a program or header from elsewhere is not described by it, so it is neither looked up
+    nor stored."""
+    if redirects := [name for name in CACHE_REDIRECTS if os.environ.get(name)]:
+        return f"{', '.join(redirects)} set"
+    root = Path(env.TOOLCHAIN).resolve().parent
+    for program in _programs(str(env.TOOLCHAIN)):
+        found = Path(program).resolve() if program else None
+        if found is None or not found.is_file() or root not in found.parents:
+            return f"gcc runs {program or 'an unknown program'}, outside {root}"
+    return None
+
+
+def read_relocations(objects: list[Path], run=map) -> dict[Path, list]:
+    """`absolute_relocations` of each object, read ahead (`run` maps a function over a list, as a pool does). An
+    object whose read fails is left out: `address_uses` reads it again when the build first needs it, and reports
+    the failure there."""
+    def read(obj: Path):
+        try:
+            return absolute_relocations(obj)
+        except HybridError:
+            return None
+    return {obj: found for obj, found in zip(objects, run(read, objects)) if found is not None}
 
 
 def _build_environment() -> dict[str, str | None]:
@@ -448,8 +484,9 @@ def _build_environment() -> dict[str, str | None]:
     return {name: os.environ.get(name) for name in BUILD_ENVIRONMENT} | {"toolchain": str(env.TOOLCHAIN)}
 
 
-# a CPU-state source's form mark when it is the whole first line: one comment, closed where the line ends
-_FORM_MARK_LINE = re.compile(rb"\A/\* cmre-form: cpu-state (?:(?!\*/)[^\r\n])*\*/\r?\n")
+# a CPU-state source's form mark when it is the whole first line: one comment, closed where the line ends, of
+# characters that mean nothing to the compiler (no comment opener, trigraph or line splice, which -Wall refuses)
+_FORM_MARK_LINE = re.compile(rb"\A/\* cmre-form: cpu-state [A-Za-z0-9 .,:;()]*\*/\r?\n")
 
 
 def keyed_source(data: bytes) -> bytes:
@@ -522,7 +559,7 @@ def compile_one(c: Candidate, workdir: Path, opt: str,
     obj = workdir / f"fn_{c.va:08x}.o"
     data = c.source.read_bytes()
     extra = RECOMPILED_FLAGS if CPU_STATE_FORM.match(data.decode("utf-8", errors="replace")) else []
-    key = object_key(c, data, opt, extra) if cache else None
+    key = object_key(c, data, opt, extra) if cache and not cache_refusal() else None
     if key:
         names = _cached_object(Path(cache), key, workdir / f"fn_{c.va:08x}.hybrid.o")
         if names is not None:
@@ -1063,8 +1100,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         boundaries = Boundaries({va: names for va, (_, _, names) in compiled.items()})
         # every object a linked function's address may be held in, read once each and `jobs` at a time
         asked = sorted(set().union(*(boundaries.users(va) for va in unpatched if va in compiled)))
-        relocations = dict(zip((compiled[va][1] for va in asked),
-                               pool.map(absolute_relocations, (compiled[va][1] for va in asked))))
+        relocations = read_relocations([compiled[va][1] for va in asked], pool.map)
     for va in sorted(unpatched):
         if va not in compiled:
             # not compiled: it stays original, and so do its callers' calls
