@@ -87,6 +87,7 @@ SED_LONG_OPTIONS = {"--binary": False, "--debug": False, "--expression": True, "
 # made of the commands below, read one after another: substitutions without a w or e flag, and commands without text.
 # A pattern with a bracket is not read: a delimiter inside [...] does not end it.
 SED_WRITE_LETTER = re.compile(r"[wW]")
+SED_RUN_OR_WRITE = re.compile(r"[wWe]")
 _SED_ADDRESS = r"(?:\d+|\$|/(?:\\.|[^/[\\\n])*/I?)"
 SED_SIMPLE = re.compile(rf"[ \t]*(?:{_SED_ADDRESS}(?:,(?:{_SED_ADDRESS}|\+\d+))?)?[ \t]*!?[ \t]*"
                         r"(?:[pdqQDPhHgGxNn=]"
@@ -116,32 +117,6 @@ def _strip_heredocs(cmd: str) -> str:
     """cmd without here-document and PowerShell here-string bodies: they are data, not commands."""
     cmd = HEREDOC.sub(lambda m: m.group(0).split("\n", 1)[0], cmd)
     return HERESTRING.sub("''", cmd)
-
-
-# words with which the rest of a command could run a saved text without naming its file (`cat dir/*.txt | bash`)
-RUNS_TEXT = re.compile(r"(?i)\b(?:(?:ba|z|da|k)?sh|source|eval|exec|xargs|parallel|iex|invoke-expression|cmd|pwsh|powershell)\b"
-                       r"|(?:^|[\s;&|(])\.\s")
-DOCUMENT = re.compile(r"[ \t]*cat[ \t]*(?:>>?[ \t]*(?P<a>[^\s;|&<>()]+)[ \t]*)?<<-?[ \t]*(['\"])\w+\2[ \t]*"
-                      r"(?:>>?[ \t]*(?P<b>[^\s;|&<>()]+)[ \t]*)?")
-
-
-def _strip_documents(cmd: str) -> str:
-    """cmd without the text of here-documents that `cat` only saves as a text file. The shell expands nothing in them
-    (a quoted delimiter), nothing reads them (no pipe), and the rest of the command neither names the file nor runs text."""
-    cmd = cmd.replace("\r\n", "\n")
-
-    def text(m: re.Match) -> str:
-        line = cmd[cmd.rfind("\n", 0, m.start()) + 1:cmd.index("\n", m.start())]
-        found = DOCUMENT.fullmatch(re.split(r"&&|;", line)[-1])
-        target = found and (found["a"] or found["b"])
-        if not target or found["a"] and found["b"]:
-            return m.group(0)
-        name = target.strip("'\"").replace("\\", "/").rsplit("/", 1)[-1]
-        rest = cmd[:m.start()] + cmd[m.start():m.end()].split("\n", 1)[0] + cmd[m.end():]
-        if not re.fullmatch(r"[\w.-]+\.(?:md|txt|json)", name) or rest.count(name) != 1 or RUNS_TEXT.search(rest):
-            return m.group(0)
-        return m.group(0).split("\n", 1)[0]
-    return HEREDOC.sub(text, cmd)
 
 
 def _absolute(path: str, cwd: str) -> str:
@@ -261,9 +236,14 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
     return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
 
 
-def _sed_may_write(script: str) -> bool:
-    at = 0
-    while SED_WRITE_LETTER.search(script, at):
+def _names_protected(text: str) -> bool:
+    return any(p.rstrip("/").lower() in text.replace("\\", "/").lower() for p, _ in PROTECTED)
+
+
+def _sed_may_write(script: str, in_place: bool) -> bool:
+    """Whether a script may write a file besides its input. An edit in place may also run no command (e, s///e)."""
+    letter, at = SED_RUN_OR_WRITE if in_place else SED_WRITE_LETTER, 0
+    while letter.search(script, at):
         simple = SED_SIMPLE.match(script, at)
         if simple is None:
             return True
@@ -410,8 +390,10 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
         in_place, inline, files, edited = (_sed_perl_args(verb, args) if verb in SED_PERL_OPTIONS
                                            else (False, [], [], []))
         if verb == "sed":
-            out += [(text, UNKNOWN, False) for text in inline if _sed_may_write(text)]
+            out += [(text, UNKNOWN, False) for text in inline if _sed_may_write(text, in_place)]
             out += [(path, UNKNOWN, False) for path in files]
+        elif in_place:      # a perl script can open files itself: `decide` looks for protected names in it
+            out += [(text, None, False) for text in inline if _names_protected(text)]
         if verb in WRITE_VERBS:
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
         elif in_place:
@@ -589,14 +571,12 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
             return "deny", "never kill processes by image name (other programs die too); kill the specific PID tree"
         if re.search(r"\bgit\s+push\b", cmd):
             return _push(cmd)
-        protected = [p.rstrip('/').lower() for p, _ in PROTECTED]
-        names = lambda text: any(p in text.replace('\\', '/').lower() for p in protected)
+        names = _names_protected
         targets = [t for t in REDIRECT.findall(unquoted) if t.lower() not in DISCARD]
         if any(names(t) for t in targets):
             return "deny", "command would redirect output into a protected or generated path; use cmre commands"
-        said = _strip_documents(cmd)
-        mutates = MUTATING.search(said) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", said)
-        if mutates and names(said):
+        mutates = MUTATING.search(cmd) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", cmd)
+        if mutates and names(cmd):
             return "deny", "command would modify a protected or generated path; use cmre commands"
         writes = _shell_writes(cmd, cwd)
         if any(names(raw) or names(rel or "") for raw, rel, _ in writes):

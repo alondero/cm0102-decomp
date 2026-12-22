@@ -217,7 +217,7 @@ IN_PLACE_EDITS = [
     "sed -i --expr 's/a/b/' tests/a.py",
     "sed -ie 's/a/b/' tests/a.py",
     "sed -i 's/a/b/' tests/a.py",
-    "sed -i -e 'cmre/d' tests/a.py",
+    "sed -i -e '/cmre/d' tests/a.py",
     "perl -i -pe 's/a/b/' tests/a.py",
     "perl -i -E 's/a/b/' tests/a.py",
 ]
@@ -341,6 +341,7 @@ def test_unknown_sed_write_is_denied_while_a_writer_holds_the_lease(tmp_path, co
 @pytest.mark.parametrize("command", [
     "perl -pi -e x CM0102/InstallMedia/x.bin",
     "sed -n 'w CM0102/InstallMedia/x.bin' tests/a.py",
+    "perl -i -pe 'BEGIN { open F, chr(62) . q(CM0102/InstallMedia/x.bin) }' tests/a.py",
 ])
 def test_writes_into_protected_assets_are_denied(command):
     assert decide("Bash", command=command)[0] == "deny"
@@ -366,6 +367,13 @@ def test_a_sed_script_that_may_write_a_file_still_fails_closed(script):
     assert (script, guard.UNKNOWN, False) in guard._shell_writes(f"sed -n '{script}' tests/a.py")
 
 
+@pytest.mark.parametrize("script", ["1e touch cmre/x.py", "s/a/touch cmre\\\/x.py/e", "s/a/b/ge", "/a/{e touch cmre/x.py\n}"])
+def test_an_in_place_sed_script_that_may_run_a_command_fails_closed(script):
+    from cmre import guard    # review r2: GNU sed's e command and flag
+    assert (script, guard.UNKNOWN, False) in guard._shell_writes(f"sed --in-place '{script}' /tmp/in")
+    assert guard._shell_writes("sed --in-place 's/one/three/' /tmp/in") == [("/tmp/in", None, False)]
+
+
 def test_only_a_glob_in_a_folder_outside_the_checkout_is_known_to_miss_it(tmp_path):
     from cmre import guard
     root, outside = str(guard.ROOT), tmp_path.as_posix()
@@ -376,17 +384,6 @@ def test_only_a_glob_in_a_folder_outside_the_checkout_is_known_to_miss_it(tmp_pa
                  f"{outside}/*/x.py", f"{outside}/.*", f"{outside}/$CMRE_UNSET/*"):
         assert guard._resolve(path, root) == guard.UNKNOWN, path
     assert guard._engine_write(guard._resolve("cmre/*.py", root), False)
-
-
-DOCUMENT = "Never run rm on CM0102/Game or recovery/ledger/x.json."
-
-
-@pytest.mark.parametrize("command", [
-    f"sed -i s/a/b/ docs/a.md\ncat > /tmp/prompt-body.txt <<'E'\n{DOCUMENT}\nE",
-    f"rm -f /tmp/x; cat <<'E' > /tmp/pr.md\n{DOCUMENT}\nE\necho done",
-    f"rm -f /tmp/x && cat >> /tmp/a.json <<\"E\"\r\n{DOCUMENT}\r\nE"])
-def test_protected_names_in_the_text_of_a_document_are_data(command):
-    assert decide("Bash", command=command)[0] == "allow"
 
 
 @pytest.mark.parametrize("command", [
