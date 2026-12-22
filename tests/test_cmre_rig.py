@@ -2457,7 +2457,7 @@ class PollingGame(FakeGame):
             kind = self.phases[0][1]
             self.count += int(1000 * step) if kind == "draw" else 0
             self.work += 1 if kind in ("work", "animate") else 0
-            self.polls += int(self.RATE * step) if kind == "animate" else 0
+            self.polls += int(self.RATE * step) if kind in ("animate", "pause") else 0
             seconds -= step
             self.phases[0][0] -= step
             if self.phases[0][0] <= 1e-9:
@@ -2476,6 +2476,22 @@ def test_a_hold_ends_when_the_game_is_at_rest_not_after_its_idle_seconds():
     row = steps_run(game, [HOLD])[0]
     assert row["draws"] == 10_000 and row["ended"] == "rest" and "cut" not in row
     assert 11 <= game.time <= 13            # 20 s of quiet by the wall clock before
+
+
+def test_a_rebuilt_game_that_polls_slowly_comes_to_rest_within_seconds():
+    """w30 made 0.13 to 0.17 million clock calls a second on 22 Dec, the original 2.4 million."""
+    game = PollingGame([(10, "draw")])
+    game.RATE = 150_000
+    row = steps_run(game, [HOLD])[0]
+    assert row["ended"] == "rest" and game.time <= 15
+
+
+@pytest.mark.parametrize("rate", [2_400_000, 150_000])
+def test_a_timed_pause_of_the_match_is_not_rest(rate):
+    """The longest pause seen while a match played took 126,633 clock calls: 3.2 s at 40 calls a millisecond."""
+    game = PollingGame([(5, "draw"), (150_000 / rate, "pause"), (5, "draw")])
+    game.RATE = rate
+    assert steps_run(game, [HOLD])[0]["draws"] >= 9_990          # 5,000 if the pause ended the hold
 
 
 @pytest.mark.parametrize("kind", ["work", "starved"])
@@ -2528,9 +2544,11 @@ def test_a_wait_that_runs_its_full_time_says_so():
 
 def test_a_clock_reset_during_a_wait_starts_the_count_again():
     game = PollingGame()
-    rest = rig.Rest(game)
+    rest = rig.Rest(game, game.now)
     assert rest.check() is False
     game.polls = 2 * rig.REST_POLLS
+    assert rest.check() is False            # a burst of calls in no time at all
+    game.time += rig.REST_SECONDS
     assert rest.check() is True
     game.polls = 10                         # {"clock": {"at_ms": ...}} sets the call count to zero
     assert rest.check() is False

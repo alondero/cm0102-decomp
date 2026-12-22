@@ -324,9 +324,11 @@ Two rules keep a scenario repeatable:
 
 ### Waits by rest
 
-A step's wait ends when the game is **at rest**: 3 million time-source calls (about 1.2 seconds on
-22 Dec) in which it drew no random number, allocated and freed no memory, and neither locked nor
-presented its screen. The counters come from the draw log and the stand-in library. Processor use
+A step's wait ends when the game is **at rest**: at least 500,000 time-source calls and 1.2 seconds
+(a rebuilt game, which polls about 18 times more slowly, needs about 4) in which it drew no random
+number, allocated and freed no memory, and neither locked nor presented its screen. The match pauses
+by the virtual clock too: 126,633 calls was the longest pause measured, against 885,000 and more at
+rest. The counters come from the draw log and the stand-in library. Processor use
 does not show rest: waiting for a click, the game polls its message queue and the clock and uses
 0.95 of a processor. Over a whole second-match run on 22 Dec, 48 stretches of rest were each ended
 by the scenario's own input and none by the game.
@@ -337,8 +339,8 @@ by the scenario's own input and none by the game.
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).
 - The counters do not see work that only computes, or reads files, while something else polls the
-  clock for 1.2 seconds. None was seen in the scenarios here; the check is that originals still
-  repeat and still match references made with fixed waits.
+  clock that often. None was seen in the scenarios here; the check is that originals still repeat
+  and still match references made with fixed waits.
 - A `wait` ends early only after the saved game has loaded. Start-up shows timed screens during
   which the game only polls, so waits before that run in full.
 - With `--real-clock` the calls are not counted, and the wall clock decides everywhere.

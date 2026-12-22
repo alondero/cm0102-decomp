@@ -1298,10 +1298,12 @@ class Game:
         return None
 
 
-# Clock calls with nothing else done that mean the game waits for input: about 1.2 s of polling on 22 Dec 2026, longer
-# when the machine is loaded. The virtual match clock needs 40 to 437 calls a millisecond, so a timed wait of the
-# game's own passes unnoticed up to several seconds of game time.
-REST_POLLS = 3_000_000
+# The game waits for input once it has made this many clock calls, over at least this long, and done nothing else. The
+# virtual match clock runs at 40 calls a millisecond, and the match pauses by it: 126,633 calls was the longest pause
+# seen on 22 Dec 2026, against 885,000 and more at rest. The seconds keep a fast poller (the original makes 2.4 M
+# calls a second) from passing in an instant; a rebuilt game makes 0.13 to 0.17 M and needs about 4 seconds.
+REST_POLLS = 500_000
+REST_SECONDS = 1.2
 REST_POLL_SECONDS = 0.25
 # A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
 UNREST_FACTOR = 3
@@ -1312,11 +1314,11 @@ class Rest:
 
     Waiting for a click the game loops over its message queue and the time, so processor use does not tell it from
     work (0.95 of a processor either way, measured 22 Dec). Its counters do: at rest it drew nothing, allocated and
-    freed nothing, and neither locked nor presented the screen over 75 s, at 2.4 M clock calls a second. The test is
-    counted in the game's own calls, not in seconds, so a game the machine starves is not taken for a waiting one."""
+    freed nothing, and neither locked nor presented the screen over 75 s, at 2.4 M clock calls a second. The test
+    counts the game's own calls and not only seconds, so a game the machine starves is not taken for a waiting one."""
 
-    def __init__(self, game: Game):
-        self.game, self.work, self.start, self.polls = game, None, 0, 0
+    def __init__(self, game: Game, now=time.monotonic):
+        self.game, self.now, self.work, self.start, self.since, self.polls = game, now, None, 0, 0.0, 0
 
     def check(self) -> bool | None:
         """True at rest, False while not (yet) so, None when the game's activity is not known."""
@@ -1325,9 +1327,9 @@ class Rest:
             return None
         work, polls = now
         if work != self.work or polls < self.polls:  # the call count restarts when the scenario sets the clock
-            self.work, self.start = work, polls
+            self.work, self.start, self.since = work, polls, self.now()
         self.polls = polls
-        return polls - self.start >= REST_POLLS
+        return polls - self.start >= REST_POLLS and self.now() - self.since >= REST_SECONDS
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
@@ -1494,7 +1496,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         if "listen" in step:
             extra = listen(step["listen"])
         elif "wait" in step:
-            rest = Rest(game)
+            rest = Rest(game, now)
             if loaded and rest.check() is not None:
                 wait_while(lambda: not rest.check(), step["wait"])
                 extra["ended"] = "rest" if rest.check() else "time"
@@ -1531,11 +1533,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if game.draws() > floor:
                     break
                 game.click(*spec["at"])
-                rest, start = Rest(game), spec.get("start", 12)
+                rest, start = Rest(game, now), spec.get("start", 12)
                 wait_while(lambda: game.draws() <= floor and not rest.check(), start * UNREST_FACTOR if known else start)
             missed = game.draws() <= floor  # no click made the game draw: the scenario is not where it says
             idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), None, 0.0
-            rest = Rest(game)
+            rest = Rest(game, now)
 
             def holding() -> bool:
                 nonlocal last, since, quiet, longest
@@ -1562,7 +1564,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "continue_stalls" in step:
             spec = step["continue_stalls"]
             end, clicks, fruitless = now() + spec["total"], [], 0
-            last, since, rest, stall = game.draws(), now(), Rest(game), spec.get("stall", 25)
+            last, since, rest, stall = game.draws(), now(), Rest(game, now), spec.get("stall", 25)
             while now() < end and game.alive() and not reached():
                 count, at_rest = game.draws(), rest.check()
                 if count != last:
@@ -1579,7 +1581,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                         break
                     game.click(*spec["at"])
                     clicks.append({"draws": count, "date": date, "after": after})
-                    since, rest = now(), Rest(game)
+                    since, rest = now(), Rest(game, now)
                 sleep(REST_POLL_SECONDS if known else 2)
             extra = {"clicks": clicks, **extra}
         else:
