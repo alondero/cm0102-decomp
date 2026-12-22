@@ -114,15 +114,86 @@ def test_an_extra_member_differs(write):
 def test_a_mask_from_two_originals_lists_exact_ranges_and_hashes(write, steps):
     a = write("o1", save_bytes(MEMBERS))
     b = write("o2", save_bytes(changed(MEMBERS, "general.dat", 7, b"!!")))
-    mask = rig_saves.make_mask(a, b, steps)
+    mask = rig_saves.make_mask([a, b], steps)
     assert mask["ranges"] == [{"block": "general.dat", "offset": 7, "length": 2}]
     assert [s["sha256"] for s in mask["saves"]] == [env.digest(a), env.digest(b)]
     assert mask["exe_sha256"] == env.TARGET_SHA256 and mask["steps_sha256"] == env.digest(steps)
 
 
+def test_a_mask_takes_the_union_of_any_number_of_originals(write, steps):
+    a = write("o1", save_bytes(MEMBERS))
+    b = write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))
+    c = write("o3", save_bytes(changed(MEMBERS, "general.dat", 7)))
+    mask = rig_saves.make_mask([a, b, c], steps)
+    assert mask["ranges"] == [{"block": "club.dat", "offset": 20, "length": 1},
+                              {"block": "general.dat", "offset": 7, "length": 1}]
+    assert mask["originals"] == 3 and [s["sha256"] for s in mask["saves"]] == [env.digest(p) for p in (a, b, c)]
+    for extra, why in ((b, "same file"), (write("o2", save_bytes(MEMBERS), name="again.sav"), "same run")):
+        with pytest.raises(rig_saves.SaveError, match=why):
+            rig_saves.make_mask([a, b, extra], steps)
+    with pytest.raises(rig_saves.SaveError, match="original"):
+        rig_saves.make_mask([a, b, write("h", save_bytes(MEMBERS), exe=b"hybrid")], steps)
+    with pytest.raises(rig_saves.SaveError, match="two"):
+        rig_saves.make_mask([a], steps)
+
+
+def general(*, human=b"Manager", club=b"Arsenal", stale=0, clock=0):
+    """general.dat as fn_00591f80 leaves its block: `stale` is what the stack held before."""
+    block = bytearray([stale]) * 0xf74
+    for at, text in ((0, b"England"), (1000, b""), (2000, b"3.9.68"), (0x7e4, human), (0x820, club)):
+        block[at:at + len(text) + 1] = text + b"\0"
+    for slot in range(1, 16):
+        block[0x7e4 + slot * 0x78] = 0
+    block[0xf64:0xf74] = bytes(12) + struct.pack("<I", clock)
+    return bytes(4) + bytes(block) + b"after"
+
+
+def history(*, stale=0, value=1, kind=3):
+    record = bytearray([stale]) * 57
+    record[0:21] = bytes(8) + struct.pack("<I", value) + bytes((kind,)) + bytes(8)
+    record[25:29] = bytes(4)
+    record[53:57] = b"\xff" * 4
+    return bytes(record) * 2
+
+
+def index(*, stale=0, tail=0):
+    return bytes(1482) + b"\x01" + bytes((stale,)) * 460 + bytes((tail,)) * 8
+
+
+def never_set(**change):
+    args = {"general": {}, "history": {}, "index": {}, **change}
+    return save_bytes([("index.dat", index(**args["index"])), ("general.dat", general(**args["general"])),
+                       ("staff history.tmp", history(**args["history"]))])
+
+
+def test_bytes_the_original_never_sets_are_excused_without_having_varied(write, steps):
+    a, b = write("o1", never_set()), write("o2", never_set())
+    mask = rig_saves.make_mask([a, b], steps)
+    assert mask["ranges"] == []
+    assert all(row["reason"] for row in mask["explained"])
+    stale = {"stale": 0x5a}
+    h = write("h", never_set(general=stale, history=stale, index=stale), exe=b"hybrid")
+    got = rig_saves.compare(a, h, mask=mask, steps=steps)
+    assert got["verdict"] == "match-with-mask"
+    assert got["masked_bytes"] == 0 and got["explained_differing_bytes"] > 460
+    assert got["explained_bytes"] == sum(row["length"] for row in mask["explained"])
+
+
+@pytest.mark.parametrize("change", (
+    {"general": {"human": b"Manages"}}, {"general": {"human": b"Manager2"}}, {"general": {"club": b"Arsenam"}},
+    {"general": {"clock": 1}}, {"history": {"value": 2}}, {"history": {"kind": 6, "stale": 0x5a}},
+    {"index": {"tail": 1}},
+))
+def test_bytes_the_original_does_set_are_not_explained(write, steps, change):
+    a, b = write("o1", never_set()), write("o2", never_set())
+    mask = rig_saves.make_mask([a, b], steps)
+    h = write("h", never_set(**change), exe=b"hybrid")
+    assert rig_saves.compare(a, h, mask=mask, steps=steps)["verdict"] == "differs"
+
+
 def test_a_mask_excuses_only_its_own_bytes(write, steps):
     a = write("o1", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask(a, write("o2", save_bytes(changed(MEMBERS, "club.dat", 20))), steps)
+    mask = rig_saves.make_mask([a, write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))], steps)
     inside = write("h", save_bytes(changed(MEMBERS, "club.dat", 20, b"?")), exe=b"hybrid")
     got = rig_saves.compare(a, inside, mask=mask, steps=steps)
     assert got["verdict"] == "match-with-mask" and got["masked_bytes"] == 1 and got["mask_bytes"] == 1
@@ -133,7 +204,7 @@ def test_a_mask_excuses_only_its_own_bytes(write, steps):
 
 def test_an_empty_mask_excuses_nothing(write, steps):
     a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask(a, b, steps)
+    mask = rig_saves.make_mask([a, b], steps)
     assert mask["ranges"] == []
     assert rig_saves.compare(a, b, mask=mask, steps=steps)["verdict"] == "identical"
     other = write("h", save_bytes(changed(MEMBERS, "general.dat", 0)))
@@ -144,16 +215,16 @@ def test_a_mask_is_made_from_original_runs_only(write, steps):
     a = write("o1", save_bytes(MEMBERS))
     hybrid = write("h", save_bytes(MEMBERS), exe=b"hybrid")
     with pytest.raises(rig_saves.SaveError, match="original"):
-        rig_saves.make_mask(a, hybrid, steps)
+        rig_saves.make_mask([a, hybrid], steps)
     with pytest.raises(rig_saves.SaveError, match="same file"):
-        rig_saves.make_mask(a, a, steps)
+        rig_saves.make_mask([a, a], steps)
     with pytest.raises(rig_saves.SaveError, match="structure"):
-        rig_saves.make_mask(a, write("o2", save_bytes(MEMBERS[:1])), steps)
+        rig_saves.make_mask([a, write("o2", save_bytes(MEMBERS[:1]))], steps)
 
 
 def test_a_mask_for_another_scenario_or_structure_fails(write, steps, tmp_path):
     a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask(a, b, steps)
+    mask = rig_saves.make_mask([a, b], steps)
     other = tmp_path / "other.json"
     other.write_text("[]")
     got = rig_saves.compare(a, b, mask=mask, steps=other)
@@ -248,7 +319,7 @@ def test_parity_of_one_run_leaves_its_save_unchecked(parity_dirs, tmp_path):
 def test_parity_applies_a_given_mask(parity_dirs, tmp_path, write):
     base, built, steps, out = parity_dirs
     one, two = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "club.dat", 3))
-    mask = rig_saves.make_mask(write("m1", one), write("m2", two), steps)
+    mask = rig_saves.make_mask([write("m1", one), write("m2", two)], steps)
     path = tmp_path / "mask.json"
     path.write_text(json.dumps(mask))
     got = rig.parity(base, steps, out, hybrid_dir=built, save_mask=path,
@@ -449,5 +520,5 @@ def test_a_mask_can_be_made_from_the_save_folders_of_two_runs(shared, tmp_path, 
     base, _ = shared
     for tag in ("one", "two"):
         rig.sync_copy(base, tmp_path / tag)
-    mask = rig_saves.make_mask(tmp_path / "one/saves/a-pad1.sav", tmp_path / "two/saves/a-pad1.sav", steps)
+    mask = rig_saves.make_mask([tmp_path / "one/saves/a-pad1.sav", tmp_path / "two/saves/a-pad1.sav"], steps)
     assert mask["ranges"] == []

@@ -1299,8 +1299,9 @@ def cmd_rig(a) -> int:
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
         if a.action in ('savecmp', 'savemask'):
-            if len(a.paths) != 2 or (a.action == 'savemask' and not (a.out and a.steps)):
-                print(f'rig {a.action}: give two saves' + (', --steps and --out' if a.action == 'savemask' else ''),
+            many = a.action == 'savemask'
+            if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not (a.out and a.steps)):
+                print(f'rig {a.action}: give ' + ('two or more saves, --steps and --out' if many else 'two saves'),
                       file=sys.stderr)
                 return 2
             if a.action == 'savecmp':
@@ -1308,10 +1309,11 @@ def cmd_rig(a) -> int:
                                            steps=a.steps)
                 print(json.dumps(result, indent=1))
                 return 0 if result['verdict'] in ('identical', 'match-with-mask') else 1
-            mask = rig_saves.make_mask(*a.paths, a.steps)
+            mask = rig_saves.make_mask(a.paths, a.steps)
             a.out.write_text(json.dumps(mask, indent=1) + '\n', encoding='utf-8', newline='\n')
-            print(json.dumps({'mask': str(a.out), 'ranges': len(mask['ranges']),
-                              'bytes': sum(row['length'] for row in mask['ranges'])}))
+            print(json.dumps({'mask': str(a.out), 'originals': mask['originals'], 'ranges': len(mask['ranges']),
+                              'bytes': sum(row['length'] for row in mask['ranges']),
+                              'explained_bytes': sum(row['length'] for row in mask['explained'])}))
             return 0
         if a.action == 'reference':
             print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace), indent=1))

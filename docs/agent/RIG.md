@@ -218,24 +218,34 @@ unnoticed. With it, parity always reports `saves`, and `unchecked` fails too.
 
 ```powershell
 py -3.13 -m cmre rig savecmp A.sav B.sav [--mask MASK.json --steps STEPS.json]
-py -3.13 -m cmre rig savemask OUT/game-original-1/end.sav OUT/game-original-2/end.sav --steps STEPS.json --out MASK.json
+py -3.13 -m cmre rig savemask OUT/game-original-1/end.sav OUT/game-original-2/end.sav [MORE.sav ...] --steps STEPS.json --out MASK.json
 py -3.13 -m cmre rig parity BASE ... --mask MASK.json
 ```
 
 | Save verdict | Meaning |
 | --- | --- |
 | `identical` | same directory and member contents |
-| `match-with-mask` | differences only inside the mask; `masked_bytes` counts them |
+| `match-with-mask` | differences only inside the mask; `masked_bytes` and `explained_differing_bytes` count them |
 | `differs` | the first differences, or why the files cannot be compared (structure, truncation, mask) |
 | `unchecked` | no save, or nothing to compare it with. Not a pass |
 
 A save is a 12-byte header, a directory of 1,000 entries (offset, size, name) and
 run-length encoded members (`cmre/rig_saves.py` has the layout). A difference is a member
 name and decoded offset, or `directory` and a file offset; what the bytes mean is not known.
-`savemask` takes two saves that each lie beside the pinned executable, so a hybrid's save
-cannot widen a mask. A mask records both saves' hashes, the executable's and the scenario's,
-and applies only to the same member names and sizes. Originals that differ in a member's
-size cannot be masked.
+`savemask` takes two or more saves, one per run of the original, each beside the pinned
+executable, so a hybrid's save cannot widen a mask. A mask records every save's hash, the
+executable's and the scenario's, and applies only to the same member names and sizes.
+Originals that differ in a member's size cannot be masked.
+
+A mask has two parts:
+
+- `ranges`: bytes that differed between those runs. A few runs can miss a byte that varies.
+- `explained`: bytes the original writes without ever setting them, so they hold whatever
+  memory held before. Read from its code, listed with the reason, and masked whether or not
+  the runs differed there: unused string tails and empty manager slots in `general.dat`, one
+  460-byte block of `index.dat`, and the unset fields of type 3 and 4 records in
+  `staff history.tmp`. Add one only with that instruction evidence
+  (`_EXPLAINED` in `cmre/rig_saves.py`).
 
 ## Trap run
 

@@ -9,9 +9,13 @@ fn_00932c30 read) and checked on real saves. All integers are little-endian u32.
   n above 0x80 repeats the byte after it n - 0x80 times (at most 127).
 
 The original also reads forms 1 and 2 (a 250-entry directory); they are refused here. What a member's bytes
-mean is not known here, so a difference is a block (a member, or "directory") and an offset in it: the
+mean is mostly not known here, so a difference is a block (a member, or "directory") and an offset in it: the
 decoded offset in a member, the file offset in the directory. Member offsets follow from the stored lengths
 and are left out of the directory comparison.
+
+A mask has two parts. `ranges` are the bytes that differed between runs of the original. `explained` are
+bytes the original writes to disk without ever having set them, read from its code (`_EXPLAINED`): they hold
+whatever memory held before, whether or not the sampled runs happened to differ there.
 """
 from __future__ import annotations
 
@@ -146,6 +150,96 @@ def _differing(a: bytes, b: bytes):
     return np.flatnonzero(np.frombuffer(a, np.uint8) != np.frombuffer(b, np.uint8))
 
 
+# general.dat: a u32, then 0xf74 bytes of a stack buffer the save routine never clears (0x82e7ab), filled by
+# fn_00591f80. That writes three strings, then 16 manager slots of two 60-byte strings each.
+BLOCK_AT, BLOCK_BYTES = 4, 0xf74
+BLOCK_STRINGS = ((0, 1000), (1000, 1000), (2000, 20))
+SLOT_AT, SLOT_BYTES, SLOTS, NAME_BYTES = 0x7e4, 0x78, 16, 60
+# index.dat: after the flag byte at 1482, fn_0052dad0 writes 0x1cc bytes of its stack it never stores to.
+INDEX_FLAG, INDEX_UNSET = 1482, 0x1cc
+# staff history.tmp: 53-byte records and a u32 link. fn_0086bdd0 and fn_0086c000 build those of types 3 and 4
+# on the stack and store nothing to bytes 21-24 and 29-52.
+HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((21, 4), (29, 24))
+
+
+def _after_nul(data: bytes, start: int, size: int) -> list:
+    nul = data.find(0, start, start + size)
+    return [] if nul < 0 else [(nul + 1, start + size - nul - 1)]
+
+
+def _general(data: bytes):
+    if len(data) < BLOCK_AT + BLOCK_BYTES:
+        return
+    reason = "stack bytes past a string's end: fn_00591f80 writes up to the NUL, 0x82e7ab never clears the buffer"
+    for start, size in BLOCK_STRINGS:
+        for span in _after_nul(data, BLOCK_AT + start, size):
+            yield (*span, reason)
+    for slot in range(SLOTS):
+        name = BLOCK_AT + SLOT_AT + slot * SLOT_BYTES
+        for span in _after_nul(data, name, NAME_BYTES):
+            yield (*span, reason)
+        if data[name]:
+            for span in _after_nul(data, name + NAME_BYTES, NAME_BYTES):
+                yield (*span, reason)
+        else:
+            yield (name + NAME_BYTES, NAME_BYTES,
+                   "second string of a slot without a human manager: fn_00591f80 sets only the first one's NUL")
+
+
+def _index(data: bytes):
+    if len(data) >= INDEX_FLAG + 1 + INDEX_UNSET and data[INDEX_FLAG] == 1:
+        yield INDEX_FLAG + 1, INDEX_UNSET, "stack buffer that fn_0052dad0 writes to the file without storing to it"
+
+
+def _staff_history(data: bytes):
+    if len(data) % HISTORY_RECORD:
+        return
+    for at in range(0, len(data), HISTORY_RECORD):
+        if data[at + HISTORY_TYPE] in HISTORY_TYPES:
+            for offset, length in HISTORY_UNSET:
+                yield at + offset, length, "fields of a type 3 or 4 record that fn_0086bdd0 and fn_0086c000 never set"
+
+
+_EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp": _staff_history}
+
+
+def _explained(saves: list) -> list[dict]:
+    """The never-set ranges every one of these originals has."""
+    import numpy as np
+    out = []
+    for i, block in enumerate(saves[0].names):
+        rule = _EXPLAINED.get(block)
+        if rule is None:
+            continue
+        common: dict[str, object] = {}
+        for n, save in enumerate(saves):
+            data = save.member(i)
+            found: dict[str, object] = {}
+            for offset, length, reason in rule(data):
+                found.setdefault(reason, np.zeros(len(data), dtype=bool))[offset:offset + length] = True
+            common = found if not n else {reason: at & found[reason] for reason, at in common.items() if reason in found}
+        for reason, at in common.items():
+            out += [{"block": block, "offset": offset, "length": length, "reason": reason}
+                    for offset, length in _ranges(np.flatnonzero(at))]
+    return sorted(out, key=lambda row: (saves[0].names.index(row["block"]), row["offset"]))
+
+
+def _outside(offsets, spans):
+    """Which of `offsets` lie in none of the (offset, length) spans."""
+    import numpy as np
+    keep = np.ones(len(offsets), dtype=bool)
+    for offset, length in spans:
+        keep &= (offsets < offset) | (offsets >= offset + length)
+    return keep
+
+
+def _by_block(rows: list) -> dict:
+    out: dict[str, list] = {}
+    for row in rows:
+        out.setdefault(row["block"], []).append((row["offset"], row["length"]))
+    return out
+
+
 def _blocks(a: Save, b: Save):
     """(block name, first's bytes, second's) for every block that differs, decoding each member of both
     (a member stored alike is decoded once). Saves of one structure only."""
@@ -193,17 +287,17 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
         if mask is not None:
             _check_mask(mask, one.structure(), steps)
         out["members"] = len(one.names)
-        excused: dict[str, list] = {}
-        for row in (mask or {}).get("ranges", []):
-            excused.setdefault(row["block"], []).append((row["offset"], row["length"]))
-        found, outside, masked = [], 0, 0
+        sampled = _by_block((mask or {}).get("ranges", []))
+        unset = _by_block((mask or {}).get("explained", []))
+        found, outside, masked, explained = [], 0, 0, 0
         for block, x, y in _blocks(one, two):
             offsets = _differing(x, y)
-            keep = np.ones(len(offsets), dtype=bool)
-            for offset, length in excused.get(block, []):
-                keep &= (offsets < offset) | (offsets >= offset + length)
+            left = offsets[_outside(offsets, unset.get(block, []))]
+            keep = _outside(left, sampled.get(block, []))
+            explained += len(offsets) - len(left)
             masked += int((~keep).sum())
             outside += int(keep.sum())
+            offsets = left
             for offset, length in _ranges(offsets[keep])[:NAMED - len(found)]:
                 shown = slice(offset, offset + min(length, 16))
                 found.append({"block": block, "offset": offset, "length": length,
@@ -213,33 +307,55 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
     if mask is not None:
         out["mask_bytes"] = sum(row["length"] for row in mask["ranges"])
         out["masked_bytes"] = masked
+        out["explained_bytes"] = sum(row["length"] for row in mask.get("explained", []))
+        out["explained_differing_bytes"] = explained
     if outside:
         return {**out, "verdict": "differs", "differing_bytes": outside, "differences": found}
-    return {**out, "verdict": "match-with-mask" if masked else "identical"}
+    return {**out, "verdict": "match-with-mask" if masked or explained else "identical"}
 
 
-def make_mask(a: Path, b: Path, steps: Path) -> dict:
-    """The ranges two saves of the original differ in. Each save must lie beside the pinned executable, as a
-    rig run of the original leaves it; a hybrid's game folder holds another, so it cannot widen a mask."""
-    a, b = Path(a), Path(b)
-    if a.resolve() == b.resolve():
-        raise SaveError("both are the same file: a mask needs two original runs")
-    for path in (a, b):
-        exe = path.parent / "cm0102.exe"
-        if not exe.is_file() and path.parent.name == SAVE_FOLDER:
-            exe = path.parent.parent / "cm0102.exe"
+def make_mask(saves: list, steps: Path) -> dict:
+    """The mask of two or more saves of the original: the bytes any two differ in, and its never-set bytes.
+    Each save must lie beside the pinned executable, as a rig run of the original leaves it; a hybrid's game
+    folder holds another, so it cannot widen a mask."""
+    import numpy as np
+    paths = [Path(p) for p in saves]
+    if len(paths) < 2:
+        raise SaveError("a mask needs two or more original runs")
+    if len({p.resolve() for p in paths}) != len(paths):
+        raise SaveError("the same file is given twice: each save must be its own original run")
+    games = []
+    for path in paths:
+        game = path.parent
+        if not (game / "cm0102.exe").is_file() and game.name == SAVE_FOLDER:
+            game = game.parent
+        exe = game / "cm0102.exe"
         if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
             raise SaveError(f"{path}: not saved by a run of the pinned original (no such cm0102.exe beside it)")
-    one, two = Save(a.read_bytes()), Save(b.read_bytes())
-    reason = _structure_difference(one.structure(), two.structure())
-    if reason:
-        raise SaveError(f"the two originals differ in structure, which no mask covers: {reason}")
-    ranges = [{"block": block, "offset": offset, "length": length}
-              for block, x, y in _blocks(one, two) for offset, length in _ranges(_differing(x, y))]
+        games.append(game.resolve())
+    if len(set(games)) != len(games):
+        raise SaveError("two saves are from the same run's game folder: each must be its own original run")
+    opened = [Save(p.read_bytes()) for p in paths]
+    first, structure = opened[0], opened[0].structure()
+    seen: dict[str, object] = {}  # block -> which of its bytes differ from the first save's in some other
+    for other in opened[1:]:
+        reason = _structure_difference(structure, other.structure())
+        if reason:
+            raise SaveError(f"the originals differ in structure, which no mask covers: {reason}")
+        for block, x, y in _blocks(first, other):
+            seen.setdefault(block, np.zeros(len(x), dtype=bool))[_differing(x, y)] = True
+    explained = _explained(opened)
+    unset = _by_block(explained)
+    ranges = []
+    for block in ["directory", *first.names]:
+        if block in seen:
+            offsets = np.flatnonzero(seen[block])
+            offsets = offsets[_outside(offsets, unset.get(block, []))]
+            ranges += [{"block": block, "offset": offset, "length": length} for offset, length in _ranges(offsets)]
     return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "steps": str(steps),
-            "steps_sha256": env.digest(Path(steps)),
-            "saves": [{"path": str(p), "sha256": env.digest(p)} for p in (a, b)],
-            "structure": one.structure(), "ranges": ranges}
+            "steps_sha256": env.digest(Path(steps)), "originals": len(paths),
+            "saves": [{"path": str(p), "sha256": env.digest(p)} for p in paths],
+            "structure": structure, "ranges": ranges, "explained": explained}
 
 
 def load_mask(path: Path) -> dict:
