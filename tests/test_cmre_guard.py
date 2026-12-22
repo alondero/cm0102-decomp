@@ -346,6 +346,63 @@ def test_writes_into_protected_assets_are_denied(command):
     assert decide("Bash", command=command)[0] == "deny"
 
 
+# 2026-12-22: harmless commands were refused during a full check (guard-false-positive-20261222).
+@pytest.mark.parametrize("script", [
+    "/draws/,$p", "s/window/draw/g", "s|now|two words|", "3,9d; /west/d", "s/a\\/w/b/", "/^wait$/!d", "$!N;s/w\\n/x/",
+    "s/^import capstone$/import ast\\nfrom pathlib import Path/; s/^from cmre import env$/from cmre import env, w/"])
+def test_a_simple_sed_script_with_a_w_in_its_text_writes_nothing(script):
+    from cmre import guard
+    assert guard._shell_writes(f"sed -n '{script}' cmre/x.py") == []
+    assert [raw for raw, _, _ in guard._shell_writes(f"sed -i '{script}' tests/a.py")] == ["tests/a.py"]
+
+
+@pytest.mark.parametrize("script", [
+    "/x/w cmre/x.py", "1,3w cmre/x.py", "s/a/b/gw cmre/x.py", "s/a/b/;w cmre/x.py", "/a/{w cmre/x.py\n}", "$W cmre/x.py",
+    "s,a,b,w cmre/x.py", "s/a/b/pw cmre/x.py", "p;p;wcmre/x.py", "y/w/x/;w cmre/x.py", "s/a/\\/w cmre/x.py",
+    "s/a/b/\nw cmre/x.py", "/a/!w cmre/x.py", "\\,a,w cmre/x.py", "a\\\nw"])
+def test_a_sed_script_that_may_write_a_file_still_fails_closed(script):
+    from cmre import guard
+    assert (script, guard.UNKNOWN, False) in guard._shell_writes(f"sed -n '{script}' tests/a.py")
+
+
+def test_only_a_glob_in_a_folder_outside_the_checkout_is_known_to_miss_it(tmp_path):
+    from cmre import guard
+    root, outside = str(guard.ROOT), tmp_path.as_posix()
+    assert guard._resolve(f"{outside}/*.log", root) is None
+    assert guard._resolve("run-?.json", outside) is None
+    for path in ("cmre/*.py", "*.py", f"{guard.ROOT.parent.as_posix()}/*", f"{guard.ROOT.as_posix()}/cm*",
+                 f"{outside}/*/x.py", f"{outside}/.*", f"{outside}/$CMRE_UNSET/*"):
+        assert guard._resolve(path, root) == guard.UNKNOWN, path
+
+
+DOCUMENT = "Never run rm on CM0102/Game or recovery/ledger/x.json."
+
+
+@pytest.mark.parametrize("command", [
+    f"sed -i s/a/b/ docs/a.md\ncat > /tmp/prompt-body.txt <<'E'\n{DOCUMENT}\nE",
+    f"rm -f /tmp/x; cat <<'E' > /tmp/pr.md\n{DOCUMENT}\nE\necho done",
+    f"rm -f /tmp/x && cat >> /tmp/a.json <<\"E\"\r\n{DOCUMENT}\r\nE"])
+def test_protected_names_in_the_text_of_a_document_are_data(command):
+    assert decide("Bash", command=command)[0] == "allow"
+
+
+@pytest.mark.parametrize("command", [
+    "cat > /tmp/x.sh <<'E'\nrm -r CM0102/Game\nE\nbash /tmp/x.sh",       # a script may be run
+    "bash <<'E'\nrm -r CM0102/Game\nE",
+    "cat <<'E' | bash\nrm -r CM0102/Game\nE",
+    "{\ncat <<'E'\nrm -r CM0102/Game\nE\n} | bash",
+    "cat > /tmp/a.txt <<'E' | bash\nrm -r CM0102/Game\nE",
+    "cat > /tmp/a.txt <<E\n$(rm -r CM0102/Game)\nE",                     # an unquoted document is expanded
+    "bash -c \"$(cat <<'E'\nrm -r CM0102/Game\nE\n)\"",
+    "X=$(cat <<'E'\nrm -r CM0102/Game\nE\n); eval \"$X\"",
+    "cat > /tmp/a.txt <<'E'\nrm -r CM0102/Game\nE\nbash /tmp/a.txt",
+    "cat > CM0102/Game/a.txt <<'E'\nx\nE",
+    "cat > /tmp/a.txt <<'E'\nx\nE\nrm -r CM0102/Game",
+    "cat > /tmp/a.txt <<'E' && rm -r CM0102/Game\nx\nE"])
+def test_a_document_hides_no_command_on_protected_paths(command):
+    assert decide("Bash", command=command)[0] == "deny"
+
+
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):
     from cmre import coordination
     lease = tmp_path / "command.lock"

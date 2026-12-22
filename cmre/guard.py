@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import os
-import posixpath
 import re
 import subprocess
 import sys
@@ -84,8 +83,13 @@ SED_LONG_OPTIONS = {"--binary": False, "--debug": False, "--expression": True, "
                     "--null-data": False, "--posix": False, "--quiet": False, "--regexp-extended": False,
                     "--sandbox": False, "--separate": False, "--silent": False, "--unbuffered": False,
                     "--version": False, "--zero-terminated": False}
-# sed's w and W commands and its s///w flag write files; a script containing either letter fails closed.
+# sed's w and W commands and its s///w flag write files. A script with either letter fails closed unless it is wholly
+# made of the commands below, read one after another: substitutions without a w or e flag, and commands without text.
 SED_WRITE_LETTER = re.compile(r"[wW]")
+_SED_ADDRESS = r"(?:\d+|\$|/(?:\\.|[^/\\\n])*/I?)"
+SED_SIMPLE = re.compile(rf"[ \t]*(?:{_SED_ADDRESS}(?:,(?:{_SED_ADDRESS}|\+\d+))?)?[ \t]*!?[ \t]*"
+                        r"(?:[pdqQDPhHgGxNn=]|s(?P<d>[^\w\s\\])(?:\\.|(?!(?P=d))[^\\\n])*(?P=d)"
+                        r"(?:\\.|(?!(?P=d))[^\\\n])*(?P=d)[gpiImM\d]*)[ \t]*(?:[;\n]|$)")
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
 
@@ -111,6 +115,29 @@ def _strip_heredocs(cmd: str) -> str:
     return HERESTRING.sub("''", cmd)
 
 
+DOCUMENT = re.compile(r"[ \t]*cat[ \t]*(?:>>?[ \t]*(?P<a>[^\s;|&<>()]+)[ \t]*)?<<-?[ \t]*(['\"])\w+\2[ \t]*"
+                      r"(?:>>?[ \t]*(?P<b>[^\s;|&<>()]+)[ \t]*)?")
+
+
+def _strip_documents(cmd: str) -> str:
+    """cmd without the text of here-documents that `cat` only saves as a text file. The shell expands nothing in them
+    (a quoted delimiter), nothing reads them (no pipe) and no other part of the command names the file."""
+    cmd = cmd.replace("\r\n", "\n")
+
+    def text(m: re.Match) -> str:
+        line = cmd[cmd.rfind("\n", 0, m.start()) + 1:cmd.index("\n", m.start())]
+        found = DOCUMENT.fullmatch(re.split(r"&&|;", line)[-1])
+        target = found and (found["a"] or found["b"])
+        if not target or found["a"] and found["b"]:
+            return m.group(0)
+        name = target.strip("'\"").replace("\\", "/").rsplit("/", 1)[-1]
+        rest = cmd[:m.start()] + cmd[m.start():m.end()].split("\n", 1)[0] + cmd[m.end():]
+        if not re.fullmatch(r"[\w.-]+\.(?:md|txt|json)", name) or rest.count(name) != 1:
+            return m.group(0)
+        return m.group(0).split("\n", 1)[0]
+    return HEREDOC.sub(text, cmd)
+
+
 def _absolute(path: str, cwd: str) -> str:
     """path made absolute against cwd (an absolute directory or UNKNOWN); UNKNOWN if it cannot be,
     including variables and glob patterns (*, ?, [), whose target the guard cannot know."""
@@ -124,6 +151,18 @@ def _absolute(path: str, cwd: str) -> str:
     return UNKNOWN if cwd == UNKNOWN else os.path.join(cwd, path)
 
 
+def _glob_outside(path: str, cwd: str) -> bool:
+    """Whether path is a glob over the entries of one folder that neither lies in the checkout nor contains it."""
+    folder, slash, name = path.strip().replace("\\", "/").rpartition("/")
+    if name.startswith(".") or "$" in name or not any(char in name for char in "*?["):
+        return False    # `.*` can name the parent folder
+    folder = _absolute((folder or "/") if slash else ".", cwd)
+    if folder == UNKNOWN or _resolve(folder, cwd) is not None:
+        return False
+    return not any(Path(inner).is_relative_to(outer) for inner, outer in (
+        (os.path.realpath(ROOT), os.path.realpath(folder)), (os.path.abspath(ROOT), os.path.abspath(folder))))
+
+
 def _resolve(path: str, cwd: str) -> str | None:
     """Checkout-relative POSIX path, UNKNOWN, or None outside the checkout.
 
@@ -131,7 +170,7 @@ def _resolve(path: str, cwd: str) -> str | None:
     resolves outside the checkout (CM0102 may be a linked local folder in a clone)."""
     full = _absolute(path, cwd)
     if full == UNKNOWN:
-        return UNKNOWN
+        return None if _glob_outside(path, cwd) else UNKNOWN
     found = None
     for candidate, root in ((os.path.realpath(full), os.path.realpath(ROOT)),
                             (os.path.normpath(os.path.abspath(full)), os.path.normpath(os.path.abspath(ROOT)))):
@@ -210,6 +249,16 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
     if sub == "switch" and flags & {"-c", "-C", "--create", "--force-create"} and len(paths) <= 1:
         return [], False
     return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
+
+
+def _sed_may_write(script: str) -> bool:
+    at = 0
+    while SED_WRITE_LETTER.search(script, at):
+        simple = SED_SIMPLE.match(script, at)
+        if simple is None:
+            return True
+        at = simple.end()
+    return False
 
 
 def _sed_long_option(name: str) -> str | None:
@@ -351,7 +400,7 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
         in_place, inline, files, edited = (_sed_perl_args(verb, args) if verb in SED_PERL_OPTIONS
                                            else (False, [], [], []))
         if verb == "sed":
-            out += [(text, UNKNOWN, False) for text in inline if SED_WRITE_LETTER.search(text)]
+            out += [(text, UNKNOWN, False) for text in inline if _sed_may_write(text)]
             out += [(path, UNKNOWN, False) for path in files]
         if verb in WRITE_VERBS:
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
@@ -535,8 +584,9 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
         targets = [t for t in REDIRECT.findall(unquoted) if t.lower() not in DISCARD]
         if any(names(t) for t in targets):
             return "deny", "command would redirect output into a protected or generated path; use cmre commands"
-        mutates = MUTATING.search(cmd) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", cmd)
-        if mutates and names(cmd):
+        said = _strip_documents(cmd)
+        mutates = MUTATING.search(said) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", said)
+        if mutates and names(said):
             return "deny", "command would modify a protected or generated path; use cmre commands"
         writes = _shell_writes(cmd, cwd)
         if any(names(raw) or names(rel or "") for raw, rel, _ in writes):
