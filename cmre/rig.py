@@ -44,7 +44,7 @@ import zlib
 from ctypes import wintypes
 from pathlib import Path
 
-from . import env, hybrid, hybrid_run, rig_trace
+from . import env, hybrid, hybrid_run, rig_saves, rig_trace
 from .capture_record import STATUS_WX86_BREAKPOINT
 
 SCHEMA = "cmre-rig-run/1"
@@ -1391,6 +1391,7 @@ class Game:
     def clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
         raise NotImplementedError
     def end_log(self, date: int) -> None: raise NotImplementedError  # keep only the draws before this date dword
+    def saves(self) -> dict: return {}  # `rig_saves.listing` of the game folder
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
     def note(self, row: dict) -> None: ...  # a decision of the screen player, as it is made
@@ -1435,7 +1436,8 @@ class Rest:
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready"})
+                        "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
+                        "expect_save"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1497,6 +1499,9 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
+    if kind == "expect_save":
+        ok = value is None or isinstance(value, str) and value.lower().endswith(".sav")
+        return None if ok else f"needs a .sav file name or null, not {value!r}"
     if kind == "shot":
         return None if isinstance(value, str) and value else f"needs a name, not {value!r}"
     if kind == "until_date_not":
@@ -1572,6 +1577,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         more), end (logged `"fruitless": true`) once n clicks in a row were each followed by `stall` seconds
         with neither a draw nor a date change (a greyed button; a draw slower than that also ends it). Each
         click is logged with the draws and date just before it
+    {"expect_save": name or null}
+        wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
+        began or the last such step; the row's `save` has its name, size and SHA-256. None in
+        `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
@@ -1588,6 +1597,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     check_steps(steps)
     log = [] if log is None else log
     known, loaded = game.activity() is not None, False
+    saved = game.saves()  # as the run starts, for `expect_save`
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
         end, poll = now() + timeout, REST_POLL_SECONDS if known else poll
@@ -1657,6 +1667,14 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             if game.alive() and game.date() in avoid:
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
             loaded = True
+        elif "expect_save" in step:
+            rest = Rest(game)
+            try:
+                extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
+                                                  at_rest=rest.check, sleep=sleep, now=now,
+                                                  poll=REST_POLL_SECONDS, unrest_factor=UNREST_FACTOR)}
+            except rig_saves.SaveError as exc:
+                raise RigError(str(exc)) from exc
         elif "until_date_change" in step:
             before = game.date()
             wait_while(lambda: game.date() == before, step["until_date_change"])
@@ -1758,14 +1776,20 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def seconds() -> float:
         return round(now() - start, 1)
 
-    for step in steps:
+    def missed_saves(left: list[dict]) -> None:
+        if any("expect_save" in step for step in left):
+            raise RigError("the game ended before the scenario's expected save")
+
+    for i, step in enumerate(steps):
         if not game.alive():
             log.append({"stopped": "game not running", "at": step, "s": seconds()})
+            missed_saves(steps[i:])
             break
         extra = execute(step)
         if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
             log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra,
                         "s": seconds()})
+            missed_saves(steps[i + 1:] if "save" in extra else steps[i:])
             break
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
         if extra.get("blocked"):
@@ -1784,8 +1808,10 @@ def scenario_error(log: list[dict], *, clock_waits: bool) -> str | None:
 
 
 class LiveGame(Game):
-    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None):
+    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None,
+                 game_dir: Path | None = None):
         self.runner, self.desktop, self.shots, self.tag = runner, desktop, shots, tag
+        self.game_dir = game_dir
         self.listen_dir, self.listen_offset = listen_dir, 0
 
     def commands(self) -> list[dict]:
@@ -1807,6 +1833,9 @@ class LiveGame(Game):
                 except ValueError:  # includes UnicodeDecodeError
                     out.append({"unreadable": raw.decode("utf-8", errors="replace")})
         return out
+
+    def saves(self) -> dict:
+        return rig_saves.listing(self.game_dir) if self.game_dir else {}
 
     def reply(self, row: dict) -> None:
         self.listen_dir.mkdir(parents=True, exist_ok=True)
@@ -1909,7 +1938,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
         alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None,
-        compress_trace: bool = False) -> dict:
+        steps_file: Path | None = None, pins_file: Path | None = None, compress_trace: bool = False) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1929,8 +1958,10 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
     as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends. With `fixed_environment`
     the game gets `game_environment` instead of the launching shell's variables. With `alias_root` the game is
-    started through `game_alias`, so its path has one length whatever the folder is called. With
-    `compress_trace` the draw log is written compressed (`rig_trace`); `load_trace` reads both forms."""
+    started through `game_alias`, so its path has one length whatever the folder is called. With `steps_file`
+    (and `pins_file`), the files `steps` and `pins` were read from, the report records the run's input
+    (`run_inputs`), which a save mask needs. With `compress_trace` the draw log is written compressed
+    (`rig_trace`); `load_trace` reads both forms."""
     digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
@@ -1939,6 +1970,19 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     if not discs:
         raise RigError("no disc is mounted: the game stops at \"Please insert the CM01/02 CD\" when it loads a saved "
                        "game. Mount the disc image read-only first (Mount-DiskImage -Access ReadOnly)")
+    try:
+        rig_saves.check_own(Path(game_dir))
+        saves = rig_saves.digests(Path(game_dir))
+    except rig_saves.SaveError as exc:
+        raise RigError(str(exc)) from exc
+    if not fixed_environment and "CM3_PREFS" in os.environ:
+        raise RigError("CM3_PREFS would have the game read a game.cfg outside its copy")
+    inputs = None
+    if steps_file is not None:  # before the run writes into its folder
+        options = {"game_args": list(game_args), "virtual_clock": virtual_clock, "calls_per_ms": calls_per_ms,
+                   "network": network, "fixed_heap": fixed_heap, "fixed_environment": fixed_environment,
+                   "alias": alias_root is not None}
+        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options)
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -1946,7 +1990,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment, trap_flows=trap_flows, compress_trace=compress_trace)
+                       fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves, inputs=inputs,
+                       compress_trace=compress_trace)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1954,8 +1999,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None,
-            compress_trace=False) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None,
+            inputs=None, compress_trace=False) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -1986,7 +2031,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     if watch is not None:
         runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
         runner.first_stop_row()
-    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}")
+    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}",
+                    game_dir=Path(game_dir))
     scenario: dict = {"log": []}
 
     def drive() -> None:
@@ -2019,6 +2065,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             runner.watch_out.close()
         desktop.close()
     report["rig"]["standin_library"] = shim
+    report["rig"]["saves"] = saves  # SHA-256 of each save the game could load, as the run started
+    report["rig"]["inputs"] = inputs  # None: the caller named no steps file
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
@@ -2501,35 +2549,51 @@ def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
         if there.relative_to(target) not in wanted:
             there.rmdir() if there.is_dir() else there.unlink()
             removed += 1
+    try:
+        rig_saves.own_saves(base, target)
+    except rig_saves.SaveError as exc:
+        raise RigError(str(exc)) from exc
     return {"copied": copied, "removed": removed}
 
 
 REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 # Version of the controlled inputs a game run gets (rig controls table in RIG.md). A reference trace recorded
 # under other controls does not apply.
-# 2: fixed environment block. 3: games started through `game_alias`. 4: waits by rest.
-RIG_CONTROLS = 4
+# 2: fixed environment block.
+# 3: games started through `game_alias`.
+# 4: waits by rest.
+# 5: each game copy has its own save folder, and the saves a run loads are part of the key.
+RIG_CONTROLS = 5
 
 
-def folder_digest(folder: Path) -> str:
-    """SHA-256 over every file of a game folder: relative path, size and content."""
+def folder_digest(folder: Path, skip: tuple[str, ...] = ()) -> str:
+    """SHA-256 over every file of a game folder: relative path, size and content. `skip` leaves out files of
+    the folder itself by name."""
     h = hashlib.sha256()
-    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+    left_out = {Path(folder) / name for name in skip}
+    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file() and p not in left_out):
         h.update(f"{path.relative_to(folder).as_posix()}\0{path.stat().st_size}\0{env.digest(path)}\n".encode())
     return h.hexdigest()
 
 
-def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
+def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, ...] = ()) -> dict:
     """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
     data), the scenario, the pins, the stand-in library source, the rig controls, the labels of the mounted discs and
     the Windows folder the environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
     `reference_path` finds a reference by its key."""
-    parts = {"base": folder_digest(base), "steps": env.digest(Path(steps)),
+    parts = {"base": folder_digest(base, skip), "saves": rig_saves.digests(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
              "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
     return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
+
+
+def run_inputs(game_dir: Path, steps: Path, pins: Path | None, options: dict) -> dict:
+    """What one run is given: `reference_key` of its own game copy, less the two files in which a hybrid's copy
+    may differ from the original's (the executable and the stand-in DLL), and the run's own options. A save mask
+    holds only between runs that record the same."""
+    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll")), "options": options}
 
 
 def reference_path(root: Path, key: dict) -> Path:
@@ -2694,7 +2758,8 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
 
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
-           pins: Path | None = None, references: Path | None = None, compress_trace: bool = False) -> dict:
+           pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
+           compress_trace: bool = False) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -2768,6 +2833,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                                                                or (plan["exe"] is None and row["missed"]))
         failed = failed or not row["ok"]
         result["runs"].append(row)
+    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps)
     if failed:
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
