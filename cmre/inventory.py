@@ -6,11 +6,11 @@ from __future__ import annotations
 
 import csv
 import json
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
-from . import env, inventory_reads
+from . import env
 
 
 @dataclass(frozen=True)
@@ -67,31 +67,8 @@ class Inventory:
                 # it overlaps no body, so the index stays sorted and disjoint with it put in place: what
                 # body_owner would build from the bodies now (rebuilding per entry made 3,492 entries take 16 s)
                 bisect.insort(self._owner_index, (va, va + size, va))
-        self.__dict__.pop("_memo", None)                                # answers from the old regions
+        self.__dict__.pop("_cpurec_entries", None)                     # cpurec's sorted entries (_owner_region)
         return {va: refused[va] for va in entries if va in refused}
-
-    def copy(self) -> "Inventory":
-        """A copy `extend` can add to without touching this one."""
-        return replace(self, functions=dict(self.functions), bodies=dict(self.bodies),
-                       entries_sorted=list(self.entries_sorted), supplementary=set(self.supplementary),
-                       _owner_index=None if self._owner_index is None else list(self._owner_index))
-
-    def entry_at_or_before(self, va: int) -> int | None:
-        import bisect
-
-        i = bisect.bisect_right(self.entries_sorted, va)
-        return self.entries_sorted[i - 1] if i else None
-
-    def hint_text(self, va: int) -> str | None:
-        """The hint file of the function at va, as it reads now."""
-        return inventory_reads.hint_text(va)
-
-    def memo(self, key, compute):
-        """compute() once per key, for answers that rest only on this inventory and the pinned image."""
-        cache = self.__dict__.setdefault("_memo", {})
-        if key not in cache:
-            cache[key] = compute()
-        return cache[key]
 
     def entry_jump_blocker(self, va: int, size: int) -> str | None:
         """Why a hybrid cannot write its 5-byte entry jump at this added entry, or None: the entry is shorter than

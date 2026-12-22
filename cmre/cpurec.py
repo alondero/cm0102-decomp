@@ -81,11 +81,13 @@ Generation keeps per-function state in module variables, so `generate` holds a l
 """
 from __future__ import annotations
 
+import bisect
 import hashlib
 import re
 import threading
 from pathlib import Path
 
+from . import inventory_reads
 from . import translit as T
 
 FLAGS = {"c", "z", "s", "o"}
@@ -385,11 +387,18 @@ def _body_bytes(va: int) -> set[int] | None:
 
 def _owner_region(inv, a):
     """[entry, next entry) of the inventory function whose region holds `a`, or None."""
-    entry = inv.entry_at_or_before(a)
-    if entry is None:
+    if isinstance(inv, inventory_reads.Recorded):      # a gap selection worker's view notes the question
+        entry = inv.entry_at_or_before(a)
+        end = None if entry is None else inv.next_entry_after(entry)
+        return (entry, end) if end is not None and a < end else None
+    entries = inv.__dict__.get("_cpurec_entries")
+    if entries is None:
+        entries = inv.__dict__["_cpurec_entries"] = sorted(inv.functions)
+    k = bisect.bisect_right(entries, a) - 1
+    if k < 0:
         return None
-    end = inv.next_entry_after(entry)
-    return (entry, end) if a < end else None
+    end = inv.next_entry_after(entries[k])
+    return (entries[k], end) if a < end else None
 
 
 def _declarations(owner: int) -> dict:
@@ -397,7 +406,8 @@ def _declarations(owner: int) -> dict:
     import json
 
     from . import lift
-    hint = T.facts().inventory.hint_text(owner)
+    inv = T.facts().inventory                          # a gap selection worker's view notes what the hint said
+    hint = inv.hint_text(owner) if isinstance(inv, inventory_reads.Recorded) else inventory_reads.hint_text(owner)
     rows = json.loads(hint).get("lift_jump_tables", {}) if hint is not None else {}
     try:
         lift.validate_table_hints(rows)

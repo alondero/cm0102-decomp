@@ -845,16 +845,43 @@ def _discover_all(entries: dict[int, int], vas: list[int], jobs: int, probes=Non
 
 
 def _start_worker(entries: dict[int, int], record: bool) -> None:
-    """A selection worker: the extended inventory, behind a recording view when results are to be kept. The view
-    stands in for `inventory.load` (lift asks for it on every flow) in this process only, so the pinned exports are
-    hashed once per worker: the object they were read into is what answers, whatever the files say later."""
-    from . import inventory, inventory_reads, translit
+    """A selection worker: the extended inventory, watched when results are to be kept."""
+    from . import inventory, inventory_reads
 
     _extend(entries)
     if record:
-        view = inventory_reads.Recorded(inventory.load())
-        inventory.load = lambda: view
-        translit.facts().inventory = view
+        _watch(inventory_reads.Recorded(inventory.load()))
+
+
+def _watch(view, put=setattr) -> None:
+    """Make this process answer through `view` (`put`: what sets an attribute, so that a test can undo it). The view
+    stands in for `inventory.load` (lift asks for it on every flow), so the pinned exports are hashed once per worker:
+    the object they were read into is what answers, whatever the files say later. lift itself is a harness module and
+    stays as it is: two of its functions are wrapped here, in the selection's own processes."""
+    from . import inventory, lift, translit
+
+    discover, returns = lift.discover, lift._callee_returns
+    facts = translit.facts()                           # made before `load` changes, so that undoing restores it
+
+    def discover_recorded(va):
+        # lift reads the hint file itself: asked before and after, a file changed meanwhile has two answers and the
+        # result is not kept (one changed and changed back within this one call would go unseen)
+        view.hint_text(va)
+        try:
+            return discover(va)
+        finally:
+            view.hint_text(va)
+
+    def returns_recorded(inv, img, md, target, depth, visiting):
+        # lift recurses through the module's name, so every level comes here: the answer rests on the target, the
+        # depth left and which callers are on the path
+        return view.memo(("returns", id(img), target, depth, frozenset(visiting)),
+                         lambda: returns(inv, img, md, target, depth, visiting))
+
+    put(inventory, "load", lambda: view)
+    put(lift, "discover", discover_recorded)
+    put(lift, "_callee_returns", returns_recorded)
+    put(facts, "inventory", view)
 
 
 def _probe_one(va: int, check_order: bool) -> tuple:

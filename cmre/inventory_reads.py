@@ -16,7 +16,9 @@ entries (and, if someone edits one, a hint) can differ. A stale result cannot be
 The store lives in the selection's memory and is never written to disk."""
 from __future__ import annotations
 
+import bisect
 from array import array
+from dataclasses import replace
 
 from . import env
 
@@ -26,15 +28,27 @@ def hint_text(va: int) -> str | None:
     return path.read_text(encoding="utf-8") if path.exists() else None
 
 
+def copied(inv):
+    """A copy `inv.extend` can add to without touching `inv`."""
+    return replace(inv, functions=dict(inv.functions), bodies=dict(inv.bodies),
+                   entries_sorted=list(inv.entries_sorted), supplementary=set(inv.supplementary),
+                   _owner_index=None if inv._owner_index is None else list(inv._owner_index))
+
+
+def entry_at_or_before(inv, va: int) -> int | None:
+    i = bisect.bisect_right(inv.entries_sorted, va)
+    return inv.entries_sorted[i - 1] if i else None
+
+
 # the questions a view records; `Probes` asks the same ones of a later inventory
 ASK = {
     "f": lambda inv, va: inv.functions.get(va),
     "b": lambda inv, va: inv.bodies.get(va),
     "s": lambda inv, va: va in inv.supplementary,
     "n": lambda inv, va: inv.next_entry_after(va),
-    "p": lambda inv, va: inv.entry_at_or_before(va),
+    "p": entry_at_or_before,
     "o": lambda inv, va: inv.body_owner(va),
-    "h": lambda inv, va: inv.hint_text(va),
+    "h": lambda inv, va: hint_text(va),
 }
 
 
@@ -160,6 +174,12 @@ class Recorded:
         self.open()
         return self._real.extend(entries)
 
+    @property
+    def __dict__(self):
+        # lift keeps callee answers in inv.__dict__, which would hide their reads: each use gets an empty one, and
+        # `memo` (the worker's wrapper of lift._callee_returns) is what keeps them
+        return {}
+
     def __getattr__(self, name):
         self.open()
         return getattr(self._real, name)
@@ -184,7 +204,7 @@ class Probes:
 
     def split(self, entries: dict[int, int], vas: list[int], check_order) -> tuple[dict, list[int]]:
         """(va -> result for the probes whose answers all still hold under `entries`, the vas to run)."""
-        inv = self._pinned.copy()
+        inv = copied(self._pinned)
         inv.extend(entries)
         changed = {i for kind, asked in self._asked.items() for ask in (ASK[kind],)
                    for va, answer, i in asked if _differs(ask, inv, va, answer)}

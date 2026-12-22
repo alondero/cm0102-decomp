@@ -1,8 +1,11 @@
 """The gap selection reuses a probe's result only while every inventory answer it read still holds."""
+import ast
+from pathlib import Path
+
 import capstone
 import pytest
 
-from cmre import env, gaps, inventory, inventory_reads, lift, translit
+from cmre import env, gaps, inventory, inventory_reads, lift, recover, translit
 
 
 def made(*entries, bodies=True):
@@ -21,7 +24,7 @@ def hints(tmp_path, monkeypatch):
 def probed(ask, base, entries=None):
     """Probes holding one result for 0x401000 whose reads are what `ask` asked of the extended inventory."""
     probes = inventory_reads.Probes(base)
-    inv = base.copy()
+    inv = inventory_reads.copied(base)
     inv.extend(entries or {})
     view = inventory_reads.Recorded(inv)
     view.begin()
@@ -85,7 +88,6 @@ def test_the_check_order_flag_is_part_of_what_was_probed():
     lambda inv: list(inv.bodies),
     lambda inv: list(inv.supplementary),
     lambda inv: inv.entries_sorted,
-    lambda inv: inv.__dict__,
 ])
 def test_a_read_that_cannot_be_replayed_is_never_reused(ask):
     assert not reused(probed(ask, made(0x401000)), {})
@@ -157,7 +159,7 @@ def test_on_the_pinned_binary_a_reused_probe_equals_a_fresh_one():
     assert gaps._discover_all(added, vas, 2, probes) == gaps._discover_all(added, vas, 2)
 
 
-def test_a_callee_reached_twice_at_one_depth_is_walked_once():
+def test_a_callee_reached_twice_at_one_depth_is_walked_once(monkeypatch):
     """lift asks whether a callee returns along every call path; a shared callee's answer is kept for each depth
     and set of callers it was asked under (walking it again each time took 35 s on fn_004ddf20)."""
     a, b, c = 0x401000, 0x401010, 0x401020
@@ -174,15 +176,10 @@ def test_a_callee_reached_twice_at_one_depth_is_walked_once():
             return code[entry][va - entry:]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
-    assert lift._callee_returns(made(a, b, c), Img(), md, a, 0, ())
+    view = inventory_reads.Recorded(made(a, b, c))
+    gaps._watch(view, monkeypatch.setattr)
+    assert lift._callee_returns(view, Img(), md, a, 0, ())
     assert read.count(b) == 1 and read.count(c) == 1
-
-
-def test_adding_an_entry_forgets_the_memoised_answers():
-    inv = made(0x401000)
-    assert inv.memo("key", lambda: inv.next_entry_after(0x401000) if len(inv.entries_sorted) > 1 else 0) == 0
-    inv.extend({0x401040: 16})
-    assert inv.memo("key", lambda: inv.next_entry_after(0x401000)) == 0x401040
 
 
 def test_an_entry_added_through_the_view_forgets_its_memo_and_keeps_nothing():
@@ -212,10 +209,11 @@ def fake_code():
     return (a, b, c), Img(), md
 
 
-def test_the_callee_walk_s_memo_hands_every_later_probe_the_reads_of_the_whole_walk():
+def test_the_callee_walk_s_memo_hands_every_later_probe_the_reads_of_the_whole_walk(monkeypatch):
     (a, b, c), img, md = fake_code()
     pinned = made(a, b)                                     # c is only an entry once the selection adds it
-    view = inventory_reads.Recorded(pinned.copy())
+    view = inventory_reads.Recorded(inventory_reads.copied(pinned))
+    gaps._watch(view, monkeypatch.setattr)
     probes = inventory_reads.Probes(pinned)
     for va in (a, a + 1):                                   # the second is answered from the memo
         view.begin()
@@ -227,25 +225,22 @@ def test_the_callee_walk_s_memo_hands_every_later_probe_the_reads_of_the_whole_w
 
 def recording(monkeypatch, entries=None):
     """This process as a selection worker (`gaps._start_worker`), undone after the test."""
-    inv = inventory.load().copy()
+    inv = inventory_reads.copied(inventory.load())
     inv.extend(entries or {})
     view = inventory_reads.Recorded(inv)
-    monkeypatch.setattr(inventory, "load", lambda: view)
     monkeypatch.setattr(translit, "_facts", None)
+    gaps._watch(view, monkeypatch.setattr)
     return view
 
 
 def with_a_table():
     """A listed function whose flow reads a jump table, its probe's result and reads."""
-    from unittest import mock
-
     for va in sorted(inventory.load().functions)[1000:2000]:
         lifted = lift.discover(va)
         if lifted.tables and not lifted.problems:
-            with mock.patch.object(translit, "_facts", None):
-                view = inventory_reads.Recorded(inventory.load().copy())
-                with mock.patch.object(inventory, "load", lambda: view):
-                    result, reads = gaps._probe_one(va, False)
+            with pytest.MonkeyPatch.context() as patch:
+                recording(patch)
+                result, reads = gaps._probe_one(va, False)
             if reads is not None and result[0] is None:
                 return va, lifted, result, reads
     pytest.fail("no listed function with a jump table")
@@ -347,3 +342,45 @@ def test_a_memo_whose_answer_differs_from_one_already_read_is_never_reused(hints
 def test_no_workers_is_refused_as_the_process_pool_refuses_it():
     with pytest.raises(ValueError):
         gaps._discover_all({}, [0x401000], 0, inventory_reads.Probes(made(0x401000)))
+
+
+def test_no_harness_module_imports_the_recorder():
+    """It serves gap selection only: the harness identity would not cover code it came to rest on."""
+    package = Path(inventory_reads.__file__).parent
+    for name in recover.HARNESS_MODULES:
+        for node in ast.walk(ast.parse((package / name).read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+                assert not any("inventory_reads" in n for n in names + [a.name for a in node.names]), name
+
+
+def test_a_worker_s_wrappers_record_the_hint_and_the_reads_behind_a_remembered_callee_answer(monkeypatch, hints):
+    (a, b, c), img, md = fake_code()
+    view = inventory_reads.Recorded(made(a, b, c))
+    gaps._watch(view, monkeypatch.setattr)
+    for _ in range(2):                                      # the second answer comes from the memo
+        view.begin()
+        assert lift._callee_returns(view, img, md, a, 0, ())
+        assert ("f", c) in view.end()
+    view.begin()
+    with pytest.raises(SystemExit):
+        lift.discover(0x500000)                             # not an entry: refused after its hint was asked for
+    assert view.end()[("h", 0x500000)] is None
+
+
+def test_what_is_kept_in_the_view_s_dict_is_dropped_at_once():
+    """lift keeps callee answers there; kept from one probe to the next they would hide the reads behind them."""
+    view = inventory_reads.Recorded(made(0x401000))
+    view.begin()
+    view.__dict__.setdefault("_returns_cache", {})["key"] = True
+    assert view.__dict__ == {} and view.end() == {}
+
+
+def test_watching_a_fake_inventory_leaves_nothing_behind():
+    before = translit.facts().inventory
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(translit, "_facts", None)
+        gaps._watch(inventory_reads.Recorded(made(0x401000)), patch.setattr)
+    with pytest.MonkeyPatch.context() as patch:
+        gaps._watch(inventory_reads.Recorded(made(0x401000)), patch.setattr)
+    assert translit.facts().inventory is before

@@ -166,8 +166,8 @@ def discover(va: int) -> Lifted:
     callees: set[int] = set()
     imports: set[str] = set()
     work = [va]
-    hint = inv.hint_text(va)
-    declarations = json.loads(hint).get('lift_jump_tables', {}) if hint is not None else {}
+    hint_path = env.HINTS_DIR / f'fn_{va:08x}.json'
+    declarations = json.loads(hint_path.read_text(encoding='utf-8')).get('lift_jump_tables', {}) if hint_path.exists() else {}
     validate_table_hints(declarations)
     declarations = {int(site,16): row for site,row in declarations.items()}
     used_declarations = set()
@@ -490,12 +490,10 @@ def _callee_returns(inv, img, md, target, depth, visiting) -> bool:
     fn = inv.functions.get(target)
     if fn is None or fn.noreturn or depth > MAX_CALL_DEPTH or target in visiting:
         return False
-    # the walk rests on the target, the depth left and which callers are on the path: one answer for each
-    return inv.memo(("returns", id(img), target, depth, frozenset(visiting)),
-                    lambda: _callee_walk(inv, img, md, target, depth, visiting))
-
-
-def _callee_walk(inv, img, md, target, depth, visiting) -> bool:
+    cache = inv.__dict__.setdefault("_returns_cache", {})
+    key = (id(img), target)
+    if depth == 0 and key in cache:
+        return cache[key]
     body = _body_set(inv, target)
     result = False
     if body is not None:
@@ -535,6 +533,8 @@ def _callee_walk(inv, img, md, target, depth, visiting) -> bool:
                         if m == "jmp":
                             break
                 a += ins.size
+    if depth == 0:
+        cache[key] = result
     return result
 
 
