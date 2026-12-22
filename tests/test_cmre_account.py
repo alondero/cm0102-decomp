@@ -397,7 +397,22 @@ def test_tables_no_log_vouches_for_are_refused_unless_the_option_is_given(tmp_pa
     assert account.verify_tables(tmp_path, log, True) is False
 
 
-def test_cmre_gaps_adds_what_the_run_rests_on_and_changes_no_table(monkeypatch, tmp_path):
+def test_a_changed_jump_table_declaration_is_refused_and_other_hint_edits_are_not(tmp_path, monkeypatch):
+    hints = tmp_path / "hints"
+    hints.mkdir()
+    monkeypatch.setattr(env, "HINTS_DIR", hints)
+    hint = hints / "fn_00401000.json"
+    hint.write_text('{"auto": true}', encoding="utf-8")
+    log = gap_tables(tmp_path, monkeypatch)
+    hint.write_text('{"auto": false}', encoding="utf-8")            # nothing the selection reads
+    assert account.verify_tables(tmp_path, log, False) is True
+    hint.write_text('{"lift_jump_tables": {"0x00401004": {}}}', encoding="utf-8")
+    with pytest.raises(account.AccountError, match="jump_table_hints"):
+        account.verify_tables(tmp_path, log, True)
+
+
+@pytest.mark.parametrize("during", [False, True])
+def test_cmre_gaps_adds_what_the_run_rests_on_and_changes_no_table(monkeypatch, tmp_path, during):
     from cmre import cli, hybrid, inventory
 
     monkeypatch.setattr(env, "pinned_inputs", lambda: {env.ROOT / "functions.tsv": "a" * 64})
@@ -412,7 +427,14 @@ def test_cmre_gaps_adds_what_the_run_rests_on_and_changes_no_table(monkeypatch, 
     monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: rows)
     monkeypatch.setattr(gaps, "straddled_starts", lambda *a, **k: {})
 
+    hints = tmp_path / "hints"
+    hints.mkdir()
+    monkeypatch.setattr(env, "HINTS_DIR", hints)
+    started = account.hints_digest()
+
     def select(rows, jobs, log, refuse):
+        if during:  # declared while the selection ran: the log keeps what it started on, so the tables are refused
+            (hints / "fn_00401000.json").write_text('{"lift_jump_tables": {"0x1": {}}}', encoding="utf-8")
         log.append({"candidates": 0})
         return {}
 
@@ -421,7 +443,8 @@ def test_cmre_gaps_adds_what_the_run_rests_on_and_changes_no_table(monkeypatch, 
     out = tmp_path / "out"
     assert cli.main(["gaps", "--out", str(out), "--no-initialiser-entries"]) == 0
     log = json.loads((out / "selection-log.json").read_text(encoding="utf-8"))
-    assert log[0]["rests_on"] == account.rests_on(out) and log[-1] == {"candidates": 0}
+    assert log[0]["rests_on"]["jump_table_hints"] == started and log[-1] == {"candidates": 0}
+    assert (log[0]["rests_on"] == account.rests_on(out)) is not during
     assert (out / "units.tsv").read_bytes() == b"units\n" and (out / "entries.tsv").read_bytes() == b"entries\n"
 
 
@@ -517,5 +540,4 @@ def test_a_real_selection_partitions_exactly_and_a_foreign_entries_table_is_refu
 def test_a_verified_report_does_not_say_its_tables_carry_no_hash():
     unchecked = ["the tables carry no hash of the executable", "the log records how many entries, not which"]
     assert account.not_checked(unchecked, False) == unchecked
-    assert account.not_checked(unchecked, True) == [
-        "the local jump-table hints that steer the selection are not among the recorded hashes"]
+    assert account.not_checked(unchecked, True) == []

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cmre import gaps
+from cmre import env, gaps
 
 TVA = 0x401000
 
@@ -312,6 +312,9 @@ def test_select_trims_a_candidate_to_the_prefix_its_flow_decodes(monkeypatch):
     assert log[1]["detail"]["trimmed"] == {"0x00401000": 5}
 
 
+@pytest.mark.skipif(
+    not (env.TARGET.is_file() and all(p.is_file() for p in (*env.INVENTORY_SHA256, *env.OPTIONAL_INVENTORY_SHA256))),
+    reason="needs the supplied primary executable and the pinned inventory/body exports")
 def test_a_short_decode_names_its_prefix_only_where_contiguous_and_table_free():
     from cmre import inventory, translit
     inv = inventory.load()

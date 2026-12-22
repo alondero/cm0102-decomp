@@ -401,12 +401,12 @@ from the executable). The report states its address convention and the
 executable's SHA-256.
 
 The command refuses tables whose hashes differ from the ones
-`selection-log.json` records (executable, inventory inputs, `units.tsv`,
+`selection-log.json` records (executable, inventory inputs, the jump tables
+declared in `recovery/hints/` as the selection started, `units.tsv`,
 `entries.tsv`). A folder whose log records none needs `--unverified-tables`, and
 the report's first line then says `tables not verified`. It also fails on
 overlapping claims, on parts that do not sum to the section size, on an empty or
 missing audit row, and on an entry table that disagrees with its units or log.
-The local jump-table hints that steer the selection are not among the hashes.
 
 | Part | What it holds |
 | --- | --- |

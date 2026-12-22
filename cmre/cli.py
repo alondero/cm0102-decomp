@@ -457,13 +457,14 @@ def cmd_gaps(a) -> int:
     straddled = gaps.straddled_starts(text, units, starts={int(r['start'], 16) for r in rows
                                                            if r['kind'] in ('code', 'code?')})
     log: list = [{"initialiser_entries": {f"{va:#010x}": why for va, why in sorted(evidence.items())}}]
+    from . import account
+    hints = account.hints_digest()  # as the selection starts: a later edit must not be recorded as what it used
     try:
         entries = gaps.select(rows, jobs=a.jobs, log=log, refuse=straddled)
     finally:
         (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     gaps.write_entries(a.out / 'entries.tsv', rows, entries)
-    from . import account
-    log[0]['rests_on'] = account.rests_on(a.out)  # `cmre account` refuses tables that do not match it
+    log[0]['rests_on'] = account.rests_on(a.out) | {'jump_table_hints': hints}  # `cmre account` checks it
     (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     print(json.dumps({'units': len(rows), 'entries': len(entries), 'entry_bytes': sum(entries.values()),
                       'rounds': len(log), 'entries_tsv': str(a.out / 'entries.tsv')}))

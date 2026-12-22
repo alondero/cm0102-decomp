@@ -5,7 +5,11 @@ from pathlib import Path
 import capstone
 import pytest
 
-from cmre import env, gaps, inventory, inventory_reads, lift, recover, translit
+from cmre import env, gaps, image, inventory, inventory_reads, lift, recover, translit
+
+needs_inputs = pytest.mark.skipif(
+    not (env.TARGET.is_file() and all(p.is_file() for p in (*env.INVENTORY_SHA256, *env.OPTIONAL_INVENTORY_SHA256))),
+    reason="needs the supplied primary executable and the pinned inventory/body exports")
 
 
 def made(*entries, bodies=True):
@@ -19,6 +23,14 @@ def made(*entries, bodies=True):
 def hints(tmp_path, monkeypatch):
     monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
     return tmp_path
+
+
+@pytest.fixture
+def no_game(monkeypatch):
+    """No supplied executable or pinned exports: the generator's facts are made over an empty inventory."""
+    stand_in = made()
+    monkeypatch.setattr(inventory, "load", lambda: stand_in)
+    monkeypatch.setattr(translit, "_facts", None)
 
 
 def probed(ask, base, entries=None):
@@ -94,7 +106,7 @@ def test_a_read_that_cannot_be_replayed_is_never_reused(ask):
 
 
 def test_a_memoised_answer_hands_its_reads_to_every_caller():
-    view = inventory_reads.Recorded(made(0x401000))
+    view = inventory_reads.Recorded(made(0x401000, 0x401100))
     runs = []
 
     def compute():
@@ -144,6 +156,7 @@ def test_only_the_probes_without_a_standing_result_are_run(monkeypatch):
     assert list(second) == vas and second == first
 
 
+@needs_inputs
 def test_on_the_pinned_binary_a_reused_probe_equals_a_fresh_one():
     """The probes of a run of listed functions, then again with entries added inside their neighbourhood."""
     inv = inventory.load()
@@ -159,7 +172,7 @@ def test_on_the_pinned_binary_a_reused_probe_equals_a_fresh_one():
     assert gaps._discover_all(added, vas, 2, probes) == gaps._discover_all(added, vas, 2)
 
 
-def test_a_callee_reached_twice_at_one_depth_is_walked_once(monkeypatch):
+def test_a_callee_reached_twice_at_one_depth_is_walked_once(no_game, monkeypatch):
     """lift asks whether a callee returns along every call path; a shared callee's answer is kept for each depth
     and set of callers it was asked under (walking it again each time took 35 s on fn_004ddf20)."""
     a, b, c = 0x401000, 0x401010, 0x401020
@@ -209,7 +222,7 @@ def fake_code():
     return (a, b, c), Img(), md
 
 
-def test_the_callee_walk_s_memo_hands_every_later_probe_the_reads_of_the_whole_walk(monkeypatch):
+def test_the_callee_walk_s_memo_hands_every_later_probe_the_reads_of_the_whole_walk(no_game, monkeypatch):
     (a, b, c), img, md = fake_code()
     pinned = made(a, b)                                     # c is only an entry once the selection adds it
     view = inventory_reads.Recorded(inventory_reads.copied(pinned))
@@ -246,6 +259,7 @@ def with_a_table():
     pytest.fail("no listed function with a jump table")
 
 
+@needs_inputs
 def test_on_the_pinned_binary_a_table_scan_cut_short_is_probed_again(monkeypatch):
     va, lifted, result, reads = with_a_table()
     pinned = inventory.load()
@@ -261,6 +275,7 @@ def test_on_the_pinned_binary_a_table_scan_cut_short_is_probed_again(monkeypatch
     assert gaps._probe_one(va, False)[0] != result          # and the fresh answer does differ
 
 
+@needs_inputs
 def test_on_the_pinned_binary_a_hint_written_later_is_probed_again(monkeypatch, hints):
     vas = sorted(inventory.load().functions)[2000:2004]
     recording(monkeypatch)
@@ -274,6 +289,7 @@ def test_on_the_pinned_binary_a_hint_written_later_is_probed_again(monkeypatch, 
     assert probes.split({}, vas, lambda v: False)[1] == [vas[1]]
 
 
+@needs_inputs
 def test_on_the_pinned_binary_a_second_probe_in_one_process_records_as_much_as_the_first(monkeypatch):
     va = sorted(inventory.load().functions)[2000]
     recording(monkeypatch)
@@ -281,6 +297,7 @@ def test_on_the_pinned_binary_a_second_probe_in_one_process_records_as_much_as_t
     assert first[1] and gaps._probe_one(va, False) == first
 
 
+@needs_inputs
 def test_on_the_pinned_binary_a_probe_opens_no_file_it_does_not_record(monkeypatch, hints):
     """Everything a result rests on is the pinned image, the code, the inventory and hint files: warm up what is
     read once per process, then no probe may open anything else."""
@@ -354,7 +371,7 @@ def test_no_harness_module_imports_the_recorder():
                 assert not any("inventory_reads" in n for n in names + [a.name for a in node.names]), name
 
 
-def test_a_worker_s_wrappers_record_the_hint_and_the_reads_behind_a_remembered_callee_answer(monkeypatch, hints):
+def test_a_worker_s_wrappers_record_the_hint_and_the_reads_behind_a_remembered_callee_answer(no_game, monkeypatch, hints):
     (a, b, c), img, md = fake_code()
     view = inventory_reads.Recorded(made(a, b, c))
     gaps._watch(view, monkeypatch.setattr)
@@ -363,6 +380,7 @@ def test_a_worker_s_wrappers_record_the_hint_and_the_reads_behind_a_remembered_c
         assert lift._callee_returns(view, img, md, a, 0, ())
         assert ("f", c) in view.end()
     view.begin()
+    monkeypatch.setattr(image, "primary", lambda: None)     # refused before any byte is read
     with pytest.raises(SystemExit):
         lift.discover(0x500000)                             # not an entry: refused after its hint was asked for
     assert view.end()[("h", 0x500000)] is None
@@ -376,7 +394,7 @@ def test_what_is_kept_in_the_view_s_dict_is_dropped_at_once():
     assert view.__dict__ == {} and view.end() == {}
 
 
-def test_watching_a_fake_inventory_leaves_nothing_behind():
+def test_watching_a_fake_inventory_leaves_nothing_behind(no_game):
     before = translit.facts().inventory
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(translit, "_facts", None)
@@ -386,7 +404,7 @@ def test_watching_a_fake_inventory_leaves_nothing_behind():
     assert translit.facts().inventory is before
 
 
-def test_the_generator_s_facts_answer_through_the_worker_s_view(monkeypatch):
+def test_the_generator_s_facts_answer_through_the_worker_s_view(no_game, monkeypatch):
     monkeypatch.setattr(translit, "_facts", None)
     view = inventory_reads.Recorded(made(0x401000))
     gaps._watch(view, monkeypatch.setattr)

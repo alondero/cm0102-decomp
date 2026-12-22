@@ -447,10 +447,18 @@ def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256
             "items": rows}
 
 
+def hints_digest() -> str:
+    """The jump tables declared in the local hints, which steer the selection; other hint fields do not."""
+    declared = {path.name: tables for path in env.HINTS_DIR.glob("fn_*.json")
+                if (tables := json.loads(path.read_text(encoding="utf-8")).get("lift_jump_tables"))}
+    return env.digest_bytes(json.dumps(declared, sort_keys=True).encode())
+
+
 def rests_on(gaps_dir: Path) -> dict:
     """What a gap selection's tables rest on: `cmre gaps` records it in selection-log.json."""
     return {"target_sha256": env.TARGET_SHA256,
             "inventory": {env.rel(p): h for p, h in env.pinned_inputs().items()},
+            "jump_table_hints": hints_digest(),
             "units_tsv": env.digest(Path(gaps_dir) / "units.tsv"),
             "entries_tsv": env.digest(Path(gaps_dir) / "entries.tsv")}
 
@@ -473,9 +481,7 @@ def verify_tables(gaps_dir: Path, log: list | None, unverified: bool) -> bool:
 
 def not_checked(unchecked: list[str], verified: bool) -> list[str]:
     """The report's notes on what nothing confirms. Recorded hashes answer what `check_entries` could not."""
-    if verified:
-        return ["the local jump-table hints that steer the selection are not among the recorded hashes"]
-    return unchecked
+    return [] if verified else unchecked
 
 
 def build(gaps_dir: Path, unverified: bool = False) -> dict:
