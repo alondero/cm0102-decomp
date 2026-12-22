@@ -1,0 +1,278 @@
+"""Compare the saved games of two rig runs (ADR 0036: equal outside a mask of fields two originals differ in).
+
+The container, from the original's save routines (fn_009326e0 open, fn_00932e10 write, fn_00932b00 close,
+fn_00932c30 read) and checked on real saves. All integers are little-endian u32.
+
+- Header, 12 bytes: form (4 = run-length encoded members, 3 = stored as they are), version, member count.
+- Directory: 1,000 entries of 268 bytes: member offset in the file, member size (decoded), 260-byte name.
+- Members, back to back from byte 268012. Each is encoded on its own: a byte up to 0x80 is itself; a byte
+  n above 0x80 repeats the byte after it n - 0x80 times (at most 127).
+
+The original also reads forms 1 and 2 (a 250-entry directory); they are refused here. What a member's bytes
+mean is not known here, so a difference is a block (a member, or "directory") and an offset in it: the
+decoded offset in a member, the file offset in the directory. Member offsets follow from the stored lengths
+and are left out of the directory comparison.
+"""
+from __future__ import annotations
+
+import json
+import re
+import struct
+from pathlib import Path
+
+from . import env
+
+MASK_SCHEMA = "cmre-rig-save-mask/1"
+HEADER = struct.Struct("<3I")
+ENTRY = struct.Struct("<2I260s")
+ENTRIES = 1000
+DATA_START = HEADER.size + ENTRY.size * ENTRIES
+RAW, ENCODED = 3, 4
+NAMED = 20  # differences listed per comparison
+VERDICTS = ("identical", "match-with-mask", "unchecked", "differs")  # worst last
+
+_TOKEN = re.compile(rb"([\x81-\xff].?)", re.DOTALL)
+# a repeat, or a byte that cannot stand for itself: everything else is stored as it is
+_REPEATED = re.compile(rb"(.)\1+|[\x81-\xff]", re.DOTALL)
+_EXPANDED: dict[bytes, bytes] = {}
+_ENCODED: dict[bytes, bytes] = {}
+
+
+class SaveError(Exception):
+    pass
+
+
+def decode(stored: bytes) -> bytes:
+    parts = _TOKEN.split(stored)
+    for i in range(1, len(parts), 2):
+        token = parts[i]
+        out = _EXPANDED.get(token)
+        if out is None:
+            if len(token) != 2:
+                raise SaveError("the data ends inside a run")
+            out = _EXPANDED[token] = token[1:] * (token[0] - 0x80)
+        parts[i] = out
+    return b"".join(parts)
+
+
+def encode(data: bytes) -> bytes:
+    """What the original writes for `data`: runs of at most 127, a single byte up to 0x80 as itself."""
+    return _REPEATED.sub(_encoded, data)
+
+
+def _encoded(match: re.Match) -> bytes:
+    run = match.group()
+    out = _ENCODED.get(run)
+    if out is None:
+        whole, rest = divmod(len(run), 127)
+        byte = run[:1]
+        out = (b"\xff" + byte) * whole
+        if rest:
+            out += byte if rest == 1 and byte[0] <= 0x80 else bytes((0x80 + rest,)) + byte
+        _ENCODED[run] = out
+    return out
+
+
+class Save:
+    def __init__(self, data: bytes):
+        if len(data) < DATA_START:
+            raise SaveError(f"{len(data)} bytes: shorter than the header and directory")
+        self.form, self.version, count = HEADER.unpack_from(data)
+        if self.form not in (RAW, ENCODED) or count > ENTRIES:
+            raise SaveError(f"form {self.form} with {count} members is not a layout this reads")
+        rows = [ENTRY.unpack_from(data, HEADER.size + ENTRY.size * i) for i in range(count)]
+        directory = bytearray(data[:DATA_START])
+        for i in range(count):
+            struct.pack_into("<I", directory, HEADER.size + ENTRY.size * i, 0)
+        self.directory = bytes(directory)
+        offsets = [offset for offset, _, _ in rows] + [len(data)]
+        if offsets[0] != DATA_START or offsets != sorted(offsets):
+            raise SaveError("member offsets do not run from the end of the directory to the end of the file")
+        self.names = [name.split(b"\0")[0].decode("latin-1") for _, _, name in rows]
+        if len(set(self.names)) != len(self.names):
+            raise SaveError("two members have one name")
+        self.sizes = [size for _, size, _ in rows]
+        self.stored = [data[offsets[i]:offsets[i + 1]] for i in range(count)]
+
+    def member(self, i: int) -> bytes:
+        try:
+            out = self.stored[i] if self.form == RAW else decode(self.stored[i])
+        except SaveError as exc:
+            raise SaveError(f"{self.names[i]}: {exc}") from exc
+        if len(out) != self.sizes[i]:
+            raise SaveError(f"{self.names[i]}: {len(out)} bytes where the directory says {self.sizes[i]}")
+        return out
+
+    def structure(self) -> dict:
+        return {"form": self.form, "version": self.version,
+                "members": [[name, size] for name, size in zip(self.names, self.sizes)]}
+
+
+def _structure_difference(a: dict, b: dict) -> str | None:
+    if a == b:
+        return None
+    for key in ("form", "version"):
+        if a[key] != b[key]:
+            return f"{key} {a[key]} and {b[key]}"
+    one, two = dict(a["members"]), dict(b["members"])
+    if list(one) != list(two):
+        return (f"members: {len(one)} and {len(two)}; only in the first {sorted(set(one) - set(two))[:5]}, "
+                f"only in the second {sorted(set(two) - set(one))[:5]}")
+    return "member sizes: " + ", ".join(f"{name} {one[name]} and {two[name]}"
+                                        for name in [n for n in one if one[n] != two[n]][:5])
+
+
+def _ranges(offsets) -> list[tuple[int, int]]:
+    """(offset, length) of each unbroken stretch of the sorted `offsets`."""
+    import numpy as np
+    if not len(offsets):
+        return []
+    breaks = np.flatnonzero(np.diff(offsets) > 1) + 1
+    return [(int(part[0]), len(part)) for part in np.split(offsets, breaks)]
+
+
+def _differing(a: bytes, b: bytes):
+    import numpy as np
+    return np.flatnonzero(np.frombuffer(a, np.uint8) != np.frombuffer(b, np.uint8))
+
+
+def _blocks(a: Save, b: Save):
+    """(block name, first's bytes, second's) for every block that differs, decoding each member of both
+    (a member stored alike is decoded once). Saves of one structure only."""
+    if a.directory != b.directory:
+        yield "directory", a.directory, b.directory
+    for i, name in enumerate(a.names):
+        one = a.member(i)
+        if a.stored[i] == b.stored[i]:
+            continue
+        two = b.member(i)
+        if a.form == ENCODED and (one == two or encode(one) != a.stored[i] or encode(two) != b.stored[i]):
+            raise SaveError(f"{name}: stored otherwise than the original encodes it")
+        yield name, one, two
+
+
+def _check_mask(mask: dict, structure: dict, steps: Path | None) -> None:
+    if mask.get("schema") != MASK_SCHEMA:
+        raise SaveError("not a save mask")
+    if mask["exe_sha256"] != env.TARGET_SHA256:
+        raise SaveError("the mask was not made with the pinned original executable")
+    if steps is None or env.digest(Path(steps)) != mask["steps_sha256"]:
+        raise SaveError("the mask is for another scenario (give its steps file)")
+    if _structure_difference(mask["structure"], structure):
+        raise SaveError("the mask is for another block structure: "
+                        + _structure_difference(mask["structure"], structure))
+
+
+def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = None) -> dict:
+    """Verdict `identical`, `match-with-mask`, `differs` or, with a save missing, `unchecked`."""
+    import numpy as np
+    a, b = Path(a), Path(b)
+    out: dict = {"a": str(a), "b": str(b)}
+    missing = [str(p) for p in (a, b) if not p.is_file()]
+    if missing:
+        return {**out, "verdict": "unchecked", "reason": f"no save at {', '.join(missing)}"}
+    data = [a.read_bytes(), b.read_bytes()]
+    out["raw_identical"] = data[0] == data[1]
+    out["sizes"] = [len(d) for d in data]
+    try:
+        one = Save(data[0])
+        two = Save(data[1])
+        reason = _structure_difference(one.structure(), two.structure())
+        if reason:
+            return {**out, "verdict": "differs", "reason": reason}
+        if mask is not None:
+            _check_mask(mask, one.structure(), steps)
+        out["members"] = len(one.names)
+        excused: dict[str, list] = {}
+        for row in (mask or {}).get("ranges", []):
+            excused.setdefault(row["block"], []).append((row["offset"], row["length"]))
+        found, outside, masked = [], 0, 0
+        for block, x, y in _blocks(one, two):
+            offsets = _differing(x, y)
+            keep = np.ones(len(offsets), dtype=bool)
+            for offset, length in excused.get(block, []):
+                keep &= (offsets < offset) | (offsets >= offset + length)
+            masked += int((~keep).sum())
+            outside += int(keep.sum())
+            for offset, length in _ranges(offsets[keep])[:NAMED - len(found)]:
+                shown = slice(offset, offset + min(length, 16))
+                found.append({"block": block, "offset": offset, "length": length,
+                              "a": x[shown].hex(), "b": y[shown].hex()})
+    except SaveError as exc:
+        return {**out, "verdict": "differs", "reason": str(exc)}
+    if mask is not None:
+        out["mask_bytes"] = sum(row["length"] for row in mask["ranges"])
+        out["masked_bytes"] = masked
+    if outside:
+        return {**out, "verdict": "differs", "differing_bytes": outside, "differences": found}
+    return {**out, "verdict": "match-with-mask" if masked else "identical"}
+
+
+def make_mask(a: Path, b: Path, steps: Path) -> dict:
+    """The ranges two saves of the original differ in. Each save must lie beside the pinned executable, as a
+    rig run of the original leaves it; a hybrid's game folder holds another, so it cannot widen a mask."""
+    a, b = Path(a), Path(b)
+    if a.resolve() == b.resolve():
+        raise SaveError("both are the same file: a mask needs two original runs")
+    for path in (a, b):
+        exe = path.parent / "cm0102.exe"
+        if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
+            raise SaveError(f"{path}: not saved by a run of the pinned original (no such cm0102.exe beside it)")
+    one, two = Save(a.read_bytes()), Save(b.read_bytes())
+    reason = _structure_difference(one.structure(), two.structure())
+    if reason:
+        raise SaveError(f"the two originals differ in structure, which no mask covers: {reason}")
+    ranges = [{"block": block, "offset": offset, "length": length}
+              for block, x, y in _blocks(one, two) for offset, length in _ranges(_differing(x, y))]
+    return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "steps": str(steps),
+            "steps_sha256": env.digest(Path(steps)),
+            "saves": [{"path": str(p), "sha256": env.digest(p)} for p in (a, b)],
+            "structure": one.structure(), "ranges": ranges}
+
+
+def load_mask(path: Path) -> dict:
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SaveError(f"cannot read the mask {path}: {exc}") from exc
+
+
+def written(base: Path, game: Path) -> dict[str, Path]:
+    """The saves a run wrote: those in its game folder that are not the base folder's file as copied."""
+    out = {}
+    for path in sorted(Path(game).rglob("*.sav")):
+        name = path.relative_to(game).as_posix()
+        source = Path(base) / name
+        now = path.stat()
+        if not source.is_file() or (source.stat().st_size, source.stat().st_mtime_ns) != (now.st_size,
+                                                                                         now.st_mtime_ns):
+            out[name] = path
+    return out
+
+
+def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, mask: Path | None = None,
+                  steps: Path | None = None) -> None:
+    """Set `result["saves"]` when a run of this parity wrote a save: each run's saves against the first run's."""
+    saves = {plan["tag"]: written(base, plan["dir"]) for plan in plans}
+    if not any(saves.values()):
+        return
+    out = result["saves"] = {"verdict": "unchecked", "written": {tag: sorted(s) for tag, s in saves.items()},
+                             "comparisons": []}
+    if failed or len(plans) < 2:
+        out["reason"] = "a run failed" if failed else "one run: nothing to compare its saves with"
+        return
+    try:
+        loaded = load_mask(mask) if mask is not None else None
+        first = plans[0]["tag"]
+        for plan in plans[1:]:
+            tag = plan["tag"]
+            for name in sorted(set(saves[first]) | set(saves[tag])):
+                if name in saves[first] and name in saves[tag]:
+                    got = compare(saves[first][name], saves[tag][name], mask=loaded, steps=steps)
+                else:
+                    got = {"verdict": "differs", "reason": f"written by {first if name in saves[first] else tag} only"}
+                out["comparisons"].append({"against": tag, "name": name, **got})
+    except (SaveError, OSError, KeyError) as exc:
+        out["reason"] = str(exc)
+        return
+    out["verdict"] = max((row["verdict"] for row in out["comparisons"]), key=VERDICTS.index)

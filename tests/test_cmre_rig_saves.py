@@ -1,0 +1,257 @@
+"""Saved-game comparison for the parity rig (ADR 0036 release bar), on synthetic saves. No game is launched."""
+import hashlib
+import json
+import struct
+import sys
+
+import pytest
+
+from cmre import cli, env, rig, rig_saves
+
+ORIGINAL_EXE = b"original"
+DATA_START = 12 + 268 * 1000
+
+
+def save_bytes(members, form=4, pad=b""):
+    """A save as the original lays it out: 12-byte header, 1,000 directory entries, then the members."""
+    stored = [rig_saves.encode(data) if form == 4 else data for _, data in members]
+    directory, at = bytearray(), DATA_START
+    for (name, data), body in zip(members, stored):
+        entry = struct.pack("<2I", at, len(data)) + name.encode() + b"\0" + pad
+        directory += entry.ljust(268, b"\0")
+        at += len(body)
+    head = struct.pack("<3I", form, 22, len(members))
+    return head + bytes(directory).ljust(268 * 1000, b"\0") + b"".join(stored)
+
+
+MEMBERS = [("club.dat", b"Arsenal" + bytes(300) + b"\x81\x80" + b"x" * 200), ("general.dat", bytes(range(256)))]
+
+
+def changed(members, name, at, value=b"!"):
+    return [(n, d[:at] + value + d[at + len(value):] if n == name else d) for n, d in members]
+
+
+@pytest.fixture
+def write(tmp_path, monkeypatch):
+    """Write a save into its own game folder beside an executable."""
+    monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(ORIGINAL_EXE).hexdigest())
+
+    def _write(run, data, exe=ORIGINAL_EXE, name="end.sav"):
+        folder = tmp_path / run
+        folder.mkdir(exist_ok=True)
+        (folder / "cm0102.exe").write_bytes(exe)
+        (folder / name).write_bytes(data)
+        return folder / name
+    return _write
+
+
+@pytest.fixture
+def steps(tmp_path):
+    path = tmp_path / "steps.json"
+    path.write_text('[{"wait": 1}]')
+    return path
+
+
+def test_rle_round_trips_and_keeps_the_original_thresholds():
+    assert rig_saves.encode(b"a") == b"a" and rig_saves.encode(b"\x80") == b"\x80"
+    assert rig_saves.encode(b"\x81") == b"\x81\x81" and rig_saves.encode(b"aa") == b"\x82a"
+    assert rig_saves.encode(b"z" * 128) == b"\xffzz"  # a run stops at 127
+    for data in (b"", bytes(1000), MEMBERS[0][1], bytes(range(256)) * 3):
+        assert rig_saves.decode(rig_saves.encode(data)) == data
+    with pytest.raises(rig_saves.SaveError):
+        rig_saves.decode(b"ab\x85")
+
+
+@pytest.mark.parametrize("form", (3, 4))
+def test_equal_saves_are_identical(write, form):
+    a, b = write("a", save_bytes(MEMBERS, form)), write("b", save_bytes(MEMBERS, form))
+    got = rig_saves.compare(a, b)
+    assert got["verdict"] == "identical" and got["raw_identical"] is True and got["members"] == 2
+
+
+def test_a_missing_save_is_unchecked(write, tmp_path):
+    a = write("a", save_bytes(MEMBERS))
+    assert rig_saves.compare(a, tmp_path / "none.sav")["verdict"] == "unchecked"
+    assert rig_saves.compare(tmp_path / "none.sav", a)["verdict"] == "unchecked"
+
+
+def test_a_one_byte_difference_is_named_by_member_and_offset(write):
+    a, b = write("a", save_bytes(MEMBERS)), write("b", save_bytes(changed(MEMBERS, "general.dat", 7)))
+    got = rig_saves.compare(a, b)
+    assert got["verdict"] == "differs" and got["raw_identical"] is False
+    assert got["differences"] == [{"block": "general.dat", "offset": 7, "length": 1, "a": "07", "b": "21"}]
+    assert got["differing_bytes"] == 1
+
+
+def test_directory_padding_is_compared(write):
+    a, b = write("a", save_bytes(MEMBERS)), write("b", save_bytes(MEMBERS, pad=b"\x07"))
+    got = rig_saves.compare(a, b)
+    assert got["verdict"] == "differs" and got["differences"][0]["block"] == "directory"
+
+
+def test_the_same_content_stored_otherwise_differs(write):
+    data = save_bytes([("a.dat", b"xx")])
+    other = data[:DATA_START] + b"xx"  # two literals where the original writes a run
+    got = rig_saves.compare(write("a", data), write("b", other))
+    assert got["verdict"] == "differs" and "stored" in got["reason"]
+
+
+@pytest.mark.parametrize("cut", (1, 40, 300_000))
+def test_a_truncated_save_differs(write, cut):
+    data = save_bytes(MEMBERS)
+    got = rig_saves.compare(write("a", data), write("b", data[:max(len(data) - cut, 100)]))
+    assert got["verdict"] == "differs" and got["reason"]
+    both = rig_saves.compare(write("a", data[:-1]), write("b", data[:-1]))
+    assert both["verdict"] == "differs"  # equal and broken is not a pass
+
+
+def test_an_extra_member_differs(write):
+    a, b = write("a", save_bytes(MEMBERS)), write("b", save_bytes(MEMBERS + [("new.tmp", b"1")]))
+    got = rig_saves.compare(a, b)
+    assert got["verdict"] == "differs" and "new.tmp" in got["reason"]
+
+
+def test_a_mask_from_two_originals_lists_exact_ranges_and_hashes(write, steps):
+    a = write("o1", save_bytes(MEMBERS))
+    b = write("o2", save_bytes(changed(MEMBERS, "general.dat", 7, b"!!")))
+    mask = rig_saves.make_mask(a, b, steps)
+    assert mask["ranges"] == [{"block": "general.dat", "offset": 7, "length": 2}]
+    assert [s["sha256"] for s in mask["saves"]] == [env.digest(a), env.digest(b)]
+    assert mask["exe_sha256"] == env.TARGET_SHA256 and mask["steps_sha256"] == env.digest(steps)
+
+
+def test_a_mask_excuses_only_its_own_bytes(write, steps):
+    a = write("o1", save_bytes(MEMBERS))
+    mask = rig_saves.make_mask(a, write("o2", save_bytes(changed(MEMBERS, "club.dat", 20))), steps)
+    inside = write("h", save_bytes(changed(MEMBERS, "club.dat", 20, b"?")), exe=b"hybrid")
+    got = rig_saves.compare(a, inside, mask=mask, steps=steps)
+    assert got["verdict"] == "match-with-mask" and got["masked_bytes"] == 1 and got["mask_bytes"] == 1
+    outside = write("h", save_bytes(changed(MEMBERS, "club.dat", 21)), exe=b"hybrid")
+    got = rig_saves.compare(a, outside, mask=mask, steps=steps)
+    assert got["verdict"] == "differs" and got["differences"][0]["offset"] == 21
+
+
+def test_an_empty_mask_excuses_nothing(write, steps):
+    a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
+    mask = rig_saves.make_mask(a, b, steps)
+    assert mask["ranges"] == []
+    assert rig_saves.compare(a, b, mask=mask, steps=steps)["verdict"] == "identical"
+    other = write("h", save_bytes(changed(MEMBERS, "general.dat", 0)))
+    assert rig_saves.compare(a, other, mask=mask, steps=steps)["verdict"] == "differs"
+
+
+def test_a_mask_is_made_from_original_runs_only(write, steps):
+    a = write("o1", save_bytes(MEMBERS))
+    hybrid = write("h", save_bytes(MEMBERS), exe=b"hybrid")
+    with pytest.raises(rig_saves.SaveError, match="original"):
+        rig_saves.make_mask(a, hybrid, steps)
+    with pytest.raises(rig_saves.SaveError, match="same file"):
+        rig_saves.make_mask(a, a, steps)
+    with pytest.raises(rig_saves.SaveError, match="structure"):
+        rig_saves.make_mask(a, write("o2", save_bytes(MEMBERS[:1])), steps)
+
+
+def test_a_mask_for_another_scenario_or_structure_fails(write, steps, tmp_path):
+    a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
+    mask = rig_saves.make_mask(a, b, steps)
+    other = tmp_path / "other.json"
+    other.write_text("[]")
+    got = rig_saves.compare(a, b, mask=mask, steps=other)
+    assert got["verdict"] == "differs" and "scenario" in got["reason"]
+    assert rig_saves.compare(a, b, mask=mask)["verdict"] == "differs"
+    bigger = write("h", save_bytes(MEMBERS + [("new.tmp", b"1")]))
+    got = rig_saves.compare(bigger, bigger, mask=mask, steps=steps)
+    assert got["verdict"] == "differs" and "mask" in got["reason"]
+    wrong_exe = {**mask, "exe_sha256": "0" * 64}
+    assert rig_saves.compare(a, b, mask=wrong_exe, steps=steps)["verdict"] == "differs"
+
+
+def test_command_line_compares_and_makes_masks(write, steps, tmp_path, capsys):
+    a = write("o1", save_bytes(MEMBERS))
+    b = write("o2", save_bytes(changed(MEMBERS, "club.dat", 3)))
+    out = tmp_path / "mask.json"
+    assert cli.main(["rig", "savecmp", str(a), str(b)]) == 1
+    assert cli.main(["rig", "savemask", str(a), str(b), "--steps", str(steps), "--out", str(out)]) == 0
+    capsys.readouterr()
+    assert cli.main(["rig", "savecmp", str(a), str(b), "--mask", str(out), "--steps", str(steps)]) == 0
+    assert json.loads(capsys.readouterr().out)["verdict"] == "match-with-mask"
+    assert cli.main(["rig", "savecmp", str(a), str(tmp_path / "gone.sav")]) == 1
+
+
+# --- parity hook --------------------------------------------------------------------------------------------------
+
+def launcher(tmp_path, writes):
+    """A stand-in for `cmre rig run` that also saves: `writes` maps a run tag to the save it leaves."""
+    for tag, data in writes.items():
+        (tmp_path / f"{tag}.save").write_bytes(data)
+    script = tmp_path / "fake_run.py"
+    script.write_text(
+        "import json, struct, sys\nfrom pathlib import Path\n"
+        "game, out, tag = Path(sys.argv[1]), Path(sys.argv[sys.argv.index('--out') + 1]), "
+        "sys.argv[sys.argv.index('--tag') + 1]\n"
+        f"source = Path({str(tmp_path)!r}) / f'{{tag}}.save'\n"
+        "if source.is_file(): (game / 'end.sav').write_bytes(source.read_bytes())\n"
+        "(out / f'trace-{tag}.bin').write_bytes(struct.pack('<4I', 0x006eb53c, 20, 1, 2) * 3)\n"
+        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {}, 'faults': [],"
+        " 'scenario': {'log': [], 'dialogs': []}, 'rig': {'draws': 3, 'draws_lost': 0}}))\n", encoding="utf-8")
+    return [sys.executable, str(script)]
+
+
+@pytest.fixture
+def parity_dirs(tmp_path, monkeypatch):
+    monkeypatch.setattr(rig.hybrid, "check_output", lambda path: None)
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: type("A", (), {
+        "where": staticmethod(lambda address: {"fn": "fn_006eaea0"})})())
+    base, built = tmp_path / "base", tmp_path / "built"
+    base.mkdir()
+    built.mkdir()
+    (base / "cm0102.exe").write_bytes(ORIGINAL_EXE)
+    (base / "start.sav").write_bytes(save_bytes(MEMBERS))
+    (built / "cm0102.exe").write_bytes(b"hybrid!!")
+    (built / "hybrid-manifest.json").write_text("{}")
+    steps = tmp_path / "steps.json"
+    steps.write_text("[]")
+    return base, built, steps, tmp_path / "out"
+
+
+def test_parity_without_saves_says_nothing_about_them(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher(tmp_path, {}))
+    assert got["verdict"] == "match" and "saves" not in got
+
+
+def test_parity_reports_a_save_verdict_beside_the_draw_verdict(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    good, bad = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "club.dat", 3))
+    got = rig.parity(base, steps, out, hybrid_dir=built,
+                     launcher=launcher(tmp_path, {"original-1": good, "original-2": good, "hybrid": bad}))
+    assert got["verdict"] == "match" and got["saves"]["verdict"] == "differs"
+    assert [(c["against"], c["name"], c["verdict"]) for c in got["saves"]["comparisons"]] == [
+        ("original-2", "end.sav", "identical"), ("hybrid", "end.sav", "differs")]
+    assert json.loads((out / "parity.json").read_text())["saves"] == got["saves"]
+
+
+def test_parity_save_written_by_only_one_run_differs(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    good = save_bytes(MEMBERS)
+    got = rig.parity(base, steps, out, hybrid_dir=built,
+                     launcher=launcher(tmp_path, {"original-1": good, "original-2": good}))
+    assert got["saves"]["verdict"] == "differs"
+
+
+def test_parity_of_one_run_leaves_its_save_unchecked(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    got = rig.parity(base, steps, out, originals=1, launcher=launcher(tmp_path, {"original-1": save_bytes(MEMBERS)}))
+    assert got["saves"]["verdict"] == "unchecked"
+
+
+def test_parity_applies_a_given_mask(parity_dirs, tmp_path, write):
+    base, built, steps, out = parity_dirs
+    one, two = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "club.dat", 3))
+    mask = rig_saves.make_mask(write("m1", one), write("m2", two), steps)
+    path = tmp_path / "mask.json"
+    path.write_text(json.dumps(mask))
+    got = rig.parity(base, steps, out, hybrid_dir=built, save_mask=path,
+                     launcher=launcher(tmp_path, {"original-1": one, "original-2": one, "hybrid": two}))
+    assert [c["verdict"] for c in got["saves"]["comparisons"]] == ["identical", "match-with-mask"]
+    assert got["saves"]["verdict"] == "match-with-mask"

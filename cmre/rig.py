@@ -44,7 +44,7 @@ import zlib
 from ctypes import wintypes
 from pathlib import Path
 
-from . import env, hybrid, hybrid_run
+from . import env, hybrid, hybrid_run, rig_saves
 from .capture_record import STATUS_WX86_BREAKPOINT
 
 SCHEMA = "cmre-rig-run/1"
@@ -2419,7 +2419,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
 
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
-           pins: Path | None = None, references: Path | None = None) -> dict:
+           pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -2488,6 +2488,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                                                                or (plan["exe"] is None and row["missed"]))
         failed = failed or not row["ok"]
         result["runs"].append(row)
+    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps)
     if failed:
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

@@ -203,6 +203,35 @@ bytes, by recovery status, largest first. `parity.json` repeats the totals per r
 
 The second number is parity depth: the draws matched before the first difference.
 
+## Saved games
+
+The release bar also compares the final saved game
+([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)). When runs write a `.sav`
+that is not the base folder's file as copied, `parity.json` gets `saves`: each run's saves
+against the first run's. The draw `verdict` is unchanged; the exit code is 0 only when both
+pass.
+
+```powershell
+py -3.13 -m cmre rig savecmp A.sav B.sav [--mask MASK.json --steps STEPS.json]
+py -3.13 -m cmre rig savemask OUT/game-original-1/end.sav OUT/game-original-2/end.sav --steps STEPS.json --out MASK.json
+py -3.13 -m cmre rig parity BASE ... --mask MASK.json
+```
+
+| Save verdict | Meaning |
+| --- | --- |
+| `identical` | same directory and member contents |
+| `match-with-mask` | differences only inside the mask; `masked_bytes` counts them |
+| `differs` | the first differences, or why the files cannot be compared (structure, truncation, mask) |
+| `unchecked` | no save, or nothing to compare it with. Not a pass |
+
+A save is a 12-byte header, a directory of 1,000 entries (offset, size, name) and
+run-length encoded members (`cmre/rig_saves.py` has the layout). A difference is a member
+name and decoded offset, or `directory` and a file offset; what the bytes mean is not known.
+`savemask` takes two saves that each lie beside the pinned executable, so a hybrid's save
+cannot widen a mask. A mask records both saves' hashes, the executable's and the scenario's,
+and applies only to the same member names and sizes. Originals that differ in a member's
+size cannot be masked.
+
 ## Trap run
 
 ```powershell
