@@ -471,6 +471,13 @@ def verify_tables(gaps_dir: Path, log: list | None, unverified: bool) -> bool:
     return True
 
 
+def not_checked(unchecked: list[str], verified: bool) -> list[str]:
+    """The report's notes on what nothing confirms. Recorded hashes answer what `check_entries` could not."""
+    if verified:
+        return ["the local jump-table hints that steer the selection are not among the recorded hashes"]
+    return unchecked
+
+
 def build(gaps_dir: Path, unverified: bool = False) -> dict:
     """The report for the pinned executable, from a `cmre gaps` output folder (units.tsv, entries.tsv and
     selection-log.json; `unverified` also takes a folder whose log records no hashes)."""
@@ -500,7 +507,7 @@ def build(gaps_dir: Path, unverified: bool = False) -> dict:
     items = partition(text, claims(text, bodies, rows, entries))
     evidence = gather(text, inv, items, rows, words)
     keys = {i.key for i in items if i.space in CODE_SPACES}
-    notes = {"not_checked": unchecked,
+    notes = {"not_checked": not_checked(unchecked, verified),
              "initialisers": {"named": len(keys & set(words)), "not_a_code_item": len(set(words) - keys),
                               "inside_a_selected_entry": [f"{w:08x}" for w in inside]}}
     inputs = {**{name: env.digest(path) for name, path in tables.items() if path.is_file()},

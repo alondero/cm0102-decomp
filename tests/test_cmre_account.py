@@ -512,3 +512,10 @@ def test_a_real_selection_partitions_exactly_and_a_foreign_entries_table_is_refu
     (tmp_path / "entries.tsv").write_text("".join(lines), encoding="utf-8", newline="\n")
     with pytest.raises(account.AccountError, match="entries_tsv"):
         account.build(tmp_path)
+
+
+def test_a_verified_report_does_not_say_its_tables_carry_no_hash():
+    unchecked = ["the tables carry no hash of the executable", "the log records how many entries, not which"]
+    assert account.not_checked(unchecked, False) == unchecked
+    assert account.not_checked(unchecked, True) == [
+        "the local jump-table hints that steer the selection are not among the recorded hashes"]
