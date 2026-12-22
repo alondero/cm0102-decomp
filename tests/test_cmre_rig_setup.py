@@ -52,3 +52,18 @@ def test_a_work_folder_with_read_only_game_files_is_removed(tmp_path):
     (tmp_path / "game" / "arial_14.fnt").chmod(stat.S_IREAD)
     setup.remove_tree(tmp_path / "game")
     assert not (tmp_path / "game").exists()
+
+
+def test_a_game_that_has_only_just_ended_may_still_hold_its_executable(tmp_path, monkeypatch):
+    """The second set-up run could not remove cm0102.exe seconds after its game ended."""
+    calls, real = [], setup.shutil.rmtree
+
+    def busy(folder, **kwargs):
+        calls.append(folder)
+        if len(calls) < 3:
+            raise PermissionError(5, "Access is denied")
+        real(folder, **kwargs)
+    monkeypatch.setattr(setup.shutil, "rmtree", busy)
+    (tmp_path / "game").mkdir()
+    setup.remove_tree(tmp_path / "game", sleep=lambda s: None)
+    assert len(calls) == 3 and not (tmp_path / "game").exists()

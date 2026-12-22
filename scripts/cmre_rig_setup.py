@@ -14,6 +14,7 @@ import json
 import shutil
 import stat
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -59,11 +60,17 @@ def setup_steps(league: str, club: tuple[int, int], scroll: int = 0) -> list[dic
     ]
 
 
-def remove_tree(folder: Path) -> None:
+def remove_tree(folder: Path, sleep=time.sleep) -> None:
     """Remove a game copy of ours: the supplied game files are read-only and the copy keeps that."""
     def writable(function, path, _exc):
         Path(path).chmod(stat.S_IWRITE)
         function(path)
+    for _ in range(30):                 # a game that has only just ended can hold its executable a little longer
+        try:
+            shutil.rmtree(folder, onexc=writable)
+            return
+        except PermissionError:
+            sleep(1)
     shutil.rmtree(folder, onexc=writable)
 
 
