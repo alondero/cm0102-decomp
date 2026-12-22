@@ -71,6 +71,21 @@ WRITE_VERBS = {"rm", "del", "erase", "rmdir", "rd", "unlink", "remove-item", "ri
                "out-file", "tee", "tee-object", "truncate", "touch", "new-item", "ni", "mkdir", "md", "ln", "chmod"}
 COPY_VERBS = {"cp", "copy", "copy-item", "cpi", "install", "xcopy", "robocopy", "rsync"}
 CD_VERBS = {"cd", "chdir", "pushd", "set-location", "sl", "push-location"}
+# Short options by verb: "script" (the argument, or the next one, is a script or script file),
+# "argument" (the rest of the cluster, or the next argument), "attached" (the rest of the cluster).
+SED_PERL_OPTIONS = {
+    "sed": {"e": "script", "f": "script", "l": "argument"},
+    "perl": {"e": "script", "E": "script", "I": "argument", "M": "argument", "m": "argument",
+             "F": "attached", "C": "attached", "d": "attached", "D": "attached", "V": "attached", "x": "attached"},
+}
+# GNU sed long options (getopt accepts any unambiguous prefix); True when the option takes an argument.
+SED_LONG_OPTIONS = {"--binary": False, "--debug": False, "--expression": True, "--file": True,
+                    "--follow-symlinks": False, "--help": False, "--in-place": False, "--line-length": True,
+                    "--null-data": False, "--posix": False, "--quiet": False, "--regexp-extended": False,
+                    "--sandbox": False, "--separate": False, "--silent": False, "--unbuffered": False,
+                    "--version": False, "--zero-terminated": False}
+# sed's w and W commands and its s///w flag write files; a script containing either letter fails closed.
+SED_WRITE_LETTER = re.compile(r"[wW]")
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
 
@@ -97,9 +112,10 @@ def _strip_heredocs(cmd: str) -> str:
 
 
 def _absolute(path: str, cwd: str) -> str:
-    """path made absolute against cwd (an absolute directory or UNKNOWN); UNKNOWN if it cannot be."""
+    """path made absolute against cwd (an absolute directory or UNKNOWN); UNKNOWN if it cannot be,
+    including variables and glob patterns (*, ?, [), whose target the guard cannot know."""
     path = re.sub(r"^/([A-Za-z])/", r"\1:/", path.strip())
-    if path.startswith(("$", "%")) or "$" in path:
+    if path.startswith(("$", "%")) or any(char in path for char in "$*?["):
         return UNKNOWN
     if path.startswith("~"):
         return os.path.expanduser(path)
@@ -196,6 +212,62 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
     return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
 
 
+def _sed_long_option(name: str) -> str | None:
+    """The sed long option a name selects: exactly, or as an unambiguous prefix."""
+    if name in SED_LONG_OPTIONS:
+        return name
+    matches = [option for option in SED_LONG_OPTIONS if option.startswith(name)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _sed_perl_args(verb: str, args: list[str]) -> tuple[bool, list[str], list[str], list[str]]:
+    """Split sed or perl arguments into (in-place flag, inline scripts, script files, operands).
+
+    An i in a short-option cluster is the in-place flag unless an option before it takes the rest of
+    the cluster as its argument. Inline scripts come from -e, -E and --expression; script files come
+    from -f and --file. Without either, the first operand is the inline script."""
+    options = SED_PERL_OPTIONS[verb]
+    in_place = False
+    inline: list[str] = []
+    files: list[str] = []
+    operands: list[str] = []
+    args = list(args)
+    while args:
+        arg = args.pop(0)
+        if arg == "--":
+            operands += args
+            break
+        if arg.startswith("--"):
+            if verb == "sed":
+                name, equals, value = arg.partition("=")
+                option = _sed_long_option(name)
+                if option == "--in-place":
+                    in_place = True
+                elif option is not None and SED_LONG_OPTIONS[option]:
+                    if not equals:
+                        value = args.pop(0) if args else None
+                    if value is not None and option in ("--expression", "--file"):
+                        (inline if option == "--expression" else files).append(value)
+        elif arg.startswith("-") and arg != "-":
+            for pos, letter in enumerate(arg[1:]):
+                if letter == "i":
+                    in_place = True
+                    break
+                kind = options.get(letter)
+                if kind is None:
+                    continue
+                if kind != "attached":
+                    value = arg[pos + 2:] or (args.pop(0) if args else None)
+                    if kind == "script" and value is not None:
+                        (files if letter == "f" else inline).append(value)
+                break
+        else:
+            operands.append(arg)
+    if not inline and not files and operands:
+        inline.append(operands.pop(0))
+    return in_place, inline, files, operands
+
+
 def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
     """(raw path, checkout-relative path, recursive) for every path a shell command writes.
 
@@ -276,8 +348,15 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
                 out.append(("<git working tree>", inside if inside in (None, UNKNOWN) else "", True))
             out += [(p, _resolve(p, git_cwd), True) for p in paths]
             continue
-        if verb in WRITE_VERBS or (verb in {"sed", "perl"} and any(re.match(r"^(-i|--in-place)", a) for a in args)):
+        in_place, inline, files, edited = (_sed_perl_args(verb, args) if verb in SED_PERL_OPTIONS
+                                           else (False, [], [], []))
+        if verb == "sed":
+            out += [(text, UNKNOWN, False) for text in inline if SED_WRITE_LETTER.search(text)]
+            out += [(path, UNKNOWN, False) for path in files]
+        if verb in WRITE_VERBS:
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
+        elif in_place:
+            out += [(a, _resolve(a, cwd), recursive) for a in edited]
         elif verb in ("xcopy", "robocopy"):
             out += [(a, _resolve(a, cwd), True) for a in positional[1:2]]
         elif verb == "rsync" and any(a == "--dry-run" or re.match(r"^-[a-zA-Z]*n", a) for a in args):
