@@ -384,3 +384,10 @@ def test_watching_a_fake_inventory_leaves_nothing_behind():
     with pytest.MonkeyPatch.context() as patch:
         gaps._watch(inventory_reads.Recorded(made(0x401000)), patch.setattr)
     assert translit.facts().inventory is before
+
+
+def test_the_generator_s_facts_answer_through_the_worker_s_view(monkeypatch):
+    monkeypatch.setattr(translit, "_facts", None)
+    view = inventory_reads.Recorded(made(0x401000))
+    gaps._watch(view, monkeypatch.setattr)
+    assert translit.facts().inventory is view
