@@ -273,7 +273,7 @@ EXPECTED = {
     "halftime": "restart", "halftime2": "restart", "C1": "restart",
     "fulltime": "full time", "fulltime2": "full time", "C2": "full time", "D2": "full time",
     "second-half-stop": "injury", "injury2": "injury", "resume": "resume",
-    "new-captain": "confirm in match",
+    "new-captain": "confirm in match", "squad-numbers": "squad numbers",
 }
 
 
@@ -375,13 +375,38 @@ def test_the_player_notes_in_its_log_that_it_goes_on_with_old_labels(tmp_path, m
         assert ["labels" in row for row in notes] == [True, False][not kept:]
 
 
+class Page:
+    """A screen by its labels alone."""
+    lit = True
+
+    def __init__(self, **labels): self.labels = labels
+    def text(self, area): return self.labels.get(area)
+
+
+def test_the_two_pages_that_ask_to_select_are_told_apart_by_their_titles():
+    """The squad numbers of 3 Aug 2002 were given out already: "Auto" changed nothing, and the player stopped."""
+    page = dict(heading="Please Select", left="Back", right="Submit")
+    numbers = rig_play.rule_for(Page(title="Arsenal Squad Numbers", **page))
+    europe = rig_play.rule_for(Page(title="Arsenal European Squad", **page))
+    assert (numbers.name, numbers.clicks) == ("squad numbers", (rig_play.YES,))
+    assert (europe.name, europe.clicks) == ("european squad", (rig_play.AUTO_SQUAD, rig_play.YES))
+    for other in (None, "?0123456789ab"):
+        assert rig_play.rule_for(Page(title=other, **page)) is None
+
+
+def test_a_title_is_read_in_white_along_the_top():
+    page = [((300, 100), "yellow", 5), ((340, 570), "button", 6), ((680, 570), "button", 7)]
+    names = {5: "Please Select", 6: "Back", 7: "Submit", 9: "Arsenal Squad Numbers", 11: "Arsenal European Squad"}
+    known = {rig_play.mask_key(frame([((50, 50), "white", w)]), (40, 40, 100, 60), "white"): n for w, n in names.items()}
+
+    def rule(*title):
+        return getattr(rig_play.rule_for(rig_play.Screen(frame([*page, *title]), known)), "name", None)
+    assert rule(((270, 40), "white", 9)) == "squad numbers" and rule(((270, 40), "white", 11)) == "european squad"
+    assert rule() is rule(((270, 40), "yellow", 9)) is rule(((270, 70), "white", 9)) is None
+
+
 def test_a_question_in_a_match_is_confirmed_with_the_clock_set_as_for_an_injury():
     """Without its captain the team gets a new one, and the game asks before it goes back to the match (22 Dec 2001)."""
-    class Page:
-        lit = True
-
-        def __init__(self, **labels): self.labels = labels
-        def text(self, area): return self.labels.get(area)
     question = dict(heading="Please Confirm", left="No", right="Yes")
     asked = "Return to the match ?"
     paused = rig_play.rule_for(Page(button="Paused", question=asked, **question))

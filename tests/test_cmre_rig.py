@@ -2628,6 +2628,29 @@ def test_the_short_scenarios_are_openings_of_the_season(name):
     assert short[:-1] == season[:len(short) - 1]
 
 
+@pytest.mark.parametrize("opening, name", [("season", "season-to-may"), ("season-to-may", "full-season")])
+def test_a_longer_route_opens_with_the_shorter_one_and_can_be_a_reference(opening, name):
+    """Each is a scenario of its own, so that a stored reference stays valid. A log of the longer one can still check the
+    shorter one, which needs the same steps up to there and a wait for rest at its end."""
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    short, long = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8")) for n in (opening, name))
+    assert long[:len(short) - 1] == short[:-1] and short[-1] == long[-1] == {"shot": "end"} and "ready" in short[-2]
+    assert not [step for step in long if "play" in step or "listen" in step]
+    shots = [step["shot"] for step in long if "shot" in step]
+    assert len(shots) == len(set(shots))
+    clocks = [(i, step["clock"]) for i, step in enumerate(long) if isinstance(step.get("clock"), dict)]
+    times = [clock["at_ms"] for _, clock in clocks]
+    assert times == sorted(times)
+    # the player's halves: the clock starts from where it was held, and the next step waits for the half's end
+    halves = [i for i, step in enumerate(long) if isinstance(step.get("ready"), dict) and step["ready"].get("half")]
+    starts = [i for i, clock in clocks if "per_ms" in clock and i > halves[0] - 2]
+    assert [i + 1 for i in starts] == halves
+    held = {i: clock for i, clock in clocks}
+    for i in starts:
+        before = max(j for j in held if j < i)
+        assert held[i] == {"at_ms": held[before]["at_ms"], "per_ms": 40} and "per_ms" not in held[before]
+
+
 def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
     """`hybrid build --recompile-file` reads the first word of each line that is not a comment; each line of a
     shipped list also says why its function keeps the original frame."""
