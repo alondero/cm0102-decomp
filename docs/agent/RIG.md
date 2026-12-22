@@ -131,12 +131,15 @@ from it again.
   164,112,021 draws: five matches, injury pauses in two of them, the European squad list and a bid that is
   rejected.
 
-`season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own, so
-the season's stored reference stays valid. The player stopped three times for a rule he did not have (17 Nov, 22 Dec and
-13 Jan); the steps he had made before and after each stop are in it, the wait is not. The virtual clock was frozen at each
-stop and no draw was made there. `full-season.json` goes on from there through the season's end and the July rollover, with the
-manager's decisions, to Tue 20 Aug 2002, at 2,507,852,798 draws. The player's one stop in it was on 3 Aug, at the squad
-numbers; four clicks that changed nothing there are left out. A stored reference of it serves its openings too.
+`season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own,
+so the season's stored reference stays valid. The player stopped three times: on 17 Nov and 13 Jan he had cleared the team
+and could not pick a full one, since he misread a mark, and on 22 Dec he had no rule for a question. The steps he had made
+before and after each stop are in it, so after the two picks the clicks that lead to the squad page come twice; the wait
+is not. The virtual clock was frozen at each stop and no draw was made there. Where he was sent on, the clock's settings
+skip a few of their steps of 5,000,000 ms. `full-season.json` goes on from there through the season's end and the July
+rollover, with the manager's decisions, to Tue 20 Aug 2002, at 2,507,852,798 draws. The player's one stop in it was on 3
+Aug, at the squad numbers; four clicks there are left out, after which the screen, the date and the draw count were the
+same. A stored reference of it serves its openings too.
 
 These are the draw counts of the run that found the route. The clicks before 22 Dec belonged to the earlier save folder
 and no longer fit ([why](#the-controlled-environment)). Where these pages report that a rebuilt game matched

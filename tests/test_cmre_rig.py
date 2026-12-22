@@ -2638,8 +2638,17 @@ def test_a_longer_route_opens_with_the_shorter_one_and_can_be_a_reference(openin
     assert not [step for step in long if "play" in step or "listen" in step]
     shots = [step["shot"] for step in long if "shot" in step]
     assert len(shots) == len(set(shots))
-    times = [step["clock"]["at_ms"] for step in long if "clock" in step and isinstance(step["clock"], dict)]
-    assert times[-1] == max(times)
+    clocks = [(i, step["clock"]) for i, step in enumerate(long) if isinstance(step.get("clock"), dict)]
+    times = [clock["at_ms"] for _, clock in clocks]
+    assert times == sorted(times)
+    # the player's halves: the clock starts from where it was held, and the next step waits for the half's end
+    halves = [i for i, step in enumerate(long) if isinstance(step.get("ready"), dict) and step["ready"].get("half")]
+    starts = [i for i, clock in clocks if "per_ms" in clock and i > halves[0] - 2]
+    assert [i + 1 for i in starts] == halves
+    held = {i: clock for i, clock in clocks}
+    for i in starts:
+        before = max(j for j in held if j < i)
+        assert held[i] == {"at_ms": held[before]["at_ms"], "per_ms": 40} and "per_ms" not in held[before]
 
 
 def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
