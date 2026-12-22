@@ -37,13 +37,19 @@ AREAS = {
     "heading": ((130, 85, 760, 120), "yellow"),       # the lit tab, or the heading of a page without tabs
     "subheading": ((130, 130, 760, 157), "yellow"),
     "respond": ((112, 222, 235, 239), "button"),      # over the news text
+    "view": ((110, 157, 780, 180), "yellow"),         # which list of the squad page is shown
+    "picked": ((111, 192, 785, 211), "yellow"),       # places of the team that are filled, along the squad page
+    "unfit": ((111, 192, 785, 211), "red"),           # and filled with a player who cannot play
+    "reason": ((118, 190, 210, 212), "button"),       # "Reason:-" on the page that rejects a bid
     "left": ((105, 558, 615, 590), "button"),         # the two buttons (or one) along the bottom
     "right": ((622, 558, 788, 590), "button"),
 }
-CONTINUE, RESPOND, OK, YES = (45, 121), (172, 230), (445, 573), (704, 573)
+CONTINUE, RESPOND, OK, YES, REJECT = (45, 121), (172, 230), (445, 573), (704, 573), (502, 573)
 CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
 CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
 CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
+CLEAR_SQUAD = (592, 135)
+DECISIONS_A_DAY = 60          # more on one game date: the rules go round in a circle
 TRIES = 4                     # clicks before a button counts as dead
 STILL_SECONDS = 5             # at rest, when the game's activity is not known
 DARK_SECONDS = 120            # at rest on a screen whose arrows are dark: not a working game any more
@@ -190,6 +196,7 @@ class Rule:
     labels: dict[str, str | None]
     clicks: tuple[tuple[int, int], ...]
     clock: str | None = None
+    team: bool = False                                # then pick a team on the squad page the clicks lead to
 
 
 # The first rule whose labels all match is used. None: no text of that ink in the area.
@@ -200,7 +207,9 @@ RULES = (
     Rule("injury", {"button": "Paused", "left": "Cancel", "right": "Ok"}, (YES,), "frozen"),
     Rule("full time", {"button": "Continue Game", "subheading": "Full Time"}, (CONTINUE,), "frozen"),
     Rule("confirm team", {"button": None, "heading": "Please Confirm", "left": "No", "right": "Yes"}, (YES,)),
-    Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,)),
+    Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,), team=True),
+    Rule("bid", {"button": None, "left": "Back Reject Delay", "right": "Accept"}, (REJECT,)),
+    Rule("reject bid", {"button": None, "reason": "Reason:-", "left": "No", "right": "Yes"}, (YES,)),
     Rule("respond", {"button": None, "heading": "All", "respond": "Respond"}, (RESPOND,)),
     Rule("continue", {"button": "Continue Game"}, (CONTINUE,)),
 )
@@ -283,6 +292,8 @@ class Player:
         for point in rule.clicks:
             screen, count = self.click(point, screen)
             tries = max(tries, count)
+        if rule.team:
+            screen = self.pick(screen)
         if rule.clock == "match":
             self.set_clock(CLOCK_PER_MS)
             screen = self.rested()
@@ -290,6 +301,19 @@ class Player:
         if rule.clock:
             self.clock_ms += CLOCK_STEP_MS
         return screen, tries
+
+    def pick(self, screen: Screen) -> Screen:
+        """Clear the team and pick one from the players who can play."""
+        if screen.text("heading") != "Squad" or screen.text("view") != "Position(s)":
+            raise Blocked(f"cannot pick a team on this page: {screen.describe()}")
+        if screen.text("picked") or screen.text("unfit"):
+            screen, _ = self.click(CLEAR_SQUAD, screen)
+        team = pick_team(squad(screen))
+        if len(team) < len(TEAM):
+            raise Blocked(f"only {len(team)} players can play")
+        for player in team:
+            screen, _ = self.click(player.pick, screen)
+        return screen
 
     def run(self) -> str:
         screen = self.rested()
@@ -299,8 +323,12 @@ class Player:
                    "screen": screen.describe()}
             if rule is None:
                 raise Blocked(f"no rule for this screen: {row['screen']}")
+            if sum(d["date"] == row["date"] for d in self.decisions) >= DECISIONS_A_DAY:
+                raise Blocked(f"{DECISIONS_A_DAY} decisions on one date: the rules go round in a circle")
             self.decisions.append({**row, "rule": rule.name})
+            first = len(self.steps)
             screen, self.decisions[-1]["tries"] = self.follow(rule, screen)
+            self.game.note({**self.decisions[-1], "steps": self.steps[first:]})
         return "date"
 
 

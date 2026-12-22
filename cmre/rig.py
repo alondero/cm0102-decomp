@@ -1324,6 +1324,7 @@ class Game:
     def end_log(self, date: int) -> None: raise NotImplementedError  # keep only the draws before this date dword
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
+    def note(self, row: dict) -> None: ...  # a decision of the screen player, as it is made
 
     def activity(self) -> tuple[tuple, int] | None:
         """(counters that move whenever the game does something, clock calls so far), None when not known."""
@@ -1706,6 +1707,10 @@ class LiveGame(Game):
     def reply(self, row: dict) -> None:
         self.listen_dir.mkdir(parents=True, exist_ok=True)
         with (self.listen_dir / "results.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(row) + "\n")
+
+    def note(self, row: dict) -> None:
+        with (self.shots.parent / f"play-{self.tag}.jsonl").open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(row) + "\n")
 
     def window(self) -> int | None:

@@ -24,7 +24,7 @@ def frame(marks=(), size=(600, 800), dim=False):
 
 BUTTON, HEADING, SUBHEADING = (20, 110), (200, 95), (400, 138)
 WIDTHS = {"Continue Game": 11, "Kick Off Match": 12, "Re-start Match": 13, "Resume Match": 14, "Ok": 15, "Yes": 16,
-          "No": 17, "Please Confirm": 18, "Kick Off": 19, "Half Time": 20, "Full Time": 21, "News": 22}
+          "No": 17, "Please Confirm": 18, "Kick Off": 19, "Half Time": 20, "Full Time": 21, "News": 22, "Squad": 23, "Position(s)": 24, "Team Selection": 25}
 
 
 def labels():
@@ -213,3 +213,38 @@ def test_the_stored_squad_page_is_read():
     assert [p.note for p in players].count("Inj") == 5 and players[8].note == "Wnt"
     team = rig_play.pick_team(players)
     assert len(team) == 14 and all(p.fit for p in team) and team[0] is players[0]
+
+
+def test_a_team_problem_is_answered_with_a_fresh_team(monkeypatch):
+    problem = frame([mark(HEADING, "Team Selection", "yellow"), mark((300, 565), "Ok")])
+    page = [mark(HEADING, "Squad", "yellow"), mark(BUTTON, "Continue Game"), ((300, 165), "yellow", WIDTHS["Position(s)"])]
+    old = frame([*page, ((115, 200), "red", 4)])
+    states = [frame([*page, ((115, 200), "yellow", 1 + n)]) for n in range(11)]
+    players = [row("GK", n=1), *[row("D/M/F", "RLC", n=n) for n in range(2, 12)]]
+    monkeypatch.setattr(rig_play, "squad", lambda screen: players)
+    picks = [list(p.pick) for p in rig_play.pick_team(players)]
+    game = ScriptedGame([(problem, [445, 573]), (old, [592, 135]), (frame(page), picks[0]),
+                         *zip(states, [*picks[1:], [45, 121]]), (STRANGE, None)])
+    got = play(game)
+    assert [d["rule"] for d in got["decisions"]] == ["team problem", "continue"]
+    assert game.at == len(game.screens) - 1 and got["ended"] == "blocked"
+    monkeypatch.setattr(rig_play, "squad", lambda screen: players[:10])
+    short = play(ScriptedGame([(problem, [445, 573]), (frame(page), None)]))
+    assert "only 10 players" in short["blocked"]["why"]
+
+
+def test_rules_that_go_round_in_a_circle_end_the_run():
+    class Circle(ScriptedGame):
+        def date(self): return struct.pack("<HH", 0xE5, 2001).hex()
+    game = Circle([(NEWS, [45, 121])] * 200)
+    got = play(game, seconds=100_000)
+    assert "circle" in got["blocked"]["why"] and len(game.clicks) == rig_play.DECISIONS_A_DAY
+
+
+def test_each_decision_is_noted_with_its_steps_as_it_is_made():
+    game = ScriptedGame([(NEWS, [45, 121]), (STRANGE, None)])
+    game.noted = []
+    game.note = game.noted.append
+    got = play(game)
+    assert [n["rule"] for n in game.noted] == ["continue"]
+    assert game.noted[0]["steps"] == got["steps"] and got["steps"][0]["continue_draws"]["at"] == [45, 121]
