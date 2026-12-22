@@ -14,7 +14,7 @@ _owns_step(owner, owner)
 _owns_step(owner, None)
 _owns_step(41, owner)
 _owns_step(owner, 41)
-step: _PhysicalStep = {"owner": 41, "address": 1, "original_flags": 0, "executed": False}
+step: _PhysicalStep = {"owner": 41, "address": 1, "original_flags": 0, "executed": False, "selected": True}
 '''
     result = subprocess.run(
         [sys.executable, '-m', 'mypy', '--config-file=', '--follow-imports=silent',

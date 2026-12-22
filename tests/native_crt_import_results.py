@@ -17,7 +17,7 @@ import pefile
 
 from cmre import capture_record as api, env
 from cmre.file_time_observe import SIZES, classify_output, read_output
-from native_debug_fixture import Unavailable
+from native_debug_fixture import HOST_WAIT_SECONDS, Unavailable
 from native_import_observer import observe_calls
 from native_import_results import ROOT, NativeResultsProfile, bounded_range
 
@@ -226,7 +226,7 @@ def build_native_crt_results(directory):
          "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-stack-protector",
          "-fno-asynchronous-unwind-tables"],
         [env.tool("dlltool"), "-m", "i386", "--as", env.tool("as"), "--as-flags", "--32",
-         "--kill-at", "-d", str(definition), "-l", str(lib)],
+         "--kill-at", "--temp-prefix", "dl", "-d", str(definition), "-l", str(lib)],
         [env.tool("ld"), "-mi386pe", "--entry", "_start", "--subsystem", "console",
          "--disable-dynamicbase", "-o", str(exe), str(obj), str(lib)],
     ]
@@ -235,7 +235,7 @@ def build_native_crt_results(directory):
                    tools={n: env.digest(Path(env.tool(n))) for n in names}, commands=[])
     try:
         for command in commands:
-            result = env.run_tool(command, timeout=30)
+            result = env.run_tool(command, timeout=HOST_WAIT_SECONDS, cwd=directory)
             receipt["commands"].append(dict(argv=command, returncode=result.returncode,
                                             stdout=result.stdout, stderr=result.stderr))
             if result.returncode:

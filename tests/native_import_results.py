@@ -17,7 +17,7 @@ import pefile
 
 from cmre import env, capture_record as api
 from cmre.import_observe import MemoryRead
-from native_debug_fixture import Unavailable
+from native_debug_fixture import HOST_WAIT_SECONDS, Unavailable
 from native_import_observer import observe_calls
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,7 +123,7 @@ def build_native_results(directory):
          "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-stack-protector",
          "-fno-asynchronous-unwind-tables"],
         [env.tool("dlltool"), "-m", "i386", "--as", env.tool("as"), "--as-flags", "--32",
-         "--kill-at", "-d", str(DEFINITION), "-l", str(lib)],
+         "--kill-at", "--temp-prefix", "dl", "-d", str(DEFINITION), "-l", str(lib)],
         [env.tool("ld"), "-mi386pe", "--entry", "_start", "--subsystem", "console",
          "--disable-dynamicbase", "-o", str(exe), str(obj), str(lib)],
     ]
@@ -132,7 +132,7 @@ def build_native_results(directory):
                    tools={name: env.digest(Path(env.tool(name))) for name in names}, commands=[])
     try:
         for command in commands:
-            result = env.run_tool(command, timeout=30)
+            result = env.run_tool(command, timeout=HOST_WAIT_SECONDS, cwd=directory)
             receipt["commands"].append(dict(argv=command, returncode=result.returncode,
                                             stdout=result.stdout, stderr=result.stderr))
             if result.returncode:

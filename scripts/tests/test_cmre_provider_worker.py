@@ -49,35 +49,22 @@ SLEEPING_CHILD_TREE = (
 def test_receipt_replace_waits_for_an_open_windows_reader(tmp_path, monkeypatch):
     target = tmp_path / 'receipt.json'
     target.write_text('{"state":"starting"}')
-    denied = threading.Event()
-    errors = []
     original_replace = Path.replace
+    seen = []
+    reader = target.open()
 
-    def observe_denial(path, destination):
+    def release_after_denial(path, destination):
         try:
             return original_replace(path, destination)
         except PermissionError:
-            denied.set()
+            seen.append(json.load(reader))
+            reader.close()
             raise
 
-    monkeypatch.setattr(Path, 'replace', observe_denial)
-
-    def writer():
-        try:
-            worker.write_json(target, {'state': 'running'})
-        except Exception as error:
-            errors.append(error)
-
-    thread = threading.Thread(target=writer)
-    try:
-        with target.open() as reader:
-            thread.start()
-            assert denied.wait(3), 'The real Windows reader did not exercise replacement denial'
-            assert json.load(reader) == {'state': 'starting'}
-    finally:
-        thread.join(3)
-    assert not thread.is_alive()
-    assert not errors
+    monkeypatch.setattr(Path, 'replace', release_after_denial)
+    with reader:
+        worker.write_json(target, {'state': 'running'})
+    assert seen == [{'state': 'starting'}], 'The real Windows reader did not exercise replacement denial'
     assert json.loads(target.read_text()) == {'state': 'running'}
 
 
