@@ -72,7 +72,7 @@ if mode == 'broken':
     sys.stderr.flush()
     os._exit(3)  # abrupt death: no Python cleanup, no JSON report
 if mode == 'sleep':
-    time.sleep(10)
+    time.sleep(600)
 if mode == 'lease':
     from cmre.coordination import atomic_json
     atomic_json(Path(str(source) + '.lease.json'), {'ok': True})
@@ -411,7 +411,8 @@ def test_hung_mutant_process_times_out_and_becomes_unresolved(tmp_path, parallel
     blocker, summary_path, _ = run_generate(
         tmp_path / 'evidence', raw, baseline, gate, workers=2)
 
-    assert time.monotonic() - started < 5
+    # Far below the mutant's 600 s sleep, with room for slow process start-up.
+    assert time.monotonic() - started < 120
     assert blocker is not None and 'unresolved' in blocker
     summary = json.loads(summary_path.read_text())
     assert len(summary['mutants']) == 2
