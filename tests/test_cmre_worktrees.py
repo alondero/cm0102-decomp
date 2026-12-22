@@ -286,7 +286,8 @@ def test_bootstrap_rejects_unrelated_git_and_bad_pins(worker, monkeypatch, tmp_p
 
 
 def test_interrupted_submit_counts_attempt_and_can_retry_after_lease_expiry(worker, monkeypatch):
-    claimed = worktrees.claim(worker, VA, 'translator', seconds=1)
+    # Expiry is simulated below; a short real lease also expires in a host stall.
+    claimed = worktrees.claim(worker, VA, 'translator', seconds=600)
     candidate(worker)
     def interrupt(*a, **k):
         raise KeyboardInterrupt('process ended')
@@ -409,7 +410,8 @@ def test_killed_process_releases_locks_and_retains_reserved_attempt(worker, monk
     monkeypatch.setattr(work, '_now', lambda: datetime.fromtimestamp(now, timezone.utc))
     for _ in range(historical_failures):
         work.update(VA, 'translation-defect', 'Existing shared-checkout failure', report={'status': 'fail'})
-    claimed = worktrees.claim(worker, VA, 'translator', seconds=1)
+    # Expiry is simulated below; a short real lease also expires in a host stall.
+    claimed = worktrees.claim(worker, VA, 'translator', seconds=600)
     candidate(worker)
     script = '''
 import sys, time
@@ -508,7 +510,8 @@ def test_fifth_success_recovers_interrupted_report_export_without_another_attemp
 
 @pytest.mark.parametrize('replacement', [False, True])
 def test_claim_is_rechecked_after_validation_before_success_commits(worker, monkeypatch, replacement):
-    claimed = worktrees.claim(worker, VA, 'translator', seconds=1)
+    # Expiry is simulated below; a short real lease also expires in a host stall.
+    claimed = worktrees.claim(worker, VA, 'translator', seconds=600)
     candidate(worker)
     def gate(*a, **k):
         if replacement:
