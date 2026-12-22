@@ -187,3 +187,28 @@ def test_each_stored_screen_is_recognised(name):
 def test_a_working_game_shows_no_ready_screen():
     screen = rig_play.Screen(rig_play.read_png((SHOTS / "holiday-working.png").read_bytes()), rig_play.load_labels())
     assert not screen.lit and rig_play.rule_for(screen) is None
+
+
+def row(roles, sides="", note=None, n=0):
+    return rig_play.PlayerRow((n, 0), tuple(roles.split("/")), sides, note)
+
+
+def test_the_team_goes_by_place_and_leaves_out_who_cannot_play():
+    players = [row("GK", n=1), row("GK", n=2), row("D", "L", n=3), row("D", "R", "Inj", n=4), row("D/DM", "RLC", n=5),
+               row("D", "C", n=6), row("D", "C", n=7), row("M", "RC", n=8), row("M", "LC", n=9), row("AM", "RLC", n=10),
+               row("DM", "C", "Wnt", n=11), row("F", "C", n=12), row("S", "C", "?abc", n=13), row("S", "C", n=14),
+               row("M", "C", "Int", n=15), row("D", "C", n=16)]
+    picked = [p.pick[0] for p in rig_play.pick_team(players)]
+    assert picked == [1, 3, 5, 6, 7, 9, 8, 11, 10, 14, 12, 2, 16]
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+def test_the_stored_squad_page_is_read():
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / "hybrid-matchday.png").read_bytes()), rig_play.load_labels())
+    players = rig_play.squad(screen)
+    assert len(players) == 20 and all(p.roles for p in players)
+    assert [(p.roles, p.sides, p.note) for p in players[:3]] == [
+        (("GK",), "", None), (("D", "DM"), "RLC", "Int"), (("D",), "RC", None)]
+    assert [p.note for p in players].count("Inj") == 5 and players[8].note == "Wnt"
+    team = rig_play.pick_team(players)
+    assert len(team) == 14 and all(p.fit for p in team) and team[0] is players[0]

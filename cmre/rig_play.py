@@ -88,6 +88,18 @@ def mask_key(frame, box, ink: str) -> str | None:
     return hashlib.sha256(str(mask.shape).encode() + np.packbits(mask).tobytes()).hexdigest()[:12]
 
 
+def words(frame, box, ink: str, gap: int = 5) -> list[str]:
+    """The identities of the words in a line of text: runs of ink more than `gap` columns apart."""
+    import numpy as np
+    x0, y0, x1, y1 = box
+    columns = np.flatnonzero((frame[y0:y1, x0:x1] == np.array(INK[ink], dtype=np.uint8)).all(axis=2).any(axis=0))
+    if not len(columns):
+        return []
+    cuts = np.flatnonzero(np.diff(columns) > gap)
+    starts, ends = [columns[0], *columns[cuts + 1]], [*columns[cuts], columns[-1]]
+    return [mask_key(frame, (x0 + int(a), y0, x0 + int(b) + 1, y1), ink) for a, b in zip(starts, ends)]
+
+
 def load_labels(path: Path = LABELS) -> dict[str, str]:
     return {key: text for text, keys in json.loads(path.read_text(encoding="utf-8")).items() for key in keys}
 
@@ -108,6 +120,66 @@ class Screen:
 
     def describe(self) -> dict:
         return {area: text for area in AREAS if (text := self.text(area)) is not None}
+
+
+# The squad page's "Position(s)" view: two columns of players, each with a box to pick him, a box saying why he
+# may be missing, his name and where he plays ("D/DM RLC"; the "/" has no pixel of the full colour).
+SQUAD_ROWS, SQUAD_TOP, SQUAD_PITCH = 12, 223, 22.55
+SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
+                 {"pick": 463, "note": (481, 509), "plays": (684, 779)})
+ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
+SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
+PLAYS_ANYWAY = ("Wnt", "Tir")                      # notes that do not keep a player out: wanted, tired
+# The order in which clicks fill the team, and the roles that suit each place, best first.
+TEAM = (("GK", ("GK",), ""), ("DL", ("D", "DM"), "L"), ("DR", ("D", "DM"), "R"), ("DC", ("D", "SW", "DM"), "C"),
+        ("DC", ("D", "SW", "DM"), "C"), ("ML", ("M", "AM", "DM"), "L"), ("MR", ("M", "AM", "DM"), "R"),
+        ("MC", ("M", "DM", "AM"), "C"), ("MC", ("M", "DM", "AM"), "C"), ("FC", ("S", "F", "AM"), "C"),
+        ("FC", ("S", "F", "AM"), "C"))
+
+
+@dataclasses.dataclass(frozen=True)
+class PlayerRow:
+    pick: tuple[int, int]
+    roles: tuple[str, ...]
+    sides: str
+    note: str | None
+
+    @property
+    def fit(self) -> bool:
+        return self.note is None or self.note in PLAYS_ANYWAY
+
+
+def squad(screen: Screen) -> list[PlayerRow]:
+    """The players on the squad page, in page order. A role or side the labels do not know is left out."""
+    out = []
+    for column in SQUAD_COLUMNS:
+        for i in range(SQUAD_ROWS):
+            y = round(SQUAD_TOP + SQUAD_PITCH * i)
+            found = [screen.labels.get(key, "?") for key in
+                     words(screen.frame, (column["plays"][0], y, column["plays"][1], y + 21), "yellow")]
+            if not found:
+                continue
+            box = (column["note"][0], y, column["note"][1], y + 21)
+            note = next((screen.labels.get(key, f"?{key}") for ink in ("button", "yellow")
+                         if (key := mask_key(screen.frame, box, ink))), None)
+            out.append(PlayerRow((column["pick"], y + 11), tuple(w for w in found if w in ROLES),
+                                 next((SIDES[w] for w in found if w in SIDES), ""), note))
+    return out
+
+
+def pick_team(players: list[PlayerRow], substitutes: int = 5) -> list[PlayerRow]:
+    """The players to click, in order: one for each place of TEAM, then substitutes. A place goes to the first fit
+    player whose role and side suit it, else whose role does, else to the first one left who is no goalkeeper."""
+    left, out = [p for p in players if p.fit], []
+    for _, roles, side in TEAM:
+        choice = next((p for wanted in (side, "") for role in roles for p in left
+                       if role in p.roles and wanted in p.sides), None) \
+            or next((p for p in left if "GK" not in p.roles), None)
+        if choice is None:
+            break
+        left.remove(choice)
+        out.append(choice)
+    return out + left[:substitutes]
 
 
 @dataclasses.dataclass(frozen=True)
