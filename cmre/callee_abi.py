@@ -312,7 +312,10 @@ def _specifiers(prefix: str) -> str | None:
     if level or not re.match(r"\s*[A-Za-z_]", bare):
         return None
     spans = [(s, e) for s, e, _ in _attributes(prefix)]
-    inside = lambda k: any(s <= k < e for s, e in spans)
+
+    def inside(k):
+        return any(s <= k < e for s, e in spans)
+
     commas, level = [], 0
     for k, ch in enumerate(prefix):
         if inside(k):
@@ -841,10 +844,20 @@ def original_pop(va: int, text_for: Callable[[int], str | None] = _lift_text, de
     return next(iter(pops)) if pops else None
 
 
+# gcc says why it rejects a source. An exit without a word is the host's failure (seen about once in 15,000 runs on a
+# loaded machine, cause unknown), so the same command is run again, this many times in all.
+SILENT_GCC_RUNS = 3
+
+
 def preprocess(source: Path) -> str:
-    result = env.run_tool([env.tool("gcc"), "-m32", "-E", "-P", f"-I{env.ROOT / 'recovery/include'}", str(source)])
+    args = [env.tool("gcc"), "-m32", "-E", "-P", f"-I{env.ROOT / 'recovery/include'}", str(source)]
+    for _ in range(SILENT_GCC_RUNS):
+        result = env.run_tool(args)
+        if not result.returncode or result.stderr.strip():
+            break
     if result.returncode:
-        raise ValueError(f"preprocess failed for {source.name}: {result.stderr.strip()[:300]}")
+        raise ValueError(f"preprocess failed for {source.name} "
+                         f"(gcc exit {result.returncode}): {result.stderr.strip()[:300]}")
     return result.stdout
 
 

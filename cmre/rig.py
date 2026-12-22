@@ -44,14 +44,14 @@ import zlib
 from ctypes import wintypes
 from pathlib import Path
 
-from . import env, hybrid, hybrid_run
+from . import env, hybrid, hybrid_run, rig_saves, rig_trace
 from .capture_record import STATUS_WX86_BREAKPOINT
 
 SCHEMA = "cmre-rig-run/1"
 SHIM_SOURCE = Path(__file__).resolve().parent / "rigshim"
 SHIM_BASE = 0x3A000000
 SHIM_MAGIC = 0x44444D43
-SHIM_STATE = struct.Struct("<34I")  # see struct state in rigshim/ddraw.c
+SHIM_STATE = struct.Struct("<35I")  # see struct state in rigshim/ddraw.c
 
 DRAW_ENTRY = 0x0090CFC0
 PRNG_CURSOR = 0x00DE1F60
@@ -70,6 +70,7 @@ RECHECK_ROWS = 1 << 16                  # the newest rows of a drain, read again
 RECHECK_AGE = 0.25                      # seconds before a drain's rows are read again
 DISAGREE_ROWS_KEPT = 20                 # row numbers of rows that read differently, kept for the report
 
+ERROR_ACCESS_DENIED = 5   # what suspending a thread that is ending returns; the debugger's handles have the right
 MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE = 0x3000, 0x40
 CLOCK_START = datetime.datetime(2001, 10, 12, 12, 0, 0)  # rigshim/ddraw.c CLOCK_BASE_*
 CLOCK_FIELD = 12 * 4                                     # offset of clock_calls_per_ms in the state record
@@ -130,6 +131,8 @@ def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
 
 
 STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
+JUDGED_OFFSET = 22     # of the jump after the comparison with the stop row: from here on this draw's row is settled
+COUNT_OFFSET = 76      # of the instruction that counts the row
 NO_STOP = 0xFFFFFFFF
 SINGLE_STEP_CODES = (0x80000004, 0x4000001E)   # native and 32-bit (WOW64) single step: also data breakpoints
 CONTEXT_WITH_DEBUG = hybrid_run.WOW64_CONTEXT_ALL | 0x10   # WOW64_CONTEXT_DEBUG_REGISTERS
@@ -470,11 +473,30 @@ def import_slots(exe: Path) -> dict[str, int]:
     return out
 
 
+ABOVE_NORMAL_PRIORITY_CLASS = 0x8000
+
+
+def raise_priority(process: int | None) -> bool:
+    """Run a process (None: this one) above normal priority, so builds and tests alongside do not starve a run.
+    The game never reads its priority; its draws do not depend on it."""
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.GetCurrentProcess.restype = wintypes.HANDLE
+    k.SetPriorityClass.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    return bool(k.SetPriorityClass(k.GetCurrentProcess() if process is None else process, ABOVE_NORMAL_PRIORITY_CLASS))
+
+
 class RigRunner(hybrid_run.Runner):
+    log_end: int | None = None   # `end_log`: the date dword the draw log stops before
+    log_rows, log_ended = 0, False
+    newest_date = 0              # the latest date dword in the log
+
+    clock_pending: tuple[int, int, int] | None = None  # a clock that waits for a draw: rate, ms, the draw's row
+    clock_started: dict | None = None                  # where the last such clock started
+
     def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
                  trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
                  snapshot_path: Path | None = None, trap_ranges: list[tuple[int, int, int]] | None = None,
-                 environment: dict[str, str] | None = None, **kwargs):
+                 environment: dict[str, str] | None = None, compress_trace: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         self.environment = environment
         self.trap_ranges, self.traps = sorted(trap_ranges or []), []
@@ -482,12 +504,13 @@ class RigRunner(hybrid_run.Runner):
         self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
         self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
         self.shim_state = exports["cmre_ddraw_state"]
-        self.trace_out = trace_path.open("wb")
+        self.trace_out = rig_trace.TraceWriter(trace_path) if compress_trace else trace_path.open("wb")
         self.drained = self.lost = self.disagree = self.unchecked = 0
         self.disagree_rows: list[int] = []
         self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
         self.hook: dict = {}
         self.instance = None
+        self.priority_raised = False
         self.patched: dict[str, str] = {}
         self.code_next = CODE_VA
         self.lock = threading.Lock()
@@ -676,6 +699,8 @@ class RigRunner(hybrid_run.Runner):
 
     def hold(self, handle) -> None:
         if self.k.Wow64SuspendThread(handle) == 0xFFFFFFFF:
+            if ctypes.get_last_error() == ERROR_ACCESS_DENIED:
+                return  # the thread is ending (its exit event is still to come) and runs no more game code
             raise RigError("pin: cannot suspend a thread while the pin byte is restored")
         self.pin_suspended.append(handle)
 
@@ -738,9 +763,9 @@ class RigRunner(hybrid_run.Runner):
         """Inside draw `watch.from_row`, every thread stopped: arm the watch on each, then let the stub go on to
         log that draw. The next break is the stop row, if any."""
         armed = [tid for tid, handle in sorted(self.threads.items()) if self.arm_watch(handle)]
-        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
-            raise RigError("write watch: cannot set the stop row")
         self.watch_active = True
+        if not self.write(LOG_VA + 4, _u32(self.next_stop_row() if self.clock_pending is None else self.clock_pending[2])):
+            raise RigError("write watch: cannot set the stop row")
         self.watch_started = {"row": self.write_watch.from_row, "ms": self.elapsed_ms(), "thread": event.dwThreadId,
                               "threads_armed": armed, "threads": len(self.threads)}
         missed = sorted(set(self.threads) - set(armed))
@@ -860,8 +885,8 @@ class RigRunner(hybrid_run.Runner):
         displaced, resume, size = plan_hook(entry, DRAW_ENTRY)
         at = self.code_next
         stub = drawlog_stub(at, displaced, resume)
-        if stub[STOP_OFFSET] != 0xCC:
-            raise RigError("draw log: the stop breakpoint is not where STOP_OFFSET says")
+        if stub[STOP_OFFSET] != 0xCC or stub[COUNT_OFFSET:COUNT_OFFSET + 3] != b"\xf0\xff\x05":
+            raise RigError("draw log: the stop breakpoint or the count is not where its offset says")
         self.place(at, stub)
         self.stop_va = at + STOP_OFFSET
         if not self.write(LOG_VA + 4, _u32(self.first_stop_row())):
@@ -882,6 +907,7 @@ class RigRunner(hybrid_run.Runner):
         """After the loader bound the imports: point the chosen slots at the stand-in library's exports."""
         if self.shim() is None:
             raise RigError(f"stand-in library is not loaded at {SHIM_BASE:#010x}")
+        self.priority_raised = raise_priority(self.process)
         if not self.write(self.shim_state + CLOCK_FIELD, _u32(self.calls_per_ms)):
             raise RigError("could not set the virtual clock rate")
         name = self.read(MUTEX_NAME, 12)
@@ -904,30 +930,82 @@ class RigRunner(hybrid_run.Runner):
             ok = self.write_readonly(slots[name], _u32(self.exports[export]))
             self.patched[name] = export if ok else "write failed"
 
-    def set_clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
+    def write_clock(self, calls_per_ms: int, at_ms: int | None) -> bool:
+        """The clock's fields; the game must be stopped."""
+        return bool(self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
+                    and (at_ms is None or (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
+                                           and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))))
+
+    clock_lock = threading.Lock()  # `clock_pending` and the stub's stop row, between the scenario and the debug loop
+
+    def next_stop_row(self) -> int:
+        """The row the stub must break in next, a waiting clock aside."""
+        return self.first_stop_row() if self.write_watch is not None and not self.watch_active else \
+            NO_STOP if self.stop_row is None else self.stop_row
+
+    def pend_clock(self, calls_per_ms: int, at_ms: int) -> bool:
+        """Stand at `at_ms` and break in the next draw, where `start_clock` lets the clock run. The game must be
+        stopped. A draw that is past its comparison with the stop row but not yet counted cannot break any more:
+        the one after it does."""
+        contexts = [self.context(h) for h in self.threads.values()]  # first: this waits until each has stopped
+        head = self.read(LOG_VA, 4)
+        if head is None or None in contexts:
+            return False
+        stub = self.stop_va - STOP_OFFSET
+        under_way = any(stub + JUDGED_OFFSET <= c.Eip <= stub + COUNT_OFFSET and c.Eip != self.stop_va
+                        for c in contexts)
+        row = (struct.unpack("<I", head)[0] + under_way) & 0xFFFFFFFF
+        if not self.write_clock(CLOCK_FROZEN, at_ms) or not self.write(LOG_VA + 4, _u32(row)):
+            return False
+        self.clock_pending = (calls_per_ms, at_ms, row)
+        return True
+
+    def start_clock(self) -> bool:
+        """Inside the draw a clock waited for, the game stopped: from here every run counts the same calls. True
+        when the draw is also one the run stops or arms its watch in."""
+        rate, at_ms, row = self.clock_pending
+        head = self.read(LOG_VA, 4)
+        if head is not None and head != _u32(row):
+            return True     # the run's own stop or watch, raised in the draw before the step came: the clock waits on
+        following = self.next_stop_row()
+        if head is None or not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
+            raise RigError("could not start the virtual clock at a draw")
+        self.clock_started = {"row": row, "ms": self.elapsed_ms()}
+        self.clock_pending = None  # last: until now `set_clock`, in the scenario's thread, refuses to touch the clock
+        return following == row
+
+    def set_clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
         """Change the virtual clock while the game's threads are stopped, so it never reads a half-set clock.
+
+        The calls since this moment are the time, and a waiting game is somewhere in its polling loop: two runs
+        read the same draw's time a few calls apart. With `on_draw` the clock stands at `at_ms` until the next draw
+        and starts inside it, at the same instruction in every run.
 
         A thread that has ended but whose exit event the debug loop has not handled yet cannot be suspended; the
         attempt is repeated once the thread table has caught up (start-up threads end within milliseconds)."""
         for _ in range(CLOCK_ATTEMPTS):
-            handles = list(self.threads.values())
-            stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
-            ok = False
-            try:
-                if len(stopped) == len(handles):
-                    ok = self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
-                    if ok and at_ms is not None:
-                        ok = (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
-                              and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))
-                    if not ok:
-                        break  # a failed write is not a race
-            finally:
-                for h in stopped:
-                    self.k.ResumeThread(h)
-            if ok:
+            with self.clock_lock:
+                if self.clock_pending is not None:
+                    raise RigError("the clock of an earlier step still waits for a draw to start in")
+                done = self.try_clock(calls_per_ms, at_ms, on_draw)
+            if done:
                 return
+            if done is None:
+                break  # a failed write is not a race
             time.sleep(0.05)
         raise RigError("could not set the virtual clock")
+
+    def try_clock(self, calls_per_ms: int, at_ms: int | None, on_draw: bool) -> bool | None:
+        """One attempt: True when the clock is set, False when a thread could not be stopped, None on a failed write."""
+        handles = list(self.threads.values())
+        stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
+        try:
+            if len(stopped) < len(handles):
+                return False
+            return (self.pend_clock if on_draw else self.write_clock)(calls_per_ms, at_ms) or None
+        finally:
+            for h in stopped:
+                self.k.ResumeThread(h)
 
     def write_readonly(self, address: int, data: bytes) -> bool:
         """Write into a page the image maps read-only (the import table), restoring its protection."""
@@ -944,8 +1022,11 @@ class RigRunner(hybrid_run.Runner):
         code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
         address = (event.u.Exception.ExceptionRecord.ExceptionAddress or 0) & 0xFFFFFFFF
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
-            return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
-                self.on_stop(event)
+            with self.clock_lock:
+                if self.clock_pending is not None and not self.start_clock():
+                    return hybrid_run.DBG_CONTINUE
+                return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
+                    self.on_stop(event)
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.capture_va \
                 and self.capture_saved is not None:
             return self.on_capture(event)
@@ -1143,6 +1224,29 @@ class RigRunner(hybrid_run.Runner):
                     self.recheck(struct.unpack("<I", head)[0], every=True)
             self.trace_out.flush()
 
+    def end_log(self, date: int) -> None:
+        """Keep only the draws made before this date dword (year << 16 | day of the year from 0) from here on. The
+        ring is still read to the end of the run. Refused when the log already holds a later draw: how many of
+        those there are depends on when the rig last looked."""
+        with self.lock:
+            if self.newest_date >= date:
+                raise RigError(f"the draw log already holds draws dated {self.newest_date:#010x}, not before the end "
+                               f"asked for ({date:#010x}): set the end earlier in the scenario")
+            self.log_end, self.log_rows = date, self.drained
+
+    def log_draws(self, blob: bytes) -> None:
+        import numpy as np
+        if self.log_end is None:
+            self.newest_date = max(self.newest_date, int(np.frombuffer(blob, dtype="<u4")[3::4].max(initial=0)))
+        else:
+            if self.log_ended:
+                return
+            late = np.flatnonzero(np.frombuffer(blob, dtype="<u4")[3::4] >= self.log_end)
+            if len(late):
+                blob, self.log_ended = blob[:16 * int(late[0])], True
+            self.log_rows += len(blob) // 16
+        self.trace_out.write(blob)
+
     def drain(self) -> None:
         """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden."""
         if not self.process:
@@ -1165,7 +1269,7 @@ class RigRunner(hybrid_run.Runner):
                 blob = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
                 if blob is None:
                     break
-                self.trace_out.write(blob)
+                self.log_draws(blob)
                 keep.append(blob)
                 kept += len(blob)
                 while kept - len(keep[0]) >= 16 * RECHECK_ROWS:
@@ -1185,7 +1289,8 @@ class RigRunner(hybrid_run.Runner):
         self.drain()
         if report is not None:  # the final status: the last rows read again, and the counts after that
             self.settle()
-            report.setdefault("rig", {}).update(draws=self.drained, draws_lost=self.lost,
+            report.setdefault("rig", {}).update(draws=self.drained if self.log_end is None else self.log_rows,
+                                                draws_lost=self.lost,
                                                 draws_disagree=self.disagree, draws_disagree_rows=self.disagree_rows,
                                                 draws_unchecked=self.unchecked)
         super().write_status(report)
@@ -1209,25 +1314,46 @@ class RigRunner(hybrid_run.Runner):
                          "frees": f[21], "failures": f[22],
                          "page_regions_from": f"{f[33]:#010x}"}}
 
-    def frame_png(self) -> bytes | None:
-        """The stand-in's primary surface (16-bit 5-6-5) as a PNG."""
+    def activity(self) -> tuple[tuple, int] | None:
+        """((draws, presents, screen locks, heap allocations, frees, refused network calls, heap bytes used, failed
+        allocations, lowest page region, other work the stand-in did), clock calls), from the game's own memory. None before the stand-in library
+        is in place, or when the game's clock calls do not go to it."""
+        if "GetSystemTimeAsFileTime" not in self.standins or not self.process or not self.shim_state:
+            return None
+        raw, head = self.read(self.shim_state, SHIM_STATE.size), self.read(LOG_VA, 4)
+        if raw is None or head is None:
+            return None
+        f = SHIM_STATE.unpack(raw)
+        return None if f[0] != SHIM_MAGIC else (
+            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[19], f[22], f[33], f[34]), f[13])
+
+    def surface(self) -> tuple[bytes, int, int, int] | None:
+        """The stand-in's primary surface (16-bit 5-6-5): its bytes, width, height and pitch."""
         state = self.shim()
         if not state or not state["pixels"]:
             return None
         (width, height), pitch = state["frame"], state["pitch"]
         raw = self.read(state["pixels"], pitch * height)
-        return None if raw is None else png_565(raw, width, height, pitch)
+        return None if raw is None else (raw, width, height, pitch)
+
+    def frame_png(self) -> bytes | None:
+        surface = self.surface()
+        return None if surface is None else png_565(*surface)
 
     def report(self) -> dict:
         out = super().report()
         out["schema"] = SCHEMA
         out["rig"] = {"desktop": self.desktop.name if self.desktop else None, "draw_log_hook": self.hook,
                       "import_standins": self.patched, "clock_start": CLOCK_START.isoformat(),
-                      "instance_mutex_prefix": self.instance, "stopped": self.stopped,
+                      "instance_mutex_prefix": self.instance,
+                      "priority_raised": self.priority_raised, "stopped": self.stopped,
                       "trap_fill": {"functions": len({fn for _, _, fn in self.trap_ranges}),
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
                       "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
+                      "clock_started": self.clock_started, "clock_pending": self.clock_pending is not None,
+                      "log_end": None if self.log_end is None else
+                      {"date": self.log_end, "ended": self.log_ended, "draws_read": self.drained},
                       "draws_disagree": self.disagree, "draws_disagree_rows": self.disagree_rows,
                       "draws_unchecked": self.unchecked,
                       "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
@@ -1259,15 +1385,59 @@ class Game:
     def click(self, x: int, y: int) -> None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
+    def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
     def date(self) -> str: raise NotImplementedError
     def draws(self) -> int: raise NotImplementedError
-    def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
+    def clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
+        raise NotImplementedError
+    def end_log(self, date: int) -> None: raise NotImplementedError  # keep only the draws before this date dword
+    def saves(self) -> dict: return {}  # `rig_saves.listing` of the game folder
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
+    def note(self, row: dict) -> None: ...  # a decision of the screen player, as it is made
+
+    def activity(self) -> tuple[tuple, int] | None:
+        """(counters that move whenever the game does something, clock calls so far), None when not known."""
+        return None
+
+
+# The game waits for input once it has made this many clock calls, over at least this long, and done nothing else. The
+# virtual match clock runs at 40 calls a millisecond, and the match pauses by it: 126,633 calls was the longest pause
+# seen on 22 Dec 2026, against 885,000 and more at rest. The seconds keep a fast poller (the original makes 2.4 M
+# calls a second) from passing in an instant; a rebuilt game makes 0.13 to 0.17 M and needs about 4 seconds.
+REST_POLLS = 500_000
+REST_SECONDS = 1.2
+REST_POLL_SECONDS = 0.25
+# A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
+UNREST_FACTOR = 3
+
+
+class Rest:
+    """Whether the game has come to rest: it polls the clock and does nothing else.
+
+    Waiting for a click the game loops over its message queue and the time, so processor use does not tell it from
+    work (0.95 of a processor either way, measured 22 Dec). Its counters do: at rest it drew nothing, allocated and
+    freed nothing, and neither locked nor presented the screen over 75 s, at 2.4 M clock calls a second. The test
+    counts the game's own calls and not only seconds, so a game the machine starves is not taken for a waiting one."""
+
+    def __init__(self, game: Game, now=time.monotonic):
+        self.game, self.now, self.work, self.start, self.since, self.polls = game, now, None, 0, 0.0, 0
+
+    def check(self) -> bool | None:
+        """True at rest, False while not (yet) so, None when the game's activity is not known."""
+        now = self.game.activity()
+        if now is None:
+            return None
+        work, polls = now
+        if work != self.work or polls < self.polls:  # the call count restarts when the scenario sets the clock
+            self.work, self.start, self.since = work, polls, self.now()
+        self.polls = polls
+        return polls - self.start >= REST_POLLS and self.now() - self.since >= REST_SECONDS
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls", "listen"})
+                        "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
+                        "expect_save"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1279,6 +1449,8 @@ def check_steps(steps: list[dict]) -> None:
         if kind not in STEP_KINDS:
             raise RigError(f"scenario step {i} has unknown kind {kind!r}")
         problem = _step_value_problem(kind, step[kind])
+        if kind == "end_on_date" and not problem and any("shot" not in s for s in steps[i + 1:]):
+            problem = "ends the draw log, so only shots may follow it"
         if problem:
             raise RigError(f"scenario step {i} ({kind}): {problem}")
 
@@ -1301,6 +1473,15 @@ def _is_point(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and all(isinstance(c, int) and not isinstance(c, bool) for c in v)
 
 
+def _date_dword(text) -> int | None:
+    """A game date as the game keeps it: the year in the high half, the day of the year counted from 0 in the low."""
+    try:
+        day = datetime.date.fromisoformat(text)
+    except (TypeError, ValueError):
+        return None
+    return day.year << 16 | day.timetuple().tm_yday - 1
+
+
 _COUNT_FIELDS = {"min", "more", "tries", "max_clicks", "fruitless"}
 
 # Fields each spec step reads: required, then optional (run_steps reads nothing else). continue_draws also needs
@@ -1318,6 +1499,9 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
+    if kind == "expect_save":
+        ok = value is None or isinstance(value, str) and value.lower().endswith(".sav")
+        return None if ok else f"needs a .sav file name or null, not {value!r}"
     if kind == "shot":
         return None if isinstance(value, str) and value else f"needs a name, not {value!r}"
     if kind == "until_date_not":
@@ -1327,13 +1511,25 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "until_draws":
         ok = isinstance(value, list) and len(value) == 2 and _is_count(value[0]) and _is_number(value[1])
         return None if ok else f"until_draws needs [draws, timeout], not {value!r}"
+    if kind == "ready":
+        ok = isinstance(value, dict) and {"seconds"} <= set(value) <= {"seconds", "half"} \
+            and _is_number(value["seconds"]) and value.get("half", True) is True
+        return None if ok else f"ready needs {{\"seconds\": s}}, and may have \"half\": true, not {value!r}"
+    if kind == "play":
+        from . import rig_play
+        return rig_play.spec_problem(value)
+    if kind == "end_on_date":
+        ok = isinstance(value, list) and len(value) == 2 and _date_dword(value[0]) and _is_number(value[1])
+        return None if ok else f"end_on_date needs [\"YYYY-MM-DD\", timeout], not {value!r}"
     if kind == "clock":
         if isinstance(value, int) and not isinstance(value, bool):
             return None
         if not isinstance(value, dict) or "at_ms" not in value:
             return f"needs a rate or {{\"at_ms\": m}}, not {value!r}"
-        extra = set(value) - {"at_ms", "per_ms"}
-        if extra or not all(_is_count(v) for v in value.values()):
+        extra = set(value) - {"at_ms", "per_ms", "on_draw"}
+        if "on_draw" in value and (value["on_draw"] is not True or "per_ms" not in value):
+            return f"on_draw must be true and needs per_ms, not {value!r}"
+        if extra or not all(_is_count(v) for k, v in value.items() if k != "on_draw"):
             return f"unknown fields {sorted(extra)} or a non-integer at_ms/per_ms in {value!r}"
         return None
     required, optional = _SPEC_FIELDS[kind]
@@ -1352,16 +1548,23 @@ def _step_value_problem(kind: str, value) -> str | None:
     return f"bad values for {bad} (counts are integers, times non-negative)" if bad else None
 
 
-def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time) -> list[dict]:
-    """Run scenario steps in order and return the step log.
+def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.monotonic,
+              log: list[dict] | None = None) -> list[dict]:
+    """Run scenario steps in order and return the step log (`log`, if given, is filled as the steps end, so it is
+    kept when a step fails).
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
-    {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`
+    {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
+                                             (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
     {"until_draws": [n, timeout]}            wait until n draws are logged
+    {"end_on_date": ["YYYY-MM-DD", timeout]}  wait until the game date gets there, and end the draw log with the last
+                                             draw before it: an end that is the same in every faithful run although
+                                             the game plays on (a holiday never comes to rest). Last step but shots
     {"clock": n}                             virtual clock rate from here on: n time-source calls per millisecond
     {"clock": {"at_ms": m, "per_ms": n}}     jump the clock to m ms after its start, then run at n calls per
-                                             millisecond; without "per_ms" it stays at m (frozen)
+                                             millisecond; without "per_ms" it stays at m (frozen); with
+                                             "on_draw": true it stays at m until the next draw and runs from there
     {"continue_draws": {"at": [x, y], "min": n, "tries": 4, "start": 12, "hold": s, "idle": q}}
         click until the log passes `min`, or grows by more than `more` draws from the step's start (a first
         click after a screen change can be swallowed; a hybrid's count runs behind the original's, so a click
@@ -1374,15 +1577,30 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         more), end (logged `"fruitless": true`) once n clicks in a row were each followed by `stall` seconds
         with neither a draw nor a date change (a greyed button; a draw slower than that also ends it). Each
         click is logged with the draws and date just before it
+    {"expect_save": name or null}
+        wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
+        began or the last such step; the row's `save` has its name, size and SHA-256. None in
+        `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
-    `stop_draws` ends holding steps once that many draws are logged."""
+    {"play": {"until": "YYYY-MM-DD", "seconds": s, "clock_ms": m}}
+        read the screen and answer it (`rig_play`) until the first rest on or after that date; a screen it has no
+        rule for ends the run with an error, the step logged `blocked` with a screenshot
+    `stop_draws` ends holding steps once that many draws are logged.
+
+    Where the game's activity is known, "at rest" (`Rest`) replaces the wall clock: a hold with `idle` ends, a stall
+    is clicked and a click that drew nothing is repeated as soon as the game is at rest, and not while it works or is
+    starved; after UNREST_FACTOR times the step's own seconds without a draw, time decides as before. A hold's row
+    says which `ended` it. A `wait` after the saved game has loaded (the first `until_date_not`) also ends at rest;
+    before that it runs in full, since start-up shows timed screens during which the game only polls."""
     check_steps(steps)
-    log: list[dict] = []
+    log = [] if log is None else log
+    known, loaded = game.activity() is not None, False
+    saved = game.saves()  # as the run starts, for `expect_save`
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
-        end = now() + timeout
+        end, poll = now() + timeout, REST_POLL_SECONDS if known else poll
         while now() < end and game.alive() and condition():
             sleep(poll)
 
@@ -1392,7 +1610,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def listen(idle: float) -> dict:
         """Run steps the author appends (`game.commands()`) until {"end": true}, the game ends, or `idle` seconds
         pass with no new step. A malformed step is refused in its reply; the run goes on."""
-        since, done = now(), 0
+        since, done, played = now(), 0, {}
         while game.alive() and now() - since < idle:
             batch = game.commands()
             if not batch:
@@ -1400,7 +1618,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 continue
             for command in batch:
                 if command == {"end": True}:
-                    return {"listened": done}
+                    return {"listened": done, **played}
                 try:
                     check_steps([command])
                     if "listen" in command:
@@ -1410,16 +1628,33 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     continue
                 extra = execute(command)  # a valid step the rig cannot carry out ends the scenario
                 game.reply({"done": command, "date": game.date(), "draws": game.draws(), **extra})
+                if "play" in command:
+                    played = {"played": True, **({"blocked": extra["blocked"]} if "blocked" in extra else {})}
                 done += 1
             since = now()
-        return {"listened": done}
+        return {"listened": done, **played}
 
     def execute(step: dict) -> dict:
+        nonlocal loaded
         extra: dict = {}
         if "listen" in step:
             extra = listen(step["listen"])
         elif "wait" in step:
-            sleep(step["wait"])
+            rest = Rest(game, now)
+            if loaded and rest.check() is not None:
+                wait_while(lambda: not rest.check(), step["wait"])
+                extra["ended"] = "rest" if rest.check() else "time"
+            else:
+                sleep(step["wait"])
+        elif "ready" in step:
+            from . import rig_play
+            try:
+                rig_play.rested(game, rig_play.load_labels(), now() + step["ready"]["seconds"],
+                                half=step["ready"].get("half", False), sleep=sleep, now=now)
+                extra["ended"] = "rest"
+            except rig_play.Blocked as exc:
+                if game.alive():
+                    raise RigError(str(exc)) from exc
         elif "click" in step:
             game.click(*step["click"])
         elif "key" in step:
@@ -1429,28 +1664,61 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "until_date_not" in step:
             avoid, timeout = step["until_date_not"]
             wait_while(lambda: game.date() in avoid, timeout)
+            if game.alive() and game.date() in avoid:
+                raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
+            loaded = True
+        elif "expect_save" in step:
+            rest = Rest(game)
+            try:
+                extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
+                                                  at_rest=rest.check, sleep=sleep, now=now,
+                                                  poll=REST_POLL_SECONDS, unrest_factor=UNREST_FACTOR)}
+            except rig_saves.SaveError as exc:
+                raise RigError(str(exc)) from exc
         elif "until_date_change" in step:
             before = game.date()
             wait_while(lambda: game.date() == before, step["until_date_change"])
         elif "until_draws" in step:
             target, timeout = step["until_draws"]
             wait_while(lambda: game.draws() < target, timeout)
+        elif "play" in step:
+            from . import rig_play
+            got = rig_play.play(game, step["play"], sleep=sleep, now=now)
+            extra = {"play": got, **({"blocked": got["blocked"]} if "blocked" in got else {})}
+        elif "end_on_date" in step:
+            text, timeout = step["end_on_date"]
+            end = _date_dword(text)
+            if int.from_bytes(bytes.fromhex(game.date() or "00"), "little") >= end:
+                raise RigError(f"the game date is already {game.date()!r}: the draw log cannot end on {text}")
+            game.end_log(end)
+
+            def before() -> bool:
+                date = game.date()
+                return not date or int.from_bytes(bytes.fromhex(date), "little") < end
+            wait_while(before, timeout)
+            if game.alive() and before():
+                raise RigError(f"the game date is {game.date()!r} after {timeout} s, not yet {text}")
         elif "clock" in step:
             spec = step["clock"]
             if isinstance(spec, dict):
-                game.clock(spec.get("per_ms", CLOCK_FROZEN), spec["at_ms"])
+                game.clock(spec.get("per_ms", CLOCK_FROZEN), spec["at_ms"],
+                           **({"on_draw": True} if spec.get("on_draw") else {}))
             else:
                 game.clock(spec)
         elif "continue_draws" in step:
             spec = step["continue_draws"]
-            floor = spec["min"] if "min" in spec else game.draws() + spec["more"]
+            floor, clicks = spec["min"] if "min" in spec else game.draws() + spec["more"], []
             for _ in range(spec.get("tries", 4)):
                 if game.draws() > floor:
                     break
+                clicks.append({"draws": game.draws(), "date": game.date()})
                 game.click(*spec["at"])
-                wait_while(lambda: game.draws() <= floor, spec.get("start", 12))
+                rest, start = Rest(game, now), spec.get("start", 12)
+                wait_while(lambda: game.draws() <= floor and not rest.check(), start * UNREST_FACTOR if known else start)
+                clicks[-1]["drew"] = game.draws() != clicks[-1]["draws"]
             missed = game.draws() <= floor  # no click made the game draw: the scenario is not where it says
-            idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), False, 0.0
+            idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), None, 0.0
+            rest = Rest(game, now)
 
             def holding() -> bool:
                 nonlocal last, since, quiet, longest
@@ -1458,11 +1726,18 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if count != last:
                     longest = max(longest, now() - since)
                     last, since = count, now()
-                quiet = idle is not None and now() - since >= idle
+                at_rest = rest.check()
+                if idle is not None:
+                    if at_rest:
+                        quiet = "rest"
+                    elif now() - since >= (idle if at_rest is None else idle * UNREST_FACTOR):
+                        quiet = "time"
                 return not (reached() or quiet)
 
             wait_while(holding, spec.get("hold", 60), poll=2.0)
-            extra = {"longest_gap": round(longest, 1)}  # the idle a hold needs must be longer than this
+            extra = {"clicks": clicks, "longest_gap": round(longest, 1)}  # a hold needs a longer idle than this
+            if quiet:
+                extra["ended"] = quiet
             if idle is not None and game.alive() and not (quiet or reached()):
                 extra["cut"] = True  # still drawing when the hold ran out: the log ends at an arbitrary draw
             if missed:
@@ -1470,24 +1745,27 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "continue_stalls" in step:
             spec = step["continue_stalls"]
             end, clicks, fruitless = now() + spec["total"], [], 0
-            last, since = game.draws(), now()
+            last, since, rest, stall = game.draws(), now(), Rest(game, now), spec.get("stall", 25)
             while now() < end and game.alive() and not reached():
-                count = game.draws()
+                count, at_rest = game.draws(), rest.check()
                 if count != last:
                     last, since = count, now()
-                elif now() - since >= spec.get("stall", 25):
+                elif at_rest or now() - since >= (stall if at_rest is None else stall * UNREST_FACTOR):
                     date = game.date()
                     moved = not clicks or clicks[-1]["draws"] != count or clicks[-1]["date"] != date
                     fruitless = 0 if moved else fruitless + 1
+                    after = "rest" if at_rest else "time"
                     if "fruitless" in spec and fruitless >= spec["fruitless"]:
-                        extra["fruitless"] = True
+                        extra.update(fruitless=True, ended=after)
                         break
                     if len(clicks) >= spec.get("max_clicks", 40):
                         break
                     game.click(*spec["at"])
-                    clicks.append({"draws": count, "date": date})
-                    since = now()
-                sleep(2)
+                    clicks.append({"draws": count, "date": date, "after": after})
+                    since, rest = now(), Rest(game, now)
+                sleep(REST_POLL_SECONDS if known else 2)
+            for click, after in zip(clicks, [c["draws"] for c in clicks[1:]] + [game.draws()]):
+                click["drew"] = after != click["draws"]
             extra = {"clicks": clicks, **extra}
         else:
             raise RigError(f"unknown scenario step {step!r}")
@@ -1498,22 +1776,42 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def seconds() -> float:
         return round(now() - start, 1)
 
-    for step in steps:
+    def missed_saves(left: list[dict]) -> None:
+        if any("expect_save" in step for step in left):
+            raise RigError("the game ended before the scenario's expected save")
+
+    for i, step in enumerate(steps):
         if not game.alive():
             log.append({"stopped": "game not running", "at": step, "s": seconds()})
+            missed_saves(steps[i:])
             break
         extra = execute(step)
         if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
             log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra,
                         "s": seconds()})
+            missed_saves(steps[i + 1:] if "save" in extra else steps[i:])
             break
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
+        if extra.get("blocked"):
+            break
     return log
 
 
+def scenario_error(log: list[dict], *, clock_waits: bool) -> str | None:
+    """What makes a scenario that ran to its end a failed one: `clock_waits` says a clock step's `on_draw` clock is
+    still waiting for its draw."""
+    if blocked := [row["blocked"] for row in log if row.get("blocked")]:
+        return f"blocked: {blocked[0]['why']} ({blocked[0].get('shot')})"
+    if any(row.get("cut") for row in log):
+        return "a hold ended while the game was still drawing; raise its hold"
+    return "a clock that was to start in the next draw never started" if clock_waits else None
+
+
 class LiveGame(Game):
-    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None):
+    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None,
+                 game_dir: Path | None = None):
         self.runner, self.desktop, self.shots, self.tag = runner, desktop, shots, tag
+        self.game_dir = game_dir
         self.listen_dir, self.listen_offset = listen_dir, 0
 
     def commands(self) -> list[dict]:
@@ -1536,9 +1834,16 @@ class LiveGame(Game):
                     out.append({"unreadable": raw.decode("utf-8", errors="replace")})
         return out
 
+    def saves(self) -> dict:
+        return rig_saves.listing(self.game_dir) if self.game_dir else {}
+
     def reply(self, row: dict) -> None:
         self.listen_dir.mkdir(parents=True, exist_ok=True)
         with (self.listen_dir / "results.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(row) + "\n")
+
+    def note(self, row: dict) -> None:
+        with (self.shots.parent / f"play-{self.tag}.jsonl").open("a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(row) + "\n")
 
     def window(self) -> int | None:
@@ -1575,14 +1880,55 @@ class LiveGame(Game):
         path.write_bytes(png)
         return {"shot": str(path)}
 
+    def frame(self):
+        from . import rig_play
+        surface = self.runner.surface()
+        return None if surface is None else rig_play.rgb_565(*surface)
+
     def date(self) -> str:
         return self.runner.date()
 
     def draws(self) -> int:
-        return self.runner.drained
+        """Rows the game has logged, read from the log itself: the debug loop copies them a little later."""
+        head = self.runner.read(LOG_VA, 4) if self.runner.process else None
+        return struct.unpack("<I", head)[0] if head else self.runner.drained
 
-    def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
-        self.runner.set_clock(calls_per_ms, at_ms)
+    def activity(self) -> tuple[tuple, int] | None:
+        return self.runner.activity()
+
+    def end_log(self, date: int) -> None:
+        self.runner.end_log(date)
+
+    def clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
+        self.runner.set_clock(calls_per_ms, at_ms, on_draw)
+
+
+def _drives() -> list[str]:
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    mask = k.GetLogicalDrives()
+    return [f"{chr(65 + i)}:\\" for i in range(26) if mask >> i & 1]
+
+
+def _drive_type(drive: str) -> int:
+    return ctypes.WinDLL("kernel32").GetDriveTypeW(drive)
+
+
+def _volume_label(drive: str) -> str | None:
+    """The label of the volume in `drive`, None when the drive is empty."""
+    name = ctypes.create_unicode_buffer(261)
+    ok = ctypes.WinDLL("kernel32").GetVolumeInformationW(drive, name, 261, None, None, None, None, 0)
+    return name.value if ok else None
+
+
+DRIVE_CDROM = 5
+
+
+def mounted_discs() -> list[dict]:
+    """Optical drives (a mounted image is one) that hold a volume."""
+    if sys.platform != "win32":
+        return []
+    optical = [(d, _volume_label(d)) for d in _drives() if _drive_type(d) == DRIVE_CDROM]
+    return [{"drive": d, "label": label} for d, label in optical if label is not None]
 
 
 def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dict | None = None,
@@ -1591,7 +1937,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
-        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None) -> dict:
+        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None,
+        steps_file: Path | None = None, pins_file: Path | None = None, compress_trace: bool = False) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1611,11 +1958,31 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
     as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends. With `fixed_environment`
     the game gets `game_environment` instead of the launching shell's variables. With `alias_root` the game is
-    started through `game_alias`, so its path has one length whatever the folder is called."""
+    started through `game_alias`, so its path has one length whatever the folder is called. With `steps_file`
+    (and `pins_file`), the files `steps` and `pins` were read from, the report records the run's input
+    (`run_inputs`), which a save mask needs. With `compress_trace` the draw log is written compressed
+    (`rig_trace`); `load_trace` reads both forms."""
     digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
         raise RigError(f"{Path(game_dir) / 'cm0102.exe'} has SHA-256 {digest}, expected {expected}")
+    discs = mounted_discs()
+    if not discs:
+        raise RigError("no disc is mounted: the game stops at \"Please insert the CM01/02 CD\" when it loads a saved "
+                       "game. Mount the disc image read-only first (Mount-DiskImage -Access ReadOnly)")
+    try:
+        rig_saves.check_own(Path(game_dir))
+        saves = rig_saves.digests(Path(game_dir))
+    except rig_saves.SaveError as exc:
+        raise RigError(str(exc)) from exc
+    if not fixed_environment and "CM3_PREFS" in os.environ:
+        raise RigError("CM3_PREFS would have the game read a game.cfg outside its copy")
+    inputs = None
+    if steps_file is not None:  # before the run writes into its folder
+        options = {"game_args": list(game_args), "virtual_clock": virtual_clock, "calls_per_ms": calls_per_ms,
+                   "network": network, "fixed_heap": fixed_heap, "fixed_environment": fixed_environment,
+                   "alias": alias_root is not None}
+        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options)
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -1623,7 +1990,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment, trap_flows=trap_flows)
+                       fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves, inputs=inputs,
+                       compress_trace=compress_trace)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1631,7 +1999,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None,
+            inputs=None, compress_trace=False) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -1648,6 +2017,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        standins=import_standins(virtual_clock, network, fixed_heap),
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
+                       compress_trace=compress_trace,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
                        else None)
@@ -1661,7 +2031,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     if watch is not None:
         runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
         runner.first_stop_row()
-    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}")
+    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}",
+                    game_dir=Path(game_dir))
     scenario: dict = {"log": []}
 
     def drive() -> None:
@@ -1673,15 +2044,16 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             if not game.window():
                 scenario["error"] = f"no game window after {startup} s; dialogs: {game.dialogs()}"
                 return
-            scenario["log"] = run_steps(game, steps, stop_draws=stop_draws)
+            run_steps(game, steps, stop_draws=stop_draws, log=scenario["log"])
             scenario["dialogs"] = game.dialogs()
-            if any(row.get("cut") for row in scenario["log"]):
-                scenario["error"] = "a hold ended while the game was still drawing; raise its hold"
+            if error := scenario_error(scenario["log"], clock_waits=runner.clock_pending is not None):
+                scenario["error"] = error
         except Exception as exc:  # reported in the run file; the run must still end the game
             scenario["error"] = repr(exc)
         finally:
             runner.seconds = 0  # the debug loop ends at its next tick; kill-on-exit ends the game
 
+    rig_raised = raise_priority(None)  # the debug loop answers every breakpoint and copies the draw log
     driver = threading.Thread(target=drive, name="rig-scenario", daemon=True)
     driver.start()
     try:
@@ -1693,11 +2065,15 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             runner.watch_out.close()
         desktop.close()
     report["rig"]["standin_library"] = shim
+    report["rig"]["saves"] = saves  # SHA-256 of each save the game could load, as the run started
+    report["rig"]["inputs"] = inputs  # None: the caller named no steps file
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
     report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
+    report["rig"]["rig_priority_raised"] = rig_raised
+    report["rig"]["discs"] = mounted_discs()
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
@@ -1891,16 +2267,24 @@ def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -
 
 # --- comparison -------------------------------------------------------------------------------------------------
 
-CHUNK_ROWS = 1 << 22
+CHUNK_ROWS = 1 << 18
 MAX_ROWS = 2**32 - 1
 
 
 def load_trace(path: Path, limit: int | None = None):
     """Draw-log records up to the first gap marker, as an N x 4 array of uint32 mapped from the file (a league
     season logs 161 M draws): return address, bound, cursor, date dword. `limit` slices the rows like a list
-    (`rows[:limit]`) before the gap marker is looked for. The array maps the file read-only: drop it before
+    (`rows[:limit]`) before the gap marker is looked for. A compressed log (`rig_trace`) comes back as
+    `rig_trace.TraceRows`, read the same way a chunk at a time. The array maps the file read-only: drop it before
     replacing or deleting that file."""
     import numpy as np
+    if rig_trace.is_compressed(path):
+        packed = rig_trace.TraceRows(path, limit)
+        for start in range(0, len(packed), CHUNK_ROWS):
+            gap = np.flatnonzero(packed[start:start + CHUNK_ROWS, 0] == GAP_MARK)
+            if len(gap):
+                return packed.limited(start + int(gap[0]))
+        return packed
     count = len(range(Path(path).stat().st_size // 16)[:limit])
     if count > MAX_ROWS:
         raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
@@ -1917,7 +2301,9 @@ def load_trace(path: Path, limit: int | None = None):
 def _as_rows(rows):
     """A draw log as an N x 4 uint32 array: `load_trace`'s, or a list of rows checked field by field."""
     import numpy as np
-    if isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
+    if isinstance(rows, rig_trace.TraceRows):
+        out = rows
+    elif isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
         out = rows
     elif any(len(row) != 4 or any(not isinstance(v, numbers.Integral) or not 0 <= v <= 0xFFFFFFFF for v in row)
              for row in rows):
@@ -1929,23 +2315,67 @@ def _as_rows(rows):
     return out
 
 
-def _kept(rows, name, every_row: bool, index: dict):
-    """The row numbers compared, and a function id per compared row: each distinct return address is named once,
-    and `index` (shared by both logs) maps a name to its id."""
-    import numpy as np
-    addresses = np.unique(rows[:, 0]) if len(rows) else np.empty(0, dtype="<u4")
-    labels = [name(int(address)) for address in addresses]
-    ids = np.array([index.setdefault(label, len(index)) for label in labels], dtype=np.int32)
-    drawn = np.array([label == DRAW_NAME and not every_row for label in labels], dtype=bool)
-    keep, keep_ids = [], []
-    for start in range(0, len(rows), CHUNK_ROWS):
-        at = np.searchsorted(addresses, rows[start:start + CHUNK_ROWS, 0])
-        mine = np.flatnonzero(~drawn[at])
-        keep.append((mine + start).astype(np.uint32))
-        keep_ids.append(ids[at[mine]])
-    if not keep:
-        return np.empty(0, dtype=np.uint32), np.empty(0, dtype=np.int32)
-    return np.concatenate(keep), np.concatenate(keep_ids)
+class _Kept:
+    """The rows of one log that are compared (all but the draw routine's own), numbered from 0, with a function id
+    for each: `index`, shared by both logs, maps a function's name to its id. Only a count per chunk stays in memory,
+    since a season's log has some two thousand million rows; the chunk last asked for is kept."""
+
+    def __init__(self, rows, name, index: dict):
+        import numpy as np
+        self.rows, self.name, self.index = rows, name, index
+        self.known = np.empty(0, dtype="<u4")  # the return addresses met so far, sorted
+        self.known_ids = np.empty(0, dtype=np.int32)   # their function ids, -1 for the draw routine
+        self.chunk: tuple[int, object, object, object] | None = None
+        self.starts = [0]                      # compared rows before each chunk
+        for i in range(0, len(rows), CHUNK_ROWS):
+            self.starts.append(self.starts[-1] + int(np.count_nonzero(self._ids(rows[i:i + CHUNK_ROWS, 0]) >= 0)))
+
+    def __len__(self) -> int:
+        return self.starts[-1]
+
+    def _ids(self, addresses):
+        import numpy as np
+        for _ in range(2):
+            if len(self.known):
+                at = np.searchsorted(self.known, addresses)
+                at[at == len(self.known)] = 0
+                new = addresses[self.known[at] != addresses]
+                if not len(new):
+                    return self.known_ids[at]
+            else:
+                new = addresses
+            labels = {address: self.name(address) for address in np.unique(new).tolist()}
+            ids = [-1 if label == DRAW_NAME else self.index.setdefault(label, len(self.index))
+                   for label in labels.values()]
+            known = np.concatenate([self.known, np.array(list(labels), dtype="<u4")])
+            order = np.argsort(known)
+            self.known = known[order]
+            self.known_ids = np.concatenate([self.known_ids, np.array(ids, dtype=np.int32)])[order]
+        raise AssertionError("every address is known after the first pass")
+
+    def _chunk(self, i: int):
+        import numpy as np
+        if self.chunk is None or self.chunk[0] != i:
+            rows = self.rows[i * CHUNK_ROWS:(i + 1) * CHUNK_ROWS]
+            ids = self._ids(rows[:, 0])
+            keep = np.flatnonzero(ids >= 0)
+            self.chunk = None                  # the old one goes before the new one's rows are copied
+            self.chunk = (i, keep + i * CHUNK_ROWS, ids[keep], rows[keep])
+        return self.chunk[1:]
+
+    def part(self, start: int, end: int):
+        """(row numbers, function ids, rows) of compared rows start..end-1."""
+        import numpy as np
+        out = []
+        while start < end:
+            i = bisect.bisect_right(self.starts, start) - 1
+            base, stop = self.starts[i], min(end, self.starts[i + 1])
+            out.append([field[start - base:stop - base] for field in self._chunk(i)])
+            start = stop
+        return out[0] if len(out) == 1 else [np.concatenate(fields) for fields in zip(*out)]
+
+    def row(self, at: int) -> int:
+        return int(self.part(at, at + 1)[0][0])
 
 
 def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
@@ -1977,24 +2407,19 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
         row_b = row_a
     else:
         index: dict[str, int] = {}
-        keep_a, ids_a = _kept(a, name_a, False, index)
-        keep_b, ids_b = _kept(b, name_b, False, index)
-        draws = [len(keep_a), len(keep_b)]
+        kept_a, kept_b = _Kept(a, name_a, index), _Kept(b, name_b, index)
+        draws = [len(kept_a), len(kept_b)]
         common = min(draws)
         for start in range(1, common, CHUNK_ROWS):
             end = min(common, start + CHUNK_ROWS)
-            ra, rb = a[keep_a[start:end]], b[keep_b[start:end]]
-            differs = np.flatnonzero((ids_a[start:end] != ids_b[start:end])
+            (_, ids_a, ra), (_, ids_b, rb) = kept_a.part(start, end), kept_b.part(start, end)
+            differs = np.flatnonzero((ids_a != ids_b)
                                      | (ra[:, 1] != rb[:, 1]) | (ra[:, 2] != rb[:, 2]))
             if len(differs):
                 first = start + int(differs[0])
                 break
 
-        def row_a(i):
-            return int(keep_a[i])
-
-        def row_b(i):
-            return int(keep_b[i])
+        row_a, row_b = kept_a.row, kept_b.row
     out = {"rows": [len(a), len(b)], "draws": draws, "compared": common, "first_difference": first}
     if first is not None:
         ra, rb = a[row_a(first)], b[row_b(first)]
@@ -2124,34 +2549,51 @@ def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
         if there.relative_to(target) not in wanted:
             there.rmdir() if there.is_dir() else there.unlink()
             removed += 1
+    try:
+        rig_saves.own_saves(base, target)
+    except rig_saves.SaveError as exc:
+        raise RigError(str(exc)) from exc
     return {"copied": copied, "removed": removed}
 
 
 REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 # Version of the controlled inputs a game run gets (rig controls table in RIG.md). A reference trace recorded
-# under other controls does not apply. 2: fixed environment block; 3: games started through `game_alias`.
-RIG_CONTROLS = 3
+# under other controls does not apply.
+# 2: fixed environment block.
+# 3: games started through `game_alias`.
+# 4: waits by rest.
+# 5: each game copy has its own save folder, and the saves a run loads are part of the key.
+RIG_CONTROLS = 5
 
 
-def folder_digest(folder: Path) -> str:
-    """SHA-256 over every file of a game folder: relative path, size and content."""
+def folder_digest(folder: Path, skip: tuple[str, ...] = ()) -> str:
+    """SHA-256 over every file of a game folder: relative path, size and content. `skip` leaves out files of
+    the folder itself by name."""
     h = hashlib.sha256()
-    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+    left_out = {Path(folder) / name for name in skip}
+    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file() and p not in left_out):
         h.update(f"{path.relative_to(folder).as_posix()}\0{path.stat().st_size}\0{env.digest(path)}\n".encode())
     return h.hexdigest()
 
 
-def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
+def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, ...] = ()) -> dict:
     """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
-    data), the scenario, the pins, the stand-in library source, the rig controls and the Windows folder the
-    environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
+    data), the scenario, the pins, the stand-in library source, the rig controls, the labels of the mounted discs and
+    the Windows folder the environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
     `reference_path` finds a reference by its key."""
-    parts = {"base": folder_digest(base), "steps": env.digest(Path(steps)),
+    parts = {"base": folder_digest(base, skip), "saves": rig_saves.digests(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
-             "windows": windows_folder()}
+             "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
     return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
+
+
+def run_inputs(game_dir: Path, steps: Path, pins: Path | None, options: dict) -> dict:
+    """What one run is given: `reference_key` of its own game copy, less the two files in which a hybrid's copy
+    may differ from the original's (the executable and the stand-in DLL), and the run's own options. A save mask
+    holds only between runs that record the same."""
+    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll")), "options": options}
 
 
 def reference_path(root: Path, key: dict) -> Path:
@@ -2160,6 +2602,115 @@ def reference_path(root: Path, key: dict) -> Path:
     if len(found) > 1:
         raise RigError(f"several references for key {key['key']}: {[p.name for p in found]}; keep one")
     return found[0] if found else Path(root) / key["name"]
+
+
+def _step_log(out: Path, tag: str) -> list[dict]:
+    return json.loads((out / f"run-{tag}.json").read_text(encoding="utf-8"))["scenario"]["log"]
+
+
+def step_draws(out: Path, originals: int) -> list[int | None]:
+    """The draw count of each step at which every original had come to rest with the same count, else None. Equal
+    counts alone prove little: originals side by side share the machine's load."""
+    logs = [_step_log(out, f"original-{i + 1}") for i in range(originals)]
+    if len({len(log) for log in logs}) != 1:
+        raise RigError(f"{out}: the originals logged different numbers of steps: {[len(log) for log in logs]}")
+    return [rows[0].get("draws") if len({row.get("draws") for row in rows}) == 1
+            and all(row.get("ended") == "rest" for row in rows) else None for rows in zip(*logs)]
+
+
+def click_count(row: dict) -> dict | None:
+    """How many clicks a step made, and how many of them at the draw and date of the one before, which had then done
+    nothing. None for a step that does not choose its clicks, and for a log that did not record them."""
+    if "clicks" not in row:
+        return None
+    seen = [(click["draws"], click["date"]) for click in row["clicks"]]
+    return {"clicks": len(seen), "repeats": sum(a == b for a, b in zip(seen, seen[1:]))}
+
+
+def step_clicks(logs: list[list[dict]]) -> list[dict | None]:
+    """The click count of each step on which these runs agree, else None."""
+    return [counts[0] if all(count == counts[0] for count in counts) else None
+            for counts in ([click_count(row) for row in rows] for rows in zip(*logs))]
+
+
+def judge_clicks(steps: list[dict], originals: list[list[dict]], hybrid: list[dict] | None,
+                 stored: list[dict | None] | None) -> dict:
+    """Whether a rebuilt game took the clicks the original takes. A step that clicks until the game draws hides a build
+    that ignores a click: its draw log comes out the same. Only the counts are compared (the original's draw numbers
+    also count its draw routine's calls to itself), and only where the originals agree; without originals in this run
+    `stored`, the counts kept with the reference, stand in for them."""
+    out: dict = {"differing": [], "originals_differ": [], "not_judged": [], "reference_differs": []}
+    agreed = step_clicks(originals) if originals else stored or []
+    for i, step in enumerate(steps):
+        kind = next((k for k in ("continue_draws", "continue_stalls") if k in step), None)
+        if kind is None:
+            continue
+        row = {"step": i, "at": step[kind]["at"]}
+        want = agreed[i] if i < len(agreed) else None
+        kept = stored[i] if stored and i < len(stored) else None
+        if want is None:
+            counts = [click_count(log[i]) for log in originals]
+            if any(count is not None for count in counts):
+                out["originals_differ"].append({**row, "originals": counts})
+            else:
+                out["not_judged"].append(i)
+            continue
+        if hybrid is not None and (got := click_count(hybrid[i])) != want:
+            out["differing"].append({**row, "originals": want, "hybrid": got})
+        if originals and kept is not None and kept != want:
+            out["reference_differs"].append({**row, "reference": kept, "originals": want})
+    return out
+
+
+def _without_shots(steps: list[dict]) -> list[dict]:
+    """The steps up to the last one that is not a screenshot (it only reads the game's memory, and at rest, where an
+    opening ends, the time it takes adds no draw)."""
+    end = max((i + 1 for i, step in enumerate(steps) if "shot" not in step), default=0)
+    return steps[:end]
+
+
+def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int | None, str | None] | None:
+    """The stored draw log that checks a scenario: (trace, rows to compare, name of the longer scenario's reference).
+
+    The scenario's own reference if there is one (every row, no name). Otherwise a reference made from the same base,
+    pins and controls by a longer scenario that opens with exactly these steps: the game got the same input up to
+    there, so its log up to the draw count of that step is what this scenario must log, neither more nor less. Only
+    a step after which the reference's originals were at rest ends an opening (`step_draws`)."""
+    own = reference_path(root, key) / "trace.bin"
+    if own.is_file():
+        return own, None, None
+    wanted, found = _without_shots(steps), {}
+    inputs = {k: v for k, v in key.items() if k not in ("key", "name", "steps")}
+    for meta_path in sorted(Path(root).glob("*/reference.json")) if wanted else []:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        stored = meta_path.parent / "steps.json"
+        if any(meta.get(k) != v for k, v in inputs.items()) or not meta.get("step_draws") or not stored.is_file() \
+                or env.digest(stored) != meta["steps"] or not (meta_path.parent / "trace.bin").is_file():
+            continue
+        if json.loads(stored.read_text(encoding="utf-8"))[:len(wanted)] != wanted:
+            continue
+        trace = meta_path.parent / "trace.bin"
+        if len(meta["step_draws"]) != len(json.loads(stored.read_text(encoding="utf-8"))) \
+                or env.digest(trace) != meta["trace_sha256"]:
+            raise RigError(f"{meta_path.parent}: the stored reference is damaged; store it again")
+        rows = meta["step_draws"][len(wanted) - 1]
+        if rows is not None:
+            found.setdefault(rows, (trace, rows, meta["name"]))
+    if len(found) > 1:
+        raise RigError(f"stored references disagree on this opening's draws: {sorted(found)}")
+    return next(iter(found.values()), None)
+
+
+def _file_sha256(path: Path) -> str:
+    """`env.digest` without the whole file in memory: a season's log is several GB."""
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def refuse_play(steps: Path, scenario_steps: list[dict]) -> None:
+    if any("play" in step for step in scenario_steps):
+        raise RigError(f"{steps}: `play` chooses its input while it runs and would steer a wrong build back; freeze "
+                       "the steps it logged into a plain scenario and compare builds on that")
 
 
 def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
@@ -2187,12 +2738,19 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     target = reference_path(root, key)
     if (target / "trace.bin").exists() and not replace:
         raise RigError(f"a reference for {key['name']} already exists ({target}); pass replace to overwrite")
+    steps = Path(result["steps"])
+    if env.digest(steps) != key["steps"]:
+        raise RigError(f"{steps} is not the scenario {out} ran: it changed since")
+    refuse_play(steps, json.loads(steps.read_text(encoding="utf-8")))
     target.mkdir(parents=True, exist_ok=True)
     trace = out / "trace-original-1.bin"
+    shutil.copyfile(steps, target / "steps.json")
     shutil.copyfile(trace, target / "trace.bin")
     first = load_trace(target / "trace.bin")
     meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
-            "draws": result["runs"][0]["draws"], "trace_sha256": env.digest(target / "trace.bin"),
+            "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals),
+            "step_clicks": step_clicks([_step_log(out, f"original-{i + 1}") for i in range(originals)]),
+            "trace_sha256": _file_sha256(target / "trace.bin"),
             "saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     (target / "reference.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
     return meta
@@ -2200,16 +2758,20 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
 
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
-           pins: Path | None = None, references: Path | None = None) -> dict:
+           pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
+           compress_trace: bool = False) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
     The verdict is "match" when every log is identical, "original-not-repeatable" when the originals differ
-    among themselves (the hybrid comparison then means nothing), "hybrid-differs", or "run-failed". With
+    among themselves (the hybrid comparison then means nothing), "hybrid-differs" (also when the logs are
+    the same but a step took the hybrid other clicks, `judge_clicks`), or "run-failed". With
     `references`, the first original is also compared with the stored reference for this base, scenario and
     pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
     the reference was made in, so its hybrid comparison is not comparable with other sessions'."""
     base, out = Path(base), Path(out)
+    scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
+    refuse_play(steps, scenario_steps)
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
     unaccepted: list = []
@@ -2224,7 +2786,6 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     key = reference_key(base, steps, pins)  # before any copy runs: the base folder as the runs start from it
-    scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
     for plan in plans:
         plan["dir"] = out / f"game-{plan['tag']}"
@@ -2235,6 +2796,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             command += ["--manifest", str(plan["manifest"])]
         if pins is not None:
             command += ["--pins", str(pins)]
+        if compress_trace:
+            command.append("--compress-trace")
         plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
         plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
@@ -2262,12 +2825,15 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
         # failed run); a hybrid that diverged earlier can miss one, and its comparison still names the difference.
         row["missed"] = sum(1 for entry in scenario.get("log", []) if entry.get("missed"))
+        if any(entry.get("played") for entry in scenario.get("log", [])):
+            row["error"] = row["error"] or "a play step ran inside a listen step: its input depends on the build"
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")
                                                                or (plan["exe"] is None and row["missed"]))
         failed = failed or not row["ok"]
         result["runs"].append(row)
+    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps)
     if failed:
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -2283,20 +2849,26 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                                 for row, plan in zip(result["runs"], plans) if plan["exe"] is not None
                                 for va, _armed, count in row["pins"] if hits.get(va) and not count]
     names = namer(None)
+    found = find_reference(Path(references), key, scenario_steps) if references is not None else None
+    logs = {plan["tag"]: _step_log(out, plan["tag"]) for plan in plans}
+    meta = json.loads((found[0].parent / "reference.json").read_text(encoding="utf-8")) if found else {}
+    result["clicks"] = judge_clicks(scenario_steps, [logs[plan["tag"]] for plan in plans if plan["exe"] is None],
+                                    logs.get("hybrid"), meta.get("step_clicks"))
     if all(plan["exe"] is not None for plan in plans):
         # a hybrid alone: the stored reference stands in for the originals, compared as a hybrid's log is
         manifest = json.loads(plans[0]["manifest"].read_text(encoding="utf-8")) if plans[0]["manifest"] else None
-        stored = reference_path(Path(references), key) / "trace.bin" if references is not None else None
-        if stored is None or not stored.is_file():
-            result["reference"] = {"missing": str(stored)}
+        if found is None:
+            result["reference"] = {"missing": str(references and reference_path(Path(references), key))}
             result["verdict"] = "unchecked"
         else:
-            got = compare(load_trace(stored), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names,
+            stored, rows, opening_of = found
+            got = compare(load_trace(stored, rows), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names,
                           namer(manifest), context=context)
             got["against"] = plans[0]["tag"]
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
-            result["reference"] = {"path": str(stored), "identical": same, **got}
-            result["verdict"] = "match" if same else "hybrid-differs"
+            result["reference"] = {"path": str(stored), "identical": same, **got,
+                                   **({"opening_of": opening_of} if opening_of else {})}
+            result["verdict"] = "match" if same and not result["clicks"]["differing"] else "hybrid-differs"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
     first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
@@ -2312,14 +2884,17 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             verdict = "original-not-repeatable"
         elif not same and verdict == "match":
             verdict = "hybrid-differs"
+    if result["clicks"]["differing"] and verdict == "match":
+        verdict = "hybrid-differs"
     if references is not None:
-        stored = reference_path(Path(references), key) / "trace.bin"
-        if not stored.is_file():
-            result["reference"] = {"missing": str(stored)}
+        if found is None:
+            result["reference"] = {"missing": str(reference_path(Path(references), key))}
         else:
-            got = compare(load_trace(stored), first, names, names, context=context, every_row=True)
+            stored, rows, opening_of = found
+            got = compare(load_trace(stored, rows), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
-            result["reference"] = {"path": str(stored), "identical": same, **got}
+            result["reference"] = {"path": str(stored), "identical": same, **got,
+                                   **({"opening_of": opening_of} if opening_of else {})}
             if not same and verdict in ("match", "hybrid-differs"):
                 verdict = "original-differs-from-reference"
     result["verdict"] = verdict

@@ -5,7 +5,7 @@ import uuid
 import pytest
 
 from native_debug_fixture import ROOT, Unavailable, build_fixture
-from native_import_observer import observe_calls
+from native_import_observer import _FixtureProfile, observe_calls
 from test_cmre_import_observe import ack_all, enter, observer
 
 
@@ -208,3 +208,21 @@ def test_native_host_exception_in_step_still_detaches_and_completes_child(extern
     assert result["cleanup"]["interrupted_step"]["trap_flag_after"] == 0
     assert result["protocol"]["cleanup_complete"] is True
     assert result["protocol"]["invocations"][0]["state"] == "incomplete"
+
+
+@pytest.mark.parametrize("point", ["entry-hit", "step-prepared", "step-stop"])
+def test_incidental_target_hit_does_not_consume_the_detach_point(external_fixture, point):
+    """A slow child can still reach a selected target from its own setup code after
+    the breakpoints are armed; that unrecorded hit is not the requested stop."""
+    class Incidental(_FixtureProfile):
+        hits = 0
+
+        def entry(self, *args):
+            self.hits += 1
+            return None if self.hits == 1 else super().entry(*args)
+
+    result = observe_calls(external_fixture, "shared", detach_at=point, _profile=Incidental())
+    assert result["cleanup"]["all_debugger_bytes_restored"] is True
+    assert result["child_returncode"] == 0
+    record, = result["protocol"]["invocations"]
+    assert record["state"] != "paired-endpoints"

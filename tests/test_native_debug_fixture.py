@@ -6,7 +6,8 @@ import uuid
 
 import pytest
 
-from native_debug_fixture import ROOT, Unavailable, _line_with_timeout, build_fixture, observe
+from native_debug_fixture import (
+    HOST_WAIT_SECONDS, ROOT, Unavailable, _line_with_timeout, build_fixture, observe)
 
 
 @pytest.fixture(scope="module")
@@ -105,7 +106,7 @@ def test_external_breakpoint_build_contract(native_fixture):
     child = subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE)
     try:
-        manifest = json.loads(_line_with_timeout(child.stdout, 5))
+        manifest = json.loads(_line_with_timeout(child.stdout, HOST_WAIT_SECONDS))
         raw = exe.read_bytes()
         pe = struct.unpack_from("<I", raw, 0x3c)[0]
         section_count = struct.unpack_from("<H", raw, pe + 6)[0]
@@ -127,4 +128,4 @@ def test_external_breakpoint_build_contract(native_fixture):
         assert byte_at(manifest["probe"]) == 0x90
     finally:
         child.kill()  # still inert at its initial stdin gate, never debug-attached
-        child.communicate(timeout=5)
+        child.communicate(timeout=HOST_WAIT_SECONDS)
