@@ -494,10 +494,9 @@ class RigRunner(hybrid_run.Runner):
         self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
         self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
         self.shim_state = exports["cmre_ddraw_state"]
-        self.trace_out = trace_path.open("w+b")
+        self.trace_out = trace_path.open("wb")
         self.drained = self.lost = self.disagree = self.unchecked = 0
         self.disagree_rows: list[int] = []
-        self.repaired, self.repaired_rows = 0, []
         self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
         self.hook: dict = {}
         self.instance = None
@@ -1104,12 +1103,10 @@ class RigRunner(hybrid_run.Runner):
 
     def recheck(self, count: int, every: bool = False) -> None:
         """Read the newest rows of earlier drains again, once RECHECK_AGE has passed (all of them if `every`), and
-        settle the rows that read differently. Season runs w15 (18 Dec, 66 rows) and w30 (22 Dec, 306 rows) copied
-        rows that held what their ring slots held one lap earlier, while the game drew as other runs did; why the
-        copy lagged the count is not established. The game writes a slot once a lap, so a first copy that equals the
-        slot's content one lap earlier (blank on the first lap), where two later reads agree on another content, was
-        stale: the trace gets the later content and the row is counted as repaired. Any other difference proves
-        nothing, and the run fails (`draws_disagree`) and is run again. A row is compared only if no newer lap can have reached its slot: its number must be above the count
+        count the rows that read differently. Season run w15 (18 Dec) left 66 trace rows holding what their ring
+        slots held one lap earlier while the game drew as w14 did; how the copy came to hold them is not
+        established, so neither copy is taken as right: a run with such rows fails (`draws_disagree`) and is run
+        again. A row is compared only if no newer lap can have reached its slot: its number must be above the count
         read after the re-read less one ring (the draw at the count may be writing). Rows that cannot be read again,
         or that a newer lap may have reached, are counted as unchecked."""
         now = time.monotonic()
@@ -1117,7 +1114,7 @@ class RigRunner(hybrid_run.Runner):
         if not due:
             return
         self.tails = [t for t in self.tails if not (every or now - t[2] >= RECHECK_AGE)]
-        read, differ = [], {}
+        read, differ = [], []
         for first, written, _ in due:
             end = first + len(written) // 16
             row = min(end, max(first, count - LOG_RING + 1))
@@ -1132,12 +1129,8 @@ class RigRunner(hybrid_run.Runner):
                 read.append((row, n))
                 at = 16 * (row - first)
                 if fresh != written[at:at + 16 * n]:
-                    again = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
-                    for i in range(n):
-                        now_read = fresh[16 * i:16 * i + 16]
-                        if now_read != written[at + 16 * i:at + 16 * i + 16]:
-                            agreed = again is not None and again[16 * i:16 * i + 16] == now_read
-                            differ[row + i] = now_read if agreed else None
+                    differ += [row + i for i in range(n)
+                               if fresh[16 * i:16 * i + 16] != written[at + 16 * i:at + 16 * i + 16]]
                 row += n
         if not read:
             return
@@ -1145,30 +1138,11 @@ class RigRunner(hybrid_run.Runner):
         safe_above = struct.unpack("<I", head)[0] - LOG_RING if head else None
         for row, n in read:  # rows a newer lap may have reached during the re-read prove nothing either way
             self.unchecked += n if safe_above is None else max(0, min(row + n, safe_above + 1) - row)
-        for row, entry in differ.items():
-            if safe_above is None or row <= safe_above:
-                continue
-            if entry is not None and not self.lost and self.trace_row(row) == self.trace_row(row - LOG_RING):
-                # (lost draws shift the trace against the row numbers)
-                self.trace_out.seek(16 * row)
-                self.trace_out.write(entry)
-                self.trace_out.seek(0, 2)
-                self.repaired += 1
-                if len(self.repaired_rows) < DISAGREE_ROWS_KEPT:
-                    self.repaired_rows.append(row)
-            else:
+        for row in differ:
+            if safe_above is not None and row > safe_above:
                 self.disagree += 1
                 if len(self.disagree_rows) < DISAGREE_ROWS_KEPT:
                     self.disagree_rows.append(row)
-
-    def trace_row(self, row: int) -> bytes:
-        """A row as the trace holds it; blank before the first row, as the ring is before the game's first lap."""
-        if row < 0:
-            return bytes(16)
-        self.trace_out.seek(16 * row)
-        data = self.trace_out.read(16)
-        self.trace_out.seek(0, 2)
-        return data
 
     def settle(self) -> None:
         """At the end of a run: read the rows of the last drains again, waiting until RECHECK_AGE has passed."""
@@ -1227,8 +1201,7 @@ class RigRunner(hybrid_run.Runner):
             self.settle()
             report.setdefault("rig", {}).update(draws=self.drained, draws_lost=self.lost,
                                                 draws_disagree=self.disagree, draws_disagree_rows=self.disagree_rows,
-                                                draws_unchecked=self.unchecked, draws_repaired=self.repaired,
-                                                draws_repaired_rows=self.repaired_rows)
+                                                draws_unchecked=self.unchecked)
         super().write_status(report)
 
     def date(self) -> str:
@@ -2391,8 +2364,6 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     originals = sum(1 for row in result.get("runs", []) if row["tag"].startswith("original"))
     if originals < 2:
         raise RigError(f"{out}: {originals} original run; a reference needs two originals that repeat")
-    if any(row.get("draws_repaired") for row in result["runs"] if row["tag"].startswith("original")):
-        raise RigError(f"{out}: an original's draw log has repaired rows; run it again for a reference")
     if result.get("interactive") is not False:
         raise RigError(f"{out}: the scenario has a listen step (or predates the check); its input is what was "
                        "appended during the run, so it cannot be a reference")
@@ -2471,8 +2442,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         scenario = report.get("scenario", {})
         row = {"tag": plan["tag"], "exit": plan["process"].returncode, "sync": plan["sync"],
                "exe_sha256": env.digest(plan["dir"] / "cm0102.exe"),
-               "draws": report.get("rig", {}).get("draws"),
-               "draws_repaired": report.get("rig", {}).get("draws_repaired", 0), "faults": len(report.get("faults", [])),
+               "draws": report.get("rig", {}).get("draws"), "faults": len(report.get("faults", [])),
                "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
                "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
                "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
