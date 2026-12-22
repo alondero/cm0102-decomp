@@ -263,6 +263,7 @@ def test_a_blocked_player_ends_the_scenario_and_keeps_its_log():
 
 EXPECTED = {
     "media-response": "media response", "european-squad": "european squad",
+    "reject-bids": "reject bid", "squad-status": "squad status", "squad-status2": "squad status",
     "penalty": "none",
     "ingame": "continue", "confirmed": "continue", "confirmed2": "continue", "results": "continue",
     "fixtures": "continue", "end": "continue", "bid2": "respond", "L2": "team problem", "L6": "team problem",

@@ -78,7 +78,8 @@
   "87da3fd6c899"
  ],
  "No": [
-  "341489f51bde"
+  "341489f51bde",
+  "2c7d01ea99ac"
  ],
  "Ok": [
   "aef9bb1c6531",
@@ -125,6 +126,9 @@
  ],
  "Select Media Response": [
   "e94018fa0a09"
+ ],
+ "Set Staff Transfer Status": [
+  "5b2f11d9d5aa"
  ],
  "Squad": [
   "c117434330f6"

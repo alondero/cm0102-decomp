@@ -52,6 +52,7 @@ READY_SECONDS = 7200          # a frozen step gives the game this long to come t
 CLEAR_SQUAD = (592, 135)
 VIEW, VIEW_POSITIONS = (171, 135), (160, 160)  # the squad page's menu, and its entry "Traditional"
 AUTO_SQUAD = (592, 155)       # on the page that names a European squad
+BACKUP = (356, 344)           # "a backup for the first team", for a player who asks what his place is
 DECISIONS_A_DAY = 60          # more on one game date: the rules go round in a circle
 TRIES = 4                     # clicks before a button counts as dead
 STILL_SECONDS = 5             # at rest, when the game's activity is not known
@@ -218,6 +219,9 @@ RULES = (
          (YES,)),
     Rule("european squad", {"button": None, "heading": "Please Select", "left": "Back", "right": "Submit"},
          (AUTO_SQUAD, YES)),
+    # the button "Set" is dark until a status is chosen
+    Rule("squad status", {"button": None, "heading": "Set Staff Transfer Status", "left": "Back", "right": None},
+         (BACKUP, YES)),
     Rule("respond", {"button": None, "heading": "All", "respond": "Respond"}, (RESPOND,)),
     Rule("continue", {"button": "Continue Game"}, (CONTINUE,)),
 )

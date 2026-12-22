@@ -226,7 +226,9 @@ finding a route with the original: it repeats a click that did nothing and answe
 wrong build back, and `parity` and `reference` refuse a scenario with it; a `listen` step in which it ran fails the
 parity run. The frozen steps make exactly the clicks the player made, each followed by `{"ready": {"seconds": S}}`, which
 waits as the player waited and looks at the screen but chooses nothing: at rest, side buttons lit, and with `"half": true`
-past a message the game holds during a half (at a penalty it only polls the clock, as it does at rest). A game that is
+past a message the game holds during a half (at a penalty it only polls the clock, as it does at rest). Two messages held
+in the middle of a half on 22 Dec lasted 3.7 and 4.2 million clock calls, ordinary ones about 150,000; a plain `wait` calls
+the game at rest after 500,000, so a match step waits with `ready` and `"half": true`, or with a hold beyond that number. A game that is
 not ready in time is an error. It starts a match's clock while the game polls, as the
 other scenarios do: the game draws nothing until that clock runs, so the start cannot wait for a draw, and the clock
 calls before a given draw can differ by some tens (at 40 calls a millisecond, a millisecond or so). Two originals
