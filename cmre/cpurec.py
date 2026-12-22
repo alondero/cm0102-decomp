@@ -87,6 +87,7 @@ import re
 import threading
 from pathlib import Path
 
+from . import inventory_reads
 from . import translit as T
 
 FLAGS = {"c", "z", "s", "o"}
@@ -386,6 +387,10 @@ def _body_bytes(va: int) -> set[int] | None:
 
 def _owner_region(inv, a):
     """[entry, next entry) of the inventory function whose region holds `a`, or None."""
+    if isinstance(inv, inventory_reads.Recorded):      # a gap selection worker's view notes the question
+        entry = inv.entry_at_or_before(a)
+        end = None if entry is None else inv.next_entry_after(entry)
+        return (entry, end) if end is not None and a < end else None
     entries = inv.__dict__.get("_cpurec_entries")
     if entries is None:
         entries = inv.__dict__["_cpurec_entries"] = sorted(inv.functions)
@@ -400,9 +405,10 @@ def _declarations(owner: int) -> dict:
     """lift's declared jump tables (`lift_jump_tables`) in the hint of the function at `owner`, by dispatch VA."""
     import json
 
-    from . import env, lift
-    hint = env.HINTS_DIR / f"fn_{owner:08x}.json"
-    rows = json.loads(hint.read_text(encoding="utf-8")).get("lift_jump_tables", {}) if hint.exists() else {}
+    from . import lift
+    inv = T.facts().inventory                          # a gap selection worker's view notes what the hint said
+    hint = inv.hint_text(owner) if isinstance(inv, inventory_reads.Recorded) else inventory_reads.hint_text(owner)
+    rows = json.loads(hint).get("lift_jump_tables", {}) if hint is not None else {}
     try:
         lift.validate_table_hints(rows)
     except ValueError as exc:

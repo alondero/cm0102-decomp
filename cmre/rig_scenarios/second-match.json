@@ -1,789 +1,168 @@
 [
- {
-  "clock": 437
- },
- {
-  "wait": 60
- },
- {
-  "click": [
-   277,
-   243
-  ]
- },
- {
-  "wait": 6
- },
- {
-  "click": [
-   445,
-   395
-  ]
- },
- {
-  "wait": 3
- },
- {
-  "click": [
-   704,
-   573
-  ]
- },
- {
-  "until_date_not": [
-   [
-    "",
-    "2800b407",
-    "0000d107"
-   ],
-   300
-  ]
- },
- {
-  "wait": 5
- },
- {
-  "click": [
-   400,
-   330
-  ]
- },
- {
-  "wait": 8
- },
- {
-  "shot": "ingame"
- },
- {
-  "clock": {
-   "at_ms": 86400000
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "min": 46800,
-   "tries": 4,
-   "start": 12,
-   "hold": 900,
-   "idle": 20
-  }
- },
- {
-  "wait": 3
- },
- {
-  "click": [
-   360,
-   133
-  ]
- },
- {
-  "wait": 3
- },
- {
-  "click": [
-   172,
-   230
-  ]
- },
- {
-  "wait": 4
- },
- {
-  "click": [
-   502,
-   573
-  ]
- },
- {
-  "wait": 4
- },
- {
-  "click": [
-   704,
-   573
-  ]
- },
- {
-  "wait": 4
- },
- {
-  "shot": "confirmed"
- },
- {
-  "continue_stalls": {
-   "at": [
-    45,
-    121
-   ],
-   "total": 2400,
-   "stall": 20,
-   "max_clicks": 60,
-   "fruitless": 3
-  }
- },
- {
-  "shot": "bid2"
- },
- {
-  "wait": 3
- },
- {
-  "click": [
-   360,
-   133
-  ]
- },
- {
-  "wait": 3
- },
- {
-  "click": [
-   172,
-   230
-  ]
- },
- {
-  "wait": 4
- },
- {
-  "click": [
-   502,
-   573
-  ]
- },
- {
-  "wait": 4
- },
- {
-  "click": [
-   704,
-   573
-  ]
- },
- {
-  "wait": 4
- },
- {
-  "shot": "confirmed2"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 300,
-   "idle": 20
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 1800,
-   "idle": 20
-  }
- },
- {
-  "wait": 3
- },
- {
-  "shot": "matchday"
- },
- {
-  "click": [
-   172,
-   135
-  ]
- },
- {
-  "wait": 2
- },
- {
-  "key": 27
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   129,
-   234
-  ]
- },
- {
-  "wait": 2
- },
- {
-  "shot": "stats-view"
- },
- {
-  "click": [
-   127,
-   251
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   309
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   328
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   347
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   367
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   386
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   405
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   425
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   444
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   463
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   482
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "shot": "picked"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 10,
-   "idle": 3
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    704,
-    573
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "shot": "kickoff"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 60,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "clock": {
-   "at_ms": 90000000,
-   "per_ms": 40
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "min": 0,
-   "hold": 900,
-   "idle": 30
-  }
- },
- {
-  "shot": "halftime"
- },
- {
-  "clock": {
-   "at_ms": 200000000
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 60,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "clock": {
-   "at_ms": 200000000,
-   "per_ms": 40
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "min": 0,
-   "hold": 900,
-   "idle": 30
-  }
- },
- {
-  "shot": "second-half-stop"
- },
- {
-  "clock": {
-   "at_ms": 250000000
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    704,
-    573
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 60,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "clock": {
-   "at_ms": 250000000,
-   "per_ms": 40
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "min": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 900,
-   "idle": 30
-  }
- },
- {
-  "shot": "fulltime"
- },
- {
-  "clock": {
-   "at_ms": 300000000
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 60,
-   "idle": 10
-  }
- },
- {
-  "shot": "results"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 1800,
-   "idle": 20
-  }
- },
- {
-  "shot": "fixtures"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 1800,
-   "idle": 20
-  }
- },
- {
-  "wait": 3
- },
- {
-  "shot": "matchday2"
- },
- {
-  "click": [
-   445,
-   573
-  ]
- },
- {
-  "wait": 2
- },
- {
-  "shot": "team-selection2"
- },
- {
-  "click": [
-   127,
-   444
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   770,
-   482
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   770,
-   482
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   770,
-   482
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   770,
-   482
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   770,
-   482
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "click": [
-   127,
-   367
-  ]
- },
- {
-  "wait": 1
- },
- {
-  "shot": "picked2"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 10,
-   "idle": 3
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    704,
-    573
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "shot": "kickoff2"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 60,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "clock": {
-   "at_ms": 400000000,
-   "per_ms": 40
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "min": 0,
-   "hold": 900,
-   "idle": 30
-  }
- },
- {
-  "shot": "injury2"
- },
- {
-  "click": [
-   704,
-   573
-  ]
- },
- {
-  "wait": 2
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 900,
-   "idle": 30
-  }
- },
- {
-  "shot": "halftime2"
- },
- {
-  "clock": {
-   "at_ms": 500000000
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 60,
-   "hold": 30,
-   "idle": 5
-  }
- },
- {
-  "clock": {
-   "at_ms": 500000000,
-   "per_ms": 40
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "min": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 900,
-   "idle": 30
-  }
- },
- {
-  "shot": "fulltime2"
- },
- {
-  "clock": {
-   "at_ms": 600000000
-  }
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 60,
-   "idle": 10
-  }
- },
- {
-  "shot": "results2"
- },
- {
-  "continue_draws": {
-   "at": [
-    45,
-    121
-   ],
-   "more": 0,
-   "tries": 4,
-   "start": 12,
-   "hold": 1800,
-   "idle": 20
-  }
- },
- {
-  "wait": 3
- },
- {
-  "shot": "end"
- }
+ {"clock": 437},
+ {"wait": 60},
+ {"click": [277, 243]},
+ {"wait": 6},
+ {"click": [445, 395]},
+ {"wait": 3},
+ {"click": [704, 573]},
+ {"until_date_not": [["", "2800b407", "0000d107"], 300]},
+ {"wait": 5},
+ {"click": [400, 330]},
+ {"wait": 8},
+ {"shot": "ingame"},
+ {"clock": {"at_ms": 86400000}},
+ {"continue_draws": {"at": [45, 121], "min": 46800, "tries": 4, "start": 12, "hold": 900, "idle": 20}},
+ {"wait": 3},
+ {"click": [360, 133]},
+ {"wait": 3},
+ {"click": [172, 230]},
+ {"wait": 4},
+ {"click": [502, 573]},
+ {"wait": 4},
+ {"click": [704, 573]},
+ {"wait": 4},
+ {"shot": "confirmed"},
+ {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60, "fruitless": 3}},
+ {"shot": "bid2"},
+ {"wait": 3},
+ {"click": [360, 133]},
+ {"wait": 3},
+ {"click": [172, 230]},
+ {"wait": 4},
+ {"click": [502, 573]},
+ {"wait": 4},
+ {"click": [704, 573]},
+ {"wait": 4},
+ {"shot": "confirmed2"},
+ {"continue_draws": {"at": [45, 121], "more": 0, "tries": 4, "start": 12, "hold": 300, "idle": 20}},
+ {"continue_draws": {"at": [45, 121], "more": 0, "tries": 4, "start": 12, "hold": 1800, "idle": 20}},
+ {"ready": {"seconds": 7200}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"click": [445, 573]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 234]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 302]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 279]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 324]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 347]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 369]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 369]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 279]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 347]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 414]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 257]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 234]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 302]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 324]},
+ {"ready": {"seconds": 7200}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"click": [704, 573]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 90000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 90000000, "per_ms": 40}},
+ {"ready": {"seconds": 7200, "half": true}},
+ {"shot": "04-kick-off"},
+ {"clock": {"at_ms": 95000000}},
+ {"click": [704, 573]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 100000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 100000000, "per_ms": 40}},
+ {"ready": {"seconds": 7200, "half": true}},
+ {"clock": {"at_ms": 105000000}},
+ {"click": [704, 573]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 110000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 110000000, "per_ms": 40}},
+ {"ready": {"seconds": 7200, "half": true}},
+ {"clock": {"at_ms": 115000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 115000000, "per_ms": 40}},
+ {"ready": {"seconds": 7200, "half": true}},
+ {"shot": "09-restart"},
+ {"clock": {"at_ms": 120000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"shot": "10-full-time"},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"click": [445, 573]},
+ {"ready": {"seconds": 7200}},
+ {"click": [592, 135]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 234]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 302]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 279]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 324]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 347]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 369]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 257]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 279]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 347]},
+ {"ready": {"seconds": 7200}},
+ {"click": [129, 414]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 302]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 234]},
+ {"ready": {"seconds": 7200}},
+ {"click": [463, 324]},
+ {"ready": {"seconds": 7200}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"click": [704, 573]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 125000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 125000000, "per_ms": 40}},
+ {"ready": {"seconds": 7200, "half": true}},
+ {"shot": "17-kick-off"},
+ {"clock": {"at_ms": 130000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"clock": {"at_ms": 130000000, "per_ms": 40}},
+ {"ready": {"seconds": 7200, "half": true}},
+ {"shot": "18-restart"},
+ {"clock": {"at_ms": 135000000}},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"shot": "19-full-time"},
+ {"click": [45, 121]},
+ {"ready": {"seconds": 7200}},
+ {"shot": "end"}
 ]

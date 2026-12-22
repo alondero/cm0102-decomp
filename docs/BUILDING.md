@@ -5,13 +5,57 @@ tests and tools. Each user supplies a supported original installation for game
 assets and databases. Local extraction may use the original executable; the
 completed engine runs rebuilt source and has no original-code fallback.
 
+## Build the hybrid game from your own copy
+
+The hybrid game is your copy of `cm0102.exe` with its functions replaced by code
+built on your machine; everything that is not replaced runs as before. **You
+cannot build it from a fresh copy of this repository yet**: five analysis files
+are missing from the repository (see below). The command says so and stops.
+
+What you need:
+
+- the official Championship Manager 01/02 **3.9.68** `cm0102.exe` (the command
+  checks its fingerprint; patched and other versions are refused);
+- Windows, Python 3.13 with `capstone`, `pefile` and `unicorn`, and MinGW-w64
+  `gcc` with its binutils (set `CMRE_TOOLCHAIN` to its `bin` folder unless it
+  is in `C:/ProgramData/mingw64/mingw64/bin`).
+
+```powershell
+py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-hybrid
+```
+
+The command only reads your game folder; `--out` must be somewhere else. It
+keeps a copy of your executable under `CM0102/Game/` in this folder, downloads
+nothing, and takes about an hour and a quarter on a recent desktop
+(most of it searching the executable for code). It ends with the new executable's SHA-256 and
+the list of what is still original code. To play it, copy your whole game folder
+and put the built `cm0102.exe` in the copy. Loading a saved game needs the
+game disc, or its image mounted as a drive.
+
+What works today: with the five files in place, it selects the code, recompiles
+it from your executable and builds the hybrid without any other local file.
+
+What does not work yet:
+
+- The five missing files list where each function starts and ends. They are
+  exported by the reverse-engineering tool Ghidra from an analysis whose setup
+  scripts are not published. The command names each one.
+- There are no patches (options that change how the game plays).
+- The release tests (a full season, the rollover into the next one, three
+  leagues, saved games) are not finished, so treat a built game as a preview
+  and keep your saves apart.
+
+The built executable and the generated code contain the game's own logic: keep
+them to yourself. The publication check refuses the generated files.
+
 ## Current availability
 
 This repository is a recovery workspace, not yet a buildable complete game or
 modern port. [STATUS.md](STATUS.md) reports local recovery; it does not establish
 M6. There is currently no complete clean-clone bootstrap that recreates the
-authoritative recovery workspace, and no end-user game build command. Do not
-present the analysis commands below as either capability.
+authoritative recovery workspace. The `user-build` command above is not yet
+complete from a clean clone. Do not present the analysis commands below as
+either capability.
 
 A source-only checkout intentionally lacks supplied content, raw analysis,
 generated ledgers, lifted assembly, local hints/fixtures and reference saves.

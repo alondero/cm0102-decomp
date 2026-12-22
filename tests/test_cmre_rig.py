@@ -2618,6 +2618,16 @@ def test_every_shipped_scenario_uses_only_known_steps():
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
 
 
+@pytest.mark.parametrize("name", ["three-days", "five-days", "first-match", "second-match"])
+def test_the_short_scenarios_are_openings_of_the_season(name):
+    """One stored season reference checks them all; a new season route needs the match scenarios cut from it again."""
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    short = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+    season = json.loads((folder / "season.json").read_text(encoding="utf-8"))
+    assert short[-1] == {"shot": "end"}
+    assert short[:-1] == season[:len(short) - 1]
+
+
 def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
     """`hybrid build --recompile-file` reads the first word of each line that is not a comment; each line of a
     shipped list also says why its function keeps the original frame."""

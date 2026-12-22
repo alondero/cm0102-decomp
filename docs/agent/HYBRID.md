@@ -69,6 +69,13 @@ live game's draw sequence. The manifest lists each replaced entry, its compiled
 range and every exclusion with its reason. The build is deterministic: the same
 ledgers and sources give the same SHA-256.
 
+A player's build is `cmre user-build` ([BUILDING.md](../BUILDING.md), `cmre/user_build.py`):
+`gaps`, then this build with `--recompile-accepted`, the season pins and
+`--published-c`, which takes accepted C from the tracked `recovery/c/STATUS.tsv`
+instead of the local ledger. The declared jump tables it needs are tracked in
+`cmre/jump_tables.json` (addresses, bounds and hashes); update it when a hint
+gains or changes a `lift_jump_tables` declaration.
+
 To keep functions original without relinking (seconds):
 
 ```powershell
@@ -243,7 +250,9 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   a direct call to. When nothing changes, every function is decoded; their jump
   tables decide which .text words are pointers, which may start another round;
   a candidate held only for .text words those tables now cover is dropped, so
-  the settled set has none. A candidate refused only for a decode short of its
+  the settled set has none. A flow decoded once is kept for later
+  rounds while every inventory and hint answer it read is unchanged
+  (`cmre/inventory_reads.py`); the store is in memory, for one run. A candidate refused only for a decode short of its
   unit, whose flow makes no computed jump and is exactly the unit's first bytes, is
   tried once more cut to that prefix (`_decoded_prefix`; 0x0094b7a1, exp's entry
   in the runtime's x87 module): the audit splits a unit at every address its

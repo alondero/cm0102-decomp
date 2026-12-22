@@ -118,66 +118,33 @@ over 1,100 seconds drew nothing. Without that limit, the step went on
 clicking the greyed Continue at the Roma bid until `max_clicks` ran out: 56 more clicks, 20
 seconds apart, about 1,100 seconds of a 2,488-second second-match run on 15 Dec.
 
-`first-match.json` continues from five-days: it answers the Roma bid the same way, presses
-Continue until match day (Thu 19 Jul, Trabzonspor v Arsenal, 14,226,193 draws), and picks a
-team. No menu offers an assistant pick: the squad View menu, then `Esc` and the row at
-[129,234], give a stats view whose Pkd boxes fill GK, DL, DR, DC, DC, ML, MR, MC, MC, FC, FC
-in click order; Continue then asks to proceed without captain and substitutes (Yes). The
-match only runs while the virtual clock runs (frozen, it stays at minute 0), so each half is
-started with the clock frozen at a fixed instant, then `{"clock": {"at_ms": M, "per_ms":
-40}}`; half time and any pause stop the draws (a half takes 10 to 25 seconds of wall time
-at 40, about three minutes at 437, against a 900-second hold). The halves ran at 437 until
-16 Dec. At 40, with the stall change above, two originals of each scenario repeated each
-other in every column of every row, and matched the 437 runs: first-match its stored
-reference, second-match the one original of its 15 Dec two-original run that completed. The
-virtual clock is an input: 40 hands the game more virtual time per time-source call, so its
-waits end after fewer polls. That check covers the draw logs of these scenarios, on an idle
-machine. State that never reaches a draw is not compared at either rate. Every click that makes the game draw (Continue,
-Yes, Kick Off, Re-start, the injury screen's Ok, Resume) is a `continue_draws` with
-`"more": 0`, so a swallowed click is retried (up to four times; Kick Off, Re-start and Resume
-wait 60 seconds first, since a second press pauses the match). A step none of whose clicks
-made the game draw is logged `missed`; an original with one fails the parity, a hybrid's is
-counted in `runs` and its comparison still names the difference. The Pkd clicks draw nothing
-and show only in the draw log. The clock runs while a hold waits out its idle time at half
-time or a pause; each restart sets it to a fixed instant again, and the byte-identical
-originals and the stored reference are the check that this idle time does not reach the log.
+`first-match.json`, `second-match.json` and `season.json` go on from five-days. From match day 1 their clicks are
+the ones the player of [Playing on by reading the screen](#playing-on-by-reading-the-screen) made on 22 Dec, frozen:
+each is followed by a `ready`, and a picture is taken after each kick-off, restart and full time. The three share one
+route, so a stored season reference serves them all; a test checks that. After a new season route, cut the other two
+from it again.
 
-After half time the match pauses in minute 48 for an injury (no substitutes picked); Ok on
-the tactics screen and Resume play on with ten to full time (14,816,702 draws). Continue,
-with the clock frozen, then gives the evening results, the Sat 21 Jul fixtures and match
-day 2, Rizespor v Arsenal, where the scenario ends on the squad screen at 23,479,105 draws.
-On 15 Dec its parity with a hybrid built from main matched: originals byte-identical over
-23,479,105 rows, hybrid matching all 23,391,832 compared draws; the hybrid still ran 394
-original functions (825,238 bytes). Match day 2 needs the injured Keown replaced: Team
-Selection Ok [445,573], his Pkd box [127,444] to unpick, the list's down arrow [770,482]
-five times, Edu's Pkd box [127,367], then Continue and Yes. `more` counts from the step's own start: a hybrid's log
-leaves out the draw routine's own draws, so an absolute `min` taken from the original's log
-is about 50,000 draws too high for it by match day, and the hybrid would click again. On 15 Dec (single clicks
-in place of those steps) it stopped in minute 48, where an injury with no substitutes picked
-pauses the match on the tactics screen: 14,559,884 draws, originals byte-identical, main's
-hybrid matching all 14,503,820 compared draws.
+- `first-match.json` answers the Roma bid, plays Trabzonspor v Arsenal (Thu 19 Jul 2001) and ends on match day 2
+  (Sat 21 Jul), at 23,070,299 draws.
+- `second-match.json` plays match day 2 as well and ends on Mon 23 Jul, at 28,934,054 draws.
+- `season.json` plays on through the first league match day (Sat 18 Aug) and ends at the next rest, Mon 20 Aug, at
+  164,112,021 draws: five matches, injury pauses in two of them, the European squad list and a bid that is
+  rejected.
 
-`second-match.json` continues first-match through match day 2 (Sat 21 Jul, Rizespor v
-Arsenal). It replaces Keown with Edu as above, kicks off with the running clock, and in
-minute 22 an injury to Vieira (no substitutes picked) pauses the match on the tactics
-screen; Ok [704,573] and one `continue_draws` that holds until half time play on. The
-match ends Rizespor 0-1 Arsenal; Continue then runs to the Mon 23 Jul evening fixtures,
-where the scenario ends at 29,394,532 draws. Its originals repeated draw for draw on
-15 Dec when the machine was otherwise idle; with eight gate jobs and a build alongside,
-one original's match went quiet at minute 90 of match day 1 for the 30-second idle test
-and every later click missed. [Waits by rest](#waits-by-rest) replaced that idle test on 22 Dec.
-On 15 Dec a hybrid of main's accepted C plus 369 recompiled functions (fn_005ce2d0, whose
-stale read is pinned, and fn_006fad40 kept original) matched the original's 29,285,006
-compared draws over the whole scenario and ran 28 original functions (170,076 bytes).
-With main's fn_006fad40 the hybrid, and main's own hybrid, stop at draw 28,714,899: an access
-violation in fn_006f4920, whose object fn_006fad40's C passes as `param_7` where the original
-passes EBP (open defect).
+These are the draw counts of the run that found the route. The clicks before 22 Dec belonged to the earlier save folder
+and no longer fit ([why](#the-controlled-environment)). Where these pages report that a rebuilt game matched
+first-match (23,391,832 draws), second-match (29,285,006) or season (160,759,900), both sides played that older route.
 
-`season.json` continues second-match to the first league match day: three more match days
-(team picks, kick-off with the running clock, injury pauses), then Continue to the
-Premier Division's first results on Sat 18 Aug 2001. That is 161,266,285 draws and about
-75 minutes. A draw log is then 2.4 GB, so keep 10 GB free on the drive for a parity run.
-Two originals repeated every row on 17 Dec. Use its own pin catalogue, `pins-season.json`,
+No menu offers an assistant pick, so the team is picked by the boxes of the squad page. The match only runs while the
+virtual clock runs (frozen, it stays at minute 0), so each half starts with the clock frozen at a fixed instant, then
+`{"clock": {"at_ms": M, "per_ms": 40}}`. The virtual clock is an input: 40 hands the game more virtual time per
+time-source call than 437, so its waits end after fewer polls. A `continue_draws` or `continue_stalls` step none of whose clicks made the game draw is
+logged `missed`; an original with one fails the parity, a hybrid's is counted in `runs` and its comparison still names
+the difference. `more` counts from the step's own start: a hybrid's log leaves out the draw routine's own draws, so an
+absolute `min` taken from the original's log is too high for it.
+
+A season's draw log is 2.4 GB, so keep 10 GB free on the drive for a parity run or use `--compress-trace`.
+Use its own pin catalogue, `pins-season.json`,
 for both the build (`hybrid build --pins`; the default is `pins.json`) and every season run
 (`rig run` or `parity --pins`). It holds the shared pins plus a stale read in fn_006c9cd0
 found on this scenario. A build generated with it also serves the other scenarios, whose
@@ -204,7 +171,8 @@ stores a zero in the squad's position words (`0x006dd218`, `0x006dd252`), so the
 never set. The team selector scores a player with what an earlier call left there: Windows' stack-protection cookie,
 random for each process. Seven unpinned originals went three ways at draw 466,034,749 (22 Sep 2001);
 `pins-season.json` gives the word one value. A second one, an amount `fn_004cda70` leaves unset in an offered contract,
-moved none of 5.3 million draws but reached saved games (`contract.dat`); it is pinned there too.
+reached saved games (`contract.dat`) and is pinned there too. It has moved no draw so far: originals without the pin,
+with 0 and with 0x5a5a5a5a gave the same 12,627,519 rows of the season's start (22 Dec).
 
 A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
 `--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
@@ -401,6 +369,19 @@ run without it was measured to fail or to vary:
 | Own instance name | the single-instance mutex name gets the process ID | a second copy shows "already running" |
 | Fixed environment | the game gets only `SystemRoot`, `windir`, `SystemDrive`, `ComSpec`, a system `PATH`, and `TEMP`/`TMP` set to its folder | the runtime copies every environment string into the heap: an extra variable in the launching shell moves later heap blocks |
 | Fixed-length path | the game is started through a junction `%LOCALAPPDATA%\cmre-rig\<16 hex digits>` to its folder (`CMRE_RIG_ALIAS_ROOT` moves the root) | the command line holds the executable's path: a longer folder name moves later heap blocks |
+
+**The heap layout is an input of the game.** `fn_006e1940` picks one player of a squad, whom the team selector then
+scores differently. It takes the player's number modulo 20 (`0x006e19a8`), but of the other object it takes the address
+modulo 20 (`0x006e19b9` loads the pointer; the number is stored where it points). Rebuilt code keeps this, and matches
+while its heap has the original's layout. No pin fits: the address differs from club to club.
+
+So whatever changes the game's allocations changes its route. The name of the save folder does. On 22 Dec `.\saves\`,
+`.\sevas\` and a 52-character `.\.\...\saves\` gave the same addresses, and `.\kolum\` and another absolute path of
+the old one's length gave others: the letters count, not their number, their order or where the files lie. The likely
+reason, not traced to the code, is that the load screen draws the name and each new letter's shape takes heap memory.
+With the own save folder, originals left the earlier ones at draw 6,039,542 (17 Jul 2001), and `season.json` missed 11
+clicks. The originals still agreed with each other, so a parity run showed no difference in the draws. **Before a
+change that can reach the game's allocations is merged, run a whole season and compare it with the last good original.**
 
 The run report lists what was applied (`rig.import_standins`, `rig.standin`, `rig.environment`,
 `rig.started_in`). A parity claim is always "equal to the original in this environment".

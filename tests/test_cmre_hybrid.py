@@ -1508,12 +1508,13 @@ def test_an_excluded_function_without_accepted_c_is_listed():
 
 @needs_target
 @needs_gcc
-def test_a_recompiler_reason_is_added_to_an_earlier_one(tmp_path):
-    defects = hybrid.open_defects()
-    va = min(defects)
+@needs_ledger
+def test_a_recompiler_reason_is_added_to_an_earlier_one(tmp_path, monkeypatch):
+    va = 0x005D6250     # has accepted C, so the open defect is the first reason
+    monkeypatch.setattr(hybrid, "open_defects", lambda: {va: "farm-x"})      # a clean clone has no farm runs
     manifest = hybrid.build(tmp_path / "out", only={0x00669340, va}, jobs=2, workdir=tmp_path / "work",
                             not_recompiled={va: "refused: imul width 8"})
-    assert manifest["excluded"][f"{va:#010x}"] == f"open defect in farm run {defects[va]}; recompiler: refused: imul width 8"
+    assert manifest["excluded"][f"{va:#010x}"] == "open defect in farm run farm-x; recompiler: refused: imul width 8"
 
 
 @pytest.mark.parametrize("extra", [["--no-recompile"], ["fn_00669340"]])
