@@ -462,6 +462,9 @@ def cmd_gaps(a) -> int:
     finally:
         (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     gaps.write_entries(a.out / 'entries.tsv', rows, entries)
+    from . import account
+    log[0]['rests_on'] = account.rests_on(a.out)  # `cmre account` refuses tables that do not match it
+    (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     print(json.dumps({'units': len(rows), 'entries': len(entries), 'entry_bytes': sum(entries.values()),
                       'rounds': len(log), 'entries_tsv': str(a.out / 'entries.tsv')}))
     return 0
@@ -477,7 +480,7 @@ def cmd_account(a) -> int:
         gaps_dir = a.out / 'gaps'
         cmd_gaps(argparse.Namespace(out=gaps_dir, jobs=a.jobs, initialiser_entries=True))
     try:
-        got = account.build(gaps_dir)
+        got = account.build(gaps_dir, a.unverified_tables)
     except account.AccountError as exc:
         print(f'account: {exc}', file=sys.stderr)
         return 1
@@ -1390,6 +1393,8 @@ def main(argv=None) -> int:
                    help='folder for account.json and summary.txt')
     s.add_argument('--gaps', type=Path, help='a cmre gaps --out folder to reuse; without it the selection runs first')
     s.add_argument('--jobs', type=int, default=4, help='recompiler processes of that selection')
+    s.add_argument('--unverified-tables', action='store_true',
+                   help='take a --gaps folder whose log records no hashes; the report says so in its first line')
     s.set_defaults(func=cmd_account)
     s = sub.add_parser('gaps-residue', help='which original code a hybrid build leaves in place is reachable '
                                             '(docs/agent/HYBRID.md)')

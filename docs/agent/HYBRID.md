@@ -330,7 +330,8 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   no targets, and neither does one it never reached. The build's linear scan
   still finds such a flow's direct branches into a window, but not its jump
   table targets; parity runs are the check for those.
-- `DIR/selection-log.json` records those entries, then each round.
+- `DIR/selection-log.json` records those entries, then each round; its first
+  record also holds the hashes the run rests on (`rests_on`), for `cmre account`.
 
 Give `DIR/entries.tsv` to `hybrid build --gap-entries`.
 
@@ -399,25 +400,27 @@ go to `CM0102/Analysis/cmre/account/` (ignored: they quote names and source path
 from the executable). The report states its address convention and the
 executable's SHA-256.
 
-The command fails on overlapping claims, on parts that do not sum to the section
-size, on an empty or missing audit row, on a units table whose first bytes are
-not the executable's, and on an entry table that disagrees with its units or with
-`selection-log.json`. The tables carry no hash of the executable and no run
-identity, so the report lists what could not be checked.
+The command refuses tables whose hashes differ from the ones
+`selection-log.json` records (executable, inventory inputs, `units.tsv`,
+`entries.tsv`). A folder whose log records none needs `--unverified-tables`, and
+the report's first line then says `tables not verified`. It also fails on
+overlapping claims, on parts that do not sum to the section size, on an empty or
+missing audit row, and on an entry table that disagrees with its units or log.
+The local jump-table hints that steer the selection are not among the hashes.
 
 | Part | What it holds |
 | --- | --- |
 | `function` | Ghidra body ranges of the pinned inventory |
 | `gap_entry` | units `cmre gaps` selected as entries |
 | `gap_other` | live code units that are no entry: chain pieces, branch tails, interiors |
-| `after_cut_entry` | the rest of a unit whose entry was cut to what decodes; the audit split the unit at no address in it, so it is not counted as live |
 | `data` | jump and pointer tables the audit found |
-| `padding` | audit rows of fill nothing refers to, fill runs its sweep steps over, fill after a return or jump up to a 16-byte boundary |
-| `unknown` | units nothing reaches or that do not decode cleanly, referenced fill, bytes cut off before a table |
+| `padding` | audit rows of two or more fill bytes nothing refers to, fill runs its sweep steps over, fill after a return or jump up to a 16-byte boundary |
+| `unknown` | units nothing reaches or that do not decode cleanly, the rest of a cut entry, referenced or single fill bytes, bytes cut off before a table or after a body |
 
 Code is `function`, `gap_entry` and `gap_other`. Each function and gap item takes
 the class of the first rule that applies. A rule marked inferred rests on position
-or a weak match; the summary counts it beside the direct evidence, never in it.
+a weak match or a jump; the summary counts it beside the direct evidence, never
+in it. Code with no class has no evidence strength and stands on its own line.
 
 | Rule | Class | Evidence |
 | --- | --- | --- |
@@ -427,7 +430,7 @@ or a weak match; the summary counts it beside the direct evidence, never in it.
 | `runtime-signature` | `compiler_support` | a Ghidra library signature name |
 | `source-path` | `game_logic`, or `third_party` outside the developer's tree | an instruction operand names an embedded source path |
 | `source-path-raw` (inferred) | by the path | only the item's raw bytes hold the path's address |
-| `reached-from-owner` | the owner's, inferred if the owner's is | gap code the preceding function jumps, dispatches or falls into |
+| `reached-from-owner` | the owner's; inferred if the owner's is, or if only a jump leads there | gap code the preceding function falls or jumps into |
 | `runtime-link-region` (inferred) | `compiler_support` | between two runtime signatures, after the last source-path reference |
 | `neighbour-same-file` (inferred) | by the path | the nearest operand references before and after name one `.c`/`.cpp` file |
 | `between-first-party-files` (inferred) | `game_logic` | they name two files of the developer's tree |

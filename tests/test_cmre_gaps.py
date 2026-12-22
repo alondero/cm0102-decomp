@@ -620,7 +620,8 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     monkeypatch.setattr(gaps, "listed_bodies", lambda inv: [])
     seen = []
     monkeypatch.setattr(gaps, "audit", lambda text, bodies, noreturn=frozenset(): seen.append(set(noreturn)) or [])
-    monkeypatch.setattr(gaps, "write_units", lambda path, units, text: None)
+    monkeypatch.setattr(gaps, "write_units", lambda path, units, text: path.write_bytes(b""))   # the command
+    monkeypatch.setattr(env, "pinned_inputs", dict)                              # hashes what it wrote
     monkeypatch.setattr(gaps, "read_units", lambda path: [dict(row)])
     monkeypatch.setattr(gaps, "initialiser_entries", lambda text, bodies, rows: asked.append(1) or {0x401008: "table"})
     monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: split.append(evidence) or rows)
@@ -628,7 +629,7 @@ def test_initialiser_entries_are_taken_unless_turned_off(tmp_path, monkeypatch):
     monkeypatch.setattr(gaps, "straddled_starts",
                         lambda text, units, starts=None: asked_starts.append(starts) or {})
     monkeypatch.setattr(gaps, "select", lambda rows, jobs, log, refuse: {})
-    monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: None)
+    monkeypatch.setattr(gaps, "write_entries", lambda path, rows, entries: path.write_bytes(b""))
     assert cli.main(["gaps", "--out", str(tmp_path / "a"), "--no-initialiser-entries"]) == 0
     assert (asked, split) == ([], [{}])
     assert cli.main(["gaps", "--out", str(tmp_path / "b")]) == 0

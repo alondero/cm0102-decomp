@@ -1,4 +1,5 @@
 """The .text account (cmre/account.py): the exact partition and each classification rule, on hand-made sections."""
+import json
 import shutil
 import struct
 
@@ -85,6 +86,13 @@ def test_a_total_that_differs_from_the_section_size_is_refused():
         account.partition(text, [item(TVA, TVA + 8)])
 
 
+@pytest.mark.parametrize("tail", [b"\x90\x90\x90\x90", b"\xcc\xcc\xcc\xcc"])
+def test_an_instruction_tail_made_of_fill_values_is_not_padding(tail):
+    code = b"\xb8" + tail + b"\xc3"  # the body holds the opcode of `mov eax, imm32` alone
+    got = account.partition(text_of(code), [item(TVA, TVA + 1), item(TVA + 5, TVA + 6)])
+    assert spans(got)[1] == (1, 5, "unknown") and got[1].reason == "rest of an instruction the body cuts"
+
+
 # claims from the inventory, the audit's units and the selection
 
 def test_units_become_entries_other_code_data_padding_and_unknown():
@@ -101,11 +109,14 @@ def test_units_become_entries_other_code_data_padding_and_unknown():
     assert [i.reason for i in got if i.space == "unknown"] == ["code-unref-weak", "unknown-live"]
 
 
-def test_the_rest_of_a_cut_entry_has_its_own_part_and_no_class():
+def test_the_rest_of_a_cut_entry_is_unknown_and_listed_with_the_largest_unknown_spans():
     code = b"\x5d\xc3\x33\xc0\xc3"
-    got = account.partition(text_of(code), account.claims(text_of(code), [], [row(TVA, TVA + 5)], {TVA: 2}))
-    assert spans(got) == [(0, 2, "gap_entry"), (2, 5, "after_cut_entry")]
-    assert set(account.classify(got, account.Evidence())) == {TVA}
+    text = text_of(code)
+    got = account.partition(text, account.claims(text, [], [row(TVA, TVA + 5)], {TVA: 2}))
+    assert spans(got) == [(0, 2, "gap_entry"), (2, 5, "unknown")] and got[1].reason == "after a cut entry"
+    made = account.report(text, got, account.Evidence(), "0" * 64)
+    assert made["summary"]["unknown_reason"] == {"after a cut entry": {"count": 1, "bytes": 3}}
+    assert made["largest_unknown_spans"][0]["reason"] == "after a cut entry"
 
 
 def test_a_fill_byte_after_a_return_is_padding_only_up_to_an_alignment_boundary():
@@ -126,8 +137,15 @@ def test_a_nop_that_is_not_after_a_return_or_jump_stays_code():
 @pytest.mark.parametrize("refs,space", [({}, "padding"), ({"n_ext": "1"}, "unknown"),
                                         ({"entered": "data"}, "unknown"), ({"live": "True"}, "unknown")])
 def test_a_fill_row_is_padding_only_when_nothing_refers_to_it(refs, space):
-    fill = {**row(TVA, TVA + 1, kind="padding", bucket="padding-only", live=False), **refs}
-    assert spans(account.claims(text_of(b"\xcc"), [], [fill], {})) == [(0, 1, space)]
+    fill = {**row(TVA, TVA + 2, kind="padding", bucket="padding-only", live=False), **refs}
+    assert spans(account.claims(text_of(b"\xcc\xcc"), [], [fill], {})) == [(0, 2, space)]
+
+
+@pytest.mark.parametrize("kind,byte", [("padding", b"\xcc"), ("padding", b"\x90"), ("zero-fill", b"\x00")])
+def test_a_solitary_fill_byte_is_unknown(kind, byte):
+    fill = row(TVA, TVA + 1, kind=kind, bucket="padding-only", live=False)
+    got = account.claims(text_of(byte), [], [fill], {})
+    assert spans(got) == [(0, 1, "unknown")] and got[0].reason == "single fill byte"
 
 
 def test_an_empty_row_is_an_error():
@@ -258,24 +276,32 @@ def test_a_raw_path_match_is_a_weaker_rule_counted_as_inferred_and_places_no_nei
     items = [item(TVA + i, TVA + i + 1) for i in range(3)]
     got = classify(items, raw_paths={TVA: (a,), TVA + 2: (a,)})
     assert got[TVA][:2] == ("game_logic", "source-path-raw") and got[TVA][3] is True
-    assert got[TVA + 1][:2] == ("unknown", "no-rule")
+    assert got[TVA + 1][:2] == ("unknown", "no-rule") and got[TVA + 1][3] is None
 
 
-def test_a_gap_item_reached_from_the_function_before_it_takes_that_functions_class():
+def test_a_gap_item_is_reached_from_its_owner_by_a_jump_or_fall_through_never_a_table_address():
     rows = [row(TVA + 1, TVA + 2, owner=TVA, refs=f"jmp:fn_{TVA:08x}"),
             row(TVA + 2, TVA + 3, owner=TVA, refs="data.data:00600000"),
-            row(TVA + 3, TVA + 4, owner=TVA, refs="jmp:fn_00999999")]
-    assert account.reached_from_owner(rows) == {TVA + 1: TVA}
+            row(TVA + 3, TVA + 4, owner=TVA, refs="jmp:fn_00999999"),
+            row(TVA + 4, TVA + 5, owner=TVA, refs=f"tblmem:fn_{TVA:08x}"),
+            row(TVA + 5, TVA + 6, owner=TVA, refs=f"jmp:fn_{TVA:08x};fallthrough:fn_{TVA:08x}")]
+    assert account.reached_from_owner(rows) == {TVA + 1: (TVA, "jmp"), TVA + 5: (TVA, "fallthrough")}
+
+
+@pytest.mark.parametrize("how,inferred", [("fallthrough", False), ("jmp", True)])
+def test_only_fall_through_passes_a_direct_class_on_as_direct(how, inferred):
     items = [item(TVA, TVA + 1), item(TVA + 1, TVA + 2, "gap_other")]
-    got = classify(items, runtime={TVA: "__x"}, reached={TVA + 1: TVA})
-    assert got[TVA + 1] == ("compiler_support", "reached-from-owner", f"fn_{TVA:08x} (runtime-signature)", False)
+    got = classify(items, runtime={TVA: "__x"}, reached={TVA + 1: (TVA, how)})
+    assert got[TVA + 1] == ("compiler_support", "reached-from-owner",
+                            f"fn_{TVA:08x} (runtime-signature, by {how})", inferred)
 
 
 def test_an_item_reached_from_an_inferred_owner_is_inferred_too():
     items = [item(TVA + i, TVA + i + 1) for i in range(3)] + [item(TVA + 3, TVA + 4, "gap_other")]
     a = "e:\\dev\\cm3\\a.cpp"
-    got = classify(items, paths={TVA: (a,), TVA + 2: (a,)}, reached={TVA + 3: TVA + 1})
-    assert got[TVA + 3] == ("game_logic", "reached-from-owner", f"fn_{TVA + 1:08x} (neighbour-same-file)", True)
+    got = classify(items, paths={TVA: (a,), TVA + 2: (a,)}, reached={TVA + 3: (TVA + 1, "fallthrough")})
+    assert got[TVA + 3] == ("game_logic", "reached-from-owner",
+                            f"fn_{TVA + 1:08x} (neighbour-same-file, by fallthrough)", True)
 
 
 def test_code_between_two_runtime_signatures_after_the_last_source_path_is_runtime_library():
@@ -298,7 +324,7 @@ def test_a_header_path_places_no_neighbour_and_no_rule_means_unknown():
     items = [item(TVA + i, TVA + i + 1) for i in range(3)]
     got = classify(items, paths={TVA: ("e:\\dev\\cm3\\a.h",), TVA + 2: ("e:\\dev\\cm3\\a.h",)})
     assert got[TVA][:2] == ("game_logic", "source-path")
-    assert got[TVA + 1] == ("unknown", "no-rule", "", False)
+    assert got[TVA + 1] == ("unknown", "no-rule", "", None)
 
 
 def test_the_summary_sets_inferred_totals_beside_direct_ones():
@@ -311,7 +337,94 @@ def test_the_summary_sets_inferred_totals_beside_direct_ones():
     assert got["summary"]["code_class"] == {"game_logic": {"direct": {"count": 2, "bytes": 4},
                                                            "inferred": {"count": 1, "bytes": 2}}}
     assert got["code_bytes"] == 6
-    assert "game_logic" in account.summary_table(got)
+    table = account.summary_table(got)
+    assert "game_logic" in table and "not verified" not in table.splitlines()[0]
+
+
+def test_unknown_code_stands_on_its_own_line_and_under_no_evidence():
+    text = text_of(b"\x55\xc3")
+    got = account.report(text, account.partition(text, [item(TVA, TVA + 2)]), account.Evidence(), "0" * 64)
+    assert got["summary"]["code_class"] == {} and got["summary"]["unknown_code"] == {"count": 1, "bytes": 2}
+    assert got["items"][0]["inferred"] is None
+    lines = [x for x in account.summary_table(got).splitlines() if "with no class" in x]
+    assert len(lines) == 1 and lines[0].split()[-2:] == ["1", "2"]
+
+
+def test_a_report_on_unverified_tables_says_so_in_its_first_line():
+    text = text_of(b"\x55\xc3")
+    got = account.report(text, account.partition(text, [item(TVA, TVA + 2)]), account.Evidence(), "0" * 64,
+                         verified=False)
+    assert got["tables_verified"] is False
+    assert account.summary_table(got).splitlines()[0].startswith("tables not verified")
+
+
+# the tables against what the selection recorded it rests on
+
+def gap_tables(tmp_path, monkeypatch):
+    monkeypatch.setattr(env, "pinned_inputs", lambda: {env.ROOT / "functions.tsv": "a" * 64})
+    (tmp_path / "units.tsv").write_bytes(b"units\n")
+    (tmp_path / "entries.tsv").write_bytes(b"entry one\n")
+    return [{"initialiser_entries": {}, "rests_on": account.rests_on(tmp_path)}, {"candidates": 1}]
+
+
+def test_tables_that_match_what_the_log_records_are_verified(tmp_path, monkeypatch):
+    log = gap_tables(tmp_path, monkeypatch)
+    assert log[0]["rests_on"]["target_sha256"] == env.TARGET_SHA256
+    assert account.verify_tables(tmp_path, log, False) is True
+
+
+@pytest.mark.parametrize("name", ["units.tsv", "entries.tsv"])
+def test_a_table_exchanged_for_another_is_refused_with_or_without_the_option(tmp_path, monkeypatch, name):
+    log = gap_tables(tmp_path, monkeypatch)
+    (tmp_path / name).write_bytes(b"entry two\n")
+    for option in (False, True):
+        with pytest.raises(account.AccountError, match=f"{name.split('.')[0]}_tsv"):
+            account.verify_tables(tmp_path, log, option)
+
+
+@pytest.mark.parametrize("field", ["target_sha256", "inventory"])
+def test_a_log_of_another_executable_or_inventory_is_refused(tmp_path, monkeypatch, field):
+    log = gap_tables(tmp_path, monkeypatch)
+    log[0]["rests_on"][field] = "other"
+    with pytest.raises(account.AccountError, match=field):
+        account.verify_tables(tmp_path, log, True)
+
+
+@pytest.mark.parametrize("log", [None, [{"initialiser_entries": {}}, {"candidates": 1}]])
+def test_tables_no_log_vouches_for_are_refused_unless_the_option_is_given(tmp_path, log):
+    with pytest.raises(account.AccountError, match="--unverified-tables"):
+        account.verify_tables(tmp_path, log, False)
+    assert account.verify_tables(tmp_path, log, True) is False
+
+
+def test_cmre_gaps_adds_what_the_run_rests_on_and_changes_no_table(monkeypatch, tmp_path):
+    from cmre import cli, hybrid, inventory
+
+    monkeypatch.setattr(env, "pinned_inputs", lambda: {env.ROOT / "functions.tsv": "a" * 64})
+    monkeypatch.setattr(env, "target_bytes", lambda: b"")
+    monkeypatch.setattr(hybrid, "check_tree", lambda _: None)
+    monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"functions": {}}))
+    monkeypatch.setattr(gaps, "Text", lambda _: None)
+    monkeypatch.setattr(gaps, "listed_bodies", lambda _: [])
+    monkeypatch.setattr(gaps, "audit", lambda *a, **k: [])
+    monkeypatch.setattr(gaps, "write_units", lambda path, *a: path.write_bytes(b"units\n"))
+    monkeypatch.setattr(gaps, "read_units", lambda _: [])
+    monkeypatch.setattr(gaps, "split_rows", lambda rows, evidence: rows)
+    monkeypatch.setattr(gaps, "straddled_starts", lambda *a, **k: {})
+
+    def select(rows, jobs, log, refuse):
+        log.append({"candidates": 0})
+        return {}
+
+    monkeypatch.setattr(gaps, "select", select)
+    monkeypatch.setattr(gaps, "write_entries", lambda path, *a: path.write_bytes(b"entries\n"))
+    out = tmp_path / "out"
+    assert cli.main(["gaps", "--out", str(out), "--no-initialiser-entries"]) == 0
+    log = json.loads((out / "selection-log.json").read_text(encoding="utf-8"))
+    assert log[0]["rests_on"] == account.rests_on(out) and log[-1] == {"candidates": 0}
+    assert (out / "units.tsv").read_bytes() == b"units\n" and (out / "entries.tsv").read_bytes() == b"entries\n"
+
+
 
 
 def test_eh_and_seh_metadata_name_stubs_actions_filters_and_handlers(monkeypatch):
@@ -340,7 +453,7 @@ def test_eh_and_seh_metadata_name_stubs_actions_filters_and_handlers(monkeypatch
 def test_the_command_exits_non_zero_when_the_partition_is_refused(monkeypatch, tmp_path, capsys):
     from cmre import cli
 
-    def refuse(_):
+    def refuse(_, unverified):
         raise account.AccountError("claims overlap at 0x00401000")
 
     monkeypatch.setattr(account, "build", refuse)
@@ -377,14 +490,25 @@ def test_listed_code_has_its_class_on_the_real_executable():
 
 
 @needs_inputs
-def test_a_real_selection_partitions_exactly_and_units_copied_over_entries_are_refused(tmp_path):
+def test_a_real_selection_partitions_exactly_and_a_foreign_entries_table_is_refused(tmp_path):
     folder = gap_folder()
     if folder is None:
         pytest.skip("no `cmre gaps` output folder in the analysis area")
-    got = account.build(folder)
-    assert sum(t["bytes"] for t in got["summary"]["space"].values()) == got["text_size"] == 5_656_805
-    for name in ("units.tsv", "selection-log.json"):
+    for name in ("units.tsv", "entries.tsv", "selection-log.json"):
         shutil.copy(folder / name, tmp_path / name)
-    shutil.copy(folder / "units.tsv", tmp_path / "entries.tsv")
-    with pytest.raises(account.AccountError, match="entries"):
+    log = json.loads((tmp_path / "selection-log.json").read_text(encoding="utf-8"))
+    log[0]["rests_on"] = account.rests_on(tmp_path)  # as `cmre gaps` records it
+    (tmp_path / "selection-log.json").write_text(json.dumps(log), encoding="utf-8")
+    got = account.build(tmp_path)
+    assert got["tables_verified"] is True
+    assert sum(t["bytes"] for t in got["summary"]["space"].values()) == got["text_size"] == 5_656_805
+    # exchange one entry for another unit of the same kind and size that was not taken: every row check passes
+    taken = gaps.read_units(tmp_path / "entries.tsv")
+    starts = {r["start"] for r in taken}
+    other = next(r for r in gaps.read_units(tmp_path / "units.tsv")
+                 if r["kind"] == "code" and r["live"] == "True" and r["start"] not in starts)
+    lines = (tmp_path / "entries.tsv").read_text(encoding="utf-8").splitlines(keepends=True)
+    lines[-1] = "\t".join(other.get(c, "") for c in lines[0].rstrip("\n").split("\t")) + "\n"
+    (tmp_path / "entries.tsv").write_text("".join(lines), encoding="utf-8", newline="\n")
+    with pytest.raises(account.AccountError, match="entries_tsv"):
         account.build(tmp_path)

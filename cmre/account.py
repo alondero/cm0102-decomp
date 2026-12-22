@@ -52,22 +52,24 @@ class Evidence:
     runtime: dict = field(default_factory=dict)        # key -> Ghidra library signature name
     paths: dict = field(default_factory=dict)          # key -> source paths its instructions name
     raw_paths: dict = field(default_factory=dict)      # key -> source paths whose address only its raw bytes hold
-    reached: dict = field(default_factory=dict)        # gap key -> listed function that branches or runs into it
+    reached: dict = field(default_factory=dict)        # gap key -> (listed function, "jmp" or "fallthrough")
 
 
 def _explain_hole(text: gaps.Text, before: Item | None, after: Item | None, start: int, end: int) -> Item:
-    """The item for bytes no claim holds, where the audit is known to leave them without a row; otherwise refuse."""
-    if FILL_RUNS.fullmatch(text.at(start, end - start)):
+    """The item for bytes no claim holds, where the audit is known to leave them without a row; otherwise refuse.
+    An instruction a body cuts is asked first: its tail can look like fill."""
+    fill = FILL_RUNS.fullmatch(text.at(start, end - start))
+    if before and before.space == "function" and before.end == start:
+        for i in gaps._decoder().disasm(text.at(before.start, min(end + 16, text.end) - before.start), before.start):
+            if i.address < start < i.address + i.size and (i.address + i.size >= end or fill):
+                return Item(start, end, "unknown", start, "rest of an instruction the body cuts")
+            if i.address >= start:
+                break
+    if fill:
         return Item(start, end, "padding", start, "fill run the audit's sweep steps over")
     # the sweep cuts an instruction that would straddle a jump table (at most 15 bytes of it)
     if after and after.space == "data" and after.reason.startswith("data-") and end - start < 16:
         return Item(start, end, "unknown", start, "cut short of a jump table")
-    if before and before.space == "function" and before.end == start:
-        for i in gaps._decoder().disasm(text.at(before.start, min(end + 16, text.end) - before.start), before.start):
-            if i.address < start < i.address + i.size == end:
-                return Item(start, end, "unknown", start, "rest of an instruction the body cuts")
-            if i.address >= start:
-                break
     raise AccountError(f"no row covers {start:#010x}..{end:#010x}: the units table is missing rows, or is of "
                        "another audit or inventory")
 
@@ -137,13 +139,15 @@ def claims(text: gaps.Text, bodies: list[tuple[int, tuple]], rows: list[dict], e
         if start in entries:
             cut = start + entries[start]
             add(start, cut, "gap_entry")
-            if cut < end:  # the audit split the unit at no address in here (gaps.select)
-                add(cut, end, "after_cut_entry")
+            if cut < end:  # not shown to be code, data or fill: the audit split the unit at no address in here
+                add(cut, end, "unknown", "after a cut entry")
         elif r["kind"].startswith("data-") or r["bucket"].startswith("data-"):
             add(start, end, "data", r["bucket"])
         elif r["kind"] in ("padding", "zero-fill"):
             if live or r.get("n_ext", "0") != "0" or r.get("entered"):
                 add(start, end, "unknown", "fill that something refers to")
+            elif end - start == 1:  # no run, no boundary: nothing says what it is
+                add(start, end, "unknown", "single fill byte")
             else:
                 add(start, end, "padding", "audit row nothing refers to")
         elif r["kind"] in ("code", "code?") and live:
@@ -299,14 +303,16 @@ def runtime_names(names: dict[int, str]) -> dict[int, str]:
     return {va: n for va, n in names.items() if n.startswith(("_", "Unwind@")) or n in RUNTIME_NAMES}
 
 
-def reached_from_owner(rows: list[dict]) -> dict[int, int]:
-    """Gap unit start -> the listed function before it, where that function's own jump, jump table or fall-through
-    reaches the unit."""
+def reached_from_owner(rows: list[dict]) -> dict[int, tuple[int, str]]:
+    """Gap unit start -> (the listed function before it, how it gets there): `fallthrough` where it runs into the
+    unit, else `jmp` where it jumps there. A table's address (`tblmem`) is no transfer."""
     out = {}
     for r in rows:
         refs = {tuple(x.split(":", 1)) for x in r["first_referrers"].split(";") if x}
-        if any((kind, r["owner_fn"]) in refs for kind in ("jmp", "fallthrough", "tblmem")):
-            out[int(r["start"], 16)] = int(r["owner_fn"][3:], 16)
+        for how in ("fallthrough", "jmp"):
+            if (how, r["owner_fn"]) in refs:
+                out[int(r["start"], 16)] = (int(r["owner_fn"][3:], 16), how)
+                break
     return out
 
 
@@ -334,9 +340,10 @@ def _by_path(paths, rule, inferred):
     return ("game_logic" if own else "third_party", rule, (own or paths)[0], inferred)
 
 
-def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str, str, bool]]:
+def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str, str, bool | None]]:
     """key -> (class, rule, evidence, inferred) for every code item. The first rule that applies wins;
-    docs/agent/HYBRID.md lists them. `inferred`: the class rests on position or on a weak match."""
+    docs/agent/HYBRID.md lists them. `inferred`: the class rests on position, a weak match or a jump; None where
+    there is no class, so no evidence to weigh."""
     space = {i.key: i.space for i in items if i.space in CODE_SPACES}
     out: dict[int, tuple] = {}
     anchors = {}  # key -> its .c/.cpp paths: the files that place a translation unit
@@ -382,17 +389,17 @@ def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str,
     for key in sorted(space):
         if key in out:
             continue
-        owner = evidence.reached.get(key)
+        owner, how = evidence.reached.get(key, (None, None))
         if owner in out and out[owner][0] != "unknown":
             cls, rule, _, inferred = out[owner]
-            out[key] = (cls, "reached-from-owner", f"fn_{owner:08x} ({rule})", inferred)
+            out[key] = (cls, "reached-from-owner", f"fn_{owner:08x} ({rule}, by {how})", inferred or how == "jmp")
         else:
-            out[key] = linked(key) or ("unknown", "no-rule", "", False)
+            out[key] = linked(key) or ("unknown", "no-rule", "", None)
     return out
 
 
 def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256: str, inputs: dict | None = None,
-           top: int = 30, notes: dict | None = None) -> dict:
+           top: int = 30, notes: dict | None = None, verified: bool = True) -> dict:
     """The JSON report: the partition with each code item's class, and the totals."""
     classes = classify(items, evidence)
     totals = defaultdict(lambda: defaultdict(lambda: [set(), 0]))
@@ -410,7 +417,10 @@ def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256
         if i.space in CODE_SPACES:
             cls, rule, why, inferred = classes[i.key]
             row.update({"class": cls, "rule": rule, "evidence": why, "inferred": inferred})
-            count("code_class", (cls, inferred), i.key, n)
+            if inferred is None:
+                count("unknown_code", "", i.key, n)
+            else:
+                count("code_class", (cls, inferred), i.key, n)
             count("rule", f"{cls}:{rule}" + (" (inferred)" if inferred else ""), i.key, n)
             sizes[i.key] += n
         if i.space in ("unknown", "padding"):
@@ -423,12 +433,13 @@ def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256
     summary = {t: {name: total(v) for name, v in sorted(totals[t].items())}
                for t in ("space", "rule", "unknown_reason", "padding_reason")}
     by_class = totals["code_class"]
+    summary["unknown_code"] = total(totals["unknown_code"].get("", (set(), 0)))
     summary["code_class"] = {cls: {kind: total(by_class.get((cls, flag), (set(), 0)))
                                    for kind, flag in (("direct", False), ("inferred", True))}
                              for cls in sorted({c for c, _ in by_class})}
     spans = sorted((r for r in rows if r["space"] == "unknown"), key=lambda r: (-r["size"], r["start"]))[:top]
     unclassed = sorted((k for k in sizes if classes[k][0] == "unknown"), key=lambda k: (-sizes[k], k))[:top]
-    return {"address_convention": env.ADDRESS_CONVENTION, "target_sha256": target_sha256, "inputs": inputs or {},
+    return {"tables_verified": verified, "address_convention": env.ADDRESS_CONVENTION, "target_sha256": target_sha256, "inputs": inputs or {},
             "text_va": f"{text.va:08x}", "text_size": text.size, "code_bytes": sum(sizes.values()),
             "notes": notes or {}, "summary": summary,
             "largest_unknown_spans": [{k: r[k] for k in ("start", "end", "size", "reason")} for r in spans],
@@ -436,23 +447,48 @@ def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256
             "items": rows}
 
 
-def build(gaps_dir: Path) -> dict:
-    """The report for the pinned executable, from a `cmre gaps` output folder (units.tsv, entries.tsv and, when it
-    is there, selection-log.json)."""
+def rests_on(gaps_dir: Path) -> dict:
+    """What a gap selection's tables rest on: `cmre gaps` records it in selection-log.json."""
+    return {"target_sha256": env.TARGET_SHA256,
+            "inventory": {env.rel(p): h for p, h in env.pinned_inputs().items()},
+            "units_tsv": env.digest(Path(gaps_dir) / "units.tsv"),
+            "entries_tsv": env.digest(Path(gaps_dir) / "entries.tsv")}
+
+
+def verify_tables(gaps_dir: Path, log: list | None, unverified: bool) -> bool:
+    """True when the log records what these tables rest on and they match it. A log that records something else is
+    refused; tables nothing vouches for (no log, or one from before `cmre gaps` recorded it) only pass `unverified`."""
+    recorded = log[0].get("rests_on") if log else None
+    if recorded is None:
+        if unverified:
+            return False
+        raise AccountError(f"no selection log in {gaps_dir} records what its tables rest on: select again, or pass "
+                           "--unverified-tables and have the report say so")
+    now = rests_on(gaps_dir)
+    if differs := [k for k in now if recorded.get(k) != now[k]]:
+        raise AccountError(f"the tables in {gaps_dir} are not the ones the selection log records: "
+                           f"{', '.join(differs)} differ")
+    return True
+
+
+def build(gaps_dir: Path, unverified: bool = False) -> dict:
+    """The report for the pinned executable, from a `cmre gaps` output folder (units.tsv, entries.tsv and
+    selection-log.json; `unverified` also takes a folder whose log records no hashes)."""
     from . import inventory
 
+    tables = {name: Path(gaps_dir) / name for name in ("units.tsv", "entries.tsv", "selection-log.json")}
+    log = None
+    if tables["selection-log.json"].is_file():
+        log = json.loads(tables["selection-log.json"].read_text(encoding="utf-8"))
+    verified = verify_tables(gaps_dir, log, unverified)
     text = gaps.Text(env.target_bytes())
     inv = inventory.load()
     bodies = gaps.listed_bodies(inv)
-    tables = {name: Path(gaps_dir) / name for name in ("units.tsv", "entries.tsv", "selection-log.json")}
     units = gaps.read_units(tables["units.tsv"])
     moved = [r["start"] for r in units if text.at(int(r["start"], 16), min(12, len(r["head"]) // 2)).hex() != r["head"]]
     if moved:
         raise AccountError(f"{tables['units.tsv']} is not an audit of this executable "
                            f"(first differing unit {moved[0]})")
-    log = None
-    if tables["selection-log.json"].is_file():
-        log = json.loads(tables["selection-log.json"].read_text(encoding="utf-8"))
     words = gaps.initialiser_words(text, bodies)
     # the selection splits a unit where an initialiser table enters it: split the audit the same way
     used = words if log is None else {int(va, 16): why for va, why in log[0].get("initialiser_entries", {}).items()}
@@ -469,12 +505,14 @@ def build(gaps_dir: Path) -> dict:
                               "inside_a_selected_entry": [f"{w:08x}" for w in inside]}}
     inputs = {**{name: env.digest(path) for name, path in tables.items() if path.is_file()},
               **{env.rel(p): h for p, h in env.pinned_inputs().items()}}
-    return report(text, items, evidence, env.TARGET_SHA256, inputs, notes=notes)
+    return report(text, items, evidence, env.TARGET_SHA256, inputs, notes=notes, verified=verified)
 
 
 def summary_table(got: dict) -> str:
     totals = got["summary"]
-    out = [f".text {got['text_va']}, {got['text_size']} bytes; {got['address_convention']}",
+    out = [] if got["tables_verified"] else ["tables not verified: no record ties them to this executable, this "
+                                             "inventory or one selection run"]
+    out += [f".text {got['text_va']}, {got['text_size']} bytes; {got['address_convention']}",
            f"executable SHA-256 {got['target_sha256']}"]
 
     def table(title, name):
@@ -489,6 +527,8 @@ def summary_table(got: dict) -> str:
     for cls, t in sorted(totals["code_class"].items(), key=lambda kv: -kv[1]["direct"]["bytes"]):
         out.append(f"  {cls:<22}{t['direct']['count']:>10}{t['direct']['bytes']:>14}"
                    f"{t['inferred']['count']:>14}{t['inferred']['bytes']:>14}")
+    none = totals["unknown_code"]
+    out.append(f"\n  {'code with no class (no evidence either way)':<62}{none['count']:>8}{none['bytes']:>12}")
     table("class and rule", "rule")
     table("unknown bytes", "unknown_reason")
     table("padding bytes", "padding_reason")
