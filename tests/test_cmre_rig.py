@@ -464,8 +464,10 @@ def test_until_date_not_waits_for_the_load_and_times_out():
     assert steps_run(game, [{"until_date_not": [["", "0000d107"], 30]}])[0]["date"] == "c200d107"
     assert game.time == 0
     stuck = FakeGame(loads_after=99)
-    steps_run(stuck, [{"until_date_not": [["", "0000d107"], 30]}])
-    assert stuck.time == 30
+    log = []
+    with pytest.raises(rig.RigError, match="0000d107.*30 s"):
+        steps_run(stuck, [{"wait": 1}, {"until_date_not": [["", "0000d107"], 30]}, {"click": [1, 1]}], log=log)
+    assert stuck.time == 31 and not stuck.clicks and [row["done"] for row in log] == [{"wait": 1}]
 
 
 def test_stop_draws_ends_a_hold_early():
@@ -2385,3 +2387,20 @@ def test_a_scenarios_own_reference_comes_before_an_opening(parity_dirs, tmp_path
     rig.save_reference(tmp_path / "own", refs)
     got = rig.parity(base, short, tmp_path / "again", launcher=run, references=refs)
     assert got["verdict"] == "match" and "opening_of" not in got["reference"]
+
+
+def test_a_run_without_the_game_disc_is_refused_before_the_game_starts(tmp_path, monkeypatch):
+    """22 Dec: with no disc mounted the game waited at "Please insert the CM01/02 CD" and the scenario clicked on."""
+    (tmp_path / "cm0102.exe").write_bytes(b"x")
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [])
+    monkeypatch.setattr(rig, "_run_in", lambda *a, **k: pytest.fail("the game was started"))
+    with pytest.raises(rig.RigError, match="disc"):
+        rig.run(tmp_path, [], tmp_path / "out", "original", expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
+
+
+def test_mounted_discs_lists_only_optical_drives_holding_a_volume(monkeypatch):
+    kinds = {"C:\\": 3, "I:\\": 5, "W:\\": 5}
+    monkeypatch.setattr(rig, "_drives", lambda: list(kinds))
+    monkeypatch.setattr(rig, "_drive_type", kinds.get)
+    monkeypatch.setattr(rig, "_volume_label", lambda drive: {"C:\\": "System", "I:\\": "CM0102"}.get(drive))
+    assert rig.mounted_discs() == [{"drive": "I:\\", "label": "CM0102"}]

@@ -1352,11 +1352,14 @@ def _step_value_problem(kind: str, value) -> str | None:
     return f"bad values for {bad} (counts are integers, times non-negative)" if bad else None
 
 
-def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time) -> list[dict]:
-    """Run scenario steps in order and return the step log.
+def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time,
+              log: list[dict] | None = None) -> list[dict]:
+    """Run scenario steps in order and return the step log (`log`, if given, is filled as the steps end, so it is
+    kept when a step fails).
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
-    {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`
+    {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
+                                             (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
     {"until_draws": [n, timeout]}            wait until n draws are logged
     {"clock": n}                             virtual clock rate from here on: n time-source calls per millisecond
@@ -1379,7 +1382,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
     `stop_draws` ends holding steps once that many draws are logged."""
     check_steps(steps)
-    log: list[dict] = []
+    log = [] if log is None else log
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
         end = now() + timeout
@@ -1429,6 +1432,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "until_date_not" in step:
             avoid, timeout = step["until_date_not"]
             wait_while(lambda: game.date() in avoid, timeout)
+            if game.alive() and game.date() in avoid:
+                raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
         elif "until_date_change" in step:
             before = game.date()
             wait_while(lambda: game.date() == before, step["until_date_change"])
@@ -1585,6 +1590,32 @@ class LiveGame(Game):
         self.runner.set_clock(calls_per_ms, at_ms)
 
 
+def _drives() -> list[str]:
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    mask = k.GetLogicalDrives()
+    return [f"{chr(65 + i)}:\\" for i in range(26) if mask >> i & 1]
+
+
+def _drive_type(drive: str) -> int:
+    return ctypes.WinDLL("kernel32").GetDriveTypeW(drive)
+
+
+def _volume_label(drive: str) -> str | None:
+    """The label of the volume in `drive`, None when the drive is empty."""
+    name = ctypes.create_unicode_buffer(261)
+    ok = ctypes.WinDLL("kernel32").GetVolumeInformationW(drive, name, 261, None, None, None, None, 0)
+    return name.value if ok else None
+
+
+DRIVE_CDROM = 5
+
+
+def mounted_discs() -> list[dict]:
+    """Optical drives (a mounted image is one) that hold a volume."""
+    optical = [(d, _volume_label(d)) for d in _drives() if _drive_type(d) == DRIVE_CDROM]
+    return [{"drive": d, "label": label} for d, label in optical if label is not None]
+
+
 def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dict | None = None,
         expected_sha256: str | None = None, game_args: tuple[str, ...] = ("-windowed", "-seed", "1"),
         virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
@@ -1616,6 +1647,10 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
         raise RigError(f"{Path(game_dir) / 'cm0102.exe'} has SHA-256 {digest}, expected {expected}")
+    discs = mounted_discs()
+    if not discs:
+        raise RigError("no disc is mounted: the game stops at \"Please insert the CM01/02 CD\" when it loads a saved "
+                       "game. Mount the disc image read-only first (Mount-DiskImage -Access ReadOnly)")
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -1673,7 +1708,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             if not game.window():
                 scenario["error"] = f"no game window after {startup} s; dialogs: {game.dialogs()}"
                 return
-            scenario["log"] = run_steps(game, steps, stop_draws=stop_draws)
+            run_steps(game, steps, stop_draws=stop_draws, log=scenario["log"])
             scenario["dialogs"] = game.dialogs()
             if any(row.get("cut") for row in scenario["log"]):
                 scenario["error"] = "a hold ended while the game was still drawing; raise its hold"
