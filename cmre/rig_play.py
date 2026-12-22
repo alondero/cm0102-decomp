@@ -22,6 +22,7 @@ import dataclasses
 import hashlib
 import json
 import struct
+import sys
 import time
 import zlib
 from pathlib import Path
@@ -29,6 +30,7 @@ from pathlib import Path
 from . import rig
 
 LABELS = Path(__file__).resolve().parent / "rig_labels.json"
+_GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # last labels read from a file; a reload keeps them
 INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0)}
 ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
 # name -> box (x0, y0, x1, y1) and the ink its text has
@@ -111,7 +113,19 @@ def words(frame, box, ink: str, gap: int = 5) -> list[str]:
 
 
 def load_labels(path: Path = LABELS) -> dict[str, str]:
-    return {key: text for text, keys in json.loads(path.read_text(encoding="utf-8")).items() for key in keys}
+    """The labels by their key. A file that is missing, empty or broken in the middle of a run (it is edited while a
+    game is played) leaves the labels read before; without any, it is an error."""
+    try:
+        labels = {key: text for text, keys in json.loads(path.read_text(encoding="utf-8")).items() for key in keys}
+        if not labels:
+            raise ValueError("no labels in it")
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        if path not in _GOOD:
+            raise rig.RigError(f"cannot read the labels {path}: {exc}") from exc
+        print(f"cannot read the labels {path}: {exc}; going on with the last good ones", file=sys.stderr)
+        return dict(_GOOD[path])
+    _GOOD[path] = labels
+    return dict(labels)
 
 
 class Screen:
@@ -139,7 +153,9 @@ SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
                  {"pick": 463, "note": (481, 509), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
-PLAYS_ANYWAY = ("Wnt", "Tir", "Unh", "Yel")        # notes that do not keep a player out: wanted, tired, unhappy, booked
+# Notes that do not keep a player out: wanted, tired, unhappy, and "Yel". That one's meaning (yellow cards) is a reading;
+# that he can play is not: on 22 Sep 2001 the game took a team with Vieira so marked and showed no place in red.
+PLAYS_ANYWAY = ("Wnt", "Tir", "Unh", "Yel")
 # The order in which clicks fill the team, and the roles that suit each place, best first.
 TEAM = (("GK", ("GK",), ""), ("DL", ("D", "DM"), "L"), ("DR", ("D", "DM"), "R"), ("DC", ("D", "SW", "DM"), "C"),
         ("DC", ("D", "SW", "DM"), "C"), ("ML", ("M", "AM", "DM"), "L"), ("MR", ("M", "AM", "DM"), "R"),

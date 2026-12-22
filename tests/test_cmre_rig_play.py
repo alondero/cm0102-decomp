@@ -2,6 +2,7 @@
 
 The screenshots hold game artwork, so they stay local (CM0102/Analysis/cmre/rig-play-shots); without them those
 tests are skipped, which is not a pass."""
+import importlib
 import json
 import struct
 
@@ -279,6 +280,29 @@ EXPECTED = {
 def test_each_stored_screen_is_recognised(name):
     screen = rig_play.Screen(rig_play.read_png((SHOTS / f"hybrid-{name}.png").read_bytes()), rig_play.load_labels())
     assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == EXPECTED[name], screen.describe()
+
+
+@pytest.mark.parametrize("broken", [None, "", "{}", '{"Ok": ["ab', '["Ok"]', '{"Ok": 5}'])
+def test_a_label_file_broken_during_a_run_leaves_the_last_good_labels(tmp_path, capsys, broken):
+    """On 22 Dec an edit emptied the file while a game was played, and the run ended at 496 million draws."""
+    path = tmp_path / "labels.json"
+
+    def write():
+        path.unlink(missing_ok=True)
+        if broken is not None:
+            path.write_text(broken, encoding="utf-8")
+    write()
+    with pytest.raises(rig.RigError, match="labels.json"):              # no good one yet: say which file it is
+        rig_play.load_labels(path)
+    path.write_text('{"Ok": ["ab", "cd"]}', encoding="utf-8")
+    assert rig_play.load_labels(path) == {"ab": "Ok", "cd": "Ok"}
+    write()
+    assert rig_play.load_labels(path) == {"ab": "Ok", "cd": "Ok"}
+    assert "labels.json" in capsys.readouterr().err                     # and it does not do so silently
+    importlib.reload(rig_play)                                          # as when its rules are edited during a run
+    assert rig_play.load_labels(path) == {"ab": "Ok", "cd": "Ok"}
+    path.write_text('{"Yes": ["ef"]}', encoding="utf-8")
+    assert rig_play.load_labels(path) == {"ef": "Yes"}
 
 
 def test_every_label_a_rule_asks_for_is_one_the_player_can_read():
