@@ -45,7 +45,7 @@ What does not work yet:
   and keep your saves apart.
 
 The built executable and the generated code contain the game's own logic: keep
-them to yourself. The publication check refuses them.
+them to yourself. The publication check refuses the generated files.
 
 ## Current availability
 
