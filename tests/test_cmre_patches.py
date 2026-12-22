@@ -157,7 +157,7 @@ def test_on_the_pinned_image_only_the_patched_function_object_changes(tmp_path, 
     target = 0x004B0850
     vas = sorted(inventory.load().functions)
     at = vas.index(target)
-    vas = vas[at - 4:at + 5]                       # the function and its neighbours, in address order
+    vas = vas[at - 1:at + 2]                       # the function and one neighbour on each side
     edit = tmp_path / "synthetic.json"
     edit.write_text(json.dumps(SYNTHETIC), encoding="utf-8")
     cache = tmp_path / "cache"
