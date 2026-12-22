@@ -131,6 +131,8 @@ def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
 
 
 STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
+JUDGED_OFFSET = 22     # of the jump after the comparison with the stop row: from here on this draw's row is settled
+COUNT_OFFSET = 76      # of the instruction that counts the row
 NO_STOP = 0xFFFFFFFF
 SINGLE_STEP_CODES = (0x80000004, 0x4000001E)   # native and 32-bit (WOW64) single step: also data breakpoints
 CONTEXT_WITH_DEBUG = hybrid_run.WOW64_CONTEXT_ALL | 0x10   # WOW64_CONTEXT_DEBUG_REGISTERS
@@ -883,8 +885,8 @@ class RigRunner(hybrid_run.Runner):
         displaced, resume, size = plan_hook(entry, DRAW_ENTRY)
         at = self.code_next
         stub = drawlog_stub(at, displaced, resume)
-        if stub[STOP_OFFSET] != 0xCC:
-            raise RigError("draw log: the stop breakpoint is not where STOP_OFFSET says")
+        if stub[STOP_OFFSET] != 0xCC or stub[COUNT_OFFSET:COUNT_OFFSET + 3] != b"\xf0\xff\x05":
+            raise RigError("draw log: the stop breakpoint or the count is not where its offset says")
         self.place(at, stub)
         self.stop_va = at + STOP_OFFSET
         if not self.write(LOG_VA + 4, _u32(self.first_stop_row())):
@@ -941,20 +943,30 @@ class RigRunner(hybrid_run.Runner):
 
     def pend_clock(self, calls_per_ms: int, at_ms: int) -> bool:
         """Stand at `at_ms` and break in the next draw, where `start_clock` lets the clock run. The game must be
-        stopped. It has to be waiting for input too: a draw it was in the middle of would slip past the break."""
+        stopped. A draw that is past its comparison with the stop row but not yet counted cannot break any more:
+        the one after it does."""
+        contexts = [self.context(h) for h in self.threads.values()]  # first: this waits until each has stopped
         head = self.read(LOG_VA, 4)
-        if head is None or not self.write_clock(CLOCK_FROZEN, at_ms) or not self.write(LOG_VA + 4, head):
+        if head is None or None in contexts:
             return False
-        self.clock_pending = (calls_per_ms, at_ms, struct.unpack("<I", head)[0])
+        stub = self.stop_va - STOP_OFFSET
+        under_way = any(stub + JUDGED_OFFSET <= c.Eip <= stub + COUNT_OFFSET and c.Eip != self.stop_va
+                        for c in contexts)
+        row = (struct.unpack("<I", head)[0] + under_way) & 0xFFFFFFFF
+        if not self.write_clock(CLOCK_FROZEN, at_ms) or not self.write(LOG_VA + 4, _u32(row)):
+            return False
+        self.clock_pending = (calls_per_ms, at_ms, row)
         return True
 
     def start_clock(self) -> bool:
         """Inside the draw a clock waited for, the game stopped: from here every run counts the same calls. True
         when the draw is also one the run stops or arms its watch in."""
-        rate, at_ms, row = self.clock_pending
+        rate, at_ms, _ = self.clock_pending
+        head = self.read(LOG_VA, 4)     # the run's own stop may have been raised already when the step came
         following = self.next_stop_row()
-        if not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
+        if head is None or not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
             raise RigError("could not start the virtual clock at a draw")
+        row = struct.unpack("<I", head)[0]
         self.clock_started = {"row": row, "ms": self.elapsed_ms()}
         self.clock_pending = None  # last: until now `set_clock`, in the scenario's thread, refuses to touch the clock
         return following == row
@@ -2556,6 +2568,12 @@ def _file_sha256(path: Path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def refuse_play(steps: Path, scenario_steps: list[dict]) -> None:
+    if any("play" in step for step in scenario_steps):
+        raise RigError(f"{steps}: `play` chooses its input while it runs and would steer a wrong build back; freeze "
+                       "the steps it logged into a plain scenario and compare builds on that")
+
+
 def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
     """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run of
     two or more originals that repeated row for row qualifies, and never a scenario with a listen step (its
@@ -2584,6 +2602,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     steps = Path(result["steps"])
     if env.digest(steps) != key["steps"]:
         raise RigError(f"{steps} is not the scenario {out} ran: it changed since")
+    refuse_play(steps, json.loads(steps.read_text(encoding="utf-8")))
     target.mkdir(parents=True, exist_ok=True)
     trace = out / "trace-original-1.bin"
     shutil.copyfile(steps, target / "steps.json")
@@ -2609,9 +2628,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     the reference was made in, so its hybrid comparison is not comparable with other sessions'."""
     base, out = Path(base), Path(out)
     scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
-    if any("play" in step for step in scenario_steps):
-        raise RigError(f"{steps}: `play` chooses its input while it runs and would steer a wrong build back; freeze "
-                       "the steps it logged into a plain scenario and compare builds on that")
+    refuse_play(steps, scenario_steps)
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
     unaccepted: list = []

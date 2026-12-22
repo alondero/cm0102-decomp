@@ -1,18 +1,23 @@
 """Parity rig (ADR 0035): the machine-code stubs run under Unicorn; scenario and comparison logic run on fakes.
 No game is launched here."""
+import ctypes
 import datetime
 import json
+import shutil
 import struct
 import threading
 import sys
+import time
 from pathlib import Path
 import zlib
 
+import capstone
+import pefile
 import pytest
 import unicorn
 from unicorn import x86_const as x
 
-from cmre import rig
+from cmre import env, rig
 
 STACK, HEAP, STOP = 0x00100000, 0x00200000, 0x00300000
 CODE = 0x38000000
@@ -1427,6 +1432,7 @@ def _on_draw_runner(stop_row=None, watch=None):
     runner.stop_row, runner.write_watch, runner.watch_active = stop_row, watch, False
     runner.stop_va, runner.clock_pending, runner.clock_started = 0x38000028, None, None
     runner.started_at, runner.read = 0, lambda address, size: rig._u32(47014)
+    runner.context = lambda handle: _Ctx(Eip=0x77001000)       # waiting for input, in system code
     runner.elapsed_ms = lambda: 5
     runner.ended = []
     runner.on_stop = lambda event: runner.ended.append(event) or 0
@@ -1457,6 +1463,121 @@ def test_a_clock_that_starts_in_the_draw_the_run_ends_in_does_not_hide_the_end()
     runner.set_clock(40, 90_000_000, on_draw=True)
     runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
     assert runner.clock_started and len(runner.ended) == 1
+
+
+@pytest.mark.parametrize("own_stop", [None, 2])
+def test_a_clock_starts_in_a_draw_wherever_in_the_draw_routine_its_step_finds_the_game(own_stop):
+    """A draw past its comparison with the stop row cannot break any more, and no other draw has its number: a clock
+    told to wait for that one stood still for the rest of the run."""
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    stub = rig.drawlog_stub(CODE, displaced, STOP)
+    places = [i.address for i in capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(stub, CODE)]
+    rows = {}
+    for place in places:
+        mu, breaks = machine(), []
+        mu.mem_write(rig.LOG_VA, struct.pack("<II", 2, rig.NO_STOP if own_stop is None else own_stop))
+        runner, _ = _on_draw_runner(stop_row=own_stop)
+        runner.stop_va = CODE + rig.STOP_OFFSET
+        runner.read = lambda address, size: bytes(mu.mem_read(address, size))
+        runner.write = lambda address, data: address < rig.LOG_VA or mu.mem_write(address, data) or True
+        runner.shim_state = 0x1000
+        runner.context = lambda handle: _Ctx(Eip=mu.reg_read(x.UC_X86_REG_EIP))
+
+        def step(uc, address, size, _):
+            if address == place and runner.clock_pending is None and runner.clock_started is None:
+                uc.emu_stop()
+
+        def broke(uc, number, _):
+            breaks.append(struct.unpack("<I", uc.mem_read(rig.LOG_VA, 4))[0])
+            runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+
+        mu.hook_add(unicorn.UC_HOOK_CODE, step, begin=CODE, end=CODE + 0x100)
+        mu.hook_add(unicorn.UC_HOOK_INTR, broke)
+        call(mu, stub, 37)
+        if mu.reg_read(x.UC_X86_REG_EIP) != place:
+            assert place == runner.stop_va and own_stop is None      # only a stop row gets there
+            continue
+        if breaks:
+            assert place > runner.stop_va and len(runner.ended) == 1     # the run had ended before it got there
+            continue
+        runner.set_clock(40, 5, on_draw=True)
+        mu.emu_start(place, STOP)
+        for _ in range(2):
+            call(mu, stub, 37)
+        assert runner.clock_pending is None and runner.clock_started, f"never started from {place - CODE:#x}"
+        assert runner.clock_started["row"] == breaks[0]
+        assert len(runner.ended) == (own_stop is not None), f"the run's own stop, from {place - CODE:#x}"
+        rows[place - CODE] = breaks[0]
+    assert set(rows.values()) == ({2, 3} if own_stop is None else {2})
+
+
+CHILD = """
+static volatile unsigned char cover[0xA00000];   /* the game's cursor and date words lie inside */
+void start(void) { for (;;) cover[0] = 1; }
+"""
+
+
+class DrawingChild(rig.RigRunner):
+    """An authored program that does nothing but draw, under the rig's own debug loop, stub and clock."""
+
+    def __init__(self, exe):
+        rig.hybrid_run.Runner.__init__(self, exe, [], None, [], seconds=60, detach=False)
+        self.stop_row = self.write_watch = self.clock_pending = self.clock_started = None
+        self.watch_active, self.capture_va, self.capture_saved, self.instance = False, 0, None, "child"
+        self.pin_saved, self.pin_rearm, self.pin_suspended = {}, {}, []
+        self.hook_saved, self.trap_ranges = {}, []
+        self.armed = threading.Event()
+
+    def arm(self):
+        self.k.VirtualAllocEx.restype = ctypes.c_void_p
+        self.k.VirtualAllocEx.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_ulong,
+                                          ctypes.c_ulong)
+        assert self.k.VirtualAllocEx(self.process, rig.LOG_VA, 0x10000, 0x3000, 0x40) == rig.LOG_VA
+        self.shim_state, stub, back, loop = (rig.LOG_VA + at for at in (0x8000, 0x9000, 0xA000, 0xB000))
+        displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+        self.stop_va = stub + rig.STOP_OFFSET
+        entry = 0x400000 + pefile.PE(str(self.exe), fast_load=True).OPTIONAL_HEADER.AddressOfEntryPoint
+        call_stub = b"\xe8" + struct.pack("<i", stub - (loop + 7))
+        for address, code in ((stub, rig.drawlog_stub(stub, displaced, back)), (back, bytes.fromhex("5e59c3")),
+                              (loop, b"\x6a\x07" + call_stub + bytes.fromhex("83c404ebf4")),
+                              (rig.LOG_VA + 4, rig._u32(rig.NO_STOP)), (entry, rig.jmp_rel32(entry, loop))):
+            assert self.write(address, code)
+
+    launch = rig.hybrid_run.Runner.launch         # no hidden desktop: it has no window
+    def sample(self): self.armed.set()
+    def write_status(self, report=None): pass
+    def report(self): return {"outcome": self.outcome}
+
+
+@pytest.mark.skipif(sys.platform != "win32" or not shutil.which(env.tool("gcc")), reason="needs Windows and MinGW gcc")
+def test_a_clock_step_in_the_middle_of_a_real_programs_draws_always_starts_the_clock(tmp_path, monkeypatch):
+    monkeypatch.setattr(rig, "LOG_RING", 256)
+    (tmp_path / "child.c").write_text(CHILD, encoding="utf-8")
+    built = env.run_tool([env.tool("gcc"), "-m32", "-O1", "-nostdlib", "-ffreestanding", str(tmp_path / "child.c"),
+                          "-o", str(tmp_path / "child.exe"),
+                          "-Wl,-e,_start,--image-base,0x400000,--disable-dynamicbase,--subsystem,windows"])
+    assert built.returncode == 0, built.stderr
+    child = DrawingChild(tmp_path / "child.exe")
+    loop = threading.Thread(target=child.run, daemon=True)
+    loop.start()
+    try:
+        assert child.armed.wait(30)
+        until = time.monotonic() + 30
+        while struct.unpack("<I", child.read(rig.LOG_VA, 4))[0] < 1000 and time.monotonic() < until:
+            time.sleep(0.01)
+        rows = []
+        for i in range(300):
+            child.set_clock(40, 1000 + i, on_draw=True)
+            until = time.monotonic() + 10
+            while child.clock_pending is not None and time.monotonic() < until:
+                time.sleep(0.001)
+            assert child.clock_pending is None, f"clock {i} never started"
+            rows.append(child.clock_started["row"])
+        assert rows == sorted(set(rows)) and rows[0] >= 1000
+    finally:
+        child.seconds = 0
+        loop.join(30)
+    assert not loop.is_alive()
 
 
 def test_a_clock_step_is_refused_while_an_earlier_one_waits_for_a_draw():
@@ -2283,6 +2404,18 @@ def test_a_reference_needs_two_originals_that_repeat_and_replace_follows_a_refer
         rig.save_reference(tmp_path / "b", refs)
     assert rig.save_reference(tmp_path / "b", refs, replace=True)["rows"] == 50
     assert rig.parity(base, steps, tmp_path / "c", launcher=shifted, references=refs)["verdict"] == "match"
+
+
+def test_a_scenario_that_chooses_its_input_cannot_become_a_reference(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""))
+    report = json.loads((tmp_path / "a" / "parity.json").read_text(encoding="utf-8"))
+    steps.write_text(json.dumps([{"play": {"until": "2002-05-30", "seconds": 60}}]), encoding="utf-8")
+    report["reference_key"]["steps"] = env.digest(steps)           # a report from before `parity` refused it
+    (tmp_path / "a" / "parity.json").write_text(json.dumps(report), encoding="utf-8")
+    with pytest.raises(rig.RigError, match="freeze"):
+        rig.save_reference(tmp_path / "a", tmp_path / "refs")
+    assert not (tmp_path / "refs").exists()
 
 
 def test_a_reference_is_found_by_key_whatever_the_scenario_file_is_called(parity_dirs, tmp_path):

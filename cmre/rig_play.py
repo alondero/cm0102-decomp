@@ -273,11 +273,14 @@ class Player:
             self.game.click(*point)
             after = self.rested()
             if self.state(after) != before:
-                if self.game.draws() != before[0]:
-                    self.steps.append({"continue_draws": {"at": list(point), "more": 0, "tries": TRIES, "start": 60,
-                                                          "hold": 7200, "idle": 30}})
+                # as many clicks as were made here, whatever a replay's game does with them
+                again = [{"click": list(point)}, {"wait": 30}]
+                if self.game.draws() == before[0]:
+                    self.steps += again * tries
                 else:
-                    self.steps += [{"click": list(point)}, {"wait": 30}] * tries  # no draw shows which one worked
+                    self.steps += again * (tries - 1)
+                    self.steps.append({"continue_draws": {"at": list(point), "more": 0, "tries": 1, "start": 60,
+                                                          "hold": 7200, "idle": 30}})
                 return after, tries
         raise Blocked(f"{TRIES} clicks at {list(point)} changed nothing")
 

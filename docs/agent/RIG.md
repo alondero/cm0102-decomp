@@ -222,7 +222,8 @@ A label is the hash of the pixels that hold exactly its ink colour (`cmre/rig_la
 blocked report as `?` and its hash: name it there and add a rule to `RULES`. The step's log row holds each decision and
 `steps`, the same inputs as plain scenario steps: paste them into a scenario file to freeze the route. `play` is for
 finding a route with the original: it repeats a click that did nothing and answers what it sees, so it would steer a
-wrong build back, and `parity` refuses a scenario with it. It starts a match's clock while the game polls, as the
+wrong build back, and `parity` and `reference` refuse a scenario with it. The frozen steps make exactly the clicks
+the player made. It starts a match's clock while the game polls, as the
 other scenarios do: the game draws nothing until that clock runs, so the start cannot wait for a draw, and the clock
 calls before a given draw can differ by some tens (at 40 calls a millisecond, a millisecond or so). Two originals
 repeating the frozen scenario draw for draw is the check that this does not matter on the route. Put

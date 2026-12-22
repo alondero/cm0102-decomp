@@ -146,6 +146,18 @@ def test_the_log_freezes_into_a_plain_scenario_that_makes_the_same_inputs():
     assert replay.clicks == game.clicks and replay.clocks == game.clocks and replay.at == game.at
 
 
+@pytest.mark.parametrize("swallow", [0, 2])
+def test_the_log_repeats_the_players_clicks_whatever_the_replayed_game_does_with_them(swallow):
+    """A retry that depends on what the game does would give a build that ignores a click a second chance."""
+    script = [(NEWS, [45, 121]), (NEWS, [45, 121]), (NEWS, [45, 121]), (NEWS, [45, 121]), (STRANGE, None)]
+    game = ScriptedGame(script[:1] + script[-1:], swallow=2)
+    steps = play(game)["steps"]
+    assert game.clicks == [(45, 121)] * 3
+    replay = ScriptedGame(script, swallow=swallow)
+    rig.run_steps(replay, [{"until_date_not": [[""], 1]}, *steps], sleep=replay.sleep, now=replay.now)
+    assert replay.clicks == game.clicks
+
+
 def test_the_log_keeps_every_click_on_a_button_that_draws_nothing():
     """A replay cannot tell a swallowed click from one that worked when neither draws, so it makes them all."""
     class Quiet(ScriptedGame):
