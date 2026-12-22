@@ -185,7 +185,10 @@ reached saved games (`contract.dat`) and is pinned there too. It has moved no dr
 with 0 and with 0x5a5a5a5a gave the same 12,627,519 rows of the season's start (22 Dec).
 
 A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
-`--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
+`--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. Frames that two
+compressed logs hold in the same bytes are unpacked once, so a damaged pair is still an error, and the rest are compared
+by six threads: the full season's two originals (2,507,852,798 rows) take about 80 s on a busy machine instead of 20
+minutes. `draws_lost` must be 0: at
 holiday speed the ring of 8,388,608 draws fills in about four seconds.
 
 ### Playing on by reading the screen

@@ -139,3 +139,103 @@ def test_compare_does_not_depend_on_how_the_rows_are_cut_up(tmp_path, monkeypatc
             got.append(rig.compare(rig.load_trace(tmp_path / f"a.{form}"), rig.load_trace(tmp_path / f"b.{form}"),
                                    own, own))
         assert got[0] == got[1] == got[2] and (got[0]["first_difference"] is None) == (trial % 3 == 0)
+
+
+NAME = "{:#x}".format
+
+
+def pair(tmp_path, a, b, frames_a=1000, frames_b=1000):
+    write_in_drains(tmp_path / "a.z", a, [len(a)], frame_rows=frames_a)
+    write_in_drains(tmp_path / "b.z", b, [len(b)], frame_rows=frames_b)
+    return tmp_path / "a.z", tmp_path / "b.z"
+
+
+def test_frames_of_the_same_bytes_are_compared_without_unpacking_them(tmp_path, monkeypatch):
+    """Two full-season originals took 20 minutes of a processor to compare although their files were the same."""
+    monkeypatch.setattr(rig, "CHUNK_ROWS", 500)
+    a = rows(5000)
+    b = a.copy()
+    b[3210, 1] += 1
+    logs = [rig.load_trace(path) for path in pair(tmp_path, a, b)]
+    unpacked, unpack = [], rig_trace.TraceRows._unpack
+    monkeypatch.setattr(rig_trace.TraceRows, "_unpack", lambda log, i: unpacked.append(i) or unpack(log, i))
+    assert rig.compare(logs[0], logs[0], NAME, NAME, every_row=True)["first_difference"] is None and not unpacked
+    got = rig.compare(*logs, NAME, NAME, every_row=True)
+    assert got == rig.compare(a, b, NAME, NAME, every_row=True) and got["row"] == [3210, 3210]
+    assert set(unpacked) == {3}
+
+
+def test_a_log_loaded_beside_one_with_the_same_bytes_is_not_unpacked_again(tmp_path, monkeypatch):
+    a = rows(5000)
+    b = a.copy()
+    b[3210] = (rig.GAP_MARK, 0, 0, 0)
+    paths = pair(tmp_path, a, b)
+    unpacked, unpack = [], rig_trace.TraceRows._unpack
+    monkeypatch.setattr(rig_trace.TraceRows, "_unpack", lambda log, i: unpacked.append((log.path, i)) or unpack(log, i))
+    first = rig.load_trace(paths[0])
+    unpacked.clear()
+    twin = rig.load_trace(paths[0], like=first)
+    assert rig.compare(first, twin, NAME, NAME, every_row=True)["rows"] == [5000, 5000] and not unpacked
+    with_gap = rig.load_trace(paths[1], like=first)
+    assert len(with_gap) == 3210 and (paths[1], 3) in unpacked and (paths[1], 0) not in unpacked
+    unpacked.clear()                         # the other way round: rows past a gap were never looked at
+    assert len(rig.load_trace(paths[0], like=with_gap)) == 5000 and (paths[0], 4) in unpacked
+    assert len(rig.load_trace(paths[0], 100, like=first)) == 100
+    copy = tmp_path / "copy.z"
+    copy.write_bytes(paths[0].read_bytes())
+    damaged(copy, 2)
+    with pytest.raises(rig_trace.TraceError, match="frame 2 is damaged"):
+        rig.load_trace(copy, like=first)
+
+
+@pytest.mark.parametrize("frames_b", [1000, 999, 5000])
+@pytest.mark.parametrize("change", [None, 0, 999, 1000, 4999, "shorter"])
+def test_compressed_logs_compare_as_plain_ones_whatever_their_frames(tmp_path, monkeypatch, change, frames_b):
+    monkeypatch.setattr(rig, "CHUNK_ROWS", 700)
+    a = rows(5000)
+    b = a[:-1] if change == "shorter" else a.copy()
+    if isinstance(change, int):
+        b[change, 3] += 1                    # the date: only a comparison of every field sees it
+    paths = pair(tmp_path, a, b, 1000, frames_b)
+    got = rig.compare(*map(rig.load_trace, paths), NAME, NAME, every_row=True)
+    assert got == rig.compare(a, b, NAME, NAME, every_row=True)
+    assert got["first_difference"] == (change if isinstance(change, int) else None)
+    assert rig.compare(*map(rig.load_trace, paths), NAME, NAME) == rig.compare(a, b, NAME, NAME)
+
+
+def damaged(path, frame):
+    """The same file with one packed byte of a frame changed."""
+    log, data = rig_trace.TraceRows(path), bytearray(path.read_bytes())
+    data[log.frames[frame][0] + 40] ^= 0xFF
+    path.write_bytes(data)
+
+
+@pytest.mark.parametrize("frame", [0, 4])
+def test_a_pair_of_equally_damaged_frames_is_damaged_and_not_equal(tmp_path, frame):
+    paths = pair(tmp_path, rows(5000), rows(5000))
+    for path in paths:
+        damaged(path, frame)
+    assert paths[0].read_bytes() == paths[1].read_bytes()
+    with pytest.raises(rig_trace.TraceError, match=f"frame {frame} is damaged"):
+        rig.load_trace(paths[0])
+    logs = [rig_trace.TraceRows(path) for path in paths]      # not looked through before
+    with pytest.raises(rig_trace.TraceError, match=f"frame {frame} is damaged"):
+        rig.compare(*logs, NAME, NAME, every_row=True)
+
+
+def test_a_difference_before_a_damaged_frame_is_found_as_it_is_one_frame_at_a_time(tmp_path):
+    a = rows(5000)
+    b = a.copy()
+    b[10, 1] += 1
+    paths = pair(tmp_path, a, b)
+    for path in paths:
+        damaged(path, 1)
+    logs = [rig_trace.TraceRows(path) for path in paths]
+    assert next(row for row in rig_trace.in_order(lambda i: logs[0]._frame(i)[0, 0], range(5), 3)) == a[0, 0]
+    with pytest.raises(rig_trace.TraceError, match="frame 1 is damaged"):
+        list(rig_trace.in_order(logs[0]._frame, range(5), 3))
+    data = a.copy()
+    data[1500] = (rig.GAP_MARK, 0, 0, 0)
+    write_in_drains(tmp_path / "gap.z", data, [5000])
+    damaged(tmp_path / "gap.z", 3)
+    assert len(rig.load_trace(tmp_path / "gap.z")) == 1500

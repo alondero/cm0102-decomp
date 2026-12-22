@@ -2274,20 +2274,18 @@ CHUNK_ROWS = 1 << 18
 MAX_ROWS = 2**32 - 1
 
 
-def load_trace(path: Path, limit: int | None = None):
+def load_trace(path: Path, limit: int | None = None, like=None):
     """Draw-log records up to the first gap marker, as an N x 4 array of uint32 mapped from the file (a league
     season logs 161 M draws): return address, bound, cursor, date dword. `limit` slices the rows like a list
     (`rows[:limit]`) before the gap marker is looked for. A compressed log (`rig_trace`) comes back as
-    `rig_trace.TraceRows`, read the same way a chunk at a time. The array maps the file read-only: drop it before
+    `rig_trace.TraceRows`, read the same way a chunk at a time; frames it shares byte for byte with `like`, another
+    such log, are not looked through again. The array maps the file read-only: drop it before
     replacing or deleting that file."""
     import numpy as np
     if rig_trace.is_compressed(path):
         packed = rig_trace.TraceRows(path, limit)
-        for start in range(0, len(packed), CHUNK_ROWS):
-            gap = np.flatnonzero(packed[start:start + CHUNK_ROWS, 0] == GAP_MARK)
-            if len(gap):
-                return packed.limited(start + int(gap[0]))
-        return packed
+        gap = packed.first(GAP_MARK, like if isinstance(like, rig_trace.TraceRows) else None)
+        return packed if gap is None else packed.limited(gap)
     count = len(range(Path(path).stat().st_size // 16)[:limit])
     if count > MAX_ROWS:
         raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
@@ -2321,17 +2319,22 @@ def _as_rows(rows):
 class _Kept:
     """The rows of one log that are compared (all but the draw routine's own), numbered from 0, with a function id
     for each: `index`, shared by both logs, maps a function's name to its id. Only a count per chunk stays in memory,
-    since a season's log has some two thousand million rows; the chunk last asked for is kept."""
+    since a season's log has some two thousand million rows; the chunk last asked for is kept, or a few of them with
+    more than one of `threads`."""
 
-    def __init__(self, rows, name, index: dict):
+    def __init__(self, rows, name, index: dict, threads: int = 1):
         import numpy as np
         self.rows, self.name, self.index = rows, name, index
-        self.known = np.empty(0, dtype="<u4")  # the return addresses met so far, sorted
-        self.known_ids = np.empty(0, dtype=np.int32)   # their function ids, -1 for the draw routine
-        self.chunk: tuple[int, object, object, object] | None = None
+        # the return addresses met so far, sorted, and their function ids, -1 for the draw routine
+        self.known = np.empty(0, dtype="<u4"), np.empty(0, dtype=np.int32)
+        self.naming = threading.Lock()
+        self.recent = rig_trace.Recent(1 if threads <= 1 else threads + 2)
         self.starts = [0]                      # compared rows before each chunk
-        for i in range(0, len(rows), CHUNK_ROWS):
-            self.starts.append(self.starts[-1] + int(np.count_nonzero(self._ids(rows[i:i + CHUNK_ROWS, 0]) >= 0)))
+
+        def count(i: int) -> int:
+            return int(np.count_nonzero(self._ids(rows[i:i + CHUNK_ROWS, 0]) >= 0))
+        for kept in rig_trace.in_order(count, range(0, len(rows), CHUNK_ROWS), threads):
+            self.starts.append(self.starts[-1] + kept)
 
     def __len__(self) -> int:
         return self.starts[-1]
@@ -2339,32 +2342,39 @@ class _Kept:
     def _ids(self, addresses):
         import numpy as np
         for _ in range(2):
-            if len(self.known):
-                at = np.searchsorted(self.known, addresses)
-                at[at == len(self.known)] = 0
-                new = addresses[self.known[at] != addresses]
+            known, ids = self.known            # one pair: another thread may put a longer one in its place
+            if len(known):
+                at = np.searchsorted(known, addresses)
+                at[at == len(known)] = 0
+                new = addresses[known[at] != addresses]
                 if not len(new):
-                    return self.known_ids[at]
+                    return ids[at]
             else:
                 new = addresses
-            labels = {address: self.name(address) for address in np.unique(new).tolist()}
-            ids = [-1 if label == DRAW_NAME else self.index.setdefault(label, len(self.index))
-                   for label in labels.values()]
-            known = np.concatenate([self.known, np.array(list(labels), dtype="<u4")])
-            order = np.argsort(known)
-            self.known = known[order]
-            self.known_ids = np.concatenate([self.known_ids, np.array(ids, dtype=np.int32)])[order]
+            self._learn(np.unique(new).tolist())
         raise AssertionError("every address is known after the first pass")
 
-    def _chunk(self, i: int):
+    def _learn(self, addresses: list[int]) -> None:
         import numpy as np
-        if self.chunk is None or self.chunk[0] != i:
-            rows = self.rows[i * CHUNK_ROWS:(i + 1) * CHUNK_ROWS]
-            ids = self._ids(rows[:, 0])
-            keep = np.flatnonzero(ids >= 0)
-            self.chunk = None                  # the old one goes before the new one's rows are copied
-            self.chunk = (i, keep + i * CHUNK_ROWS, ids[keep], rows[keep])
-        return self.chunk[1:]
+        with self.naming:
+            known, ids = self.known
+            labels = {address: self.name(address) for address in sorted(set(addresses) - set(known.tolist()))}
+            known = np.concatenate([known, np.array(list(labels), dtype="<u4")])
+            ids = np.concatenate([ids, np.array(
+                [-1 if label == DRAW_NAME else self.index.setdefault(label, len(self.index))
+                 for label in labels.values()], dtype=np.int32)])
+            order = np.argsort(known)
+            self.known = known[order], ids[order]
+
+    def _chunk(self, i: int):
+        return self.recent.get(i, self._kept)
+
+    def _kept(self, i: int):
+        import numpy as np
+        rows = self.rows[i * CHUNK_ROWS:(i + 1) * CHUNK_ROWS]
+        ids = self._ids(rows[:, 0])
+        keep = np.flatnonzero(ids >= 0)
+        return keep + i * CHUNK_ROWS, ids[keep], rows[keep]
 
     def part(self, start: int, end: int):
         """(row numbers, function ids, rows) of compared rows start..end-1."""
@@ -2391,38 +2401,48 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
     `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
     into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
     draw in each log, which is what `stop_row` takes. The logs are N x 4 arrays (`load_trace`) or row lists,
-    compared a chunk at a time."""
+    compared a chunk at a time, compressed ones by a few threads. With `every_row`, frames that two compressed logs
+    hold in the same bytes are equal without unpacking them again (`rig_trace.SameFrames`)."""
     import numpy as np
     a, b = _as_rows(a), _as_rows(b)
-    first = None
+    packed = [log for log in (a, b) if isinstance(log, rig_trace.TraceRows)]
+    threads = rig_trace.READERS if packed else 1
+    for log in packed:
+        log.threads(threads)
     if every_row:
         draws = [len(a), len(b)]
         common = min(draws)
-        for start in range(0, common, CHUNK_ROWS):
+        same = lambda start, end: False
+        if len(packed) == 2:                   # what loading one beside the other found, if it did
+            same = next((log.same for log in packed if log.same and {id(log.same.a), id(log.same.b)} == {id(a), id(b)}),
+                        None) or rig_trace.SameFrames(a, b)
+
+        def differing(start: int) -> int | None:
             end = min(common, start + CHUNK_ROWS)
+            if same(start, end):
+                return None
             differs = np.flatnonzero((a[start:end] != b[start:end]).any(axis=1))
-            if len(differs):
-                first = start + int(differs[0])
-                break
+            return start + int(differs[0]) if len(differs) else None
+        starts = range(0, common, CHUNK_ROWS)
 
         def row_a(i):
             return i
         row_b = row_a
     else:
         index: dict[str, int] = {}
-        kept_a, kept_b = _Kept(a, name_a, index), _Kept(b, name_b, index)
+        kept_a, kept_b = _Kept(a, name_a, index, threads), _Kept(b, name_b, index, threads)
         draws = [len(kept_a), len(kept_b)]
         common = min(draws)
-        for start in range(1, common, CHUNK_ROWS):
+
+        def differing(start: int) -> int | None:
             end = min(common, start + CHUNK_ROWS)
             (_, ids_a, ra), (_, ids_b, rb) = kept_a.part(start, end), kept_b.part(start, end)
             differs = np.flatnonzero((ids_a != ids_b)
                                      | (ra[:, 1] != rb[:, 1]) | (ra[:, 2] != rb[:, 2]))
-            if len(differs):
-                first = start + int(differs[0])
-                break
-
+            return start + int(differs[0]) if len(differs) else None
+        starts = range(1, common, CHUNK_ROWS)
         row_a, row_b = kept_a.row, kept_b.row
+    first = next((row for row in rig_trace.in_order(differing, starts, threads) if row is not None), None)
     out = {"rows": [len(a), len(b)], "draws": draws, "compared": common, "first_difference": first}
     if first is not None:
         ra, rb = a[row_a(first)], b[row_b(first)]
@@ -2922,8 +2942,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     verdict = "match"
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
-        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context,
-                      every_row=plan["exe"] is None)
+        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin", like=first), names, namer(manifest),
+                      context=context, every_row=plan["exe"] is None)
         got["against"] = plan["tag"]
         result["comparisons"].append(got)
         same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
@@ -2938,7 +2958,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             result["reference"] = {"missing": str(reference_path(Path(references), key))}
         else:
             stored, rows, opening_of = found
-            got = compare(load_trace(stored, rows), first, names, names, context=context, every_row=True)
+            got = compare(load_trace(stored, rows, like=first), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,
                                    **({"opening_of": opening_of} if opening_of else {})}
