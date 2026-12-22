@@ -239,7 +239,7 @@ class Player:
 
     def rested(self) -> Screen:
         """The screen once the game waits for input: at rest, and its side buttons lit."""
-        rest, state, since, dark = rig.Rest(self.game), None, self.now(), None
+        rest, state, since, dark = rig.Rest(self.game, self.now), None, self.now(), None
         while self.game.alive():
             if self.now() >= self.deadline:
                 raise Blocked("the game did not come to rest before the step's time was up")
