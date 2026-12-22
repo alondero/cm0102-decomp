@@ -2822,6 +2822,128 @@ def test_a_reference_serves_a_scenario_that_is_its_opening(parity_dirs, tmp_path
         assert odd["verdict"] == "hybrid-differs"
 
 
+LABELS_READ = "report['scenario']['log'][-1]['labels'] = {}\nreport['scenario']['log'][0]['labels'] = {}\n"
+
+
+@pytest.mark.parametrize("last, verdict", [
+    ("'a'", "match"),
+    ("'b' if tag == 'hybrid' else 'a'", "run-failed"),        # another file than the originals'
+    ("'b' if tag == 'original-2' else 'a'", "run-failed"),
+    ("'b'", "run-failed"),                                    # edited while every game ran
+])
+def test_runs_that_waited_by_different_label_files_fail(parity_dirs, tmp_path, last, verdict):
+    base, built, steps, _ = parity_dirs
+    steps.write_text('[{"ready": {"seconds": 5}}, {"ready": {"seconds": 5}}]')
+    got = rig.parity(base, steps, tmp_path / "p", hybrid_dir=built,
+                     launcher=fake_launcher(tmp_path, LABELS_READ.format(last, "'a'")))
+    assert got["verdict"] == verdict
+    assert ("labels_differ" in got) == (verdict == "run-failed")
+    if verdict == "match":
+        assert [run["labels"] for run in got["runs"]] == [["a"]] * 3
+
+
+HALF = [{"ready": {"seconds": 5}}, {"ready": {"seconds": 5, "half": True}}]
+
+
+def _waited(labels, keys):
+    return f"log = report['scenario']['log']\nlog[0]['labels'] = log[1]['labels'] = {labels!r}\n" + (
+        "" if keys is None else f"log[1]['wait_labels'] = {keys!r}\n")
+
+
+@pytest.mark.parametrize("originals", [0, 2])
+@pytest.mark.parametrize("labels, keys, verdict, state", [
+    ("a", ["k1"], "match", "same"),
+    ("b", ["k1"], "match", "same"),                      # a label added for the player: reported, and passes
+    ("b", ["k1", "k2"], "run-failed", "differ"),         # the halves could end at other moments
+    ("b", ["k2"], "run-failed", "differ"),
+    ("a", None, "run-failed", "differ"),                 # this run does not say what it waited by
+])
+def test_a_reference_whose_halves_waited_by_other_labels_does_not_pass(parity_dirs, tmp_path, originals, labels, keys,
+                                                                       verdict, state):
+    base, built, steps, _ = parity_dirs
+    steps.write_text(json.dumps(HALF))
+    refs = tmp_path / "references"
+    rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, _waited("a", ["k1"])), references=refs)
+    saved = rig.save_reference(tmp_path / "o", refs)
+    assert saved["wait_labels"] == ["k1"] and "run" in saved["wait_labels_source"]
+    got = rig.parity(base, steps, tmp_path / "h", hybrid_dir=built, originals=originals, references=refs,
+                     launcher=fake_launcher(tmp_path, _waited(labels, keys)))
+    assert got["verdict"] == verdict and list(got)[-1] == "verdict"
+    assert got["reference_wait_labels"]["state"] == state
+    assert ("reference_labels_differ" in got) == (labels == "b")
+
+
+@pytest.mark.parametrize("originals", [0, 2])
+def test_a_reference_that_does_not_say_how_its_halves_waited_does_not_pass(parity_dirs, tmp_path, originals):
+    """The two references of 22 Dec 2026 were stored before this was recorded. An entry made later says where it is
+    from, and the report shows that."""
+    base, built, steps, _ = parity_dirs
+    steps.write_text(json.dumps(HALF))
+    refs = tmp_path / "references"
+    rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, _waited("a", None)), references=refs)
+    saved = rig.save_reference(tmp_path / "o", refs)
+    assert "wait_labels" not in saved
+
+    def run(name, body=_waited("a", ["k1"])):
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=built, originals=originals, references=refs,
+                          launcher=fake_launcher(tmp_path, body))
+    got = run("h1")
+    assert got["verdict"] == "reference-wait-labels-unknown" and got["reference_wait_labels"]["state"] == "unknown"
+    meta = refs / saved["name"] / "reference.json"
+    for bad in ([], "k1", [1]):
+        meta.write_text(json.dumps({**saved, "wait_labels": bad}))
+        assert run("h2")["verdict"] == "reference-wait-labels-unknown"
+    meta.write_text(json.dumps({**saved, "wait_labels": ["k1"]}))       # entered later, and it does not say from where
+    assert run("h3")["verdict"] == "reference-wait-labels-unknown"
+    meta.write_text(json.dumps({**saved, "wait_labels": ["k1"], "wait_labels_source": "the label file of e5161a2"}))
+    got = run("h4")
+    assert got["verdict"] == "match" and got["reference_wait_labels"] == {
+        "state": "same", "reference": ["k1"], "source": "the label file of e5161a2", "runs": [["k1"]]}
+    assert run("h5", _waited("a", ["k1"]) + "rows[7] = (0, 1, 2, 3) if hybrid else rows[7]\n")["verdict"] == "hybrid-differs"
+
+
+@pytest.mark.parametrize("verdict, code", [("match", 0), ("run-failed", 1), ("reference-wait-labels-unknown", 1)])
+def test_only_a_match_ends_the_command_with_success(monkeypatch, capsys, tmp_path, verdict, code):
+    from cmre import cli
+    monkeypatch.setattr(rig, "parity", lambda *a, **k: {"runs": [], "verdict": verdict})
+    assert cli.main(["rig", "parity", str(tmp_path), "--steps", "s.json", "--out", str(tmp_path)]) == code
+    assert verdict in capsys.readouterr().out
+
+
+def test_a_run_that_ended_without_a_scenario_log_is_a_failed_run(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    steps.write_text(json.dumps(HALF))
+    got = rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, "del report['scenario']"))
+    assert got["verdict"] == "run-failed" and [run["wait_labels"] for run in got["runs"]] == [[], []]
+
+
+def test_a_scenario_without_a_half_needs_no_wait_labels_from_its_reference(parity_dirs, tmp_path):
+    base, built, steps, _ = parity_dirs
+    steps.write_text(json.dumps(HALF))
+    refs, body = tmp_path / "references", STEP_DRAWS + "log = report['scenario']['log']\n"
+    rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, body), references=refs)
+    rig.save_reference(tmp_path / "o", refs)
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(HALF[:1]))                              # the opening before the first half
+    got = rig.parity(base, short, tmp_path / "h", hybrid_dir=built, originals=0, references=refs,
+                     launcher=fake_launcher(tmp_path, "rows = rows[:10]"))
+    assert got["verdict"] == "match" and "reference_wait_labels" not in got
+
+
+def test_a_reference_names_its_label_file_and_another_one_is_reported(parity_dirs, tmp_path):
+    """A new label for the player changes the file and not the waits: a stored reference stays usable, and says so."""
+    base, built, steps, _ = parity_dirs
+    steps.write_text('[{"ready": {"seconds": 5}}]')
+    refs, read = tmp_path / "references", "report['scenario']['log'][0]['labels'] = {}\n"
+    rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, read.format("'a'")), references=refs)
+    assert rig.save_reference(tmp_path / "o", refs)["labels"] == ["a"]
+    for name, differs in (("a", None), ("b", {"reference": ["a"], "runs": ["b"]})):
+        got = rig.parity(base, steps, tmp_path / name, hybrid_dir=built, originals=0, references=refs,
+                         launcher=fake_launcher(tmp_path, read.format(repr(name))))
+        assert got["verdict"] == "match" and got.get("reference_labels_differ") == differs
+        assert list(got)[-2:] == (["reference_labels_differ", "verdict"] if differs else ["reference", "verdict"])
+
+
 @pytest.mark.parametrize("steps", [
     [{"wait": 2}, {"click": [1, 2]}, {"shot": "end"}],                # another first step
     LONG + [{"wait": 9}],                                              # longer than the reference

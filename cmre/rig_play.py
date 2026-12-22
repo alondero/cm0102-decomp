@@ -21,6 +21,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import re
 import struct
 import time
 import zlib
@@ -29,6 +30,7 @@ from pathlib import Path
 from . import rig
 
 LABELS = Path(__file__).resolve().parent / "rig_labels.json"
+_GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # the last ones read of each file; a reload keeps them
 INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0)}
 ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
 # name -> box (x0, y0, x1, y1) and the ink its text has
@@ -45,6 +47,7 @@ AREAS = {
     "right": ((622, 558, 788, 590), "button"),
 }
 CONTINUE, RESPOND, OK, YES, REJECT = (45, 121), (172, 230), (445, 573), (704, 573), (502, 573)
+HELD = "Pause Match"          # on the button while a half goes on, also when the game holds a message
 CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
 CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
 CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
@@ -110,8 +113,48 @@ def words(frame, box, ink: str, gap: int = 5) -> list[str]:
     return [mask_key(frame, (x0 + int(a), y0, x0 + int(b) + 1, y1), ink) for a, b in zip(starts, ends)]
 
 
-def load_labels(path: Path = LABELS) -> dict[str, str]:
-    return {key: text for text, keys in json.loads(path.read_text(encoding="utf-8")).items() for key in keys}
+def read_labels(path: Path | None = None) -> tuple[dict[str, str], str]:
+    """The labels by their key, and the SHA-256 of the file they were read from. A file that is missing or is not a
+    table of texts, each with the keys `mask_key` gives it, is an error that names it."""
+    path = LABELS if path is None else path
+    try:
+        raw = path.read_bytes()
+        table = json.loads(raw)
+        if not (isinstance(table, dict) and table):
+            raise ValueError("it holds no table of labels")
+        for text, keys in table.items():
+            if not (text and isinstance(keys, list) and keys
+                    and all(isinstance(key, str) and re.fullmatch("[0-9a-f]{12}", key) for key in keys)):
+                raise ValueError(f"{text!r} needs a list of keys of 12 hex digits, not {keys!r}")
+        listed = [key for keys in table.values() for key in keys]
+        if twice := sorted({key for key in listed if listed.count(key) > 1}):
+            raise ValueError(f"these keys are listed twice: {twice}")
+    except (OSError, ValueError, RecursionError) as exc:
+        raise rig.RigError(f"cannot read the labels {path}: {exc}") from exc
+    _GOOD[path] = {key: text for text, keys in table.items() for key in keys}
+    return dict(_GOOD[path]), hashlib.sha256(raw).hexdigest()
+
+
+def wait_labels(labels: dict[str, str]) -> list[str]:
+    """The keys a wait during a half looks for: all that the label file can change about when it ends."""
+    keys = sorted(key for key, text in labels.items() if text == HELD)
+    if not keys:
+        raise rig.RigError(f"the labels have no {HELD!r}: a message held during a half would pass for its end")
+    return keys
+
+
+def load_labels(path: Path | None = None, *, fall_back=None) -> dict[str, str]:
+    """The labels by their key. With `fall_back` a broken file (it is edited while a game is played) leaves the labels
+    read before, and `fall_back` gets a row that says so. Only `play` passes it: a frozen step must not wait by other
+    labels than the file's."""
+    path = LABELS if path is None else path
+    try:
+        return read_labels(path)[0]
+    except rig.RigError as exc:
+        if fall_back is None or path not in _GOOD:
+            raise
+        fall_back({"labels": f"{exc}; going on with the last good ones"})
+        return dict(_GOOD[path])
 
 
 class Screen:
@@ -139,7 +182,9 @@ SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
                  {"pick": 463, "note": (481, 509), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
-PLAYS_ANYWAY = ("Wnt", "Tir", "Unh")               # notes that do not keep a player out: wanted, tired, unhappy
+# Notes that do not keep a player out: wanted, tired, unhappy, and "Yel". That one's meaning (yellow cards) is a reading;
+# that he can play is not: on 22 Sep 2001 the game took a team with Vieira so marked and showed no place in red.
+PLAYS_ANYWAY = ("Wnt", "Tir", "Unh", "Yel")
 # The order in which clicks fill the team, and the roles that suit each place, best first.
 TEAM = (("GK", ("GK",), ""), ("DL", ("D", "DM"), "L"), ("DR", ("D", "DM"), "R"), ("DC", ("D", "SW", "DM"), "C"),
         ("DC", ("D", "SW", "DM"), "C"), ("ML", ("M", "AM", "DM"), "L"), ("MR", ("M", "AM", "DM"), "R"),
@@ -256,7 +301,7 @@ def rested(game: "rig.Game", labels: dict[str, str], deadline: float, *, half: b
         frame = game.frame() if still else None
         if frame is not None:
             screen = Screen(frame, labels)
-            if screen.lit and not (half and screen.text("button") == "Pause Match"):
+            if screen.lit and not (half and screen.text("button") == HELD):
                 return screen
             dark = now() if dark is None else dark
             if not screen.lit and now() - dark >= DARK_SECONDS:
@@ -354,7 +399,7 @@ class Player:
 def play(game: "rig.Game", spec: dict, *, labels: dict[str, str] | None = None, sleep=time.sleep,
          now=time.time) -> dict:
     """Play until the first rest on or after `until`, or until something it has no rule for."""
-    player = Player(game, spec, load_labels() if labels is None else labels, sleep, now)
+    player = Player(game, spec, load_labels(fall_back=game.note) if labels is None else labels, sleep, now)
     out: dict = {}
     try:
         out["ended"] = player.run()
