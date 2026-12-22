@@ -5,7 +5,9 @@ compressed log holds the same rows in frames. Each frame stores its rows column 
 bounds, cursors, dates) and deflates them. The season reference went from 2,580,260,560 to 358,034,820 bytes (7.2
 times) in 81 s on a busy machine, and read back byte for byte. `rig.load_trace` reads either form.
 
-A writer keeps up to one frame of rows in memory, so a killed runner loses at most those (`frame_rows`)."""
+Frames are packed by a few threads (zlib lets go of Python's lock) and written in order: one processor packs 32 MB a
+second, a fifth of what a game that plays on by itself logs, and the rig's debug loop has breakpoints to answer. A writer
+keeps up to one frame of rows in memory and up to PENDING_FRAMES being packed, so a killed runner loses at most those."""
 from __future__ import annotations
 
 import bisect
@@ -21,6 +23,10 @@ MAGIC = b"CMRETRC1"
 FRAME = struct.Struct("<III")   # rows, compressed bytes, CRC-32 of the frame's columns
 FRAME_ROWS = 1 << 20
 ROW_BYTES = 16
+PACKERS = 4                     # threads that pack frames
+PENDING_FRAMES = 16             # 16 MB each; with more waiting, `write` waits for the oldest
+
+
 READERS = min(6, os.cpu_count() or 1)   # threads that unpack and compare a compressed log
 
 
@@ -81,20 +87,23 @@ class TraceWriter:
     def __init__(self, path: Path, frame_rows: int = FRAME_ROWS):
         self.out, self.frame_bytes, self.pending = Path(path).open("wb"), frame_rows * ROW_BYTES, bytearray()
         self.out.write(MAGIC)
+        self.packers = concurrent.futures.ThreadPoolExecutor(PACKERS, thread_name_prefix="rig-trace")
+        self.packing: collections.deque = collections.deque()
 
     def write(self, data: bytes) -> None:
         if len(data) % ROW_BYTES:
             raise TraceError(f"{len(data)} bytes are not whole draw-log rows")
         self.pending += data
         while len(self.pending) >= self.frame_bytes:
-            self._frame(bytes(self.pending[:self.frame_bytes]))
+            self.packing.append(self.packers.submit(pack, bytes(self.pending[:self.frame_bytes])))
             del self.pending[:self.frame_bytes]
+        self._store(PENDING_FRAMES)
 
-    def _frame(self, raw: bytes) -> None:
-        import numpy as np
-        columns = np.frombuffer(raw, dtype="<u4").reshape(-1, 4).T.tobytes()
-        packed = zlib.compress(columns, 1)
-        self.out.write(FRAME.pack(len(raw) // ROW_BYTES, len(packed), zlib.crc32(columns)) + packed)
+    def _store(self, waiting: int) -> None:
+        """Write the packed frames in order; at most `waiting` may stay unfinished."""
+        while self.packing and (len(self.packing) > waiting or self.packing[0].done()):
+            self.out.write(self.packing[0].result())
+            self.packing.popleft()
 
     def flush(self) -> None:
         self.out.flush()
@@ -102,10 +111,22 @@ class TraceWriter:
     def close(self) -> None:
         if self.out.closed:
             return
-        if self.pending:
-            self._frame(bytes(self.pending))
-            self.pending.clear()
-        self.out.close()
+        try:
+            if self.pending:
+                self.packing.append(self.packers.submit(pack, bytes(self.pending)))
+                self.pending.clear()
+            self._store(0)
+        finally:
+            self.packers.shutdown()
+            self.out.close()
+
+
+def pack(raw: bytes) -> bytes:
+    """One frame of whole rows as it is stored."""
+    import numpy as np
+    columns = np.frombuffer(raw, dtype="<u4").reshape(-1, 4).T.tobytes()
+    packed = zlib.compress(columns, 1)
+    return FRAME.pack(len(raw) // ROW_BYTES, len(packed), zlib.crc32(columns)) + packed
 
 
 def is_compressed(path: Path) -> bool:

@@ -239,3 +239,29 @@ def test_a_difference_before_a_damaged_frame_is_found_as_it_is_one_frame_at_a_ti
     write_in_drains(tmp_path / "gap.z", data, [5000])
     damaged(tmp_path / "gap.z", 3)
     assert len(rig.load_trace(tmp_path / "gap.z")) == 1500
+
+
+def test_frames_packed_side_by_side_are_stored_in_order(tmp_path, monkeypatch):
+    import time
+    pack, order = rig_trace.pack, []
+
+    def slow_first(raw):
+        time.sleep(0.05 if not order.append(1) and len(order) == 1 else 0)
+        return pack(raw)
+    data = rows(40_000)
+    write_in_drains(tmp_path / "plain.z", data, [40_000])
+    monkeypatch.setattr(rig_trace, "pack", slow_first)
+    write_in_drains(tmp_path / "slow.z", data, [100] * 400)
+    assert (tmp_path / "slow.z").read_bytes() == (tmp_path / "plain.z").read_bytes()
+
+
+def test_a_frame_that_cannot_be_packed_fails_the_run_and_leaves_no_thread(tmp_path, monkeypatch):
+    def broken(raw):
+        raise MemoryError("no room")
+    monkeypatch.setattr(rig_trace, "pack", broken)
+    out = rig_trace.TraceWriter(tmp_path / "t.z", frame_rows=10)
+    with pytest.raises(MemoryError):
+        out.write(rows(1000).tobytes())
+    with pytest.raises(MemoryError):         # the log has a hole there and never ends as if it were whole
+        out.close()
+    assert out.out.closed
