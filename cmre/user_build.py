@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 from . import env
@@ -105,6 +106,10 @@ def write_jump_tables(read) -> None:
     """Give each declared function its hint. `read(va, size)` returns bytes of the user's executable. An existing
     hint is never changed; one that declares something else stops the build."""
     declared = json.loads((env.ROOT / JUMP_TABLES).read_text(encoding="utf-8"))
+    for path in sorted(env.HINTS_DIR.glob("fn_*.json")):
+        if path.stem not in declared and json.loads(path.read_text(encoding="utf-8")).get("lift_jump_tables"):
+            raise UserBuildError(f"{env.rel(path)} declares jump tables that {JUMP_TABLES} does not; the recompiler "
+                                 "would use them")
     for fn, sites in sorted(declared.items()):
         path = env.HINTS_DIR / f"{fn}.json"
         rows = {site: {"bytes": read(int(site, 16), row["length"]).hex(), "index_range": row["index_range"],
@@ -121,7 +126,8 @@ def write_jump_tables(read) -> None:
 
 def _declaration(rows: dict) -> dict:
     """What a hint's table rows declare; who says so ("evidence") is not part of it."""
-    return {site: (row.get("bytes"), row.get("index_range"), row.get("table_sha256")) for site, row in rows.items()}
+    return {site: (sorted(row), row.get("bytes"), row.get("index_range"), row.get("table_sha256"))
+            for site, row in rows.items()}
 
 
 def _read_target(va: int, size: int) -> bytes:
@@ -145,8 +151,7 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     lines += [f"  fn_{int(va, 16):08x}: {why}" for va, why in sorted(excluded.items())]
     if unusable:
         lines.append(f"{len(unusable)} listed source(s) of the published C are missing or differ from the accepted "
-                     f"hash, so they have no published fallback: {', '.join(unusable[:5])}"
-                     + (" ..." if len(unusable) > 5 else ""))
+                     f"hash, so they have no published fallback: {', '.join(unusable)}")
     lines.append(f"details: {out / 'hybrid-manifest.json'}")
     return "\n".join(lines)
 
@@ -155,11 +160,15 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
     if found := problems(game, out):
         print("user-build cannot start:\n" + "\n".join(f"  {line}" for line in found), file=sys.stderr)
         return 2
+    if unusable := unusable_published_c():
+        print(f"user-build: {len(unusable)} listed source(s) of the published C are missing or differ, so they have "
+              f"no fallback: {', '.join(unusable)}", file=sys.stderr)
     if run is None:
         from .cli import main as run
     if not env.TARGET.is_file():
         env.TARGET.parent.mkdir(parents=True, exist_ok=True)
-        partial = env.TARGET.with_name(env.TARGET.name + ".part")
+        handle, partial = tempfile.mkstemp(dir=env.TARGET.parent, suffix=".part")   # new: no planted link to follow
+        os.close(handle)
         shutil.copyfile(game, partial)
         os.replace(partial, env.TARGET)        # never a half-written executable that a later run would refuse
     try:

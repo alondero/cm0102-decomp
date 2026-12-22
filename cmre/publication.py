@@ -114,9 +114,12 @@ C_LIKE = (".c", ".h", ".s", ".S", ".inc", ".asm")
 RECOMPILED_STATEMENTS = re.compile(rb"""(?m)^[^"'`\r\n]*?(?:\bCM_CPU_(?:IN|OUT)[ \t]*;"""
                                    rb"""|\bcpu[ \t]*->[ \t]*""" + _FIELDS + rb"""[ \t]*=(?!=)"""
                                    rb"""|\bcm_cpu_(?:call|tail)(?:_f)?[ \t]*\([ \t]*cpu[ \t]*,"""
-                                   rb"""|\(u32\)cm_(?:go|gi|gj)_[0-9a-f]{8}"""
+                                   rb"""|\(u32\)[ \t]*cm_(?:go|gi|gj)_[0-9a-f]{8}"""
+                                   rb"""|\bcm_rig_pin_[0-9a-f]{8}_[0-9a-f]{8}[ \t]*\([ \t]*\(u32\)"""
+                                   rb"""|\bcpu[ \t]*->[ \t]*eflags[ \t]*=(?!=)"""
                                    rb"""|\bextern[ \t]+char[ \t]+cm_(?:go|gi|gj)_[0-9a-f]{8}\w*[ \t]*\[)"""
-                                   rb"""|"[ \t]*(?:\.globl[ \t]+)?""" + _THUNKS + rb""":?\\n\"""")
+                                   rb"""|"[ \t]*(?:\.globl[ \t]+)?""" + _THUNKS + rb""":?\\n\""""
+                                   rb"""|^[ \t]*"[ \t]*(?:\.globl[ \t]+)?cmg[oij]_[0-9a-f]{8}\w*:?\\n\"""")
 
 
 @dataclass(frozen=True, order=True)

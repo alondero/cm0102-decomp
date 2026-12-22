@@ -281,3 +281,56 @@ def test_the_summary_counts_compiled_and_patched_functions_apart(tmp_path):
     text = user_build.summary(manifest, tmp_path)
     assert "compiled functions: 7 (6 recompiled from your executable, 1 from the published C)" in text
     assert "patched into the game: 5" in text
+
+
+@pytest.mark.parametrize("own", [
+    {k: v for k, v in HINT_ROW.items() if k != "evidence"},
+    dict(HINT_ROW, note="x"),
+], ids=["no-evidence", "extra-key"])
+def test_a_hint_row_the_recompiler_would_refuse_stops_the_build(checkout, own):
+    env.HINTS_DIR.mkdir(parents=True)
+    (env.HINTS_DIR / "fn_00401000.json").write_text(json.dumps({"lift_jump_tables": {"0x00401010": own}}),
+                                                    encoding="utf-8")
+    declarations(checkout, {"fn_00401000": {"0x00401010": ROW}})
+    with pytest.raises(user_build.UserBuildError, match="fn_00401000"):
+        user_build.write_jump_tables(lambda va, size: bytes(size))
+
+
+def test_a_jump_table_hint_that_is_not_tracked_stops_the_build(checkout):
+    env.HINTS_DIR.mkdir(parents=True)
+    (env.HINTS_DIR / "fn_00402000.json").write_text(json.dumps({"lift_jump_tables": {"0x00402010": HINT_ROW}}),
+                                                    encoding="utf-8")
+    declarations(checkout, {})
+    with pytest.raises(user_build.UserBuildError, match="fn_00402000"):
+        user_build.write_jump_tables(lambda va, size: bytes(size))
+
+
+def test_a_planted_link_at_the_copys_temporary_name_is_not_written_through(checkout):
+    declarations(checkout, {})
+    victim = checkout["root"] / "victim.bin"
+    victim.write_bytes(b"precious")
+    env.TARGET.parent.mkdir(parents=True)
+    os.link(victim, env.TARGET.with_name(env.TARGET.name + ".part"))
+
+    def run(argv):
+        return 1
+
+    user_build.build(checkout["game"], checkout["out"], jobs=1, run=run)
+    assert victim.read_bytes() == b"precious"
+    assert env.TARGET.read_bytes() == checkout["exe"]
+
+
+def test_every_unusable_published_source_is_named(tmp_path):
+    names = [f"fn_{n:08x}" for n in range(0x401000, 0x401008)]
+    text = user_build.summary({"output_sha256": "f" * 64, "replaced_functions": 0}, tmp_path, unusable=names)
+    assert all(name in text for name in names)
+
+
+def test_a_ledger_record_with_c_and_no_size_is_an_error(checkout, monkeypatch):
+    ledger = checkout["root"] / "recovery/ledger"
+    ledger.mkdir(parents=True)
+    (ledger / "fn_00401000.json").write_text(json.dumps({"va": "0x00401000", "c": {"source": "x"}}),
+                                             encoding="utf-8")
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    with pytest.raises(KeyError):
+        list(hybrid.accepted_records())
