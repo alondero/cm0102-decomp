@@ -69,6 +69,13 @@ live game's draw sequence. The manifest lists each replaced entry, its compiled
 range and every exclusion with its reason. The build is deterministic: the same
 ledgers and sources give the same SHA-256.
 
+A player's build is `cmre user-build` ([BUILDING.md](../BUILDING.md), `cmre/user_build.py`):
+`gaps`, then this build with `--recompile-accepted`, the season pins and
+`--published-c`, which takes accepted C from the tracked `recovery/c/STATUS.tsv`
+instead of the local ledger. The declared jump tables it needs are tracked in
+`cmre/jump_tables.json` (addresses, bounds and hashes); update it when a hint
+gains or changes a `lift_jump_tables` declaration.
+
 To keep functions original without relinking (seconds):
 
 ```powershell

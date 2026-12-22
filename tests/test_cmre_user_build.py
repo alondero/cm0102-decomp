@@ -163,3 +163,19 @@ def test_published_accepted_c_is_read_from_the_tracked_list_not_the_local_ledger
     (c_dir / "STATUS.tsv").unlink()
     with pytest.raises(hybrid.HybridError, match="STATUS.tsv"):
         hybrid.select(published=True)
+
+
+def test_every_local_jump_table_declaration_is_tracked():
+    """A player's clone has no local hints: a declaration missing here leaves a function as original code."""
+    live = env.ROOT / "recovery/hints"          # the one place the live hints are read (conftest moves HINTS_DIR)
+    hints = sorted(live.glob("fn_*.json"))
+    if not hints:
+        pytest.skip("no local hints in this checkout")
+    tracked = json.loads((env.ROOT / user_build.JUMP_TABLES).read_text(encoding="utf-8"))
+    local = {}
+    for path in hints:
+        rows = json.loads(path.read_text(encoding="utf-8")).get("lift_jump_tables")
+        if rows:
+            local[path.stem] = {site: (row["index_range"], row["table_sha256"]) for site, row in rows.items()}
+    assert local == {fn: {site: (row["index_range"], row["table_sha256"]) for site, row in rows.items()}
+                     for fn, rows in tracked.items() if (live / f"{fn}.json").is_file()}
