@@ -157,3 +157,40 @@ def test_an_ordinary_object_is_unchanged_and_a_moved_one_asks_for_the_symbol(tmp
     assert names == objects[named][1]                               # table names are not function boundaries
     symbols = env.run_tool([env.tool("nm"), str(obj)]).stdout
     assert f"U cmtt_{t:08x}" in symbols
+
+
+@needs_game
+@needs_gcc
+def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_byte(tmp_path, monkeypatch):
+    """One function with a byte index, its flow known and the rest of .text said to be decoded."""
+    va, t = 0x00449590, 0x4496A8
+    src, why = cpurec.transliterate(va)
+    assert src, why
+    path = tmp_path / "recomp" / f"fn_{va:08x}.c"
+    path.parent.mkdir()
+    path.write_text(src, encoding="utf-8", newline="\n")
+    text, base = hybrid._text_image()
+    own = [(a, a + i.size) for a, i in cpurec.discover(va).insns.items()]
+    flows = {va: own + [(base, va), (t + 0x100, base + len(text))]}
+    build = lambda: hybrid.build(tmp_path / "out", only={va}, jobs=2, workdir=tmp_path / "work",  # noqa: E731
+                                 recompiled={va: path}, own_tables=flows)
+    with pytest.raises(hybrid.HybridError, match="would lose their only code"):
+        build()
+    monkeypatch.setattr(standalone, "left_original", lambda entries, placed: [])
+    manifest = build()
+    assert manifest["own_tables"]["names"] >= 1 and manifest["own_tables"]["text_original_bytes"] == 0
+    original, built = env.target_bytes(), (tmp_path / "out/cm0102.exe").read_bytes()
+    assert hybrid.verify(original, built, manifest) == []
+    import pefile
+    pe = pefile.PE(data=built, fast_load=True)
+    code = pe.sections[0].get_data()
+    at = va - base
+    assert code[at] == 0xE9 and set(code[:at] + code[at + 5:]) == {0xCC}
+    # a byte put back is found, in an erased place and in an entry jump alike
+    raw = pe.sections[0].PointerToRawData
+    for offset in (raw + t - base, raw + at + 1):
+        damaged = bytearray(built)
+        damaged[offset] ^= 0xFF
+        assert hybrid.verify(original, bytes(damaged), manifest)
+    with pytest.raises(hybrid.HybridError, match="no original code"):
+        hybrid.variant(tmp_path / "out", tmp_path / "less", {va})

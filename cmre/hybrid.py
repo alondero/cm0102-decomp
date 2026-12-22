@@ -34,7 +34,7 @@ from pathlib import Path
 import capstone
 import pefile
 
-from . import env, inventory
+from . import env, inventory, standalone
 
 SCHEMA = "cmre-hybrid/1"
 SECTION_NAME = b".cmre"
@@ -582,7 +582,6 @@ def compile_one(c: Candidate, workdir: Path, opt: str, cache: Path | None = None
     refusal is never stored. A recompiled source that reads a file `dependency_reason` refuses raises HybridError
     and is not stored either, so an object in the cache has passed that check. `own_tables`: a source that names tables in .text asks for them by symbol
     (cmre.standalone), which the link must define; they are not boundary names."""
-    from . import standalone
     obj = workdir / f"fn_{c.va:08x}.o"
     data = c.source.read_bytes()
     cpu_state = CPU_STATE_FORM.match(data.decode("utf-8", errors="replace"))
@@ -1025,6 +1024,9 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
     entries change, so a variant is a byte-exact subset of its source build."""
     check_tree(output)
     manifest = json.loads((source / "hybrid-manifest.json").read_text(encoding="utf-8"))
+    if "own_tables" in manifest:
+        raise HybridError(f"{source} was built with --own-tables: it holds no original code to go back to; "
+                          "derive the variant from an ordinary build")
     original = env.target_bytes()
     data = bytearray((source / "cm0102.exe").read_bytes())
     if verify(original, bytes(data), manifest):
@@ -1104,7 +1106,6 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     reason}) describes the entries the caller added to the inventory (inventory.Inventory.extend): their rows are
     marked outside_inventory and the manifest counts them. `own_tables`, the spans of .text each recompiled
     function's flow decodes (rig trap-ranges), makes a build with no original byte in .text (cmre.standalone)."""
-    from . import standalone
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
