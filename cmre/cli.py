@@ -1210,12 +1210,15 @@ def cmd_hybrid(a) -> int:
                                for va in sorted(accepted & set(not_recompiled))}
             recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None,
                                                         dispatch=conflicts))
+        from . import standalone
+        own_tables = standalone.load_flows(a.own_tables) if a.own_tables else None
         while True:
             manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs,
                                     workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),
                                     not_recompiled=not_recompiled, gap_entries=gap,
                                     native_fallback=dict(native_fallback), object_cache=a.object_cache,
-                                    **({"published": True} if a.published_c else {}))
+                                    **({"published": True} if a.published_c else {}),
+                                    **({"own_tables": own_tables} if own_tables else {}))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
             excluded = manifest['excluded']
@@ -1463,6 +1466,9 @@ def main(argv=None) -> int:
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
+    s.add_argument('--own-tables', type=Path, metavar='FLOWS_JSON',
+                   help='build: leave no original byte in .text: the tables the recompiled code reads are copied into '
+                        'the build, the rest is erased; FLOWS_JSON is a `rig trap-ranges` file for the same functions')
     s.add_argument('--object-cache', type=Path, metavar='DIR',
                    help='build: keep each recompiled source\'s object here by its source, flags, tools and headers; a '
                         'later build compiles only the sources that changed (a local folder; safe to delete)')

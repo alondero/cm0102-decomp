@@ -198,14 +198,13 @@ def recompiled_sources(directory: Path, entries: dict[int, int] | None = None,
 
 def recompiled_reason(source: Path) -> str | None:
     """Why a CPU-state source cannot run in a hybrid, or None. The form mark must open the file: inline assembly is
-    allowed only in sources the recompiler wrote, and every other VM-only transport stays refused."""
+    allowed only in sources the recompiler wrote, and every other VM-only transport stays refused. The headers it
+    reads are checked where it is compiled (compile_one), from gcc's own list."""
     text = Path(source).read_bytes().decode("utf-8", errors="replace")
     if not CPU_STATE_FORM.match(text):
         return "not a cpu-state source (no cmre-form: cpu-state mark on its first line)"
     reason = vm_only_reason(text, cpu_state=True)
-    if reason:
-        return f"uses {reason}, which a hybrid cannot run"
-    return candidate_include_reason(Path(source))
+    return f"uses {reason}, which a hybrid cannot run" if reason else None
 
 
 def candidate_include_reason(source: Path) -> str | None:
@@ -216,7 +215,12 @@ def candidate_include_reason(source: Path) -> str | None:
     result = env.run_tool([env.tool("gcc"), *flags, "-M", "-MT", "x", str(source)])
     if result.returncode:
         return f"preprocessing failed: {result.stderr.strip()[:300]}"
-    text = result.stdout.replace("\\\n", " ").replace("\\ ", "\0")
+    return dependency_reason(result.stdout, source)
+
+
+def dependency_reason(rule: str, source: Path) -> str | None:
+    """The first file in gcc's dependency rule (`-M`, `-MD`) that a trial source may not read, or None."""
+    text = rule.replace("\\\n", " ").replace("\\ ", "\0")
     deps = [Path(item.replace("\0", " ")).resolve() for item in text.split()[1:]]
     allowed = [(env.ROOT / "recovery" / "include").resolve(), Path(env.TOOLCHAIN).resolve().parent]
     for dep in deps:
@@ -241,8 +245,7 @@ def open_defects() -> dict[int, str]:
 
 
 def recompiled_reasons(sources: dict[int, Path], jobs: int = 1) -> dict[int, str | None | Exception]:
-    """`recompiled_reason` of each existing source, `jobs` at a time (each preprocesses its source with gcc); a
-    missing source is left out. A check that raised gives its exception as the value: the caller raises it when it
+    """`recompiled_reason` of each existing source, `jobs` at a time; a missing source is left out. A check that raised gives its exception as the value: the caller raises it when it
     comes to that source, so a problem with an earlier one is still the one reported."""
     def checked(source: Path):
         try:
@@ -457,7 +460,7 @@ def _pipeline_digest() -> str:
     """The steps that turn a source into its object and its boundary names, as written in this module: a change to
     them is a change to what a stored entry means."""
     import inspect
-    steps = (compile_one, gate_c_flags, _symbols, keyed_source, env.tool, env.tool_env, env.run_tool)
+    steps = (compile_one, dependency_reason, gate_c_flags, _symbols, keyed_source, env.tool, env.tool_env, env.run_tool)
     return hashlib.sha256("\n".join([*map(inspect.getsource, steps), ENTRY_PREFIX, DECORATED.pattern,
                                      _FORM_MARK_LINE.pattern.decode(), *RECOMPILED_FLAGS]).encode()).hexdigest()
 
@@ -572,26 +575,39 @@ def _store_object(cache: Path, key: str, final: Path, undefined: set[str]) -> No
         os.replace(partial, folder / name)
 
 
-def compile_one(c: Candidate, workdir: Path, opt: str,
-                cache: Path | None = None) -> tuple[Path | None, set[str], str | None]:
+def compile_one(c: Candidate, workdir: Path, opt: str, cache: Path | None = None,
+                own_tables: bool = False) -> tuple[Path | None, set[str], str | None]:
     """(object with a renamed private entry, undefined original-boundary names, refusal reason). With `cache`, an
     object compiled before from the same inputs (`object_key`) is copied from there in place of compiling; a
-    refusal is never stored."""
+    refusal is never stored. A recompiled source that reads a file `dependency_reason` refuses raises HybridError
+    and is not stored either, so an object in the cache has passed that check. `own_tables`: a source that names tables in .text asks for them by symbol
+    (cmre.standalone), which the link must define; they are not boundary names."""
+    from . import standalone
     obj = workdir / f"fn_{c.va:08x}.o"
     data = c.source.read_bytes()
-    extra = RECOMPILED_FLAGS if CPU_STATE_FORM.match(data.decode("utf-8", errors="replace")) else []
+    cpu_state = CPU_STATE_FORM.match(data.decode("utf-8", errors="replace"))
+    extra = list(RECOMPILED_FLAGS) if cpu_state else []
+    moved = own_tables and f"#ifdef {standalone.TABLE_DEFINE}".encode() in data
+    if moved:
+        extra.append(f"-D{standalone.TABLE_DEFINE}")
     key = object_key(c, data, opt, extra) if cache and not cache_refusal() else None
     if key:
         names = _cached_object(Path(cache), key, workdir / f"fn_{c.va:08x}.hybrid.o")
         if names is not None:
             return workdir / f"fn_{c.va:08x}.hybrid.o", names, None
-    result = env.run_tool([env.tool("gcc"), *gate_c_flags(opt), *extra, str(c.source), "-o", str(obj)])
+    rule = obj.with_suffix(".d")
+    listed = ["-MD", "-MF", str(rule), "-MT", "x"] if cpu_state else []
+    result = env.run_tool([env.tool("gcc"), *gate_c_flags(opt), *extra, *listed, str(c.source), "-o", str(obj)])
     if result.returncode:
         return None, set(), f"compile failed: {result.stderr.strip()[:300]}"
+    if cpu_state and (reason := dependency_reason(rule.read_text(encoding="utf-8", errors="replace"), c.source)):
+        raise HybridError(f"recompiled fn_{c.va:08x}: {reason}")
     entry, undefined = None, set()
     for kind, name in _symbols(obj):
         match = DECORATED.match(name)
         if kind == "U":
+            if moved and standalone.SYMBOL.match(name):
+                continue
             if not match:
                 return None, set(), f"undefined non-boundary symbol {name}"
             undefined.add(name)
@@ -964,10 +980,13 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         offset = pe.get_offset_from_rva(va - base)
         if original[offset:offset + PATCH_SIZE].hex() != row["original_bytes"]:
             problems.append(f"{row['va']}: manifest original bytes differ from the target")
-        if any(hybrid[offset + k] != original[offset + k] for k in range(PATCH_SIZE) if va + k not in patched):
+        if "own_tables" not in manifest and any(
+                hybrid[offset + k] != original[offset + k] for k in range(PATCH_SIZE) if va + k not in patched):
             problems.append(f"{row['va']}: linked entry window is not the original bytes")
     for s in pe.sections:
         start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
+        if "own_tables" in manifest and s.Name.rstrip(b"\0") == b".text":
+            continue                                    # erased: the fresh splice below states every byte of it
         if restored[start:end] != original[start:end]:
             problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
     new = pefile.PE(data=hybrid, fast_load=True)
@@ -985,7 +1004,9 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         patches = {int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest["replaced"]}
         try:
             expected = splice(original, blob, patches)
-        except HybridError as exc:
+            if "own_tables" in manifest:
+                expected = standalone.strip(original, expected, patches)
+        except (HybridError, standalone.StandaloneError) as exc:
             problems.append(f"cannot re-splice: {exc}")
         else:
             if expected != hybrid:
@@ -1073,14 +1094,17 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
           gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
-          object_cache: Path | None = None, published: bool = False) -> dict:
+          object_cache: Path | None = None, published: bool = False,
+          own_tables: dict[int, list[tuple[int, int]]] | None = None) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
     that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
     the sources that changed; other sources are always compiled. `not_recompiled` lists the
     functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
     original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
     reason}) describes the entries the caller added to the inventory (inventory.Inventory.extend): their rows are
-    marked outside_inventory and the manifest counts them."""
+    marked outside_inventory and the manifest counts them. `own_tables`, the spans of .text each recompiled
+    function's flow decodes (rig trap-ranges), makes a build with no original byte in .text (cmre.standalone)."""
+    from . import standalone
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -1110,7 +1134,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     check_tree(scratch)
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         # only a recompiled source is kept by its inputs: select() showed it reads project and toolchain headers only
-        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT, object_cache)
+        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT, object_cache, own_tables is not None)
                                 if c.va in selection.recompiled else compile_one(c, scratch, opt), candidates))
         compiled = {}
         for c, (obj, names, refusal) in zip(candidates, results):
@@ -1150,6 +1174,20 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if not objects:
         raise HybridError("no function can be replaced")
     base = image_end(pe)
+    tables = None
+    if own_tables is not None:
+        if left := standalone.left_original(entries, {c.va for c in kept}):
+            raise HybridError(f"--own-tables erases .text, and {len(left)} functions would lose their only code: "
+                              + ", ".join(f"fn_{va:08x}" for va in left[:10]))
+        read = lambda va, size: text_bytes[va - text_va:va - text_va + size]  # noqa: E731
+        try:
+            standalone.check_flows(own_tables, {c.va for c in kept if c.va in selection.recompiled})
+            tables = standalone.plan((c.source.read_text(encoding="utf-8") for c in kept),
+                                     standalone.uncovered(text_va, text_va + len(text_bytes),
+                                                          [s for spans in own_tables.values() for s in spans]), read)
+            objects = objects + [standalone.table_object(tables, read, scratch)]
+        except standalone.StandaloneError as exc:
+            raise HybridError(str(exc)) from exc
     blob, symbols, ranges = link(objects, undefined, base, scratch, linked=set(unpatched))
     placed = text_ranges((scratch / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
     patches, rows, linked_rows = {}, [], []
@@ -1178,6 +1216,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         patches[c.va] = target
         rows.append({**row, "patch_bytes": jmp_rel32(c.va, target).hex()})
     hybrid = splice(original, blob, patches)
+    if tables is not None:
+        if lost := sorted({c.va for c in kept} - set(patches) - set(unpatched)):
+            raise HybridError("--own-tables: compiled but not placed: " + ", ".join(f"fn_{va:08x}" for va in lost[:10]))
+        hybrid = standalone.strip(original, hybrid, patches)
     manifest = {
         "schema": SCHEMA,
         "address_convention": env.ADDRESS_CONVENTION,
@@ -1197,6 +1239,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
+    if tables is not None:
+        manifest["own_tables"] = {"names": len(tables.names), "runs": len(tables.runs),
+                                  "bytes": sum(r.end - r.start for r in tables.runs),
+                                  "text_original_bytes": 0}
     placed_native = {int(r["va"], 16) for r in rows + linked_rows} - selection.recompiled
     if fallback := {va: why for va, why in (native_fallback or {}).items() if va in placed_native}:
         # asked for as recompiled C (`--recompile-accepted`) but placed as accepted C, with why; one that ended

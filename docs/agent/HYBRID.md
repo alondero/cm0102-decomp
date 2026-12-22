@@ -391,6 +391,28 @@ reachability; every other body objection still refuses.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
 exception unmasked and does not signal stack underflow.
 
+## A build with no original code byte (`--own-tables`)
+
+Recompiled code still reads tables that lie between the original's functions: switch tables and byte indexes. The
+recompiler names each such address in its C, `cm_table_<va>`, which an ordinary build defines as the address itself.
+
+```powershell
+py -3.13 -m cmre rig trap-ranges BUILD/hybrid-manifest.json --out BUILD/trap-flows.json --jobs 8
+py -3.13 -m cmre hybrid build OUT ... --own-tables BUILD/trap-flows.json
+```
+
+With `--own-tables` the names are symbols: the build copies the tables from the user's executable into its own section
+and sets every byte of `.text` to `int3`, except the entry jumps it wrote. A table is the whole run of bytes around the
+named address that no recompiled flow decodes, so its length needs no guess. The build refuses a table it cannot place,
+flows that lack one of its functions, and any function that would lose its only code. `hybrid verify` compares every
+byte of the erased section. BUILD is any build of the same functions: the flows depend on the executable and the entry
+list only.
+
+What stays outside this check: a pointer in the original's data that leads into the erased code at no entry jump. A
+scan (22 December 2026) found six besides chance values: `0x5752e0`, a virtual table slot, and the C runtime's exception
+handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and `0x94a633`. Reached, they stop at `int3`. Functions too
+small for an entry jump have none either: recompiled code calls them through its dispatch, but Windows could not.
+
 ## Accounting for .text
 
 `py -3.13 -m cmre account [--gaps DIR]` (`cmre/account.py`) partitions every byte

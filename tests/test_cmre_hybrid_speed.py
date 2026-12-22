@@ -71,7 +71,7 @@ def test_the_boundary_index_answers_as_the_whole_scan_does():
 
 
 def test_recompiled_sources_are_checked_in_parallel(tmp_path, monkeypatch):
-    """Each check preprocesses one source with gcc: 12,732 of them took 11.5 minutes one after another."""
+    """12,732 sources are checked before the first compile."""
     together = threading.Barrier(2, timeout=10)
 
     def reason(source):
@@ -372,3 +372,37 @@ def test_a_relocation_read_that_fails_early_is_left_for_its_turn(tmp_path, monke
     assert hybrid.address_uses([good], 0x2000, table) == [good.name]
     with pytest.raises(hybrid.HybridError, match="objdump failed for fn_00004000"):
         hybrid.address_uses([good, bad], 0x2000, table)
+
+
+def _cpu_state(folder, extra="", name="fn_00002000.c"):
+    folder.mkdir(exist_ok=True)
+    path = folder / name
+    path.write_text(f"/* cmre-form: cpu-state prototype. Test. */\n{extra}"
+                    "int cm_fn_00002000(int x);\nint cm_fn_00009000(int x);\n"
+                    "int cm_fn_00002000(int x) { return cm_fn_00009000(x); }\n", encoding="utf-8")
+    return hybrid.Candidate(0x2000, path, "", 16)
+
+
+@needs_gcc
+def test_a_recompiled_source_is_read_by_gcc_once_and_its_headers_are_still_checked(tmp_path, monkeypatch):
+    """The check of the headers a source reads was a gcc run of its own: 12,732 processes before the first compile."""
+    calls = _counting(monkeypatch)
+    good = _cpu_state(tmp_path / "good", '#include "cmre.h"\n#include <stdint.h>\n')
+    assert hybrid.recompiled_reasons({0x2000: good.source}) == {0x2000: None}
+    assert calls == []
+    obj, names, refusal = hybrid.compile_one(good, tmp_path / "good", "-O2")
+    assert (names, refusal) == ({"_cm_fn_00009000"}, None) and obj.is_file()
+    assert [tool for tool, _ in calls if tool == "gcc"] == ["gcc"]
+
+
+@needs_gcc
+@pytest.mark.parametrize("include", ['#include "{}"\n', '#define H "{}"\n#include H\n'])
+def test_a_recompiled_source_that_reads_another_header_stops_the_build_and_is_not_stored(tmp_path, include):
+    header = tmp_path / "elsewhere" / "planted.h"
+    header.parent.mkdir()
+    header.write_text("#define PLANTED 1\n", encoding="utf-8")
+    bad = _cpu_state(tmp_path / "bad", include.format(header.as_posix()))
+    cache = tmp_path / "cache"
+    with pytest.raises(hybrid.HybridError, match=r"fn_00002000: reads .*planted\.h, which is not a project or toolchain"):
+        hybrid.compile_one(bad, tmp_path / "bad", "-O2", cache)
+    assert not list(cache.rglob("*.o")) and not list(cache.rglob("*.json"))
