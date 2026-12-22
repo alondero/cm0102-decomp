@@ -348,7 +348,7 @@ def test_writes_into_protected_assets_are_denied(command):
 
 # 2026-12-22: harmless commands were refused during a full check (guard-false-positive-20261222).
 @pytest.mark.parametrize("script", [
-    "/draws/,$p", "s/window/draw/g", "s|now|two words|", "3,9d; /west/d", "s/a\\/w/b/", "/^wait$/!d", "$!N;s/w\\n/x/",
+    "/draws/,$p", "s/window/draw/g", "y/vwx/VWX/", "s|now|two words|", "3,9d; /west/d", "s/a\\/w/b/", "/^wait$/!d", "$!N;s/w\\n/x/",
     "s/^import capstone$/import ast\\nfrom pathlib import Path/; s/^from cmre import env$/from cmre import env, w/"])
 def test_a_simple_sed_script_with_a_w_in_its_text_writes_nothing(script):
     from cmre import guard
@@ -359,7 +359,8 @@ def test_a_simple_sed_script_with_a_w_in_its_text_writes_nothing(script):
 @pytest.mark.parametrize("script", [
     "/x/w cmre/x.py", "1,3w cmre/x.py", "s/a/b/gw cmre/x.py", "s/a/b/;w cmre/x.py", "/a/{w cmre/x.py\n}", "$W cmre/x.py",
     "s,a,b,w cmre/x.py", "s/a/b/pw cmre/x.py", "p;p;wcmre/x.py", "y/w/x/;w cmre/x.py", "s/a/\\/w cmre/x.py",
-    "s/a/b/\nw cmre/x.py", "/a/!w cmre/x.py", "\\,a,w cmre/x.py", "a\\\nw"])
+    "s/a/b/\nw cmre/x.py", "/a/!w cmre/x.py", "\\,a,w cmre/x.py", "a\\\nw", "y/a/b/w cmre/x.py",
+    "x;/../s/../cmre/;s/[./]/p;s,a,b,;/w cmre/x"])      # review r1: a delimiter inside brackets ends nothing
 def test_a_sed_script_that_may_write_a_file_still_fails_closed(script):
     from cmre import guard
     assert (script, guard.UNKNOWN, False) in guard._shell_writes(f"sed -n '{script}' tests/a.py")
@@ -370,9 +371,11 @@ def test_only_a_glob_in_a_folder_outside_the_checkout_is_known_to_miss_it(tmp_pa
     root, outside = str(guard.ROOT), tmp_path.as_posix()
     assert guard._resolve(f"{outside}/*.log", root) is None
     assert guard._resolve("run-?.json", outside) is None
-    for path in ("cmre/*.py", "*.py", f"{guard.ROOT.parent.as_posix()}/*", f"{guard.ROOT.as_posix()}/cm*",
+    assert guard._resolve("docs/agent/*.md", root) == "docs/agent/*.md"     # another folder of the checkout
+    for path in ("*.py", f"{guard.ROOT.parent.as_posix()}/*", f"{guard.ROOT.as_posix()}/cm*",
                  f"{outside}/*/x.py", f"{outside}/.*", f"{outside}/$CMRE_UNSET/*"):
         assert guard._resolve(path, root) == guard.UNKNOWN, path
+    assert guard._engine_write(guard._resolve("cmre/*.py", root), False)
 
 
 DOCUMENT = "Never run rm on CM0102/Game or recovery/ledger/x.json."
@@ -396,6 +399,9 @@ def test_protected_names_in_the_text_of_a_document_are_data(command):
     "bash -c \"$(cat <<'E'\nrm -r CM0102/Game\nE\n)\"",
     "X=$(cat <<'E'\nrm -r CM0102/Game\nE\n); eval \"$X\"",
     "cat > /tmp/a.txt <<'E'\nrm -r CM0102/Game\nE\nbash /tmp/a.txt",
+    "mkdir -p /tmp/d && cat > /tmp/d/a.txt <<'E'\nrm -rf CM0102/Game\nE\ncat /tmp/d/*.txt | bash",      # review r1
+    "cat > /tmp/d/a.txt <<'E'\nrm -rf CM0102/Game\nE\ncd /tmp/d; . ./a*",
+    "cat > /tmp/d/a.txt <<'E'\nrm -rf CM0102/Game\nE\nfind /tmp/d -type f | xargs cat | sh",
     "cat > CM0102/Game/a.txt <<'E'\nx\nE",
     "cat > /tmp/a.txt <<'E'\nx\nE\nrm -r CM0102/Game",
     "cat > /tmp/a.txt <<'E' && rm -r CM0102/Game\nx\nE"])

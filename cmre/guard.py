@@ -85,11 +85,14 @@ SED_LONG_OPTIONS = {"--binary": False, "--debug": False, "--expression": True, "
                     "--version": False, "--zero-terminated": False}
 # sed's w and W commands and its s///w flag write files. A script with either letter fails closed unless it is wholly
 # made of the commands below, read one after another: substitutions without a w or e flag, and commands without text.
+# A pattern with a bracket is not read: a delimiter inside [...] does not end it.
 SED_WRITE_LETTER = re.compile(r"[wW]")
-_SED_ADDRESS = r"(?:\d+|\$|/(?:\\.|[^/\\\n])*/I?)"
+_SED_ADDRESS = r"(?:\d+|\$|/(?:\\.|[^/[\\\n])*/I?)"
 SED_SIMPLE = re.compile(rf"[ \t]*(?:{_SED_ADDRESS}(?:,(?:{_SED_ADDRESS}|\+\d+))?)?[ \t]*!?[ \t]*"
-                        r"(?:[pdqQDPhHgGxNn=]|s(?P<d>[^\w\s\\])(?:\\.|(?!(?P=d))[^\\\n])*(?P=d)"
-                        r"(?:\\.|(?!(?P=d))[^\\\n])*(?P=d)[gpiImM\d]*)[ \t]*(?:[;\n]|$)")
+                        r"(?:[pdqQDPhHgGxNn=]"
+                        r"|s(?P<d>[^\w\s\\[])(?:\\.|(?!(?P=d))[^[\\\n])*(?P=d)(?:\\.|(?!(?P=d))[^\\\n])*(?P=d)[gpiImM\d]*"
+                        r"|y(?P<y>[^\w\s\\[])(?:\\.|(?!(?P=y))[^\\\n])*(?P=y)(?:\\.|(?!(?P=y))[^\\\n])*(?P=y))"
+                        r"[ \t]*(?:[;\n]|$)")
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
 
@@ -115,13 +118,16 @@ def _strip_heredocs(cmd: str) -> str:
     return HERESTRING.sub("''", cmd)
 
 
+# words with which the rest of a command could run a saved text without naming its file (`cat dir/*.txt | bash`)
+RUNS_TEXT = re.compile(r"(?i)\b(?:(?:ba|z|da|k)?sh|source|eval|exec|xargs|parallel|iex|invoke-expression|cmd|pwsh|powershell)\b"
+                       r"|(?:^|[\s;&|(])\.\s")
 DOCUMENT = re.compile(r"[ \t]*cat[ \t]*(?:>>?[ \t]*(?P<a>[^\s;|&<>()]+)[ \t]*)?<<-?[ \t]*(['\"])\w+\2[ \t]*"
                       r"(?:>>?[ \t]*(?P<b>[^\s;|&<>()]+)[ \t]*)?")
 
 
 def _strip_documents(cmd: str) -> str:
     """cmd without the text of here-documents that `cat` only saves as a text file. The shell expands nothing in them
-    (a quoted delimiter), nothing reads them (no pipe) and no other part of the command names the file."""
+    (a quoted delimiter), nothing reads them (no pipe), and the rest of the command neither names the file nor runs text."""
     cmd = cmd.replace("\r\n", "\n")
 
     def text(m: re.Match) -> str:
@@ -132,7 +138,7 @@ def _strip_documents(cmd: str) -> str:
             return m.group(0)
         name = target.strip("'\"").replace("\\", "/").rsplit("/", 1)[-1]
         rest = cmd[:m.start()] + cmd[m.start():m.end()].split("\n", 1)[0] + cmd[m.end():]
-        if not re.fullmatch(r"[\w.-]+\.(?:md|txt|json)", name) or rest.count(name) != 1:
+        if not re.fullmatch(r"[\w.-]+\.(?:md|txt|json)", name) or rest.count(name) != 1 or RUNS_TEXT.search(rest):
             return m.group(0)
         return m.group(0).split("\n", 1)[0]
     return HEREDOC.sub(text, cmd)
@@ -151,16 +157,20 @@ def _absolute(path: str, cwd: str) -> str:
     return UNKNOWN if cwd == UNKNOWN else os.path.join(cwd, path)
 
 
-def _glob_outside(path: str, cwd: str) -> bool:
-    """Whether path is a glob over the entries of one folder that neither lies in the checkout nor contains it."""
+def _resolve_glob(path: str, cwd: str) -> str | None:
+    """`_resolve` for a glob over the entries of one folder: the glob itself in a folder of the checkout, None in a
+    folder that neither lies in the checkout nor contains it (a link among its entries is not looked at), and UNKNOWN
+    for the checkout's top folder and any other path that cannot be made absolute."""
     folder, slash, name = path.strip().replace("\\", "/").rpartition("/")
     if name.startswith(".") or "$" in name or not any(char in name for char in "*?["):
-        return False    # `.*` can name the parent folder
+        return UNKNOWN    # `.*` can name the parent folder
     folder = _absolute((folder or "/") if slash else ".", cwd)
-    if folder == UNKNOWN or _resolve(folder, cwd) is not None:
-        return False
-    return not any(Path(inner).is_relative_to(outer) for inner, outer in (
+    inside = UNKNOWN if folder == UNKNOWN else _resolve(folder, cwd)
+    if inside is not None:
+        return UNKNOWN if inside in ("", UNKNOWN) else f"{inside}/{name}"
+    above = any(Path(inner).is_relative_to(outer) for inner, outer in (
         (os.path.realpath(ROOT), os.path.realpath(folder)), (os.path.abspath(ROOT), os.path.abspath(folder))))
+    return UNKNOWN if above else None
 
 
 def _resolve(path: str, cwd: str) -> str | None:
@@ -170,7 +180,7 @@ def _resolve(path: str, cwd: str) -> str | None:
     resolves outside the checkout (CM0102 may be a linked local folder in a clone)."""
     full = _absolute(path, cwd)
     if full == UNKNOWN:
-        return None if _glob_outside(path, cwd) else UNKNOWN
+        return _resolve_glob(path, cwd)
     found = None
     for candidate, root in ((os.path.realpath(full), os.path.realpath(ROOT)),
                             (os.path.normpath(os.path.abspath(full)), os.path.normpath(os.path.abspath(ROOT)))):
