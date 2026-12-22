@@ -115,7 +115,7 @@ def test_a_mask_from_two_originals_lists_exact_ranges_and_hashes(write, steps):
     a = write("o1", save_bytes(MEMBERS))
     b = write("o2", save_bytes(changed(MEMBERS, "general.dat", 7, b"!!")))
     mask = rig_saves.make_mask([a, b], steps)
-    assert mask["ranges"] == [{"block": "general.dat", "offset": 7, "length": 2}]
+    assert mask["ranges"] == [{"block": "general.dat", "offset": 7, "length": 2, "cause": "unknown"}]
     assert [s["sha256"] for s in mask["saves"]] == [env.digest(a), env.digest(b)]
     assert mask["exe_sha256"] == env.TARGET_SHA256 and mask["steps_sha256"] == env.digest(steps)
 
@@ -125,8 +125,8 @@ def test_a_mask_takes_the_union_of_any_number_of_originals(write, steps):
     b = write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))
     c = write("o3", save_bytes(changed(MEMBERS, "general.dat", 7)))
     mask = rig_saves.make_mask([a, b, c], steps)
-    assert mask["ranges"] == [{"block": "club.dat", "offset": 20, "length": 1},
-                              {"block": "general.dat", "offset": 7, "length": 1}]
+    assert [(r["block"], r["offset"], r["length"]) for r in mask["ranges"]] == [("club.dat", 20, 1),
+                                                                               ("general.dat", 7, 1)]
     assert mask["originals"] == 3 and [s["sha256"] for s in mask["saves"]] == [env.digest(p) for p in (a, b, c)]
     for extra, why in ((b, "same file"), (write("o2", save_bytes(MEMBERS), name="again.sav"), "same run")):
         with pytest.raises(rig_saves.SaveError, match=why):
@@ -137,14 +137,14 @@ def test_a_mask_takes_the_union_of_any_number_of_originals(write, steps):
         rig_saves.make_mask([a], steps)
 
 
-def general(*, human=b"Manager", club=b"Arsenal", stale=0, clock=0):
+def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0):
     """general.dat as fn_00591f80 leaves its block: `stale` is what the stack held before."""
     block = bytearray([stale]) * 0xf74
     for at, text in ((0, b"England"), (1000, b""), (2000, b"3.9.68"), (0x7e4, human), (0x820, club)):
         block[at:at + len(text) + 1] = text + b"\0"
     for slot in range(1, 16):
         block[0x7e4 + slot * 0x78] = 0
-    block[0xf64:0xf74] = bytes(12) + struct.pack("<I", clock)
+    block[0xf64:0xf74] = bytes(8) + struct.pack("<2I", played, stamp)
     return bytes(4) + bytes(block) + b"after"
 
 
@@ -179,9 +179,29 @@ def test_bytes_the_original_never_sets_are_excused_without_having_varied(write, 
     assert got["explained_bytes"] == sum(row["length"] for row in mask["explained"])
 
 
+def test_the_play_time_counter_is_a_clock_field_listed_with_both_values(write, steps):
+    a = write("o1", never_set(general={"played": 86605}))
+    mask = rig_saves.make_mask([a, write("o2", never_set(general={"played": 86611}))], steps)
+    row = next(r for r in mask["explained"] if r["kind"] == "clock")
+    assert (row["block"], row["offset"], row["length"]) == ("general.dat", 4 + 0xf6c, 4)
+    assert row["reason"] and mask["ranges"] == []
+    assert {r["kind"] for r in mask["explained"]} == {"clock", "never set"}
+    for played, differing in ((86800, 2), (86605, 0)):  # past a 256 boundary, and equal
+        h = write("h", never_set(general={"played": played}), exe=b"hybrid")
+        got = rig_saves.compare(a, h, mask=mask, steps=steps)
+        assert got["verdict"] == ("match-with-mask" if differing else "identical")
+        assert got["clock_differing_bytes"] == differing and got["explained_differing_bytes"] == 0
+        assert got["clock"] == [{**row, "a": 86605, "b": played}]
+
+
+def test_sampled_bytes_say_their_cause_is_unknown(write, steps):
+    a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))
+    assert [r["cause"] for r in rig_saves.make_mask([a, b], steps)["ranges"]] == ["unknown"]
+
+
 @pytest.mark.parametrize("change", (
     {"general": {"human": b"Manages"}}, {"general": {"human": b"Manager2"}}, {"general": {"club": b"Arsenam"}},
-    {"general": {"clock": 1}}, {"history": {"value": 2}}, {"history": {"rating": 131}},
+    {"general": {"stamp": 1}}, {"history": {"value": 2}}, {"history": {"rating": 131}},
     {"history": {"kind": 6, "stale": 0x5a}},
     {"index": {"tail": 1}},
 ))

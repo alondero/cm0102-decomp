@@ -13,9 +13,11 @@ mean is mostly not known here, so a difference is a block (a member, or "directo
 decoded offset in a member, the file offset in the directory. Member offsets follow from the stored lengths
 and are left out of the directory comparison.
 
-A mask has two parts. `ranges` are the bytes that differed between runs of the original. `explained` are
-bytes the original writes to disk without ever having set them, read from its code (`_EXPLAINED`): they hold
-whatever memory held before, whether or not the sampled runs happened to differ there.
+A mask has two parts. `ranges` are the bytes that differed between runs of the original, cause unknown.
+`explained` are ranges whose content the original's code explains (`_EXPLAINED`), masked whether or not the
+sampled runs happened to differ there. Kind "never set": written to disk without ever having been set, so
+they hold whatever memory held before. Kind "clock": a whole field computed from the time, whose value in
+each save every comparison lists.
 """
 from __future__ import annotations
 
@@ -162,6 +164,12 @@ INDEX_FLAG, INDEX_UNSET = 1482, 0x1cc
 HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((25, 28),)
 
 
+# fn_00591f80 stores the play-time total there as a dword (`mov [esi+0xf6c], ecx` at 0x592227): the saved total
+# plus time() now, less time() at the last load or save.
+PLAYED_AT, PLAYED_BYTES = 0xf6c, 4
+NEVER_SET, CLOCK = "never set", "clock"
+
+
 def _after_nul(data: bytes, start: int, size: int) -> list:
     nul = data.find(0, start, start + size)
     return [] if nul < 0 else [(nul + 1, start + size - nul - 1)]
@@ -186,6 +194,12 @@ def _general(data: bytes):
                    "second string of a slot without a human manager: fn_00591f80 sets only the first one's NUL")
 
 
+def _played(data: bytes):
+    if len(data) >= BLOCK_AT + BLOCK_BYTES:
+        yield (BLOCK_AT + PLAYED_AT, PLAYED_BYTES,
+               "play time in seconds, stored by fn_00591f80 at 0x592227 from time(): it follows the clock")
+
+
 def _index(data: bytes):
     if len(data) >= INDEX_FLAG + 1 + INDEX_UNSET and data[INDEX_FLAG] == 1:
         yield INDEX_FLAG + 1, INDEX_UNSET, "stack buffer that fn_0052dad0 writes to the file without storing to it"
@@ -200,26 +214,28 @@ def _staff_history(data: bytes):
                 yield at + offset, length, "fields of a type 3 or 4 record that fn_0086bdd0 and fn_0086c000 never set"
 
 
-_EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp": _staff_history}
+_EXPLAINED = {"general.dat": ((NEVER_SET, _general), (CLOCK, _played)), "index.dat": ((NEVER_SET, _index),),
+              "staff history.tmp": ((NEVER_SET, _staff_history),)}
 
 
 def _explained(saves: list) -> list[dict]:
-    """The never-set ranges every one of these originals has."""
+    """The explained ranges every one of these originals has."""
     import numpy as np
     out = []
     for i, block in enumerate(saves[0].names):
-        rule = _EXPLAINED.get(block)
-        if rule is None:
+        rules = _EXPLAINED.get(block)
+        if rules is None:
             continue
-        common: dict[str, object] = {}
+        common: dict[tuple, object] = {}
         for n, save in enumerate(saves):
             data = save.member(i)
-            found: dict[str, object] = {}
-            for offset, length, reason in rule(data):
-                found.setdefault(reason, np.zeros(len(data), dtype=bool))[offset:offset + length] = True
-            common = found if not n else {reason: at & found[reason] for reason, at in common.items() if reason in found}
-        for reason, at in common.items():
-            out += [{"block": block, "offset": offset, "length": length, "reason": reason}
+            found: dict[tuple, object] = {}
+            for kind, rule in rules:
+                for offset, length, reason in rule(data):
+                    found.setdefault((kind, reason), np.zeros(len(data), dtype=bool))[offset:offset + length] = True
+            common = found if not n else {key: at & found[key] for key, at in common.items() if key in found}
+        for (kind, reason), at in common.items():
+            out += [{"block": block, "offset": offset, "length": length, "kind": kind, "reason": reason}
                     for offset, length in _ranges(np.flatnonzero(at))]
     return sorted(out, key=lambda row: (saves[0].names.index(row["block"]), row["offset"]))
 
@@ -231,6 +247,17 @@ def _outside(offsets, spans):
     for offset, length in spans:
         keep &= (offsets < offset) | (offsets >= offset + length)
     return keep
+
+
+def _clock_values(a: Save, b: Save, rows: list) -> list[dict]:
+    """Each clock field of a mask with its value in both saves."""
+    out = []
+    for row in rows:
+        i = a.names.index(row["block"])
+        span = slice(row["offset"], row["offset"] + row["length"])
+        out.append({**row, **{key: int.from_bytes(save.member(i)[span], "little")
+                              for key, save in (("a", a), ("b", b))}})
+    return out
 
 
 def _by_block(rows: list) -> dict:
@@ -287,13 +314,20 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
             _check_mask(mask, one.structure(), steps)
         out["members"] = len(one.names)
         sampled = _by_block((mask or {}).get("ranges", []))
-        unset = _by_block((mask or {}).get("explained", []))
-        found, outside, masked, explained = [], 0, 0, 0
+        rows = (mask or {}).get("explained", [])
+        unset = _by_block([row for row in rows if row["kind"] == NEVER_SET])
+        clocks = [row for row in rows if row["kind"] == CLOCK]
+        timed = _by_block(clocks)
+        if mask is not None:
+            out["clock"] = _clock_values(one, two, clocks)
+        found, outside, masked, explained, clocked = [], 0, 0, 0, 0
         for block, x, y in _blocks(one, two):
             offsets = _differing(x, y)
             left = offsets[_outside(offsets, unset.get(block, []))]
-            keep = _outside(left, sampled.get(block, []))
             explained += len(offsets) - len(left)
+            offsets, left = left, left[_outside(left, timed.get(block, []))]
+            clocked += len(offsets) - len(left)
+            keep = _outside(left, sampled.get(block, []))
             masked += int((~keep).sum())
             outside += int(keep.sum())
             offsets = left
@@ -308,13 +342,14 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
         out["masked_bytes"] = masked
         out["explained_bytes"] = sum(row["length"] for row in mask.get("explained", []))
         out["explained_differing_bytes"] = explained
+        out["clock_differing_bytes"] = clocked
     if outside:
         return {**out, "verdict": "differs", "differing_bytes": outside, "differences": found}
-    return {**out, "verdict": "match-with-mask" if masked or explained else "identical"}
+    return {**out, "verdict": "match-with-mask" if masked or explained or clocked else "identical"}
 
 
 def make_mask(saves: list, steps: Path) -> dict:
-    """The mask of two or more saves of the original: the bytes any two differ in, and its never-set bytes.
+    """The mask of two or more saves of the original: the bytes any two differ in, and its explained ranges.
     Each save must lie beside the pinned executable, as a rig run of the original leaves it; a hybrid's game
     folder holds another, so it cannot widen a mask."""
     import numpy as np
@@ -350,7 +385,8 @@ def make_mask(saves: list, steps: Path) -> dict:
         if block in seen:
             offsets = np.flatnonzero(seen[block])
             offsets = offsets[_outside(offsets, unset.get(block, []))]
-            ranges += [{"block": block, "offset": offset, "length": length} for offset, length in _ranges(offsets)]
+            ranges += [{"block": block, "offset": offset, "length": length, "cause": "unknown"}
+                       for offset, length in _ranges(offsets)]
     return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "steps": str(steps),
             "steps_sha256": env.digest(Path(steps)), "originals": len(paths),
             "saves": [{"path": str(p), "sha256": env.digest(p)} for p in paths],

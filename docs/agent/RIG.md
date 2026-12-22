@@ -225,7 +225,7 @@ py -3.13 -m cmre rig parity BASE ... --mask MASK.json
 | Save verdict | Meaning |
 | --- | --- |
 | `identical` | same directory and member contents |
-| `match-with-mask` | differences only inside the mask; `masked_bytes` and `explained_differing_bytes` count them |
+| `match-with-mask` | differences only inside the mask; `masked_bytes`, `explained_differing_bytes` and `clock_differing_bytes` count them |
 | `differs` | the first differences, or why the files cannot be compared (structure, truncation, mask) |
 | `unchecked` | no save, or nothing to compare it with. Not a pass |
 
@@ -239,13 +239,21 @@ Originals that differ in a member's size cannot be masked.
 
 A mask has two parts:
 
-- `ranges`: bytes that differed between those runs. A few runs can miss a byte that varies.
-- `explained`: bytes the original writes without ever setting them, so they hold whatever
-  memory held before. Read from its code, listed with the reason, and masked whether or not
-  the runs differed there: unused string tails and empty manager slots in `general.dat`, one
-  460-byte block of `index.dat`, and the unset fields of type 3 and 4 records in
-  `staff history.tmp`. Add one only with that instruction evidence
-  (`_EXPLAINED` in `cmre/rig_saves.py`).
+- `ranges`: bytes that differed between those runs, each with `"cause": "unknown"`. A few runs
+  can miss a byte that varies.
+- `explained`: ranges whose content the original's code explains, listed with the reason and
+  masked whether or not the runs differed there. Add one only with instruction evidence
+  (`_EXPLAINED` in `cmre/rig_saves.py`). Two kinds:
+  - `never set`: written without ever having been set, so they hold whatever memory held before:
+    unused string tails and empty manager slots in `general.dat`, one 460-byte block of
+    `index.dat`, and the unset fields of type 3 and 4 records in `staff history.tmp`.
+  - `clock`: a whole field computed from the time. The only one is the play-time total in
+    `general.dat` (4 bytes at `0xf70`). A masked comparison lists its value in both saves under
+    `clock`; read them, as any value passes. A scenario that loads a save while the clock runs
+    gets a different total each run.
+
+One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
+has varied between originals. Its cause is unknown, so it is masked only where runs differed.
 
 ## Trap run
 
