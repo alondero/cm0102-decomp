@@ -2464,7 +2464,7 @@ def test_a_reference_needs_two_originals_that_repeat_and_replace_follows_a_refer
     assert rig.parity(base, steps, tmp_path / "c", launcher=shifted, references=refs)["verdict"] == "match"
 
 
-CLICKED = """
+CLICKED = f"sys.path.insert(0, {str(Path(rig.__file__).parents[1])!r})" + """
 from cmre import rig
 class Game(rig.Game):
     # Three screens to continue from; `ignores` says how many clicks do nothing on each.
