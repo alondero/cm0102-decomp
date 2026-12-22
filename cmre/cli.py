@@ -1296,7 +1296,8 @@ def cmd_rig(a) -> int:
                 print('rig parity: --steps and --out are required', file=sys.stderr)
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
-                                seconds=a.seconds, pins=a.pins, references=a.references)
+                                seconds=a.seconds, pins=a.pins, references=a.references,
+                                compress_trace=a.compress_trace)
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' else 1
         if a.action == 'reference':
@@ -1439,7 +1440,7 @@ def main(argv=None) -> int:
     s.add_argument('--trap-flows', type=Path, metavar='FLOWS_JSON',
                    help='run --trap: also fill every instruction the build recompiled (from rig trap-ranges)')
     s.add_argument('--compress-trace', action='store_true',
-                   help='run: write the draw log compressed (about 7 times smaller; compare reads both forms)')
+                   help='run, parity: write the draw log compressed (about 7 times smaller; compare reads both forms)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

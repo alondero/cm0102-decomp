@@ -1937,6 +1937,22 @@ def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_pa
     assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC and not runner.pin_rearm
 
 
+def test_parity_can_have_its_runs_write_compressed_logs(parity_dirs, tmp_path):
+    base, _, steps, out = parity_dirs
+    packed = "from cmre import rig_trace\nw = rig_trace.TraceWriter(out / 'packed')\n" \
+             "w.write(b''.join(struct.pack('<4I', *r) for r in rows)); w.close()\n" \
+             "assert '--compress-trace' in sys.argv\n"
+    launcher = fake_launcher(tmp_path, packed)
+    script = tmp_path / "fake_run.py"
+    script.write_text("import sys\nsys.path.insert(0, %r)\n" % str(rig.env.ROOT)
+                      + script.read_text() + "(out / 'packed').replace(out / f'trace-{tag}.bin')\n")
+    refs = tmp_path / "references"
+    got = rig.parity(base, steps, out, launcher=launcher, originals=1, compress_trace=True, references=refs)
+    assert got["verdict"] == "match" and rig.rig_trace.is_compressed(out / "trace-original-1.bin")
+    result = rig.parity(base, steps, tmp_path / "plain", launcher=fake_launcher(tmp_path, ""), originals=2)
+    assert result["comparisons"][0]["rows"] == [50, 50]
+
+
 def test_parity_says_when_the_hybrid_is_a_trial_build(parity_dirs, tmp_path):
     base, built, steps, out = parity_dirs
     assert rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""))["unaccepted"] == []

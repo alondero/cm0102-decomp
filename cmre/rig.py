@@ -2481,6 +2481,12 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
     return next(iter(found.values()), None)
 
 
+def _file_sha256(path: Path) -> str:
+    """`env.digest` without the whole file in memory: a season's log is several GB."""
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
 def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
     """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run of
     two or more originals that repeated row for row qualifies, and never a scenario with a listen step (its
@@ -2515,7 +2521,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     shutil.copyfile(trace, target / "trace.bin")
     first = load_trace(target / "trace.bin")
     meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
-            "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals), "trace_sha256": env.digest(target / "trace.bin"),
+            "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals), "trace_sha256": _file_sha256(target / "trace.bin"),
             "saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     (target / "reference.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
     return meta
@@ -2523,7 +2529,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
 
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
-           pins: Path | None = None, references: Path | None = None) -> dict:
+           pins: Path | None = None, references: Path | None = None, compress_trace: bool = False) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -2558,6 +2564,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             command += ["--manifest", str(plan["manifest"])]
         if pins is not None:
             command += ["--pins", str(pins)]
+        if compress_trace:
+            command.append("--compress-trace")
         plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
         plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
