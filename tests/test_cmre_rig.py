@@ -125,7 +125,7 @@ def _ring_runner(tmp_path, monkeypatch, ring=8):
     mem = bytearray(16 + 16 * ring)
     runner = object.__new__(rig.RigRunner)
     runner.process, runner.lock = 1, threading.Lock()
-    runner.trace_out = (tmp_path / "trace.bin").open("wb")
+    runner.trace_out = (tmp_path / "trace.bin").open("w+b")
     monkeypatch.setattr(rig, "RECHECK_AGE", 0)
     runner.drained = runner.lost = runner.disagree = runner.unchecked = runner.repaired = 0
     runner.tails, runner.disagree_rows, runner.repaired_rows, runner.status_path = [], [], [], None
@@ -181,6 +181,34 @@ def test_a_row_that_reads_differently_every_time_is_not_repaired(tmp_path, monke
     runner.trace_out.close()
     assert runner.disagree_rows == [0] and runner.repaired == 0
     assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(4))
+
+
+@pytest.mark.parametrize("lap", [0, 1])
+def test_only_a_copy_of_the_slots_earlier_content_is_repaired(tmp_path, monkeypatch, lap):
+    """The one fault seen: the first copy held what the slot held a lap earlier. Any other first copy may be the
+    game's own row and the later reads the stale ones, so the run fails and the trace keeps the first copy."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    for n in range(lap):
+        _put(mem, 8 * (n + 1), {i: _entry(i) for i in range(8 * n, 8 * n + 8)})
+        runner.drain()
+    row = 8 * lap + 2
+    _put(mem, row + 1, {i: _entry(i) for i in range(8 * lap, row + 1)})
+    runner.drain()                                        # copied right
+    stale = _entry(row - 8) if lap else bytes(16)
+    _put(mem, row + 1, {row: stale})                      # and now both later reads show the earlier content
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.disagree_rows == [row] and runner.repaired == 0
+    assert (tmp_path / "trace.bin").read_bytes()[16 * row:] == _entry(row)
+
+
+def test_parity_shows_repaired_rows_and_no_reference_is_made_from_them(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    body = "report['rig'].update(draws_repaired=3, draws_repaired_rows=[7, 8, 9]) if tag == 'original-1' else None"
+    got = rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, body), references=tmp_path / "refs")
+    assert got["verdict"] == "match" and [row["draws_repaired"] for row in got["runs"]] == [3, 0]
+    with pytest.raises(rig.RigError, match="repaired"):
+        rig.save_reference(tmp_path / "o", tmp_path / "refs")
 
 
 def test_rows_are_not_repaired_after_lost_draws(tmp_path, monkeypatch):

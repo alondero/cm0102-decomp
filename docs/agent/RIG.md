@@ -363,10 +363,11 @@ some rows equalled the rows exactly one ring lap (8,388,608) earlier in the same
 the first lap); every other row matched. Why the copy lagged the game's count is not
 established. The rig now reads each drain's newest rows (up to 65,536) again once, 250 ms
 after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
-newer lap can have reached. The game writes a slot once a lap, so where two later reads agree on
-another content, that is the game's row: the trace gets it, and `rig.draws_repaired` and
-`draws_repaired_rows` say so (a wrong repair could only make a run differ from its reference).
-Rows without that agreement fail the run (`run-failed`, `draws_disagree`,
+newer lap can have reached. The game writes a slot once a lap, so a first copy that equals the
+slot's content one lap earlier, where two later reads agree on another content, was stale: the
+trace gets the later content. `rig.draws_repaired`, `draws_repaired_rows` and each run in
+`parity.json` say so, and no reference is stored from such an original. Any other difference
+fails the run (`run-failed`, `draws_disagree`,
 `draws_disagree_rows`): run it again. `draws_unchecked` counts rows that were not compared: older
 than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
 possibly reached by a newer lap; it does not fail a run. A row that reads stale both times is not caught: if a difference looks like
