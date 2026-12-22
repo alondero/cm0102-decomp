@@ -495,7 +495,7 @@ def test_the_reference_key_follows_the_saves_a_run_loads(shared, tmp_path):
     steps = tmp_path / "steps.json"
     steps.write_text("[]")
     first = rig.reference_key(base, steps, None)
-    assert first["controls"] == 4 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
+    assert first["controls"] == 5 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
     (saves / "a-pad1.sav").write_bytes(save_bytes(MEMBERS[:1]))
     assert rig.reference_key(base, steps, None)["key"] != first["key"]
 
