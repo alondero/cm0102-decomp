@@ -2768,3 +2768,10 @@ def test_end_on_date_that_never_comes_is_an_error():
 def test_end_on_date_is_checked_before_the_run_and_only_shots_may_follow(steps):
     with pytest.raises(rig.RigError, match="end_on_date"):
         rig.check_steps(steps)
+
+
+def test_the_holiday_pins_are_the_season_pins_and_the_unset_bench_word():
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    season, holiday = (rig.load_pins(folder / f"pins-{name}.json") for name in ("season", "holiday"))
+    assert holiday[:len(season)] == season
+    assert [(p.va, p.esp_disp, p.size, p.value) for p in holiday[len(season):]] == [(0x006DBC6B, 0x21A, 2, 0x8C17)]

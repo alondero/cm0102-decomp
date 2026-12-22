@@ -192,12 +192,19 @@ native.
 
 `holiday.json` sends the manager on holiday from the same loaded save and lets the virtual clock run: the game then
 plays on by itself, about a week of game time a minute, and `end_on_date` ends the log with the last draw before
-20 Aug 2002. The clock must run; frozen, a holiday stands still. Run it with `pins-season.json` and
-`--compress-trace`. It covers a year of competitions, transfers between other clubs, the season's end and
+20 Aug 2002. The clock must run; frozen, a holiday stands still. It starts inside a draw
+(`"on_draw": true`): started while the game polls, two runs read the same draw's time some calls apart. Run it with
+`pins-holiday.json` (the season's pins and one more) and `--compress-trace`. It covers a year of competitions, transfers between other clubs, the season's end and
 the rollover, and **none of these**: a watched match, picking a team, answering a bid or any other decision of the
 manager. Those need `season.json`.
 
-A log of a holiday year has some three thousand million rows (row numbers stop at 4,294,967,295).
+An original bug shows here, and rebuilt code keeps it. For the bench, `fn_006dbc50` raises its counter before it
+stores a zero in the squad's position words (`0x006dd218`, `0x006dd252`), so the word of the first bench place is never
+set. The team selector scores a player with whatever Windows code left there, and the bench order changed from run to
+run of the original (22 Sep 2001, draw 466,034,749; four runs, two each way). `pins-holiday.json` gives the word one
+value.
+
+A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
 `--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
 holiday speed the ring of 8,388,608 draws fills in about four seconds.
 

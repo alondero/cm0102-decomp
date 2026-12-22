@@ -106,7 +106,8 @@
  {
   "clock": {
    "at_ms": 90000000,
-   "per_ms": 40
+   "per_ms": 40,
+   "on_draw": true
   }
  },
  {
