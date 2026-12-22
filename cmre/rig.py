@@ -1665,13 +1665,15 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 game.clock(spec)
         elif "continue_draws" in step:
             spec = step["continue_draws"]
-            floor = spec["min"] if "min" in spec else game.draws() + spec["more"]
+            floor, clicks = spec["min"] if "min" in spec else game.draws() + spec["more"], []
             for _ in range(spec.get("tries", 4)):
                 if game.draws() > floor:
                     break
+                clicks.append({"draws": game.draws(), "date": game.date()})
                 game.click(*spec["at"])
                 rest, start = Rest(game, now), spec.get("start", 12)
                 wait_while(lambda: game.draws() <= floor and not rest.check(), start * UNREST_FACTOR if known else start)
+                clicks[-1]["drew"] = game.draws() != clicks[-1]["draws"]
             missed = game.draws() <= floor  # no click made the game draw: the scenario is not where it says
             idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), None, 0.0
             rest = Rest(game, now)
@@ -1691,7 +1693,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 return not (reached() or quiet)
 
             wait_while(holding, spec.get("hold", 60), poll=2.0)
-            extra = {"longest_gap": round(longest, 1)}  # the idle a hold needs must be longer than this
+            extra = {"clicks": clicks, "longest_gap": round(longest, 1)}  # a hold needs a longer idle than this
             if quiet:
                 extra["ended"] = quiet
             if idle is not None and game.alive() and not (quiet or reached()):
@@ -1720,6 +1722,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     clicks.append({"draws": count, "date": date, "after": after})
                     since, rest = now(), Rest(game, now)
                 sleep(REST_POLL_SECONDS if known else 2)
+            for click, after in zip(clicks, [c["draws"] for c in clicks[1:]] + [game.draws()]):
+                click["drew"] = after != click["draws"]
             extra = {"clicks": clicks, **extra}
         else:
             raise RigError(f"unknown scenario step {step!r}")
@@ -2512,15 +2516,62 @@ def reference_path(root: Path, key: dict) -> Path:
     return found[0] if found else Path(root) / key["name"]
 
 
+def _step_log(out: Path, tag: str) -> list[dict]:
+    return json.loads((out / f"run-{tag}.json").read_text(encoding="utf-8"))["scenario"]["log"]
+
+
 def step_draws(out: Path, originals: int) -> list[int | None]:
     """The draw count of each step at which every original had come to rest with the same count, else None. Equal
     counts alone prove little: originals side by side share the machine's load."""
-    logs = [json.loads((out / f"run-original-{i + 1}.json").read_text(encoding="utf-8"))["scenario"]["log"]
-            for i in range(originals)]
+    logs = [_step_log(out, f"original-{i + 1}") for i in range(originals)]
     if len({len(log) for log in logs}) != 1:
         raise RigError(f"{out}: the originals logged different numbers of steps: {[len(log) for log in logs]}")
     return [rows[0].get("draws") if len({row.get("draws") for row in rows}) == 1
             and all(row.get("ended") == "rest" for row in rows) else None for rows in zip(*logs)]
+
+
+def click_count(row: dict) -> dict | None:
+    """How many clicks a step made, and how many of them at the draw and date of the one before, which had then done
+    nothing. None for a step that does not choose its clicks, and for a log that did not record them."""
+    if "clicks" not in row:
+        return None
+    seen = [(click["draws"], click["date"]) for click in row["clicks"]]
+    return {"clicks": len(seen), "repeats": sum(a == b for a, b in zip(seen, seen[1:]))}
+
+
+def step_clicks(logs: list[list[dict]]) -> list[dict | None]:
+    """The click count of each step on which these runs agree, else None."""
+    return [counts[0] if all(count == counts[0] for count in counts) else None
+            for counts in ([click_count(row) for row in rows] for rows in zip(*logs))]
+
+
+def judge_clicks(steps: list[dict], originals: list[list[dict]], hybrid: list[dict] | None,
+                 stored: list[dict | None] | None) -> dict:
+    """Whether a rebuilt game took the clicks the original takes. A step that clicks until the game draws hides a build
+    that ignores a click: its draw log comes out the same. Only the counts are compared (the original's draw numbers
+    also count its draw routine's calls to itself), and only where the originals agree; without originals in this run
+    `stored`, the counts kept with the reference, stand in for them."""
+    out: dict = {"differing": [], "originals_differ": [], "not_judged": [], "reference_differs": []}
+    agreed = step_clicks(originals) if originals else stored or []
+    for i, step in enumerate(steps):
+        kind = next((k for k in ("continue_draws", "continue_stalls") if k in step), None)
+        if kind is None:
+            continue
+        row = {"step": i, "at": step[kind]["at"]}
+        want = agreed[i] if i < len(agreed) else None
+        kept = stored[i] if stored and i < len(stored) else None
+        if want is None:
+            counts = [click_count(log[i]) for log in originals]
+            if any(count is not None for count in counts):
+                out["originals_differ"].append({**row, "originals": counts})
+            else:
+                out["not_judged"].append(i)
+            continue
+        if hybrid is not None and (got := click_count(hybrid[i])) != want:
+            out["differing"].append({**row, "originals": want, "hybrid": got})
+        if originals and kept is not None and kept != want:
+            out["reference_differs"].append({**row, "reference": kept, "originals": want})
+    return out
 
 
 def _without_shots(steps: list[dict]) -> list[dict]:
@@ -2609,7 +2660,9 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     shutil.copyfile(trace, target / "trace.bin")
     first = load_trace(target / "trace.bin")
     meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
-            "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals), "trace_sha256": _file_sha256(target / "trace.bin"),
+            "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals),
+            "step_clicks": step_clicks([_step_log(out, f"original-{i + 1}") for i in range(originals)]),
+            "trace_sha256": _file_sha256(target / "trace.bin"),
             "saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     (target / "reference.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
     return meta
@@ -2622,7 +2675,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
     The verdict is "match" when every log is identical, "original-not-repeatable" when the originals differ
-    among themselves (the hybrid comparison then means nothing), "hybrid-differs", or "run-failed". With
+    among themselves (the hybrid comparison then means nothing), "hybrid-differs" (also when the logs are
+    the same but a step took the hybrid other clicks, `judge_clicks`), or "run-failed". With
     `references`, the first original is also compared with the stored reference for this base, scenario and
     pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
     the reference was made in, so its hybrid comparison is not comparable with other sessions'."""
@@ -2703,10 +2757,14 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                                 for row, plan in zip(result["runs"], plans) if plan["exe"] is not None
                                 for va, _armed, count in row["pins"] if hits.get(va) and not count]
     names = namer(None)
+    found = find_reference(Path(references), key, scenario_steps) if references is not None else None
+    logs = {plan["tag"]: _step_log(out, plan["tag"]) for plan in plans}
+    meta = json.loads((found[0].parent / "reference.json").read_text(encoding="utf-8")) if found else {}
+    result["clicks"] = judge_clicks(scenario_steps, [logs[plan["tag"]] for plan in plans if plan["exe"] is None],
+                                    logs.get("hybrid"), meta.get("step_clicks"))
     if all(plan["exe"] is not None for plan in plans):
         # a hybrid alone: the stored reference stands in for the originals, compared as a hybrid's log is
         manifest = json.loads(plans[0]["manifest"].read_text(encoding="utf-8")) if plans[0]["manifest"] else None
-        found = find_reference(Path(references), key, scenario_steps) if references is not None else None
         if found is None:
             result["reference"] = {"missing": str(references and reference_path(Path(references), key))}
             result["verdict"] = "unchecked"
@@ -2718,7 +2776,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,
                                    **({"opening_of": opening_of} if opening_of else {})}
-            result["verdict"] = "match" if same else "hybrid-differs"
+            result["verdict"] = "match" if same and not result["clicks"]["differing"] else "hybrid-differs"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
     first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
@@ -2734,8 +2792,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             verdict = "original-not-repeatable"
         elif not same and verdict == "match":
             verdict = "hybrid-differs"
+    if result["clicks"]["differing"] and verdict == "match":
+        verdict = "hybrid-differs"
     if references is not None:
-        found = find_reference(Path(references), key, scenario_steps)
         if found is None:
             result["reference"] = {"missing": str(reference_path(Path(references), key))}
         else:

@@ -18,7 +18,7 @@ originals and the hybrid at the same time, and prints a verdict:
 | Verdict | Meaning | Next |
 | --- | --- | --- |
 | `match` | every compared draw is identical, and the logs hold the same number of them | widen the scenario or the build |
-| `hybrid-differs` | the hybrid's first differing draw is in `comparisons` | find the culprit (below) |
+| `hybrid-differs` | the hybrid's first differing draw is in `comparisons`, or the logs are the same and `clicks.differing` names a step that took it other clicks | find the culprit (below) |
 | `original-not-repeatable` | the two originals differ | an uncontrolled input; fix the rig first |
 | `original-differs-from-reference` | the originals agree with each other but not with the stored reference | an uncontrolled input that differs between sessions; fix the rig first |
 | `run-failed` | a fault, a dialog or a scenario error; see `runs` and `run-TAG.json` | read the report and `shots/` |
@@ -203,7 +203,8 @@ An original bug shows here, and rebuilt code keeps it. For the bench, `fn_006dbc
 stores a zero in the squad's position words (`0x006dd218`, `0x006dd252`), so the word of the first bench place is
 never set. The team selector scores a player with what an earlier call left there: Windows' stack-protection cookie,
 random for each process. Seven unpinned originals went three ways at draw 466,034,749 (22 Sep 2001);
-`pins-season.json` gives the word one value.
+`pins-season.json` gives the word one value. A second one, an amount `fn_004cda70` leaves unset in an offered contract,
+moved none of 5.3 million draws but reached saved games (`contract.dat`); it is pinned there too.
 
 A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
 `--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
@@ -373,6 +374,10 @@ by the scenario's own input and none by the game.
 
 - A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
   rest, not after their seconds. A game that works, or that the machine starves, is not at rest.
+- These steps click again when a click did nothing, so a build that ignores a click still draws the same log. Each
+  step's row lists its `clicks`; where the originals agree on how many there were and how many repeated the one
+  before, the rebuilt game must have the same. Where they do not, `clicks.originals_differ` says so and the step is not
+  judged. A reference keeps the counts (`step_clicks`).
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).

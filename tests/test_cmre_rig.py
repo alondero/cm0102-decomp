@@ -489,6 +489,20 @@ def test_continue_draws_clicks_again_when_the_first_click_is_swallowed():
     assert game.clicks == [(45, 121), (45, 121)] and log[0]["draws"] == 100
 
 
+def test_a_click_step_records_its_clicks_and_which_of_them_drew_nothing():
+    step = {"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}}
+    row, done = steps_run(FakeGame(swallow=2, loads_after=0), [step, step])   # the second is already there: no click
+    assert [(c["draws"], c["drew"]) for c in row["clicks"]] == [(0, False), (0, False), (0, True)]
+    assert rig.click_count(row) == {"clicks": 3, "repeats": 2}
+    assert rig.click_count(done) == {"clicks": 0, "repeats": 0}
+    assert rig.click_count(steps_run(FakeGame(), [{"wait": 1}])[0]) is None
+
+    stalls = {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 5}}
+    row = steps_run(StuckGame(passes=2), [stalls])[0]
+    assert [c["drew"] for c in row["clicks"]] == [True, True, False, False, False]
+    assert rig.click_count(row) == {"clicks": 5, "repeats": 2}
+
+
 def test_until_date_not_waits_for_the_load_and_times_out():
     game = FakeGame(loads_after=0)
     assert steps_run(game, [{"until_date_not": [["", "0000d107"], 30]}])[0]["date"] == "c200d107"
@@ -2406,6 +2420,112 @@ def test_a_reference_needs_two_originals_that_repeat_and_replace_follows_a_refer
     assert rig.parity(base, steps, tmp_path / "c", launcher=shifted, references=refs)["verdict"] == "match"
 
 
+CLICKED = """
+from cmre import rig
+class Game(rig.Game):
+    # Three screens to continue from; `ignores` says how many clicks do nothing on each.
+    def __init__(self, ignores): self.ignores, self.at, self.count, self.time = dict(ignores), 0, 0, 0.0
+    def alive(self): return True
+    def date(self): return "c200d107"
+    def draws(self): return self.count
+    def sleep(self, seconds): self.time += seconds
+    def click(self, x, y):
+        if self.ignores.get(self.at, 0): self.ignores[self.at] -= 1
+        else: self.at, self.count = self.at + 1, self.count + 10
+game = Game(IGNORES.get(tag, {}))
+report['scenario']['log'] = rig.run_steps(game, steps, sleep=game.sleep, now=lambda: game.time)
+"""
+ONE, TWO = {"clicks": 1, "repeats": 0}, {"clicks": 2, "repeats": 1}
+
+
+@pytest.fixture
+def clicked(parity_dirs, tmp_path):
+    """Parity on a scenario with three click steps; `ignores` maps a run's tag to {screen: clicks it ignores}. The
+    draw logs are the same in every run, whatever the clicks did."""
+    base, hybrid_dir, steps, _ = parity_dirs
+    step = {"continue_draws": {"at": [45, 121], "more": 0, "tries": 4, "start": 3, "hold": 4}}
+    steps.write_text(json.dumps([step, {"wait": 1}, step, step]), encoding="utf-8")
+
+    def run(name, ignores=None, **kw):
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, references=tmp_path / "refs",
+                          launcher=fake_launcher(tmp_path, f"IGNORES = {ignores or {}!r}\n" + CLICKED), **kw)
+    return run
+
+
+def test_a_rebuilt_game_that_ignores_its_first_click_does_not_match(clicked):
+    """The step clicks again when a click drew nothing, so such a build ends with the original's draw log."""
+    assert clicked("same")["verdict"] == "match"
+    got = clicked("ignored", {"hybrid": {1: 1}})
+    assert got["verdict"] == "hybrid-differs" and got["comparisons"][1]["first_difference"] is None
+    assert got["clicks"]["differing"] == [{"step": 2, "at": [45, 121], "originals": ONE, "hybrid": TWO}]
+    fewer = clicked("fewer", {"original-1": {0: 1}, "original-2": {0: 1}})
+    assert fewer["verdict"] == "hybrid-differs"
+    assert fewer["clicks"]["differing"] == [{"step": 0, "at": [45, 121], "originals": TWO, "hybrid": ONE}]
+
+
+def test_the_clicks_of_a_stall_step_are_judged_too(parity_dirs, tmp_path):
+    """The numbers of 22 Dec: both season originals made 46 clicks in a step, 41 of them at an unchanged draw."""
+    base, hybrid_dir, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"continue_stalls": {"at": [45, 121], "total": 60}}]), encoding="utf-8")
+    body = ("made = {} if hybrid else [0, 0, 0, 5]\n"
+            "shift = 1000 if hybrid else 0\n"            # the hybrid's log lacks the draw routine's inner draws
+            "report['scenario']['log'][0]['clicks'] = [{{'draws': shift + n, 'date': 'c200d107'}} for n in made]")
+    run = lambda name, made: rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir,
+                                        launcher=fake_launcher(tmp_path, body.format(made)))
+    assert run("same", [0, 0, 0, 9])["verdict"] == "match"
+    for name, made in (("fewer", [0, 0, 5]), ("other", [0, 0, 5, 9])):
+        got = run(name, made)
+        assert got["verdict"] == "hybrid-differs" and [row["step"] for row in got["clicks"]["differing"]] == [0]
+
+
+def test_a_step_whose_clicks_differ_between_the_originals_is_reported_and_not_judged(clicked):
+    got = clicked("odd", {"original-2": {2: 1}, "hybrid": {2: 3}})
+    assert got["verdict"] == "match" and got["clicks"]["differing"] == []
+    assert got["clicks"]["originals_differ"] == [{"step": 3, "at": [45, 121], "originals": [ONE, TWO]}]
+    got = clicked("both", {"original-2": {2: 1}, "hybrid": {0: 1}})             # the other steps still count
+    assert got["verdict"] == "hybrid-differs" and [row["step"] for row in got["clicks"]["differing"]] == [0]
+
+
+def test_a_reference_keeps_the_clicks_and_a_rebuilt_game_alone_is_judged_by_them(clicked, tmp_path):
+    clicked("a", {"original-2": {2: 1}})
+    saved = rig.save_reference(tmp_path / "a", tmp_path / "refs")
+    assert saved["step_clicks"] == [ONE, None, ONE, None]       # a wait has none; the originals differed on the last
+    alone = clicked("alone", originals=0)
+    assert alone["verdict"] == "match" and alone["clicks"]["not_judged"] == [3]
+    got = clicked("alone-ignored", {"hybrid": {0: 1, 2: 2}}, originals=0)
+    assert got["verdict"] == "hybrid-differs" and got["reference"]["identical"]
+    assert got["clicks"]["differing"] == [{"step": 0, "at": [45, 121], "originals": ONE, "hybrid": TWO}]
+    beside = clicked("beside", {"original-1": {0: 1}, "original-2": {0: 1}, "hybrid": {0: 1}})
+    assert beside["verdict"] == "match"                          # judged by the originals that ran beside it
+    assert beside["clicks"]["reference_differs"] == [{"step": 0, "at": [45, 121], "reference": ONE, "originals": TWO}]
+
+
+def test_a_shorter_scenario_is_judged_by_the_clicks_of_the_reference_it_opens(clicked, parity_dirs, tmp_path):
+    ended = "\nfor row in report['scenario']['log']: row['ended'] = 'rest'\nrows = rows[:game.count]"
+    base, hybrid_dir, steps, _ = parity_dirs
+    launch = lambda ignores: fake_launcher(tmp_path, f"IGNORES = {ignores!r}\n" + CLICKED + ended)
+    rig.parity(base, steps, tmp_path / "long", launcher=launch({}))
+    rig.save_reference(tmp_path / "long", tmp_path / "refs")
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(json.loads(steps.read_text())[:3]), encoding="utf-8")
+    run = lambda name, ignores: rig.parity(base, short, tmp_path / name, hybrid_dir=hybrid_dir, originals=0,
+                                           references=tmp_path / "refs", launcher=launch(ignores))
+    good, bad = run("good", {}), run("bad", {"hybrid": {1: 1}})
+    assert good["verdict"] == "match" and good["reference"]["opening_of"]
+    assert bad["verdict"] == "hybrid-differs" and [row["step"] for row in bad["clicks"]["differing"]] == [2]
+
+
+def test_a_reference_from_before_clicks_were_kept_says_that_they_are_not_judged(clicked, tmp_path):
+    clicked("a")
+    rig.save_reference(tmp_path / "a", tmp_path / "refs")
+    [path] = (tmp_path / "refs").glob("*/reference.json")
+    meta = json.loads(path.read_text(encoding="utf-8"))
+    del meta["step_clicks"]
+    path.write_text(json.dumps(meta), encoding="utf-8")
+    got = clicked("alone", {"hybrid": {0: 1}}, originals=0)
+    assert got["verdict"] == "match" and got["clicks"]["not_judged"] == [0, 2, 3]
+
+
 def test_a_scenario_that_chooses_its_input_cannot_become_a_reference(parity_dirs, tmp_path):
     base, _, steps, _ = parity_dirs
     rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""))
@@ -2476,9 +2596,10 @@ def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
     # stale local bytes found on the season, each pinned before its function's body to the byte the original read
     # where the season parted: fn_006c9cd0's [esp+0x16], fn_00697c40's [esp+0x2b] and fn_0041add0's record byte; and
-    # fn_006dbc50's word for the first bench place, random per process in the original
+    # fn_006dbc50's word for the first bench place, random per process in the original; and the amount fn_004cda70
+    # leaves unset in an offered contract, which varies in saved games
     assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0), (0x00697C61, 0x1B, 1, 0x41), (0x0041ADEB, 0x10, 1, 0x06),
-                               (0x006DBC6B, 0x21A, 2, 0x8C17)}
+                               (0x006DBC6B, 0x21A, 2, 0x8C17), (0x004CDA99, 0x6E, 4, 0)}
 
 
 def test_an_unknown_step_is_refused_before_any_step_runs():
