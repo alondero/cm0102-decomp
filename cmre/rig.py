@@ -44,7 +44,7 @@ import zlib
 from ctypes import wintypes
 from pathlib import Path
 
-from . import env, hybrid, hybrid_run
+from . import env, hybrid, hybrid_run, rig_trace
 from .capture_record import STATUS_WX86_BREAKPOINT
 
 SCHEMA = "cmre-rig-run/1"
@@ -70,6 +70,7 @@ RECHECK_ROWS = 1 << 16                  # the newest rows of a drain, read again
 RECHECK_AGE = 0.25                      # seconds before a drain's rows are read again
 DISAGREE_ROWS_KEPT = 20                 # row numbers of rows that read differently, kept for the report
 
+ERROR_ACCESS_DENIED = 5   # what suspending a thread that is ending returns; the debugger's handles have the right
 MEM_COMMIT_RESERVE, PAGE_EXECUTE_READWRITE = 0x3000, 0x40
 CLOCK_START = datetime.datetime(2001, 10, 12, 12, 0, 0)  # rigshim/ddraw.c CLOCK_BASE_*
 CLOCK_FIELD = 12 * 4                                     # offset of clock_calls_per_ms in the state record
@@ -486,7 +487,7 @@ class RigRunner(hybrid_run.Runner):
     def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
                  trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
                  snapshot_path: Path | None = None, trap_ranges: list[tuple[int, int, int]] | None = None,
-                 environment: dict[str, str] | None = None, **kwargs):
+                 environment: dict[str, str] | None = None, compress_trace: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         self.environment = environment
         self.trap_ranges, self.traps = sorted(trap_ranges or []), []
@@ -494,7 +495,7 @@ class RigRunner(hybrid_run.Runner):
         self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
         self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
         self.shim_state = exports["cmre_ddraw_state"]
-        self.trace_out = trace_path.open("wb")
+        self.trace_out = rig_trace.TraceWriter(trace_path) if compress_trace else trace_path.open("wb")
         self.drained = self.lost = self.disagree = self.unchecked = 0
         self.disagree_rows: list[int] = []
         self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
@@ -689,6 +690,8 @@ class RigRunner(hybrid_run.Runner):
 
     def hold(self, handle) -> None:
         if self.k.Wow64SuspendThread(handle) == 0xFFFFFFFF:
+            if ctypes.get_last_error() == ERROR_ACCESS_DENIED:
+                return  # the thread is ending (its exit event is still to come) and runs no more game code
             raise RigError("pin: cannot suspend a thread while the pin byte is restored")
         self.pin_suspended.append(handle)
 
@@ -1719,7 +1722,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
-        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None) -> dict:
+        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None,
+        compress_trace: bool = False) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1739,7 +1743,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
     as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends. With `fixed_environment`
     the game gets `game_environment` instead of the launching shell's variables. With `alias_root` the game is
-    started through `game_alias`, so its path has one length whatever the folder is called."""
+    started through `game_alias`, so its path has one length whatever the folder is called. With
+    `compress_trace` the draw log is written compressed (`rig_trace`); `load_trace` reads both forms."""
     digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
@@ -1755,7 +1760,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment, trap_flows=trap_flows)
+                       fixed_environment=fixed_environment, trap_flows=trap_flows, compress_trace=compress_trace)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1763,7 +1768,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None,
+            compress_trace=False) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -1780,6 +1786,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        standins=import_standins(virtual_clock, network, fixed_heap),
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
+                       compress_trace=compress_trace,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
                        else None)
@@ -2033,9 +2040,17 @@ MAX_ROWS = 2**32 - 1
 def load_trace(path: Path, limit: int | None = None):
     """Draw-log records up to the first gap marker, as an N x 4 array of uint32 mapped from the file (a league
     season logs 161 M draws): return address, bound, cursor, date dword. `limit` slices the rows like a list
-    (`rows[:limit]`) before the gap marker is looked for. The array maps the file read-only: drop it before
+    (`rows[:limit]`) before the gap marker is looked for. A compressed log (`rig_trace`) comes back as
+    `rig_trace.TraceRows`, read the same way a chunk at a time. The array maps the file read-only: drop it before
     replacing or deleting that file."""
     import numpy as np
+    if rig_trace.is_compressed(path):
+        packed = rig_trace.TraceRows(path, limit)
+        for start in range(0, len(packed), CHUNK_ROWS):
+            gap = np.flatnonzero(packed[start:start + CHUNK_ROWS, 0] == GAP_MARK)
+            if len(gap):
+                return packed.limited(start + int(gap[0]))
+        return packed
     count = len(range(Path(path).stat().st_size // 16)[:limit])
     if count > MAX_ROWS:
         raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
@@ -2052,7 +2067,9 @@ def load_trace(path: Path, limit: int | None = None):
 def _as_rows(rows):
     """A draw log as an N x 4 uint32 array: `load_trace`'s, or a list of rows checked field by field."""
     import numpy as np
-    if isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
+    if isinstance(rows, rig_trace.TraceRows):
+        out = rows
+    elif isinstance(rows, np.ndarray) and rows.dtype == np.dtype("<u4") and rows.ndim == 2 and rows.shape[1] == 4:
         out = rows
     elif any(len(row) != 4 or any(not isinstance(v, numbers.Integral) or not 0 <= v <= 0xFFFFFFFF for v in row)
              for row in rows):

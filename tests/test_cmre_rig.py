@@ -1913,6 +1913,21 @@ def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path):
         runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
 
 
+def test_a_thread_that_is_ending_does_not_stop_a_pinned_run(tmp_path, monkeypatch):
+    """22 Dec: a holiday run ended after 74 M draws with 'cannot suspend a thread while the pin byte is restored'.
+    Windows refuses to suspend a thread that is ending (ERROR_ACCESS_DENIED) before its exit event reaches the debug
+    loop. Such a thread runs no more game code, so the pin holds without it."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.arm_pins()
+    runner.k.Wow64SuspendThread = lambda handle: 0xFFFFFFFF
+    monkeypatch.setattr(rig.ctypes, "get_last_error", lambda: 5)
+    runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
+    assert runner.pin_suspended == []
+    runner.on_exception(_Event(7, 0x4000001E, 0x005CE834))
+    assert memory[0x005CE830] == 0xCC
+
+
 def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory)
