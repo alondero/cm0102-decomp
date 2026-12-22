@@ -201,7 +201,7 @@ manager. Those need `season.json`.
 An original bug shows here, and rebuilt code keeps it. For the bench, `fn_006dbc50` raises its counter before it
 stores a zero in the squad's position words (`0x006dd218`, `0x006dd252`), so the word of the first bench place is never
 set. The team selector scores a player with what an earlier call left there (Windows' stack-protection cookie, random for each process), and the bench order changed from run to
-run of the original (22 Sep 2001, draw 466,034,749; four runs, two each way). `pins-holiday.json` gives the word one
+run of the original (22 Sep 2001, draw 466,034,749; seven unpinned runs took three ways). `pins-holiday.json` gives the word one
 value.
 
 A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
