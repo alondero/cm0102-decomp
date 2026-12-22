@@ -53,7 +53,7 @@ AREAS = {
 CONTINUE, RESPOND, OK, YES, REJECT = (45, 121), (172, 230), (445, 573), (704, 573), (502, 573)
 HELD = "Pause Match"          # on the button while a half goes on, also when the game holds a message
 CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
-CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
+CLOCK_PER_MS = 1              # clock calls a millisecond while a match plays (as season.json)
 CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
 READY_SECONDS = 7200          # a frozen step gives the game this long to come to rest
 CLEAR_SQUAD = (592, 135)
@@ -64,7 +64,8 @@ DECISIONS_A_DAY = 60          # more on one game date: the rules go round in a c
 TRIES = 4                     # clicks before a button counts as dead
 STILL_SECONDS = 5             # at rest, when the game's activity is not known
 DARK_SECONDS = 120            # at rest on a screen whose arrows are dark: not a working game any more
-POLL_SECONDS = 0.25
+POLL_SECONDS = 0.25          # when the game's activity is not known
+HELD_POLL_SECONDS = 0.02      # between two looks at the screen of a game at rest that is not ready
 
 
 def read_png(data: bytes):
@@ -345,28 +346,28 @@ def rested(game: "rig.Game", labels: dict[str, str], deadline: float, *, half: b
     """The screen once the game waits for input: at rest, and its side buttons lit. During a `half` the game also only
     polls the clock while it holds a message, and the match page still offers to pause. A frozen scenario waits with
     this too (the `ready` step): it looks at the screen, and chooses nothing."""
-    rest, state, since, dark = rig.Rest(game, now), None, now(), None
+    state, since, dark = None, now(), None
     while game.alive():
         if now() >= deadline:
             raise Blocked("the game did not come to rest before the step's time was up")
-        still = rest.check()
+        still, poll = rig.at_rest(game), rig.REST_POLL_SECONDS
         if still is None:                     # activity not known: no draw and no change of the screen for a while
             frame = game.frame()
             seen = (game.draws(), None if frame is None else frame.tobytes())
             if seen != state:
                 state, since = seen, now()
-            still = now() - since >= STILL_SECONDS
+            still, poll = now() - since >= STILL_SECONDS, POLL_SECONDS
         frame = game.frame() if still else None
         if frame is not None:
             screen = Screen(frame, labels)
             if screen.lit and not (half and screen.text("button") == HELD):
                 return screen
-            dark = now() if dark is None else dark
+            dark, poll = now() if dark is None else dark, max(poll, HELD_POLL_SECONDS)
             if not screen.lit and now() - dark >= DARK_SECONDS:
                 raise Blocked("no rule: the game is at rest on a screen without its side buttons")
         else:
             dark = None
-        sleep(POLL_SECONDS)
+        sleep(poll)
     raise Blocked("the game ended")
 
 

@@ -52,12 +52,16 @@ class ScriptedGame(rig.Game):
         self.clicks, self.clocks, self.shots, self.polls = [], [], [], 0
 
     def alive(self): return True
-    def sleep(self, seconds): self.time += seconds; self.polls += int(seconds * 2_400_000)
+    def sleep(self, seconds):
+        self.time += seconds
+        self.polls = int(min(seconds, max(0, self.time - self.busy_until)) * 2_400_000) \
+            + (self.polls if self.time - seconds >= self.busy_until else 0)
+
     def now(self): return self.time
     def draws(self): return self.count + (int(self.time * 10) if self.time < self.busy_until else 0)
     def date(self): return struct.pack("<HH", 0xE5 + self.at, 2001).hex()
     def clock(self, calls_per_ms, at_ms=None): self.clocks.append((calls_per_ms, at_ms))
-    def activity(self): return (self.draws(), self.at), self.polls
+    def quiet(self): return self.polls, rig.rest_calls(self.clocks[-1][0] if self.clocks else rig.CLOCK_FROZEN)
     def shot(self, name): self.shots.append(name); return {"shot": name}
 
     def frame(self):
@@ -67,6 +71,7 @@ class ScriptedGame(rig.Game):
     def click(self, x, y):
         self.clicks.append((x, y))
         assert self.time >= self.busy_until, "a click while the game was working"
+        self.polls = 0
         if self.swallow:
             self.swallow -= 1
         elif [x, y] == self.screens[self.at][1] and self.at + 1 < len(self.screens):
@@ -158,7 +163,7 @@ def test_a_match_half_starts_from_a_frozen_clock_at_an_instant_that_only_the_dec
     first, second = play(game, clock_ms=1_000), play(slow, clock_ms=1_000)
     step = rig_play.CLOCK_STEP_MS
     frozen = rig.CLOCK_FROZEN
-    assert game.clocks == [(frozen, 1000), (40, 1000), (frozen, 1000 + step), (40, 1000 + step),
+    assert game.clocks == [(frozen, 1000), (1, 1000), (frozen, 1000 + step), (1, 1000 + step),
                            (frozen, 1000 + 2 * step)]
     assert slow.clocks == game.clocks and slow.clicks == game.clicks     # speed changes no decision
     assert first["steps"] == second["steps"]

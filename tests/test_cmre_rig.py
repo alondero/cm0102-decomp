@@ -47,11 +47,13 @@ def call(mu, code, *stack_args, registers=None):
 
 def test_import_standins_follow_the_options():
     assert set(rig.import_standins(virtual_clock=True, network=False, fixed_heap=False)) == {
-        "GetSystemTimeAsFileTime", "GetLocalTime", "GetSystemTime", "GetTimeZoneInformation", "WSAStartup"}
-    assert rig.import_standins(virtual_clock=False, network=True, fixed_heap=False) == {}
+        "GetSystemTimeAsFileTime", "GetLocalTime", "GetSystemTime", "GetTimeZoneInformation", "WSAStartup",
+        "DispatchMessageA"}
+    assert rig.import_standins(virtual_clock=False, network=True, fixed_heap=False) == \
+        {"DispatchMessageA": "cmre_dispatch_message"}         # the rig always asks whether its input was taken
     assert list(rig.import_standins(virtual_clock=False, network=True)) == [
         "HeapCreate", "HeapDestroy", "HeapAlloc", "HeapFree", "HeapReAlloc", "HeapSize", "VirtualAlloc",
-        "VirtualFree", "GlobalAlloc", "GlobalFree"]
+        "VirtualFree", "GlobalAlloc", "GlobalFree", "DispatchMessageA"]
 
 
 def test_game_environment_does_not_depend_on_the_launching_shell(tmp_path):
@@ -904,7 +906,7 @@ def test_png_565_encodes_pure_colours():
 def test_shim_sources_name_only_methods_the_stub_binds():
     source = (rig.SHIM_SOURCE / "ddraw.c").read_text(encoding="utf-8")
     assert source.count("vtable[0x") == 20  # 7 IDirectDraw, 10 surface, 3 clipper slots
-    assert rig.SHIM_STATE.size == 35 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
+    assert rig.SHIM_STATE.size == 46 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
     assert rig.REGION_FIELD == rig.REAL_FIELD + 4 * len(rig.HEAP_STANDINS)
     assert "cmre_ddraw_state DATA" in (rig.SHIM_SOURCE / "ddraw.def").read_text(encoding="utf-8")
     assert len(rig.shim_digest()) == 64
@@ -979,6 +981,83 @@ def test_virtual_clock_rate_is_calls_per_millisecond(library):
         invoke(mu, exports["cmre_filetime"], HEAP)
     invoke(mu, exports["cmre_systemtime"], HEAP)          # call index 9 of 4 per ms: 2 ms
     assert struct.unpack("<8H", mu.mem_read(HEAP, 16))[7] == 2
+
+
+QUIET, REST, WOKE, LONGEST, PAUSE, REAL_DISPATCH, INPUTS = range(36, 43)
+
+
+def set_state(mu, exports, **fields):
+    at = {"per_ms": 12, "calls": 13, "draws": 35, "quiet": QUIET, "rest": REST, "dispatch": REAL_DISPATCH}
+    for name, value in fields.items():
+        mu.mem_write(exports["cmre_ddraw_state"] + 4 * at[name], struct.pack("<I", value))
+
+
+def poll(mu, exports, times):
+    for _ in range(times):
+        invoke(mu, exports["cmre_filetime"], HEAP)
+
+
+def test_the_library_counts_the_clock_calls_since_the_game_last_did_something(library):
+    dll, exports = library
+    mu = load(dll)
+    set_state(mu, exports, per_ms=rig.CLOCK_FROZEN, rest=30, draws=HEAP + 0x100)
+    poll(mu, exports, 5)
+    assert state(mu, exports)[QUIET] == 5
+    mu.mem_write(HEAP + 0x100, struct.pack("<I", 1))                     # a draw, which the draw log counts
+    poll(mu, exports, 1)
+    assert state(mu, exports)[QUIET] == 0
+    poll(mu, exports, 29)
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[QUIET], s[WOKE], s[LONGEST], s[PAUSE]) == (0, 0, 29, 0)
+    poll(mu, exports, 30)                                                # at rest, and then it works by itself
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[QUIET], s[WOKE], s[LONGEST], s[PAUSE]) == (0, 1, 30, 0)
+    set_state(mu, exports, per_ms=4)                                     # with the clock running a pause is time
+    poll(mu, exports, 41)
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[WOKE], s[LONGEST], s[PAUSE]) == (1, 30, 10)
+    set_state(mu, exports, quiet=0xFFFFFFFE)
+    poll(mu, exports, 3)
+    assert state(mu, exports)[QUIET] == 0xFFFFFFFF                       # it does not start again by itself
+
+
+def test_a_quiet_game_s_clock_stands_after_a_thousand_seconds(library):
+    """At one call a millisecond a waiting game's clock ran 2,400 times too fast; how far depended on the rig."""
+    dll, exports = library
+    mu = load(dll)
+    set_state(mu, exports, per_ms=1, quiet=999_990)
+    poll(mu, exports, 50)
+    calls = state(mu, exports)[13]
+    assert calls == 9
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)                  # it goes on with the game's next work
+    poll(mu, exports, 3)
+    assert state(mu, exports)[13] == calls + 3
+
+
+@pytest.mark.parametrize("message, counted", [(0x0F, 0), (0xFF, 0), (0x100, 1), (0x101, 1), (0x102, 0), (0x1FF, 0),
+                                              (0x200, 1), (0x201, 1), (0x202, 1), (0x20A, 1), (0x20B, 0), (0x113, 0)])
+def test_the_library_notes_an_input_message_and_hands_it_on_untouched(library, message, counted):
+    dll, exports = library
+    mu, real, msg = load(dll), STOP + 0x100, HEAP + 0x200
+    mu.mem_write(real, b"\xb8\x07\0\0\0\xc2\x04\0")                    # mov eax, 7; ret 4
+    mu.mem_write(msg, struct.pack("<7I", 0x55, message, 1, 0x0079002D, 9, 8, 7))
+    set_state(mu, exports, dispatch=real, quiet=77)
+    below = bytes(range(1, 65))
+    mu.mem_write(STACK + 0x8000 - 64, below)
+    mu.reg_write(x.UC_X86_REG_ECX, 0x1111)
+    mu.reg_write(x.UC_X86_REG_EDX, 0x2222)
+    assert invoke(mu, exports["cmre_dispatch_message"], msg) == 7
+    s = state(mu, exports)
+    assert s[INPUTS:] == ((1, message, 0x0079002D, 77) if counted else (0, 0, 0, 0))
+    assert s[QUIET] == (0 if counted else 77)
+    assert bytes(mu.mem_read(STACK + 0x8000 - 64, 64)) == below          # it leaves nothing on the stack
+    assert (mu.reg_read(x.UC_X86_REG_ECX), mu.reg_read(x.UC_X86_REG_EDX)) == (0x1111, 0x2222)
 
 
 def test_virtual_clock_jumps_to_an_offset_and_stays_when_frozen(library):
@@ -1459,7 +1538,9 @@ def test_set_clock_retries_when_a_thread_ends_while_it_is_being_stopped(monkeypa
 
     runner, written = _clock_runner(ended)
     runner.set_clock(437)
-    assert written == {0x3a003000 + rig.CLOCK_FIELD: rig._u32(437)} and runner.k.suspended == []
+    state = 0x3a003000                       # with the clock, the count of quiet calls starts again
+    assert written == {state + rig.CLOCK_FIELD: rig._u32(437), state + rig.QUIET_FIELD: rig._u32(0),
+                       state + rig.PAUSE_FIELD: rig._u32(0)} and runner.k.suspended == []
 
 
 def _on_draw_runner(stop_row=None, watch=None):
@@ -2570,6 +2651,41 @@ def test_a_reference_from_before_clicks_were_kept_says_that_they_are_not_judged(
     assert got["verdict"] == "match" and got["clicks"]["not_judged"] == [0, 2, 3]
 
 
+@pytest.fixture
+def plain_clicks(parity_dirs, tmp_path):
+    """Parity on two plain clicks; `took` maps a run's tag to whether the game did something at each."""
+    base, hybrid_dir, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"click": [45, 121]}, {"click": [360, 133]}]), encoding="utf-8")
+    body = ("for row, took in zip(report['scenario']['log'], {}.get(tag, [True, False])):\n"
+            "    if took is not None: row['idle'] = not took")
+
+    def run(name, took=None, **kw):
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, references=tmp_path / "refs",
+                          launcher=fake_launcher(tmp_path, body.format(took or {})), **kw)
+    return run
+
+
+def test_a_plain_click_that_only_one_game_swallows_fails_the_parity(plain_clicks, tmp_path):
+    """The draw logs are the same in every one of these runs. A route can hold a click that does nothing (season.json's
+    on [360, 133]), so what counts is that every game did the same with it."""
+    assert plain_clicks("same")["verdict"] == "match"
+    got = plain_clicks("hybrid", {"hybrid": [False, False]})
+    assert got["verdict"] == "hybrid-differs"
+    assert got["clicks"]["differing"] == [{"step": 0, "at": [45, 121], "originals": {"idle": False},
+                                          "hybrid": {"idle": True}}]
+    got = plain_clicks("original", {"original-2": [True, True]})
+    assert got["verdict"] == "original-not-repeatable"
+    assert got["clicks"]["originals_differ"] == [{"step": 1, "at": [360, 133],
+                                                 "originals": [{"idle": True}, {"idle": False}]}]
+    saved = rig.save_reference(tmp_path / "same", tmp_path / "refs")
+    assert saved["step_clicks"] == [{"idle": False}, {"idle": True}]
+    both = {"original-1": [False, False], "original-2": [False, False], "hybrid": [False, False]}
+    assert plain_clicks("later", both)["verdict"] == "original-differs-from-reference"
+    assert plain_clicks("alone", {"hybrid": [True, True]}, originals=0)["verdict"] == "hybrid-differs"
+    unknown = plain_clicks("unknown", {tag: [None, None] for tag in ("original-1", "original-2", "hybrid")})
+    assert unknown["verdict"] == "match" and unknown["clicks"]["not_judged"] == [0, 1]
+
+
 def test_a_scenario_that_chooses_its_input_cannot_become_a_reference(parity_dirs, tmp_path):
     base, _, steps, _ = parity_dirs
     rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""))
@@ -2648,7 +2764,7 @@ def test_a_longer_route_opens_with_the_shorter_one_and_can_be_a_reference(openin
     held = {i: clock for i, clock in clocks}
     for i in starts:
         before = max(j for j in held if j < i)
-        assert held[i] == {"at_ms": held[before]["at_ms"], "per_ms": 40} and "per_ms" not in held[before]
+        assert held[i] == {"at_ms": held[before]["at_ms"], "per_ms": 1} and "per_ms" not in held[before]
 
 
 def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
@@ -3091,12 +3207,14 @@ class PollingGame(FakeGame):
     def __init__(self, *phases, date="c200d107"):
         super().__init__(swallow=0)
         self.scripts, self.today = list(phases), date
-        self.polls = self.work = 0
+        self.polls = self.work = 0           # `polls`: clock calls since the last work or input
+        self.per_ms, self.drawn = rig.CLOCK_FROZEN, 0.0
 
     def date(self): return self.today
 
     def click(self, x_, y_):
         self.clicks.append((x_, y_, round(self.time, 2)))
+        self.polls = 0
         self.phases = [list(p) for p in (self.scripts.pop(0) if self.scripts else [])]
 
     phases: list = []
@@ -3109,15 +3227,42 @@ class PollingGame(FakeGame):
                 return
             step = min(seconds, self.phases[0][0])
             kind = self.phases[0][1]
-            self.count += int(1000 * step) if kind == "draw" else 0
+            self.polls = 0 if kind in ("draw", "work", "animate") else self.polls
+            self.drawn += 1000 * step if kind == "draw" else 0
+            self.count = round(self.drawn)
             self.work += 1 if kind in ("work", "animate") else 0
-            self.polls += int(self.RATE * step) if kind in ("animate", "pause") else 0
+            self.polls += int(self.RATE * step) if kind == "pause" else 0
             seconds -= step
             self.phases[0][0] -= step
             if self.phases[0][0] <= 1e-9:
                 self.phases.pop(0)
 
-    def activity(self): return (self.count, self.work), self.polls
+    def quiet(self): return self.polls, rig.rest_calls(self.per_ms)
+
+
+class WakingGame(PollingGame):
+    """It looks at rest and goes back to work by itself while a picture is taken."""
+
+    def __init__(self, *phases, wakes=True):
+        super().__init__(*phases)
+        self.wakes, self.woke = wakes, 0
+
+    def shot(self, name):
+        self.woke += self.wakes
+        return super().shot(name)
+
+    def pauses(self): return self.woke, 3_200
+
+
+def test_a_game_that_goes_back_to_work_after_its_step_ended_at_rest_fails_the_run():
+    steps = [LOADED, HOLD, {"shot": "a"}, {"click": [1, 2]}]
+    game = WakingGame([(1, "draw")])
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, steps)
+    assert len(game.clicks) == 1             # the click after it was not made
+    assert len(steps_run(WakingGame([(1, "draw")], wakes=False), steps)) == 4
+    after_click = [LOADED, HOLD, {"click": [1, 2]}, {"shot": "a"}, {"click": [1, 2]}]
+    assert len(steps_run(WakingGame([(1, "draw")]), after_click)) == 5      # no wait said that it was at rest
 
 
 HOLD = {"continue_draws": {"at": [45, 121], "more": 0, "start": 12, "hold": 600, "idle": 20}}
@@ -3129,7 +3274,7 @@ def test_a_hold_ends_when_the_game_is_at_rest_not_after_its_idle_seconds():
     game = PollingGame([(10, "draw")])
     row = steps_run(game, [HOLD])[0]
     assert row["draws"] == 10_000 and row["ended"] == "rest" and "cut" not in row
-    assert 11 <= game.time <= 13            # 20 s of quiet by the wall clock before
+    assert 10 <= game.time <= 10.1          # 20 s of quiet by the wall clock before 22 Dec
 
 
 def test_a_rebuilt_game_that_polls_slowly_comes_to_rest_within_seconds():
@@ -3137,15 +3282,17 @@ def test_a_rebuilt_game_that_polls_slowly_comes_to_rest_within_seconds():
     game = PollingGame([(10, "draw")])
     game.RATE = 150_000
     row = steps_run(game, [HOLD])[0]
-    assert row["ended"] == "rest" and game.time <= 15
+    assert row["ended"] == "rest" and game.time <= 10.5
 
 
 @pytest.mark.parametrize("rate", [2_400_000, 150_000])
 def test_a_timed_pause_of_the_match_is_not_rest(rate):
-    """The longest pause seen while a match played took 126,633 clock calls: 3.2 s at 40 calls a millisecond."""
+    """The longest pause seen while a match played took 126,633 clock calls: 3.2 s at 40 calls a millisecond. Rest is
+    therefore also an amount of the virtual clock's time while that clock runs."""
     game = PollingGame([(5, "draw"), (150_000 / rate, "pause"), (5, "draw")])
-    game.RATE = rate
+    game.RATE, game.per_ms = rate, 40
     assert steps_run(game, [HOLD])[0]["draws"] >= 9_990          # 5,000 if the pause ended the hold
+    assert rig.rest_calls(40) == 500_000 and rig.rest_calls(1) == rig.rest_calls(rig.CLOCK_FROZEN) == 20_000
 
 
 @pytest.mark.parametrize("kind", ["work", "starved"])
@@ -3165,7 +3312,7 @@ def test_a_game_that_never_comes_to_rest_ends_a_hold_by_time():
 def test_a_swallowed_click_is_repeated_as_soon_as_the_game_is_at_rest():
     game = PollingGame([], [(1, "draw")])
     row = steps_run(game, [HOLD])[0]
-    assert len(game.clicks) == 2 and game.clicks[1][2] < 3 and row["draws"] == 1000
+    assert len(game.clicks) == 2 and game.clicks[1][2] < 0.1 and row["draws"] == 1000
 
 
 def test_a_click_that_starts_work_without_drawing_is_not_repeated_while_it_works():
@@ -3187,7 +3334,7 @@ def test_a_wait_ends_at_rest_only_once_the_saved_game_is_loaded():
     """Start-up shows timed screens during which the game also only polls the clock: those waits run in full."""
     game = PollingGame([(1, "work")])
     log = steps_run(game, [{"wait": 60}, LOADED, {"click": [1, 1]}, {"wait": 8}])
-    assert log[0]["s"] == 60 and 2 <= game.time - 60 <= 4
+    assert log[0]["s"] == 60 and 1 <= game.time - 60 <= 1.1
     assert "ended" not in log[0] and log[-1]["ended"] == "rest"
 
 
@@ -3196,34 +3343,126 @@ def test_a_wait_that_runs_its_full_time_says_so():
     assert log[-1]["ended"] == "time"
 
 
-def test_a_clock_reset_during_a_wait_starts_the_count_again():
-    game = PollingGame()
-    rest = rig.Rest(game, game.now)
-    assert rest.check() is False
-    game.polls = 2 * rig.REST_POLLS
-    assert rest.check() is False            # a burst of calls in no time at all
-    game.time += rig.REST_SECONDS
-    assert rest.check() is True
-    game.polls = 10                         # {"clock": {"at_ms": ...}} sets the call count to zero
-    assert rest.check() is False
+class Memory:
+    """A runner's view of a game whose stand-in library counted these things. `post` plays what the game does with each
+    message: a list of changes, one at each later look."""
+
+    def __init__(self, **counts):
+        self.f = {"magic": rig.SHIM_MAGIC, "per_ms": rig.CLOCK_FROZEN, "quiet": 50_000, **counts}
+        self.at = {"magic": 0, "presents": 4, "locks": 5, "per_ms": 12, "calls": 13, "refused": 15, "allocations": 20,
+                   "frees": 21, "failures": 22, "other": 34, "quiet": 36, "woke": 38, "pause": 40, "inputs": 42, "message": 43,
+                   "lparam": 44, "input_quiet": 45}
+        self.draws, self.sent, self.plan, self.looks = self.f.pop("draws", 0), [], {}, []
+        self.runner = object.__new__(rig.RigRunner)
+        self.runner.process, self.runner.shim_state, self.runner.drained = 1, 0x3A0031E0, 100
+        self.runner.standins, self.runner.outcome = {"GetSystemTimeAsFileTime": "cmre_filetime"}, None
+        self.runner.read = self.read
+        self.game = object.__new__(rig.LiveGame)
+        self.game.runner, self.game.desktop, self.game.window = self.runner, self, lambda: 7
+
+    def read(self, address, size):
+        if address == rig.LOG_VA:
+            return struct.pack("<I", self.draws)
+        if self.looks:
+            self.change(**self.looks.pop(0))
+        fields = [0] * 46
+        for name, value in self.f.items():
+            fields[self.at[name]] = value
+        return rig.SHIM_STATE.pack(*fields)[:size]
+
+    def change(self, draws=None, **counts):
+        self.draws = self.draws if draws is None else draws
+        self.f.update(counts)
+
+    def post(self, window, message, wparam, lparam):
+        assert not self.looks, "a message was posted before the game had taken the one before"
+        self.sent.append((message, wparam, lparam))
+        taken = {"inputs": self.f.get("inputs", 0) + 1, "message": message, "lparam": lparam,
+                 "input_quiet": self.f["quiet"], "quiet": 0}
+        self.looks = [{}, *[{**taken, **c} if i == 0 else c for i, c in enumerate(self.plan[message])]]
+
+
+POINT = (121 << 16) | 45
+SEEN = {"quiet": 1_500}
+PRESSED = {rig.WM_MOUSEMOVE: [{}, SEEN], rig.WM_LBUTTONDOWN: [{}, {"presents": 9, "quiet": 0}],
+           rig.WM_LBUTTONUP: [{}, {"quiet": 1_500}]}
+
+
+@pytest.fixture
+def no_sleep(monkeypatch):
+    slept = []
+    monkeypatch.setattr(rig.time, "sleep", slept.append)
+    return slept
+
+
+def test_a_click_lasts_as_long_as_the_game_takes_to_see_it(no_sleep):
+    """Move, press and release are three messages. The game empties its queue, then looks once whether the button is
+    held: a release in the same round as its press would be no click."""
+    memory = Memory()
+    memory.plan = PRESSED
+    assert memory.game.click(45, 121) is True
+    assert memory.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
+    assert sum(no_sleep) < 0.1               # 0.95 s before 22 Dec, whatever the game did
+
+
+def test_a_click_the_game_takes_and_does_nothing_with_says_so(no_sleep):
+    memory = Memory()
+    memory.plan = {**PRESSED, rig.WM_LBUTTONDOWN: [{}, SEEN], rig.WM_LBUTTONUP: [{}, SEEN, {"quiet": 20_000}]}
+    assert memory.game.click(45, 121) is False
+
+
+def test_a_click_that_comes_too_early_is_an_error(no_sleep):
+    """At rest by the count, and then the game went back to work before it took the message: it was not waiting."""
+    memory = Memory()
+    memory.plan = {**PRESSED, rig.WM_MOUSEMOVE: [{"input_quiet": 12, "presents": 3}, SEEN]}
+    with pytest.raises(rig.RigError, match="too early.*12 clock calls"):
+        memory.game.click(45, 121)
+
+
+def test_a_click_while_the_game_works_waits_for_it(no_sleep):
+    """Steps that click by the wall clock (an animated screen) reach a game that is not at rest."""
+    memory = Memory(quiet=10)
+    memory.plan = PRESSED
+    assert memory.game.click(45, 121) is True
+
+
+def test_a_click_the_game_never_takes_is_an_error(monkeypatch):
+    memory, clock = Memory(), [0.0]
+    memory.plan = {rig.WM_MOUSEMOVE: [{"inputs": 0}]}
+    monkeypatch.setattr(rig.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + 10))
+    monkeypatch.setattr(rig.time, "monotonic", lambda: clock[0])
+    with pytest.raises(rig.RigError, match="did not take input message 0x200 at .45, 121. in 600 s"):
+        memory.game.click(45, 121)
+
+
+def test_a_click_ends_when_the_game_does(no_sleep):
+    memory = Memory()
+    memory.post = lambda window, message, wparam, lparam: memory.sent.append(message)
+    memory.runner.outcome = {"kind": "exited"}
+    assert memory.game.click(45, 121) is None
+
+
+def test_a_click_step_says_when_the_game_did_nothing():
+    game = PollingGame([(1, "work")], [])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or bool(game.phases)
+    log = steps_run(game, [LOADED, {"click": [1, 1]}, {"wait": 8}, {"click": [2, 2]}])
+    assert log[1]["idle"] is False and log[3]["idle"] is True
 
 
 def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
-    fields = [0] * 35
-    fields[0], fields[4], fields[5], fields[13], fields[20], fields[21] = rig.SHIM_MAGIC, 7, 8, 5_000_000, 90, 40
-    fields[15], fields[19], fields[22], fields[33], fields[34] = 1, 4096, 2, 0x5000, 6
-    memory = {0x3A0031E0: rig.SHIM_STATE.pack(*fields), rig.LOG_VA: struct.pack("<I", 123)}
-    runner = object.__new__(rig.RigRunner)
-    runner.process, runner.shim_state, runner.drained = 1, 0x3A0031E0, 100
-    runner.standins = {"GetSystemTimeAsFileTime": "cmre_filetime"}
-    runner.read = lambda address, size: memory[address][:size]
-    game = object.__new__(rig.LiveGame)
-    game.runner = runner
-    assert game.activity() == ((123, 7, 8, 90, 40, 1, 4096, 2, 0x5000, 6), 5_000_000)
+    memory = Memory(draws=123, presents=7, locks=8, calls=5_000_000, allocations=90, frees=40, refused=1, failures=2,
+                    other=6, quiet=77, per_ms=40, pause=3_200, inputs=5, message=0x200, lparam=POINT, input_quiet=9, woke=3)
+    game = memory.game
+    assert memory.runner.activity() == rig.Activity(
+        work=(123, 7, 8, 90, 40, 1, 2, 6), clock_calls=5_000_000, quiet=77, rest=500_000, pause_ms=3_200, inputs=5,
+        last_input=(0x200, POINT), input_quiet=9, woke=3)
+    assert game.pauses() == (3, 3_200)
+    assert game.quiet() == (77, 500_000) and rig.at_rest(game) is False
     assert game.draws() == 123              # what the game has logged, not what the debug loop has copied so far
-    runner.standins = {}                    # --real-clock: the library never sees the game's polls
-    assert game.activity() is None
-    runner.process = None                   # the game has ended: every row it logged was copied
+    memory.runner.standins = {}             # --real-clock: the library never sees the game's polls
+    assert game.quiet() is None and rig.at_rest(game) is None
+    memory.runner.process = None            # the game has ended: every row it logged was copied
     assert game.draws() == 100
 
 
