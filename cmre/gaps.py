@@ -834,7 +834,7 @@ def _discover_all(entries: dict[int, int], vas: list[int], jobs: int, probes=Non
         workers = min(jobs, len(run))
         with ProcessPoolExecutor(workers, initializer=_start_worker, initargs=(entries, probes is not None)) as pool:
             order = [va in entries for va in run]
-            chunk = max(1, min(16, len(run) // (workers * 4)))
+            chunk = max(1, min(16, len(run) // max(1, workers * 4)))
             if probes:
                 for va, check, (result, reads) in zip(run, order, pool.map(_probe_one, run, order, chunksize=chunk)):
                     probes.store(va, check, result, reads)

@@ -322,3 +322,28 @@ def test_a_question_that_raises_when_asked_again_is_a_changed_answer(hints):
     probes = probed(lambda inv: inv.hint_text(0x401000), made(0x401000))
     (hints / "fn_00401000.json").write_bytes(b"\xff")
     assert not reused(probes, {})
+
+
+def test_one_question_answered_two_ways_in_one_probe_is_never_reused(hints):
+    """A hint written between two reads of it: the result rests on both answers, and only one could be kept."""
+    def ask(inv):
+        inv.hint_text(0x401000)
+        (hints / "fn_00401000.json").write_text("{}", encoding="utf-8")
+        inv.hint_text(0x401000)
+    assert not reused(probed(ask, made(0x401000)), {})
+
+
+def test_a_memo_whose_answer_differs_from_one_already_read_is_never_reused(hints):
+    view = inventory_reads.Recorded(made(0x401000))
+    view.begin()
+    view.memo("key", lambda: view.hint_text(0x401000))
+    (hints / "fn_00401000.json").write_text("{}", encoding="utf-8")
+    view.begin()
+    view.hint_text(0x401000)
+    view.memo("key", lambda: None)
+    assert view.end() is None
+
+
+def test_no_workers_is_refused_as_the_process_pool_refuses_it():
+    with pytest.raises(ValueError):
+        gaps._discover_all({}, [0x401000], 0, inventory_reads.Probes(made(0x401000)))

@@ -104,11 +104,18 @@ class Recorded:
 
     def ask(self, kind: str, va: int):
         try:
-            got = self._reads[kind, va] = ASK[kind](self._real, va)
+            got = ASK[kind](self._real, va)
         except BaseException:          # no answer to compare a later one with: nothing of this probe is kept
             self.open()
             raise
+        self._note({(kind, va): got})
         return got
+
+    def _note(self, reads: dict) -> None:
+        """Add answers to the record; a question answered two ways (a hint written meanwhile) cannot be kept."""
+        for question, answer in reads.items():
+            if self._reads.setdefault(question, answer) != answer:
+                self.open()
 
     def next_entry_after(self, va):
         return self.ask("n", va)
@@ -140,10 +147,10 @@ class Recorded:
             finally:
                 inner, inner_open = self._reads, self._open
                 self._reads, self._open = outer, was_open
-                self._reads.update(inner)
+                self._note(inner)
                 self._open |= inner_open
         else:
-            self._reads.update(hit[1])
+            self._note(hit[1])
             self._open |= hit[2]
         return hit[0]
 
