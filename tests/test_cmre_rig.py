@@ -2281,8 +2281,10 @@ def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
         assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
     season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
     # stale local bytes found on the season, each pinned before its function's body to the byte the original read
-    # where the season parted: fn_006c9cd0's [esp+0x16], fn_00697c40's [esp+0x2b] and fn_0041add0's record byte
-    assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0), (0x00697C61, 0x1B, 1, 0x41), (0x0041ADEB, 0x10, 1, 0x06)}
+    # where the season parted: fn_006c9cd0's [esp+0x16], fn_00697c40's [esp+0x2b] and fn_0041add0's record byte; and
+    # fn_006dbc50's word for the first bench place, random per process in the original
+    assert season - shared == {(0x006C9CD3, 0x6, 1, 0xC0), (0x00697C61, 0x1B, 1, 0x41), (0x0041ADEB, 0x10, 1, 0x06),
+                               (0x006DBC6B, 0x21A, 2, 0x8C17)}
 
 
 def test_an_unknown_step_is_refused_before_any_step_runs():
@@ -2768,10 +2770,3 @@ def test_end_on_date_that_never_comes_is_an_error():
 def test_end_on_date_is_checked_before_the_run_and_only_shots_may_follow(steps):
     with pytest.raises(rig.RigError, match="end_on_date"):
         rig.check_steps(steps)
-
-
-def test_the_holiday_pins_are_the_season_pins_and_the_unset_bench_word():
-    folder = Path(rig.__file__).parent / "rig_scenarios"
-    season, holiday = (rig.load_pins(folder / f"pins-{name}.json") for name in ("season", "holiday"))
-    assert holiday[:len(season)] == season
-    assert [(p.va, p.esp_disp, p.size, p.value) for p in holiday[len(season):]] == [(0x006DBC6B, 0x21A, 2, 0x8C17)]
