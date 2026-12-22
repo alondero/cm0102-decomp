@@ -81,7 +81,6 @@ Generation keeps per-function state in module variables, so `generate` holds a l
 """
 from __future__ import annotations
 
-import bisect
 import hashlib
 import re
 import threading
@@ -386,23 +385,20 @@ def _body_bytes(va: int) -> set[int] | None:
 
 def _owner_region(inv, a):
     """[entry, next entry) of the inventory function whose region holds `a`, or None."""
-    entries = inv.__dict__.get("_cpurec_entries")
-    if entries is None:
-        entries = inv.__dict__["_cpurec_entries"] = sorted(inv.functions)
-    k = bisect.bisect_right(entries, a) - 1
-    if k < 0:
+    entry = inv.entry_at_or_before(a)
+    if entry is None:
         return None
-    end = inv.next_entry_after(entries[k])
-    return (entries[k], end) if a < end else None
+    end = inv.next_entry_after(entry)
+    return (entry, end) if a < end else None
 
 
 def _declarations(owner: int) -> dict:
     """lift's declared jump tables (`lift_jump_tables`) in the hint of the function at `owner`, by dispatch VA."""
     import json
 
-    from . import env, lift
-    hint = env.HINTS_DIR / f"fn_{owner:08x}.json"
-    rows = json.loads(hint.read_text(encoding="utf-8")).get("lift_jump_tables", {}) if hint.exists() else {}
+    from . import lift
+    hint = T.facts().inventory.hint_text(owner)
+    rows = json.loads(hint).get("lift_jump_tables", {}) if hint is not None else {}
     try:
         lift.validate_table_hints(rows)
     except ValueError as exc:

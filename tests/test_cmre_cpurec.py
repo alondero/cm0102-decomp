@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from cmre import cpurec, translit
+from cmre import cpurec, inventory_reads, translit
 
 
 def _source(va):
@@ -1063,6 +1063,8 @@ def _walk(monkeypatch, tmp_path, table, slots, declared=None, slots_at=None):
     entries = [FN_A, FN_B, FN_C]
     inv = SimpleNamespace(functions={e: SimpleNamespace(noreturn=False) for e in entries}, entries_sorted=entries,
                           next_entry_after=lambda a: next((e for e in entries if e > a), TEXT_START + len(mem)))
+    inv.entry_at_or_before = lambda a: max((e for e in entries if e <= a), default=None)
+    inv.hint_text = inventory_reads.hint_text
     monkeypatch.setattr(translit, "facts", lambda: SimpleNamespace(inventory=inv))
     monkeypatch.setattr(image, "primary", lambda: img)
     monkeypatch.setattr(env, "HINTS_DIR", tmp_path)

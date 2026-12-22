@@ -259,7 +259,7 @@ def test_a_weak_flows_immediates_name_no_entry(monkeypatch):
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
     names = {0x401000: [0x401200], 0x401100: [0x401300]}
     monkeypatch.setattr(gaps, "_discover_all",
-                        lambda entries, vas, jobs: {va: (None, [], [], names.get(va, [])) for va in vas})
+                        lambda entries, vas, jobs, probes=None: {va: (None, [], [], names.get(va, [])) for va in vas})
     assert set(gaps.select(table, jobs=1)) == {0x401000, 0x401100, 0x401200}
 
 
@@ -287,7 +287,7 @@ def test_select_never_takes_a_refused_start(monkeypatch):
     inv = type("I", (), {"functions": {0x400F00: None}, "in_defined_data": lambda self, va: False})()
     monkeypatch.setattr(inventory, "load", lambda: inv)
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
-    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs, probes=None: {va: (None, [], [], []) for va in vas})
     log = []
     assert set(gaps.select(table, jobs=1, log=log, refuse={0x401100: "inside 0x004010ff"})) == {0x401000}
     assert log[0]["refused_starts"] == {"0x00401100": "inside 0x004010ff"}
@@ -304,7 +304,7 @@ def test_select_trims_a_candidate_to_the_prefix_its_flow_decodes(monkeypatch):
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
     short = "lift problem: decoded 5 instruction bytes but Ghidra body is 16"
 
-    def discover(entries, vas, jobs):
+    def discover(entries, vas, jobs, probes=None):
         return {va: ((short, [], [], [], 5) if entries.get(va) == 16 else (None, [], [], [])) for va in vas}
     monkeypatch.setattr(gaps, "_discover_all", discover)
     log = []
@@ -356,7 +356,7 @@ def test_a_unit_the_recompiler_found_called_is_firm(monkeypatch):
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
     firms = []
 
-    def discover(entries, vas, jobs):
+    def discover(entries, vas, jobs, probes=None):
         return {va: ("lift problem: call to non-entry 0x00401100 at 0x00401002" if va == 0x401000 and
                      0x401100 not in entries else None, [], [], []) for va in vas}
 
@@ -390,7 +390,7 @@ def test_select_names_the_units_that_start_on_defined_data_weak(monkeypatch):
         seen["weak"], seen["firm"] = weak, firm
         return set(), set()
     monkeypatch.setattr(gaps, "decide", decide)
-    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {va: (None, [], [], []) for va in vas})
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs, probes=None: {va: (None, [], [], []) for va in vas})
     gaps.select(table, jobs=1)
     assert seen["weak"] == {0x401100} and seen["firm"] == {0x401000}
 
@@ -680,7 +680,7 @@ def test_a_unit_only_a_flow_constant_names_is_selected_and_reaches_the_build(tmp
     monkeypatch.setattr(inventory, "load", lambda: type("I", (), {"functions": {0x401000: None},
                                                                   "in_defined_data": lambda self, va: False})())
     monkeypatch.setattr(gaps, "_extend_refusals", lambda entries: {})
-    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs: {
+    monkeypatch.setattr(gaps, "_discover_all", lambda entries, vas, jobs, probes=None: {
         va: (None, [], [], [0x401100] if va == 0x401000 else []) for va in vas})
     assert gaps.select(table, jobs=1) == {0x401100: 16}
     assert table[0]["live"] == "True" and "flow-imm" in table[0]["entered"].split(";")

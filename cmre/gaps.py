@@ -678,12 +678,13 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
     a decode short of its unit, where the flow is a table-free prefix of the unit (`_decoded_prefix`), is tried once
     more cut to that prefix: the audit splits a unit at every address its evidence names, so no reference names the
     bytes after it, and they stay original code (its row's size and end change)."""
-    from . import inventory
+    from . import inventory, inventory_reads
 
     log = log if log is not None else []
     code = _code(rows)
     inv = inventory.load()
     pinned = sorted(inv.functions)
+    probes = inventory_reads.Probes(inv)    # results kept from round to round while their reads hold
     weak = weak_units(rows, inv)      # may be data: one running into a firm entry goes itself (decide)
     refuse = refuse or {}
     log.append({"refused_starts": {f"{va:#010x}": why for va, why in sorted(refuse.items())}})
@@ -702,7 +703,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
         entries = sorted(set(pinned) | cands)
         before = {va: entries[bisect.bisect_left(entries, va) - 1] for va in cands if entries[0] < va}
         probe = sorted(cands | set(before.values()))
-        got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs)
+        got = _discover_all({va: int(code[va]["size"]) for va in cands}, probe, jobs, probes)
         refusals = {va: why for va, (why, *_) in got.items() if why}
         cut_to = {va: rest[0] for va, (why, _, _, _, *rest) in got.items()
                   if why and rest and va in cands and va not in trimmed}
@@ -727,7 +728,7 @@ def select(rows: list[dict], jobs: int = 8, log: list | None = None,
             dropped |= drop
             called |= add
             continue
-        every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs)
+        every = _discover_all({va: int(code[va]["size"]) for va in cands}, sorted(set(pinned) | cands), jobs, probes)
         bad = {va: why for va, (why, *_) in every.items() if why}
         tables = sorted({t for _, (_, _, ts, *_) in every.items() for t in ts})
         for va, (_, _, _, cs, *_) in every.items():
@@ -822,13 +823,49 @@ def _extend(entries: dict[int, int]) -> None:
     inventory.load().extend(entries)
 
 
-def _discover_all(entries: dict[int, int], vas: list[int], jobs: int) -> dict[int, tuple]:
+def _discover_all(entries: dict[int, int], vas: list[int], jobs: int, probes=None) -> dict[int, tuple]:
     """va -> `_discover_one` with the inventory extended by `entries`; the generator's order check runs on the
-    entries' own flows only (a listed function the build judges itself)."""
+    entries' own flows only (a listed function the build judges itself). With `probes` (inventory_reads.Probes) only
+    the flows whose earlier result no longer stands are decoded."""
     from concurrent.futures import ProcessPoolExecutor
 
-    with ProcessPoolExecutor(jobs, initializer=_extend, initargs=(entries,)) as pool:
-        return dict(zip(vas, pool.map(_discover_one, vas, [va in entries for va in vas], chunksize=16)))
+    got, run = probes.split(entries, vas, entries.__contains__) if probes else ({}, vas)
+    if run:
+        workers = min(jobs, len(run))
+        with ProcessPoolExecutor(workers, initializer=_start_worker, initargs=(entries, probes is not None)) as pool:
+            order = [va in entries for va in run]
+            chunk = max(1, min(16, len(run) // (workers * 4)))
+            if probes:
+                for va, check, (result, reads) in zip(run, order, pool.map(_probe_one, run, order, chunksize=chunk)):
+                    probes.store(va, check, result, reads)
+                    got[va] = result
+            else:
+                got = dict(zip(run, pool.map(_discover_one, run, order, chunksize=chunk)))
+    return {va: got[va] for va in vas}
+
+
+def _start_worker(entries: dict[int, int], record: bool) -> None:
+    """A selection worker: the extended inventory, behind a recording view when results are to be kept. The view
+    stands in for `inventory.load` (lift asks for it on every flow) in this process only, so the pinned exports are
+    hashed once per worker: the object they were read into is what answers, whatever the files say later."""
+    from . import inventory, inventory_reads, translit
+
+    _extend(entries)
+    if record:
+        view = inventory_reads.Recorded(inventory.load())
+        inventory.load = lambda: view
+        translit.facts().inventory = view
+
+
+def _probe_one(va: int, check_order: bool) -> tuple:
+    """(`_discover_one`'s result, what it read of the recording view): None where the result must not be kept."""
+    from . import inventory, translit
+
+    view = inventory.load()
+    translit.facts()._lifted.clear()           # a flow lifted for an earlier probe would hide its reads
+    view.begin()
+    result = _discover_one(va, check_order)
+    return result, view.end()
 
 
 LOOPS = {"loop", "loope", "loopne", "loopz", "loopnz", "jecxz", "jcxz"}  # branches lift records as plain
@@ -840,6 +877,13 @@ def _loop_target(insn) -> int:
 
 
 SHORT = re.compile(r"lift problem: (decoded (\d+) instruction bytes but Ghidra body is (\d+))")
+
+
+def _never_keep(exc: BaseException) -> None:
+    """A failure of the machine (memory, a file read) may not happen again: its result is not kept."""
+    from . import inventory
+    if isinstance(exc, (MemoryError, OSError)) and hasattr(view := inventory.load(), "open"):
+        view.open()
 
 
 def _decoded_prefix(va: int, why: str) -> int:
@@ -869,6 +913,7 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
     try:
         lifted = cpurec.discover(va)
     except (Exception, SystemExit) as exc:  # a refusal
+        _never_keep(exc)
         why = str(exc) or type(exc).__name__
         prefix = _decoded_prefix(va, why)
         return (why, [], [], [], prefix) if prefix else (why, [], [], [])
@@ -881,6 +926,7 @@ def _discover_one(va: int, check_order: bool = True) -> tuple:
         try:
             cpurec._check_flow(cpurec._emission_order(va, lifted.insns), lifted.insns)
         except (Exception, SystemExit) as exc:  # a refusal
+            _never_keep(exc)
             why = str(exc) or type(exc).__name__
     return why, sorted(targets), ranges, sorted(set().union(*map(_immediates, lifted.insns.values())))
 
