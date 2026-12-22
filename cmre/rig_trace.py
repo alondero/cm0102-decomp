@@ -2,8 +2,8 @@
 
 A plain draw log is 16 bytes a draw: 2.4 GB for the season scenario's five weeks, about 20 GB for a season. A
 compressed log holds the same rows in frames. Each frame stores its rows column by column (return addresses, then
-bounds, cursors, dates) and deflates them: 14 times smaller on the season reference, at 170 MB of rows a second,
-where a game writes about 1 MB a second. `rig.load_trace` reads either form.
+bounds, cursors, dates) and deflates them. The season reference went from 2,580,260,560 to 358,034,820 bytes (7.2
+times) in 81 s on a busy machine, and read back byte for byte. `rig.load_trace` reads either form.
 
 A writer keeps up to one frame of rows in memory, so a killed runner loses at most those (`frame_rows`)."""
 from __future__ import annotations

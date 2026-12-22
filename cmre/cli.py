@@ -1439,7 +1439,7 @@ def main(argv=None) -> int:
     s.add_argument('--trap-flows', type=Path, metavar='FLOWS_JSON',
                    help='run --trap: also fill every instruction the build recompiled (from rig trap-ranges)')
     s.add_argument('--compress-trace', action='store_true',
-                   help='run: write the draw log compressed (about 14 times smaller; compare reads both forms)')
+                   help='run: write the draw log compressed (about 7 times smaller; compare reads both forms)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

@@ -103,8 +103,7 @@ originals were identical. The hybrid matched for 2,834,490 draws and then differ
 `five-days.json` goes further: on Tue 17 Jul 2001 "Continue Game" stays greyed until the
 Barcelona bid for Bergkamp is answered, so it opens the bid, rejects it and confirms, then
 clicks Continue whenever the draw log stalls. On 15 Dec (pinned original) it reached
-12,377,055 draws in 24 minutes and stopped on Thu 19 Jul at the next bid (Roma). Holiday
-mode does not advance under the rig. A scenario is checked as a whole before its first step
+12,377,055 draws in 24 minutes and stopped on Thu 19 Jul at the next bid (Roma). A scenario is checked as a whole before its first step
 runs (each step's kind and the fields it reads), so a typo late in a long scenario fails
 at once. Its bid clicks are single clicks after fixed waits and `continue_stalls` clicks on a
 wall-clock stall, so a swallowed or early click in one copy is possible. Parity compares
@@ -190,6 +189,30 @@ matched all 160,759,900 season draws and the four other scenarios with no origin
 18 Dec; a mixed build with only `recompile-season.txt` parted at draw 70,224,230. The list
 (step 4 of [Finding a culprit](#finding-a-culprit)) remains for builds that keep accepted C
 native.
+
+`holiday.json` sends the manager on holiday from the same loaded save and lets the virtual clock run: the game then
+plays on by itself, about a week of game time a minute, and `end_on_date` ends the log with the last draw before
+20 Aug 2002. The clock must run; frozen, a holiday stands still. Run it with `pins-season.json` and
+`--compress-trace`. It covers a year of competitions, transfers between other clubs, the season's end and
+the rollover, and **none of these**: a watched match, picking a team, answering a bid or any other decision of the
+manager. Those need `season.json`.
+
+A log of a holiday year has some three thousand million rows (row numbers stop at 4,294,967,295).
+`--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
+holiday speed the ring of 8,388,608 draws fills in about four seconds.
+
+### Playing on by reading the screen
+
+`{"play": {"until": "YYYY-MM-DD", "seconds": S}}` (`cmre/rig_play.py`) waits until the game is at rest, reads the
+labels on its screen, looks up the rule for them and makes that rule's clicks, until the first rest on or after the
+date. A screen with no rule, or a button that changes nothing in four clicks, ends the run as `blocked` with a
+screenshot, the date and the draw count. Its decisions rest on the screen, the date and the decisions before,
+never on time, so every faithful run gets the same input at the same draw.
+
+A label is the hash of the pixels that hold exactly its ink colour (`cmre/rig_labels.json`). An unknown one shows in the
+blocked report as `?` and its hash: name it there and add a rule to `RULES`. The step's log row holds each decision and
+`steps`, the same inputs as plain scenario steps: paste them into a scenario file to freeze the route. Put
+stored screenshots for its tests in `CM0102/Analysis/cmre/rig-play-shots` (local; without them those tests are skipped).
 
 ## The two headline numbers
 
