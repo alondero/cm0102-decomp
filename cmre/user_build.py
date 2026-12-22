@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ TOOLS = ("gcc", "as", "ld", "nm", "objcopy", "objdump")
 # declared jump tables the recompiler cannot bound by itself: addresses, index bounds and hashes, no original bytes
 JUMP_TABLES = "cmre/jump_tables.json"
 PINS = "cmre/rig_scenarios/pins-season.json"
+PUBLISHED_ROW = re.compile(r"(fn_[0-9a-f]{8})\t([a-z-]+)\t([0-9a-f]{64})?")
 TRACKED = (JUMP_TABLES, PINS, "recovery/c/STATUS.tsv", "recovery/include/cmre.h")
 
 
@@ -31,6 +33,36 @@ class UserBuildError(Exception):
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def published_rows() -> list[tuple[str, str]]:
+    """(function, source SHA-256) of each accepted row of the published list; ValueError if it is not one."""
+    header, *lines = (env.C_DIR / "STATUS.tsv").read_text(encoding="utf-8").splitlines() or [""]
+    matches = [PUBLISHED_ROW.fullmatch(line) for line in lines]
+    rows = [(m[1], m[3]) for m in matches if m and m[2] == "accepted" and m[3]]
+    if header != "function\tstatus\tsha256" or not all(matches) or not rows:
+        raise ValueError("not a list of accepted C sources")
+    return rows
+
+
+def unusable_published_c() -> list[str]:
+    """Listed functions whose source is absent or not the accepted one: no published fallback exists for them."""
+    return [name for name, digest in published_rows()
+            if not (env.C_DIR / f"{name}.c").is_file() or _sha256(env.C_DIR / f"{name}.c") != digest]
+
+
+def links_in(folder: Path):
+    """Symlinks, junctions and hard-linked files at or under `folder`: writing through one changes another path."""
+    if not folder.is_dir():
+        return
+    with os.scandir(folder) as entries:
+        for entry in entries:
+            if entry.is_symlink() or os.path.isjunction(entry.path):
+                yield Path(entry.path)
+            elif entry.is_dir(follow_symlinks=False):
+                yield from links_in(Path(entry.path))
+            elif os.stat(entry.path).st_nlink > 1:
+                yield Path(entry.path)
 
 
 def problems(game: Path, out: Path) -> list[str]:
@@ -56,6 +88,16 @@ def problems(game: Path, out: Path) -> list[str]:
     folder, output = game.resolve().parent, out.resolve()
     if output == folder or folder in output.parents or output in folder.parents:
         found.append(f"--out {out} overlaps the game folder {folder}, which is never written to")
+    if not env.TARGET.is_file() and folder in env.TARGET.resolve().parents:
+        found.append(f"--game {game} is in a game folder that holds this checkout's {env.rel(env.TARGET)}, so the "
+                     "checkout's copy would be written into it; move the executable elsewhere")
+    if link := next(links_in(output), None):
+        found.append(f"--out holds a link, {link}; use an empty folder")
+    if (env.C_DIR / "STATUS.tsv").is_file():
+        try:
+            published_rows()
+        except ValueError as exc:
+            found.append(f"recovery/c/STATUS.tsv of this checkout is {exc}")
     return found
 
 
@@ -65,17 +107,21 @@ def write_jump_tables(read) -> None:
     declared = json.loads((env.ROOT / JUMP_TABLES).read_text(encoding="utf-8"))
     for fn, sites in sorted(declared.items()):
         path = env.HINTS_DIR / f"{fn}.json"
-        if path.is_file():
-            own = json.loads(path.read_text(encoding="utf-8")).get("lift_jump_tables", {})
-            for site, row in sites.items():
-                if any(own.get(site, {}).get(key) != row[key] for key in ("index_range", "table_sha256")):
-                    raise UserBuildError(f"{env.rel(path)} and {JUMP_TABLES} disagree on {fn} at {site}")
-            continue
         rows = {site: {"bytes": read(int(site, 16), row["length"]).hex(), "index_range": row["index_range"],
                        "table_sha256": row["table_sha256"], "evidence": f"declared in {JUMP_TABLES}"}
                 for site, row in sites.items()}
+        if path.is_file():
+            own = json.loads(path.read_text(encoding="utf-8")).get("lift_jump_tables", {})
+            if _declaration(own) != _declaration(rows):
+                raise UserBuildError(f"{env.rel(path)} and {JUMP_TABLES} declare different jump tables for {fn}")
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"lift_jump_tables": rows}, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def _declaration(rows: dict) -> dict:
+    """What a hint's table rows declare; who says so ("evidence") is not part of it."""
+    return {site: (row.get("bytes"), row.get("index_range"), row.get("table_sha256")) for site, row in rows.items()}
 
 
 def _read_target(va: int, size: int) -> bytes:
@@ -83,7 +129,7 @@ def _read_target(va: int, size: int) -> bytes:
     return image.primary().read(va, size)
 
 
-def summary(manifest: dict, out: Path) -> str:
+def summary(manifest: dict, out: Path, unusable=()) -> str:
     """The output hash and what a build leaves as original code."""
     excluded, linked = manifest.get("excluded", {}), manifest.get("linked", [])
     refused = manifest.get("gap_entries", {}).get("refused", {})
@@ -96,6 +142,10 @@ def summary(manifest: dict, out: Path) -> str:
              f"but not patched (original code calling them runs the original); {len(refused)} gap entr(y/ies) "
              "refused; and every byte that is not a function"]
     lines += [f"  fn_{int(va, 16):08x}: {why}" for va, why in sorted(excluded.items())]
+    if unusable:
+        lines.append(f"{len(unusable)} listed source(s) of the published C are missing or differ from the accepted "
+                     f"hash, so they have no published fallback: {', '.join(unusable[:5])}"
+                     + (" ..." if len(unusable) > 5 else ""))
     lines.append(f"details: {out / 'hybrid-manifest.json'}")
     return "\n".join(lines)
 
@@ -129,7 +179,7 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
             print(f"user-build: {name} failed (exit {code})", file=sys.stderr)
             return code
     manifest = json.loads((out / "hybrid-manifest.json").read_text(encoding="utf-8"))
-    print(summary(manifest, out))
+    print(summary(manifest, out, unusable_published_c()))
     return 0
 
 

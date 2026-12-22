@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,11 @@ def checkout(tmp_path, monkeypatch):
     for name in user_build.TRACKED:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text("{}", encoding="utf-8")
+    source = b"int x;\n"
+    (root / "recovery/c/fn_00401000.c").write_bytes(source)
+    (root / "recovery/c/STATUS.tsv").write_bytes(
+        f"function\tstatus\tsha256\nfn_00401000\taccepted\t{hashlib.sha256(source).hexdigest()}\n".encode())
+    monkeypatch.setattr(env, "C_DIR", root / "recovery/c")
     for path, data in inventory.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
@@ -91,11 +97,86 @@ def test_an_interrupted_copy_leaves_no_executable_behind(checkout, monkeypatch):
     assert not env.TARGET.exists()
 
 
+ROW = {"index_range": [0, 1], "length": 7, "table_sha256": "a" * 64}
+HINT_ROW = {"bytes": bytes(7).hex(), "index_range": [0, 1], "table_sha256": "a" * 64, "evidence": "mine"}
+
+
+@pytest.mark.parametrize("own", [
+    {"0x00401010": dict(HINT_ROW, bytes="ff" * 7)},
+    {"0x00401010": HINT_ROW, "0x00401020": HINT_ROW},
+], ids=["other-bytes", "extra-site"])
+def test_a_hint_with_a_different_declaration_stops_the_build(checkout, own):
+    env.HINTS_DIR.mkdir(parents=True)
+    (env.HINTS_DIR / "fn_00401000.json").write_text(json.dumps({"lift_jump_tables": own}), encoding="utf-8")
+    declarations(checkout, {"fn_00401000": {"0x00401010": ROW}})
+    with pytest.raises(user_build.UserBuildError, match="fn_00401000"):
+        user_build.write_jump_tables(lambda va, size: bytes(size))
+
+
+def test_a_game_inside_the_checkouts_game_folder_is_not_copied_beside(checkout):
+    game = env.TARGET.with_name("original.exe")
+    game.parent.mkdir(parents=True)
+    game.write_bytes(checkout["exe"])
+    assert any("game folder" in p for p in user_build.problems(game, checkout["out"]))
+    env.TARGET.write_bytes(checkout["exe"])          # the checkout's own copy: nothing is written there
+    assert user_build.problems(env.TARGET, checkout["out"]) == []
+
+
+def _link_folder(link: Path, target: Path):
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+@pytest.mark.parametrize("plant", [
+    lambda out, game: os.link(game, out / "cm0102.exe"),
+    lambda out, game: _link_folder(out / "gap-entries", game.parent),
+    lambda out, game: _link_folder(out / "work", game.parent),
+], ids=["hard-linked-exe", "linked-folder", "linked-work"])
+def test_a_link_in_the_output_that_reaches_the_game_folder_is_refused(checkout, plant):
+    checkout["out"].mkdir()
+    plant(checkout["out"], checkout["game"])
+    assert any("link" in p for p in user_build.problems(checkout["game"], checkout["out"]))
+
+
+@pytest.mark.parametrize("listing", ["{}", "function\tstatus\tsha256\n", "function\tstatus\tsha256\nnonsense\n"],
+                         ids=["not-a-list", "no-rows", "broken-row"])
+def test_an_unreadable_list_of_published_c_is_a_problem(checkout, listing):
+    (checkout["root"] / "recovery/c/STATUS.tsv").write_text(listing, encoding="utf-8")
+    assert any("STATUS.tsv" in p for p in user_build.problems(checkout["game"], checkout["out"]))
+
+
+def test_published_sources_that_cannot_be_used_are_reported(checkout):
+    assert user_build.unusable_published_c() == []
+    (checkout["root"] / "recovery/c/fn_00401000.c").write_bytes(b"int y;\n")
+    assert user_build.unusable_published_c() == ["fn_00401000"]
+    (checkout["root"] / "recovery/c/fn_00401000.c").unlink()
+    assert user_build.unusable_published_c() == ["fn_00401000"]
+    text = user_build.summary({"output_sha256": "f" * 64, "replaced_functions": 0}, checkout["out"],
+                              unusable=["fn_00401000"])
+    assert "1 listed source" in text
+
+
+def test_a_candidate_for_a_function_without_a_c_tier_keeps_its_body_size(checkout, monkeypatch, tmp_path):
+    ledger = checkout["root"] / "recovery/ledger"
+    ledger.mkdir(parents=True)
+    (ledger / "fn_00401000.json").write_text(json.dumps({"va": "0x00401000", "extent": {"bytes": 16}}),
+                                             encoding="utf-8")
+    monkeypatch.setattr(env, "LEDGER_DIR", ledger)
+    monkeypatch.setattr(env, "ANALYSIS", checkout["root"] / "CM0102/Analysis")
+    monkeypatch.setattr(hybrid, "candidate_include_reason", lambda source: None)
+    fix = tmp_path / "fix.c"
+    fix.write_bytes(b"int cm_fn_00401000(void) { return 1; }\n")
+    [candidate] = hybrid.select(candidates={0x00401000: fix}).candidates
+    assert candidate.body_bytes == 16
+
+
 def declarations(checkout, rows):
     (checkout["root"] / user_build.JUMP_TABLES).write_text(json.dumps(rows), encoding="utf-8")
 
 
-ROW = {"index_range": [0, 1], "length": 7, "table_sha256": "a" * 64}
 
 
 def test_jump_table_declarations_become_hints_with_the_bytes_of_the_users_executable(checkout):
@@ -111,7 +192,7 @@ def test_jump_table_declarations_become_hints_with_the_bytes_of_the_users_execut
 def test_an_existing_hint_is_kept_and_one_that_disagrees_stops_the_build(checkout):
     env.HINTS_DIR.mkdir(parents=True)
     path = env.HINTS_DIR / "fn_00401000.json"
-    path.write_text(json.dumps({"lift_jump_tables": {"0x00401010": ROW}, "note": "mine"}), encoding="utf-8")
+    path.write_text(json.dumps({"lift_jump_tables": {"0x00401010": HINT_ROW}, "note": "mine"}), encoding="utf-8")
     declarations(checkout, {"fn_00401000": {"0x00401010": ROW}})
     before = path.read_bytes()
     user_build.write_jump_tables(lambda va, size: bytes(size))

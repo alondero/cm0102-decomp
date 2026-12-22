@@ -264,7 +264,7 @@ def accepted_records(published: bool = False):
         for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
             record = json.loads(path.read_text(encoding="utf-8"))
             tier = record.get("c")
-            yield int(record["va"], 16), tier, int(record["extent"]["bytes"]) if tier else 0
+            yield int(record["va"], 16), tier, int(record.get("extent", {}).get("bytes", 0))
         return
     listing = env.C_DIR / "STATUS.tsv"
     if not listing.is_file():

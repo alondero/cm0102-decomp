@@ -102,18 +102,21 @@ RECOMPILED = re.compile(rb"(?m)^\W{0,3}/\* cmre-form: cpu-state|^[ \t]*CM_CPU_IN
 # In C and assembly files, any token of the CPU-state record or its thunks also marks recompiler output, so a
 # fragment that names no address (a tail call, a return, the pad block) is still caught. Authored C never uses them;
 # the generator holds them only inside Python string literals.
-RECOMPILED_C_TOKENS = re.compile(rb"\bCM_CPU_(?:IN|OUT)\b|\bcpu->(?:ret_slot|ret_pop|saved_ret|landing_slot|native_esp)\b"
-                                 rb"|\bcm_cpu_(?:call|tail)(?:_f)?\s*\(|_cm_cpu_(?:land|call_original|tail_original)\b")
+_FIELDS = rb"(?:ret_slot|ret_pop|saved_ret|landing_slot|native_esp)"
+_THUNKS = rb"_cm_cpu_(?:land|call_original|tail_original|go_slot)"
+RECOMPILED_C_TOKENS = re.compile(rb"\bCM_CPU_(?:IN|OUT)\b|\bcpu\s*->\s*" + _FIELDS + rb"\b"
+                                 rb"|\bcm_cpu_(?:call|tail)(?:_f)?\s*\(|" + _THUNKS + rb"\b")
 C_LIKE = (".c", ".h", ".s", ".S", ".inc", ".asm")
 # Under any other name (a renamed .txt, a diff, a note) a fragment that names no address is caught by its statements
-# as the recompiler writes them: with no quote or backtick earlier on the line, so the generator's own string
-# literals and prose naming them are not findings. Plain register arithmetic without them reads the same as
-# published mechanical C and cannot be told apart.
-RECOMPILED_STATEMENTS = re.compile(rb"""(?m)^[^"'`\r\n]*?(?:\bCM_CPU_(?:IN|OUT);"""
-                                   rb"""|\bcpu->(?:ret_slot|ret_pop|saved_ret|landing_slot|native_esp)[ \t]*=(?!=)"""
-                                   rb"""|\bcm_cpu_(?:call|tail)(?:_f)?\(cpu, """
-                                   rb"""|\bextern char cm_(?:go|gi|gj)_[0-9a-f]{8}\w*\[\])"""
-                                   rb"""|"[ \t]*\.globl _cm_cpu_(?:land|call_original|tail_original)\\n\"""")
+# as the recompiler writes them, however they are spaced: with no quote or backtick earlier on the line, so the
+# generator's own string literals and prose naming them are not findings. Statements the recompiler shares with
+# published mechanical C (arithmetic, branches, memory reads and writes, labels) cannot be told apart.
+RECOMPILED_STATEMENTS = re.compile(rb"""(?m)^[^"'`\r\n]*?(?:\bCM_CPU_(?:IN|OUT)[ \t]*;"""
+                                   rb"""|\bcpu[ \t]*->[ \t]*""" + _FIELDS + rb"""[ \t]*=(?!=)"""
+                                   rb"""|\bcm_cpu_(?:call|tail)(?:_f)?[ \t]*\([ \t]*cpu[ \t]*,"""
+                                   rb"""|\(u32\)cm_(?:go|gi|gj)_[0-9a-f]{8}"""
+                                   rb"""|\bextern[ \t]+char[ \t]+cm_(?:go|gi|gj)_[0-9a-f]{8}\w*[ \t]*\[)"""
+                                   rb"""|"[ \t]*(?:\.globl[ \t]+)?""" + _THUNKS + rb""":?\\n\"""")
 
 
 @dataclass(frozen=True, order=True)

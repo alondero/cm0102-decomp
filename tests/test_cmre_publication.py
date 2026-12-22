@@ -664,7 +664,13 @@ def test_recompiled_output_is_refused_under_any_name(originals, name, change):
     "  CM_CPU_IN;\n  eax = ecx;\n",
     'extern char cm_go_00401220[] __asm__("cmgo_00401220");\n',
     '  ".globl _cm_cpu_tail_original\\n"\n  "_cm_cpu_tail_original:\\n"\n',
-], ids=["tail-call", "return", "register-load", "go-stub", "thunk"])
+    "    case 0x401220u: go = (u32)cm_go_00401220; break;\n",
+    '  ".globl _cm_cpu_go_slot\\n"\n  "_cm_cpu_go_slot:\\n"\n',
+    'extern char cm_go_00401220 [] __asm__("cmgo_00401220");\n',
+    "  cpu -> ret_slot = esp;\n",
+    "  cm_cpu_tail( cpu , tg, go);\n",
+], ids=["tail-call", "return", "register-load", "go-stub", "thunk", "dispatch-case", "go-slot", "spaced-go-stub",
+        "spaced-field", "spaced-call"])
 def test_recompiled_fragments_without_a_function_address_are_refused(originals, name, piece):
     assert "recompiled-c" in kinds(pub.scan_blob(name, piece.encode(), originals["index"]))
 
