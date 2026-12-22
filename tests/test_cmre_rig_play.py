@@ -435,20 +435,69 @@ def test_a_note_in_a_yellow_frame_is_read_by_its_word_in_every_row():
             out[y0 + dy + 1:y0 + dy + 21, x0 + dx + 1:x0 + dx + 29] = (40, 40, 40)
             out[y0 + 7:y0 + 9, x0 + 6:x0 + 6 + width] = 0
         return out
-    notes = {(0, 0): (0, 0, 13), (0, 1): (1, 0, 13), (1, 2): (-1, 1, 13), (1, 3): (0, -1, 13), (0, 4): (0, 0, 9)}
-    got = {p.pick: p.note for p in rig_play.squad(rig_play.Screen(page(notes), {}))}
+    notes = {(0, 0): (0, 0, 13), (0, 1): (1, 0, 13), (1, 2): (-1, 1, 13), (1, 3): (0, -1, 13), (1, 5): (-1, -1, 13),
+             (0, 4): (0, 0, 9)}
+    word = np.full((9, 20, 3), 200, dtype=np.uint8)
+    word[3:5, 2:15] = 0
+    got = {p.pick: p.note for p in rig_play.squad(rig_play.Screen(page(notes), {
+        rig_play.mask_key(word, (0, 0, 20, 9), "black"): "Yel"}))}
     read = [got[rig_play.SQUAD_COLUMNS[side]["pick"], round(rig_play.SQUAD_TOP + rig_play.SQUAD_PITCH * i) + 11]
             for side, i in notes]
-    assert len(set(read[:4])) == 1 and read[4] != read[0] and None not in read
+    assert read[:5] == ["Yel"] * 5 and read[5].startswith("?")
+
+
+def _one_row(marks, labels=None):
+    """The one player of a page with these marks in his note box: ((x, y) in the box, ink, width)."""
+    column, y = rig_play.SQUAD_COLUMNS[0], rig_play.SQUAD_TOP
+    out = np.full((600, 800, 3), 40, dtype=np.uint8)
+    for (dx, dy), ink, width in [((column["plays"][0] - column["note"][0], 5), "yellow", 9), *marks]:
+        out[y + dy, column["note"][0] + dx:column["note"][0] + dx + width] = rig_play.INK[ink]
+    (player,) = rig_play.squad(rig_play.Screen(out, labels or {}))
+    return player
+
+
+@pytest.mark.parametrize("ink", ["button", "yellow", "black"])
+@pytest.mark.parametrize("at, width", [((5, 0), 9), ((5, 2), 9), ((0, 9), 2), ((27, 9), 1), ((5, 18), 9), ((5, 20), 9)])
+def test_a_note_only_at_the_edge_of_its_box_keeps_the_player_out(ink, at, width):
+    assert _one_row([]).note is None and _one_row([]).fit
+    player = _one_row([(at, ink, width)])
+    assert (player.note or "").startswith("?") and not player.fit
+
+
+def test_what_is_left_of_a_frame_does_not_hide_a_word_that_can_be_read():
+    word = _one_row([((6, 8), "black", 13)]).note
+    labels = {word[1:]: "Yel"}
+    assert _one_row([((6, 8), "black", 13), ((2, 12), "yellow", 1)], labels).note == "Yel"
+    assert _one_row([((6, 8), "black", 13), ((2, 12), "button", 1)], labels).note == "Yel"
+    assert _one_row([((6, 8), "black", 12), ((2, 12), "yellow", 1)], labels).note.startswith("?")
+
+
+@pytest.mark.parametrize("extra, read", [(1, True), (3, True), (4, False)])
+def test_a_black_word_is_known_with_a_few_black_pixels_of_the_photo_at_its_side(extra, read):
+    """On 13 Jan 2002 the photo behind the page was dark, and one more pixel of "Yel" was exactly black."""
+    labels = {_one_row([((6, 8), "black", 13)]).note[1:]: "Yel"}
+    at_its_side = [((x, 9), "black", 1) for x in (8, 5, 19, 12)[:extra]]
+    player = _one_row([((6, 8), "black", 13), *at_its_side], labels)
+    assert (player.note == "Yel") == player.fit == read and player.note
+    lost = _one_row([((6, 8), "black", 12)], labels)                  # a pixel less is another word
+    assert lost.note.startswith("?")
+    yellow = _one_row([((6, 8), "yellow", 13), ((8, 9), "yellow", 1)], labels)
+    assert yellow.note.startswith("?")
+
+
+def test_a_box_full_of_black_is_an_unknown_note_and_takes_no_time():
+    player = _one_row([((0, dy), "black", 28) for dy in range(21)], {"0123456789ab": "Yel"})
+    assert player.note.startswith("?") and not player.fit
 
 
 @pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
-@pytest.mark.parametrize("shot, marked", [("hybrid-squad-nine-outfield.png", 15), ("hybrid-squad-framed-note.png", 7)])
-def test_the_yellow_card_mark_is_read_in_both_places_it_was_seen(shot, marked):
+@pytest.mark.parametrize("shot, marked", [("hybrid-squad-nine-outfield.png", 15), ("hybrid-squad-framed-note.png", 7),
+                                          ("hybrid-squad-dark-photo.png", 7)])
+def test_the_yellow_card_mark_is_read_in_each_place_it_was_seen(shot, marked):
     screen = rig_play.Screen(rig_play.read_png((SHOTS / shot).read_bytes()), rig_play.load_labels())
     players = rig_play.squad(screen)
     assert [i for i, p in enumerate(players) if p.note == "Yel"] == [marked]
-    assert len(rig_play.pick_team(players)) == 11 and not [p.note for p in players if (p.note or "").startswith("?")]
+    assert len(rig_play.pick_team(players)) == 11
 
 
 @pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")

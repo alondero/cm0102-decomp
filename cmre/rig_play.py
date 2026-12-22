@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import itertools
 import json
 import re
 import struct
@@ -97,6 +98,11 @@ def mask_key(frame, box, ink: str) -> str | None:
     mask = (frame[y0:y1, x0:x1] == np.array(INK[ink], dtype=np.uint8)).all(axis=2)
     if not mask.any():
         return None
+    return _key(mask)
+
+
+def _key(mask) -> str:
+    import numpy as np
     rows, columns = np.flatnonzero(mask.any(axis=1)), np.flatnonzero(mask.any(axis=0))
     mask = mask[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
     return hashlib.sha256(str(mask.shape).encode() + np.packbits(mask).tobytes()).hexdigest()[:12]
@@ -183,6 +189,7 @@ SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
                  {"pick": 463, "note": (481, 509), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
+EXTRA_BLACK, WORD_PIXELS = 3, 50       # "Yel" has 33 pixels; with more than 50 no choice of three is tried
 # Notes that do not keep a player out: wanted, tired, unhappy, and "Yel". That one's meaning (yellow cards) is a reading;
 # that he can play is not: on 22 Sep 2001 the game took a team with Vieira so marked and showed no place in red.
 PLAYS_ANYWAY = ("Wnt", "Tir", "Unh", "Yel")
@@ -205,6 +212,42 @@ class PlayerRow:
         return self.note is None or self.note in PLAYS_ANYWAY
 
 
+def _black_word(screen: Screen, box: tuple[int, int, int, int]) -> str | None:
+    """The named black word in the box, if all but one to EXTRA_BLACK of the black pixels are that word: over a dark photo
+    more of a letter's edge can be exactly black (13 Jan 2002)."""
+    import numpy as np
+    x0, y0, x1, y1 = box
+    mask = (screen.frame[y0:y1, x0:x1] == 0).all(axis=2)
+    pixels = np.argwhere(mask).tolist()
+    if len(pixels) > WORD_PIXELS:
+        return None
+    for extra in range(1, min(EXTRA_BLACK, len(pixels) - 1) + 1):
+        for drop in itertools.combinations(pixels, extra):
+            mask[tuple(zip(*drop))] = False
+            name = screen.labels.get(_key(mask))
+            mask[tuple(zip(*drop))] = True
+            if name:
+                return name
+    return None
+
+
+def _note(screen: Screen, box: tuple[int, int, int, int]) -> str | None:
+    """The note in a player's box: the first word with a name, else "?" and a key, else None.
+
+    A note in a yellow frame ("Yel") is black. The word is read without the edge of the box, since each row cuts the
+    frame differently; ink at the edge alone still means that something is there. On the five stored pages no row without
+    a note has an exactly black pixel. A note of which no pixel in the box has one of these inks is not seen."""
+    x0, y0, x1, y1 = box
+    inks = ("button", "yellow", "black")
+    inner = (x0 + 2, y0 + 3, x1 - 1, y1 - 3)
+    keys = [key for ink in inks if (key := mask_key(screen.frame, inner, ink))]
+    if named := next((screen.labels[key] for key in keys if key in screen.labels), None) or _black_word(screen, inner):
+        return named
+    if keys:
+        return f"?{keys[0]}"
+    return "?edge" if any(mask_key(screen.frame, box, ink) for ink in inks) else None
+
+
 def squad(screen: Screen) -> list[PlayerRow]:
     """The players on the squad page, in page order. A role or side the labels do not know is left out."""
     out = []
@@ -216,12 +259,9 @@ def squad(screen: Screen) -> list[PlayerRow]:
             if not found:
                 continue
             x0, x1 = column["note"]
-            inks = ("button", "yellow", "black") if mask_key(screen.frame, (x0, y, x1, y + 21), "yellow") else ("button",)
-            # without the lines of a frame: a note in a yellow frame is black, and each row cuts the frame differently
-            note = next((screen.labels.get(key, f"?{key}") for ink in inks
-                         if (key := mask_key(screen.frame, (x0 + 2, y + 3, x1 - 1, y + 18), ink))), None)
             out.append(PlayerRow((column["pick"], y + 11), tuple(w for w in found if w in ROLES),
-                                 next((SIDES[w] for w in found if w in SIDES), ""), note))
+                                 next((SIDES[w] for w in found if w in SIDES), ""),
+                                 _note(screen, (x0, y, x1, y + 21))))
     return out
 
 
