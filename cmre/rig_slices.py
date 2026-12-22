@@ -106,7 +106,7 @@ def _one(part: dict, base: Path, folder: Path, *, store: bool, keep: bool, refer
     try:
         folder.mkdir(parents=True)
         make_base(base, folder / "base", part)
-        steps = folder / "steps.json"
+        steps = folder / f"slice-{part['name']}.json"  # a stored reference is called after it
         steps.write_text(json.dumps(part["scenario"], indent=1) + "\n", encoding="utf-8", newline="\n")
         result = rig.parity(folder / "base", steps, folder, references=references, **options)
         against = [*result["comparisons"], result.get("reference", {})]

@@ -83,7 +83,7 @@ def test_each_slice_starts_from_its_own_save_and_ends_on_its_own_date(world, tmp
         for game in (folder / "base", folder / "game-original-1", folder / "game-original-2"):
             assert (game / "saves/start.sav").read_bytes() == save and (game / "saves/a-pad1.sav").read_bytes() == b"pad"
             rig_saves.check_own(game)
-        assert json.loads((folder / "steps.json").read_text())[1:] == [{"end_on_date": [until, 100]}, {"shot": "end"}]
+        assert json.loads((folder / f"slice-{name}.json").read_text())[1:] == [{"end_on_date": [until, 100]}, {"shot": "end"}]
         assert not (folder / "base/left-over.tmp").exists()
     # the game's load list may depend on a save's time, so a slice's save keeps it
     assert (world["out"] / "sep/base/saves/start.sav").stat().st_mtime == 1_000_000_000
@@ -100,7 +100,7 @@ def test_a_rebuilt_game_is_judged_against_the_stored_slices(world, tmp_path):
     built = build(tmp_path)
     stored = run(world, tmp_path, store=True)
     assert stored["verdict"] == "match" and stored["draws"] == 30
-    assert len(list(world["references"].iterdir())) == 3
+    assert sorted(p.name.rsplit("-", 1)[0] for p in world["references"].iterdir()) == ["slice-jul", "slice-nov", "slice-sep"]
     alone = run(world, tmp_path, out=tmp_path / "alone", originals=0, hybrid=built, games=3)
     assert alone["verdict"] == "match" and [row["verdict"] for row in alone["slices"]] == ["match"] * 3
     assert json.loads((tmp_path / "alone/slices.json").read_text()) == alone
@@ -129,7 +129,7 @@ def test_a_slice_with_nothing_to_compare_it_with_does_not_pass(world, tmp_path):
 def test_a_matching_slice_keeps_its_reports_and_not_its_game_copies(world, tmp_path):
     run(world, tmp_path)
     kept = sorted(p.name for p in (world["out"] / "sep").iterdir())
-    assert "parity.json" in kept and "run-original-1.json" in kept and "steps.json" in kept
+    assert "parity.json" in kept and "run-original-1.json" in kept and "slice-sep.json" in kept
     assert not {"base", "game-original-1", "game-original-2", "trace-original-1.bin"} & set(kept)
     run(world, tmp_path, out=tmp_path / "all", keep=True)
     assert (tmp_path / "all/sep/trace-original-1.bin").is_file() and (tmp_path / "all/sep/base").is_dir()
@@ -190,7 +190,7 @@ def test_a_slice_may_have_its_own_scenario(world, tmp_path):
         plan["slices"][1]["steps"] = "played.json"
     change(world, edit)
     run(world, tmp_path, keep=True)
-    assert json.loads((world["out"] / "sep/steps.json").read_text())[0] == {"click": [7, 7]}
+    assert json.loads((world["out"] / "sep/slice-sep.json").read_text())[0] == {"click": [7, 7]}
     change(world, lambda p: p["slices"][1].update(until="2001-11-11"))
     with pytest.raises(rig.RigError, match="one of"):
         run(world, tmp_path, out=tmp_path / "both")
