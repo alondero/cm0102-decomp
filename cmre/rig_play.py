@@ -331,6 +331,9 @@ RULES = (
     Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,), team=True),
     Rule("bid", {"button": None, "left": "Back Reject Delay", "right": "Accept"}, (REJECT,)),
     Rule("reject bid", {"button": None, "reason": "Reason:-", "left": "No", "right": "Yes"}, (YES,)),
+    # accepted: a friendly is one more match of the game played out
+    Rule("friendly invitation", {"button": None, "title": "Friendly Match", "heading": "Invitation", "left": "Back No",
+                                 "right": "Yes"}, (YES,)),
     # "No Comment" is chosen when the page opens
     Rule("media response", {"button": None, "heading": "Select Media Response", "left": "Cancel", "right": "Ok"},
          (YES,)),

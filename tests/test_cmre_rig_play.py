@@ -630,3 +630,19 @@ def test_each_decision_is_noted_with_its_steps_as_it_is_made():
     got = play(game)
     assert [n["rule"] for n in game.noted] == ["continue"]
     assert game.noted[0]["steps"] == got["steps"][1:] and got["steps"][1] == {"click": [45, 121]}
+
+
+def test_an_invitation_to_a_friendly_is_accepted_and_no_other_page_with_those_buttons_is():
+    """A Second Division club is asked on its first day (14 Jul 2001); Arsenal's saved game never was."""
+    page = dict(title="Friendly Match", heading="Invitation", left="Back No", right="Yes")
+    got = rig_play.rule_for(Page(**page))
+    assert (got.name, got.clicks) == ("friendly invitation", (rig_play.YES,))
+    for area in ("title", "heading", "left", "right"):
+        assert rig_play.rule_for(Page(**{**page, area: "?0123456789ab"})) is None
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+@pytest.mark.parametrize("name,rule", [("friendly-invitation", "friendly invitation")])
+def test_each_stored_screen_of_another_club_is_recognised(name, rule):
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / f"setup-{name}.png").read_bytes()), rig_play.load_labels())
+    assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == rule, screen.describe()
