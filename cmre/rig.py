@@ -1648,8 +1648,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 sleep(step["wait"])
         elif "ready" in step:
             from . import rig_play
+            labels, extra["labels"] = rig_play.read_labels()
             try:
-                rig_play.rested(game, rig_play.load_labels(), now() + step["ready"]["seconds"],
+                rig_play.rested(game, labels, now() + step["ready"]["seconds"],
                                 half=step["ready"].get("half", False), sleep=sleep, now=now)
                 extra["ended"] = "rest"
             except rig_play.Blocked as exc:
@@ -2750,6 +2751,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
             "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals),
             "step_clicks": step_clicks([_step_log(out, f"original-{i + 1}") for i in range(originals)]),
+            "labels": result["runs"][0].get("labels", []),
             "trace_sha256": _file_sha256(target / "trace.bin"),
             "saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     (target / "reference.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -2825,6 +2827,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
         # failed run); a hybrid that diverged earlier can miss one, and its comparison still names the difference.
         row["missed"] = sum(1 for entry in scenario.get("log", []) if entry.get("missed"))
+        row["labels"] = sorted({entry["labels"] for entry in scenario.get("log", []) if "labels" in entry})
         if any(entry.get("played") for entry in scenario.get("log", [])):
             row["error"] = row["error"] or "a play step ran inside a listen step: its input depends on the build"
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
@@ -2833,6 +2836,10 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                                                                or (plan["exe"] is None and row["missed"]))
         failed = failed or not row["ok"]
         result["runs"].append(row)
+    label_files = sorted({name for row in result["runs"] for name in row["labels"]})
+    if len(label_files) > 1:  # `ready` steps waited by different label files: the runs did not get the same input
+        result["labels_differ"] = {row["tag"]: row["labels"] for row in result["runs"]}
+        failed = True
     rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps)
     if failed:
         result["verdict"] = "run-failed"
@@ -2852,6 +2859,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     found = find_reference(Path(references), key, scenario_steps) if references is not None else None
     logs = {plan["tag"]: _step_log(out, plan["tag"]) for plan in plans}
     meta = json.loads((found[0].parent / "reference.json").read_text(encoding="utf-8")) if found else {}
+    # a label added for the player changes the file and not the waits, so this is reported and fails nothing
+    labels_differ = {"labels_differ": {"reference": meta["labels"], "runs": label_files}} \
+        if meta.get("labels") and label_files and meta["labels"] != label_files else {}
     result["clicks"] = judge_clicks(scenario_steps, [logs[plan["tag"]] for plan in plans if plan["exe"] is None],
                                     logs.get("hybrid"), meta.get("step_clicks"))
     if all(plan["exe"] is not None for plan in plans):
@@ -2867,7 +2877,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             got["against"] = plans[0]["tag"]
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,
-                                   **({"opening_of": opening_of} if opening_of else {})}
+                                   **({"opening_of": opening_of} if opening_of else {}), **labels_differ}
             result["verdict"] = "match" if same and not result["clicks"]["differing"] else "hybrid-differs"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
@@ -2894,7 +2904,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             got = compare(load_trace(stored, rows), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,
-                                   **({"opening_of": opening_of} if opening_of else {})}
+                                   **({"opening_of": opening_of} if opening_of else {}), **labels_differ}
             if not same and verdict in ("match", "hybrid-differs"):
                 verdict = "original-differs-from-reference"
     result["verdict"] = verdict

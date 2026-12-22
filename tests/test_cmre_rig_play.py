@@ -2,6 +2,7 @@
 
 The screenshots hold game artwork, so they stay local (CM0102/Analysis/cmre/rig-play-shots); without them those
 tests are skipped, which is not a pass."""
+import hashlib
 import importlib
 import json
 import struct
@@ -83,7 +84,7 @@ def replayed(game, steps):
     rig.check_steps(steps)
     json.dumps(steps)
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(rig_play, "load_labels", labels)
+        patch.setattr(rig_play, "read_labels", lambda: (labels(), "test"))
         return rig.run_steps(game, [{"until_date_not": [[""], 1]}, *steps], sleep=game.sleep, now=game.now)[1:]
 
 
@@ -282,27 +283,80 @@ def test_each_stored_screen_is_recognised(name):
     assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == EXPECTED[name], screen.describe()
 
 
-@pytest.mark.parametrize("broken", [None, "", "{}", '{"Ok": ["ab', '["Ok"]', '{"Ok": 5}'])
-def test_a_label_file_broken_during_a_run_leaves_the_last_good_labels(tmp_path, capsys, broken):
-    """On 22 Dec an edit emptied the file while a game was played, and the run ended at 496 million draws."""
-    path = tmp_path / "labels.json"
+GOOD_FILE, GOOD = '{"Ok": ["0123456789ab", "ba9876543210"]}', {"0123456789ab": "Ok", "ba9876543210": "Ok"}
+BROKEN = [None, "", "{}", '{"Ok": ["0123', '["Ok"]', '{"Ok": 5}', '{"Ok": "ab"}', '{"Ok": "0123456789ab"}', '{"Ok": [1, null]}',
+          '{"Ok": []}', '{"Ok": ["0123456789AB"]}', '{"Ok": ["ab"]}', '{"": ["0123456789ab"]}', "[" * 100_000]
 
-    def write():
-        path.unlink(missing_ok=True)
-        if broken is not None:
-            path.write_text(broken, encoding="utf-8")
-    write()
-    with pytest.raises(rig.RigError, match="labels.json"):              # no good one yet: say which file it is
+
+def put(path, text):
+    path.unlink(missing_ok=True)
+    if text is not None:
+        path.write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize("broken", BROKEN, ids=lambda text: repr(text)[:24])
+def test_a_label_file_broken_during_a_run_leaves_only_the_player_its_last_good_labels(tmp_path, broken):
+    """On 22 Dec an edit emptied the file while a game was played, and the run ended at 496 million draws. A frozen
+    step has no such way out: two runs could then wait by different labels."""
+    path, notes = tmp_path / "labels.json", []
+    put(path, broken)
+    for fall_back in (None, notes.append):                              # no good one yet: say which file it is
+        with pytest.raises(rig.RigError, match="labels.json"):
+            rig_play.load_labels(path, fall_back=fall_back)
+    put(path, GOOD_FILE)
+    assert rig_play.load_labels(path) == GOOD
+    put(path, broken)
+    with pytest.raises(rig.RigError, match="labels.json"):
         rig_play.load_labels(path)
-    path.write_text('{"Ok": ["ab", "cd"]}', encoding="utf-8")
-    assert rig_play.load_labels(path) == {"ab": "Ok", "cd": "Ok"}
-    write()
-    assert rig_play.load_labels(path) == {"ab": "Ok", "cd": "Ok"}
-    assert "labels.json" in capsys.readouterr().err                     # and it does not do so silently
+    assert not notes
+    assert rig_play.load_labels(path, fall_back=notes.append) == GOOD
+    assert len(notes) == 1 and "labels.json" in notes[0]["labels"]
     importlib.reload(rig_play)                                          # as when its rules are edited during a run
-    assert rig_play.load_labels(path) == {"ab": "Ok", "cd": "Ok"}
-    path.write_text('{"Yes": ["ef"]}', encoding="utf-8")
-    assert rig_play.load_labels(path) == {"ef": "Yes"}
+    assert rig_play.load_labels(path, fall_back=notes.append) == GOOD
+    put(path, '{"Yes": ["00000000000f"]}')
+    assert rig_play.load_labels(path) == {"00000000000f": "Yes"}
+
+
+def test_a_ready_step_with_a_broken_label_file_ends_the_run_and_a_good_one_is_logged(tmp_path, monkeypatch):
+    path = tmp_path / "labels.json"
+    monkeypatch.setattr(rig_play, "LABELS", path)
+    put(path, GOOD_FILE)
+
+    class Edited(ScriptedGame):
+        def click(self, x, y):
+            super().click(x, y)
+            put(path, "")
+
+    wait = {"ready": {"seconds": 60}}
+    script = [(NEWS, [45, 121]), (NEWS, [45, 121]), (STRANGE, None)]
+    steps = [{"until_date_not": [[""], 1]}, wait, {"click": [45, 121]}, wait]
+    game = ScriptedGame(script)
+    log = rig.run_steps(game, steps, sleep=game.sleep, now=game.now)
+    digest = hashlib.sha256(GOOD_FILE.encode()).hexdigest()
+    assert [row.get("labels") for row in log] == [None, digest, None, digest]
+    game = Edited(script)
+    with pytest.raises(rig.RigError, match="labels.json"):              # the driver writes this into the run's report
+        rig.run_steps(game, steps, sleep=game.sleep, now=game.now)
+
+
+def test_the_player_notes_in_its_log_that_it_goes_on_with_old_labels(tmp_path, monkeypatch):
+    path = tmp_path / "labels.json"
+    monkeypatch.setattr(rig_play, "LABELS", path)
+    put(path, json.dumps({name: [key] for key, name in labels().items()}))
+    spec = {"until": "2001-12-31", "seconds": 600}
+
+    class Noted(ScriptedGame):
+        def note(self, row):
+            notes.append(row)
+
+    for text, kept in (("same", False), ("", True)):
+        notes = []
+        if text != "same":
+            put(path, text)
+        game = Noted([(NEWS, [45, 121]), (STRANGE, None)])
+        got = rig_play.play(game, spec, sleep=game.sleep, now=game.now)
+        assert [d["rule"] for d in got["decisions"]] == ["continue"]
+        assert ["labels" in row for row in notes] == [True, False][not kept:]
 
 
 def test_every_label_a_rule_asks_for_is_one_the_player_can_read():
@@ -331,16 +385,18 @@ def test_the_team_goes_by_place_and_leaves_out_who_cannot_play():
     assert picked == [1, 3, 5, 6, 7, 9, 8, 11, 10, 14, 12, 2, 16]
 
 
-def test_a_second_goalkeeper_plays_in_the_field_when_nobody_else_is_left():
-    field = [row("D/M/F", "RLC", n=n) for n in range(3, 12)]
-    team = rig_play.pick_team([row("GK", n=1), row("GK", n=2), *field])
-    assert len(team) == 11 and team[0].pick[0] == 1 and team[-1].pick[0] == 2
-    assert len(rig_play.pick_team([row("GK", n=1), *field])) == 10        # nobody left at all: the player stops
+def test_a_booked_player_is_picked_and_a_barred_foreign_one_is_not():
+    field = [row("D/M/F", "RLC", n=n) for n in range(4, 13)]
+    players = [row("GK", n=1), row("D", "L", "Yel", n=2), row("D", "R", "Fgn", n=3), *field]
+    assert [p.fit for p in players[:3]] == [True, True, False]
+    picked = [p.pick[0] for p in rig_play.pick_team(players)]
+    assert picked[:2] == [1, 2] and 3 not in picked and len(picked) == 11
 
 
 @pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
 def test_the_squad_of_22_september_gives_a_team():
-    """Six injured and three barred foreign players leave nine for the field and two goalkeepers."""
+    """Six injured and three barred foreign players leave nine for the field, one of them marked "Yel", and two
+    goalkeepers. The player did not know that mark and stopped with ten."""
     screen = rig_play.Screen(rig_play.read_png((SHOTS / "hybrid-squad-nine-outfield.png").read_bytes()),
                              rig_play.load_labels())
     team = rig_play.pick_team(rig_play.squad(screen))

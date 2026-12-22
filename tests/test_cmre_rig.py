@@ -2822,6 +2822,39 @@ def test_a_reference_serves_a_scenario_that_is_its_opening(parity_dirs, tmp_path
         assert odd["verdict"] == "hybrid-differs"
 
 
+LABELS_READ = "report['scenario']['log'][-1]['labels'] = {}\nreport['scenario']['log'][0]['labels'] = {}\n"
+
+
+@pytest.mark.parametrize("last, verdict", [
+    ("'a'", "match"),
+    ("'b' if tag == 'hybrid' else 'a'", "run-failed"),        # another file than the originals'
+    ("'b' if tag == 'original-2' else 'a'", "run-failed"),
+    ("'b'", "run-failed"),                                    # edited while every game ran
+])
+def test_runs_that_waited_by_different_label_files_fail(parity_dirs, tmp_path, last, verdict):
+    base, built, steps, _ = parity_dirs
+    steps.write_text('[{"ready": {"seconds": 5}}, {"ready": {"seconds": 5}}]')
+    got = rig.parity(base, steps, tmp_path / "p", hybrid_dir=built,
+                     launcher=fake_launcher(tmp_path, LABELS_READ.format(last, "'a'")))
+    assert got["verdict"] == verdict
+    assert ("labels_differ" in got) == (verdict == "run-failed")
+    if verdict == "match":
+        assert [run["labels"] for run in got["runs"]] == [["a"]] * 3
+
+
+def test_a_reference_names_its_label_file_and_another_one_is_reported(parity_dirs, tmp_path):
+    """A new label for the player changes the file and not the waits: a stored reference stays usable, and says so."""
+    base, built, steps, _ = parity_dirs
+    steps.write_text('[{"ready": {"seconds": 5}}]')
+    refs, read = tmp_path / "references", "report['scenario']['log'][0]['labels'] = {}\n"
+    rig.parity(base, steps, tmp_path / "o", launcher=fake_launcher(tmp_path, read.format("'a'")), references=refs)
+    assert rig.save_reference(tmp_path / "o", refs)["labels"] == ["a"]
+    for name, differs in (("a", None), ("b", {"reference": ["a"], "runs": ["b"]})):
+        got = rig.parity(base, steps, tmp_path / name, hybrid_dir=built, originals=0, references=refs,
+                         launcher=fake_launcher(tmp_path, read.format(repr(name))))
+        assert got["verdict"] == "match" and got["reference"].get("labels_differ") == differs
+
+
 @pytest.mark.parametrize("steps", [
     [{"wait": 2}, {"click": [1, 2]}, {"shot": "end"}],                # another first step
     LONG + [{"wait": 9}],                                              # longer than the reference

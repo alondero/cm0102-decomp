@@ -21,8 +21,8 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import re
 import struct
-import sys
 import time
 import zlib
 from pathlib import Path
@@ -30,7 +30,7 @@ from pathlib import Path
 from . import rig
 
 LABELS = Path(__file__).resolve().parent / "rig_labels.json"
-_GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # last labels read from a file; a reload keeps them
+_GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # the last ones read of each file; a reload keeps them
 INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0)}
 ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
 # name -> box (x0, y0, x1, y1) and the ink its text has
@@ -112,20 +112,37 @@ def words(frame, box, ink: str, gap: int = 5) -> list[str]:
     return [mask_key(frame, (x0 + int(a), y0, x0 + int(b) + 1, y1), ink) for a, b in zip(starts, ends)]
 
 
-def load_labels(path: Path = LABELS) -> dict[str, str]:
-    """The labels by their key. A file that is missing, empty or broken in the middle of a run (it is edited while a
-    game is played) leaves the labels read before; without any, it is an error."""
+def read_labels(path: Path | None = None) -> tuple[dict[str, str], str]:
+    """The labels by their key, and the SHA-256 of the file they were read from. A file that is missing or is not a
+    table of texts, each with the keys `mask_key` gives it, is an error that names it."""
+    path = LABELS if path is None else path
     try:
-        labels = {key: text for text, keys in json.loads(path.read_text(encoding="utf-8")).items() for key in keys}
-        if not labels:
-            raise ValueError("no labels in it")
-    except (OSError, ValueError, TypeError, AttributeError) as exc:
-        if path not in _GOOD:
-            raise rig.RigError(f"cannot read the labels {path}: {exc}") from exc
-        print(f"cannot read the labels {path}: {exc}; going on with the last good ones", file=sys.stderr)
+        raw = path.read_bytes()
+        table = json.loads(raw)
+        if not (isinstance(table, dict) and table):
+            raise ValueError("it holds no table of labels")
+        for text, keys in table.items():
+            if not (text and isinstance(keys, list) and keys
+                    and all(isinstance(key, str) and re.fullmatch("[0-9a-f]{12}", key) for key in keys)):
+                raise ValueError(f"{text!r} needs a list of keys of 12 hex digits, not {keys!r}")
+    except (OSError, ValueError, RecursionError) as exc:
+        raise rig.RigError(f"cannot read the labels {path}: {exc}") from exc
+    _GOOD[path] = {key: text for text, keys in table.items() for key in keys}
+    return dict(_GOOD[path]), hashlib.sha256(raw).hexdigest()
+
+
+def load_labels(path: Path | None = None, *, fall_back=None) -> dict[str, str]:
+    """The labels by their key. With `fall_back` a broken file (it is edited while a game is played) leaves the labels
+    read before, and `fall_back` gets a row that says so. Only `play` passes it: a frozen step must not wait by other
+    labels than the file's."""
+    path = LABELS if path is None else path
+    try:
+        return read_labels(path)[0]
+    except rig.RigError as exc:
+        if fall_back is None or path not in _GOOD:
+            raise
+        fall_back({"labels": f"{exc}; going on with the last good ones"})
         return dict(_GOOD[path])
-    _GOOD[path] = labels
-    return dict(labels)
 
 
 class Screen:
@@ -195,13 +212,12 @@ def squad(screen: Screen) -> list[PlayerRow]:
 
 def pick_team(players: list[PlayerRow], substitutes: int = 5) -> list[PlayerRow]:
     """The players to click, in order: one for each place of TEAM, then substitutes. A place goes to the first fit
-    player whose role and side suit it, else whose role does, else to the first one left who is no goalkeeper, else
-    to a goalkeeper."""
+    player whose role and side suit it, else whose role does, else to the first one left who is no goalkeeper."""
     left, out = [p for p in players if p.fit], []
     for _, roles, side in TEAM:
         choice = next((p for wanted in (side, "") for role in roles for p in left
                        if role in p.roles and wanted in p.sides), None) \
-            or next((p for p in left if "GK" not in p.roles), None) or next(iter(left), None)
+            or next((p for p in left if "GK" not in p.roles), None)
         if choice is None:
             break
         left.remove(choice)
@@ -371,7 +387,7 @@ class Player:
 def play(game: "rig.Game", spec: dict, *, labels: dict[str, str] | None = None, sleep=time.sleep,
          now=time.time) -> dict:
     """Play until the first rest on or after `until`, or until something it has no rule for."""
-    player = Player(game, spec, load_labels() if labels is None else labels, sleep, now)
+    player = Player(game, spec, load_labels(fall_back=game.note) if labels is None else labels, sleep, now)
     out: dict = {}
     try:
         out["ended"] = player.run()

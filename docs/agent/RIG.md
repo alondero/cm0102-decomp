@@ -197,7 +197,11 @@ waits as the player waited and looks at the screen but chooses nothing: at rest,
 past a message the game holds during a half (at a penalty it only polls the clock, as it does at rest). Two messages held
 in the middle of a half on 22 Dec lasted 3.7 and 4.2 million clock calls, ordinary ones about 150,000; a plain `wait` calls
 the game at rest after 500,000, so a match step waits with `ready` and `"half": true`, or with a hold beyond that number. A game that is
-not ready in time is an error. It starts a match's clock while the game polls, as the
+not ready in time is an error. So is a label file that a `ready` step cannot read; only `play` goes on with the labels it
+read last, and says so in its log (`play-TAG.jsonl`). Each `ready` step logs the SHA-256 of the label file it waited by, and
+a parity run whose steps or runs used different files is `run-failed`. The file is not part of the reference key: a
+reference made with another one is reported as `reference.labels_differ` and stays usable, since a wait looks only for lit side
+buttons and, in a half, for "Pause Match". It starts a match's clock while the game polls, as the
 other scenarios do: the game draws nothing until that clock runs, so the start cannot wait for a draw, and the clock
 calls before a given draw can differ by some tens (at 40 calls a millisecond, a millisecond or so). Two originals
 repeating the frozen scenario draw for draw is the check that this does not matter on the route. Put
