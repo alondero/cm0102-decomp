@@ -1397,6 +1397,58 @@ def test_set_clock_retries_when_a_thread_ends_while_it_is_being_stopped(monkeypa
     assert written == {0x3a003000 + rig.CLOCK_FIELD: rig._u32(437)} and runner.k.suspended == []
 
 
+def _on_draw_runner(stop_row=None, watch=None):
+    runner, written = _clock_runner(lambda handle, runner: False)
+    runner.stop_row, runner.write_watch, runner.watch_active = stop_row, watch, False
+    runner.stop_va, runner.clock_pending, runner.clock_started = 0x38000028, None, None
+    runner.started_at, runner.read = 0, lambda address, size: rig._u32(47014)
+    runner.elapsed_ms = lambda: 5
+    runner.ended = []
+    runner.on_stop = lambda event: runner.ended.append(event) or 0
+    return runner, written
+
+
+def test_a_clock_can_start_inside_the_next_draw():
+    """22 Dec: two originals had made 240,150 and 240,108 clock calls at the same draw, because the call count was
+    set to zero wherever the waiting game's loop happened to be. Inside a draw it is the same place in every run."""
+    runner, written = _on_draw_runner(stop_row=90000)
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    state = runner.shim_state
+    assert written[state + rig.CLOCK_FIELD] == rig._u32(rig.CLOCK_FROZEN)       # it stands until then
+    assert written[state + rig.CLOCK_OFFSET_FIELD] == rig._u32(90_000_000)
+    assert written[rig.LOG_VA + 4] == rig._u32(47014)                          # the row of the next draw
+    written.clear()
+    runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+    assert written[state + rig.CLOCK_FIELD] == rig._u32(40) and written[state + rig.CLOCK_CALLS_FIELD] == rig._u32(0)
+    assert written[state + rig.CLOCK_OFFSET_FIELD] == rig._u32(90_000_000)
+    assert written[rig.LOG_VA + 4] == rig._u32(90000)                          # the run's own stop is back
+    assert runner.clock_started == {"row": 47014, "ms": 5} and not runner.ended
+    runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+    assert len(runner.ended) == 1                                              # and works
+
+
+def test_a_clock_that_starts_in_the_draw_the_run_ends_in_does_not_hide_the_end():
+    runner, _ = _on_draw_runner(stop_row=47014)
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+    assert runner.clock_started and len(runner.ended) == 1
+
+
+def test_a_later_clock_step_replaces_one_that_waits_for_a_draw():
+    runner, written = _on_draw_runner()
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    runner.set_clock(rig.CLOCK_FROZEN, 95_000_000)
+    assert runner.clock_pending is None and written[rig.LOG_VA + 4] == rig._u32(rig.NO_STOP)
+
+
+def test_a_clock_step_may_ask_to_start_at_the_next_draw():
+    game = FakeGame()
+    seen = []
+    game.clock = lambda *a, **k: seen.append((a, k))
+    steps_run(game, [{"clock": {"at_ms": 5, "per_ms": 40, "on_draw": True}}])
+    assert seen == [((40, 5), {"on_draw": True})]
+
+
 def test_set_clock_gives_up_when_a_live_thread_cannot_be_stopped(monkeypatch):
     monkeypatch.setattr(rig.time, "sleep", lambda s: None)
     runner, written = _clock_runner(lambda handle, runner: handle == "h8")
@@ -2250,6 +2302,8 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"shot": 4}, "name"),
     ({"continue_draws": {"at": [1, 2], "min": 0, "tries": 1.5}}, "tries"),
     ({"clock": {"at_ms": 86400000.0}}, "at_ms"),
+    ({"clock": {"at_ms": 5, "on_draw": True}}, "on_draw"),
+    ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
     ({"wait": -1}, "number"),
     ({"until_draws": [5.5, 10]}, "until_draws"),
     ({"continue_stalls": {"at": [1, 2], "total": 60, "fruitless": 0}}, "fruitless"),

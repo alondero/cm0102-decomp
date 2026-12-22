@@ -487,6 +487,9 @@ class RigRunner(hybrid_run.Runner):
     log_end: int | None = None   # `end_log`: the date dword the draw log stops before
     log_rows, log_ended = 0, False
 
+    clock_pending: tuple[int, int, int] | None = None  # a clock that waits for a draw: rate, ms, the draw's row
+    clock_started: dict | None = None                  # where the last such clock started
+
     def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
                  trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
                  snapshot_path: Path | None = None, trap_ranges: list[tuple[int, int, int]] | None = None,
@@ -924,8 +927,43 @@ class RigRunner(hybrid_run.Runner):
             ok = self.write_readonly(slots[name], _u32(self.exports[export]))
             self.patched[name] = export if ok else "write failed"
 
-    def set_clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
+    def write_clock(self, calls_per_ms: int, at_ms: int | None) -> bool:
+        """The clock's fields; the game must be stopped."""
+        return bool(self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
+                    and (at_ms is None or (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
+                                           and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))))
+
+    def next_stop_row(self) -> int:
+        """The row the stub must break in next, a waiting clock aside."""
+        return self.first_stop_row() if self.write_watch is not None and not self.watch_active else \
+            NO_STOP if self.stop_row is None else self.stop_row
+
+    def pend_clock(self, calls_per_ms: int, at_ms: int) -> bool:
+        """Stand at `at_ms` and break in the next draw, where `start_clock` lets the clock run. The game must be
+        stopped. It has to be waiting for input too: a draw it was in the middle of would slip past the break."""
+        head = self.read(LOG_VA, 4)
+        if head is None or not self.write_clock(CLOCK_FROZEN, at_ms) or not self.write(LOG_VA + 4, head):
+            return False
+        self.clock_pending = (calls_per_ms, at_ms, struct.unpack("<I", head)[0])
+        return True
+
+    def start_clock(self) -> bool:
+        """Inside the draw a clock waited for, the game stopped: from here every run counts the same calls. True
+        when the draw is also one the run stops or arms its watch in."""
+        rate, at_ms, row = self.clock_pending
+        self.clock_pending = None
+        following = self.next_stop_row()
+        if not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
+            raise RigError("could not start the virtual clock at a draw")
+        self.clock_started = {"row": row, "ms": self.elapsed_ms()}
+        return following == row
+
+    def set_clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
         """Change the virtual clock while the game's threads are stopped, so it never reads a half-set clock.
+
+        The calls since this moment are the time, and a waiting game is somewhere in its polling loop: two runs
+        read the same draw's time a few calls apart. With `on_draw` the clock stands at `at_ms` until the next draw
+        and starts inside it, at the same instruction in every run.
 
         A thread that has ended but whose exit event the debug loop has not handled yet cannot be suspended; the
         attempt is repeated once the thread table has caught up (start-up threads end within milliseconds)."""
@@ -935,10 +973,13 @@ class RigRunner(hybrid_run.Runner):
             ok = False
             try:
                 if len(stopped) == len(handles):
-                    ok = self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
-                    if ok and at_ms is not None:
-                        ok = (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
-                              and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))
+                    if on_draw:
+                        ok = self.pend_clock(calls_per_ms, at_ms)
+                    else:
+                        ok = self.write_clock(calls_per_ms, at_ms)
+                        if ok and self.clock_pending is not None:
+                            self.clock_pending = None
+                            ok = self.write(LOG_VA + 4, _u32(self.next_stop_row()))
                     if not ok:
                         break  # a failed write is not a race
             finally:
@@ -964,6 +1005,8 @@ class RigRunner(hybrid_run.Runner):
         code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
         address = (event.u.Exception.ExceptionRecord.ExceptionAddress or 0) & 0xFFFFFFFF
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
+            if self.clock_pending is not None and not self.start_clock():
+                return hybrid_run.DBG_CONTINUE
             return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
                 self.on_stop(event)
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.capture_va \
@@ -1284,6 +1327,7 @@ class RigRunner(hybrid_run.Runner):
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
                       "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
+                      "clock_started": self.clock_started, "clock_pending": self.clock_pending is not None,
                       "log_end": None if self.log_end is None else
                       {"date": self.log_end, "ended": self.log_ended, "draws_read": self.drained},
                       "draws_disagree": self.disagree, "draws_disagree_rows": self.disagree_rows,
@@ -1320,7 +1364,8 @@ class Game:
     def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
     def date(self) -> str: raise NotImplementedError
     def draws(self) -> int: raise NotImplementedError
-    def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
+    def clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
+        raise NotImplementedError
     def end_log(self, date: int) -> None: raise NotImplementedError  # keep only the draws before this date dword
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
@@ -1448,8 +1493,10 @@ def _step_value_problem(kind: str, value) -> str | None:
             return None
         if not isinstance(value, dict) or "at_ms" not in value:
             return f"needs a rate or {{\"at_ms\": m}}, not {value!r}"
-        extra = set(value) - {"at_ms", "per_ms"}
-        if extra or not all(_is_count(v) for v in value.values()):
+        extra = set(value) - {"at_ms", "per_ms", "on_draw"}
+        if "on_draw" in value and (value["on_draw"] is not True or "per_ms" not in value):
+            return f"on_draw must be true and needs per_ms, not {value!r}"
+        if extra or not all(_is_count(v) for k, v in value.items() if k != "on_draw"):
             return f"unknown fields {sorted(extra)} or a non-integer at_ms/per_ms in {value!r}"
         return None
     required, optional = _SPEC_FIELDS[kind]
@@ -1483,7 +1530,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                                              the game plays on (a holiday never comes to rest). Last step but shots
     {"clock": n}                             virtual clock rate from here on: n time-source calls per millisecond
     {"clock": {"at_ms": m, "per_ms": n}}     jump the clock to m ms after its start, then run at n calls per
-                                             millisecond; without "per_ms" it stays at m (frozen)
+                                             millisecond; without "per_ms" it stays at m (frozen); with
+                                             "on_draw": true it stays at m until the next draw and runs from there
     {"continue_draws": {"at": [x, y], "min": n, "tries": 4, "start": 12, "hold": s, "idle": q}}
         click until the log passes `min`, or grows by more than `more` draws from the step's start (a first
         click after a screen change can be swallowed; a hybrid's count runs behind the original's, so a click
@@ -1594,7 +1642,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "clock" in step:
             spec = step["clock"]
             if isinstance(spec, dict):
-                game.clock(spec.get("per_ms", CLOCK_FROZEN), spec["at_ms"])
+                game.clock(spec.get("per_ms", CLOCK_FROZEN), spec["at_ms"],
+                           **({"on_draw": True} if spec.get("on_draw") else {}))
             else:
                 game.clock(spec)
         elif "continue_draws" in step:
@@ -1766,8 +1815,8 @@ class LiveGame(Game):
     def end_log(self, date: int) -> None:
         self.runner.end_log(date)
 
-    def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
-        self.runner.set_clock(calls_per_ms, at_ms)
+    def clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
+        self.runner.set_clock(calls_per_ms, at_ms, on_draw)
 
 
 def _drives() -> list[str]:
