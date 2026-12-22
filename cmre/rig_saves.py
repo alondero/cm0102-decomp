@@ -13,11 +13,12 @@ mean is mostly not known here, so a difference is a block (a member, or "directo
 decoded offset in a member, the file offset in the directory. Member offsets follow from the stored lengths
 and are left out of the directory comparison.
 
-A mask has two parts. `ranges` are the bytes that differed between runs of the original, cause unknown.
-`explained` are ranges whose content the original's code explains (`_EXPLAINED`), masked whether or not the
-sampled runs happened to differ there. Kind "never set": written to disk without ever having been set, so
-they hold whatever memory held before. Kind "clock": a whole field computed from the time, whose value in
-each save every comparison lists.
+A mask excuses two things. `ranges` are the bytes that differed between runs of the original. `explained`
+are ranges written to disk without ever having been set (`_EXPLAINED`), so they hold whatever memory held
+before: excused whether or not the sampled runs happened to differ there. `fields` excuses nothing: it names
+the clock fields (`_FIELDS`), so that a range inside one says what it is and every comparison lists its value.
+
+A mask holds only for the input of the runs it was made from, which each run records (`rig.run_inputs`).
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ from pathlib import Path
 
 from . import env
 
-MASK_SCHEMA = "cmre-rig-save-mask/2"  # 1 excused bytes the original can set
+MASK_SCHEMA = "cmre-rig-save-mask/3"  # 2 excused any clock value and applied to any input; 1, bytes it can set
 HEADER = struct.Struct("<3I")
 ENTRY = struct.Struct("<2I260s")
 ENTRIES = 1000
@@ -168,6 +169,8 @@ HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((2
 # plus time() now, less time() at the last load or save.
 PLAYED_AT, PLAYED_BYTES = 0xf6c, 4
 NEVER_SET, CLOCK = "never set", "clock"
+# what a run's recorded input must name (`rig.run_inputs`, the parts of `rig.reference_key`)
+INPUT_PARTS = frozenset({"base", "saves", "steps", "pins", "shim", "controls", "options"})
 
 
 def _general(data: bytes):
@@ -214,8 +217,8 @@ def _staff_history(data: bytes):
                 yield at + offset, length, "fields of a type 3 or 4 record that fn_0086bdd0 and fn_0086c000 never set"
 
 
-_EXPLAINED = {"general.dat": ((NEVER_SET, _general), (CLOCK, _played)), "index.dat": ((NEVER_SET, _index),),
-              "staff history.tmp": ((NEVER_SET, _staff_history),)}
+_EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp": _staff_history}  # never set
+_FIELDS = {"general.dat": _played}  # clock fields
 
 
 def _explained(saves: list) -> list[dict]:
@@ -223,21 +226,26 @@ def _explained(saves: list) -> list[dict]:
     import numpy as np
     out = []
     for i, block in enumerate(saves[0].names):
-        rules = _EXPLAINED.get(block)
-        if rules is None:
+        rule = _EXPLAINED.get(block)
+        if rule is None:
             continue
-        common: dict[tuple, object] = {}
+        common: dict[str, object] = {}
         for n, save in enumerate(saves):
             data = save.member(i)
-            found: dict[tuple, object] = {}
-            for kind, rule in rules:
-                for offset, length, reason in rule(data):
-                    found.setdefault((kind, reason), np.zeros(len(data), dtype=bool))[offset:offset + length] = True
+            found: dict[str, object] = {}
+            for offset, length, reason in rule(data):
+                found.setdefault(reason, np.zeros(len(data), dtype=bool))[offset:offset + length] = True
             common = found if not n else {key: at & found[key] for key, at in common.items() if key in found}
-        for (kind, reason), at in common.items():
-            out += [{"block": block, "offset": offset, "length": length, "kind": kind, "reason": reason}
+        for reason, at in common.items():
+            out += [{"block": block, "offset": offset, "length": length, "kind": NEVER_SET, "reason": reason}
                     for offset, length in _ranges(np.flatnonzero(at))]
     return sorted(out, key=lambda row: (saves[0].names.index(row["block"]), row["offset"]))
+
+
+def _clock_fields(save: Save) -> list[dict]:
+    return [{"block": block, "offset": offset, "length": length, "kind": CLOCK, "reason": reason}
+            for i, block in enumerate(save.names) if block in _FIELDS
+            for offset, length, reason in _FIELDS[block](save.member(i))]
 
 
 def _outside(offsets, spans):
@@ -250,7 +258,7 @@ def _outside(offsets, spans):
 
 
 def _clock_values(a: Save, b: Save, rows: list) -> list[dict]:
-    """Each clock field of a mask with its value in both saves."""
+    """Each clock field with its value in both saves."""
     out = []
     for row in rows:
         i = a.names.index(row["block"])
@@ -291,28 +299,62 @@ def _valid(mask) -> None:
     try:
         if mask["schema"] != MASK_SCHEMA:
             raise SaveError(f"not a save mask of schema {MASK_SCHEMA}: make it again with savemask")
-        whole = (isinstance(mask["exe_sha256"], str) and isinstance(mask["steps_sha256"], str)
+        whole = (isinstance(mask["exe_sha256"], str) and INPUT_PARTS <= set(mask["inputs"])
                  and isinstance(mask["structure"]["members"], list) and {"form", "version"} <= set(mask["structure"])
-                 and rows("ranges") and rows("explained", "kind", "reason")
-                 and all(row["kind"] in (NEVER_SET, CLOCK) for row in mask["explained"]))
+                 and rows("ranges", "cause") and rows("explained", "kind", "reason")
+                 and rows("fields", "kind", "reason")
+                 and all(row["kind"] == NEVER_SET for row in mask["explained"])
+                 and all(row["kind"] == CLOCK for row in mask["fields"]))
     except (KeyError, TypeError) as exc:
         raise SaveError(f"not a whole save mask: {type(exc).__name__} {exc}") from exc
     if not whole:
         raise SaveError("not a whole save mask")
 
 
-def _check_mask(mask: dict, structure: dict, steps: Path | None) -> None:
+def _game_of(save: Path) -> Path:
+    """The game folder of a save: its own folder, or the one above its save folder."""
+    game = save.resolve().parent
+    return game.parent if game.name == SAVE_FOLDER and not (game / "cm0102.exe").is_file() else game
+
+
+def _run_input(save: Path) -> dict:
+    """The input recorded by the run that wrote `save`. The run report beside its game folder (game-TAG and
+    run-TAG.json, as the rig lays them out) must have an `expect_save` row for exactly these bytes, which a
+    save copied or edited into a game folder has not."""
+    game = _game_of(save)
+    report = game.parent / f"run-{game.name.removeprefix('game-')}.json"
+    try:
+        read = json.loads(report.read_text(encoding="utf-8"))
+        wrote = env.digest(save) in {row["save"]["sha256"] for row in read["scenario"]["log"] if "save" in row}
+    except (OSError, ValueError, KeyError, TypeError):
+        wrote = False
+    if not wrote:
+        raise SaveError(f"{save}: its run report does not say the run wrote it (the scenario needs an "
+                        "expect_save step, and run-TAG.json must be beside the game folder game-TAG)")
+    inputs = (read.get("rig") or {}).get("inputs")
+    if not isinstance(inputs, dict) or not INPUT_PARTS <= set(inputs):
+        raise SaveError(f"{save}: its run report does not record the run's input; run it again")
+    return {key: value for key, value in inputs.items() if key not in ("key", "name")}
+
+
+def _input_difference(a: dict, b: dict) -> str:
+    return ", ".join(sorted(key for key in set(a) | set(b) if a.get(key) != b.get(key)))
+
+
+def _check_mask(mask: dict, structure: dict, saves: list[Path]) -> None:
     _valid(mask)
     if mask["exe_sha256"] != env.TARGET_SHA256:
         raise SaveError("the mask was not made with the pinned original executable")
-    if steps is None or env.digest(Path(steps)) != mask["steps_sha256"]:
-        raise SaveError("the mask is for another scenario (give its steps file)")
+    for save in saves:
+        other = _input_difference(mask["inputs"], _run_input(save))
+        if other:
+            raise SaveError(f"{save}: the mask was made from another input (differs in {other})")
     if _structure_difference(mask["structure"], structure):
         raise SaveError("the mask is for another block structure: "
                         + _structure_difference(mask["structure"], structure))
 
 
-def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = None) -> dict:
+def compare(a: Path, b: Path, *, mask: dict | None = None) -> dict:
     """Verdict `identical`, `match-with-mask`, `differs` or, with a save missing, `unchecked`."""
     a, b = Path(a), Path(b)
     out: dict = {"a": str(a), "b": str(b)}
@@ -329,26 +371,24 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
         if reason:
             return {**out, "verdict": "differs", "reason": reason}
         if mask is not None:
-            _check_mask(mask, one.structure(), steps)
+            _check_mask(mask, one.structure(), [a, b])
         out["members"] = len(one.names)
         sampled = _by_block((mask or {}).get("ranges", []))
-        rows = (mask or {}).get("explained", [])
-        unset = _by_block([row for row in rows if row["kind"] == NEVER_SET])
-        clocks = [row for row in rows if row["kind"] == CLOCK]
-        timed = _by_block(clocks)
+        unset = _by_block((mask or {}).get("explained", []))
+        timed = _by_block((mask or {}).get("fields", []))
         if mask is not None:
-            out["clock"] = _clock_values(one, two, clocks)
+            out["clock"] = _clock_values(one, two, mask["fields"])
         found, outside, masked, explained, clocked = [], 0, 0, 0, 0
         for block, x, y in _blocks(one, two):
             offsets = _differing(x, y)
             left = offsets[_outside(offsets, unset.get(block, []))]
             explained += len(offsets) - len(left)
-            offsets, left = left, left[_outside(left, timed.get(block, []))]
-            clocked += len(offsets) - len(left)
-            keep = _outside(left, sampled.get(block, []))
-            masked += int((~keep).sum())
-            outside += int(keep.sum())
             offsets = left
+            keep = _outside(offsets, sampled.get(block, []))
+            in_clock = ~_outside(offsets, timed.get(block, []))
+            clocked += int((~keep & in_clock).sum())
+            masked += int((~keep & ~in_clock).sum())
+            outside += int(keep.sum())
             for offset, length in _ranges(offsets[keep])[:NAMED - len(found)]:
                 shown = slice(offset, offset + min(length, 16))
                 found.append({"block": block, "offset": offset, "length": length,
@@ -366,39 +406,27 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
     return {**out, "verdict": "match-with-mask" if masked or explained or clocked else "identical"}
 
 
-def _run_wrote(game: Path, save: Path) -> bool:
-    """Whether the run report beside `game` (game-TAG and run-TAG.json, as the rig lays them out) has an
-    `expect_save` row for exactly these bytes. A save copied or edited into a game folder has none."""
-    report = game.parent / f"run-{game.name.removeprefix('game-')}.json"
-    try:
-        log = json.loads(report.read_text(encoding="utf-8"))["scenario"]["log"]
-        return env.digest(save) in {row["save"]["sha256"] for row in log if "save" in row}
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
-
-
-def make_mask(saves: list, steps: Path) -> dict:
-    """The mask of two or more saves of the original: the bytes any two differ in, and its explained ranges.
-    Each save must lie beside the pinned executable, as a rig run of the original leaves it; a hybrid's game
-    folder holds another, so it cannot widen a mask."""
+def make_mask(saves: list) -> dict:
+    """The mask of two or more saves of the original on one input: the bytes any two differ in, and its
+    explained ranges. Each save must lie beside the pinned executable, as a rig run of the original leaves
+    it; a hybrid's game folder holds another, so it cannot widen a mask."""
     import numpy as np
     paths = [Path(p) for p in saves]
     if len(paths) < 2:
         raise SaveError("a mask needs two or more original runs")
     if len({p.resolve() for p in paths}) != len(paths):
         raise SaveError("the same file is given twice: each save must be its own original run")
-    games = []
+    games, inputs = [], []
     for path in paths:
-        game = path.parent
-        if not (game / "cm0102.exe").is_file() and game.name == SAVE_FOLDER:
-            game = game.parent
+        game = _game_of(path)
         exe = game / "cm0102.exe"
         if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
             raise SaveError(f"{path}: not saved by a run of the pinned original (no such cm0102.exe beside it)")
-        if not _run_wrote(game.resolve(), path):
-            raise SaveError(f"{path}: its run report does not say the run wrote it (the scenario needs an "
-                            "expect_save step, and run-TAG.json must be beside the game folder game-TAG)")
-        games.append(game.resolve())
+        inputs.append(_run_input(path))
+        games.append(game)
+        if inputs[0] != inputs[-1]:
+            raise SaveError(f"{path}: made from another input than {paths[0]} "
+                            f"(differs in {_input_difference(inputs[0], inputs[-1])})")
     if len(set(games)) != len(games):
         raise SaveError("two saves are from the same run's game folder: each must be its own original run")
     opened = [Save(p.read_bytes()) for p in paths]
@@ -412,17 +440,22 @@ def make_mask(saves: list, steps: Path) -> dict:
             seen.setdefault(block, np.zeros(len(x), dtype=bool))[_differing(x, y)] = True
     explained = _explained(opened)
     unset = _by_block(explained)
+    fields = _clock_fields(first)
     ranges = []
     for block in ["directory", *first.names]:
         if block in seen:
             offsets = np.flatnonzero(seen[block])
             offsets = offsets[_outside(offsets, unset.get(block, []))]
+            for field in (f for f in fields if f["block"] == block):
+                inside = ~_outside(offsets, [(field["offset"], field["length"])])
+                ranges += [{"block": block, "offset": offset, "length": length, "cause": field["reason"]}
+                           for offset, length in _ranges(offsets[inside])]
+                offsets = offsets[~inside]
             ranges += [{"block": block, "offset": offset, "length": length, "cause": "unknown"}
                        for offset, length in _ranges(offsets)]
-    return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "steps": str(steps),
-            "steps_sha256": env.digest(Path(steps)), "originals": len(paths),
+    return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "inputs": inputs[0], "originals": len(paths),
             "saves": [{"path": str(p), "sha256": env.digest(p)} for p in paths],
-            "structure": structure, "ranges": ranges, "explained": explained}
+            "structure": structure, "ranges": ranges, "explained": explained, "fields": fields}
 
 
 def load_mask(path: Path) -> dict:
@@ -543,11 +576,10 @@ def expect(saves, before: dict, name: str | None, *, alive, at_rest, sleep, now,
 
 
 def passed(result: dict) -> bool:
-    """Whether a parity result's saves let it pass: no difference, and a verdict where the scenario expects one."""
+    """Whether a parity result's saves let it pass. Without `saves` (none written or expected) there is nothing
+    to judge; with it, only a comparison that was made and found no difference passes."""
     saves = result.get("saves")
-    if not saves or saves["verdict"] in ("identical", "match-with-mask"):
-        return True
-    return saves["verdict"] == "unchecked" and not saves.get("expected")
+    return not saves or saves["verdict"] in ("identical", "match-with-mask")
 
 
 def written(base: Path, game: Path) -> dict[str, Path]:
@@ -589,7 +621,7 @@ def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, 
             tag = plan["tag"]
             for name in sorted(set(saves[first]) | set(saves[tag])):
                 if name in saves[first] and name in saves[tag]:
-                    got = compare(saves[first][name], saves[tag][name], mask=loaded, steps=steps)
+                    got = compare(saves[first][name], saves[tag][name], mask=loaded)
                     if got["verdict"] == "unchecked":  # both were written: not reading one is an error
                         got["verdict"] = "differs"
                 else:

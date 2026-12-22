@@ -208,17 +208,17 @@ The second number is parity depth: the draws matched before the first difference
 The release bar also compares the final saved game
 ([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)). When runs write a `.sav`
 that is not the base folder's file as copied, `parity.json` gets `saves`: each run's saves
-against the first run's. The draw `verdict` is unchanged; the exit code is 1 when the saves
-`differs`.
+against the first run's. The draw `verdict` is unchanged; with `saves`, the exit code is 0 only
+when the save verdict is `identical` or `match-with-mask`.
 
 A scenario meant to save ends its save clicks with `{"expect_save": "NAME.sav"}` (or `null`
 for any). The step waits for a complete new or changed save and logs its name, size and
 SHA-256; with none, the run fails. Without the step a save that never happens goes
-unnoticed. With it, parity always reports `saves`, and `unchecked` fails too.
+unnoticed. With it, parity always reports `saves`. A mask needs the step.
 
 ```powershell
-py -3.13 -m cmre rig savecmp A.sav B.sav [--mask MASK.json --steps STEPS.json]
-py -3.13 -m cmre rig savemask OUT/game-original-1/end.sav OUT/game-original-2/end.sav [MORE.sav ...] --steps STEPS.json --out MASK.json
+py -3.13 -m cmre rig savecmp A.sav B.sav [--mask MASK.json]
+py -3.13 -m cmre rig savemask OUT/game-original-1/end.sav OUT/game-original-2/end.sav [MORE.sav ...] --out MASK.json
 py -3.13 -m cmre rig parity BASE ... --mask MASK.json
 ```
 
@@ -235,24 +235,35 @@ name and decoded offset, or `directory` and a file offset; what the bytes mean i
 `savemask` takes two or more saves, one per run of the original. Each must lie in a run's game
 folder beside the pinned executable, and that run's report (`run-TAG.json` beside `game-TAG`) must
 say an `expect_save` step saw it written, so a hybrid's, a copied or an edited save cannot widen a
-mask. A mask records every save's hash, the executable's and the scenario's, and applies only to
-the same member names and sizes. Originals that differ in a member's size cannot be masked. A mask
-that cannot be read or is not whole, or any other error in the comparison, is `differs`.
+mask. A mask records every save's hash and the executable's, and applies only to the same member
+names and sizes. Originals that differ in a member's size cannot be masked. A mask that cannot be
+read or is not whole, or any other error in the comparison, is `differs`.
 
-A mask has two parts:
+A mask holds only for the input it was made from, because what a byte means depends on it. Each
+`rig run` with `--steps` records that input as `rig.inputs`: the reference key of its own game
+copy, without `cm0102.exe` and `ddraw.dll` (the two files a hybrid's copy may differ in), so the
+base folder's data, the input saves, the steps, the pins, the stand-in source, the rig controls,
+the discs and the Windows folder, plus the run's options (clock, heap, environment, arguments).
+`savemask` needs every original to record the same; a masked comparison needs both saves' runs to
+record that same input, and each run report to say its run wrote the save. Anything else is
+`differs`, naming the parts that differ.
 
-- `ranges`: bytes that differed between those runs, each with `"cause": "unknown"`. A few runs
-  can miss a byte that varies.
-- `explained`: ranges whose content the original's code explains, listed with the reason and
-  masked whether or not the runs differed there. Add one only with instruction evidence
-  (`_EXPLAINED` in `cmre/rig_saves.py`). Two kinds:
-  - `never set`: written without ever having been set, so they hold whatever memory held before:
-    bytes past the end of a string in `general.dat`, one 460-byte block of `index.dat`, and the
-    unset fields of type 3 and 4 records in `staff history.tmp`.
-  - `clock`: a whole field computed from the time. The only one is the play-time total in
-    `general.dat` (4 bytes at `0xf70`). A masked comparison lists its value in both saves under
-    `clock`; read them, as any value passes. A scenario that loads a save while the clock runs
-    gets a different total each run.
+A mask excuses two things:
+
+- `ranges`: bytes that differed between those runs. `cause` is `unknown`, or what a named clock
+  field is. A few runs can miss a byte that varies.
+- `explained`: ranges written to disk without ever having been set, so they hold whatever memory
+  held before. They are excused whether or not the runs differed there: bytes past the end of a
+  string in `general.dat`, one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
+  records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
+  `cmre/rig_saves.py`).
+
+`fields` excuses nothing. It names the clock fields, today only the play-time total in
+`general.dat` (4 bytes at `0xf70`), so that a masked comparison lists its value in both saves
+under `clock`. Its bytes are excused only where the originals differed, like any other. A scenario
+that loads a save while the clock runs gets a different total each run; a hybrid whose total
+differs in a byte the originals agreed on is reported as `differs`. A byte the originals did differ
+in passes with any value.
 
 Limits, each on the side of reporting a difference:
 

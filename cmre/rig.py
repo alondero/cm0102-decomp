@@ -1748,7 +1748,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
-        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None) -> dict:
+        alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None,
+        steps_file: Path | None = None, pins_file: Path | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -1768,7 +1769,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     `stop_row`), the run goes on past the stop row to the next entry of that function, records its entry inputs
     as a capture (ADR 0009, `local/captures/`) for the per-function gate, and ends. With `fixed_environment`
     the game gets `game_environment` instead of the launching shell's variables. With `alias_root` the game is
-    started through `game_alias`, so its path has one length whatever the folder is called."""
+    started through `game_alias`, so its path has one length whatever the folder is called. With `steps_file`
+    (and `pins_file`), the files `steps` and `pins` were read from, the report records the run's input
+    (`run_inputs`), which a save mask needs."""
     digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
@@ -1784,6 +1787,12 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         raise RigError(str(exc)) from exc
     if not fixed_environment and "CM3_PREFS" in os.environ:
         raise RigError("CM3_PREFS would have the game read a game.cfg outside its copy")
+    inputs = None
+    if steps_file is not None:  # before the run writes into its folder
+        options = {"game_args": list(game_args), "virtual_clock": virtual_clock, "calls_per_ms": calls_per_ms,
+                   "network": network, "fixed_heap": fixed_heap, "fixed_environment": fixed_environment,
+                   "alias": alias_root is not None}
+        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options)
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -1791,7 +1800,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves)
+                       fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves, inputs=inputs)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1799,7 +1808,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None,
+            inputs=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -1864,6 +1874,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
         desktop.close()
     report["rig"]["standin_library"] = shim
     report["rig"]["saves"] = saves  # SHA-256 of each save the game could load, as the run started
+    report["rig"]["inputs"] = inputs  # None: the caller named no steps file
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
@@ -2314,25 +2325,34 @@ REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 RIG_CONTROLS = 5
 
 
-def folder_digest(folder: Path) -> str:
-    """SHA-256 over every file of a game folder: relative path, size and content."""
+def folder_digest(folder: Path, skip: tuple[str, ...] = ()) -> str:
+    """SHA-256 over every file of a game folder: relative path, size and content. `skip` leaves out files of
+    the folder itself by name."""
     h = hashlib.sha256()
-    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+    left_out = {Path(folder) / name for name in skip}
+    for path in sorted(p for p in Path(folder).rglob("*") if p.is_file() and p not in left_out):
         h.update(f"{path.relative_to(folder).as_posix()}\0{path.stat().st_size}\0{env.digest(path)}\n".encode())
     return h.hexdigest()
 
 
-def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
+def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, ...] = ()) -> dict:
     """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
     data), the scenario, the pins, the stand-in library source, the rig controls, the labels of the mounted discs and
     the Windows folder the environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
     `reference_path` finds a reference by its key."""
-    parts = {"base": folder_digest(base), "saves": rig_saves.digests(base), "steps": env.digest(Path(steps)),
+    parts = {"base": folder_digest(base, skip), "saves": rig_saves.digests(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
              "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
     return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
+
+
+def run_inputs(game_dir: Path, steps: Path, pins: Path | None, options: dict) -> dict:
+    """What one run is given: `reference_key` of its own game copy, less the two files in which a hybrid's copy
+    may differ from the original's (the executable and the stand-in DLL), and the run's own options. A save mask
+    holds only between runs that record the same."""
+    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll")), "options": options}
 
 
 def reference_path(root: Path, key: dict) -> Path:

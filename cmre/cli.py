@@ -1258,7 +1258,8 @@ def cmd_rig(a) -> int:
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
                              pins=rig.load_pins(a.pins) if a.pins else None,
-                             capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None)
+                             capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None,
+                             steps_file=a.steps, pins_file=a.pins)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
@@ -1300,16 +1301,15 @@ def cmd_rig(a) -> int:
             return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
         if a.action in ('savecmp', 'savemask'):
             many = a.action == 'savemask'
-            if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not (a.out and a.steps)):
-                print(f'rig {a.action}: give ' + ('two or more saves, --steps and --out' if many else 'two saves'),
+            if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not a.out):
+                print(f'rig {a.action}: give ' + ('two or more saves and --out' if many else 'two saves'),
                       file=sys.stderr)
                 return 2
             if a.action == 'savecmp':
-                result = rig_saves.compare(*a.paths, mask=rig_saves.load_mask(a.mask) if a.mask else None,
-                                           steps=a.steps)
+                result = rig_saves.compare(*a.paths, mask=rig_saves.load_mask(a.mask) if a.mask else None)
                 print(json.dumps(result, indent=1))
                 return 0 if result['verdict'] in ('identical', 'match-with-mask') else 1
-            mask = rig_saves.make_mask(a.paths, a.steps)
+            mask = rig_saves.make_mask(a.paths)
             a.out.write_text(json.dumps(mask, indent=1) + '\n', encoding='utf-8', newline='\n')
             print(json.dumps({'mask': str(a.out), 'originals': mask['originals'], 'ranges': len(mask['ranges']),
                               'bytes': sum(row['length'] for row in mask['ranges']),

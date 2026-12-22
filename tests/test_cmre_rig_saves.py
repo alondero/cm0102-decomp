@@ -10,6 +10,9 @@ from cmre import cli, env, rig, rig_saves
 
 ORIGINAL_EXE = b"original"
 DATA_START = 12 + 268 * 1000
+# what a run report records of its input (`rig.run_inputs`): reference_key's parts of the run's own game copy
+INPUTS = {"key": "k", "name": "steps-k", "base": "b", "saves": {"start.sav": "s"}, "steps": "t", "pins": None,
+          "shim": "h", "controls": 5, "options": {"calls_per_ms": 1}}
 
 
 def save_bytes(members, form=4, pad=b""):
@@ -36,22 +39,22 @@ def write(tmp_path, monkeypatch):
     """Write a save into its own game folder beside an executable, with the run report that saw it written."""
     monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(ORIGINAL_EXE).hexdigest())
 
-    def _write(run, data, exe=ORIGINAL_EXE, name="end.sav"):
+    def _write(run, data, exe=ORIGINAL_EXE, name="end.sav", inputs=INPUTS):
         folder = tmp_path / run
         folder.mkdir(exist_ok=True)
         (folder / "cm0102.exe").write_bytes(exe)
         (folder / name).write_bytes(data)
-        report(folder, data)
+        report(folder, data, inputs=inputs)
         return folder / name
     return _write
 
 
-def report(game, *saves):
+def report(game, *saves, inputs=INPUTS):
     """Add to `run-TAG.json` beside `game-TAG` (or TAG) the `expect_save` rows of a run that wrote `saves`."""
     path = game.parent / f"run-{game.name.removeprefix('game-')}.json"
     log = json.loads(path.read_text())["scenario"]["log"] if path.is_file() else []
     log += [{"save": {"sha256": hashlib.sha256(data).hexdigest()}} for data in saves]
-    path.write_text(json.dumps({"scenario": {"log": log}}))
+    path.write_text(json.dumps({"scenario": {"log": log}, "rig": {} if inputs is None else {"inputs": inputs}}))
 
 
 @pytest.fixture
@@ -123,27 +126,27 @@ def test_an_extra_member_differs(write):
 def test_a_mask_from_two_originals_lists_exact_ranges_and_hashes(write, steps):
     a = write("o1", save_bytes(MEMBERS))
     b = write("o2", save_bytes(changed(MEMBERS, "general.dat", 7, b"!!")))
-    mask = rig_saves.make_mask([a, b], steps)
+    mask = rig_saves.make_mask([a, b])
     assert mask["ranges"] == [{"block": "general.dat", "offset": 7, "length": 2, "cause": "unknown"}]
     assert [s["sha256"] for s in mask["saves"]] == [env.digest(a), env.digest(b)]
-    assert mask["exe_sha256"] == env.TARGET_SHA256 and mask["steps_sha256"] == env.digest(steps)
+    assert mask["exe_sha256"] == env.TARGET_SHA256 and mask["inputs"]["steps"] == INPUTS["steps"]
 
 
-def test_a_mask_takes_the_union_of_any_number_of_originals(write, steps):
+def test_a_mask_takes_the_union_of_any_number_of_originals(write):
     a = write("o1", save_bytes(MEMBERS))
     b = write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))
     c = write("o3", save_bytes(changed(MEMBERS, "general.dat", 7)))
-    mask = rig_saves.make_mask([a, b, c], steps)
+    mask = rig_saves.make_mask([a, b, c])
     assert [(r["block"], r["offset"], r["length"]) for r in mask["ranges"]] == [("club.dat", 20, 1),
                                                                                ("general.dat", 7, 1)]
     assert mask["originals"] == 3 and [s["sha256"] for s in mask["saves"]] == [env.digest(p) for p in (a, b, c)]
     for extra, why in ((b, "same file"), (write("o2", save_bytes(MEMBERS), name="again.sav"), "same run")):
         with pytest.raises(rig_saves.SaveError, match=why):
-            rig_saves.make_mask([a, b, extra], steps)
+            rig_saves.make_mask([a, b, extra])
     with pytest.raises(rig_saves.SaveError, match="original"):
-        rig_saves.make_mask([a, b, write("h", save_bytes(MEMBERS), exe=b"hybrid")], steps)
+        rig_saves.make_mask([a, b, write("h", save_bytes(MEMBERS), exe=b"hybrid")])
     with pytest.raises(rig_saves.SaveError, match="two"):
-        rig_saves.make_mask([a], steps)
+        rig_saves.make_mask([a])
 
 
 def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, spare=0):
@@ -177,14 +180,14 @@ def never_set(**change):
                        ("staff history.tmp", history(**args["history"]))])
 
 
-def test_bytes_the_original_never_sets_are_excused_without_having_varied(write, steps):
+def test_bytes_the_original_never_sets_are_excused_without_having_varied(write):
     a, b = write("o1", never_set()), write("o2", never_set())
-    mask = rig_saves.make_mask([a, b], steps)
+    mask = rig_saves.make_mask([a, b])
     assert mask["ranges"] == []
     assert all(row["reason"] for row in mask["explained"])
     stale = {"stale": 0x5a}
     h = write("h", never_set(general=stale, history=stale, index=stale), exe=b"hybrid")
-    got = rig_saves.compare(a, h, mask=mask, steps=steps)
+    got = rig_saves.compare(a, h, mask=mask)
     assert got["verdict"] == "match-with-mask"
     assert got["masked_bytes"] == 0 and got["explained_differing_bytes"] > 460
     assert got["explained_bytes"] == sum(row["length"] for row in mask["explained"])
@@ -194,9 +197,9 @@ def general_save(**args):
     return save_bytes([("general.dat", general(**args))])
 
 
-def masked_compare(write, steps, one, hybrid):
-    mask = rig_saves.make_mask([write("o1", one), write("o2", one)], steps)
-    return rig_saves.compare(write("o1", one), write("h", hybrid, exe=b"hybrid"), mask=mask, steps=steps)
+def masked_compare(write, one, hybrid):
+    mask = rig_saves.make_mask([write("o1", one), write("o2", one)])
+    return rig_saves.compare(write("o1", one), write("h", hybrid, exe=b"hybrid"), mask=mask)
 
 
 @pytest.mark.parametrize("one, other", (
@@ -209,64 +212,73 @@ def masked_compare(write, steps, one, hybrid):
     # the first byte of the second field of a slot without a manager is not told apart from a string
     ({}, {"spare": 7}),
 ))
-def test_general_dat_bytes_that_may_be_stored_are_not_excused(write, steps, one, other):
-    assert masked_compare(write, steps, general_save(**one), general_save(**other))["verdict"] == "differs"
+def test_general_dat_bytes_that_may_be_stored_are_not_excused(write, one, other):
+    assert masked_compare(write, general_save(**one), general_save(**other))["verdict"] == "differs"
 
 
 @pytest.mark.parametrize("link", (5, 57 * 2, 0))
-def test_staff_history_with_a_link_that_is_no_later_record_start_is_not_excused(write, steps, link):
+def test_staff_history_with_a_link_that_is_no_later_record_start_is_not_excused(write, link):
     one = save_bytes([("staff history.tmp", history(link=link))])
     other = save_bytes([("staff history.tmp", history(link=link, stale=0x5a))])
-    assert masked_compare(write, steps, one, other)["verdict"] == "differs"
+    assert masked_compare(write, one, other)["verdict"] == "differs"
 
 
-def test_staff_history_linked_to_a_later_record_is_excused(write, steps):
+def test_staff_history_linked_to_a_later_record_is_excused(write):
     one = save_bytes([("staff history.tmp", history(link=57))])
     other = save_bytes([("staff history.tmp", history(link=57, stale=0x5a))])
-    assert masked_compare(write, steps, one, other)["verdict"] == "match-with-mask"
+    assert masked_compare(write, one, other)["verdict"] == "match-with-mask"
 
 
 @pytest.mark.parametrize("broken", (
     "not json", "null", "[]", '{"schema": "cmre-rig-save-mask/2"}', '{"schema": "cmre-rig-save-mask/1"}',
     "rows", None))
-def test_a_mask_that_cannot_be_used_differs(write, steps, tmp_path, broken):
+def test_a_mask_that_cannot_be_used_differs(write, tmp_path, broken):
     a = write("o1", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask([a, write("o2", save_bytes(MEMBERS))], steps)
+    mask = rig_saves.make_mask([a, write("o2", save_bytes(MEMBERS))])
     path = tmp_path / "bad.json"
     if broken is not None:
         path.write_text(json.dumps({**mask, "ranges": [{"block": "club.dat"}]}) if broken == "rows" else broken)
-    args = ["rig", "savecmp", str(a), str(a), "--mask", str(path), "--steps", str(steps)]
+    args = ["rig", "savecmp", str(a), str(a), "--mask", str(path)]
     assert cli.main(args) != 0
 
 
-def test_a_mask_needs_saves_the_run_wrote(write, steps, tmp_path):
+def test_a_mask_needs_saves_the_run_wrote(write, tmp_path):
     a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
     (tmp_path / "run-o2.json").unlink()
     with pytest.raises(rig_saves.SaveError, match="run report"):
-        rig_saves.make_mask([a, b], steps)
+        rig_saves.make_mask([a, b])
     report(b.parent, save_bytes(MEMBERS[:1]))  # the run wrote something else: this one was put there
     with pytest.raises(rig_saves.SaveError, match="run report"):
-        rig_saves.make_mask([a, b], steps)
+        rig_saves.make_mask([a, b])
 
 
-def test_the_play_time_counter_is_a_clock_field_listed_with_both_values(write, steps):
+def test_the_play_time_counter_is_excused_only_where_the_originals_differ(write):
     a = write("o1", never_set(general={"played": 86605}))
-    mask = rig_saves.make_mask([a, write("o2", never_set(general={"played": 86611}))], steps)
-    row = next(r for r in mask["explained"] if r["kind"] == "clock")
-    assert (row["block"], row["offset"], row["length"]) == ("general.dat", 4 + 0xf6c, 4)
-    assert row["reason"] and mask["ranges"] == []
-    assert {r["kind"] for r in mask["explained"]} == {"clock", "never set"}
-    for played, differing in ((86800, 2), (86605, 0)):  # past a 256 boundary, and equal
+    mask = rig_saves.make_mask([a, write("o2", never_set(general={"played": 86611}))])
+    field = mask["fields"][0]
+    assert (field["block"], field["offset"], field["length"], field["kind"]) == ("general.dat", 4 + 0xf6c, 4, "clock")
+    assert mask["ranges"] == [{"block": "general.dat", "offset": 4 + 0xf6c, "length": 1, "cause": field["reason"]}]
+    assert {r["kind"] for r in mask["explained"]} == {"never set"}
+    for played, verdict, clocked in ((86648, "match-with-mask", 1), (86605, "identical", 0),
+                                     (86800, "differs", 1), (0, "differs", 1)):
         h = write("h", never_set(general={"played": played}), exe=b"hybrid")
-        got = rig_saves.compare(a, h, mask=mask, steps=steps)
-        assert got["verdict"] == ("match-with-mask" if differing else "identical")
-        assert got["clock_differing_bytes"] == differing and got["explained_differing_bytes"] == 0
-        assert got["clock"] == [{**row, "a": 86605, "b": played}]
+        got = rig_saves.compare(a, h, mask=mask)
+        assert (got["verdict"], got["clock_differing_bytes"], got["masked_bytes"]) == (verdict, clocked, 0), played
+        assert got["clock"] == [{**field, "a": 86605, "b": played}]
 
 
-def test_sampled_bytes_say_their_cause_is_unknown(write, steps):
+def test_a_play_time_the_originals_agree_on_is_compared(write):
+    one = never_set(general={"played": 86605})
+    mask = rig_saves.make_mask([write("o1", one), write("o2", one)])
+    assert mask["ranges"] == []
+    h = write("h", never_set(general={"played": 86606}), exe=b"hybrid")
+    got = rig_saves.compare(write("o1", one), h, mask=mask)
+    assert got["verdict"] == "differs" and got["differences"][0]["offset"] == 4 + 0xf6c
+
+
+def test_sampled_bytes_say_their_cause_is_unknown(write):
     a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))
-    assert [r["cause"] for r in rig_saves.make_mask([a, b], steps)["ranges"]] == ["unknown"]
+    assert [r["cause"] for r in rig_saves.make_mask([a, b])["ranges"]] == ["unknown"]
 
 
 @pytest.mark.parametrize("change", (
@@ -275,67 +287,100 @@ def test_sampled_bytes_say_their_cause_is_unknown(write, steps):
     {"history": {"kind": 6, "stale": 0x5a}},
     {"index": {"tail": 1}},
 ))
-def test_bytes_the_original_does_set_are_not_explained(write, steps, change):
+def test_bytes_the_original_does_set_are_not_explained(write, change):
     a, b = write("o1", never_set()), write("o2", never_set())
-    mask = rig_saves.make_mask([a, b], steps)
+    mask = rig_saves.make_mask([a, b])
     h = write("h", never_set(**change), exe=b"hybrid")
-    assert rig_saves.compare(a, h, mask=mask, steps=steps)["verdict"] == "differs"
+    assert rig_saves.compare(a, h, mask=mask)["verdict"] == "differs"
 
 
-def test_a_mask_excuses_only_its_own_bytes(write, steps):
+def test_a_mask_excuses_only_its_own_bytes(write):
     a = write("o1", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask([a, write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))], steps)
+    mask = rig_saves.make_mask([a, write("o2", save_bytes(changed(MEMBERS, "club.dat", 20)))])
     inside = write("h", save_bytes(changed(MEMBERS, "club.dat", 20, b"?")), exe=b"hybrid")
-    got = rig_saves.compare(a, inside, mask=mask, steps=steps)
+    got = rig_saves.compare(a, inside, mask=mask)
     assert got["verdict"] == "match-with-mask" and got["masked_bytes"] == 1 and got["mask_bytes"] == 1
     outside = write("h", save_bytes(changed(MEMBERS, "club.dat", 21)), exe=b"hybrid")
-    got = rig_saves.compare(a, outside, mask=mask, steps=steps)
+    got = rig_saves.compare(a, outside, mask=mask)
     assert got["verdict"] == "differs" and got["differences"][0]["offset"] == 21
 
 
-def test_an_empty_mask_excuses_nothing(write, steps):
+def test_an_empty_mask_excuses_nothing(write):
     a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask([a, b], steps)
+    mask = rig_saves.make_mask([a, b])
     assert mask["ranges"] == []
-    assert rig_saves.compare(a, b, mask=mask, steps=steps)["verdict"] == "identical"
+    assert rig_saves.compare(a, b, mask=mask)["verdict"] == "identical"
     other = write("h", save_bytes(changed(MEMBERS, "general.dat", 0)))
-    assert rig_saves.compare(a, other, mask=mask, steps=steps)["verdict"] == "differs"
+    assert rig_saves.compare(a, other, mask=mask)["verdict"] == "differs"
 
 
-def test_a_mask_is_made_from_original_runs_only(write, steps):
+def test_a_mask_is_made_from_original_runs_only(write):
     a = write("o1", save_bytes(MEMBERS))
     hybrid = write("h", save_bytes(MEMBERS), exe=b"hybrid")
     with pytest.raises(rig_saves.SaveError, match="original"):
-        rig_saves.make_mask([a, hybrid], steps)
+        rig_saves.make_mask([a, hybrid])
     with pytest.raises(rig_saves.SaveError, match="same file"):
-        rig_saves.make_mask([a, a], steps)
+        rig_saves.make_mask([a, a])
     with pytest.raises(rig_saves.SaveError, match="structure"):
-        rig_saves.make_mask([a, write("o2", save_bytes(MEMBERS[:1]))], steps)
+        rig_saves.make_mask([a, write("o2", save_bytes(MEMBERS[:1]))])
 
 
-def test_a_mask_for_another_scenario_or_structure_fails(write, steps, tmp_path):
-    a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
-    mask = rig_saves.make_mask([a, b], steps)
-    other = tmp_path / "other.json"
-    other.write_text("[]")
-    got = rig_saves.compare(a, b, mask=mask, steps=other)
-    assert got["verdict"] == "differs" and "scenario" in got["reason"]
-    assert rig_saves.compare(a, b, mask=mask)["verdict"] == "differs"
+@pytest.mark.parametrize("part, value", (
+    ("base", "other"), ("saves", {"start.sav": "other"}), ("steps", "other"), ("pins", "other"), ("shim", "other"),
+    ("controls", 4), ("options", {"calls_per_ms": 2})))
+def test_a_mask_holds_only_for_the_input_it_was_made_from(write, part, value):
+    data = save_bytes(MEMBERS)
+    a, b = write("o1", data), write("o2", data)
+    mask = rig_saves.make_mask([a, b])
+    assert mask["inputs"] == {k: v for k, v in INPUTS.items() if k not in ("key", "name")}
+    other = {**INPUTS, part: value}
+    for hybrid in (write("h", data, exe=b"hybrid", inputs=other),):
+        for pair in ((a, hybrid), (hybrid, a)):
+            got = rig_saves.compare(*pair, mask=mask)
+            assert got["verdict"] == "differs" and "input" in got["reason"] and part in got["reason"]
+    with pytest.raises(rig_saves.SaveError, match="input"):
+        rig_saves.make_mask([a, write("o3", data, inputs=other)])
+
+
+@pytest.mark.parametrize("inputs", (None, {}, {"base": "b"}))
+def test_a_mask_needs_the_runs_to_record_their_input(write, inputs):
+    data = save_bytes(MEMBERS)
+    a = write("o1", data)
+    mask = rig_saves.make_mask([a, write("o2", data)])
+    bare = write("h", data, exe=b"hybrid", inputs=inputs)
+    got = rig_saves.compare(a, bare, mask=mask)
+    assert got["verdict"] == "differs" and "input" in got["reason"]
+    with pytest.raises(rig_saves.SaveError, match="input"):
+        rig_saves.make_mask([a, write("o3", data, inputs=inputs)])
+
+
+def test_a_mask_refuses_a_save_no_run_wrote(write, tmp_path):
+    data = save_bytes(MEMBERS)
+    a = write("o1", data)
+    mask = rig_saves.make_mask([a, write("o2", data)])
+    loose = tmp_path / "loose.sav"
+    loose.write_bytes(data)
+    assert rig_saves.compare(a, loose, mask=mask)["verdict"] == "differs"
+
+
+def test_a_mask_for_another_structure_or_executable_fails(write):
+    data = save_bytes(MEMBERS)
+    a, b = write("o1", data), write("o2", data)
+    mask = rig_saves.make_mask([a, b])
     bigger = write("h", save_bytes(MEMBERS + [("new.tmp", b"1")]))
-    got = rig_saves.compare(bigger, bigger, mask=mask, steps=steps)
-    assert got["verdict"] == "differs" and "mask" in got["reason"]
-    wrong_exe = {**mask, "exe_sha256": "0" * 64}
-    assert rig_saves.compare(a, b, mask=wrong_exe, steps=steps)["verdict"] == "differs"
+    got = rig_saves.compare(bigger, bigger, mask=mask)
+    assert got["verdict"] == "differs" and "block structure" in got["reason"]
+    assert rig_saves.compare(a, b, mask={**mask, "exe_sha256": "0" * 64})["verdict"] == "differs"
 
 
-def test_command_line_compares_and_makes_masks(write, steps, tmp_path, capsys):
+def test_command_line_compares_and_makes_masks(write, tmp_path, capsys):
     a = write("o1", save_bytes(MEMBERS))
     b = write("o2", save_bytes(changed(MEMBERS, "club.dat", 3)))
     out = tmp_path / "mask.json"
     assert cli.main(["rig", "savecmp", str(a), str(b)]) == 1
-    assert cli.main(["rig", "savemask", str(a), str(b), "--steps", str(steps), "--out", str(out)]) == 0
+    assert cli.main(["rig", "savemask", str(a), str(b), "--out", str(out)]) == 0
     capsys.readouterr()
-    assert cli.main(["rig", "savecmp", str(a), str(b), "--mask", str(out), "--steps", str(steps)]) == 0
+    assert cli.main(["rig", "savecmp", str(a), str(b), "--mask", str(out)]) == 0
     assert json.loads(capsys.readouterr().out)["verdict"] == "match-with-mask"
     assert cli.main(["rig", "savecmp", str(a), str(tmp_path / "gone.sav")]) == 1
 
@@ -353,9 +398,12 @@ def launcher(tmp_path, writes):
         "sys.argv[sys.argv.index('--tag') + 1]\n"
         f"source = Path({str(tmp_path)!r}) / f'{{tag}}.save'\n"
         "if source.is_file(): (game / 'end.sav').write_bytes(source.read_bytes())\n"
+        "import hashlib\n"
+        "wrote = [{'save': {'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}}] if source.is_file() else []\n"
         "(out / f'trace-{tag}.bin').write_bytes(struct.pack('<4I', 0x006eb53c, 20, 1, 2) * 3)\n"
         "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {}, 'faults': [],"
-        " 'scenario': {'log': [], 'dialogs': []}, 'rig': {'draws': 3, 'draws_lost': 0}}))\n", encoding="utf-8")
+        f" 'scenario': {{'log': wrote, 'dialogs': []}}, 'rig': {{'draws': 3, 'draws_lost': 0,"
+        f" 'inputs': {INPUTS!r}}}}}))\n", encoding="utf-8")
     return [sys.executable, str(script)]
 
 
@@ -412,7 +460,7 @@ def test_parity_of_one_run_leaves_its_save_unchecked(parity_dirs, tmp_path):
 def test_parity_fails_on_a_mask_that_cannot_be_used(parity_dirs, tmp_path, write, broken, writes):
     base, built, steps, out = parity_dirs
     one = save_bytes(MEMBERS)
-    mask = rig_saves.make_mask([write("m1", one), write("m2", one)], steps)
+    mask = rig_saves.make_mask([write("m1", one), write("m2", one)])
     path = tmp_path / "mask.json"
     if broken is not None:
         path.write_text(json.dumps({**mask, "ranges": [{}]}) if broken == "rows" else broken)
@@ -425,7 +473,7 @@ def test_parity_fails_on_a_mask_that_cannot_be_used(parity_dirs, tmp_path, write
 def test_parity_applies_a_given_mask(parity_dirs, tmp_path, write):
     base, built, steps, out = parity_dirs
     one, two = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "club.dat", 3))
-    mask = rig_saves.make_mask([write("m1", one), write("m2", two)], steps)
+    mask = rig_saves.make_mask([write("m1", one), write("m2", two)])
     path = tmp_path / "mask.json"
     path.write_text(json.dumps(mask))
     got = rig.parity(base, steps, out, hybrid_dir=built, save_mask=path,
@@ -514,9 +562,10 @@ def test_parity_of_a_save_scenario_without_a_save_is_unchecked_and_fails(parity_
     assert got["saves"]["verdict"] == "unchecked" and not rig_saves.passed(got)
 
 
-def test_only_an_expected_save_that_is_unchecked_fails():
-    assert rig_saves.passed({}) and rig_saves.passed({"saves": {"verdict": "unchecked", "expected": False}})
+def test_an_unchecked_save_never_passes():
+    assert rig_saves.passed({})  # no run saved and none was meant to
     assert rig_saves.passed({"saves": {"verdict": "match-with-mask", "expected": True}})
+    assert not rig_saves.passed({"saves": {"verdict": "unchecked", "expected": False}})
     assert not rig_saves.passed({"saves": {"verdict": "unchecked", "expected": True}})
     assert not rig_saves.passed({"saves": {"verdict": "differs", "expected": False}})
 
@@ -596,6 +645,29 @@ def test_a_run_reports_the_saves_it_can_load(shared, tmp_path, monkeypatch):
     assert got == {name: env.digest(saves / name) for name in ("a-pad1.sav", "reference-start.sav")}
 
 
+def test_a_run_records_its_input_alike_for_the_original_and_a_hybrid(shared, tmp_path, monkeypatch):
+    base, saves = shared
+    steps = tmp_path / "steps.json"
+    steps.write_text("[]")
+    monkeypatch.setattr(rig, "install_shim", lambda game_dir: (game_dir / "ddraw.dll").write_bytes(b"d") and {})
+    monkeypatch.setattr(rig, "_run_in", lambda *a, **kw: kw["inputs"])
+    (tmp_path / "other.exe").write_bytes(b"hybrid")
+
+    def inputs(name, exe=None, **options):
+        target = tmp_path / name
+        rig.sync_copy(base, target, exe)
+        return rig.run(target, [], tmp_path / "out", "t", alias_root=None, steps_file=steps,
+                       expected_sha256=env.digest(target / "cm0102.exe"), **options)
+
+    original = inputs("game-original")
+    assert {"base", "saves", "steps", "pins", "shim", "controls", "options"} <= set(original)
+    assert inputs("game-hybrid", tmp_path / "other.exe") == original
+    assert inputs("game-original") == original  # a folder a run already used, synced again
+    assert inputs("game-original", calls_per_ms=2) != original
+    (base / "data.dat").write_bytes(b"another database")
+    assert inputs("game-original")["base"] != original["base"]
+
+
 def test_the_reference_key_follows_the_saves_a_run_loads(shared, tmp_path):
     base, saves = shared
     steps = tmp_path / "steps.json"
@@ -621,14 +693,14 @@ def test_expect_save_takes_a_bare_name_for_a_save_in_the_folder(tmp_path):
     assert play(game, [{"expect_save": "end.sav"}])[0]["save"]["name"] == "saves/end.sav"
 
 
-def test_a_mask_can_be_made_from_the_save_folders_of_two_runs(shared, tmp_path, steps, monkeypatch):
+def test_a_mask_can_be_made_from_the_save_folders_of_two_runs(shared, tmp_path, monkeypatch):
     monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(ORIGINAL_EXE).hexdigest())
     base, _ = shared
     for tag in ("one", "two"):
         rig.sync_copy(base, tmp_path / tag)
     copies = [tmp_path / "one/saves/a-pad1.sav", tmp_path / "two/saves/a-pad1.sav"]
     with pytest.raises(rig_saves.SaveError, match="run report"):
-        rig_saves.make_mask(copies, steps)  # copies of the input saves: no run wrote them
+        rig_saves.make_mask(copies)  # copies of the input saves: no run wrote them
     for path in copies:
         report(path.parent.parent, path.read_bytes())
-    assert rig_saves.make_mask(copies, steps)["ranges"] == []
+    assert rig_saves.make_mask(copies)["ranges"] == []
