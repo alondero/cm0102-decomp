@@ -408,6 +408,34 @@ def test_a_booked_player_is_picked_and_a_barred_foreign_one_is_not():
     assert picked[:2] == [1, 2] and 3 not in picked and len(picked) == 11
 
 
+def test_a_note_in_a_yellow_frame_is_read_by_its_word_in_every_row():
+    """The frame's top or left line falls inside or outside the box, row by row; its shape once stood for "Yel"."""
+    def page(notes):
+        out = frame()
+        for (side, i), (dx, dy, width) in notes.items():
+            column = rig_play.SQUAD_COLUMNS[side]
+            x0, y0 = column["note"][0], round(rig_play.SQUAD_TOP + rig_play.SQUAD_PITCH * i)
+            out[y0:y0 + 21, column["plays"][0]:column["plays"][0] + 9] = rig_play.INK["yellow"]
+            out[y0 + dy:y0 + dy + 21, x0 + dx:x0 + dx + 29] = rig_play.INK["yellow"]
+            out[y0 + dy + 1:y0 + dy + 21, x0 + dx + 1:x0 + dx + 29] = (40, 40, 40)
+            out[y0 + 7:y0 + 9, x0 + 6:x0 + 6 + width] = 0
+        return out
+    notes = {(0, 0): (0, 0, 13), (0, 1): (1, 0, 13), (1, 2): (-1, 1, 13), (1, 3): (0, -1, 13), (0, 4): (0, 0, 9)}
+    got = {p.pick: p.note for p in rig_play.squad(rig_play.Screen(page(notes), {}))}
+    read = [got[rig_play.SQUAD_COLUMNS[side]["pick"], round(rig_play.SQUAD_TOP + rig_play.SQUAD_PITCH * i) + 11]
+            for side, i in notes]
+    assert len(set(read[:4])) == 1 and read[4] != read[0] and None not in read
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+@pytest.mark.parametrize("shot, marked", [("hybrid-squad-nine-outfield.png", 15), ("hybrid-squad-framed-note.png", 7)])
+def test_the_yellow_card_mark_is_read_in_both_places_it_was_seen(shot, marked):
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / shot).read_bytes()), rig_play.load_labels())
+    players = rig_play.squad(screen)
+    assert [i for i, p in enumerate(players) if p.note == "Yel"] == [marked]
+    assert len(rig_play.pick_team(players)) == 11 and not [p.note for p in players if (p.note or "").startswith("?")]
+
+
 @pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
 def test_the_squad_of_22_september_gives_a_team():
     """Six injured and three barred foreign players leave nine for the field, one of them marked "Yel", and two

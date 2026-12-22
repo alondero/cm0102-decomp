@@ -31,7 +31,8 @@ from . import rig
 
 LABELS = Path(__file__).resolve().parent / "rig_labels.json"
 _GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # the last ones read of each file; a reload keeps them
-INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0)}
+INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0),
+       "black": (0, 0, 0)}
 ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
 # name -> box (x0, y0, x1, y1) and the ink its text has
 AREAS = {
@@ -214,9 +215,11 @@ def squad(screen: Screen) -> list[PlayerRow]:
                      words(screen.frame, (column["plays"][0], y, column["plays"][1], y + 21), "yellow")]
             if not found:
                 continue
-            box = (column["note"][0], y, column["note"][1], y + 21)
-            note = next((screen.labels.get(key, f"?{key}") for ink in ("button", "yellow")
-                         if (key := mask_key(screen.frame, box, ink))), None)
+            x0, x1 = column["note"]
+            inks = ("button", "yellow", "black") if mask_key(screen.frame, (x0, y, x1, y + 21), "yellow") else ("button",)
+            # without the lines of a frame: a note in a yellow frame is black, and each row cuts the frame differently
+            note = next((screen.labels.get(key, f"?{key}") for ink in inks
+                         if (key := mask_key(screen.frame, (x0 + 2, y + 3, x1 - 1, y + 18), ink))), None)
             out.append(PlayerRow((column["pick"], y + 11), tuple(w for w in found if w in ROLES),
                                  next((SIDES[w] for w in found if w in SIDES), ""), note))
     return out
