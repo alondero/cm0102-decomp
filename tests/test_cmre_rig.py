@@ -839,7 +839,7 @@ def test_png_565_encodes_pure_colours():
 def test_shim_sources_name_only_methods_the_stub_binds():
     source = (rig.SHIM_SOURCE / "ddraw.c").read_text(encoding="utf-8")
     assert source.count("vtable[0x") == 20  # 7 IDirectDraw, 10 surface, 3 clipper slots
-    assert rig.SHIM_STATE.size == 34 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
+    assert rig.SHIM_STATE.size == 35 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
     assert rig.REGION_FIELD == rig.REAL_FIELD + 4 * len(rig.HEAP_STANDINS)
     assert "cmre_ddraw_state DATA" in (rig.SHIM_SOURCE / "ddraw.def").read_text(encoding="utf-8")
     assert len(rig.shim_digest()) == 64
@@ -972,6 +972,8 @@ def test_graphics_standin_creates_locks_and_presents_surfaces(library):
     s = state(mu, exports)
     assert (s[4], s[5], s[8], s[9]) == (1, 1, 800, 600)
     assert struct.unpack("<H", mu.mem_read(s[11] + 20 * 2048 + 10 * 2, 2))[0] == 0xF800
+    assert method(back, 0x14, rect, back, rect, 0x1000000, 0) == 0      # off the screen: counted apart
+    assert state(mu, exports)[4] == 1 and state(mu, exports)[34] == s[34] + 1
     assert method(primary, 0x64, 0, desc, 0, 0) != 0             # the desktop-sized primary is not lockable
     assert method(primary, 0x60) == 0 and method(back, 0x08) == 0
 
@@ -1061,6 +1063,26 @@ def test_a_heap_the_library_did_not_create_goes_to_the_system_function(library):
     with pytest.raises(unicorn.UcError):                   # no system HeapFree was handed over
         invoke(mu, exports["cmre_heap_free"], 0x00150000, 0, 0x1234)
     assert state(mu, exports)[2:4] == (3, 3)
+
+
+def test_memory_work_that_no_other_counter_shows_is_counted(library):
+    """The rest test (`rig.Rest`) reads these counters: in-place growth, and pages committed, decommitted, released
+    and reused, change no allocation count."""
+    dll, exports = library
+    mu, heap = heap_machine(dll, exports, 0x400000)
+    a = invoke(mu, exports["cmre_heap_alloc"], heap, 0, 40)
+    region = invoke(mu, exports["cmre_virtual_alloc"], 0, 0x100000, 0x2000, 1)
+    counted = [state(mu, exports)[34]]
+    for name, args in (("cmre_heap_realloc", (heap, 0, a, 48)),
+                       ("cmre_virtual_alloc", (region + 0x3000, 0x1000, 0x1000, 4)),
+                       ("cmre_virtual_free", (region + 0x3000, 0x1000, 0x4000)),
+                       ("cmre_virtual_free", (region, 0, 0x8000)),
+                       ("cmre_virtual_alloc", (0, 0x100000, 0x2000, 1))):
+        others = [v for i, v in enumerate(state(mu, exports)) if i != 34]
+        invoke(mu, exports[name], *args)
+        assert [v for i, v in enumerate(state(mu, exports)) if i != 34] == others
+        counted.append(state(mu, exports)[34])
+    assert counted == list(range(counted[0], counted[0] + 6))
 
 
 def test_page_regions_are_carved_from_the_top_and_reused_zeroed(library):
@@ -2391,6 +2413,34 @@ def test_only_a_step_that_ended_at_rest_can_end_an_opening(parity_dirs, tmp_path
     assert saved["step_draws"] == [10, None, 30, 40, 50]
 
 
+def test_a_reference_applies_only_with_the_same_disc_mounted(parity_dirs, tmp_path, monkeypatch):
+    base, _, steps, _ = parity_dirs
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [{"drive": "I:\\", "label": "CM0102"}])
+    key = rig.reference_key(base, steps, None)
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [{"drive": "J:\\", "label": "CM0102"}])
+    assert rig.reference_key(base, steps, None) == key               # the letter does not matter
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [{"drive": "I:\\", "label": "OTHER"}])
+    assert rig.reference_key(base, steps, None)["key"] != key["key"]
+
+
+@pytest.mark.parametrize("damage", ["trace", "step_draws"])
+def test_a_damaged_reference_ends_no_opening(parity_dirs, tmp_path, damage):
+    base, _, _, _ = parity_dirs
+    refs, saved = _long_reference(parity_dirs, tmp_path)
+    folder = refs / saved["name"]
+    if damage == "trace":
+        data = bytearray((folder / "trace.bin").read_bytes())
+        data[40] ^= 1
+        (folder / "trace.bin").write_bytes(bytes(data))
+    else:
+        meta = json.loads((folder / "reference.json").read_text(encoding="utf-8"))
+        (folder / "reference.json").write_text(json.dumps({**meta, "step_draws": meta["step_draws"][:-1]}))
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(LONG[:2]))
+    with pytest.raises(rig.RigError, match="damaged"):
+        rig.find_reference(refs, rig.reference_key(base, short, None), json.loads(short.read_text()))
+
+
 def test_step_draws_refuses_logs_of_different_length(tmp_path):
     for i, n in ((1, 3), (2, 2)):
         log = [{"done": {"wait": 1}, "draws": 5, "ended": "rest"}] * n
@@ -2555,9 +2605,9 @@ def test_a_clock_reset_during_a_wait_starts_the_count_again():
 
 
 def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
-    fields = [0] * 34
+    fields = [0] * 35
     fields[0], fields[4], fields[5], fields[13], fields[20], fields[21] = rig.SHIM_MAGIC, 7, 8, 5_000_000, 90, 40
-    fields[15], fields[19], fields[22], fields[33] = 1, 4096, 2, 0x5000
+    fields[15], fields[19], fields[22], fields[33], fields[34] = 1, 4096, 2, 0x5000, 6
     memory = {0x3A0031E0: rig.SHIM_STATE.pack(*fields), rig.LOG_VA: struct.pack("<I", 123)}
     runner = object.__new__(rig.RigRunner)
     runner.process, runner.shim_state, runner.drained = 1, 0x3A0031E0, 100
@@ -2565,7 +2615,7 @@ def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
     runner.read = lambda address, size: memory[address][:size]
     game = object.__new__(rig.LiveGame)
     game.runner = runner
-    assert game.activity() == ((123, 7, 8, 90, 40, 1, 4096, 2, 0x5000), 5_000_000)
+    assert game.activity() == ((123, 7, 8, 90, 40, 1, 4096, 2, 0x5000, 6), 5_000_000)
     assert game.draws() == 123              # what the game has logged, not what the debug loop has copied so far
     runner.standins = {}                    # --real-clock: the library never sees the game's polls
     assert game.activity() is None

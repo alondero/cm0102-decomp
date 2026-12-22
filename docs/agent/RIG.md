@@ -338,6 +338,11 @@ by the scenario's own input and none by the game.
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).
+- The two builds reach rest after different numbers of clock calls, so the match clock, when it runs,
+  stands at another instant when the next input comes (72 against 12 seconds of it; far more under
+  the old fixed waits). The scenarios set the clock to a fixed instant before play goes on.
+- Draws the game makes after the scenario's last step are compared only if they were copied before
+  the run ended.
 - The counters do not see work that only computes, or reads files, while something else polls the
   clock that often. None was seen in the scenarios here; the check is that originals still repeat
   and still match references made with fixed waits.

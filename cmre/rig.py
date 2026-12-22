@@ -51,7 +51,7 @@ SCHEMA = "cmre-rig-run/1"
 SHIM_SOURCE = Path(__file__).resolve().parent / "rigshim"
 SHIM_BASE = 0x3A000000
 SHIM_MAGIC = 0x44444D43
-SHIM_STATE = struct.Struct("<34I")  # see struct state in rigshim/ddraw.c
+SHIM_STATE = struct.Struct("<35I")  # see struct state in rigshim/ddraw.c
 
 DRAW_ENTRY = 0x0090CFC0
 PRNG_CURSOR = 0x00DE1F60
@@ -1225,7 +1225,7 @@ class RigRunner(hybrid_run.Runner):
 
     def activity(self) -> tuple[tuple, int] | None:
         """((draws, presents, screen locks, heap allocations, frees, refused network calls, heap bytes used, failed
-        allocations, lowest page region), clock calls), from the game's own memory. None before the stand-in library
+        allocations, lowest page region, other work the stand-in did), clock calls), from the game's own memory. None before the stand-in library
         is in place, or when the game's clock calls do not go to it."""
         if "GetSystemTimeAsFileTime" not in self.standins or not self.process or not self.shim_state:
             return None
@@ -1234,7 +1234,7 @@ class RigRunner(hybrid_run.Runner):
             return None
         f = SHIM_STATE.unpack(raw)
         return None if f[0] != SHIM_MAGIC else (
-            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[19], f[22], f[33]), f[13])
+            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[19], f[22], f[33], f[34]), f[13])
 
     def frame_png(self) -> bytes | None:
         """The stand-in's primary surface (16-bit 5-6-5) as a PNG."""
@@ -1418,7 +1418,7 @@ def _step_value_problem(kind: str, value) -> str | None:
     return f"bad values for {bad} (counts are integers, times non-negative)" if bad else None
 
 
-def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.time,
+def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.monotonic,
               log: list[dict] | None = None) -> list[dict]:
     """Run scenario steps in order and return the step log (`log`, if given, is filled as the steps end, so it is
     kept when a step fails).
@@ -1707,6 +1707,8 @@ DRIVE_CDROM = 5
 
 def mounted_discs() -> list[dict]:
     """Optical drives (a mounted image is one) that hold a volume."""
+    if sys.platform != "win32":
+        return []
     optical = [(d, _volume_label(d)) for d in _drives() if _drive_type(d) == DRIVE_CDROM]
     return [{"drive": d, "label": label} for d, label in optical if label is not None]
 
@@ -1830,6 +1832,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
     report["rig"]["rig_priority_raised"] = rig_raised
+    report["rig"]["discs"] = mounted_discs()
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
@@ -2276,13 +2279,13 @@ def folder_digest(folder: Path) -> str:
 
 def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
     """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
-    data), the scenario, the pins, the stand-in library source, the rig controls and the Windows folder the
-    environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
+    data), the scenario, the pins, the stand-in library source, the rig controls, the labels of the mounted discs and
+    the Windows folder the environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
     `reference_path` finds a reference by its key."""
     parts = {"base": folder_digest(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
-             "windows": windows_folder()}
+             "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
     return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
 
@@ -2323,7 +2326,7 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
     own = reference_path(root, key) / "trace.bin"
     if own.is_file():
         return own, None, None
-    wanted, found = _without_shots(steps), []
+    wanted, found = _without_shots(steps), {}
     inputs = {k: v for k, v in key.items() if k not in ("key", "name", "steps")}
     for meta_path in sorted(Path(root).glob("*/reference.json")) if wanted else []:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -2333,10 +2336,16 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
             continue
         if json.loads(stored.read_text(encoding="utf-8"))[:len(wanted)] != wanted:
             continue
+        trace = meta_path.parent / "trace.bin"
+        if len(meta["step_draws"]) != len(json.loads(stored.read_text(encoding="utf-8"))) \
+                or env.digest(trace) != meta["trace_sha256"]:
+            raise RigError(f"{meta_path.parent}: the stored reference is damaged; store it again")
         rows = meta["step_draws"][len(wanted) - 1]
         if rows is not None:
-            found.append((meta_path.parent / "trace.bin", rows, meta["name"]))
-    return found[0] if found else None
+            found.setdefault(rows, (trace, rows, meta["name"]))
+    if len(found) > 1:
+        raise RigError(f"stored references disagree on this opening's draws: {sorted(found)}")
+    return next(iter(found.values()), None)
 
 
 def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
