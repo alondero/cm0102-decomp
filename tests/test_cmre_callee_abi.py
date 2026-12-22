@@ -47,7 +47,10 @@ v_00946400:
 def test_original_pop_reads_ret_and_follows_tail_jumps():
     texts = {0x009463AF: LIFT, 0x00500000: "    jmp _cm_fn_009463af\n",
              0x00600000: "    ret\n    ret 0x8\n", 0x00700000: "    jmp dword ptr [0x9a5100]\n"}
-    pop = lambda va: callee_abi.original_pop(va, texts.get)
+
+    def pop(va):
+        return callee_abi.original_pop(va, texts.get)
+
     assert pop(0x009463AF) == 0x14
     assert pop(0x00500000) == 0x14
     assert pop(0x00600000) == "inconsistent"
@@ -299,7 +302,10 @@ def test_unparsed_extern_declarations_are_reported_unknown(tmp_path):
 def test_tail_jumps_count_even_when_the_callee_also_returns():
     texts = {0x00500000: "    ret 0x8\n    jmp _cm_fn_00600000\n", 0x00600000: "    ret 4\n",
              0x00510000: "    ret 0x8\n    jmp _cm_fn_00610000\n", 0x00610000: "    ret 0x8\n"}
-    pop = lambda va: callee_abi.original_pop(va, texts.get)
+
+    def pop(va):
+        return callee_abi.original_pop(va, texts.get)
+
     assert pop(0x00500000) == "inconsistent"
     assert pop(0x00510000) == 8
 
@@ -663,3 +669,23 @@ def test_silent_preprocessor_failure_reports_its_exit_code(monkeypatch, tmp_path
     monkeypatch.setattr(env, "run_tool", lambda *args, **kwargs: failed)
     with pytest.raises(ValueError, match=r"fn_00401000\.c \(gcc exit 3221225794\)"):
         callee_abi.preprocess(tmp_path / "fn_00401000.c")
+
+
+@pytest.mark.parametrize("failures,message,runs", [(1, "", 2), (2, "", 3), (3, "", 3), (1, "x.c:1: error: no", 1)])
+def test_only_a_silent_gcc_failure_is_run_again(monkeypatch, tmp_path, failures, message, runs):
+    """gcc names the reason when it rejects a source. Two full runs (21 and 22 Dec) each had one exit 1 without a
+    word among some 4,600 sources; the same source passed when it was run again."""
+    seen = []
+
+    def run_tool(args, **_):
+        seen.append(args)
+        bad = len(seen) <= failures
+        return subprocess.CompletedProcess(args, int(bad), "" if bad else "int f(void);", message if bad else "")
+
+    monkeypatch.setattr(callee_abi.env, "run_tool", run_tool)
+    if runs > failures:
+        assert callee_abi.preprocess(tmp_path / "x.c") == "int f(void);"
+    else:
+        with pytest.raises(ValueError, match="gcc exit 1"):
+            callee_abi.preprocess(tmp_path / "x.c")
+    assert len(seen) == runs

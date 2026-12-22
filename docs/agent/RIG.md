@@ -18,7 +18,7 @@ originals and the hybrid at the same time, and prints a verdict:
 | Verdict | Meaning | Next |
 | --- | --- | --- |
 | `match` | every compared draw is identical, and the logs hold the same number of them | widen the scenario or the build |
-| `hybrid-differs` | the hybrid's first differing draw is in `comparisons` | find the culprit (below) |
+| `hybrid-differs` | the hybrid's first differing draw is in `comparisons`, or the logs are the same and `clicks.differing` names a step that took it other clicks | find the culprit (below) |
 | `original-not-repeatable` | the two originals differ | an uncontrolled input; fix the rig first |
 | `original-differs-from-reference` | the originals agree with each other but not with the stored reference | an uncontrolled input that differs between sessions; fix the rig first |
 | `run-failed` | a fault, a dialog or a scenario error; see `runs` and `run-TAG.json` | read the report and `shots/` |
@@ -103,8 +103,7 @@ originals were identical. The hybrid matched for 2,834,490 draws and then differ
 `five-days.json` goes further: on Tue 17 Jul 2001 "Continue Game" stays greyed until the
 Barcelona bid for Bergkamp is answered, so it opens the bid, rejects it and confirms, then
 clicks Continue whenever the draw log stalls. On 15 Dec (pinned original) it reached
-12,377,055 draws in 24 minutes and stopped on Thu 19 Jul at the next bid (Roma). Holiday
-mode does not advance under the rig. A scenario is checked as a whole before its first step
+12,377,055 draws in 24 minutes and stopped on Thu 19 Jul at the next bid (Roma). A scenario is checked as a whole before its first step
 runs (each step's kind and the fields it reads), so a typo late in a long scenario fails
 at once. Its bid clicks are single clicks after fixed waits and `continue_stalls` clicks on a
 wall-clock stall, so a swallowed or early click in one copy is possible. Parity compares
@@ -190,6 +189,51 @@ matched all 160,759,900 season draws and the four other scenarios with no origin
 18 Dec; a mixed build with only `recompile-season.txt` parted at draw 70,224,230. The list
 (step 4 of [Finding a culprit](#finding-a-culprit)) remains for builds that keep accepted C
 native.
+
+`holiday.json` sends the manager on holiday from the same loaded save and lets the virtual clock run: the game then
+plays on by itself, about a week of game time a minute, and `end_on_date` ends the log with the last draw before
+20 Aug 2002. The clock must run; frozen, a holiday stands still. It starts inside a draw
+(`"on_draw": true`): started while the game polls, two runs read the same draw's time some calls apart. A run whose
+clock never started, or whose log already holds a later draw when `end_on_date` begins, fails. Run it with
+`pins-season.json` and `--compress-trace`. It covers a year of competitions, transfers between other clubs, the season's end and
+the rollover, and **none of these**: a watched match, picking a team, answering a bid or any other decision of the
+manager. Those need `season.json`.
+
+An original bug shows here, and rebuilt code keeps it. For the bench, `fn_006dbc50` raises its counter before it
+stores a zero in the squad's position words (`0x006dd218`, `0x006dd252`), so the word of the first bench place is
+never set. The team selector scores a player with what an earlier call left there: Windows' stack-protection cookie,
+random for each process. Seven unpinned originals went three ways at draw 466,034,749 (22 Sep 2001);
+`pins-season.json` gives the word one value. A second one, an amount `fn_004cda70` leaves unset in an offered contract,
+moved none of 5.3 million draws but reached saved games (`contract.dat`); it is pinned there too.
+
+A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
+`--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
+holiday speed the ring of 8,388,608 draws fills in about four seconds.
+
+### Playing on by reading the screen
+
+`{"play": {"until": "YYYY-MM-DD", "seconds": S}}` (`cmre/rig_play.py`) waits until the game is at rest, reads the
+labels on its screen, looks up the rule for them and makes that rule's clicks, until the first rest on or after the
+date. A screen with no rule, or a button that changes nothing in four clicks, ends the run as `blocked` with a
+screenshot, the date and the draw count. Its decisions rest on the screen, the date and the decisions before, so
+every faithful run gets the same input at the same draw. Rest is read from the game's own activity; only where the
+stand-in library does not report it do five seconds without a draw or a change of the screen count as rest.
+
+A label is the hash of the pixels that hold exactly its ink colour (`cmre/rig_labels.json`). An unknown one shows in the
+blocked report as `?` and its hash: name it there and add a rule to `RULES`. The step's log row holds each decision and
+`steps`, the same inputs as plain scenario steps: paste them into a scenario file to freeze the route. `play` is for
+finding a route with the original: it repeats a click that did nothing and answers what it sees, so it would steer a
+wrong build back, and `parity` and `reference` refuse a scenario with it; a `listen` step in which it ran fails the
+parity run. The frozen steps make exactly the clicks the player made, each followed by `{"ready": {"seconds": S}}`, which
+waits as the player waited and looks at the screen but chooses nothing: at rest, side buttons lit, and with `"half": true`
+past a message the game holds during a half (at a penalty it only polls the clock, as it does at rest). Two messages held
+in the middle of a half on 22 Dec lasted 3.7 and 4.2 million clock calls, ordinary ones about 150,000; a plain `wait` calls
+the game at rest after 500,000, so a match step waits with `ready` and `"half": true`, or with a hold beyond that number. A game that is
+not ready in time is an error. It starts a match's clock while the game polls, as the
+other scenarios do: the game draws nothing until that clock runs, so the start cannot wait for a draw, and the clock
+calls before a given draw can differ by some tens (at 40 calls a millisecond, a millisecond or so). Two originals
+repeating the frozen scenario draw for draw is the check that this does not matter on the route. Put
+stored screenshots for its tests in `CM0102/Analysis/cmre/rig-play-shots` (local; without them those tests are skipped).
 
 ## The two headline numbers
 
@@ -414,6 +458,10 @@ by the scenario's own input and none by the game.
 
 - A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
   rest, not after their seconds. A game that works, or that the machine starves, is not at rest.
+- These steps click again when a click did nothing, so a build that ignores a click still draws the same log. Each
+  step's row lists its `clicks`; where the originals agree on how many there were and how many repeated the one
+  before, the rebuilt game must have the same. Where they do not, `clicks.originals_differ` says so and the step is not
+  judged. A reference keeps the counts (`step_clicks`).
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).
@@ -444,7 +492,8 @@ established. The rig now reads each drain's newest rows (up to 65,536) again onc
 after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
 newer lap can have reached. Rows that read differently fail the run (`run-failed`, with
 `rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
-trace keeps what was first copied. `draws_unchecked` counts rows that were not compared: older
+trace keeps what was first copied. Draws after the end `end_on_date` set are checked too, by their
+draw numbers, though the trace does not hold them. `draws_unchecked` counts rows that were not compared: older
 than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
 possibly reached by a newer lap; it does not fail a run. The check detects copies that
 disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
