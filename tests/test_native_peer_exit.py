@@ -63,7 +63,7 @@ def test_worker_exit_selection_distinguishes_reused_thread_generations():
 def test_native_multiwave_peer_exit_transition(exit_race_fixture):
     # 12 waves x 2 threads: many exit/peer-trap interleavings in one owned child.
     for _ in range(12):
-        result = observe_calls(exit_race_fixture, "exit-race", seconds=12)
+        result = observe_calls(exit_race_fixture, "exit-race")
         records = result["protocol"]["invocations"]
         assert len(records) == 48 and all("return" in record for record in records)
         assert result["child_returncode"] == 0
@@ -175,7 +175,7 @@ def test_unconfirmed_exit_transport_times_out_without_stepping_or_detach(
     for _ in range(12):
         report = {}
         try:
-            observe_calls(exit_race_fixture, "exit-race", report=report, seconds=4)
+            observe_calls(exit_race_fixture, "exit-race", report=report)
         except RuntimeError as exc:
             assert history
             assert "terminating peer exit event not confirmed within 1s" in str(exc)
@@ -272,7 +272,7 @@ def test_received_native_exit_checked_before_dispatch(
         clock_origins.clear()
         injection.clear()
         try:
-            observe_calls(exit_race_fixture, "exit-race", report=report, seconds=6)
+            observe_calls(exit_race_fixture, "exit-race", report=report)
         except RuntimeError as exc:
             assert boundary != "before"
             assert control.get("delivered")

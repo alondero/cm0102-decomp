@@ -4,6 +4,7 @@ import uuid
 
 from cmre import debug_observe, env
 from cmre.capture_entry_observe import EntryImportScopes
+from native_debug_fixture import HOST_WAIT_SECONDS
 from native_import_observer import _OwnedChildClient
 from native_import_results import NativeResultsProfile
 
@@ -80,6 +81,7 @@ def observe_entry_imports(exe, **options):
     report = options.pop("report", {})
     report.update(authored_data_path=str(path), authored_data_sha256=env.digest(path),
                   effects_scope="Native endpoint observations, not capture/replay")
+    options.setdefault("seconds", HOST_WAIT_SECONDS)
     client = _ScopeChild(exe, "exact", _EntryProfile(exe, directory))
     try:
         return debug_observe.run_session(client, report=report, **options)

@@ -117,7 +117,7 @@ def replace(source, destination):
     attempts += 1
     if attempts == 1:
         (root / 'ready').touch()
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while not (root / 'go').exists():
             if time.monotonic() >= deadline:
                 raise RuntimeError('parent did not release child')
@@ -138,14 +138,14 @@ coordination.atomic_bytes(root / 'record.json', b'orphan publication')
                 cwd=Path(coordination.__file__).resolve().parents[1],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             )
-            deadline = time.monotonic() + 10
+            deadline = time.monotonic() + 60
             while not (tmp_path / "ready").exists() and child.poll() is None:
                 if time.monotonic() >= deadline:
                     break
                 time.sleep(0.005)
             assert (tmp_path / "ready").exists(), "child did not reach replacement"
         (tmp_path / "go").touch()
-        _, error = child.communicate(timeout=10)
+        _, error = child.communicate(timeout=60)
         assert child.returncode != 0
         assert "Inherited command lease expired before publication" in error
         assert destination.read_bytes() == b"previous record"
@@ -179,3 +179,20 @@ def test_real_windows_reader_releases_snapshot_before_replace_retry(tmp_path, mo
         reader.close()
     assert conflicts
     assert provider_jobs.load(directory)["jobs"]["alpha"]["state"] == "running"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows byte-range locks")
+def test_contender_on_a_still_empty_locked_file_is_busy(tmp_path):
+    """The loser of a lock-file creation race can find it empty with byte 0 already
+    held; that is contention, not a PermissionError."""
+    import msvcrt
+    path = tmp_path / "command.lock"
+    with path.open("a+b") as holder:
+        msvcrt.locking(holder.fileno(), msvcrt.LK_NBLCK, 1)
+        try:
+            with pytest.raises(coordination.BusyError):
+                with coordination.lock(path):
+                    pass
+        finally:
+            holder.seek(0)
+            msvcrt.locking(holder.fileno(), msvcrt.LK_UNLCK, 1)

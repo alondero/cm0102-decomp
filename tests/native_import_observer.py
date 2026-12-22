@@ -12,7 +12,8 @@ import subprocess
 
 from cmre import debug_observe, env
 from cmre.debug_observe import _exit_transition_candidate
-from native_debug_fixture import SOURCE, DEFINITION, SCENARIOS, _line_with_timeout
+from native_debug_fixture import (
+    DEFINITION, HOST_WAIT_SECONDS, SCENARIOS, SOURCE, _line_with_timeout)
 
 
 class _FixtureProfile:
@@ -93,7 +94,7 @@ class _OwnedChildClient:
             warning=self.profile.warning)
 
     def manifest(self):
-        return json.loads(_line_with_timeout(self.child.stdout, 5))
+        return json.loads(_line_with_timeout(self.child.stdout, HOST_WAIT_SECONDS))
 
     def bind(self, *args):
         return self.profile.bind(*args)
@@ -129,7 +130,7 @@ class _OwnedChildClient:
         self.child.stdin.flush()
 
     def finish(self):
-        stdout, stderr = self.child.communicate(timeout=7)
+        stdout, stderr = self.child.communicate(timeout=HOST_WAIT_SECONDS)
         return dict(child_returncode=self.child.returncode, stdout=stdout.decode(), stderr=stderr.decode())
 
     def running(self):
@@ -139,7 +140,7 @@ class _OwnedChildClient:
         self.child.kill()  # ONLY the child this exact client created.
 
     def wait_after_abort(self):
-        self.child.communicate(timeout=5)
+        self.child.communicate(timeout=HOST_WAIT_SECONDS)
 
     def retain_and_close(self, result):
         self.child.stdin.close()
@@ -151,7 +152,7 @@ class _OwnedChildClient:
 
 
 def observe_calls(exe: Path, scenario: str, *, detach_at: str | None = None,
-                  fail_at: str | None = None, report: dict | None = None, seconds=12,
+                  fail_at: str | None = None, report: dict | None = None, seconds=HOST_WAIT_SECONDS,
                   _profile=None) -> dict:
     """Existing fixture interface; physical hazards are owned by the backend."""
     profile = _FixtureProfile() if _profile is None else _profile

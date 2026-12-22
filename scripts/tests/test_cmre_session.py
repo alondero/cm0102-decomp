@@ -162,14 +162,15 @@ def test_status_cli_observes_exited_runner_and_child_without_finishing_receipt(t
     child_code = 259 if os.name == "nt" else 3
     runner = subprocess.Popen([sys.executable, "-c", "pass"])
     child = subprocess.Popen([sys.executable, "-c", f"raise SystemExit({child_code})"])
-    assert runner.wait(timeout=10) == 0
-    assert child.wait(timeout=10) == child_code
+    # Backstops only: a loaded host has taken over 10 s to run `python -c pass`.
+    assert runner.wait(timeout=120) == 0
+    assert child.wait(timeout=120) == child_code
     receipt.write_text(json.dumps({"pid": runner.pid, "state": "running", "steps": [
         {"pid": child.pid, "state": "running"},
     ]}), encoding="utf-8")
     original = receipt.read_bytes()
     result = subprocess.run([sys.executable, session.__file__, "status", str(receipt)],
-                            cwd=tmp_path, capture_output=True, check=True, timeout=10)
+                            cwd=tmp_path, capture_output=True, check=True, timeout=120)
     report = json.loads(result.stdout)
     for row in (report, report["steps"][0]):
         assert row["pid_observation"] == "absent"
