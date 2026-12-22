@@ -47,6 +47,7 @@ AREAS = {
     "right": ((622, 558, 788, 590), "button"),
 }
 CONTINUE, RESPOND, OK, YES, REJECT = (45, 121), (172, 230), (445, 573), (704, 573), (502, 573)
+HELD = "Pause Match"          # on the button while a half goes on, also when the game holds a message
 CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
 CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
 CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
@@ -125,10 +126,21 @@ def read_labels(path: Path | None = None) -> tuple[dict[str, str], str]:
             if not (text and isinstance(keys, list) and keys
                     and all(isinstance(key, str) and re.fullmatch("[0-9a-f]{12}", key) for key in keys)):
                 raise ValueError(f"{text!r} needs a list of keys of 12 hex digits, not {keys!r}")
+        listed = [key for keys in table.values() for key in keys]
+        if twice := sorted({key for key in listed if listed.count(key) > 1}):
+            raise ValueError(f"these keys are listed twice: {twice}")
     except (OSError, ValueError, RecursionError) as exc:
         raise rig.RigError(f"cannot read the labels {path}: {exc}") from exc
     _GOOD[path] = {key: text for text, keys in table.items() for key in keys}
     return dict(_GOOD[path]), hashlib.sha256(raw).hexdigest()
+
+
+def wait_labels(labels: dict[str, str]) -> list[str]:
+    """The keys a wait during a half looks for: all that the label file can change about when it ends."""
+    keys = sorted(key for key, text in labels.items() if text == HELD)
+    if not keys:
+        raise rig.RigError(f"the labels have no {HELD!r}: a message held during a half would pass for its end")
+    return keys
 
 
 def load_labels(path: Path | None = None, *, fall_back=None) -> dict[str, str]:
@@ -289,7 +301,7 @@ def rested(game: "rig.Game", labels: dict[str, str], deadline: float, *, half: b
         frame = game.frame() if still else None
         if frame is not None:
             screen = Screen(frame, labels)
-            if screen.lit and not (half and screen.text("button") == "Pause Match"):
+            if screen.lit and not (half and screen.text("button") == HELD):
                 return screen
             dark = now() if dark is None else dark
             if not screen.lit and now() - dark >= DARK_SECONDS:

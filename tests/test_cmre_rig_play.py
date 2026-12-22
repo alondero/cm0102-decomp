@@ -285,7 +285,7 @@ def test_each_stored_screen_is_recognised(name):
 
 GOOD_FILE, GOOD = '{"Ok": ["0123456789ab", "ba9876543210"]}', {"0123456789ab": "Ok", "ba9876543210": "Ok"}
 BROKEN = [None, "", "{}", '{"Ok": ["0123', '["Ok"]', '{"Ok": 5}', '{"Ok": "ab"}', '{"Ok": "0123456789ab"}', '{"Ok": [1, null]}',
-          '{"Ok": []}', '{"Ok": ["0123456789AB"]}', '{"Ok": ["ab"]}', '{"": ["0123456789ab"]}', "[" * 100_000]
+          '{"Ok": []}', '{"Ok": ["0123456789ab"], "Yes": ["0123456789ab"]}', '{"Ok": ["0123456789ab", "0123456789ab"]}', '{"Ok": ["0123456789AB"]}', '{"Ok": ["ab"]}', '{"": ["0123456789ab"]}', "[" * 100_000]
 
 
 def put(path, text):
@@ -337,6 +337,21 @@ def test_a_ready_step_with_a_broken_label_file_ends_the_run_and_a_good_one_is_lo
     game = Edited(script)
     with pytest.raises(rig.RigError, match="labels.json"):              # the driver writes this into the run's report
         rig.run_steps(game, steps, sleep=game.sleep, now=game.now)
+
+
+def test_a_half_logs_the_labels_its_wait_looks_for_and_needs_one(tmp_path, monkeypatch):
+    path = tmp_path / "labels.json"
+    monkeypatch.setattr(rig_play, "LABELS", path)
+    steps = [{"until_date_not": [[""], 1]}, {"ready": {"seconds": 60}}, {"ready": {"seconds": 60, "half": True}}]
+
+    def run(text):
+        put(path, text)
+        game = ScriptedGame([(NEWS, None)])
+        return [row.get("wait_labels") for row in rig.run_steps(game, steps, sleep=game.sleep, now=game.now)]
+    two = '{"Pause Match": ["ba9876543210", "0123456789ab"], "Ok": ["00000000000f"]}'
+    assert run(two) == [None, None, ["0123456789ab", "ba9876543210"]]
+    with pytest.raises(rig.RigError, match="Pause Match"):              # it could not tell a held message from the end
+        run('{"Ok": ["00000000000f"]}')
 
 
 def test_the_player_notes_in_its_log_that_it_goes_on_with_old_labels(tmp_path, monkeypatch):
