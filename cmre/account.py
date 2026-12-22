@@ -8,16 +8,23 @@ function and gap item then gets one class, each with the rule and evidence that 
 from __future__ import annotations
 
 import bisect
+import json
 import re
 import struct
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import capstone
+
 from . import env, gaps
 
 CODE_SPACES = ("function", "gap_entry", "gap_other")
-FILL = b"\xcc\x90\x00"
+FILL_RUNS = re.compile(rb"(?:\xcc{2,}|\x90{2,})+")  # the padding the audit's sweep steps over without a row
+INFERRED = ("source-path-raw", "runtime-link-region", "neighbour-same-file", "between-first-party-files")
+# the columns of a unit that the gap selection copies into its entry unchanged
+KEPT = ("owner_fn", "bucket", "kind", "prologue", "split", "entry_hit", "via", "n_ext", "first_referrers",
+        "text_words", "head")
 DEVELOPER_TREE = "\\dev\\cm3\\"  # every source path the developer's build embedded lies under it
 HEADERS = (".h", ".hpp", ".inl")
 RUNTIME_NAMES = {"operator_new", "operator_delete", "flsall", "entry"}
@@ -43,20 +50,33 @@ class Evidence:
     eh: dict = field(default_factory=dict)             # key -> EH/SEH metadata kind
     initialisers: dict = field(default_factory=dict)   # key -> table it is listed in
     runtime: dict = field(default_factory=dict)        # key -> Ghidra library signature name
-    paths: dict = field(default_factory=dict)          # key -> source paths it references
+    paths: dict = field(default_factory=dict)          # key -> source paths its instructions name
+    raw_paths: dict = field(default_factory=dict)      # key -> source paths whose address only its raw bytes hold
     reached: dict = field(default_factory=dict)        # gap key -> listed function that branches or runs into it
 
 
+def _explain_hole(text: gaps.Text, before: Item | None, after: Item | None, start: int, end: int) -> Item:
+    """The item for bytes no claim holds, where the audit is known to leave them without a row; otherwise refuse."""
+    if FILL_RUNS.fullmatch(text.at(start, end - start)):
+        return Item(start, end, "padding", start, "fill run the audit's sweep steps over")
+    # the sweep cuts an instruction that would straddle a jump table (at most 15 bytes of it)
+    if after and after.space == "data" and after.reason.startswith("data-") and end - start < 16:
+        return Item(start, end, "unknown", start, "cut short of a jump table")
+    if before and before.space == "function" and before.end == start:
+        for i in gaps._decoder().disasm(text.at(before.start, min(end + 16, text.end) - before.start), before.start):
+            if i.address < start < i.address + i.size == end:
+                return Item(start, end, "unknown", start, "rest of an instruction the body cuts")
+            if i.address >= start:
+                break
+    raise AccountError(f"no row covers {start:#010x}..{end:#010x}: the units table is missing rows, or is of "
+                       "another audit or inventory")
+
+
 def partition(text: gaps.Text, claims: list[Item]) -> list[Item]:
-    """The claims plus a padding or unknown item for every byte none of them holds, in address order."""
+    """The claims, with each hole between them explained by the audit's own rules, in address order. Refuses
+    overlaps, any other hole, and parts that do not sum to the section size."""
     out: list[Item] = []
     pos = text.va
-
-    def fill(end):
-        for m in re.finditer(rb"[\xcc\x90\x00]+|[^\xcc\x90\x00]+", text.at(pos, end - pos)):
-            space = "padding" if m[0][0] in FILL else "unknown"
-            out.append(Item(pos + m.start(), pos + m.end(), space, pos + m.start(), "outside bodies and units"))
-
     for item in sorted(claims, key=lambda i: (i.start, i.end)):
         if item.end <= item.start:
             raise AccountError(f"empty claim at {item.start:#010x}")
@@ -65,11 +85,11 @@ def partition(text: gaps.Text, claims: list[Item]) -> list[Item]:
         if item.start < pos:
             raise AccountError(f"claims overlap at {item.start:#010x} ({item.space} and {out[-1].space})")
         if item.start > pos:
-            fill(item.start)
+            out.append(_explain_hole(text, out[-1] if out else None, item, pos, item.start))
         out.append(item)
         pos = item.end
     if pos < text.end:
-        fill(text.end)
+        out.append(_explain_hole(text, out[-1] if out else None, None, pos, text.end))
     total = sum(i.end - i.start for i in out)
     if total != text.size:
         raise AccountError(f"the parts sum to {total} bytes, the section holds {text.size}")
@@ -77,7 +97,9 @@ def partition(text: gaps.Text, claims: list[Item]) -> list[Item]:
 
 
 def _trim(text: gaps.Text, start: int, end: int) -> int:
-    """`end` less the trailing nop and int3 instructions that follow a return or jump."""
+    """`end` less the trailing nop and int3 instructions that follow a return or jump up to a 16-byte boundary."""
+    if end % 16:
+        return end
     ins = list(gaps._decoder().disasm(text.at(start, end - start), start))
     if not ins or ins[-1].address + ins[-1].size != end:
         return end
@@ -91,7 +113,7 @@ def _trim(text: gaps.Text, start: int, end: int) -> int:
 
 def claims(text: gaps.Text, bodies: list[tuple[int, tuple]], rows: list[dict], entries: dict[int, int]) -> list[Item]:
     """Claims from the inventory's body ranges, the audit's units (`gaps.read_units`) and the selected gap entries
-    (start -> bytes). Refuses an entry table that does not fit the units."""
+    (start -> bytes). Refuses an empty row and an entry that does not fit its unit."""
     out = [Item(a, b, "function", va) for va, ranges in bodies for a, b in ranges]
     units = {int(r["start"], 16): int(r["end"], 16) for r in rows}
     stale = sorted(va for va, size in entries.items() if va not in units or va + size > units[va])
@@ -101,28 +123,93 @@ def claims(text: gaps.Text, bodies: list[tuple[int, tuple]], rows: list[dict], e
 
     def add(a, b, space, reason=""):
         if space in CODE_SPACES:
-            b = _trim(text, a, b)
+            cut = _trim(text, a, b)
+            if cut < b:
+                out.append(Item(cut, b, "padding", cut, "fill after a return or jump, to a 16-byte boundary"))
+                b = cut
         out.append(Item(a, b, space, a, reason))
 
     for r in rows:
         start, end = int(r["start"], 16), int(r["end"], 16)
         if end <= start:
-            continue
-        live_code = r["kind"] in ("code", "code?") and r["live"] == "True"
+            raise AccountError(f"empty audit row at {start:#010x}")
+        live = r["live"] == "True"
         if start in entries:
             cut = start + entries[start]
             add(start, cut, "gap_entry")
-            if cut < end:
-                add(cut, end, "gap_other")
+            if cut < end:  # the audit split the unit at no address in here (gaps.select)
+                add(cut, end, "after_cut_entry")
         elif r["kind"].startswith("data-") or r["bucket"].startswith("data-"):
             add(start, end, "data", r["bucket"])
         elif r["kind"] in ("padding", "zero-fill"):
-            add(start, end, "padding", r["kind"])
-        elif live_code:
+            if live or r.get("n_ext", "0") != "0" or r.get("entered"):
+                add(start, end, "unknown", "fill that something refers to")
+            else:
+                add(start, end, "padding", "audit row nothing refers to")
+        elif r["kind"] in ("code", "code?") and live:
             add(start, end, "gap_other")
         else:
             add(start, end, "unknown", r["bucket"])
     return out
+
+
+def check_entries(units: list[dict], entries: list[dict], log: list | None) -> tuple[dict[int, int], list[str]]:
+    """Tie an entry table to the units it was selected from (`units`, split at the selection's initialiser words)
+    and, where there is one, to the selection log: (start -> bytes, what could not be checked)."""
+    rows = {int(r["start"], 16): r for r in units}
+    out: dict[int, int] = {}
+
+    def refuse(va, why):
+        raise AccountError(f"entries.tsv does not belong to these units: the entry at {va:#010x} {why}")
+
+    for e in entries:
+        va, end = int(e["start"], 16), int(e["end"], 16)
+        unit = rows.get(va)
+        if unit is None:
+            refuse(va, "starts no unit")
+        if va in out:
+            refuse(va, "is listed twice")
+        if unit["kind"] not in ("code", "code?"):
+            refuse(va, f"is a {unit['kind']} unit, not code")
+        if differs := [c for c in KEPT if e.get(c) != unit.get(c)]:
+            refuse(va, f"differs from its unit in {', '.join(differs)}")
+        named = gaps._kinds(e) - gaps._kinds(unit)
+        if e["live"] != "True" or (unit["live"] != "True" and "flow-imm" not in gaps._kinds(e)):
+            refuse(va, "is not a live unit")
+        if gaps._kinds(unit) - gaps._kinds(e) or named - {"flow-imm"}:
+            refuse(va, "differs from its unit in entered")
+        if not va < end <= int(unit["end"], 16) or int(e["size"]) != end - va:
+            refuse(va, "does not fit its unit")
+        out[va] = end - va
+    unchecked = ["the tables carry no hash of the executable and no run identity; they are tied to it by the first "
+                 "bytes of each unit, and to the inventory by covering .text with its bodies"]
+    if log is None:
+        unchecked.append("no selection log beside the tables: which units the selection took and where it cut them "
+                         "is not confirmed")
+        return out, unchecked
+    settled = log[-1].get("candidates")
+    if settled != len(out):
+        raise AccountError(f"entries.tsv holds {len(out)} entries, the selection log settled on {settled}")
+    refused, trimmed = {}, {}
+    for round_ in log:
+        refused.update(round_.get("refused_starts", {}))
+        trimmed.update(round_.get("detail", {}).get("trimmed", {}))
+    for va, size in out.items():
+        if f"{va:#010x}" in refused:
+            refuse(va, "is a start the selection refused")
+        want = trimmed.get(f"{va:#010x}", int(rows[va]["end"], 16) - va)
+        if size != want:
+            refuse(va, f"holds {size} bytes, the selection log gives {want}")
+    unchecked.append("the selection log records how many entries it settled on, not which: an exchange of one "
+                     "whole code unit for another would not show")
+    return out, unchecked
+
+
+def name_initialisers(rows: list[dict], words: dict[int, str], entries: dict[int, int]) -> tuple[list[dict], list]:
+    """The units split at every initialiser word, selected or not, but never inside a selected entry:
+    (rows, the words left unsplit for that reason)."""
+    inside = sorted(w for w in words if any(va < w < va + size for va, size in entries.items()))
+    return gaps.split_rows(rows, {w: why for w, why in words.items() if w not in set(inside)}), inside
 
 
 # evidence
@@ -147,20 +234,33 @@ def source_paths(text: gaps.Text) -> dict[int, str]:
     return out
 
 
-def path_references(text: gaps.Text, items: list[Item], paths: dict[int, str]) -> dict[int, tuple]:
-    """key -> the source paths whose string address the code item holds."""
+def path_references(text: gaps.Text, items: list[Item], paths: dict[int, str]) -> tuple[dict, dict]:
+    """(key -> paths an instruction's operand names, key -> paths whose address only the item's raw bytes hold)."""
     if not paths:
-        return {}
+        return {}, {}
     code = sorted((i.start, i.end, i.key) for i in items if i.space in CODE_SPACES)
     starts = [c[0] for c in code]
     any_path = re.compile(b"(?=(" + b"|".join(re.escape(struct.pack("<I", va)) for va in paths) + b"))", re.S)
-    found = defaultdict(set)
+    found = defaultdict(set)  # index into `code` -> path string addresses
     for m in any_path.finditer(text.bytes):
         at = text.va + m.start()
         k = bisect.bisect_right(starts, at) - 1
         if k >= 0 and at + 4 <= code[k][1]:
-            found[code[k][2]].add(paths[struct.unpack("<I", m[1])[0]])
-    return {key: tuple(sorted(v)) for key, v in found.items()}
+            found[k].add(struct.unpack("<I", m[1])[0])
+    operand, raw = defaultdict(set), defaultdict(set)
+    for k, addresses in found.items():
+        start, end, key = code[k]
+        named = set()
+        for ins in gaps._decoder().disasm(text.at(start, end - start), start):
+            for o in ins.operands:
+                if o.type == capstone.x86.X86_OP_IMM:
+                    named.add(o.imm & 0xFFFFFFFF)
+                elif o.type == capstone.x86.X86_OP_MEM:
+                    named.add(o.mem.disp & 0xFFFFFFFF)
+        operand[key] |= {paths[a] for a in addresses & named}
+        raw[key] |= {paths[a] for a in addresses - named}
+    return ({k: tuple(sorted(v)) for k, v in operand.items() if v},
+            {k: tuple(sorted(v - operand[k])) for k, v in raw.items() if v - operand[k]})
 
 
 def eh_targets() -> dict[int, str]:
@@ -214,8 +314,8 @@ def gather(text: gaps.Text, inv, items: list[Item], rows: list[dict], words: dic
     """The evidence from the pinned executable and inventory (`words`: `gaps.initialiser_words`, if already read)."""
     from . import image
 
-    paths = path_references(text, items, source_paths(text))
-    for va, listed in inv.modules.items():
+    paths, raw = path_references(text, items, source_paths(text))
+    for va, listed in inv.modules.items():  # Ghidra's referring instructions
         paths[va] = tuple(sorted({p.lower() for p in listed} | set(paths.get(va, ()))))
     return Evidence(
         import_jumps=import_jumps(text, items, image.primary().imports),
@@ -223,32 +323,39 @@ def gather(text: gaps.Text, inv, items: list[Item], rows: list[dict], words: dic
         initialisers=gaps.initialiser_words(text, gaps.listed_bodies(inv)) if words is None else words,
         runtime=runtime_names({va: f.name for va, f in inv.functions.items()}),
         paths=paths,
+        raw_paths={k: left for k, v in raw.items() if (left := tuple(p for p in v if p not in paths.get(k, ())))},
         reached=reached_from_owner(rows))
 
 
 # classification
 
-def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str, str]]:
-    """key -> (class, rule, evidence) for every code item. The first rule that applies wins; docs/agent/HYBRID.md
-    lists them."""
+def _by_path(paths, rule, inferred):
+    own = [p for p in paths if DEVELOPER_TREE in p]
+    return ("game_logic" if own else "third_party", rule, (own or paths)[0], inferred)
+
+
+def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str, str, bool]]:
+    """key -> (class, rule, evidence, inferred) for every code item. The first rule that applies wins;
+    docs/agent/HYBRID.md lists them. `inferred`: the class rests on position or on a weak match."""
     space = {i.key: i.space for i in items if i.space in CODE_SPACES}
-    out: dict[int, tuple[str, str, str]] = {}
+    out: dict[int, tuple] = {}
     anchors = {}  # key -> its .c/.cpp paths: the files that place a translation unit
     for key in sorted(space):
         paths = evidence.paths.get(key, ())
         if files := {p for p in paths if not p.endswith(HEADERS)}:
             anchors[key] = files
         if key in evidence.import_jumps:
-            out[key] = ("api_thunk", "import-jmp", evidence.import_jumps[key])
+            out[key] = ("api_thunk", "import-jmp", evidence.import_jumps[key], False)
         elif key in evidence.eh:
-            out[key] = ("compiler_support", "eh-metadata", evidence.eh[key])
+            out[key] = ("compiler_support", "eh-metadata", evidence.eh[key], False)
         elif key in evidence.initialisers:
-            out[key] = ("compiler_support", "static-initialiser", evidence.initialisers[key])
+            out[key] = ("compiler_support", "static-initialiser", evidence.initialisers[key], False)
         elif key in evidence.runtime:
-            out[key] = ("compiler_support", "runtime-signature", evidence.runtime[key])
+            out[key] = ("compiler_support", "runtime-signature", evidence.runtime[key], False)
         elif paths:
-            own = [p for p in paths if DEVELOPER_TREE in p]
-            out[key] = ("game_logic" if own else "third_party", "source-path", (own or paths)[0])
+            out[key] = _by_path(paths, "source-path", False)
+        elif raw := evidence.raw_paths.get(key):
+            out[key] = _by_path(raw, "source-path-raw", True)
 
     placed = sorted(anchors)
     last = placed[-1] if placed else 0
@@ -257,17 +364,16 @@ def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str,
     def linked(key):
         if library and library[0] < key < library[-1]:
             return ("compiler_support", "runtime-link-region",
-                    f"between runtime signatures {library[0]:#010x} and {library[-1]:#010x}")
+                    f"between runtime signatures {library[0]:#010x} and {library[-1]:#010x}", True)
         k = bisect.bisect_left(placed, key)
         if not 0 < k < len(placed):
             return None
         before, after = anchors[placed[k - 1]], anchors[placed[k]]
-        own = [all(DEVELOPER_TREE in p for p in side) for side in (before, after)]
         if before & after:
             path = min(before & after)
-            return ("game_logic" if DEVELOPER_TREE in path else "third_party", "neighbour-same-file", path)
-        if all(own):
-            return ("game_logic", "between-first-party-files", f"{min(before)} and {min(after)}")
+            return ("game_logic" if DEVELOPER_TREE in path else "third_party", "neighbour-same-file", path, True)
+        if all(DEVELOPER_TREE in p for p in before | after):
+            return ("game_logic", "between-first-party-files", f"{min(before)} and {min(after)}", True)
         return None
 
     for key in sorted(space):
@@ -277,19 +383,19 @@ def classify(items: list[Item], evidence: Evidence) -> dict[int, tuple[str, str,
         if key in out:
             continue
         owner = evidence.reached.get(key)
-        if owner in out:
-            out[key] = (out[owner][0], "reached-from-owner", f"fn_{owner:08x}")
+        if owner in out and out[owner][0] != "unknown":
+            cls, rule, _, inferred = out[owner]
+            out[key] = (cls, "reached-from-owner", f"fn_{owner:08x} ({rule})", inferred)
         else:
-            out[key] = linked(key) or ("unknown", "no-rule", "")
+            out[key] = linked(key) or ("unknown", "no-rule", "", False)
     return out
 
 
 def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256: str, inputs: dict | None = None,
-           top: int = 30) -> dict:
+           top: int = 30, notes: dict | None = None) -> dict:
     """The JSON report: the partition with each code item's class, and the totals."""
     classes = classify(items, evidence)
-    totals = {"space": defaultdict(lambda: [set(), 0]), "code_class": defaultdict(lambda: [set(), 0]),
-              "rule": defaultdict(lambda: [set(), 0]), "unknown_reason": defaultdict(lambda: [set(), 0])}
+    totals = defaultdict(lambda: defaultdict(lambda: [set(), 0]))
     sizes = defaultdict(int)
     rows = []
 
@@ -302,53 +408,94 @@ def report(text: gaps.Text, items: list[Item], evidence: Evidence, target_sha256
         row = {**asdict(i), "start": f"{i.start:08x}", "end": f"{i.end:08x}", "key": f"{i.key:08x}", "size": n}
         count("space", i.space, i.key, n)
         if i.space in CODE_SPACES:
-            cls, rule, why = classes[i.key]
-            row.update({"class": cls, "rule": rule, "evidence": why})
-            count("code_class", cls, i.key, n)
-            count("rule", f"{cls}:{rule}", i.key, n)
+            cls, rule, why, inferred = classes[i.key]
+            row.update({"class": cls, "rule": rule, "evidence": why, "inferred": inferred})
+            count("code_class", (cls, inferred), i.key, n)
+            count("rule", f"{cls}:{rule}" + (" (inferred)" if inferred else ""), i.key, n)
             sizes[i.key] += n
-        if i.space == "unknown":
-            count("unknown_reason", i.reason, i.key, n)
+        if i.space in ("unknown", "padding"):
+            count(f"{i.space}_reason", i.reason, i.key, n)
         rows.append(row)
+
+    def total(entry):
+        return {"count": len(entry[0]), "bytes": entry[1]}
+
+    summary = {t: {name: total(v) for name, v in sorted(totals[t].items())}
+               for t in ("space", "rule", "unknown_reason", "padding_reason")}
+    by_class = totals["code_class"]
+    summary["code_class"] = {cls: {kind: total(by_class.get((cls, flag), (set(), 0)))
+                                   for kind, flag in (("direct", False), ("inferred", True))}
+                             for cls in sorted({c for c, _ in by_class})}
     spans = sorted((r for r in rows if r["space"] == "unknown"), key=lambda r: (-r["size"], r["start"]))[:top]
     unclassed = sorted((k for k in sizes if classes[k][0] == "unknown"), key=lambda k: (-sizes[k], k))[:top]
     return {"address_convention": env.ADDRESS_CONVENTION, "target_sha256": target_sha256, "inputs": inputs or {},
-            "text_va": f"{text.va:08x}", "text_size": text.size,
-            "summary": {t: {name: {"count": len(keys), "bytes": n} for name, (keys, n) in sorted(v.items())}
-                        for t, v in totals.items()},
+            "text_va": f"{text.va:08x}", "text_size": text.size, "code_bytes": sum(sizes.values()),
+            "notes": notes or {}, "summary": summary,
             "largest_unknown_spans": [{k: r[k] for k in ("start", "end", "size", "reason")} for r in spans],
             "largest_unclassed_code": [{"key": f"{k:08x}", "bytes": sizes[k]} for k in unclassed],
             "items": rows}
 
 
 def build(gaps_dir: Path) -> dict:
-    """The report for the pinned executable, from a `cmre gaps` output folder (units.tsv and entries.tsv)."""
+    """The report for the pinned executable, from a `cmre gaps` output folder (units.tsv, entries.tsv and, when it
+    is there, selection-log.json)."""
     from . import inventory
 
     text = gaps.Text(env.target_bytes())
     inv = inventory.load()
     bodies = gaps.listed_bodies(inv)
-    units_path, entries_path = Path(gaps_dir) / "units.tsv", Path(gaps_dir) / "entries.tsv"
-    units = gaps.read_units(units_path)
+    tables = {name: Path(gaps_dir) / name for name in ("units.tsv", "entries.tsv", "selection-log.json")}
+    units = gaps.read_units(tables["units.tsv"])
     moved = [r["start"] for r in units if text.at(int(r["start"], 16), min(12, len(r["head"]) // 2)).hex() != r["head"]]
     if moved:
-        raise AccountError(f"{units_path} is not an audit of this executable (first differing unit {moved[0]})")
-    entries = {int(r["start"], 16): int(r["end"], 16) - int(r["start"], 16) for r in gaps.read_units(entries_path)}
-    # the selection splits a unit where an initialiser table enters it; split the audit the same way
+        raise AccountError(f"{tables['units.tsv']} is not an audit of this executable "
+                           f"(first differing unit {moved[0]})")
+    log = None
+    if tables["selection-log.json"].is_file():
+        log = json.loads(tables["selection-log.json"].read_text(encoding="utf-8"))
     words = gaps.initialiser_words(text, bodies)
-    rows = gaps.split_rows(units, {va: why for va, why in words.items() if va in entries})
+    # the selection splits a unit where an initialiser table enters it: split the audit the same way
+    used = words if log is None else {int(va, 16): why for va, why in log[0].get("initialiser_entries", {}).items()}
+    if unknown := sorted(set(used) - set(words)):
+        raise AccountError(f"the selection log names {unknown[0]:#010x} as an initialiser; the executable does not")
+    selected = gaps.split_rows(units, {va: words[va] for va in used})
+    entries, unchecked = check_entries(selected, gaps.read_units(tables["entries.tsv"]), log)
+    rows, inside = name_initialisers(selected, words, entries)
     items = partition(text, claims(text, bodies, rows, entries))
-    inputs = {"units.tsv": env.digest(units_path), "entries.tsv": env.digest(entries_path),
+    evidence = gather(text, inv, items, rows, words)
+    keys = {i.key for i in items if i.space in CODE_SPACES}
+    notes = {"not_checked": unchecked,
+             "initialisers": {"named": len(keys & set(words)), "not_a_code_item": len(set(words) - keys),
+                              "inside_a_selected_entry": [f"{w:08x}" for w in inside]}}
+    inputs = {**{name: env.digest(path) for name, path in tables.items() if path.is_file()},
               **{env.rel(p): h for p, h in env.pinned_inputs().items()}}
-    return report(text, items, gather(text, inv, items, rows, words), env.TARGET_SHA256, inputs)
+    return report(text, items, evidence, env.TARGET_SHA256, inputs, notes=notes)
 
 
 def summary_table(got: dict) -> str:
+    totals = got["summary"]
     out = [f".text {got['text_va']}, {got['text_size']} bytes; {got['address_convention']}",
            f"executable SHA-256 {got['target_sha256']}"]
-    for title, table in (("partition", "space"), ("class of code", "code_class"), ("class and rule", "rule"),
-                         ("unknown bytes", "unknown_reason")):
-        out.append(f"\n{title:<52}{'count':>8}{'bytes':>12}")
-        for name, t in sorted(got["summary"][table].items(), key=lambda kv: -kv[1]["bytes"]):
-            out.append(f"  {name:<50}{t['count']:>8}{t['bytes']:>12}")
+
+    def table(title, name):
+        out.append(f"\n{title:<64}{'count':>8}{'bytes':>12}")
+        for key, t in sorted(totals[name].items(), key=lambda kv: -kv[1]["bytes"]):
+            out.append(f"  {key:<62}{t['count']:>8}{t['bytes']:>12}")
+
+    table("partition", "space")
+    out.append(f"  code (function, gap_entry, gap_other){'':<31}{got['code_bytes']:>12}")
+    out.append(f"\n{'class of code':<24}{'direct evidence':>24}{'inferred from position':>28}")
+    out.append(f"{'':<24}{'count':>10}{'bytes':>14}{'count':>14}{'bytes':>14}")
+    for cls, t in sorted(totals["code_class"].items(), key=lambda kv: -kv[1]["direct"]["bytes"]):
+        out.append(f"  {cls:<22}{t['direct']['count']:>10}{t['direct']['bytes']:>14}"
+                   f"{t['inferred']['count']:>14}{t['inferred']['bytes']:>14}")
+    table("class and rule", "rule")
+    table("unknown bytes", "unknown_reason")
+    table("padding bytes", "padding_reason")
+    if initialisers := got["notes"].get("initialisers"):
+        out.append(f"\ninitialiser words named {initialisers['named']}; not a code item "
+                   f"{initialisers['not_a_code_item']} (inside a selected entry "
+                   f"{len(initialisers['inside_a_selected_entry'])})")
+    for note in got["notes"].get("not_checked", []):
+        out.append(f"not checked: {note}")
     return "\n".join(out)
