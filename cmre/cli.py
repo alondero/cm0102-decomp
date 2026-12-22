@@ -1264,7 +1264,7 @@ def cmd_hybrid(a) -> int:
 
 
 def cmd_rig(a) -> int:
-    from . import hybrid, rig, rig_saves
+    from . import hybrid, rig, rig_saves, rig_slices
 
     def manifest(path):
         return json.loads(path.read_text(encoding='utf-8')) if path else None
@@ -1328,6 +1328,15 @@ def cmd_rig(a) -> int:
                                 compress_trace=a.compress_trace)
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
+        if a.action == 'slices':
+            if not (a.plan and a.saves and a.out):
+                print('rig slices: --plan, --saves and --out are required', file=sys.stderr)
+                return 2
+            result = rig_slices.run(a.paths[0], a.plan, a.saves, a.out, references=a.references, hybrid=a.hybrid,
+                                    originals=a.originals, games=a.games, only=a.only, store=a.store, keep=a.keep,
+                                    pins=a.pins, seconds=a.seconds, compress_trace=a.compress_trace)
+            print(json.dumps(result, indent=1))
+            return 0 if result['verdict'] == 'match' else 1
         if a.action in ('savecmp', 'savemask'):
             many = a.action == 'savemask'
             if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not a.out):
@@ -1477,15 +1486,21 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_hybrid)
     s = sub.add_parser('rig', help='parity rig (ADR 0035): run a game copy off the desktop and compare draw logs')
     s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference', 'trap-ranges',
-                                  'savecmp', 'savemask'))
+                                  'savecmp', 'savemask', 'slices'))
     s.add_argument('paths', nargs='+', type=Path,
-                   help='parity: base game folder (never run in); run/shim: game folder to run in; '
+                   help='parity, slices: base game folder (never run in); run/shim: game folder to run in; '
                         'compare: two draw logs; snapdiff: two memory snapshots; '
                         'reference: a parity output folder whose first original becomes the stored reference; '
                         'trap-ranges: a hybrid-manifest.json')
     s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
                    help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
     s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask')
+    s.add_argument('--plan', type=Path, help='slices: plan of the slices (cmre/rig_scenarios/holiday-slices.json)')
+    s.add_argument('--saves', type=Path, help="slices: local folder of the plan's saved games")
+    s.add_argument('--games', type=int, default=3, help='slices: how many games may run at once')
+    s.add_argument('--only', action='append', metavar='NAME', help='slices: run this slice (repeat for more)')
+    s.add_argument('--store', action='store_true', help='slices: store each slice whose originals repeat as a reference')
+    s.add_argument('--keep', action='store_true', help='slices: keep the game copies and draw logs of slices that match')
     s.add_argument('--replace', action='store_true', help='reference: overwrite the stored reference for this key')
     s.add_argument('--hybrid', type=Path, help='parity: built hybrid directory (omit to check the original repeats)')
     s.add_argument('--originals', type=int, default=2, help='parity: how many copies of the original to run')
