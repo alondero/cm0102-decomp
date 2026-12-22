@@ -31,7 +31,7 @@ from pathlib import Path
 
 from . import env
 
-MASK_SCHEMA = "cmre-rig-save-mask/1"
+MASK_SCHEMA = "cmre-rig-save-mask/2"  # 1 excused bytes the original can set
 HEADER = struct.Struct("<3I")
 ENTRY = struct.Struct("<2I260s")
 ENTRIES = 1000
@@ -170,28 +170,22 @@ PLAYED_AT, PLAYED_BYTES = 0xf6c, 4
 NEVER_SET, CLOCK = "never set", "clock"
 
 
-def _after_nul(data: bytes, start: int, size: int) -> list:
-    nul = data.find(0, start, start + size)
-    return [] if nul < 0 else [(nul + 1, start + size - nul - 1)]
-
-
 def _general(data: bytes):
+    """Each string is stored up to its NUL, once, in address order, and nothing bounds it to its cell (the
+    formatter fn_0053dba0 is told 200 bytes for a 60-byte one). One that ran past its cell leaves no NUL in
+    it, and what follows may be stored bytes, so nothing is excused from that cell on. Which slots have a
+    human manager is not read: whether or not it does, nothing stores past a cell's first NUL."""
     if len(data) < BLOCK_AT + BLOCK_BYTES:
         return
     reason = "stack bytes past a string's end: fn_00591f80 writes up to the NUL, 0x82e7ab never clears the buffer"
-    for start, size in BLOCK_STRINGS:
-        for span in _after_nul(data, BLOCK_AT + start, size):
-            yield (*span, reason)
-    for slot in range(SLOTS):
-        name = BLOCK_AT + SLOT_AT + slot * SLOT_BYTES
-        for span in _after_nul(data, name, NAME_BYTES):
-            yield (*span, reason)
-        if data[name]:
-            for span in _after_nul(data, name + NAME_BYTES, NAME_BYTES):
-                yield (*span, reason)
-        else:
-            yield (name + NAME_BYTES, NAME_BYTES,
-                   "second string of a slot without a human manager: fn_00591f80 sets only the first one's NUL")
+    cells = [*BLOCK_STRINGS, *((SLOT_AT + slot * SLOT_BYTES + at, NAME_BYTES)
+                               for slot in range(SLOTS) for at in (0, NAME_BYTES))]
+    for start, size in cells:
+        end = BLOCK_AT + start + size
+        nul = data.find(0, BLOCK_AT + start, end)
+        if nul < 0:
+            return
+        yield nul + 1, end - nul - 1, reason
 
 
 def _played(data: bytes):
@@ -208,6 +202,12 @@ def _index(data: bytes):
 def _staff_history(data: bytes):
     if len(data) % HISTORY_RECORD:
         return
+    # fn_0058e340 appends a record with link -1 and points an earlier record's link at it: any other link
+    # means these are not records of this size, starting where they are read
+    for at in range(0, len(data), HISTORY_RECORD):
+        link = struct.unpack_from("<i", data, at + HISTORY_RECORD - 4)[0]
+        if link != -1 and not (at < link < len(data) and link % HISTORY_RECORD == 0):
+            return
     for at in range(0, len(data), HISTORY_RECORD):
         if data[at + HISTORY_TYPE] in HISTORY_TYPES:
             for offset, length in HISTORY_UNSET:
@@ -282,9 +282,27 @@ def _blocks(a: Save, b: Save):
         yield name, one, two
 
 
+def _valid(mask) -> None:
+    """Refuse anything but a whole mask of this schema, before any of it is used."""
+    def rows(name: str, *more: str) -> bool:
+        return all(isinstance(row["block"], str) and all(type(row[key]) is int and row[key] >= 0
+                                                          for key in ("offset", "length"))
+                   and all(isinstance(row[key], str) for key in more) for row in mask[name])
+    try:
+        if mask["schema"] != MASK_SCHEMA:
+            raise SaveError(f"not a save mask of schema {MASK_SCHEMA}: make it again with savemask")
+        whole = (isinstance(mask["exe_sha256"], str) and isinstance(mask["steps_sha256"], str)
+                 and isinstance(mask["structure"]["members"], list) and {"form", "version"} <= set(mask["structure"])
+                 and rows("ranges") and rows("explained", "kind", "reason")
+                 and all(row["kind"] in (NEVER_SET, CLOCK) for row in mask["explained"]))
+    except (KeyError, TypeError) as exc:
+        raise SaveError(f"not a whole save mask: {type(exc).__name__} {exc}") from exc
+    if not whole:
+        raise SaveError("not a whole save mask")
+
+
 def _check_mask(mask: dict, structure: dict, steps: Path | None) -> None:
-    if mask.get("schema") != MASK_SCHEMA:
-        raise SaveError("not a save mask")
+    _valid(mask)
     if mask["exe_sha256"] != env.TARGET_SHA256:
         raise SaveError("the mask was not made with the pinned original executable")
     if steps is None or env.digest(Path(steps)) != mask["steps_sha256"]:
@@ -348,6 +366,17 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = 
     return {**out, "verdict": "match-with-mask" if masked or explained or clocked else "identical"}
 
 
+def _run_wrote(game: Path, save: Path) -> bool:
+    """Whether the run report beside `game` (game-TAG and run-TAG.json, as the rig lays them out) has an
+    `expect_save` row for exactly these bytes. A save copied or edited into a game folder has none."""
+    report = game.parent / f"run-{game.name.removeprefix('game-')}.json"
+    try:
+        log = json.loads(report.read_text(encoding="utf-8"))["scenario"]["log"]
+        return env.digest(save) in {row["save"]["sha256"] for row in log if "save" in row}
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def make_mask(saves: list, steps: Path) -> dict:
     """The mask of two or more saves of the original: the bytes any two differ in, and its explained ranges.
     Each save must lie beside the pinned executable, as a rig run of the original leaves it; a hybrid's game
@@ -366,6 +395,9 @@ def make_mask(saves: list, steps: Path) -> dict:
         exe = game / "cm0102.exe"
         if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
             raise SaveError(f"{path}: not saved by a run of the pinned original (no such cm0102.exe beside it)")
+        if not _run_wrote(game.resolve(), path):
+            raise SaveError(f"{path}: its run report does not say the run wrote it (the scenario needs an "
+                            "expect_save step, and run-TAG.json must be beside the game folder game-TAG)")
         games.append(game.resolve())
     if len(set(games)) != len(games):
         raise SaveError("two saves are from the same run's game folder: each must be its own original run")
@@ -395,9 +427,11 @@ def make_mask(saves: list, steps: Path) -> dict:
 
 def load_mask(path: Path) -> dict:
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        mask = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise SaveError(f"cannot read the mask {path}: {exc}") from exc
+    _valid(mask)
+    return mask
 
 
 def _config(game: Path) -> tuple[bytes, str] | None:
@@ -532,32 +566,37 @@ def written(base: Path, game: Path) -> dict[str, Path]:
 def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, mask: Path | None = None,
                   steps: Path | None = None) -> None:
     """Set `result["saves"]` when a run of this parity wrote a save, or the scenario has an `expect_save` step:
-    each run's saves against the first run's."""
-    saves = {plan["tag"]: written(base, plan["dir"]) for plan in plans}
-    expected = steps is not None and any("expect_save" in step
-                                         for step in json.loads(Path(steps).read_text(encoding="utf-8")))
-    if not (expected or any(saves.values())):
-        return
-    out = result["saves"] = {"verdict": "unchecked", "expected": expected,
-                             "written": {tag: sorted(s) for tag, s in saves.items()}, "comparisons": []}
-    if not any(saves.values()):
-        out["reason"] = "the scenario expects a save and no run wrote one"
-        return
-    if failed or len(plans) < 2:
-        out["reason"] = "a run failed" if failed else "one run: nothing to compare its saves with"
-        return
+    each run's saves against the first run's. Anything that stops the comparison being made as asked (a mask
+    that cannot be used, a file that cannot be read) is `differs`, never `unchecked`."""
+    out = {"verdict": "unchecked", "expected": False, "written": {}, "comparisons": []}
     try:
         loaded = load_mask(mask) if mask is not None else None
+        saves = {plan["tag"]: written(base, plan["dir"]) for plan in plans}
+        out["written"] = {tag: sorted(s) for tag, s in saves.items()}
+        out["expected"] = steps is not None and any(
+            "expect_save" in step for step in json.loads(Path(steps).read_text(encoding="utf-8")))
+        if not (out["expected"] or any(saves.values())):
+            return
+        result["saves"] = out
+        if not any(saves.values()):
+            out["reason"] = "the scenario expects a save and no run wrote one"
+            return
+        if failed or len(plans) < 2:
+            out["reason"] = "a run failed" if failed else "one run: nothing to compare its saves with"
+            return
         first = plans[0]["tag"]
         for plan in plans[1:]:
             tag = plan["tag"]
             for name in sorted(set(saves[first]) | set(saves[tag])):
                 if name in saves[first] and name in saves[tag]:
                     got = compare(saves[first][name], saves[tag][name], mask=loaded, steps=steps)
+                    if got["verdict"] == "unchecked":  # both were written: not reading one is an error
+                        got["verdict"] = "differs"
                 else:
                     got = {"verdict": "differs", "reason": f"written by {first if name in saves[first] else tag} only"}
                 out["comparisons"].append({"against": tag, "name": name, **got})
-    except (SaveError, OSError, KeyError) as exc:
-        out["reason"] = str(exc)
+    except Exception as exc:  # whatever went wrong, the saves were not compared: that must not pass
+        result["saves"] = out
+        out.update(verdict="differs", reason=f"the saves could not be compared: {exc}")
         return
     out["verdict"] = max((row["verdict"] for row in out["comparisons"]), key=VERDICTS.index)

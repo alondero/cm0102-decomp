@@ -232,10 +232,12 @@ py -3.13 -m cmre rig parity BASE ... --mask MASK.json
 A save is a 12-byte header, a directory of 1,000 entries (offset, size, name) and
 run-length encoded members (`cmre/rig_saves.py` has the layout). A difference is a member
 name and decoded offset, or `directory` and a file offset; what the bytes mean is not known.
-`savemask` takes two or more saves, one per run of the original, each beside the pinned
-executable, so a hybrid's save cannot widen a mask. A mask records every save's hash, the
-executable's and the scenario's, and applies only to the same member names and sizes.
-Originals that differ in a member's size cannot be masked.
+`savemask` takes two or more saves, one per run of the original. Each must lie in a run's game
+folder beside the pinned executable, and that run's report (`run-TAG.json` beside `game-TAG`) must
+say an `expect_save` step saw it written, so a hybrid's, a copied or an edited save cannot widen a
+mask. A mask records every save's hash, the executable's and the scenario's, and applies only to
+the same member names and sizes. Originals that differ in a member's size cannot be masked. A mask
+that cannot be read or is not whole, or any other error in the comparison, is `differs`.
 
 A mask has two parts:
 
@@ -245,15 +247,28 @@ A mask has two parts:
   masked whether or not the runs differed there. Add one only with instruction evidence
   (`_EXPLAINED` in `cmre/rig_saves.py`). Two kinds:
   - `never set`: written without ever having been set, so they hold whatever memory held before:
-    unused string tails and empty manager slots in `general.dat`, one 460-byte block of
-    `index.dat`, and the unset fields of type 3 and 4 records in `staff history.tmp`.
+    bytes past the end of a string in `general.dat`, one 460-byte block of `index.dat`, and the
+    unset fields of type 3 and 4 records in `staff history.tmp`.
   - `clock`: a whole field computed from the time. The only one is the play-time total in
     `general.dat` (4 bytes at `0xf70`). A masked comparison lists its value in both saves under
     `clock`; read them, as any value passes. A scenario that loads a save while the clock runs
     gets a different total each run.
 
-One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
-has varied between originals. Its cause is unknown, so it is masked only where runs differed.
+Limits, each on the side of reporting a difference:
+
+- `general.dat`: the second string of a manager slot nobody fills is never written, but its bytes
+  up to the first NUL cannot be told from a string, so they are compared. From a name longer than
+  its cell onwards nothing is excused.
+- `general.dat` at `0xf74` is the time of the save (`time()`, stored at `0x59223a`). It is compared:
+  it repeats only when the scenario saves with the clock at a fixed instant.
+- `index.dat`: only the 460-byte block. If the original found fewer than 22 table entries, the
+  unfilled ones are compared too.
+- `staff history.tmp`: nothing is excused unless every record's link is -1 or a later record's
+  start. Records of other types hold leftover memory too; they are compared. Type 3 and 4 records
+  are those of the two builders read (`fn_0086bdd0`, `fn_0086c000`); that no other code ever
+  stores into one is not proven.
+- One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
+  has varied between originals. Its cause is unknown, so it is masked only where runs differed.
 
 ## Trap run
 

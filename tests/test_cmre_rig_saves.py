@@ -33,7 +33,7 @@ def changed(members, name, at, value=b"!"):
 
 @pytest.fixture
 def write(tmp_path, monkeypatch):
-    """Write a save into its own game folder beside an executable."""
+    """Write a save into its own game folder beside an executable, with the run report that saw it written."""
     monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(ORIGINAL_EXE).hexdigest())
 
     def _write(run, data, exe=ORIGINAL_EXE, name="end.sav"):
@@ -41,8 +41,17 @@ def write(tmp_path, monkeypatch):
         folder.mkdir(exist_ok=True)
         (folder / "cm0102.exe").write_bytes(exe)
         (folder / name).write_bytes(data)
+        report(folder, data)
         return folder / name
     return _write
+
+
+def report(game, *saves):
+    """Add to `run-TAG.json` beside `game-TAG` (or TAG) the `expect_save` rows of a run that wrote `saves`."""
+    path = game.parent / f"run-{game.name.removeprefix('game-')}.json"
+    log = json.loads(path.read_text())["scenario"]["log"] if path.is_file() else []
+    log += [{"save": {"sha256": hashlib.sha256(data).hexdigest()}} for data in saves]
+    path.write_text(json.dumps({"scenario": {"log": log}}))
 
 
 @pytest.fixture
@@ -137,23 +146,25 @@ def test_a_mask_takes_the_union_of_any_number_of_originals(write, steps):
         rig_saves.make_mask([a], steps)
 
 
-def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0):
+def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, spare=0):
     """general.dat as fn_00591f80 leaves its block: `stale` is what the stack held before."""
     block = bytearray([stale]) * 0xf74
     for at, text in ((0, b"England"), (1000, b""), (2000, b"3.9.68"), (0x7e4, human), (0x820, club)):
         block[at:at + len(text) + 1] = text + b"\0"
-    for slot in range(1, 16):
+    for slot in range(1, 16):  # no manager: the NUL of the first string; the second is never written
         block[0x7e4 + slot * 0x78] = 0
+        block[0x820 + slot * 0x78] = 0  # and here what the stack held starts with a NUL
+    block[0x820 + 0x78] = spare
     block[0xf64:0xf74] = bytes(8) + struct.pack("<2I", played, stamp)
     return bytes(4) + bytes(block) + b"after"
 
 
-def history(*, stale=0, value=1, kind=3, rating=130):
+def history(*, stale=0, value=1, kind=3, rating=130, link=-1):
     record = bytearray([stale]) * 57
     record[0:21] = bytes(8) + struct.pack("<I", value) + bytes((kind,)) + bytes(8)
     record[21:25] = struct.pack("<I", rating)  # stored while an argument is pushed: 4 lower than it reads
     record[53:57] = b"\xff" * 4
-    return bytes(record) * 2
+    return bytes(record[:53]) + struct.pack("<i", link) + bytes(record)
 
 
 def index(*, stale=0, tail=0):
@@ -177,6 +188,65 @@ def test_bytes_the_original_never_sets_are_excused_without_having_varied(write, 
     assert got["verdict"] == "match-with-mask"
     assert got["masked_bytes"] == 0 and got["explained_differing_bytes"] > 460
     assert got["explained_bytes"] == sum(row["length"] for row in mask["explained"])
+
+
+def general_save(**args):
+    return save_bytes([("general.dat", general(**args))])
+
+
+def masked_compare(write, steps, one, hybrid):
+    mask = rig_saves.make_mask([write("o1", one), write("o2", one)], steps)
+    return rig_saves.compare(write("o1", one), write("h", hybrid, exe=b"hybrid"), mask=mask, steps=steps)
+
+
+@pytest.mark.parametrize("one, other", (
+    # a manager whose name formats as empty: the second string is stored all the same
+    ({"human": b""}, {"human": b"", "club": b"Arsenam"}),
+    ({"human": b"", "club": b""}, {"human": b"", "club": b"x"}),
+    # a name longer than its 60-byte cell leaves stored bytes past the second string's NUL
+    ({"human": b"M" * 70, "club": b"Ars"}, {"human": b"M" * 64 + b"N" * 6, "club": b"Ars"}),
+    ({"human": b"Manager", "club": b"C" * 70}, {"human": b"Manager", "club": b"C" * 64 + b"D" * 6}),
+    # the first byte of the second field of a slot without a manager is not told apart from a string
+    ({}, {"spare": 7}),
+))
+def test_general_dat_bytes_that_may_be_stored_are_not_excused(write, steps, one, other):
+    assert masked_compare(write, steps, general_save(**one), general_save(**other))["verdict"] == "differs"
+
+
+@pytest.mark.parametrize("link", (5, 57 * 2, 0))
+def test_staff_history_with_a_link_that_is_no_later_record_start_is_not_excused(write, steps, link):
+    one = save_bytes([("staff history.tmp", history(link=link))])
+    other = save_bytes([("staff history.tmp", history(link=link, stale=0x5a))])
+    assert masked_compare(write, steps, one, other)["verdict"] == "differs"
+
+
+def test_staff_history_linked_to_a_later_record_is_excused(write, steps):
+    one = save_bytes([("staff history.tmp", history(link=57))])
+    other = save_bytes([("staff history.tmp", history(link=57, stale=0x5a))])
+    assert masked_compare(write, steps, one, other)["verdict"] == "match-with-mask"
+
+
+@pytest.mark.parametrize("broken", (
+    "not json", "null", "[]", '{"schema": "cmre-rig-save-mask/2"}', '{"schema": "cmre-rig-save-mask/1"}',
+    "rows", None))
+def test_a_mask_that_cannot_be_used_differs(write, steps, tmp_path, broken):
+    a = write("o1", save_bytes(MEMBERS))
+    mask = rig_saves.make_mask([a, write("o2", save_bytes(MEMBERS))], steps)
+    path = tmp_path / "bad.json"
+    if broken is not None:
+        path.write_text(json.dumps({**mask, "ranges": [{"block": "club.dat"}]}) if broken == "rows" else broken)
+    args = ["rig", "savecmp", str(a), str(a), "--mask", str(path), "--steps", str(steps)]
+    assert cli.main(args) != 0
+
+
+def test_a_mask_needs_saves_the_run_wrote(write, steps, tmp_path):
+    a, b = write("o1", save_bytes(MEMBERS)), write("o2", save_bytes(MEMBERS))
+    (tmp_path / "run-o2.json").unlink()
+    with pytest.raises(rig_saves.SaveError, match="run report"):
+        rig_saves.make_mask([a, b], steps)
+    report(b.parent, save_bytes(MEMBERS[:1]))  # the run wrote something else: this one was put there
+    with pytest.raises(rig_saves.SaveError, match="run report"):
+        rig_saves.make_mask([a, b], steps)
 
 
 def test_the_play_time_counter_is_a_clock_field_listed_with_both_values(write, steps):
@@ -335,6 +405,21 @@ def test_parity_of_one_run_leaves_its_save_unchecked(parity_dirs, tmp_path):
     base, built, steps, out = parity_dirs
     got = rig.parity(base, steps, out, originals=1, launcher=launcher(tmp_path, {"original-1": save_bytes(MEMBERS)}))
     assert got["saves"]["verdict"] == "unchecked"
+
+
+@pytest.mark.parametrize("broken", ("not json", "null", "rows", None))
+@pytest.mark.parametrize("writes", (True, False))
+def test_parity_fails_on_a_mask_that_cannot_be_used(parity_dirs, tmp_path, write, broken, writes):
+    base, built, steps, out = parity_dirs
+    one = save_bytes(MEMBERS)
+    mask = rig_saves.make_mask([write("m1", one), write("m2", one)], steps)
+    path = tmp_path / "mask.json"
+    if broken is not None:
+        path.write_text(json.dumps({**mask, "ranges": [{}]}) if broken == "rows" else broken)
+    saved = {"original-1": one, "original-2": one, "hybrid": one} if writes else {}
+    got = rig.parity(base, steps, out, hybrid_dir=built, save_mask=path, launcher=launcher(tmp_path, saved))
+    assert got["saves"]["verdict"] == "differs" and got["saves"]["reason"]
+    assert not rig_saves.passed(got)
 
 
 def test_parity_applies_a_given_mask(parity_dirs, tmp_path, write):
@@ -541,5 +626,9 @@ def test_a_mask_can_be_made_from_the_save_folders_of_two_runs(shared, tmp_path, 
     base, _ = shared
     for tag in ("one", "two"):
         rig.sync_copy(base, tmp_path / tag)
-    mask = rig_saves.make_mask([tmp_path / "one/saves/a-pad1.sav", tmp_path / "two/saves/a-pad1.sav"], steps)
-    assert mask["ranges"] == []
+    copies = [tmp_path / "one/saves/a-pad1.sav", tmp_path / "two/saves/a-pad1.sav"]
+    with pytest.raises(rig_saves.SaveError, match="run report"):
+        rig_saves.make_mask(copies, steps)  # copies of the input saves: no run wrote them
+    for path in copies:
+        report(path.parent.parent, path.read_bytes())
+    assert rig_saves.make_mask(copies, steps)["ranges"] == []
