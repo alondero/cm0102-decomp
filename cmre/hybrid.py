@@ -254,9 +254,32 @@ def recompiled_reasons(sources: dict[int, Path], jobs: int = 1) -> dict[int, str
         return dict(zip(present, pool.map(checked, present.values())))
 
 
+PUBLISHED_C = "recovery/c/STATUS.tsv"
+
+
+def accepted_records(published: bool = False):
+    """(va, C tier or None, extent bytes) of each function with a record, by address: from the local ledger, or with
+    `published` from the tracked list of accepted sources (a clone without the ledger)."""
+    if not published:
+        for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            tier = record.get("c")
+            yield int(record["va"], 16), tier, int(record["extent"]["bytes"]) if tier else 0
+        return
+    listing = env.C_DIR / "STATUS.tsv"
+    if not listing.is_file():
+        raise HybridError(f"{PUBLISHED_C} is missing")
+    functions = inventory.load().functions
+    for line in sorted(listing.read_text(encoding="utf-8").splitlines()[1:]):
+        name, status, digest = line.split("\t")
+        va = int(name[3:], 16)
+        if status == "accepted" and va in functions:
+            yield va, {"source": str(env.C_DIR / f"{name}.c"), "source_sha256": digest}, functions[va].body_bytes
+
+
 def select(only: set[int] | None = None, exclude: set[int] | None = None,
            candidates: dict[int, Path] | None = None, recompiled: dict[int, Path] | None = None,
-           jobs: int = 1) -> Selection:
+           jobs: int = 1, published: bool = False) -> Selection:
     """Accepted C tiers whose current source matches the ledger, needs no VM transport and has no open defect.
 
     `candidates` maps a function to a source to try in place of its accepted C (or for a function with none): a
@@ -298,10 +321,7 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
         if reason:
             raise HybridError(f"candidate fn_{va:08x}: {reason}")
     defects = open_defects()
-    for path in sorted(env.LEDGER_DIR.glob("fn_*.json")):
-        record = json.loads(path.read_text(encoding="utf-8"))
-        tier = record.get("c")
-        va = int(record["va"], 16)
+    for va, tier, extent in accepted_records(published):
         if va in recompiled:
             continue
         if not tier and va not in candidates:
@@ -320,7 +340,7 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
             if reason:
                 raise HybridError(f"candidate fn_{va:08x} uses {reason}, which a hybrid cannot run")
             out.candidates.append(Candidate(va, source, hashlib.sha256(data).hexdigest(),
-                                            int(record["extent"]["bytes"])))
+                                            extent))
             out.unaccepted.add(va)
             continue
         if va in defects:
@@ -339,7 +359,7 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
         if reason:
             out.excluded[va] = reason
             continue
-        out.candidates.append(Candidate(va, source, digest, int(record["extent"]["bytes"])))
+        out.candidates.append(Candidate(va, source, digest, extent))
     if only is not None:
         for va in sorted(only - {c.va for c in out.candidates} - set(out.excluded)):
             out.excluded[va] = "no accepted C tier"
@@ -348,10 +368,11 @@ def select(only: set[int] | None = None, exclude: set[int] | None = None,
     return out
 
 
-def not_native(exclude: set[int] | None = None, candidates: dict[int, Path] | None = None) -> set[int]:
+def not_native(exclude: set[int] | None = None, candidates: dict[int, Path] | None = None,
+               published: bool = False) -> set[int]:
     """Inventory functions a build would not replace with accepted C or a candidate, nor leave original on request:
     what the CPU-state recompiler covers in a default build."""
-    selection = select(None, exclude, candidates)
+    selection = select(None, exclude, candidates, published=published)
     return set(inventory.load().functions) - {c.va for c in selection.candidates} - set(exclude or ())
 
 
@@ -1052,7 +1073,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
           gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
-          object_cache: Path | None = None) -> dict:
+          object_cache: Path | None = None, published: bool = False) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
     that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
     the sources that changed; other sources are always compiled. `not_recompiled` lists the
@@ -1073,7 +1094,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     text_bytes = text.get_data()[:text.Misc_VirtualSize]
     entries = sorted(inventory.load().functions)
     entry_set = set(entries)
-    selection = select(only, exclude, candidates, recompiled, jobs)
+    selection = select(only, exclude, candidates, recompiled, jobs, published)
     for va, why in (not_recompiled or {}).items():
         earlier = selection.excluded.get(va)
         selection.excluded[va] = f"{earlier}; recompiler: {why}" if earlier else f"recompiler: {why}"

@@ -1160,7 +1160,7 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: fn_{held[0]:08x} is in a --recompile-file and has a --candidate source, native C '
                       'that keeps no original frame: drop one', file=sys.stderr)
                 return 2
-            without_c = hybrid.not_native(exclude, candidates)
+            without_c = hybrid.not_native(exclude, candidates, a.published_c)
             if a.recompile_accepted:
                 # accepted C as well: recompiled C keeps the original's frames, so stale-stack reads see what the
                 # original's do; pinned and listed functions keep their own rules, candidates stay trials
@@ -1188,7 +1188,8 @@ def cmd_hybrid(a) -> int:
             manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs,
                                     workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),
                                     not_recompiled=not_recompiled, gap_entries=gap,
-                                    native_fallback=dict(native_fallback), object_cache=a.object_cache)
+                                    native_fallback=dict(native_fallback), object_cache=a.object_cache,
+                                    published=a.published_c)
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
             excluded = manifest['excluded']
@@ -1388,6 +1389,8 @@ def main(argv=None) -> int:
     s.add_argument('--recompile-accepted', action='store_true',
                    help='build: run functions with accepted C as recompiled C too (original frames); one the '
                         'recompiler or the link cannot place runs its accepted C (manifest native_fallback)')
+    s.add_argument('--published-c', action='store_true',
+                   help='build: take accepted C from the tracked recovery/c/STATUS.tsv, not the local ledger')
     s.add_argument('--candidate', action='append', metavar='fn_X=PATH',
                    help='build: try PATH in place of fn_X\'s accepted C (a trial build; the manifest lists it as unaccepted)')
     s.add_argument('--recompiled', type=Path, action='append', metavar='DIR',
@@ -1797,6 +1800,8 @@ def main(argv=None) -> int:
     boundaries.add_commands(sub)
     from . import publication
     publication.add_commands(sub)
+    from . import user_build
+    user_build.add_commands(sub)
     from . import worktrees
     worktrees.add_commands(sub)
     from . import screen
