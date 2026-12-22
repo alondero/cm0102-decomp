@@ -1673,6 +1673,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                         "s": seconds()})
             break
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
+        if extra.get("blocked"):
+            break
     return log
 
 

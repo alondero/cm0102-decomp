@@ -159,11 +159,12 @@ def test_play_is_a_scenario_step_checked_before_the_run():
             rig.check_steps([{"play": bad}])
 
 
-def test_a_blocked_player_fails_the_run_and_keeps_its_log(monkeypatch):
+def test_a_blocked_player_ends_the_scenario_and_keeps_its_log():
     game = ScriptedGame([(STRANGE, None)])
-    log = rig.run_steps(game, [{"until_date_not": [[""], 1]}, {"play": {"until": "2002-05-30", "seconds": 60}}],
-                        sleep=game.sleep, now=game.now)
+    log = rig.run_steps(game, [{"until_date_not": [[""], 1]}, {"play": {"until": "2002-05-30", "seconds": 60}},
+                               {"click": [1, 1]}], sleep=game.sleep, now=game.now)
     assert log[-1]["play"]["ended"] == "blocked" and log[-1]["blocked"]
+    assert len(log) == 2 and not game.clicks     # nothing clicks on past a screen nobody knows
 
 
 EXPECTED = {
