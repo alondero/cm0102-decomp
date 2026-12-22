@@ -158,8 +158,8 @@ SLOT_AT, SLOT_BYTES, SLOTS, NAME_BYTES = 0x7e4, 0x78, 16, 60
 # index.dat: after the flag byte at 1482, fn_0052dad0 writes 0x1cc bytes of its stack it never stores to.
 INDEX_FLAG, INDEX_UNSET = 1482, 0x1cc
 # staff history.tmp: 53-byte records and a u32 link. fn_0086bdd0 and fn_0086c000 build those of types 3 and 4
-# on the stack and store nothing to bytes 21-24 and 29-52.
-HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((21, 4), (29, 24))
+# on the stack and store nothing to bytes 25-52 (their last store, to bytes 21-24, runs with an argument pushed).
+HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((25, 28),)
 
 
 def _after_nul(data: bytes, start: int, size: int) -> list:

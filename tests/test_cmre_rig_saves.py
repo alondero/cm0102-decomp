@@ -148,10 +148,10 @@ def general(*, human=b"Manager", club=b"Arsenal", stale=0, clock=0):
     return bytes(4) + bytes(block) + b"after"
 
 
-def history(*, stale=0, value=1, kind=3):
+def history(*, stale=0, value=1, kind=3, rating=130):
     record = bytearray([stale]) * 57
     record[0:21] = bytes(8) + struct.pack("<I", value) + bytes((kind,)) + bytes(8)
-    record[25:29] = bytes(4)
+    record[21:25] = struct.pack("<I", rating)  # stored while an argument is pushed: 4 lower than it reads
     record[53:57] = b"\xff" * 4
     return bytes(record) * 2
 
@@ -181,7 +181,8 @@ def test_bytes_the_original_never_sets_are_excused_without_having_varied(write, 
 
 @pytest.mark.parametrize("change", (
     {"general": {"human": b"Manages"}}, {"general": {"human": b"Manager2"}}, {"general": {"club": b"Arsenam"}},
-    {"general": {"clock": 1}}, {"history": {"value": 2}}, {"history": {"kind": 6, "stale": 0x5a}},
+    {"general": {"clock": 1}}, {"history": {"value": 2}}, {"history": {"rating": 131}},
+    {"history": {"kind": 6, "stale": 0x5a}},
     {"index": {"tail": 1}},
 ))
 def test_bytes_the_original_does_set_are_not_explained(write, steps, change):
