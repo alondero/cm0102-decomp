@@ -38,6 +38,7 @@ ARROW = (24, 76)              # inside the yellow "back" arrow at the left, draw
 # name -> box (x0, y0, x1, y1) and the ink its text has
 AREAS = {
     "button": ((8, 103, 84, 140), "button"),          # Continue Game and what replaces it in a match
+    "title": ((112, 16, 705, 66), "white"),           # in the frame along the top
     "heading": ((130, 85, 760, 120), "yellow"),       # the lit tab, or the heading of a page without tabs
     "subheading": ((130, 130, 760, 157), "yellow"),
     "respond": ((112, 222, 235, 239), "button"),      # over the news text
@@ -316,8 +317,11 @@ RULES = (
     # "No Comment" is chosen when the page opens
     Rule("media response", {"button": None, "heading": "Select Media Response", "left": "Cancel", "right": "Ok"},
          (YES,)),
-    Rule("european squad", {"button": None, "heading": "Please Select", "left": "Back", "right": "Submit"},
-         (AUTO_SQUAD, YES)),
+    Rule("european squad", {"button": None, "title": "Arsenal European Squad", "heading": "Please Select",
+                            "left": "Back", "right": "Submit"}, (AUTO_SQUAD, YES)),
+    # the numbers are given out when the page opens
+    Rule("squad numbers", {"button": None, "title": "Arsenal Squad Numbers", "heading": "Please Select",
+                           "left": "Back", "right": "Submit"}, (YES,)),
     # the button "Set" is dark until a status is chosen
     Rule("squad status", {"button": None, "heading": "Set Staff Transfer Status", "left": "Back", "right": None},
          (BACKUP, YES)),
