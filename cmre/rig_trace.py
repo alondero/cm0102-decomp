@@ -72,6 +72,8 @@ class TraceRows:
             f.seek(len(MAGIC))
             while len(head := f.read(FRAME.size)) == FRAME.size:
                 rows, packed, crc = FRAME.unpack(head)
+                if not rows:
+                    raise TraceError(f"{self.path}: frame {len(self.frames)} is damaged (it says it holds no rows)")
                 if f.tell() + packed > size:
                     break                            # the runner was stopped while writing this frame
                 self.frames.append((f.tell(), rows, packed, crc))

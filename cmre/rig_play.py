@@ -48,7 +48,10 @@ CONTINUE, RESPOND, OK, YES, REJECT = (45, 121), (172, 230), (445, 573), (704, 57
 CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
 CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
 CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
+READY_SECONDS = 7200          # a frozen step gives the game this long to come to rest
 CLEAR_SQUAD = (592, 135)
+VIEW, VIEW_POSITIONS = (171, 135), (160, 160)  # the squad page's menu, and its entry "Traditional"
+AUTO_SQUAD = (592, 155)       # on the page that names a European squad
 DECISIONS_A_DAY = 60          # more on one game date: the rules go round in a circle
 TRIES = 4                     # clicks before a button counts as dead
 STILL_SECONDS = 5             # at rest, when the game's activity is not known
@@ -135,7 +138,7 @@ SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
                  {"pick": 463, "note": (481, 509), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
-PLAYS_ANYWAY = ("Wnt", "Tir")                      # notes that do not keep a player out: wanted, tired
+PLAYS_ANYWAY = ("Wnt", "Tir", "Unh")               # notes that do not keep a player out: wanted, tired, unhappy
 # The order in which clicks fill the team, and the roles that suit each place, best first.
 TEAM = (("GK", ("GK",), ""), ("DL", ("D", "DM"), "L"), ("DR", ("D", "DM"), "R"), ("DC", ("D", "SW", "DM"), "C"),
         ("DC", ("D", "SW", "DM"), "C"), ("ML", ("M", "AM", "DM"), "L"), ("MR", ("M", "AM", "DM"), "R"),
@@ -210,6 +213,11 @@ RULES = (
     Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,), team=True),
     Rule("bid", {"button": None, "left": "Back Reject Delay", "right": "Accept"}, (REJECT,)),
     Rule("reject bid", {"button": None, "reason": "Reason:-", "left": "No", "right": "Yes"}, (YES,)),
+    # "No Comment" is chosen when the page opens
+    Rule("media response", {"button": None, "heading": "Select Media Response", "left": "Cancel", "right": "Ok"},
+         (YES,)),
+    Rule("european squad", {"button": None, "heading": "Please Select", "left": "Back", "right": "Submit"},
+         (AUTO_SQUAD, YES)),
     Rule("respond", {"button": None, "heading": "All", "respond": "Respond"}, (RESPOND,)),
     Rule("continue", {"button": "Continue Game"}, (CONTINUE,)),
 )
@@ -226,6 +234,35 @@ class Blocked(Exception):
     pass
 
 
+def rested(game: "rig.Game", labels: dict[str, str], deadline: float, *, half: bool, sleep, now) -> Screen:
+    """The screen once the game waits for input: at rest, and its side buttons lit. During a `half` the game also only
+    polls the clock while it holds a message, and the match page still offers to pause. A frozen scenario waits with
+    this too (the `ready` step): it looks at the screen, and chooses nothing."""
+    rest, state, since, dark = rig.Rest(game, now), None, now(), None
+    while game.alive():
+        if now() >= deadline:
+            raise Blocked("the game did not come to rest before the step's time was up")
+        still = rest.check()
+        if still is None:                     # activity not known: no draw and no change of the screen for a while
+            frame = game.frame()
+            seen = (game.draws(), None if frame is None else frame.tobytes())
+            if seen != state:
+                state, since = seen, now()
+            still = now() - since >= STILL_SECONDS
+        frame = game.frame() if still else None
+        if frame is not None:
+            screen = Screen(frame, labels)
+            if screen.lit and not (half and screen.text("button") == "Pause Match"):
+                return screen
+            dark = now() if dark is None else dark
+            if not screen.lit and now() - dark >= DARK_SECONDS:
+                raise Blocked("no rule: the game is at rest on a screen without its side buttons")
+        else:
+            dark = None
+        sleep(POLL_SECONDS)
+    raise Blocked("the game ended")
+
+
 class Player:
     def __init__(self, game: "rig.Game", spec: dict, labels: dict[str, str], sleep, now):
         self.game, self.labels, self.sleep, self.now = game, labels, sleep, now
@@ -237,31 +274,8 @@ class Player:
     def date(self) -> int:
         return int.from_bytes(bytes.fromhex(self.game.date() or "00"), "little")
 
-    def rested(self) -> Screen:
-        """The screen once the game waits for input: at rest, and its side buttons lit."""
-        rest, state, since, dark = rig.Rest(self.game, self.now), None, self.now(), None
-        while self.game.alive():
-            if self.now() >= self.deadline:
-                raise Blocked("the game did not come to rest before the step's time was up")
-            still = rest.check()
-            if still is None:                 # activity not known: no draw and no change of the screen for a while
-                frame = self.game.frame()
-                seen = (self.game.draws(), None if frame is None else frame.tobytes())
-                if seen != state:
-                    state, since = seen, self.now()
-                still = self.now() - since >= STILL_SECONDS
-            frame = self.game.frame() if still else None
-            if frame is not None:
-                screen = Screen(frame, self.labels)
-                if screen.lit:
-                    return screen
-                dark = self.now() if dark is None else dark
-                if self.now() - dark >= DARK_SECONDS:
-                    raise Blocked("no rule: the game is at rest on a screen without its side buttons")
-            else:
-                dark = None
-            self.sleep(POLL_SECONDS)
-        raise Blocked("the game ended")
+    def rested(self, half: bool = False) -> Screen:
+        return rested(self.game, self.labels, self.deadline, half=half, sleep=self.sleep, now=self.now)
 
     def state(self, screen: Screen) -> tuple:
         return self.game.draws(), self.game.date(), screen.frame.tobytes()
@@ -274,13 +288,7 @@ class Player:
             after = self.rested()
             if self.state(after) != before:
                 # as many clicks as were made here, whatever a replay's game does with them
-                again = [{"click": list(point)}, {"wait": 30}]
-                if self.game.draws() == before[0]:
-                    self.steps += again * tries
-                else:
-                    self.steps += again * (tries - 1)
-                    self.steps.append({"continue_draws": {"at": list(point), "more": 0, "tries": 1, "start": 60,
-                                                          "hold": 7200, "idle": 30}})
+                self.steps += [{"click": list(point)}, {"ready": {"seconds": READY_SECONDS}}] * tries
                 return after, tries
         raise Blocked(f"{TRIES} clicks at {list(point)} changed nothing")
 
@@ -299,14 +307,17 @@ class Player:
             screen = self.pick(screen)
         if rule.clock == "match":
             self.set_clock(CLOCK_PER_MS)
-            screen = self.rested()
-            self.steps.append({"wait": 7200})
+            screen = self.rested(half=True)
+            self.steps.append({"ready": {"seconds": READY_SECONDS, "half": True}})
         if rule.clock:
             self.clock_ms += CLOCK_STEP_MS
         return screen, tries
 
     def pick(self, screen: Screen) -> Screen:
         """Clear the team and pick one from the players who can play."""
+        if screen.text("heading") == "Squad" and screen.text("view") != "Position(s)":
+            for point in (VIEW, VIEW_POSITIONS):
+                screen, _ = self.click(point, screen)
         if screen.text("heading") != "Squad" or screen.text("view") != "Position(s)":
             raise Blocked(f"cannot pick a team on this page: {screen.describe()}")
         if screen.text("picked") or screen.text("unfit"):
@@ -320,6 +331,7 @@ class Player:
 
     def run(self) -> str:
         screen = self.rested()
+        self.steps.append({"ready": {"seconds": READY_SECONDS}})
         while self.date() < self.until:
             rule = rule_for(screen)
             row = {"n": len(self.decisions), "date": self.game.date(), "draws": self.game.draws(),

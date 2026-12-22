@@ -763,9 +763,9 @@ class RigRunner(hybrid_run.Runner):
         """Inside draw `watch.from_row`, every thread stopped: arm the watch on each, then let the stub go on to
         log that draw. The next break is the stop row, if any."""
         armed = [tid for tid, handle in sorted(self.threads.items()) if self.arm_watch(handle)]
-        if not self.write(LOG_VA + 4, _u32(NO_STOP if self.stop_row is None else self.stop_row)):
-            raise RigError("write watch: cannot set the stop row")
         self.watch_active = True
+        if not self.write(LOG_VA + 4, _u32(self.next_stop_row() if self.clock_pending is None else self.clock_pending[2])):
+            raise RigError("write watch: cannot set the stop row")
         self.watch_started = {"row": self.write_watch.from_row, "ms": self.elapsed_ms(), "thread": event.dwThreadId,
                               "threads_armed": armed, "threads": len(self.threads)}
         missed = sorted(set(self.threads) - set(armed))
@@ -936,6 +936,8 @@ class RigRunner(hybrid_run.Runner):
                     and (at_ms is None or (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
                                            and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))))
 
+    clock_lock = threading.Lock()  # `clock_pending` and the stub's stop row, between the scenario and the debug loop
+
     def next_stop_row(self) -> int:
         """The row the stub must break in next, a waiting clock aside."""
         return self.first_stop_row() if self.write_watch is not None and not self.watch_active else \
@@ -961,12 +963,13 @@ class RigRunner(hybrid_run.Runner):
     def start_clock(self) -> bool:
         """Inside the draw a clock waited for, the game stopped: from here every run counts the same calls. True
         when the draw is also one the run stops or arms its watch in."""
-        rate, at_ms, _ = self.clock_pending
-        head = self.read(LOG_VA, 4)     # the run's own stop may have been raised already when the step came
+        rate, at_ms, row = self.clock_pending
+        head = self.read(LOG_VA, 4)
+        if head is not None and head != _u32(row):
+            return True     # the run's own stop or watch, raised in the draw before the step came: the clock waits on
         following = self.next_stop_row()
         if head is None or not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
             raise RigError("could not start the virtual clock at a draw")
-        row = struct.unpack("<I", head)[0]
         self.clock_started = {"row": row, "ms": self.elapsed_ms()}
         self.clock_pending = None  # last: until now `set_clock`, in the scenario's thread, refuses to touch the clock
         return following == row
@@ -980,24 +983,29 @@ class RigRunner(hybrid_run.Runner):
 
         A thread that has ended but whose exit event the debug loop has not handled yet cannot be suspended; the
         attempt is repeated once the thread table has caught up (start-up threads end within milliseconds)."""
-        if self.clock_pending is not None:
-            raise RigError("the clock of an earlier step still waits for a draw to start in")
         for _ in range(CLOCK_ATTEMPTS):
-            handles = list(self.threads.values())
-            stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
-            ok = False
-            try:
-                if len(stopped) == len(handles):
-                    ok = (self.pend_clock if on_draw else self.write_clock)(calls_per_ms, at_ms)
-                    if not ok:
-                        break  # a failed write is not a race
-            finally:
-                for h in stopped:
-                    self.k.ResumeThread(h)
-            if ok:
+            with self.clock_lock:
+                if self.clock_pending is not None:
+                    raise RigError("the clock of an earlier step still waits for a draw to start in")
+                done = self.try_clock(calls_per_ms, at_ms, on_draw)
+            if done:
                 return
+            if done is None:
+                break  # a failed write is not a race
             time.sleep(0.05)
         raise RigError("could not set the virtual clock")
+
+    def try_clock(self, calls_per_ms: int, at_ms: int | None, on_draw: bool) -> bool | None:
+        """One attempt: True when the clock is set, False when a thread could not be stopped, None on a failed write."""
+        handles = list(self.threads.values())
+        stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
+        try:
+            if len(stopped) < len(handles):
+                return False
+            return (self.pend_clock if on_draw else self.write_clock)(calls_per_ms, at_ms) or None
+        finally:
+            for h in stopped:
+                self.k.ResumeThread(h)
 
     def write_readonly(self, address: int, data: bytes) -> bool:
         """Write into a page the image maps read-only (the import table), restoring its protection."""
@@ -1014,10 +1022,11 @@ class RigRunner(hybrid_run.Runner):
         code = event.u.Exception.ExceptionRecord.ExceptionCode & 0xFFFFFFFF
         address = (event.u.Exception.ExceptionRecord.ExceptionAddress or 0) & 0xFFFFFFFF
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.stop_va:
-            if self.clock_pending is not None and not self.start_clock():
-                return hybrid_run.DBG_CONTINUE
-            return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
-                self.on_stop(event)
+            with self.clock_lock:
+                if self.clock_pending is not None and not self.start_clock():
+                    return hybrid_run.DBG_CONTINUE
+                return self.start_watch(event) if self.write_watch is not None and not self.watch_active else \
+                    self.on_stop(event)
         if code in (hybrid_run.STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and address == self.capture_va \
                 and self.capture_saved is not None:
             return self.on_capture(event)
@@ -1426,7 +1435,7 @@ class Rest:
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls", "listen", "end_on_date", "play"})
+                        "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1497,6 +1506,10 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "until_draws":
         ok = isinstance(value, list) and len(value) == 2 and _is_count(value[0]) and _is_number(value[1])
         return None if ok else f"until_draws needs [draws, timeout], not {value!r}"
+    if kind == "ready":
+        ok = isinstance(value, dict) and {"seconds"} <= set(value) <= {"seconds", "half"} \
+            and _is_number(value["seconds"]) and value.get("half", True) is True
+        return None if ok else f"ready needs {{\"seconds\": s}}, and may have \"half\": true, not {value!r}"
     if kind == "play":
         from . import rig_play
         return rig_play.spec_problem(value)
@@ -1587,7 +1600,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def listen(idle: float) -> dict:
         """Run steps the author appends (`game.commands()`) until {"end": true}, the game ends, or `idle` seconds
         pass with no new step. A malformed step is refused in its reply; the run goes on."""
-        since, done = now(), 0
+        since, done, played = now(), 0, {}
         while game.alive() and now() - since < idle:
             batch = game.commands()
             if not batch:
@@ -1595,7 +1608,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 continue
             for command in batch:
                 if command == {"end": True}:
-                    return {"listened": done}
+                    return {"listened": done, **played}
                 try:
                     check_steps([command])
                     if "listen" in command:
@@ -1605,9 +1618,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     continue
                 extra = execute(command)  # a valid step the rig cannot carry out ends the scenario
                 game.reply({"done": command, "date": game.date(), "draws": game.draws(), **extra})
+                if "play" in command:
+                    played = {"played": True, **({"blocked": extra["blocked"]} if "blocked" in extra else {})}
                 done += 1
             since = now()
-        return {"listened": done}
+        return {"listened": done, **played}
 
     def execute(step: dict) -> dict:
         nonlocal loaded
@@ -1621,6 +1636,15 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 extra["ended"] = "rest" if rest.check() else "time"
             else:
                 sleep(step["wait"])
+        elif "ready" in step:
+            from . import rig_play
+            try:
+                rig_play.rested(game, rig_play.load_labels(), now() + step["ready"]["seconds"],
+                                half=step["ready"].get("half", False), sleep=sleep, now=now)
+                extra["ended"] = "rest"
+            except rig_play.Blocked as exc:
+                if game.alive():
+                    raise RigError(str(exc)) from exc
         elif "click" in step:
             game.click(*step["click"])
         elif "key" in step:
@@ -2736,6 +2760,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
         # failed run); a hybrid that diverged earlier can miss one, and its comparison still names the difference.
         row["missed"] = sum(1 for entry in scenario.get("log", []) if entry.get("missed"))
+        if any(entry.get("played") for entry in scenario.get("log", [])):
+            row["error"] = row["error"] or "a play step ran inside a listen step: its input depends on the build"
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")

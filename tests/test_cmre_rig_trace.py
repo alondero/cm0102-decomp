@@ -106,6 +106,18 @@ def test_a_frame_header_that_swallows_the_next_frame_is_refused(tmp_path):
         rig.load_trace(path)[:]
 
 
+def test_a_frame_said_to_hold_no_rows_is_refused(tmp_path):
+    """Taken at its word it would vanish, and every later row would move up."""
+    path = tmp_path / "t.z"
+    write_in_drains(path, rows(2000), [2000])
+    data = bytearray(path.read_bytes())
+    _, packed, crc = rig_trace.FRAME.unpack_from(data, len(rig_trace.MAGIC))
+    rig_trace.FRAME.pack_into(data, len(rig_trace.MAGIC), 0, packed, crc)
+    path.write_bytes(data)
+    with pytest.raises(rig_trace.TraceError, match="damaged"):
+        rig.load_trace(path)
+
+
 def test_compare_does_not_depend_on_how_the_rows_are_cut_up(tmp_path, monkeypatch):
     """Random logs, one with draws of the draw routine itself that the other lacks, in chunks and frames of odd sizes."""
     rng = np.random.default_rng(22)

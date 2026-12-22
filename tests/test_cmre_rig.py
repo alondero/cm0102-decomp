@@ -17,7 +17,7 @@ import pytest
 import unicorn
 from unicorn import x86_const as x
 
-from cmre import env, rig
+from cmre import env, rig, rig_play
 
 STACK, HEAP, STOP = 0x00100000, 0x00200000, 0x00300000
 CODE = 0x38000000
@@ -562,6 +562,27 @@ def test_live_game_reads_whole_appended_lines_and_replies_to_a_file(tmp_path):
     assert game.commands() == []
     game.reply({"done": {"wait": 3}, "draws": 5})
     assert json.loads((game.listen_dir / "results.jsonl").read_text()) == {"done": {"wait": 3}, "draws": 5}
+
+
+def test_a_listen_step_says_that_a_player_ran_in_it_and_how_it_last_ended(monkeypatch):
+    ends = iter([{"ended": "blocked", "blocked": {"why": "no rule"}}, {"ended": "date"}, {"ended": "blocked",
+                                                                                      "blocked": {"why": "again"}}])
+    monkeypatch.setattr(rig_play, "play", lambda game, spec, **kw: next(ends))
+    play = {"play": {"until": "2002-05-30", "seconds": 5}}
+    for commands, blocked in (([play, play], None), ([play], {"why": "again"})):
+        game = FakeGame()
+        batches = iter([commands, [{"end": True}]])
+        game.commands, game.reply = lambda: next(batches), lambda row: None
+        [row] = steps_run(game, [{"listen": 60}])
+        assert row["played"] is True and row.get("blocked") == blocked
+
+
+def test_a_run_whose_listen_step_let_the_player_choose_does_not_match(parity_dirs, tmp_path):
+    base, hybrid_dir, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"listen": 60}]), encoding="utf-8")
+    body = "if hybrid: report['scenario']['log'][0]['played'] = True"
+    got = rig.parity(base, steps, tmp_path / "o", hybrid_dir=hybrid_dir, launcher=fake_launcher(tmp_path, body))
+    assert got["verdict"] == "run-failed" and "play" in got["runs"][2]["error"]
 
 
 def test_a_listened_step_that_fails_to_run_ends_the_scenario():
@@ -1519,10 +1540,13 @@ def test_a_clock_starts_in_a_draw_wherever_in_the_draw_routine_its_step_finds_th
         for _ in range(2):
             call(mu, stub, 37)
         assert runner.clock_pending is None and runner.clock_started, f"never started from {place - CODE:#x}"
-        assert runner.clock_started["row"] == breaks[0]
+        assert runner.clock_started["row"] == breaks[-1] and breaks[0] == (own_stop or breaks[-1])
         assert len(runner.ended) == (own_stop is not None), f"the run's own stop, from {place - CODE:#x}"
-        rows[place - CODE] = breaks[0]
-    assert set(rows.values()) == ({2, 3} if own_stop is None else {2})
+        rows[place - CODE] = breaks[-1]
+    # past the comparison the draw is settled; with the run's own stop in it, only the jump is left before that stop
+    assert {place for place, row in rows.items() if row == 2} == {place - CODE for place in places if (
+        place - CODE < rig.JUDGED_OFFSET or own_stop and place == CODE + rig.STOP_OFFSET)}
+    assert set(rows.values()) == {2, 3}
 
 
 CHILD = """
@@ -1604,6 +1628,26 @@ def test_a_clock_step_is_refused_while_an_earlier_one_waits_for_a_draw():
         with pytest.raises(rig.RigError, match="waits for a draw"):
             runner.set_clock(rig.CLOCK_FROZEN, 95_000_000, on_draw=on_draw)
     assert written == waiting and runner.clock_pending is not None and runner.k.suspended == []
+
+
+@pytest.mark.parametrize("watch", [False, True])
+def test_a_clock_step_that_comes_while_the_runs_own_stop_is_queued_starts_in_the_draw_it_chose(watch):
+    """The game has run into the run's stop or the start of its watch in draw 47014, and the debug loop has not taken
+    that event yet. The clock step sees the draw under way and chooses the next; the queued event is not the clock's."""
+    runner, written = _on_draw_runner(stop_row=None if watch else 47014, watch=rig.Watch(0x1000, 4, 47014)
+                                      if watch else None)
+    count = [47014]
+    runner.read = lambda address, size: rig._u32(count[0])
+    runner.arm_watch = lambda handle: True
+    runner.context = lambda handle: _Ctx(Eip=runner.stop_va + 1)
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+    assert runner.clock_started is None and runner.clock_pending is not None
+    assert (runner.watch_active, len(runner.ended)) == ((True, 0) if watch else (False, 1))
+    assert written[rig.LOG_VA + 4] == rig._u32(47015)                       # the clock's break still stands
+    count[0] = 47015
+    runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+    assert runner.clock_started["row"] == 47015 and runner.clock_pending is None
 
 
 def test_a_waiting_clock_counts_as_waiting_until_it_has_been_started():
@@ -2620,6 +2664,9 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"continue_draws": {"at": [1, 2], "min": 0, "tries": 1.5}}, "tries"),
     ({"clock": {"at_ms": 86400000.0}}, "at_ms"),
     ({"clock": {"at_ms": 5, "on_draw": True}}, "on_draw"),
+    ({"ready": 60}, "ready"),
+    ({"ready": {"half": True}}, "ready"),
+    ({"ready": {"seconds": 60, "half": 1}}, "ready"),
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
     ({"wait": -1}, "number"),
     ({"until_draws": [5.5, 10]}, "until_draws"),

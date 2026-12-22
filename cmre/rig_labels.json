@@ -14,6 +14,9 @@
  "All": [
   "666955a0b05d"
  ],
+ "Back": [
+  "8d2e40b25bb4"
+ ],
  "Back Reject Delay": [
   "70c5b582c13c"
  ],
@@ -47,6 +50,9 @@
  "Half Time": [
   "32ef1b79bd2e"
  ],
+ "Ine": [
+  "457ab04cb66f"
+ ],
  "Inj": [
   "7e914f4b7cbc"
  ],
@@ -78,11 +84,17 @@
   "aef9bb1c6531",
   "ec5e88fceb21"
  ],
+ "Pause Match": [
+  "6f9abc256cd1"
+ ],
  "Paused": [
   "d21de2319c59"
  ],
  "Please Confirm": [
   "f3d66aeff5ff"
+ ],
+ "Please Select": [
+  "39022c1ff60c"
  ],
  "Position(s)": [
   "2f6d4b0d79db"
@@ -111,11 +123,20 @@
  "S": [
   "c1988778f7e5"
  ],
+ "Select Media Response": [
+  "e94018fa0a09"
+ ],
  "Squad": [
   "c117434330f6"
  ],
+ "Submit": [
+  "71708bfd32bf"
+ ],
  "Team Selection": [
   "f45500ce51f8"
+ ],
+ "Unh": [
+  "f546f548860a"
  ],
  "Wnt": [
   "408537711c6d"
