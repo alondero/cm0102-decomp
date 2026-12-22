@@ -4,9 +4,11 @@ import os
 import subprocess
 import sys
 from contextlib import nullcontext
+from pathlib import Path
 
 import pytest
 
+from cmre import env
 from scripts import cmre_session as session
 
 
@@ -710,3 +712,46 @@ def test_failures_in_many_files_are_not_run_again(tmp_path, monkeypatch):
     lines = [f"FAILED test_{n}.py::test_x - x\n" for n in range(session.SERIAL_RERUN_LIMIT + 1)]
     assert session.parallel_failures(lines, tmp_path) == []
     assert session.parallel_failures(lines[:-1], tmp_path) == [f"test_{n}.py" for n in range(session.SERIAL_RERUN_LIMIT)]
+
+
+@pytest.mark.parametrize("mode", ["start", "check"])
+def test_a_tool_that_does_not_run_stops_the_session_before_pytest(tmp_path, monkeypatch, capsys, mode):
+    from cmre import coordination
+
+    broken = tmp_path / "git.cmd"
+    broken.write_text("@exit /b 1\n", encoding="utf-8")
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    monkeypatch.setattr(coordination, "writer", nullcontext)
+    monkeypatch.setattr(session, "external_tools", lambda: {"git": str(broken)})
+    monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: pytest.fail("ran a step with a broken tool"))
+    assert session.main([mode]) == 2
+    assert str(broken) in capsys.readouterr().err
+    receipt = json.loads(next(tmp_path.glob("CM0102/Analysis/cmre/sessions/*/receipt.json")).read_text())
+    assert receipt["exit_code"] == 2 and receipt["state"] == "error" and str(broken) in receipt["error"]
+
+
+def test_the_receipt_records_the_path_and_version_of_each_tool(tmp_path, monkeypatch):
+    from cmre import coordination
+
+    working = tmp_path / "git.cmd"
+    working.write_text("@echo git version 9.9\n", encoding="utf-8")
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    monkeypatch.setattr(coordination, "writer", nullcontext)
+    monkeypatch.setattr(session, "coverage", lambda: {"source_body_bytes": 40})
+    monkeypatch.setattr(session, "external_tools", lambda: {"git": str(working)})
+    monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: 0)
+    assert session.main(["check"]) == 0
+    receipt = json.loads(next(tmp_path.glob("CM0102/Analysis/cmre/sessions/*/receipt.json")).read_text())
+    assert receipt["tools"] == {"git": {"path": str(working), "version": "git version 9.9"}}
+
+
+def test_a_missing_tool_is_named(tmp_path):
+    record, problem = session.probe_tools({"gcc": str(tmp_path / "gcc.exe"), "git": None})
+    assert record == {} and str(tmp_path / "gcc.exe") in problem
+
+
+def test_the_tools_probed_are_the_ones_the_tests_start():
+    tools = session.external_tools()
+    assert tools["gcc"] == env.tool("gcc") and Path(tools["git"]).stem.lower() == "git"
+    record, problem = session.probe_tools({"git": tools["git"]})
+    assert problem is None and record["git"]["version"].startswith("git version")
