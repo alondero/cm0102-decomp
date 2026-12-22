@@ -383,7 +383,11 @@ def test_a_question_in_a_match_is_confirmed_with_the_clock_set_as_for_an_injury(
         def __init__(self, **labels): self.labels = labels
         def text(self, area): return self.labels.get(area)
     question = dict(heading="Please Confirm", left="No", right="Yes")
-    paused, before = rig_play.rule_for(Page(button="Paused", **question)), rig_play.rule_for(Page(**question))
+    asked = "Return to the match ?"
+    paused = rig_play.rule_for(Page(button="Paused", question=asked, **question))
+    before = rig_play.rule_for(Page(**question))
+    for other in (None, "?0123456789ab"):                               # a question nobody has read is not answered
+        assert rig_play.rule_for(Page(button="Paused", question=other, **question)) is None
     injury = rig_play.rule_for(Page(button="Paused", left="Cancel", right="Ok"))
     assert (paused.name, before.name, injury.name) == ("confirm in match", "confirm team", "injury")
     assert paused.clicks == before.clicks and paused.clock == injury.clock == "frozen" and before.clock is None
@@ -475,14 +479,21 @@ def test_what_is_left_of_a_frame_does_not_hide_a_word_that_can_be_read():
 @pytest.mark.parametrize("extra, read", [(1, True), (3, True), (4, False)])
 def test_a_black_word_is_known_with_a_few_black_pixels_of_the_photo_at_its_side(extra, read):
     """On 13 Jan 2002 the photo behind the page was dark, and one more pixel of "Yel" was exactly black."""
-    labels = {_one_row([((6, 8), "black", 13)]).note[1:]: "Yel"}
+    key = _one_row([((6, 8), "black", 13)]).note[1:]
     at_its_side = [((x, 9), "black", 1) for x in (8, 5, 19, 12)[:extra]]
-    player = _one_row([((6, 8), "black", 13), *at_its_side], labels)
+    marks = [((1, 19), "frame", 25), ((6, 8), "black", 13), *at_its_side]
+    player = _one_row(marks, {key: "Yel"})
     assert (player.note == "Yel") == player.fit == read and player.note
-    lost = _one_row([((6, 8), "black", 12)], labels)                  # a pixel less is another word
-    assert lost.note.startswith("?")
-    yellow = _one_row([((6, 8), "yellow", 13), ((8, 9), "yellow", 1)], labels)
-    assert yellow.note.startswith("?")
+
+    def unknown(marks, name="Yel"):
+        player = _one_row(marks, {key: name})
+        return player.note.startswith("?") and not player.fit
+    assert unknown([marks[0], ((6, 8), "black", 12)])                   # a pixel less is another word
+    assert unknown([marks[0], ((6, 8), "yellow", 13), ((8, 9), "yellow", 1)])
+    assert unknown(marks[1:])                                           # nothing shows the frame
+    assert unknown([((1, 19), "frame", 9), *marks[1:]])
+    assert unknown([*marks, ((22, 12), "button", 2)]) and unknown([*marks, ((22, 12), "yellow", 2)])
+    assert unknown(marks, "Unh") and unknown(marks, "Wnt")              # not seen in black
 
 
 def test_a_box_full_of_black_is_an_unknown_note_and_takes_no_time():
