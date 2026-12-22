@@ -71,12 +71,23 @@ struct state {
                             VirtualAlloc, VirtualFree, GlobalAlloc, GlobalFree */
     u32 region_low;      /* page regions are carved downwards from the end of the arena to here (0: none yet) */
     u32 other_work;      /* work no other counter shows: blits and fills off the screen, memory resized in place,
-                            pages committed, decommitted or released, a region reused */
+                            pages committed, decommitted or released, a region reused or new */
+    u32 *draws;          /* the rig's count of random draws (0: none) */
+    u32 quiet;           /* calls to a time source since the game last did something or took an input message */
+    u32 rest_calls;      /* so many of them are a game waiting for input: the rig sets it, for `woke` */
+    u32 woke;            /* times the game went back to work by itself after that many, the clock standing still */
+    u32 longest_quiet;   /* the longest quiet the game ended by itself with the clock standing still, in calls */
+    u32 longest_quiet_ms;/* and with the clock running, in its milliseconds */
+    u32 real_dispatch;   /* the system's DispatchMessageA */
+    u32 inputs;          /* mouse and keyboard messages the game has taken from its queue */
+    u32 input_message, input_at; /* the last one's number and lParam */
+    u32 input_quiet;     /* `quiet` just before it was taken */
 };
 
-__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 8u, 0u, 0u, 0u, 0u, 800u, 600u,
+__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 9u, 0u, 0u, 0u, 0u, 800u, 600u,
                                                              MAX_W, MAX_H, MAX_W * 2, 0, 1u, 0u, 0u, 0u, 0u,
-                                                             0u, 0u, 0u, 0u, 0u, 0u, { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u, 0u };
+                                                             0u, 0u, 0u, 0u, 0u, 0u, { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u, 0u,
+                                                             0, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u };
 
 static u16 pixels[SURFACES][MAX_W * MAX_H];
 static struct surface surfaces[SURFACES];
@@ -328,14 +339,83 @@ __attribute__((dllexport)) u32 STD DirectDrawCreate(void *guid, struct object **
 #define CLOCK_BASE_HIGH 0x01c15315u
 #define CLOCK_BASE_MS (12u * 3600000u)
 #define CLOCK_LAST_DAY 16u          /* 12 October + 16 = 28 October */
+#define CLOCK_FROZEN 0xffffffffu
+#define CLOCK_IDLE_MS 1000000u      /* a quiet game's clock runs on this long and then stands */
+
+/* The game's work: a sum of counts that only go up, so it changes whenever one of them does. */
+static u32 work_done(void)
+{
+    const struct state *s = &cmre_ddraw_state;
+    return (s->draws ? *s->draws : 0u) + s->presents + s->locks + s->network_refusals + s->heap_allocations
+           + s->heap_frees + s->heap_failures + s->other_work;
+}
+
+/* Waiting for input, or for a time to pass, the game loops over its message queue and the clock and does nothing
+   else. `quiet` counts how long it has, in its own calls; every call but the first after some work adds one. */
+static void count_quiet(u32 per)
+{
+    static u32 work;
+    struct state *s = &cmre_ddraw_state;
+    u32 now = work_done(), quiet = s->quiet;
+    if (now == work) {
+        s->quiet = quiet + 1u ? quiet + 1u : quiet;
+        return;
+    }
+    work = now;
+    s->quiet = 0u;
+    if (per != CLOCK_FROZEN) {
+        if (quiet / per > s->longest_quiet_ms)
+            s->longest_quiet_ms = quiet / per;
+    } else {
+        if (quiet > s->longest_quiet)
+            s->longest_quiet = quiet;
+        if (s->rest_calls && quiet >= s->rest_calls)
+            ++s->woke;
+    }
+}
 
 static u32 clock_ms(void)
 {
     u32 per = cmre_ddraw_state.clock_calls_per_ms ? cmre_ddraw_state.clock_calls_per_ms : 1u;
     u32 ms = cmre_ddraw_state.clock_offset_ms + cmre_ddraw_state.clock_calls / per;
-    ++cmre_ddraw_state.clock_calls;
+    count_quiet(per);
+    if (cmre_ddraw_state.quiet / per < CLOCK_IDLE_MS)
+        ++cmre_ddraw_state.clock_calls;
     return ms;
 }
+
+/* Input messages -----------------------------------------------------------------------------------------
+   The game takes a message from its queue and hands it to DispatchMessageA. This notes each mouse and keyboard
+   message before the game's window procedure sees it, so the rig knows when its click was taken, and whether the
+   game was still waiting then. It uses no stack: what the game finds below its own frames stays as it was. */
+#define OFFSET(field) __builtin_offsetof(struct state, field)
+_Static_assert(OFFSET(quiet) == 36 * 4 && OFFSET(real_dispatch) == 41 * 4 && OFFSET(inputs) == 42 * 4
+               && OFFSET(input_message) == 43 * 4 && OFFSET(input_at) == 44 * 4 && OFFSET(input_quiet) == 45 * 4,
+               "the offsets in cmre_dispatch_message");
+__asm__(".globl _cmre_dispatch_message@4\n"
+        "_cmre_dispatch_message@4:\n"
+        "  movl 4(%esp), %eax\n"
+        "  movl 4(%eax), %eax\n"                       /* MSG.message */
+        "  cmpl $0x100, %eax\n"                        /* WM_KEYDOWN, WM_KEYUP */
+        "  jb 2f\n"
+        "  cmpl $0x101, %eax\n"
+        "  jbe 1f\n"
+        "  cmpl $0x200, %eax\n"                        /* WM_MOUSEMOVE to WM_MOUSEWHEEL */
+        "  jb 2f\n"
+        "  cmpl $0x20a, %eax\n"
+        "  ja 2f\n"
+        "1:\n"
+        "  movl %eax, _cmre_ddraw_state+43*4\n"
+        "  movl 4(%esp), %eax\n"
+        "  movl 12(%eax), %eax\n"                      /* MSG.lParam */
+        "  movl %eax, _cmre_ddraw_state+44*4\n"
+        "  movl _cmre_ddraw_state+36*4, %eax\n"
+        "  movl %eax, _cmre_ddraw_state+45*4\n"
+        "  movl $0, _cmre_ddraw_state+36*4\n"
+        "  incl _cmre_ddraw_state+42*4\n"              /* last: the rig reads the others once this moved */
+        "2:\n"
+        "  movl 4(%esp), %eax\n"
+        "  jmp *_cmre_ddraw_state+41*4\n");
 
 __attribute__((dllexport)) void STD cmre_filetime(u32 *out)
 {
@@ -700,6 +780,7 @@ __attribute__((dllexport)) void *STD cmre_virtual_alloc(void *address, u32 size,
     regions[region_count].size = need;
     regions[region_count].live = 1u;
     ++region_count;
+    ++cmre_ddraw_state.other_work;
     unlock();
     return (void *)cmre_ddraw_state.region_low;
 }

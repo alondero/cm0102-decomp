@@ -1315,7 +1315,8 @@ def cmd_rig(a) -> int:
             if len(a.paths) != 2:
                 print('rig compare: give two draw-log files', file=sys.stderr)
                 return 2
-            result = rig.compare(rig.load_trace(a.paths[0], a.limit), rig.load_trace(a.paths[1], a.limit),
+            first = rig.load_trace(a.paths[0], a.limit)
+            result = rig.compare(first, rig.load_trace(a.paths[1], a.limit, like=first),
                                  rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
             print(json.dumps(result, indent=1))
             return 0 if result['first_difference'] is None else 1
