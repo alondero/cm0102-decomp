@@ -2302,3 +2302,86 @@ def test_the_debug_loop_samples_and_drains_on_time_while_events_never_stop(monke
     assert len(samples) >= 12 / (0.025 + 0.011) and max(gaps) < 0.025 + 0.011    # one event past the interval
     progress = [t for t, report in statuses if report is None]
     assert len(progress) >= 2 and statuses[-1] == (statuses[-1][0], {"done": True})
+
+
+STEP_DRAWS = ("for i, row in enumerate(report['scenario']['log']): row['draws'] = 10 * (i + 1)\n"
+              "rows = rows[:10 * len(steps)] or rows\n")
+LONG = [{"wait": 1}, {"click": [1, 2]}, {"shot": "a"}, {"wait": 3}, {"shot": "end"}]
+
+
+def _long_reference(parity_dirs, tmp_path, body=STEP_DRAWS):
+    base, _, steps, _ = parity_dirs
+    steps.write_text(json.dumps(LONG))
+    refs = tmp_path / "references"
+    rig.parity(base, steps, tmp_path / "long", launcher=fake_launcher(tmp_path, body), references=refs)
+    return refs, rig.save_reference(tmp_path / "long", refs)
+
+
+def test_a_reference_serves_a_scenario_that_is_its_opening(parity_dirs, tmp_path):
+    """The short scenarios are the season's first steps: one stored season reference checks them all, up to the draw
+    count its originals had logged at the short scenario's last step."""
+    base, built, _, _ = parity_dirs
+    refs, saved = _long_reference(parity_dirs, tmp_path)
+    assert saved["step_draws"] == [10, 20, 30, 40, 50]
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(LONG[:2] + [{"shot": "end"}]))
+    twenty = "rows = rows[:20]"
+    got = rig.parity(base, short, tmp_path / "s1", hybrid_dir=built, originals=0,
+                     launcher=fake_launcher(tmp_path, twenty), references=refs)
+    assert got["verdict"] == "match" and got["reference"]["opening_of"] == saved["name"]
+    assert got["reference"]["draws"] == [20, 20]
+    both = rig.parity(base, short, tmp_path / "s2", launcher=fake_launcher(tmp_path, twenty), references=refs)
+    assert both["verdict"] == "match" and both["reference"]["identical"] is True
+    # logging more or fewer draws than the reference had at that step is a difference
+    for count in (19, 21):
+        odd = rig.parity(base, short, tmp_path / f"s{count}", hybrid_dir=built, originals=0,
+                         launcher=fake_launcher(tmp_path, f"rows = rows[:{count}]"), references=refs)
+        assert odd["verdict"] == "hybrid-differs"
+
+
+@pytest.mark.parametrize("steps", [
+    [{"wait": 2}, {"click": [1, 2]}, {"shot": "end"}],                # another first step
+    LONG + [{"wait": 9}],                                              # longer than the reference
+    [{"shot": "end"}],                                                 # nothing but a screenshot
+])
+def test_a_scenario_that_is_not_an_opening_has_no_reference(parity_dirs, tmp_path, steps):
+    base, _, _, _ = parity_dirs
+    refs, _ = _long_reference(parity_dirs, tmp_path)
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps(steps))
+    got = rig.parity(base, other, tmp_path / "o", launcher=fake_launcher(tmp_path, ""), references=refs)
+    assert got["reference"]["missing"]
+
+
+def test_an_opening_needs_the_same_base_and_pins(parity_dirs, tmp_path):
+    base, _, _, _ = parity_dirs
+    refs, _ = _long_reference(parity_dirs, tmp_path)
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(LONG[:2]))
+    (base / "Data" / "index.dat").write_bytes(b"other data")
+    got = rig.parity(base, short, tmp_path / "o", launcher=fake_launcher(tmp_path, "rows = rows[:20]"), references=refs)
+    assert got["reference"]["missing"]
+
+
+def test_a_step_whose_draw_count_differed_between_the_originals_cannot_end_an_opening(parity_dirs, tmp_path):
+    """The game was still drawing when that step was logged, so its count is not a property of the scenario."""
+    base, _, _, _ = parity_dirs
+    unsettled = STEP_DRAWS + "if tag == 'original-2': report['scenario']['log'][1]['draws'] = 23\n"
+    refs, saved = _long_reference(parity_dirs, tmp_path, unsettled)
+    assert saved["step_draws"] == [10, None, 30, 40, 50]
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(LONG[:2]))
+    got = rig.parity(base, short, tmp_path / "o", launcher=fake_launcher(tmp_path, "rows = rows[:20]"), references=refs)
+    assert got["reference"]["missing"]
+
+
+def test_a_scenarios_own_reference_comes_before_an_opening(parity_dirs, tmp_path):
+    base, _, _, _ = parity_dirs
+    refs, _ = _long_reference(parity_dirs, tmp_path)
+    short = tmp_path / "short.json"
+    short.write_text(json.dumps(LONG[:2]))
+    run = fake_launcher(tmp_path, "rows = rows[:20]")
+    rig.parity(base, short, tmp_path / "own", launcher=run, references=refs)
+    rig.save_reference(tmp_path / "own", refs)
+    got = rig.parity(base, short, tmp_path / "again", launcher=run, references=refs)
+    assert got["verdict"] == "match" and "opening_of" not in got["reference"]

@@ -2162,6 +2162,46 @@ def reference_path(root: Path, key: dict) -> Path:
     return found[0] if found else Path(root) / key["name"]
 
 
+def step_draws(out: Path, originals: int) -> list[int | None]:
+    """The draw count every original of a parity run had logged after each step, None where they differ."""
+    logs = [json.loads((out / f"run-original-{i + 1}.json").read_text(encoding="utf-8"))["scenario"]["log"]
+            for i in range(originals)]
+    counts = [[row.get("draws") for row in log] for log in logs]
+    return [row[0] if len(set(row)) == 1 else None for row in zip(*counts)]
+
+
+def _without_shots(steps: list[dict]) -> list[dict]:
+    """The steps up to the last one that is not a screenshot (a screenshot changes nothing in the game)."""
+    end = max((i + 1 for i, step in enumerate(steps) if "shot" not in step), default=0)
+    return steps[:end]
+
+
+def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int | None, str | None] | None:
+    """The stored draw log that checks a scenario: (trace, rows to compare, name of the longer scenario's reference).
+
+    The scenario's own reference if there is one (every row, no name). Otherwise a reference made from the same base,
+    pins and controls by a longer scenario that opens with exactly these steps: the game got the same input up to
+    there, so its log up to the draw count of that step is what this scenario must log. A step at which the
+    reference's originals had logged different counts was not at rest and ends no opening."""
+    own = reference_path(root, key) / "trace.bin"
+    if own.is_file():
+        return own, None, None
+    wanted, found = _without_shots(steps), []
+    inputs = {k: v for k, v in key.items() if k not in ("key", "name", "steps")}
+    for meta_path in sorted(Path(root).glob("*/reference.json")) if wanted else []:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        stored = meta_path.parent / "steps.json"
+        if any(meta.get(k) != v for k, v in inputs.items()) or not meta.get("step_draws") or not stored.is_file() \
+                or env.digest(stored) != meta["steps"] or not (meta_path.parent / "trace.bin").is_file():
+            continue
+        if json.loads(stored.read_text(encoding="utf-8"))[:len(wanted)] != wanted:
+            continue
+        rows = meta["step_draws"][len(wanted) - 1]
+        if rows is not None:
+            found.append((meta_path.parent / "trace.bin", rows, meta["name"]))
+    return found[0] if found else None
+
+
 def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
     """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run of
     two or more originals that repeated row for row qualifies, and never a scenario with a listen step (its
@@ -2187,12 +2227,16 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     target = reference_path(root, key)
     if (target / "trace.bin").exists() and not replace:
         raise RigError(f"a reference for {key['name']} already exists ({target}); pass replace to overwrite")
+    steps = Path(result["steps"])
+    if env.digest(steps) != key["steps"]:
+        raise RigError(f"{steps} is not the scenario {out} ran: it changed since")
     target.mkdir(parents=True, exist_ok=True)
     trace = out / "trace-original-1.bin"
+    shutil.copyfile(steps, target / "steps.json")
     shutil.copyfile(trace, target / "trace.bin")
     first = load_trace(target / "trace.bin")
     meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
-            "draws": result["runs"][0]["draws"], "trace_sha256": env.digest(target / "trace.bin"),
+            "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals), "trace_sha256": env.digest(target / "trace.bin"),
             "saved": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
     (target / "reference.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
     return meta
@@ -2286,16 +2330,18 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     if all(plan["exe"] is not None for plan in plans):
         # a hybrid alone: the stored reference stands in for the originals, compared as a hybrid's log is
         manifest = json.loads(plans[0]["manifest"].read_text(encoding="utf-8")) if plans[0]["manifest"] else None
-        stored = reference_path(Path(references), key) / "trace.bin" if references is not None else None
-        if stored is None or not stored.is_file():
-            result["reference"] = {"missing": str(stored)}
+        found = find_reference(Path(references), key, scenario_steps) if references is not None else None
+        if found is None:
+            result["reference"] = {"missing": str(references and reference_path(Path(references), key))}
             result["verdict"] = "unchecked"
         else:
-            got = compare(load_trace(stored), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names,
+            stored, rows, opening_of = found
+            got = compare(load_trace(stored, rows), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names,
                           namer(manifest), context=context)
             got["against"] = plans[0]["tag"]
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
-            result["reference"] = {"path": str(stored), "identical": same, **got}
+            result["reference"] = {"path": str(stored), "identical": same, **got,
+                                   **({"opening_of": opening_of} if opening_of else {})}
             result["verdict"] = "match" if same else "hybrid-differs"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
         return result
@@ -2313,13 +2359,15 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         elif not same and verdict == "match":
             verdict = "hybrid-differs"
     if references is not None:
-        stored = reference_path(Path(references), key) / "trace.bin"
-        if not stored.is_file():
-            result["reference"] = {"missing": str(stored)}
+        found = find_reference(Path(references), key, scenario_steps)
+        if found is None:
+            result["reference"] = {"missing": str(reference_path(Path(references), key))}
         else:
-            got = compare(load_trace(stored), first, names, names, context=context, every_row=True)
+            stored, rows, opening_of = found
+            got = compare(load_trace(stored, rows), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
-            result["reference"] = {"path": str(stored), "identical": same, **got}
+            result["reference"] = {"path": str(stored), "identical": same, **got,
+                                   **({"opening_of": opening_of} if opening_of else {})}
             if not same and verdict in ("match", "hybrid-differs"):
                 verdict = "original-differs-from-reference"
     result["verdict"] = verdict
