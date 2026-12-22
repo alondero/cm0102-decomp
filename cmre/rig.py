@@ -51,7 +51,7 @@ SCHEMA = "cmre-rig-run/1"
 SHIM_SOURCE = Path(__file__).resolve().parent / "rigshim"
 SHIM_BASE = 0x3A000000
 SHIM_MAGIC = 0x44444D43
-SHIM_STATE = struct.Struct("<35I")  # see struct state in rigshim/ddraw.c
+SHIM_STATE = struct.Struct("<46I")  # see struct state in rigshim/ddraw.c
 
 DRAW_ENTRY = 0x0090CFC0
 PRNG_CURSOR = 0x00DE1F60
@@ -80,6 +80,7 @@ CLOCK_ATTEMPTS = 40                                      # set_clock tries, 50 m
 CLOCK_STANDINS = {"GetSystemTimeAsFileTime": "cmre_filetime", "GetLocalTime": "cmre_systemtime",
                   "GetSystemTime": "cmre_systemtime", "GetTimeZoneInformation": "cmre_timezone"}
 NETWORK_STANDINS = {"WSAStartup": "cmre_wsastartup"}
+INPUT_STANDINS = {"DispatchMessageA": "cmre_dispatch_message"}
 # In the order of the state record's `real` array, which receives the system's own functions.
 HEAP_STANDINS = {"HeapCreate": "cmre_heap_create", "HeapDestroy": "cmre_heap_destroy",
                  "HeapAlloc": "cmre_heap_alloc", "HeapFree": "cmre_heap_free",
@@ -87,6 +88,7 @@ HEAP_STANDINS = {"HeapCreate": "cmre_heap_create", "HeapDestroy": "cmre_heap_des
                  "VirtualAlloc": "cmre_virtual_alloc", "VirtualFree": "cmre_virtual_free",
                  "GlobalAlloc": "cmre_global_alloc", "GlobalFree": "cmre_global_free"}
 ARENA_FIELD, REAL_FIELD, REGION_FIELD = 17 * 4, 23 * 4, 33 * 4
+DRAWS_FIELD, QUIET_FIELD, REST_FIELD, PAUSE_FIELD, DISPATCH_FIELD = 35 * 4, 36 * 4, 37 * 4, 40 * 4, 41 * 4
 ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201, 0x202, 0x100, 0x101
 
@@ -112,7 +114,7 @@ def _u32(value: int) -> bytes:
 def import_standins(virtual_clock: bool = True, network: bool = False, fixed_heap: bool = True) -> dict[str, str]:
     """Import name -> export of the stand-in library that replaces it."""
     return {**(CLOCK_STANDINS if virtual_clock else {}), **({} if network else NETWORK_STANDINS),
-            **(HEAP_STANDINS if fixed_heap else {})}
+            **(HEAP_STANDINS if fixed_heap else {}), **INPUT_STANDINS}
 
 
 def plan_hook(entry: bytes, entry_va: int) -> tuple[bytes, int, int]:
@@ -467,6 +469,20 @@ class _MemoryInfo(ctypes.Structure):  # MEMORY_BASIC_INFORMATION as a 64-bit cal
                 ("AllocationProtect", wintypes.DWORD), ("PartitionId", wintypes.WORD),
                 ("RegionSize", ctypes.c_size_t), ("State", wintypes.DWORD), ("Protect", wintypes.DWORD),
                 ("Type", wintypes.DWORD)]
+
+
+@dataclasses.dataclass(frozen=True)
+class Activity:
+    """The stand-in library's counts of what the game does (rigshim/ddraw.c, `struct state`)."""
+    work: tuple              # draws, presents, screen locks, allocations, frees, refused network calls, ...
+    clock_calls: int         # since the clock was last set
+    quiet: int               # clock calls since the game last did any work or took an input message
+    rest: int                # so many of them are rest (`rest_calls`)
+    pause_ms: int            # the longest quiet the game ended by itself since the running clock was set
+    inputs: int              # input messages the game took so far
+    last_input: tuple[int, int]  # the last one's message number and lParam
+    input_quiet: int         # `quiet` just before it was taken
+    woke: int                # times it went back to work by itself after a rest, the clock standing still
 
 
 def import_slots(exe: Path) -> dict[str, int]:
@@ -931,6 +947,11 @@ class RigRunner(hybrid_run.Runner):
                     self.write(self.shim_state + REAL_FIELD, real)
                     and self.write(self.shim_state + ARENA_FIELD, struct.pack("<II", ARENA_VA, ARENA_BYTES))):
                 raise RigError("could not hand the heap range to the stand-in library")
+        dispatch = self.read(slots["DispatchMessageA"], 4)
+        if not dispatch or not (self.write(self.shim_state + DISPATCH_FIELD, dispatch)
+                                and self.write(self.shim_state + DRAWS_FIELD, _u32(LOG_VA))
+                                and self.write(self.shim_state + REST_FIELD, _u32(REST_CALLS))):
+            raise RigError("could not prepare the stand-in library's watch on input and rest")
         for name, export in sorted(self.standins.items()):
             if name not in slots:
                 self.patched[name] = "not imported"
@@ -939,8 +960,10 @@ class RigRunner(hybrid_run.Runner):
             self.patched[name] = export if ok else "write failed"
 
     def write_clock(self, calls_per_ms: int, at_ms: int | None) -> bool:
-        """The clock's fields; the game must be stopped."""
+        """The clock's fields; the game must be stopped. Its rest is counted anew: a pause it is in can end now."""
         return bool(self.write(self.shim_state + CLOCK_FIELD, _u32(calls_per_ms))
+                    and self.write(self.shim_state + QUIET_FIELD, _u32(0))
+                    and self.write(self.shim_state + PAUSE_FIELD, _u32(0))
                     and (at_ms is None or (self.write(self.shim_state + CLOCK_CALLS_FIELD, _u32(0))
                                            and self.write(self.shim_state + CLOCK_OFFSET_FIELD, _u32(at_ms)))))
 
@@ -1318,22 +1341,24 @@ class RigRunner(hybrid_run.Runner):
                 "mode": [f[6], f[7]], "frame": [f[8], f[9]], "pitch": f[10], "pixels": f[11],
                 "clock_calls_per_ms": f[12], "clock_calls": f[13], "clock_overflow": f[14],
                 "network_refusals": f[15], "clock_offset_ms": f[16],
+                "quiet": f[36], "rest_calls": f[37], "woke": f[38], "longest_quiet_calls": f[39],
+                "longest_quiet_ms": f[40], "inputs": f[42],
                 "heap": {"base": f"{f[17]:#010x}", "size": f[18], "used": f[19], "allocations": f[20],
                          "frees": f[21], "failures": f[22],
                          "page_regions_from": f"{f[33]:#010x}"}}
 
-    def activity(self) -> tuple[tuple, int] | None:
-        """((draws, presents, screen locks, heap allocations, frees, refused network calls, heap bytes used, failed
-        allocations, lowest page region, other work the stand-in did), clock calls), from the game's own memory. None before the stand-in library
-        is in place, or when the game's clock calls do not go to it."""
+    def activity(self) -> Activity | None:
+        """What the stand-in library counted of the game, from its own memory. None before the library is in place, or
+        when the game's clock calls do not go to it."""
         if "GetSystemTimeAsFileTime" not in self.standins or not self.process or not self.shim_state:
             return None
         raw, head = self.read(self.shim_state, SHIM_STATE.size), self.read(LOG_VA, 4)
         if raw is None or head is None:
             return None
         f = SHIM_STATE.unpack(raw)
-        return None if f[0] != SHIM_MAGIC else (
-            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[19], f[22], f[33], f[34]), f[13])
+        return None if f[0] != SHIM_MAGIC else Activity(
+            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[22], f[34]), f[13], f[36],
+            rest_calls(f[12]), f[40], f[42], (f[43], f[44]), f[45], f[38])
 
     def surface(self) -> tuple[bytes, int, int, int] | None:
         """The stand-in's primary surface (16-bit 5-6-5): its bytes, width, height and pitch."""
@@ -1404,43 +1429,46 @@ class Game:
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
     def note(self, row: dict) -> None: ...  # a decision of the screen player, as it is made
 
-    def activity(self) -> tuple[tuple, int] | None:
-        """(counters that move whenever the game does something, clock calls so far), None when not known."""
+    def quiet(self) -> tuple[int, int] | None:
+        """(clock calls since the game last did something or was given input, how many of them are rest), None when
+        not known."""
+        return None
+
+    def pauses(self) -> tuple[int, int] | None:
+        """(times it went back to work by itself after a rest, its longest pause in milliseconds of the running clock
+        since that was set), None when not known."""
         return None
 
 
-# The game waits for input once it has made this many clock calls, over at least this long, and done nothing else. The
-# virtual match clock runs at 40 calls a millisecond, and the match pauses by it: 126,633 calls was the longest pause
-# seen on 22 Dec 2026, against 885,000 and more at rest. The seconds keep a fast poller (the original makes 2.4 M
-# calls a second) from passing in an instant; a rebuilt game makes 0.13 to 0.17 M and needs about 4 seconds.
-REST_POLLS = 500_000
-REST_SECONDS = 1.2
-REST_POLL_SECONDS = 0.25
+# The game waits for input once it has made this many clock calls, one after another, and done nothing between them.
+REST_CALLS = 20_000
+# With the clock running it may be waiting for a time to come, so rest is also this much of its time: the longest pause
+# of a match was 126,633 calls at 40 a millisecond, 3.2 s (22 Dec 2026).
+REST_CLOCK_MS = 12_500
+REST_POLL_SECONDS = 0.002
+INPUT_POLL_SECONDS = 0.001
+SAVE_POLL_SECONDS = 0.25     # each look lists the game's folder
+SEEN_CALLS = 1000            # clock calls after an input message: the game makes one or a few each time round its loop
+INPUT_SECONDS = 600          # a game that computes takes its messages late; one that never does is not listening
 # A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
 UNREST_FACTOR = 3
 
 
-class Rest:
-    """Whether the game has come to rest: it polls the clock and does nothing else.
+def rest_calls(calls_per_ms: int) -> int:
+    """How many quiet clock calls are rest at this rate of the virtual clock."""
+    return REST_CALLS if calls_per_ms == CLOCK_FROZEN else max(REST_CALLS, REST_CLOCK_MS * max(1, calls_per_ms))
+
+
+def at_rest(game: Game) -> bool | None:
+    """Whether the game waits for input: it polls the clock and does nothing else. None when its activity is not known.
 
     Waiting for a click the game loops over its message queue and the time, so processor use does not tell it from
     work (0.95 of a processor either way, measured 22 Dec). Its counters do: at rest it drew nothing, allocated and
-    freed nothing, and neither locked nor presented the screen over 75 s, at 2.4 M clock calls a second. The test
-    counts the game's own calls and not only seconds, so a game the machine starves is not taken for a waiting one."""
-
-    def __init__(self, game: Game, now=time.monotonic):
-        self.game, self.now, self.work, self.start, self.since, self.polls = game, now, None, 0, 0.0, 0
-
-    def check(self) -> bool | None:
-        """True at rest, False while not (yet) so, None when the game's activity is not known."""
-        now = self.game.activity()
-        if now is None:
-            return None
-        work, polls = now
-        if work != self.work or polls < self.polls:  # the call count restarts when the scenario sets the clock
-            self.work, self.start, self.since = work, polls, self.now()
-        self.polls = polls
-        return polls - self.start >= REST_POLLS and self.now() - self.since >= REST_SECONDS
+    freed nothing, and neither locked nor presented the screen. The stand-in library counts the clock calls since any of
+    these moved, so rest is seen at once, and the rule holds for a slow build, and for a game the machine starves,
+    without a limit in seconds."""
+    state = game.quiet()
+    return None if state is None else state[0] >= state[1]
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
@@ -1604,7 +1632,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     before that it runs in full, since start-up shows timed screens during which the game only polls."""
     check_steps(steps)
     log = [] if log is None else log
-    known, loaded = game.activity() is not None, False
+    known, loaded = game.quiet() is not None, False
     saved = game.saves()  # as the run starts, for `expect_save`
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
@@ -1648,10 +1676,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         if "listen" in step:
             extra = listen(step["listen"])
         elif "wait" in step:
-            rest = Rest(game, now)
-            if loaded and rest.check() is not None:
-                wait_while(lambda: not rest.check(), step["wait"])
-                extra["ended"] = "rest" if rest.check() else "time"
+            if loaded and known:
+                wait_while(lambda: not at_rest(game), step["wait"])
+                extra["ended"] = "rest" if at_rest(game) else "time"
             else:
                 sleep(step["wait"])
         elif "ready" in step:
@@ -1663,11 +1690,14 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 rig_play.rested(game, labels, now() + step["ready"]["seconds"],
                                 half=step["ready"].get("half", False), sleep=sleep, now=now)
                 extra["ended"] = "rest"
+                if step["ready"].get("half") and (pauses := game.pauses()):
+                    extra["pause_ms"] = pauses[1]  # what rest has to be longer than
             except rig_play.Blocked as exc:
                 if game.alive():
                     raise RigError(str(exc)) from exc
         elif "click" in step:
-            game.click(*step["click"])
+            if (did := game.click(*step["click"])) is not None:
+                extra["idle"] = not did  # whether the game took the click and did nothing
         elif "key" in step:
             game.key(step["key"])
         elif "shot" in step:
@@ -1679,11 +1709,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
             loaded = True
         elif "expect_save" in step:
-            rest = Rest(game)
             try:
                 extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
-                                                  at_rest=rest.check, sleep=sleep, now=now,
-                                                  poll=REST_POLL_SECONDS, unrest_factor=UNREST_FACTOR)}
+                                                  at_rest=lambda: at_rest(game), sleep=sleep, now=now,
+                                                  poll=SAVE_POLL_SECONDS, unrest_factor=UNREST_FACTOR)}
             except rig_saves.SaveError as exc:
                 raise RigError(str(exc)) from exc
         elif "until_date_change" in step:
@@ -1724,12 +1753,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     break
                 clicks.append({"draws": game.draws(), "date": game.date()})
                 game.click(*spec["at"])
-                rest, start = Rest(game, now), spec.get("start", 12)
-                wait_while(lambda: game.draws() <= floor and not rest.check(), start * UNREST_FACTOR if known else start)
+                start = spec.get("start", 12)
+                wait_while(lambda: game.draws() <= floor and not at_rest(game), start * UNREST_FACTOR if known else start)
                 clicks[-1]["drew"] = game.draws() != clicks[-1]["draws"]
             missed = game.draws() <= floor  # no click made the game draw: the scenario is not where it says
             idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), None, 0.0
-            rest = Rest(game, now)
 
             def holding() -> bool:
                 nonlocal last, since, quiet, longest
@@ -1737,11 +1765,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if count != last:
                     longest = max(longest, now() - since)
                     last, since = count, now()
-                at_rest = rest.check()
+                resting = at_rest(game)
                 if idle is not None:
-                    if at_rest:
+                    if resting:
                         quiet = "rest"
-                    elif now() - since >= (idle if at_rest is None else idle * UNREST_FACTOR):
+                    elif now() - since >= (idle if resting is None else idle * UNREST_FACTOR):
                         quiet = "time"
                 return not (reached() or quiet)
 
@@ -1756,16 +1784,16 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "continue_stalls" in step:
             spec = step["continue_stalls"]
             end, clicks, fruitless = now() + spec["total"], [], 0
-            last, since, rest, stall = game.draws(), now(), Rest(game, now), spec.get("stall", 25)
+            last, since, stall = game.draws(), now(), spec.get("stall", 25)
             while now() < end and game.alive() and not reached():
-                count, at_rest = game.draws(), rest.check()
+                count, resting = game.draws(), at_rest(game)
                 if count != last:
                     last, since = count, now()
-                elif at_rest or now() - since >= (stall if at_rest is None else stall * UNREST_FACTOR):
+                elif resting or now() - since >= (stall if resting is None else stall * UNREST_FACTOR):
                     date = game.date()
                     moved = not clicks or clicks[-1]["draws"] != count or clicks[-1]["date"] != date
                     fruitless = 0 if moved else fruitless + 1
-                    after = "rest" if at_rest else "time"
+                    after = "rest" if resting else "time"
                     if "fruitless" in spec and fruitless >= spec["fruitless"]:
                         extra.update(fruitless=True, ended=after)
                         break
@@ -1773,7 +1801,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                         break
                     game.click(*spec["at"])
                     clicks.append({"draws": count, "date": date, "after": after})
-                    since, rest = now(), Rest(game, now)
+                    since = now()
                 sleep(REST_POLL_SECONDS if known else 2)
             for click, after in zip(clicks, [c["draws"] for c in clicks[1:]] + [game.draws()]):
                 click["drew"] = after != click["draws"]
@@ -1791,17 +1819,25 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         if any("expect_save" in step for step in left):
             raise RigError("the game ended before the scenario's expected save")
 
+    resting: tuple[int, int] | None = None   # `pauses` when the step before said that the game was at rest
     for i, step in enumerate(steps):
         if not game.alive():
             log.append({"stopped": "game not running", "at": step, "s": seconds()})
             missed_saves(steps[i:])
             break
+        if resting is not None and game.pauses() != resting:
+            raise RigError(f"the game went back to work by itself after step {i - 1} ended at rest: it was not waiting, "
+                           "and the input after it would reach another moment of play")
         extra = execute(step)
         if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
             log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra,
                         "s": seconds()})
             missed_saves(steps[i + 1:] if "save" in extra else steps[i:])
             break
+        if extra.get("ended") == "rest":
+            resting = game.pauses()
+        elif "shot" not in step:             # a picture leaves the game where it was
+            resting = None
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
         if extra.get("blocked"):
             break
@@ -1870,17 +1906,69 @@ class LiveGame(Game):
     def alive(self) -> bool:
         return self.runner.outcome is None
 
-    def click(self, x: int, y: int) -> None:
-        window, position = self.window(), (y << 16) | x
-        for message, wparam, pause in ((WM_MOUSEMOVE, 0, 0.1), (WM_LBUTTONDOWN, 1, 0.25), (WM_LBUTTONUP, 0, 0.6)):
-            self.desktop.post(window, message, wparam, position)
+    def activity(self) -> Activity | None:
+        return self.runner.activity()
+
+    def quiet(self) -> tuple[int, int] | None:
+        state = self.activity()
+        return None if state is None else (state.quiet, state.rest)
+
+    def pauses(self) -> tuple[int, int] | None:
+        state = self.activity()
+        return None if state is None else (state.woke, state.pause_ms)
+
+    def send(self, message: int, wparam: int, lparam: int, *, pause: float) -> Activity | None:
+        """Post one input message and wait until the game has taken it from its queue and gone round its loop with it:
+        some clock calls later, or as soon as it does something. Returns what it had done before. A game whose
+        activity is not known gets `pause` seconds instead.
+
+        A game at rest must still have been at rest when it took the message. If it was not, it had gone back to work
+        by itself: it was not waiting, and the message reached another moment of play."""
+        before = self.activity()
+        self.desktop.post(self.window(), message, wparam, lparam)
+        if before is None:
             time.sleep(pause)
+            return None
+        end, taken = time.monotonic() + INPUT_SECONDS, None
+        while self.alive():
+            state = self.activity()
+            if state is None:
+                break
+            if taken is None and state.inputs != before.inputs and state.last_input == (message, lparam):
+                taken = state
+                if before.quiet >= before.rest > state.input_quiet:
+                    raise RigError(f"input message {message:#x} at ({lparam & 0xFFFF}, {lparam >> 16}) came too early: "
+                                   f"the game was at rest and went back to work by itself, {state.input_quiet} clock "
+                                   "calls before it took it")
+            if taken and (state.work != before.work or state.quiet >= SEEN_CALLS):
+                break
+            if time.monotonic() >= end:
+                raise RigError(f"the game did not take input message {message:#x} at ({lparam & 0xFFFF}, "
+                               f"{lparam >> 16}) in {INPUT_SECONDS} s")
+            time.sleep(INPUT_POLL_SECONDS)
+        return before
+
+    def click(self, x: int, y: int) -> bool | None:
+        """Move, press, release. True when the game did something from the press on, False when it is at rest again
+        and did not, None when that is not known."""
+        position = (y << 16) | x
+        self.send(WM_MOUSEMOVE, 0, position, pause=0.1)
+        before = self.send(WM_LBUTTONDOWN, 1, position, pause=0.25)
+        self.send(WM_LBUTTONUP, 0, position, pause=0.6)
+        while before is not None and self.alive():
+            state = self.activity()
+            if state is None:
+                return None
+            if state.work != before.work:
+                return True
+            if state.quiet >= state.rest:
+                return False
+            time.sleep(INPUT_POLL_SECONDS)
+        return None
 
     def key(self, vk: int) -> None:
-        window = self.window()
-        self.desktop.post(window, WM_KEYDOWN, vk, 1)
-        time.sleep(0.05)
-        self.desktop.post(window, WM_KEYUP, vk, 0xC0000001)
+        self.send(WM_KEYDOWN, vk, 1, pause=0.05)
+        self.send(WM_KEYUP, vk, 0xC0000001, pause=0)
 
     def shot(self, name: str) -> dict:
         png = self.runner.frame_png()
@@ -1903,9 +1991,6 @@ class LiveGame(Game):
         """Rows the game has logged, read from the log itself: the debug loop copies them a little later."""
         head = self.runner.read(LOG_VA, 4) if self.runner.process else None
         return struct.unpack("<I", head)[0] if head else self.runner.drained
-
-    def activity(self) -> tuple[tuple, int] | None:
-        return self.runner.activity()
 
     def end_log(self, date: int) -> None:
         self.runner.end_log(date)
@@ -2307,20 +2392,18 @@ CHUNK_ROWS = 1 << 18
 MAX_ROWS = 2**32 - 1
 
 
-def load_trace(path: Path, limit: int | None = None):
+def load_trace(path: Path, limit: int | None = None, like=None):
     """Draw-log records up to the first gap marker, as an N x 4 array of uint32 mapped from the file (a league
     season logs 161 M draws): return address, bound, cursor, date dword. `limit` slices the rows like a list
     (`rows[:limit]`) before the gap marker is looked for. A compressed log (`rig_trace`) comes back as
-    `rig_trace.TraceRows`, read the same way a chunk at a time. The array maps the file read-only: drop it before
+    `rig_trace.TraceRows`, read the same way a chunk at a time; frames it shares byte for byte with `like`, another
+    such log, are not looked through again. The array maps the file read-only: drop it before
     replacing or deleting that file."""
     import numpy as np
     if rig_trace.is_compressed(path):
         packed = rig_trace.TraceRows(path, limit)
-        for start in range(0, len(packed), CHUNK_ROWS):
-            gap = np.flatnonzero(packed[start:start + CHUNK_ROWS, 0] == GAP_MARK)
-            if len(gap):
-                return packed.limited(start + int(gap[0]))
-        return packed
+        gap = packed.first(GAP_MARK, like if isinstance(like, rig_trace.TraceRows) else None)
+        return packed if gap is None else packed.limited(gap)
     count = len(range(Path(path).stat().st_size // 16)[:limit])
     if count > MAX_ROWS:
         raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
@@ -2354,17 +2437,22 @@ def _as_rows(rows):
 class _Kept:
     """The rows of one log that are compared (all but the draw routine's own), numbered from 0, with a function id
     for each: `index`, shared by both logs, maps a function's name to its id. Only a count per chunk stays in memory,
-    since a season's log has some two thousand million rows; the chunk last asked for is kept."""
+    since a season's log has some two thousand million rows; the chunk last asked for is kept, or a few of them with
+    more than one of `threads`."""
 
-    def __init__(self, rows, name, index: dict):
+    def __init__(self, rows, name, index: dict, threads: int = 1):
         import numpy as np
         self.rows, self.name, self.index = rows, name, index
-        self.known = np.empty(0, dtype="<u4")  # the return addresses met so far, sorted
-        self.known_ids = np.empty(0, dtype=np.int32)   # their function ids, -1 for the draw routine
-        self.chunk: tuple[int, object, object, object] | None = None
+        # the return addresses met so far, sorted, and their function ids, -1 for the draw routine
+        self.known = np.empty(0, dtype="<u4"), np.empty(0, dtype=np.int32)
+        self.naming = threading.Lock()
+        self.recent = rig_trace.Recent(1 if threads <= 1 else threads + 2)
         self.starts = [0]                      # compared rows before each chunk
-        for i in range(0, len(rows), CHUNK_ROWS):
-            self.starts.append(self.starts[-1] + int(np.count_nonzero(self._ids(rows[i:i + CHUNK_ROWS, 0]) >= 0)))
+
+        def count(i: int) -> int:
+            return int(np.count_nonzero(self._ids(rows[i:i + CHUNK_ROWS, 0]) >= 0))
+        for kept in rig_trace.in_order(count, range(0, len(rows), CHUNK_ROWS), threads):
+            self.starts.append(self.starts[-1] + kept)
 
     def __len__(self) -> int:
         return self.starts[-1]
@@ -2372,32 +2460,39 @@ class _Kept:
     def _ids(self, addresses):
         import numpy as np
         for _ in range(2):
-            if len(self.known):
-                at = np.searchsorted(self.known, addresses)
-                at[at == len(self.known)] = 0
-                new = addresses[self.known[at] != addresses]
+            known, ids = self.known            # one pair: another thread may put a longer one in its place
+            if len(known):
+                at = np.searchsorted(known, addresses)
+                at[at == len(known)] = 0
+                new = addresses[known[at] != addresses]
                 if not len(new):
-                    return self.known_ids[at]
+                    return ids[at]
             else:
                 new = addresses
-            labels = {address: self.name(address) for address in np.unique(new).tolist()}
-            ids = [-1 if label == DRAW_NAME else self.index.setdefault(label, len(self.index))
-                   for label in labels.values()]
-            known = np.concatenate([self.known, np.array(list(labels), dtype="<u4")])
-            order = np.argsort(known)
-            self.known = known[order]
-            self.known_ids = np.concatenate([self.known_ids, np.array(ids, dtype=np.int32)])[order]
+            self._learn(np.unique(new).tolist())
         raise AssertionError("every address is known after the first pass")
 
-    def _chunk(self, i: int):
+    def _learn(self, addresses: list[int]) -> None:
         import numpy as np
-        if self.chunk is None or self.chunk[0] != i:
-            rows = self.rows[i * CHUNK_ROWS:(i + 1) * CHUNK_ROWS]
-            ids = self._ids(rows[:, 0])
-            keep = np.flatnonzero(ids >= 0)
-            self.chunk = None                  # the old one goes before the new one's rows are copied
-            self.chunk = (i, keep + i * CHUNK_ROWS, ids[keep], rows[keep])
-        return self.chunk[1:]
+        with self.naming:
+            known, ids = self.known
+            labels = {address: self.name(address) for address in sorted(set(addresses) - set(known.tolist()))}
+            known = np.concatenate([known, np.array(list(labels), dtype="<u4")])
+            ids = np.concatenate([ids, np.array(
+                [-1 if label == DRAW_NAME else self.index.setdefault(label, len(self.index))
+                 for label in labels.values()], dtype=np.int32)])
+            order = np.argsort(known)
+            self.known = known[order], ids[order]
+
+    def _chunk(self, i: int):
+        return self.recent.get(i, self._kept)
+
+    def _kept(self, i: int):
+        import numpy as np
+        rows = self.rows[i * CHUNK_ROWS:(i + 1) * CHUNK_ROWS]
+        ids = self._ids(rows[:, 0])
+        keep = np.flatnonzero(ids >= 0)
+        return keep + i * CHUNK_ROWS, ids[keep], rows[keep]
 
     def part(self, start: int, end: int):
         """(row numbers, function ids, rows) of compared rows start..end-1."""
@@ -2424,38 +2519,48 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
     `name_a`/`name_b` map a return address to a function name per build, because a replaced caller returns
     into the hybrid's own section. `first_difference` counts compared draws; `row` gives the row number of that
     draw in each log, which is what `stop_row` takes. The logs are N x 4 arrays (`load_trace`) or row lists,
-    compared a chunk at a time."""
+    compared a chunk at a time, compressed ones by a few threads. With `every_row`, frames that two compressed logs
+    hold in the same bytes are equal without unpacking them again (`rig_trace.SameFrames`)."""
     import numpy as np
     a, b = _as_rows(a), _as_rows(b)
-    first = None
+    packed = [log for log in (a, b) if isinstance(log, rig_trace.TraceRows)]
+    threads = rig_trace.READERS if packed else 1
+    for log in packed:
+        log.threads(threads)
     if every_row:
         draws = [len(a), len(b)]
         common = min(draws)
-        for start in range(0, common, CHUNK_ROWS):
+        same = lambda start, end: False
+        if len(packed) == 2:                   # what loading one beside the other found, if it did
+            same = next((log.same for log in packed if log.same and {id(log.same.a), id(log.same.b)} == {id(a), id(b)}),
+                        None) or rig_trace.SameFrames(a, b)
+
+        def differing(start: int) -> int | None:
             end = min(common, start + CHUNK_ROWS)
+            if same(start, end):
+                return None
             differs = np.flatnonzero((a[start:end] != b[start:end]).any(axis=1))
-            if len(differs):
-                first = start + int(differs[0])
-                break
+            return start + int(differs[0]) if len(differs) else None
+        starts = range(0, common, CHUNK_ROWS)
 
         def row_a(i):
             return i
         row_b = row_a
     else:
         index: dict[str, int] = {}
-        kept_a, kept_b = _Kept(a, name_a, index), _Kept(b, name_b, index)
+        kept_a, kept_b = _Kept(a, name_a, index, threads), _Kept(b, name_b, index, threads)
         draws = [len(kept_a), len(kept_b)]
         common = min(draws)
-        for start in range(1, common, CHUNK_ROWS):
+
+        def differing(start: int) -> int | None:
             end = min(common, start + CHUNK_ROWS)
             (_, ids_a, ra), (_, ids_b, rb) = kept_a.part(start, end), kept_b.part(start, end)
             differs = np.flatnonzero((ids_a != ids_b)
                                      | (ra[:, 1] != rb[:, 1]) | (ra[:, 2] != rb[:, 2]))
-            if len(differs):
-                first = start + int(differs[0])
-                break
-
+            return start + int(differs[0]) if len(differs) else None
+        starts = range(1, common, CHUNK_ROWS)
         row_a, row_b = kept_a.row, kept_b.row
+    first = next((row for row in rig_trace.in_order(differing, starts, threads) if row is not None), None)
     out = {"rows": [len(a), len(b)], "draws": draws, "compared": common, "first_difference": first}
     if first is not None:
         ra, rb = a[row_a(first)], b[row_b(first)]
@@ -2599,7 +2704,8 @@ REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 # 3: games started through `game_alias`.
 # 4: waits by rest.
 # 5: each game copy has its own save folder, and the saves a run loads are part of the key.
-RIG_CONTROLS = 5
+# 6: rest and input are counted by the stand-in library, and the clock stands once the game is quiet for long.
+RIG_CONTROLS = 6
 
 
 def folder_digest(folder: Path, skip: tuple[str, ...] = ()) -> str:
@@ -2659,7 +2765,9 @@ def step_draws(out: Path, originals: int) -> list[int | None]:
 
 def click_count(row: dict) -> dict | None:
     """How many clicks a step made, and how many of them at the draw and date of the one before, which had then done
-    nothing. None for a step that does not choose its clicks, and for a log that did not record them."""
+    nothing; for a plain click whether it did nothing. None for other steps, and for a log that did not record it."""
+    if "idle" in row:
+        return {"idle": row["idle"]}
     if "clicks" not in row:
         return None
     seen = [(click["draws"], click["date"]) for click in row["clicks"]]
@@ -2677,14 +2785,15 @@ def judge_clicks(steps: list[dict], originals: list[list[dict]], hybrid: list[di
     """Whether a rebuilt game took the clicks the original takes. A step that clicks until the game draws hides a build
     that ignores a click: its draw log comes out the same. Only the counts are compared (the original's draw numbers
     also count its draw routine's calls to itself), and only where the originals agree; without originals in this run
-    `stored`, the counts kept with the reference, stand in for them."""
+    `stored`, the counts kept with the reference, stand in for them. A plain `click` makes one click in every run; what
+    is compared is whether the game did anything with it."""
     out: dict = {"differing": [], "originals_differ": [], "not_judged": [], "reference_differs": []}
     agreed = step_clicks(originals) if originals else stored or []
     for i, step in enumerate(steps):
-        kind = next((k for k in ("continue_draws", "continue_stalls") if k in step), None)
+        kind = next((k for k in ("continue_draws", "continue_stalls", "click") if k in step), None)
         if kind is None:
             continue
-        row = {"step": i, "at": step[kind]["at"]}
+        row = {"step": i, "at": step["click"] if kind == "click" else step[kind]["at"]}
         want = agreed[i] if i < len(agreed) else None
         kept = stored[i] if stored and i < len(stored) else None
         if want is None:
@@ -2960,14 +3069,19 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         return result
     first = load_trace(out / f"trace-{plans[0]['tag']}.bin")
     verdict = "match"
+
+    def swallowed(which: str) -> bool:
+        """Whether a plain click did something in one original and nothing in another, or in the reference's. Steps that
+        choose their clicks may differ there: they click again."""
+        return any("click" in scenario_steps[row["step"]] for row in result["clicks"][which])
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
-        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin"), names, namer(manifest), context=context,
-                      every_row=plan["exe"] is None)
+        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin", like=first), names, namer(manifest),
+                      context=context, every_row=plan["exe"] is None)
         got["against"] = plan["tag"]
         result["comparisons"].append(got)
         same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
-        if not same and plan["exe"] is None:
+        if plan["exe"] is None and (not same or swallowed("originals_differ")):
             verdict = "original-not-repeatable"
         elif not same and verdict == "match":
             verdict = "hybrid-differs"
@@ -2978,11 +3092,11 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             result["reference"] = {"missing": str(reference_path(Path(references), key))}
         else:
             stored, rows, opening_of = found
-            got = compare(load_trace(stored, rows), first, names, names, context=context, every_row=True)
+            got = compare(load_trace(stored, rows, like=first), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,
                                    **({"opening_of": opening_of} if opening_of else {})}
-            if not same and verdict in ("match", "hybrid-differs"):
+            if (not same or swallowed("reference_differs")) and verdict in ("match", "hybrid-differs"):
                 verdict = "original-differs-from-reference"
     result.update(judged(verdict))
     (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

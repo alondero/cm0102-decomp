@@ -520,7 +520,7 @@ def test_expect_save_waits_for_the_whole_save_and_logs_it(tmp_path, name):
     game = SavingGame(tmp_path, [(2, "end.sav", data[:DATA_START + 5]), (20, "end.sav", data)])
     row = play(game, [{"expect_save": name}])[0]
     assert row["save"] == {"name": "end.sav", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-    assert 20 <= game.time < 40 and max(game.polls) <= 1
+    assert 20 <= game.time < 40 and 0.25 <= min(game.polls) <= max(game.polls) <= 1   # each look lists the folder
 
 
 def test_expect_save_takes_an_overwrite_and_not_the_file_already_there(tmp_path):
@@ -673,7 +673,7 @@ def test_the_reference_key_follows_the_saves_a_run_loads(shared, tmp_path):
     steps = tmp_path / "steps.json"
     steps.write_text("[]")
     first = rig.reference_key(base, steps, None)
-    assert first["controls"] == 5 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
+    assert first["controls"] == 6 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
     (saves / "a-pad1.sav").write_bytes(save_bytes(MEMBERS[:1]))
     assert rig.reference_key(base, steps, None)["key"] != first["key"]
 

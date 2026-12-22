@@ -1318,7 +1318,8 @@ def cmd_rig(a) -> int:
                 return 2
             seeds = rig.trace_seeds(*a.paths)
             rig.check_seed(a.seed, seeds, 'rig compare')
-            result = rig.compare(rig.load_trace(a.paths[0], a.limit), rig.load_trace(a.paths[1], a.limit),
+            first = rig.load_trace(a.paths[0], a.limit)
+            result = rig.compare(first, rig.load_trace(a.paths[1], a.limit, like=first),
                                  rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
             print(json.dumps({**result, 'seeds': seeds}, indent=1))
             return 0 if result['first_difference'] is None else 1

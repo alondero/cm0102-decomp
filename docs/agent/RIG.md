@@ -147,8 +147,9 @@ first-match (23,391,832 draws), second-match (29,285,006) or season (160,759,900
 
 No menu offers an assistant pick, so the team is picked by the boxes of the squad page. The match only runs while the
 virtual clock runs (frozen, it stays at minute 0), so each half starts with the clock frozen at a fixed instant, then
-`{"clock": {"at_ms": M, "per_ms": 40}}`. The virtual clock is an input: 40 hands the game more virtual time per
-time-source call than 437, so its waits end after fewer polls. A `continue_draws` or `continue_stalls` step none of whose clicks made the game draw is
+`{"clock": {"at_ms": M, "per_ms": 1}}`. The virtual clock is an input: at one time-source call a millisecond the
+match's own pauses end after the fewest polls. At 40 a half took 24 s of waiting, at 1 it takes about 2 s, and the season's
+164,112,021 draws and the full season's 2,507,852,798 are the same rows at either rate (22 Dec). A `continue_draws` or `continue_stalls` step none of whose clicks made the game draw is
 logged `missed`; an original with one fails the parity, a hybrid's is counted in `runs` and its comparison still names
 the difference. `more` counts from the step's own start: a hybrid's log leaves out the draw routine's own draws, so an
 absolute `min` taken from the original's log is too high for it.
@@ -185,7 +186,10 @@ reached saved games (`contract.dat`) and is pinned there too. It has moved no dr
 with 0 and with 0x5a5a5a5a gave the same 12,627,519 rows of the season's start (22 Dec).
 
 A log of a holiday year has some two and a half thousand million rows (row numbers stop at 4,294,967,295).
-`--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
+`--compress-trace` writes it about 7 times smaller, packed by four threads beside the debug loop, and `compare` reads both forms. Frames that two
+compressed logs hold in the same bytes are unpacked once, so a damaged pair is still an error, and the rest are compared
+by six threads: the full season's two originals (2,507,852,798 rows) take about 80 s on a busy machine instead of 20
+minutes. `draws_lost` must be 0: at
 holiday speed the ring of 8,388,608 draws fills in about four seconds.
 
 ### Playing on by reading the screen
@@ -205,8 +209,9 @@ wrong build back, and `parity` and `reference` refuse a scenario with it; a `lis
 parity run. The frozen steps make exactly the clicks the player made, each followed by `{"ready": {"seconds": S}}`, which
 waits as the player waited and looks at the screen but chooses nothing: at rest, side buttons lit, and with `"half": true`
 past a message the game holds during a half (at a penalty it only polls the clock, as it does at rest). Two messages held
-in the middle of a half on 22 Dec lasted 3.7 and 4.2 million clock calls, ordinary ones about 150,000; a plain `wait` calls
-the game at rest after 500,000, so a match step waits with `ready` and `"half": true`, or with a hold beyond that number. A game that is
+in the middle of a half on 22 Dec lasted 3.7 and 4.2 million clock calls; a plain `wait` calls the game at rest after
+20,000, so a match step waits with `ready` and `"half": true`. That step logs `pause_ms`, the half's longest pause by its
+own clock. The half of season.json's step 302 takes 90 s at either clock rate: something in it waits by real time. A game that is
 not ready in time is an error. So is a label file that a `ready` step cannot read; only `play` goes on with the labels it
 read last, and says so in its log (`play-TAG.jsonl`). Each `ready` step logs the SHA-256 of the label file it waited by, and
 a parity run whose steps or runs used different files is `run-failed`. A wait looks at the labels only during a half, for
@@ -216,7 +221,7 @@ source. The reference key does not hold the label file. A run whose halves waite
 season's of 22 Dec needs both entered by hand) the verdict is `reference-wait-labels-unknown` instead of `match`. If only the
 file's hash differs, `reference_labels_differ` says so beside the verdict and the run can pass. It starts a match's clock while the game polls, as the
 other scenarios do: the game draws nothing until that clock runs, so the start cannot wait for a draw, and the clock
-calls before a given draw can differ by some tens (at 40 calls a millisecond, a millisecond or so). Two originals
+calls before a given draw can differ by some tens (as many milliseconds at one call a millisecond). Two originals
 repeating the frozen scenario draw for draw is the check that this does not matter on the route. Put
 stored screenshots for its tests in `CM0102/Analysis/cmre/rig-play-shots` (local; without them those tests are skipped).
 
@@ -399,8 +404,8 @@ run without it was measured to fail or to vary:
 | --- | --- | --- |
 | Hidden desktop | the process starts on its own Windows desktop | the game needs the visible desktop |
 | Stand-in graphics | `cmre/rigshim/ddraw.c` built as `ddraw.dll` beside the executable; it implements the 20 DirectDraw methods the game calls and stops with the method named if any other is called | real DirectDraw refuses windowed mode on a hidden desktop |
-| Posted input | clicks and keys are window messages sent to the game's window | real input needs focus |
-| Virtual clock | the four time imports go to the stand-in; time starts at 12 Oct 2001 12:00 and advances one millisecond per `N` calls | timed waits and the game's 300-second timer depend on wall-clock time |
+| Posted input | clicks and keys are window messages sent to the game's window, each once the game has taken the one before ([how](#waits-by-rest)) | real input needs focus |
+| Virtual clock | the four time imports go to the stand-in; time starts at 12 Oct 2001 12:00 and advances one millisecond per `N` calls, until the game has been quiet for 1,000 s of it | timed waits and the game's 300-second timer depend on wall-clock time |
 | No network | `WSAStartup` fails | a firewall prompt |
 | Fixed addresses | address randomisation is off for the process, and `HeapCreate`/`HeapAlloc`/`HeapFree`/`HeapReAlloc`/`HeapSize`/`HeapDestroy`, `VirtualAlloc`/`VirtualFree` and fixed `GlobalAlloc`/`GlobalFree` are served by the stand-in from a range at `0x40000000` | two runs of the original differ: the game's behaviour depends on leftover pointer values |
 | Own save folder | the copy's `game.cfg` is patched to `.\saves\`, holding copies of the saves of the folder the base's names; a run refuses a folder outside its copy, and the saves' SHA-256 are in the run report (`rig.saves`) and the reference key | every run loaded from and saved to one shared folder |
@@ -466,27 +471,41 @@ Two rules keep a scenario repeatable:
 
 ### Waits by rest
 
-A step's wait ends when the game is **at rest**: at least 500,000 time-source calls and 1.2 seconds
-(a rebuilt game, which polls about 18 times more slowly, needs about 4) in which it drew no random
-number, allocated and freed no memory, and neither locked nor presented its screen. The match pauses
-by the virtual clock too: 126,633 calls was the longest pause measured, against 885,000 and more at
-rest. The counters come from the draw log and the stand-in library. Processor use
-does not show rest: waiting for a click, the game polls its message queue and the clock and uses
-0.95 of a processor. Over a whole second-match run on 22 Dec, 48 stretches of rest were each ended
-by the scenario's own input and none by the game.
+A step's wait ends when the game is **at rest**: it has asked for the time 20,000 times in a row and done nothing
+between. The stand-in library counts these quiet calls itself, at each call: a random draw, an allocation or release of
+memory, a lock or a present of the screen, a refused network call or an input message sets the count to zero. While the
+virtual clock runs, rest is also 12,500 of its milliseconds, since a match pauses by that clock (3.2 s was the longest pause
+measured). With the clock standing, the longest quiet that a season's or a full season's original ended by itself was
+51 and 68 calls. Processor use does not show rest: waiting for a click, the game polls its message queue and the clock
+and uses 0.95 of a processor.
+
+The rule has no seconds in it, so a rebuilt game that polls 15 times more slowly, or a loaded machine, only takes longer to
+reach rest. The report's `standin` has the evidence: `longest_quiet_calls` (to compare with `rest_calls`) and `woke`, how
+often the game went back to work by itself after a rest with the clock standing. If it does that between a step that
+ended at rest and the next input, the run fails.
+
+A quiet game's clock stands after 1,000 virtual seconds, so how long the rig takes to react does not move the clock past
+the scenario's next setting of it.
+
+**An input ends when the game has taken it.** The stand-in library passes on the game's `DispatchMessageA` calls and
+notes each mouse and keyboard message. A click is a move, a press and a release, each sent when the game has taken the one
+before and gone round its loop with it. A message not taken in 600 s, or one that finds the game at work although it was at
+rest when the message was sent, fails the run. A plain `click` step logs `idle`: whether the game took the click and did
+nothing. Season.json has one such click (step 27), so it is judged by comparison: the rebuilt game must do as
+the originals (`clicks.differing`), originals that differ are `original-not-repeatable`, and one that differs from the
+reference is `original-differs-from-reference`.
 
 - A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
   rest, not after their seconds. A game that works, or that the machine starves, is not at rest.
 - These steps click again when a click did nothing, so a build that ignores a click still draws the same log. Each
   step's row lists its `clicks`; where the originals agree on how many there were and how many repeated the one
   before, the rebuilt game must have the same. Where they do not, `clicks.originals_differ` says so and the step is not
-  judged. A reference keeps the counts (`step_clicks`).
+  judged. A reference keeps the counts, and `idle` (`step_clicks`).
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).
 - The two builds reach rest after different numbers of clock calls, so the match clock, when it runs,
-  stands at another instant when the next input comes (72 against 12 seconds of it; far more under
-  the old fixed waits). The scenarios set the clock to a fixed instant before play goes on.
+  stands at another instant when the next input comes. The scenarios set the clock to a fixed instant before play goes on.
 - Draws the game makes after the scenario's last step are compared only if they were copied before
   the run ended.
 - The counters do not see work that only computes, or reads files, while something else polls the
