@@ -122,18 +122,13 @@ def initialiser_walks(text: Text, bodies: list[tuple[int, tuple]]) -> set[int]:
     return out
 
 
-def initialiser_entries(text: Text, bodies: list[tuple[int, tuple]], rows: list[dict]) -> dict[int, str]:
-    """Code (VA -> evidence) the initialiser walks call: listed code passes a walk its table as `push end; push begin;
-    call walk`, both immediates, begin < end in a data section; every non-null word of the table is called. Words
-    that are listed functions need no entry; words in a live gap code unit are entries."""
+def initialiser_words(text: Text, bodies: list[tuple[int, tuple]]) -> dict[int, str]:
+    """Every non-null word (VA -> evidence) of the tables the initialiser walks are given: listed code passes a walk
+    its table as `push end; push begin; call walk`, both immediates, begin < end in a data section."""
     import capstone
     from capstone import x86 as X
 
     walks = initialiser_walks(text, bodies)
-    functions = {va for va, _ in bodies}
-    spans = sorted((int(r["start"], 16), int(r["end"], 16)) for r in rows
-                   if r["live"] == "True" and r["kind"] in ("code", "code?"))
-    starts = [a for a, _ in spans]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     out = {}
@@ -157,10 +152,20 @@ def initialiser_entries(text: Text, bodies: list[tuple[int, tuple]], rows: list[
                 sva, data = section
                 why = f"initialiser table {begin:#010x}..{end:#010x} walked by fn_{walk:08x}"
                 for w in struct.unpack_from(f"<{(end - begin) // 4}I", data, begin - sva):
-                    k = bisect.bisect_right(starts, w) - 1
-                    if w and w not in functions and k >= 0 and w < spans[k][1]:
+                    if w:
                         out.setdefault(w, why)
     return out
+
+
+def initialiser_entries(text: Text, bodies: list[tuple[int, tuple]], rows: list[dict]) -> dict[int, str]:
+    """Code (VA -> evidence) the initialiser walks call that needs an entry: the `initialiser_words` in a live gap
+    code unit that are not listed functions."""
+    functions = {va for va, _ in bodies}
+    spans = sorted((int(r["start"], 16), int(r["end"], 16)) for r in rows
+                   if r["live"] == "True" and r["kind"] in ("code", "code?"))
+    starts = [a for a, _ in spans]
+    return {w: why for w, why in initialiser_words(text, bodies).items()
+            if w not in functions and (k := bisect.bisect_right(starts, w) - 1) >= 0 and w < spans[k][1]}
 
 
 def split_rows(rows: list[dict], evidence: dict[int, str]) -> list[dict]:

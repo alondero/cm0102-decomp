@@ -457,13 +457,38 @@ def cmd_gaps(a) -> int:
     straddled = gaps.straddled_starts(text, units, starts={int(r['start'], 16) for r in rows
                                                            if r['kind'] in ('code', 'code?')})
     log: list = [{"initialiser_entries": {f"{va:#010x}": why for va, why in sorted(evidence.items())}}]
+    from . import account
+    hints = account.hints_digest()  # as the selection starts: a later edit must not be recorded as what it used
     try:
         entries = gaps.select(rows, jobs=a.jobs, log=log, refuse=straddled)
     finally:
         (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     gaps.write_entries(a.out / 'entries.tsv', rows, entries)
+    log[0]['rests_on'] = account.rests_on(a.out) | {'jump_table_hints': hints}  # `cmre account` checks it
+    (a.out / 'selection-log.json').write_text(json.dumps(log, indent=1), encoding='utf-8', newline='\n')
     print(json.dumps({'units': len(rows), 'entries': len(entries), 'entry_bytes': sum(entries.values()),
                       'rounds': len(log), 'entries_tsv': str(a.out / 'entries.tsv')}))
+    return 0
+
+
+def cmd_account(a) -> int:
+    """Partition and classify every byte of the original's .text (cmre/account.py)."""
+    from . import account, hybrid
+    hybrid.check_tree(a.out)
+    a.out.mkdir(parents=True, exist_ok=True)
+    gaps_dir = a.gaps
+    if gaps_dir is None:  # the whole report from the executable: run the gap selection first
+        gaps_dir = a.out / 'gaps'
+        cmd_gaps(argparse.Namespace(out=gaps_dir, jobs=a.jobs, initialiser_entries=True))
+    try:
+        got = account.build(gaps_dir, a.unverified_tables)
+    except account.AccountError as exc:
+        print(f'account: {exc}', file=sys.stderr)
+        return 1
+    (a.out / 'account.json').write_text(json.dumps(got, indent=1), encoding='utf-8', newline='\n')
+    table = account.summary_table(got)
+    (a.out / 'summary.txt').write_text(table + '\n', encoding='utf-8', newline='\n')
+    print(table)
     return 0
 
 
@@ -1363,6 +1388,15 @@ def main(argv=None) -> int:
                    help='take each non-null word of the C runtime\'s initialiser tables that lies in live gap code '
                         'as an entry (on by default; docs/agent/HYBRID.md)')
     s.set_defaults(func=cmd_gaps)
+    s = sub.add_parser('account', help='account for every byte of .text: functions, gap entries, data, padding, '
+                                       'unknown, and what each piece of code is (docs/agent/HYBRID.md)')
+    s.add_argument('--out', type=Path, default=env.ANALYSIS / 'cmre/account',
+                   help='folder for account.json and summary.txt')
+    s.add_argument('--gaps', type=Path, help='a cmre gaps --out folder to reuse; without it the selection runs first')
+    s.add_argument('--jobs', type=int, default=4, help='recompiler processes of that selection')
+    s.add_argument('--unverified-tables', action='store_true',
+                   help='take a --gaps folder whose log records no hashes; the report says so in its first line')
+    s.set_defaults(func=cmd_account)
     s = sub.add_parser('gaps-residue', help='which original code a hybrid build leaves in place is reachable '
                                             '(docs/agent/HYBRID.md)')
     s.add_argument('--flows', type=Path, required=True, help="the build's trap-flows.json (rig trap-ranges)")

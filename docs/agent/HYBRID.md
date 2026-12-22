@@ -330,7 +330,8 @@ pinned inventory and the recompiler, with its local inputs as the build has them
   no targets, and neither does one it never reached. The build's linear scan
   still finds such a flow's direct branches into a window, but not its jump
   table targets; parity runs are the check for those.
-- `DIR/selection-log.json` records those entries, then each round.
+- `DIR/selection-log.json` records those entries, then each round; its first
+  record also holds the hashes the run rests on (`rests_on`), for `cmre account`.
 
 Give `DIR/entries.tsv` to `hybrid build --gap-entries`.
 
@@ -389,6 +390,63 @@ decode larger than Ghidra's body is set aside only when it is unproven
 reachability; every other body objection still refuses.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
 exception unmasked and does not signal stack underflow.
+
+## Accounting for .text
+
+`py -3.13 -m cmre account [--gaps DIR]` (`cmre/account.py`) partitions every byte
+of `.text` and classifies the code. `--gaps` reuses a `cmre gaps` output folder;
+without it the gap selection runs first (slow). `account.json` and `summary.txt`
+go to `CM0102/Analysis/cmre/account/` (ignored: they quote names and source paths
+from the executable). The report states its address convention and the
+executable's SHA-256.
+
+The command refuses tables whose hashes differ from the ones
+`selection-log.json` records (executable, inventory inputs, the jump tables
+declared in `recovery/hints/` as the selection started, `units.tsv`,
+`entries.tsv`). A folder whose log records none needs `--unverified-tables`, and
+the report's first line then says `tables not verified`. It also fails on
+overlapping claims, on parts that do not sum to the section size, on an empty or
+missing audit row, and on an entry table that disagrees with its units or log.
+
+| Part | What it holds |
+| --- | --- |
+| `function` | Ghidra body ranges of the pinned inventory |
+| `gap_entry` | units `cmre gaps` selected as entries |
+| `gap_other` | live code units that are no entry: chain pieces, branch tails, interiors |
+| `data` | jump and pointer tables the audit found |
+| `padding` | audit rows of two or more fill bytes nothing refers to, fill runs its sweep steps over, fill after a return or jump up to a 16-byte boundary |
+| `unknown` | units nothing reaches or that do not decode cleanly, the rest of a cut entry, referenced or single fill bytes, bytes cut off before a table or after a body |
+
+Code is `function`, `gap_entry` and `gap_other`. Each function and gap item takes
+the class of the first rule that applies. A rule marked inferred rests on position
+a weak match or a jump; the summary counts it beside the direct evidence, never
+in it. Code with no class has no evidence strength and stands on its own line.
+
+| Rule | Class | Evidence |
+| --- | --- | --- |
+| `import-jmp` | `api_thunk` | the whole item is `jmp [import slot]` |
+| `eh-metadata` | `compiler_support` | named by C++ EH or SEH metadata (`cmre.generated`): frame handler stub, unwind action, filter, handler |
+| `static-initialiser` | `compiler_support` | a word of a table the C runtime's initialiser walk calls, selected as an entry or not |
+| `runtime-signature` | `compiler_support` | a Ghidra library signature name |
+| `source-path` | `game_logic`, or `third_party` outside the developer's tree | an instruction operand names an embedded source path |
+| `source-path-raw` (inferred) | by the path | only the item's raw bytes hold the path's address |
+| `reached-from-owner` | the owner's; inferred if the owner's is, or if only a jump leads there | gap code the preceding function falls or jumps into |
+| `runtime-link-region` (inferred) | `compiler_support` | between two runtime signatures, after the last source-path reference |
+| `neighbour-same-file` (inferred) | by the path | the nearest operand references before and after name one `.c`/`.cpp` file |
+| `between-first-party-files` (inferred) | `game_logic` | they name two files of the developer's tree |
+| (none) | `unknown` | no rule |
+
+What the numbers do not show:
+
+- The position rules rest on the linker laying each object's code together,
+  objects before libraries. `source-path` also covers code inlined from a header.
+- A runtime-signature name is Ghidra's match, not checked against a library.
+- No third-party library is identified: every embedded source path is the
+  developer's. A statically linked library without paths or signatures would
+  appear as `unknown`, or through a position rule.
+- "Live" means something names the code, not that a game run reaches it.
+  `gap_other` and `unknown` bytes are not shown dead; `gaps-residue` answers
+  which original code a build can still reach.
 
 ## Run
 
