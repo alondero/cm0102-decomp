@@ -1260,14 +1260,18 @@ class RigRunner(hybrid_run.Runner):
         return None if f[0] != SHIM_MAGIC else (
             (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[19], f[22], f[33], f[34]), f[13])
 
-    def frame_png(self) -> bytes | None:
-        """The stand-in's primary surface (16-bit 5-6-5) as a PNG."""
+    def surface(self) -> tuple[bytes, int, int, int] | None:
+        """The stand-in's primary surface (16-bit 5-6-5): its bytes, width, height and pitch."""
         state = self.shim()
         if not state or not state["pixels"]:
             return None
         (width, height), pitch = state["frame"], state["pitch"]
         raw = self.read(state["pixels"], pitch * height)
-        return None if raw is None else png_565(raw, width, height, pitch)
+        return None if raw is None else (raw, width, height, pitch)
+
+    def frame_png(self) -> bytes | None:
+        surface = self.surface()
+        return None if surface is None else png_565(*surface)
 
     def report(self) -> dict:
         out = super().report()
@@ -1313,6 +1317,7 @@ class Game:
     def click(self, x: int, y: int) -> None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
+    def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
     def date(self) -> str: raise NotImplementedError
     def draws(self) -> int: raise NotImplementedError
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
@@ -1360,7 +1365,7 @@ class Rest:
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls", "listen", "end_on_date"})
+                        "continue_draws", "continue_stalls", "listen", "end_on_date", "play"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1431,6 +1436,9 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "until_draws":
         ok = isinstance(value, list) and len(value) == 2 and _is_count(value[0]) and _is_number(value[1])
         return None if ok else f"until_draws needs [draws, timeout], not {value!r}"
+    if kind == "play":
+        from . import rig_play
+        return rig_play.spec_problem(value)
     if kind == "end_on_date":
         ok = isinstance(value, list) and len(value) == 2 and _date_dword(value[0]) and _is_number(value[1])
         return None if ok else f"end_on_date needs [\"YYYY-MM-DD\", timeout], not {value!r}"
@@ -1490,6 +1498,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
+    {"play": {"until": "YYYY-MM-DD", "seconds": s, "clock_ms": m}}
+        read the screen and answer it (`rig_play`) until the first rest on or after that date; a screen it has no
+        rule for ends the run with an error, the step logged `blocked` with a screenshot
     `stop_draws` ends holding steps once that many draws are logged.
 
     Where the game's activity is known, "at rest" (`Rest`) replaces the wall clock: a hold with `idle` ends, a stall
@@ -1564,6 +1575,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "until_draws" in step:
             target, timeout = step["until_draws"]
             wait_while(lambda: game.draws() < target, timeout)
+        elif "play" in step:
+            from . import rig_play
+            got = rig_play.play(game, step["play"], sleep=sleep, now=now)
+            extra = {"play": got, **({"blocked": got["blocked"]} if "blocked" in got else {})}
         elif "end_on_date" in step:
             text, timeout = step["end_on_date"]
             end = _date_dword(text)
@@ -1725,6 +1740,11 @@ class LiveGame(Game):
         path.write_bytes(png)
         return {"shot": str(path)}
 
+    def frame(self):
+        from . import rig_play
+        surface = self.runner.surface()
+        return None if surface is None else rig_play.rgb_565(*surface)
+
     def date(self) -> str:
         return self.runner.date()
 
@@ -1871,6 +1891,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             scenario["dialogs"] = game.dialogs()
             if any(row.get("cut") for row in scenario["log"]):
                 scenario["error"] = "a hold ended while the game was still drawing; raise its hold"
+            if blocked := [row["blocked"] for row in scenario["log"] if row.get("blocked")]:
+                scenario["error"] = f"blocked: {blocked[0]['why']} ({blocked[0].get('shot')})"
         except Exception as exc:  # reported in the run file; the run must still end the game
             scenario["error"] = repr(exc)
         finally:

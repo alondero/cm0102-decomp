@@ -1,0 +1,189 @@
+"""The screen-reading player (cmre/rig_play.py) on fake games, and on stored screenshots where they are kept.
+
+The screenshots hold game artwork, so they stay local (CM0102/Analysis/cmre/rig-play-shots); without them those
+tests are skipped, which is not a pass."""
+import json
+import struct
+
+import numpy as np
+import pytest
+
+from cmre import env, rig, rig_play
+
+SHOTS = env.ANALYSIS / "cmre/rig-play-shots"
+
+
+def frame(marks=(), size=(600, 800), dim=False):
+    """A black screen with a block of ink per mark: ((x, y), ink, width). The width tells labels apart."""
+    out = np.zeros((*size, 3), dtype=np.uint8)
+    out[rig_play.ARROW[1], rig_play.ARROW[0]] = (156, 154, 0) if dim else rig_play.INK["yellow"]
+    for (x, y), ink, width in marks:
+        out[y:y + 3, x:x + width] = rig_play.INK[ink]
+    return out
+
+
+BUTTON, HEADING, SUBHEADING = (20, 110), (200, 95), (400, 138)
+WIDTHS = {"Continue Game": 11, "Kick Off Match": 12, "Re-start Match": 13, "Resume Match": 14, "Ok": 15, "Yes": 16,
+          "No": 17, "Please Confirm": 18, "Kick Off": 19, "Half Time": 20, "Full Time": 21, "News": 22}
+
+
+def labels():
+    return {rig_play.mask_key(frame([((50, 50), "button", w)]), (40, 40, 100, 60), "button"): name
+            for name, w in WIDTHS.items()}
+
+
+def mark(area, name, ink="button"):
+    return (area, ink, WIDTHS[name])
+
+
+NEWS = frame([mark(BUTTON, "Continue Game"), mark(HEADING, "News", "yellow")])
+STRANGE = frame([((400, 300), "white", 30)])
+
+
+class ScriptedGame(rig.Game):
+    """Screens in order; a click at the right place shows the next one after some work, others do nothing."""
+
+    def __init__(self, screens, *, work=3, swallow=0):
+        self.screens, self.at, self.time, self.count = screens, 0, 0.0, 100
+        self.work, self.busy_until, self.swallow = work, 0.0, swallow
+        self.clicks, self.clocks, self.shots, self.polls = [], [], [], 0
+
+    def alive(self): return True
+    def sleep(self, seconds): self.time += seconds; self.polls += int(seconds * 2_400_000)
+    def now(self): return self.time
+    def draws(self): return self.count + (int(self.time * 10) if self.time < self.busy_until else 0)
+    def date(self): return struct.pack("<HH", 0xE5 + self.at, 2001).hex()
+    def clock(self, calls_per_ms, at_ms=None): self.clocks.append((calls_per_ms, at_ms))
+    def activity(self): return (self.draws(), self.at), self.polls
+    def shot(self, name): self.shots.append(name); return {"shot": name}
+
+    def frame(self):
+        screen = self.screens[self.at][0]
+        return frame(dim=True) if self.time < self.busy_until else screen
+
+    def click(self, x, y):
+        self.clicks.append((x, y))
+        assert self.time >= self.busy_until, "a click while the game was working"
+        if self.swallow:
+            self.swallow -= 1
+        elif [x, y] == self.screens[self.at][1] and self.at + 1 < len(self.screens):
+            self.at += 1
+            self.count += 7
+            self.busy_until = self.time + self.work
+
+
+def play(game, **spec):
+    return rig_play.play(game, {"until": "2001-12-31", "seconds": 600, **spec}, labels=labels(), sleep=game.sleep,
+                         now=game.now)
+
+
+def test_text_is_known_by_the_exact_ink_pixels_wherever_it_stands():
+    photo = np.random.default_rng(1).integers(0, 200, (600, 800, 3), dtype=np.uint8)
+    word = frame([((50, 50), "yellow", 7), ((60, 52), "yellow", 2)])
+    moved = photo.copy()
+    moved[153:158, 400:420] = np.where(word[50:55, 50:70].any(axis=2, keepdims=True), word[50:55, 50:70],
+                                       moved[153:158, 400:420])
+    key = rig_play.mask_key(word, (0, 40, 100, 70), "yellow")
+    assert rig_play.mask_key(moved, (350, 140, 500, 170), "yellow") == key
+    assert rig_play.mask_key(word, (0, 40, 100, 70), "button") is None
+
+
+def test_a_png_the_rig_wrote_reads_back_as_the_frame():
+    raw = np.random.default_rng(2).integers(0, 65536, (6, 8), dtype="<u2")
+    png = rig.png_565(raw.tobytes(), 8, 6, 16)
+    assert (rig_play.read_png(png) == rig_play.rgb_565(raw.tobytes(), 8, 6, 16)).all()
+
+
+def test_the_player_presses_continue_until_a_screen_it_does_not_know():
+    game = ScriptedGame([(NEWS, [45, 121]), (NEWS, [45, 121]), (STRANGE, None)])
+    got = play(game)
+    assert got["ended"] == "blocked" and "no rule" in got["blocked"]["why"]
+    assert game.clicks == [(45, 121)] * 2
+    assert got["blocked"]["draws"] == game.draws() and got["blocked"]["date"] == game.date()
+    assert game.shots == [got["blocked"]["shot"]]
+    assert [d["rule"] for d in got["decisions"]] == ["continue", "continue"]
+
+
+def test_the_player_stops_at_the_first_rest_on_or_after_its_date():
+    game = ScriptedGame([(NEWS, [45, 121])] * 5)
+    got = play(game, until="2001-08-20")            # day 0xE7, two screens on
+    assert got["ended"] == "date" and len(game.clicks) == 2
+
+
+def test_a_swallowed_click_is_repeated_and_a_dead_button_ends_the_run():
+    game = ScriptedGame([(NEWS, [45, 121]), (STRANGE, None)], swallow=1)
+    got = play(game)
+    assert got["decisions"][0]["tries"] == 2 and got["ended"] == "blocked"
+    dead = play(ScriptedGame([(NEWS, [1, 1])]))
+    assert dead["ended"] == "blocked" and "changed nothing" in dead["blocked"]["why"]
+
+
+def test_a_match_half_starts_from_a_frozen_clock_at_an_instant_that_only_the_decisions_fix():
+    kick = frame([mark(BUTTON, "Kick Off Match"), mark(SUBHEADING, "Kick Off", "yellow")])
+    half = frame([mark(BUTTON, "Re-start Match"), mark(SUBHEADING, "Half Time", "yellow")])
+    full = frame([mark(BUTTON, "Continue Game"), mark(SUBHEADING, "Full Time", "yellow")])
+    script = [(kick, [45, 121]), (half, [45, 121]), (full, [45, 121]), (STRANGE, None)]
+    game, slow = ScriptedGame(script), ScriptedGame(script, work=40)
+    first, second = play(game, clock_ms=1_000), play(slow, clock_ms=1_000)
+    step = rig_play.CLOCK_STEP_MS
+    frozen = rig.CLOCK_FROZEN
+    assert game.clocks == [(frozen, 1000), (40, 1000), (frozen, 1000 + step), (40, 1000 + step),
+                           (frozen, 1000 + 2 * step)]
+    assert slow.clocks == game.clocks and slow.clicks == game.clicks     # speed changes no decision
+    assert first["steps"] == second["steps"]
+
+
+def test_the_log_freezes_into_a_plain_scenario_that_makes_the_same_inputs():
+    script = [(NEWS, [45, 121]), (frame([mark(BUTTON, "Kick Off Match"),
+                                         mark(SUBHEADING, "Kick Off", "yellow")]), [45, 121]),
+              (STRANGE, None)]
+    game = ScriptedGame(script)
+    steps = play(game, clock_ms=5)["steps"]
+    rig.check_steps(steps)
+    json.dumps(steps)
+    replay = ScriptedGame(script)
+    rig.run_steps(replay, [{"until_date_not": [[""], 1]}, *steps], sleep=replay.sleep, now=replay.now)
+    assert replay.clicks == game.clicks and replay.clocks == game.clocks and replay.at == game.at
+
+
+def test_a_game_that_never_rests_ends_the_run_with_the_time_limit():
+    game = ScriptedGame([(NEWS, [45, 121]), (NEWS, None)], work=10_000)
+    got = play(game, seconds=30)
+    assert got["ended"] == "blocked" and "did not come to rest" in got["blocked"]["why"]
+
+
+def test_play_is_a_scenario_step_checked_before_the_run():
+    rig.check_steps([{"play": {"until": "2002-05-30", "seconds": 600}}])
+    for bad in ({"until": "May", "seconds": 5}, {"until": "2002-05-30"}, {"until": "2002-05-30", "seconds": 5, "x": 1}):
+        with pytest.raises(rig.RigError, match="play"):
+            rig.check_steps([{"play": bad}])
+
+
+def test_a_blocked_player_fails_the_run_and_keeps_its_log(monkeypatch):
+    game = ScriptedGame([(STRANGE, None)])
+    log = rig.run_steps(game, [{"until_date_not": [[""], 1]}, {"play": {"until": "2002-05-30", "seconds": 60}}],
+                        sleep=game.sleep, now=game.now)
+    assert log[-1]["play"]["ended"] == "blocked" and log[-1]["blocked"]
+
+
+EXPECTED = {
+    "ingame": "continue", "confirmed": "continue", "confirmed2": "continue", "results": "continue",
+    "fixtures": "continue", "end": "continue", "bid2": "respond", "L2": "team problem", "L6": "team problem",
+    "A6": "confirm team", "kickoff": "kick off", "kickoff2": "kick off", "L12": "kick off",
+    "halftime": "restart", "halftime2": "restart", "C1": "restart",
+    "fulltime": "full time", "fulltime2": "full time", "C2": "full time", "D2": "full time",
+    "second-half-stop": "injury", "injury2": "injury",
+}
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_each_stored_screen_is_recognised(name):
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / f"hybrid-{name}.png").read_bytes()), rig_play.load_labels())
+    assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == EXPECTED[name], screen.describe()
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+def test_a_working_game_shows_no_ready_screen():
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / "holiday-working.png").read_bytes()), rig_play.load_labels())
+    assert not screen.lit and rig_play.rule_for(screen) is None

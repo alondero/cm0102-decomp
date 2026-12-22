@@ -1,0 +1,255 @@
+"""Plays a rig game on by reading its screen: the scenario step `play` (RIG.md).
+
+A fixed list of clicks reaches five weeks of a season. This player goes on from there: it waits until the game is at
+rest, reads the labels on the screen, looks up the rule for them and makes that rule's clicks. A screen without a
+rule ends the run as `blocked`, with a screenshot, the date and the draw count; it never clicks on in the hope of
+getting past.
+
+Parity needs every faithful run to get the same input at the same point in play. A decision here depends on nothing
+but the screen of a game at rest, the date and the decisions before it. The time a run takes, processor load and
+addresses never enter into it. The virtual clock is set to instants counted in decisions.
+
+The game draws text without blending inside each stroke, so the pixels that hold exactly the text's colour are the same
+wherever the text stands, over any photograph. A label is known by the hash of that set of pixels
+(`rig_labels.json`), which holds no picture of it. A label not in the list reads as `?` and its hash, which
+is what to add to the list when a new screen needs a rule.
+
+Every input is also kept as plain scenario steps (`steps` in the result): an exploratory run freezes into an ordinary
+scenario file."""
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+import struct
+import time
+import zlib
+from pathlib import Path
+
+from . import rig
+
+LABELS = Path(__file__).resolve().parent / "rig_labels.json"
+INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0)}
+ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
+# name -> box (x0, y0, x1, y1) and the ink its text has
+AREAS = {
+    "button": ((8, 103, 84, 140), "button"),          # Continue Game and what replaces it in a match
+    "heading": ((130, 85, 760, 120), "yellow"),       # the lit tab, or the heading of a page without tabs
+    "subheading": ((130, 130, 760, 157), "yellow"),
+    "respond": ((112, 222, 235, 239), "button"),      # over the news text
+    "left": ((105, 558, 615, 590), "button"),         # the two buttons (or one) along the bottom
+    "right": ((622, 558, 788, 590), "button"),
+}
+CONTINUE, RESPOND, OK, YES = (45, 121), (172, 230), (445, 573), (704, 573)
+CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
+CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
+CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
+TRIES = 4                     # clicks before a button counts as dead
+STILL_SECONDS = 5             # at rest, when the game's activity is not known
+DARK_SECONDS = 120            # at rest on a screen whose arrows are dark: not a working game any more
+POLL_SECONDS = 0.25
+
+
+def read_png(data: bytes):
+    """A PNG that `rig.png_565` wrote (8-bit RGB, unfiltered rows) as an array of rows of pixels."""
+    import numpy as np
+    at, parts, size = 8, [], None
+    while at < len(data):
+        length, kind = struct.unpack_from(">I4s", data, at)
+        if kind == b"IHDR":
+            size = struct.unpack_from(">II", data, at + 8)
+        elif kind == b"IDAT":
+            parts.append(data[at + 8:at + 8 + length])
+        at += 12 + length
+    width, height = size
+    rows = np.frombuffer(zlib.decompress(b"".join(parts)), dtype=np.uint8).reshape(height, 1 + 3 * width)
+    if rows[:, 0].any():
+        raise ValueError("not a PNG the rig wrote: it has filtered rows")
+    return rows[:, 1:].reshape(height, width, 3)
+
+
+def rgb_565(raw: bytes, width: int, height: int, pitch: int):
+    """The stand-in's 16-bit surface as pixels, with the colours `rig.png_565` gives them."""
+    import numpy as np
+    p = np.frombuffer(raw, dtype="<u2").reshape(height, pitch // 2)[:, :width].astype(np.uint16)
+    r, g, b = p >> 11, (p >> 5) & 0x3F, p & 0x1F
+    return np.stack([(r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)], axis=2).astype(np.uint8)
+
+
+def mask_key(frame, box, ink: str) -> str | None:
+    """The identity of the text of one ink colour inside a box: a hash of its pixels, moved to the corner."""
+    import numpy as np
+    x0, y0, x1, y1 = box
+    mask = (frame[y0:y1, x0:x1] == np.array(INK[ink], dtype=np.uint8)).all(axis=2)
+    if not mask.any():
+        return None
+    rows, columns = np.flatnonzero(mask.any(axis=1)), np.flatnonzero(mask.any(axis=0))
+    mask = mask[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+    return hashlib.sha256(str(mask.shape).encode() + np.packbits(mask).tobytes()).hexdigest()[:12]
+
+
+def load_labels(path: Path = LABELS) -> dict[str, str]:
+    return {key: text for text, keys in json.loads(path.read_text(encoding="utf-8")).items() for key in keys}
+
+
+class Screen:
+    """The labels of one frame, read when they are asked for."""
+
+    def __init__(self, frame, labels: dict[str, str]):
+        self.frame, self.labels, self.read = frame, labels, {}
+        self.lit = tuple(int(v) for v in frame[ARROW[1], ARROW[0]]) == INK["yellow"]
+
+    def text(self, area: str) -> str | None:
+        """The area's label, `?` and its hash when it is not a known one, None when no text of its ink is there."""
+        if area not in self.read:
+            key = mask_key(self.frame, *AREAS[area])
+            self.read[area] = None if key is None else self.labels.get(key, f"?{key}")
+        return self.read[area]
+
+    def describe(self) -> dict:
+        return {area: text for area in AREAS if (text := self.text(area)) is not None}
+
+
+@dataclasses.dataclass(frozen=True)
+class Rule:
+    """What to do on a screen with these labels: `clicks` in order, each made when the game is at rest. `clock`:
+    "frozen" sets the clock before the clicks; "match" also starts it once they are made and the game rests."""
+    name: str
+    labels: dict[str, str | None]
+    clicks: tuple[tuple[int, int], ...]
+    clock: str | None = None
+
+
+# The first rule whose labels all match is used. None: no text of that ink in the area.
+RULES = (
+    Rule("kick off", {"button": "Kick Off Match"}, (CONTINUE,), "match"),
+    Rule("restart", {"button": "Re-start Match"}, (CONTINUE,), "match"),
+    Rule("resume", {"button": "Resume Match"}, (CONTINUE,), "match"),
+    Rule("injury", {"button": "Paused", "left": "Cancel", "right": "Ok"}, (YES,), "frozen"),
+    Rule("full time", {"button": "Continue Game", "subheading": "Full Time"}, (CONTINUE,), "frozen"),
+    Rule("confirm team", {"button": None, "heading": "Please Confirm", "left": "No", "right": "Yes"}, (YES,)),
+    Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,)),
+    Rule("respond", {"button": None, "heading": "All", "respond": "Respond"}, (RESPOND,)),
+    Rule("continue", {"button": "Continue Game"}, (CONTINUE,)),
+)
+
+
+def rule_for(screen: Screen, rules=RULES) -> Rule | None:
+    if not screen.lit:
+        return None
+    return next((rule for rule in rules
+                 if all(screen.text(area) == text for area, text in rule.labels.items())), None)
+
+
+class Blocked(Exception):
+    pass
+
+
+class Player:
+    def __init__(self, game: "rig.Game", spec: dict, labels: dict[str, str], sleep, now):
+        self.game, self.labels, self.sleep, self.now = game, labels, sleep, now
+        self.until = rig._date_dword(spec["until"])
+        self.deadline, self.clock_ms = now() + spec["seconds"], spec.get("clock_ms", CLOCK_START_MS)
+        self.decisions: list[dict] = []
+        self.steps: list[dict] = []           # the same inputs as a plain scenario
+
+    def date(self) -> int:
+        return int.from_bytes(bytes.fromhex(self.game.date() or "00"), "little")
+
+    def rested(self) -> Screen:
+        """The screen once the game waits for input: at rest, and its side buttons lit."""
+        rest, state, since, dark = rig.Rest(self.game), None, self.now(), None
+        while self.game.alive():
+            if self.now() >= self.deadline:
+                raise Blocked("the game did not come to rest before the step's time was up")
+            still = rest.check()
+            if still is None:                 # activity not known: no draw and no change of the screen for a while
+                frame = self.game.frame()
+                seen = (self.game.draws(), None if frame is None else frame.tobytes())
+                if seen != state:
+                    state, since = seen, self.now()
+                still = self.now() - since >= STILL_SECONDS
+            frame = self.game.frame() if still else None
+            if frame is not None:
+                screen = Screen(frame, self.labels)
+                if screen.lit:
+                    return screen
+                dark = self.now() if dark is None else dark
+                if self.now() - dark >= DARK_SECONDS:
+                    raise Blocked("no rule: the game is at rest on a screen without its side buttons")
+            else:
+                dark = None
+            self.sleep(POLL_SECONDS)
+        raise Blocked("the game ended")
+
+    def state(self, screen: Screen) -> tuple:
+        return self.game.draws(), self.game.date(), screen.frame.tobytes()
+
+    def click(self, point: tuple[int, int], screen: Screen) -> tuple[Screen, int]:
+        """Click until something changes; the screen at the next rest and the number of clicks it took."""
+        before = self.state(screen)
+        for tries in range(1, TRIES + 1):
+            self.game.click(*point)
+            after = self.rested()
+            if self.state(after) != before:
+                if self.game.draws() != before[0]:
+                    self.steps.append({"continue_draws": {"at": list(point), "more": 0, "tries": TRIES, "start": 60,
+                                                          "hold": 7200, "idle": 30}})
+                else:
+                    self.steps += [{"click": list(point)}, {"wait": 30}]
+                return after, tries
+        raise Blocked(f"{TRIES} clicks at {list(point)} changed nothing")
+
+    def set_clock(self, per_ms: int | None = None) -> None:
+        self.game.clock(rig.CLOCK_FROZEN if per_ms is None else per_ms, self.clock_ms)
+        self.steps.append({"clock": {"at_ms": self.clock_ms, **({} if per_ms is None else {"per_ms": per_ms})}})
+
+    def follow(self, rule: Rule, screen: Screen) -> tuple[Screen, int]:
+        if rule.clock:
+            self.set_clock()
+        tries = 0
+        for point in rule.clicks:
+            screen, count = self.click(point, screen)
+            tries = max(tries, count)
+        if rule.clock == "match":
+            self.set_clock(CLOCK_PER_MS)
+            screen = self.rested()
+            self.steps.append({"wait": 7200})
+        if rule.clock:
+            self.clock_ms += CLOCK_STEP_MS
+        return screen, tries
+
+    def run(self) -> str:
+        screen = self.rested()
+        while self.date() < self.until:
+            rule = rule_for(screen)
+            row = {"n": len(self.decisions), "date": self.game.date(), "draws": self.game.draws(),
+                   "screen": screen.describe()}
+            if rule is None:
+                raise Blocked(f"no rule for this screen: {row['screen']}")
+            self.decisions.append({**row, "rule": rule.name})
+            screen, self.decisions[-1]["tries"] = self.follow(rule, screen)
+        return "date"
+
+
+def play(game: "rig.Game", spec: dict, *, labels: dict[str, str] | None = None, sleep=time.sleep,
+         now=time.time) -> dict:
+    """Play until the first rest on or after `until`, or until something it has no rule for."""
+    player = Player(game, spec, load_labels() if labels is None else labels, sleep, now)
+    out: dict = {}
+    try:
+        out["ended"] = player.run()
+    except Blocked as exc:
+        out["ended"] = "blocked"
+        out["blocked"] = {"why": str(exc), "date": game.date(), "draws": game.draws(),
+                          **game.shot(f"blocked-{len(player.decisions)}")}
+    return {**out, "decisions": player.decisions, "steps": player.steps}
+
+
+def spec_problem(value) -> str | None:
+    if not isinstance(value, dict) or not {"until", "seconds"} <= set(value) <= {"until", "seconds", "clock_ms"}:
+        return f"play needs until and seconds, and may have clock_ms, not {value!r}"
+    if rig._date_dword(value["until"]) is None or not rig._is_number(value["seconds"]) \
+            or not rig._is_count(value.get("clock_ms", 0)):
+        return f"play has a bad date, time or clock in {value!r}"
+    return None
