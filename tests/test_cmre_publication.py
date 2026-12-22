@@ -630,3 +630,59 @@ INSTRUCTION_MAP = _instruction_map()
 def test_instruction_map_with_compact_address_group_is_found(originals):
     found = pub.scan_blob("recovery/c/fn_0090a310.c", INSTRUCTION_MAP.encode(), originals["index"])
     assert kinds(found) == ["instruction-listing"]
+
+
+def _recompiled_unit():
+    """A whole source as the recompiler writes it, with a call, a patched-out target and a `ret 4`."""
+    from cmre import cpurec
+    body = ["{ u32 tg = 0x401220u; esp -= 4u; M32(esp) = 0x401208u; CM_CPU_OUT; "
+            f"cm_cpu_call(cpu, tg, (u32)cm_land_{0x00401208:08x}, (u32)cm_go_{0x00401220:08x}); CM_CPU_IN; }}",
+            "cpu->ret_slot = esp; cpu->ret_pop = 4u; esp += 8u; CM_CPU_OUT; return;"]
+    return cpurec.emit_source(0x00401000, body, pops=(4,), lands={0x00401208: False})
+
+
+NAMES = ("recovery/c/fn_00401000.c", "src/engine.c", "notes.txt", "docs/notes.md", "dump", "engine.cpp", "x.cc",
+         "x.py", "data.json", "fix.patch")
+
+
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("change", [
+    lambda unit: unit,
+    lambda unit: unit.split("\n", 1)[1],
+    lambda unit: "/* my own engine code */\n" + unit.split("\n", 1)[1],
+    lambda unit: "".join("+" + line for line in unit.splitlines(True)),
+], ids=["stamped", "unstamped", "edited", "as-diff"])
+def test_recompiled_output_is_refused_under_any_name(originals, name, change):
+    found = pub.scan_blob(name, change(_recompiled_unit()).encode(), originals["index"])
+    assert "recompiled-c" in kinds(found)
+
+
+@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("piece", [
+    "  { u32 tg = 0x6be120u; CM_CPU_OUT; cm_cpu_tail(cpu, tg); return; }\n",
+    "  cpu->ret_slot = esp; cpu->ret_pop = 12u; esp += 16u; CM_CPU_OUT; return;\n",
+    "  CM_CPU_IN;\n  eax = ecx;\n",
+    'extern char cm_go_00401220[] __asm__("cmgo_00401220");\n',
+    '  ".globl _cm_cpu_tail_original\\n"\n  "_cm_cpu_tail_original:\\n"\n',
+    "    case 0x401220u: go = (u32)cm_go_00401220; break;\n",
+    '  ".globl _cm_cpu_go_slot\\n"\n  "_cm_cpu_go_slot:\\n"\n',
+    'extern char cm_go_00401220 [] __asm__("cmgo_00401220");\n',
+    "  cpu -> ret_slot = esp;\n",
+    "  cm_cpu_tail( cpu , tg, go);\n",
+    "  cm_rig_pin_%08x_%08x((u32)(esp + 0x10u), 0x41adebu);\n" % (0x41adeb, 0x10),
+    '  ".globl cmgo_%08x\\n"\n' % 0x401220,
+    '  "cmgj_%08x_ff2424:\\n"\n' % 0x401220,
+    "  cpu->eflags = (cpu->eflags & ~0x14u) | (xf & 0x14u);\n",
+    "  go = (u32) cm_go_%08x;\n" % 0x401220,
+], ids=["tail-call", "return", "register-load", "go-stub", "thunk", "dispatch-case", "go-slot", "spaced-go-stub",
+        "spaced-field", "spaced-call", "pin-hook", "stub-globl", "stub-label", "eflags", "spaced-cast"])
+def test_recompiled_fragments_without_a_function_address_are_refused(originals, name, piece):
+    assert "recompiled-c" in kinds(pub.scan_blob(name, piece.encode(), originals["index"]))
+
+
+def test_no_tracked_file_is_taken_for_recompiler_output():
+    from cmre import env
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=env.ROOT, capture_output=True, check=True).stdout
+    paths = [p for p in listed.decode().split("\0") if p and (env.ROOT / p).is_file()]
+    assert len(paths) > 100
+    assert [p for p in paths if pub.recompiled_match(p, (env.ROOT / p).read_bytes())] == []
