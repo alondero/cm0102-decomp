@@ -133,11 +133,12 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     """The output hash and what a build leaves as original code."""
     excluded, linked = manifest.get("excluded", {}), manifest.get("linked", [])
     refused = manifest.get("gap_entries", {}).get("refused", {})
+    recompiled, fallback = len(manifest.get("recompiled", [])), len(manifest.get("native_fallback", {}))
     lines = [f"built {out / 'cm0102.exe'}",
              f"SHA-256 {manifest['output_sha256']}",
-             f"rebuilt functions: {manifest['replaced_functions']} "
-             f"({len(manifest.get('recompiled', []))} recompiled from your executable, "
-             f"{len(manifest.get('native_fallback', {}))} from the published C)",
+             f"compiled functions: {recompiled + fallback} ({recompiled} recompiled from your executable, "
+             f"{fallback} from the published C)",
+             f"patched into the game: {manifest['replaced_functions']}",
              f"still original code: {len(excluded)} function(s) left out; {len(linked)} entry point(s) rebuilt "
              f"but not patched (original code calling them runs the original); {len(refused)} gap entr(y/ies) "
              "refused; and every byte that is not a function"]

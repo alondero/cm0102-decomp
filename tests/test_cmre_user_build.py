@@ -273,3 +273,11 @@ def test_every_local_jump_table_declaration_is_tracked():
             local[path.stem] = {site: (row["index_range"], row["table_sha256"]) for site, row in rows.items()}
     assert local == {fn: {site: (row["index_range"], row["table_sha256"]) for site, row in rows.items()}
                      for fn, rows in tracked.items() if (live / f"{fn}.json").is_file()}
+
+
+def test_the_summary_counts_compiled_and_patched_functions_apart(tmp_path):
+    manifest = {"output_sha256": "f" * 64, "replaced_functions": 5, "linked": ["0x1", "0x2"],
+                "recompiled": ["0x0"] * 6, "native_fallback": {"0x1": "x"}}
+    text = user_build.summary(manifest, tmp_path)
+    assert "compiled functions: 7 (6 recompiled from your executable, 1 from the published C)" in text
+    assert "patched into the game: 5" in text

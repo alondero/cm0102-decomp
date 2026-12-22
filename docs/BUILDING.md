@@ -26,7 +26,8 @@ py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-hybrid
 
 The command only reads your game folder; `--out` must be somewhere else. It
 keeps a copy of your executable under `CM0102/Game/` in this folder, downloads
-nothing, and takes a few hours. It ends with the new executable's SHA-256 and
+nothing, and takes about an hour and a quarter on a recent desktop
+(most of it searching the executable for code). It ends with the new executable's SHA-256 and
 the list of what is still original code. To play it, copy your whole game folder
 and put the built `cm0102.exe` in the copy. Loading a saved game needs the
 game disc, or its image mounted as a drive.
