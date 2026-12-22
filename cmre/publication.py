@@ -105,6 +105,15 @@ RECOMPILED = re.compile(rb"(?m)^\W{0,3}/\* cmre-form: cpu-state|^[ \t]*CM_CPU_IN
 RECOMPILED_C_TOKENS = re.compile(rb"\bCM_CPU_(?:IN|OUT)\b|\bcpu->(?:ret_slot|ret_pop|saved_ret|landing_slot|native_esp)\b"
                                  rb"|\bcm_cpu_(?:call|tail)(?:_f)?\s*\(|_cm_cpu_(?:land|call_original|tail_original)\b")
 C_LIKE = (".c", ".h", ".s", ".S", ".inc", ".asm")
+# Under any other name (a renamed .txt, a diff, a note) a fragment that names no address is caught by its statements
+# as the recompiler writes them: with no quote or backtick earlier on the line, so the generator's own string
+# literals and prose naming them are not findings. Plain register arithmetic without them reads the same as
+# published mechanical C and cannot be told apart.
+RECOMPILED_STATEMENTS = re.compile(rb"""(?m)^[^"'`\r\n]*?(?:\bCM_CPU_(?:IN|OUT);"""
+                                   rb"""|\bcpu->(?:ret_slot|ret_pop|saved_ret|landing_slot|native_esp)[ \t]*=(?!=)"""
+                                   rb"""|\bcm_cpu_(?:call|tail)(?:_f)?\(cpu, """
+                                   rb"""|\bextern char cm_(?:go|gi|gj)_[0-9a-f]{8}\w*\[\])"""
+                                   rb"""|"[ \t]*\.globl _cm_cpu_(?:land|call_original|tail_original)\\n\"""")
 
 
 @dataclass(frozen=True, order=True)
@@ -311,6 +320,12 @@ def load_source_reviews(path: Path | None) -> dict:
     return reviews
 
 
+def recompiled_match(path: str, data: bytes) -> re.Match | None:
+    """Where `data` holds recompiler (CPU-state) output, whatever the file is called."""
+    return (RECOMPILED.search(data) or RECOMPILED_STATEMENTS.search(data)
+            or (path.endswith(C_LIKE) and RECOMPILED_C_TOKENS.search(data)) or None)
+
+
 def content_findings(path: str, data: bytes, index: OriginalIndex, source_reviews=None) -> list[Finding]:
     found = []
     copy = index.copy_of(data)
@@ -354,7 +369,7 @@ def content_findings(path: str, data: bytes, index: OriginalIndex, source_review
     found.extend(instruction_listing_findings(path, data, source_reviews))
     for match in CREDENTIAL.finditer(data):
         found.append(Finding(path, "credential", f"line {_line(data, match.start())}: {match[0][:12].decode(errors='replace')}..."))
-    recompiled = RECOMPILED.search(data) or (path.endswith(C_LIKE) and RECOMPILED_C_TOKENS.search(data))
+    recompiled = recompiled_match(path, data)
     if recompiled:
         found.append(Finding(path, "recompiled-c", f"line {_line(data, recompiled.start())}: CPU-state C generated "
                                                    "from the executable stays local (ADR 0036)"))
