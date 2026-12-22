@@ -127,8 +127,8 @@ def _ring_runner(tmp_path, monkeypatch, ring=8):
     runner.process, runner.lock = 1, threading.Lock()
     runner.trace_out = (tmp_path / "trace.bin").open("wb")
     monkeypatch.setattr(rig, "RECHECK_AGE", 0)
-    runner.drained = runner.lost = runner.disagree = runner.unchecked = 0
-    runner.tails, runner.disagree_rows, runner.status_path = [], [], None
+    runner.drained = runner.lost = runner.disagree = runner.unchecked = runner.repaired = 0
+    runner.tails, runner.disagree_rows, runner.repaired_rows, runner.status_path = [], [], [], None
     runner.read = lambda address, size: bytes(mem[address - rig.LOG_VA:address - rig.LOG_VA + size])
     return runner, mem
 
@@ -144,11 +144,11 @@ def _put(mem, count, entries):
     mem[0:4] = struct.pack("<I", count)
 
 
-def test_a_drain_counts_and_names_trace_rows_whose_slots_read_differently_later(tmp_path, monkeypatch):
-    """Season run w15 (18 Dec): 66 trace rows held what their ring slots held one lap earlier, though the game drew
-    as w14 did. A slot keeps its entry until the game laps the ring, so a later drain reads the earlier drain's rows
-    again; rows that read differently are counted and named, and the trace keeps what was copied (which copy is
-    right is not known). The model here: the first copy saw the earlier lap."""
+def test_a_drain_replaces_rows_it_copied_before_they_were_visible(tmp_path, monkeypatch):
+    """Season runs w15 (18 Dec, 66 rows) and w30 (22 Dec, 306 rows): some trace rows held what their ring slots held
+    one lap earlier (nothing, on the first lap), though the game drew as the original did. A slot is written once a
+    lap, so when two later reads agree on another content, that is the game's row. The model here: the first copy
+    saw the earlier lap."""
     runner, mem = _ring_runner(tmp_path, monkeypatch)
     _put(mem, 8, {i: _entry(i) for i in range(8)})
     runner.drain()                                        # rows 0..7
@@ -157,9 +157,42 @@ def test_a_drain_counts_and_names_trace_rows_whose_slots_read_differently_later(
     _put(mem, 13, {i: _entry(i) for i in range(9, 13)})   # the game's entries are in place now
     runner.drain()
     runner.trace_out.close()
-    copied = [_entry(i) for i in range(9)] + [_entry(i) for i in (1, 2, 3)] + [_entry(12)]
-    assert (tmp_path / "trace.bin").read_bytes() == b"".join(copied)
-    assert runner.disagree == 3 and runner.disagree_rows == [9, 10, 11] and runner.lost == 0
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(13))
+    assert runner.repaired == 3 and runner.repaired_rows == [9, 10, 11]
+    assert runner.disagree == 0 and runner.lost == 0
+
+
+def test_a_row_that_reads_differently_every_time_is_not_repaired(tmp_path, monkeypatch):
+    """Two later reads that differ from each other establish nothing: the run fails, as before."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 4, {i: _entry(i) for i in range(4)})
+    runner.drain()
+    plain, reads = runner.read, []
+
+    def unsteady(address, size):
+        data = plain(address, size)
+        if address == rig.LOG_ENTRIES:                    # row 0's slot
+            reads.append(1)
+            data = _entry(50 + len(reads)) + data[16:]
+        return data
+
+    runner.read = unsteady
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.disagree_rows == [0] and runner.repaired == 0
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(4))
+
+
+def test_rows_are_not_repaired_after_lost_draws(tmp_path, monkeypatch):
+    """Lost draws shift the trace against the row numbers, and fail the run anyway."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner.lost = 1
+    _put(mem, 4, {i: _entry(i) for i in range(3)})        # row 3 is not visible yet
+    runner.drain()
+    _put(mem, 4, {3: _entry(3)})
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.disagree_rows == [3] and runner.repaired == 0
 
 
 def test_a_drain_leaves_rows_alone_when_the_slots_read_again_agree(tmp_path, monkeypatch):
@@ -230,10 +263,10 @@ def test_the_final_status_reads_the_last_drains_rows_again_and_reports_the_count
     _put(mem, 6, {4: _entry(4), 5: _entry(5)})
     runner.write_status(report)
     runner.trace_out.close()
-    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(4)) + bytes(32)
-    assert {k: report["rig"][k] for k in ("draws", "draws_lost", "draws_disagree", "draws_disagree_rows",
-                                          "draws_unchecked")} == \
-        {"draws": 6, "draws_lost": 0, "draws_disagree": 2, "draws_disagree_rows": [4, 5], "draws_unchecked": 0}
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(6))
+    assert {k: v for k, v in report["rig"].items() if k.startswith("draws")} == \
+        {"draws": 6, "draws_lost": 0, "draws_disagree": 0, "draws_disagree_rows": [], "draws_unchecked": 0,
+         "draws_repaired": 2, "draws_repaired_rows": [4, 5]}
 
 
 def test_the_final_status_counts_rows_it_cannot_read_again(tmp_path, monkeypatch):
@@ -255,12 +288,12 @@ def test_a_drain_waits_before_it_reads_rows_again(tmp_path, monkeypatch):
     runner.drain()
     _put(mem, 5, {3: _entry(3), 4: _entry(4)})
     runner.drain()
-    assert runner.disagree == 0 and len(runner.tails) == 2
+    assert runner.repaired == 0 and len(runner.tails) == 2
     monkeypatch.setattr(rig, "RECHECK_AGE", 0)
     _put(mem, 6, {5: _entry(5)})
     runner.drain()
     runner.trace_out.close()
-    assert runner.disagree_rows == [3]
+    assert runner.repaired_rows == [3]
 
 
 def test_plan_hook_moves_whole_instructions_of_the_original_entry():

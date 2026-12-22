@@ -497,6 +497,7 @@ class RigRunner(hybrid_run.Runner):
         self.trace_out = trace_path.open("wb")
         self.drained = self.lost = self.disagree = self.unchecked = 0
         self.disagree_rows: list[int] = []
+        self.repaired, self.repaired_rows = 0, []
         self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
         self.hook: dict = {}
         self.instance = None
@@ -1103,10 +1104,11 @@ class RigRunner(hybrid_run.Runner):
 
     def recheck(self, count: int, every: bool = False) -> None:
         """Read the newest rows of earlier drains again, once RECHECK_AGE has passed (all of them if `every`), and
-        count the rows that read differently. Season run w15 (18 Dec) left 66 trace rows holding what their ring
-        slots held one lap earlier while the game drew as w14 did; how the copy came to hold them is not
-        established, so neither copy is taken as right: a run with such rows fails (`draws_disagree`) and is run
-        again. A row is compared only if no newer lap can have reached its slot: its number must be above the count
+        settle the rows that read differently. Season runs w15 (18 Dec, 66 rows) and w30 (22 Dec, 306 rows) copied
+        rows that held what their ring slots held one lap earlier, while the game drew as other runs did; why the
+        copy lagged the count is not established. The game writes a slot once a lap, so a content that two later
+        reads agree on is the row the game logged: the trace gets it, and the row is counted as repaired. Without
+        that agreement the run fails (`draws_disagree`) and is run again. A row is compared only if no newer lap can have reached its slot: its number must be above the count
         read after the re-read less one ring (the draw at the count may be writing). Rows that cannot be read again,
         or that a newer lap may have reached, are counted as unchecked."""
         now = time.monotonic()
@@ -1114,7 +1116,7 @@ class RigRunner(hybrid_run.Runner):
         if not due:
             return
         self.tails = [t for t in self.tails if not (every or now - t[2] >= RECHECK_AGE)]
-        read, differ = [], []
+        read, differ = [], {}
         for first, written, _ in due:
             end = first + len(written) // 16
             row = min(end, max(first, count - LOG_RING + 1))
@@ -1129,8 +1131,12 @@ class RigRunner(hybrid_run.Runner):
                 read.append((row, n))
                 at = 16 * (row - first)
                 if fresh != written[at:at + 16 * n]:
-                    differ += [row + i for i in range(n)
-                               if fresh[16 * i:16 * i + 16] != written[at + 16 * i:at + 16 * i + 16]]
+                    again = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
+                    for i in range(n):
+                        now_read = fresh[16 * i:16 * i + 16]
+                        if now_read != written[at + 16 * i:at + 16 * i + 16]:
+                            agreed = again is not None and again[16 * i:16 * i + 16] == now_read
+                            differ[row + i] = now_read if agreed else None
                 row += n
         if not read:
             return
@@ -1138,8 +1144,17 @@ class RigRunner(hybrid_run.Runner):
         safe_above = struct.unpack("<I", head)[0] - LOG_RING if head else None
         for row, n in read:  # rows a newer lap may have reached during the re-read prove nothing either way
             self.unchecked += n if safe_above is None else max(0, min(row + n, safe_above + 1) - row)
-        for row in differ:
-            if safe_above is not None and row > safe_above:
+        for row, entry in differ.items():
+            if safe_above is None or row <= safe_above:
+                continue
+            if entry is not None and not self.lost:  # lost draws shift the trace against the row numbers
+                self.trace_out.seek(16 * row)
+                self.trace_out.write(entry)
+                self.trace_out.seek(0, 2)
+                self.repaired += 1
+                if len(self.repaired_rows) < DISAGREE_ROWS_KEPT:
+                    self.repaired_rows.append(row)
+            else:
                 self.disagree += 1
                 if len(self.disagree_rows) < DISAGREE_ROWS_KEPT:
                     self.disagree_rows.append(row)
@@ -1201,7 +1216,8 @@ class RigRunner(hybrid_run.Runner):
             self.settle()
             report.setdefault("rig", {}).update(draws=self.drained, draws_lost=self.lost,
                                                 draws_disagree=self.disagree, draws_disagree_rows=self.disagree_rows,
-                                                draws_unchecked=self.unchecked)
+                                                draws_unchecked=self.unchecked, draws_repaired=self.repaired,
+                                                draws_repaired_rows=self.repaired_rows)
         super().write_status(report)
 
     def date(self) -> str:

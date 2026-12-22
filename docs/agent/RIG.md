@@ -358,17 +358,18 @@ with no disc mounted, and ends a scenario whose saved game never loads.
 `hybrid-differs` gives the first differing draw: its row number, the calling function in
 each build, the bound and the game day.
 
-First rule out the trace copy. In season run w15 (18 Dec), 66 rows equalled the rows exactly
-one ring lap (8,388,608) earlier in the same trace, and the trace agreed again after them;
-every other row matched another build's run. How the copy came to hold them is not
+First rule out the trace copy. In season runs w15 (18 Dec, 66 rows) and w30 (22 Dec, 306 rows)
+some rows equalled the rows exactly one ring lap (8,388,608) earlier in the same trace (blank on
+the first lap); every other row matched. Why the copy lagged the game's count is not
 established. The rig now reads each drain's newest rows (up to 65,536) again once, 250 ms
 after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
-newer lap can have reached. Rows that read differently fail the run (`run-failed`, with
-`rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
-trace keeps what was first copied. `draws_unchecked` counts rows that were not compared: older
+newer lap can have reached. The game writes a slot once a lap, so where two later reads agree on
+another content, that is the game's row: the trace gets it, and `rig.draws_repaired` and
+`draws_repaired_rows` say so (a wrong repair could only make a run differ from its reference).
+Rows without that agreement fail the run (`run-failed`, `draws_disagree`,
+`draws_disagree_rows`): run it again. `draws_unchecked` counts rows that were not compared: older
 than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
-possibly reached by a newer lap; it does not fail a run. The check detects copies that
-disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
+possibly reached by a newer lap; it does not fail a run. A row that reads stale both times is not caught: if a difference looks like
 an earlier lap, run the scenario again.
 
 1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file
