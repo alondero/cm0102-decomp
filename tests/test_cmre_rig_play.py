@@ -307,6 +307,22 @@ def test_the_team_goes_by_place_and_leaves_out_who_cannot_play():
     assert picked == [1, 3, 5, 6, 7, 9, 8, 11, 10, 14, 12, 2, 16]
 
 
+def test_a_second_goalkeeper_plays_in_the_field_when_nobody_else_is_left():
+    field = [row("D/M/F", "RLC", n=n) for n in range(3, 12)]
+    team = rig_play.pick_team([row("GK", n=1), row("GK", n=2), *field])
+    assert len(team) == 11 and team[0].pick[0] == 1 and team[-1].pick[0] == 2
+    assert len(rig_play.pick_team([row("GK", n=1), *field])) == 10        # nobody left at all: the player stops
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+def test_the_squad_of_22_september_gives_a_team():
+    """Six injured and three barred foreign players leave nine for the field and two goalkeepers."""
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / "hybrid-squad-nine-outfield.png").read_bytes()),
+                             rig_play.load_labels())
+    team = rig_play.pick_team(rig_play.squad(screen))
+    assert len(team) == 11 and all(p.fit for p in team) and [("GK" in p.roles) for p in team].count(True) == 2
+
+
 @pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
 def test_the_stored_squad_page_is_read():
     screen = rig_play.Screen(rig_play.read_png((SHOTS / "hybrid-matchday.png").read_bytes()), rig_play.load_labels())

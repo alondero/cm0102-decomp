@@ -139,7 +139,7 @@ SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
                  {"pick": 463, "note": (481, 509), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
-PLAYS_ANYWAY = ("Wnt", "Tir", "Unh")               # notes that do not keep a player out: wanted, tired, unhappy
+PLAYS_ANYWAY = ("Wnt", "Tir", "Unh", "Yel")        # notes that do not keep a player out: wanted, tired, unhappy, booked
 # The order in which clicks fill the team, and the roles that suit each place, best first.
 TEAM = (("GK", ("GK",), ""), ("DL", ("D", "DM"), "L"), ("DR", ("D", "DM"), "R"), ("DC", ("D", "SW", "DM"), "C"),
         ("DC", ("D", "SW", "DM"), "C"), ("ML", ("M", "AM", "DM"), "L"), ("MR", ("M", "AM", "DM"), "R"),
@@ -179,12 +179,13 @@ def squad(screen: Screen) -> list[PlayerRow]:
 
 def pick_team(players: list[PlayerRow], substitutes: int = 5) -> list[PlayerRow]:
     """The players to click, in order: one for each place of TEAM, then substitutes. A place goes to the first fit
-    player whose role and side suit it, else whose role does, else to the first one left who is no goalkeeper."""
+    player whose role and side suit it, else whose role does, else to the first one left who is no goalkeeper, else
+    to a goalkeeper."""
     left, out = [p for p in players if p.fit], []
     for _, roles, side in TEAM:
         choice = next((p for wanted in (side, "") for role in roles for p in left
                        if role in p.roles and wanted in p.sides), None) \
-            or next((p for p in left if "GK" not in p.roles), None)
+            or next((p for p in left if "GK" not in p.roles), None) or next(iter(left), None)
         if choice is None:
             break
         left.remove(choice)
