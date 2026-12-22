@@ -3,6 +3,7 @@ No game is launched here."""
 import ctypes
 import datetime
 import json
+import os
 import shutil
 import struct
 import threading
@@ -122,6 +123,23 @@ def test_launch_passes_the_fixed_environment_block(tmp_path, environment):
     else:
         assert created["flags"] & rig.CREATE_UNICODE_ENVIRONMENT
         assert created["environment"] == "SystemRoot=C:\\Windows\0TEMP=C:\\g\0\0" + "\0"  # buffer's own NUL
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="needs Windows")
+def test_the_game_the_rig_starts_cannot_start_a_process_of_its_own(tmp_path, monkeypatch):
+    """The game's "Restart Game" starts a second copy of itself (WinExec at 0x0068dbda) and exits. That copy would
+    run with the real clock, the network and no draw log, and no run would stop it."""
+    monkeypatch.setattr(rig.hybrid_run, "DEBUG_ONLY_THIS_PROCESS", 0)  # no debug loop: the program runs freely
+    child, done = tmp_path / "child", tmp_path / "done"
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.desktop, runner.environment = rig.hybrid_run._kernel32(), None, None
+    runner.exe = Path(os.environ["SystemRoot"]) / "SysWOW64/cmd.exe"
+    runner.args = ["/c", f"cmd /c mkdir {child} & mkdir {done}"]  # no redirection: the outer shell would make it
+    runner.launch()
+    until = time.monotonic() + 30
+    while not done.exists() and time.monotonic() < until:
+        time.sleep(0.05)
+    assert done.exists() and not child.exists()
 
 
 def _ring_runner(tmp_path, monkeypatch, ring=8):

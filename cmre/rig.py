@@ -394,6 +394,8 @@ class _StartupInfoEx(ctypes.Structure):
 
 EXTENDED_STARTUPINFO_PRESENT = 0x00080000
 MITIGATION_POLICY_ATTRIBUTE = 0x00020007
+CHILD_PROCESS_POLICY_ATTRIBUTE = 0x0002000E
+CHILD_PROCESS_RESTRICTED = 1  # "Restart Game" runs a second copy (WinExec), outside every control here
 # Always-off values (2) of: forced image relocation (bits 8-9), bottom-up randomisation of heaps and stacks
 # (bits 16-17), high-entropy randomisation (bits 20-21).
 FIXED_LAYOUT_POLICY = (2 << 8) | (2 << 16) | (2 << 20)
@@ -835,13 +837,16 @@ class RigRunner(hybrid_run.Runner):
                                                 ctypes.c_size_t, ctypes.c_void_p, ctypes.c_void_p)
         k.DeleteProcThreadAttributeList.argtypes = (ctypes.c_void_p,)
         size = ctypes.c_size_t()
-        k.InitializeProcThreadAttributeList(None, 1, 0, ctypes.byref(size))
+        k.InitializeProcThreadAttributeList(None, 2, 0, ctypes.byref(size))
         attributes = ctypes.create_string_buffer(size.value)
         policy = ctypes.c_uint64(FIXED_LAYOUT_POLICY)
-        if not (k.InitializeProcThreadAttributeList(attributes, 1, 0, ctypes.byref(size))
+        children = wintypes.DWORD(CHILD_PROCESS_RESTRICTED)
+        if not (k.InitializeProcThreadAttributeList(attributes, 2, 0, ctypes.byref(size))
                 and k.UpdateProcThreadAttribute(attributes, 0, MITIGATION_POLICY_ATTRIBUTE, ctypes.byref(policy),
-                                                ctypes.sizeof(policy), None, None)):
-            raise OSError(ctypes.get_last_error(), "could not prepare the fixed address layout")
+                                                ctypes.sizeof(policy), None, None)
+                and k.UpdateProcThreadAttribute(attributes, 0, CHILD_PROCESS_POLICY_ATTRIBUTE, ctypes.byref(children),
+                                                ctypes.sizeof(children), None, None)):
+            raise OSError(ctypes.get_last_error(), "could not prepare the fixed address layout and the child policy")
         six.lpAttributeList = ctypes.cast(attributes, ctypes.c_void_p)
         command = " ".join([f'"{self.exe}"', *self.args])
         flags = hybrid_run.DEBUG_ONLY_THIS_PROCESS | EXTENDED_STARTUPINFO_PRESENT

@@ -294,11 +294,31 @@ that loads a save while the clock runs gets a different total each run; a hybrid
 differs in a byte the originals agreed on is reported as `differs`. A byte the originals did differ
 in passes with any value.
 
+### Saving, then loading that save
+
+A running game has no load command. "Game Options", "Restart Game" starts a second copy of the program (`WinExec`
+at `0x0068dbda`) and exits, so a player's save and reload is two processes. The route is two legs in one game
+folder:
+
+```powershell
+py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/save-game.json --out OUT --tag save-original --pins cmre/rig_scenarios/pins-season.json
+py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/reload.json --out OUT --tag original --pins cmre/rig_scenarios/pins-season.json
+```
+
+Each copy saves and loads its own save; compare the second leg's logs with `rig compare`. A save mask cannot be
+applied after the second leg, because every run then starts from another save. On 22 Dec two originals and the
+rebuilt game (w33) saved on 17 Jul 2001, loaded that save, rejected the bid and played on to 19 Jul: all
+7,050,203 compared draws were equal.
+
 Limits, each on the side of reporting a difference:
 
 - `general.dat`: the second string of a manager slot nobody fills is never written, but its bytes
   up to the first NUL cannot be told from a string, so they are compared. From a name longer than
-  its cell onwards nothing is excused.
+  its cell onwards nothing is excused. Bytes `3164`-`3165` are such a place: the second string of manager slot 9.
+  The last writer of that stack slot before the save was Windows' own heap code in `ntdll.dll`, inside a
+  `CreateFileA` call that opens a picture: it keeps a heap block's size there, which differs from run to run (rig
+  write watch, 22 Dec). Masked only where the originals of the mask differed; two originals covered one of the two
+  bytes, four covered both.
 - `general.dat` at `0xf74` is the time of the save (`time()`, stored at `0x59223a`). It is compared:
   it repeats only when the scenario saves with the clock at a fixed instant.
 - `index.dat`: only the 460-byte block. If the original found fewer than 22 table entries, the
@@ -383,6 +403,7 @@ run without it was measured to fail or to vary:
 | No network | `WSAStartup` fails | a firewall prompt |
 | Fixed addresses | address randomisation is off for the process, and `HeapCreate`/`HeapAlloc`/`HeapFree`/`HeapReAlloc`/`HeapSize`/`HeapDestroy`, `VirtualAlloc`/`VirtualFree` and fixed `GlobalAlloc`/`GlobalFree` are served by the stand-in from a range at `0x40000000` | two runs of the original differ: the game's behaviour depends on leftover pointer values |
 | Own save folder | the copy's `game.cfg` is patched to `.\saves\`, holding copies of the saves of the folder the base's names; a run refuses a folder outside its copy, and the saves' SHA-256 are in the run report (`rig.saves`) and the reference key | every run loaded from and saved to one shared folder |
+| No child process | the game is created with Windows' child-process restriction | "Restart Game" left a second copy running with the real clock, the network and no draw log |
 | Own instance name | the single-instance mutex name gets the process ID | a second copy shows "already running" |
 | Fixed environment | the game gets only `SystemRoot`, `windir`, `SystemDrive`, `ComSpec`, a system `PATH`, and `TEMP`/`TMP` set to its folder | the runtime copies every environment string into the heap: an extra variable in the launching shell moves later heap blocks |
 | Fixed-length path | the game is started through a junction `%LOCALAPPDATA%\cmre-rig\<16 hex digits>` to its folder (`CMRE_RIG_ALIAS_ROOT` moves the root) | the command line holds the executable's path: a longer folder name moves later heap blocks |
