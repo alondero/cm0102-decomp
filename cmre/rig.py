@@ -91,6 +91,14 @@ ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201, 0x202, 0x100, 0x101
 
 
+DEFAULT_SEED = 1
+
+
+def game_args(seed: int = DEFAULT_SEED) -> tuple[str, ...]:
+    """The command line every rig game gets. The seed starts its random numbers."""
+    return ("-windowed", "-seed", str(seed))
+
+
 class RigError(Exception):
     pass
 
@@ -1934,8 +1942,32 @@ def mounted_discs() -> list[dict]:
     return [{"drive": d, "label": label} for d, label in optical if label is not None]
 
 
+def seed_of(args) -> int | None:
+    """The seed the game's arguments give it, None when they give none."""
+    args = list(args)
+    return int(args[args.index("-seed") + 1]) if "-seed" in args[:-1] else None
+
+
+def check_seed(seed: int | None, seeds: list, what: str) -> None:
+    """Refuse when a seed was asked for and a run is known to have had another one."""
+    if seed is not None and any(known not in (None, seed) for known in seeds):
+        raise RigError(f"{what}: seed {seed} was asked for and the runs had {seeds}")
+
+
+def trace_seeds(*traces: Path) -> list[int | None]:
+    """The seed of the run that wrote each draw log, from the report beside it; None when there is none."""
+    out = []
+    for trace in map(Path, traces):
+        report = trace.with_name(f"run-{trace.stem.removeprefix('trace-')}.json")
+        try:
+            out.append(json.loads(report.read_text(encoding="utf-8"))["rig"]["seed"])
+        except (OSError, ValueError, KeyError, TypeError):
+            out.append(None)
+    return out
+
+
 def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dict | None = None,
-        expected_sha256: str | None = None, game_args: tuple[str, ...] = ("-windowed", "-seed", "1"),
+        expected_sha256: str | None = None, game_args: tuple[str, ...] = game_args(),
         virtual_clock: bool = True, calls_per_ms: int = 1, network: bool = False, seconds: float = 3600,
         stop_draws: int = 0, startup: float = 90, stop_row: int | None = None, fixed_heap: bool = True,
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
@@ -1985,7 +2017,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         options = {"game_args": list(game_args), "virtual_clock": virtual_clock, "calls_per_ms": calls_per_ms,
                    "network": network, "fixed_heap": fixed_heap, "fixed_environment": fixed_environment,
                    "alias": alias_root is not None}
-        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options)
+        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options, seed_of(game_args) or DEFAULT_SEED)
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -2072,6 +2104,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["inputs"] = inputs  # None: the caller named no steps file
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
+    report["rig"]["seed"] = seed_of(game_args)
     report["rig"]["started_in"] = str(started_in)
     report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
@@ -2579,24 +2612,27 @@ def folder_digest(folder: Path, skip: tuple[str, ...] = ()) -> str:
     return h.hexdigest()
 
 
-def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, ...] = ()) -> dict:
+def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, ...] = (), *,
+                  seed: int = DEFAULT_SEED) -> dict:
     """What an original run's draw log depends on besides the rig code: the base folder (executable, saved game,
-    data), the scenario, the pins, the stand-in library source, the rig controls, the labels of the mounted discs and
+    data), the scenario, the pins, the seed, the stand-in library source, the rig controls, the labels of the mounted discs and
     the Windows folder the environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
     `reference_path` finds a reference by its key."""
     parts = {"base": folder_digest(base, skip), "saves": rig_saves.digests(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
              "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
+    if seed != DEFAULT_SEED:          # seed 1 keeps the keys of the references stored before there was a choice
+        parts["seed"] = seed
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
     return {"key": key, "name": f"{Path(steps).stem}-{key}", **parts}
 
 
-def run_inputs(game_dir: Path, steps: Path, pins: Path | None, options: dict) -> dict:
+def run_inputs(game_dir: Path, steps: Path, pins: Path | None, options: dict, seed: int = DEFAULT_SEED) -> dict:
     """What one run is given: `reference_key` of its own game copy, less the two files in which a hybrid's copy
     may differ from the original's (the executable and the stand-in DLL), and the run's own options. A save mask
     holds only between runs that record the same."""
-    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll")), "options": options}
+    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll"), seed=seed), "options": options}
 
 
 def reference_path(root: Path, key: dict) -> Path:
@@ -2687,7 +2723,8 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
     for meta_path in sorted(Path(root).glob("*/reference.json")) if wanted else []:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         stored = meta_path.parent / "steps.json"
-        if any(meta.get(k) != v for k, v in inputs.items()) or not meta.get("step_draws") or not stored.is_file() \
+        if meta.get("seed", DEFAULT_SEED) != key.get("seed", DEFAULT_SEED) \
+                or any(meta.get(k) != v for k, v in inputs.items()) or not meta.get("step_draws") or not stored.is_file() \
                 or env.digest(stored) != meta["steps"] or not (meta_path.parent / "trace.bin").is_file():
             continue
         if json.loads(stored.read_text(encoding="utf-8"))[:len(wanted)] != wanted:
@@ -2735,7 +2772,7 @@ def refuse_play(steps: Path, scenario_steps: list[dict]) -> None:
                        "the steps it logged into a plain scenario and compare builds on that")
 
 
-def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False) -> dict:
+def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = False, seed: int | None = None) -> dict:
     """Keep the first original's draw log of the parity run in `out` as the reference for its key. Only a run of
     two or more originals that repeated row for row qualifies, and never a scenario with a listen step (its
     input is what was appended during the run). An existing reference, or one this run's originals disagreed
@@ -2757,6 +2794,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     key = result.get("reference_key")
     if not key:
         raise RigError(f"{out}/parity.json has no reference key (made before references existed)")
+    check_seed(seed, [key.get("seed", DEFAULT_SEED)], str(out))
     target = reference_path(root, key)
     if (target / "trace.bin").exists() and not replace:
         raise RigError(f"a reference for {key['name']} already exists ({target}); pass replace to overwrite")
@@ -2785,7 +2823,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
            pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
-           compress_trace: bool = False) -> dict:
+           compress_trace: bool = False, seed: int = DEFAULT_SEED) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -2811,7 +2849,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         unaccepted = built.get("unaccepted", [])
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
-    key = reference_key(base, steps, pins)  # before any copy runs: the base folder as the runs start from it
+    key = reference_key(base, steps, pins, seed=seed)  # before any copy runs: the base folder as the runs start from it
     out.mkdir(parents=True, exist_ok=True)
     for plan in plans:
         plan["dir"] = out / f"game-{plan['tag']}"
@@ -2824,12 +2862,14 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             command += ["--pins", str(pins)]
         if compress_trace:
             command.append("--compress-trace")
+        if seed != DEFAULT_SEED:
+            command += ["--seed", str(seed)]
         plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
         plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
                     "base": str(base), "runs": [], "comparisons": [],
                     "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else [],
-                    "reference_key": key, "interactive": any("listen" in step for step in scenario_steps)}
+                    "reference_key": key, "seed": seed, "interactive": any("listen" in step for step in scenario_steps)}
     if hybrid_dir is not None:
         result["unaccepted"] = unaccepted
     failed = False

@@ -2991,7 +2991,7 @@ def test_an_opening_needs_every_input_of_the_run_to_be_the_same(parity_dirs, tmp
         (base / "Data" / "index.dat").write_bytes(b"other data")
     else:
         real = rig.reference_key
-        monkeypatch.setattr(rig, "reference_key", lambda *a: {**real(*a), other: "another"})
+        monkeypatch.setattr(rig, "reference_key", lambda *a, **k: {**real(*a, **k), other: "another"})
     got = rig.parity(base, short, tmp_path / "o", launcher=fake_launcher(tmp_path, "rows = rows[:20]"), references=refs)
     assert got["reference"]["missing"]
 
@@ -3307,3 +3307,62 @@ def test_end_on_date_that_never_comes_is_an_error():
 def test_end_on_date_is_checked_before_the_run_and_only_shots_may_follow(steps):
     with pytest.raises(rig.RigError, match="end_on_date"):
         rig.check_steps(steps)
+
+
+# --- the seed is an input ------------------------------------------------------------------------------------
+
+def test_the_seed_is_part_of_the_reference_key_and_seed_1_keeps_the_stored_keys(parity_dirs):
+    base, _, steps, _ = parity_dirs
+    plain = rig.reference_key(base, steps, None)
+    one, seven = rig.reference_key(base, steps, None, seed=1), rig.reference_key(base, steps, None, seed=7)
+    assert one == plain and "seed" not in one
+    assert seven["seed"] == 7 and seven["key"] != plain["key"]
+    assert rig.game_args(7) == ("-windowed", "-seed", "7")
+
+
+def test_parity_gives_every_run_the_seed_and_says_it(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(
+        tmp_path, "report['argv_seed'] = sys.argv[sys.argv.index('--seed') + 1] if '--seed' in sys.argv else None")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher, seed=7)
+    assert got["seed"] == 7 and got["reference_key"]["seed"] == 7
+    assert [json.loads((out / f"run-{r['tag']}.json").read_text())["argv_seed"] for r in got["runs"]] == ["7"] * 3
+    got = rig.parity(base, steps, tmp_path / "out-1", launcher=launcher)
+    assert got["seed"] == 1 and "seed" not in got["reference_key"]
+
+
+def test_a_reference_of_another_seed_does_not_check_a_shorter_scenario(tmp_path):
+    steps = [{"wait": 1}]
+    stored = tmp_path / "long-abc"
+    stored.mkdir()
+    (stored / "steps.json").write_text(json.dumps(steps + [{"wait": 2}]))
+    (stored / "trace.bin").write_bytes(trace_bytes([(1, 2, 3, 4)] * 5))
+    meta = {"name": "long-abc", "base": "b", "steps": env.digest(stored / "steps.json"), "step_draws": [3, 5],
+            "trace_sha256": env.digest(stored / "trace.bin"), "seed": 7}
+    (stored / "reference.json").write_text(json.dumps(meta))
+    key = {"key": "k1", "name": "short-k1", "base": "b", "steps": "s"}
+    assert rig.find_reference(tmp_path, key, steps) is None
+    assert rig.find_reference(tmp_path, {**key, "seed": 7}, steps)[1] == 3
+    (stored / "reference.json").write_text(json.dumps({k: v for k, v in meta.items() if k != "seed"}))
+    assert rig.find_reference(tmp_path, key, steps)[1] == 3
+
+
+def test_a_log_comparison_names_the_seeds_of_its_two_runs(tmp_path):
+    for name, seed in (("a", 1), ("b", 7)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "trace-x.bin").write_bytes(b"")
+        (tmp_path / name / "run-x.json").write_text(json.dumps({"rig": {"seed": seed}}))
+    a, b = tmp_path / "a/trace-x.bin", tmp_path / "b/trace-x.bin"
+    assert rig.trace_seeds(a, b) == [1, 7]
+    assert rig.trace_seeds(a, tmp_path / "elsewhere.bin") == [1, None]
+    rig.check_seed(7, [7, None], "compare")
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.check_seed(7, [1, 7], "compare")
+
+
+def test_a_reference_is_refused_when_the_asked_seed_is_not_the_runs(parity_dirs, tmp_path):
+    base, _, steps, out = parity_dirs
+    rig.parity(base, steps, out, launcher=fake_launcher(tmp_path, ""), seed=7)
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.save_reference(out, tmp_path / "refs", seed=1)
+    assert rig.save_reference(out, tmp_path / "refs", seed=7)["seed"] == 7
