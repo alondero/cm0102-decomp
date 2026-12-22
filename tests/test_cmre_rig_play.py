@@ -173,7 +173,7 @@ EXPECTED = {
     "A6": "confirm team", "kickoff": "kick off", "kickoff2": "kick off", "L12": "kick off",
     "halftime": "restart", "halftime2": "restart", "C1": "restart",
     "fulltime": "full time", "fulltime2": "full time", "C2": "full time", "D2": "full time",
-    "second-half-stop": "injury", "injury2": "injury",
+    "second-half-stop": "injury", "injury2": "injury", "resume": "resume",
 }
 
 
@@ -185,6 +185,13 @@ def test_each_stored_screen_is_recognised(name):
 
 
 @pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+def test_every_label_a_rule_asks_for_is_one_the_player_can_read():
+    """A rule whose label is missing from rig_labels.json never fires: `resume` was one."""
+    known = set(rig_play.load_labels().values())
+    asked = {text for rule in rig_play.RULES for text in rule.labels.values() if text}
+    assert asked - known == set()
+
+
 def test_a_working_game_shows_no_ready_screen():
     screen = rig_play.Screen(rig_play.read_png((SHOTS / "holiday-working.png").read_bytes()), rig_play.load_labels())
     assert not screen.lit and rig_play.rule_for(screen) is None
