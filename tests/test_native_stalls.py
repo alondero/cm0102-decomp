@@ -93,4 +93,4 @@ def test_fixture_build_leaves_nothing_in_the_current_directory(tmp_path, monkeyp
     except Unavailable as exc:
         pytest.skip(str(exc))
     assert not list(tmp_path.iterdir())
-    assert list(directory.glob("dl*00000.o"))
+    assert (directory / "dlh.o").is_file()  # the temporaries were written here
