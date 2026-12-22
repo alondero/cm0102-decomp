@@ -2628,12 +2628,13 @@ def test_the_short_scenarios_are_openings_of_the_season(name):
     assert short[:-1] == season[:len(short) - 1]
 
 
-def test_the_long_route_opens_with_the_season_and_can_be_a_reference():
-    """`season-to-may.json` is a scenario of its own, so that the season's reference stays valid. A log of it can still
-    check the season, which needs the same steps up to there."""
+@pytest.mark.parametrize("opening, name", [("season", "season-to-may"), ("season-to-may", "full-season")])
+def test_a_longer_route_opens_with_the_shorter_one_and_can_be_a_reference(opening, name):
+    """Each is a scenario of its own, so that a stored reference stays valid. A log of the longer one can still check the
+    shorter one, which needs the same steps up to there and a wait for rest at its end."""
     folder = Path(rig.__file__).parent / "rig_scenarios"
-    season, long = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("season", "season-to-may"))
-    assert long[:len(season) - 1] == season[:-1] and season[-1] == long[-1] == {"shot": "end"}
+    short, long = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8")) for n in (opening, name))
+    assert long[:len(short) - 1] == short[:-1] and short[-1] == long[-1] == {"shot": "end"} and "ready" in short[-2]
     assert not [step for step in long if "play" in step or "listen" in step]
     shots = [step["shot"] for step in long if "shot" in step]
     assert len(shots) == len(set(shots))

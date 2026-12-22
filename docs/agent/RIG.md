@@ -134,7 +134,9 @@ from it again.
 `season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own, so
 the season's stored reference stays valid. The player stopped three times for a rule he did not have (17 Nov, 22 Dec and
 13 Jan); the steps he had made before and after each stop are in it, the wait is not. The virtual clock was frozen at each
-stop and no draw was made there.
+stop and no draw was made there. `full-season.json` goes on from there through the season's end and the July rollover, with the
+manager's decisions, to Tue 20 Aug 2002, at 2,507,852,798 draws. The player's one stop in it was on 3 Aug, at the squad
+numbers; four clicks that changed nothing there are left out. A stored reference of it serves its openings too.
 
 These are the draw counts of the run that found the route. The clicks before 22 Dec belonged to the earlier save folder
 and no longer fit ([why](#the-controlled-environment)). Where these pages report that a rebuilt game matched
