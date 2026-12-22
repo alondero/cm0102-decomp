@@ -26,6 +26,7 @@ class _PhysicalStep(TypedDict):
     address: int
     original_flags: int
     executed: bool
+    selected: bool
 BREAKPOINT = (api.STATUS_BREAKPOINT, api.STATUS_WX86_BREAKPOINT)
 TF = 0x100
 DBG_REPLY_LATER = 0x40010001
@@ -297,12 +298,12 @@ def run_session(client, *, detach_at: str | None = None,
                 return False
         return True
 
-    def prepare_step(tid, generation, address, ctx):
+    def prepare_step(tid, generation, address, ctx, selected):
         nonlocal stepping, stopped_hit
         if ctx.EFlags & TF:
             raise RuntimeError("fixture unexpectedly supplied TF; refusing to steal trap ownership")
         stepping = dict(owner=ThreadInstance(tid, generation), address=address,
-                        original_flags=ctx.EFlags, executed=False)
+                        original_flags=ctx.EFlags, executed=False, selected=selected)
         # Peer leases were acquired BEFORE recording the endpoint. This prevents
         # a replayed stop from duplicating logical entries/returns.
         restore(address)
@@ -504,7 +505,7 @@ def run_session(client, *, detach_at: str | None = None,
                     raise RuntimeError("single-step event has a different thread generation")
                 if stepping is not None and exception in SINGLE_STEP and _owns_step(stepping["owner"], event_owner):
                     stepping["executed"] = True
-                    if detach_at == "step-stop" or fail_at == "step-stop":
+                    if stepping["selected"] and "step-stop" in (detach_at, fail_at):
                         early = True
                         if fail_at:
                             raise RuntimeError("injected failure at step-stop")
@@ -536,12 +537,16 @@ def run_session(client, *, detach_at: str | None = None,
                     if not acquire_peers_before_observation(tid, event_generation, address):
                         continue  # existing breakpoint event belongs to Windows until replayed
                     stopped_hit = (tid, address)
+                    # A child can reach a selected target from its own setup code
+                    # after arming; an unrecorded hit is not a requested stop.
+                    selected = True
                     if address in entry_addresses:
                         invocation = client.entry(
                             obs, tid, event_generation, address, ctx, snapshot, memory, exact, facts)
-                        if invocation is not None:
+                        selected = invocation is not None
+                        if selected:
                             drain_requests()
-                        if detach_at == "entry-hit":
+                        if selected and detach_at == "entry-hit":
                             early = True
                             break
                     else:
@@ -559,8 +564,8 @@ def run_session(client, *, detach_at: str | None = None,
                         obs.return_hit(tid, address, snapshot(ctx, ip=address, reads=reads, gaps=gaps),
                                        generation=cast(int, event_generation))
                         drain_requests()
-                    prepare_step(tid, event_generation, address, ctx)
-                    if detach_at == "step-prepared" or fail_at == "step-prepared":
+                    prepare_step(tid, event_generation, address, ctx, selected)
+                    if selected and "step-prepared" in (detach_at, fail_at):
                         early = True
                         if fail_at:
                             raise RuntimeError("injected failure at step-prepared")
