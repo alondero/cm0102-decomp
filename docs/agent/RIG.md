@@ -72,6 +72,13 @@ two or more originals that repeated and completed every step:
 py -3.13 -m cmre rig reference CM0102/Runtime/rig/NAME
 ```
 
+A reference keeps its scenario and the draw count its originals agreed on after each step, so it
+also checks every scenario whose steps are its opening (screenshots at the end aside), up to that
+step's count; `reference.opening_of` then names it. three-days, five-days, first-match and
+second-match are openings of `season.json`: run them with `--pins cmre/rig_scenarios/pins-season.json`
+and one stored season reference checks all five. Only a step after which every original was at rest
+with the same count ends an opening, and a run must log exactly that many draws.
+
 References live in `CM0102/Runtime/rig/references/SCENARIO-KEY/` (local; a five-days draw log
 is about 200 MB) and are found by key, whatever the scenario file is called. A scenario with
 a `listen` step is never a reference: its input is what was appended during the run. A step
@@ -159,7 +166,7 @@ match ends Rizespor 0-1 Arsenal; Continue then runs to the Mon 23 Jul evening fi
 where the scenario ends at 29,394,532 draws. Its originals repeated draw for draw on
 15 Dec when the machine was otherwise idle; with eight gate jobs and a build alongside,
 one original's match went quiet at minute 90 of match day 1 for the 30-second idle test
-and every later click missed. Run rig parity on an idle machine.
+and every later click missed. [Waits by rest](#waits-by-rest) replaced that idle test on 22 Dec.
 On 15 Dec a hybrid of main's accepted C plus 369 recompiled functions (fn_005ce2d0, whose
 stale read is pinned, and fn_006fad40 kept original) matched the original's 29,285,006
 compared draws over the whole scenario and ran 28 original functions (170,076 bytes).
@@ -195,6 +202,84 @@ bytes, by recovery status, largest first. `parity.json` repeats the totals per r
   accepted C that the build leaves out). M6 needs this at zero for the whole suite.
 
 The second number is parity depth: the draws matched before the first difference.
+
+## Saved games
+
+The release bar also compares the final saved game
+([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)). When runs write a `.sav`
+that is not the base folder's file as copied, `parity.json` gets `saves`: each run's saves
+against the first run's. The draw `verdict` is unchanged; with `saves`, the exit code is 0 only
+when the save verdict is `identical` or `match-with-mask`.
+
+A scenario meant to save ends its save clicks with `{"expect_save": "NAME.sav"}` (or `null`
+for any). The step waits for a complete new or changed save and logs its name, size and
+SHA-256; with none, the run fails. Without the step a save that never happens goes
+unnoticed. With it, parity always reports `saves`. A mask needs the step.
+
+```powershell
+py -3.13 -m cmre rig savecmp A.sav B.sav [--mask MASK.json]
+py -3.13 -m cmre rig savemask OUT/game-original-1/end.sav OUT/game-original-2/end.sav [MORE.sav ...] --out MASK.json
+py -3.13 -m cmre rig parity BASE ... --mask MASK.json
+```
+
+| Save verdict | Meaning |
+| --- | --- |
+| `identical` | same directory and member contents |
+| `match-with-mask` | differences only inside the mask; `masked_bytes`, `explained_differing_bytes` and `clock_differing_bytes` count them |
+| `differs` | the first differences, or why the files cannot be compared (structure, truncation, mask) |
+| `unchecked` | no save, or nothing to compare it with. Not a pass |
+
+A save is a 12-byte header, a directory of 1,000 entries (offset, size, name) and
+run-length encoded members (`cmre/rig_saves.py` has the layout). A difference is a member
+name and decoded offset, or `directory` and a file offset; what the bytes mean is not known.
+`savemask` takes two or more saves, one per run of the original. Each must lie in a run's game
+folder beside the pinned executable, and that run's report (`run-TAG.json` beside `game-TAG`) must
+say an `expect_save` step saw it written, so a hybrid's, a copied or an edited save cannot widen a
+mask. A mask records every save's hash and the executable's, and applies only to the same member
+names and sizes. Originals that differ in a member's size cannot be masked. A mask that cannot be
+read or is not whole, or any other error in the comparison, is `differs`.
+
+A mask holds only for the input it was made from, because what a byte means depends on it. Each
+`rig run` with `--steps` records that input as `rig.inputs`: the reference key of its own game
+copy, without `cm0102.exe` and `ddraw.dll` (the two files a hybrid's copy may differ in), so the
+base folder's data, the input saves, the steps, the pins, the stand-in source, the rig controls,
+the discs and the Windows folder, plus the run's options (clock, heap, environment, arguments).
+`savemask` needs every original to record the same; a masked comparison needs both saves' runs to
+record that same input, and each run report to say its run wrote the save. Anything else is
+`differs`, naming the parts that differ.
+
+A mask excuses two things:
+
+- `ranges`: bytes that differed between those runs. `cause` is `unknown`, or what a named clock
+  field is. A few runs can miss a byte that varies.
+- `explained`: ranges written to disk without ever having been set, so they hold whatever memory
+  held before. They are excused whether or not the runs differed there: bytes past the end of a
+  string in `general.dat`, one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
+  records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
+  `cmre/rig_saves.py`).
+
+`fields` excuses nothing. It names the clock fields, today only the play-time total in
+`general.dat` (4 bytes at `0xf70`), so that a masked comparison lists its value in both saves
+under `clock`. Its bytes are excused only where the originals differed, like any other. A scenario
+that loads a save while the clock runs gets a different total each run; a hybrid whose total
+differs in a byte the originals agreed on is reported as `differs`. A byte the originals did differ
+in passes with any value.
+
+Limits, each on the side of reporting a difference:
+
+- `general.dat`: the second string of a manager slot nobody fills is never written, but its bytes
+  up to the first NUL cannot be told from a string, so they are compared. From a name longer than
+  its cell onwards nothing is excused.
+- `general.dat` at `0xf74` is the time of the save (`time()`, stored at `0x59223a`). It is compared:
+  it repeats only when the scenario saves with the clock at a fixed instant.
+- `index.dat`: only the 460-byte block. If the original found fewer than 22 table entries, the
+  unfilled ones are compared too.
+- `staff history.tmp`: nothing is excused unless every record's link is -1 or a later record's
+  start. Records of other types hold leftover memory too; they are compared. Type 3 and 4 records
+  are those of the two builders read (`fn_0086bdd0`, `fn_0086c000`); that no other code ever
+  stores into one is not proven.
+- One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
+  has varied between originals. Its cause is unknown, so it is masked only where runs differed.
 
 ## Trap run
 
@@ -268,6 +353,7 @@ run without it was measured to fail or to vary:
 | Virtual clock | the four time imports go to the stand-in; time starts at 12 Oct 2001 12:00 and advances one millisecond per `N` calls | timed waits and the game's 300-second timer depend on wall-clock time |
 | No network | `WSAStartup` fails | a firewall prompt |
 | Fixed addresses | address randomisation is off for the process, and `HeapCreate`/`HeapAlloc`/`HeapFree`/`HeapReAlloc`/`HeapSize`/`HeapDestroy`, `VirtualAlloc`/`VirtualFree` and fixed `GlobalAlloc`/`GlobalFree` are served by the stand-in from a range at `0x40000000` | two runs of the original differ: the game's behaviour depends on leftover pointer values |
+| Own save folder | the copy's `game.cfg` is patched to `.\saves\`, holding copies of the saves of the folder the base's names; a run refuses a folder outside its copy, and the saves' SHA-256 are in the run report (`rig.saves`) and the reference key | every run loaded from and saved to one shared folder |
 | Own instance name | the single-instance mutex name gets the process ID | a second copy shows "already running" |
 | Fixed environment | the game gets only `SystemRoot`, `windir`, `SystemDrive`, `ComSpec`, a system `PATH`, and `TEMP`/`TMP` set to its folder | the runtime copies every environment string into the heap: an extra variable in the launching shell moves later heap blocks |
 | Fixed-length path | the game is started through a junction `%LOCALAPPDATA%\cmre-rig\<16 hex digits>` to its folder (`CMRE_RIG_ALIAS_ROOT` moves the root) | the command line holds the executable's path: a longer folder name moves later heap blocks |
@@ -315,6 +401,37 @@ Two rules keep a scenario repeatable:
   that is compared.
 - Send no input while days are being processed, other than what the step itself needs.
 
+### Waits by rest
+
+A step's wait ends when the game is **at rest**: at least 500,000 time-source calls and 1.2 seconds
+(a rebuilt game, which polls about 18 times more slowly, needs about 4) in which it drew no random
+number, allocated and freed no memory, and neither locked nor presented its screen. The match pauses
+by the virtual clock too: 126,633 calls was the longest pause measured, against 885,000 and more at
+rest. The counters come from the draw log and the stand-in library. Processor use
+does not show rest: waiting for a click, the game polls its message queue and the clock and uses
+0.95 of a processor. Over a whole second-match run on 22 Dec, 48 stretches of rest were each ended
+by the scenario's own input and none by the game.
+
+- A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
+  rest, not after their seconds. A game that works, or that the machine starves, is not at rest.
+- After three times the step's seconds without a draw, time decides as before (an animated screen
+  never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
+  which came before it (`after`).
+- The two builds reach rest after different numbers of clock calls, so the match clock, when it runs,
+  stands at another instant when the next input comes (72 against 12 seconds of it; far more under
+  the old fixed waits). The scenarios set the clock to a fixed instant before play goes on.
+- Draws the game makes after the scenario's last step are compared only if they were copied before
+  the run ended.
+- The counters do not see work that only computes, or reads files, while something else polls the
+  clock that often. None was seen in the scenarios here; the check is that originals still repeat
+  and still match references made with fixed waits.
+- A `wait` ends early only after the saved game has loaded. Start-up shows timed screens during
+  which the game only polls, so waits before that run in full.
+- With `--real-clock` the calls are not counted, and the wall clock decides everywhere.
+
+The rig raises itself and the game above normal priority (`rig.priority_raised`), refuses to start
+with no disc mounted, and ends a scenario whose saved game never loads.
+
 ## Finding a culprit
 
 `hybrid-differs` gives the first differing draw: its row number, the calling function in
@@ -332,6 +449,8 @@ than a drain's newest 65,536, unreadable (the rows of a game that exited, for ex
 possibly reached by a newer lap; it does not fail a run. The check detects copies that
 disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
 an earlier lap, run the scenario again.
+Season run w30 (22 Dec) had 306 such rows in two places, blank on the first lap and one lap old on the
+fourth. The cause of the lag is not known, so the rig corrects no row: a corrected log could match wrongly.
 
 1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file
    list.txt` takes seconds, and several variants can run at once, each with

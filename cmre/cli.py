@@ -1237,7 +1237,7 @@ def cmd_hybrid(a) -> int:
 
 
 def cmd_rig(a) -> int:
-    from . import hybrid, rig
+    from . import hybrid, rig, rig_saves
 
     def manifest(path):
         return json.loads(path.read_text(encoding='utf-8')) if path else None
@@ -1258,7 +1258,8 @@ def cmd_rig(a) -> int:
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
                              pins=rig.load_pins(a.pins) if a.pins else None,
-                             capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None)
+                             capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None,
+                             steps_file=a.steps, pins_file=a.pins)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
@@ -1295,9 +1296,25 @@ def cmd_rig(a) -> int:
                 print('rig parity: --steps and --out are required', file=sys.stderr)
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
-                                seconds=a.seconds, pins=a.pins, references=a.references)
+                                seconds=a.seconds, pins=a.pins, references=a.references, save_mask=a.mask)
             print(json.dumps(result, indent=1))
-            return 0 if result['verdict'] == 'match' else 1
+            return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
+        if a.action in ('savecmp', 'savemask'):
+            many = a.action == 'savemask'
+            if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not a.out):
+                print(f'rig {a.action}: give ' + ('two or more saves and --out' if many else 'two saves'),
+                      file=sys.stderr)
+                return 2
+            if a.action == 'savecmp':
+                result = rig_saves.compare(*a.paths, mask=rig_saves.load_mask(a.mask) if a.mask else None)
+                print(json.dumps(result, indent=1))
+                return 0 if result['verdict'] in ('identical', 'match-with-mask') else 1
+            mask = rig_saves.make_mask(a.paths)
+            a.out.write_text(json.dumps(mask, indent=1) + '\n', encoding='utf-8', newline='\n')
+            print(json.dumps({'mask': str(a.out), 'originals': mask['originals'], 'ranges': len(mask['ranges']),
+                              'bytes': sum(row['length'] for row in mask['ranges']),
+                              'explained_bytes': sum(row['length'] for row in mask['explained'])}))
+            return 0
         if a.action == 'reference':
             print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace), indent=1))
             return 0
@@ -1310,7 +1327,7 @@ def cmd_rig(a) -> int:
             return 0 if rig.snapshots_equal(result) else 1
         print(json.dumps(rig.install_shim(a.paths[0]), indent=1))
         return 0
-    except (rig.RigError, hybrid.HybridError) as exc:
+    except (rig.RigError, hybrid.HybridError, rig_saves.SaveError) as exc:
         print(f'rig: {exc}', file=sys.stderr)
         return 1
 
@@ -1419,7 +1436,8 @@ def main(argv=None) -> int:
     s.add_argument('--no-detach', action='store_true', help='run: end the game with the runner at the deadline instead of detaching')
     s.set_defaults(func=cmd_hybrid)
     s = sub.add_parser('rig', help='parity rig (ADR 0035): run a game copy off the desktop and compare draw logs')
-    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference', 'trap-ranges'))
+    s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference', 'trap-ranges',
+                                  'savecmp', 'savemask'))
     s.add_argument('paths', nargs='+', type=Path,
                    help='parity: base game folder (never run in); run/shim: game folder to run in; '
                         'compare: two draw logs; snapdiff: two memory snapshots; '
@@ -1427,6 +1445,7 @@ def main(argv=None) -> int:
                         'trap-ranges: a hybrid-manifest.json')
     s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
                    help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
+    s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask')
     s.add_argument('--replace', action='store_true', help='reference: overwrite the stored reference for this key')
     s.add_argument('--hybrid', type=Path, help='parity: built hybrid directory (omit to check the original repeats)')
     s.add_argument('--originals', type=int, default=2, help='parity: how many copies of the original to run')

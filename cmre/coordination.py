@@ -77,9 +77,8 @@ def lock(path: Path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a+b') as stream:
-        if path.stat().st_size == 0:
-            stream.write(b' ')
-            stream.flush()
+        # Byte 0 can be locked beyond the end of an empty file. Writing a
+        # placeholder raced: the loser wrote into the winner's locked byte.
         stream.seek(0)
         try:
             if os.name == 'nt':

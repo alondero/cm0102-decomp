@@ -1,4 +1,6 @@
 """Callee stack-cleanup audit: declared C conventions against the original callee's RET."""
+import subprocess
+
 import pytest
 
 from cmre import callee_abi, env
@@ -653,3 +655,11 @@ def test_acceptance_stops_on_a_regparm_problem(tmp_path, monkeypatch):
     ok, report = recover._accept(0x401000, "c", refresh=False, profile=None, request=None)
     assert not ok and report["status"] == "regparm-refused" and reached == []
     assert report["detail"] == ["stub 0x401000 fn_00401000.c"]
+
+
+def test_silent_preprocessor_failure_reports_its_exit_code(monkeypatch, tmp_path):
+    """gcc can die on a loaded host without writing anything; keep the only evidence."""
+    failed = subprocess.CompletedProcess([], 0xC0000142, "", "")
+    monkeypatch.setattr(env, "run_tool", lambda *args, **kwargs: failed)
+    with pytest.raises(ValueError, match=r"fn_00401000\.c \(gcc exit 3221225794\)"):
+        callee_abi.preprocess(tmp_path / "fn_00401000.c")

@@ -25,6 +25,9 @@ SOURCE = ROOT / "tests/fixtures/native_debuggee.c"
 DEFINITION = SOURCE.with_suffix(".def")
 SCENARIOS = {"ordinary": "o", "nested": "n", "shared": "s", "threads": "t",
              "fault": "f", "unreadable": "u", "thread-exit": "x", "exit-race": "r"}
+# Backstop for a build step, child start, debug run or child exit. None of these is
+# the behaviour under test, and a loaded host has stalled each for tens of seconds.
+HOST_WAIT_SECONDS = 120
 
 
 class Unavailable(RuntimeError):
@@ -44,7 +47,7 @@ def build_fixture(directory: Path, *, external_breakpoints: bool = False) -> Pat
          "-std=c11", "-Wall", "-Wextra", "-Werror", "-ffreestanding",
          "-fno-stack-protector", "-fno-asynchronous-unwind-tables"],
         [env.tool("dlltool"), "-m", "i386", "--as", env.tool("as"), "--as-flags", "--32",
-         "--kill-at", "-d", str(DEFINITION),
+         "--kill-at", "--temp-prefix", "dl", "-d", str(DEFINITION),
          "-l", str(lib)],
         [env.tool("ld"), "-mi386pe", "--entry", "_start", "--subsystem", "console",
          "--disable-dynamicbase", "-o", str(exe), str(obj), str(lib)],
@@ -57,7 +60,8 @@ def build_fixture(directory: Path, *, external_breakpoints: bool = False) -> Pat
                          for name in ("gcc", "as", "ld", "dlltool")}}
     try:
         for command in commands:
-            result = env.run_tool(command, timeout=30)
+            # dlltool writes its temporary objects into the current directory.
+            result = env.run_tool(command, timeout=HOST_WAIT_SECONDS, cwd=directory)
             receipt["commands"].append({"argv": command, "returncode": result.returncode,
                                         "stdout": result.stdout, "stderr": result.stderr})
             if result.returncode:
@@ -83,7 +87,7 @@ def _line_with_timeout(stream, seconds: float) -> bytes:
         raise TimeoutError("fixture startup handshake timed out") from None
 
 
-def observe(exe: Path, scenario: str, *, seconds: float = 10,
+def observe(exe: Path, scenario: str, *, seconds: float = HOST_WAIT_SECONDS,
             fail_at_done: bool = False, report: dict | None = None) -> dict:
     """Observe markers, retaining raw facts (no inferred API semantics).
 
@@ -139,7 +143,7 @@ def observe(exe: Path, scenario: str, *, seconds: float = 10,
             pending = None
 
     try:
-        manifest = json.loads(_line_with_timeout(child.stdout, 5))
+        manifest = json.loads(_line_with_timeout(child.stdout, HOST_WAIT_SECONDS))
         if manifest["version"] != 1:
             raise ValueError("unknown fixture contract")
         result["manifest"] = manifest
@@ -265,7 +269,7 @@ def observe(exe: Path, scenario: str, *, seconds: float = 10,
                 result["cleanup"]["detached"] = True
                 child.stdin.write(b"!")
                 child.stdin.flush()
-            stdout, stderr = child.communicate(timeout=5)
+            stdout, stderr = child.communicate(timeout=HOST_WAIT_SECONDS)
             result["child_returncode"] = child.returncode
             result["stdout"], result["stderr"] = stdout.decode(), stderr.decode()
         finally:
@@ -283,7 +287,7 @@ def observe(exe: Path, scenario: str, *, seconds: float = 10,
                                 threads.clear()
                                 event_process = None
                                 break
-                child.communicate(timeout=5)
+                child.communicate(timeout=HOST_WAIT_SECONDS)
             for handle in threads.values():
                 k.CloseHandle(handle)
             if event_process:

@@ -70,11 +70,13 @@ struct state {
     u32 real[10];        /* the system's HeapCreate, HeapDestroy, HeapAlloc, HeapFree, HeapReAlloc, HeapSize,
                             VirtualAlloc, VirtualFree, GlobalAlloc, GlobalFree */
     u32 region_low;      /* page regions are carved downwards from the end of the arena to here (0: none yet) */
+    u32 other_work;      /* work no other counter shows: blits and fills off the screen, memory resized in place,
+                            pages committed, decommitted or released, a region reused */
 };
 
-__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 7u, 0u, 0u, 0u, 0u, 800u, 600u,
+__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 8u, 0u, 0u, 0u, 0u, 800u, 600u,
                                                              MAX_W, MAX_H, MAX_W * 2, 0, 1u, 0u, 0u, 0u, 0u,
-                                                             0u, 0u, 0u, 0u, 0u, 0u, { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u };
+                                                             0u, 0u, 0u, 0u, 0u, 0u, { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u, 0u };
 
 static u16 pixels[SURFACES][MAX_W * MAX_H];
 static struct surface surfaces[SURFACES];
@@ -216,8 +218,10 @@ static void present(struct surface *to, struct surface *from, struct rect *r)
     s32 x0 = 0, y0 = 0, x1, y1, x, y;
     volatile u16 *dst;
     volatile u16 *src;
-    if (to->base.index != 0 || !from || from == to)
+    if (to->base.index != 0 || !from || from == to) {
+        ++cmre_ddraw_state.other_work;
         return;
+    }
     x1 = (s32)from->width;
     y1 = (s32)from->height;
     if (r) {
@@ -576,6 +580,7 @@ __attribute__((dllexport)) void *STD cmre_heap_realloc(void *handle, u32 flags, 
     old = b->size;
     if (size <= class_capacity(b->klass)) {
         b->size = size;
+        ++cmre_ddraw_state.other_work;
         q = p;
     } else if (flags & HEAP_REALLOC_IN_PLACE_ONLY) {
         ++cmre_ddraw_state.heap_failures;
@@ -670,8 +675,10 @@ __attribute__((dllexport)) void *STD cmre_virtual_alloc(void *address, u32 size,
     u32 a = (u32)address, need, i;
     if (!cmre_ddraw_state.arena_base || (a && !in_regions(a)))
         return ((real_valloc)real(6u))(address, size, type, protect);
-    if (a)
+    if (a) {
+        ++cmre_ddraw_state.other_work;
         return (void *)(a & ~0xfffu);
+    }
     need = (size + 0xffffu) & ~0xffffu;
     if (!need || need < size)
         return 0;
@@ -679,6 +686,7 @@ __attribute__((dllexport)) void *STD cmre_virtual_alloc(void *address, u32 size,
     for (i = 0; i < region_count; ++i)
         if (!regions[i].live && regions[i].size == need) {
             regions[i].live = 1u;
+            ++cmre_ddraw_state.other_work;
             unlock();
             return (void *)regions[i].base;
         }
@@ -722,6 +730,7 @@ __attribute__((dllexport)) int STD cmre_virtual_free(void *address, u32 size, u3
     } else {
         stop(4u, 6u);
     }
+    ++cmre_ddraw_state.other_work;
     unlock();
     return 1;
 }
