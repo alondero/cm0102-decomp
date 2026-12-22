@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import os
-import posixpath
 import re
 import subprocess
 import sys
@@ -71,6 +70,30 @@ WRITE_VERBS = {"rm", "del", "erase", "rmdir", "rd", "unlink", "remove-item", "ri
                "out-file", "tee", "tee-object", "truncate", "touch", "new-item", "ni", "mkdir", "md", "ln", "chmod"}
 COPY_VERBS = {"cp", "copy", "copy-item", "cpi", "install", "xcopy", "robocopy", "rsync"}
 CD_VERBS = {"cd", "chdir", "pushd", "set-location", "sl", "push-location"}
+# Short options by verb: "script" (the argument, or the next one, is a script or script file),
+# "argument" (the rest of the cluster, or the next argument), "attached" (the rest of the cluster).
+SED_PERL_OPTIONS = {
+    "sed": {"e": "script", "f": "script", "l": "argument"},
+    "perl": {"e": "script", "E": "script", "I": "argument", "M": "argument", "m": "argument",
+             "F": "attached", "C": "attached", "d": "attached", "D": "attached", "V": "attached", "x": "attached"},
+}
+# GNU sed long options (getopt accepts any unambiguous prefix); True when the option takes an argument.
+SED_LONG_OPTIONS = {"--binary": False, "--debug": False, "--expression": True, "--file": True,
+                    "--follow-symlinks": False, "--help": False, "--in-place": False, "--line-length": True,
+                    "--null-data": False, "--posix": False, "--quiet": False, "--regexp-extended": False,
+                    "--sandbox": False, "--separate": False, "--silent": False, "--unbuffered": False,
+                    "--version": False, "--zero-terminated": False}
+# sed's w and W commands and its s///w flag write files. A script with either letter fails closed unless it is wholly
+# made of the commands below, read one after another: substitutions without a w or e flag, and commands without text.
+# A pattern with a bracket is not read: a delimiter inside [...] does not end it.
+SED_WRITE_LETTER = re.compile(r"[wW]")
+SED_RUN_OR_WRITE = re.compile(r"[wWe]")
+_SED_ADDRESS = r"(?:\d+|\$|/(?:\\.|[^/[\\\n])*/I?)"
+SED_SIMPLE = re.compile(rf"[ \t]*(?:{_SED_ADDRESS}(?:,(?:{_SED_ADDRESS}|\+\d+))?)?[ \t]*!?[ \t]*"
+                        r"(?:[pdqQDPhHgGxNn=]"
+                        r"|s(?P<d>[^\w\s\\[])(?:\\.|(?!(?P=d))[^[\\\n])*(?P=d)(?:\\.|(?!(?P=d))[^\\\n])*(?P=d)[gpiImM\d]*"
+                        r"|y(?P<y>[^\w\s\\[])(?:\\.|(?!(?P=y))[^\\\n])*(?P=y)(?:\\.|(?!(?P=y))[^\\\n])*(?P=y))"
+                        r"[ \t]*(?:[;\n]|$)")
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
 
@@ -97,15 +120,32 @@ def _strip_heredocs(cmd: str) -> str:
 
 
 def _absolute(path: str, cwd: str) -> str:
-    """path made absolute against cwd (an absolute directory or UNKNOWN); UNKNOWN if it cannot be."""
+    """path made absolute against cwd (an absolute directory or UNKNOWN); UNKNOWN if it cannot be,
+    including variables and glob patterns (*, ?, [), whose target the guard cannot know."""
     path = re.sub(r"^/([A-Za-z])/", r"\1:/", path.strip())
-    if path.startswith(("$", "%")) or "$" in path:
+    if path.startswith(("$", "%")) or any(char in path for char in "$*?["):
         return UNKNOWN
     if path.startswith("~"):
         return os.path.expanduser(path)
     if re.match(r"^([A-Za-z]:|[\\/])", path):
         return path
     return UNKNOWN if cwd == UNKNOWN else os.path.join(cwd, path)
+
+
+def _resolve_glob(path: str, cwd: str) -> str | None:
+    """`_resolve` for a glob over the entries of one folder: the glob itself in a folder of the checkout, None in a
+    folder that neither lies in the checkout nor contains it (a link among its entries is not looked at), and UNKNOWN
+    for the checkout's top folder and any other path that cannot be made absolute."""
+    folder, slash, name = path.strip().replace("\\", "/").rpartition("/")
+    if name.startswith(".") or "$" in name or not any(char in name for char in "*?["):
+        return UNKNOWN    # `.*` can name the parent folder
+    folder = _absolute((folder or "/") if slash else ".", cwd)
+    inside = UNKNOWN if folder == UNKNOWN else _resolve(folder, cwd)
+    if inside is not None:
+        return UNKNOWN if inside in ("", UNKNOWN) else f"{inside}/{name}"
+    above = any(Path(inner).is_relative_to(outer) for inner, outer in (
+        (os.path.realpath(ROOT), os.path.realpath(folder)), (os.path.abspath(ROOT), os.path.abspath(folder))))
+    return UNKNOWN if above else None
 
 
 def _resolve(path: str, cwd: str) -> str | None:
@@ -115,7 +155,7 @@ def _resolve(path: str, cwd: str) -> str | None:
     resolves outside the checkout (CM0102 may be a linked local folder in a clone)."""
     full = _absolute(path, cwd)
     if full == UNKNOWN:
-        return UNKNOWN
+        return _resolve_glob(path, cwd)
     found = None
     for candidate, root in ((os.path.realpath(full), os.path.realpath(ROOT)),
                             (os.path.normpath(os.path.abspath(full)), os.path.normpath(os.path.abspath(ROOT)))):
@@ -194,6 +234,77 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
     if sub == "switch" and flags & {"-c", "-C", "--create", "--force-create"} and len(paths) <= 1:
         return [], False
     return [], True  # switch, merge, pull, rebase, cherry-pick, revert, am, apply
+
+
+def _names_protected(text: str) -> bool:
+    return any(p.rstrip("/").lower() in text.replace("\\", "/").lower() for p, _ in PROTECTED)
+
+
+def _sed_may_write(script: str, in_place: bool) -> bool:
+    """Whether a script may write a file besides its input. An edit in place may also run no command (e, s///e)."""
+    letter, at = SED_RUN_OR_WRITE if in_place else SED_WRITE_LETTER, 0
+    while letter.search(script, at):
+        simple = SED_SIMPLE.match(script, at)
+        if simple is None:
+            return True
+        at = simple.end()
+    return False
+
+
+def _sed_long_option(name: str) -> str | None:
+    """The sed long option a name selects: exactly, or as an unambiguous prefix."""
+    if name in SED_LONG_OPTIONS:
+        return name
+    matches = [option for option in SED_LONG_OPTIONS if option.startswith(name)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _sed_perl_args(verb: str, args: list[str]) -> tuple[bool, list[str], list[str], list[str]]:
+    """Split sed or perl arguments into (in-place flag, inline scripts, script files, operands).
+
+    An i in a short-option cluster is the in-place flag unless an option before it takes the rest of
+    the cluster as its argument. Inline scripts come from -e, -E and --expression; script files come
+    from -f and --file. Without either, the first operand is the inline script."""
+    options = SED_PERL_OPTIONS[verb]
+    in_place = False
+    inline: list[str] = []
+    files: list[str] = []
+    operands: list[str] = []
+    args = list(args)
+    while args:
+        arg = args.pop(0)
+        if arg == "--":
+            operands += args
+            break
+        if arg.startswith("--"):
+            if verb == "sed":
+                name, equals, value = arg.partition("=")
+                option = _sed_long_option(name)
+                if option == "--in-place":
+                    in_place = True
+                elif option is not None and SED_LONG_OPTIONS[option]:
+                    if not equals:
+                        value = args.pop(0) if args else None
+                    if value is not None and option in ("--expression", "--file"):
+                        (inline if option == "--expression" else files).append(value)
+        elif arg.startswith("-") and arg != "-":
+            for pos, letter in enumerate(arg[1:]):
+                if letter == "i":
+                    in_place = True
+                    break
+                kind = options.get(letter)
+                if kind is None:
+                    continue
+                if kind != "attached":
+                    value = arg[pos + 2:] or (args.pop(0) if args else None)
+                    if kind == "script" and value is not None:
+                        (files if letter == "f" else inline).append(value)
+                break
+        else:
+            operands.append(arg)
+    if not inline and not files and operands:
+        inline.append(operands.pop(0))
+    return in_place, inline, files, operands
 
 
 def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
@@ -276,8 +387,17 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
                 out.append(("<git working tree>", inside if inside in (None, UNKNOWN) else "", True))
             out += [(p, _resolve(p, git_cwd), True) for p in paths]
             continue
-        if verb in WRITE_VERBS or (verb in {"sed", "perl"} and any(re.match(r"^(-i|--in-place)", a) for a in args)):
+        in_place, inline, files, edited = (_sed_perl_args(verb, args) if verb in SED_PERL_OPTIONS
+                                           else (False, [], [], []))
+        if verb == "sed":
+            out += [(text, UNKNOWN, False) for text in inline if _sed_may_write(text, in_place)]
+            out += [(path, UNKNOWN, False) for path in files]
+        elif in_place:      # a perl script can open files itself: `decide` looks for protected names in it
+            out += [(text, None, False) for text in inline if _names_protected(text)]
+        if verb in WRITE_VERBS:
             out += [(a, _resolve(a, cwd), recursive) for a in positional]
+        elif in_place:
+            out += [(a, _resolve(a, cwd), recursive) for a in edited]
         elif verb in ("xcopy", "robocopy"):
             out += [(a, _resolve(a, cwd), True) for a in positional[1:2]]
         elif verb == "rsync" and any(a == "--dry-run" or re.match(r"^-[a-zA-Z]*n", a) for a in args):
@@ -451,8 +571,7 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
             return "deny", "never kill processes by image name (other programs die too); kill the specific PID tree"
         if re.search(r"\bgit\s+push\b", cmd):
             return _push(cmd)
-        protected = [p.rstrip('/').lower() for p, _ in PROTECTED]
-        names = lambda text: any(p in text.replace('\\', '/').lower() for p in protected)
+        names = _names_protected
         targets = [t for t in REDIRECT.findall(unquoted) if t.lower() not in DISCARD]
         if any(names(t) for t in targets):
             return "deny", "command would redirect output into a protected or generated path; use cmre commands"
