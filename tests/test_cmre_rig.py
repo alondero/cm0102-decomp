@@ -2404,3 +2404,119 @@ def test_mounted_discs_lists_only_optical_drives_holding_a_volume(monkeypatch):
     monkeypatch.setattr(rig, "_drive_type", kinds.get)
     monkeypatch.setattr(rig, "_volume_label", lambda drive: {"C:\\": "System", "I:\\": "CM0102"}.get(drive))
     assert rig.mounted_discs() == [{"drive": "I:\\", "label": "CM0102"}]
+
+
+class PollingGame(FakeGame):
+    """A game whose own counters are visible. Each click starts a list of (seconds, kind) phases: "draw" logs draws,
+    "work" allocates without drawing, "starved" does nothing at all (no processor), "animate" redraws for ever; after
+    the last phase the game polls the clock two million times a second and does nothing else."""
+    RATE = 2_000_000
+
+    def __init__(self, *phases, date="c200d107"):
+        super().__init__(swallow=0)
+        self.scripts, self.today = list(phases), date
+        self.polls = self.work = 0
+
+    def date(self): return self.today
+
+    def click(self, x_, y_):
+        self.clicks.append((x_, y_, round(self.time, 2)))
+        self.phases = [list(p) for p in (self.scripts.pop(0) if self.scripts else [])]
+
+    phases: list = []
+
+    def sleep(self, seconds):
+        self.time += seconds
+        while seconds > 1e-9:
+            if not self.phases:
+                self.polls += int(self.RATE * seconds)
+                return
+            step = min(seconds, self.phases[0][0])
+            kind = self.phases[0][1]
+            self.count += int(1000 * step) if kind == "draw" else 0
+            self.work += 1 if kind in ("work", "animate") else 0
+            self.polls += int(self.RATE * step) if kind == "animate" else 0
+            seconds -= step
+            self.phases[0][0] -= step
+            if self.phases[0][0] <= 1e-9:
+                self.phases.pop(0)
+
+    def activity(self): return (self.count, self.work), self.polls
+
+
+HOLD = {"continue_draws": {"at": [45, 121], "more": 0, "start": 12, "hold": 600, "idle": 20}}
+LOADED = {"until_date_not": [["", "0000d107"], 30]}
+
+
+def test_a_hold_ends_when_the_game_is_at_rest_not_after_its_idle_seconds():
+    """A game waiting for a click only polls the clock: no draw, no allocation, no redraw."""
+    game = PollingGame([(10, "draw")])
+    row = steps_run(game, [HOLD])[0]
+    assert row["draws"] == 10_000 and row["ended"] == "rest" and "cut" not in row
+    assert 11 <= game.time <= 13            # 20 s of quiet by the wall clock before
+
+
+@pytest.mark.parametrize("kind", ["work", "starved"])
+def test_a_game_that_works_or_is_starved_without_drawing_is_not_at_rest(kind):
+    """On a loaded machine (15 Dec, minute 90) 30 s without a draw ended the hold while the match still ran."""
+    game = PollingGame([(5, "draw"), (45, kind), (5, "draw")])
+    row = steps_run(game, [HOLD])[0]
+    assert row["draws"] == 10_000 and row["ended"] == "rest"
+
+
+def test_a_game_that_never_comes_to_rest_ends_a_hold_by_time():
+    game = PollingGame([(5, "draw"), (10_000, "animate")])
+    row = steps_run(game, [HOLD])[0]
+    assert row["ended"] == "time" and "cut" not in row and 60 <= game.time <= 70
+
+
+def test_a_swallowed_click_is_repeated_as_soon_as_the_game_is_at_rest():
+    game = PollingGame([], [(1, "draw")])
+    row = steps_run(game, [HOLD])[0]
+    assert len(game.clicks) == 2 and game.clicks[1][2] < 3 and row["draws"] == 1000
+
+
+def test_a_click_that_starts_work_without_drawing_is_not_repeated_while_it_works():
+    game = PollingGame([(30, "work"), (1, "draw")])
+    row = steps_run(game, [HOLD])[0]
+    assert len(game.clicks) == 1 and row["draws"] == 1000 and "missed" not in row
+
+
+def test_continue_stalls_clicks_when_the_game_is_at_rest():
+    game = PollingGame([(4, "draw")], [(30, "work"), (4, "draw")])
+    step = {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60, "fruitless": 3}}
+    row = steps_run(game, [step])[0]
+    assert row["draws"] == 8000 and row["fruitless"] is True and len(game.clicks) == 5
+    assert game.time < 60                   # 38 s of play; five waits of 20 s before
+
+
+def test_a_wait_ends_at_rest_only_once_the_saved_game_is_loaded():
+    """Start-up shows timed screens during which the game also only polls the clock: those waits run in full."""
+    game = PollingGame([(1, "work")])
+    log = steps_run(game, [{"wait": 60}, LOADED, {"click": [1, 1]}, {"wait": 8}])
+    assert log[0]["s"] == 60 and 2 <= game.time - 60 <= 4
+
+
+def test_a_clock_reset_during_a_wait_starts_the_count_again():
+    game = PollingGame()
+    rest = rig.Rest(game)
+    assert rest.check() is False
+    game.polls = 2 * rig.REST_POLLS
+    assert rest.check() is True
+    game.polls = 10                         # {"clock": {"at_ms": ...}} sets the call count to zero
+    assert rest.check() is False
+
+
+def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
+    fields = [0] * 34
+    fields[0], fields[4], fields[5], fields[13], fields[20], fields[21] = rig.SHIM_MAGIC, 7, 8, 5_000_000, 90, 40
+    memory = {0x3A0031E0: rig.SHIM_STATE.pack(*fields), rig.LOG_VA: struct.pack("<I", 123)}
+    runner = object.__new__(rig.RigRunner)
+    runner.process, runner.shim_state = 1, 0x3A0031E0
+    runner.standins = {"GetSystemTimeAsFileTime": "cmre_filetime"}
+    runner.read = lambda address, size: memory[address][:size]
+    game = object.__new__(rig.LiveGame)
+    game.runner = runner
+    assert game.activity() == ((123, 7, 8, 90, 40), 5_000_000)
+    runner.standins = {}                    # --real-clock: the library never sees the game's polls
+    assert game.activity() is None

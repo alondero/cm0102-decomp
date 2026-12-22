@@ -1209,6 +1209,17 @@ class RigRunner(hybrid_run.Runner):
                          "frees": f[21], "failures": f[22],
                          "page_regions_from": f"{f[33]:#010x}"}}
 
+    def activity(self) -> tuple[tuple, int] | None:
+        """((draws, presents, screen locks, heap allocations, frees), clock calls), from the game's own memory. None
+        before the stand-in library is in place, or when the game's clock calls do not go to it."""
+        if "GetSystemTimeAsFileTime" not in self.standins or not self.process or not self.shim_state:
+            return None
+        raw, head = self.read(self.shim_state, SHIM_STATE.size), self.read(LOG_VA, 4)
+        if raw is None or head is None:
+            return None
+        f = SHIM_STATE.unpack(raw)
+        return None if f[0] != SHIM_MAGIC else ((struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21]), f[13])
+
     def frame_png(self) -> bytes | None:
         """The stand-in's primary surface (16-bit 5-6-5) as a PNG."""
         state = self.shim()
@@ -1264,6 +1275,42 @@ class Game:
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
+
+    def activity(self) -> tuple[tuple, int] | None:
+        """(counters that move whenever the game does something, clock calls so far), None when not known."""
+        return None
+
+
+# Clock calls with nothing else done that mean the game waits for input: about 1.2 s of polling on 22 Dec 2026, longer
+# when the machine is loaded. The virtual match clock needs 40 to 437 calls a millisecond, so a timed wait of the
+# game's own passes unnoticed up to several seconds of game time.
+REST_POLLS = 3_000_000
+REST_POLL_SECONDS = 0.25
+# A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
+UNREST_FACTOR = 3
+
+
+class Rest:
+    """Whether the game has come to rest: it polls the clock and does nothing else.
+
+    Waiting for a click the game loops over its message queue and the time, so processor use does not tell it from
+    work (0.95 of a processor either way, measured 22 Dec). Its counters do: at rest it drew nothing, allocated and
+    freed nothing, and neither locked nor presented the screen over 75 s, at 2.4 M clock calls a second. The test is
+    counted in the game's own calls, not in seconds, so a game the machine starves is not taken for a waiting one."""
+
+    def __init__(self, game: Game):
+        self.game, self.work, self.start, self.polls = game, None, 0, 0
+
+    def check(self) -> bool | None:
+        """True at rest, False while not (yet) so, None when the game's activity is not known."""
+        now = self.game.activity()
+        if now is None:
+            return None
+        work, polls = now
+        if work != self.work or polls < self.polls:  # the call count restarts when the scenario sets the clock
+            self.work, self.start = work, polls
+        self.polls = polls
+        return polls - self.start >= REST_POLLS
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
@@ -1380,12 +1427,19 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
-    `stop_draws` ends holding steps once that many draws are logged."""
+    `stop_draws` ends holding steps once that many draws are logged.
+
+    Where the game's activity is known, "at rest" (`Rest`) replaces the wall clock: a hold with `idle` ends, a stall
+    is clicked and a click that drew nothing is repeated as soon as the game is at rest, and not while it works or is
+    starved; after UNREST_FACTOR times the step's own seconds without a draw, time decides as before. A hold's row
+    says which `ended` it. A `wait` after the saved game has loaded (the first `until_date_not`) also ends at rest;
+    before that it runs in full, since start-up shows timed screens during which the game only polls."""
     check_steps(steps)
     log = [] if log is None else log
+    known, loaded = game.activity() is not None, False
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
-        end = now() + timeout
+        end, poll = now() + timeout, REST_POLL_SECONDS if known else poll
         while now() < end and game.alive() and condition():
             sleep(poll)
 
@@ -1418,11 +1472,16 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         return {"listened": done}
 
     def execute(step: dict) -> dict:
+        nonlocal loaded
         extra: dict = {}
         if "listen" in step:
             extra = listen(step["listen"])
         elif "wait" in step:
-            sleep(step["wait"])
+            rest = Rest(game)
+            if loaded and rest.check() is not None:
+                wait_while(lambda: not rest.check(), step["wait"])
+            else:
+                sleep(step["wait"])
         elif "click" in step:
             game.click(*step["click"])
         elif "key" in step:
@@ -1434,6 +1493,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             wait_while(lambda: game.date() in avoid, timeout)
             if game.alive() and game.date() in avoid:
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
+            loaded = True
         elif "until_date_change" in step:
             before = game.date()
             wait_while(lambda: game.date() == before, step["until_date_change"])
@@ -1453,9 +1513,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if game.draws() > floor:
                     break
                 game.click(*spec["at"])
-                wait_while(lambda: game.draws() <= floor, spec.get("start", 12))
+                rest, start = Rest(game), spec.get("start", 12)
+                wait_while(lambda: game.draws() <= floor and not rest.check(), start * UNREST_FACTOR if known else start)
             missed = game.draws() <= floor  # no click made the game draw: the scenario is not where it says
-            idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), False, 0.0
+            idle, last, since, quiet, longest = spec.get("idle"), game.draws(), now(), None, 0.0
+            rest = Rest(game)
 
             def holding() -> bool:
                 nonlocal last, since, quiet, longest
@@ -1463,11 +1525,18 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if count != last:
                     longest = max(longest, now() - since)
                     last, since = count, now()
-                quiet = idle is not None and now() - since >= idle
+                at_rest = rest.check()
+                if idle is not None:
+                    if at_rest:
+                        quiet = "rest"
+                    elif now() - since >= (idle if at_rest is None else idle * UNREST_FACTOR):
+                        quiet = "time"
                 return not (reached() or quiet)
 
             wait_while(holding, spec.get("hold", 60), poll=2.0)
             extra = {"longest_gap": round(longest, 1)}  # the idle a hold needs must be longer than this
+            if quiet:
+                extra["ended"] = quiet
             if idle is not None and game.alive() and not (quiet or reached()):
                 extra["cut"] = True  # still drawing when the hold ran out: the log ends at an arbitrary draw
             if missed:
@@ -1475,12 +1544,12 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "continue_stalls" in step:
             spec = step["continue_stalls"]
             end, clicks, fruitless = now() + spec["total"], [], 0
-            last, since = game.draws(), now()
+            last, since, rest, stall = game.draws(), now(), Rest(game), spec.get("stall", 25)
             while now() < end and game.alive() and not reached():
-                count = game.draws()
+                count, at_rest = game.draws(), rest.check()
                 if count != last:
                     last, since = count, now()
-                elif now() - since >= spec.get("stall", 25):
+                elif at_rest or now() - since >= (stall if at_rest is None else stall * UNREST_FACTOR):
                     date = game.date()
                     moved = not clicks or clicks[-1]["draws"] != count or clicks[-1]["date"] != date
                     fruitless = 0 if moved else fruitless + 1
@@ -1491,8 +1560,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                         break
                     game.click(*spec["at"])
                     clicks.append({"draws": count, "date": date})
-                    since = now()
-                sleep(2)
+                    since, rest = now(), Rest(game)
+                sleep(REST_POLL_SECONDS if known else 2)
             extra = {"clicks": clicks, **extra}
         else:
             raise RigError(f"unknown scenario step {step!r}")
@@ -1585,6 +1654,9 @@ class LiveGame(Game):
 
     def draws(self) -> int:
         return self.runner.drained
+
+    def activity(self) -> tuple[tuple, int] | None:
+        return self.runner.activity()
 
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
         self.runner.set_clock(calls_per_ms, at_ms)
