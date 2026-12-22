@@ -108,7 +108,9 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
         from .cli import main as run
     if not env.TARGET.is_file():
         env.TARGET.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(game, env.TARGET)
+        partial = env.TARGET.with_name(env.TARGET.name + ".part")
+        shutil.copyfile(game, partial)
+        os.replace(partial, env.TARGET)        # never a half-written executable that a later run would refuse
     try:
         write_jump_tables(_read_target)
     except UserBuildError as exc:

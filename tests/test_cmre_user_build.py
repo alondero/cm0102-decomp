@@ -78,6 +78,19 @@ def test_another_executable_already_in_the_checkout_is_never_overwritten(checkou
     assert env.TARGET.read_bytes() == b"something else"
 
 
+def test_an_interrupted_copy_leaves_no_executable_behind(checkout, monkeypatch):
+    declarations(checkout, {})
+
+    def torn(source, target):
+        Path(target).write_bytes(b"MZ half")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(user_build.shutil, "copyfile", torn)
+    with pytest.raises(KeyboardInterrupt):
+        user_build.build(checkout["game"], checkout["out"], jobs=1, run=lambda argv: 0)
+    assert not env.TARGET.exists()
+
+
 def declarations(checkout, rows):
     (checkout["root"] / user_build.JUMP_TABLES).write_text(json.dumps(rows), encoding="utf-8")
 
