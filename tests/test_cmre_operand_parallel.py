@@ -22,6 +22,13 @@ FN = 'fn_00401000'
 VA = 0x00401000
 
 
+@pytest.fixture(autouse=True)
+def own_fences(tmp_path, monkeypatch):
+    """Every test here fences one function; on the shared lock file, tests in two workers refuse each other."""
+    monkeypatch.setattr(work, "attempt_fence",
+                        lambda va: coordination.lock(tmp_path / f"attempt-fences/fn_{va:08x}.lock"))
+
+
 @pytest.fixture
 def parallel_helpers(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parent))
@@ -419,6 +426,7 @@ def test_hung_mutant_process_times_out_and_becomes_unresolved(tmp_path, parallel
     for row in summary['mutants']:
         report = json.loads((summary_path.parent / row['report']).read_text())
         assert 'TimeoutExpired' in report['problems'][0]
+        assert '0.25 seconds' in report['problems'][0]  # the gate's own limit, not some longer one
 
 
 def test_inherited_writer_lease_reaches_the_independent_gate_process(tmp_path, monkeypatch):

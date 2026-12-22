@@ -94,3 +94,20 @@ def test_fixture_build_leaves_nothing_in_the_current_directory(tmp_path, monkeyp
         pytest.skip(str(exc))
     assert not list(tmp_path.iterdir())
     assert (directory / "dlh.o").is_file()  # the temporaries were written here
+
+
+def test_entry_import_sessions_have_the_shared_host_limit(tmp_path, monkeypatch):
+    """They start their own debug session, whose default is shorter than the stalls seen on a loaded host."""
+    import native_entry_imports
+    from native_debug_fixture import HOST_WAIT_SECONDS
+    seen = []
+    monkeypatch.setattr(native_entry_imports, "_EntryProfile", lambda *_: None)
+    monkeypatch.setattr(native_entry_imports, "_ScopeChild",
+                        lambda *_: type("Client", (), {"running": lambda self: False})())
+    monkeypatch.setattr(native_entry_imports.debug_observe, "run_session",
+                        lambda client, **options: seen.append(options["seconds"]) or {})
+    exe = tmp_path / "child.exe"
+    exe.write_bytes(b"")
+    native_entry_imports.observe_entry_imports(exe)
+    native_entry_imports.observe_entry_imports(exe, seconds=3)
+    assert seen == [HOST_WAIT_SECONDS, 3]
