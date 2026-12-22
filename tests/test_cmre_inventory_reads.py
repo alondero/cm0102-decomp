@@ -2,7 +2,7 @@
 import capstone
 import pytest
 
-from cmre import env, gaps, inventory, inventory_reads, lift
+from cmre import env, gaps, inventory, inventory_reads, lift, translit
 
 
 def made(*entries, bodies=True):
@@ -183,3 +183,124 @@ def test_adding_an_entry_forgets_the_memoised_answers():
     assert inv.memo("key", lambda: inv.next_entry_after(0x401000) if len(inv.entries_sorted) > 1 else 0) == 0
     inv.extend({0x401040: 16})
     assert inv.memo("key", lambda: inv.next_entry_after(0x401000)) == 0x401040
+
+
+def test_an_entry_added_through_the_view_forgets_its_memo_and_keeps_nothing():
+    view = inventory_reads.Recorded(made(0x401000))
+    view.begin()
+    assert not view.memo("key", lambda: 0x401040 in view.functions)
+    view.extend({0x401040: 16})
+    assert view.end() is None                               # read from two inventories: not to be kept
+    view.begin()
+    assert view.memo("key", lambda: 0x401040 in view.functions)
+
+
+def fake_code():
+    """a calls b, b calls c, each ending in ret: an image and decoder for lift's callee walk."""
+    a, b, c = 0x401000, 0x401010, 0x401020
+
+    def call(at, to):
+        return b"\xe8" + (to - at - 5).to_bytes(4, "little", signed=True)
+    code = {a: call(a, b) + b"\xc3", b: call(b, c) + b"\xc3", c: b"\xc3"}
+
+    class Img:
+        def read_upto(self, va, size):
+            entry = max(e for e in code if e <= va)
+            return code[entry][va - entry:]
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    return (a, b, c), Img(), md
+
+
+def test_the_callee_walk_s_memo_hands_every_later_probe_the_reads_of_the_whole_walk():
+    (a, b, c), img, md = fake_code()
+    pinned = made(a, b)                                     # c is only an entry once the selection adds it
+    view = inventory_reads.Recorded(pinned.copy())
+    probes = inventory_reads.Probes(pinned)
+    for va in (a, a + 1):                                   # the second is answered from the memo
+        view.begin()
+        assert not lift._callee_returns(view, img, md, a, 0, ())
+        probes.store(va, False, ("result",), view.end())
+    assert probes.split({}, [a, a + 1], lambda va: False)[1] == []
+    assert probes.split({c: 1}, [a, a + 1], lambda va: False)[1] == [a, a + 1]
+
+
+def recording(monkeypatch, entries=None):
+    """This process as a selection worker (`gaps._start_worker`), undone after the test."""
+    inv = inventory.load().copy()
+    inv.extend(entries or {})
+    view = inventory_reads.Recorded(inv)
+    monkeypatch.setattr(inventory, "load", lambda: view)
+    monkeypatch.setattr(translit, "_facts", None)
+    return view
+
+
+def with_a_table():
+    """A listed function whose flow reads a jump table, its probe's result and reads."""
+    from unittest import mock
+
+    for va in sorted(inventory.load().functions)[1000:2000]:
+        lifted = lift.discover(va)
+        if lifted.tables and not lifted.problems:
+            with mock.patch.object(translit, "_facts", None):
+                view = inventory_reads.Recorded(inventory.load().copy())
+                with mock.patch.object(inventory, "load", lambda: view):
+                    result, reads = gaps._probe_one(va, False)
+            if reads is not None and result[0] is None:
+                return va, lifted, result, reads
+    pytest.fail("no listed function with a jump table")
+
+
+def test_on_the_pinned_binary_a_table_scan_cut_short_is_probed_again(monkeypatch):
+    va, lifted, result, reads = with_a_table()
+    pinned = inventory.load()
+    table = min(lifted.tables)
+    end = pinned.next_entry_after(va)
+    assert va < table < end and ("n", va) in reads
+    cut = table + 4                                         # an entry inside the table ends the region there
+    probes = inventory_reads.Probes(pinned)
+    probes.store(va, False, result, reads)
+    assert probes.split({}, [va], lambda v: False)[1] == []
+    assert probes.split({cut: end - cut}, [va], lambda v: False)[1] == [va]
+    recording(monkeypatch, {cut: end - cut})
+    assert gaps._probe_one(va, False)[0] != result          # and the fresh answer does differ
+
+
+def test_on_the_pinned_binary_a_hint_written_later_is_probed_again(monkeypatch, hints):
+    vas = sorted(inventory.load().functions)[2000:2004]
+    recording(monkeypatch)
+    probes = inventory_reads.Probes(inventory.load()._real)
+    for va in vas:
+        result, reads = gaps._probe_one(va, False)
+        assert reads[("h", va)] is None
+        probes.store(va, False, result, reads)
+    assert probes.split({}, vas, lambda v: False)[1] == []
+    (hints / f"fn_{vas[1]:08x}.json").write_text('{"lift_jump_tables": {}}', encoding="utf-8")
+    assert probes.split({}, vas, lambda v: False)[1] == [vas[1]]
+
+
+def test_on_the_pinned_binary_a_second_probe_in_one_process_records_as_much_as_the_first(monkeypatch):
+    va = sorted(inventory.load().functions)[2000]
+    recording(monkeypatch)
+    first = gaps._probe_one(va, False)
+    assert first[1] and gaps._probe_one(va, False) == first
+
+
+def test_on_the_pinned_binary_a_probe_opens_no_file_it_does_not_record(monkeypatch, hints):
+    """Everything a result rests on is the pinned image, the code, the inventory and hint files: warm up what is
+    read once per process, then no probe may open anything else."""
+    import io
+
+    vas = sorted(inventory.load().functions)[2000:2200]
+    recording(monkeypatch)
+    gaps._probe_one(vas[0], True)
+    opened, real = [], io.open
+
+    def spy(file, *a, **kw):
+        opened.append(str(file))
+        return real(file, *a, **kw)
+    monkeypatch.setattr(io, "open", spy)
+    monkeypatch.setattr("builtins.open", spy)
+    for va in vas[1:]:
+        gaps._probe_one(va, True)
+    assert [f for f in opened if not f.endswith(".py")] == []

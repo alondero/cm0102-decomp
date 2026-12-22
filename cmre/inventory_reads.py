@@ -143,6 +143,12 @@ class Recorded:
             self._open |= hit[2]
         return hit[0]
 
+    def extend(self, entries):
+        """A probe that changes the inventory has read two of them: nothing of it, or of the memo, is kept."""
+        self._memo.clear()
+        self.open()
+        return self._real.extend(entries)
+
     def __getattr__(self, name):
         self.open()
         return getattr(self._real, name)
