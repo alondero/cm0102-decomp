@@ -162,6 +162,31 @@ def test_a_drain_counts_and_names_trace_rows_whose_slots_read_differently_later(
     assert runner.disagree == 3 and runner.disagree_rows == [9, 10, 11] and runner.lost == 0
 
 
+@pytest.mark.parametrize("compressed", [False, True])
+def test_rows_that_read_differently_are_counted_after_the_log_has_ended(tmp_path, monkeypatch, compressed):
+    """`end_log` stops what the trace keeps, not the check: rows inside the log, the first one past its end and later
+    ones are all counted under their draw numbers, and fail the run."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    if compressed:
+        runner.trace_out.close()
+        runner.trace_out = rig.rig_trace.TraceWriter(tmp_path / "trace.bin", frame_rows=2)
+    late = {i: _entry(i)[:12] + struct.pack("<I", 0x07D100E1) for i in range(20)}
+    runner.end_log(0x07D100E1)
+    _put(mem, 7, {0: _entry(0), 2: _entry(2), 4: late[4], 6: late[6]})   # rows 1, 3 and 5 not visible yet
+    runner.drain()
+    assert runner.log_ended and runner.log_rows == 4                     # row 3 read blank, so it went in
+    _put(mem, 7, {1: _entry(1), 3: late[3], 5: late[5]})
+    runner.drain()
+    assert runner.disagree == 3 and runner.disagree_rows == [1, 3, 5]
+    _put(mem, 15, {i: late[i] for i in range(7, 14)})                    # row 14, a lap past the end, reads as row 6
+    runner.drain()
+    _put(mem, 15, {14: late[14]})
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.disagree == 4 and runner.disagree_rows[-1] == 14 and runner.lost == 0
+    assert rig.load_trace(tmp_path / "trace.bin")[:].tobytes() == _entry(0) + bytes(16) + _entry(2) + bytes(16)
+
+
 def test_a_drain_leaves_rows_alone_when_the_slots_read_again_agree(tmp_path, monkeypatch):
     runner, mem = _ring_runner(tmp_path, monkeypatch)
     _put(mem, 5, {i: _entry(i) for i in range(5)})

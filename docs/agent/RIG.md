@@ -213,8 +213,9 @@ holiday speed the ring of 8,388,608 draws fills in about four seconds.
 `{"play": {"until": "YYYY-MM-DD", "seconds": S}}` (`cmre/rig_play.py`) waits until the game is at rest, reads the
 labels on its screen, looks up the rule for them and makes that rule's clicks, until the first rest on or after the
 date. A screen with no rule, or a button that changes nothing in four clicks, ends the run as `blocked` with a
-screenshot, the date and the draw count. Its decisions rest on the screen, the date and the decisions before,
-never on time, so every faithful run gets the same input at the same draw.
+screenshot, the date and the draw count. Its decisions rest on the screen, the date and the decisions before, so
+every faithful run gets the same input at the same draw. Rest is read from the game's own activity; only where the
+stand-in library does not report it do five seconds without a draw or a change of the screen count as rest.
 
 A label is the hash of the pixels that hold exactly its ink colour (`cmre/rig_labels.json`). An unknown one shows in the
 blocked report as `?` and its hash: name it there and add a rule to `RULES`. The step's log row holds each decision and
@@ -395,7 +396,8 @@ established. The rig now reads each drain's newest rows (up to 65,536) again onc
 after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
 newer lap can have reached. Rows that read differently fail the run (`run-failed`, with
 `rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
-trace keeps what was first copied. `draws_unchecked` counts rows that were not compared: older
+trace keeps what was first copied. Draws after the end `end_on_date` set are checked too, by their
+draw numbers, though the trace does not hold them. `draws_unchecked` counts rows that were not compared: older
 than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
 possibly reached by a newer lap; it does not fail a run. The check detects copies that
 disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
