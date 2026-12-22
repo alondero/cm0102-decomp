@@ -155,7 +155,9 @@ def reach_targets(attribution: Attribution, text: tuple[int, int], manifest: dic
     """Entries to watch: every original entry in .text not replaced by compiled C, and each compiled entry."""
     out = [va for va in attribution.entries if text[0] <= va < text[1] and attribution.status.get(va) != "replaced"]
     if manifest:
-        out += [int(row["compiled_va"], 16) for row in manifest["replaced"] + manifest.get("linked", [])]
+        rows = manifest["replaced"] + manifest.get("linked", [])
+        # a recompiled function is entered from machine code at its thunk, and by its recompiled callers at its C
+        out += [int(row[key], 16) for row in rows for key in ("compiled_va", "direct_va") if key in row]
     return out
 
 
@@ -447,12 +449,17 @@ class Runner:
         self.outcome = {"kind": "detached", "ms": self.elapsed_ms(), "pid": self.pid}
 
     def report(self) -> dict:
-        functions = []
+        functions, seen = [], set()
         for va, row in sorted(self.reached.items(), key=lambda kv: kv[1]["first_ms"]):
             where = self.attribution.where(va)
             # A compiled entry in .cmre means the replaced function itself ran.
             status = "replaced" if where["region"] == "recovered-c" else where.get("status", "unrecovered")
-            functions.append({"fn": where.get("fn", f"fn_{va:08x}"), "status": status, **row})
+            name = where.get("fn", f"fn_{va:08x}")
+            if status == "replaced":         # one with two compiled entries (reach_targets) counts once
+                if name in seen:
+                    continue
+                seen.add(name)
+            functions.append({"fn": name, "status": status, **row})
         by_status: dict[str, int] = {}
         for f in functions:
             by_status[f["status"]] = by_status.get(f["status"], 0) + 1

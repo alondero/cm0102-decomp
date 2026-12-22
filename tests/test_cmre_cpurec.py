@@ -1234,7 +1234,7 @@ def test_the_generator_dispatches_the_short_entries_it_was_given(tmp_path, monke
     assert seen == [frozenset({0x5961C0, 0x42E381, 0x401000})]     # the build's other linked functions as well
     assert record["dispatch"] == ["0x00401000", "0x0042e381", "0x005961c0"]
     handed = []
-    monkeypatch.setattr(cpurec, "_generate_in_workers", lambda *args: handed.append(args[-1]) or [
+    monkeypatch.setattr(cpurec, "_generate_in_workers", lambda *args: handed.append(args[-2]) or [
         {"fn": "fn_00401000", "outcome": "generated"}])
     cpurec.generate_dir(tmp_path / "i", [0x401000], jobs=2, entries={0x401000: 8}, dispatch={0x42E381})
     assert handed == [frozenset({0x42E381})]                           # each worker adds it to its own DISPATCH

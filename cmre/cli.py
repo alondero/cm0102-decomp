@@ -1112,7 +1112,11 @@ def cmd_hybrid(a) -> int:
         print('hybrid: --recompile-accepted needs the recompiling build that generates every source itself '
               '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
         return 2
-    accepted, native_fallback = set(), {}
+    if a.direct_calls and (a.no_recompile or only is not None or a.recompiled):
+        print('hybrid: --direct-calls needs the recompiling build that generates every source itself '
+              '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
+        return 2
+    accepted, native_fallback, direct, entered = set(), {}, set(), set()
     try:
         candidates = {}
         for spec in a.candidate or ():
@@ -1193,13 +1197,18 @@ def cmd_hybrid(a) -> int:
                 accepted = (set(inventory.load().functions) - without_c - set(exclude) - set(candidates)
                             - pinned - framed)
             rest = sorted((without_c | pinned | framed | accepted) - set(recompiled))
+            if a.direct_calls:
+                # recompiled functions call each other's C, all but the draw function (the rig logs draws at its
+                # original entry, which a direct call would pass by) and those an exception may resume in
+                entered = ({rig.DRAW_ENTRY} | cpurec.catchers()) & set(rest)
+                direct = set(rest) - entered
             try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 # the functions build() will link for a patch conflict: computed calls from recompiled code reach
                 # their C through the generator's dispatch, as they reach linked gap entries
                 record = cpurec.generate_dir(out, rest, pins=pins, pins_source=pins_path, jobs=a.jobs,
                                              timeout=a.recompile_timeout, entries=gap["entries"] if gap else None,
-                                             dispatch=conflicts)
+                                             dispatch=conflicts, direct=direct)
             except (ValueError, RuntimeError, OSError, rig.RigError) as exc:
                 print(f'hybrid: recompiler: {exc}', file=sys.stderr)
                 return 1
@@ -1209,12 +1218,13 @@ def cmd_hybrid(a) -> int:
             native_fallback = {va: f'recompiler: {not_recompiled.pop(va)}'
                                for va in sorted(accepted & set(not_recompiled))}
             recompiled.update(hybrid.recompiled_sources(out, entries=gap["entries"] if gap else None,
-                                                        dispatch=conflicts))
+                                                        dispatch=conflicts, direct=direct))
         while True:
             manifest = hybrid.build(a.output, opt=a.opt, only=only, exclude=exclude, jobs=a.jobs,
                                     workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),
                                     not_recompiled=not_recompiled, gap_entries=gap,
                                     native_fallback=dict(native_fallback), object_cache=a.object_cache,
+                                    direct=direct, entered=entered,
                                     **({"published": True} if a.published_c else {}))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
@@ -1466,6 +1476,9 @@ def main(argv=None) -> int:
     s.add_argument('--object-cache', type=Path, metavar='DIR',
                    help='build: keep each recompiled source\'s object here by its source, flags, tools and headers; a '
                         'later build compiles only the sources that changed (a local folder; safe to delete)')
+    s.add_argument('--direct-calls', action='store_true',
+                   help='build: recompiled functions call each other\'s C directly instead of entering at the original '
+                        'address each time (faster; a function outside the build is entered as before)')
     s.add_argument('--from', dest='source', type=Path, help='variant: built hybrid directory to derive from')
     s.add_argument('--manifest', type=Path, help='run: hybrid manifest (omit to run the pinned original)')
     s.add_argument('--seconds', type=float, default=600, help='run: detach after this long')
