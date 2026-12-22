@@ -1,4 +1,5 @@
 import importlib.util
+import stat
 import struct
 from pathlib import Path
 
@@ -42,3 +43,12 @@ def test_a_setup_folder_holds_only_its_own_save(tmp_path, monkeypatch):
     setup.make_folder(base, target, save)
     assert sorted(p.relative_to(target).as_posix() for p in target.rglob("*.sav")) == ["saves/start.sav"]
     assert list(rig_saves.digests(target)) == ["start.sav"] and (shared / "theirs.sav").is_file()
+
+
+def test_a_work_folder_with_read_only_game_files_is_removed(tmp_path):
+    """The supplied game files are read-only and `sync_copy` keeps that: the first set-up run failed on them."""
+    (tmp_path / "game").mkdir()
+    (tmp_path / "game" / "arial_14.fnt").write_bytes(b"x")
+    (tmp_path / "game" / "arial_14.fnt").chmod(stat.S_IREAD)
+    setup.remove_tree(tmp_path / "game")
+    assert not (tmp_path / "game").exists()

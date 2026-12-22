@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import stat
 import sys
 from pathlib import Path
 
@@ -56,6 +57,14 @@ def setup_steps(league: str, club: tuple[int, int], scroll: int = 0) -> list[dic
         *_type(SAVE_NAME.removesuffix(".sav")), {"wait": 1}, *_click(704, 573, 10),
         {"expect_save": SAVE_NAME}, {"shot": "saved"},
     ]
+
+
+def remove_tree(folder: Path) -> None:
+    """Remove a game copy of ours: the supplied game files are read-only and the copy keeps that."""
+    def writable(function, path, _exc):
+        Path(path).chmod(stat.S_IWRITE)
+        function(path)
+    shutil.rmtree(folder, onexc=writable)
 
 
 def make_folder(base: Path, target: Path, save: Path | None) -> None:
@@ -104,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     meta = {"league": a.league, "club_at": [x, y], "scroll": a.scroll, "seed": a.seed,
             "save_sha256": env.digest(a.out / "base" / rig_saves.SAVE_FOLDER / SAVE_NAME)}
     (a.out / "setup.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
-    shutil.rmtree(work / "game")
+    remove_tree(work / "game")
     print(json.dumps(meta, indent=1))
     return 0
 
