@@ -1,4 +1,5 @@
 """Season slices (`cmre rig slices`): the plan, each slice's base folder and the summary verdict. No game is launched."""
+import datetime
 import json
 import os
 import struct
@@ -194,3 +195,17 @@ def test_a_slice_may_have_its_own_scenario(world, tmp_path):
     change(world, lambda p: p["slices"][1].update(until="2001-11-11"))
     with pytest.raises(rig.RigError, match="one of"):
         run(world, tmp_path, out=tmp_path / "both")
+
+
+def test_the_holiday_slices_leave_no_day_of_the_year_out():
+    """Each slice goes on through the day the next one's save was made on; the first starts from the base's own save."""
+    folder = env.ROOT / "cmre/rig_scenarios"
+    plan = json.loads((folder / "holiday-slices.json").read_text(encoding="utf-8"))
+    slices = plan["slices"]
+    assert len(slices) == 8 and "save" not in slices[0] and slices[0]["name"] == "2001-07-14"
+    for this, after in zip(slices, slices[1:]):
+        assert after["save"] == f"{after['name']}.sav"
+        assert datetime.date.fromisoformat(this["until"]) == datetime.date.fromisoformat(after["name"]) + datetime.timedelta(1)
+    ends = [step["end_on_date"][0] for step in json.loads((folder / plan["scenario"]).read_text(encoding="utf-8"))
+            if "end_on_date" in step]
+    assert ends == [slices[-1]["until"]]
