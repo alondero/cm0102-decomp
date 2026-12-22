@@ -386,23 +386,39 @@ class Page:
 def test_the_two_pages_that_ask_to_select_are_told_apart_by_their_titles():
     """The squad numbers of 3 Aug 2002 were given out already: "Auto" changed nothing, and the player stopped."""
     page = dict(heading="Please Select", left="Back", right="Submit")
-    numbers = rig_play.rule_for(Page(title="Arsenal Squad Numbers", **page))
-    europe = rig_play.rule_for(Page(title="Arsenal European Squad", **page))
+    numbers = rig_play.rule_for(Page(title_end="Squad Numbers", **page))
+    europe = rig_play.rule_for(Page(title_end="European Squad", **page))
     assert (numbers.name, numbers.clicks) == ("squad numbers", (rig_play.YES,))
     assert (europe.name, europe.clicks) == ("european squad", (rig_play.AUTO_SQUAD, rig_play.YES))
     for other in (None, "?0123456789ab"):
-        assert rig_play.rule_for(Page(title=other, **page)) is None
+        assert rig_play.rule_for(Page(title_end=other, **page)) is None
 
 
-def test_a_title_is_read_in_white_along_the_top():
+def test_a_title_is_known_by_its_last_two_words_whatever_club_stands_before_them():
+    """The titles name the club ("Arsenal Squad Numbers"), and the rules must serve any club."""
     page = [((300, 100), "yellow", 5), ((340, 570), "button", 6), ((680, 570), "button", 7)]
-    names = {5: "Please Select", 6: "Back", 7: "Submit", 9: "Arsenal Squad Numbers", 11: "Arsenal European Squad"}
-    known = {rig_play.mask_key(frame([((50, 50), "white", w)]), (40, 40, 100, 60), "white"): n for w, n in names.items()}
+    europe, numbers = (9, 11), (13, 15)                               # the widths of the two words of each title
 
-    def rule(*title):
-        return getattr(rig_play.rule_for(rig_play.Screen(frame([*page, *title]), known)), "name", None)
-    assert rule(((270, 40), "white", 9)) == "squad numbers" and rule(((270, 40), "white", 11)) == "european squad"
-    assert rule() is rule(((270, 40), "yellow", 9)) is rule(((270, 70), "white", 9)) is None
+    def title(*widths, x=200, ink="white", y=40):
+        marks, out = [], x
+        for width in widths:
+            marks.append(((out, y), ink, width))
+            out += width + 12
+        return marks
+
+    def tail(widths, name):
+        return rig_play.mask_key(frame(title(*widths)), rig_play.AREAS["title"][0], "white"), name
+
+    known = dict([tail(europe, "European Squad"), tail(numbers, "Squad Numbers")])
+    for width, name in ((5, "Please Select"), (6, "Back"), (7, "Submit")):
+        known[rig_play.mask_key(frame([((50, 50), "white", width)]), (40, 40, 100, 60), "white")] = name
+
+    def rule(marks):
+        return getattr(rig_play.rule_for(rig_play.Screen(frame([*page, *marks]), known)), "name", None)
+    for club in ((30,), (21,), (17, 23)):
+        assert rule(title(*club, *europe)) == "european squad" and rule(title(*club, *numbers, x=310)) == "squad numbers"
+    assert rule(title(30, 9)) is None and rule(title(30, *europe, 8)) is None and rule(title(11)) is None
+    assert rule(title(30, *europe, ink="yellow")) is None and rule(title(30, *europe, y=70)) is None
 
 
 def test_a_question_in_a_match_is_confirmed_with_the_clock_set_as_for_an_injury():
