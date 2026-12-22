@@ -2520,3 +2520,16 @@ def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
     assert game.activity() == ((123, 7, 8, 90, 40), 5_000_000)
     runner.standins = {}                    # --real-clock: the library never sees the game's polls
     assert game.activity() is None
+
+
+def test_the_game_and_its_rig_run_above_normal_priority(tmp_path, monkeypatch):
+    """Rig runs share the machine with builds and tests; at normal priority the game got a third of a processor."""
+    raised = []
+    monkeypatch.setattr(rig, "raise_priority", lambda handle: raised.append(handle) or True)
+    runner = object.__new__(rig.RigRunner)
+    runner.process, runner.shim_state, runner.calls_per_ms, runner.pid = 77, 0x3A0031E0, 1, 5
+    runner.shim = lambda: {}
+    runner.write = lambda address, data: False
+    with pytest.raises(rig.RigError, match="clock rate"):
+        runner.patch_imports()
+    assert raised == [77] and runner.priority_raised is True

@@ -470,6 +470,18 @@ def import_slots(exe: Path) -> dict[str, int]:
     return out
 
 
+ABOVE_NORMAL_PRIORITY_CLASS = 0x8000
+
+
+def raise_priority(process: int | None) -> bool:
+    """Run a process (None: this one) above normal priority, so builds and tests alongside do not starve a run.
+    The game never reads its priority; its draws do not depend on it."""
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.GetCurrentProcess.restype = wintypes.HANDLE
+    k.SetPriorityClass.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    return bool(k.SetPriorityClass(k.GetCurrentProcess() if process is None else process, ABOVE_NORMAL_PRIORITY_CLASS))
+
+
 class RigRunner(hybrid_run.Runner):
     def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
                  trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
@@ -488,6 +500,7 @@ class RigRunner(hybrid_run.Runner):
         self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
         self.hook: dict = {}
         self.instance = None
+        self.priority_raised = False
         self.patched: dict[str, str] = {}
         self.code_next = CODE_VA
         self.lock = threading.Lock()
@@ -882,6 +895,7 @@ class RigRunner(hybrid_run.Runner):
         """After the loader bound the imports: point the chosen slots at the stand-in library's exports."""
         if self.shim() is None:
             raise RigError(f"stand-in library is not loaded at {SHIM_BASE:#010x}")
+        self.priority_raised = raise_priority(self.process)
         if not self.write(self.shim_state + CLOCK_FIELD, _u32(self.calls_per_ms)):
             raise RigError("could not set the virtual clock rate")
         name = self.read(MUTEX_NAME, 12)
@@ -1234,7 +1248,8 @@ class RigRunner(hybrid_run.Runner):
         out["schema"] = SCHEMA
         out["rig"] = {"desktop": self.desktop.name if self.desktop else None, "draw_log_hook": self.hook,
                       "import_standins": self.patched, "clock_start": CLOCK_START.isoformat(),
-                      "instance_mutex_prefix": self.instance, "stopped": self.stopped,
+                      "instance_mutex_prefix": self.instance,
+                      "priority_raised": self.priority_raised, "stopped": self.stopped,
                       "trap_fill": {"functions": len({fn for _, _, fn in self.trap_ranges}),
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
@@ -1789,6 +1804,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
         finally:
             runner.seconds = 0  # the debug loop ends at its next tick; kill-on-exit ends the game
 
+    raise_priority(None)  # the debug loop answers every breakpoint and copies the draw log
     driver = threading.Thread(target=drive, name="rig-scenario", daemon=True)
     driver.start()
     try:
