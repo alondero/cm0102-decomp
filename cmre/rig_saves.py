@@ -269,7 +269,6 @@ def _check_mask(mask: dict, structure: dict, steps: Path | None) -> None:
 
 def compare(a: Path, b: Path, *, mask: dict | None = None, steps: Path | None = None) -> dict:
     """Verdict `identical`, `match-with-mask`, `differs` or, with a save missing, `unchecked`."""
-    import numpy as np
     a, b = Path(a), Path(b)
     out: dict = {"a": str(a), "b": str(b)}
     missing = [str(p) for p in (a, b) if not p.is_file()]
