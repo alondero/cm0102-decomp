@@ -1224,15 +1224,17 @@ class RigRunner(hybrid_run.Runner):
                          "page_regions_from": f"{f[33]:#010x}"}}
 
     def activity(self) -> tuple[tuple, int] | None:
-        """((draws, presents, screen locks, heap allocations, frees), clock calls), from the game's own memory. None
-        before the stand-in library is in place, or when the game's clock calls do not go to it."""
+        """((draws, presents, screen locks, heap allocations, frees, refused network calls, heap bytes used, failed
+        allocations, lowest page region), clock calls), from the game's own memory. None before the stand-in library
+        is in place, or when the game's clock calls do not go to it."""
         if "GetSystemTimeAsFileTime" not in self.standins or not self.process or not self.shim_state:
             return None
         raw, head = self.read(self.shim_state, SHIM_STATE.size), self.read(LOG_VA, 4)
         if raw is None or head is None:
             return None
         f = SHIM_STATE.unpack(raw)
-        return None if f[0] != SHIM_MAGIC else ((struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21]), f[13])
+        return None if f[0] != SHIM_MAGIC else (
+            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[19], f[22], f[33]), f[13])
 
     def frame_png(self) -> bytes | None:
         """The stand-in's primary surface (16-bit 5-6-5) as a PNG."""
@@ -1495,6 +1497,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             rest = Rest(game)
             if loaded and rest.check() is not None:
                 wait_while(lambda: not rest.check(), step["wait"])
+                extra["ended"] = "rest" if rest.check() else "time"
             else:
                 sleep(step["wait"])
         elif "click" in step:
@@ -1568,13 +1571,14 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     date = game.date()
                     moved = not clicks or clicks[-1]["draws"] != count or clicks[-1]["date"] != date
                     fruitless = 0 if moved else fruitless + 1
+                    after = "rest" if at_rest else "time"
                     if "fruitless" in spec and fruitless >= spec["fruitless"]:
-                        extra["fruitless"] = True
+                        extra.update(fruitless=True, ended=after)
                         break
                     if len(clicks) >= spec.get("max_clicks", 40):
                         break
                     game.click(*spec["at"])
-                    clicks.append({"draws": count, "date": date})
+                    clicks.append({"draws": count, "date": date, "after": after})
                     since, rest = now(), Rest(game)
                 sleep(REST_POLL_SECONDS if known else 2)
             extra = {"clicks": clicks, **extra}
@@ -1668,7 +1672,9 @@ class LiveGame(Game):
         return self.runner.date()
 
     def draws(self) -> int:
-        return self.runner.drained
+        """Rows the game has logged, read from the log itself: the debug loop copies them a little later."""
+        head = self.runner.read(LOG_VA, 4) if self.runner.process else None
+        return struct.unpack("<I", head)[0] if head else self.runner.drained
 
     def activity(self) -> tuple[tuple, int] | None:
         return self.runner.activity()
@@ -1804,7 +1810,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
         finally:
             runner.seconds = 0  # the debug loop ends at its next tick; kill-on-exit ends the game
 
-    raise_priority(None)  # the debug loop answers every breakpoint and copies the draw log
+    rig_raised = raise_priority(None)  # the debug loop answers every breakpoint and copies the draw log
     driver = threading.Thread(target=drive, name="rig-scenario", daemon=True)
     driver.start()
     try:
@@ -1821,6 +1827,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["rig"]["started_in"] = str(started_in)
     report["rig"]["gap"] = gap_list(report, sizes=hybrid_run.gap_sizes(manifest)) if reach else None
     report["scenario"] = scenario
+    report["rig"]["rig_priority_raised"] = rig_raised
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
@@ -2252,8 +2259,9 @@ def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
 
 REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 # Version of the controlled inputs a game run gets (rig controls table in RIG.md). A reference trace recorded
-# under other controls does not apply. 2: fixed environment block; 3: games started through `game_alias`.
-RIG_CONTROLS = 3
+# under other controls does not apply.
+# 2: fixed environment block. 3: games started through `game_alias`. 4: waits by rest.
+RIG_CONTROLS = 4
 
 
 def folder_digest(folder: Path) -> str:
@@ -2286,15 +2294,19 @@ def reference_path(root: Path, key: dict) -> Path:
 
 
 def step_draws(out: Path, originals: int) -> list[int | None]:
-    """The draw count every original of a parity run had logged after each step, None where they differ."""
+    """The draw count of each step at which every original had come to rest with the same count, else None. Equal
+    counts alone prove little: originals side by side share the machine's load."""
     logs = [json.loads((out / f"run-original-{i + 1}.json").read_text(encoding="utf-8"))["scenario"]["log"]
             for i in range(originals)]
-    counts = [[row.get("draws") for row in log] for log in logs]
-    return [row[0] if len(set(row)) == 1 else None for row in zip(*counts)]
+    if len({len(log) for log in logs}) != 1:
+        raise RigError(f"{out}: the originals logged different numbers of steps: {[len(log) for log in logs]}")
+    return [rows[0].get("draws") if len({row.get("draws") for row in rows}) == 1
+            and all(row.get("ended") == "rest" for row in rows) else None for rows in zip(*logs)]
 
 
 def _without_shots(steps: list[dict]) -> list[dict]:
-    """The steps up to the last one that is not a screenshot (a screenshot changes nothing in the game)."""
+    """The steps up to the last one that is not a screenshot (it only reads the game's memory, and at rest, where an
+    opening ends, the time it takes adds no draw)."""
     end = max((i + 1 for i, step in enumerate(steps) if "shot" not in step), default=0)
     return steps[:end]
 
@@ -2304,8 +2316,8 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
 
     The scenario's own reference if there is one (every row, no name). Otherwise a reference made from the same base,
     pins and controls by a longer scenario that opens with exactly these steps: the game got the same input up to
-    there, so its log up to the draw count of that step is what this scenario must log. A step at which the
-    reference's originals had logged different counts was not at rest and ends no opening."""
+    there, so its log up to the draw count of that step is what this scenario must log, neither more nor less. Only
+    a step after which the reference's originals were at rest ends an opening (`step_draws`)."""
     own = reference_path(root, key) / "trace.bin"
     if own.is_file():
         return own, None, None

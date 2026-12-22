@@ -76,8 +76,8 @@ A reference keeps its scenario and the draw count its originals agreed on after 
 also checks every scenario whose steps are its opening (screenshots at the end aside), up to that
 step's count; `reference.opening_of` then names it. three-days, five-days, first-match and
 second-match are openings of `season.json`: run them with `--pins cmre/rig_scenarios/pins-season.json`
-and one stored season reference checks all five. A step the originals logged different counts for
-ends no opening.
+and one stored season reference checks all five. Only a step after which every original was at rest
+with the same count ends an opening, and a run must log exactly that many draws.
 
 References live in `CM0102/Runtime/rig/references/SCENARIO-KEY/` (local; a five-days draw log
 is about 200 MB) and are found by key, whatever the scenario file is called. A scenario with
@@ -334,7 +334,11 @@ by the scenario's own input and none by the game.
 - A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
   rest, not after their seconds. A game that works, or that the machine starves, is not at rest.
 - After three times the step's seconds without a draw, time decides as before (an animated screen
-  never rests). A hold's log row says which `ended` it: `rest` or `time`.
+  never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
+  which came before it (`after`).
+- The counters do not see work that only computes, or reads files, while something else polls the
+  clock for 1.2 seconds. None was seen in the scenarios here; the check is that originals still
+  repeat and still match references made with fixed waits.
 - A `wait` ends early only after the saved game has loaded. Start-up shows timed screens during
   which the game only polls, so waits before that run in full.
 - With `--real-clock` the calls are not counted, and the wall clock decides everywhere.

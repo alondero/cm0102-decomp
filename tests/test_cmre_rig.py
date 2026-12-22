@@ -2306,7 +2306,7 @@ def test_the_debug_loop_samples_and_drains_on_time_while_events_never_stop(monke
     assert len(progress) >= 2 and statuses[-1] == (statuses[-1][0], {"done": True})
 
 
-STEP_DRAWS = ("for i, row in enumerate(report['scenario']['log']): row['draws'] = 10 * (i + 1)\n"
+STEP_DRAWS = ("for i, row in enumerate(report['scenario']['log']): row.update(draws=10 * (i + 1), ended='rest')\n"
               "rows = rows[:10 * len(steps)] or rows\n")
 LONG = [{"wait": 1}, {"click": [1, 2]}, {"shot": "a"}, {"wait": 3}, {"shot": "end"}]
 
@@ -2355,12 +2355,17 @@ def test_a_scenario_that_is_not_an_opening_has_no_reference(parity_dirs, tmp_pat
     assert got["reference"]["missing"]
 
 
-def test_an_opening_needs_the_same_base_and_pins(parity_dirs, tmp_path):
+@pytest.mark.parametrize("other", ["base", "pins", "controls", "shim", "windows", "path_length"])
+def test_an_opening_needs_every_input_of_the_run_to_be_the_same(parity_dirs, tmp_path, monkeypatch, other):
     base, _, _, _ = parity_dirs
     refs, _ = _long_reference(parity_dirs, tmp_path)
     short = tmp_path / "short.json"
     short.write_text(json.dumps(LONG[:2]))
-    (base / "Data" / "index.dat").write_bytes(b"other data")
+    if other == "base":
+        (base / "Data" / "index.dat").write_bytes(b"other data")
+    else:
+        real = rig.reference_key
+        monkeypatch.setattr(rig, "reference_key", lambda *a: {**real(*a), other: "another"})
     got = rig.parity(base, short, tmp_path / "o", launcher=fake_launcher(tmp_path, "rows = rows[:20]"), references=refs)
     assert got["reference"]["missing"]
 
@@ -2375,6 +2380,23 @@ def test_a_step_whose_draw_count_differed_between_the_originals_cannot_end_an_op
     short.write_text(json.dumps(LONG[:2]))
     got = rig.parity(base, short, tmp_path / "o", launcher=fake_launcher(tmp_path, "rows = rows[:20]"), references=refs)
     assert got["reference"]["missing"]
+
+
+@pytest.mark.parametrize("ended", [None, "time"])
+def test_only_a_step_that_ended_at_rest_can_end_an_opening(parity_dirs, tmp_path, ended):
+    """Two originals side by side share the machine's load, so equal counts alone do not show the game had stopped."""
+    base, _, _, _ = parity_dirs
+    moving = STEP_DRAWS + f"report['scenario']['log'][1]['ended'] = {ended!r}\n"
+    refs, saved = _long_reference(parity_dirs, tmp_path, moving)
+    assert saved["step_draws"] == [10, None, 30, 40, 50]
+
+
+def test_step_draws_refuses_logs_of_different_length(tmp_path):
+    for i, n in ((1, 3), (2, 2)):
+        log = [{"done": {"wait": 1}, "draws": 5, "ended": "rest"}] * n
+        (tmp_path / f"run-original-{i}.json").write_text(json.dumps({"scenario": {"log": log}}))
+    with pytest.raises(rig.RigError, match="steps"):
+        rig.step_draws(tmp_path, 2)
 
 
 def test_a_scenarios_own_reference_comes_before_an_opening(parity_dirs, tmp_path):
@@ -2487,6 +2509,7 @@ def test_continue_stalls_clicks_when_the_game_is_at_rest():
     step = {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60, "fruitless": 3}}
     row = steps_run(game, [step])[0]
     assert row["draws"] == 8000 and row["fruitless"] is True and len(game.clicks) == 5
+    assert row["ended"] == "rest" and {c["after"] for c in row["clicks"]} == {"rest"}
     assert game.time < 60                   # 38 s of play; five waits of 20 s before
 
 
@@ -2495,6 +2518,12 @@ def test_a_wait_ends_at_rest_only_once_the_saved_game_is_loaded():
     game = PollingGame([(1, "work")])
     log = steps_run(game, [{"wait": 60}, LOADED, {"click": [1, 1]}, {"wait": 8}])
     assert log[0]["s"] == 60 and 2 <= game.time - 60 <= 4
+    assert "ended" not in log[0] and log[-1]["ended"] == "rest"
+
+
+def test_a_wait_that_runs_its_full_time_says_so():
+    log = steps_run(PollingGame([(100, "work")]), [LOADED, {"click": [1, 1]}, {"wait": 8}])
+    assert log[-1]["ended"] == "time"
 
 
 def test_a_clock_reset_during_a_wait_starts_the_count_again():
@@ -2510,16 +2539,20 @@ def test_a_clock_reset_during_a_wait_starts_the_count_again():
 def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
     fields = [0] * 34
     fields[0], fields[4], fields[5], fields[13], fields[20], fields[21] = rig.SHIM_MAGIC, 7, 8, 5_000_000, 90, 40
+    fields[15], fields[19], fields[22], fields[33] = 1, 4096, 2, 0x5000
     memory = {0x3A0031E0: rig.SHIM_STATE.pack(*fields), rig.LOG_VA: struct.pack("<I", 123)}
     runner = object.__new__(rig.RigRunner)
-    runner.process, runner.shim_state = 1, 0x3A0031E0
+    runner.process, runner.shim_state, runner.drained = 1, 0x3A0031E0, 100
     runner.standins = {"GetSystemTimeAsFileTime": "cmre_filetime"}
     runner.read = lambda address, size: memory[address][:size]
     game = object.__new__(rig.LiveGame)
     game.runner = runner
-    assert game.activity() == ((123, 7, 8, 90, 40), 5_000_000)
+    assert game.activity() == ((123, 7, 8, 90, 40, 1, 4096, 2, 0x5000), 5_000_000)
+    assert game.draws() == 123              # what the game has logged, not what the debug loop has copied so far
     runner.standins = {}                    # --real-clock: the library never sees the game's polls
     assert game.activity() is None
+    runner.process = None                   # the game has ended: every row it logged was copied
+    assert game.draws() == 100
 
 
 def test_the_game_and_its_rig_run_above_normal_priority(tmp_path, monkeypatch):
