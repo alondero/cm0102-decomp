@@ -131,6 +131,11 @@ from it again.
   164,112,021 draws: five matches, injury pauses in two of them, the European squad list and a bid that is
   rejected.
 
+`season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own, so
+the season's stored reference stays valid. The player stopped three times for a rule he did not have (17 Nov, 22 Dec and
+13 Jan); the steps he had made before and after each stop are in it, the wait is not. The virtual clock was frozen at each
+stop and no draw was made there.
+
 These are the draw counts of the run that found the route. The clicks before 22 Dec belonged to the earlier save folder
 and no longer fit ([why](#the-controlled-environment)). Where these pages report that a rebuilt game matched
 first-match (23,391,832 draws), second-match (29,285,006) or season (160,759,900), both sides played that older route.

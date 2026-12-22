@@ -2628,6 +2628,19 @@ def test_the_short_scenarios_are_openings_of_the_season(name):
     assert short[:-1] == season[:len(short) - 1]
 
 
+def test_the_long_route_opens_with_the_season_and_can_be_a_reference():
+    """`season-to-may.json` is a scenario of its own, so that the season's reference stays valid. A log of it can still
+    check the season, which needs the same steps up to there."""
+    folder = Path(rig.__file__).parent / "rig_scenarios"
+    season, long = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("season", "season-to-may"))
+    assert long[:len(season) - 1] == season[:-1] and season[-1] == long[-1] == {"shot": "end"}
+    assert not [step for step in long if "play" in step or "listen" in step]
+    shots = [step["shot"] for step in long if "shot" in step]
+    assert len(shots) == len(set(shots))
+    times = [step["clock"]["at_ms"] for step in long if "clock" in step and isinstance(step["clock"], dict)]
+    assert times[-1] == max(times)
+
+
 def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
     """`hybrid build --recompile-file` reads the first word of each line that is not a comment; each line of a
     shipped list also says why its function keeps the original frame."""
