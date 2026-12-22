@@ -96,10 +96,11 @@ class TraceRows:
                 f.seek(at)
                 data = f.read(packed)
             try:
-                columns = zlib.decompress(data)
+                unpack = zlib.decompressobj()
+                columns = unpack.decompress(data)
             except zlib.error as exc:
                 raise TraceError(f"{self.path}: frame {i} is damaged ({exc})") from exc
-            if len(columns) != rows * ROW_BYTES or zlib.crc32(columns) != crc:
+            if not unpack.eof or unpack.unused_data or len(columns) != rows * ROW_BYTES or zlib.crc32(columns) != crc:
                 raise TraceError(f"{self.path}: frame {i} is damaged")
             self.kept = (i, np.frombuffer(columns, dtype="<u4").reshape(4, -1).T)
         return self.kept[1]

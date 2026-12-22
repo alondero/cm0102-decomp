@@ -89,3 +89,41 @@ def test_a_partial_row_is_refused(tmp_path):
     with pytest.raises(rig_trace.TraceError):
         out.write(struct.pack("<I", 1))
     out.close()
+
+
+def test_a_frame_header_that_swallows_the_next_frame_is_refused(tmp_path):
+    """The compressed bytes end where they end: a length that reaches into the next frame unpacks all the same."""
+    path = tmp_path / "t.z"
+    write_in_drains(path, rows(2000), [2000])
+    data = bytearray(path.read_bytes())
+    first = len(rig_trace.MAGIC)
+    count, packed, crc = rig_trace.FRAME.unpack_from(data, first)
+    second = first + rig_trace.FRAME.size + packed
+    _, more, _ = rig_trace.FRAME.unpack_from(data, second)
+    rig_trace.FRAME.pack_into(data, first, count, packed + rig_trace.FRAME.size + more, crc)
+    path.write_bytes(data)
+    with pytest.raises(rig_trace.TraceError, match="damaged"):
+        rig.load_trace(path)[:]
+
+
+def test_compare_does_not_depend_on_how_the_rows_are_cut_up(tmp_path, monkeypatch):
+    """Random logs, one with draws of the draw routine itself that the other lacks, in chunks and frames of odd sizes."""
+    rng = np.random.default_rng(22)
+    own = lambda address: rig.DRAW_NAME if address == 7 else f"{address:#x}"
+    for trial in range(12):
+        n = int(rng.integers(40, 400))
+        b = np.column_stack([rng.integers(1, 5, n), rng.integers(1, 9, n), np.arange(n), np.full(n, 5)]).astype("<u4")
+        a = np.insert(b, np.sort(rng.integers(1, n, 9)), (7, 1, 0, 5), axis=0)
+        if trial % 3:
+            b[int(rng.integers(1, n)), 1] += 1
+        b = b[:n - trial % 2]
+        a.tofile(tmp_path / "a.bin")
+        b.tofile(tmp_path / "b.bin")
+        write_in_drains(tmp_path / "a.z", a, [len(a)], frame_rows=int(rng.integers(1, 90)))
+        write_in_drains(tmp_path / "b.z", b, [len(b)], frame_rows=int(rng.integers(1, 90)))
+        got = []
+        for chunk, form in ((1 << 20, "bin"), (int(rng.integers(1, 70)), "bin"), (int(rng.integers(1, 70)), "z")):
+            monkeypatch.setattr(rig, "CHUNK_ROWS", chunk)
+            got.append(rig.compare(rig.load_trace(tmp_path / f"a.{form}"), rig.load_trace(tmp_path / f"b.{form}"),
+                                   own, own))
+        assert got[0] == got[1] == got[2] and (got[0]["first_difference"] is None) == (trial % 3 == 0)

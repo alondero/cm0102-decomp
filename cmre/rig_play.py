@@ -277,7 +277,7 @@ class Player:
                     self.steps.append({"continue_draws": {"at": list(point), "more": 0, "tries": TRIES, "start": 60,
                                                           "hold": 7200, "idle": 30}})
                 else:
-                    self.steps += [{"click": list(point)}, {"wait": 30}]
+                    self.steps += [{"click": list(point)}, {"wait": 30}] * tries  # no draw shows which one worked
                 return after, tries
         raise Blocked(f"{TRIES} clicks at {list(point)} changed nothing")
 

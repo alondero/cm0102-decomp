@@ -486,6 +486,7 @@ def raise_priority(process: int | None) -> bool:
 class RigRunner(hybrid_run.Runner):
     log_end: int | None = None   # `end_log`: the date dword the draw log stops before
     log_rows, log_ended = 0, False
+    newest_date = 0              # the latest date dword in the log
 
     clock_pending: tuple[int, int, int] | None = None  # a clock that waits for a draw: rate, ms, the draw's row
     clock_started: dict | None = None                  # where the last such clock started
@@ -951,11 +952,11 @@ class RigRunner(hybrid_run.Runner):
         """Inside the draw a clock waited for, the game stopped: from here every run counts the same calls. True
         when the draw is also one the run stops or arms its watch in."""
         rate, at_ms, row = self.clock_pending
-        self.clock_pending = None
         following = self.next_stop_row()
         if not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
             raise RigError("could not start the virtual clock at a draw")
         self.clock_started = {"row": row, "ms": self.elapsed_ms()}
+        self.clock_pending = None  # last: until now `set_clock`, in the scenario's thread, refuses to touch the clock
         return following == row
 
     def set_clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
@@ -967,19 +968,15 @@ class RigRunner(hybrid_run.Runner):
 
         A thread that has ended but whose exit event the debug loop has not handled yet cannot be suspended; the
         attempt is repeated once the thread table has caught up (start-up threads end within milliseconds)."""
+        if self.clock_pending is not None:
+            raise RigError("the clock of an earlier step still waits for a draw to start in")
         for _ in range(CLOCK_ATTEMPTS):
             handles = list(self.threads.values())
             stopped = [h for h in handles if self.k.Wow64SuspendThread(h) != 0xFFFFFFFF]
             ok = False
             try:
                 if len(stopped) == len(handles):
-                    if on_draw:
-                        ok = self.pend_clock(calls_per_ms, at_ms)
-                    else:
-                        ok = self.write_clock(calls_per_ms, at_ms)
-                        if ok and self.clock_pending is not None:
-                            self.clock_pending = None
-                            ok = self.write(LOG_VA + 4, _u32(self.next_stop_row()))
+                    ok = (self.pend_clock if on_draw else self.write_clock)(calls_per_ms, at_ms)
                     if not ok:
                         break  # a failed write is not a race
             finally:
@@ -1208,15 +1205,21 @@ class RigRunner(hybrid_run.Runner):
 
     def end_log(self, date: int) -> None:
         """Keep only the draws made before this date dword (year << 16 | day of the year from 0) from here on. The
-        ring is still read to the end of the run."""
+        ring is still read to the end of the run. Refused when the log already holds a later draw: how many of
+        those there are depends on when the rig last looked."""
         with self.lock:
+            if self.newest_date >= date:
+                raise RigError(f"the draw log already holds draws dated {self.newest_date:#010x}, not before the end "
+                               f"asked for ({date:#010x}): set the end earlier in the scenario")
             self.log_end, self.log_rows = date, self.drained
 
     def log_draws(self, blob: bytes) -> None:
-        if self.log_end is not None:
+        import numpy as np
+        if self.log_end is None:
+            self.newest_date = max(self.newest_date, int(np.frombuffer(blob, dtype="<u4")[3::4].max(initial=0)))
+        else:
             if self.log_ended:
                 return
-            import numpy as np
             late = np.flatnonzero(np.frombuffer(blob, dtype="<u4")[3::4] >= self.log_end)
             if len(late):
                 blob, self.log_ended = blob[:16 * int(late[0])], True
@@ -1631,6 +1634,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "end_on_date" in step:
             text, timeout = step["end_on_date"]
             end = _date_dword(text)
+            if int.from_bytes(bytes.fromhex(game.date() or "00"), "little") >= end:
+                raise RigError(f"the game date is already {game.date()!r}: the draw log cannot end on {text}")
             game.end_log(end)
 
             def before() -> bool:
@@ -1726,6 +1731,16 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         if extra.get("blocked"):
             break
     return log
+
+
+def scenario_error(log: list[dict], *, clock_waits: bool) -> str | None:
+    """What makes a scenario that ran to its end a failed one: `clock_waits` says a clock step's `on_draw` clock is
+    still waiting for its draw."""
+    if blocked := [row["blocked"] for row in log if row.get("blocked")]:
+        return f"blocked: {blocked[0]['why']} ({blocked[0].get('shot')})"
+    if any(row.get("cut") for row in log):
+        return "a hold ended while the game was still drawing; raise its hold"
+    return "a clock that was to start in the next draw never started" if clock_waits else None
 
 
 class LiveGame(Game):
@@ -1945,10 +1960,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                 return
             run_steps(game, steps, stop_draws=stop_draws, log=scenario["log"])
             scenario["dialogs"] = game.dialogs()
-            if any(row.get("cut") for row in scenario["log"]):
-                scenario["error"] = "a hold ended while the game was still drawing; raise its hold"
-            if blocked := [row["blocked"] for row in scenario["log"] if row.get("blocked")]:
-                scenario["error"] = f"blocked: {blocked[0]['why']} ({blocked[0].get('shot')})"
+            if error := scenario_error(scenario["log"], clock_waits=runner.clock_pending is not None):
+                scenario["error"] = error
         except Exception as exc:  # reported in the run file; the run must still end the game
             scenario["error"] = repr(exc)
         finally:
@@ -2595,6 +2608,10 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
     the reference was made in, so its hybrid comparison is not comparable with other sessions'."""
     base, out = Path(base), Path(out)
+    scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
+    if any("play" in step for step in scenario_steps):
+        raise RigError(f"{steps}: `play` chooses its input while it runs and would steer a wrong build back; freeze "
+                       "the steps it logged into a plain scenario and compare builds on that")
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
     unaccepted: list = []
@@ -2609,7 +2626,6 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     key = reference_key(base, steps, pins)  # before any copy runs: the base folder as the runs start from it
-    scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
     for plan in plans:
         plan["dir"] = out / f"game-{plan['tag']}"

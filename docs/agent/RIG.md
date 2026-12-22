@@ -193,7 +193,8 @@ native.
 `holiday.json` sends the manager on holiday from the same loaded save and lets the virtual clock run: the game then
 plays on by itself, about a week of game time a minute, and `end_on_date` ends the log with the last draw before
 20 Aug 2002. The clock must run; frozen, a holiday stands still. It starts inside a draw
-(`"on_draw": true`): started while the game polls, two runs read the same draw's time some calls apart. Run it with
+(`"on_draw": true`): started while the game polls, two runs read the same draw's time some calls apart. A run whose
+clock never started, or whose log already holds a later draw when `end_on_date` begins, fails. Run it with
 `pins-season.json` and `--compress-trace`. It covers a year of competitions, transfers between other clubs, the season's end and
 the rollover, and **none of these**: a watched match, picking a team, answering a bid or any other decision of the
 manager. Those need `season.json`.
@@ -219,7 +220,12 @@ stand-in library does not report it do five seconds without a draw or a change o
 
 A label is the hash of the pixels that hold exactly its ink colour (`cmre/rig_labels.json`). An unknown one shows in the
 blocked report as `?` and its hash: name it there and add a rule to `RULES`. The step's log row holds each decision and
-`steps`, the same inputs as plain scenario steps: paste them into a scenario file to freeze the route. Put
+`steps`, the same inputs as plain scenario steps: paste them into a scenario file to freeze the route. `play` is for
+finding a route with the original: it repeats a click that did nothing and answers what it sees, so it would steer a
+wrong build back, and `parity` refuses a scenario with it. It starts a match's clock while the game polls, as the
+other scenarios do: the game draws nothing until that clock runs, so the start cannot wait for a draw, and the clock
+calls before a given draw can differ by some tens (at 40 calls a millisecond, a millisecond or so). Two originals
+repeating the frozen scenario draw for draw is the check that this does not matter on the route. Put
 stored screenshots for its tests in `CM0102/Analysis/cmre/rig-play-shots` (local; without them those tests are skipped).
 
 ## The two headline numbers

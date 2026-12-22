@@ -1459,11 +1459,35 @@ def test_a_clock_that_starts_in_the_draw_the_run_ends_in_does_not_hide_the_end()
     assert runner.clock_started and len(runner.ended) == 1
 
 
-def test_a_later_clock_step_replaces_one_that_waits_for_a_draw():
+def test_a_clock_step_is_refused_while_an_earlier_one_waits_for_a_draw():
+    """The debug loop starts a waiting clock in its own thread. A second step could write its clock in the middle of
+    that, or take away the break the game has already run into."""
+    runner, written = _on_draw_runner(stop_row=90000)
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    waiting = dict(written)
+    for on_draw in (False, True):
+        with pytest.raises(rig.RigError, match="waits for a draw"):
+            runner.set_clock(rig.CLOCK_FROZEN, 95_000_000, on_draw=on_draw)
+    assert written == waiting and runner.clock_pending is not None and runner.k.suspended == []
+
+
+def test_a_waiting_clock_counts_as_waiting_until_it_has_been_started():
     runner, written = _on_draw_runner()
     runner.set_clock(40, 90_000_000, on_draw=True)
-    runner.set_clock(rig.CLOCK_FROZEN, 95_000_000)
-    assert runner.clock_pending is None and written[rig.LOG_VA + 4] == rig._u32(rig.NO_STOP)
+    seen, write = [], runner.write
+    runner.write = lambda address, data: seen.append(runner.clock_pending is not None) or write(address, data)
+    runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
+    assert seen and all(seen) and runner.clock_pending is None
+
+
+def test_a_scenario_whose_clock_never_started_is_an_error():
+    """A draw that was under way when the clock step came slips past the break, and no draw has that number again."""
+    done = [{"done": {"wait": 1}}]
+    assert rig.scenario_error(done, clock_waits=False) is None
+    assert "never started" in rig.scenario_error(done, clock_waits=True)
+    assert "raise its hold" in rig.scenario_error([{"done": {}, "cut": True}], clock_waits=False)
+    blocked = [{"done": {}, "blocked": {"why": "no rule", "shot": "x.png"}}]
+    assert rig.scenario_error(blocked, clock_waits=False) == "blocked: no rule (x.png)"
 
 
 def test_a_clock_step_may_ask_to_start_at_the_next_draw():
@@ -2012,6 +2036,18 @@ def test_ending_the_run_mid_step_resumes_held_threads_and_re_arms_the_pin(tmp_pa
     runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
     runner.release_pins()
     assert runner.k.suspended == [] and memory[0x005CE830] == 0xCC and not runner.pin_rearm
+
+
+def test_parity_refuses_a_scenario_that_chooses_its_input_while_it_runs(parity_dirs, tmp_path):
+    """`play` answers what it sees and repeats a click that did nothing: a build that handles input wrongly would be
+    steered back, and its log would match. Parity runs the frozen steps."""
+    base, hybrid_dir, _, _ = parity_dirs
+    steps = tmp_path / "play.json"
+    steps.write_text(json.dumps([{"play": {"until": "2002-05-30", "seconds": 60}}]), encoding="utf-8")
+    with pytest.raises(rig.RigError, match="freeze"):
+        rig.parity(base, steps, tmp_path / "o", hybrid_dir=hybrid_dir,
+                   launcher=fake_launcher(tmp_path, "pytest.fail('a run was started')"))
+    assert not (tmp_path / "o").exists()
 
 
 def test_parity_can_have_its_runs_write_compressed_logs(parity_dirs, tmp_path):
@@ -2766,6 +2802,20 @@ def test_a_log_that_ends_on_a_date_keeps_only_the_draws_before_it(tmp_path, monk
     assert runner.drained == 9 and runner.log_rows == 3 and runner.log_ended
 
 
+def test_a_log_cannot_end_on_a_date_that_it_already_holds(tmp_path, monkeypatch):
+    """The cut works on rows still to come. How many later rows were copied before it was set depends on when the rig
+    last looked, and a build whose date ran ahead would keep rows the cut is there to leave out."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    june, july = 0x07D200B4, 0x07D200B5
+    _put(mem, 4, {0: _dated(0, june), 1: _dated(1, july), 2: _dated(2, june), 3: _dated(3, june)})
+    runner.drain()
+    with pytest.raises(rig.RigError, match="already holds"):
+        runner.end_log(july)
+    assert runner.log_end is None
+    runner.end_log(july + 1)
+    assert runner.log_end == july + 1
+
+
 class DatedGame(FakeGame):
     """Draws 100 times a second and turns to the next day each 10 seconds, from 14 Jul 2001."""
     ended = None
@@ -2783,6 +2833,12 @@ def test_end_on_date_waits_for_the_date_and_cuts_the_log_there():
     log = steps_run(game, [{"end_on_date": ["2001-07-16", 60]}, {"shot": "end"}])
     assert game.ended == ((2001 << 16) | 0xC4, 0.0)     # set before the wait: no later row may slip in
     assert 20 <= game.time < 25 and log[0]["done"] and log[1]["done"] == {"shot": "end"}
+
+
+def test_end_on_date_is_refused_once_the_game_is_there():
+    game = DatedGame()
+    with pytest.raises(rig.RigError, match="already"):
+        steps_run(game, [{"end_on_date": ["2001-07-14", 60]}])       # the game's first day here is 14 Jul
 
 
 def test_end_on_date_that_never_comes_is_an_error():

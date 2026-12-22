@@ -146,6 +146,23 @@ def test_the_log_freezes_into_a_plain_scenario_that_makes_the_same_inputs():
     assert replay.clicks == game.clicks and replay.clocks == game.clocks and replay.at == game.at
 
 
+def test_the_log_keeps_every_click_on_a_button_that_draws_nothing():
+    """A replay cannot tell a swallowed click from one that worked when neither draws, so it makes them all."""
+    class Quiet(ScriptedGame):
+        def click(self, x, y):
+            before = self.count
+            super().click(x, y)
+            self.count, self.busy_until = before, 0.0
+
+    script = [(NEWS, [45, 121]), (STRANGE, None)]
+    game = Quiet(script, swallow=2)
+    steps = play(game)["steps"]
+    assert game.clicks == [(45, 121)] * 3 and game.at == 1
+    replay = Quiet(script, swallow=2)
+    rig.run_steps(replay, [{"until_date_not": [[""], 1]}, *steps], sleep=replay.sleep, now=replay.now)
+    assert replay.clicks == game.clicks and replay.at == game.at
+
+
 def test_a_game_that_never_rests_ends_the_run_with_the_time_limit():
     game = ScriptedGame([(NEWS, [45, 121]), (NEWS, None)], work=10_000)
     got = play(game, seconds=30)
@@ -184,7 +201,6 @@ def test_each_stored_screen_is_recognised(name):
     assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == EXPECTED[name], screen.describe()
 
 
-@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
 def test_every_label_a_rule_asks_for_is_one_the_player_can_read():
     """A rule whose label is missing from rig_labels.json never fires: `resume` was one."""
     known = set(rig_play.load_labels().values())
@@ -192,6 +208,7 @@ def test_every_label_a_rule_asks_for_is_one_the_player_can_read():
     assert asked - known == set()
 
 
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
 def test_a_working_game_shows_no_ready_screen():
     screen = rig_play.Screen(rig_play.read_png((SHOTS / "holiday-working.png").read_bytes()), rig_play.load_labels())
     assert not screen.lit and rig_play.rule_for(screen) is None
