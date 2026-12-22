@@ -33,7 +33,7 @@ from . import rig
 LABELS = Path(__file__).resolve().parent / "rig_labels.json"
 _GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # the last ones read of each file; a reload keeps them
 INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0),
-       "black": (0, 0, 0)}
+       "black": (0, 0, 0), "frame": (123, 121, 0)}     # the right and bottom lines of the frame around "Yel"
 ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
 # name -> box (x0, y0, x1, y1) and the ink its text has
 AREAS = {
@@ -45,6 +45,7 @@ AREAS = {
     "picked": ((111, 192, 785, 211), "yellow"),       # places of the team that are filled, along the squad page
     "unfit": ((111, 192, 785, 211), "red"),           # and filled with a player who cannot play
     "reason": ((118, 190, 210, 212), "button"),       # "Reason:-" on the page that rejects a bid
+    "question": ((104, 226, 786, 248), "button"),     # after two lines of text on a page that asks something
     "left": ((105, 558, 615, 590), "button"),         # the two buttons (or one) along the bottom
     "right": ((622, 558, 788, 590), "button"),
 }
@@ -189,7 +190,9 @@ SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
                  {"pick": 463, "note": (481, 509), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
+BLACK_WORDS = ("Yel",)                 # the notes seen in black, each in a yellow frame
 EXTRA_BLACK, WORD_PIXELS = 3, 50       # "Yel" has 33 pixels; with more than 50 no choice of three is tried
+FRAME_PIXELS = 10                      # of the frame's 43 dark ones; a row without a frame had at most one
 # Notes that do not keep a player out: wanted, tired, unhappy, and "Yel". That one's meaning (yellow cards) is a reading;
 # that he can play is not: on 22 Sep 2001 the game took a team with Vieira so marked and showed no place in red.
 PLAYS_ANYWAY = ("Wnt", "Tir", "Unh", "Yel")
@@ -213,8 +216,8 @@ class PlayerRow:
 
 
 def _black_word(screen: Screen, box: tuple[int, int, int, int]) -> str | None:
-    """The named black word in the box, if all but one to EXTRA_BLACK of the black pixels are that word: over a dark photo
-    more of a letter's edge can be exactly black (13 Jan 2002)."""
+    """The word of BLACK_WORDS in the box, if all but one to EXTRA_BLACK of the black pixels are that word: over a dark
+    photo more of a letter's edge can be exactly black (13 Jan 2002)."""
     import numpy as np
     x0, y0, x1, y1 = box
     mask = (screen.frame[y0:y1, x0:x1] == 0).all(axis=2)
@@ -226,7 +229,7 @@ def _black_word(screen: Screen, box: tuple[int, int, int, int]) -> str | None:
             mask[tuple(zip(*drop))] = False
             name = screen.labels.get(_key(mask))
             mask[tuple(zip(*drop))] = True
-            if name:
+            if name in BLACK_WORDS:
                 return name
     return None
 
@@ -236,13 +239,18 @@ def _note(screen: Screen, box: tuple[int, int, int, int]) -> str | None:
 
     A note in a yellow frame ("Yel") is black. The word is read without the edge of the box, since each row cuts the
     frame differently; ink at the edge alone still means that something is there. On the five stored pages no row without
-    a note has an exactly black pixel. A note of which no pixel in the box has one of these inks is not seen."""
+    a note has an exactly black pixel; one that had would keep its player out. A note of which no pixel in the box has one
+    of these inks is not seen."""
     x0, y0, x1, y1 = box
     inks = ("button", "yellow", "black")
     inner = (x0 + 2, y0 + 3, x1 - 1, y1 - 3)
     keys = [key for ink in inks if (key := mask_key(screen.frame, inner, ink))]
-    if named := next((screen.labels[key] for key in keys if key in screen.labels), None) or _black_word(screen, inner):
+    if named := next((screen.labels[key] for key in keys if key in screen.labels), None):
         return named
+    framed = (screen.frame[y0:y1, x0:x1] == INK["frame"]).all(axis=2).sum() >= FRAME_PIXELS
+    if framed and not any(mask_key(screen.frame, inner, ink) for ink in ("button", "yellow")) \
+            and (word := _black_word(screen, inner)):
+        return word
     if keys:
         return f"?{keys[0]}"
     return "?edge" if any(mask_key(screen.frame, box, ink) for ink in inks) else None
@@ -298,8 +306,8 @@ RULES = (
     Rule("resume", {"button": "Resume Match"}, (CONTINUE,), "match"),
     Rule("injury", {"button": "Paused", "left": "Cancel", "right": "Ok"}, (YES,), "frozen"),
     # after an injury: who is captain now?
-    Rule("confirm in match", {"button": "Paused", "heading": "Please Confirm", "left": "No", "right": "Yes"}, (YES,),
-         "frozen"),
+    Rule("confirm in match", {"button": "Paused", "heading": "Please Confirm", "question": "Return to the match ?",
+                              "left": "No", "right": "Yes"}, (YES,), "frozen"),
     Rule("full time", {"button": "Continue Game", "subheading": "Full Time"}, (CONTINUE,), "frozen"),
     Rule("confirm team", {"button": None, "heading": "Please Confirm", "left": "No", "right": "Yes"}, (YES,)),
     Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,), team=True),
