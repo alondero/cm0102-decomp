@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import shutil
 import struct
 from pathlib import Path
 
@@ -32,6 +34,11 @@ RAW, ENCODED = 3, 4
 NAMED = 20  # differences listed per comparison
 SAVE_SECONDS = 300  # an `expect_save` step's wait for its save
 SAVE_SETTLE = 3  # seconds a written save must keep its size and time, the game at rest where that is known
+# game.cfg as fn_005d72c0 reads it: u32 magic, two u32s, a byte, a word, then a 260-byte save folder, used up to
+# its NUL when it is a folder (else the game takes one of its own).
+CFG, CFG_BYTES, CFG_MAGIC, FOLDER_AT, FOLDER_BYTES = "game.cfg", 535, 0x1553117C, 15, 260
+SAVE_FOLDER = "saves"  # each run's own, in its game copy
+OWN_FOLDER = f".\\{SAVE_FOLDER}\\"  # relative, so every run stores the same text in memory and in the save
 VERDICTS = ("identical", "match-with-mask", "unchecked", "differs")  # worst last
 
 _TOKEN = re.compile(rb"([\x81-\xff].?)", re.DOTALL)
@@ -219,6 +226,8 @@ def make_mask(a: Path, b: Path, steps: Path) -> dict:
         raise SaveError("both are the same file: a mask needs two original runs")
     for path in (a, b):
         exe = path.parent / "cm0102.exe"
+        if not exe.is_file() and path.parent.name == SAVE_FOLDER:
+            exe = path.parent.parent / "cm0102.exe"
         if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
             raise SaveError(f"{path}: not saved by a run of the pinned original (no such cm0102.exe beside it)")
     one, two = Save(a.read_bytes()), Save(b.read_bytes())
@@ -238,6 +247,64 @@ def load_mask(path: Path) -> dict:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise SaveError(f"cannot read the mask {path}: {exc}") from exc
+
+
+def _config(game: Path) -> tuple[bytes, str] | None:
+    """(game.cfg, the save folder it names) of a game folder; None without the file, when the game takes its own."""
+    path = Path(game) / CFG
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    if len(data) != CFG_BYTES:
+        raise SaveError(f"{path}: {len(data)} bytes, not {CFG_BYTES} bytes")
+    if struct.unpack_from("<I", data)[0] != CFG_MAGIC:
+        raise SaveError(f"{path}: the magic number is not the original's")
+    field = data[FOLDER_AT:FOLDER_AT + FOLDER_BYTES]
+    if b"\0" not in field:
+        raise SaveError(f"{path}: the save folder never ends")
+    return data, field.split(b"\0")[0].decode("mbcs")
+
+
+def _inside(game: Path, folder: str) -> bool:
+    """Whether `folder`, as the game run in `game` reads it, is in that folder."""
+    game = Path(os.path.realpath(game))
+    return Path(os.path.realpath(game / folder)).is_relative_to(game)
+
+
+def check_own(game: Path) -> None:
+    """Refuse a game folder whose game saves to, and loads from, a folder outside it."""
+    config = _config(game)
+    if config and not _inside(game, config[1]):
+        raise SaveError(f"{Path(game) / CFG} names the save folder {config[1]!r}, outside the game copy: a run "
+                        "would load and overwrite shared saves. Make the copy with `rig.sync_copy`")
+
+
+def digests(game: Path) -> dict[str, str]:
+    """SHA-256 of each save in the folder the game folder's game.cfg names: what a run there can load."""
+    config = _config(game)
+    folder = Path(game) / config[1] if config else None
+    return {path.name: env.digest(path) for path in sorted(folder.glob("*.sav"))} if folder else {}
+
+
+def own_saves(base: Path, target: Path) -> None:
+    """In `target`, a fresh copy of `base`: when game.cfg names a folder outside the copy, copy that folder's
+    saves into the copy and name the copy's folder instead. Nothing else is written."""
+    config = _config(target)
+    if not config or _inside(target, config[1]):
+        return
+    data, folder = config
+    if any(data[FOLDER_AT + len(folder.encode("mbcs")):FOLDER_AT + FOLDER_BYTES]):
+        raise SaveError(f"{Path(target) / CFG}: bytes after the folder's end; not the layout this patches")
+    source = Path(base) / folder
+    found = sorted(source.glob("*.sav"))
+    if not found:
+        raise SaveError(f"{Path(target) / CFG} names {folder!r}: no saves there to copy")
+    own = Path(target) / SAVE_FOLDER
+    own.mkdir()
+    for path in found:
+        shutil.copy2(path, own / path.name)  # the times too: the game's load list may depend on them
+    field = OWN_FOLDER.encode().ljust(FOLDER_BYTES, b"\0")
+    (Path(target) / CFG).write_bytes(data[:FOLDER_AT] + field + data[FOLDER_AT + FOLDER_BYTES:])
 
 
 def listing(folder: Path) -> dict[str, tuple[int, int, Path]]:
@@ -273,7 +340,7 @@ def expect(saves, before: dict, name: str | None, *, alive, at_rest, sleep, now,
         rest = at_rest()  # None: not known
         for found, (size, mtime, path) in saves().items():
             stamp = (size, mtime)
-            if (name is not None and found.lower() != name.lower()) or before.get(found, (None,))[:2] == stamp:
+            if (name is not None and name.lower() not in (found.lower(), found.lower().rsplit("/", 1)[-1])) or before.get(found, (None,))[:2] == stamp:
                 continue
             if held.get(found, (None,))[0] != stamp:
                 held[found] = (stamp, now())
@@ -301,8 +368,11 @@ def passed(result: dict) -> bool:
 def written(base: Path, game: Path) -> dict[str, Path]:
     """The saves a run wrote: those in its game folder that are not the base folder's file as copied."""
     out = {}
+    config = _config(base)
     for name, (size, mtime, path) in listing(game).items():
         source = Path(base) / name
+        if not source.is_file() and config and name.startswith(f"{SAVE_FOLDER}/"):
+            source = Path(base) / config[1] / name.removeprefix(f"{SAVE_FOLDER}/")  # as `own_saves` copied it
         if not source.is_file() or (source.stat().st_size, source.stat().st_mtime_ns) != (size, mtime):
             out[name] = path
     return out

@@ -1804,6 +1804,13 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     if not discs:
         raise RigError("no disc is mounted: the game stops at \"Please insert the CM01/02 CD\" when it loads a saved "
                        "game. Mount the disc image read-only first (Mount-DiskImage -Access ReadOnly)")
+    try:
+        rig_saves.check_own(Path(game_dir))
+        saves = rig_saves.digests(Path(game_dir))
+    except rig_saves.SaveError as exc:
+        raise RigError(str(exc)) from exc
+    if not fixed_environment and "CM3_PREFS" in os.environ:
+        raise RigError("CM3_PREFS would have the game read a game.cfg outside its copy")
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -1811,7 +1818,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        virtual_clock=virtual_clock, calls_per_ms=calls_per_ms, network=network, seconds=seconds,
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
-                       fixed_environment=fixed_environment, trap_flows=trap_flows)
+                       fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -1819,7 +1826,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
-            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None) -> dict:
+            fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -1883,6 +1890,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             runner.watch_out.close()
         desktop.close()
     report["rig"]["standin_library"] = shim
+    report["rig"]["saves"] = saves  # SHA-256 of each save the game could load, as the run started
     report["rig"]["environment"] = runner.environment  # None: inherited from the launching shell
     report["rig"]["game_dir"] = str(game_dir)
     report["rig"]["started_in"] = str(started_in)
@@ -2316,14 +2324,21 @@ def sync_copy(base: Path, target: Path, exe: Path | None = None) -> dict:
         if there.relative_to(target) not in wanted:
             there.rmdir() if there.is_dir() else there.unlink()
             removed += 1
+    try:
+        rig_saves.own_saves(base, target)
+    except rig_saves.SaveError as exc:
+        raise RigError(str(exc)) from exc
     return {"copied": copied, "removed": removed}
 
 
 REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 # Version of the controlled inputs a game run gets (rig controls table in RIG.md). A reference trace recorded
 # under other controls does not apply.
-# 2: fixed environment block. 3: games started through `game_alias`. 4: waits by rest.
-RIG_CONTROLS = 4
+# 2: fixed environment block.
+# 3: games started through `game_alias`.
+# 4: waits by rest.
+# 5: each game copy has its own save folder, and the saves a run loads are part of the key.
+RIG_CONTROLS = 5
 
 
 def folder_digest(folder: Path) -> str:
@@ -2339,7 +2354,7 @@ def reference_key(base: Path, steps: Path, pins: Path | None) -> dict:
     data), the scenario, the pins, the stand-in library source, the rig controls, the labels of the mounted discs and
     the Windows folder the environment block names. Equal keys, equal logs. The name only adds the scenario's file name for people;
     `reference_path` finds a reference by its key."""
-    parts = {"base": folder_digest(base), "steps": env.digest(Path(steps)),
+    parts = {"base": folder_digest(base), "saves": rig_saves.digests(base), "steps": env.digest(Path(steps)),
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
              "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}

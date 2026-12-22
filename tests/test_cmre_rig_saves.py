@@ -342,3 +342,112 @@ def test_only_an_expected_save_that_is_unchecked_fails():
     assert rig_saves.passed({"saves": {"verdict": "match-with-mask", "expected": True}})
     assert not rig_saves.passed({"saves": {"verdict": "unchecked", "expected": True}})
     assert not rig_saves.passed({"saves": {"verdict": "differs", "expected": False}})
+
+
+# --- each run's own save folder -----------------------------------------------------------------------------------
+
+def config(folder, size=535, magic=0x1553117C, tail=b""):
+    """A game.cfg as the original reads it: magic, two dwords, a byte, a word, then the 260-byte save folder."""
+    head = struct.pack("<IIIBH", magic, 0, 0, 0, 0x1E)
+    field = (folder.encode() + b"\0" + tail).ljust(260, b"\0")
+    return (head + field + b"\xfe\xff\xff\xff").ljust(size, b"\0")
+
+
+@pytest.fixture
+def shared(tmp_path, monkeypatch):
+    """A base game folder whose game.cfg names a save folder outside it, as rig/base's does."""
+    monkeypatch.setattr(rig.hybrid, "check_output", lambda path: None)
+    base, saves = tmp_path / "base", tmp_path / "shared-saves"
+    base.mkdir()
+    saves.mkdir()
+    (base / "cm0102.exe").write_bytes(ORIGINAL_EXE)
+    (base / "game.cfg").write_bytes(config(f"{saves}\\"))
+    for name in ("a-pad1.sav", "reference-start.sav"):
+        (saves / name).write_bytes(save_bytes(MEMBERS))
+    return base, saves
+
+
+def tree(folder):
+    return {p.relative_to(folder).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns)
+            for p in folder.rglob("*") if p.is_file()}
+
+
+def test_a_copy_gets_its_own_save_folder(shared, tmp_path):
+    base, saves = shared
+    before, target = (tree(base), tree(saves)), tmp_path / "game"
+    for _ in range(2):  # a second sync starts from the same files again
+        rig.sync_copy(base, target)
+        assert (target / "game.cfg").read_bytes() == config(".\\saves\\")
+        assert tree(target / "saves") == tree(saves)
+        (target / "saves" / "made.sav").write_bytes(b"left by a run")
+    assert (tree(base), tree(saves)) == before
+    rig_saves.check_own(target)
+
+
+@pytest.mark.parametrize("bad, why", [
+    (lambda s: config(f"{s}\\", size=534), "535 bytes"),
+    (lambda s: config(f"{s}\\", magic=1), "magic"),
+    (lambda s: config(f"{s}\\", tail=b"x"), "after the folder"),
+    (lambda s: config("x" * 260), "ends"),
+    (lambda s: config(f"{s}-gone\\"), "no saves"),
+])
+def test_a_config_that_is_not_as_expected_is_not_patched(shared, tmp_path, bad, why):
+    base, saves = shared
+    (base / "game.cfg").write_bytes(bad(saves))
+    with pytest.raises(rig.RigError, match=why):
+        rig.sync_copy(base, tmp_path / "game")
+
+
+@pytest.mark.parametrize("folder", (None, "..\\shared-saves\\"))
+def test_a_run_refuses_a_save_folder_outside_its_copy(shared, tmp_path, monkeypatch, folder):
+    base, saves = shared
+    if folder:
+        (base / "game.cfg").write_bytes(config(folder))
+    monkeypatch.setattr(rig, "install_shim", lambda game_dir: pytest.fail("the run started"))
+    with pytest.raises(rig.RigError, match="outside"):
+        rig.run(base, [], tmp_path / "out", "t", expected_sha256=env.digest(base / "cm0102.exe"))
+
+
+def test_a_run_reports_the_saves_it_can_load(shared, tmp_path, monkeypatch):
+    base, saves = shared
+    target = tmp_path / "game"
+    rig.sync_copy(base, target)
+    monkeypatch.setattr(rig, "install_shim", lambda game_dir: {})
+    monkeypatch.setattr(rig, "_run_in", lambda *a, **kw: kw["saves"])
+    got = rig.run(target, [], tmp_path / "out", "t", alias_root=None,
+                  expected_sha256=env.digest(target / "cm0102.exe"))
+    assert got == {name: env.digest(saves / name) for name in ("a-pad1.sav", "reference-start.sav")}
+
+
+def test_the_reference_key_follows_the_saves_a_run_loads(shared, tmp_path):
+    base, saves = shared
+    steps = tmp_path / "steps.json"
+    steps.write_text("[]")
+    first = rig.reference_key(base, steps, None)
+    assert first["controls"] == 4 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
+    (saves / "a-pad1.sav").write_bytes(save_bytes(MEMBERS[:1]))
+    assert rig.reference_key(base, steps, None)["key"] != first["key"]
+
+
+def test_only_what_a_run_saved_counts_in_its_own_folder(shared, tmp_path):
+    base, saves = shared
+    target = tmp_path / "game"
+    rig.sync_copy(base, target)
+    assert rig_saves.written(base, target) == {}
+    (target / "saves" / "reference-start.sav").write_bytes(save_bytes(MEMBERS[:1]))
+    assert list(rig_saves.written(base, target)) == ["saves/reference-start.sav"]
+
+
+def test_expect_save_takes_a_bare_name_for_a_save_in_the_folder(tmp_path):
+    (tmp_path / "saves").mkdir()
+    game = SavingGame(tmp_path, [(2, "saves/end.sav", save_bytes(MEMBERS))])
+    assert play(game, [{"expect_save": "end.sav"}])[0]["save"]["name"] == "saves/end.sav"
+
+
+def test_a_mask_can_be_made_from_the_save_folders_of_two_runs(shared, tmp_path, steps, monkeypatch):
+    monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(ORIGINAL_EXE).hexdigest())
+    base, _ = shared
+    for tag in ("one", "two"):
+        rig.sync_copy(base, tmp_path / tag)
+    mask = rig_saves.make_mask(tmp_path / "one/saves/a-pad1.sav", tmp_path / "two/saves/a-pad1.sav", steps)
+    assert mask["ranges"] == []
