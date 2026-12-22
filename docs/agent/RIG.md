@@ -72,6 +72,13 @@ two or more originals that repeated and completed every step:
 py -3.13 -m cmre rig reference CM0102/Runtime/rig/NAME
 ```
 
+A reference keeps its scenario and the draw count its originals agreed on after each step, so it
+also checks every scenario whose steps are its opening (screenshots at the end aside), up to that
+step's count; `reference.opening_of` then names it. three-days, five-days, first-match and
+second-match are openings of `season.json`: run them with `--pins cmre/rig_scenarios/pins-season.json`
+and one stored season reference checks all five. A step the originals logged different counts for
+ends no opening.
+
 References live in `CM0102/Runtime/rig/references/SCENARIO-KEY/` (local; a five-days draw log
 is about 200 MB) and are found by key, whatever the scenario file is called. A scenario with
 a `listen` step is never a reference: its input is what was appended during the run. A step
@@ -159,7 +166,7 @@ match ends Rizespor 0-1 Arsenal; Continue then runs to the Mon 23 Jul evening fi
 where the scenario ends at 29,394,532 draws. Its originals repeated draw for draw on
 15 Dec when the machine was otherwise idle; with eight gate jobs and a build alongside,
 one original's match went quiet at minute 90 of match day 1 for the 30-second idle test
-and every later click missed. Run rig parity on an idle machine.
+and every later click missed. [Waits by rest](#waits-by-rest) replaced that idle test on 22 Dec.
 On 15 Dec a hybrid of main's accepted C plus 369 recompiled functions (fn_005ce2d0, whose
 stale read is pinned, and fn_006fad40 kept original) matched the original's 29,285,006
 compared draws over the whole scenario and ran 28 original functions (170,076 bytes).
@@ -314,6 +321,26 @@ Two rules keep a scenario repeatable:
   waits. Set the clock to a fixed instant (`{"clock": {"at_ms": N}}`) before the part
   that is compared.
 - Send no input while days are being processed, other than what the step itself needs.
+
+### Waits by rest
+
+A step's wait ends when the game is **at rest**: 3 million time-source calls (about 1.2 seconds on
+22 Dec) in which it drew no random number, allocated and freed no memory, and neither locked nor
+presented its screen. The counters come from the draw log and the stand-in library. Processor use
+does not show rest: waiting for a click, the game polls its message queue and the clock and uses
+0.95 of a processor. Over a whole second-match run on 22 Dec, 48 stretches of rest were each ended
+by the scenario's own input and none by the game.
+
+- A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
+  rest, not after their seconds. A game that works, or that the machine starves, is not at rest.
+- After three times the step's seconds without a draw, time decides as before (an animated screen
+  never rests). A hold's log row says which `ended` it: `rest` or `time`.
+- A `wait` ends early only after the saved game has loaded. Start-up shows timed screens during
+  which the game only polls, so waits before that run in full.
+- With `--real-clock` the calls are not counted, and the wall clock decides everywhere.
+
+The rig raises itself and the game above normal priority (`rig.priority_raised`), refuses to start
+with no disc mounted, and ends a scenario whose saved game never loads.
 
 ## Finding a culprit
 
