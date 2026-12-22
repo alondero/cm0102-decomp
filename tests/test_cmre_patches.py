@@ -1,15 +1,21 @@
 """cmre.patches (ADR 0037 prototype): patch sets as verified byte edits of the recompiler's input."""
 import hashlib
 import json
+import multiprocessing
+import os
 import struct
+from types import SimpleNamespace
 
+import capstone
 import pytest
 
-from cmre import cpurec, env, hybrid, image, inventory, patches
+from cmre import cpurec, env, hybrid, image, inventory, lift, patches
+from cmre import translit as T
 
 BASE = 0x400000
 TEXT_VA = BASE + 0x1000
-CODE = bytes(range(0x10, 0x50))
+# mov eax, 1000 | xor ax, ax | jmp +2 | nop | nop | ret
+CODE = bytes.fromhex("b8e8030000" "6631c0" "eb02" "90" "90" "c3") + bytes([0xCC]) * 19
 
 
 def tiny_pe() -> bytes:
@@ -54,12 +60,6 @@ def test_a_patch_changes_only_its_stated_bytes():
     assert out[0x204:0x206] == b"\xaa\xbb"
 
 
-def test_two_patches_apply_together_in_either_order():
-    a = patch("a", site(TEXT_VA, CODE[:1], b"\x01"))
-    b = patch("b", site(TEXT_VA + 8, CODE[8:9], b"\x02"))
-    assert patches.resolve([a, b], read) == patches.resolve([b, a], read) == {TEXT_VA: b"\x01", TEXT_VA + 8: b"\x02"}
-
-
 @pytest.mark.parametrize("second", [
     site(TEXT_VA + 1, CODE[1:2], b"\x99"),      # inside the first patch's range
     site(TEXT_VA, CODE[:2], b"\x01\x02"),       # the same range and the same bytes
@@ -73,6 +73,18 @@ def test_overlapping_patches_are_refused(second):
 def test_wrong_original_bytes_are_refused():
     with pytest.raises(patches.PatchError, match="original bytes"):
         patches.resolve([patch("a", site(TEXT_VA, b"\x00", b"\x01"))], read)
+
+
+def test_overlapping_sites_of_one_patch_are_refused():
+    with pytest.raises(patches.PatchError, match="a and a overlap"):
+        patches.resolve([patch("a", site(TEXT_VA, CODE[:2], b"\x01\x02"), site(TEXT_VA + 1, CODE[1:2], b"\x03"))],
+                        read)
+
+
+def test_a_site_outside_every_section_is_refused_as_a_patch_error():
+    original = image.Image(tiny_pe(), BASE)
+    with pytest.raises(patches.PatchError, match="not backed by the file"):
+        patches.resolve([patch("a", site(TEXT_VA + 0x5000, b"\0", b"\x01"))], original.read)
 
 
 def test_the_same_patch_twice_is_refused():
@@ -99,51 +111,109 @@ def test_an_edit_outside_the_file_backed_image_is_refused():
         patches.patched_bytes(tiny_pe(), {TEXT_VA + 0x300: b"\x00"})
 
 
-def test_two_patches_in_one_instruction_are_refused():
-    a = patch("a", site(TEXT_VA, CODE[:1], b"\x01"))
-    b = patch("b", site(TEXT_VA + 2, CODE[2:3], b"\x02"))
+def fake_discover(va):
+    """A straight-line lift of the tiny image up to its ret, with lift's record type."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    insns = {}
+    for ins in md.disasm(image.primary().read(va, len(CODE)), va):
+        insns[ins.address] = lift.Insn(ins.address, bytes(ins.bytes), ins.mnemonic, ins.op_str)
+        if ins.mnemonic == "ret":
+            break
+    return SimpleNamespace(insns=insns, tables={})
+
+
+@pytest.fixture
+def worker(monkeypatch, tmp_path):
+    """This test process standing in for a fresh generating worker over the tiny image. `run(files...)` sets
+    CMRE_PATCHES and generates the function at TEXT_VA; the source is the image's code bytes in hex."""
+    original = image.Image(tiny_pe(), BASE)
+    monkeypatch.setattr(image, "primary", lambda: original)
+    monkeypatch.setattr(patches, "_installed", None)
+    monkeypatch.setattr(T, "_facts", None)
+    monkeypatch.setattr(patches.env, "target_bytes", tiny_pe)
+    monkeypatch.setattr(multiprocessing, "parent_process", lambda: object())
+    monkeypatch.setattr(inventory, "load", lambda: SimpleNamespace(functions={TEXT_VA: None}))
+    monkeypatch.setattr(cpurec, "discover", fake_discover)
+    monkeypatch.setattr(cpurec, "transliterate",
+                        lambda va, pins: (image.primary().read(va, len(CODE)).hex(), None))
+
+    def run(*files, value=None):
+        paths = []
+        for name, *edits in files:
+            path = tmp_path / f"{name}.json"
+            path.write_text(json.dumps({"name": name, "summary": "s", "sites": [
+                site(TEXT_VA + at, CODE[at:at + len(new)], new) for at, new in edits]}))
+            paths.append(str(path))
+        monkeypatch.setenv(patches.ENV, os.pathsep.join(paths) if value is None else value)
+        return patches.transliterate(TEXT_VA)
+
+    return run
+
+
+ONE = ("one", (1, b"\xe9"))
+
+
+def test_several_patch_files_reach_the_generated_source(worker):
+    source, why = worker(ONE, ("two", (10, b"\xf8")))
+    out = bytearray(CODE)
+    out[1], out[10] = 0xE9, 0xF8
+    assert (source, why) == (out.hex(), None)
+
+
+def test_two_patches_in_one_instruction_are_refused_by_generation(worker):
     with pytest.raises(patches.PatchError, match="one instruction"):
-        patches.check_instructions([a, b], {TEXT_VA: 4})
-    patches.check_instructions([a, b], {TEXT_VA: 2, TEXT_VA + 2: 2})
+        worker(ONE, ("two", (3, b"\x01")))
 
 
-def test_the_recorder_reports_which_edits_a_generation_read():
-    seen = patches.Recorder(image.Image(tiny_pe(), BASE))
-    seen.read_upto(TEXT_VA, 4)
-    seen.dword(TEXT_VA + 8)
-    edits = {TEXT_VA + 3: b"\0", TEXT_VA + 6: b"\0", TEXT_VA + 11: b"\0"}
-    assert seen.touched(edits) == [TEXT_VA + 3, TEXT_VA + 11]
+def test_an_edit_that_moves_instruction_boundaries_is_refused(worker):
+    with pytest.raises(patches.PatchError, match="instruction boundaries"):
+        worker(("split", (5, b"\x90")))                  # xor ax,ax becomes nop; xor eax,eax
 
 
-def test_with_no_patch_files_generation_is_the_recompiler_itself(monkeypatch):
-    monkeypatch.delenv(patches.ENV, raising=False)
-    monkeypatch.setattr(cpurec, "transliterate", lambda va, pins: (f"source {va}", None))
-    monkeypatch.setattr(patches, "install", lambda *a: pytest.fail("off must not install anything"))
-    assert patches.transliterate(5) == ("source 5", None)
+def test_an_edit_that_changes_a_branch_target_is_refused(worker):
+    with pytest.raises(patches.PatchError, match="branch or call target"):
+        worker(("retarget", (9, b"\x01")))
 
 
-def test_install_refuses_a_second_patch_set(monkeypatch):
-    original = image.Image(tiny_pe(), BASE)
-    monkeypatch.setattr(image, "primary", lambda: original)
-    monkeypatch.setattr(patches, "_installed", None)
-    monkeypatch.setattr(patches.env, "target_bytes", tiny_pe)
-    patches.install({TEXT_VA: b"\xaa"})
-    assert image.primary().read(TEXT_VA, 2) == b"\xaa" + CODE[1:2]
-    patches.install({TEXT_VA: b"\xaa"})
+@pytest.mark.parametrize("value", ["", os.pathsep])
+def test_clearing_the_patches_after_an_install_is_refused(worker, value):
+    worker(ONE)
     with pytest.raises(patches.PatchError, match="one patch set per process"):
-        patches.install({TEXT_VA: b"\xbb"})
+        worker(value=value)
 
 
-def test_files_named_by_the_environment_are_loaded(tmp_path, monkeypatch):
-    path = tmp_path / "a.json"
-    path.write_text(json.dumps({"name": "a", "summary": "s", "sites": [site(TEXT_VA, CODE[:1], b"\x01")]}))
-    monkeypatch.setenv(patches.ENV, str(path))
-    original = image.Image(tiny_pe(), BASE)
-    monkeypatch.setattr(image, "primary", lambda: original)
-    monkeypatch.setattr(patches, "_installed", None)
-    monkeypatch.setattr(patches.env, "target_bytes", tiny_pe)
-    monkeypatch.setattr(cpurec, "transliterate", lambda va, pins: (image.primary().read(va, 1).hex(), None))
-    assert patches.transliterate(TEXT_VA) == ("01", None)
+def test_changing_the_patches_after_an_install_is_refused(worker):
+    assert worker(ONE) == worker(ONE)
+    with pytest.raises(patches.PatchError, match="one patch set per process"):
+        worker(("other", (1, b"\xea")))
+
+
+def test_empty_values_leave_an_uninstalled_process_alone(worker):
+    assert worker(value=os.pathsep) == (CODE.hex(), None)
+    assert patches._installed is None
+
+
+def test_installing_after_something_was_lifted_is_refused(worker, monkeypatch):
+    monkeypatch.setattr(T, "_facts", object())
+    with pytest.raises(patches.PatchError, match="already lifted"):
+        worker(ONE)
+
+
+def test_installing_outside_a_generating_worker_is_refused(worker, monkeypatch):
+    monkeypatch.setattr(multiprocessing, "parent_process", lambda: None)
+    with pytest.raises(patches.PatchError, match="worker process"):
+        worker(ONE)
+
+
+def test_a_patch_that_stops_the_function_lifting_is_refused(worker, monkeypatch):
+    def refusing(va):
+        if image.primary().read(va + 1, 1) == b"\xe9":
+            T.refuse("lift problem: made up")
+        return fake_discover(va)
+
+    monkeypatch.setattr(cpurec, "discover", refusing)
+    with pytest.raises(patches.PatchError, match="no longer lifts"):
+        worker(ONE)
 
 
 # A made-up edit for this test only, not a community patch: fn_004b0850 compares with 1000; this makes it 1001.
@@ -152,7 +222,8 @@ SYNTHETIC = {"name": "synthetic-1001", "summary": "test only: one compare consta
                         "e6f207509afa3908da116ce61a7576954248d9fe64a3c652b493cca57ce36e2e", "replacement": "e9"}]}
 
 
-@pytest.mark.skipif(not env.TARGET.is_file(), reason="needs the pinned executable and inventory exports")
+@pytest.mark.skipif(not (env.TARGET.is_file() and env.FUNCTIONS_TSV.is_file()),
+                    reason="needs the pinned executable and inventory exports")
 def test_on_the_pinned_image_only_the_patched_function_object_changes(tmp_path, monkeypatch):
     target = 0x004B0850
     vas = sorted(inventory.load().functions)
@@ -161,6 +232,8 @@ def test_on_the_pinned_image_only_the_patched_function_object_changes(tmp_path, 
     edit = tmp_path / "synthetic.json"
     edit.write_text(json.dumps(SYNTHETIC), encoding="utf-8")
     cache = tmp_path / "cache"
+    compiled, store = [], hybrid._store_object
+    monkeypatch.setattr(hybrid, "_store_object", lambda *a: (compiled.append(1), store(*a)))
 
     def objects(label, generator, files):
         monkeypatch.setenv(patches.ENV, files)
@@ -168,6 +241,7 @@ def test_on_the_pinned_image_only_the_patched_function_object_changes(tmp_path, 
         record = cpurec.generate_dir(out, vas, timeout=300, target=generator)     # a fresh worker process
         work = out / "objects"
         work.mkdir()
+        compiled.clear()
         found = {}
         for row in record["rows"]:
             if row["outcome"] == "generated":
@@ -177,14 +251,14 @@ def test_on_the_pinned_image_only_the_patched_function_object_changes(tmp_path, 
                 obj, _, refusal = hybrid.compile_one(candidate, work, hybrid.RECOMPILED_OPT, cache)
                 assert not refusal, refusal
                 found[va] = hashlib.sha256(obj.read_bytes()).hexdigest()
-        return found, len(list(cache.glob("*/*.o"))), {f.name: f.read_bytes() for f in out.glob("fn_*.c")}
+        return found, len(compiled), {f.name: f.read_bytes() for f in out.glob("fn_*.c")}
 
     plain, stored, sources = objects("plain", "cmre.cpurec:transliterate", "")
     off, stored_off, off_sources = objects("off", "cmre.patches:transliterate", "")
     on, stored_on, on_sources = objects("on", "cmre.patches:transliterate", str(edit))
     assert target in plain and len(plain) > 1
     assert off_sources == sources                         # off: the same sources,
-    assert off == plain and stored_off == stored          # the same objects, nothing compiled
+    assert off == plain and stored_off == 0               # the same objects, nothing compiled
     assert {name for name in on_sources if on_sources[name] != sources[name]} == {f"fn_{target:08x}.c"}
     assert {va for va in on if on[va] != plain[va]} == {target} and on.keys() == plain.keys()
-    assert stored_on == stored + 1                        # on: one object compiled, the rest from the cache
+    assert stored == len(plain) and stored_on == 1        # on: one object compiled, the rest from the cache

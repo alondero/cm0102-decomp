@@ -33,14 +33,19 @@ code mostly changes bytes that never run. Original code still runs in places
    splice starts from it, so original code and data carry the same edit. The
    supplied executable is not written. Gap selection keeps reading the pinned
    original.
-3. **Refusals.** The original bytes differ from the stated ones; two sites share
-   a byte; two patches edit one instruction; the patched function no longer
-   lifts; a site touches a function that the build would take from hand-written
-   C (accepted fallback, candidate or a later readable replacement) and no
-   recompiled source can replace it. Hand-written C copies constants from the
-   code, so an edit of the code does not reach it. "Touches" means the recompiler
-   read the byte while generating that function, which also covers shared tails,
-   exception funclets and jump tables.
+3. **Refusals.** The original bytes differ from the stated ones; a site is not
+   backed by the file; two sites share a byte; two patches edit one instruction;
+   the function lifts only with or only without the patches; an edit moves an
+   instruction boundary or changes an instruction's kind or target, or a jump
+   table (compared between the lift before and after); an edit changes what the
+   entry-window scan of `.text` finds (a direct branch or call target). The last
+   two hold until the build reads the patched image in every scan. The build
+   must also refuse a site that touches a function it would take from
+   hand-written C (accepted fallback, candidate or a later readable
+   replacement) when no recompiled source can replace it: hand-written C copies
+   constants from the code, so an edit of the code does not reach it. A site
+   touches a function when its recompiled source differs with the patch on,
+   which also covers shared tails, exception funclets and jump tables.
 4. **The record names the patches.** `generate.json` and the hybrid manifest
    list each patch's hash and sites; the build refuses sources generated with
    another set; `verify` compares the output with original plus listed edits.
@@ -60,7 +65,7 @@ code mostly changes bytes that never run. Original code still runs in places
   Builds are deterministic, so this needs no game run.
 - **Only what it states**: outside the appended section and entry jumps the image
   differs from the original in the listed sites only; the changed objects are
-  those of the functions that read a site.
+  those of the functions whose source differs.
 - **On**: the reference is the original executable with the same edits, run
   beside the patched build; `rig parity` must say `match`. This needs a rig
   option to accept that patched copy as a reference.
@@ -70,21 +75,32 @@ code mostly changes bytes that never run. Original code still runs in places
 
 ## Build time
 
-Generation reads the patched image, so it takes as long as today. Stamps and
-addresses of unaffected sources are unchanged, so the object cache serves them
-and only affected functions compile; the link is as today. The prototype's one
-affected function generated in 1 to 2 s and compiled in under 1 s with the cache
-warm. A whole patched build was not timed.
+Stamps and addresses of unaffected sources are unchanged, so the object cache
+serves them and only affected functions compile; the link is as today. With
+patches on, the prototype also lifts each function twice (before and after) to
+compare them. The prototype's one affected function generated in 1 to 2 s and
+compiled in under 1 s with the cache warm. A whole patched build was not timed.
 
 ## Prototype
 
-`cmre/patches.py` (format, refusals, patched image, read recorder, a
-`cpurec.generate_dir` target) with `tests/test_cmre_patches.py`. On the pinned
-executable, with a made-up edit of one compare constant: patches off gave the
-same objects as the plain recompiler and compiled nothing; on changed one object
-of the set and compiled one. Not built: the hybrid build option, splice and
-`verify` on patched bytes, the record, the hand-written C refusal, caves, the
-rig reference.
+`cmre/patches.py` (format, refusals, patched image, a `cpurec.generate_dir`
+target) with `tests/test_cmre_patches.py`. It installs patches only in a fresh
+generating worker, one set per process, and a refusal is that function's `error`
+row in `generate.json`. On the pinned executable, with a made-up edit of one
+compare constant: patches off gave the same sources and objects as the plain
+recompiler and compiled nothing; on changed one source and compiled one object.
+
+Not built:
+
+- the hybrid build option, which must fail on any patch refusal;
+- the entry-window scan (`hybrid.entry_conflicts` and the scan in
+  `hybrid.build`), the splice and `verify` on the patched image: they read the
+  pinned original;
+- the record of the patch set;
+- the hand-written C refusal;
+- instruction checks for code that no generated function lifts;
+- a check of an edited data word that holds a code address;
+- caves and the rig reference.
 
 ## Consequences
 
