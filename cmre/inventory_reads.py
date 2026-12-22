@@ -103,7 +103,11 @@ class Recorded:
         self._open = True
 
     def ask(self, kind: str, va: int):
-        got = self._reads[kind, va] = ASK[kind](self._real, va)
+        try:
+            got = self._reads[kind, va] = ASK[kind](self._real, va)
+        except BaseException:          # no answer to compare a later one with: nothing of this probe is kept
+            self.open()
+            raise
         return got
 
     def next_entry_after(self, va):
@@ -154,6 +158,14 @@ class Recorded:
         return getattr(self._real, name)
 
 
+def _differs(ask, inv, va: int, answer) -> bool:
+    """Whether the question now has another answer; one that raises has, and the probe run again meets the error."""
+    try:
+        return ask(inv, va) != answer
+    except Exception:
+        return True
+
+
 class Probes:
     """Probe results with the answers each rests on, kept across the rounds of one selection."""
 
@@ -168,7 +180,7 @@ class Probes:
         inv = self._pinned.copy()
         inv.extend(entries)
         changed = {i for kind, asked in self._asked.items() for ask in (ASK[kind],)
-                   for va, answer, i in asked if ask(inv, va) != answer}
+                   for va, answer, i in asked if _differs(ask, inv, va, answer)}
         hits, misses = {}, []
         for va in vas:
             kept = self._kept.get((va, check_order(va)))

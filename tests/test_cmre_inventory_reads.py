@@ -304,3 +304,21 @@ def test_on_the_pinned_binary_a_probe_opens_no_file_it_does_not_record(monkeypat
     for va in vas[1:]:
         gaps._probe_one(va, True)
     assert [f for f in opened if not f.endswith(".py")] == []
+
+
+def test_a_probe_whose_hint_could_not_be_read_is_never_reused(hints):
+    """The refusal it gives rests on a file no answer describes: the next round reads the hint again."""
+    (hints / "fn_00401000.json").write_bytes(b"\xff")
+
+    def ask(inv):
+        with pytest.raises(UnicodeDecodeError):
+            inv.hint_text(0x401000)
+    probes = probed(ask, made(0x401000))
+    (hints / "fn_00401000.json").unlink()
+    assert not reused(probes, {})
+
+
+def test_a_question_that_raises_when_asked_again_is_a_changed_answer(hints):
+    probes = probed(lambda inv: inv.hint_text(0x401000), made(0x401000))
+    (hints / "fn_00401000.json").write_bytes(b"\xff")
+    assert not reused(probes, {})
