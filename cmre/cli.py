@@ -1445,7 +1445,7 @@ def main(argv=None) -> int:
                         'trap-ranges: a hybrid-manifest.json')
     s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
                    help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
-    s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask (give --steps with it)')
+    s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask')
     s.add_argument('--replace', action='store_true', help='reference: overwrite the stored reference for this key')
     s.add_argument('--hybrid', type=Path, help='parity: built hybrid directory (omit to check the original repeats)')
     s.add_argument('--originals', type=int, default=2, help='parity: how many copies of the original to run')
