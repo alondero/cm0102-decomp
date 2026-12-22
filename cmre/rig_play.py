@@ -257,6 +257,9 @@ RULES = (
     Rule("restart", {"button": "Re-start Match"}, (CONTINUE,), "match"),
     Rule("resume", {"button": "Resume Match"}, (CONTINUE,), "match"),
     Rule("injury", {"button": "Paused", "left": "Cancel", "right": "Ok"}, (YES,), "frozen"),
+    # after an injury: who is captain now?
+    Rule("confirm in match", {"button": "Paused", "heading": "Please Confirm", "left": "No", "right": "Yes"}, (YES,),
+         "frozen"),
     Rule("full time", {"button": "Continue Game", "subheading": "Full Time"}, (CONTINUE,), "frozen"),
     Rule("confirm team", {"button": None, "heading": "Please Confirm", "left": "No", "right": "Yes"}, (YES,)),
     Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,), team=True),

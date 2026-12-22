@@ -273,6 +273,7 @@ EXPECTED = {
     "halftime": "restart", "halftime2": "restart", "C1": "restart",
     "fulltime": "full time", "fulltime2": "full time", "C2": "full time", "D2": "full time",
     "second-half-stop": "injury", "injury2": "injury", "resume": "resume",
+    "new-captain": "confirm in match",
 }
 
 
@@ -372,6 +373,20 @@ def test_the_player_notes_in_its_log_that_it_goes_on_with_old_labels(tmp_path, m
         got = rig_play.play(game, spec, sleep=game.sleep, now=game.now)
         assert [d["rule"] for d in got["decisions"]] == ["continue"]
         assert ["labels" in row for row in notes] == [True, False][not kept:]
+
+
+def test_a_question_in_a_match_is_confirmed_with_the_clock_set_as_for_an_injury():
+    """Without its captain the team gets a new one, and the game asks before it goes back to the match (22 Dec 2001)."""
+    class Page:
+        lit = True
+
+        def __init__(self, **labels): self.labels = labels
+        def text(self, area): return self.labels.get(area)
+    question = dict(heading="Please Confirm", left="No", right="Yes")
+    paused, before = rig_play.rule_for(Page(button="Paused", **question)), rig_play.rule_for(Page(**question))
+    injury = rig_play.rule_for(Page(button="Paused", left="Cancel", right="Ok"))
+    assert (paused.name, before.name, injury.name) == ("confirm in match", "confirm team", "injury")
+    assert paused.clicks == before.clicks and paused.clock == injury.clock == "frozen" and before.clock is None
 
 
 def test_every_label_a_rule_asks_for_is_one_the_player_can_read():
