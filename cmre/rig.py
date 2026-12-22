@@ -1317,6 +1317,7 @@ class Game:
     def date(self) -> str: raise NotImplementedError
     def draws(self) -> int: raise NotImplementedError
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
+    def saves(self) -> dict: return {}  # `rig_saves.listing` of the game folder
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
 
@@ -1360,7 +1361,8 @@ class Rest:
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls", "listen"})
+                        "continue_draws", "continue_stalls", "listen",
+                        "expect_save"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1411,6 +1413,9 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
+    if kind == "expect_save":
+        ok = value is None or isinstance(value, str) and value.lower().endswith(".sav")
+        return None if ok else f"needs a .sav file name or null, not {value!r}"
     if kind == "shot":
         return None if isinstance(value, str) and value else f"needs a name, not {value!r}"
     if kind == "until_date_not":
@@ -1470,6 +1475,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         more), end (logged `"fruitless": true`) once n clicks in a row were each followed by `stall` seconds
         with neither a draw nor a date change (a greyed button; a draw slower than that also ends it). Each
         click is logged with the draws and date just before it
+    {"expect_save": name or null}
+        wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
+        began or the last such step; the row's `save` has its name, size and SHA-256. None in
+        `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
@@ -1483,6 +1492,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     check_steps(steps)
     log = [] if log is None else log
     known, loaded = game.activity() is not None, False
+    saved = game.saves()  # as the run starts, for `expect_save`
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
         end, poll = now() + timeout, REST_POLL_SECONDS if known else poll
@@ -1541,6 +1551,14 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             if game.alive() and game.date() in avoid:
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
             loaded = True
+        elif "expect_save" in step:
+            rest = Rest(game)
+            try:
+                extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
+                                                  at_rest=rest.check, sleep=sleep, now=now,
+                                                  poll=REST_POLL_SECONDS, unrest_factor=UNREST_FACTOR)}
+            except rig_saves.SaveError as exc:
+                raise RigError(str(exc)) from exc
         elif "until_date_change" in step:
             before = game.date()
             wait_while(lambda: game.date() == before, step["until_date_change"])
@@ -1620,22 +1638,30 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def seconds() -> float:
         return round(now() - start, 1)
 
-    for step in steps:
+    def missed_saves(left: list[dict]) -> None:
+        if any("expect_save" in step for step in left):
+            raise RigError("the game ended before the scenario's expected save")
+
+    for i, step in enumerate(steps):
         if not game.alive():
             log.append({"stopped": "game not running", "at": step, "s": seconds()})
+            missed_saves(steps[i:])
             break
         extra = execute(step)
         if not game.alive():  # the run's time limit or an exit ended the step early: holds return when it stops
             log.append({"stopped": "game stopped during the step", "at": step, "draws": game.draws(), **extra,
                         "s": seconds()})
+            missed_saves(steps[i + 1:] if "save" in extra else steps[i:])
             break
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
     return log
 
 
 class LiveGame(Game):
-    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None):
+    def __init__(self, runner: RigRunner, desktop: Desktop, shots: Path, tag: str, listen_dir: Path | None = None,
+                 game_dir: Path | None = None):
         self.runner, self.desktop, self.shots, self.tag = runner, desktop, shots, tag
+        self.game_dir = game_dir
         self.listen_dir, self.listen_offset = listen_dir, 0
 
     def commands(self) -> list[dict]:
@@ -1657,6 +1683,9 @@ class LiveGame(Game):
                 except ValueError:  # includes UnicodeDecodeError
                     out.append({"unreadable": raw.decode("utf-8", errors="replace")})
         return out
+
+    def saves(self) -> dict:
+        return rig_saves.listing(self.game_dir) if self.game_dir else {}
 
     def reply(self, row: dict) -> None:
         self.listen_dir.mkdir(parents=True, exist_ok=True)
@@ -1820,7 +1849,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     if watch is not None:
         runner.setup_watch(watch, out / f"watch-{tag}.jsonl")
         runner.first_stop_row()
-    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}")
+    game = LiveGame(runner, desktop, out / "shots", tag, listen_dir=out / f"listen-{tag}",
+                    game_dir=Path(game_dir))
     scenario: dict = {"log": []}
 
     def drive() -> None:

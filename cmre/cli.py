@@ -1297,8 +1297,7 @@ def cmd_rig(a) -> int:
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
                                 seconds=a.seconds, pins=a.pins, references=a.references, save_mask=a.mask)
             print(json.dumps(result, indent=1))
-            saves = result.get('saves', {}).get('verdict', 'identical')
-            return 0 if result['verdict'] == 'match' and saves in ('identical', 'match-with-mask') else 1
+            return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
         if a.action in ('savecmp', 'savemask'):
             if len(a.paths) != 2 or (a.action == 'savemask' and not (a.out and a.steps)):
                 print(f'rig {a.action}: give two saves' + (', --steps and --out' if a.action == 'savemask' else ''),

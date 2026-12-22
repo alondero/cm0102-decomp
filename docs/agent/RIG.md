@@ -208,8 +208,13 @@ The second number is parity depth: the draws matched before the first difference
 The release bar also compares the final saved game
 ([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md)). When runs write a `.sav`
 that is not the base folder's file as copied, `parity.json` gets `saves`: each run's saves
-against the first run's. The draw `verdict` is unchanged; the exit code is 0 only when both
-pass.
+against the first run's. The draw `verdict` is unchanged; the exit code is 1 when the saves
+`differs`.
+
+A scenario meant to save ends its save clicks with `{"expect_save": "NAME.sav"}` (or `null`
+for any). The step waits for a complete new or changed save and logs its name, size and
+SHA-256; with none, the run fails. Without the step a save that never happens goes
+unnoticed. With it, parity always reports `saves`, and `unchecked` fails too.
 
 ```powershell
 py -3.13 -m cmre rig savecmp A.sav B.sav [--mask MASK.json --steps STEPS.json]

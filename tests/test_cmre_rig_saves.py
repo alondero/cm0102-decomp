@@ -255,3 +255,90 @@ def test_parity_applies_a_given_mask(parity_dirs, tmp_path, write):
                      launcher=launcher(tmp_path, {"original-1": one, "original-2": one, "hybrid": two}))
     assert [c["verdict"] for c in got["saves"]["comparisons"]] == ["identical", "match-with-mask"]
     assert got["saves"]["verdict"] == "match-with-mask"
+
+
+# --- the scenario step: the save must happen ----------------------------------------------------------------------
+
+class SavingGame(rig.Game):
+    """A game folder whose files change as the fake clock passes: `writes` is [(at, name, bytes)]."""
+    def __init__(self, folder, writes=(), dies_at=None):
+        self.folder, self.writes, self.dies_at, self.time, self.polls = folder, list(writes), dies_at, 0.0, []
+
+    def saves(self): return rig_saves.listing(self.folder)
+    def alive(self): return self.dies_at is None or self.time < self.dies_at
+    def date(self): return "c200d107"
+    def draws(self): return 0
+    def now(self): return self.time
+
+    def sleep(self, seconds):
+        self.polls.append(seconds)
+        self.time += seconds
+        while self.writes and self.writes[0][0] <= self.time:
+            _, name, data = self.writes.pop(0)
+            (self.folder / name).write_bytes(data)
+
+
+def play(game, steps, log=None):
+    return rig.run_steps(game, steps, sleep=game.sleep, now=game.now, log=log)
+
+
+@pytest.mark.parametrize("bad", ("", "end.txt", 5, ["end.sav"]))
+def test_expect_save_is_checked_before_any_step_runs(bad):
+    with pytest.raises(rig.RigError, match="expect_save"):
+        rig.check_steps([{"expect_save": bad}])
+    rig.check_steps([{"expect_save": "end.sav"}, {"expect_save": None}])
+
+
+@pytest.mark.parametrize("name", ("end.sav", "END.SAV", None))
+def test_expect_save_waits_for_the_whole_save_and_logs_it(tmp_path, name):
+    data = save_bytes(MEMBERS)
+    game = SavingGame(tmp_path, [(2, "end.sav", data[:DATA_START + 5]), (20, "end.sav", data)])
+    row = play(game, [{"expect_save": name}])[0]
+    assert row["save"] == {"name": "end.sav", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    assert 20 <= game.time < 40 and max(game.polls) <= 1
+
+
+def test_expect_save_takes_an_overwrite_and_not_the_file_already_there(tmp_path):
+    (tmp_path / "start.sav").write_bytes(save_bytes(MEMBERS))
+    data = save_bytes(changed(MEMBERS, "club.dat", 3))
+    game = SavingGame(tmp_path, [(5, "start.sav", data)])
+    assert play(game, [{"expect_save": None}])[0]["save"]["sha256"] == hashlib.sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize("writes", ([], [(2, "end.sav", save_bytes(MEMBERS)[:-1])],
+                                    [(2, "other.sav", save_bytes(MEMBERS))]))
+def test_expect_save_fails_the_scenario_without_a_complete_save(tmp_path, writes):
+    (tmp_path / "start.sav").write_bytes(save_bytes(MEMBERS))
+    log = []
+    with pytest.raises(rig.RigError, match="end.sav"):
+        play(SavingGame(tmp_path, writes), [{"expect_save": "end.sav"}], log)
+    assert log == []
+
+
+def test_a_second_expect_save_needs_a_second_save(tmp_path):
+    game = SavingGame(tmp_path, [(2, "end.sav", save_bytes(MEMBERS))])
+    log = []
+    with pytest.raises(rig.RigError):
+        play(game, [{"expect_save": "end.sav"}, {"expect_save": "end.sav"}], log)
+    assert len(log) == 1
+
+
+@pytest.mark.parametrize("dies_at", (0, 3))
+def test_a_game_that_ends_before_the_expected_save_fails_the_scenario(tmp_path, dies_at):
+    with pytest.raises(rig.RigError, match="save"):
+        play(SavingGame(tmp_path, dies_at=dies_at), [{"wait": 5}, {"expect_save": None}])
+
+
+@pytest.mark.parametrize("originals", (1, 2))
+def test_parity_of_a_save_scenario_without_a_save_is_unchecked_and_fails(parity_dirs, tmp_path, originals):
+    base, built, steps, out = parity_dirs
+    steps.write_text('[{"expect_save": "end.sav"}]')
+    got = rig.parity(base, steps, out, originals=originals, launcher=launcher(tmp_path, {}))
+    assert got["saves"]["verdict"] == "unchecked" and not rig_saves.passed(got)
+
+
+def test_only_an_expected_save_that_is_unchecked_fails():
+    assert rig_saves.passed({}) and rig_saves.passed({"saves": {"verdict": "unchecked", "expected": False}})
+    assert rig_saves.passed({"saves": {"verdict": "match-with-mask", "expected": True}})
+    assert not rig_saves.passed({"saves": {"verdict": "unchecked", "expected": True}})
+    assert not rig_saves.passed({"saves": {"verdict": "differs", "expected": False}})

@@ -15,6 +15,7 @@ and are left out of the directory comparison.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import struct
@@ -29,6 +30,8 @@ ENTRIES = 1000
 DATA_START = HEADER.size + ENTRY.size * ENTRIES
 RAW, ENCODED = 3, 4
 NAMED = 20  # differences listed per comparison
+SAVE_SECONDS = 300  # an `expect_save` step's wait for its save
+SAVE_SETTLE = 3  # seconds a written save must keep its size and time, the game at rest where that is known
 VERDICTS = ("identical", "match-with-mask", "unchecked", "differs")  # worst last
 
 _TOKEN = re.compile(rb"([\x81-\xff].?)", re.DOTALL)
@@ -237,27 +240,88 @@ def load_mask(path: Path) -> dict:
         raise SaveError(f"cannot read the mask {path}: {exc}") from exc
 
 
+def listing(folder: Path) -> dict[str, tuple[int, int, Path]]:
+    """The saves in a game folder: relative name to (size, modification time, path)."""
+    out = {}
+    for path in sorted(Path(folder).rglob("*.sav")):
+        now = path.stat()
+        out[path.relative_to(folder).as_posix()] = (now.st_size, now.st_mtime_ns, path)
+    return out
+
+
+def _complete(name: str, path: Path) -> dict | None:
+    """The row of a save that is all there: its directory reads and its last member, which alone runs to the end
+    of the file, has its size. None for a file still being written, or one that cannot be read yet."""
+    try:
+        data = path.read_bytes()
+        save = Save(data)
+        if not save.names:
+            return None
+        save.member(len(save.names) - 1)
+    except (OSError, SaveError):
+        return None
+    return {"name": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def expect(saves, before: dict, name: str | None, *, alive, at_rest, sleep, now, poll: float,
+           unrest_factor: int) -> dict:
+    """Wait until a save (`name`, or any) that is new or changed since `before` is complete, and return its
+    name, size and SHA-256. It then counts as seen in `before`, so a later step needs a later save. A game that
+    never comes to rest is not waited on past `unrest_factor` settle times."""
+    end, held = now() + SAVE_SECONDS, {}
+    while True:
+        rest = at_rest()  # None: not known
+        for found, (size, mtime, path) in saves().items():
+            stamp = (size, mtime)
+            if (name is not None and found.lower() != name.lower()) or before.get(found, (None,))[:2] == stamp:
+                continue
+            if held.get(found, (None,))[0] != stamp:
+                held[found] = (stamp, now())
+                continue
+            quiet = now() - held[found][1]
+            if quiet >= SAVE_SETTLE and (rest is not False or quiet >= SAVE_SETTLE * unrest_factor):
+                row = _complete(found, path)
+                if row:
+                    before[found] = (size, mtime, path)
+                    return row
+        if now() >= end or not alive():
+            raise SaveError(f"no complete new {name or '.sav'} save "
+                            + (f"after {SAVE_SECONDS} s" if now() >= end else "before the game ended"))
+        sleep(poll)
+
+
+def passed(result: dict) -> bool:
+    """Whether a parity result's saves let it pass: no difference, and a verdict where the scenario expects one."""
+    saves = result.get("saves")
+    if not saves or saves["verdict"] in ("identical", "match-with-mask"):
+        return True
+    return saves["verdict"] == "unchecked" and not saves.get("expected")
+
+
 def written(base: Path, game: Path) -> dict[str, Path]:
     """The saves a run wrote: those in its game folder that are not the base folder's file as copied."""
     out = {}
-    for path in sorted(Path(game).rglob("*.sav")):
-        name = path.relative_to(game).as_posix()
+    for name, (size, mtime, path) in listing(game).items():
         source = Path(base) / name
-        now = path.stat()
-        if not source.is_file() or (source.stat().st_size, source.stat().st_mtime_ns) != (now.st_size,
-                                                                                         now.st_mtime_ns):
+        if not source.is_file() or (source.stat().st_size, source.stat().st_mtime_ns) != (size, mtime):
             out[name] = path
     return out
 
 
 def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, mask: Path | None = None,
                   steps: Path | None = None) -> None:
-    """Set `result["saves"]` when a run of this parity wrote a save: each run's saves against the first run's."""
+    """Set `result["saves"]` when a run of this parity wrote a save, or the scenario has an `expect_save` step:
+    each run's saves against the first run's."""
     saves = {plan["tag"]: written(base, plan["dir"]) for plan in plans}
-    if not any(saves.values()):
+    expected = steps is not None and any("expect_save" in step
+                                         for step in json.loads(Path(steps).read_text(encoding="utf-8")))
+    if not (expected or any(saves.values())):
         return
-    out = result["saves"] = {"verdict": "unchecked", "written": {tag: sorted(s) for tag, s in saves.items()},
-                             "comparisons": []}
+    out = result["saves"] = {"verdict": "unchecked", "expected": expected,
+                             "written": {tag: sorted(s) for tag, s in saves.items()}, "comparisons": []}
+    if not any(saves.values()):
+        out["reason"] = "the scenario expects a save and no run wrote one"
+        return
     if failed or len(plans) < 2:
         out["reason"] = "a run failed" if failed else "one run: nothing to compare its saves with"
         return
