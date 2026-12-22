@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import stat
 import struct
 from pathlib import Path
@@ -67,3 +68,12 @@ def test_a_game_that_has_only_just_ended_may_still_hold_its_executable(tmp_path,
     (tmp_path / "game").mkdir()
     setup.remove_tree(tmp_path / "game", sleep=lambda s: None)
     assert len(calls) == 3 and not (tmp_path / "game").exists()
+
+
+@pytest.mark.parametrize("name", ["italy-weeks", "england-weeks"])
+def test_a_setups_frozen_route_is_a_plain_scenario(name):
+    path = Path(__file__).resolve().parents[1] / "cmre" / "rig_scenarios" / f"{name}.json"
+    steps = json.loads(path.read_text(encoding="utf-8"))
+    rig.check_steps(steps)
+    rig.refuse_play(path, steps)
+    assert not any("listen" in step for step in steps)
