@@ -467,6 +467,27 @@ def cmd_gaps(a) -> int:
     return 0
 
 
+def cmd_account(a) -> int:
+    """Partition and classify every byte of the original's .text (cmre/account.py)."""
+    from . import account, hybrid
+    hybrid.check_tree(a.out)
+    a.out.mkdir(parents=True, exist_ok=True)
+    gaps_dir = a.gaps
+    if gaps_dir is None:  # the whole report from the executable: run the gap selection first
+        gaps_dir = a.out / 'gaps'
+        cmd_gaps(argparse.Namespace(out=gaps_dir, jobs=a.jobs, initialiser_entries=True))
+    try:
+        got = account.build(gaps_dir)
+    except account.AccountError as exc:
+        print(f'account: {exc}', file=sys.stderr)
+        return 1
+    (a.out / 'account.json').write_text(json.dumps(got, indent=1), encoding='utf-8', newline='\n')
+    table = account.summary_table(got)
+    (a.out / 'summary.txt').write_text(table + '\n', encoding='utf-8', newline='\n')
+    print(table)
+    return 0
+
+
 def cmd_gaps_residue(a) -> int:
     """The original code a hybrid build leaves in place, by reachability (gaps.residue), from the user's executable."""
     from . import gaps
@@ -1342,6 +1363,13 @@ def main(argv=None) -> int:
                    help='take each non-null word of the C runtime\'s initialiser tables that lies in live gap code '
                         'as an entry (on by default; docs/agent/HYBRID.md)')
     s.set_defaults(func=cmd_gaps)
+    s = sub.add_parser('account', help='account for every byte of .text: functions, gap entries, data, padding, '
+                                       'unknown, and what each piece of code is (docs/agent/HYBRID.md)')
+    s.add_argument('--out', type=Path, default=env.ANALYSIS / 'cmre/account',
+                   help='folder for account.json and summary.txt')
+    s.add_argument('--gaps', type=Path, help='a cmre gaps --out folder to reuse; without it the selection runs first')
+    s.add_argument('--jobs', type=int, default=4, help='recompiler processes of that selection')
+    s.set_defaults(func=cmd_account)
     s = sub.add_parser('gaps-residue', help='which original code a hybrid build leaves in place is reachable '
                                             '(docs/agent/HYBRID.md)')
     s.add_argument('--flows', type=Path, required=True, help="the build's trap-flows.json (rig trap-ranges)")

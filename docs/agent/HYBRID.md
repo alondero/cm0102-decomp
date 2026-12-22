@@ -381,6 +381,54 @@ reachability; every other body objection still refuses.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
 exception unmasked and does not signal stack underflow.
 
+## Accounting for .text
+
+`py -3.13 -m cmre account [--gaps DIR]` (`cmre/account.py`) partitions every byte
+of `.text` and classifies the code. `--gaps` reuses a `cmre gaps` output folder;
+without it the gap selection runs first (slow). `account.json` and `summary.txt`
+go to `CM0102/Analysis/cmre/account/` (ignored: they quote names and source paths
+from the executable). The report states its address convention and the
+executable's SHA-256. The command fails on overlapping claims, a total that
+differs from the section size, or gap tables from another run.
+
+| Part | What it holds |
+| --- | --- |
+| `function` | Ghidra body ranges of the pinned inventory |
+| `gap_entry` | units `cmre gaps` selected as entries |
+| `gap_other` | live code units that are no entry: chain pieces, branch tails, interiors |
+| `data` | jump and pointer tables the audit found |
+| `padding` | int3, nop and zero fill |
+| `unknown` | units nothing reaches, units that do not decode cleanly, other stray bytes |
+
+Each function and gap item takes the class of the first rule that applies:
+
+| Rule | Class | Evidence |
+| --- | --- | --- |
+| `import-jmp` | `api_thunk` | the whole item is `jmp [import slot]` |
+| `eh-metadata` | `compiler_support` | named by C++ EH or SEH metadata (`cmre.generated`): frame handler stub, unwind action, filter, handler |
+| `static-initialiser` | `compiler_support` | a word of a table the C runtime's initialiser walk calls |
+| `runtime-signature` | `compiler_support` | a Ghidra library signature name |
+| `source-path` | `game_logic`, or `third_party` outside the developer's tree | holds the address of an embedded source path |
+| `reached-from-owner` | the owner's | gap code the preceding function jumps, dispatches or falls into |
+| `runtime-link-region` | `compiler_support` | between two runtime signatures, after the last source-path reference |
+| `neighbour-same-file` | by the path | the nearest path references before and after name one `.c`/`.cpp` file |
+| `between-first-party-files` | `game_logic` | they name two files of the developer's tree |
+| (none) | `unknown` | no rule |
+
+What the numbers do not show:
+
+- The last three link-order rules rest on the linker laying each object's code
+  together, objects before libraries. They are inferences, listed apart so they
+  can be discounted. `source-path` also covers code inlined from a header.
+- A runtime-signature name is Ghidra's match, not checked against a library.
+- No third-party library is identified: every embedded source path is the
+  developer's. A statically linked library without paths or signatures would
+  appear as `unknown`, or as `game_logic` or `compiler_support` through a
+  link-order rule.
+- "Live" means something names the code, not that a game run reaches it.
+  `gap_other` and `unknown` bytes are not shown dead; `gaps-residue` answers
+  which original code a build can still reach.
+
 ## Run
 
 The game opens a window, so desktop use is Adam's call: ask whether he is away
