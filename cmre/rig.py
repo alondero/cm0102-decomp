@@ -484,6 +484,9 @@ def raise_priority(process: int | None) -> bool:
 
 
 class RigRunner(hybrid_run.Runner):
+    log_end: int | None = None   # `end_log`: the date dword the draw log stops before
+    log_rows, log_ended = 0, False
+
     def __init__(self, *args, desktop: Desktop | None, standins: dict[str, str], exports: dict[str, int],
                  trace_path: Path, calls_per_ms: int = 1, stop_row: int | None = None,
                  snapshot_path: Path | None = None, trap_ranges: list[tuple[int, int, int]] | None = None,
@@ -1160,6 +1163,23 @@ class RigRunner(hybrid_run.Runner):
                     self.recheck(struct.unpack("<I", head)[0], every=True)
             self.trace_out.flush()
 
+    def end_log(self, date: int) -> None:
+        """Keep only the draws made before this date dword (year << 16 | day of the year from 0) from here on. The
+        ring is still read to the end of the run."""
+        with self.lock:
+            self.log_end, self.log_rows = date, self.drained
+
+    def log_draws(self, blob: bytes) -> None:
+        if self.log_end is not None:
+            if self.log_ended:
+                return
+            import numpy as np
+            late = np.flatnonzero(np.frombuffer(blob, dtype="<u4")[3::4] >= self.log_end)
+            if len(late):
+                blob, self.log_ended = blob[:16 * int(late[0])], True
+            self.log_rows += len(blob) // 16
+        self.trace_out.write(blob)
+
     def drain(self) -> None:
         """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden."""
         if not self.process:
@@ -1182,7 +1202,7 @@ class RigRunner(hybrid_run.Runner):
                 blob = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
                 if blob is None:
                     break
-                self.trace_out.write(blob)
+                self.log_draws(blob)
                 keep.append(blob)
                 kept += len(blob)
                 while kept - len(keep[0]) >= 16 * RECHECK_ROWS:
@@ -1202,7 +1222,8 @@ class RigRunner(hybrid_run.Runner):
         self.drain()
         if report is not None:  # the final status: the last rows read again, and the counts after that
             self.settle()
-            report.setdefault("rig", {}).update(draws=self.drained, draws_lost=self.lost,
+            report.setdefault("rig", {}).update(draws=self.drained if self.log_end is None else self.log_rows,
+                                                draws_lost=self.lost,
                                                 draws_disagree=self.disagree, draws_disagree_rows=self.disagree_rows,
                                                 draws_unchecked=self.unchecked)
         super().write_status(report)
@@ -1259,6 +1280,8 @@ class RigRunner(hybrid_run.Runner):
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
                       "standin": self.shim(), "draws": self.drained, "draws_lost": self.lost,
+                      "log_end": None if self.log_end is None else
+                      {"date": self.log_end, "ended": self.log_ended, "draws_read": self.drained},
                       "draws_disagree": self.disagree, "draws_disagree_rows": self.disagree_rows,
                       "draws_unchecked": self.unchecked,
                       "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
@@ -1293,6 +1316,7 @@ class Game:
     def date(self) -> str: raise NotImplementedError
     def draws(self) -> int: raise NotImplementedError
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None: raise NotImplementedError
+    def end_log(self, date: int) -> None: raise NotImplementedError  # keep only the draws before this date dword
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
 
@@ -1336,7 +1360,7 @@ class Rest:
 
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
-                        "continue_draws", "continue_stalls", "listen"})
+                        "continue_draws", "continue_stalls", "listen", "end_on_date"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1348,6 +1372,8 @@ def check_steps(steps: list[dict]) -> None:
         if kind not in STEP_KINDS:
             raise RigError(f"scenario step {i} has unknown kind {kind!r}")
         problem = _step_value_problem(kind, step[kind])
+        if kind == "end_on_date" and not problem and any("shot" not in s for s in steps[i + 1:]):
+            problem = "ends the draw log, so only shots may follow it"
         if problem:
             raise RigError(f"scenario step {i} ({kind}): {problem}")
 
@@ -1368,6 +1394,15 @@ def _is_count(v) -> bool:
 
 def _is_point(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and all(isinstance(c, int) and not isinstance(c, bool) for c in v)
+
+
+def _date_dword(text) -> int | None:
+    """A game date as the game keeps it: the year in the high half, the day of the year counted from 0 in the low."""
+    try:
+        day = datetime.date.fromisoformat(text)
+    except (TypeError, ValueError):
+        return None
+    return day.year << 16 | day.timetuple().tm_yday - 1
 
 
 _COUNT_FIELDS = {"min", "more", "tries", "max_clicks", "fruitless"}
@@ -1396,6 +1431,9 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "until_draws":
         ok = isinstance(value, list) and len(value) == 2 and _is_count(value[0]) and _is_number(value[1])
         return None if ok else f"until_draws needs [draws, timeout], not {value!r}"
+    if kind == "end_on_date":
+        ok = isinstance(value, list) and len(value) == 2 and _date_dword(value[0]) and _is_number(value[1])
+        return None if ok else f"end_on_date needs [\"YYYY-MM-DD\", timeout], not {value!r}"
     if kind == "clock":
         if isinstance(value, int) and not isinstance(value, bool):
             return None
@@ -1431,6 +1469,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
     {"until_draws": [n, timeout]}            wait until n draws are logged
+    {"end_on_date": ["YYYY-MM-DD", timeout]}  wait until the game date gets there, and end the draw log with the last
+                                             draw before it: an end that is the same in every faithful run although
+                                             the game plays on (a holiday never comes to rest). Last step but shots
     {"clock": n}                             virtual clock rate from here on: n time-source calls per millisecond
     {"clock": {"at_ms": m, "per_ms": n}}     jump the clock to m ms after its start, then run at n calls per
                                              millisecond; without "per_ms" it stays at m (frozen)
@@ -1523,6 +1564,17 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "until_draws" in step:
             target, timeout = step["until_draws"]
             wait_while(lambda: game.draws() < target, timeout)
+        elif "end_on_date" in step:
+            text, timeout = step["end_on_date"]
+            end = _date_dword(text)
+            game.end_log(end)
+
+            def before() -> bool:
+                date = game.date()
+                return not date or int.from_bytes(bytes.fromhex(date), "little") < end
+            wait_while(before, timeout)
+            if game.alive() and before():
+                raise RigError(f"the game date is {game.date()!r} after {timeout} s, not yet {text}")
         elif "clock" in step:
             spec = step["clock"]
             if isinstance(spec, dict):
@@ -1683,6 +1735,9 @@ class LiveGame(Game):
 
     def activity(self) -> tuple[tuple, int] | None:
         return self.runner.activity()
+
+    def end_log(self, date: int) -> None:
+        self.runner.end_log(date)
 
     def clock(self, calls_per_ms: int, at_ms: int | None = None) -> None:
         self.runner.set_clock(calls_per_ms, at_ms)
@@ -2033,7 +2088,7 @@ def gap_list(report: dict, sizes: dict[int, int] | None = None, top: int = 40) -
 
 # --- comparison -------------------------------------------------------------------------------------------------
 
-CHUNK_ROWS = 1 << 22
+CHUNK_ROWS = 1 << 18
 MAX_ROWS = 2**32 - 1
 
 
@@ -2081,23 +2136,67 @@ def _as_rows(rows):
     return out
 
 
-def _kept(rows, name, every_row: bool, index: dict):
-    """The row numbers compared, and a function id per compared row: each distinct return address is named once,
-    and `index` (shared by both logs) maps a name to its id."""
-    import numpy as np
-    addresses = np.unique(rows[:, 0]) if len(rows) else np.empty(0, dtype="<u4")
-    labels = [name(int(address)) for address in addresses]
-    ids = np.array([index.setdefault(label, len(index)) for label in labels], dtype=np.int32)
-    drawn = np.array([label == DRAW_NAME and not every_row for label in labels], dtype=bool)
-    keep, keep_ids = [], []
-    for start in range(0, len(rows), CHUNK_ROWS):
-        at = np.searchsorted(addresses, rows[start:start + CHUNK_ROWS, 0])
-        mine = np.flatnonzero(~drawn[at])
-        keep.append((mine + start).astype(np.uint32))
-        keep_ids.append(ids[at[mine]])
-    if not keep:
-        return np.empty(0, dtype=np.uint32), np.empty(0, dtype=np.int32)
-    return np.concatenate(keep), np.concatenate(keep_ids)
+class _Kept:
+    """The rows of one log that are compared (all but the draw routine's own), numbered from 0, with a function id
+    for each: `index`, shared by both logs, maps a function's name to its id. Only a count per chunk stays in memory,
+    since a season's log has some two thousand million rows; the chunk last asked for is kept."""
+
+    def __init__(self, rows, name, index: dict):
+        import numpy as np
+        self.rows, self.name, self.index = rows, name, index
+        self.known = np.empty(0, dtype="<u4")  # the return addresses met so far, sorted
+        self.known_ids = np.empty(0, dtype=np.int32)   # their function ids, -1 for the draw routine
+        self.chunk: tuple[int, object, object, object] | None = None
+        self.starts = [0]                      # compared rows before each chunk
+        for i in range(0, len(rows), CHUNK_ROWS):
+            self.starts.append(self.starts[-1] + int(np.count_nonzero(self._ids(rows[i:i + CHUNK_ROWS, 0]) >= 0)))
+
+    def __len__(self) -> int:
+        return self.starts[-1]
+
+    def _ids(self, addresses):
+        import numpy as np
+        for _ in range(2):
+            if len(self.known):
+                at = np.searchsorted(self.known, addresses)
+                at[at == len(self.known)] = 0
+                new = addresses[self.known[at] != addresses]
+                if not len(new):
+                    return self.known_ids[at]
+            else:
+                new = addresses
+            labels = {address: self.name(address) for address in np.unique(new).tolist()}
+            ids = [-1 if label == DRAW_NAME else self.index.setdefault(label, len(self.index))
+                   for label in labels.values()]
+            known = np.concatenate([self.known, np.array(list(labels), dtype="<u4")])
+            order = np.argsort(known)
+            self.known = known[order]
+            self.known_ids = np.concatenate([self.known_ids, np.array(ids, dtype=np.int32)])[order]
+        raise AssertionError("every address is known after the first pass")
+
+    def _chunk(self, i: int):
+        import numpy as np
+        if self.chunk is None or self.chunk[0] != i:
+            rows = self.rows[i * CHUNK_ROWS:(i + 1) * CHUNK_ROWS]
+            ids = self._ids(rows[:, 0])
+            keep = np.flatnonzero(ids >= 0)
+            self.chunk = None                  # the old one goes before the new one's rows are copied
+            self.chunk = (i, keep + i * CHUNK_ROWS, ids[keep], rows[keep])
+        return self.chunk[1:]
+
+    def part(self, start: int, end: int):
+        """(row numbers, function ids, rows) of compared rows start..end-1."""
+        import numpy as np
+        out = []
+        while start < end:
+            i = bisect.bisect_right(self.starts, start) - 1
+            base, stop = self.starts[i], min(end, self.starts[i + 1])
+            out.append([field[start - base:stop - base] for field in self._chunk(i)])
+            start = stop
+        return out[0] if len(out) == 1 else [np.concatenate(fields) for fields in zip(*out)]
+
+    def row(self, at: int) -> int:
+        return int(self.part(at, at + 1)[0][0])
 
 
 def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
@@ -2129,24 +2228,19 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
         row_b = row_a
     else:
         index: dict[str, int] = {}
-        keep_a, ids_a = _kept(a, name_a, False, index)
-        keep_b, ids_b = _kept(b, name_b, False, index)
-        draws = [len(keep_a), len(keep_b)]
+        kept_a, kept_b = _Kept(a, name_a, index), _Kept(b, name_b, index)
+        draws = [len(kept_a), len(kept_b)]
         common = min(draws)
         for start in range(1, common, CHUNK_ROWS):
             end = min(common, start + CHUNK_ROWS)
-            ra, rb = a[keep_a[start:end]], b[keep_b[start:end]]
-            differs = np.flatnonzero((ids_a[start:end] != ids_b[start:end])
+            (_, ids_a, ra), (_, ids_b, rb) = kept_a.part(start, end), kept_b.part(start, end)
+            differs = np.flatnonzero((ids_a != ids_b)
                                      | (ra[:, 1] != rb[:, 1]) | (ra[:, 2] != rb[:, 2]))
             if len(differs):
                 first = start + int(differs[0])
                 break
 
-        def row_a(i):
-            return int(keep_a[i])
-
-        def row_b(i):
-            return int(keep_b[i])
+        row_a, row_b = kept_a.row, kept_b.row
     out = {"rows": [len(a), len(b)], "draws": draws, "compared": common, "first_difference": first}
     if first is not None:
         ra, rb = a[row_a(first)], b[row_b(first)]

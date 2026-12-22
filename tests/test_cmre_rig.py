@@ -2649,3 +2649,52 @@ def test_the_game_and_its_rig_run_above_normal_priority(tmp_path, monkeypatch):
     with pytest.raises(rig.RigError, match="clock rate"):
         runner.patch_imports()
     assert raised == [77] and runner.priority_raised is True
+
+
+def _dated(i, date):
+    return struct.pack("<IIII", 0x00401000 + i, 10 + i, 0x00AB0000 + 4 * i, date)
+
+
+def test_a_log_that_ends_on_a_date_keeps_only_the_draws_before_it(tmp_path, monkeypatch):
+    """A game that is still playing when the run ends stops at a draw that differs from run to run. The draws made
+    before a given game date are the same in every faithful run, however late the rig notices the date."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    june, july = 0x07D200B4, 0x07D200B5
+    runner.end_log(july)
+    _put(mem, 5, {**{i: _dated(i, june) for i in range(3)}, 3: _dated(3, july), 4: _dated(4, july)})
+    runner.drain()
+    _put(mem, 9, {i: _dated(i, 0x07D20001) for i in range(5, 9)})   # whatever follows is after the end
+    runner.drain()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_dated(i, june) for i in range(3))
+    assert runner.drained == 9 and runner.log_rows == 3 and runner.log_ended
+
+
+class DatedGame(FakeGame):
+    """Draws 100 times a second and turns to the next day each 10 seconds, from 14 Jul 2001."""
+    ended = None
+
+    def date(self):
+        day = 0xC2 + int(self.time) // 10
+        return struct.pack("<HH", day, 2001).hex()
+
+    def draws(self): return int(self.time * 100)
+    def end_log(self, date): self.ended = (date, self.time)
+
+
+def test_end_on_date_waits_for_the_date_and_cuts_the_log_there():
+    game = DatedGame()
+    log = steps_run(game, [{"end_on_date": ["2001-07-16", 60]}, {"shot": "end"}])
+    assert game.ended == ((2001 << 16) | 0xC4, 0.0)     # set before the wait: no later row may slip in
+    assert 20 <= game.time < 25 and log[0]["done"] and log[1]["done"] == {"shot": "end"}
+
+
+def test_end_on_date_that_never_comes_is_an_error():
+    with pytest.raises(rig.RigError, match="2001-07-16"):
+        steps_run(DatedGame(), [{"end_on_date": ["2001-07-16", 5]}])
+
+
+@pytest.mark.parametrize("steps", [[{"end_on_date": ["16 Jul", 5]}], [{"end_on_date": "2001-07-16"}],
+                                   [{"end_on_date": ["2001-07-16", 5]}, {"click": [1, 1]}]])
+def test_end_on_date_is_checked_before_the_run_and_only_shots_may_follow(steps):
+    with pytest.raises(rig.RigError, match="end_on_date"):
+        rig.check_steps(steps)
