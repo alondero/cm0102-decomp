@@ -54,6 +54,8 @@ removed code ("stray entry"). The table against the agreed release bar is [RELEA
 | Substitution | makes a substitution during a watched match | 22,590,107 | none written |
 | Save | saves a new game | 5,273,503 | equal apart from the fields below |
 | Load | loads that save and plays on | 7,324,825 | none written |
+| Saves passed across, new game | each build loads the save the other wrote and plays on | 7,324,825 | none written |
+| Saves passed across, Lazio season end | each build loads each build's season-end save (four pairings) and plays on | 37,918,569 | none written |
 
 "Equal apart from the fields below": the saved games are never equal byte for byte, and neither are two saves of the
 original. What may differ is:
@@ -89,6 +91,5 @@ Each of these has at least one place where two runs of the original, given the s
 - Countries and leagues other than England and Italy, and other clubs and choices than the scripted ones.
 - Network play.
 - Sound and picture as such. The tests compare random numbers and saved games, not what you see or hear.
-- Saves passed between the original and the rebuilt game were tried both ways on an earlier build, not on this file.
 - Code that the original would reach only through an address it calculates while running was not searched for
   completely. If such a place was missed, the game stops there.

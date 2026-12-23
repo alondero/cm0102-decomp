@@ -26,6 +26,8 @@ Saved games were judged with the comparison rules of commit `2d6abb3`, with mask
 | Substitution in a watched match (`final-runs/substitution-match`) | 22,590,107 | none written |
 | Save (`final-runs/save-game`) | 5,273,503 | `match-with-mask` |
 | Load that save and play on (`final-runs/save-game/reload`) | 7,324,825 | none written |
+| Each build loads the other's new-game save (`final-runs/crossed`) | 7,324,825 | none written |
+| Each build loads each build's Lazio season-end save, four pairings (`final-runs/crossed-lazio`) | 37,918,569 | none written |
 
 `hybrid verify` of the released file passes (12,653 entries, 88 linked).
 
@@ -52,14 +54,14 @@ The rebuilt game keeps this behaviour. In the runs above the draws stayed equal.
 | All application logic built from source; no original code needed to run | met | the build reports "original code left: none"; `hybrid verify`; no original function executed in any run. Data and copied tables come from the user's file |
 | Complete game and season scenarios pass the [parity suite](agent/RIG.md#the-m6-parity-suite) | met | every run of the suite is in the table above |
 | Match behaviour | met | watched matches in `p1h`, `tactics-match3` and `substitution-match` |
-| Save and load | met | `save-game` then `reload`; the season saves; `p2h` plays on from the rebuilt game's own save. Not repeated on this file: each build loading the other's save, tried both ways on an earlier build |
+| Save and load | met | `save-game` then `reload`; the season saves; `p2h` plays on from the rebuilt game's own save; each build loads the other's save (`crossed`, `crossed-lazio`) |
 | Subsequent progression | met | the season change in the Arsenal, Lazio and Bristol City seasons, and the holiday year |
-| No unaccounted original code | met | `hybrid verify`, "original code left: none", no stray entry in any run. Not repeated on this file: the two static searches run on an earlier build (for code missed, and for stored addresses leading to a place without code). Code reached only through a calculated address was not searched for completely |
+| No unaccounted original code | met | `hybrid verify`, "original code left: none", no stray entry in any run. Two static searches on this file's build (`static-final`): code that was not compiled (269 runs, 5,214 bytes that decode as code, none found reachable) and stored addresses leading to a place without code (3,451 stored values, none used as a code address; two CRT target addresses of `RtlUnwind` rest on known Windows behaviour). Both give the same output as on an earlier build, where each case was read. Code reached only through a calculated address is not covered |
 
 ## Also needed
 
 | Point | State | Evidence |
 | --- | --- | --- |
 | A build from a fresh clone gives the published fingerprint | met | the clone of `cd9e4ff`, on the same computer. No other computer has been tried |
-| Tests green on the release branch | not checked | the full check of code state `04efa71` was running when this was written |
+| Tests green on the release branch | met | the full check of commit `8f4b12ab`: 8,892 passed, 6 skipped, 2 expected failures, `cmre verify` ok, exit 0. Later commits change documents only |
 | Publication scan and continuous integration on the release commit | not checked | |
