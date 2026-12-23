@@ -256,10 +256,17 @@ stored screenshots for its tests in `CM0102/Analysis/cmre/rig-play-shots` (local
 
 `--seed N` on `rig run` and `rig parity` sets the game's `-seed` (default 1). The seed is an input: it is part of the
 reference key and every run report and `parity.json` names it. Seed 1 adds nothing to the key, so references stored
-before keep their keys. `rig reference --seed N` and `rig compare --seed N` refuse runs known to have had another one.
+before keep their keys. The game keeps a signed 32-bit number and seeds from the time when it is 0, so the rig takes
+-2147483648 to 2147483647 without 0. `rig reference --seed N` refuses runs of another seed. `rig compare` refuses two
+logs of different seeds, and with `--seed N` also a log whose seed is not recorded (logs from before `--seed` existed
+had seed 1; without `--seed` they compare, with a `seed_note`).
 
 A setup is a base folder with its own save. `scripts/cmre_rig_setup.py` makes one with the original on a hidden desktop:
-a new game with one league and one club, saved into the folder's own `saves`, with the save's SHA-256 in `setup.json`.
+a new game with one league and one club, saved into the folder's own `saves`. It is made only when the confirm page
+(it names the club) and the news list (it names the league's fixtures) hash to the labels given with `--confirm-label`
+and `--news-label` or stored for the folder's name in `cmre/rig_setups.json`; a first run for a new setup fails and
+prints the two hashes to use after looking at the pictures. `setup.json` holds what was seen and the save's SHA-256.
+`OUT/base` appears only when it is complete, and a failed run can simply be run again.
 The two here are provisional examples until the product owner chooses leagues and clubs:
 
 ```
@@ -270,8 +277,10 @@ py -3.13 -m cmre rig parity CM0102/Runtime/rig/setups/italy-lazio/base --steps c
 ```
 
 `italy-weeks.json` (Lazio, 29 Jul to 1 Sep 2001) and `england-weeks.json` (Bristol City, 14 Jul to 1 Sep 2001) are
-routes the player found, frozen. Each fits only its own setup's save: a new save needs a new route. To make one, run
-the load steps of such a file followed by `{"play": ...}` and copy the result's `steps` after them.
+routes the player found, frozen. A route is bound to its save: its first step, `expect_start_save`, holds the save's
+SHA-256, and `expect_date` checks the game date after the load and at the end, so another save or a route that stops
+fails the run. A new save needs a new route: run the load steps of such a file followed by `{"play": ...}`, copy the
+result's `steps` after them and set the hash and the dates.
 
 ## The two headline numbers
 

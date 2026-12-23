@@ -4,13 +4,17 @@
 
 `--club` is where the club stands on the "Select Team" page, and `--scroll` how often the list's lower arrow is
 clicked first. Another choice: run once, look at `OUT/make/shots/make-team.png`, and run again with that place.
-`make-confirm.png` names the club that was taken. `OUT/base` is then the game folder for `rig run` and `rig parity`;
-its one save is `saves/start.sav`. It is game content: keep it under CM0102/Runtime/rig/, never in git.
+`make-confirm.png` names the club that was taken and `make-news.png` the league. The setup is made only when both
+screens hash to the labels given (`--confirm-label`, `--news-label`) or stored for `OUT`'s name in
+`cmre/rig_setups.json`: the first run for a new one fails and prints the hashes it saw; look at the two pictures and
+run again with them. `OUT/base` is then the game folder for `rig run` and `rig parity`; its one save is
+`saves/start.sav`. It is game content: keep it under CM0102/Runtime/rig/, never in git.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import stat
 import sys
@@ -19,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cmre import env, rig, rig_saves  # noqa: E402
+from cmre import env, rig, rig_play, rig_saves  # noqa: E402
 
 # the leagues on the first page of "Select League(s)", top to bottom
 LEAGUES = ("argentina", "australia", "belgium", "brazil", "croatia", "denmark", "england", "finland", "france",
@@ -27,6 +31,12 @@ LEAGUES = ("argentina", "australia", "belgium", "brazil", "croatia", "denmark", 
 LEAGUE_TOP, LEAGUE_PITCH = 187.6, 21.9
 SAVE_NAME = "start.sav"
 MANAGER = "rig"
+STORED = Path(__file__).resolve().parents[1] / "cmre" / "rig_setups.json"
+MARKER = "made-by-rig-setup"            # in OUT/make: a folder with it is this script's to remove
+# where each screen's telling text is: the question "Take control of CLUB ?", and the titles of the news list, which
+# name the league's fixture list and the club, one row more for each further league
+SEEN = {"confirm_label": ("make-confirm.png", (104, 300, 786, 360)),
+        "news_label": ("make-news.png", (250, 122, 785, 215))}
 
 
 def _click(x: int, y: int, wait: int) -> list[dict]:
@@ -88,6 +98,36 @@ def make_folder(base: Path, target: Path, save: Path | None) -> None:
         shutil.copy2(save, saves / SAVE_NAME)
 
 
+def read_seen(shots: Path) -> dict:
+    """The hash of the text on the two screens of a making run (`rig_play.mask_key`)."""
+    return {name: rig_play.mask_key(rig_play.read_png((shots / shot).read_bytes()), box, "button")
+            for name, (shot, box) in SEEN.items()}
+
+
+def check_work(folder: Path) -> None:
+    """Nothing is written into `folder` while anything in it is a link, which a write or a removal would follow."""
+    rig.hybrid.check_output(folder)
+    for here, dirs, files in os.walk(folder):
+        rig.hybrid.check_tree(Path(here))
+        for name in (*dirs, *files):     # checked before os.walk goes into them
+            entry = Path(here) / name
+            if entry.is_symlink() or entry.is_junction():
+                raise rig.RigError(f"{entry} is a link; remove it")
+
+
+def prepare(out: Path) -> Path:
+    """An empty OUT/make; what an earlier failed run left there is removed."""
+    check_work(out)
+    work = out / "make"
+    if work.exists():
+        if not (work / MARKER).is_file():
+            raise rig.RigError(f"{work} was not made by this script; remove it or name another --out")
+        remove_tree(work)
+    work.mkdir(parents=True)
+    (work / MARKER).write_text("", encoding="utf-8")
+    return work
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--league", required=True, choices=LEAGUES)
@@ -97,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", type=Path, default=env.ROOT / "CM0102/Runtime/rig/base")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=1800)
+    parser.add_argument("--confirm-label", help="hash of the question that names the club (make-confirm.png)")
+    parser.add_argument("--news-label", help="hash of the news list's titles, which name the league (make-news.png)")
     a = parser.parse_args(argv)
     if (a.out / "base").exists():
         print(f"{a.out / 'base'} exists: a setup is not overwritten; name another --out", file=sys.stderr)
@@ -104,23 +146,35 @@ def main(argv: list[str] | None = None) -> int:
     try:
         x, y = (int(v) for v in a.club.split(","))
         steps = setup_steps(a.league, (x, y), a.scroll)
-        work = a.out / "make"
+        game_args = rig.game_args(a.seed)
+        stored = json.loads(STORED.read_text(encoding="utf-8")).get(a.out.name, {}) if STORED.is_file() else {}
+        wanted = {name: getattr(a, name) or stored.get(name) for name in SEEN}
+        work = prepare(a.out)
         make_folder(a.base, work / "game", None)
-        report = rig.run(work / "game", steps, work, "make", game_args=rig.game_args(a.seed), reach=False,
+        report = rig.run(work / "game", steps, work, "make", game_args=game_args, reach=False,
                          seconds=a.seconds, compress_trace=True)
         scenario = report["scenario"]
         if scenario.get("error") or report["faults"] or scenario.get("dialogs"):
             raise rig.RigError(f"the run failed: {scenario.get('error') or report['faults'] or scenario['dialogs']}; "
                                f"see {work}")
+        seen = read_seen(work / "shots")
+        if seen != wanted:
+            raise rig.RigError(
+                f"the screens are not the ones asked for: seen {seen}, wanted {wanted}. Look at {work / 'shots'}"
+                f"\\make-confirm.png and make-news.png; if they are right, run again with --confirm-label "
+                f"{seen['confirm_label']} --news-label {seen['news_label']}")
         save = work / "game" / rig_saves.SAVE_FOLDER / SAVE_NAME
-        make_folder(a.base, a.out / "base", save)
+        make_folder(a.base, work / "base", save)
+        meta = {"league": a.league, "club_at": [x, y], "scroll": a.scroll, "seed": a.seed, **seen,
+                "save_sha256": env.digest(work / "base" / rig_saves.SAVE_FOLDER / SAVE_NAME)}
+        (a.out / "setup.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
+        os.replace(work / "base", a.out / "base")     # last: `base` is there only when all of it is
     except (ValueError, OSError, rig.RigError, rig_saves.SaveError) as exc:
         print(f"setup: {exc}", file=sys.stderr)
         return 1
-    meta = {"league": a.league, "club_at": [x, y], "scroll": a.scroll, "seed": a.seed,
-            "save_sha256": env.digest(a.out / "base" / rig_saves.SAVE_FOLDER / SAVE_NAME)}
-    (a.out / "setup.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
-    remove_tree(work / "game")
+    for left in work.iterdir():          # the game copy, the draw log and the report; the screens stay
+        if left.name != "shots":
+            remove_tree(left) if left.is_dir() else left.unlink()
     print(json.dumps(meta, indent=1))
     return 0
 

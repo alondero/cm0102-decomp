@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from cmre import rig, rig_saves
+from cmre import env, rig, rig_play, rig_saves
 
 _spec = importlib.util.spec_from_file_location(
     "cmre_rig_setup", Path(__file__).resolve().parents[1] / "scripts" / "cmre_rig_setup.py")
@@ -77,3 +77,136 @@ def test_a_setups_frozen_route_is_a_plain_scenario(name):
     rig.check_steps(steps)
     rig.refuse_play(path, steps)
     assert not any("listen" in step for step in steps)
+
+
+SETUPS = json.loads((Path(__file__).resolve().parents[1] / "cmre" / "rig_setups.json").read_text(encoding="utf-8"))
+ROUTES = {"italy-weeks": ("italy-lazio", "2001-07-29"), "england-weeks": ("england-bristol-city", "2001-07-14")}
+
+
+@pytest.mark.parametrize("name", sorted(ROUTES))
+def test_a_route_is_bound_to_its_save_and_to_its_dates(name):
+    """A route is clicks and waits, which any save takes: without these a wrong save or a stalled game passes."""
+    setup_name, start = ROUTES[name]
+    path = Path(__file__).resolve().parents[1] / "cmre" / "rig_scenarios" / f"{name}.json"
+    steps = json.loads(path.read_text(encoding="utf-8"))
+    assert steps[0] == {"expect_start_save": {"name": "start.sav", "sha256": SETUPS[setup_name]["save_sha256"]}}
+    dates = [(i, s["expect_date"]) for i, s in enumerate(steps) if "expect_date" in s]
+    assert [d for _, d in dates] == [start, "2001-09-01"]
+    loaded = next(i for i, s in enumerate(steps) if "until_date_not" in s)
+    assert loaded < dates[0][0] < next(i for i, s in enumerate(steps) if "ready" in s)
+    assert all("shot" in s for s in steps[dates[1][0] + 1:])
+
+
+@pytest.mark.parametrize("name", sorted(SETUPS))
+def test_the_stored_labels_are_those_of_the_screens_the_save_was_made_with(name):
+    shots = env.ROOT / "CM0102/Runtime/rig/setups" / name / "make/shots"
+    if not shots.is_dir():
+        pytest.skip("the stored screenshots are local game content")
+    assert setup.read_seen(shots) == {k: SETUPS[name][k] for k in ("confirm_label", "news_label")}
+
+
+def screen(path: Path, at, width):
+    frame = __import__("numpy").zeros((600, 800, 3), dtype="uint8")
+    frame[at[1]:at[1] + 3, at[0]:at[0] + width] = rig_play.INK["button"]
+    path.write_bytes(rig.png_565(rgb565(frame), 800, 600, 1600))
+
+
+def rgb565(frame):
+    import numpy as np
+    r, g, b = (frame[..., i].astype(np.uint16) for i in range(3))
+    return (((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)).astype("<u2").tobytes()
+
+
+@pytest.fixture
+def making(tmp_path, monkeypatch):
+    """The script with a game that saves and shows its two screens."""
+    monkeypatch.setattr(rig.hybrid, "check_output", lambda path: None)
+    base = tmp_path / "pinned"
+    base.mkdir()
+    (base / "cm0102.exe").write_bytes(b"original")
+    cfg = bytearray(rig_saves.CFG_BYTES)
+    struct.pack_into("<I", cfg, 0, rig_saves.CFG_MAGIC)
+    cfg[rig_saves.FOLDER_AT:rig_saves.FOLDER_AT + 8] = b".\\saves\\"
+    (base / "game.cfg").write_bytes(cfg)
+    (base / "saves").mkdir()
+    state = {"fail": False, "club": 40}
+
+    def run(game, steps, out, tag, **kwargs):
+        (out / "shots").mkdir(parents=True, exist_ok=True)
+        (out / "trace-make.bin").write_bytes(b"log")
+        (out / "run-make.json").write_text("{}")
+        if state["fail"]:
+            raise rig.RigError("the game stopped")
+        screen(out / "shots" / "make-confirm.png", (340, 320), state["club"])
+        screen(out / "shots" / "make-news.png", (260, 130), 50)
+        (game / "saves" / "start.sav").write_bytes(b"new game")
+        return {"scenario": {}, "faults": []}
+    monkeypatch.setattr(setup.rig, "run", run)
+    out = tmp_path / "setups" / "test-club"
+    args = ["--league", "italy", "--club", "1,2", "--base", str(base), "--out", str(out)]
+
+    def labels():
+        probe = tmp_path / "probe"
+        probe.mkdir(exist_ok=True)
+        screen(probe / "make-confirm.png", (340, 320), 40)
+        screen(probe / "make-news.png", (260, 130), 50)
+        seen = setup.read_seen(probe)
+        return ["--confirm-label", seen["confirm_label"], "--news-label", seen["news_label"]]
+    return state, out, args, labels
+
+
+def test_a_setup_is_made_only_when_the_screens_show_the_labels_asked_for(making, capsys):
+    state, out, args, labels = making
+    assert setup.main(args) == 1 and not (out / "base").exists()      # no label given or stored
+    said = capsys.readouterr().err
+    assert "--confirm-label" in said and "make-confirm.png" in said
+    state["club"] = 41                                               # another club was taken
+    assert setup.main(args + labels()) == 1 and not (out / "base").exists()
+    state["club"] = 40
+    assert setup.main(args + labels()) == 0
+    meta = json.loads((out / "setup.json").read_text())
+    assert meta["confirm_label"] == labels()[1] and meta["news_label"] == labels()[3]
+    assert (out / "base" / "saves" / "start.sav").read_bytes() == b"new game"
+    assert sorted(p.name for p in (out / "make").iterdir()) == ["shots"]      # no game copy, no logs
+
+
+def test_a_setup_can_be_run_again_after_a_failure(making):
+    state, out, args, labels = making
+    state["fail"] = True
+    assert setup.main(args + labels()) == 1 and not (out / "base").exists()
+    state["fail"] = False
+    assert setup.main(args + labels()) == 0
+
+
+def test_a_save_folder_error_leaves_no_half_made_base(making, monkeypatch):
+    state, out, args, labels = making
+    real, calls = setup.make_folder, []
+
+    def half(base, target, save):
+        real(base, target, save)
+        calls.append(target)
+        if save is not None and len(calls) == 2:
+            raise OSError("the disk is full")
+    monkeypatch.setattr(setup, "make_folder", half)
+    assert setup.main(args + labels()) == 1 and not (out / "base").exists()
+    assert setup.main(args + labels()) == 0 and (out / "base").is_dir()
+
+
+def test_a_link_in_the_work_folder_stops_the_script_before_it_writes(making, tmp_path):
+    import _winapi
+    state, out, args, labels = making
+    victim = tmp_path / "victim"
+    victim.mkdir()
+    (victim / "cm0102.exe").write_bytes(b"pinned")
+    (out / "make").mkdir(parents=True)
+    (out / "make" / setup.MARKER).write_text("")
+    _winapi.CreateJunction(str(victim), str(out / "make" / "game"))
+    assert setup.main(args + labels()) == 1
+    assert [p.name for p in victim.iterdir()] == ["cm0102.exe"] and (victim / "cm0102.exe").read_bytes() == b"pinned"
+
+
+def test_a_work_folder_the_script_did_not_make_is_left_alone(making):
+    state, out, args, labels = making
+    (out / "make").mkdir(parents=True)
+    (out / "make" / "theirs.txt").write_text("keep")
+    assert setup.main(args + labels()) == 1 and (out / "make" / "theirs.txt").read_text() == "keep"
