@@ -194,8 +194,9 @@ holiday speed the ring of 8,388,608 draws fills in about four seconds.
 
 ### Season slices
 
-A slice plays a part of the season from a saved game made at its start. Slices run side by side, so a build's first
-defect in any part of the season shows after the longest slice, not after the whole season:
+A slice plays a part of the season from a saved game made at its start. Slices run side by side, as many as
+`--games` allows, so a build's first defect in a part of the season shows when that part has been played, not after all
+the parts before it. Only with all slices at once is the whole test as short as its longest slice:
 
 ```powershell
 py -3.13 -m cmre rig slices CM0102/Runtime/rig/base --plan cmre/rig_scenarios/holiday-slices.json --saves SAVES --out OUT --originals 2 --games 2 --store --pins cmre/rig_scenarios/pins-season.json --compress-trace
@@ -203,10 +204,23 @@ py -3.13 -m cmre rig slices CM0102/Runtime/rig/base --plan cmre/rig_scenarios/ho
 ```
 
 The first records each slice with two originals and stores it as a reference; the second tests a build against those.
-`--games` limits the games that run at once, `--only NAME` picks slices (`left_out` names the others). Each slice is an
-ordinary parity run on a copy of the base folder in which its save stands in for `reference-start.sav`, with its report
-in `OUT/NAME/`. `OUT/slices.json` holds the verdicts, and its own is the worst of them. The game copies and draw logs of
-a slice that matches are deleted (`--keep` keeps them).
+`--games` limits the games that run at once, `--only NAME` picks slices. Each slice is an ordinary parity run on a copy of
+the base folder in which its save stands in for `reference-start.sav`, with its report in `OUT/NAME/`. `OUT/slices.json`
+holds the verdicts, and its own is the worst of them: `match` (exit code 0) only when every
+slice of the plan matches. A part of the plan that matches is `partial-match` (exit code 3; `left_out` names the others),
+and anything else ends with 1. OUT must be new or empty.
+The game copies and draw logs of a slice that matches are deleted (`--keep` keeps them). Ctrl+C ends the games, starts no
+more and writes no `slices.json`; the folders stay.
+
+What a slice was played from is checked, not assumed:
+
+- The plan pins every save by SHA-256, the base folder's own for the first slice too. It is checked in the copy, in the
+  folder the copy's `game.cfg` names, and again in each game's report (`rig.saves`: what stood there as the game started).
+- A slice's name begins with the date its save starts on. Once the save is loaded, an `expect_date` step compares it with
+  the game's date, so another save at that place in the game's list ends the run.
+- `inputs` in `slices.json` has the SHA-256 of the build, the pins, the plan, every save, the base folder and the stand-in
+  library, taken at the start. They are taken again before and after each slice; one that moved makes the slice `run-failed`.
+- A stored reference is used only when its log has the SHA-256 in its `reference.json`.
 
 **The unbroken season stays the proof for R1.** A loaded game draws other numbers than one played through, so a slice is
 not a piece of the season run. It is a test of its own: the original and the rebuilt game start from the same save. What
@@ -455,7 +469,7 @@ run without it was measured to fail or to vary:
 
 | Control | How | Without it |
 | --- | --- | --- |
-| Hidden desktop | the process starts on its own Windows desktop | the game needs the visible desktop |
+| Hidden desktop | the process starts on its own Windows desktop, `rig-` and hex digits from the run folder and the tag, always as long as `cmre-rig-TAG` (15 characters for `hybrid`, 19 for `original-1`); a run refuses a desktop that exists | the game needs the visible desktop; Windows copies the name into the game's start-up parameters, so its length stays fixed like the path's |
 | Stand-in graphics | `cmre/rigshim/ddraw.c` built as `ddraw.dll` beside the executable; it implements the 20 DirectDraw methods the game calls and stops with the method named if any other is called | real DirectDraw refuses windowed mode on a hidden desktop |
 | Posted input | clicks and keys are window messages sent to the game's window, each once the game has taken the one before ([how](#waits-by-rest)) | real input needs focus |
 | Virtual clock | the four time imports go to the stand-in; time starts at 12 Oct 2001 12:00 and advances one millisecond per `N` calls, until the game has been quiet for 1,000 s of it | timed waits and the game's 300-second timer depend on wall-clock time |

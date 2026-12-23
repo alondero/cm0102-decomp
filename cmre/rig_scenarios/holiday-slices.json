@@ -3,7 +3,7 @@
  "scenario": "holiday.json",
  "replaces": "reference-start.sav",
  "slices": [
-  {"name": "2001-07-14", "until": "2001-09-06"},
+  {"name": "2001-07-14", "sha256": "efbd92e5b32d86ea9031aba1832bcf4a7f2296ccea9e01134d126ed869341cc8", "until": "2001-09-06"},
   {"name": "2001-09-05", "save": "2001-09-05.sav", "sha256": "a33b11bdd1027661f85e9bab3539e8d9e3f810c10331551d52d919d70754faec", "until": "2001-10-14"},
   {"name": "2001-10-13", "save": "2001-10-13.sav", "sha256": "4d0ac4d2cbedb999fc29541a09ab8b8820cba8ff510896d424295899d7879636", "until": "2001-11-13"},
   {"name": "2001-11-12", "save": "2001-11-12.sav", "sha256": "b9b3672e3e8758254ae1e500c9d233fd17d82584496d83640aed4d8ee6cf05e5", "until": "2001-12-23"},

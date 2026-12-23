@@ -1345,7 +1345,7 @@ def cmd_rig(a) -> int:
                                     originals=a.originals, games=a.games, only=a.only, store=a.store, keep=a.keep,
                                     pins=a.pins, seconds=a.seconds, compress_trace=a.compress_trace)
             print(json.dumps(result, indent=1))
-            return 0 if result['verdict'] == 'match' else 1
+            return {'match': 0, rig_slices.PARTIAL: 3}.get(result['verdict'], 1)
         if a.action in ('savecmp', 'savemask'):
             many = a.action == 'savemask'
             if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not a.out):

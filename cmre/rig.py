@@ -327,6 +327,8 @@ def _user32():
     u.CreateDesktopW.restype = wintypes.HANDLE
     u.CreateDesktopW.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_void_p, wintypes.DWORD,
                                  wintypes.DWORD, ctypes.c_void_p)
+    u.OpenDesktopW.restype = wintypes.HANDLE
+    u.OpenDesktopW.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
     u.CloseDesktop.argtypes = u.SetThreadDesktop.argtypes = (wintypes.HANDLE,)
     u.EnumDesktopWindows.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.LPARAM)
     u.EnumChildWindows.argtypes = (wintypes.HWND, ctypes.c_void_p, wintypes.LPARAM)
@@ -338,12 +340,24 @@ def _user32():
     return u
 
 
+def desktop_name(out: Path, tag: str) -> str:
+    """The hidden desktop of the run `tag` in the folder `out`. Windows copies the name into the game's start-up
+    parameters, beside the command line, whose length moves later heap blocks (`game_alias`). So a name differs from
+    another run's in its characters only: it is as long as `cmre-rig-TAG`, which all runs in one tag shared before."""
+    digits = len(f"cmre-rig-{tag}") - len("rig-")
+    of = f"{os.path.abspath(out).lower()}\0{tag}".encode()
+    return "rig-" + hashlib.shake_256(of).hexdigest(digits)[:digits]
+
+
 class Desktop:
     """A desktop of the interactive window station that is never shown: its windows take no input focus and
     cover nothing. It lasts while a handle or a process on it lasts."""
 
     def __init__(self, name: str):
-        self.name, self.u = name, _user32()
+        self.name, self.u, self.handle = name, _user32(), None
+        if there := self.u.OpenDesktopW(name, 0, False, 1):  # DESKTOP_READOBJECTS; CreateDesktopW would share it
+            self.u.CloseDesktop(there)
+            raise RigError(f"the desktop {name!r} exists already: a run of this name in this folder has not ended")
         self.handle = self.u.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
         if not self.handle:
             raise RigError(f"CreateDesktopW({name!r}) failed: {ctypes.get_last_error()}")
@@ -2263,7 +2277,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             inputs=None, compress_trace=False, earlier=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
-    desktop = Desktop(f"cmre-rig-{tag}")
+    desktop = Desktop(desktop_name(out, tag))
     attribution = hybrid_run.attribution_for(manifest)
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")
@@ -2967,6 +2981,9 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
     a step after which the reference's originals were at rest ends an opening (`step_draws`)."""
     own = reference_path(root, key) / "trace.bin"
     if own.is_file():
+        whole = own.parent / "reference.json"  # written last, so a reference without it was cut short
+        if not whole.is_file() or json.loads(whole.read_text(encoding="utf-8")).get("trace_sha256") != _file_sha256(own):
+            raise RigError(f"{own.parent}: the stored reference is damaged; store it again")
         return own, None, None
     wanted, found = _without_shots(steps), {}
     inputs = {k: v for k, v in key.items() if k not in ("key", "name", "steps")}
@@ -2981,7 +2998,7 @@ def find_reference(root: Path, key: dict, steps: list[dict]) -> tuple[Path, int 
             continue
         trace = meta_path.parent / "trace.bin"
         if len(meta["step_draws"]) != len(json.loads(stored.read_text(encoding="utf-8"))) \
-                or env.digest(trace) != meta["trace_sha256"]:
+                or _file_sha256(trace) != meta["trace_sha256"]:
             raise RigError(f"{meta_path.parent}: the stored reference is damaged; store it again")
         rows = meta["step_draws"][len(wanted) - 1]
         if rows is not None:
@@ -3070,10 +3087,20 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     return meta
 
 
+def _end_runs(plans: list[dict]) -> None:
+    """End the runs a parity test started. A game ends with the run that debugs it."""
+    for plan in plans:
+        if "process" in plan and plan["process"].poll() is None:
+            plan["process"].kill()
+            plan["process"].wait()
+        if "log" in plan:
+            plan["log"].close()
+
+
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
            pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
-           compress_trace: bool = False, seed: int = DEFAULT_SEED) -> dict:
+           compress_trace: bool = False, seed: int = DEFAULT_SEED, stop: threading.Event | None = None) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -3082,7 +3109,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     the same but a step took the hybrid other clicks, `judge_clicks`), or "run-failed". With
     `references`, the first original is also compared with the stored reference for this base, scenario and
     pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
-    the reference was made in, so its hybrid comparison is not comparable with other sessions'."""
+    the reference was made in, so its hybrid comparison is not comparable with other sessions'.
+    `stop`, set by another thread, ends the games and raises, as an interruption does."""
     base, out = Path(base), Path(out)
     scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     refuse_play(steps, scenario_steps)
@@ -3101,21 +3129,33 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     key = reference_key(base, steps, pins, seed=seed)  # before any copy runs: the base folder as the runs start from it
     out.mkdir(parents=True, exist_ok=True)
-    for plan in plans:
-        plan["dir"] = out / f"game-{plan['tag']}"
-        plan["sync"] = sync_copy(base, plan["dir"], plan["exe"])
-        command = [*launcher, str(plan["dir"]), "--steps", str(steps), "--out", str(out), "--tag", plan["tag"],
-                   "--seconds", str(seconds)]
-        if plan["manifest"]:
-            command += ["--manifest", str(plan["manifest"])]
-        if pins is not None:
-            command += ["--pins", str(pins)]
-        if compress_trace:
-            command.append("--compress-trace")
-        if seed != DEFAULT_SEED:
-            command += ["--seed", str(seed)]
-        plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
-        plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
+    try:
+        for plan in plans:
+            plan["dir"] = out / f"game-{plan['tag']}"
+            plan["sync"] = sync_copy(base, plan["dir"], plan["exe"])
+            command = [*launcher, str(plan["dir"]), "--steps", str(steps), "--out", str(out), "--tag", plan["tag"],
+                       "--seconds", str(seconds)]
+            if plan["manifest"]:
+                command += ["--manifest", str(plan["manifest"])]
+            if pins is not None:
+                command += ["--pins", str(pins)]
+            if compress_trace:
+                command.append("--compress-trace")
+            if seed != DEFAULT_SEED:
+                command += ["--seed", str(seed)]
+            plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
+            plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
+        for plan in plans:
+            while plan["process"].poll() is None:
+                if stop is not None and stop.is_set():
+                    raise RigError("stopped")
+                try:
+                    plan["process"].wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    pass
+    except BaseException:  # the games started so far must not play on by themselves
+        _end_runs(plans)
+        raise
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
                     "base": str(base), "runs": [], "comparisons": [],
                     "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else [],
