@@ -437,7 +437,13 @@ A mask excuses three things:
   records in `staff history.tmp`, and in season records of types 0 and 1 everything between the club and the link
   (bytes 17 to 52 of `staff history.tmp`'s 57, bytes 13 to 48 of `club history.tmp`'s 53): their writers
   `fn_0086a800` and `fn_0086b0b0` set a date, a type, the club and, in the staff file, a staff id, and
-  `fn_0058e340` writes the rest of their stack buffer as it is. The readers of these records are not traced. Add one only with instruction evidence (`_EXPLAINED` in
+  `fn_0058e340` writes the rest of their stack buffer as it is. The same holds for records of types 2
+  (`fn_0086b710`), 150 and 151 (`fn_00869aa0`), from the first byte after the last one stored to the link: byte 17,
+  17 and 33 of a staff record for types 2, 150 and 151, byte 13 and 29 of a club record for types 2 and 150. In
+  `match_stats_matches.tmp` (3,450-byte records, each a heap block written whole), an empty player entry (id -1)
+  holds leftover memory in bytes 4 to 19 and 31 to 72 of its 73: the constructor stores bytes 20 to 27 and
+  `fn_00729ff0` the id and bytes 28 to 30, then skips the rest (`0x0072a867`). Filled entries are compared whole.
+  The readers of all these bytes are not traced. Add one only with instruction evidence (`_EXPLAINED` in
   `cmre/rig_saves.py`).
 
 - `stale_bits`: bit 0x40 of a contract's byte +0x35 in `contract.dat`, only at the offsets a proof run shows, and
