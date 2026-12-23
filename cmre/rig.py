@@ -3109,9 +3109,11 @@ def judge_click_states(steps: list[dict], originals: list[list[dict]], hybrid: l
                        stored: list[list[str] | None] | None) -> dict:
     """Steps whose clicks met the game in another state (`click_states`), though equally many were made: between the
     originals, whose input was then not the same, and in a rebuilt game against the originals (without them, against
-    `stored`, the reference's). That one is only listed: the waits before the save loads are fixed seconds, in which a
-    slower build gets through fewer clock calls, so its first clicks come before it counts as rested."""
-    out: dict = {"states_differ": [], "hybrid_states": []}
+    `stored`, the reference's), which is only listed. So is, between originals, a difference in `unrested` before the
+    saved game has loaded (the first `until_date_not`; never, in a scenario without one): the waits up to there are
+    fixed seconds, and how many clock calls a game gets through in them depends on the machine's load."""
+    out: dict = {"states_differ": [], "unrested_before_load": [], "hybrid_states": []}
+    load = next((i for i, step in enumerate(steps) if "until_date_not" in step), len(steps))
     for i, step in enumerate(steps):
         spec = next((step[k] for k in ("continue_draws", "continue_stalls", "click") if k in step), None)
         row = {"step": i, "at": spec["at"] if isinstance(spec, dict) else spec}
@@ -3119,7 +3121,10 @@ def judge_click_states(steps: list[dict], originals: list[list[dict]], hybrid: l
         if spec is None or any(one is None or len(one) != len(seen[0]) for one in seen):
             continue
         if any(one != seen[0] for one in seen):
-            out["states_differ"].append({**row, "originals": seen})
+            did = [["idle" in state for state in one] for one in seen]
+            only_unrested = all(one == did[0] for one in did)
+            out["unrested_before_load" if i < load and only_unrested else "states_differ"].append(
+                {**row, "originals": seen})
         elif hybrid is not None and (got := click_states(hybrid[i])) is not None and len(got) == len(seen[0]) \
                 and got != seen[0]:
             out["hybrid_states"].append({**row, "originals": seen[0], "hybrid": got})

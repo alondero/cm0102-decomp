@@ -614,8 +614,10 @@ reference is `original-differs-from-reference`.
 - Each click also keeps whether the game did nothing about it (`idle`) and whether it was `unrested`. Where the
   originals made equally many clicks in a step, these must agree in order: a difference is `clicks.states_differ` and
   the verdict `original-not-repeatable`, which asks for another run. A rebuilt game's differences are listed in
-  `clicks.hybrid_states` and do not change the verdict. The waits before the save loads are fixed seconds, and a
-  slower build gets through fewer clock calls in them, so it is not yet counted as rested when its first clicks come.
+  `clicks.hybrid_states` and do not change the verdict.
+- `unrested` before the saved game has loaded (the first `until_date_not` step; in a scenario without one, every step)
+  is only listed between originals too, in `clicks.unrested_before_load`. The waits up to there are fixed seconds, and
+  a game on a busy machine, or a slower build, gets through fewer clock calls in them and may not yet count as rested.
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).

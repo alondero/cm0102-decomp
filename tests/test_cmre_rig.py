@@ -3281,35 +3281,60 @@ def test_parity_counts_the_clicks_made_on_a_working_game(parity_dirs, tmp_path):
     assert [row["unrested"] for row in got["runs"]] == [2, 2]
 
 
-STATES = """log = report['scenario']['log']
-log[0].update(idle=False, unrested=True)
-log[1]['clicks'] = [{'draws': 1, 'date': 'd', 'idle': True}, {'draws': 1, 'date': 'd', 'idle': False}]
+STATES = """rows_of = [row for row in report['scenario']['log'] if 'until_date_not' not in row['done']]
+click, stall = rows_of
+click.update(idle=False, unrested=True)
+stall['clicks'] = [{'draws': 1, 'date': 'd', 'idle': True}, {'draws': 1, 'date': 'd', 'idle': False}]
 """
+LOADED = {"until_date_not": [["", "0000d107"], 30]}
+CLICK, STALL = {"click": [1, 1]}, {"continue_stalls": {"at": [1, 1], "total": 5}}
+RESTED = ("click['unrested'] = False", [["unrested"], ["-"]])
+STALL_RESTED = ("stall['clicks'][1]['unrested'] = True", [["idle", "-"], ["idle", "unrested"]])
+SWAPPED = ("stall['clicks'][0]['idle'], stall['clicks'][1]['idle'] = False, True", [["idle", "-"], ["-", "idle"]])
 
 
-@pytest.mark.parametrize("change, step, states", [
-    ("log[0]['unrested'] = False", 0, [["unrested"], ["-"]]),
-    ("log[1]['clicks'][0]['idle'], log[1]['clicks'][1]['idle'] = False, True", 1, [["idle", "-"], ["-", "idle"]])])
-def test_clicks_that_found_or_left_the_game_in_another_state(parity_dirs, tmp_path, change, step, states):
-    """The draw logs and the numbers of clicks are the same. Two originals must agree; a rebuilt game, which gets
-    through fewer clock calls in the fixed waits before the save loads, is only listed."""
+@pytest.fixture
+def click_state_parity(parity_dirs, tmp_path):
+    """Parity on `steps`, where `change` befalls the run `tag`. The draw logs and the numbers of clicks are the same."""
     base, hybrid_dir, steps, _ = parity_dirs
-    steps.write_text(json.dumps([{"click": [1, 1]}, {"continue_stalls": {"at": [1, 1], "total": 5}}]), encoding="utf-8")
 
-    def run(name, tag, **kw):
+    def run(name, scenario, tag=None, change="", **kw):
+        steps.write_text(json.dumps(scenario), encoding="utf-8")
         return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, references=tmp_path / "refs",
-                          launcher=fake_launcher(tmp_path, STATES + f"if tag == {tag!r}: {change}"), **kw)
-    same = run("same", None)
-    assert same["verdict"] == "match" and same["clicks"]["states_differ"] == [] == same["clicks"]["hybrid_states"]
-    got = run("originals", "original-2")
-    assert got["verdict"] == "original-not-repeatable"
+                          launcher=fake_launcher(tmp_path, STATES + (f"if tag == {tag!r}: {change}" if tag else "")), **kw)
+    return run
+
+
+@pytest.mark.parametrize("found, step", [(RESTED, 1), (STALL_RESTED, 2), (SWAPPED, 2)])
+def test_clicks_that_found_or_left_the_game_in_another_state(click_state_parity, tmp_path, found, step):
+    """After the save has loaded two originals must agree. A rebuilt game is only listed."""
+    (change, states), scenario, run = found, [LOADED, CLICK, STALL], click_state_parity
+    same = run("same", scenario)
+    assert same["verdict"] == "match"
+    assert same["clicks"]["states_differ"] == same["clicks"]["hybrid_states"] == \
+        same["clicks"]["unrested_before_load"] == []
+    got = run("originals", scenario, "original-2", change)
+    assert got["verdict"] == "original-not-repeatable" and got["clicks"]["unrested_before_load"] == []
     assert got["clicks"]["states_differ"] == [{"step": step, "at": [1, 1], "originals": states}]
-    got = run("hybrid", "hybrid")
+    got = run("hybrid", scenario, "hybrid", change)
     listed = [{"step": step, "at": [1, 1], "originals": states[0], "hybrid": states[1]}]
     assert got["verdict"] == "match" and got["clicks"]["hybrid_states"] == listed
     rig.save_reference(tmp_path / "same", tmp_path / "refs")
-    alone = run("alone", "hybrid", originals=0)
+    alone = run("alone", scenario, "hybrid", change, originals=0)
     assert alone["verdict"] == "match" and alone["clicks"]["hybrid_states"] == listed
+
+
+@pytest.mark.parametrize("scenario", [[CLICK, STALL, LOADED], [CLICK, STALL]])     # a route that loads no save at all
+def test_unrested_clicks_before_the_save_loads_are_listed_between_originals_too(click_state_parity, scenario):
+    """23 Dec: one season original of four was not yet at rest at step 6, after a fixed wait on a busy machine."""
+    for step, (change, states) in enumerate((RESTED, STALL_RESTED)):
+        got = click_state_parity(f"listed-{step}", scenario, "original-2", change)
+        assert got["verdict"] == "match" and got["clicks"]["states_differ"] == []
+        assert got["clicks"]["unrested_before_load"] == [{"step": step, "at": [1, 1], "originals": states}]
+    change, states = SWAPPED                 # what the clicks did is judged there too
+    got = click_state_parity("judged", scenario, "original-2", change)
+    assert got["verdict"] == "original-not-repeatable" and got["clicks"]["unrested_before_load"] == []
+    assert got["clicks"]["states_differ"] == [{"step": 1, "at": [1, 1], "originals": states}]
 
 
 def test_parity_refuses_a_compressed_log_without_an_end_mark(parity_dirs, tmp_path):
@@ -4069,7 +4094,6 @@ def test_a_game_that_goes_back_to_work_after_its_step_ended_at_rest_fails_the_ru
 
 
 HOLD = {"continue_draws": {"at": [45, 121], "more": 0, "start": 12, "hold": 600, "idle": 20}}
-LOADED = {"until_date_not": [["", "0000d107"], 30]}
 
 
 def test_a_hold_ends_when_the_game_is_at_rest_not_after_its_idle_seconds():
