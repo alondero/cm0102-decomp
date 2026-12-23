@@ -33,7 +33,8 @@ from . import rig
 LABELS = Path(__file__).resolve().parent / "rig_labels.json"
 _GOOD: dict[Path, dict[str, str]] = globals().get("_GOOD", {})  # the last ones read of each file; a reload keeps them
 INK = {"button": (231, 227, 231), "yellow": (255, 255, 0), "white": (255, 255, 255), "red": (255, 0, 0),
-       "black": (0, 0, 0), "frame": (123, 121, 0)}     # the right and bottom lines of the frame around "Yel"
+       "black": (0, 0, 0), "frame": (123, 121, 0),     # the right and bottom lines of the frame around "Yel"
+       "grey": (198, 195, 198), "orange": (255, 130, 0)}      # "sub 46" and "inj 79"; "on 46" (player ratings)
 ARROW = (24, 76)              # inside the yellow "back" arrow at the left, drawn darker while the game works
 # name -> box (x0, y0, x1, y1) and the ink its text has
 AREAS = {
@@ -49,6 +50,13 @@ AREAS = {
     "question": ((104, 226, 786, 248), "button"),     # after two lines of text on a page that asks something
     "left": ((105, 558, 615, 590), "button"),         # the two buttons (or one) along the bottom
     "right": ((622, 558, 788, 590), "button"),
+    # what a scenario of the player's actions requires with `expect_screen`; no rule of `play` reads them
+    "found_names": ((118, 196, 390, 300), "yellow"),     # a player search: the names of the manager's own players
+    "found_clubs": ((395, 196, 520, 300), "yellow"),     # and the club of each name found
+    "instructions": ((360, 135, 690, 195), "yellow"),    # Team Instructions: mentality and passing as set
+    "ratings_names": ((495, 135, 660, 390), "button"),   # player ratings, right-hand side: who is still on
+    "ratings_off": ((660, 135, 742, 390), "grey"),       # its "sub" and "inj" marks
+    "ratings_on": ((660, 135, 742, 390), "orange"),      # its "on" marks
 }
 # A title names the club ("Arsenal Squad Numbers"), so a page is told by the title's last words, whatever stands before
 # them. Words are runs of ink more than WORD_GAP columns apart: the title's letters are closer than that.

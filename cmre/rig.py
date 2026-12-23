@@ -1549,7 +1549,7 @@ class Game:
 
     def alive(self) -> bool: raise NotImplementedError
     def click(self, x: int, y: int) -> None: raise NotImplementedError
-    def drag(self, start_at, end_at) -> None: raise NotImplementedError
+    def drag(self, start_at, end_at) -> dict | None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
     def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
@@ -1758,7 +1758,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
     {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution); the
-                                             same point twice lets go as soon as the game works on the press
+                                             same point twice taps a button the game works under while it is held
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
@@ -1829,12 +1829,16 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         """What a repeating step keeps of a click: whether it did nothing, and whether the game was at rest."""
         return {**({"idle": got["idle"]} if "idle" in got else {}), **({"unrested": True} if got.get("unrested") else {})}
 
-    def press(at: list[int], rested: bool) -> dict:
-        """One click. `rested`: the game was seen at rest just before, so it has to take the click at rest."""
-        got = game.click(*at) or {}
+    def taken(got: dict | None, rested: bool, what: str = "click") -> dict:
+        """`rested`: the game was seen at rest just before, so it has to take the input at rest."""
+        got = got or {}
         if rested and got.get("unrested"):
-            raise RigError("the game went back to work by itself between the rest that was seen and the click after it")
+            raise RigError(f"the game went back to work by itself between the rest that was seen and the {what} after it")
         return got
+
+    def press(at: list[int], rested: bool) -> dict:
+        """One click."""
+        return taken(game.click(*at), rested)
 
     def listen(idle: float) -> dict:
         """Run steps the author appends (`game.commands()`) until {"end": true}, the game ends, or `idle` seconds
@@ -1916,7 +1920,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "click" in step:
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
         elif "drag" in step:
-            game.drag(*step["drag"])
+            extra = taken(game.drag(*step["drag"]), resting is not None, "drag")
         elif "next_page" in step:
             extra = next_page(step["next_page"])
         elif "key" in step:
@@ -2288,15 +2292,47 @@ class LiveGame(Game):
         it. What the click began, it begins within SEEN_CALLS quiet calls; later work is the game's own, and the click
         was swallowed. Both fail the run. A click on a game that was not at rest cannot be judged that way: it says
         `unrested`."""
-        position = (y << 16) | x
+        return self._press("click", (x, y), (x, y))
+
+    def drag(self, start_at, end_at) -> dict | None:
+        """Press at one point and let go at another, the button held on the way: how the game moves a substitute onto a
+        player on the match tactics page. It is guarded and answered as a `click` is.
+
+        With both points the same it is a tap, for the match screen's Tactics button during a half: the game works for
+        as long as that button is held and never clears the held flag, so a click would wait for ever. A tap lets go
+        once the game has cleared the flag or has drawn twice under the held button (one round may only light it). How
+        many rounds follow before the release is seen depends on the machine, so a tap is made only with the virtual
+        clock frozen, where rounds pass no time."""
+        return self._press("drag", tuple(start_at), tuple(end_at))
+
+    def _press(self, what: str, start_at: tuple, end_at: tuple) -> dict | None:
+        (x, y), tap = start_at, what == "drag" and start_at == end_at
+        first, last = ((py << 16) | px for px, py in (start_at, end_at))
+        if tap:
+            shim = self.runner.shim()
+            if shim and shim["clock_calls_per_ms"] != CLOCK_FROZEN:
+                raise RigError(f"a tap at ({x}, {y}) needs the virtual clock frozen: how often a held button acts "
+                               "depends on the machine, and a running clock would count those rounds as time")
         start = self.activity()
         rested = start is not None and start.quiet >= start.rest
-        moved = self.send(WM_MOUSEMOVE, 0, position, pause=0.1, since=start if rested else None)
-        pressed = self.send(WM_LBUTTONDOWN, 1, position, pause=0.25, since=moved if rested else None,
-                            done=lambda: self.button_held() is False)
-        used = pressed is not None and self.button_held() is False
-        waiting = rested and pressed is not None and not used and pressed.work_sum == pressed.input_work
-        released = self.send(WM_LBUTTONUP, 0, position, pause=0.6, since=pressed if waiting else None)
+        moved = self.send(WM_MOUSEMOVE, 0, first, pause=0.1, since=start if rested else None)
+
+        def used_it() -> bool:
+            if self.button_held() is False:
+                return True
+            seen = self.activity() if tap else None
+            return bool(seen and moved and seen.work[1] - moved.work[1] >= 2)      # work[1] is presents
+
+        pressed = self.send(WM_LBUTTONDOWN, 1, first, pause=0.25, since=moved if rested else None, done=used_it)
+        used = pressed is not None and used_it()
+
+        def idle_since(state):
+            """`state` when the next message must still find the game as it is: the last one led to no work."""
+            return state if rested and state is not None and not used and state.work_sum == state.input_work else None
+        since = idle_since(pressed)
+        if first != last:
+            since = idle_since(self.send(WM_MOUSEMOVE, 1, last, pause=0.25, since=since))
+        released = self.send(WM_LBUTTONUP, 0, last, pause=0.6, since=since)
         while released is not None and self.alive():
             state = self.activity()
             if state is None:
@@ -2305,32 +2341,15 @@ class LiveGame(Game):
                 return None                  # a second look: the first may have caught the library writing
             answered = state.answer != NO_ANSWER
             if answered and rested and state.answer > SEEN_CALLS:
-                raise RigError(f"the game did nothing about the click at ({x}, {y}) and went back to work by itself "
+                raise RigError(f"the game did nothing about the {what} at ({x}, {y}) and went back to work by itself "
                                f"{state.answer} quiet clock calls later")
             if used and not answered and state.quiet >= state.rest:
-                raise RigError(f"the game dropped the click at ({x}, {y}): it cleared the button before the rig let go, "
-                               "and did nothing")
+                raise RigError(f"the game dropped the {what} at ({x}, {y}): it cleared the button before the rig let "
+                               "go, and did nothing")
             if answered or state.quiet >= state.rest:
                 return {"idle": not answered, **({} if rested else {"unrested": True})}
             time.sleep(INPUT_POLL_SECONDS)
         return None
-
-    def drag(self, start_at, end_at) -> None:
-        """Press at one point and let go at another, the button held on the way: how the game moves a substitute onto a
-        player on the match tactics page. With both points the same it lets go as soon as the game has done anything with
-        the press: under the match screen's Tactics button the game works for as long as the button is held, so it never
-        comes to the rest a click waits for. A game that was at rest must take the first messages as the rig last saw
-        it."""
-        first, last = ((y << 16) | x for x, y in (start_at, end_at))
-        tap = first == last
-        start = self.activity()
-        rested = start is not None and start.quiet >= start.rest
-        moved = self.send(WM_MOUSEMOVE, 0, first, pause=0.1, since=start if rested else None)
-        self.send(WM_LBUTTONDOWN, 1, first, pause=0.25, since=moved if rested else None,
-                  done=(lambda: True) if tap else None)
-        if not tap:
-            self.send(WM_MOUSEMOVE, 1, last, pause=0.25)
-        self.send(WM_LBUTTONUP, 0, last, pause=0.6)
 
     def key(self, vk: int) -> None:
         start = self.activity()
@@ -3205,6 +3224,9 @@ def step_draws(out: Path, originals: int) -> list[int | None]:
             and all(row.get("ended") == "rest" for row in rows) else None for rows in zip(*logs)]
 
 
+CLICK_STEPS = ("continue_draws", "continue_stalls", "click", "drag")    # the step kinds whose input is judged
+
+
 def click_count(row: dict) -> dict | None:
     """How many clicks a step made, and how many of them at the draw and date of the one before, which had then done
     nothing; for a plain click whether it did nothing. None for other steps, and for a log that did not record it."""
@@ -3245,7 +3267,7 @@ def judge_click_states(steps: list[dict], originals: list[list[dict]], hybrid: l
     out: dict = {"states_differ": [], "unrested_before_load": [], "hybrid_states": []}
     load = next((i for i, step in enumerate(steps) if "until_date_not" in step), len(steps))
     for i, step in enumerate(steps):
-        spec = next((step[k] for k in ("continue_draws", "continue_stalls", "click") if k in step), None)
+        spec = next((step[k] for k in CLICK_STEPS if k in step), None)
         row = {"step": i, "at": spec["at"] if isinstance(spec, dict) else spec}
         seen = [click_states(log[i]) for log in originals] or [stored[i] if stored and i < len(stored) else None]
         if spec is None or any(one is None or len(one) != len(seen[0]) for one in seen):
@@ -3271,10 +3293,10 @@ def judge_clicks(steps: list[dict], originals: list[list[dict]], hybrid: list[di
     out: dict = {"differing": [], "originals_differ": [], "not_judged": [], "reference_differs": []}
     agreed = step_clicks(originals) if originals else stored or []
     for i, step in enumerate(steps):
-        kind = next((k for k in ("continue_draws", "continue_stalls", "click") if k in step), None)
+        kind = next((k for k in CLICK_STEPS if k in step), None)
         if kind is None:
             continue
-        row = {"step": i, "at": step["click"] if kind == "click" else step[kind]["at"]}
+        row = {"step": i, "at": step[kind] if kind in ("click", "drag") else step[kind]["at"]}
         want = agreed[i] if i < len(agreed) else None
         kept = stored[i] if stored and i < len(stored) else None
         if want is None:
@@ -3660,7 +3682,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     def swallowed(which: str) -> bool:
         """Whether a plain click did something in one original and nothing in another, or in the reference's. Steps that
         choose their clicks may differ there: they click again."""
-        return any("click" in scenario_steps[row["step"]] for row in result["clicks"][which])
+        return any({"click", "drag"} & scenario_steps[row["step"]].keys() for row in result["clicks"][which])
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
         got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin", like=first), names, namer(manifest),

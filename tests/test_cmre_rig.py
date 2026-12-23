@@ -4238,6 +4238,9 @@ class LibraryGame:
                 self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0}.get(message, self.held)
             elif one == "use":
                 self.held = 0
+            elif one == "present":
+                at = self.exports["cmre_ddraw_state"] + 4 * 4
+                self.mu.mem_write(at, struct.pack("<I", state(self.mu, self.exports)[4] + 1))
             elif one:                        # the first sees whatever came before, the others only count
                 poll(self.mu, self.exports, 1)
                 set_state(self.mu, self.exports, quiet=state(self.mu, self.exports)[QUIET] + one - 1)
@@ -4284,19 +4287,104 @@ def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sl
                          (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
 
 
-def test_a_drag_onto_its_own_point_lets_go_of_a_button_the_game_works_under(library, no_sleep):
-    """The match screen's Tactics button during a half: the game works for as long as it is held (23 Dec)."""
-    busy = [0, ("take", "work"), 40] + ["work", 40] * 5_000
-    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: busy, rig.WM_LBUTTONUP: ["take", 1_500]})
+def _released(live):
+    """What the game had done when the release was posted: its presents, and whether it still held the button."""
+    seen, post = {}, live.post
+
+    def posting(window, message, wparam, lparam):
+        if message == rig.WM_LBUTTONUP:
+            seen.update(presents=state(live.mu, live.exports)[4], held=live.held)
+            live.looks = []                      # what the game did under the button ends with the press
+        post(window, message, wparam, lparam)
+    live.game.desktop.post = posting
+    return seen
+
+
+def test_a_tap_lets_go_once_the_game_has_drawn_twice_under_the_held_button(library, no_sleep):
+    """The match screen's Tactics button during a half: the game draws round after round while it is held and never
+    clears the held flag (23 Dec). A clock call after the press shows nothing yet."""
+    busy = [0, "take", 40, 40, "present", 40, "present", 40] + ["present", 40] * 5_000
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: busy, rig.WM_LBUTTONUP: ["take", "work", 1_500]})
+    seen, before = _released(live), state(live.mu, live.exports)[4]
+    assert live.game.drag((45, 121), (45, 121)) == {"idle": False}
+    assert seen["presents"] >= before + 2 and seen["held"] == 1
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
+
+
+def test_a_tap_lets_go_when_the_game_uses_the_press(library, no_sleep):
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [0, "take", 40, ("work", "use"), 40],
+                                      rig.WM_LBUTTONUP: ["take", 1_500]})
+    seen = _released(live)
+    assert live.game.drag((45, 121), (45, 121)) == {"idle": False}
+    assert seen["held"] == 0
+
+
+def test_a_tap_is_refused_while_the_virtual_clock_runs(library, no_sleep):
+    """How often a held button acts depends on the machine; with the clock running, so would the time the game reads."""
+    live = LibraryGame(library, plan=PRESSED)
+    set_state(live.mu, live.exports, per_ms=1)
+    with pytest.raises(rig.RigError, match="frozen"):
+        live.game.drag((45, 121), (45, 121))
+    assert not live.sent
+
+
+FAR = (220 << 16) | 127
+
+
+def test_a_drag_says_what_the_game_did_with_it(library, no_sleep):
+    assert LibraryGame(library, plan=PRESSED).game.drag((45, 121), (127, 220)) == {"idle": False}
+    assert LibraryGame(library, plan=IGNORED).game.drag((45, 121), (127, 220)) == {"idle": True}
+
+
+def test_a_drag_the_game_drops_fails_the_run(library, no_sleep):
+    live = LibraryGame(library, plan={**IGNORED, rig.WM_LBUTTONDOWN: ["take", "use", 1_500]})
+    with pytest.raises(rig.RigError, match="dropped"):
+        live.game.drag((45, 121), (127, 220))
+
+
+@pytest.mark.parametrize("before", [(rig.WM_MOUSEMOVE, 1, FAR), (rig.WM_LBUTTONUP, 0, FAR)])
+def test_a_drag_fails_when_the_game_works_by_itself_between_its_parts(library, no_sleep, before):
+    live = LibraryGame(library, plan=IGNORED)
     post = live.post
 
-    def released(window, message, wparam, lparam):
-        if message == rig.WM_LBUTTONUP:
-            live.looks = []                      # the work ends with the press
+    def posting(window, message, wparam, lparam):
+        if (message, wparam, lparam) == before:
+            live.do("work")
         post(window, message, wparam, lparam)
-    live.game.desktop.post = released
-    live.game.drag((45, 121), (45, 121))
-    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
+    live.game.desktop.post = posting
+    with pytest.raises(rig.RigError, match="came too early"):
+        live.game.drag((45, 121), (127, 220))
+
+
+DRAG = {"drag": [[127, 412], [127, 220]]}
+
+
+def test_a_drag_step_keeps_how_the_game_took_it():
+    game = FakeGame()
+    game.drag = lambda start, end: {"idle": True, "unrested": True}
+    row = steps_run(game, [DRAG])[0]
+    assert rig.click_count(row) == {"idle": True} and rig.click_states(row) == ["unrested"]
+
+
+def test_a_drag_is_judged_like_a_click():
+    def log(**took):
+        return [{"done": DRAG, "draws": 0, **took}]
+    taken, ignored = log(idle=False), log(idle=True)
+    got = rig.judge_clicks([DRAG], [taken, taken], ignored, None)
+    assert got["differing"] == [{"step": 0, "at": DRAG["drag"], "originals": {"idle": False},
+                                 "hybrid": {"idle": True}}]
+    got = rig.judge_click_states([DRAG], [taken, log(idle=False, unrested=True)], None, None)
+    assert [row["step"] for row in got["states_differ"] + got["unrested_before_load"]] == [0]
+
+
+@pytest.mark.parametrize("area, ink", [
+    ("found_names", "yellow"), ("found_clubs", "yellow"), ("instructions", "yellow"),
+    ("ratings_names", "button"), ("ratings_off", "grey"), ("ratings_on", "orange")])
+def test_the_screens_that_prove_the_player_s_actions_are_named(area, ink):
+    """What each scenario of the player's actions requires at its end (`expect_screen`)."""
+    (x0, y0, x1, y1), its = rig_play.AREAS[area]
+    assert its == ink and ink in rig_play.INK and 0 <= x0 < x1 <= 800 and 0 <= y0 < y1 <= 600
+    rig.check_steps([{"expect_screen": {"area": area, "key": "0" * 12}}])
 
 
 def test_rest_ends_with_the_game_s_next_work_and_not_with_its_next_look_at_the_clock(library):
