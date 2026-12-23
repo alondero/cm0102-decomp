@@ -414,9 +414,10 @@ runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and 
 1,776,769 instructions the recompiled flows decode, besides amounts of money and flag values: `0x944f62`, `0x9450be` and
 `0x9451f4`, where the C runtime goes on after an unwind. Reached, they stop at `int3`, so a C++ or structured exception
 is unproven in such a build. The build lists the plain numbers in its manifest (`own_tables.loose_numbers`: value and
-first instruction). Functions the build links without an entry jump (`linked`, with the reason; counted in
-`own_tables.without_entry`) are `int3` at their original address too: recompiled code calls them through its dispatch,
-but Windows, or a pointer it follows, could not.
+first instruction). The functions an ordinary build links without an entry jump (`linked`, with the reason) have one
+here: with the original code gone, only the next entry limits the room. One with less than 5 bytes gets a short jump to
+a free place near by that holds the long jump, so a pointer in the data or a callback from Windows reaches every
+function.
 
 ## Accounting for .text
 
