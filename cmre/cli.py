@@ -1277,7 +1277,7 @@ def cmd_rig(a) -> int:
             report = rig.run(a.paths[0], json.loads(a.steps.read_text(encoding='utf-8')), a.out, a.tag,
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
-                             seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
+                             seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row, after=a.after,
                              fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
                              alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
                              reach=a.reach, trap=a.trap or bool(a.trap_flows), trap_flows=a.trap_flows,
@@ -1499,6 +1499,7 @@ def main(argv=None) -> int:
                    help='run --trap: also fill every instruction the build recompiled (from rig trap-ranges)')
     s.add_argument('--compress-trace', action='store_true',
                    help='run, parity: write the draw log compressed (about 7 times smaller; compare reads both forms)')
+    s.add_argument('--after', type=Path, help='run: run-TAG.json of the run whose save the scenario plays on from')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

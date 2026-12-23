@@ -127,21 +127,73 @@ def test_launch_passes_the_fixed_environment_block(tmp_path, environment):
         assert created["environment"] == "SystemRoot=C:\\Windows\0TEMP=C:\\g\0\0" + "\0"  # buffer's own NUL
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="needs Windows")
-def test_the_game_the_rig_starts_cannot_start_a_process_of_its_own(tmp_path, monkeypatch):
+# A 32-bit program with no C runtime (there are no 32-bit libraries here): it calls WinExec as the game does and
+# writes down what WinExec returned.
+PROBE = """
+#define API __attribute__((dllimport, stdcall))
+API unsigned WinExec(const char *, unsigned);
+API void *CreateFileA(const char *, unsigned, unsigned, void *, unsigned, unsigned, void *);
+API int WriteFile(void *, const void *, unsigned, unsigned *, void *);
+API void ExitProcess(unsigned);
+void __stdcall start(void) {
+    unsigned got = WinExec(COMMAND, 0), written;
+    char byte = got > 31 ? 'y' : 'n';
+    WriteFile(CreateFileA(RESULT, 0x40000000, 0, 0, 2, 0x80, 0), &byte, 1, &written, 0);
+    ExitProcess(0);
+}
+"""
+IMPORTS = "LIBRARY kernel32.dll\nEXPORTS\nWinExec@8\nCreateFileA@28\nWriteFile@20\nExitProcess@4\n"
+
+
+def build_probe(folder: Path, command: str, result: Path) -> Path:
+    source = PROBE.replace("COMMAND", json.dumps(command)).replace("RESULT", json.dumps(str(result)))
+    (folder / "probe.c").write_text(source, encoding="utf-8")
+    (folder / "k.def").write_text(IMPORTS, encoding="utf-8")
+    for args in ([env.tool("dlltool"), "-m", "i386", "--as-flags=--32", "-k", "-d", "k.def", "-l", "k.a"],
+                 [env.tool("gcc"), "-m32", "-c", "-O1", "-ffreestanding", "probe.c", "-o", "probe.o"],
+                 [env.tool("ld"), "-mi386pe", "--entry", "_start@0", "-o", "probe.exe", "probe.o", "k.a"]):
+        built = env.run_tool(args, cwd=folder)
+        assert built.returncode == 0, built.stderr
+    return folder / "probe.exe"
+
+
+@pytest.mark.skipif(sys.platform != "win32" or not shutil.which(env.tool("gcc")), reason="needs Windows and MinGW gcc")
+@pytest.mark.parametrize("restricted", [True, False])
+def test_the_game_the_rig_starts_cannot_start_a_process_of_its_own(tmp_path, monkeypatch, restricted):
     """The game's "Restart Game" starts a second copy of itself (WinExec at 0x0068dbda) and exits. That copy would
-    run with the real clock, the network and no draw log, and no run would stop it."""
+    run with the real clock, the network and no draw log, and no run would stop it. Without the restriction the
+    same probe does start its child, so a refusal is the restriction's."""
     monkeypatch.setattr(rig.hybrid_run, "DEBUG_ONLY_THIS_PROCESS", 0)  # no debug loop: the program runs freely
-    child, done = tmp_path / "child", tmp_path / "done"
+    if not restricted:
+        monkeypatch.setattr(rig, "CHILD_PROCESS_RESTRICTED", 0)
+    folder = tmp_path / "with space"
+    folder.mkdir()
+    child, result = folder / "child", folder / "result"
+    cmd = Path(os.environ["SystemRoot"]) / "SysWOW64/cmd.exe"
     runner = object.__new__(rig.RigRunner)
-    runner.k, runner.desktop, runner.environment = rig.hybrid_run._kernel32(), None, None
-    runner.exe = Path(os.environ["SystemRoot"]) / "SysWOW64/cmd.exe"
-    runner.args = ["/c", f"cmd /c mkdir {child} & mkdir {done}"]  # no redirection: the outer shell would make it
+    runner.k, runner.desktop, runner.environment, runner.args = rig.hybrid_run._kernel32(), None, None, []
+    runner.exe = build_probe(folder, f'"{cmd}" /c mkdir "{child}"', result)
     runner.launch()
-    until = time.monotonic() + 30
-    while not done.exists() and time.monotonic() < until:
-        time.sleep(0.05)
-    assert done.exists() and not child.exists()
+
+    def waited_for(done) -> bool:
+        until = time.monotonic() + 30
+        while not done() and time.monotonic() < until:
+            time.sleep(0.05)
+        return bool(done())
+
+    def answer() -> bytes:
+        try:
+            return result.read_bytes()
+        except OSError:  # not there yet, or the probe still has it open
+            return b""
+
+    assert waited_for(answer)
+    if restricted:
+        assert result.read_bytes() == b"n"
+        time.sleep(1)
+        assert not child.exists()
+    else:
+        assert result.read_bytes() == b"y" and waited_for(child.exists)
 
 
 def _ring_runner(tmp_path, monkeypatch, ring=8):
@@ -3206,6 +3258,20 @@ def test_a_run_without_the_game_disc_is_refused_before_the_game_starts(tmp_path,
     monkeypatch.setattr(rig, "_run_in", lambda *a, **k: pytest.fail("the game was started"))
     with pytest.raises(rig.RigError, match="disc"):
         rig.run(tmp_path, [], tmp_path / "out", "original", expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
+
+
+def test_a_run_hands_the_earlier_legs_saves_to_the_run_that_drives_the_game(tmp_path, monkeypatch):
+    """22 Dec: `run` read them and the function that drives the game never got them: every live run failed."""
+    (tmp_path / "cm0102.exe").write_bytes(b"x")
+    report = tmp_path / "run-save.json"
+    report.write_text(json.dumps({"scenario": {"log": [{"save": {"name": "saves/end.sav", "sha256": "a"}}]}}))
+    seen = {}
+    monkeypatch.setattr(rig, "mounted_discs", lambda: ["disc"])
+    monkeypatch.setattr(rig, "install_shim", lambda game_dir: {})
+    monkeypatch.setattr(rig, "_run_in", lambda *a, **kw: seen.update(kw) or {})
+    rig.run(tmp_path, [{"after_save": "end.sav"}], tmp_path / "out", "original", after=report, alias_root=None,
+            expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
+    assert seen["earlier"] == {"saves/end.sav": "a"}
 
 
 def test_mounted_discs_lists_only_optical_drives_holding_a_volume(monkeypatch):

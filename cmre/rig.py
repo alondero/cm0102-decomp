@@ -1470,7 +1470,7 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save"})
+                        "expect_save", "after_save", "expect_date"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1482,6 +1482,8 @@ def check_steps(steps: list[dict]) -> None:
         if kind not in STEP_KINDS:
             raise RigError(f"scenario step {i} has unknown kind {kind!r}")
         problem = _step_value_problem(kind, step[kind])
+        if kind == "after_save" and i and not problem:
+            problem = "must be the first step: the file is checked before the game can change it"
         if kind == "end_on_date" and not problem and any("shot" not in s for s in steps[i + 1:]):
             problem = "ends the draw log, so only shots may follow it"
         if problem:
@@ -1535,6 +1537,11 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "expect_save":
         ok = value is None or isinstance(value, str) and value.lower().endswith(".sav")
         return None if ok else f"needs a .sav file name or null, not {value!r}"
+    if kind == "after_save":
+        ok = isinstance(value, str) and value.lower().endswith(".sav")
+        return None if ok else f"needs a .sav file name, not {value!r}"
+    if kind == "expect_date":
+        return None if _date_dword(value) else f"needs \"YYYY-MM-DD\", not {value!r}"
     if kind == "shot":
         return None if isinstance(value, str) and value else f"needs a name, not {value!r}"
     if kind == "until_date_not":
@@ -1582,7 +1589,7 @@ def _step_value_problem(kind: str, value) -> str | None:
 
 
 def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.sleep, now=time.monotonic,
-              log: list[dict] | None = None) -> list[dict]:
+              log: list[dict] | None = None, earlier: dict[str, str] | None = None) -> list[dict]:
     """Run scenario steps in order and return the step log (`log`, if given, is filled as the steps end, so it is
     kept when a step fails).
 
@@ -1614,6 +1621,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
         began or the last such step; the row's `save` has its name, size and SHA-256. None in
         `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
+    {"after_save": name}
+        first step only: the game folder's save `name` is the very file (SHA-256) an earlier run's `expect_save`
+        recorded (`earlier`, from `saved_by`); the row's `loads` has its name and SHA-256
+    {"expect_date": "YYYY-MM-DD"}            the game date is this one; any other ends the scenario with an error
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
         its log row, until {"end": true} or `s` seconds without a new step: for authoring a long scenario
@@ -1705,6 +1716,12 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             if game.alive() and game.date() in avoid:
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
             loaded = True
+        elif "after_save" in step:
+            extra = {"loads": _earlier_save(game, step["after_save"], earlier)}
+        elif "expect_date" in step:
+            date = game.date()
+            if int.from_bytes(bytes.fromhex(date or "00"), "little") != _date_dword(step["expect_date"]):
+                raise RigError(f"the game date is {date!r}, not {step['expect_date']}")
         elif "expect_save" in step:
             try:
                 extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
@@ -1839,6 +1856,35 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         if extra.get("blocked"):
             break
     return log
+
+
+def _earlier_save(game: Game, name: str, earlier: dict[str, str] | None) -> dict:
+    """The row of the game folder's save `name`, which must be the file an earlier run recorded saving, at the path
+    it recorded: the game folder can hold another save of that name outside the save folder."""
+    recorded = [path for path in earlier or {} if name.lower() == path.lower().rsplit("/", 1)[-1]]
+    if len(recorded) != 1:
+        raise RigError(f"after_save {name}: {len(recorded)} saves of that name in the earlier run (rig run --after)")
+    found = game.saves().get(recorded[0])
+    if found is None:
+        raise RigError(f"after_save {name}: the game folder has no {recorded[0]}")
+    if (digest := env.digest(found[2])) != earlier[recorded[0]]:
+        raise RigError(f"after_save {name}: {recorded[0]} is {digest}, the earlier run saved {earlier[recorded[0]]}")
+    return {"name": recorded[0], "sha256": digest}
+
+
+def saved_by(report: Path) -> dict[str, str]:
+    """{path in the game folder: SHA-256} of the saves a run's `expect_save` steps recorded, the last one of each,
+    from its run-TAG.json. A run that failed, or saved nothing, is refused."""
+    try:
+        scenario = json.loads(Path(report).read_text(encoding="utf-8"))["scenario"]
+        if scenario.get("error"):
+            raise RigError(f"{report}: that run failed: {scenario['error']}")
+        saves = {row["save"]["name"]: row["save"]["sha256"] for row in scenario["log"] if "save" in row}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise RigError(f"cannot read the saves of the earlier run {report}: {exc}") from exc
+    if not saves:
+        raise RigError(f"{report}: that run recorded no save (it needs an expect_save step)")
+    return saves
 
 
 def scenario_error(log: list[dict], *, clock_waits: bool) -> str | None:
@@ -2031,7 +2077,8 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         reach: bool = True, trap: bool = False, watch: Watch | None = None, pins: list[Pin] | None = None,
         capture_at: int | None = None, fixed_environment: bool = True,
         alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None,
-        steps_file: Path | None = None, pins_file: Path | None = None, compress_trace: bool = False) -> dict:
+        steps_file: Path | None = None, pins_file: Path | None = None, compress_trace: bool = False,
+        after: Path | None = None) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -2054,7 +2101,11 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     started through `game_alias`, so its path has one length whatever the folder is called. With `steps_file`
     (and `pins_file`), the files `steps` and `pins` were read from, the report records the run's input
     (`run_inputs`), which a save mask needs. With `compress_trace` the draw log is written compressed
-    (`rig_trace`); `load_trace` reads both forms."""
+    (`rig_trace`); `load_trace` reads both forms. `after` is the run-TAG.json of an earlier run whose save this
+    scenario's `after_save` step loads."""
+    if after is None and any("after_save" in step for step in steps):
+        raise RigError("the scenario plays on from an earlier run's save: give that run's report (--after)")
+    earlier = saved_by(after) if after is not None else None
     digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
@@ -2084,7 +2135,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
                        fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves, inputs=inputs,
-                       compress_trace=compress_trace)
+                       compress_trace=compress_trace, earlier=earlier)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -2093,7 +2144,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
             fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None,
-            inputs=None, compress_trace=False) -> dict:
+            inputs=None, compress_trace=False, earlier=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(f"cmre-rig-{tag}")
@@ -2137,7 +2188,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             if not game.window():
                 scenario["error"] = f"no game window after {startup} s; dialogs: {game.dialogs()}"
                 return
-            run_steps(game, steps, stop_draws=stop_draws, log=scenario["log"])
+            run_steps(game, steps, stop_draws=stop_draws, log=scenario["log"], earlier=earlier)
             scenario["dialogs"] = game.dialogs()
             if error := scenario_error(scenario["log"], clock_waits=runner.clock_pending is not None):
                 scenario["error"] = error
@@ -2677,6 +2728,7 @@ REFERENCE_DIR = env.ROOT / "CM0102/Runtime/rig/references"
 # 4: waits by rest.
 # 5: each game copy has its own save folder, and the saves a run loads are part of the key.
 # 6: rest and input are counted by the stand-in library, and the clock stands once the game is quiet for long.
+#    The game also cannot start a process of its own (`CHILD_PROCESS_RESTRICTED`).
 RIG_CONTROLS = 6
 
 

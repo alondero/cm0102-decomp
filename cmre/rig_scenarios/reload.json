@@ -1,4 +1,5 @@
 [
+ {"after_save": "reference-start.sav"},
  {"clock": 437},
  {"wait": 60},
  {"click": [277, 243]},
@@ -13,6 +14,7 @@
  {"wait": 8},
  {"shot": "ingame"},
  {"clock": {"at_ms": 86400000}},
+ {"expect_date": "2001-07-17"},
  {"shot": "loaded"},
  {"wait": 3},
  {"click": [360, 133]},
@@ -25,5 +27,6 @@
  {"wait": 4},
  {"shot": "confirmed"},
  {"continue_stalls": {"at": [45, 121], "total": 2400, "stall": 20, "max_clicks": 60, "fruitless": 3}},
+ {"expect_date": "2001-07-19"},
  {"shot": "end"}
 ]

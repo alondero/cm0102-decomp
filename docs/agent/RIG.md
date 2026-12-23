@@ -307,8 +307,14 @@ folder:
 
 ```powershell
 py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/save-game.json --out OUT --tag save-original --pins cmre/rig_scenarios/pins-season.json
-py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/reload.json --out OUT --tag original --pins cmre/rig_scenarios/pins-season.json
+py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/reload.json --out OUT --tag original --pins cmre/rig_scenarios/pins-season.json --after OUT/run-save-original.json
 ```
+
+The second leg fails, and does not only look different, when it is not playing that save: its first step
+(`after_save`) checks that the file in the game folder is, by SHA-256, the one the first leg's `expect_save`
+recorded, and `expect_date` checks that the loaded game stands on 17 Jul 2001. It ends with `expect_date`
+19 Jul: the last stall ends at a button greyed by the next bid, which only the date tells from a stop without
+progress.
 
 Each copy saves and loads its own save; compare the second leg's logs with `rig compare`. A save mask cannot be
 applied after the second leg, because every run then starts from another save. On 22 Dec two originals and the
@@ -408,7 +414,7 @@ run without it was measured to fail or to vary:
 | No network | `WSAStartup` fails | a firewall prompt |
 | Fixed addresses | address randomisation is off for the process, and `HeapCreate`/`HeapAlloc`/`HeapFree`/`HeapReAlloc`/`HeapSize`/`HeapDestroy`, `VirtualAlloc`/`VirtualFree` and fixed `GlobalAlloc`/`GlobalFree` are served by the stand-in from a range at `0x40000000` | two runs of the original differ: the game's behaviour depends on leftover pointer values |
 | Own save folder | the copy's `game.cfg` is patched to `.\saves\`, holding copies of the saves of the folder the base's names; a run refuses a folder outside its copy, and the saves' SHA-256 are in the run report (`rig.saves`) and the reference key | every run loaded from and saved to one shared folder |
-| No child process | the game is created with Windows' child-process restriction | "Restart Game" left a second copy running with the real clock, the network and no draw log |
+| No child process | the game is created with Windows' child-process restriction (`rig controls` 6) | "Restart Game" left a second copy running with the real clock, the network and no draw log |
 | Own instance name | the single-instance mutex name gets the process ID | a second copy shows "already running" |
 | Fixed environment | the game gets only `SystemRoot`, `windir`, `SystemDrive`, `ComSpec`, a system `PATH`, and `TEMP`/`TMP` set to its folder | the runtime copies every environment string into the heap: an extra variable in the launching shell moves later heap blocks |
 | Fixed-length path | the game is started through a junction `%LOCALAPPDATA%\cmre-rig\<16 hex digits>` to its folder (`CMRE_RIG_ALIAS_ROOT` moves the root) | the command line holds the executable's path: a longer folder name moves later heap blocks |
