@@ -433,8 +433,11 @@ A mask excuses three things:
   field is. A few runs can miss a byte that varies.
 - `explained`: ranges written to disk without ever having been set, so they hold whatever memory
   held before. They are excused whether or not the runs differed there: bytes past the end of a
-  string in `general.dat`, the second name field (60 bytes) of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
-  records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
+  string in `general.dat`, the second name field (60 bytes) of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, the unset fields of type 3 and 4
+  records in `staff history.tmp`, and in season records of types 0 and 1 everything between the club and the link
+  (bytes 17 to 52 of `staff history.tmp`'s 57, bytes 13 to 48 of `club history.tmp`'s 53): their writers
+  `fn_0086a800` and `fn_0086b0b0` set a date, a type, the club and, in the staff file, a staff id, and
+  `fn_0058e340` writes the rest of their stack buffer as it is. The readers of these records are not traced. Add one only with instruction evidence (`_EXPLAINED` in
   `cmre/rig_saves.py`).
 
 - `stale_bits`: bit 0x40 of a contract's byte +0x35 in `contract.dat`, only at the offsets a proof run shows, and

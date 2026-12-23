@@ -990,3 +990,42 @@ def test_a_proof_of_a_stale_bit_that_does_not_show_it_is_refused(write, proofs, 
               for i, data in enumerate(proofs)]
     with pytest.raises(rig_saves.SaveError):
         rig_saves.make_mask(originals, stale_bit=pinned)
+
+
+def season_records(member, at=None):
+    """A two-record file of season history as fn_0086a800 (type 0) and fn_0086b0b0 (type 1) leave it: the date, the
+    type and the club set, the rest stack leftovers; the staff file's record also holds a staff id. `at`: a byte of
+    the first record to change."""
+    size, kind_at = {"staff history.tmp": (57, 12), "club history.tmp": (53, 8)}[member]
+    data = bytearray()
+    for kind, link in ((0, size), (1, -1)):
+        record = bytearray([0x5c]) * size
+        record[:kind_at + 5] = bytes(kind_at) + bytes((kind,)) + b"\x55\x01\x00\x00"
+        record[-4:] = struct.pack("<i", link)
+        data += record
+    if at is not None:
+        data[at] ^= 0x01
+    return save_bytes([(member, bytes(data))])
+
+
+@pytest.mark.parametrize("member, at, verdict", (
+    ("staff history.tmp", 16, "differs"), ("staff history.tmp", 17, "match-with-mask"),
+    ("staff history.tmp", 52, "match-with-mask"), ("staff history.tmp", 53, "differs"),
+    ("staff history.tmp", 57 + 16, "differs"), ("staff history.tmp", 57 + 17, "match-with-mask"),
+    ("club history.tmp", 12, "differs"), ("club history.tmp", 13, "match-with-mask"),
+    ("club history.tmp", 48, "match-with-mask"), ("club history.tmp", 49, "differs"),
+    ("club history.tmp", 53 + 12, "differs"), ("club history.tmp", 53 + 13, "match-with-mask"),
+))
+def test_a_season_record_excuses_only_what_its_writers_leave_unset(write, member, at, verdict):
+    assert masked_compare(write, season_records(member), season_records(member, at))["verdict"] == verdict
+
+
+@pytest.mark.parametrize("member", ("staff history.tmp", "club history.tmp"))
+def test_a_record_of_another_type_keeps_the_bytes_compared(write, member):
+    size, kind_at = {"staff history.tmp": (57, 12), "club history.tmp": (53, 8)}[member]
+
+    def other(data):
+        saved = rig_saves.Save(data).member(0)
+        return save_bytes([(member, saved[:kind_at] + b"\x02" + saved[kind_at + 1:])])
+    one, changed_byte = other(season_records(member)), other(season_records(member, size - 8))
+    assert masked_compare(write, one, changed_byte)["verdict"] == "differs"
