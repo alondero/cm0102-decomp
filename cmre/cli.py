@@ -1404,7 +1404,8 @@ def cmd_rig(a) -> int:
                                 seconds=a.seconds, pins=a.pins, references=a.references, save_mask=a.mask,
                                 compress_trace=a.compress_trace,
                                 seed=rig.DEFAULT_SEED if a.seed is None else a.seed,
-                                hybrid_save=a.hybrid_save, hybrid_save_mask=a.hybrid_save_mask)
+                                hybrid_save=a.hybrid_save, hybrid_save_mask=a.hybrid_save_mask,
+                                hybrid_save_original=a.hybrid_save_original, kept_originals=a.originals_kept)
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
         if a.action == 'slices':
@@ -1592,6 +1593,11 @@ def main(argv=None) -> int:
                         "game-hybrid folder), instead of the base folder's; the originals keep original-1's")
     s.add_argument('--hybrid-save-mask', type=Path, metavar='MASK',
                    help="parity: that earlier run's save mask, under which the save must match original-1's")
+    s.add_argument('--hybrid-save-original', type=Path, metavar='SAVE',
+                   help="parity: original-1's save of that earlier run, when it is not beside the hybrid's")
+    s.add_argument('--originals-kept', type=Path, metavar='OUT',
+                   help='parity --originals 0: an earlier parity of the originals, against whose original-1 the '
+                        "hybrid's saves are compared")
     s.add_argument('--plan', type=Path, help='slices: plan of the slices (cmre/rig_scenarios/holiday-slices.json)')
     s.add_argument('--saves', type=Path, help="slices: local folder of the plan's saved games")
     s.add_argument('--games', type=int, default=3, help='slices: how many games may run at once')

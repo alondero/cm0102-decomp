@@ -499,6 +499,10 @@ The option is refused unless the save's `run-hybrid.json` names the same executa
 original-1's under `PART1-MASK.json`, and `BASE2` loads exactly original-1's save. `parity.json` names both saves
 with their hashes under `hybrid_save`. `OUT2-MASK.json` is a mask of two originals of part 2.
 
+When the originals ran earlier (`rig parity --originals 2`, stored with `rig reference`), the player's file runs
+alone: `--originals 0 --originals-kept OUT` compares its saves with `OUT/game-original-1`'s, under `--mask`. For
+part 2 also name part 1's original save with `--hybrid-save-original`, which is then not beside the hybrid's.
+
 `arsenal-part1.json` is part 1 of the Arsenal season: it buys Jamie Tolley, picks him, changes mentality and
 passing, watches the match, plays on to 1 January 2002 and saves (about 18 minutes on the original).
 

@@ -3528,15 +3528,15 @@ def _end_runs(plans: list[dict]) -> None:
             plan["log"].close()
 
 
-def start_save(base: Path, save: Path, mask: Path | None, exe: Path) -> dict:
+def start_save(base: Path, save: Path, mask: Path | None, exe: Path, original: Path | None = None) -> dict:
     """The save the hybrid starts from instead of the base folder's: one this very build wrote in an earlier parity
-    (`save` in that run's game-hybrid folder, original-1's beside it). Refused unless the two match under `mask`
+    (`save` in that run's game-hybrid folder; original-1's is `original`, or else beside it). Refused unless the two match under `mask`
     and the base folder's save of that name, which the originals load, is original-1's."""
     save = Path(save).resolve()
     if mask is None:
         raise RigError("--hybrid-save needs a mask of the run that wrote it (--hybrid-save-mask)")
     game = rig_saves._game_of(save)
-    original = game.parent / "game-original-1" / save.relative_to(game)
+    original = Path(original).resolve() if original else game.parent / "game-original-1" / save.relative_to(game)
     report = game.parent / f"run-{game.name.removeprefix('game-')}.json"
     try:
         wrote_by = json.loads(report.read_text(encoding="utf-8"))["exe_sha256"]
@@ -3573,7 +3573,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
            pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
            compress_trace: bool = False, seed: int = DEFAULT_SEED, stop: threading.Event | None = None,
-           hybrid_save: Path | None = None, hybrid_save_mask: Path | None = None) -> dict:
+           hybrid_save: Path | None = None, hybrid_save_mask: Path | None = None,
+           hybrid_save_original: Path | None = None, kept_originals: Path | None = None) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -3585,7 +3586,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     the reference was made in, so its hybrid comparison is not comparable with other sessions'.
     `stop`, set by another thread (`request_stop`), ends the games and raises, as an interruption does. The games also
     end with this process, however it ends (`RunnerJob`). With `hybrid_save` the hybrid starts from a save of
-    its own (`start_save`), which the result names."""
+    its own (`start_save`), which the result names. A hybrid alone (`originals` 0) has its saves compared with
+    those of original-1 in `kept_originals`, the output folder of an earlier parity of the originals."""
     base, out = Path(base), Path(out)
     scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     refuse_play(steps, scenario_steps)
@@ -3606,11 +3608,19 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             check_built_pins(built, load_pins(pins))
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
+    kept = None
+    if kept_originals is not None:
+        if originals:
+            raise RigError("--originals-kept is only with --originals 0: this run has originals of its own")
+        kept = (Path(kept_originals) / "game-original-1").resolve()
+        if not (kept / "cm0102.exe").is_file():
+            raise RigError(f"--originals-kept {kept_originals} holds no kept original: {kept} has no game")
     own = None
     if hybrid_save is not None:
         if hybrid_dir is None:
             raise RigError("--hybrid-save needs --hybrid")
-        own = start_save(base, hybrid_save, hybrid_save_mask, Path(hybrid_dir) / "cm0102.exe")
+        own = start_save(base, hybrid_save, hybrid_save_mask, Path(hybrid_dir) / "cm0102.exe",
+                         hybrid_save_original)
     stands: dict = {}
     key = reference_key(base, steps, pins, seed=seed)  # before any copy runs: the base folder as the runs start from it
     out.mkdir(parents=True, exist_ok=True)
@@ -3659,6 +3669,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         result["built_in_pins"] = held
     if own:
         result["hybrid_save"] = own
+    if kept:
+        result["kept_originals"] = str(kept.parent)
     failed = False
     for plan in plans:
         plan["process"].wait()
@@ -3701,7 +3713,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     if len(label_files) > 1:  # `ready` steps waited by different label files: the runs did not get the same input
         result["labels_differ"] = {row["tag"]: row["labels"] for row in result["runs"]}
         failed = True
-    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps, stands=stands)
+    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps, stands=stands, kept=kept)
     if failed:
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

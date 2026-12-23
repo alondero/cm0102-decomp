@@ -676,13 +676,16 @@ def written(base: Path, game: Path) -> dict[str, Path]:
 
 
 def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, mask: Path | None = None,
-                  steps: Path | None = None, stands: dict | None = None) -> None:
+                  steps: Path | None = None, stands: dict | None = None, kept: Path | None = None) -> None:
     """Set `result["saves"]` when a run of this parity wrote a save, or the scenario has an `expect_save` step:
-    each run's saves against the first run's. Anything that stops the comparison being made as asked (a mask
+    each run's saves against the first run's, or against those of `kept`, an original's game folder of an
+    earlier parity. Anything that stops the comparison being made as asked (a mask
     that cannot be used, a file that cannot be read) is `differs`, never `unchecked`."""
     out = {"verdict": "unchecked", "expected": False, "written": {}, "comparisons": []}
     try:
         loaded = load_mask(mask) if mask is not None else None
+        if kept is not None:
+            plans = [{"tag": "kept-original", "dir": Path(kept)}, *plans]
         saves = {plan["tag"]: written(base, plan["dir"]) for plan in plans}
         out["written"] = {tag: sorted(s) for tag, s in saves.items()}
         out["expected"] = steps is not None and any(

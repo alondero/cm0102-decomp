@@ -1070,3 +1070,52 @@ def test_parity_refuses_a_hybrid_start_save(two_parts, tmp_path, broken, message
                    hybrid_save_mask=None if broken == "no mask" else mask,
                    launcher=part_two_launcher(tmp_path, {}))
     assert not out.exists() or not list(out.glob("run-*.json"))
+
+
+# --- the hybrid alone, after its originals ran (rig reference) ----------------------------------------------------
+
+def test_parity_of_the_hybrid_alone_compares_its_save_with_the_kept_originals(two_parts, tmp_path, write):
+    base, built, steps, out, saves, mask = two_parts
+    end, mine = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "general.dat", 7))
+    inputs = inputs_of(base)
+    final = tmp_path / "mask2.json"
+    final.write_text(json.dumps(rig_saves.make_mask([write("m1", end, inputs=inputs), write("m2", mine, inputs=inputs)])))
+    kept = tmp_path / "kept"
+    rig.parity(base, steps, kept, save_mask=final,
+               launcher=part_two_launcher(tmp_path, {"original-1": end, "original-2": end}))
+    alone = tmp_path / "alone-part1"
+    (alone / "game-hybrid" / "saves").mkdir(parents=True)
+    for name in ("cm0102.exe", "saves/start.sav"):
+        (alone / "game-hybrid" / name).write_bytes((saves["hybrid"].parents[1] / name).read_bytes())
+    (alone / "run-hybrid.json").write_bytes((saves["hybrid"].parents[2] / "run-hybrid.json").read_bytes())
+    got = rig.parity(base, steps, out, hybrid_dir=built, originals=0, save_mask=final,
+                     hybrid_save=alone / "game-hybrid" / "saves" / "start.sav", hybrid_save_mask=mask,
+                     hybrid_save_original=saves["original-1"], kept_originals=kept,
+                     launcher=part_two_launcher(tmp_path, {"hybrid": mine}))
+    assert [(c["against"], c["verdict"]) for c in got["saves"]["comparisons"]] == [("hybrid", "match-with-mask")], got
+    assert got["kept_originals"] == str(kept.resolve())
+    assert got["hybrid_save"]["original"] == str(saves["original-1"].resolve())
+
+
+def test_parity_of_the_hybrid_alone_fails_on_a_save_unlike_the_kept_originals(two_parts, tmp_path):
+    base, built, steps, out, saves, mask = two_parts
+    end = save_bytes(MEMBERS)
+    kept = tmp_path / "kept"
+    rig.parity(base, steps, kept, launcher=part_two_launcher(tmp_path, {"original-1": end, "original-2": end}))
+    got = rig.parity(base, steps, out, hybrid_dir=built, originals=0, kept_originals=kept,
+                     launcher=part_two_launcher(tmp_path, {"hybrid": save_bytes(changed(MEMBERS, "club.dat", 9))}))
+    assert got["saves"]["verdict"] == "differs" and not rig_saves.passed(got)
+
+
+@pytest.mark.parametrize("originals, kept, message", (
+    (2, True, "only with --originals 0"),
+    (0, False, "no kept original"),
+))
+def test_parity_refuses_kept_originals_it_cannot_use(parity_dirs, tmp_path, originals, kept, message):
+    base, built, steps, out = parity_dirs
+    folder = tmp_path / "kept"
+    if kept:
+        (folder / "game-original-1").mkdir(parents=True)
+    with pytest.raises(rig.RigError, match=message):
+        rig.parity(base, steps, out, hybrid_dir=built, originals=originals, kept_originals=folder,
+                   launcher=launcher(tmp_path, {}))
