@@ -170,12 +170,11 @@ SEASON_TYPES = (0, 1)
 CLUB_RECORD, CLUB_TYPE = 53, 8
 # The other record types are also built on the stack and handed to fn_0058e340 as they are. Each value is the
 # first byte after the last one that the type's writer stores; nothing from there to the link is set. Writers:
-# 2 fn_0086b710, 5 fn_00868c50, 6 fn_0086cc50, 7 fn_0086c1d0, 8 fn_00869480, 9 fn_0086a1c0, 10 fn_0086a070,
-# 50 fn_0086c730, 51 fn_0086c8c0, 52 fn_0086c390, 53 fn_0086dc30, 100-102 fn_0086cd70, 103-104 fn_0086d800,
-# 105-106 fn_0086da20, 150-151 fn_00869aa0. No other history writer stores these types.
-STAFF_UNSET_FROM = {2: 17, 5: 17, 6: 21, 7: 21, 8: 17, 9: 17, 10: 25, 50: 25, 51: 25, 52: 29, 53: 21, 100: 45,
-                    101: 45, 102: 29, 103: 13, 104: 29, 105: 33, 106: 17, 150: 17, 151: 33}
-CLUB_UNSET_FROM = {2: 13, 5: 13, 8: 13, 9: 13, 150: 29}
+# 2 fn_0086b710, 5 fn_00868c50, 8 fn_00869480, 9 fn_0086a1c0, 50 fn_0086c730, 52 fn_0086c390, 100 and 102
+# fn_0086cd70, 150-151 fn_00869aa0. No other history writer stores these types. A type is listed only once two runs
+# of the original on one input have been seen to differ in the range (docs/agent/RIG.md has the places).
+STAFF_UNSET_FROM = {2: 17, 5: 17, 8: 17, 9: 17, 50: 25, 52: 29, 100: 45, 102: 29, 150: 17, 151: 33}
+CLUB_UNSET_FROM = {2: 13, 8: 13, 9: 13, 150: 29}
 # match_stats_matches.tmp: 3,450-byte records, each a heap block (operator new, not cleared) that fn_00729820 writes
 # whole. Two teams of twenty player entries follow the header. The constructor stores bytes 20 to 27 of an entry
 # (0x54a110). For an empty one (id -1) fn_00729ff0 stores the id and bytes 28 to 30, then skips the rest
@@ -313,6 +312,21 @@ _EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp":
 _FIELDS = {"general.dat": _played}  # clock fields
 
 
+def _never_set(save: Save, block: str, codes: dict):
+    """For each byte of a member, which rule says this save's writer never set it (0: none). A history record's
+    rule goes with its type, so two saves agree on a byte only where their records are of one type."""
+    import numpy as np
+    data = save.member(save.names.index(block))
+    out = np.zeros(len(data), dtype=np.int32)
+    size, kind_at = {"staff history.tmp": (HISTORY_RECORD, HISTORY_TYPE),
+                     "club history.tmp": (CLUB_RECORD, CLUB_TYPE)}.get(block, (None, None))
+    more = _no_manager(save, data) if block == "general.dat" else ()
+    for offset, length, reason in [*_EXPLAINED[block](data), *more]:
+        kind = data[offset - offset % size + kind_at] if size else None
+        out[offset:offset + length] = codes.setdefault((reason, kind), len(codes) + 1)
+    return out
+
+
 def _explained(saves: list) -> list[dict]:
     """The explained ranges every one of these originals has."""
     import numpy as np
@@ -434,6 +448,9 @@ def _blocks(a: Save, b: Save):
         yield name, one, two
 
 
+RULES = env.digest(Path(__file__))[:16]  # which state of these rules wrote a mask: any change refuses older ones
+
+
 def _valid(mask) -> None:
     """Refuse anything but a whole mask of this schema, before any of it is used."""
     def rows(name: str, *more: str) -> bool:
@@ -443,6 +460,8 @@ def _valid(mask) -> None:
     try:
         if mask["schema"] != MASK_SCHEMA:
             raise SaveError(f"not a save mask of schema {MASK_SCHEMA}: make it again with savemask")
+        if mask.get("rules") != RULES:
+            raise SaveError("the mask was written by other rules of this tool: make it again with savemask")
         whole = (isinstance(mask["exe_sha256"], str) and INPUT_PARTS <= set(mask["inputs"])
                  and isinstance(mask["structure"]["members"], list) and {"form", "version"} <= set(mask["structure"])
                  and rows("ranges", "cause") and rows("explained", "kind", "reason")
@@ -533,6 +552,10 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
             if mask is None:
                 raise SaveError("carried bytes are judged only under a mask")
             first, second, start_mask = start
+            for save, began_from in ((a, Path(first)), (b, Path(second))):
+                held = _run_input(save).get("saves", {}).get(began_from.name)
+                if not began_from.is_file() or held != env.digest(began_from):
+                    raise SaveError(f"{save}: its run did not start from {began_from}")
             began = compare(first, second, mask=start_mask)
             if began["verdict"] not in ("identical", "match-with-mask"):
                 raise SaveError("the starting saves do not match under their mask: "
@@ -555,7 +578,12 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
                 stale += len(allowed)
                 offsets = offsets[_outside(offsets, [(i, 1) for i in allowed])]
                 bits += [_contract_bit(i, x, y, "proof run") for i in allowed]
-            left = offsets[_outside(offsets, unset.get(block, []))]
+            left = offsets
+            if block in unset and block in _EXPLAINED:
+                # the mask's range, and only where the two saves compared here both leave the byte unset
+                codes: dict = {}
+                mine, theirs = (_never_set(save, block, codes)[offsets] for save in (one, two))
+                left = offsets[_outside(offsets, unset[block]) | (mine != theirs) | (mine == 0)]
             explained += len(offsets) - len(left)
             offsets = left
             if start is not None:  # the play time has a rule of its own, below
@@ -703,7 +731,7 @@ def make_mask(saves: list, stale_bit: list = ()) -> dict:
                 offsets = offsets[~inside]
             ranges += [{"block": block, "offset": offset, "length": length, "cause": "unknown"}
                        for offset, length in _ranges(offsets)]
-    return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "inputs": inputs[0], "originals": len(paths),
+    return {"schema": MASK_SCHEMA, "rules": RULES, "exe_sha256": env.TARGET_SHA256, "inputs": inputs[0], "originals": len(paths),
             "saves": [{"path": str(p), "sha256": env.digest(p)} for p in paths],
             "structure": structure, "ranges": ranges, "explained": explained, "fields": fields,
             "stale_bits": _stale_bits([Path(p) for p in stale_bit], paths, inputs[0]) if stale_bit else []}

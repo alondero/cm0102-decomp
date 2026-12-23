@@ -3636,6 +3636,14 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         kept = (Path(kept_originals) / "game-original-1").resolve()
         if not (kept / "cm0102.exe").is_file():
             raise RigError(f"--originals-kept {kept_originals} holds no kept original: {kept} has no game")
+        try:
+            report = json.loads((kept.parent / "run-original-1.json").read_text(encoding="utf-8"))
+            ran = {report["exe_sha256"], env.digest(kept / "cm0102.exe")}
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise RigError(f"--originals-kept {kept_originals}: cannot tell what {kept} ran ({exc}), so not "
+                           "known to be the pinned original") from exc
+        if ran != {env.TARGET_SHA256}:
+            raise RigError(f"--originals-kept {kept_originals}: {kept} did not run the pinned original")
     own = None
     if hybrid_save is not None:
         if hybrid_dir is None:

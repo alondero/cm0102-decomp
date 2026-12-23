@@ -1698,3 +1698,20 @@ def test_a_jump_into_erased_code_ends_the_run_and_is_counted(tmp_path, manifest)
     (stray,) = report["stray_entries"]
     assert stray["address"] == f"{erased:#010x}" and stray["return"] == f"{symbols['_probe_after']:#010x}"
     assert stray["thread"] and not report["faults"]
+
+
+@pytest.mark.parametrize("stray, code", (([], 0), ([{"address": "0x00401000"}], 1)))
+def test_hybrid_run_exits_1_on_a_stray_entry(tmp_path, monkeypatch, stray, code):
+    from cmre import cli, hybrid_run, image
+    exe = tmp_path / "cm0102.exe"
+    exe.write_bytes(b"built")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"output_sha256": hashlib.sha256(b"built").hexdigest()}))
+    report = {"outcome": {"kind": "exited"}, "faults": [], "stray_entries": stray, "reach": {"by_status": {}},
+              "samples": {"regions": {}}}
+    monkeypatch.setattr(hybrid, "check_output", lambda path: None)
+    monkeypatch.setattr(image, "primary", lambda: type("I", (), {"text": type("T", (), {"va": 0, "end": 0})()})())
+    monkeypatch.setattr(hybrid_run, "attribution_for", lambda m: None)
+    monkeypatch.setattr(hybrid_run, "erased_text", lambda path, m: None)
+    monkeypatch.setattr(hybrid_run, "Runner", lambda *a, **k: type("R", (), {"run": lambda self: report})())
+    assert cli.main(["hybrid", "run", str(exe), "--manifest", str(manifest), "--no-reach"]) == code

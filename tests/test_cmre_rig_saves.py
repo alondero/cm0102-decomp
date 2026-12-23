@@ -1021,9 +1021,10 @@ def part_two_launcher(tmp_path, writes):
         "(game / 'saves' / 'end.sav').write_bytes(data)\n"
         "wrote = [{'save': {'sha256': hashlib.sha256(data).hexdigest()}}]\n"
         "(out / f'trace-{tag}.bin').write_bytes(struct.pack('<4I', 0x006eb53c, 20, 1, 2) * 3)\n"
-        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {'kind': 'deadline'}, 'faults': [],"
-        " 'scenario': {'log': wrote, 'dialogs': []}, 'rig': {'draws': 3, 'draws_lost': 0, 'draws_complete': True,"
-        " 'inputs': inputs}}))\n", encoding="utf-8")
+        "exe = hashlib.sha256((game / 'cm0102.exe').read_bytes()).hexdigest()\n"
+        "(out / f'run-{tag}.json').write_text(json.dumps({'exe_sha256': exe, 'outcome': {'kind': 'deadline'},"
+        " 'faults': [], 'scenario': {'log': wrote, 'dialogs': []}, 'rig': {'draws': 3, 'draws_lost': 0,"
+        " 'draws_complete': True, 'inputs': inputs}}))\n", encoding="utf-8")
     return [sys.executable, str(script)]
 
 
@@ -1255,9 +1256,11 @@ def test_a_match_file_of_another_record_size_is_not_excused(write):
 
 
 # the first byte each writer leaves unset (from the storing instructions)
-STAFF_TYPES = {5: 17, 6: 21, 7: 21, 8: 17, 9: 17, 10: 25, 50: 25, 51: 25, 52: 29, 53: 21, 100: 45, 101: 45, 102: 29,
-               103: 13, 104: 29, 105: 33, 106: 17}
-CLUB_TYPES = {5: 13, 8: 13, 9: 13}
+STAFF_TYPES = {5: 17, 8: 17, 9: 17, 50: 25, 52: 29, 100: 45, 102: 29}
+CLUB_TYPES = {8: 13, 9: 13}
+# read from their writers, but no two runs of the original have been seen to differ there, so nothing is excused
+UNSEEN = (*(("staff history.tmp", kind) for kind in (6, 7, 10, 51, 53, 101, 103, 104, 105, 106)),
+          ("club history.tmp", 5))
 
 
 @pytest.mark.parametrize("member, kind, first_unset", (
@@ -1270,6 +1273,12 @@ def test_every_read_history_type_excuses_only_what_is_never_set(write, member, k
                         (size - 4, "differs")):
         got = masked_compare(write, one_type_record(member, kind), one_type_record(member, kind, at))
         assert got["verdict"] == verdict, at
+
+
+@pytest.mark.parametrize("member, kind", UNSEEN)
+def test_a_type_with_no_place_in_two_originals_excuses_nothing(write, member, kind):
+    got = masked_compare(write, one_type_record(member, kind), one_type_record(member, kind, 46))
+    assert got["verdict"] == "differs"
 
 
 # --- bytes carried from the saves the two games started from -----------------------------------------------------
@@ -1298,11 +1307,18 @@ def pieces(record=history_record(), bit=0x02, seconds=100):
                        ("general.dat", played(seconds))])
 
 
-def carried_compare(write, start_original, start_ours, end_original, end_ours, *, other_original=None):
+def carried_compare(write, start_original, start_ours, end_original, end_ours, *, other_original=None,
+                    loaded=None, ours_loaded=None):
+    """`loaded`, `ours_loaded`: the starting save each run's report says its game held, when not the one given."""
     start_mask = rig_saves.make_mask([write("s1", start_original), write("s2", other_original or start_ours)])
-    mask = rig_saves.make_mask([write("e1", end_original), write("e2", end_original)])
-    start = (write("so", start_original), write("sh", start_ours, exe=b"hybrid"), start_mask)
-    return rig_saves.compare(write("eo", end_original), write("eh", end_ours, exe=b"hybrid"), mask=mask, start=start)
+    held = {**INPUTS, "saves": {"start.sav": hashlib.sha256(loaded or start_original).hexdigest()}}
+    ours = {**INPUTS, "saves": {"start.sav": hashlib.sha256(ours_loaded or start_ours).hexdigest()}}
+    mask = rig_saves.make_mask([write("e1", end_original, inputs=held), write("e2", end_original, inputs=held)])
+    start = (write("so", start_original, name="start.sav"), write("sh", start_ours, exe=b"hybrid", name="start.sav"),
+             start_mask)
+    end = write("eh", end_ours, exe=b"hybrid", inputs=ours)
+    stands = {end.parent.resolve(): ({"saves": ours["saves"]}, {"saves": held["saves"]})}
+    return rig_saves.compare(write("eo", end_original, inputs=held), end, mask=mask, start=start, stands=stands)
 
 
 START = pieces(), pieces(history_record(value=0x11), bit=0x42, seconds=103)
@@ -1422,3 +1438,104 @@ def test_parity_of_part_two_allows_what_part_one_already_allowed(two_parts, tmp_
     assert cli.main([*named, "--base", str(base)]) == 0
     assert json.loads(capsys.readouterr().out)["carried"][0]["block"] == "club.dat"
     assert cli.main(named[:6]) == 1                  # without the starting saves it is another input
+
+
+# --- review r1 --------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("which", ("loaded", "ours_loaded"))
+def test_each_starting_save_must_be_the_one_its_run_loaded(write, which):
+    end = pieces(seconds=500), pieces(history_record(value=0x11), bit=0x42, seconds=503)
+    assert carried_compare(write, *START, *end)["verdict"] == "match-with-mask"
+    got = carried_compare(write, *START, *end, **{which: pieces(seconds=99)})
+    assert got["verdict"] == "differs" and "did not start from" in got["reason"], got
+
+
+def test_an_entry_empty_for_the_mask_but_filled_in_the_compared_saves_is_compared(write):
+    mask = rig_saves.make_mask([write("m1", match_record(-1)), write("m2", match_record(-1))])
+    got = rig_saves.compare(write("m1", match_record(7)), write("h", match_record(7, 5), exe=b"hybrid"), mask=mask)
+    assert got["verdict"] == "differs", got
+
+
+@pytest.mark.parametrize("member", ("staff history.tmp", "club history.tmp"))
+def test_a_history_type_is_read_from_the_compared_saves(write, member):
+    one = one_type_record(member, 8)
+    mask = rig_saves.make_mask([write("m1", one), write("m2", one)])
+    got = rig_saves.compare(write("m1", one_type_record(member, 100)),
+                            write("h", one_type_record(member, 100, 20), exe=b"hybrid"), mask=mask)
+    assert got["verdict"] == "differs", got
+
+
+def test_a_string_end_is_read_from_the_compared_saves(write):
+    def general(text):
+        data = bytearray(rig_saves.BLOCK_AT + rig_saves.BLOCK_BYTES)
+        data[rig_saves.BLOCK_AT:rig_saves.BLOCK_AT + len(text)] = text
+        return save_bytes([("general.dat", bytes(data))])
+    short = general(b"A")
+    mask = rig_saves.make_mask([write("m1", short), write("m2", short)])
+    got = rig_saves.compare(write("m1", general(b"ABCDEF")), write("h", general(b"ABCXEF"), exe=b"hybrid"), mask=mask)
+    assert got["verdict"] == "differs", got
+
+
+@pytest.mark.parametrize("rules", (None, "other"))
+def test_a_mask_written_by_other_rules_is_refused(write, rules):
+    one = save_bytes(MEMBERS)
+    mask = rig_saves.make_mask([write("m1", one), write("m2", one)])
+    mask.pop("rules", None)
+    if rules:
+        mask["rules"] = rules
+    got = rig_saves.compare(write("m1", one), write("h", one, exe=b"hybrid"), mask=mask)
+    assert got["verdict"] == "differs" and "other rules" in got["reason"], got
+
+
+@pytest.mark.parametrize("damage", ("exe", "report"))
+def test_parity_refuses_kept_runs_that_were_not_of_the_pinned_original(two_parts, tmp_path, damage):
+    base, built, steps, out, saves, mask = two_parts
+    end = save_bytes(MEMBERS)
+    kept = tmp_path / "kept"
+    rig.parity(base, steps, kept, launcher=part_two_launcher(tmp_path, {"original-1": end, "original-2": end}))
+    if damage == "exe":
+        (kept / "game-original-1" / "cm0102.exe").write_bytes(b"hybrid")
+    else:
+        report_path = kept / "run-original-1.json"
+        read = json.loads(report_path.read_text())
+        report_path.write_text(json.dumps({**read, "exe_sha256": hashlib.sha256(b"hybrid").hexdigest()}))
+    with pytest.raises(rig.RigError, match="pinned original"):
+        rig.parity(base, steps, out, hybrid_dir=built, originals=0, kept_originals=kept,
+                   launcher=part_two_launcher(tmp_path, {"hybrid": end}))
+
+
+def linked(member, records):
+    """A history file of these records, each linked to the next."""
+    data = bytearray()
+    for n, record in enumerate(records):
+        link = -1 if n == len(records) - 1 else (n + 1) * len(record)
+        data += record[:-4] + struct.pack("<i", link)
+    return bytes(data)
+
+
+def plain(member, ident, value):
+    """A record of a type with no rule (or a match record): `ident` names it, `value` is a byte further on."""
+    size = {"staff history.tmp": 57, "club history.tmp": 53, "match_stats_matches.tmp": 3450}[member]
+    record = bytearray(size)
+    record[0], record[30] = ident, value
+    if member != "match_stats_matches.tmp":
+        record[{"staff history.tmp": 12, "club history.tmp": 8}[member]] = 99
+    return bytes(record)
+
+
+def filed(member, rows):
+    records = [plain(member, *row) for row in rows]
+    data = b"".join(records) if member == "match_stats_matches.tmp" else linked(member, records)
+    return save_bytes([(member, data), ("general.dat", played(100))])
+
+
+@pytest.mark.parametrize("member", ("club history.tmp", "match_stats_matches.tmp"))
+@pytest.mark.parametrize("end_original, end_ours, verdict", (
+    ([(1, 0), (2, 5)], [(1, 0), (2, 6)], "match-with-mask"),     # carried
+    ([(1, 0), (2, 5)], [(1, 0), (2, 7)], "differs"),             # changed on one side
+    ([(9, 0), (1, 5)], [(9, 0), (1, 6)], "differs"),             # one record inserted before, one removed
+))
+def test_carried_bytes_of_club_history_and_match_records(write, member, end_original, end_ours, verdict):
+    start = filed(member, [(1, 0), (2, 5)]), filed(member, [(1, 0), (2, 6)])
+    got = carried_compare(write, *start, filed(member, end_original), filed(member, end_ours))
+    assert got["verdict"] == verdict, got

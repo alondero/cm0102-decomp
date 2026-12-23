@@ -444,9 +444,8 @@ A mask excuses three things:
   (bytes 17 to 52 of `staff history.tmp`'s 57, bytes 13 to 48 of `club history.tmp`'s 53): their writers
   `fn_0086a800` and `fn_0086b0b0` set a date, a type, the club and, in the staff file, a staff id, and
   `fn_0058e340` writes the rest of their stack buffer as it is. The same holds for the other record types, from the first byte after the last one their writer
-  stores to the link. First unset byte of a staff record, by type: 5: 17, 6: 21, 7: 21, 8: 17, 9: 17, 10: 25, 50: 25,
-  51: 25, 52: 29, 53: 21, 100: 45, 101: 45, 102: 29, 103: 13, 104: 29, 105: 33, 106: 17, 2: 17, 150: 17, 151: 33;
-  of a club record: 2, 5, 8 and 9: 13, 150: 29 (`STAFF_UNSET_FROM` and `CLUB_UNSET_FROM` name the writers). In
+  stores to the link. First unset byte of a staff record, by type: 2: 17, 5: 17, 8: 17, 9: 17, 50: 25,
+  52: 29, 100: 45, 102: 29, 150: 17, 151: 33; of a club record: 2, 8 and 9: 13, 150: 29 (`STAFF_UNSET_FROM` and `CLUB_UNSET_FROM` name the writers). In
   `match_stats_matches.tmp` (3,450-byte records, each a heap block written whole), an empty player entry (id -1)
   holds leftover memory in bytes 4 to 19 and 31 to 72 of its 73: the constructor stores bytes 20 to 27 and
   `fn_00729ff0` the id and bytes 28 to 30, then skips the rest (`0x0072a867`). Filled entries are compared whole.
@@ -479,6 +478,11 @@ starting saves and the mask those two match under: `parity` takes them from `--h
 `contract_bit` names every contract whose byte +0x35 differs in bit 0x40 (the record's offset, its first dword in
 each save, and what excused it). The game reads this bit: `0x004d0ae3` and `0x008c9e76` choose an argument of
 `fn_00540980` by it when `fn_00542740` of the club is nonzero.
+
+A mask names the state of the rules that wrote it and is refused by any other: make it again. A never-set range of
+the mask applies only where the two saves compared both leave the byte unset by the same rule (same record type), so a
+range frozen from the originals cannot cover a byte these saves did set. Each starting save must be the one its run's
+report says the game held, and a kept original must have run the pinned executable.
 
 `fields` excuses nothing. With starting saves the rule above judges the play time; the rest of this paragraph is
 about a comparison without them. It names the clock fields, today only the play-time total in
