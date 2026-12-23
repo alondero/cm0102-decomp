@@ -1629,13 +1629,15 @@ def check_steps(steps: list[dict]) -> None:
                 problem = "needs a later expect_date step: the file is checked again once the save has loaded"
         if kind == "expect_start_save" and i and not problem:
             problem = "must be the first step: the file is checked before the game can change it"
-        if kind == "end_on_date" and not problem and any("shot" not in s for s in steps[i + 1:]):
-            problem = "ends the draw log, so only shots may follow it"
+        if kind == "end_on_date" and not problem and any(not {"shot", "expect_screen"} & s.keys() for s in steps[i + 1:]):
+            problem = "ends the draw log, so only shots and screen checks may follow it"
         if problem:
             raise RigError(f"scenario step {i} ({kind}): {problem}")
 
 
 STEP_SECONDS_LIMIT = 7 * 24 * 3600
+SCREEN_REST_SECONDS = 600          # how long a screen check waits for the game to finish its page
+READ_ONLY_KINDS = frozenset({"shot", "expect_screen", "expect_date"})     # they give the game no input and no time
 NEXT_PAGE_TRIES = 4
 NEXT_PAGE_AGAIN_SECONDS, NEXT_PAGE_SECONDS = 10, 300
 
@@ -1696,7 +1698,7 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if ok else f"needs {{\"save\": NAME.sav, \"by\": SCENARIO.json}}, not {value!r}"
     if kind == "expect_screen":
         from . import rig_play
-        ok = (isinstance(value, dict) and set(value) == {"area", "key"} and value["area"] in rig_play.AREAS
+        ok = (isinstance(value, dict) and set(value) == {"area", "key"} and isinstance(value["area"], str) and value["area"] in rig_play.AREAS
               and isinstance(value["key"], str) and re.fullmatch("[0-9a-f]{12}", value["key"]))
         return None if ok else f"needs an area of the screen and the key of its text, not {value!r}"
     if kind == "expect_date":
@@ -1780,7 +1782,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
         began or the last such step; the row's `save` has its name, size and SHA-256. None in
         `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
-    {"expect_screen": {area, key}}           the text in this area of the screen (`rig_play.AREAS`) hashes to `key`
+    {"expect_screen": {area, key}}           the text in this area of the screen (`rig_play.AREAS`), read
+                                             once the game is at rest, hashes to `key`
     {"after_save": {"save": name, "by": scenario}}
         first step only: the save folder holds one save, `name`, and it is the very file (SHA-256) that an earlier
         run of `scenario` (a file beside this one) recorded saving (`earlier`, from `saved_by`); the row's `loads`
@@ -1933,6 +1936,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             if reload_of is not None:
                 extra, reload_of = {"loaded_still": _earlier_save(game, reload_of, earlier)}, None
         elif "expect_screen" in step:
+            wait_while(lambda: at_rest(game) is False, SCREEN_REST_SECONDS)     # a page is whole only at rest
+            if at_rest(game) is False:
+                raise RigError(f"expect_screen: the game is not at rest after {SCREEN_REST_SECONDS} s")
             extra = {"screen": _expect_screen(game, **step["expect_screen"])}
         elif "expect_save" in step:
             try:
@@ -2062,7 +2068,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             break
         if extra.get("ended") == "rest" or ("clock" in step and at_rest(game)):
             resting = game.pauses() or (0, 0)
-        elif "shot" not in step:             # a picture leaves the game where it was
+        elif not READ_ONLY_KINDS & step.keys():   # a picture or a check leaves the game where it was
             resting = None
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
         if extra.get("blocked"):

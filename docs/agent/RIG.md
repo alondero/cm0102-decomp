@@ -338,6 +338,11 @@ The player fills each place with the first fit player who suits it, in the squad
 the `play` step makes that the order by value: the player sorts the page by Value, reads the names, and sorts it back by
 position. (The first Bristol City season, without it, ended in a sacking.)
 
+To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
+check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
+the text in that area, not which page it is on. It waits for the game to be at rest, then reads once, so put it after
+the `ready` or `wait` that follows the click to the page.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their

@@ -4466,6 +4466,55 @@ def test_a_click_that_finds_a_rested_game_at_work_fails_the_run(steps):
     assert len(game.clicks) == 2
 
 
+@pytest.mark.parametrize("read", ["shot", "expect_screen", "expect_date"])
+def test_a_step_that_only_reads_the_game_keeps_the_rest_that_was_seen(read):
+    """A route that reads a page between a wait and a click still has that click checked (review of 0575440)."""
+    game = PollingGame([(1, "draw")], [(1, "draw")])
+    clicked, frame = game.click, PagedGame().frame_of(0)
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": False, "unrested": len(game.clicks) > 1}
+    game.frame = lambda: frame
+    day = datetime.date(2001, 1, 1) + datetime.timedelta(int.from_bytes(bytes.fromhex(game.date()), "little") & 0xFFFF)
+    value = {"shot": "page", "expect_screen": {"area": "heading", "key": _title_key(0)},
+             "expect_date": day.isoformat()}[read]
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, HOLD, {read: value}, {"click": [1, 2]}])
+
+
+def test_a_step_that_only_reads_the_game_does_not_change_what_a_click_records():
+    """The mark comes from the click itself. With no rest seen before, it is stored as it was; a rest kept across a
+    reading step can only fail a run, never turn `unrested` into rested (stored references hold these marks)."""
+    game = PollingGame([(1, "draw")], [(1, "draw")])
+    game.click = lambda x_, y_: {"idle": False, "unrested": True}
+    log = steps_run(game, [{"shot": "a"}, {"click": [1, 2]}])
+    assert log[-1]["unrested"] is True
+
+
+def test_a_screen_check_waits_until_the_game_is_done_drawing():
+    """A click returns when its work begins: the page may be half drawn, or still the one before."""
+    game, pages = PollingGame([(3, "animate")]), PagedGame()
+    game.frame = lambda: pages.frame_of(1 if game.phases else 0)
+    log = steps_run(game, [LOADED, {"click": [1, 2]}, {"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+    assert log[-1]["screen"] == _title_key(0)
+    game, pages = PollingGame([(10_000, "animate")]), PagedGame()
+    game.frame = lambda: pages.frame_of(0)
+    with pytest.raises(rig.RigError, match="expect_screen.*not at rest"):
+        steps_run(game, [LOADED, {"click": [1, 2]}, {"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+
+
+@pytest.mark.parametrize("area", [["title"], {"a": 1}, 3])
+def test_an_area_that_is_no_name_is_refused_as_such(area):
+    with pytest.raises(rig.RigError, match="needs an area of the screen and the key"):
+        rig.check_steps([{"expect_screen": {"area": area, "key": "000000000000"}}])
+
+
+def test_a_screen_check_may_follow_the_end_of_the_draw_log():
+    """It only reads, as a picture does."""
+    end = {"end_on_date": ["2002-05-31", 3600]}
+    rig.check_steps([end, {"expect_screen": {"area": "title", "key": "000000000000"}}, {"shot": "a"}])
+    with pytest.raises(rig.RigError, match="only"):
+        rig.check_steps([end, {"click": [1, 2]}])
+
+
 def test_a_click_made_while_the_game_works_is_in_the_log():
     game = PollingGame([(1, "work")])
     clicked = game.click
@@ -4791,5 +4840,5 @@ def test_a_screen_that_says_something_else_is_an_error():
 @pytest.mark.parametrize("value", [{"area": "nowhere", "key": "0" * 12}, {"area": "title", "key": "xyz"},
                                    {"area": "title"}, "title"])
 def test_an_expect_screen_step_names_an_area_and_a_key(value):
-    with pytest.raises(rig.RigError, match="expect_screen"):
+    with pytest.raises(rig.RigError, match="needs an area of the screen and the key"):
         rig.check_steps([{"expect_screen": value}])
