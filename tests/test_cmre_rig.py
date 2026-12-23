@@ -4143,3 +4143,49 @@ def test_a_route_refuses_another_save(tmp_path, files):
 def test_a_start_save_step_is_first_and_names_a_file_and_its_hash(steps):
     with pytest.raises(rig.RigError, match="expect_start_save"):
         rig.check_steps(steps)
+
+
+class PagedGame(FakeGame):
+    """Shows page `page`; a click turns it unless it is one of the first `lost`. `busy` clicks leave it working."""
+
+    def __init__(self, lost=0, busy=False):
+        super().__init__()
+        self.lost, self.busy, self.page = lost, busy, 0
+
+    def click(self, x_, y_):
+        self.clicks.append((x_, y_))
+        if len(self.clicks) > self.lost and not self.busy:
+            self.page += 1
+
+    def quiet(self):
+        return (0, 10) if self.busy and self.clicks else (100, 10)
+
+    def frame(self):
+        import numpy as np
+        out = np.zeros((600, 800, 3), dtype=np.uint8)
+        out[90:93, 200:210 + 5 * self.page] = (255, 255, 0)      # the heading
+        return out
+
+    def sleep(self, seconds):
+        super().sleep(seconds)
+        if self.busy and self.time > 60:
+            self.page = 1
+
+
+@pytest.mark.parametrize("lost,clicks", [(0, 1), (2, 3)])
+def test_a_page_click_that_the_game_dropped_is_made_again(lost, clicks):
+    """With rig controls 6 the club click and a Next of the new-game pages were dropped now and then (23 Dec)."""
+    game = PagedGame(lost=lost)
+    log = steps_run(game, [{"next_page": [1, 2]}])
+    assert len(game.clicks) == clicks and log[0]["tries"] == clicks and game.page == 1
+
+
+def test_a_page_that_no_click_turns_is_an_error():
+    with pytest.raises(rig.RigError, match="next_page"):
+        steps_run(PagedGame(lost=99), [{"next_page": [1, 2]}])
+
+
+def test_a_game_still_at_work_is_not_clicked_again():
+    game = PagedGame(busy=True)
+    steps_run(game, [{"next_page": [1, 2]}])
+    assert len(game.clicks) == 1 and game.time > 60

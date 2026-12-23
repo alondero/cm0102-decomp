@@ -17,7 +17,11 @@ _spec.loader.exec_module(setup)
 def test_the_steps_choose_the_league_and_club_and_end_on_a_new_save():
     steps = setup.setup_steps("italy", (482, 473), scroll=2)
     rig.check_steps(steps)
-    clicks = [tuple(s["click"]) for s in steps if "click" in s]
+    clicks = [tuple(s.get("click") or s["next_page"]) for s in steps if "click" in s or "next_page" in s]
+    # a dropped click must not pass unnoticed: every click that leaves a page is one that is checked
+    assert {tuple(s["click"]) for s in steps if "click" in s} & {(276, 177), (704, 573), (482, 473), (722, 13), (140, 333)} == set()
+    at = steps.index({"expect_save": "start.sav"})
+    assert steps[at - 3:at - 1] == [{"shot": "save-name"}, {"next_page": [704, 573]}]   # what was typed, then Ok
     assert (391, 450) in clicks and (482, 473) in clicks and clicks.count((768, 517)) == 2
     assert {"expect_save": "start.sav"} in steps
     assert (391, 319) in [tuple(s["click"]) for s in setup.setup_steps("england", (1, 2)) if "click" in s]
@@ -210,3 +214,17 @@ def test_a_work_folder_the_script_did_not_make_is_left_alone(making):
     (out / "make").mkdir(parents=True)
     (out / "make" / "theirs.txt").write_text("keep")
     assert setup.main(args + labels()) == 1 and (out / "make" / "theirs.txt").read_text() == "keep"
+
+
+def test_a_game_copy_that_stays_locked_does_not_fail_a_finished_setup(making, monkeypatch, capsys):
+    """23 Dec: cm0102.exe was held for more than 30 s after the setup was complete, and the script crashed."""
+    state, out, args, labels = making
+    real = setup.remove_tree
+
+    def held(folder, **kwargs):
+        if folder.name == "game":
+            raise PermissionError(5, "Access is denied", str(folder / "cm0102.exe"))
+        real(folder, **kwargs)
+    monkeypatch.setattr(setup, "remove_tree", held)
+    assert setup.main(args + labels()) == 0 and (out / "base").is_dir()
+    assert "could not remove" in capsys.readouterr().err

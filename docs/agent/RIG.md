@@ -267,6 +267,8 @@ a new game with one league and one club, saved into the folder's own `saves`. It
 and `--news-label` or stored for the folder's name in `cmre/rig_setups.json`; a first run for a new setup fails and
 prints the two hashes to use after looking at the pictures. `setup.json` holds what was seen and the save's SHA-256.
 `OUT/base` appears only when it is complete, and a failed run can simply be run again.
+The script leaves a page with `next_page`, which clicks again when the title and heading stay and the game waits for
+input: with rig controls 6 the game dropped some of these clicks (23 Dec, cause not found).
 The two here are provisional examples until the product owner chooses leagues and clubs:
 
 ```

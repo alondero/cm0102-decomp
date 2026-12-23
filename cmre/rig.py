@@ -1527,7 +1527,7 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date", "expect_start_save"})
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1550,6 +1550,8 @@ def check_steps(steps: list[dict]) -> None:
 
 
 STEP_SECONDS_LIMIT = 7 * 24 * 3600
+NEXT_PAGE_TRIES = 4
+NEXT_PAGE_AGAIN_SECONDS, NEXT_PAGE_SECONDS = 10, 300
 
 
 def _is_number(v) -> bool:
@@ -1589,7 +1591,7 @@ _SPEC_FIELDS = {
 def _step_value_problem(kind: str, value) -> str | None:
     if kind in ("wait", "until_date_change", "listen"):
         return None if _is_number(value) else f"needs a number of seconds, not {value!r}"
-    if kind == "click":
+    if kind in ("click", "next_page"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
@@ -1687,6 +1689,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
     {"expect_start_save": {name, sha256}}    first step: the game folder's save `name` is the one with this hash,
                                              which binds a frozen route to the save it was recorded on
+    {"next_page": [x, y]}                    click until the page's title or heading changes: clicked again only
+                                             while the game waits for input, NEXT_PAGE_TRIES times at most
     {"after_save": name}
         first step only: the game folder's save `name` is the very file (SHA-256) an earlier run's `expect_save`
         recorded (`earlier`, from `saved_by`); the row's `loads` has its name and SHA-256
@@ -1757,6 +1761,27 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             since = now()
         return {"listened": done, **played}
 
+    def page() -> tuple:
+        from . import rig_play
+        frame = game.frame()
+        if frame is None:
+            raise RigError("next_page: the game shows no picture")
+        return tuple(rig_play.mask_key(frame, *rig_play.AREAS[area]) for area in ("title", "heading"))
+
+    def next_page(at: list[int]) -> dict:
+        before, rested = page(), resting is not None
+        press(at, rested)
+        tries, since, clicked = 1, now(), now()
+        while game.alive() and page() == before:
+            waited = now() - clicked >= NEXT_PAGE_AGAIN_SECONDS and at_rest(game)
+            if (waited and tries == NEXT_PAGE_TRIES) or now() - since >= NEXT_PAGE_SECONDS:
+                raise RigError(f"next_page: the page did not change after {tries} clicks at {at}")
+            if waited:
+                press(at, True)
+                tries, clicked = tries + 1, now()
+            sleep(0.5)
+        return {"tries": tries}
+
     def execute(step: dict) -> dict:
         nonlocal loaded
         extra: dict = {}
@@ -1784,6 +1809,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     raise RigError(str(exc)) from exc
         elif "click" in step:
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
+        elif "next_page" in step:
+            extra = next_page(step["next_page"])
         elif "key" in step:
             game.key(step["key"])
         elif "shot" in step:

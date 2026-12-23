@@ -43,6 +43,11 @@ def _click(x: int, y: int, wait: int) -> list[dict]:
     return [{"click": [x, y]}, {"wait": wait}]
 
 
+def _leave(x: int, y: int, wait: int) -> list[dict]:
+    """A click that leaves the page: a dropped one is seen and made again (`next_page`)."""
+    return [{"next_page": [x, y]}, {"wait": wait}]
+
+
 def _type(text: str) -> list[dict]:
     return [step for letter in text.upper() for step in ({"key": ord(letter)}, {"wait": 1})]
 
@@ -52,20 +57,21 @@ def setup_steps(league: str, club: tuple[int, int], scroll: int = 0) -> list[dic
     row = round(LEAGUE_TOP + LEAGUE_PITCH * LEAGUES.index(league))
     return [
         {"clock": 437}, {"wait": 60},
-        *_click(276, 177, 5),                                       # Start New Game
+        *_leave(276, 177, 5),                                       # Start New Game
         *_click(718, 155, 2), *_click(391, row, 2),                 # De-Select All, then this league
-        *_click(704, 573, 90),                                      # Next: the database loads
-        *_click(399, 329, 20),                                      # "you may now remove the CD"
+        *_leave(704, 573, 90),                                      # Next: the database loads
+        *_leave(399, 329, 20),                                      # "you may now remove the CD"
         *_type(MANAGER), *_click(520, 310, 2), *_type(MANAGER),     # first and second name
-        *_click(704, 573, 10), *_click(704, 573, 30),               # Next, and Next past the nationality
+        *_leave(704, 573, 10), *_leave(704, 573, 30),               # Next, and Next past the nationality
         {"shot": "team"},
         *[step for _ in range(scroll) for step in _click(768, 517, 2)],
-        *_click(*club, 3), *_click(704, 573, 30),                   # the club, Next
-        *_click(722, 13, 10), {"shot": "confirm"},                  # Take Control
-        *_click(704, 573, 20), *_click(704, 573, 60),               # Yes, Finish
+        *_leave(*club, 30),                                         # the club: its squad page
+        *_leave(722, 13, 10), {"shot": "confirm"},                  # Take Control
+        *_leave(704, 573, 20), *_leave(704, 573, 60),               # Yes, Finish
         {"shot": "news"},
-        *_click(45, 344, 5), *_click(140, 333, 10),                 # Game Options, Save Game
-        *_type(SAVE_NAME.removesuffix(".sav")), {"wait": 1}, *_click(704, 573, 10),
+        *_click(45, 344, 5), *_leave(140, 333, 10),                 # Game Options, Save Game
+        *_type(SAVE_NAME.removesuffix(".sav")), {"wait": 1},
+        {"shot": "save-name"}, *_leave(704, 573, 10),
         {"expect_save": SAVE_NAME}, {"shot": "saved"},
     ]
 
@@ -173,8 +179,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"setup: {exc}", file=sys.stderr)
         return 1
     for left in work.iterdir():          # the game copy, the draw log and the report; the screens stay
-        if left.name != "shots":
-            remove_tree(left) if left.is_dir() else left.unlink()
+        try:
+            if left.name != "shots":
+                remove_tree(left) if left.is_dir() else left.unlink()
+        except OSError as exc:            # the setup is complete; only what made it is left behind
+            print(f"setup: could not remove {left}: {exc}", file=sys.stderr)
     print(json.dumps(meta, indent=1))
     return 0
 
