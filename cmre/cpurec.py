@@ -1815,6 +1815,7 @@ def _emit_direct(va: int, body: list[str], helpers: set[str]) -> str:
             "#define CM_FP do { if (cpu->fpmach) cm_rt_x87_in(cpu); } while (0)",
             'register u32 cm_sp __asm__("esp");',
             f"#define CM_GUARD do {{ if (cm_sp - cpu->shadow < {STACK_GUARD:#x}u) __builtin_trap(); }} while (0)"]
+    out += table_defines(body)
     out += [f"cm_body cm_cpu_{t:08x};" for t in sorted(direct | {va})]
     if x87:
         out += X87_STACK + ["#define cm_x87_in cm_rt_x87_unpack", "#define cm_x87_out cm_rt_x87_pack"] + X87_STATE

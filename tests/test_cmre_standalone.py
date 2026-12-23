@@ -256,6 +256,22 @@ def test_an_ordinary_object_is_unchanged_and_a_moved_one_asks_for_the_symbol(tmp
     assert f"U cmtt_{t:08x}" in symbols
 
 
+@needs_game
+@needs_gcc
+def test_a_source_of_the_direct_route_names_its_tables_too(tmp_path, monkeypatch):
+    """Both options together: without the names' definitions no function that reads a table compiled."""
+    monkeypatch.setattr(cpurec, "DIRECT", frozenset({0x41B3D0, 0x449590}))
+    for va, table in ((0x41B3D0, 0x41B828), (0x449590, 0x4496A8)):
+        src, why = cpurec.transliterate(va)
+        assert src and "direct (ADR 0033)" in src, why
+        path = tmp_path / f"fn_{va:08x}.c"
+        path.write_text(src, encoding="utf-8", newline="\n")
+        for own in (False, True):
+            obj, _, refusal = hybrid.compile_one(hybrid.Candidate(va, path, "", 16), tmp_path, "-O1", own_tables=own)
+            assert not refusal, refusal
+            assert (f"cmtt_{table:08x}" in env.run_tool([env.tool("nm"), str(obj)]).stdout) == own
+
+
 def in_this_process(va, size, added):
     """standalone._inner_row without leaving its changes behind (a build runs it in a process of its own)."""
     from cmre import inventory, translit
