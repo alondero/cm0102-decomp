@@ -118,5 +118,6 @@
  {"wait": 1},
  {"key": 13},
  {"wait": 8},
- {"shot": "henry-at-barcelona"}
+ {"shot": "henry-at-barcelona"},
+ {"expect_screen": {"area": "found_clubs", "key": "bd3ce4aaf9cf"}}
 ]

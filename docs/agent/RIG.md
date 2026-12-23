@@ -152,9 +152,21 @@ from it again.
 
 A change while the ball is in play repeats because the clock is not left running for it. The second half starts with
 the clock frozen, and each following `{"clock": {"at_ms": N}}`, 3,000 ms later than the one before, lets the match go
-on by one step and come to rest. The match screen's Tactics button keeps the game working for as long as the mouse
-button is held, so a `click` on it never ends: a `drag` from the button to the same point presses and lets go. The
-game then opens the page at the next break in play, some steps later. An injury opens the same page by itself.
+on by one step and come to rest. The game opens a tactics page asked for during play at the next break in play, some
+steps later; an injury opens the same page by itself.
+
+A `drag` is made and judged as a `click` is: it fails the run when the game drops it or works by itself between its
+parts, its row says `idle` and `unrested`, and parity and stored references compare those. The match screen's Tactics
+button needs a tap, a `drag` from the button to the same point: while that button is held the game draws round after
+round and never clears its held flag (measured 23 Dec), so a `click` never ends. A tap lets go once the game has drawn
+twice under the held button, and is refused unless the virtual clock is frozen. **How many rounds the game then gets
+through before the release is seen differs from run to run.** With the clock frozen those rounds pass no game time and
+made no random draw in the run measured, but they do allocate and free memory, so two runs need not have the same heap
+afterwards; only comparing runs shows whether that matters.
+
+Each of the four scenarios requires its result with `expect_screen`, on areas named in `rig_play.AREAS`: the club
+column of a player search (Tolley at Arsenal, Henry at Barcelona), the mentality and passing on Team Instructions, and
+the names and the "sub", "inj" and "on" marks of the player ratings.
 
 `season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own,
 so the season's stored reference stays valid. The player stopped three times: on 17 Nov and 13 Jan he had cleared the team
