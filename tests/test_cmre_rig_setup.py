@@ -84,21 +84,31 @@ def test_a_setups_frozen_route_is_a_plain_scenario(name):
 
 
 SETUPS = json.loads((Path(__file__).resolve().parents[1] / "cmre" / "rig_setups.json").read_text(encoding="utf-8"))
-ROUTES = {"italy-weeks": ("italy-lazio", "2001-07-29"), "england-weeks": ("england-bristol-city", "2001-07-14")}
+ROUTES = {"italy-weeks": ("italy-lazio", "2001-07-29", "2001-09-01"),
+          "england-weeks": ("england-bristol-city", "2001-07-14", "2001-09-01"),
+          # the season, its end and the start of the next one (ADR 0036, decision 1.1 and 1.2)
+          "italy-season": ("italy-lazio", "2001-07-29", "2002-09-15")}
 
 
 @pytest.mark.parametrize("name", sorted(ROUTES))
 def test_a_route_is_bound_to_its_save_and_to_its_dates(name):
     """A route is clicks and waits, which any save takes: without these a wrong save or a stalled game passes."""
-    setup_name, start = ROUTES[name]
+    setup_name, start, end = ROUTES[name]
     path = Path(__file__).resolve().parents[1] / "cmre" / "rig_scenarios" / f"{name}.json"
     steps = json.loads(path.read_text(encoding="utf-8"))
     assert steps[0] == {"expect_start_save": {"name": "start.sav", "sha256": SETUPS[setup_name]["save_sha256"]}}
     dates = [(i, s["expect_date"]) for i, s in enumerate(steps) if "expect_date" in s]
-    assert [d for _, d in dates] == [start, "2001-09-01"]
+    assert [d for _, d in dates] == [start, end]
     loaded = next(i for i, s in enumerate(steps) if "until_date_not" in s)
     assert loaded < dates[0][0] < next(i for i, s in enumerate(steps) if "ready" in s)
-    assert all("shot" in s for s in steps[dates[1][0] + 1:])
+    after = steps[dates[1][0] + 1:]
+    if name.endswith("-season"):
+        # the manager's history page, which names his club only while he has one
+        employed = SETUPS[setup_name]["employed_title"]
+        assert [next(iter(s)) for s in after] == ["shot", "click", "wait", "click", "wait", "expect_screen", "shot"]
+        assert after[5] == {"expect_screen": {"area": "title", "key": employed}}
+    else:
+        assert all("shot" in s for s in after)
 
 
 @pytest.mark.parametrize("name", sorted(SETUPS))
