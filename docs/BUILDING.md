@@ -61,6 +61,10 @@ release tests ran on ([RELEASE-NOTES.md](RELEASE-NOTES.md) lists the tests and
 their results). With MinGW-w64 gcc 15.2.0 you should; another compiler version
 gives another file, which nobody has tested.
 
+The build may begin by saying that some listed sources of the published C "are
+missing or differ, so they have no fallback". This is expected: those functions
+are recompiled from your own executable, and the result is not affected.
+
 ### Playing it
 
 Copy your whole game folder and put the built `cm0102.exe` in the copy. Loading
