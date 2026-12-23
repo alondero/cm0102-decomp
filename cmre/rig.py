@@ -94,6 +94,9 @@ DRAWS_FIELD, QUIET_FIELD, REST_FIELD, PAUSE_FIELD, DISPATCH_FIELD = 35 * 4, 36 *
 WATCH_LOCK = 49               # the index of that field
 NO_ANSWER = 0xFFFFFFFF
 ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
+# Whether the game takes the left button to be held. Its window procedure (0x0068d630) sets it at a press and clears it
+# at a release or a repaint; its pages poll it, and clear it when they use the press.
+BUTTON_HELD = 0x00B67A34
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201, 0x202, 0x100, 0x101
 
 
@@ -2135,10 +2138,11 @@ class LiveGame(Game):
         return None if state is None else (state.woke, state.pause_ms)
 
     def send(self, message: int, wparam: int, lparam: int, *, pause: float, since: Activity | None = None,
-             settle: bool = False) -> Activity | None:
+             done=None) -> Activity | None:
         """Post one input message and wait until the game has taken it from its queue and gone round its loop with it:
-        SEEN_CALLS quiet clock calls later, or, without `settle`, as soon as it does something. Returns what it had
-        done by then; None when the game ended, or when its activity is not known (it then gets `pause` seconds).
+        SEEN_CALLS quiet clock calls later, or as soon as it has done something after taking it and `done` says so.
+        Returns what it had done by then; None when the game ended, or when its activity is not known (it then gets
+        `pause` seconds).
 
         `since`: the rig saw the game quiet at that point, so it must have done nothing between that and taking the
         message. If it did, it had gone back to work by itself, and the message reached another moment of play."""
@@ -2160,7 +2164,9 @@ class LiveGame(Game):
                 if since is not None and state.input_work != since.work_sum:
                     raise RigError(f"{where} came too early: the game went back to work by itself before it took it "
                                    f"({state.input_quiet} quiet clock calls before)")
-            if taken and (state.quiet >= SEEN_CALLS or (not settle and state.work != before.work)):
+            # a clock call or work since it was taken: the window procedure has returned
+            if taken and (state.quiet >= SEEN_CALLS or done is not None and done()
+                          and (state.quiet or state.work_sum != state.input_work)):
                 return state
             if time.monotonic() >= end:
                 raise RigError(f"the game did not take {where} in {INPUT_SECONDS} s" if not taken else
@@ -2168,20 +2174,31 @@ class LiveGame(Game):
             time.sleep(INPUT_POLL_SECONDS)
         return None
 
+    def button_held(self) -> bool | None:
+        """Whether the game still takes the button to be down (`BUTTON_HELD`); None when that cannot be read."""
+        raw = self.runner.read(BUTTON_HELD, 8)
+        return None if raw is None else struct.unpack_from("<I", raw)[0] != 0
+
     def click(self, x: int, y: int) -> dict | None:
         """Move, press, release. {"idle": whether the game took it and did nothing}, None when that is not known.
 
-        A game at rest must take each message as the rig last saw it: the move at rest, the press once what the move
-        lit up is done, the release too unless the game already works on the press (it goes out at once then, since
-        that work looks whether the button is held). What the click began, it begins within SEEN_CALLS quiet calls;
-        later work is the game's own, and the click was swallowed. Both fail the run. A click on a game that was not
-        at rest cannot be judged that way: it says `unrested`."""
+        The button stays down until the game has used the press (it clears its held flag itself) or has been round its
+        loop with it for SEEN_CALLS quiet clock calls. The first work after a press is no sign that it was used: an open
+        text field closes first, and the page finds the button under the cursor in its next round, if it is still held.
+        A press whose flag went down though nothing came of it was dropped, and fails the run.
+
+        The press waits until what the move lit up is done. A game at rest must take each message as the rig last saw
+        it. What the click began, it begins within SEEN_CALLS quiet calls; later work is the game's own, and the click
+        was swallowed. Both fail the run. A click on a game that was not at rest cannot be judged that way: it says
+        `unrested`."""
         position = (y << 16) | x
         start = self.activity()
         rested = start is not None and start.quiet >= start.rest
-        moved = self.send(WM_MOUSEMOVE, 0, position, pause=0.1, since=start if rested else None, settle=rested)
-        pressed = self.send(WM_LBUTTONDOWN, 1, position, pause=0.25, since=moved if rested else None)
-        waiting = rested and moved is not None and pressed is not None and pressed.work == moved.work
+        moved = self.send(WM_MOUSEMOVE, 0, position, pause=0.1, since=start if rested else None)
+        pressed = self.send(WM_LBUTTONDOWN, 1, position, pause=0.25, since=moved if rested else None,
+                            done=lambda: self.button_held() is False)
+        used = pressed is not None and self.button_held() is False
+        waiting = rested and pressed is not None and not used and pressed.work_sum == pressed.input_work
         released = self.send(WM_LBUTTONUP, 0, position, pause=0.6, since=pressed if waiting else None)
         while released is not None and self.alive():
             state = self.activity()
@@ -2193,6 +2210,9 @@ class LiveGame(Game):
             if answered and rested and state.answer > SEEN_CALLS:
                 raise RigError(f"the game did nothing about the click at ({x}, {y}) and went back to work by itself "
                                f"{state.answer} quiet clock calls later")
+            if used and not answered and state.quiet >= state.rest:
+                raise RigError(f"the game dropped the click at ({x}, {y}): it cleared the button before the rig let go, "
+                               "and did nothing")
             if answered or state.quiet >= state.rest:
                 return {"idle": not answered, **({} if rested else {"unrested": True})}
             time.sleep(INPUT_POLL_SECONDS)
@@ -2201,9 +2221,9 @@ class LiveGame(Game):
     def key(self, vk: int) -> None:
         start = self.activity()
         rested = start is not None and start.quiet >= start.rest
-        pressed = self.send(WM_KEYDOWN, vk, 1, pause=0.05, since=start if rested else None)
-        waiting = rested and pressed is not None and pressed.work == start.work
-        self.send(WM_KEYUP, vk, 0xC0000001, pause=0, since=pressed if waiting else None)
+        pressed = self.send(WM_KEYDOWN, vk, 1, pause=0.05, since=start if rested else None, done=lambda: True)
+        waiting = rested and pressed is not None and pressed.work_sum == pressed.input_work
+        self.send(WM_KEYUP, vk, 0xC0000001, pause=0, since=pressed if waiting else None, done=lambda: True)
 
     def shot(self, name: str) -> dict:
         png = self.runner.frame_png()
