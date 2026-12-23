@@ -93,6 +93,7 @@ ARENA_FIELD, REAL_FIELD, REGION_FIELD = 17 * 4, 23 * 4, 33 * 4
 DRAWS_FIELD, QUIET_FIELD, REST_FIELD, PAUSE_FIELD, DISPATCH_FIELD = 35 * 4, 36 * 4, 37 * 4, 40 * 4, 41 * 4
 WATCH_LOCK = 49               # the index of that field
 NO_ANSWER = 0xFFFFFFFF
+CLOCK_FULL = 0xFFFFFFFE         # the library's count of clock calls ends here: the clock then stands
 ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
 # Whether the game takes the left button to be held. Its window procedure (0x0068d630) sets it at a press and clears it
 # at a release or a repaint; its pages poll it, and clear it when they use the press.
@@ -1419,8 +1420,15 @@ class RigRunner(hybrid_run.Runner):
             return (bool(self.process) and self.count_now() == self.drained and not self.unread
                     and not self.not_stopped)
 
+    def check_clock(self) -> None:
+        """End the run when a running clock's count is full: the clock stands from there on."""
+        state = self.shim()
+        if state and state["clock_calls"] >= CLOCK_FULL and state["clock_calls_per_ms"] != CLOCK_FROZEN:
+            raise RigError(f"the clock is full: {CLOCK_FULL:,} calls since it was last set, and its count has 32 bits")
+
     def sample(self) -> None:
         self.drain()
+        self.check_clock()
         super().sample()
 
     def write_status(self, report: dict | None = None) -> None:
@@ -1779,8 +1787,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def reached() -> bool:
         return bool(stop_draws) and game.draws() >= stop_draws
 
-    def unrested(got: dict) -> dict:
-        return {"unrested": True} if got.get("unrested") else {}
+    def state_of(got: dict) -> dict:
+        """What a repeating step keeps of a click: whether it did nothing, and whether the game was at rest."""
+        return {**({"idle": got["idle"]} if "idle" in got else {}), **({"unrested": True} if got.get("unrested") else {})}
 
     def press(at: list[int], rested: bool) -> dict:
         """One click. `rested`: the game was seen at rest just before, so it has to take the click at rest."""
@@ -1911,7 +1920,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     break
                 before = {"draws": game.draws(), "date": game.date()}
                 rested = at_rest(game) is True if clicks else resting is not None
-                clicks.append({**before, **unrested(press(spec["at"], rested))})
+                clicks.append({**before, **state_of(press(spec["at"], rested))})
                 start = spec.get("start", 12)
                 wait_while(lambda: game.draws() <= floor and not at_rest(game), start * UNREST_FACTOR if known else start)
                 clicks[-1]["drew"] = game.draws() != clicks[-1]["draws"]
@@ -1959,7 +1968,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     if len(clicks) >= spec.get("max_clicks", 40):
                         break
                     clicks.append({"draws": count, "date": date, "after": after,
-                                   **unrested(press(spec["at"], bool(resting_now)))})
+                                   **state_of(press(spec["at"], bool(resting_now)))})
                     since = now()
                 sleep(REST_POLL_SECONDS if known else 2)
             for click, after in zip(clicks, [c["draws"] for c in clicks[1:]] + [game.draws()]):
@@ -2689,6 +2698,8 @@ def load_trace(path: Path, limit: int | None = None, like=None):
     count = len(range(Path(path).stat().st_size // 16)[:limit])
     if count > MAX_ROWS:
         raise RigError(f"{path}: {count} rows; row numbers are kept as uint32, so at most {MAX_ROWS}")
+    if Path(path).stat().st_size % 16:
+        raise RigError(f"{path}: damaged, it ends within a row")
     if not count:
         return np.empty((0, 4), dtype="<u4")
     rows = np.memmap(path, dtype="<u4", mode="r", shape=(count, 4))
@@ -2697,6 +2708,16 @@ def load_trace(path: Path, limit: int | None = None, like=None):
         if len(gap):
             return rows[: start + int(gap[0])]
     return rows
+
+
+def log_fault(path: Path) -> str | None:
+    """Why a run's draw log cannot be taken as all the run wrote, or None. A plain log has no mark of its end."""
+    try:
+        if not rig_trace.is_compressed(path):
+            return None if Path(path).stat().st_size % 16 == 0 else f"{path}: damaged, it ends within a row"
+        return None if rig_trace.TraceRows(path).ended else f"{path}: no end mark, so its runner did not finish it"
+    except (OSError, rig_trace.TraceError) as exc:
+        return str(exc)
 
 
 def rows_lost_after(path: Path, rows, limit: int | None = None) -> int | None:
@@ -3064,10 +3085,44 @@ def click_count(row: dict) -> dict | None:
     return {"clicks": len(seen), "repeats": sum(a == b for a, b in zip(seen, seen[1:]))}
 
 
+def click_states(row: dict) -> list[str] | None:
+    """How each click of a step met the game: `unrested`, and in a step that repeats its click `idle`, when the game did
+    nothing about it (a plain click's `idle` is in `click_count`). None for a step without clicks."""
+    if "clicks" in row:
+        return [", ".join(k for k in ("idle", "unrested") if click.get(k)) or "-" for click in row["clicks"]]
+    return ["unrested" if row.get("unrested") else "-"] if "idle" in row else None
+
+
+def _agreed(logs: list[list[dict]], of) -> list:
+    """`of` each step's row where these runs agree on it, else None."""
+    return [found[0] if all(one == found[0] for one in found) else None
+            for found in ([of(row) for row in rows] for rows in zip(*logs))]
+
+
 def step_clicks(logs: list[list[dict]]) -> list[dict | None]:
     """The click count of each step on which these runs agree, else None."""
-    return [counts[0] if all(count == counts[0] for count in counts) else None
-            for counts in ([click_count(row) for row in rows] for rows in zip(*logs))]
+    return _agreed(logs, click_count)
+
+
+def judge_click_states(steps: list[dict], originals: list[list[dict]], hybrid: list[dict] | None,
+                       stored: list[list[str] | None] | None) -> dict:
+    """Steps whose clicks met the game in another state (`click_states`), though equally many were made: between the
+    originals, whose input was then not the same, and in a rebuilt game against the originals (without them, against
+    `stored`, the reference's). That one is only listed: the waits before the save loads are fixed seconds, in which a
+    slower build gets through fewer clock calls, so its first clicks come before it counts as rested."""
+    out: dict = {"states_differ": [], "hybrid_states": []}
+    for i, step in enumerate(steps):
+        spec = next((step[k] for k in ("continue_draws", "continue_stalls", "click") if k in step), None)
+        row = {"step": i, "at": spec["at"] if isinstance(spec, dict) else spec}
+        seen = [click_states(log[i]) for log in originals] or [stored[i] if stored and i < len(stored) else None]
+        if spec is None or any(one is None or len(one) != len(seen[0]) for one in seen):
+            continue
+        if any(one != seen[0] for one in seen):
+            out["states_differ"].append({**row, "originals": seen})
+        elif hybrid is not None and (got := click_states(hybrid[i])) is not None and len(got) == len(seen[0]) \
+                and got != seen[0]:
+            out["hybrid_states"].append({**row, "originals": seen[0], "hybrid": got})
+    return out
 
 
 def judge_clicks(steps: list[dict], originals: list[list[dict]], hybrid: list[dict] | None,
@@ -3213,6 +3268,7 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     meta = {"schema": "cmre-rig-reference/1", **key, "from": str(out), "rows": len(first),
             "draws": result["runs"][0]["draws"], "step_draws": step_draws(out, originals),
             "step_clicks": step_clicks([_step_log(out, f"original-{i + 1}") for i in range(originals)]),
+            "step_states": _agreed([_step_log(out, f"original-{i + 1}") for i in range(originals)], click_states),
             "labels": result["runs"][0].get("labels", []),
             **({"wait_labels": waits[0], "wait_labels_source": "recorded by the runs"}
                if len(waits) == 1 and waits[0] else {}),
@@ -3327,6 +3383,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             row["error"] = row["error"] or "the draw log does not go up to the game's last draw, or a read of it failed"
         if report and (report.get("outcome") or {}).get("kind") != "deadline":
             row["error"] = row["error"] or f"the rig did not end this game: its outcome is {report.get('outcome')}"
+        if report:
+            row["error"] = row["error"] or log_fault(out / f"trace-{plan['tag']}.bin")
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")
@@ -3373,6 +3431,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         return {**beside, "verdict": verdict}
     result["clicks"] = judge_clicks(scenario_steps, [logs[plan["tag"]] for plan in plans if plan["exe"] is None],
                                     logs.get("hybrid"), meta.get("step_clicks"))
+    result["clicks"].update(judge_click_states(
+        scenario_steps, [logs[plan["tag"]] for plan in plans if plan["exe"] is None], logs.get("hybrid"),
+        meta.get("step_states")))
     if all(plan["exe"] is not None for plan in plans):
         # a hybrid alone: the stored reference stands in for the originals, compared as a hybrid's log is
         manifest = json.loads(plans[0]["manifest"].read_text(encoding="utf-8")) if plans[0]["manifest"] else None
@@ -3404,7 +3465,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         got["against"] = plan["tag"]
         result["comparisons"].append(got)
         same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
-        if plan["exe"] is None and (not same or swallowed("originals_differ")):
+        if plan["exe"] is None and (not same or swallowed("originals_differ") or result["clicks"]["states_differ"]):
             verdict = "original-not-repeatable"
         elif not same and verdict == "match":
             verdict = "hybrid-differs"

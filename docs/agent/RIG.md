@@ -564,8 +564,9 @@ season (23 Dec). The library still counts under a lock, since a rebuilt game or 
 
 **What the counters do not see.** Computing, reading files and playing sound move none of them. If the game did that
 while it kept asking for the time, it would look at rest, and the input would come at a moment that depends on the
-machine. This is a limit of the rule. An input at another moment that matters shows as a difference between the draw
-logs, not as a false match. The season, the full season and the holiday year gave the same logs at different loads, and
+machine. This is a limit of the rule. Such an input shows as a difference only if it moves a compared draw, a count of
+clicks or what a click did; one that changes something else in the game goes unseen. Making a surface is counted. The
+season, the full season and the holiday year gave the same logs at different loads, and
 the same as the old fixed waits did; a new route has to show that for itself, by originals that repeat.
 
 The report's `standin` has the evidence: `longest_quiet_calls` (to compare with `rest_calls`) and `woke`, how often the
@@ -610,6 +611,11 @@ reference is `original-differs-from-reference`.
   step's row lists its `clicks`; where the originals agree on how many there were and how many repeated the one
   before, the rebuilt game must have the same. Where they do not, `clicks.originals_differ` says so and the step is not
   judged. A reference keeps the counts, and `idle` (`step_clicks`).
+- Each click also keeps whether the game did nothing about it (`idle`) and whether it was `unrested`. Where the
+  originals made equally many clicks in a step, these must agree in order: a difference is `clicks.states_differ` and
+  the verdict `original-not-repeatable`, which asks for another run. A rebuilt game's differences are listed in
+  `clicks.hybrid_states` and do not change the verdict. The waits before the save loads are fixed seconds, and a
+  slower build gets through fewer clock calls in them, so it is not yet counted as rested when its first clicks come.
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).
@@ -659,6 +665,19 @@ N - 8,388,608 (row numbers from 0), so that row and all before it are lost.
 
 The count has 32 bits, and a full season is at 2,507,852,798 of 4,294,967,295. A run that gets there ends with
 "the draw log is full".
+
+The library's other counts have 32 bits too. The sum of its work is only compared for equality, between two looks a
+moment apart, so it may wrap: it would have to come back to the same number in between. The count of clock calls,
+which gives the time, stops at 4,294,967,294 since the clock was last set, so the time never steps back. A running
+clock then stands, and the run ends with "the clock is full"; a frozen one stands anyway. A season's last setting is
+followed by 1.3 million calls, a full season's by 2 million.
+
+### What a log file must hold
+
+A compressed log ends with a mark that holds its number of rows. A file cut within a frame or its mark, with another
+number of rows than the mark says, or with anything behind the mark is damaged and refused. One that ends after a whole
+frame without a mark is from before 23 Dec, or its runner was stopped: parity fails such a run, and `rig compare` reads
+it and names it in `no_end_mark`. A plain log has no mark; one that ends within a row is refused.
 
 ### Torn numbers
 

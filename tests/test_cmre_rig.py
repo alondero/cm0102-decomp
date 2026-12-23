@@ -887,6 +887,17 @@ def test_continue_draws_clicks_again_when_the_first_click_is_swallowed():
     assert game.clicks == [(45, 121), (45, 121)] and log[0]["draws"] == 100
 
 
+@pytest.mark.parametrize("step", [{"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}},
+                                  {"continue_stalls": {"at": [45, 121], "total": 90, "stall": 20, "max_clicks": 3}}])
+def test_a_repeating_step_keeps_whether_each_click_did_anything(step):
+    game, answers = FakeGame(swallow=2, loads_after=0), iter([True, False, False])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": next(answers), "unrested": True}
+    row = steps_run(game, [step])[0]
+    assert [(c["idle"], c["unrested"]) for c in row["clicks"]] == [(True, True), (False, True), (False, True)]
+    assert rig.click_states(row) == ["idle, unrested", "unrested", "unrested"]
+
+
 def test_a_click_step_records_its_clicks_and_which_of_them_drew_nothing():
     step = {"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}}
     row, done = steps_run(FakeGame(swallow=2, loads_after=0), [step, step])   # the second is already there: no click
@@ -1173,7 +1184,7 @@ def test_compare_ignores_draws_the_draw_routine_makes_itself():
 
 def test_load_trace_stops_at_a_gap_marker(tmp_path):
     path = tmp_path / "t.bin"
-    path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10) + b"\x01\x02")
+    path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10))
     assert rig.load_trace(path).tolist() == [[1, 2, 3, 4]]
     assert rig.load_trace(path, limit=1).tolist() == [[1, 2, 3, 4]]
     empty = tmp_path / "empty.bin"
@@ -1264,7 +1275,7 @@ def test_chunked_compare_and_load_equal_the_old_ones_across_chunk_edges(tmp_path
             rows = rows[:]
             rows.insert(rnd.randrange(len(rows) + 1), (rig.GAP_MARK, 0, 0, 0))
         path = tmp_path / f"{tag}.bin"
-        path.write_bytes(b"".join(struct.pack("<4I", *row) for row in rows) + b"\x01" * rnd.randrange(16))
+        path.write_bytes(b"".join(struct.pack("<4I", *row) for row in rows))
         paths.append(path)
     limit = rnd.choice([None, None, 0, 1, 2, 5, -1, -3, 40])
     old = []
@@ -1381,6 +1392,7 @@ def test_virtual_clock_rate_is_calls_per_millisecond(library):
 
 QUIET, REST, WOKE, LONGEST, PAUSE, REAL_DISPATCH, INPUTS = range(36, 43)
 INPUT_QUIET, QUIET_WORK, INPUT_WORK, ANSWER, WATCH_LOCK = range(45, 50)
+OTHER_WORK = 34
 
 
 def set_state(mu, exports, **fields):
@@ -1422,6 +1434,40 @@ def test_the_library_counts_the_clock_calls_since_the_game_last_did_something(li
     set_state(mu, exports, quiet=0xFFFFFFFE)
     poll(mu, exports, 3)
     assert state(mu, exports)[QUIET] == 0xFFFFFFFF                       # it does not start again by itself
+
+
+@pytest.mark.parametrize("per_ms", [1, 40, rig.CLOCK_FROZEN])
+def test_the_clock_never_steps_back_when_its_count_is_full(library, per_ms):
+    """The count has 32 bits: one call past them the time was back at the clock's last setting."""
+    dll, exports = library
+    mu = load(dll)
+
+    def times(n):
+        out = []
+        for _ in range(n):
+            invoke(mu, exports["cmre_filetime"], HEAP)
+            out.append(struct.unpack("<Q", mu.mem_read(HEAP, 8))[0])
+        return out
+    set_state(mu, exports, per_ms=per_ms)
+    mu.mem_write(exports["cmre_ddraw_state"] + 13 * 4, struct.pack("<I", 0xFFFFFFF0))
+    seen = times(40)
+    assert seen == sorted(seen) and state(mu, exports)[13] == rig.CLOCK_FULL
+
+
+@pytest.mark.parametrize("per_ms, stops", [(40, True), (rig.CLOCK_FROZEN, False)])
+def test_a_running_clock_that_is_full_ends_the_run(per_ms, stops):
+    """It stands from then on, and a game that waits for a time would wait for ever. A frozen clock stands anyway."""
+    runner = object.__new__(rig.RigRunner)
+    runner.shim = lambda: {"clock_calls": rig.CLOCK_FULL, "clock_calls_per_ms": per_ms}
+    if stops:
+        with pytest.raises(rig.RigError, match="clock"):
+            runner.check_clock()
+    else:
+        runner.check_clock()
+    runner.shim = lambda: {"clock_calls": rig.CLOCK_FULL - 1, "clock_calls_per_ms": per_ms}
+    runner.check_clock()
+    runner.shim = lambda: None
+    runner.check_clock()
 
 
 def test_a_quiet_game_s_clock_stands_after_a_thousand_seconds(library):
@@ -1555,7 +1601,9 @@ def test_graphics_standin_creates_locks_and_presents_surfaces(library):
     assert method(draw, 0x50, 0x1234, 8) == 0                    # SetCooperativeLevel
     assert method(draw, 0x54, 2560, 1440, 16) == 0               # SetDisplayMode: the desktop's size
     mu.mem_write(desc, struct.pack("<27I", 0x6C, 1, *([0] * 24), 0x200))
+    worked = state(mu, exports)[OTHER_WORK]
     assert method(draw, 0x18, desc, out, 0) == 0                 # CreateSurface: primary
+    assert state(mu, exports)[OTHER_WORK] == worked + 1          # it clears two million pixels: the game is not at rest
     primary = struct.unpack("<I", mu.mem_read(out, 4))[0]
     mu.mem_write(desc, struct.pack("<27I", 0x6C, 7, 600, 800, *([0] * 22), 0x840))
     assert method(draw, 0x18, desc, out, 0) == 0                 # CreateSurface: 800x600 back buffer
@@ -3217,6 +3265,61 @@ def test_parity_counts_the_clicks_made_on_a_working_game(parity_dirs, tmp_path):
             "log[1]['clicks'] = [{'draws': 1, 'date': 'd'}, {'draws': 2, 'date': 'd', 'unrested': True}]")
     got = rig.parity(base, steps, tmp_path / "out", launcher=fake_launcher(tmp_path, body))
     assert [row["unrested"] for row in got["runs"]] == [2, 2]
+
+
+STATES = """log = report['scenario']['log']
+log[0].update(idle=False, unrested=True)
+log[1]['clicks'] = [{'draws': 1, 'date': 'd', 'idle': True}, {'draws': 1, 'date': 'd', 'idle': False}]
+"""
+
+
+@pytest.mark.parametrize("change, step, states", [
+    ("log[0]['unrested'] = False", 0, [["unrested"], ["-"]]),
+    ("log[1]['clicks'][0]['idle'], log[1]['clicks'][1]['idle'] = False, True", 1, [["idle", "-"], ["-", "idle"]])])
+def test_clicks_that_found_or_left_the_game_in_another_state(parity_dirs, tmp_path, change, step, states):
+    """The draw logs and the numbers of clicks are the same. Two originals must agree; a rebuilt game, which gets
+    through fewer clock calls in the fixed waits before the save loads, is only listed."""
+    base, hybrid_dir, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"click": [1, 1]}, {"continue_stalls": {"at": [1, 1], "total": 5}}]), encoding="utf-8")
+
+    def run(name, tag, **kw):
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, references=tmp_path / "refs",
+                          launcher=fake_launcher(tmp_path, STATES + f"if tag == {tag!r}: {change}"), **kw)
+    same = run("same", None)
+    assert same["verdict"] == "match" and same["clicks"]["states_differ"] == [] == same["clicks"]["hybrid_states"]
+    got = run("originals", "original-2")
+    assert got["verdict"] == "original-not-repeatable"
+    assert got["clicks"]["states_differ"] == [{"step": step, "at": [1, 1], "originals": states}]
+    got = run("hybrid", "hybrid")
+    listed = [{"step": step, "at": [1, 1], "originals": states[0], "hybrid": states[1]}]
+    assert got["verdict"] == "match" and got["clicks"]["hybrid_states"] == listed
+    rig.save_reference(tmp_path / "same", tmp_path / "refs")
+    alone = run("alone", "hybrid", originals=0)
+    assert alone["verdict"] == "match" and alone["clicks"]["hybrid_states"] == listed
+
+
+def test_parity_refuses_a_compressed_log_without_an_end_mark(parity_dirs, tmp_path):
+    base, hybrid_dir, steps, _ = parity_dirs
+    writer = rig.rig_trace.TraceWriter(tmp_path / "whole.z")
+    writer.write(trace_bytes([(0x006EB53C, 20, 4 * i, 0x07D100C2) for i in range(50)]))
+    writer.close()
+    raw = (tmp_path / "whole.z").read_bytes()
+    launcher = fake_launcher(tmp_path, "")
+    script = Path(launcher[1])
+    text = script.read_text(encoding="utf-8")
+    write = "write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))"
+    assert text.count(write) == 1
+
+    def run(name, held):
+        (tmp_path / "held.z").write_bytes(held)
+        script.write_text(text.replace(write, f"write_bytes(Path({str(tmp_path / 'held.z')!r}).read_bytes())"),
+                          encoding="utf-8")
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, launcher=launcher)
+    assert run("whole", raw)["verdict"] == "match"
+    for name, held, why in (("old", raw[:-rig.rig_trace.FRAME.size - 8], "no end mark"), ("cut", raw[:-3], "damaged"),
+                            ("plain", trace_bytes([(1, 2, 3, 4)])[:-1], "ends within a row")):
+        got = run(name, held)
+        assert got["verdict"] == "run-failed" and why in got["runs"][0]["error"]
 
 
 def test_a_plain_click_that_only_one_game_swallows_fails_the_parity(plain_clicks, tmp_path):
