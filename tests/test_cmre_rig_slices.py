@@ -264,7 +264,8 @@ def test_an_input_changed_and_put_back_is_not_played(world, tmp_path, monkeypatc
             path.write_bytes(whole)
             os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
     monkeypatch.setattr(rig, "sync_copy", other)
-    got = run(world, tmp_path, originals=0, hybrid=built, pins=tmp_path / "pins.json", keep=True)
+    # one slice at a time: another one would see the changed file, refuse to play and make no copy to count
+    got = run(world, tmp_path, originals=0, hybrid=built, pins=tmp_path / "pins.json", keep=True, games=1)
     assert len(seen) == 3 and got["verdict"] != "match"   # nothing is stored: a slice that was played is "unchecked"
     for row in got["slices"]:
         folder = world["out"] / row["name"]
