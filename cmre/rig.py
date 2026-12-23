@@ -1679,8 +1679,8 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind in ("wait", "until_date_change", "listen"):
         return None if _is_number(value) else f"needs a number of seconds, not {value!r}"
     if kind == "drag":
-        ok = isinstance(value, list) and len(value) == 2 and all(map(_is_point, value))
-        return None if ok else f"needs two points [[x, y], [x, y]], not {value!r}"
+        ok = isinstance(value, list) and len(value) == 2 and all(map(_is_point, value)) and value[0] != value[1]
+        return None if ok else f"needs two points [[x, y], [x, y]] that differ, not {value!r}"
     if kind in ("click", "next_page"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
@@ -1757,8 +1757,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     kept when a step fails).
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
-    {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution); the
-                                             same point twice taps a button the game works under while it is held
+    {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution)
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
@@ -2296,35 +2295,18 @@ class LiveGame(Game):
 
     def drag(self, start_at, end_at) -> dict | None:
         """Press at one point and let go at another, the button held on the way: how the game moves a substitute onto a
-        player on the match tactics page. It is guarded and answered as a `click` is.
-
-        With both points the same it is a tap, for the match screen's Tactics button during a half: the game works for
-        as long as that button is held and never clears the held flag, so a click would wait for ever. A tap lets go
-        once the game has cleared the flag or has drawn twice under the held button (one round may only light it). How
-        many rounds follow before the release is seen depends on the machine, so a tap is made only with the virtual
-        clock frozen, where rounds pass no time."""
+        player on the match tactics page. It is guarded and answered as a `click` is."""
         return self._press("drag", tuple(start_at), tuple(end_at))
 
     def _press(self, what: str, start_at: tuple, end_at: tuple) -> dict | None:
-        (x, y), tap = start_at, what == "drag" and start_at == end_at
+        x, y = start_at
         first, last = ((py << 16) | px for px, py in (start_at, end_at))
-        if tap:
-            shim = self.runner.shim()
-            if shim and shim["clock_calls_per_ms"] != CLOCK_FROZEN:
-                raise RigError(f"a tap at ({x}, {y}) needs the virtual clock frozen: how often a held button acts "
-                               "depends on the machine, and a running clock would count those rounds as time")
         start = self.activity()
         rested = start is not None and start.quiet >= start.rest
         moved = self.send(WM_MOUSEMOVE, 0, first, pause=0.1, since=start if rested else None)
-
-        def used_it() -> bool:
-            if self.button_held() is False:
-                return True
-            seen = self.activity() if tap else None
-            return bool(seen and moved and seen.work[1] - moved.work[1] >= 2)      # work[1] is presents
-
-        pressed = self.send(WM_LBUTTONDOWN, 1, first, pause=0.25, since=moved if rested else None, done=used_it)
-        used = pressed is not None and used_it()
+        pressed = self.send(WM_LBUTTONDOWN, 1, first, pause=0.25, since=moved if rested else None,
+                            done=lambda: self.button_held() is False)
+        used = pressed is not None and self.button_held() is False
 
         def idle_since(state):
             """`state` when the next message must still find the game as it is: the last one led to no work."""
@@ -2335,7 +2317,7 @@ class LiveGame(Game):
         released = self.send(WM_LBUTTONUP, 0, last, pause=0.6, since=since)
         made = {}
         if what == "drag" and moved and released:
-            # what the game did from before the press to the release: under a tap, how often it went round
+            # what the game did from before the press to the release, to compare between runs
             made["held"] = {name: released.work[i] - moved.work[i]
                             for name, i in (("presents", 1), ("allocations", 3), ("frees", 4))}
         while released is not None and self.alive():

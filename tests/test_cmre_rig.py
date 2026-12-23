@@ -3524,6 +3524,7 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"ready": {"seconds": 60, "half": 1}}, "ready"),
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
     ({"drag": [127, 412]}, "two points"),
+    ({"drag": [[45, 209], [45, 209]]}, "two points"),     # no tap: how often a held button acts is not fixed
     ({"drag": [[127, 412]]}, "two points"),
     ({"drag": [[127, 412], [127, 2.5]]}, "two points"),
     ({"wait": -1}, "number"),
@@ -4285,48 +4286,6 @@ def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sl
     end = (220 << 16) | 127
     assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT),
                          (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
-
-
-def _released(live):
-    """What the game had done when the release was posted: its presents, and whether it still held the button."""
-    seen, post = {}, live.post
-
-    def posting(window, message, wparam, lparam):
-        if message == rig.WM_LBUTTONUP:
-            seen.update(presents=state(live.mu, live.exports)[4], held=live.held)
-            live.looks = []                      # what the game did under the button ends with the press
-        post(window, message, wparam, lparam)
-    live.game.desktop.post = posting
-    return seen
-
-
-def test_a_tap_lets_go_once_the_game_has_drawn_twice_under_the_held_button(library, no_sleep):
-    """The match screen's Tactics button during a half: the game draws round after round while it is held and never
-    clears the held flag (23 Dec). A clock call after the press shows nothing yet."""
-    busy = [0, "take", 40, 40, "present", 40, "present", 40] + ["present", 40] * 5_000
-    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: busy, rig.WM_LBUTTONUP: ["take", "work", 1_500]})
-    seen, before = _released(live), state(live.mu, live.exports)[4]
-    got = live.game.drag((45, 121), (45, 121))
-    assert got["idle"] is False and got["held"]["presents"] == state(live.mu, live.exports)[4] - before
-    assert seen["presents"] >= before + 2 and seen["held"] == 1
-    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
-
-
-def test_a_tap_lets_go_when_the_game_uses_the_press(library, no_sleep):
-    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [0, "take", 40, ("work", "use"), 40],
-                                      rig.WM_LBUTTONUP: ["take", 1_500]})
-    seen = _released(live)
-    assert live.game.drag((45, 121), (45, 121))["idle"] is False
-    assert seen["held"] == 0
-
-
-def test_a_tap_is_refused_while_the_virtual_clock_runs(library, no_sleep):
-    """How often a held button acts depends on the machine; with the clock running, so would the time the game reads."""
-    live = LibraryGame(library, plan=PRESSED)
-    set_state(live.mu, live.exports, per_ms=1)
-    with pytest.raises(rig.RigError, match="frozen"):
-        live.game.drag((45, 121), (45, 121))
-    assert not live.sent
 
 
 FAR = (220 << 16) | 127

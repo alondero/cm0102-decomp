@@ -145,24 +145,20 @@ from it again.
   is where the game waits for input, so the change made there lands at the same draw in every run. That each change reaches the match was checked on
   23 Dec with the original: the line-up against `first-match.json`, and each instruction against a copy of the scenario
   that opens the same screens and picks what is already set.
-- `substitution-match.json` goes on from the half time of `tactics-match.json`: it brings Keown on for Upson, sets
-  mentality Defensive while the second half is in play, replaces the injured Campbell with Cygan and ends on 21 Jul.
+- `substitution-match.json` goes on from the half time of `tactics-match.json`: it brings Keown on for Upson, and when
+  Bergkamp is injured in the second half it brings Cygan on for him and sets mentality Defensive, then ends on 21 Jul.
   The player ratings page records both substitutions. A substitution is a `drag` of the substitute's number onto the
   number of the player who goes off; the game then asks for confirmation.
 
-A change while the ball is in play repeats because the clock is not left running for it. The second half starts with
-the clock frozen, and each following `{"clock": {"at_ms": N}}`, 3,000 ms later than the one before, lets the match go
-on by one step and come to rest. The game opens a tactics page asked for during play at the next break in play, some
-steps later; an injury opens the same page by itself.
+A change during play is made on the tactics page the game opens by itself for an injury: the game waits there for
+input, so the change lands at the same draw in every run. Do not use the match screen's Tactics button during a half:
+the game draws round after round while it is held and never clears its held flag, and how many rounds it gets through
+before a release differs from run to run (23 Dec: 6 screen draws and 574 allocations in one original, 4 and 292 in
+another and in the rebuilt game).
 
 A `drag` is made and judged as a `click` is: it fails the run when the game drops it or works by itself between its
-parts, its row says `idle` and `unrested`, and parity and stored references compare those. The match screen's Tactics
-button needs a tap, a `drag` from the button to the same point: while that button is held the game draws round after
-round and never clears its held flag (measured 23 Dec), so a `click` never ends. A tap lets go once the game has drawn
-twice under the held button, and is refused unless the virtual clock is frozen. **How many rounds the game then gets
-through before the release is seen differs from run to run.** With the clock frozen those rounds pass no game time and
-made no random draw in the run measured, but they do allocate and free memory, so two runs need not have the same heap
-afterwards; only comparing runs shows whether that matters.
+parts, its row says `idle` and `unrested`, and parity and stored references compare those. Its row also records the
+screen draws, allocations and frees the game made across the press (`held`).
 
 Each of the four scenarios requires its result with `expect_screen`, on areas named in `rig_play.AREAS`: the club
 column of a player search (Tolley at Arsenal, Henry at Barcelona), the mentality and passing on Team Instructions, and
