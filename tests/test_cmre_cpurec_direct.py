@@ -88,13 +88,23 @@ def _lifted(va, code):
     return lift.Lifted(va, "", va + len(code), insns, {}, [], [], [], [], 0)
 
 
+class Restores(dict):
+    """The scan of a program whose `catchers` the test names: each write to the exception chain is a restore."""
+    def __contains__(self, at):
+        return True
+
+    def __missing__(self, at):
+        return "restore"
+
+
 class Program:
     """`functions` recompiled on the direct route (but `original`: left as they are; `native`: called directly though
     the build has no C-state source for them, so bridged). `direct`: the functions the C calls directly, by default
-    every one but the original's; empty is the old route, through the original entries."""
+    every one but the original's; empty is the old route, through the original entries. `chain`: what the scan
+    says of each write to the exception chain."""
 
     def __init__(self, tmp_path, monkeypatch, functions, *, outside=None, original=(), native=(), linked=(),
-                 opt="-O2", direct=None, catchers=()):
+                 opt="-O2", direct=None, catchers=(), chain=None):
         from cmre import hybrid, image
         page, sizes = _assemble(tmp_path, ORIG, functions)
         self.page = page.ljust(0x1000, b"\xcc")
@@ -105,6 +115,7 @@ class Program:
             read_upto=lambda va, n: self.page[va - ORIG:va - ORIG + n]))
         monkeypatch.setattr(cpurec, "_ENTRY_FLAGS", {})
         monkeypatch.setattr(cpurec, "_CATCHERS", frozenset(catchers))
+        monkeypatch.setattr(cpurec, "_CHAIN_AT", Restores() if chain is None else chain)
         monkeypatch.setattr(cpurec, "_import_returns", lambda slot: True)
         direct = frozenset(set(functions) - set(original) if direct is None else direct)
         monkeypatch.setattr(cpurec, "DIRECT", direct)
@@ -124,7 +135,7 @@ class Program:
         if direct:
             runtime, more, self.bridged = hybrid.compile_runtime(
                 names, set(recompiled), left, tmp_path, ((ORIG, TEXT_END), (ORIG, ORIG + 0x1000)),
-                direct=direct)
+                direct=direct, entered=set(recompiled) - direct)
             objects.append(runtime)
             names |= more
         self.blob, symbols, _ = hybrid.link(objects, names, HYB, tmp_path, linked=set(linked))
@@ -370,8 +381,10 @@ REGISTERED = b"\x64\xa1\0\0\0\0\x50\x64\x89\x25\0\0\0\0"      # mov eax, fs:[0];
 PUSHED = b"\x6a\xff\x68" + struct.pack("<I", HANDLER)          # push -1; push handler
 
 
-def _catchers(monkeypatch, code, *, blocks=0, magic=None, jump=FRAME_HANDLER, description=DESCRIPTION, more=()):
-    """`catchers` over a text with `code` in the function at A+0x30, whose handler is a C++ frame's stub."""
+def _catchers(monkeypatch, code, *, blocks=0, magic=None, jump=FRAME_HANDLER, description=DESCRIPTION, more=(),
+              bodies=None):
+    """`catchers` over a text with `code` in the function at A+0x30, whose handler is a C++ frame's stub. `bodies`: the
+    functions' ranges, by default each up to the next entry."""
     from cmre import image, inventory
     raw = bytearray(0x400)
     raw[0x40:0x40 + len(code)] = code
@@ -388,10 +401,12 @@ def _catchers(monkeypatch, code, *, blocks=0, magic=None, jump=FRAME_HANDLER, de
     monkeypatch.setattr(image, "primary", lambda: types.SimpleNamespace(
         text=types.SimpleNamespace(va=A, raw=bytes(raw)), read=read,
         dword=lambda va: struct.unpack("<I", read(va, 4))[0]))
-    monkeypatch.setattr(inventory, "load", lambda: types.SimpleNamespace(functions=dict.fromkeys(
-        (A, A + 0x30, A + 0x90, HANDLER))))
+    entries = (A, A + 0x30, A + 0x90, HANDLER)
+    bodies = bodies or {va: ((va, end),) for va, end in zip(entries, (*entries[1:], A + len(raw)))}
+    monkeypatch.setattr(inventory, "load", lambda: types.SimpleNamespace(functions=dict.fromkeys(entries), bodies=bodies))
     monkeypatch.setattr(cpurec, "CXX_FRAME_HANDLER", FRAME_HANDLER)
     monkeypatch.setattr(cpurec, "_CATCHERS", None)
+    monkeypatch.setattr(cpurec, "_CHAIN_AT", None)
     return cpurec.catchers()
 
 
@@ -411,9 +426,13 @@ def test_a_cxx_frame_without_a_try_block_is_exempt(monkeypatch):
     (b"\x8b\x45\x20\x8d\x45\xd8\x64\xa3\0\0\0\0", {}),
     (b"\x64\xc7\x05\0\0\0\0" + struct.pack("<I", DATA), {}),
     (b"\x64\x67\x89\x26\0\0", {}),
+    (b"\x67\x64\x89\x26\0\0", {}),
+    (b"\x64\x89\x24\x25\0\0\0\0", {}),
+    (b"\x64\x87\x05\0\0\0\0", {}),
+    (b"\x3e\x64\x66\xc7\x05\0\0\0\0\0\0", {}),
 ], ids=["one-try-block", "absurd-count", "another-description-format", "another-handler", "description-outside-the-image",
         "handler-outside-the-image", "handler-in-a-register", "lea-eax", "stack-load-then-lea", "constant",
-        "16-bit-address"])
+        "16-bit-address", "16-bit-address-prefix-first", "address-in-a-sib-byte", "exchange", "half-a-word"])
 def test_every_other_registration_counts_as_one_that_catches(monkeypatch, code, frame):
     restore = [(0x40 + len(code), b"\x8b\x4d\xf4\x64\x89\x0d\0\0\0\0")]          # mov ecx, [ebp-0xc]; mov fs:[0], ecx
     assert _catchers(monkeypatch, code, more=restore, **frame) == {A + 0x30}
@@ -431,16 +450,102 @@ def test_the_callers_of_a_function_that_leaves_its_registration_in_place_may_cat
     assert _catchers(monkeypatch, PUSHED + REGISTERED, blocks=1, more=[call]) == {A + 0x30, A + 0x90}
 
 
+def test_another_functions_restore_is_not_this_ones(monkeypatch):
+    """The next write in the text puts back a registration of a function of its own."""
+    more = [(0x10, b"\xe8" + struct.pack("<i", 0x30 - 0x15)), (0xA0, b"\x64\x8f\x05\0\0\0\0")]
+    assert _catchers(monkeypatch, PUSHED + REGISTERED, blocks=1, more=more) == {A + 0x30, A}
+
+
+def test_a_restore_after_a_block_with_its_own_entry_is_the_functions(monkeypatch):
+    """A __finally block between them has an entry; the function's body goes on after it."""
+    more = [(0x10, b"\xe8" + struct.pack("<i", 0x30 - 0x15)), (0xD0, b"\x64\x8f\x05\0\0\0\0")]
+    bodies = {A: ((A, A + 0x30),), A + 0x30: ((A + 0x30, A + 0x90), (A + 0xD0, A + 0x100)),
+              A + 0x90: ((A + 0x90, A + 0xD0),), HANDLER: ((HANDLER, A + 0x400),)}
+    assert _catchers(monkeypatch, PUSHED + REGISTERED, blocks=1, more=more, bodies=bodies) == {A + 0x30}
+
+
+def test_taking_the_newest_registration_off_leaves_none_for_a_caller(monkeypatch):
+    """The runtime's jump to the code after a catch block: mov ebx, fs:[0]; mov eax, [ebx]; mov fs:[0], eax. It counts
+    as catching itself."""
+    call = (0x10, b"\xe8" + struct.pack("<i", 0x30 - 0x15))
+    code = b"\x64\x8b\x1d\0\0\0\0\x8b\x03\x64\xa3\0\0\0\0"
+    assert _catchers(monkeypatch, code, more=[call]) == {A + 0x30}
+    assert _catchers(monkeypatch, code.replace(b"\x8b\x03", b"\x8b\x01"), more=[call]) == {A + 0x30, A}
+
+
+UNKNOWN_FS = {"address-in-a-register": b"\x64\x89\x03", "address-in-a-sib-index": b"\x64\x89\x04\x0d\0\0\0\0",
+              "part-of-the-head": b"\x64\xc6\x05\x02\0\0\0\0", "string-of-prefixes": b"\x2e\x64\x66\x89\x03",
+              "the-blocks-own-address": b"\x64\xa1\x18\0\0\0", "another-segment": b"\x8e\xe0",
+              "a-popped-segment": b"\x0f\xa1", "a-pushed-segment": b"\x0f\xa0\x07", "a-copied-segment": b"\x8c\xe0",
+              "a-loaded-segment": b"\x0f\xb4\x03"}
+
+
+@pytest.mark.parametrize("code", UNKNOWN_FS.values(), ids=UNKNOWN_FS)
+def test_a_way_to_the_chain_the_scan_cannot_follow_refuses_the_build(monkeypatch, code):
+    with pytest.raises(cpurec.ChainError, match=f"{A + 0x40:#010x}"):
+        _catchers(monkeypatch, code)
+
+
+def test_bytes_inside_an_instruction_and_other_fields_are_no_way_to_the_chain(monkeypatch):
+    """mov eax, 0x90038964; mov fs:[0x14], eax; mov eax, fs:[0x2c]"""
+    code = b"\xb8\x64\x89\x03\x90\x64\xa3\x14\0\0\0\x64\xa1\x2c\0\0\0"
+    assert _catchers(monkeypatch, code) == frozenset()
+
+
+def test_a_body_that_does_not_decode_to_its_end_refuses_the_build(monkeypatch):
+    with pytest.raises(cpurec.ChainError, match="does not decode"):
+        _catchers(monkeypatch, b"\x0f\x04\x64\x89\x03")
+
+
+FLOW = {A: "nop\n movl %eax, %fs:0\n ret"}
+
+
+@pytest.mark.parametrize("code, chain, message", [
+    ({A: "movl %eax, %fs:(%ebx)\n ret"}, None, f"{A:#010x}"), (FLOW, {}, "the scan found no write"),
+    (FLOW, {A + 1: "catch"}, "another function may catch"), (FLOW, {A + 1: "unlink"}, "another function may catch"),
+], ids=["not-understood", "not-scanned", "another-functions", "another-functions-unlink"])
+def test_the_recompiler_checks_the_flow_it_follows_too(program, code, chain, message):
+    """A flow may leave the body that the scan decoded."""
+    with pytest.raises(cpurec.ChainError, match=message):
+        program(code, chain=chain)
+
+
+@pytest.mark.parametrize("options", [dict(chain={A + 1: "restore"}), dict(chain={}, direct=())],
+                         ids=["a-restore", "old-route"])
+def test_a_flow_that_catches_nothing_is_recompiled(program, options):
+    assert A in program(FLOW, **options).sources
+
+
+def test_a_chain_error_in_a_worker_stops_the_generator(tmp_path, monkeypatch):
+    monkeypatch.setattr(cpurec, "_refuse_recovery", lambda out: None)
+    monkeypatch.setattr(cpurec, "_generate_in_workers", lambda *args: [
+        {"fn": f"fn_{A:08x}", "outcome": "error", "reason": "ChainError: mov dword ptr fs:[ebx], eax"}])
+    with pytest.raises(cpurec.ChainError, match="fs:.ebx."):
+        cpurec.generate_dir(tmp_path, [A], jobs=2, direct={A})
+
+
+@pytest.mark.parametrize("direct", [True, False])
+@pytest.mark.parametrize("leave", ["jmp D", "jmp *SLOT\n nop", "movl $D, %eax\n jmp *%eax", "jne D\n ret"])
+def test_a_setjmp_caller_with_a_tail_transfer_is_refused(program, monkeypatch, direct, leave):
+    """A longjmp below the tail transfer would find no statement of the caller to go on from."""
+    from cmre import translit
+    with pytest.raises(translit.Refuse, match="tail transfer"):
+        _jumps(program, monkeypatch, {A: "call B\n ret", D: "ret",
+                                      B: "pushl $0\n pushl $DATA+0x80\n call E\n addl $8, %esp\n " + leave}, direct)
+
+
 def test_the_games_catching_functions(monkeypatch):
     """The pinned binary: every one in the runtime library, among 1,550 exempt frames."""
-    from cmre import env, image
+    from cmre import env
     if not env.TARGET.is_file():
         pytest.skip("supplied primary executable absent")
     monkeypatch.setattr(cpurec, "_CATCHERS", None)
-    raw = image.primary().text.raw
-    kinds = [cpurec._chain_write(raw, m) for m in cpurec._CHAIN_WRITE.finditer(raw)]
-    assert (kinds.count("unwind"), kinds.count("catch")) == (1550, 18)
-    assert {va for va in cpurec.catchers() if va < 0x944000} == set() and len(cpurec.catchers()) >= 21
+    monkeypatch.setattr(cpurec, "_CHAIN_AT", None)
+    kinds = [kind for _, _, kind in cpurec.chain_writes()]
+    assert (kinds.count("unwind"), kinds.count("catch"), kinds.count("unlink")) == (1550, 17, 1)
+    assert sorted(cpurec.catchers()) == [
+        0x944EF8, 0x944FBF, 0x945038, 0x945161, 0x94521E, 0x9462BB, 0x94633B, 0x9463AF, 0x947A13, 0x949D5C, 0x949DF7,
+        0x94A0A3, 0x94A1BC, 0x94A2F2, 0x94A4B6, 0x94A58C, 0x94A5E2, 0x94C0FE, 0x94E432, 0x94ED85, 0x951756]
     assert len(cpurec.setjmp_callers()) == 11
 
 
@@ -600,6 +705,28 @@ def test_an_exception_under_two_records_of_one_return_slot_finds_the_inner_one(p
     assert got.stack[at:at + 4] == want.stack[at:at + 4]
 
 
+@pytest.mark.parametrize("leave", ["jmp B", "movl $B, %edx\n jmp *%edx", "pushl $B\n ret"], ids=["jump", "computed", "return"])
+def test_an_exception_below_a_catchers_tail_transfer_is_caught_above_it(program, leave):
+    """F may catch too. It has taken its registration off when it leaves for B, whose C then runs on F's record: C, above
+    F, catches what is raised below B."""
+    p = program({**RAISING, C: RAISING[C].replace("call B", "call F"),
+                 F: "pushl $E\n movl %fs:0, %eax\n pushl %eax\n movl %esp, %fs:0\n incl DATA+12\n popl %fs:0\n "
+                    "popl %ecx\n " + leave}, outside=RESUME, catchers=(C, F), direct={A, B, D, E})
+    want = p.run(False, slots=(OUTSIDE,))
+    assert want.data[:16] == struct.pack("<IIII", 0, 8, 0, 1)
+    for tid in (0, 0x1234):
+        got = p.run(True, slots=(OUTSIDE,), tid=tid)
+        assert (got.regs, got.flags, got.data, got.ran) == (want.regs, want.flags, want.data, [])
+
+
+@pytest.mark.parametrize("entered", [set(), {B, C}, {A}], ids=["left-out", "called-directly", "another"])
+def test_the_runtime_refuses_another_set_of_entered_functions_than_the_build_records(tmp_path, entered):
+    from cmre import hybrid
+    with pytest.raises(hybrid.HybridError, match="entered"):
+        hybrid.compile_runtime(set(), {A, B, C}, {}, tmp_path, ((ORIG, TEXT_END), (ORIG, ORIG + 0x1000)),
+                               direct={A, B}, entered=entered)
+
+
 def test_a_function_whose_entry_is_hooked_is_entered_there(program):
     """The rig counts draws at the original entry: its jump then leads to the rig's code, which goes on at the thunk.
     A computed call must pass by there; a function outside DIRECT is always entered at its original address."""
@@ -754,3 +881,16 @@ def test_a_function_with_two_compiled_entries_is_reached_once(tmp_path):
     runner.reached = {0xDE7000: {"first_ms": 1}, 0xDE7010: {"first_ms": 2}, 0xDE7050: {"first_ms": 3}}
     assert [(r["fn"], r["status"], r["first_ms"]) for r in runner.report()["reach"]["reached"]] == [
         ("fn_00401000", "replaced", 1), ("fn_00402000", "replaced", 3)]
+
+
+def test_the_build_says_which_access_to_the_exception_chain_it_cannot_follow(tmp_path, monkeypatch, capsys):
+    from cmre import cli, hybrid
+    from test_cmre_hybrid import _build_args, _wired_build
+    _, calls = _wired_build(monkeypatch)
+    monkeypatch.setattr(hybrid, "not_native", lambda *a, **k: {0x401000, 0x402000})
+
+    def refuse():
+        raise cpurec.ChainError("mov dword ptr fs:[ebx], eax at 0x00401000 may reach the exception chain")
+    monkeypatch.setattr(cpurec, "catchers", refuse)
+    assert cli.main(_build_args(tmp_path, "--direct-calls")) == 1
+    assert "fs:[ebx], eax at 0x00401000" in capsys.readouterr().err and "generate" not in calls

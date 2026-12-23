@@ -633,6 +633,8 @@ def _written(va: int, lift, pins: dict[int, int]) -> str:
     recs = lift.insns
     order = _emission_order(va, recs)
     _check_flow(order, recs)
+    if va in DIRECT:
+        _check_chain(va, [insns[a] for a in order])
     T.attach_tables(lift, insns)
     for a in order:
         r, ins = recs[a], insns[a]
@@ -1122,10 +1124,13 @@ def resume_point(body: list[str]) -> int | None:
     """The return address of the function's setjmp call, None without one. A `longjmp` goes on there, in this C: the
     function sends every call through the machine, so the newest machine call of its record is its own, and tests
     after each whether it returned there or was jumped out of. One record holds one buffer's stack pointer, so a
-    function with two calls is refused, and so is a jump to setjmp, whose return address is another function's."""
+    function with two calls is refused, and so is a jump to setjmp, whose return address is another function's. A
+    tail transfer leaves the function with no statement to go on from, so one beside a setjmp call is refused."""
     rets = [int(m["ret"], 16) for line in body for m in _PUSHED_CALL.finditer(line) if _constant(m["tg"]) == SETJMP]
     if len(rets) > 1 or any(_constant(m["tg"]) == SETJMP for line in body for m in _TAIL_LINE.finditer(line)):
         T.refuse("more than one setjmp call, or a jump to setjmp: no single place for a longjmp to go on")
+    if rets and any("cm_cpu_tail" in line for line in body):
+        T.refuse("a tail transfer in a function that calls setjmp: no statement after it for a longjmp to go on from")
     return rets[0] if rets else None
 
 
@@ -1611,14 +1616,112 @@ def _scan_entry_flags(va: int) -> bool:
     return False
 
 
-# every write to the head of the exception chain: mov fs:[0], reg; mov fs:[0], eax; pop fs:[0]; mov fs:[0], imm; and
-# their 16-bit address forms
-_CHAIN_WRITE = re.compile(rb"\x64(?:(?:\x89([\x05\x0d\x15\x1d\x25\x2d\x35\x3d])|(\xa3)|(\x8f\x05)|\xc7\x05)\0\0\0\0|"
-                          rb"\x67(?:\x89[\x06\x0e\x16\x1e\x26\x2e\x36\x3e]|\xa3|\x8f\x06|\xc7\x06)\0\0)", re.S)
 CXX_MAGIC = 0x19930520
 CXX_FRAME_HANDLER = 0x00944F89            # the runtime's __CxxFrameHandler (VA)
 SETJMP = 0x00947998                       # and its __setjmp3
 _CATCHERS: frozenset[int] | None = None
+_CHAIN_AT: dict[int, str] | None = None   # each write to the head of the exception chain found by the scan: its kind
+
+
+class ChainError(RuntimeError):
+    """An access to the exception chain that cannot be followed: no list of catching functions, so no direct build."""
+
+
+CHAIN_HEAD = 4                            # bytes at fs:[0]
+SELF_POINTER = 0x18                       # fs:[0x18] holds the block's own address, a second way to the head
+_FS_LOADS = re.compile(rb"\x64|[\x8c\x8e]|\x0f[\xa0\xa1\xb4]", re.S)      # bytes without one of these cannot name FS
+_READS = {"push", "cmp", "test", "call", "jmp"}                     # a memory first operand is only read
+
+
+def _decoder(detail: bool):
+    import capstone as cs
+    md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_32)
+    md.detail = detail
+    return md
+
+
+def _names_fs(mnemonic: str, operands: str) -> bool:
+    return "fs" in operands or mnemonic == "lfs"
+
+
+def _chain_store(ins):
+    """What a decoded instruction that names FS writes to the head of the exception chain: None for nothing, else the
+    number of the 32-bit register stored, "pop", or "other". One that could reach the head unseen (a register in the
+    address, a part of the head, the block's own address, a change or copy of FS) raises ChainError."""
+    from capstone import x86 as X
+    name, store = ins.mnemonic.split()[-1], None
+    where = f"{ins.mnemonic} {ins.op_str} at {ins.address:#010x}"
+    if name == "lfs" or any(o.type == X.X86_OP_REG and o.reg == X.X86_REG_FS for o in ins.operands):
+        raise ChainError(f"{where} changes or copies FS")
+    for at, o in enumerate(ins.operands):
+        if o.type != X.X86_OP_MEM or o.mem.segment != X.X86_REG_FS:
+            continue
+        disp = o.mem.disp & 0xFFFFFFFF
+        if o.mem.base or o.mem.index or 0 < disp < CHAIN_HEAD or disp + o.size > 1 << 32 or \
+                disp <= SELF_POINTER < disp + o.size:
+            raise ChainError(f"{where} may reach the exception chain by an address the scan cannot follow")
+        if disp or (name in _READS if at == 0 else name != "xchg"):
+            continue
+        store = "other"
+        if o.size == 4 and name == "pop":
+            store = "pop"
+        elif o.size == 4 and name == "mov" and ins.operands[1].type == X.X86_OP_REG:
+            store = _REGISTER_NAMES.index(next(n for n in _REGISTER_NAMES if n[0] == ins.reg_name(ins.operands[1].reg)))
+    return store
+
+
+def chain_writes() -> list[tuple[int, int, str]]:
+    """Every write to the head of the exception chain: (address, function, kind), by address. Each function of the
+    inventory is decoded; one with an access that cannot be followed raises ChainError. Bytes in no function's body
+    have no known instruction boundaries: one that reads as such a write there counts, for the entry before it."""
+    from . import image, inventory
+    text, inv, entries = image.primary().text, inventory.load(), _entries()
+    lite, full = _decoder(False), _decoder(True)
+    raw, covered, out = text.raw, bytearray(len(text.raw)), []
+    for va, body in inv.bodies.items():
+        for start, end in body:
+            code = raw[start - text.va:end - text.va]
+            covered[start - text.va:end - text.va] = b"\1" * len(code)
+            if not _FS_LOADS.search(code):
+                continue
+            done = start
+            for at, size, mnemonic, operands in lite.disasm_lite(code, start):
+                done = at + size
+                if _names_fs(mnemonic, operands):
+                    store = _chain_store(next(full.disasm(code[at - start:at - start + size], at, count=1)))
+                    if store is not None:
+                        out.append((at, va, _chain_write(raw, at - text.va, store, start - text.va)))
+            if done != end and _FS_LOADS.search(code[done - start:]):
+                raise ChainError(f"fn_{va:08x} does not decode at {done:#010x}: it may reach the exception chain")
+    seen = {at for at, _, _ in out}
+    for m in re.finditer(rb"\x67?\x64", raw):
+        if covered[m.end() - 1]:
+            continue
+        at = text.va + m.start()
+        ins = next(full.disasm(raw[m.start():m.start() + 15], at, count=1), None)
+        try:
+            store = _chain_store(ins) if ins is not None and _names_fs(ins.mnemonic, ins.op_str) else None
+        except ChainError:                                             # data, or code that no build recompiles
+            continue
+        if store is not None and at not in seen:
+            owner = _entry_before(entries, at)
+            out.append((at, owner, _chain_write(raw, m.start(), store, max(0, owner - text.va))))
+    return sorted(out)
+
+
+def _check_chain(va: int, decoded) -> None:
+    """The flow the recompiler follows for a function that is called directly may leave the body the scan decoded:
+    each access to the exception chain in it has to be one the scan knows, and none may catch."""
+    global _CHAIN_AT
+    for i in decoded:
+        if not _names_fs(i.mnemonic, i.op_str) or _chain_store(i) is None:
+            continue
+        if _CHAIN_AT is None:
+            _CHAIN_AT = {at: kind for at, _, kind in chain_writes()}
+        if i.address not in _CHAIN_AT:
+            raise ChainError(f"fn_{va:08x} writes the exception chain at {i.address:#010x}, where the scan found no write")
+        if _CHAIN_AT[i.address] in ("catch", "unlink") and va not in catchers():
+            raise ChainError(f"fn_{va:08x} runs into {i.address:#010x}, where another function may catch an exception")
 
 
 def _try_blocks(stub: int) -> int | None:
@@ -1636,24 +1739,32 @@ def _try_blocks(stub: int) -> int | None:
         return None
 
 
-def _chain_write(raw: bytes, m) -> str:
-    """What a write to the exception chain is: "restore" (a value taken from the stack), "unwind" (the registration of
-    a C++ frame without a try block, which only has destructors run while an exception passes) or "catch": any other,
-    the ones not understood included."""
-    if m[3]:                                                           # pop fs:[0]
+def _chain_write(raw: bytes, at: int, store, start: int) -> str:
+    """What the write at `at` (an offset in `raw`) to the exception chain is, given what it stores (`_chain_store`) and
+    where its function's bytes start: "restore" (a value taken from the stack), "unwind" (the registration of a C++
+    frame without a try block, which only has destructors run while an exception passes), "unlink" (the newest
+    registration taken off) or "catch": any other, the ones not understood included."""
+    if store == "pop":
         return "restore"
-    reg = 0 if m[2] else m[1][0] >> 3 if m[1] else None
-    if reg == 4:                                                       # mov fs:[0], esp
-        window = raw[max(0, m.start() - 24):m.start()]
-        counts = [_try_blocks(int.from_bytes(window[at + 1:at + 5], "little"))
-                  for at in range(len(window) - 4) if window[at] == 0x68]           # push handler
+    if store == "other":
+        return "catch"
+    if store == 4:                                                     # mov fs:[0], esp
+        window = raw[max(start, at - 24):at]
+        counts = [_try_blocks(int.from_bytes(window[k + 1:k + 5], "little"))
+                  for k in range(len(window) - 4) if window[k] == 0x68]             # push handler
         return "unwind" if 0 in counts and not any(counts) else "catch"
-    if reg is not None and any(_keeps_stack_load(raw[at:m.start()], reg)
-                               for at in range(m.start() - 2, max(-1, m.start() - LOAD_WINDOW), -1) if raw[at] == 0x8B):
+    if any(_keeps_stack_load(raw[k:at], store)
+           for k in range(at - 2, max(start - 1, at - LOAD_WINDOW), -1) if raw[k] == 0x8B):
         return "restore"
+    for head in (b"\x64\xa1", *(bytes((0x64, 0x8B, 5 | r << 3)) for r in (0, 1, 2, 3, 6, 7))):
+        r = 0 if len(head) == 2 else head[2] >> 3                      # mov r, fs:[0]; mov store, [r]
+        if raw[max(start, at - len(head) - 6):at] == head + bytes(4) + bytes((0x8B, store << 3 | r)):
+            return "unlink"
     return "catch"
 
 
+_REGISTER_NAMES = (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx", "dl", "dh"),
+                   ("ebx", "bx", "bl", "bh"), ("esp", "sp"), ("ebp", "bp"), ("esi", "si"), ("edi", "di"))
 LOAD_WINDOW = 512                         # bytes before a chain write searched for the load of its register
 
 
@@ -1666,8 +1777,7 @@ def _keeps_stack_load(code: bytes, reg: int) -> bool:
     if sum(i.size for i in decoded) != len(code) or decoded[0].mnemonic != "mov":
         return False
     to, source = decoded[0].operands
-    names = (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx", "dl", "dh"), ("ebx", "bx", "bl", "bh"),
-             ("esp", "sp"), ("ebp", "bp"), ("esi", "si"), ("edi", "di"))[reg]
+    names = _REGISTER_NAMES[reg]
     return (to.type == cs.x86.X86_OP_REG and decoded[0].reg_name(to.reg) == names[0]
             and source.type == cs.x86.X86_OP_MEM and source.mem.segment == 0
             and decoded[0].reg_name(source.mem.base) in ("esp", "ebp")
@@ -1694,19 +1804,21 @@ def _callers(targets) -> set[int]:
 
 
 def catchers() -> frozenset[int]:
-    """The functions an exception may resume in: each entry before a chain write that may catch (`_chain_write`), and
-    the callers of one that registers and restores nothing, which may do it for them. They are entered at their
-    original address and call through original addresses, so that every return slot around the catch holds a landing
-    and the recompiled caller goes on."""
-    global _CATCHERS
+    """The functions an exception may resume in: each with a chain write that may catch (`chain_writes`), and the
+    callers of one that leaves a registration in place, which may do it for them. They are entered at their original
+    address and call through original addresses, so that every return slot around the catch holds a landing and the
+    recompiled caller goes on."""
+    global _CATCHERS, _CHAIN_AT
     if _CATCHERS is None:
-        from . import image
-        text, entries = image.primary().text, _entries()
-        writes = [(_entry_before(entries, text.va + m.start()), _chain_write(text.raw, m))
-                  for m in _CHAIN_WRITE.finditer(text.raw)]
-        # a function's own restore is the next write in the text (a __finally block between them has its own entry)
-        catching = {va for va, kind in writes if kind == "catch"}
-        kept = {va for (va, kind), (_, after) in zip(writes, writes[1:] + [(0, "")]) if kind == "catch" and after != "restore"}
+        writes = chain_writes()
+        _CHAIN_AT = {at: kind for at, _, kind in writes}
+        own: dict[int, list[str]] = {}
+        for _, va, kind in writes:
+            own.setdefault(va, []).append(kind)
+        catching = {va for va, kinds in own.items() if "catch" in kinds or "unlink" in kinds}
+        # a registration is the function's own while its next write to the chain, in its own body, is a restore
+        kept = {va for va, kinds in own.items() if any(
+            kind == "catch" and after != "restore" for kind, after in zip(kinds, kinds[1:] + [""]))}
         _CATCHERS = frozenset(catching | (_callers(kept) if kept else set()))
     return _CATCHERS
 
@@ -2342,6 +2454,8 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
             rows = [_row(va, out, *fn(va, pins)) for va in todo]
         finally:
             DISPATCH, DIRECT = earlier
+    if lost := [r for r in rows if str(r.get("reason", "")).startswith(ChainError.__name__)]:
+        raise ChainError("; ".join(f"{r['fn']}: {r['reason']}" for r in lost[:5]))
     if sorted(r["fn"] for r in rows) != [f"fn_{va:08x}" for va in todo]:
         raise RuntimeError("the recompiler did not give exactly one row per function")
     for row in rows:                                                  # a killed or failed worker's file is not a source

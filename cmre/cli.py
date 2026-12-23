@@ -1206,7 +1206,11 @@ def cmd_hybrid(a) -> int:
             if a.direct_calls:
                 # recompiled functions call each other's C, all but the draw function (the rig logs draws at its
                 # original entry, which a direct call would pass by) and those an exception may resume in
-                entered = ({rig.DRAW_ENTRY} | cpurec.catchers()) & set(rest)
+                try:
+                    entered = ({rig.DRAW_ENTRY} | cpurec.catchers()) & set(rest)
+                except cpurec.ChainError as exc:
+                    print(f'hybrid: --direct-calls: {exc}', file=sys.stderr)
+                    return 1
                 direct = set(rest) - entered
                 if not direct:
                     print('hybrid: --direct-calls leaves no function to call directly: build without it',

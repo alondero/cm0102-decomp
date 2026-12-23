@@ -387,15 +387,21 @@ original or system code. Functions an exception may resume in
 handler parses as a C++ frame's with no try block) are entered at their address,
 by computed calls too, and call through original addresses. Only this route's landing finds the right
 record after a caught exception; the route through the original entries crashes
-there, a known fault with a synthetic test. The manifest lists the `catchers`
-and the `setjmp_callers`.
+there, a known fault with a synthetic test. The set comes from the decoded
+instructions of every function: a write to `fs:[0]` in any encoding counts, a
+registration is a function's own only while its next write in the same body is a
+restore (else its callers count too), and an access the scan cannot follow, such
+as `fs:[ebx]`, stops the build with its address. The manifest lists the
+`catchers` and the `setjmp_callers`.
 
 A `longjmp` resumes in recompiled code on both routes: a function that calls
 `_setjmp3` sends its calls through the machine and goes on at the label after
 setjmp. Only the T2K font renderer uses it (11 callers), for its error exits: no
 memory, a damaged font or heap block, a bad hint instruction. To reach it in a
 game, overwrite the `fpgm` table of `Data/symbol.ttf` in the run's own game copy
-with byte 0x2D (339 bytes at offset 2192): the original jumps and plays on. An
+with byte 0x2D (339 bytes at offset 2192): the original jumps and plays on. A
+function that both calls setjmp and leaves by a tail transfer is not recompiled:
+the jump back would have no statement to go on from. An
 `--own-tables` build refuses a setjmp caller whose C has no such label, a jump to
 setjmp and a stored address of it. The comment "the direct route" in
 `cmre/cpurec.py` lists every difference.

@@ -862,13 +862,16 @@ def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
 
 def compile_runtime(names: set[str], defined: set[int], unpatched: dict[int, bool], workdir: Path,
                     layout: tuple[tuple[int, int], tuple[int, int]] | None = None, *,
-                    direct: set[int]) -> tuple[Path, set[str], list[int]]:
+                    direct: set[int], entered: set[int]) -> tuple[Path, set[str], list[int]]:
     """The object the direct route's sources share (cpurec.runtime_source): (object, its undefined boundary names,
     the functions it bridges). `names`: what the build's objects leave undefined; `defined`: the functions whose C
     is among them; `unpatched`: every entry without an entry jump, and whether its C is linked; `layout`: the
     original's .text and image ranges; `direct`: the functions called directly (computed calls enter the others at
-    their original addresses too)."""
+    their original addresses too); `entered`: those others by the build's own list, which has to agree."""
     from . import cpurec
+    if odd := (set(defined) - set(direct)) ^ (set(entered) & set(defined)):
+        raise HybridError(f"fn_{min(odd):08x} and {len(odd) - 1} more: the functions entered at their original address "
+                          "are not those the direct calls leave out")
     if layout is None:
         pe = pefile.PE(data=env.target_bytes(), fast_load=True)
         data, text_va = _text_image()
@@ -876,7 +879,7 @@ def compile_runtime(names: set[str], defined: set[int], unpatched: dict[int, boo
     called = {int(m.group(1), 16) for m in map(DIRECT_BODY.match, names) if m}
     bridged = sorted(called - defined)
     source, obj = workdir / f"{RUNTIME_OBJECT}.c", workdir / f"{RUNTIME_OBJECT}.o"
-    source.write_text(cpurec.runtime_source(*layout, unpatched, bridged, defined - set(direct)), encoding="utf-8", newline="\n")
+    source.write_text(cpurec.runtime_source(*layout, unpatched, bridged, set(defined) & set(entered)), encoding="utf-8", newline="\n")
     result = env.run_tool([env.tool("gcc"), *gate_c_flags(RECOMPILED_OPT), *RECOMPILED_FLAGS, str(source), "-o", str(obj)])
     if result.returncode:
         raise HybridError(f"the recompiler's runtime does not compile: {result.stderr.strip()[:2000]}")
@@ -1262,7 +1265,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if direct:
         state = {va for va in compiled if va in selection.recompiled}
         left = {va: va in state for va in entries if va not in compiled or va in unpatched}
-        obj, names, bridged = compile_runtime(undefined, state, left, scratch, direct=direct)
+        obj, names, bridged = compile_runtime(undefined, state, left, scratch, direct=direct, entered=entered)
         runtime, undefined = [obj], undefined | names
     if not objects:
         raise HybridError("no function can be replaced")
