@@ -40,6 +40,7 @@ FAULT_CODES = {0xC0000005: "access violation", 0xC000001D: "illegal instruction"
                0xC0000092: "float stack check", 0xC0000093: "float underflow", 0x80000001: "guard page"}
 CPP_EXCEPTION = 0xE06D7363
 MAX_FAULT_RECORDS = 64
+STRAY_EXIT = 0xC07E0001      # the runner ended the game: it had entered erased code
 
 
 class _StartupInfo(ctypes.Structure):
@@ -73,6 +74,7 @@ def _kernel32():
     k.DebugActiveProcessStop.argtypes = (wintypes.DWORD,)
     k.DebugSetProcessKillOnExit.argtypes = (wintypes.BOOL,)
     k.CloseHandle.argtypes = (wintypes.HANDLE,)
+    k.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
     return k
 
 
@@ -145,6 +147,17 @@ def attribution_for(manifest: dict | None) -> Attribution:
                        (primary.text.va, primary.text.end), landings)
 
 
+def erased_text(exe: Path, manifest: dict | None) -> tuple[int, bytes] | None:
+    """(start, bytes) of `exe`'s .text where its build erased the original code to int3 (`--own-tables`, a file of
+    our own): a breakpoint on one of those bytes is then a stray entry. None for every other image."""
+    if not {"own_tables", "own_image"} & (manifest or {}).keys():
+        return None
+    import pefile
+    pe = pefile.PE(str(exe), fast_load=True)
+    text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+    return pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress, text.get_data()[:text.Misc_VirtualSize]
+
+
 def gap_sizes(manifest: dict | None) -> dict[int, int]:
     """Bytes per entry for a gap list: inventory bodies, and the entries a build added (gap_entries)."""
     from . import inventory
@@ -192,11 +205,12 @@ FINAL_WRITE_ATTEMPTS = 200
 class Runner:
     def __init__(self, exe: Path, args: list[str], attribution: Attribution, targets: list[int], *,
                  seconds: float, sample_ms: int = 25, status_path: Path | None = None, detach: bool = True,
-                 watch: list[tuple[int, int]] = ()):
+                 watch: list[tuple[int, int]] = (), erased: tuple[int, bytes] | None = None):
         self.exe, self.args, self.attribution = Path(exe), list(args), attribution
         self.targets = sorted(set(targets))
         self.seconds, self.sample_ms, self.status_path, self.detach = seconds, sample_ms, status_path, detach
         self.watch = list(watch)
+        self.erased, self.stray = erased, []
         self.k = _kernel32()
         self.process = None
         self.pid = 0
@@ -254,8 +268,29 @@ class Runner:
     def elapsed_ms(self) -> int:
         return int((time.monotonic() - self.start) * 1000)
 
+    def in_erased(self, address: int) -> bool:
+        """Whether the built file holds an int3 at `address` because the original code there was erased."""
+        if self.erased is None:
+            return False
+        start, code = self.erased
+        return 0 <= address - start < len(code) and code[address - start] == 0xCC
+
+    def on_stray(self, event, address: int) -> None:
+        """The game went into erased code. Continued, it would slide over the int3 bytes into whatever follows,
+        so the first such entry ends it."""
+        if self.stray:
+            return
+        handle = self.threads.get(event.dwThreadId)
+        ctx = self.context(handle) if handle else None
+        word = self.read(ctx.Esp, 4) if ctx is not None else None
+        self.stray.append({"address": f"{address:#010x}", "thread": event.dwThreadId, "ms": self.elapsed_ms(),
+                           "return": f"{struct.unpack('<I', word)[0]:#010x}" if word else None})
+        self.k.TerminateProcess(self.process, STRAY_EXIT)
+
     def on_breakpoint(self, event, address: int) -> int:
         if address not in self.saved:
+            if self.in_erased(address):
+                self.on_stray(event, address)
             return DBG_CONTINUE  # loader breakpoints
         self.write(address, self.saved.pop(address))
         handle = self.threads.get(event.dwThreadId)
@@ -408,7 +443,8 @@ class Runner:
                 status = self.on_exception(event)
             elif code == EXIT_PROCESS_DEBUG_EVENT:
                 exit_code = ctypes.cast(ctypes.byref(event.u), ctypes.POINTER(wintypes.DWORD)).contents.value
-                self.outcome = {"kind": "exited", "exit_code": f"{exit_code:#010x}", "ms": self.elapsed_ms()}
+                self.outcome = {"kind": "stray-entry" if self.stray else "exited", "exit_code": f"{exit_code:#010x}",
+                                "ms": self.elapsed_ms()}
                 self.k.ContinueDebugEvent(event.dwProcessId, event.dwThreadId, DBG_CONTINUE)
                 break
             self.k.ContinueDebugEvent(event.dwProcessId, event.dwThreadId, status)
@@ -472,6 +508,7 @@ class Runner:
                 "outcome": self.outcome or {"kind": "running", "ms": self.elapsed_ms()},
                 "watched_entries": len(self.targets), "unarmed": getattr(self, "unarmed", None),
                 "faults": self.faults, "exceptions": self.first_chance,
+                "stray_entries": None if self.erased is None else self.stray,
                 "reach": {"functions": len(functions), "by_status": by_status, "reached": functions},
                 "watch": {f"{a:#010x}": (self.read(a, n) or b"").hex() for a, n in self.watch} if self.process else {},
                 "samples": {"total": self.sample_total, "regions": self.sample_regions,

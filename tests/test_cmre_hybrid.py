@@ -1642,3 +1642,59 @@ def test_a_build_names_each_catalogue_pin_no_hook_holds():
     for pin in ((0x004CDA99, 0x6E, 1, 4), (0x004CDA99, 0x6D, 0, 4), (0x004CDA99, 0x6E, 0, 2),
                 (0x004CDAA0, 0x6D, 0, 1)):
         assert hybrid.unbuilt_pins(manifest, [pin]) == [pin[0]]
+
+
+ERASED_PROBE = """
+        .text
+        .globl _probe_start
+_probe_start:
+        call _probe_a
+        call _probe_erased
+_probe_after:
+        xorl %eax, %eax
+        movl %eax, (%eax)
+        .globl _probe_a
+_probe_a:
+        jmp _probe_body
+        .globl _probe_erased
+_probe_erased:
+        int3
+        int3
+        ret
+        .globl _probe_body
+_probe_body:
+        ret
+        .globl _probe_after
+"""
+
+
+def _erased_probe(tmp_path):
+    source, obj, exe = tmp_path / "erased.s", tmp_path / "erased.o", tmp_path / "erased.exe"
+    source.write_text(ERASED_PROBE, encoding="utf-8")
+    assert env.run_tool([env.tool("gcc"), "-m32", "-c", str(source), "-o", str(obj)]).returncode == 0
+    assert env.run_tool([env.tool("ld"), "-mi386pe", "--image-base", "0x400000", "--subsystem", "windows",
+                         "--disable-dynamicbase", "--disable-reloc-section",
+                         "--entry", "_probe_start", "-o", str(exe), str(obj)]).returncode == 0
+    lines = (line.split() for line in env.run_tool([env.tool("nm"), str(exe)]).stdout.splitlines())
+    return exe, {parts[2]: int(parts[0], 16) for parts in lines if len(parts) == 3}
+
+
+@pytest.mark.skipif(not env.Path(env.tool("ld")).is_file(), reason="toolchain absent")
+@pytest.mark.parametrize("manifest", [{"own_tables": {}}, {"own_image": {}}, {}],
+                         ids=["own-tables", "own-image", "ordinary"])
+def test_a_jump_into_erased_code_ends_the_run_and_is_counted(tmp_path, manifest):
+    from cmre import hybrid_run
+    exe, symbols = _erased_probe(tmp_path)
+    a, erased, start = symbols["_probe_a"], symbols["_probe_erased"], symbols["_probe_start"]
+    attribution = hybrid_run.Attribution([], sorted((a, erased, start)), (0x400000, 0x410000))
+    report = hybrid_run.Runner(exe, [], attribution, [a], seconds=30, sample_ms=5,
+                               erased=hybrid_run.erased_text(exe, manifest)).run()
+    assert [r["fn"] for r in report["reach"]["reached"]] == [f"fn_{a:08x}"]
+    if not manifest:                       # its int3 are the program's own affair: slid over, as before
+        assert report["stray_entries"] is None
+        assert report["outcome"]["exit_code"] == "0xc0000005"
+        return
+    assert report["outcome"]["kind"] == "stray-entry"
+    (stray,) = report["stray_entries"]
+    assert stray["address"] == f"{erased:#010x}" and stray["return"] == f"{symbols['_probe_after']:#010x}"
+    assert stray["thread"] and not report["faults"]

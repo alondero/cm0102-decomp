@@ -5026,3 +5026,28 @@ def test_a_run_of_a_file_that_holds_its_pins_applies_none(tmp_path, monkeypatch,
             fixed_environment=True)
     assert applied == [None if built_in else [pin]]
     assert checked[0][2] == (tmp_path / "cm0102.exe" if built_in else None)
+
+
+STRAY = "{'address': '0x00401000', 'thread': 7, 'return': '0x00402000', 'ms': 1}"
+
+
+@pytest.mark.parametrize("entries, count, verdict", [("[]", 0, "match"), (f"[{STRAY}]", 1, "run-failed")])
+def test_parity_counts_stray_entries_and_fails_the_run_on_one(parity_dirs, tmp_path, entries, count, verdict):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, f"if hybrid: report['stray_entries'] = {entries}")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
+    assert got["verdict"] == verdict and [r["stray_entries"] for r in got["runs"]] == [None, None, count]
+
+
+@pytest.mark.parametrize("entries, code", [([], 0), ([{"address": "0x00401000"}], 1)])
+def test_a_single_run_says_its_stray_entries_and_fails_on_one(tmp_path, monkeypatch, capsys, entries, code):
+    from cmre import cli
+    report = {"outcome": {}, "faults": [], "scenario": {"log": [], "dialogs": []}, "stray_entries": entries,
+              "rig": {"draws": 1, "draws_lost": 0, "draws_disagree": 0, "draws_complete": True,
+                      "stopped": None, "gap": None, "threads_not_stopped": [],
+                      "trap_fill": {"traps": []}, "pins_error": None, "write_watch": None, "capture": None}}
+    monkeypatch.setattr(rig, "run", lambda *a, **k: report)
+    (tmp_path / "steps.json").write_text("[]")
+    assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
+                     "--tag", "x"]) == code
+    assert json.loads(capsys.readouterr().out)["stray_entries"] == entries

@@ -454,7 +454,7 @@ refuses:
 reads the copied tables back from the finished file.
 
 What stays outside this check: an address that leads into the erased code at no entry jump; reached, it stops at
-`int3`. Two scans (22 December 2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a
+`int3` (the rig ends such a run and counts it, [RIG.md](RIG.md)). Two scans (22 December 2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a
 virtual table slot, and the C runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and
 `0x94a633`. In the operands of all 1,776,769 instructions the recompiled flows decode, besides amounts of money and
 flag values: `0x944f62`, `0x9450be` and `0x9451f4`, where the C runtime goes on after an unwind. The first and last of

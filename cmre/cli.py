@@ -1062,11 +1062,13 @@ def cmd_hybrid(a) -> int:
         targets = [] if a.no_reach else hybrid_run.reach_targets(attribution, (text.va, text.end), manifest)
         runner = hybrid_run.Runner(exe, shlex.split(a.game_args), attribution, targets, seconds=a.seconds,
                                    status_path=a.report, detach=not a.no_detach,
-                                   watch=[(int(w.split(':')[0], 16), int(w.split(':')[1], 0)) for w in a.watch or ()])
+                                   watch=[(int(w.split(':')[0], 16), int(w.split(':')[1], 0)) for w in a.watch or ()],
+                                   erased=hybrid_run.erased_text(exe, manifest))
         report = runner.run()
         print(json.dumps({'outcome': report['outcome'], 'faults': len(report['faults']),
+                          'stray_entries': report['stray_entries'],
                           'reached': report['reach']['by_status'], 'samples': report['samples']['regions']}, indent=1))
-        return 0
+        return 1 if report['stray_entries'] else 0
     if a.action == 'variant':
         if not a.source:
             print('hybrid variant: --from SOURCE_DIR is required', file=sys.stderr)
@@ -1354,12 +1356,14 @@ def cmd_rig(a) -> int:
                               'draws_complete': report['rig']['draws_complete'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
+                              'stray_entries': report.get('stray_entries'),
                               'write_watch': report['rig']['write_watch'], 'capture': report['rig']['capture'],
                               'dialogs': scenario.get('dialogs'), 'last_step': (scenario['log'] or [None])[-1]},
                              indent=1))
             rig_report = report['rig']
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
                          or rig_report['trap_fill']['traps'] or rig_report['pins_error']
+                         or report.get('stray_entries')
                          or not rig_report['draws_complete']
                          or rig_report['draws_lost'] or rig_report['draws_disagree']
                          or (rig_report['write_watch'] or {}).get('error')

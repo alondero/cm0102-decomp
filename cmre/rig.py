@@ -2601,6 +2601,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        standins=import_standins(virtual_clock, network, fixed_heap),
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
+                       erased=hybrid_run.erased_text(exe, manifest),
                        compress_trace=compress_trace,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
@@ -2663,6 +2664,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     if not asked and not scenario.get("error"):
         if error := unfinished(steps, list(scenario["log"]), report.get("outcome")):
             scenario["error"] = error
+    if stray := report.get("stray_entries"):
+        scenario["error"] = f"the game went into erased code at {stray[0]['address']} (from {stray[0]['return']})"
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
@@ -3627,7 +3630,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
                "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
                "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
-               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
+               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])],
+               # counted only where the build erased the original code; None says nothing was watched
+               "stray_entries": None if report.get("stray_entries") is None else len(report["stray_entries"])}
         # A run stopped by its time limit can end mid-scenario with no fault or dialog: every step must be done.
         row["completed"] = sum(1 for entry in scenario.get("log", []) if "done" in entry) == len(scenario_steps)
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
@@ -3647,6 +3652,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         if report:
             row["error"] = row["error"] or log_fault(out / f"trace-{plan['tag']}.bin")
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
+                                                               or row["stray_entries"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")
                                                                or (plan["exe"] is None and row["missed"]))

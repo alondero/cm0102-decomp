@@ -508,6 +508,17 @@ Limits, each on the side of reporting a difference:
 - One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
   has varied between originals. Its cause is unknown, so it is masked only where runs differed.
 
+## Stray entries into erased code
+
+A build that erased the original code (`--own-tables`, a file of our own) holds `int3` there. The rig ends the run at
+the first breakpoint on one of those bytes and reports it in `stray_entries` (address, thread, the word on top of the
+stack). `parity.json` gives each run's count: `0` is a counted result, `null` says the image has no erased code and
+nothing was counted. It needs `--manifest`, which `parity` passes itself.
+
+Runs made before 23 December 2026 did not count these entries: the rig continued any breakpoint it had not set, so a
+jump into erased code slid on over the `int3` bytes unreported. The matches of erased builds from those runs rest on
+their equal draws and saves. Trap runs (below) fill ranges the rig itself records; their counts were not affected.
+
 ## Trap run
 
 ```powershell
