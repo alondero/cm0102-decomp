@@ -135,7 +135,9 @@ from it again.
 ([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md), decision 1.3):
 
 - `transfer.json` loads the three-day save, buys Jamie Tolley for Arsenal (bid, contract offer, confirmation), rejects a
-  bid for Henry and ends on 19 Jul 2001 with the player in the Arsenal squad. No sale is made.
+  bid for Henry and ends on 19 Jul 2001 with the player in the Arsenal squad.
+- `sale.json` goes the same way up to the bid for Henry, accepts it, completes both transfers and ends on 19 Jul with
+  Henry listed as a Barcelona player.
 - `tactics-match.json` starts a new game as `first-match.json` does and plays Trabzonspor v Arsenal with Campbell picked
   instead of Keown, mentality Attacking and passing Short, shown with commentary from kick-off to full time. At half time
   it sets mentality Defensive. It rejects the Roma bid and ends on 21 Jul. The match is repeatable because the clock is
