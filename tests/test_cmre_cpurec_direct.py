@@ -18,7 +18,7 @@ OUTSIDE = 0x38000000           # code outside the original's image: an "import",
 STACK, STACK_SIZE, TEB, GDT = 0x02000000, 0x40000, 0x7FFDF000, 0x7FFD0000
 FLAGS = 0xCC1                  # CF ZF SF DF OF: the flags the record models
 REGS = ("EAX", "ECX", "EDX", "EBX", "ESP", "EBP", "ESI", "EDI")
-A, B, C, D, E = (ORIG + 0x100 * i for i in range(1, 6))
+A, B, C, D, E, F = (ORIG + 0x100 * i for i in range(1, 7))
 CALLER = ORIG + 0xB00
 CW = ORIG + 0xF00              # the control word the caller loads
 
@@ -35,11 +35,11 @@ pytestmark = pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit 
 
 
 def _assemble(tmp_path, base, functions):
-    """AT&T text of functions at fixed addresses -> (bytes from `base`, {address: size}). In the text `A`..`E` name
+    """AT&T text of functions at fixed addresses -> (bytes from `base`, {address: size}). In the text `A`..`F` name
     the functions, `DATA`, `SLOT` and `CALLER` the addresses above."""
     from cmre import env
-    names = {k: v for k, v in dict(A=A, B=B, C=C, D=D, E=E, DATA=DATA, SLOT=SLOT).items() if v not in functions}
-    label = {v: k for k, v in dict(A=A, B=B, C=C, D=D, E=E).items()}
+    names = {k: v for k, v in dict(A=A, B=B, C=C, D=D, E=E, F=F, DATA=DATA, SLOT=SLOT).items() if v not in functions}
+    label = {v: k for k, v in dict(A=A, B=B, C=C, D=D, E=E, F=F).items()}
     lines = [f".set {k}, {v:#x}" for k, v in names.items()] + [f".set BASE, {base:#x}", ".text"]
     for va, text in sorted(functions.items()):
         lines += [f".org {va - base:#x}, 0xcc", f"f_{va:08x}:"]
@@ -123,20 +123,24 @@ class Program:
         left = {**{va: False for va in (*original, *native)}, **{va: True for va in linked}}
         if direct:
             runtime, more, self.bridged = hybrid.compile_runtime(
-                names, set(recompiled), left, tmp_path, ((ORIG, TEXT_END), (ORIG, ORIG + 0x1000)))
+                names, set(recompiled), left, tmp_path, ((ORIG, TEXT_END), (ORIG, ORIG + 0x1000)),
+                direct=direct)
             objects.append(runtime)
             names |= more
         self.blob, symbols, _ = hybrid.link(objects, names, HYB, tmp_path, linked=set(linked))
         self.thunks = {va: symbols[f"{hybrid.ENTRY_PREFIX}{va:08x}"] for va in recompiled}
         self.patched = [va for va in recompiled if va not in linked]
 
-    def run(self, hybrid, *, regs=(), data=b"", slots=(), entry=A, args=(), tid=0, hooks=None, trace=()):
+    def run(self, hybrid, *, regs=(), data=b"", slots=(), entry=A, args=(), tid=0, hooks=None, trace=(), erased=False):
         """Call `entry` from machine code and return what the program did. `hooks`: entries whose jump leads there
-        instead of to the thunk, as a debugger's does."""
+        instead of to the thunk, as a debugger's does. `erased`: no original byte but the entry jumps, as in a build
+        with its own tables."""
         import unicorn
         from unicorn import x86_const as R
         page = bytearray(self.page)
         if hybrid:
+            if erased:
+                page[:CALLER - ORIG] = b"\xcc" * (CALLER - ORIG)
             for va in self.patched:
                 to = (hooks or {}).get(va, self.thunks[va])
                 page[va - ORIG:va - ORIG + 5] = b"\xe9" + struct.pack("<i", to - (va + 5))
@@ -440,6 +444,162 @@ def test_the_games_catching_functions(monkeypatch):
     assert len(cpurec.setjmp_callers()) == 11
 
 
+# the registers, stack pointer and return address of __setjmp3 (0x00947998) and _longjmp (0x0094791c), without their
+# exception records
+SETJMP = ("movl 4(%esp), %edx\n movl %ebp, (%edx)\n movl %ebx, 4(%edx)\n movl %edi, 8(%edx)\n movl %esi, 12(%edx)\n "
+          "movl %esp, 16(%edx)\n movl (%esp), %eax\n movl %eax, 20(%edx)\n subl %eax, %eax\n ret")
+LONGJMP = ("movl 4(%esp), %ebx\n movl (%ebx), %ebp\n movl %ebx, %edx\n movl 4(%edx), %ebx\n movl 8(%edx), %edi\n "
+           "movl 12(%edx), %esi\n movl 8(%esp), %eax\n cmpl $1, %eax\n adcl $0, %eax\n movl 16(%edx), %esp\n "
+           "addl $4, %esp\n jmp *20(%edx)")
+BUFFER = 0x80                  # the jump buffer in DATA; its sixth word is setjmp's return address
+ROUTES = [(direct, erased) for direct in (True, False) for erased in (True, False)]
+
+
+def _jumps(program, monkeypatch, functions, direct, **options):
+    monkeypatch.setattr(cpurec, "SETJMP", E)
+    return program({**functions, E: SETJMP, F: LONGJMP}, **({} if direct else {"direct": set()}), **options)
+
+
+def _same_but_the_buffer(p, erased, **state):
+    """Everything equals the original's but the return address in the buffer, which is a landing's; no original
+    instruction runs."""
+    want = p.run(False, **state)
+    for tid in (0, 0x1234):
+        got = p.run(True, tid=tid, erased=erased, **state)
+        data = bytearray(got.data)
+        data[BUFFER + 20:BUFFER + 24] = want.data[BUFFER + 20:BUFFER + 24]
+        assert got.ran == []
+        assert (got.regs, got.flags, bytes(data), got.fptop, got.fpcw) == \
+            (want.regs, want.flags, want.data, want.fptop, want.fpcw)
+        assert got.stack == want.stack
+    return want
+
+
+@pytest.mark.parametrize("direct, erased", ROUTES)
+def test_a_longjmp_two_frames_deep_resumes_in_recompiled_code(program, monkeypatch, direct, erased):
+    """A calls B, which calls setjmp, then C, then D, which jumps back. B goes on after setjmp with the jump's value,
+    its saved registers and its stack pointer, and returns to A."""
+    p = _jumps(program, monkeypatch, {
+        A: "pushl $0x77\n call B\n popl %ecx\n movl %ecx, DATA+0x20\n ret",
+        B: "pushl %ebx\n pushl %esi\n pushl %edi\n pushl %ebp\n movl $0xb1, %ebx\n movl $0xb2, %esi\n "
+           "movl $0xb3, %edi\n movl $0xb4, %ebp\n incl DATA+0x24\n pushl $0\n pushl $DATA+0x80\n call E\n "
+           "movl %esp, DATA+0x10\n addl $8, %esp\n testl %eax, %eax\n jne 1f\n movl $0xbad, %ebx\n call C\n "
+           "movl $1, DATA\n 1: movl %eax, DATA+4\n movl %ebx, DATA+8\n movl %esi, DATA+12\n movl %edi, DATA+0x14\n "
+           "movl %ebp, DATA+0x18\n popl %ebp\n popl %edi\n popl %esi\n popl %ebx\n ret",
+        C: "pushl %ebx\n movl $0xc1, %esi\n movl $0xc2, %edi\n pushl $9\n call D\n movl $2, DATA\n popl %ecx\n "
+           "popl %ebx\n ret",
+        D: "pushl %ebp\n movl %esp, %ebp\n subl $0x20, %esp\n fld1\n pushl 8(%ebp)\n pushl $DATA+0x80\n call F\n "
+           "movl $3, DATA\n leave\n ret"}, direct)
+    want = _same_but_the_buffer(p, erased)
+    words = struct.unpack("<10I", want.data[:40])
+    assert words[:4] == (0, 9, 0xB1, 0xB2) and words[5:7] == (0xB3, 0xB4) and words[8:] == (0x77, 1)
+    assert want.fptop == 7                                     # D's x87 value is still there
+
+
+@pytest.mark.parametrize("direct, erased", ROUTES)
+def test_a_second_jump_and_a_jump_across_an_import_resume_too(program, monkeypatch, direct, erased):
+    """B is resumed until its count runs out; C reaches the jump through an import that calls back, and a jump with
+    the value 0 returns 1."""
+    p = _jumps(program, monkeypatch, {
+        A: "call B\n movl %eax, DATA+4\n ret",
+        B: "pushl %esi\n movl $40, DATA\n pushl $0\n pushl $DATA+0x80\n call E\n addl $8, %esp\n addl %eax, DATA+8\n "
+           "decl DATA\n je 1f\n pushl $D\n call C\n 1: popl %esi\n ret",
+        C: "pushl 4(%esp)\n call *SLOT\n ret",
+        D: "pushl $0\n pushl $DATA+0x80\n call F\n ret"}, direct,
+        outside={OUTSIDE: "pushl %ebp\n movl %esp, %ebp\n call *8(%ebp)\n leave\n ret $4"})
+    want = _same_but_the_buffer(p, erased, slots=(OUTSIDE,))
+    assert struct.unpack("<3I", want.data[:12])[::2] == (0, 39)
+
+
+@pytest.mark.parametrize("direct, erased", ROUTES)
+def test_each_activation_of_a_recursive_setjmp_caller_is_resumed_as_itself(program, monkeypatch, direct, erased):
+    """B calls itself between its setjmp and the jump: the buffer names the inner activation, then the outer one."""
+    p = _jumps(program, monkeypatch, {
+        A: "pushl $2\n call B\n popl %ecx\n ret",
+        B: "pushl %ebp\n movl %esp, %ebp\n pushl %esi\n movl 8(%ebp), %esi\n subl $0x20, %esp\n leal -0x24(%ebp), %eax\n "
+           "pushl $0\n pushl %eax\n call E\n addl $8, %esp\n testl %eax, %eax\n jne 1f\n decl %esi\n je 2f\n "
+           "pushl %esi\n call B\n popl %ecx\n 2: leal -0x24(%ebp), %eax\n pushl 8(%ebp)\n pushl %eax\n call F\n "
+           "1: shll $4, DATA\n orl %eax, DATA\n addl $0x20, %esp\n popl %esi\n popl %ebp\n ret"}, direct)
+    want = p.run(False)
+    assert struct.unpack("<I", want.data[:4])[0] == 0x12
+    for tid in (0, 0x1234):
+        got = p.run(True, tid=tid, erased=erased)
+        assert (got.regs, got.flags, got.data, got.ran) == (want.regs, want.flags, want.data, [])
+
+
+@pytest.mark.parametrize("direct", [True, False])
+def test_a_jump_to_an_activation_that_has_returned_stops(program, monkeypatch, direct):
+    """The buffer outlives B: the record it named is gone, and no other one is taken for it."""
+    import unicorn
+    p = _jumps(program, monkeypatch, {
+        A: "call B\n call C\n ret", B: "pushl $0\n pushl $DATA+0x80\n call E\n addl $8, %esp\n ret",
+        C: "pushl $5\n pushl $DATA+0x80\n call F\n ret"}, direct)
+    with pytest.raises(unicorn.UcError, match="Unhandled CPU exception|Invalid instruction"):
+        p.run(True)
+
+
+def test_a_return_by_jump_to_a_landing_writes_no_stack_word(program):
+    """B, entered through the machine, takes its return address off the stack and jumps there: a landing pad."""
+    p = program({A: "pushl $0x51\n call B\n popl %eax\n movl %eax, DATA\n ret", B: "popl %edx\n incl %ecx\n jmp *%edx"},
+                catchers=(A,), direct={B})
+    want, got = p.run(False), p.run(True)
+    assert want.data[:4] == struct.pack("<I", 0x51)
+    assert (got.data, got.stack, got.ran) == (want.data, want.stack, [])
+
+
+@pytest.mark.parametrize("linked", [(), (C,)])
+@pytest.mark.parametrize("way, between", [("movl $C, %eax\n call *%eax", "ret"), ("call F", "movl $C, %edx\n jmp *%edx"),
+                                          ("call F", "pushl $C\n ret")], ids=["call", "jump", "return"])
+def test_a_function_that_may_catch_is_entered_at_its_address_by_every_way(program, way, between, linked):
+    """Through a pointer, a computed tail jump and a return, as by a direct call: A's landing, or the runtime's, then
+    stands in its return slot, and after the exception the caller goes on in its C."""
+    p = program({**RAISING, A: RAISING[A].replace("call C", way), F: between}, outside=RESUME,
+                catchers=(C,), direct={A, B, D, E, F}, linked=linked)
+    want = p.run(False, slots=(OUTSIDE,))
+    assert want.data[:12] == struct.pack("<III", 0, 8, 0)
+    got = p.run(True, slots=(OUTSIDE,))
+    assert (got.regs, got.flags, got.data, got.ran) == (want.regs, want.flags, want.data, [])
+
+
+def test_a_function_outside_direct_is_entered_through_its_address_by_a_pointer(program):
+    """The draw function, one that is neither a catcher nor a caller of setjmp: a debugger at its address sees it."""
+    p = program({A: "movl $B, %eax\n call *%eax\n ret", B: "incl %ecx\n ret\n nop\n nop\n nop"}, direct={A})
+    p.same()
+    assert p.run(True, trace=(B,)).hit == [B]
+
+
+@pytest.mark.parametrize("erased", [True, False])
+def test_a_setjmp_caller_called_through_a_pointer_is_resumed(program, monkeypatch, erased):
+    p = _jumps(program, monkeypatch, {
+        A: "movl $B, %eax\n call *%eax\n movl %eax, DATA+4\n ret",
+        B: "pushl %esi\n movl $0x31, %esi\n pushl $0\n pushl $DATA+0x80\n call E\n addl $8, %esp\n testl %eax, %eax\n "
+           "jne 1f\n call C\n movl $1, DATA\n 1: addl %esi, %eax\n popl %esi\n ret",
+        C: "movl $D, %eax\n call *%eax\n movl $2, DATA\n ret",
+        D: "pushl $4\n pushl $DATA+0x80\n movl $F, %eax\n call *%eax\n ret"}, True)
+    assert _same_but_the_buffer(p, erased).data[:8] == struct.pack("<II", 0, 0x35)
+
+
+@pytest.mark.parametrize("ret", ["ret", "ret $8"])
+def test_a_tail_transfer_from_a_function_entered_through_the_machine_leaves_no_landing_behind(program, ret):
+    """A enters B through the machine and B leaves by a tail transfer: both records name one return slot. The landing
+    is B's, then A's, and the dead slot gets the original's return address back."""
+    p = program({A: "pushl %ebp\n movl %esp, %ebp\n pushl $4\n pushl $6\n call B\n movl %esp, DATA+4\n leave\n ret",
+                 B: "incl %edx\n jmp *SLOT\n nop"},
+                outside={OUTSIDE: f"movl 4(%esp), %eax\n {ret}"}, catchers=(A,), direct={B})
+    p.same(slots=(OUTSIDE,))
+
+
+def test_an_exception_under_two_records_of_one_return_slot_finds_the_inner_one(program):
+    """F, entered through the machine, tails to C, which catches: A's record and F's name one slot, B's and D's are
+    abandoned. C returns to F's landing, F to A's."""
+    p = program({**RAISING, A: RAISING[A].replace("call C", "call F"), F: "incl DATA+12\n jmp C"}, outside=RESUME,
+                catchers=(A, C), direct={B, D, E, F})
+    want, got = (p.run(hybrid, slots=(OUTSIDE,)) for hybrid in (False, True))
+    assert (got.regs, got.flags, got.data, got.ran) == (want.regs, want.flags, want.data, [])
+    at = 0x400 - 12                                            # A's call: below its own return address and EBX
+    assert got.stack[at:at + 4] == want.stack[at:at + 4]
+
+
 def test_a_function_whose_entry_is_hooked_is_entered_there(program):
     """The rig counts draws at the original entry: its jump then leads to the rig's code, which goes on at the thunk.
     A computed call must pass by there; a function outside DIRECT is always entered at its original address."""
@@ -482,7 +642,7 @@ def test_the_old_route_does_not_change(monkeypatch):
     assert cpurec.DIRECT == frozenset()
     old = cpurec.emit_source(A, [f"{{ u32 tg = 0x{B:x}u; esp -= 4u; M32(esp) = 0x{A + 5:x}u; CM_CPU_OUT; "
                                  f"cm_cpu_call(cpu, tg, (u32)cm_land_{A + 5:08x}); CM_CPU_IN; }}"], lands={A + 5: False})
-    assert "cm_cpu_call_original" in old and "cm_rt_" not in old and "ret_to" not in old
+    assert "cm_cpu_call_original" in old and "cm_rt_" not in old and "cpu->ret_to" not in old
 
 
 def test_only_the_changed_registers_are_stored():
@@ -538,6 +698,27 @@ def test_direct_calls_leave_the_draw_function_to_be_entered(tmp_path, monkeypatc
     calls.clear()
     assert cli.main(_build_args(tmp_path, "--direct-calls", "--no-recompile")) == 2
     assert "--direct-calls" in capsys.readouterr().err and "build" not in calls
+    # with nothing left to call directly the sources would be the old route's
+    monkeypatch.setattr(hybrid, "not_native", lambda *a, **k: {rig.DRAW_ENTRY})
+    monkeypatch.setattr(rig, "load_pins", lambda path: [])
+    assert cli.main(_build_args(tmp_path, "--direct-calls")) == 2
+    assert "--direct-calls leaves no function" in capsys.readouterr().err and "build" not in calls
+
+
+def test_verify_finds_a_direct_entry_the_thunk_does_not_name():
+    """The rig counts a function as reached at `direct_va`: it must be the C that the function's thunk enters."""
+    from cmre import hybrid
+    image = bytearray(0x100)
+    image[0x10:0x1E] = struct.pack("<IBIB", cpurec.THUNK_HEAD, cpurec.THUNK_BODY, 0x5040, 0xE9) + bytes(4)
+    image[0x30:0x3F] = b"\x90" + image[0x10:0x1E]             # an entered function's opens with one byte more
+    read = lambda va, n: bytes(image[va - 0x5000:va - 0x5000 + n])  # noqa: E731
+    row = {"va": "0x00401000", "compiled_va": "0x00005010", "compiled_text": ["0x00005010", "0x00005080"],
+           "direct_va": "0x00005040"}
+    entered = row | {"compiled_va": "0x00005030"}
+    assert hybrid.direct_problems([row, entered, {"va": "0x00402000"}], read) == []
+    for wrong in (row | {"direct_va": "0x00005044"}, row | {"compiled_va": "0x00005020"},
+                  row | {"compiled_text": ["0x00005010", "0x00005040"]}):
+        assert hybrid.direct_problems([wrong], read) == ["0x00401000: direct_va is not the C its entry names"]
 
 
 def test_a_variant_cannot_restore_a_function_others_call_directly(tmp_path, monkeypatch):

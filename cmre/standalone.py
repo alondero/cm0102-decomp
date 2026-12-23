@@ -384,6 +384,33 @@ def inner_sources(entries: dict[int, tuple[int, int]], added: dict[int, int], jo
     return {va: (source, found) for va, source, found, _ in rows}
 
 
+def setjmp_returns(text: bytes, start: int, original: bytes, found: dict[int, Flow], sources: dict[int, str]) -> dict[int, int]:
+    """Where a longjmp may go on: the return address of every call of setjmp in .text (`text` from `start`) -> a
+    function that holds it. Each function that decodes such a call must go on there in its C (cpurec.resume_point
+    writes the return address into the record); a call in no function, a jump to setjmp or its address stored anywhere
+    in the file (`original`) refuses the build, because the place a longjmp goes on at is then unknown."""
+    from . import cpurec
+    setjmp, out = cpurec.SETJMP, {}
+    for m in re.finditer(rb"(?:\xe8|\xe9|\x0f[\x80-\x8f])(?=(....))", text, re.S):
+        at = start + m.start()
+        back = start + m.end() + 4
+        if (back + int.from_bytes(m[1], "little")) & 0xFFFFFFFF != setjmp:
+            continue
+        if m[0] != b"\xe8":
+            raise StandaloneError(f"the instruction at {at:#010x} jumps to setjmp: a longjmp would go on elsewhere")
+        holders = [va for va, got in sorted(found.items()) if any(a <= at < b for a, b in got.spans)]
+        if not holders:
+            raise StandaloneError(f"the setjmp call at {at:#010x} is in no function: a longjmp to it would find int3")
+        for va in holders:
+            if not re.search(rf"\bcpu->sj_ret = {back:#x}u;", COMMENT.sub(" ", sources[va])):
+                raise StandaloneError(f"fn_{va:08x} calls setjmp at {at:#010x} and its C does not go on at {back:#010x}: "
+                                      "a longjmp would find int3")
+        out[back] = holders[0]
+    if (at := original.find(setjmp.to_bytes(4, "little"))) >= 0:
+        raise StandaloneError(f"the file holds the address of setjmp at offset {at:#x}: a call through it is unknown")
+    return out
+
+
 NUMBER = re.compile(r"\b0[xX]([0-9a-fA-F]+)[uUlL]*\b|\b([1-9][0-9]*)[uUlL]*\b")
 
 

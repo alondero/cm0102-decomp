@@ -861,11 +861,13 @@ def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
 
 
 def compile_runtime(names: set[str], defined: set[int], unpatched: dict[int, bool], workdir: Path,
-                    layout: tuple[tuple[int, int], tuple[int, int]] | None = None) -> tuple[Path, set[str], list[int]]:
+                    layout: tuple[tuple[int, int], tuple[int, int]] | None = None, *,
+                    direct: set[int]) -> tuple[Path, set[str], list[int]]:
     """The object the direct route's sources share (cpurec.runtime_source): (object, its undefined boundary names,
     the functions it bridges). `names`: what the build's objects leave undefined; `defined`: the functions whose C
     is among them; `unpatched`: every entry without an entry jump, and whether its C is linked; `layout`: the
-    original's .text and image ranges."""
+    original's .text and image ranges; `direct`: the functions called directly (computed calls enter the others at
+    their original addresses too)."""
     from . import cpurec
     if layout is None:
         pe = pefile.PE(data=env.target_bytes(), fast_load=True)
@@ -874,7 +876,7 @@ def compile_runtime(names: set[str], defined: set[int], unpatched: dict[int, boo
     called = {int(m.group(1), 16) for m in map(DIRECT_BODY.match, names) if m}
     bridged = sorted(called - defined)
     source, obj = workdir / f"{RUNTIME_OBJECT}.c", workdir / f"{RUNTIME_OBJECT}.o"
-    source.write_text(cpurec.runtime_source(*layout, unpatched, bridged), encoding="utf-8", newline="\n")
+    source.write_text(cpurec.runtime_source(*layout, unpatched, bridged, defined - set(direct)), encoding="utf-8", newline="\n")
     result = env.run_tool([env.tool("gcc"), *gate_c_flags(RECOMPILED_OPT), *RECOMPILED_FLAGS, str(source), "-o", str(obj)])
     if result.returncode:
         raise HybridError(f"the recompiler's runtime does not compile: {result.stderr.strip()[:2000]}")
@@ -966,6 +968,22 @@ def splice(original: bytes, blob: bytes, patches: dict[int, int]) -> bytes:
     return bytes(data)
 
 
+def direct_problems(rows: list[dict], read) -> list[str]:
+    """Rows whose `direct_va` is not the C that the function's own entry hands to the shared thunk (cpurec's
+    `movd %eax, %xmm0; movl $body, %eax`, after one `nop` where the function is not called directly). `read`: VA, size
+    -> the built file's bytes."""
+    from . import cpurec
+    out = []
+    for row in rows:
+        if "direct_va" not in row:
+            continue
+        low, high = (int(x, 16) for x in row["compiled_text"])
+        named, thunk = int(row["direct_va"], 16), read(int(row["compiled_va"], 16), 10).removeprefix(b"\x90")
+        if thunk[:9] != struct.pack("<IBI", cpurec.THUNK_HEAD, cpurec.THUNK_BODY, named) or not low <= named < high:
+            out.append(f"{row['va']}: direct_va is not the C its entry names")
+    return out
+
+
 def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     """Problems found re-reading a spliced image against its original and manifest."""
     problems = []
@@ -1047,6 +1065,8 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         if restored[start:end] != original[start:end]:
             problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
     new = pefile.PE(data=hybrid, fast_load=True)
+    problems += direct_problems(manifest["replaced"] + manifest.get("linked", []),
+                                lambda va, size: new.get_data(va - base, size))
     section = new.sections[-1]
     if section.Name.rstrip(b"\0") != SECTION_NAME or base + section.VirtualAddress != int(manifest["section"]["va"], 16):
         problems.append("hybrid section missing or misplaced")
@@ -1242,7 +1262,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if direct:
         state = {va for va in compiled if va in selection.recompiled}
         left = {va: va in state for va in entries if va not in compiled or va in unpatched}
-        obj, names, bridged = compile_runtime(undefined, state, left, scratch)
+        obj, names, bridged = compile_runtime(undefined, state, left, scratch, direct=direct)
         runtime, undefined = [obj], undefined | names
     if not objects:
         raise HybridError("no function can be replaced")
@@ -1267,6 +1287,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             if hints is not None and standalone.hints_stamp() != hints:
                 raise HybridError("the recovery hints changed after this build wrote its sources: their tables may differ")
             standalone.check_reads(flows, sources)
+            returns = standalone.setjmp_returns(text_bytes, text_va, original, flows, sources)
             tables = standalone.plan(set().union(*map(standalone.named_tables, sources.values())),
                                      standalone.uncovered(text_va, text_va + len(text_bytes),
                                                           [s for f in flows.values() for s in f.spans]), flows)
@@ -1351,6 +1372,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["own_tables"] = {"names": len(tables.names), "runs": len(tables.runs),
                                   "bytes": sum(r.end - r.start for r in tables.runs),
                                   "text_original_bytes": 0,
+                                  # where a longjmp goes on, and in which function's C
+                                  "setjmp_returns": {f"{back:#010x}": f"{va:#010x}" for back, va in sorted(returns.items())},
                                   # [start, end) in the original and where the finished file holds the copy
                                   "copies": [[f"{r.start:#010x}", f"{r.end:#010x}", f"{at:#010x}"] for r, at in copies],
                                   "loose_numbers": {f"{v:#010x}": f"{at:#010x}" for v, at in loose.items()}}

@@ -255,6 +255,59 @@ def test_only_plain_numbers_somebody_looked_at_are_let_by():
         standalone.loose_numbers({0x1000: flow(numbers=[(0x1004, 0x402001)])}, tables, ())
 
 
+def _setjmp_program(code: bytes, at=0x20, target=0x1000):
+    """.text of 0x100 bytes from 0x1000 with setjmp first and `code` + rel32 to `target` at `at`."""
+    text = bytearray(b"\x90" * 0x100)
+    end = 0x1000 + at + len(code) + 4
+    text[at:at + len(code) + 4] = code + struct.pack("<i", target - end)
+    return bytes(text), end
+
+
+def test_a_setjmp_caller_whose_c_has_the_return_is_let_by(monkeypatch):
+    monkeypatch.setattr(cpurec, "SETJMP", 0x1000)
+    text, back = _setjmp_program(b"\xe8")
+    found = {0x1010: flow(spans=[(0x1010, 0x1040)])}
+    source = f"void f(void) {{ cpu->sj_ret = {back:#x}u; }}"
+    assert standalone.setjmp_returns(text, 0x1000, b"", found, {0x1010: source}) == {back: 0x1010}
+
+
+@pytest.mark.parametrize("code, data, spans, source, why", [
+    (b"\xe8", b"", [(0x1010, 0x1040)], "void f(void) { }", "fn_00001010 calls setjmp"),           # accepted C, for one
+    (b"\xe8", b"", [(0x1010, 0x1040)], "/* cpu->sj_ret = 0x1025u; */", "fn_00001010 calls setjmp"),
+    (b"\xe8", b"", [(0x1040, 0x1050)], "", "in no function"),
+    (b"\xe9", b"", [(0x1010, 0x1040)], "", "jumps to setjmp"),
+    (b"\x0f\x84", b"", [(0x1010, 0x1040)], "", "jumps to setjmp"),
+    (b"\xe8", struct.pack("<I", 0x1000), [(0x1010, 0x1040)], "cpu->sj_ret = 0x1025u;", "address of setjmp"),
+])
+def test_a_setjmp_caller_a_longjmp_could_not_go_on_in_refuses_the_build(monkeypatch, code, data, spans, source, why):
+    monkeypatch.setattr(cpurec, "SETJMP", 0x1000)
+    text, _ = _setjmp_program(code)
+    with pytest.raises(standalone.StandaloneError, match=why):
+        standalone.setjmp_returns(text, 0x1000, data, {spans[0][0]: flow(spans=spans)}, {spans[0][0]: source})
+
+
+@needs_game
+def test_the_games_setjmp_callers_go_on_in_their_c():
+    """Each of the eleven, on both routes, from the original's bytes."""
+    callers = cpurec.setjmp_callers()
+    assert len(callers) == 11
+    for direct in (frozenset(), frozenset(callers)):
+        earlier, cpurec.DIRECT = cpurec.DIRECT, direct
+        sources = {}
+        try:
+            for va in callers:
+                source, why = cpurec.transliterate(va)
+                assert source, why
+                assert source.count("cpu->sj_ret = 0x") == 1 and "goes on here */" in source
+                sources[va] = source
+        finally:
+            cpurec.DIRECT = earlier
+        found = {va: standalone.flow(va) for va in callers}
+        text, base = hybrid._text_image()
+        returns = standalone.setjmp_returns(text, base, env.target_bytes(), found, sources)
+        assert sorted(returns.values()) == callers
+
+
 def test_a_name_in_a_comment_names_nothing():
     assert standalone.named_tables("/* cm_table_00001020 */ // cm_table_00001030\nx = cm_table_00001040;") == {0x1040}
 
@@ -434,7 +487,11 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     monkeypatch.setattr(standalone, "left_original", lambda entries, placed: [])
     with pytest.raises(hybrid.HybridError, match="hints changed"):
         build(hints="another state")
+    with pytest.raises(hybrid.HybridError, match="fn_00449590 calls setjmp at 0x009371e4 and its C does not go on"):
+        build(hints=standalone.hints_stamp())
+    monkeypatch.setattr(standalone, "setjmp_returns", lambda *a: {0x9371E9: 0x937090})
     manifest = build(hints=standalone.hints_stamp())
+    assert manifest["own_tables"]["setjmp_returns"] == {"0x009371e9": "0x00937090"}
     assert manifest["own_tables"]["names"] >= 1 and manifest["own_tables"]["text_original_bytes"] == 0
     original, built = env.target_bytes(), (tmp_path / "out/cm0102.exe").read_bytes()
     assert hybrid.verify(original, built, manifest) == []
