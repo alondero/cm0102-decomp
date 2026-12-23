@@ -1,0 +1,15 @@
+{
+ "schema": "cmre-rig-slices/1",
+ "scenario": "holiday.json",
+ "replaces": "reference-start.sav",
+ "slices": [
+  {"name": "2001-07-14", "until": "2001-09-06"},
+  {"name": "2001-09-05", "save": "2001-09-05.sav", "sha256": "a33b11bdd1027661f85e9bab3539e8d9e3f810c10331551d52d919d70754faec", "until": "2001-10-14"},
+  {"name": "2001-10-13", "save": "2001-10-13.sav", "sha256": "4d0ac4d2cbedb999fc29541a09ab8b8820cba8ff510896d424295899d7879636", "until": "2001-11-13"},
+  {"name": "2001-11-12", "save": "2001-11-12.sav", "sha256": "b9b3672e3e8758254ae1e500c9d233fd17d82584496d83640aed4d8ee6cf05e5", "until": "2001-12-23"},
+  {"name": "2001-12-22", "save": "2001-12-22.sav", "sha256": "247758d0e992001910ec440cc95e26ff24703933577262cc53b7613ddb0d360c", "until": "2002-02-04"},
+  {"name": "2002-02-03", "save": "2002-02-03.sav", "sha256": "57653fe78e7f2d62ef093def834617a7082bc82903367a72b0070852ebafe675", "until": "2002-03-18"},
+  {"name": "2002-03-17", "save": "2002-03-17.sav", "sha256": "76faf27f0012592b91157570db516f358db59a16ffe83e57b296994f6e0da1df", "until": "2002-04-28"},
+  {"name": "2002-04-27", "save": "2002-04-27.sav", "sha256": "17766d407252e66502d24b7f8fbe0e8a1ed226c60b3490f8be0900d086a8b107", "until": "2002-08-20"}
+ ]
+}
