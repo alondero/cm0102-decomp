@@ -348,6 +348,12 @@ An end date does not show that the manager still has a job: a sacked manager's s
 must be a manager's season ends on his History page and requires its title with `{"expect_screen": {"area": "title",
 "key": HASH}}`: the page reads "rig rig (CLUB)" while he is employed and "rig rig" after a sacking.
 
+`england-season-seed3.json` is the Bristol City season under seed 3: manager dismissed on 22 Dec 2001, the rest of
+the season runs without a club (a scenario is a list of steps, so this note is its description). After a sacking
+the History title is drawn in blue and the menu is shorter, so the route opens History at [128, 281] and requires
+the first row, "Sacked as manager of Bristol City" (area `picked`: the box it reads covers that row). A run that
+ends with the manager in a job reads another row there and fails.
+
 `italy-season.json` is the Lazio setup's season: from its save (29 Jul 2001) through the season's end to 15 Sep 2002,
 with the manager's decisions, at 2,183,336,507 draws; two originals repeated it (23 Dec). `england-sacked.json` is the
 Bristol City route on which the manager was sacked on 15 Dec 2001 and the world played on to 31 Aug 2002. It is kept

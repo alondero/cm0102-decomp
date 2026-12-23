@@ -757,3 +757,17 @@ def test_every_scenario_freezes_the_clock_near_its_start():
             continue
         clocks = [step["clock"] for step in steps[:20] if "clock" in step]
         assert any(isinstance(clock, dict) and "at_ms" in clock and "per_ms" not in clock for clock in clocks), route.name
+
+
+def test_the_bristol_seed_3_route_ends_on_a_history_page_that_records_the_sacking():
+    """Seed 3: the manager is dismissed on 22 Dec 2001. The page's title is blue then, so the route requires the
+    first history row, "Sacked as manager of Bristol City", after the unemployed menu's History entry."""
+    steps = json.loads((env.ROOT / "cmre" / "rig_scenarios" / "england-season-seed3.json").read_text("utf-8"))
+    check = next(i for i, step in enumerate(steps) if "expect_screen" in step)
+    assert steps[check - 2] == {"click": [128, 281]}
+    assert steps[check] == {"expect_screen": {"area": "picked", "key": "a548da9b32f7"}}
+    if SHOTS.is_dir():
+        rig.run_steps(StoredPage("history-sacked.png"), [steps[check]], sleep=lambda s: None, now=lambda: 0)
+        with pytest.raises(rig.RigError, match="expect_screen"):
+            rig.run_steps(StoredPage("history-employed-lazio.png"), [steps[check]], sleep=lambda s: None,
+                          now=lambda: 0)
