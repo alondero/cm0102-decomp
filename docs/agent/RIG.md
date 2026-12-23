@@ -131,6 +131,20 @@ from it again.
   164,112,021 draws: five matches, injury pauses in two of them, the European squad list and a bid that is
   rejected.
 
+`transfer.json` and `tactics-match.json` cover the player's actions of the release bar
+([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md), decision 1.3):
+
+- `transfer.json` loads the three-day save, buys Jamie Tolley for Arsenal (bid, contract offer, confirmation), rejects a
+  bid for Henry and ends on 19 Jul 2001 with the player in the Arsenal squad. No sale is made.
+- `tactics-match.json` starts a new game as `first-match.json` does and plays Trabzonspor v Arsenal with Campbell picked
+  instead of Keown, mentality Attacking and passing Short, shown with commentary from kick-off to full time. At half time
+  it sets mentality Defensive. It rejects the Roma bid and ends on 21 Jul. The match is repeatable because the clock is
+  frozen at a fixed instant before the kick-off and before the second half, and runs on while a half plays. Half time
+  is where the game waits for input, so the change made there lands at the same draw in every run; a change while the
+  match clock runs is not covered, and neither is a substitution. That each change reaches the match was checked on
+  23 Dec with the original: the line-up against `first-match.json`, and each instruction against a copy of the scenario
+  that opens the same screens and picks what is already set.
+
 `season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own,
 so the season's stored reference stays valid. The player stopped three times: on 17 Nov and 13 Jan he had cleared the team
 and could not pick a full one, since he misread a mark, and on 22 Dec he had no rule for a question. The steps he had made
@@ -621,6 +635,9 @@ click a second time by itself. On a game at rest, each of these fails the run to
   move lit up is done, 1,000 quiet calls later;
 - a release taken that way, if the game had done nothing with the press;
 - a game that does nothing for more than 1,000 calls after the click and then starts work: that work is its own.
+
+A button that repeats while it is held, such as "+" on the offer pages, cannot be clicked: the rig holds it until the
+game has used the press, so the game never comes to rest and the run fails after 600 s.
 
 What this leaves open is work of the game's own that begins within 1,000 calls of a click it ignored. A click on a game
 that is not known to rest (start-up, whose slow pages take minutes to reach it) cannot be judged so: its row says
