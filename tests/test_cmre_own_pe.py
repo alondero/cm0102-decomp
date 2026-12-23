@@ -9,7 +9,7 @@ import sys
 import pefile
 import pytest
 
-from cmre import cli, env, hybrid, inventory, own_pe, own_pe_verify, standalone
+from cmre import cli, cpurec, env, hybrid, inventory, own_pe, own_pe_verify, standalone
 
 BASE = 0x400000
 TEXT, RDATA, DATA, RSRC, CMRE = 0x1000, 0x2000, 0x3000, 0x5000, 0x6000
@@ -82,17 +82,17 @@ def pe_bytes(sections, entry, directories, stub=b"", stamp=0):
     return bytes(head + body)
 
 
-def finished_build(original, extra=b"", tail=b""):
+def finished_build(original, extra=b"", tail=b"", head=b""):
     """What `hybrid build --own-tables` leaves, made by its own splice and strip, and its manifest. The compiled start
     calls ExitProcess(42) through the import slot."""
     code = bytearray(0x200)
-    code[:8] = b"\x6a\x2a\xff\x15" + struct.pack("<I", BASE + RDATA)
-    code[8:8 + len(tail)] = tail
+    program = head + b"\x6a\x2a\xff\x15" + struct.pack("<I", BASE + RDATA) + tail
+    code[:len(program)] = program
     code[0x100:0x100 + len(extra)] = extra
     code, start = bytes(code), BASE + CMRE
     exe = standalone.strip(original, hybrid.splice(original, code, {ENTRY: start}), [ENTRY], {}, [])
     at = 0x1000 + ENTRY - BASE - TEXT
-    row = {"va": f"{ENTRY:#010x}", "compiled_va": f"{start:#010x}", "compiled_text": [f"{start:#010x}", f"{start + 8 + len(tail):#010x}"],
+    row = {"va": f"{ENTRY:#010x}", "compiled_va": f"{start:#010x}", "compiled_text": [f"{start:#010x}", f"{start + len(program):#010x}"],
            "patch_bytes": exe[at:at + 5].hex(), "body_bytes": 5, "original_bytes": original[at:at + 5].hex()}
     manifest = {"schema": "cmre-hybrid/1", "target_sha256": hashlib.sha256(original).hexdigest(),
                 "output_sha256": hashlib.sha256(exe).hexdigest(), "replaced": [row], "excluded": {}, "replaced_functions": 1,
@@ -399,3 +399,25 @@ def test_the_output_of_the_image_command_is_not_the_build_it_reads(finished, cap
     before = (source / "cm0102.exe").read_bytes()
     assert cli.main(["hybrid", "image", str(source / "." ), "--from", str(source)]) == 1
     assert "--from" in capsys.readouterr().err and (source / "cm0102.exe").read_bytes() == before
+
+
+# ---------------------------------------------------------------- review r2: the C a direct call reaches
+
+@pytest.mark.parametrize("in_file, in_manifest, ok", [(9, 9, True), (9, 10, False), (10, 9, False),
+                                                      (0x100, 0x100, False)])
+def test_an_image_whose_entry_thunk_and_manifest_name_different_bodies_is_refused(tmp_path, monkeypatch,
+                                                                                 in_file, in_manifest, ok):
+    """movd %eax, %xmm0; movl $body, %eax: what a directly called function's entry hands to the shared thunk."""
+    original, start = original_image(), BASE + CMRE
+    head = struct.pack("<IBI", cpurec.THUNK_HEAD, cpurec.THUNK_BODY, start + in_file)
+    exe, manifest = finished_build(original, head=head)
+    manifest["replaced"][0]["direct_va"] = f"{start + in_manifest:#010x}"
+    parts = tmp_path / "parts"
+    own_pe.extract(original, parts)
+    own_pe.code_parts(exe, manifest, parts)
+    image, record = own_pe.image(parts, TARGET(parts))
+    manifest = dict(manifest, own_image=record, output_sha256=hashlib.sha256(image).hexdigest())
+    monkeypatch.setattr(inventory, "load", lambda: type("Inventory", (), {"functions": {ENTRY: None}})())
+    monkeypatch.setattr(standalone, "INNER", {})
+    problems = hybrid.verify(original, image, manifest)
+    assert problems == ([] if ok else [f"{ENTRY:#010x}: direct_va is not the C its entry names"])
