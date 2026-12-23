@@ -986,10 +986,8 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
         if "own_tables" in manifest and s.Name.rstrip(b"\0") == b".text":
             # erased: what the entry jumps leave is int3, counted here without the code that erased it
-            first = base + s.VirtualAddress
-            jumps = {int(r["va"], 16) - first + k for r in manifest["replaced"] for k in range(PATCH_SIZE)}
-            if other := sum(b != 0xCC and k not in jumps for k, b in enumerate(hybrid[start:end])):
-                problems.append(f"{other} bytes of .text are neither int3 nor part of an entry jump")
+            problems += standalone.erased_problems(hybrid[start:end], base + s.VirtualAddress, {
+                int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest["replaced"] + manifest.get("linked", [])})
             continue
         if restored[start:end] != original[start:end]:
             problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
@@ -1009,7 +1007,8 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         try:
             expected = splice(original, blob, patches)
             if "own_tables" in manifest:
-                expected = standalone.strip(original, expected, patches)
+                expected = standalone.strip(original, expected, patches, {
+                    int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest.get("linked", [])})
         except (HybridError, standalone.StandaloneError) as exc:
             problems.append(f"cannot re-splice: {exc}")
         else:
@@ -1231,9 +1230,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if tables is not None:
         if lost := sorted({c.va for c in kept} - set(patches) - set(unpatched)):
             raise HybridError("--own-tables: compiled but not placed: " + ", ".join(f"fn_{va:08x}" for va in lost[:10]))
-        hybrid = standalone.strip(original, hybrid, patches)
+        without = {int(r["va"], 16): int(r["compiled_va"], 16) for r in linked_rows}
         try:
-            loose = standalone.loose_numbers(flows, tables, set(patches))
+            hybrid = standalone.strip(original, hybrid, patches, without)
+            loose = standalone.loose_numbers(flows, tables, {*patches, *without})
         except standalone.StandaloneError as exc:
             raise HybridError(str(exc)) from exc
     manifest = {
@@ -1258,7 +1258,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if tables is not None:
         manifest["own_tables"] = {"names": len(tables.names), "runs": len(tables.runs),
                                   "bytes": sum(r.end - r.start for r in tables.runs),
-                                  "text_original_bytes": 0, "without_entry": len(linked_rows),
+                                  "text_original_bytes": 0,
                                   "loose_numbers": {f"{v:#010x}": f"{at:#010x}" for v, at in loose.items()}}
     placed_native = {int(r["va"], 16) for r in rows + linked_rows} - selection.recompiled
     if fallback := {va: why for va, why in (native_fallback or {}).items() if va in placed_native}:

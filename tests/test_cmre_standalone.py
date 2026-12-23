@@ -118,6 +118,57 @@ def test_a_functions_flow_lists_its_table_reads_and_plain_numbers():
     assert (0x4CDCA5, 5_000_000) in standalone.flow(owner).numbers
 
 
+def lands(code, base, at):
+    """Where a jump at `at` ends, through any number of jumps."""
+    while True:
+        op = code[at - base]
+        if op == 0xE9:
+            at += 5 + struct.unpack_from("<i", code, at - base + 1)[0]
+        elif op == 0xEB:
+            at += 2 + struct.unpack_from("<b", code, at - base + 1)[0]
+        else:
+            return at
+        if not base <= at < base + len(code):
+            return at
+
+
+def written(jumps, size=0x100, base=BASE):
+    code = bytearray(b"\xCC" * size)
+    for at, raw in jumps.items():
+        assert set(code[at - base:at - base + len(raw)]) == {0xCC}, "two jumps overlap"
+        code[at - base:at - base + len(raw)] = raw
+    return bytes(code)
+
+
+def test_every_function_gets_an_entry_in_an_erased_section():
+    """The next entry 3 bytes on leaves no room for a jump: a short one goes to a free place near by."""
+    targets = {0x1010: 0x9000, 0x1013: 0x9100, 0x1018: 0x9200, 0x10FB: 0x9300}
+    jumps = standalone.entry_jumps(targets, {0x1020}, BASE, BASE + 0x100)
+    code = written(jumps)
+    assert {va: lands(code, BASE, va) for va in targets} == targets
+    assert jumps[0x1010][0] == 0xEB and jumps[0x1013][0] == jumps[0x10FB][0] == 0xE9
+    assert set(code[0x20:0x25]) == {0xCC}               # the window of an entry the build jumps from already
+
+
+def test_an_entry_without_room_for_any_jump_refuses_the_build():
+    with pytest.raises(standalone.StandaloneError, match="fn_00001010 has 1 bytes"):
+        standalone.entry_jumps({0x1010: 0x9000, 0x1011: 0x9100}, set(), BASE, BASE + 0x100)
+    with pytest.raises(standalone.StandaloneError, match="fn_000010fe has 2 bytes and no free place"):
+        full = {va for va in range(0x1000, 0x10FA, 5)}
+        standalone.entry_jumps({0x10FE: 0x9000}, full, BASE, BASE + 0x100)
+
+
+def test_the_check_of_an_erased_section_follows_every_entry():
+    jumps = standalone.entry_jumps({0x1010: 0x9000, 0x1013: 0x9100}, set(), BASE, BASE + 0x100)
+    code, want = written(jumps), {0x1010: 0x9000, 0x1013: 0x9100}
+    assert standalone.erased_problems(code, BASE, want) == []
+    assert "fn_00001010 leads to" in standalone.erased_problems(code, BASE, {**want, 0x1010: 0x9001})[0]
+    assert "fn_00001040 has no entry jump" in standalone.erased_problems(code, BASE, {**want, 0x1040: 0x9200})[0]
+    spared = bytearray(code)
+    spared[0x80:0x82] = b"\x55\x8B"
+    assert standalone.erased_problems(bytes(spared), BASE, want) == ["2 bytes of .text are neither int3 nor part of an entry jump"]
+
+
 def test_functions_left_original_are_named():
     assert standalone.left_original([0x1000, 0x2000, 0x3000], {0x1000, 0x3000}) == [0x2000]
 
@@ -215,7 +266,7 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     code = pe.sections[0].get_data()
     at = va - base
     assert code[at] == 0xE9 and set(code[:at] + code[at + 5:]) == {0xCC}
-    assert manifest["own_tables"]["loose_numbers"] == {} and manifest["own_tables"]["without_entry"] == 0
+    assert manifest["own_tables"]["loose_numbers"] == {}
     # the check of the erased section does not lean on the code that erased it
     spared = bytearray(built)
     spared[pe.sections[0].PointerToRawData + 7] = original[pe.sections[0].PointerToRawData + 7] ^ 0x01

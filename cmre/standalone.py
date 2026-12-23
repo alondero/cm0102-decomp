@@ -3,8 +3,8 @@
 The rebuilt functions still read tables that lie between the original's functions: switch tables and byte indexes. The
 recompiler names each such address in its C (`cm_table_<va>`, cpurec.TABLE_NAME). An ordinary build defines the name
 as the address itself. This build compiles the sources with `TABLE_DEFINE`, which makes it a symbol, links a copy of
-the tables into its own section and binds the symbols there. Then every byte of .text except the entry jumps the
-build wrote becomes int3.
+the tables into its own section and binds the symbols there. Then every byte of .text except the entry jumps becomes
+int3, and the functions an ordinary build can only link get an entry jump too: nothing else needs those bytes now.
 
 A table is copied with the whole run of bytes around it that no function's flow decodes as an instruction, so no length
 is guessed. The decoder knows every slot of every jump table; one that a flow takes for code refuses the build. The
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import bisect
 import re
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -126,13 +127,69 @@ def strip_text(data: bytes, raw: int, size: int, jumps, patch_size: int) -> byte
     return bytes(out)
 
 
-def strip(original: bytes, data: bytes, patches, patch_size: int = 5) -> bytes:
-    """A spliced file with its .text erased around the entry jumps at `patches` (addresses)."""
+JUMP, SHORT = 5, 2      # bytes of `jmp rel32` and `jmp rel8`
+
+
+def entry_jumps(targets: dict[int, int], patched, start: int, end: int) -> dict[int, bytes]:
+    """Entry jumps for the functions an ordinary build links without one (`targets`: VA -> compiled body), because
+    original code still needs the bytes there. In an erased [start, end) nothing does: only the entries themselves
+    are in the way, `patched` being those that have their jump. An entry with less than 5 bytes to the next one gets
+    a short jump to a free place that holds the long one."""
+    entries = sorted({*targets, *patched})
+    room = {va: following - va for va, following in zip(entries, [*entries[1:], end])}
+    taken = bytearray(end - start)
+    for va in entries:
+        size = min(room[va], JUMP)
+        taken[va - start:va - start + size] = b"\1" * size
+    out = {}
+    for va, target in sorted(targets.items()):
+        if room[va] >= JUMP:
+            out[va] = b"\xE9" + struct.pack("<i", target - (va + JUMP))
+            continue
+        if room[va] < SHORT:
+            raise StandaloneError(f"fn_{va:08x} has {room[va]} bytes before the next entry: no jump fits")
+        near = range(max(start, va + SHORT - 128), min(end - JUMP, va + SHORT + 127) + 1)
+        at = next((p for p in sorted(near, key=lambda p: abs(p - va)) if not any(taken[p - start:p - start + JUMP])), None)
+        if at is None:
+            raise StandaloneError(f"fn_{va:08x} has {room[va]} bytes and no free place for its jump near by")
+        taken[at - start:at - start + JUMP] = b"\1" * JUMP
+        out[va] = b"\xEB" + struct.pack("<b", at - (va + SHORT))
+        out[at] = b"\xE9" + struct.pack("<i", target - (at + JUMP))
+    return out
+
+
+def erased_problems(code: bytes, start: int, targets: dict[int, int]) -> list[str]:
+    """What is wrong with an erased section at `start`: each entry of `targets` must lead to its compiled body by a
+    jump, or by a short jump to one, and every other byte is int3. Reads the bytes only, not how they were made."""
+    problems, used = [], set()
+    for va, target in sorted(targets.items()):
+        at = va - start
+        if code[at] == 0xEB:
+            used.update(range(at, at + SHORT))
+            at += SHORT + struct.unpack_from("<b", code, at + 1)[0]
+        if not 0 <= at <= len(code) - JUMP or code[at] != 0xE9:
+            problems.append(f"fn_{va:08x} has no entry jump")
+            continue
+        used.update(range(at, at + JUMP))
+        if (to := start + at + JUMP + struct.unpack_from("<i", code, at + 1)[0]) != target:
+            problems.append(f"fn_{va:08x} leads to {to:#010x}, not to its compiled body {target:#010x}")
+    if other := sum(b != INT3 and k not in used for k, b in enumerate(code)):
+        problems.append(f"{other} bytes of .text are neither int3 nor part of an entry jump")
+    return problems
+
+
+def strip(original: bytes, data: bytes, patches, linked: dict[int, int], patch_size: int = JUMP) -> bytes:
+    """A spliced file with its .text erased around the entry jumps at `patches` (addresses), and with an entry jump
+    for each function in `linked` (VA -> compiled body), which the splice left without one."""
     import pefile
     pe = pefile.PE(data=original, fast_load=True)
     text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
     base = pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress
-    return strip_text(data, text.PointerToRawData, text.SizeOfRawData, [va - base for va in patches], patch_size)
+    raw, size = text.PointerToRawData, text.SizeOfRawData
+    out = bytearray(strip_text(data, raw, size, [va - base for va in patches], patch_size))
+    for at, jump in entry_jumps(linked, patches, base, base + size).items():
+        out[raw + at - base:raw + at - base + len(jump)] = jump
+    return bytes(out)
 
 
 def left_original(entries, placed: set[int]) -> list[int]:
