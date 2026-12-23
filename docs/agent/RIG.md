@@ -486,6 +486,22 @@ applied after the second leg, because every run then starts from another save. O
 rebuilt game (w33) ran both legs: all draws were equal, 5,273,503 in the first and 7,324,825 in the second, with
 the bid rejected and 19 Jul reached, and the three first-leg saves matched under a mask of the two originals.
 
+A season in two parts tests the rebuilt game's own save and load over a long run. Part 1 is an ordinary parity
+that ends with a save. For part 2 the base folder's save folder holds original-1's part-1 save, and the hybrid
+starts from the save it wrote itself:
+
+```powershell
+py -3.13 -m cmre rig parity BASE2 --steps PART2.json --out OUT2 --hybrid BUILD --mask OUT2-MASK.json `
+  --hybrid-save OUT1/game-hybrid/saves/reference-start.sav --hybrid-save-mask PART1-MASK.json
+```
+
+The option is refused unless the save's `run-hybrid.json` names the same executable as `BUILD`, the save matches
+original-1's under `PART1-MASK.json`, and `BASE2` loads exactly original-1's save. `parity.json` names both saves
+with their hashes under `hybrid_save`. `OUT2-MASK.json` is a mask of two originals of part 2.
+
+`arsenal-part1.json` is part 1 of the Arsenal season: it buys Jamie Tolley, picks him, changes mentality and
+passing, watches the match, plays on to 1 January 2002 and saves (about 18 minutes on the original).
+
 Limits, each on the side of reporting a difference:
 
 - `general.dat`: the second string of a manager slot nobody fills is never written, but its bytes
