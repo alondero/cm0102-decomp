@@ -6250,5 +6250,14 @@
  {"click": [128, 406]},
  {"wait": 5},
  {"expect_screen": {"area": "title", "key": "8a1760357777"}},
- {"shot": "employed"}
+ {"shot": "employed"},
+ {"click": [45, 345]},
+ {"wait": 3},
+ {"click": [142, 332]},
+ {"wait": 4},
+ {"click": [704, 573]},
+ {"wait": 4},
+ {"click": [704, 573]},
+ {"expect_save": "start.sav"},
+ {"shot": "saved"}
 ]

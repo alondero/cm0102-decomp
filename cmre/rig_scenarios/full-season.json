@@ -3395,5 +3395,14 @@
  {"click": [45, 121]}, {"ready": {"seconds": 7200}},
  {"shot": "074-full-time"},
  {"click": [45, 121]}, {"ready": {"seconds": 7200}},
- {"shot": "end"}
+ {"shot": "end"},
+ {"click": [45, 345]},
+ {"wait": 3},
+ {"click": [142, 332]},
+ {"wait": 4},
+ {"click": [704, 573]},
+ {"wait": 4},
+ {"click": [704, 573]},
+ {"expect_save": "reference-start.sav"},
+ {"shot": "saved"}
 ]

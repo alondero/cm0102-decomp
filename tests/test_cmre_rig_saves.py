@@ -40,22 +40,23 @@ def write(tmp_path, monkeypatch):
     """Write a save into its own game folder beside an executable, with the run report that saw it written."""
     monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(ORIGINAL_EXE).hexdigest())
 
-    def _write(run, data, exe=ORIGINAL_EXE, name="end.sav", inputs=INPUTS):
+    def _write(run, data, exe=ORIGINAL_EXE, name="end.sav", inputs=INPUTS, pins=()):
         folder = tmp_path / run
         folder.mkdir(exist_ok=True)
         (folder / "cm0102.exe").write_bytes(exe)
         (folder / name).write_bytes(data)
-        report(folder, data, inputs=inputs)
+        report(folder, data, inputs=inputs, pins=pins)
         return folder / name
     return _write
 
 
-def report(game, *saves, inputs=INPUTS):
+def report(game, *saves, inputs=INPUTS, pins=()):
     """Add to `run-TAG.json` beside `game-TAG` (or TAG) the `expect_save` rows of a run that wrote `saves`."""
     path = game.parent / f"run-{game.name.removeprefix('game-')}.json"
     log = json.loads(path.read_text())["scenario"]["log"] if path.is_file() else []
     log += [{"save": {"sha256": hashlib.sha256(data).hexdigest()}} for data in saves]
-    path.write_text(json.dumps({"scenario": {"log": log}, "rig": {} if inputs is None else {"inputs": inputs}}))
+    path.write_text(json.dumps({"scenario": {"log": log}, "rig": ({} if inputs is None else {"inputs": inputs})
+                                | {"pins": [{"va": va, "hits": hits} for va, hits in pins]}}))
 
 
 @pytest.fixture
@@ -198,6 +199,38 @@ def general_save(**args):
     return save_bytes([("general.dat", general(**args))])
 
 
+def staff(*managers, records=40):
+    """staff.dat: records of 110 bytes, each opening with its index; the last 16 are the manager slots', from the
+    last record backwards, and byte 0x5f is 1 where the slot has a human manager (fn_00591f80)."""
+    data = bytearray(records * 110)
+    for i in range(records):
+        data[i * 110:i * 110 + 4] = i.to_bytes(4, "little")
+    for slot in managers:
+        data[(records - 1 - slot) * 110 + 0x5f] = 1
+    return bytes(data)
+
+
+def manager_save(*managers, **args):
+    return save_bytes([("staff.dat", staff(*managers)), ("general.dat", general(**args))])
+
+
+def test_the_first_byte_of_an_empty_slots_second_field_is_excused_under_its_name(write):
+    """The writer stores nothing in the second field of a slot without a manager (fn_00591f80), and no reader of
+    general.dat reads any name: the loader takes the play time, the save check the version string."""
+    got = masked_compare(write, manager_save(0), manager_save(0, spare=7))
+    assert got["verdict"] == "match-with-mask" and got["explained_differing_bytes"] == 1
+    mask = rig_saves.make_mask([write("o1", manager_save(0)), write("o2", manager_save(0))])
+    named = [row for row in mask["explained"] if "no manager" in row["reason"]]
+    assert [(row["offset"], row["length"]) for row in named][:2] == [(4 + 0x820 + 0x78, 1), (4 + 0x820 + 0xf0, 1)]
+    assert len(named) == 15
+
+
+def test_a_manager_whose_name_is_empty_keeps_the_written_second_field(write):
+    """That manager's slot reads like an empty one, and its second field IS written."""
+    got = masked_compare(write, manager_save(0, 1), manager_save(0, 1, spare=7))
+    assert got["verdict"] == "differs"
+
+
 def masked_compare(write, one, hybrid):
     mask = rig_saves.make_mask([write("o1", one), write("o2", one)])
     return rig_saves.compare(write("o1", one), write("h", hybrid, exe=b"hybrid"), mask=mask)
@@ -210,7 +243,7 @@ def masked_compare(write, one, hybrid):
     # a name longer than its 60-byte cell leaves stored bytes past the second string's NUL
     ({"human": b"M" * 70, "club": b"Ars"}, {"human": b"M" * 64 + b"N" * 6, "club": b"Ars"}),
     ({"human": b"Manager", "club": b"C" * 70}, {"human": b"Manager", "club": b"C" * 64 + b"D" * 6}),
-    # the first byte of the second field of a slot without a manager is not told apart from a string
+    # without the staff records nothing shows that a slot has no manager
     ({}, {"spare": 7}),
 ))
 def test_general_dat_bytes_that_may_be_stored_are_not_excused(write, one, other):
@@ -876,3 +909,55 @@ def test_the_reload_route_proves_that_it_plays_the_save_just_made():
     assert loaded < bid
     # the route's last stall ends at a greyed button; only the date tells that from a stop without progress
     assert reload[-2:] == [{"expect_date": "2001-07-19"}, {"shot": "end"}]
+
+
+# the flags byte of a contract that fn_004cda70 takes from its stack: one bit of it is stale at some offsets
+CONTRACTS = [("contract.dat", bytes([2]) * 200)]
+SET = (("0x004cdaa0", 7),)          # the run report of an original whose pin set that byte to 0x40
+
+
+def contracts(*at, value=b"B"):
+    members = CONTRACTS
+    for offset in at:
+        members = changed(members, "contract.dat", offset, value)
+    return save_bytes(members)
+
+
+def stale_mask(write, one, *proofs):
+    originals = [write("o1", one), write("o2", one)]
+    pinned = [write(f"pin{i}", data, inputs=INPUTS | {"pins": f"other{i}"}, pins=SET) for i, data in enumerate(proofs)]
+    return originals[0], rig_saves.make_mask(originals, stale_bit=pinned)
+
+
+def test_the_stale_contract_bit_may_differ_only_where_a_pinned_run_shows_it(write):
+    first, mask = stale_mask(write, contracts(), contracts(5, 9))
+    assert [(row["block"], row["offset"], row["bit"]) for row in mask["stale_bits"]] == \
+        [("contract.dat", 5, 0x40), ("contract.dat", 9, 0x40)]
+    got = rig_saves.compare(first, write("h", contracts(5), exe=b"hybrid"), mask=mask)
+    assert got["verdict"] == "match-with-mask" and got["stale_bit_differing_bytes"] == 1
+    for wrong in (contracts(7), contracts(5, value=b"C"), contracts(5, value=b"\x00")):
+        assert rig_saves.compare(first, write("h", wrong, exe=b"hybrid"), mask=mask)["verdict"] == "differs"
+
+
+def test_a_bit_set_in_the_original_needs_the_run_that_clears_it(write):
+    one, hybrid = contracts(11), contracts()
+    first, mask = stale_mask(write, one, contracts(5, 11))
+    assert rig_saves.compare(first, write("h", hybrid, exe=b"hybrid"), mask=mask)["verdict"] == "differs"
+    first, mask = stale_mask(write, one, contracts(5, 11), contracts())      # set, then cleared
+    assert [row["offset"] for row in mask["stale_bits"]] == [5, 11]
+    assert rig_saves.compare(first, write("h", hybrid, exe=b"hybrid"), mask=mask)["verdict"] == "match-with-mask"
+
+
+@pytest.mark.parametrize("proofs, inputs, pins", (
+    ((contracts(5, value=b"C"),), {}, SET),                   # the pin changed more than the bit
+    ((contracts(5), contracts(9)), {}, SET),                  # the second run does not clear what the first set
+    ((contracts(5),), {"seed": 2}, SET),                      # another input than the originals'
+    ((contracts(5),), {}, (("0x004cdaa0", 0),)),              # the pin never fired
+    ((contracts(5),), {}, ()),
+))
+def test_a_proof_of_a_stale_bit_that_does_not_show_it_is_refused(write, proofs, inputs, pins):
+    originals = [write("o1", contracts()), write("o2", contracts())]
+    pinned = [write(f"pin{i}", data, inputs=INPUTS | {"pins": "other"} | inputs, pins=pins)
+              for i, data in enumerate(proofs)]
+    with pytest.raises(rig_saves.SaveError):
+        rig_saves.make_mask(originals, stale_bit=pinned)

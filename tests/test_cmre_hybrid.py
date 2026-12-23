@@ -1555,3 +1555,38 @@ def test_a_recompiled_hybrid_lists_its_landing_pads(tmp_path):
     assert manifest["landings"]
     at = hybrid_run.attribution_for(manifest)
     assert {at.where(int(pad, 16))["fn"] for pad in manifest["landings"]} == {"fn_0079c7b0"}
+
+
+def test_a_pin_value_in_the_manifest_that_the_code_does_not_hold_is_refused():
+    """The player's game holds the pinned values itself; verify reads each hook back from the built file."""
+    from cmre import cpurec
+    code = {0x38001000: cpurec.pin_stub(0xC0, 1)}
+    read = lambda va, size: code[va][:size]
+    hook = {"fn": "fn_006c9cd0", "va": "0x006c9cd3", "esp_disp": "0x00000006", "value": "0x000000c0", "size": 1}
+    assert hybrid.pin_value_problems({"0x38001000": hook}, read) == []
+    for wrong in ({**hook, "value": "0x000000c1"}, {**hook, "size": 2},
+                  {k: v for k, v in hook.items() if k not in ("value", "size")}):
+        (problem,) = hybrid.pin_value_problems({"0x38001000": wrong}, read)
+        assert "0x006c9cd3" in problem
+
+
+def test_verify_of_an_own_image_reads_the_pin_values_back(monkeypatch):
+    from cmre import cpurec
+    stub = cpurec.pin_stub(0, 4)
+    monkeypatch.setattr(hybrid.own_pe_verify, "verify", lambda *a: [])
+    monkeypatch.setattr(hybrid, "_without_row", lambda *a: [])
+    monkeypatch.setattr(hybrid.pefile, "PE", lambda **kw: type("PE", (), {
+        "get_data": staticmethod(lambda rva, size: stub[:size])})())
+    hook = {"fn": "fn_004cda70", "va": "0x004cda99", "esp_disp": "0x0000006e", "value": "0x00000001", "size": 4}
+    manifest = {"own_image": {}, "replaced": [], "pin_hooks": {"0x38001000": hook}}
+    assert hybrid.verify(b"", b"", manifest) != []
+    assert hybrid.verify(b"", b"", {**manifest, "pin_hooks": {"0x38001000": {**hook, "value": "0x00000000"}}}) == []
+
+
+def test_a_build_names_each_catalogue_pin_no_hook_holds():
+    hook = {"fn": "fn_004cda70", "va": "0x004cda99", "esp_disp": "0x0000006e", "value": "0x00000000", "size": 4}
+    manifest = {"pin_hooks": {"0x38001000": hook}}
+    assert hybrid.unbuilt_pins(manifest, [(0x004CDA99, 0x6E, 0, 4)]) == []
+    for pin in ((0x004CDA99, 0x6E, 1, 4), (0x004CDA99, 0x6D, 0, 4), (0x004CDA99, 0x6E, 0, 2),
+                (0x004CDAA0, 0x6D, 0, 1)):
+        assert hybrid.unbuilt_pins(manifest, [pin]) == [pin[0]]

@@ -169,6 +169,14 @@ HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((2
 # plus time() now, less time() at the last load or save.
 PLAYED_AT, PLAYED_BYTES = 0xf6c, 4
 NEVER_SET, CLOCK = "never set", "clock"
+STAFF_BYTES, STAFF_HUMAN = 110, 0x5f
+# One bit that both games may hold otherwise, only at offsets a run of the original shows to take it from the stack:
+# fn_004cda70 copies its stack contract's byte +0x35 whole (0x004ce30d..0x004ce345) and no code sets that byte first,
+# so bit 0x40 is what an earlier frame left. It is not the same in every run of the original. The proof is a run
+# that pins the byte to 0x40 right after the constructor (and, for offsets where an original had the bit set, one
+# that pins it to 0): where the two differ by that bit alone, the contract took it from that read.
+STALE_MEMBER, STALE_BIT, STALE_PIN = "contract.dat", 0x40, "0x004cdaa0"
+STALE_REASON = "bit 0x40 of contract+0x35: fn_004cda70 takes it from a stack byte it never sets (0x004cdaa0)"
 # what a run's recorded input must name (`rig.run_inputs`, the parts of `rig.reference_key`)
 INPUT_PARTS = frozenset({"base", "saves", "steps", "pins", "shim", "controls", "options"})
 
@@ -176,8 +184,8 @@ INPUT_PARTS = frozenset({"base", "saves", "steps", "pins", "shim", "controls", "
 def _general(data: bytes):
     """Each string is stored up to its NUL, once, in address order, and nothing bounds it to its cell (the
     formatter fn_0053dba0 is told 200 bytes for a 60-byte one). One that ran past its cell leaves no NUL in
-    it, and what follows may be stored bytes, so nothing is excused from that cell on. Which slots have a
-    human manager is not read: whether or not it does, nothing stores past a cell's first NUL."""
+    it, and what follows may be stored bytes, so nothing is excused from that cell on. Past a cell's first NUL
+    nothing is stored, with a manager in the slot or without one (`_no_manager` covers a slot without)."""
     if len(data) < BLOCK_AT + BLOCK_BYTES:
         return
     reason = "stack bytes past a string's end: fn_00591f80 writes up to the NUL, 0x82e7ab never clears the buffer"
@@ -189,6 +197,27 @@ def _general(data: bytes):
         if nul < 0:
             return
         yield nul + 1, end - nul - 1, reason
+
+
+def _no_manager(save, data: bytes):
+    """The first byte of the second field of each slot shown to have no manager: fn_00591f80 writes a slot's names
+    only where its staff record says a human manages (byte 0x5f is 1; slot 0 is the last record of staff.dat, slot 1
+    the one before), and otherwise only the first field's NUL. A manager with an empty name leaves that NUL too and
+    does write the second field, so the name alone does not tell. Nothing reads these names: the loader at 0x82ad10
+    takes the play time, the save check at 0x838eb0 the version string, the other readers four bytes."""
+    if "staff.dat" not in save.names or len(data) < BLOCK_AT + BLOCK_BYTES:
+        return
+    staff = save.member(save.names.index("staff.dat"))
+    count = len(staff) // STAFF_BYTES
+    if len(staff) % STAFF_BYTES or count < SLOTS:
+        return
+    for slot in range(SLOTS):
+        record, first = (count - 1 - slot) * STAFF_BYTES, BLOCK_AT + SLOT_AT + slot * SLOT_BYTES
+        if struct.unpack_from("<I", staff, record)[0] != count - 1 - slot:
+            return  # not the layout this was read from
+        if staff[record + STAFF_HUMAN] != 1 and not data[first]:
+            yield first + NAME_BYTES, 1, ("a slot with no manager: fn_00591f80 never writes its second field, and "
+                                          "nothing reads it")
 
 
 def _played(data: bytes):
@@ -233,7 +262,8 @@ def _explained(saves: list) -> list[dict]:
         for n, save in enumerate(saves):
             data = save.member(i)
             found: dict[str, object] = {}
-            for offset, length, reason in rule(data):
+            more = _no_manager(save, data) if block == "general.dat" else ()
+            for offset, length, reason in [*rule(data), *more]:
                 found.setdefault(reason, np.zeros(len(data), dtype=bool))[offset:offset + length] = True
             common = found if not n else {key: at & found[key] for key, at in common.items() if key in found}
         for reason, at in common.items():
@@ -304,7 +334,9 @@ def _valid(mask) -> None:
                  and rows("ranges", "cause") and rows("explained", "kind", "reason")
                  and rows("fields", "kind", "reason")
                  and all(row["kind"] == NEVER_SET for row in mask["explained"])
-                 and all(row["kind"] == CLOCK for row in mask["fields"]))
+                 and all(row["kind"] == CLOCK for row in mask["fields"])
+                 and all(row["block"] == STALE_MEMBER and row["bit"] == STALE_BIT and type(row["offset"]) is int
+                         for row in mask.get("stale_bits", [])))
     except (KeyError, TypeError) as exc:
         raise SaveError(f"not a whole save mask: {type(exc).__name__} {exc}") from exc
     if not whole:
@@ -378,9 +410,14 @@ def compare(a: Path, b: Path, *, mask: dict | None = None) -> dict:
         timed = _by_block((mask or {}).get("fields", []))
         if mask is not None:
             out["clock"] = _clock_values(one, two, mask["fields"])
-        found, outside, masked, explained, clocked = [], 0, 0, 0, 0
+        found, outside, masked, explained, clocked, stale = [], 0, 0, 0, 0, 0
+        held = {row["offset"] for row in (mask or {}).get("stale_bits", [])}
         for block, x, y in _blocks(one, two):
             offsets = _differing(x, y)
+            if block == STALE_MEMBER and held:
+                allowed = [int(i) for i in offsets if int(i) in held and x[int(i)] ^ y[int(i)] == STALE_BIT]
+                stale += len(allowed)
+                offsets = offsets[_outside(offsets, [(i, 1) for i in allowed])]
             left = offsets[_outside(offsets, unset.get(block, []))]
             explained += len(offsets) - len(left)
             offsets = left
@@ -401,15 +438,47 @@ def compare(a: Path, b: Path, *, mask: dict | None = None) -> dict:
         out["explained_bytes"] = sum(row["length"] for row in mask.get("explained", []))
         out["explained_differing_bytes"] = explained
         out["clock_differing_bytes"] = clocked
+        out["stale_bit_differing_bytes"] = stale
     if outside:
         return {**out, "verdict": "differs", "differing_bytes": outside, "differences": found}
-    return {**out, "verdict": "match-with-mask" if masked or explained or clocked else "identical"}
+    return {**out, "verdict": "match-with-mask" if masked or explained or clocked or stale else "identical"}
 
 
-def make_mask(saves: list) -> dict:
+def _stale_bits(proofs: list[Path], originals: list[Path], inputs: dict) -> list[dict]:
+    """The offsets of STALE_MEMBER shown to hold the stale bit: `proofs` is the run that pinned the byte to STALE_BIT
+    and, optionally, the one that pinned it to 0. The first is read against the first original and the second."""
+    opened = []
+    for path in proofs:
+        game = _game_of(path)
+        exe = game / "cm0102.exe"
+        if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
+            raise SaveError(f"{path}: not saved by a run of the pinned original")
+        other = _run_input(path)
+        if differs := _input_difference({**inputs, "pins": None}, {**other, "pins": None}):
+            raise SaveError(f"{path}: made from another input than the originals (differs in {differs})")
+        report = json.loads((game.parent / f"run-{game.name.removeprefix('game-')}.json").read_text(encoding="utf-8"))
+        if not any(row["va"] == STALE_PIN and row["hits"] for row in report["rig"].get("pins", [])):
+            raise SaveError(f"{path}: its run never applied a pin at {STALE_PIN}")
+        opened.append(Save(path.read_bytes()))
+    with_bit = opened[0]
+    proven: set[int] = set()
+    for against in [Save(originals[0].read_bytes()), *opened[1:]]:
+        if reason := _structure_difference(against.structure(), with_bit.structure()):
+            raise SaveError(f"a pinned run differs in structure: {reason}")
+        x, y = against.member(against.names.index(STALE_MEMBER)), with_bit.member(with_bit.names.index(STALE_MEMBER))
+        for i in (int(i) for i in _differing(x, y)):
+            if x[i] ^ y[i] != STALE_BIT or not y[i] & STALE_BIT:
+                raise SaveError(f"{STALE_MEMBER} at {i}: {x[i]:#04x} against {y[i]:#04x}, not the stale bit being set; "
+                                "give the run pinned to the bit first, then the one pinned to 0")
+            proven.add(i)
+    return [{"block": STALE_MEMBER, "offset": i, "bit": STALE_BIT, "reason": STALE_REASON} for i in sorted(proven)]
+
+
+def make_mask(saves: list, stale_bit: list = ()) -> dict:
     """The mask of two or more saves of the original on one input: the bytes any two differ in, and its
     explained ranges. Each save must lie beside the pinned executable, as a rig run of the original leaves
-    it; a hybrid's game folder holds another, so it cannot widen a mask."""
+    it; a hybrid's game folder holds another, so it cannot widen a mask. `stale_bit`: the saves of the runs that show
+    where the stale contract bit is (`_stale_bits`)."""
     import numpy as np
     paths = [Path(p) for p in saves]
     if len(paths) < 2:
@@ -455,7 +524,8 @@ def make_mask(saves: list) -> dict:
                        for offset, length in _ranges(offsets)]
     return {"schema": MASK_SCHEMA, "exe_sha256": env.TARGET_SHA256, "inputs": inputs[0], "originals": len(paths),
             "saves": [{"path": str(p), "sha256": env.digest(p)} for p in paths],
-            "structure": structure, "ranges": ranges, "explained": explained, "fields": fields}
+            "structure": structure, "ranges": ranges, "explained": explained, "fields": fields,
+            "stale_bits": _stale_bits([Path(p) for p in stale_bit], paths, inputs[0]) if stale_bit else []}
 
 
 def load_mask(path: Path) -> dict:

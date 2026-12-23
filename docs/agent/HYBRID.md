@@ -466,6 +466,28 @@ here: with the original code gone, only the next entry limits the room. One with
 nearest free place that holds the long jump, and keeps off the plain numbers; with less room, or no place in reach, the
 build is refused. `hybrid verify` follows every entry, and checks against the inventory that no function lacks one.
 
+### A file of our own holds the pinned values (`--own-image`)
+
+A player's game runs without the rig, so a rig pin alone would leave the recompiled C reading its own leftover
+there. With `--own-image` each pin hook writes the catalogue's value itself. The manifest's `pin_hooks` rows carry
+`value` and `size`, `hybrid verify` reads each hook's code back, and the build refuses a catalogue pin no hook holds.
+The rig still breaks on the hooks of a run that pins them (same value), refuses a catalogue that is not the built
+one, and with `rig run --built-in-pins` (which `rig parity` adds for such a build) applies none: the originals are
+pinned, the player's file is run as it is.
+
+### Where the file may differ from the original
+
+For the release notes.
+
+- Seven places read memory the original never sets, and the original may differ there from one start to the next.
+  Ours always uses the value named in `cmre/rig_scenarios/pins-season.json`, which says for each whether the
+  original was seen to hold it or it was chosen. The whole seasons are compared with these values in both games.
+- One bit of some offered contracts in a saved game (bit 0x40 of contract+0x35) is left from the stack by
+  `fn_004cda70` and is not pinned. On a short Lazio scenario 267 contracts took it from that read; it was set in 67
+  of them in one original, 68 in another and 69 in the rebuilt game.
+- One byte of `general.dat` for each of the 16 manager slots that has no manager (the first byte of its second
+  name field) is never written and never read; a saved game holds whatever the stack held there.
+
 ## Accounting for .text
 
 `py -3.13 -m cmre account [--gaps DIR]` (`cmre/account.py`) partitions every byte

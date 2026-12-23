@@ -1175,7 +1175,7 @@ def cmd_hybrid(a) -> int:
             else set()
         for directory in a.recompiled or ():
             recompiled.update(hybrid.recompiled_sources(directory, dispatch=conflicts))
-        not_recompiled, pins = {}, {}
+        not_recompiled, pins, catalogue = {}, {}, []
         if not a.no_recompile and only is None:
             # the normal build (ADR 0036): every function without accepted C runs CPU-state recompiled C, generated
             # here from the user's executable with the rig's pin catalogue
@@ -1192,10 +1192,12 @@ def cmd_hybrid(a) -> int:
                 return 2
             pins_path = a.pins if a.pins.is_absolute() else env.ROOT / a.pins
             try:
-                pins = {pin.va: pin.esp_disp for pin in rig.load_pins(pins_path)}
+                catalogue = rig.load_pins(pins_path)
             except (ValueError, OSError, rig.RigError) as exc:
                 print(f'hybrid: pins: {exc}', file=sys.stderr)
                 return 1
+            # a file of our own is the player's: it runs without the rig, so its hooks hold the values themselves
+            pins = {pin.va: (pin.esp_disp, pin.value, pin.size) if a.own_image else pin.esp_disp for pin in catalogue}
             # a pin acts only where the rig controls the frame (original code, or recompiled C through its hook):
             # accepted C runs none of the original's instructions, so a pinned function is recompiled even with it
             try:
@@ -1294,6 +1296,11 @@ def cmd_hybrid(a) -> int:
             print(f'hybrid: pinned {", ".join(f"fn_{va:08x}" for va in native)} placed as native C, where a pin '
                   'never fires; the rig refuses this build with these pins', file=sys.stderr)
             return 1
+        if a.own_image and (lost := hybrid.unbuilt_pins(manifest, [(p.va, p.esp_disp, p.value, p.size)
+                                                                   for p in catalogue])):
+            print(f'hybrid: the file holds no value for the pin at {", ".join(f"{va:#010x}" for va in lost)}: the '
+                  'game would read a leftover there', file=sys.stderr)
+            return 1
         if native := sorted(framed & hybrid.native_functions(manifest)):
             print(f'hybrid: {", ".join(f"fn_{va:08x}" for va in native)} from a --recompile-file placed as native '
                   'C, which keeps no original frame', file=sys.stderr)
@@ -1336,7 +1343,7 @@ def cmd_rig(a) -> int:
                              watch=rig.Watch(int(a.write_watch.split(':')[0], 16),
                                              int(a.write_watch.split(':')[1], 0) if ':' in a.write_watch else 4,
                                              a.watch_from) if a.write_watch else None,
-                             pins=rig.load_pins(a.pins) if a.pins else None,
+                             pins=rig.load_pins(a.pins) if a.pins else None, built_in_pins=a.built_in_pins,
                              capture_at=int(a.capture_at.removeprefix('fn_'), 16) if a.capture_at else None,
                              steps_file=a.steps, pins_file=a.pins)
             scenario = report['scenario']
@@ -1418,11 +1425,12 @@ def cmd_rig(a) -> int:
                 result = rig_saves.compare(*a.paths, mask=rig_saves.load_mask(a.mask) if a.mask else None)
                 print(json.dumps(result, indent=1))
                 return 0 if result['verdict'] in ('identical', 'match-with-mask') else 1
-            mask = rig_saves.make_mask(a.paths)
+            mask = rig_saves.make_mask(a.paths, stale_bit=a.stale_bit or [])
             a.out.write_text(json.dumps(mask, indent=1) + '\n', encoding='utf-8', newline='\n')
             print(json.dumps({'mask': str(a.out), 'originals': mask['originals'], 'ranges': len(mask['ranges']),
                               'bytes': sum(row['length'] for row in mask['ranges']),
-                              'explained_bytes': sum(row['length'] for row in mask['explained'])}))
+                              'explained_bytes': sum(row['length'] for row in mask['explained']),
+                              'stale_bits': len(mask['stale_bits'])}))
             return 0
         if a.action == 'reference':
             print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace, seed=a.seed), indent=1))
@@ -1574,6 +1582,9 @@ def main(argv=None) -> int:
                         'trap-ranges: a hybrid-manifest.json')
     s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
                    help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
+    s.add_argument('--stale-bit', type=Path, action='append', metavar='SAVE',
+                   help='savemask: the save of an original run pinning contract+0x35 to 0x40 (RIG.md); give it again '
+                        'with the save of one pinning it to 0 where an original holds the bit set')
     s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask')
     s.add_argument('--plan', type=Path, help='slices: plan of the slices (cmre/rig_scenarios/holiday-slices.json)')
     s.add_argument('--saves', type=Path, help="slices: local folder of the plan's saved games")
@@ -1603,6 +1614,9 @@ def main(argv=None) -> int:
                         '(first 2,000,000; the rest are counted)')
     s.add_argument('--pins', type=Path,
                    help='run, parity: JSON list of catalogued stale reads to pin in every build (RIG.md)')
+    s.add_argument('--built-in-pins', action='store_true',
+                   help="run: the file holds the --pins values itself (as a player's does): check that they are these "
+                        'and apply none')
     s.add_argument('--capture-at', metavar='FN',
                    help='run (original, with --stop-row): record the entry inputs of the next call of this function '
                         'after the stop row as a capture for the per-function gate (fn_XXXXXXXX or hex VA)')
