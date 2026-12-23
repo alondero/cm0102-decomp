@@ -329,6 +329,15 @@ def test_an_exception_caught_above_recompiled_functions_resumes_in_recompiled_co
     assert "cm_rt_slow" in p.sources[C] and f"cm_cpu_{B:08x}(cpu)" not in p.sources[C]
 
 
+def test_a_function_that_may_catch_calls_an_unpatched_one_in_recompiled_code(program):
+    """Its calls leave through the machine, where an entry without an entry jump would run the original's bytes."""
+    p = program({A: "movl $C, %ecx\n call B\n movl %edx, DATA\n ret",
+                 B: "pushl %ecx\n call *(%esp)\n popl %ecx\n movl -12(%esp), %edx\n ret", C: "movl %ecx, %eax\n ret"},
+                catchers=(B,), direct={A, C}, linked=(C,))
+    assert p.same().regs["EAX"] == C
+    assert p.run(True).ran == []
+
+
 def test_an_exception_past_direct_calls_alone_would_resume_in_original_code(program):
     """Why the functions that may catch are entered at their address: called directly, the state is right but A goes
     on in its original instructions."""
