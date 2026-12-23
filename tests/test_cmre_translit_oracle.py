@@ -267,7 +267,7 @@ def build_state(rng, case, regs_override=None, cf=None):
             "fpcw": rng.choice(FPCW) if is_x87(case) else None}
 
 
-@pytest.mark.parametrize("size", [1, 2, 3, 0x400, DATA_SIZE])
+@pytest.mark.parametrize("size", [0, 1, 2, 3, 0x400, DATA_SIZE])
 def test_random_bytes_are_the_bytes_drawn_one_at_a_time(size):
     for seed in range(5):
         one, all_at_once = random.Random(seed), random.Random(seed)

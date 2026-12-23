@@ -54,7 +54,18 @@ def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
     jobs = int(raw) if raw else min(12, (cpus if cpus is not None else os.cpu_count() or 1) // 2)
     if jobs < 2 or importlib.util.find_spec("xdist") is None:
         return []
-    return ["-n", str(jobs), "--dist", "loadfile", "--no-loadscope-reorder"]
+    return ["-n", str(jobs), "--dist", "loadfile"] + ["--no-loadscope-reorder"] * _xdist_keeps_order()
+
+
+def _xdist_keeps_order() -> bool:
+    """Whether the installed pytest-xdist knows `--no-loadscope-reorder` (since 3.8); an older one queues the files its
+    own way."""
+    import importlib.metadata
+    try:
+        major, minor = importlib.metadata.version("pytest-xdist").split(".")[:2]
+        return (int(major), int(minor)) >= (3, 8)
+    except (importlib.metadata.PackageNotFoundError, ValueError):
+        return False
 
 
 SERIAL_RERUN_LIMIT = 10  # failures in more test files than this are no accident of load: the run stands as it is
