@@ -2820,7 +2820,7 @@ class _Kept:
 
 
 def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) -> dict:
-    """First draw where (calling function, bound, cursor) differ.
+    """First draw where (calling function, bound, cursor, date) differ.
 
     Draws made by the draw routine itself are left out: for a large bound the original's routine calls
     itself through the hooked entry, while a hybrid's C routine calls its compiled copy directly, so only the
@@ -2866,7 +2866,7 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
             end = min(common, start + CHUNK_ROWS)
             (_, ids_a, ra), (_, ids_b, rb) = kept_a.part(start, end), kept_b.part(start, end)
             differs = np.flatnonzero((ids_a != ids_b)
-                                     | (ra[:, 1] != rb[:, 1]) | (ra[:, 2] != rb[:, 2]))
+                                     | (ra[:, 1:] != rb[:, 1:]).any(axis=1))
             return start + int(differs[0]) if len(differs) else None
         starts = range(1, common, CHUNK_ROWS)
         row_a, row_b = kept_a.row, kept_b.row
@@ -2876,6 +2876,7 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
         ra, rb = a[row_a(first)], b[row_b(first)]
         out["row"] = [row_a(first), row_b(first)]
         out["day"] = [int(ra[3]) & 0xFFFF, int(rb[3]) & 0xFFFF]
+        out["date"] = [f"{int(ra[3]):#010x}", f"{int(rb[3]):#010x}"]
         out["context"] = [{"row": [row_a(i), row_b(i)],
                            "a": [name_a(int(a[row_a(i)][0])), int(a[row_a(i)][1]), f"{int(a[row_a(i)][2]):#x}"],
                            "b": [name_b(int(b[row_b(i)][0])), int(b[row_b(i)][1]), f"{int(b[row_b(i)][2]):#x}"]}

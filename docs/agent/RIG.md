@@ -703,7 +703,8 @@ same, and rows stamped with the processor's time counter were written after the 
 - Matches from before the fix stand for the rows and columns they compared, and for nothing else
   ([what a comparison looks at](#what-a-comparison-looks-at)). A torn count put wrong rows in the
   place of right ones; in a compared row and column a wrong value could pass only by being the
-  other game's. In a rebuilt game's log a wrong date, or a wrong row among those left out, went unseen. A torn count
+  other game's. In a rebuilt game's log a wrong date went unseen until the date was compared too (23 Dec), and a
+  wrong row among those left out still does. A torn count
   could also cost a run (`run-failed`) or show as a difference of up to 255 rows. A difference found
   in one run before the fix, inside one block of 256 row numbers, is worth a second run.
 
@@ -828,10 +829,9 @@ columns: return address, bound, cursor and date.
 - rows the draw function logs by calling itself for a large bound. Only the original's function logs them (a
   rebuilt game's calls its compiled copy). Neither their contents nor their number is compared; the cursor
   of the next compared row shows a different number of draws;
-- the date, in any row. The first difference is reported with both dates (`day`);
 - the return address itself: only the function that holds it. Two calls in one function are not told apart.
 
-In all other rows the calling function, the bound and the cursor must be equal, and the logs must hold
+In all other rows the calling function, the bound, the cursor and the date must be equal, and the logs must hold
 equally many such rows. A `match` of a rebuilt game claims that and no more.
 
 `rig compare` returns 0 only when no compared draw differs and neither log goes on after the other's

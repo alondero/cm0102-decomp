@@ -1165,6 +1165,19 @@ def test_compare_names_callers_per_build_and_skips_row_zero():
     assert result["context"][-1] == {"row": [2, 2], "a": ["fn_00402000", 3, "0x18"], "b": ["fn_00402000", 1, "0x18"]}
 
 
+def test_a_rebuilt_game_that_draws_the_same_on_another_date_differs():
+    """Until 23 Dec the date was not compared: a rebuilt game could be a day or a year off and still match."""
+    a = rows((0x401000, 9, 0x10, 1), (0x401000, 20, 0x14, 0x07D100C2), (0x401000, 3, 0x18, 0x07D100C2))
+    b = rows((0x401000, 9, 0x10, 5), (0xDE8000, 20, 0x14, 0x07D100C2), (0xDE8000, 3, 0x18, 0x07D200C2))
+    name = {0x401000: "fn_00401000", 0xDE8000: "fn_00401000"}.get
+    got = rig.compare(a, b, name, name)
+    assert got["first_difference"] == 2 and got["date"] == ["0x07d100c2", "0x07d200c2"]
+    same = [(*row[:3], 0x07D100C2) for row in a]
+    assert rig.compare(same, [*same[:2], a[2][:3] + (0x07D100C3,)], name, name, every_row=True)["first_difference"] == 2
+    b[2] = (*b[2][:3], 0x07D100C2)
+    assert rig.compare(a, b, name, name)["first_difference"] is None     # the first row is still left out
+
+
 def test_compare_ignores_draws_the_draw_routine_makes_itself():
     # For a large bound the original's draw routine calls itself; those inner draws pass the hooked entry.
     # A hybrid's C draw routine calls its compiled copy directly, so its inner draws are not logged.
@@ -1233,7 +1246,7 @@ def _old_compare(a, b, name_a, name_b, *, context=6, every_row=False):
     common = min(len(keep_a), len(keep_b))
 
     def key(row, name):
-        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
+        return tuple(row) if every_row else (name(row[0]), *row[1:])
     first = next((i for i in range(0 if every_row else 1, common)
                   if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
     out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
@@ -1241,7 +1254,7 @@ def _old_compare(a, b, name_a, name_b, *, context=6, every_row=False):
     if first is not None:
         ra, rb = a[keep_a[first]], b[keep_b[first]]
         out["row"] = [keep_a[first], keep_b[first]]
-        out["day"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF]
+        out["day"], out["date"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF], [f"{ra[3]:#010x}", f"{rb[3]:#010x}"]
         out["context"] = [{"row": [keep_a[i], keep_b[i]],
                            "a": [name_a(a[keep_a[i]][0]), a[keep_a[i]][1], f"{a[keep_a[i]][2]:#x}"],
                            "b": [name_b(b[keep_b[i]][0]), b[keep_b[i]][1], f"{b[keep_b[i]][2]:#x}"]}
@@ -2960,20 +2973,22 @@ def test_parity_checks_its_originals_against_a_stored_reference(parity_dirs, tmp
 
 def test_a_hybrid_run_alone_is_compared_with_the_reference_as_a_hybrid(parity_dirs, tmp_path):
     """With no originals the hybrid's log meets the stored reference as a hybrid's does an original's: by
-    function, bound and cursor, its return addresses in its own code (15 Dec: every row read as a difference)."""
+    function, bound, cursor and date, its return addresses in its own code (15 Dec: every row read as a
+    difference)."""
     base, built, steps, out = parity_dirs
     refs = tmp_path / "references"
     rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""), references=refs)
     rig.save_reference(out, refs)
-    moved = "if hybrid: rows = [(0x01803c77, r[1], r[2], r[3] + 1) for r in rows]"
+    moved = "if hybrid: rows = [(0x01803c77, *r[1:]) for r in rows]"
     alone = rig.parity(base, steps, tmp_path / "alone", hybrid_dir=built, originals=0,
                        launcher=fake_launcher(tmp_path, moved), references=refs)
     assert [r["tag"] for r in alone["runs"]] == ["hybrid"]
     assert alone["verdict"] == "match" and alone["reference"]["first_difference"] is None
-    differs = fake_launcher(tmp_path, moved + "\nif hybrid: rows[30] = (rows[30][0], 44, rows[30][2], rows[30][3])")
-    got = rig.parity(base, steps, tmp_path / "differs", hybrid_dir=built, originals=0, launcher=differs,
-                     references=refs)
-    assert got["verdict"] == "hybrid-differs" and got["reference"]["first_difference"] == 30
+    for name, row in (("bound", "(rows[30][0], 44, *rows[30][2:])"), ("date", "(*rows[30][:3], rows[30][3] + 1)")):
+        differs = fake_launcher(tmp_path, moved + f"\nif hybrid: rows[30] = {row}")
+        got = rig.parity(base, steps, tmp_path / name, hybrid_dir=built, originals=0, launcher=differs,
+                         references=refs)
+        assert got["verdict"] == "hybrid-differs" and got["reference"]["first_difference"] == 30
     unchecked = rig.parity(base, steps, tmp_path / "none", hybrid_dir=built, originals=0,
                            launcher=fake_launcher(tmp_path, ""), references=tmp_path / "empty")
     assert unchecked["verdict"] == "unchecked" and unchecked["reference"]["missing"]
@@ -3048,7 +3063,6 @@ def test_originals_and_the_reference_must_agree_row_for_row(parity_dirs, tmp_pat
 
 @pytest.mark.parametrize("change", [
     lambda rows: rows.__setitem__(0, (rows[0][0], rows[0][1], rows[0][2] + 4, rows[0][3])),  # row 0
-    lambda rows: rows.__setitem__(10, rows[10][:3] + (rows[10][3] + 1,)),                     # date only
     lambda rows: rows.__setitem__(10, (rows[10][0] + 8,) + rows[10][1:]),                     # call site
 ])
 def test_same_build_comparisons_compare_every_field_of_every_row(change):
