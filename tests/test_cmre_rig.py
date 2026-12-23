@@ -1,6 +1,7 @@
 """Parity rig (ADR 0035): the machine-code stubs run under Unicorn; scenario and comparison logic run on fakes.
 No game is launched here."""
 import dataclasses
+import hashlib
 import ctypes
 import datetime
 import json
@@ -5006,3 +5007,47 @@ def test_parity_refuses_a_catalogue_the_build_does_not_hold_before_any_game_star
         rig.parity(base, steps, out, hybrid_dir=built, pins=pins,
                    launcher=fake_launcher(tmp_path, "pytest.fail('a run was started')"))
     assert not list(out.glob("game-*"))
+
+
+@pytest.mark.parametrize("built_in", (True, False))
+def test_a_run_of_a_file_that_holds_its_pins_applies_none(tmp_path, monkeypatch, built_in):
+    """What `run` hands to the game: with --built-in-pins an empty catalogue, else the run's."""
+    (tmp_path / "cm0102.exe").write_bytes(b"built")
+    pin = rig.Pin(0x005CE830, 0x70, 0, 4, "test")
+    checked, applied = [], []
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [{"label": "disc"}])
+    monkeypatch.setattr(rig.rig_saves, "check_own", lambda folder: None)
+    monkeypatch.setattr(rig.rig_saves, "digests", lambda folder: {})
+    monkeypatch.setattr(rig, "check_built_pins", lambda *args: checked.append(args))
+    monkeypatch.setattr(rig, "install_shim", lambda folder: "shim")
+    monkeypatch.setattr(rig, "_run_in", lambda *args, **kwargs: applied.append(kwargs["pins"]))
+    manifest = {"output_sha256": hashlib.sha256(b"built").hexdigest(), "pin_hooks": built_manifest()["pin_hooks"]}
+    rig.run(tmp_path, [], tmp_path / "out", "hybrid", manifest=manifest, pins=[pin], built_in_pins=built_in,
+            fixed_environment=True)
+    assert applied == [None if built_in else [pin]]
+    assert checked[0][2] == (tmp_path / "cm0102.exe" if built_in else None)
+
+
+STRAY = "{'address': '0x00401000', 'thread': 7, 'return': '0x00402000', 'ms': 1}"
+
+
+@pytest.mark.parametrize("entries, count, verdict", [("[]", 0, "match"), (f"[{STRAY}]", 1, "run-failed")])
+def test_parity_counts_stray_entries_and_fails_the_run_on_one(parity_dirs, tmp_path, entries, count, verdict):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(tmp_path, f"if hybrid: report['stray_entries'] = {entries}")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
+    assert got["verdict"] == verdict and [r["stray_entries"] for r in got["runs"]] == [None, None, count]
+
+
+@pytest.mark.parametrize("entries, code", [([], 0), ([{"address": "0x00401000"}], 1)])
+def test_a_single_run_says_its_stray_entries_and_fails_on_one(tmp_path, monkeypatch, capsys, entries, code):
+    from cmre import cli
+    report = {"outcome": {}, "faults": [], "scenario": {"log": [], "dialogs": []}, "stray_entries": entries,
+              "rig": {"draws": 1, "draws_lost": 0, "draws_disagree": 0, "draws_complete": True,
+                      "stopped": None, "gap": None, "threads_not_stopped": [],
+                      "trap_fill": {"traps": []}, "pins_error": None, "write_watch": None, "capture": None}}
+    monkeypatch.setattr(rig, "run", lambda *a, **k: report)
+    (tmp_path / "steps.json").write_text("[]")
+    assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
+                     "--tag", "x"]) == code
+    assert json.loads(capsys.readouterr().out)["stray_entries"] == entries
