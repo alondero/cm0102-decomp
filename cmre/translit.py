@@ -14,6 +14,7 @@ import hashlib
 import os
 import re
 import sys
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -3997,9 +3998,28 @@ def unknown_lines(source):
     return _UNKNOWN.findall(source)
 
 
+def record_oracle_failure(receipt_dir, why, digest=None):
+    """An oracle case failed under `digest`: leave a marker that refuses its receipts, and remove the one there is.
+
+    The marker is its own file, so a passing run that writes a receipt at the same time cannot undo it."""
+    digest = digest or TOOL_DIGEST
+    Path(receipt_dir).mkdir(parents=True, exist_ok=True)
+    (Path(receipt_dir) / f"{digest}.{time.time_ns()}.{os.getpid()}.failed").write_text(str(why), encoding="utf-8")
+    (Path(receipt_dir) / f"{digest}.json").unlink(missing_ok=True)
+
+
+def clear_oracle_failures(receipt_dir, before_ns, digest=None):
+    """Remove the markers written before `before_ns`, the start of a complete passing run."""
+    for marker in Path(receipt_dir).glob(f"{digest or TOOL_DIGEST}.*.failed"):
+        if int(marker.name.split(".")[1]) < before_ns:
+            marker.unlink(missing_ok=True)
+
+
 def receipt_problems(receipt_dir, digest=None):
     """Reasons the oracle receipt for `digest` (default: this tool) cannot back an acceptance."""
     digest = digest or TOOL_DIGEST
+    if any(Path(receipt_dir).glob(f"{digest}.*.failed")):
+        return [f"a case failed under tool digest {digest} and no complete passing run has started since"]
     path = Path(receipt_dir) / f"{digest}.json"
     if not path.is_file():
         return [f"no oracle receipt for tool digest {digest}"]

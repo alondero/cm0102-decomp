@@ -776,3 +776,25 @@ def test_the_tools_probed_are_the_ones_the_tests_start():
     assert tools["gcc"] == env.tool("gcc") and Path(tools["git"]).stem.lower() == "git"
     record, problem = session.probe_tools({"git": tools["git"]})
     assert problem is None and record["git"]["version"].startswith("git version")
+
+
+@pytest.mark.parametrize("output", [
+    "FAILED tests/test_cmre_translit_oracle.py::test_zz - x\n1 failed",
+    "FAILED tests/test_a.py::test_one - x\nFAILED tests/test_cmre_translit_oracle.py::test_case[0] - x\n2 failed",
+    "replacing crashed worker gw1\nFAILED tests/test_cmre_translit_oracle.py::test_case[0] - x",
+    "ERROR tests/test_cmre_translit_oracle.py - ImportError: no module",
+])
+def test_an_oracle_failure_among_parallel_workers_is_final_and_leaves_no_receipt(tmp_path, monkeypatch, output):
+    from cmre import translit
+
+    journal, seen = _parallel_journal(tmp_path, monkeypatch, [(output, 1), ("9 passed", 0)])
+    (tmp_path / "tests/test_cmre_translit_oracle.py").write_text("", encoding="utf-8")
+    receipts = tmp_path / "CM0102/Analysis/cmre/translit-oracle"
+    receipts.mkdir(parents=True)
+    receipt = receipts / f"{translit.TOOL_DIGEST}.json"
+    receipt.write_text("{}", encoding="utf-8")
+    assert journal.execute(("pytest",)) == 1
+    assert len(seen) == 1 and not receipt.exists()
+    assert any("a case failed" in problem for problem in translit.receipt_problems(receipts)) \
+        or "no oracle receipt" in translit.receipt_problems(receipts)[0]
+    assert list(receipts.glob("*.failed"))
