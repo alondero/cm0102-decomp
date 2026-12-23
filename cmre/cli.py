@@ -1275,6 +1275,7 @@ def cmd_rig(a) -> int:
                 print('rig run: --steps, --out and --tag are required', file=sys.stderr)
                 return 2
             report = rig.run(a.paths[0], json.loads(a.steps.read_text(encoding='utf-8')), a.out, a.tag,
+                             game_args=rig.game_args(rig.DEFAULT_SEED if a.seed is None else a.seed),
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row, after=a.after,
@@ -1315,6 +1316,8 @@ def cmd_rig(a) -> int:
             if len(a.paths) != 2:
                 print('rig compare: give two draw-log files', file=sys.stderr)
                 return 2
+            seeds = rig.trace_seeds(*a.paths)
+            rig.check_seed(a.seed, seeds, 'rig compare')
             first = rig.load_trace(a.paths[0], a.limit)
             result = rig.compare(first, rig.load_trace(a.paths[1], a.limit, like=first),
                                  rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
@@ -1322,7 +1325,7 @@ def cmd_rig(a) -> int:
             short, long = sorted((0, 1), key=lambda i: result['draws'][i])
             if result['draws'][short] != result['draws'][long] and (a.limit is None or result['rows'][short] < a.limit):
                 result['longer'] = {'log': str(a.paths[long]), 'by': result['draws'][long] - result['draws'][short]}
-            print(json.dumps(result, indent=1))
+            print(json.dumps({**result, 'seeds': seeds}, indent=1))
             return 0 if result['first_difference'] is None and 'longer' not in result else 1
         if a.action == 'parity':
             if not (a.steps and a.out):
@@ -1330,7 +1333,8 @@ def cmd_rig(a) -> int:
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
                                 seconds=a.seconds, pins=a.pins, references=a.references, save_mask=a.mask,
-                                compress_trace=a.compress_trace)
+                                compress_trace=a.compress_trace,
+                                seed=rig.DEFAULT_SEED if a.seed is None else a.seed)
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
         if a.action in ('savecmp', 'savemask'):
@@ -1350,7 +1354,7 @@ def cmd_rig(a) -> int:
                               'explained_bytes': sum(row['length'] for row in mask['explained'])}))
             return 0
         if a.action == 'reference':
-            print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace), indent=1))
+            print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace, seed=a.seed), indent=1))
             return 0
         if a.action == 'snapdiff':
             if len(a.paths) != 2:
@@ -1504,6 +1508,9 @@ def main(argv=None) -> int:
     s.add_argument('--compress-trace', action='store_true',
                    help='run, parity: write the draw log compressed (about 7 times smaller; compare reads both forms)')
     s.add_argument('--after', type=Path, help='run: run-TAG.json of the run whose save the scenario plays on from')
+    s.add_argument('--seed', type=int,
+                   help="run, parity: the game's random seed (default 1), part of the reference key; compare, "
+                        'reference: refuse runs known to have had another one')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

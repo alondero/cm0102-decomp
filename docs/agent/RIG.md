@@ -225,6 +225,27 @@ calls before a given draw can differ by some tens (as many milliseconds at one c
 repeating the frozen scenario draw for draw is the check that this does not matter on the route. Put
 stored screenshots for its tests in `CM0102/Analysis/cmre/rig-play-shots` (local; without them those tests are skipped).
 
+### Seeds and other setups
+
+`--seed N` on `rig run` and `rig parity` sets the game's `-seed` (default 1). The seed is an input: it is part of the
+reference key and every run report and `parity.json` names it. Seed 1 adds nothing to the key, so references stored
+before keep their keys. `rig reference --seed N` and `rig compare --seed N` refuse runs known to have had another one.
+
+A setup is a base folder with its own save. `scripts/cmre_rig_setup.py` makes one with the original on a hidden desktop:
+a new game with one league and one club, saved into the folder's own `saves`, with the save's SHA-256 in `setup.json`.
+The two here are provisional examples until the product owner chooses leagues and clubs:
+
+```
+py -3.13 scripts/cmre_rig_setup.py --league italy --club 482,473 --out CM0102/Runtime/rig/setups/italy-lazio
+py -3.13 scripts/cmre_rig_setup.py --league england --club 163,297 --out CM0102/Runtime/rig/setups/england-bristol-city
+py -3.13 -m cmre rig parity CM0102/Runtime/rig/setups/italy-lazio/base --steps cmre/rig_scenarios/italy-weeks.json \
+    --pins cmre/rig_scenarios/pins-season.json --compress-trace --out CM0102/Runtime/rig/NAME
+```
+
+`italy-weeks.json` (Lazio, 29 Jul to 1 Sep 2001) and `england-weeks.json` (Bristol City, 14 Jul to 1 Sep 2001) are
+routes the player found, frozen. Each fits only its own setup's save: a new save needs a new route. To make one, run
+the load steps of such a file followed by `{"play": ...}` and copy the result's `steps` after them.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their
