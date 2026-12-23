@@ -168,6 +168,18 @@ HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((2
 # buffer to fn_0058e340, which writes it as it is and adds the link. club history.tmp: 49-byte records and a link.
 SEASON_TYPES = (0, 1)
 CLUB_RECORD, CLUB_TYPE = 53, 8
+# Records of types 2, 150 and 151, also built on the stack and handed to fn_0058e340 as they are: fn_0086b710
+# makes type 2 and fn_00869aa0 types 150 and 151, and no other history writer stores these types. Each type's
+# value is the first byte after the last one its writer stores; nothing from there to the link is set.
+STAFF_UNSET_FROM = {2: 17, 150: 17, 151: 33}
+CLUB_UNSET_FROM = {2: 13, 150: 29}
+# match_stats_matches.tmp: 3,450-byte records, each a heap block (operator new, not cleared) that fn_00729820 writes
+# whole. Two teams of twenty player entries follow the header. The constructor stores bytes 20 to 27 of an entry
+# (0x54a110). For an empty one (id -1) fn_00729ff0 stores the id and bytes 28 to 30, then skips the rest
+# (0x0072a867).
+MATCH_RECORD, MATCH_TEAM_AT, MATCH_TEAM, MATCH_TEAMS = 3450, 0x11f, 0x625, 2
+MATCH_ENTRY_AT, MATCH_ENTRY, MATCH_ENTRIES = 0x71, 0x49, 20
+MATCH_UNSET = ((4, 16), (31, 42))
 
 
 # fn_00591f80 stores the play-time total there as a dword (`mov [esi+0xf6c], ecx` at 0x592227): the saved total
@@ -257,6 +269,22 @@ def _season_tail(at: int, size: int, kind_at: int):
     return at + start, size - 4 - start, "bytes of a type 0 or 1 record that fn_0086a800 and fn_0086b0b0 never set"
 
 
+def _match_tail(at: int, size: int, start: int):
+    return at + start, size - 4 - start, "bytes of a type 2, 150 or 151 record that fn_0086b710 and fn_00869aa0 never set"
+
+
+def _match_stats(data: bytes):
+    if len(data) % MATCH_RECORD:
+        return
+    for record in range(0, len(data), MATCH_RECORD):
+        for team in range(MATCH_TEAMS):
+            first = record + MATCH_TEAM_AT + team * MATCH_TEAM + MATCH_ENTRY_AT
+            for at in range(first, first + MATCH_ENTRIES * MATCH_ENTRY, MATCH_ENTRY):
+                if data[at:at + 4] == b"\xff\xff\xff\xff":
+                    for offset, length in MATCH_UNSET:
+                        yield at + offset, length, "bytes of an empty player entry that nothing stores (0x0072a867)"
+
+
 def _staff_history(data: bytes):
     for at in _records(data, HISTORY_RECORD):
         if data[at + HISTORY_TYPE] in HISTORY_TYPES:
@@ -264,16 +292,20 @@ def _staff_history(data: bytes):
                 yield at + offset, length, "fields of a type 3 or 4 record that fn_0086bdd0 and fn_0086c000 never set"
         elif data[at + HISTORY_TYPE] in SEASON_TYPES:
             yield _season_tail(at, HISTORY_RECORD, HISTORY_TYPE)
+        elif data[at + HISTORY_TYPE] in STAFF_UNSET_FROM:
+            yield _match_tail(at, HISTORY_RECORD, STAFF_UNSET_FROM[data[at + HISTORY_TYPE]])
 
 
 def _club_history(data: bytes):
     for at in _records(data, CLUB_RECORD):
         if data[at + CLUB_TYPE] in SEASON_TYPES:
             yield _season_tail(at, CLUB_RECORD, CLUB_TYPE)
+        elif data[at + CLUB_TYPE] in CLUB_UNSET_FROM:
+            yield _match_tail(at, CLUB_RECORD, CLUB_UNSET_FROM[data[at + CLUB_TYPE]])
 
 
 _EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp": _staff_history,
-              "club history.tmp": _club_history}  # never set
+              "club history.tmp": _club_history, "match_stats_matches.tmp": _match_stats}  # never set
 _FIELDS = {"general.dat": _played}  # clock fields
 
 
