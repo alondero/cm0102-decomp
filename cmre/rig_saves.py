@@ -176,6 +176,7 @@ STAFF_BYTES, STAFF_HUMAN = 110, 0x5f
 # that pins the byte to 0x40 right after the constructor (and, for offsets where an original had the bit set, one
 # that pins it to 0): where the two differ by that bit alone, the contract took it from that read.
 STALE_MEMBER, STALE_BIT, STALE_PIN = "contract.dat", 0x40, "0x004cdaa0"
+STALE_SLOT = 0x6D                    # the pinned byte's ESP displacement at STALE_PIN
 STALE_REASON = "bit 0x40 of contract+0x35: fn_004cda70 takes it from a stack byte it never sets (0x004cdaa0)"
 # what a run's recorded input must name (`rig.run_inputs`, the parts of `rig.reference_key`)
 INPUT_PARTS = frozenset({"base", "saves", "steps", "pins", "shim", "controls", "options"})
@@ -444,11 +445,20 @@ def compare(a: Path, b: Path, *, mask: dict | None = None) -> dict:
     return {**out, "verdict": "match-with-mask" if masked or explained or clocked or stale else "identical"}
 
 
+def _pin_rows(save: Path) -> dict:
+    """VA -> (ESP displacement, value, size, hits) of the pins the run that wrote `save` reports."""
+    game = _game_of(save)
+    report = json.loads((game.parent / f"run-{game.name.removeprefix('game-')}.json").read_text(encoding="utf-8"))
+    return {row["va"]: (row.get("esp_disp"), row.get("value"), row.get("size"), row.get("hits"))
+            for row in report["rig"].get("pins", [])}
+
+
 def _stale_bits(proofs: list[Path], originals: list[Path], inputs: dict) -> list[dict]:
     """The offsets of STALE_MEMBER shown to hold the stale bit: `proofs` is the run that pinned the byte to STALE_BIT
     and, optionally, the one that pinned it to 0. The first is read against the first original and the second."""
     opened = []
-    for path in proofs:
+    catalogue = {va: row[:3] for va, row in _pin_rows(originals[0]).items()}
+    for path, value in zip(proofs, (STALE_BIT, 0)):
         game = _game_of(path)
         exe = game / "cm0102.exe"
         if not exe.is_file() or env.digest(exe) != env.TARGET_SHA256:
@@ -456,9 +466,15 @@ def _stale_bits(proofs: list[Path], originals: list[Path], inputs: dict) -> list
         other = _run_input(path)
         if differs := _input_difference({**inputs, "pins": None}, {**other, "pins": None}):
             raise SaveError(f"{path}: made from another input than the originals (differs in {differs})")
-        report = json.loads((game.parent / f"run-{game.name.removeprefix('game-')}.json").read_text(encoding="utf-8"))
-        if not any(row["va"] == STALE_PIN and row["hits"] for row in report["rig"].get("pins", [])):
+        rows = _pin_rows(path)
+        disp, wrote, size, hits = rows.pop(STALE_PIN, (None, None, None, 0))
+        if not hits:
             raise SaveError(f"{path}: its run never applied a pin at {STALE_PIN}")
+        if (size, int(disp, 16), int(wrote, 16)) != (1, STALE_SLOT, value):
+            raise SaveError(f"{path}: its pin at {STALE_PIN} is {wrote} in {size} bytes at {disp}, not {value:#x} "
+                            f"in 1 byte at {STALE_SLOT:#x}")
+        if {va: row[:3] for va, row in rows.items()} != catalogue:
+            raise SaveError(f"{path}: its other pins are not the ones the compared runs used")
         opened.append(Save(path.read_bytes()))
     with_bit = opened[0]
     proven: set[int] = set()

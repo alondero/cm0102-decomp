@@ -1190,6 +1190,7 @@ def cmd_hybrid(a) -> int:
                 print(f'hybrid: {out} is where the build generates recompiled C; give --recompiled another '
                       'directory or omit it', file=sys.stderr)
                 return 2
+            a.pins = a.pins or (hybrid.OWN_IMAGE_PINS if a.own_image else Path('cmre/rig_scenarios/pins.json'))
             pins_path = a.pins if a.pins.is_absolute() else env.ROOT / a.pins
             try:
                 catalogue = rig.load_pins(pins_path)
@@ -1541,8 +1542,9 @@ def main(argv=None) -> int:
     s.add_argument('--no-recompile', action='store_true',
                    help='build: leave functions without accepted C original instead of recompiling them (the default '
                         'build recompiles every one; naming functions also turns it off)')
-    s.add_argument('--pins', type=Path, default=Path('cmre/rig_scenarios/pins.json'),
-                   help='build: rig pin catalogue the recompiled sources call hooks for (relative to the checkout)')
+    s.add_argument('--pins', type=Path,
+                   help='build: rig pin catalogue the recompiled sources call hooks for (relative to the checkout; '
+                        'default pins.json, with --own-image pins-season.json)')
     s.add_argument('--recompile-timeout', type=float, default=300,
                    help='build: seconds per function before the recompiler gives up on it (it stays original)')
     s.add_argument('--gap-entries', type=Path, metavar='UNITS_TSV',

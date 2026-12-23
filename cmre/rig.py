@@ -215,14 +215,22 @@ def holds_pins(manifest: dict | None) -> bool:
     return any("value" in hook for hook in (manifest or {}).get("pin_hooks", {}).values())
 
 
-def check_built_pins(manifest: dict | None, pins: list) -> None:
-    """Refuse a run whose catalogue is not the values built into the file, in either direction."""
+def check_built_pins(manifest: dict | None, pins: list, exe: Path | None = None) -> None:
+    """Refuse a run whose catalogue is not the values built into the file, in either direction. With `exe` (a run
+    that applies no pins of its own) the hooks' code is read from that file too."""
     built = {(int(h["va"], 16), int(h["esp_disp"], 16), int(h["value"], 16), h["size"])
              for h in (manifest or {}).get("pin_hooks", {}).values() if "value" in h}
     wanted = {(p.va, p.esp_disp & 0xFFFFFFFF, p.value & ((1 << 8 * p.size) - 1), p.size) for p in pins}
     if built != wanted:
         raise RigError("the pins built into this file are not this run's catalogue: (va, displacement, value, size) "
                        f"only in the file {sorted(built - wanted)}, only in the catalogue {sorted(wanted - built)}")
+    if exe is not None:
+        import pefile
+        from . import hybrid
+        with pefile.PE(str(exe), fast_load=True) as pe:
+            base = pe.OPTIONAL_HEADER.ImageBase
+            if problems := hybrid.pin_value_problems(manifest["pin_hooks"], lambda va, n: pe.get_data(va - base, n)):
+                raise RigError(f"{exe}: " + "; ".join(problems))
 
 
 def load_pins(path: Path) -> list[Pin]:
@@ -2556,7 +2564,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
             raise RigError("the game arguments give no -seed: the game would seed itself from the time")
         inputs = run_inputs(Path(game_dir), steps_file, pins_file, options, seed)
     if built_in_pins or (pins and holds_pins(manifest)):
-        check_built_pins(manifest, pins or [])
+        check_built_pins(manifest, pins or [], Path(game_dir) / "cm0102.exe" if built_in_pins else None)
     if built_in_pins:
         pins = None     # the file writes them: the run records their file as its input and applies none
     shim = install_shim(Path(game_dir))

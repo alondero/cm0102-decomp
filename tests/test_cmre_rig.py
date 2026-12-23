@@ -1,6 +1,7 @@
 """Parity rig (ADR 0035): the machine-code stubs run under Unicorn; scenario and comparison logic run on fakes.
 No game is launched here."""
 import dataclasses
+import hashlib
 import ctypes
 import datetime
 import json
@@ -5006,3 +5007,22 @@ def test_parity_refuses_a_catalogue_the_build_does_not_hold_before_any_game_star
         rig.parity(base, steps, out, hybrid_dir=built, pins=pins,
                    launcher=fake_launcher(tmp_path, "pytest.fail('a run was started')"))
     assert not list(out.glob("game-*"))
+
+
+@pytest.mark.parametrize("built_in", (True, False))
+def test_a_run_of_a_file_that_holds_its_pins_applies_none(tmp_path, monkeypatch, built_in):
+    """What `run` hands to the game: with --built-in-pins an empty catalogue, else the run's."""
+    (tmp_path / "cm0102.exe").write_bytes(b"built")
+    pin = rig.Pin(0x005CE830, 0x70, 0, 4, "test")
+    checked, applied = [], []
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [{"label": "disc"}])
+    monkeypatch.setattr(rig.rig_saves, "check_own", lambda folder: None)
+    monkeypatch.setattr(rig.rig_saves, "digests", lambda folder: {})
+    monkeypatch.setattr(rig, "check_built_pins", lambda *args: checked.append(args))
+    monkeypatch.setattr(rig, "install_shim", lambda folder: "shim")
+    monkeypatch.setattr(rig, "_run_in", lambda *args, **kwargs: applied.append(kwargs["pins"]))
+    manifest = {"output_sha256": hashlib.sha256(b"built").hexdigest(), "pin_hooks": built_manifest()["pin_hooks"]}
+    rig.run(tmp_path, [], tmp_path / "out", "hybrid", manifest=manifest, pins=[pin], built_in_pins=built_in,
+            fixed_environment=True)
+    assert applied == [None if built_in else [pin]]
+    assert checked[0][2] == (tmp_path / "cm0102.exe" if built_in else None)

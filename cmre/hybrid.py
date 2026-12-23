@@ -94,6 +94,23 @@ def pin_value_problems(hooks: dict | None, read) -> list[str]:
     return out
 
 
+# the catalogue a file of our own is built with and holds in full: every stale read a player's game meets
+OWN_IMAGE_PINS = Path(__file__).resolve().parent / "rig_scenarios" / "pins-season.json"
+
+
+def pin_catalogue_problems(hooks: dict | None) -> list[str]:
+    """Places where the pin hooks of a file of our own and `OWN_IMAGE_PINS` differ, in either direction."""
+    from . import rig
+    want = {(p.va, p.esp_disp & 0xFFFFFFFF, p.value & ((1 << 8 * p.size) - 1), p.size)
+            for p in rig.load_pins(OWN_IMAGE_PINS)}
+    built = {(int(h["va"], 16), int(h["esp_disp"], 16), int(h["value"], 16), h["size"])
+             for h in (hooks or {}).values() if "value" in h}
+    return [f"{va:#010x}: {what} (slot {disp:#x}, value {value:#x}, {size} bytes)"
+            for rows, what in ((want - built, "the player's pin catalogue names a place no hook holds"),
+                               (built - want, "a pin hook the player's pin catalogue does not name"))
+            for va, disp, value, size in sorted(rows)]
+
+
 def unbuilt_pins(manifest: dict, pins) -> list[int]:
     """The catalogue pins, as (va, esp_disp, value, size), that no hook of the build holds."""
     built = {(int(h["va"], 16), int(h["esp_disp"], 16), int(h["value"], 16), h["size"])
@@ -1022,6 +1039,8 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
             def read(va, size):
                 return built.get_data(va - own_pe.IMAGE_BASE, size)
             problems = direct_problems(rows, read) + pin_value_problems(manifest.get("pin_hooks"), read)
+            if hashlib.sha256(original).hexdigest() == env.TARGET_SHA256:    # the catalogue's addresses are its
+                problems += pin_catalogue_problems(manifest.get("pin_hooks"))
         return problems + _without_row(manifest, {int(r["va"], 16) for r in rows})
     problems = []
     if manifest.get("target_sha256") != hashlib.sha256(original).hexdigest():

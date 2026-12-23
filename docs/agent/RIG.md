@@ -443,7 +443,8 @@ A mask excuses three things:
   scenario, it was set in 67 in one original, 68 in another and 69 in the rebuilt game (23 December 2026). To prove
   the offsets, run one more original with `pins-season.json` plus
   `{"va": "0x004cdaa0", "esp_disp": "0x6d", "size": 1, "value": "0x40", "why": "proof of the stale bit"}` and give
-  its save as `savemask --stale-bit`. That proves each offset where the first original holds the bit clear. Where
+  its save as `savemask --stale-bit`. The proof run takes the same scenario, seed and game as the originals, and its
+  other pins are theirs; any other difference, slot, size or value is refused. That proves each offset where the first original holds the bit clear. Where
   an original holds it set and the other game clear, a second run with value `0` is needed, given as a second
   `--stale-bit`.
 
