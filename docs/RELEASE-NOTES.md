@@ -43,17 +43,18 @@ script saves, the saved games. The table of what has passed is [RELEASE-BAR.md](
 
 Done on the release file so far:
 
-- The first half of the Arsenal season: a transfer, a change of tactics, a watched match, and play to 1 January 2002
-  with a saved game. The two games drew the same random numbers, and the saved games are equal apart from the play
-  time, 8 bytes that differ between two runs of the original, and bytes the original writes without ever setting them.
+- One whole Arsenal season with the season change (seed 1), in two halves. The first: a transfer, a change of tactics,
+  a watched match, and play to 1 January 2002 with a saved game. The second: each game loads its own midway save and
+  plays to 31 August 2002, then saves. The two games drew the same random numbers (1,322,057,116 compared in the first
+  half, 1,278,828,957 in the second) with no crash or error dialog. The saved games are equal apart from the play time
+  (3 seconds at both dates), bytes the original writes without ever setting them, and the contract flag described below.
   Whether anything reads those unset bytes is not shown.
 
 Still to run:
 
-- TODO-FINAL: three whole seasons with the season change, ending in an equal saved game: Arsenal (seed 1), Lazio
-  (seed 2) and Bristol City (seed 3). Arsenal and Bristol City are in the same league selection, England, and play in
+- TODO-FINAL: the other two whole seasons with the season change, ending in an equal saved game: Lazio (seed 2) and
+  Bristol City (seed 3). Arsenal and Bristol City are in the same league selection, England, and play in
   different divisions of it. In the Bristol City season the manager loses the job around Christmas 2001 and the season runs to 31 August 2002 without a club.
-- TODO-FINAL: in the Arsenal season, the reload of the midway save and the second half of the season.
 - TODO-FINAL: short runs for a purchase, a sale, a tactics change and a substitution, and save then load.
 - TODO-FINAL: a year on holiday.
 - TODO-FINAL: no crash, error dialog or use of original code in any of these.
