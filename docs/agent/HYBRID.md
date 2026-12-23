@@ -454,7 +454,7 @@ refuses:
 reads the copied tables back from the finished file.
 
 What stays outside this check: an address that leads into the erased code at no entry jump; reached, it stops at
-`int3`. Two scans (22 December 2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a
+`int3` (the rig ends such a run and counts it, [RIG.md](RIG.md)). Two scans (22 December 2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a
 virtual table slot, and the C runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and
 `0x94a633`. In the operands of all 1,776,769 instructions the recompiled flows decode, besides amounts of money and
 flag values: `0x944f62`, `0x9450be` and `0x9451f4`, where the C runtime goes on after an unwind. The first and last of
@@ -471,9 +471,11 @@ build is refused. `hybrid verify` follows every entry, and checks against the in
 A player's game runs without the rig, so a rig pin alone would leave the recompiled C reading its own leftover
 there. With `--own-image` each pin hook writes the catalogue's value itself. The manifest's `pin_hooks` rows carry
 `value` and `size`, `hybrid verify` reads each hook's code back, and the build refuses a catalogue pin no hook holds.
+The catalogue is `cmre/rig_scenarios/pins-season.json`, also when `--pins` is not given, and `hybrid verify` refuses
+an own image of the pinned original whose hooks are not exactly its places (address, slot, size and value).
 The rig still breaks on the hooks of a run that pins them (same value), refuses a catalogue that is not the built
 one, and with `rig run --built-in-pins` (which `rig parity` adds for such a build) applies none: the originals are
-pinned, the player's file is run as it is.
+pinned, the player's file is run as it is, after the rig has read the hooks' code from the file.
 
 ### Where the file may differ from the original
 
@@ -485,8 +487,8 @@ For the release notes.
 - One bit of some offered contracts in a saved game (bit 0x40 of contract+0x35) is left from the stack by
   `fn_004cda70` and is not pinned. On a short Lazio scenario 267 contracts took it from that read; it was set in 67
   of them in one original, 68 in another and 69 in the rebuilt game.
-- One byte of `general.dat` for each of the 16 manager slots that has no manager (the first byte of its second
-  name field) is never written and never read; a saved game holds whatever the stack held there.
+- One field of `general.dat` for each of the 16 manager slots that has no manager (its second name field, 60
+  bytes) is never written and never read; a saved game holds whatever the stack held there.
 
 ## Accounting for .text
 

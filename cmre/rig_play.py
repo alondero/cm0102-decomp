@@ -220,6 +220,7 @@ ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
 BLACK_WORDS = ("Yel",)                 # the notes seen in black, each in a yellow frame
 EXTRA_BLACK, WORD_PIXELS = 3, 50       # "Yel" has 33 pixels; with more than 50 no choice of three is tried
+WHOLE_FRAME_PIXELS = 40                 # of those 43: the frame is all there
 FRAME_PIXELS = 10                      # of the frame's 43 dark ones; a row without a frame had at most one
 # Notes that do not keep a player out: wanted, tired, unhappy, and "Yel". That one's meaning (yellow cards) is a reading;
 # that he can play is not: on 22 Sep 2001 the game took a team with Vieira so marked and showed no place in red.
@@ -276,10 +277,12 @@ def _note(screen: Screen, box: tuple[int, int, int, int]) -> str | None:
     keys = [key for ink in inks if (key := mask_key(screen.frame, inner, ink))]
     if named := next((screen.labels[key] for key in keys if key in screen.labels), None):
         return named
-    framed = (screen.frame[y0:y1, x0:x1] == INK["frame"]).all(axis=2).sum() >= FRAME_PIXELS
-    if framed and not any(mask_key(screen.frame, inner, ink) for ink in ("button", "yellow")) \
-            and (word := _black_word(screen, inner)):
-        return word
+    frame_pixels = (screen.frame[y0:y1, x0:x1] == INK["frame"]).all(axis=2).sum()
+    if frame_pixels >= FRAME_PIXELS and not any(mask_key(screen.frame, inner, ink) for ink in ("button", "yellow")):
+        if word := _black_word(screen, inner):
+            return word
+        if frame_pixels >= WHOLE_FRAME_PIXELS:   # only "Yel" has this frame, and its word is lost in a dark photo
+            return "Yel"
     if keys:
         return f"?{keys[0]}"
     return "?edge" if any(mask_key(screen.frame, box, ink) for ink in inks) else None

@@ -433,8 +433,11 @@ A mask excuses three things:
   field is. A few runs can miss a byte that varies.
 - `explained`: ranges written to disk without ever having been set, so they hold whatever memory
   held before. They are excused whether or not the runs differed there: bytes past the end of a
-  string in `general.dat`, the first byte of the second name field of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
-  records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
+  string in `general.dat`, the second name field (60 bytes) of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, the unset fields of type 3 and 4
+  records in `staff history.tmp`, and in season records of types 0 and 1 everything between the club and the link
+  (bytes 17 to 52 of `staff history.tmp`'s 57, bytes 13 to 48 of `club history.tmp`'s 53): their writers
+  `fn_0086a800` and `fn_0086b0b0` set a date, a type, the club and, in the staff file, a staff id, and
+  `fn_0058e340` writes the rest of their stack buffer as it is. The readers of these records are not traced. Add one only with instruction evidence (`_EXPLAINED` in
   `cmre/rig_saves.py`).
 
 - `stale_bits`: bit 0x40 of a contract's byte +0x35 in `contract.dat`, only at the offsets a proof run shows, and
@@ -443,7 +446,8 @@ A mask excuses three things:
   scenario, it was set in 67 in one original, 68 in another and 69 in the rebuilt game (23 December 2026). To prove
   the offsets, run one more original with `pins-season.json` plus
   `{"va": "0x004cdaa0", "esp_disp": "0x6d", "size": 1, "value": "0x40", "why": "proof of the stale bit"}` and give
-  its save as `savemask --stale-bit`. That proves each offset where the first original holds the bit clear. Where
+  its save as `savemask --stale-bit`. The proof run takes the same scenario, seed and game as the originals, and its
+  other pins are theirs; any other difference, slot, size or value is refused. That proves each offset where the first original holds the bit clear. Where
   an original holds it set and the other game clear, a second run with value `0` is needed, given as a second
   `--stale-bit`.
 
@@ -508,13 +512,11 @@ passing, watches the match, plays on to 1 January 2002 and saves (about 18 minut
 
 Limits, each on the side of reporting a difference:
 
-- `general.dat`: the second string of a manager slot nobody fills is never written, but its bytes
-  up to the first NUL cannot be told from a string, so they are compared. From a name longer than
-  its cell onwards nothing is excused. Bytes `3164`-`3165` are such a place: the second string of manager slot 9.
-  The last writer of that stack slot before the save was Windows' own heap code in `ntdll.dll`, inside a
-  `CreateFileA` call that opens a picture: it keeps a heap block's size there, which differs from run to run (rig
-  write watch, 22 Dec). Masked only where the originals of the mask differed; two originals covered one of the two
-  bytes, four covered both.
+- `general.dat`: the second string of a manager slot nobody fills is never written. It is excused whole where the
+  slot's staff record shows no manager and the first name is empty; otherwise its bytes up to the first NUL cannot be
+  told from a string, so they are compared. From a name longer than its cell onwards nothing is excused. Bytes
+  `3164`-`3165` are in such a field (manager slot 9): the last writer of that stack slot before the save was Windows'
+  own heap code in `ntdll.dll`, inside a `CreateFileA` call that opens a picture (rig write watch, 22 Dec).
 - `general.dat` at `0xf74` is the time of the save (`time()`, stored at `0x59223a`). It is compared:
   it repeats only when the scenario saves with the clock at a fixed instant.
 - `index.dat`: only the 460-byte block. If the original found fewer than 22 table entries, the
@@ -525,6 +527,17 @@ Limits, each on the side of reporting a difference:
   stores into one is not proven.
 - One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
   has varied between originals. Its cause is unknown, so it is masked only where runs differed.
+
+## Stray entries into erased code
+
+A build that erased the original code (`--own-tables`, a file of our own) holds `int3` there. The rig ends the run at
+the first breakpoint on one of those bytes and reports it in `stray_entries` (address, thread, the word on top of the
+stack). `parity.json` gives each run's count: `0` is a counted result, `null` says the image has no erased code and
+nothing was counted. It needs `--manifest`, which `parity` passes itself.
+
+Runs made before 23 December 2026 did not count these entries: the rig continued any breakpoint it had not set, so a
+jump into erased code slid on over the `int3` bytes unreported. The matches of erased builds from those runs rest on
+their equal draws and saves. Trap runs (below) fill ranges the rig itself records; their counts were not affected.
 
 ## Trap run
 

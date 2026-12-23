@@ -215,14 +215,22 @@ def holds_pins(manifest: dict | None) -> bool:
     return any("value" in hook for hook in (manifest or {}).get("pin_hooks", {}).values())
 
 
-def check_built_pins(manifest: dict | None, pins: list) -> None:
-    """Refuse a run whose catalogue is not the values built into the file, in either direction."""
+def check_built_pins(manifest: dict | None, pins: list, exe: Path | None = None) -> None:
+    """Refuse a run whose catalogue is not the values built into the file, in either direction. With `exe` (a run
+    that applies no pins of its own) the hooks' code is read from that file too."""
     built = {(int(h["va"], 16), int(h["esp_disp"], 16), int(h["value"], 16), h["size"])
              for h in (manifest or {}).get("pin_hooks", {}).values() if "value" in h}
     wanted = {(p.va, p.esp_disp & 0xFFFFFFFF, p.value & ((1 << 8 * p.size) - 1), p.size) for p in pins}
     if built != wanted:
         raise RigError("the pins built into this file are not this run's catalogue: (va, displacement, value, size) "
                        f"only in the file {sorted(built - wanted)}, only in the catalogue {sorted(wanted - built)}")
+    if exe is not None:
+        import pefile
+        from . import hybrid
+        with pefile.PE(str(exe), fast_load=True) as pe:
+            base = pe.OPTIONAL_HEADER.ImageBase
+            if problems := hybrid.pin_value_problems(manifest["pin_hooks"], lambda va, n: pe.get_data(va - base, n)):
+                raise RigError(f"{exe}: " + "; ".join(problems))
 
 
 def load_pins(path: Path) -> list[Pin]:
@@ -2556,7 +2564,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
             raise RigError("the game arguments give no -seed: the game would seed itself from the time")
         inputs = run_inputs(Path(game_dir), steps_file, pins_file, options, seed)
     if built_in_pins or (pins and holds_pins(manifest)):
-        check_built_pins(manifest, pins or [])
+        check_built_pins(manifest, pins or [], Path(game_dir) / "cm0102.exe" if built_in_pins else None)
     if built_in_pins:
         pins = None     # the file writes them: the run records their file as its input and applies none
     shim = install_shim(Path(game_dir))
@@ -2593,6 +2601,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        standins=import_standins(virtual_clock, network, fixed_heap),
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
+                       erased=hybrid_run.erased_text(exe, manifest),
                        compress_trace=compress_trace,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
@@ -2655,6 +2664,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     if not asked and not scenario.get("error"):
         if error := unfinished(steps, list(scenario["log"]), report.get("outcome")):
             scenario["error"] = error
+    if stray := report.get("stray_entries"):
+        scenario["error"] = f"the game went into erased code at {stray[0]['address']} (from {stray[0]['return']})"
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
@@ -3684,7 +3695,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
                "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
                "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
-               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
+               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])],
+               # counted only where the build erased the original code; None says nothing was watched
+               "stray_entries": None if report.get("stray_entries") is None else len(report["stray_entries"])}
         # A run stopped by its time limit can end mid-scenario with no fault or dialog: every step must be done.
         row["completed"] = sum(1 for entry in scenario.get("log", []) if "done" in entry) == len(scenario_steps)
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
@@ -3704,6 +3717,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         if report:
             row["error"] = row["error"] or log_fault(out / f"trace-{plan['tag']}.bin")
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
+                                                               or row["stray_entries"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")
                                                                or (plan["exe"] is None and row["missed"]))
