@@ -1955,6 +1955,8 @@ def main(argv=None) -> int:
     publication.add_commands(sub)
     from . import user_build
     user_build.add_commands(sub)
+    from . import function_table
+    function_table.add_commands(sub)
     from . import worktrees
     worktrees.add_commands(sub)
     from . import screen

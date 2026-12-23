@@ -334,3 +334,70 @@ def test_a_ledger_record_with_c_and_no_size_is_an_error(checkout, monkeypatch):
     monkeypatch.setattr(env, "LEDGER_DIR", ledger)
     with pytest.raises(KeyError):
         list(hybrid.accepted_records())
+
+
+# ---------------------------------------------------------------- the one table and the own-file options
+
+def _table(checkout, target=None):
+    from cmre import function_table
+    path = checkout["root"].parent / "table.tsv"
+    path.write_text(function_table.render(target or env.TARGET_SHA256, {0x401000: (0x20, False)},
+                                          {0x401000: ((0x401000, 0x401020),)}, ((0x567000, 0x567004),)),
+                    encoding="utf-8", newline="\n")
+    return path
+
+
+@pytest.fixture
+def bare(checkout, monkeypatch):
+    """A clone with no export."""
+    for path in (*env.INVENTORY_SHA256, *env.OPTIONAL_INVENTORY_SHA256):
+        path.unlink()
+    monkeypatch.setattr(env, "FUNCTION_TABLE", checkout["root"] / "CM0102/Analysis/cmre/function-table.tsv")
+    return checkout
+
+
+def test_the_table_stands_for_the_five_exports(bare):
+    assert len(user_build.problems(bare["game"], bare["out"])) == 2
+    assert user_build.problems(bare["game"], bare["out"], table=_table(bare)) == []
+
+
+def test_a_table_of_another_executable_is_refused_before_the_build(bare):
+    [problem] = user_build.problems(bare["game"], bare["out"], table=_table(bare, "b" * 64))
+    assert "another executable" in problem
+
+
+def test_a_table_beside_the_exports_is_refused(checkout, monkeypatch):
+    monkeypatch.setattr(env, "FUNCTION_TABLE", checkout["root"] / "CM0102/Analysis/cmre/function-table.tsv")
+    [problem] = user_build.problems(checkout["game"], checkout["out"], table=_table(checkout))
+    assert "--table" in problem
+
+
+def _ran(out, monkeypatch, ran):
+    def run(argv):
+        ran.append(argv)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "hybrid-manifest.json").write_text(json.dumps({"output_sha256": "0", "replaced_functions": 0}),
+                                                  encoding="utf-8")
+        return 0
+    monkeypatch.setattr(user_build, "write_jump_tables", lambda read: None)
+    return run
+
+
+@pytest.mark.parametrize("asked", [(), ("own_tables",), ("own_tables", "own_image", "direct_calls")])
+def test_the_own_file_options_reach_the_build_only_when_asked_for(bare, monkeypatch, asked):
+    ran = []
+    assert user_build.build(bare["game"], bare["out"], jobs=2, run=_ran(bare["out"], monkeypatch, ran),
+                            table=_table(bare), **{name: True for name in asked}) == 0
+    build = ran[-1]
+    assert [o for o in ("--own-tables", "--own-image", "--direct-calls") if o in build] == \
+        ["--" + name.replace("_", "-") for name in asked]
+    assert env.FUNCTION_TABLE.read_bytes() == _table(bare).read_bytes()
+
+
+def test_own_image_without_own_tables_or_into_a_tracked_folder_stops_before_the_gap_selection(bare, monkeypatch):
+    assert any("--own-tables" in p for p in user_build.problems(bare["game"], bare["out"], table=_table(bare),
+                                                               own_image=True))
+    (bare["root"].parent / "repo/.git").mkdir(parents=True)
+    out = bare["root"].parent / "repo/out"
+    [problem] = user_build.problems(bare["game"], out, table=_table(bare), own_tables=True, own_image=True)
+    assert "tracked" in problem

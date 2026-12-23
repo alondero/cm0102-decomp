@@ -176,7 +176,24 @@ def _body_exports() -> bool:
     return True
 
 
+@cache
+def _load_table(path: Path, digest: str, target: str) -> Inventory:
+    from . import function_table
+
+    try:
+        functions, bodies, data = function_table.parse(path.read_text(encoding="utf-8"), target)
+    except (function_table.TableError, UnicodeDecodeError) as exc:
+        raise SystemExit(f"{env.rel(path)}: {exc}") from exc
+    return Inventory(
+        functions={va: Function(va, f"FUN_{va:08x}", size, "noreturn" if noreturn else "", noreturn)
+                   for va, (size, noreturn) in functions.items()},
+        callees={}, modules={}, entries_sorted=sorted(functions), bodies=bodies, data_ranges=data)
+
+
 def load() -> Inventory:
+    # a player's checkout has no export: the one table stands for them
+    if not env.FUNCTIONS_TSV.exists() and env.FUNCTION_TABLE.exists():
+        return _load_table(env.FUNCTION_TABLE, env.digest(env.FUNCTION_TABLE), env.TARGET_SHA256)
     # Validate actual bytes on every call, including in-process cache hits.
     _check_pins()
     identity = (env.ANALYSIS, env.FUNCTIONS_TSV, env.CALLS_TSV, env.MODULES_JSON,
@@ -242,6 +259,11 @@ def _load_cached(identity: tuple) -> Inventory:
 
 
 # Preserve the public functools cache controls used by callers and tests.
-load.cache_clear = _load_cached.cache_clear
+def _clear() -> None:
+    _load_cached.cache_clear()
+    _load_table.cache_clear()
+
+
+load.cache_clear = _clear
 load.cache_info = _load_cached.cache_info
 load.cache_parameters = _load_cached.cache_parameters
