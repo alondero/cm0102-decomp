@@ -605,6 +605,30 @@ def test_a_log_whose_end_could_not_be_read_is_not_complete(tmp_path, monkeypatch
     assert _final(runner) is False and runner.lost == runner.disagree == 0
 
 
+@pytest.mark.parametrize("where", ["recheck", "settle"])
+def test_a_failed_read_of_the_count_is_kept_when_later_reads_succeed(tmp_path, monkeypatch, where):
+    """The rows it leaves unchecked fail no run by themselves, so the failed read has to."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    runner.drain()
+    plain, reads, failed = runner.count_now, [], []
+
+    def count_now():
+        reads.append(1)
+        if not failed and len(reads) == (2 if where == "recheck" else 1):
+            failed.append(1)                 # a drain reads the count first, then the recheck in it reads it again
+            return None
+        return plain()
+    runner.count_now = count_now
+    if where == "recheck":
+        runner.drain()
+    else:
+        runner.settle()
+    assert failed and runner.unread == 1 and runner.unchecked == 3
+    _put(mem, 5, {i: _entry(i) for i in range(3, 5)})
+    assert _final(runner) is False and runner.drained == 5
+
+
 def test_a_log_is_not_complete_while_the_game_goes_on_drawing(tmp_path, monkeypatch):
     runner, mem = _ring_runner(tmp_path, monkeypatch)
     _put(mem, 3, {i: _entry(i) for i in range(3)})
@@ -619,6 +643,28 @@ def test_a_game_whose_run_ends_stands_still_while_its_last_draws_are_copied():
     runner.pin_rearm, runner.pin_suspended = {}, []
     runner.finish_detached()
     assert runner.outcome["kind"] == "deadline" and runner.k.suspended == ["h7", "h8"]
+    assert runner.not_stopped == []
+
+
+@pytest.mark.parametrize("error, complete", [(rig.ERROR_ACCESS_DENIED, True), (6, False)])
+def test_a_thread_that_goes_on_at_the_end_of_a_run_is_reported_and_the_log_not_complete(tmp_path, monkeypatch, error,
+                                                                                       complete):
+    """The last copy is then one of a game that still draws. A thread that has ended cannot be stopped, and need not."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+
+    class Kernel:
+        def Wow64SuspendThread(self, handle):
+            if handle == "h8":
+                rig.ctypes.set_last_error(error)
+                return 0xFFFFFFFF
+            return 0
+    runner.k, runner.threads = Kernel(), {7: "h7", 8: "h8", 9: "h9"}
+    runner.detach, runner.outcome, runner.start = False, None, time.monotonic()
+    runner.pin_rearm, runner.pin_suspended = {}, []
+    runner.finish_detached()
+    assert runner.not_stopped == ([] if complete else [8])
+    assert _final(runner) is complete
 
 
 def test_each_run_folder_gets_its_own_desktop_name_of_a_length_that_never_changes(tmp_path):
@@ -1780,17 +1826,20 @@ def test_parity_fails_a_run_whose_rows_read_differently_later(parity_dirs, tmp_p
     assert got["verdict"] == "run-failed" and got["comparisons"] == [] and not got["runs"][2]["ok"]
 
 
-@pytest.mark.parametrize("complete, code", [(True, 0), (False, 1)])
-def test_a_single_run_fails_when_its_log_is_not_complete(tmp_path, monkeypatch, capsys, complete, code):
+@pytest.mark.parametrize("complete, lost, disagree, code", [(True, 0, 0, 0), (False, 0, 0, 1), (True, 3, 0, 1),
+                                                            (True, 0, 66, 1)])
+def test_a_single_run_fails_when_its_log_is_not_whole(tmp_path, monkeypatch, capsys, complete, lost, disagree, code):
     from cmre import cli
     report = {"outcome": {}, "faults": [], "scenario": {"log": [], "dialogs": []},
-              "rig": {"draws": 1, "draws_lost": 0, "draws_complete": complete, "stopped": None, "gap": None,
+              "rig": {"draws": 1, "draws_lost": lost, "draws_disagree": disagree, "draws_complete": complete,
+                      "stopped": None, "gap": None, "threads_not_stopped": [],
                       "trap_fill": {"traps": []}, "pins_error": None, "write_watch": None, "capture": None}}
     monkeypatch.setattr(rig, "run", lambda *a, **k: report)
     (tmp_path / "steps.json").write_text("[]")
     assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
                      "--tag", "x"]) == code
-    assert json.loads(capsys.readouterr().out)["draws_complete"] is complete
+    said = json.loads(capsys.readouterr().out)
+    assert (said["draws_complete"], said["draws_lost"], said["draws_disagree"]) == (complete, lost, disagree)
 
 
 @pytest.mark.parametrize("change", ["report['rig']['draws_complete'] = False", "del report['rig']['draws_complete']"])
@@ -1799,6 +1848,16 @@ def test_parity_demands_a_log_that_goes_to_the_games_last_draw(parity_dirs, tmp_
     base, built, steps, out = parity_dirs
     got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, change))
     assert got["verdict"] == "run-failed" and "last draw" in got["runs"][0]["error"]
+
+
+@pytest.mark.parametrize("outcome", ["{'kind': 'exited', 'exit_code': '0x00000000'}", "{'kind': 'not-detached'}", "{}",
+                                     "None"])
+def test_parity_demands_a_game_that_the_rig_ended(parity_dirs, tmp_path, outcome):
+    """A game that ended by itself, or was let go, was not stopped before its last draws were copied."""
+    base, built, steps, out = parity_dirs
+    change = f"if hybrid: report['outcome'] = {outcome}"
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, change))
+    assert got["verdict"] == "run-failed" and "outcome" in got["runs"][2]["error"] and got["runs"][0]["ok"]
 
 
 @pytest.mark.parametrize("wrong, tag, verdict", [

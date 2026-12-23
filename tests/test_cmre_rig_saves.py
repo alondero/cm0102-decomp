@@ -402,7 +402,7 @@ def launcher(tmp_path, writes):
         "import hashlib\n"
         "wrote = [{'save': {'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}}] if source.is_file() else []\n"
         "(out / f'trace-{tag}.bin').write_bytes(struct.pack('<4I', 0x006eb53c, 20, 1, 2) * 3)\n"
-        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {}, 'faults': [],"
+        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {'kind': 'deadline'}, 'faults': [],"
         f" 'scenario': {{'log': wrote, 'dialogs': []}}, 'rig': {{'draws': 3, 'draws_lost': 0, 'draws_complete': True,"
         f" 'inputs': {INPUTS!r}}}}}))\n", encoding="utf-8")
     return [sys.executable, str(script)]
