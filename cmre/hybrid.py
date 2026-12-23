@@ -34,7 +34,7 @@ from pathlib import Path
 import capstone
 import pefile
 
-from . import env, inventory, standalone
+from . import env, inventory, own_pe, own_pe_verify, standalone
 
 SCHEMA = "cmre-hybrid/1"
 SECTION_NAME = b".cmre"
@@ -968,6 +968,9 @@ def splice(original: bytes, blob: bytes, patches: dict[int, int]) -> bytes:
 
 def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     """Problems found re-reading a spliced image against its original and manifest."""
+    if "own_image" in manifest:      # a file of our own making (cmre.own_pe): nothing of it is a splice
+        rows = manifest["replaced"] + manifest.get("linked", [])
+        return own_pe_verify.verify(original, hybrid, manifest) + _without_row(manifest, {int(r["va"], 16) for r in rows})
     problems = []
     if manifest.get("target_sha256") != hashlib.sha256(original).hexdigest():
         problems.append("manifest target_sha256 is not the pinned original")
@@ -1037,12 +1040,7 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
             for start_va, end_va, copy in (map(partial(int, base=16), row) for row in manifest["own_tables"]["copies"]):
                 if grown.get_data(copy - base, end_va - start_va) != pe.get_data(start_va - base, end_va - start_va):
                     problems.append(f"the copy at {copy:#010x} is not the original's table {start_va:#010x}-{end_va:#010x}")
-            # the rows are the manifest's: that they are all the functions is checked against the inventory
-            added = (manifest.get("gap_entries") or {}).get("added") or {}
-            known = {*inventory.load().functions, *(int(va, 16) for va in added), *standalone.INNER}
-            if left := standalone.left_original(known, set(led)):
-                problems.append(f"{len(left)} functions have no row and so no entry in the erased .text (first "
-                                f"fn_{left[0]:08x})")
+            problems += _without_row(manifest, set(led))
             continue
         if restored[start:end] != original[start:end]:
             problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
@@ -1075,6 +1073,15 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     if hashlib.sha256(hybrid).hexdigest() != manifest["output_sha256"]:
         problems.append("output hash differs from the manifest")
     return problems
+
+
+def _without_row(manifest: dict, led: set[int]) -> list[str]:
+    """The rows are the manifest's: that they are all the functions is checked against the inventory."""
+    added = (manifest.get("gap_entries") or {}).get("added") or {}
+    known = {*inventory.load().functions, *(int(va, 16) for va in added), *standalone.INNER}
+    if left := standalone.left_original(known, led):
+        return [f"{len(left)} functions have no row and so no entry in the erased .text (first fn_{left[0]:08x})"]
+    return []
 
 
 def variant(source: Path, output: Path, keep_original: set[int], reason: str = "kept original by variant") -> dict:
@@ -1161,7 +1168,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
           gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
           object_cache: Path | None = None, published: bool = False, own_tables: bool = False, hints: str | None = None,
-          direct: set[int] | None = None, entered: set[int] = frozenset()) -> dict:
+          direct: set[int] | None = None, entered: set[int] = frozenset(), own_image: bool = False) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
     that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
     the sources that changed; other sources are always compiled. `not_recompiled` lists the
@@ -1171,7 +1178,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     marked outside_inventory and the manifest counts them. `own_tables` makes a build with no original byte in
     .text (cmre.standalone). `direct`: the functions the recompiled sources call directly (cpurec.DIRECT); the shared
     runtime is then linked, and a function of that set placed as accepted C or left original is bridged. `entered`:
-    those it left out because something else must see their entry."""
+    those it left out because something else must see their entry. `own_image` (with `own_tables`) writes the
+    file anew instead of keeping the copy of the original (cmre.own_pe)."""
+    if own_image and not own_tables:
+        raise HybridError("an image of our own needs --own-tables")
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -1402,6 +1412,11 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
                                 if (m := LANDING.fullmatch(name))}
         if hooks := pin_hooks(symbols, {int(va, 16) for va in manifest["recompiled"]}):
             manifest["pin_hooks"] = hooks
+    if own_image:
+        try:
+            hybrid, manifest = own_pe.rebuild(original, hybrid, manifest, scratch / "parts")
+        except own_pe.OwnImageError as exc:
+            raise HybridError(str(exc)) from exc
     problems = verify(original, hybrid, manifest)
     if problems:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))

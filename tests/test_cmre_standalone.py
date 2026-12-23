@@ -438,6 +438,18 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     assert manifest["own_tables"]["names"] >= 1 and manifest["own_tables"]["text_original_bytes"] == 0
     original, built = env.target_bytes(), (tmp_path / "out/cm0102.exe").read_bytes()
     assert hybrid.verify(original, built, manifest) == []
+    start_va = 0x947A13
+    source, why = cpurec.transliterate(start_va)
+    assert source, why
+    start_path = path.with_name(f"fn_{start_va:08x}.c")
+    start_path.write_text(source, encoding="utf-8", newline="\n")
+    # with two functions built, the start function's handler has no entry, as the whole build gives it one
+    monkeypatch.setattr(standalone, "loose_numbers", lambda *a: {})
+    own = hybrid.build(tmp_path / "own", only={va, start_va}, jobs=2, workdir=tmp_path / "own-work",
+                       recompiled={va: path, start_va: start_path}, own_tables=True, own_image=True,
+                       hints=standalone.hints_stamp())
+    assert own["own_image"]["zeroed"] and own["own_image"]["referenced"] == []
+    assert hybrid.verify(original, (tmp_path / "own/cm0102.exe").read_bytes(), own) == []
     import pefile
     pe = pefile.PE(data=built, fast_load=True)
     code = pe.sections[0].get_data()
@@ -471,3 +483,7 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
         assert hybrid.verify(original, bytes(damaged), manifest)
     with pytest.raises(hybrid.HybridError, match="no original code"):
         hybrid.variant(tmp_path / "out", tmp_path / "less", {va})
+    # the same build in a file of our own needs the start function compiled
+    monkeypatch.setattr(standalone, "left_original", lambda entries, placed: [])
+    with pytest.raises(hybrid.HybridError, match="no compiled start function"):
+        build(hints=standalone.hints_stamp(), own_image=True)
