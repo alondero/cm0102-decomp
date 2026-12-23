@@ -1419,6 +1419,7 @@ class RigRunner(hybrid_run.Runner):
                       "import_standins": self.patched, "clock_start": CLOCK_START.isoformat(),
                       "instance_mutex_prefix": self.instance,
                       "priority_raised": self.priority_raised, "stopped": self.stopped,
+                      "child_processes": "restricted" if CHILD_PROCESS_RESTRICTED else "allowed",
                       "trap_fill": {"functions": len({fn for _, _, fn in self.trap_ranges}),
                                     "bytes": sum(end - start for start, end, _ in self.trap_ranges),
                                     "traps": self.traps},
@@ -1527,8 +1528,11 @@ def check_steps(steps: list[dict]) -> None:
         if kind not in STEP_KINDS:
             raise RigError(f"scenario step {i} has unknown kind {kind!r}")
         problem = _step_value_problem(kind, step[kind])
-        if kind == "after_save" and i and not problem:
-            problem = "must be the first step: the file is checked before the game can change it"
+        if kind == "after_save" and not problem:
+            if i:
+                problem = "must be the first step, before the scenario gives the game any input"
+            elif not any("expect_date" in later for later in steps[1:]):
+                problem = "needs a later expect_date step: the file is checked again once the save has loaded"
         if kind == "end_on_date" and not problem and any("shot" not in s for s in steps[i + 1:]):
             problem = "ends the draw log, so only shots may follow it"
         if problem:
@@ -1583,8 +1587,10 @@ def _step_value_problem(kind: str, value) -> str | None:
         ok = value is None or isinstance(value, str) and value.lower().endswith(".sav")
         return None if ok else f"needs a .sav file name or null, not {value!r}"
     if kind == "after_save":
-        ok = isinstance(value, str) and value.lower().endswith(".sav")
-        return None if ok else f"needs a .sav file name, not {value!r}"
+        ok = (isinstance(value, dict) and set(value) == {"save", "by"} and all(
+            isinstance(value[key], str) and value[key].lower().endswith(ending) and not set(value[key]) & set("/\\:")
+            for key, ending in (("save", ".sav"), ("by", ".json"))))
+        return None if ok else f"needs {{\"save\": NAME.sav, \"by\": SCENARIO.json}}, not {value!r}"
     if kind == "expect_date":
         return None if _date_dword(value) else f"needs \"YYYY-MM-DD\", not {value!r}"
     if kind == "shot":
@@ -1666,9 +1672,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
         began or the last such step; the row's `save` has its name, size and SHA-256. None in
         `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
-    {"after_save": name}
-        first step only: the game folder's save `name` is the very file (SHA-256) an earlier run's `expect_save`
-        recorded (`earlier`, from `saved_by`); the row's `loads` has its name and SHA-256
+    {"after_save": {"save": name, "by": scenario}}
+        first step only: the save folder holds one save, `name`, and it is the very file (SHA-256) that an earlier
+        run of `scenario` (a file beside this one) recorded saving (`earlier`, from `saved_by`); the row's `loads`
+        has its name and SHA-256. The next `expect_date`, which the scenario needs, checks the folder again
+        (`loaded_still`). Not taken through `listen`
     {"expect_date": "YYYY-MM-DD"}            the game date is this one; any other ends the scenario with an error
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
@@ -1688,6 +1696,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     known, loaded = game.quiet() is not None, False
     resting: tuple[int, int] | None = None   # `pauses` when the step before said that the game was at rest
     saved = game.saves()  # as the run starts, for `expect_save`
+    reload_of: str | None = None  # the `after_save` name whose file the next `expect_date` checks again
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
         end, poll = now() + timeout, REST_POLL_SECONDS if known else poll
@@ -1722,6 +1731,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if command == {"end": True}:
                     return {"listened": done, **played}
                 try:
+                    if "after_save" in command:
+                        raise RigError("after_save cannot be sent through listen: it is the scenario file's first step")
                     check_steps([command])
                     if "listen" in command:
                         raise RigError("listen cannot be nested")
@@ -1737,7 +1748,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         return {"listened": done, **played}
 
     def execute(step: dict) -> dict:
-        nonlocal loaded
+        nonlocal loaded, reload_of
         extra: dict = {}
         if "listen" in step:
             extra = listen(step["listen"])
@@ -1774,11 +1785,14 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
             loaded = True
         elif "after_save" in step:
-            extra = {"loads": _earlier_save(game, step["after_save"], earlier)}
+            reload_of = step["after_save"]["save"]
+            extra = {"loads": _earlier_save(game, reload_of, earlier)}
         elif "expect_date" in step:
             date = game.date()
             if int.from_bytes(bytes.fromhex(date or "00"), "little") != _date_dword(step["expect_date"]):
                 raise RigError(f"the game date is {date!r}, not {step['expect_date']}")
+            if reload_of is not None:
+                extra, reload_of = {"loaded_still": _earlier_save(game, reload_of, earlier)}, None
         elif "expect_save" in step:
             try:
                 extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
@@ -1916,32 +1930,57 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
 
 
 def _earlier_save(game: Game, name: str, earlier: dict[str, str] | None) -> dict:
-    """The row of the game folder's save `name`, which must be the file an earlier run recorded saving, at the path
-    it recorded: the game folder can hold another save of that name outside the save folder."""
+    """The row of the save folder's save `name`, which must be the only save there, so the load list offers no
+    other, and the file an earlier run recorded saving at that path."""
     recorded = [path for path in earlier or {} if name.lower() == path.lower().rsplit("/", 1)[-1]]
     if len(recorded) != 1:
         raise RigError(f"after_save {name}: {len(recorded)} saves of that name in the earlier run (rig run --after)")
-    found = game.saves().get(recorded[0])
-    if found is None:
+    folder = f"{rig_saves.SAVE_FOLDER}/"
+    if not recorded[0].lower().startswith(folder):
+        raise RigError(f"after_save {name}: the earlier run saved {recorded[0]}, which is not in the save folder")
+    found = game.saves()
+    if recorded[0] not in found:
         raise RigError(f"after_save {name}: the game folder has no {recorded[0]}")
-    if (digest := env.digest(found[2])) != earlier[recorded[0]]:
+    if others := [path for path in found if path.lower().startswith(folder) and path != recorded[0]]:
+        raise RigError(f"after_save {name}: the save folder also holds {', '.join(others)}; move them out, so the "
+                       "game can load no other")
+    if (digest := env.digest(found[recorded[0]][2])) != earlier[recorded[0]]:
         raise RigError(f"after_save {name}: {recorded[0]} is {digest}, the earlier run saved {earlier[recorded[0]]}")
     return {"name": recorded[0], "sha256": digest}
 
 
-def saved_by(report: Path) -> dict[str, str]:
+def saved_by(report: Path, leg: Path) -> dict[str, str]:
     """{path in the game folder: SHA-256} of the saves a run's `expect_save` steps recorded, the last one of each,
-    from its run-TAG.json. A run that failed, or saved nothing, is refused."""
+    from its run-TAG.json. Refused unless that run was given the scenario file `leg`, did every step of it with no
+    error, fault or dialog, and recorded a save."""
     try:
-        scenario = json.loads(Path(report).read_text(encoding="utf-8"))["scenario"]
-        if scenario.get("error"):
-            raise RigError(f"{report}: that run failed: {scenario['error']}")
-        saves = {row["save"]["name"]: row["save"]["sha256"] for row in scenario["log"] if "save" in row}
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise RigError(f"cannot read the saves of the earlier run {report}: {exc}") from exc
+        read = json.loads(Path(report).read_text(encoding="utf-8"))
+        steps = json.loads(Path(leg).read_text(encoding="utf-8"))
+        scenario, ran = read["scenario"], read["rig"]["inputs"]
+        if not ran or ran.get("steps") != env.digest(Path(leg)):
+            raise RigError(f"{report}: not a run of {Path(leg).name} as it stands now")
+        if scenario.get("error") or scenario.get("dialogs") or read["faults"] != [] or read["rig"].get("pins_error"):
+            raise RigError(f"{report}: that run failed: {scenario.get('error') or scenario.get('dialogs') or read['faults']}")
+        done = [row for row in scenario["log"] if "done" in row]
+        if [row["done"] for row in done] != steps:
+            raise RigError(f"{report}: that run did {len(done)} of the {len(steps)} steps of {Path(leg).name}")
+        saves = {row["save"]["name"]: row["save"]["sha256"]
+                 for row in done if "expect_save" in row["done"] and "save" in row}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise RigError(f"cannot read the earlier run {report} of {Path(leg).name}: {exc}") from exc
     if not saves:
         raise RigError(f"{report}: that run recorded no save (it needs an expect_save step)")
     return saves
+
+
+def unfinished(steps: list[dict], log: list[dict], outcome: dict | None) -> str | None:
+    """Why a run that left steps undone failed: the game exited or the run's time ran out."""
+    done = sum("done" in row for row in log)
+    if done >= len(steps):
+        return None
+    how = f"the game exited with code {outcome['exit_code']}" if (outcome or {}).get("kind") == "exited" else \
+        "the run's time ran out"
+    return f"the run ended with {len(steps) - done} of {len(steps)} steps not done: {how}"
 
 
 def scenario_error(log: list[dict], *, clock_waits: bool) -> str | None:
@@ -2218,10 +2257,19 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     (and `pins_file`), the files `steps` and `pins` were read from, the report records the run's input
     (`run_inputs`), which a save mask needs. With `compress_trace` the draw log is written compressed
     (`rig_trace`); `load_trace` reads both forms. `after` is the run-TAG.json of an earlier run whose save this
-    scenario's `after_save` step loads."""
-    if after is None and any("after_save" in step for step in steps):
-        raise RigError("the scenario plays on from an earlier run's save: give that run's report (--after)")
-    earlier = saved_by(after) if after is not None else None
+    scenario's `after_save` step loads.
+
+    A run that ends with steps not done is failed (`scenario.error`), unless it was asked to end early: it reached
+    `stop_row`, or `stop_draws` draws were logged."""
+    reload = next((step["after_save"] for step in steps if "after_save" in step), None)
+    earlier = None
+    if reload is not None:
+        check_steps(steps)
+        if after is None or steps_file is None:
+            raise RigError("the scenario plays on from an earlier run's save: give that run's report (--after)")
+        earlier = saved_by(after, Path(steps_file).parent / reload["by"])
+    elif after is not None:
+        raise RigError("--after is for a scenario whose first step is after_save")
     digest = env.digest(Path(game_dir) / "cm0102.exe")
     expected = expected_sha256 or (manifest["output_sha256"] if manifest else env.TARGET_SHA256)
     if digest != expected:
@@ -2335,6 +2383,10 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     report["scenario"] = scenario
     report["rig"]["rig_priority_raised"] = rig_raised
     report["rig"]["discs"] = mounted_discs()
+    asked = runner.stopped is not None or bool(stop_draws) and report["rig"].get("draws", 0) >= stop_draws
+    if not asked and not scenario.get("error"):
+        if error := unfinished(steps, list(scenario["log"]), report.get("outcome")):
+            scenario["error"] = error
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 

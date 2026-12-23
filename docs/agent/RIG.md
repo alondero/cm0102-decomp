@@ -358,16 +358,27 @@ py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/save-game.json --out OU
 py -3.13 -m cmre rig run GAME --steps cmre/rig_scenarios/reload.json --out OUT --tag original --pins cmre/rig_scenarios/pins-season.json --after OUT/run-save-original.json
 ```
 
-The second leg fails, and does not only look different, when it is not playing that save: its first step
-(`after_save`) checks that the file in the game folder is, by SHA-256, the one the first leg's `expect_save`
-recorded, and `expect_date` checks that the loaded game stands on 17 Jul 2001. It ends with `expect_date`
-19 Jul: the last stall ends at a button greyed by the next bid, which only the date tells from a stop without
-progress.
+Between the legs, move the other saves out of the copy's save folder (`GAME/saves/a-pad*.sav`): the second leg
+runs only when the new save is the one save there. The load screen's File box then starts empty, so the route
+clicks the first row before Ok.
+
+The second leg fails, and does not only look different, when it is not playing that save:
+
+- `--after` takes only the report of a completed run, without faults, of the scenario the second leg names
+  (`save-game.json`, by digest), and only a save that its `expect_save` step recorded.
+- The first step, `after_save`, checks that the save folder holds that one file, by SHA-256. The first `expect_date`
+  checks it again once the game has loaded, on 17 Jul 2001.
+- It ends with `expect_date` 19 Jul: the last stall ends at a button greyed by the next bid, which only the date
+  tells from a stop without progress.
+
+Any `rig run` that ends with steps not done, because the game exited or its time ran out, is a failed run. A run
+asked to end early is not: `--stop-row` or `--stop-draws` reached.
 
 Each copy saves and loads its own save; compare the second leg's logs with `rig compare`. A save mask cannot be
-applied after the second leg, because every run then starts from another save. On 22 Dec two originals and the
-rebuilt game (w33) saved on 17 Jul 2001, loaded that save, rejected the bid and played on to 19 Jul: all
-7,050,203 compared draws were equal.
+applied after the second leg, because every run then starts from another save. On 23 Dec one original ran both legs
+and passed: 7,324,825 draws in the second leg, the bid rejected, 19 Jul reached. Two originals and the rebuilt game
+have not yet been compared on this second leg. (Before the save folder held the one save, two originals and w33
+were equal over 7,050,203 draws; that route takes other draws from draw 47,125 on.)
 
 Limits, each on the side of reporting a difference:
 

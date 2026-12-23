@@ -10,6 +10,7 @@ import struct
 import threading
 import sys
 import time
+import types
 from pathlib import Path
 import zlib
 
@@ -3473,15 +3474,124 @@ def test_a_run_without_the_game_disc_is_refused_before_the_game_starts(tmp_path,
 def test_a_run_hands_the_earlier_legs_saves_to_the_run_that_drives_the_game(tmp_path, monkeypatch):
     """22 Dec: `run` read them and the function that drives the game never got them: every live run failed."""
     (tmp_path / "cm0102.exe").write_bytes(b"x")
+    leg = tmp_path / "first.json"
+    leg.write_text(json.dumps([{"expect_save": "end.sav"}]), encoding="utf-8")
     report = tmp_path / "run-save.json"
-    report.write_text(json.dumps({"scenario": {"log": [{"save": {"name": "saves/end.sav", "sha256": "a"}}]}}))
+    report.write_text(json.dumps({"faults": [], "rig": {"inputs": {"steps": rig.env.digest(leg)}}, "scenario": {"log": [
+        {"done": {"expect_save": "end.sav"}, "save": {"name": "saves/end.sav", "sha256": "a"}}]}}))
     seen = {}
     monkeypatch.setattr(rig, "mounted_discs", lambda: ["disc"])
     monkeypatch.setattr(rig, "install_shim", lambda game_dir: {})
+    monkeypatch.setattr(rig, "run_inputs", lambda *a, **kw: {})
     monkeypatch.setattr(rig, "_run_in", lambda *a, **kw: seen.update(kw) or {})
-    rig.run(tmp_path, [{"after_save": "end.sav"}], tmp_path / "out", "original", after=report, alias_root=None,
-            expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
+    steps = [{"after_save": {"save": "end.sav", "by": "first.json"}}, {"expect_date": "2001-07-17"}]
+    rig.run(tmp_path, steps, tmp_path / "out", "original", after=report, alias_root=None,
+            steps_file=tmp_path / "second.json", expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
     assert seen["earlier"] == {"saves/end.sav": "a"}
+
+
+def _driven(tmp_path, monkeypatch, steps, *, lives, stopped=None, draws=0, stop_draws=0, hang=False) -> dict:
+    """`_run_in` with the game, its desktop and its debug loop replaced: the game answers `lives` times that it
+    runs. With `hang`, the debug loop returns while the scenario thread is still inside a step."""
+    release = threading.Event()
+
+    class Runner:
+        pid, clock_pending, watch_out, environment, seconds = 1, None, None, None, 1.0
+
+        def __init__(self, *args, **kw):
+            self.stopped, self.done = stopped, threading.Event()
+            self.trace_out = types.SimpleNamespace(close=lambda: None)
+
+        def setup_pins(self, *args, **kw): ...
+
+        def run(self):
+            if not hang:
+                self.done.wait(20)
+            return {"rig": {"draws": draws}, "faults": [], "outcome": {"kind": "exited", "exit_code": "0x00000000"}}
+
+        def __setattr__(self, name, value):
+            super().__setattr__(name, value)
+            if name == "seconds":
+                self.done.set()  # the scenario thread is through
+
+    class Live(rig.Game):
+        def __init__(self, *args, **kw):
+            self.asked = 0
+
+        def alive(self):
+            self.asked += 1
+            return self.asked <= lives
+
+        def window(self): return True
+        def dialogs(self): return []
+        def date(self): return "c200d107"
+        def draws(self): return draws
+        def key(self, vk):
+            if hang:
+                release.wait(20)
+
+    class Thread(threading.Thread):
+        def join(self, timeout=None):
+            super().join(0.2 if hang else timeout)
+
+    monkeypatch.setattr(rig, "Desktop", lambda name: types.SimpleNamespace(attach_thread=lambda: None,
+                                                                           close=lambda: None))
+    monkeypatch.setattr(rig, "RigRunner", Runner)
+    monkeypatch.setattr(rig, "LiveGame", Live)
+    monkeypatch.setattr(rig.threading, "Thread", Thread)
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: types.SimpleNamespace(text=None))
+    monkeypatch.setattr(rig.hybrid_run, "write_json", lambda *a, **kw: None)
+    monkeypatch.setattr(rig, "raise_priority", lambda target: True)
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [])
+    try:
+        return rig._run_in(tmp_path, tmp_path, steps, tmp_path / "out", "t", "0" * 64, {"exports": {}},
+                           manifest=None, game_args=("-seed", "1"), virtual_clock=True, calls_per_ms=1,
+                           network=False, seconds=1, stop_draws=stop_draws, startup=5, stop_row=None,
+                           fixed_heap=True, reach=False, trap=False, watch=None, pins=None, capture_at=None,
+                           fixed_environment=False)["scenario"]
+    finally:
+        release.set()
+
+
+KEYS = [{"key": 1}, {"key": 2}, {"key": 3}]
+
+
+def test_a_run_with_every_step_done_is_no_failure(tmp_path, monkeypatch):
+    assert not _driven(tmp_path, monkeypatch, KEYS, lives=99).get("error")
+
+
+@pytest.mark.parametrize("lives", (1, 2, 4))  # before the first step, during it, during the second
+def test_a_run_that_ends_with_steps_left_fails_and_says_so(tmp_path, monkeypatch, lives):
+    scenario = _driven(tmp_path, monkeypatch, KEYS, lives=lives)
+    assert "steps not done" in scenario["error"] and "exited" in scenario["error"]
+
+
+def test_a_run_whose_last_step_is_still_running_fails(tmp_path, monkeypatch):
+    """The debug loop's time limit ends the game while a step still sleeps: no row says that it stopped."""
+    assert "steps not done" in _driven(tmp_path, monkeypatch, KEYS, lives=99, hang=True)["error"]
+
+
+@pytest.mark.parametrize("why", ({"stopped": {"row": 5}}, {"draws": 10, "stop_draws": 10}))
+def test_a_run_asked_to_end_early_may_leave_steps(tmp_path, monkeypatch, why):
+    assert not _driven(tmp_path, monkeypatch, KEYS, lives=2, **why).get("error")
+
+
+def test_a_run_that_ended_before_its_stop_draws_fails(tmp_path, monkeypatch):
+    assert "steps not done" in _driven(tmp_path, monkeypatch, KEYS, lives=2, draws=9, stop_draws=10)["error"]
+
+
+@pytest.mark.parametrize("value, said", ((1, "restricted"), (0, "allowed")))
+def test_the_run_report_names_the_child_process_restriction(monkeypatch, value, said):
+    monkeypatch.setattr(rig, "CHILD_PROCESS_RESTRICTED", value)
+    monkeypatch.setattr(rig.hybrid_run.Runner, "report", lambda self: {})
+    for name in ("shim", "watch_report", "pins_report", "pins_error", "capture_report"):
+        monkeypatch.setattr(rig.RigRunner, name, lambda self: None)
+    runner = object.__new__(rig.RigRunner)
+    for name in ("desktop", "hook", "patched", "instance", "priority_raised", "stopped", "traps", "drained", "lost",
+                 "clock_started", "clock_pending", "log_end", "disagree", "disagree_rows", "unchecked"):
+        setattr(runner, name, None)
+    runner.trap_ranges = []
+    assert runner.report()["rig"]["child_processes"] == said
 
 
 def test_mounted_discs_lists_only_optical_drives_holding_a_volume(monkeypatch):
