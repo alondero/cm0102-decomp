@@ -508,6 +508,11 @@ Limits, each on the side of reporting a difference:
 
 ## Trap run
 
+A game built with `--own-image` needs no separate trap run: `hybrid verify` reports any byte of its `.text` that is
+neither `int3` nor part of an entry jump, so a normal parity run of that file stops at any transfer into original
+code. The one exception is a transfer into bytes 1 to 4 of an entry jump, which selection guards against only for
+the branch targets its decoded flows name.
+
 ```powershell
 py -3.13 -m cmre rig run OUT/game-hybrid --steps STEPS.json --out OUT --tag trap --manifest BUILD/hybrid-manifest.json --trap
 ```
@@ -604,6 +609,22 @@ switch a control off for an experiment.
 
 Still outside control, and visible in memory comparisons: window and mutex handles,
 DirectSound's object pointers, and what Windows itself leaves on the stack.
+
+## The M6 parity suite
+
+The M6 gate in [ROADMAP.md](../ROADMAP.md) asks for "the defined parity suite". It is these runs, every one of them
+on the released file (the SHA-256 that `user-build` names as tested):
+
+| Runs | Scenario files | Judged by |
+| --- | --- | --- |
+| Arsenal season and rollover, seed 1 | `full-season.json` | draws and the final saved game |
+| Lazio season and rollover, seed 2 | `italy-season.json`, or the route made for that seed | draws and the final saved game |
+| Bristol City season and rollover, seed 3 | `england-season.json`, or the route made for that seed | draws and the final saved game |
+| Player actions | `transfer.json`, `sale.json`, `tactics-match.json`, `substitution-match.json` | draws |
+| Save, then load that save | `save-game.json`, then `reload.json` | draws of both legs and the saved game |
+| Holiday year | `holiday.json` | draws |
+
+A run counts only with its receipt. A new released file starts the suite again.
 
 ## Scenarios
 

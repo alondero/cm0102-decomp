@@ -67,7 +67,7 @@ below are unchanged; tier-1 acceptance extends M3/M5 coverage, not M2, M4 or M6.
 | M4: Hybrid executable | Recovered routines execute within a working original process | Controlled scenarios remain equivalent after replacement; every remaining original-code dependency is listed; integration is reproducible |
 | M5: Subsystem recovery | Increasingly complete application source and shared data model | Each subsystem passes local differential checks and whole-game replay gates before replacing its original implementation |
 | R1: Patchable preview | A hybrid the user builds from their own installation, with patches as build options; original code may remain | The release bar in [ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md) decision 1 |
-| M6: Standalone faithful build | Source build with all application logic accounted for and no original executable code required at runtime; user-supplied assets permitted | Complete game and season scenarios, match behavior, save/load, and subsequent progression pass the defined parity suite; no unaccounted residual original code remains |
+| M6: Standalone faithful build | Source build with all application logic accounted for and no original executable code required at runtime; user-supplied assets permitted | Complete game and season scenarios, match behavior, save/load, and subsequent progression pass the [defined parity suite](agent/RIG.md#the-m6-parity-suite); no unaccounted residual original code remains |
 | M7: Modernization | Platform and usability improvements on top of a frozen faithful reference | Each change states its intended behavioral differences and passes unchanged-behavior checks; the faithful baseline remains reproducible |
 
 ### Working toward the gates
