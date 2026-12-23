@@ -348,6 +348,20 @@ An end date does not show that the manager still has a job: a sacked manager's s
 must be a manager's season ends on his History page and requires its title with `{"expect_screen": {"area": "title",
 "key": HASH}}`: the page reads "rig rig (CLUB)" while he is employed and "rig rig" after a sacking.
 
+`italy-season.json` is the Lazio setup's season: from its save (29 Jul 2001) through the season's end to 15 Sep 2002,
+with the manager's decisions, at 2,183,336,507 draws; two originals repeated it (23 Dec). `england-sacked.json` is the
+Bristol City route on which the manager was sacked on 15 Dec 2001 and the world played on to 31 Aug 2002. It is kept
+for that path of the game and no two originals have repeated it yet.
+
+The player fills each place with the first fit player who suits it, in the squad page's order. `"pick": "value"` on
+the `play` step makes that the order by value: the player sorts the page by Value, reads the names, and sorts it back by
+position. (The first Bristol City season, without it, ended in a sacking.)
+
+To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
+check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
+the text in that area, not which page it is on. It waits for the game to be at rest, then reads once, so put it after
+the `ready` or `wait` that follows the click to the page.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their

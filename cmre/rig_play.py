@@ -69,6 +69,7 @@ CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field h
 READY_SECONDS = 7200          # a frozen step gives the game this long to come to rest
 CLEAR_SQUAD = (592, 135)
 VIEW, VIEW_POSITIONS = (171, 135), (160, 160)  # the squad page's menu, and its entry "Traditional"
+SORT_BY, SORT_VALUE, SORT_POSITION = (298, 135), (277, 409), (277, 180)  # the other menu, and two of its orders
 AUTO_SQUAD = (592, 155)       # on the page that names a European squad
 BACKUP = (356, 344)           # "a backup for the first team", for a player who asks what his place is
 DECISIONS_A_DAY = 60          # more on one game date: the rules go round in a circle
@@ -213,8 +214,8 @@ class Screen:
 # The squad page's "Position(s)" view: two columns of players, each with a box to pick him, a box saying why he
 # may be missing, his name and where he plays ("D/DM RLC"; the "/" has no pixel of the full colour).
 SQUAD_ROWS, SQUAD_TOP, SQUAD_PITCH = 12, 223, 22.55
-SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "plays": (350, 444)},
-                 {"pick": 463, "note": (481, 509), "plays": (684, 779)})
+SQUAD_COLUMNS = ({"pick": 129, "note": (147, 175), "name": (170, 345), "plays": (350, 444)},
+                 {"pick": 463, "note": (481, 509), "name": (505, 680), "plays": (684, 779)})
 ROLES = ("GK", "SW", "D", "DM", "M", "AM", "F", "S")
 SIDES = {"R": "R", "L": "L", "C": "C", "RC": "RC", "LC": "LC", "RL": "RL", "RLC": "RLC"}
 BLACK_WORDS = ("Yel",)                 # the notes seen in black, each in a yellow frame
@@ -236,6 +237,7 @@ class PlayerRow:
     roles: tuple[str, ...]
     sides: str
     note: str | None
+    name: str | None = None            # the key of the name's pixels, the same on every list of the squad page
 
     @property
     def fit(self) -> bool:
@@ -294,10 +296,19 @@ def squad(screen: Screen) -> list[PlayerRow]:
             if not found:
                 continue
             x0, x1 = column["note"]
+            left, right = column["name"]
             out.append(PlayerRow((column["pick"], y + 11), tuple(w for w in found if w in ROLES),
                                  next((SIDES[w] for w in found if w in SIDES), ""),
-                                 _note(screen, (x0, y, x1, y + 21))))
+                                 _note(screen, (x0, y, x1, y + 21)),
+                                 mask_key(screen.frame, (left, y, right, y + 21), "button")))
     return out
+
+
+def by_value(players: list[PlayerRow], valued: list[PlayerRow]) -> list[PlayerRow]:
+    """`players` in the order of `valued`, the squad page sorted by value. That order runs along the rows: left,
+    right, then the next row."""
+    order = [p.name for p in sorted(valued, key=lambda p: (p.pick[1], p.pick[0]))]
+    return sorted(players, key=lambda p: order.index(p.name) if p.name in order else len(order))
 
 
 def pick_team(players: list[PlayerRow], substitutes: int = 5) -> list[PlayerRow]:
@@ -404,6 +415,7 @@ class Player:
         self.game, self.labels, self.sleep, self.now = game, labels, sleep, now
         self.until = rig._date_dword(spec["until"])
         self.deadline, self.clock_ms = now() + spec["seconds"], spec.get("clock_ms", CLOCK_START_MS)
+        self.best_value = spec.get("pick") == "value"      # else the first who suits each place, in page order
         self.decisions: list[dict] = []
         self.steps: list[dict] = []           # the same inputs as a plain scenario
 
@@ -449,6 +461,11 @@ class Player:
             self.clock_ms += CLOCK_STEP_MS
         return screen, tries
 
+    def sort(self, screen: Screen, order: tuple[int, int]) -> Screen:
+        for point in (SORT_BY, order):
+            screen, _ = self.click(point, screen)
+        return screen
+
     def pick(self, screen: Screen) -> Screen:
         """Clear the team and pick one from the players who can play."""
         if screen.text("heading") == "Squad" and screen.text("view") != "Position(s)":
@@ -458,7 +475,14 @@ class Player:
             raise Blocked(f"cannot pick a team on this page: {screen.describe()}")
         if screen.text("picked") or screen.text("unfit"):
             screen, _ = self.click(CLEAR_SQUAD, screen)
-        team = pick_team(squad(screen))
+        if self.best_value:
+            screen = self.sort(screen, SORT_VALUE)
+            valued = squad(screen)
+            screen = self.sort(screen, SORT_POSITION)
+            players = by_value(squad(screen), valued)
+        else:
+            players = squad(screen)
+        team = pick_team(players)
         if len(team) < len(TEAM):
             raise Blocked(f"only {len(team)} players can play")
         for player in team:
@@ -498,8 +522,10 @@ def play(game: "rig.Game", spec: dict, *, labels: dict[str, str] | None = None, 
 
 
 def spec_problem(value) -> str | None:
-    if not isinstance(value, dict) or not {"until", "seconds"} <= set(value) <= {"until", "seconds", "clock_ms"}:
-        return f"play needs until and seconds, and may have clock_ms, not {value!r}"
+    if not isinstance(value, dict) or not {"until", "seconds"} <= set(value) <= {"until", "seconds", "clock_ms", "pick"}:
+        return f"play needs until and seconds, and may have clock_ms and pick, not {value!r}"
+    if value.get("pick", "value") != "value":
+        return f"play's pick can only be \"value\", not {value['pick']!r}"
     if rig._date_dword(value["until"]) is None or not rig._is_number(value["seconds"]) \
             or not rig._is_count(value.get("clock_ms", 0)):
         return f"play has a bad date, time or clock in {value!r}"
