@@ -67,6 +67,7 @@ CODE_VA = LOG_ENTRIES + 16 * LOG_RING   # stubs live after the ring
 REGION_BYTES = 16 + 16 * LOG_RING + 0x10000
 GAP_MARK = 0xFFFFFFFF
 COUNT_READINGS = 1000                   # of the ring's count, for two in a row that agree
+COPY_ROWS = 1 << 16                     # the most rows of the ring copied by one read
 RECHECK_ROWS = 1 << 16                  # the newest rows of a drain, read again later
 RECHECK_AGE = 0.25                      # seconds before a drain's rows are read again
 DISAGREE_ROWS_KEPT = 20                 # row numbers of rows that read differently, kept for the report
@@ -147,6 +148,7 @@ STOP_OFFSET = 24       # of the int3 in `drawlog_stub`
 JUDGED_OFFSET = 22     # of the jump after the comparison with the stop row: from here on this draw's row is settled
 COUNT_OFFSET = 76      # of the instruction that counts the row
 NO_STOP = 0xFFFFFFFF
+LOG_FULL = "the draw log is full: the game has made 4,294,967,295 draws and the log's count has 32 bits"
 SINGLE_STEP_CODES = (0x80000004, 0x4000001E)   # native and 32-bit (WOW64) single step: also data breakpoints
 CONTEXT_WITH_DEBUG = hybrid_run.WOW64_CONTEXT_ALL | 0x10   # WOW64_CONTEXT_DEBUG_REGISTERS
 WATCH_ROW_LIMIT = 2_000_000
@@ -520,11 +522,18 @@ def raise_priority(process: int | None) -> bool:
     return bool(k.SetPriorityClass(k.GetCurrentProcess() if process is None else process, ABOVE_NORMAL_PRIORITY_CLASS))
 
 
+def overwritten(count: int) -> int:
+    """The first row that is surely still whole in the ring: the draw numbered `count` may be writing over the one
+    a ring before it."""
+    return count - LOG_RING + 1
+
+
 class RigRunner(hybrid_run.Runner):
     log_end: int | None = None   # `end_log`: the date dword the draw log stops before
     log_rows, log_ended = 0, False
     newest_date = 0              # the latest date dword in the log
     counted = 0                  # the highest count of the ring that was read (`count_now`)
+    unread = 0                   # reads of the ring or its count that failed
 
     clock_pending: tuple[int, int, int] | None = None  # a clock that waits for a draw: rate, ms, the draw's row
     clock_started: dict | None = None                  # where the last such clock started
@@ -757,6 +766,9 @@ class RigRunner(hybrid_run.Runner):
     def finish_detached(self) -> None:
         self.release_pins()
         super().finish_detached()
+        if not self.detach:                  # the game goes no further: the ring's count is now its last
+            for handle in self.threads.values():
+                self.k.Wow64SuspendThread(handle)
 
     def pins_error(self) -> str | None:
         return None
@@ -810,6 +822,8 @@ class RigRunner(hybrid_run.Runner):
         return hybrid_run.DBG_CONTINUE
 
     def on_thread_created(self, tid: int, handle) -> None:
+        with self.clock_lock:
+            pass  # a clock step under way did not stop this thread. The game stands still until the debug loop goes on
         if self.pin_rearm:
             self.hold(handle)  # a pin byte is restored: a new thread must not run it unpinned either
         if self.watch_active and not self.arm_watch(handle):
@@ -1142,6 +1156,10 @@ class RigRunner(hybrid_run.Runner):
 
     def on_stop(self, event) -> int:
         """The game is halted inside the draw numbered `stop_row`, before it runs: record its state, end the run."""
+        if self.stop_row is None:
+            count = self.count_now()
+            raise RigError(LOG_FULL if count == NO_STOP else
+                           f"the game broke in draw {count}, where no stop was asked for")
         self.drain()
         handle = self.threads.get(event.dwThreadId)
         ctx = self.context(handle) if handle else None
@@ -1238,6 +1256,7 @@ class RigRunner(hybrid_run.Runner):
                 n = min(end - row, LOG_RING - slot)
                 fresh = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
                 if fresh is None:
+                    self.unread += 1
                     self.unchecked += end - row
                     break
                 read.append((row, n))
@@ -1296,57 +1315,85 @@ class RigRunner(hybrid_run.Runner):
 
     def count_now(self) -> int | None:
         """How many rows the game has logged; None when it cannot be read. ReadProcessMemory takes fewer than 8 bytes
-        one by one, the lowest first: read while the game raises the count from 0x1ff to 0x200 it can give 0x2ff, and from 0xffff to
-        0x10000 0x1ffff, so rows up to there are not written yet. The rule: of two readings in a row whose upper
-        three bytes agree the later one is the count. Those bytes did not change between the two, so no carry fell
-        into the later one (only a game that logs some 65,000 rows during the two could hide one)."""
+        one by one, the lowest first: read while the game raises the count from 0x1ff to 0x200 it can give 0x2ff, and
+        from 0xffff to 0x10000 0x1ffff, so rows up to there are not written yet. Two rules keep such a number out:
+
+        - The count is read with the four bytes after it. None of 3.1 million such reads held a torn 32-bit number.
+          That is a measurement; Windows does not promise it.
+        - Of two readings in a row whose upper three bytes agree the later one is the count.
+
+        What is left: both readings are torn in spite of the first rule, and the game logs some 65,000 rows (or a
+        multiple) between them, so that both show the same wrong upper bytes. The count is then up to 255 too high, or
+        65,535 with a tear one byte further up. The next reading fails the run unless the game has got that far by
+        then, and `recheck` compares the rows copied too early."""
         accepted, last = self.counted, None
         for _ in range(COUNT_READINGS):
-            head = self.read(LOG_VA, 4)
+            head = self.read(LOG_VA, 8)
             if head is None:
                 return None
-            before, last = last, struct.unpack("<I", head)[0]
+            before, last = last, struct.unpack_from("<I", head)[0]
             if before is not None and before >> 8 == last >> 8:
                 break
         else:
             raise RigError(f"{COUNT_READINGS} readings of the draw count, no two in a row that agree")
         if last < accepted:
+            if accepted - last > NO_STOP // 2:
+                raise RigError(LOG_FULL)
             raise RigError(f"the draw count fell from {accepted} to {last}: the log cannot be trusted")
         self.counted = max(self.counted, last)
         return last
 
     def drain(self) -> None:
-        """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden."""
+        """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden: the
+        count is read again after each copy, and the rows whose slots the game may have written to by then are lost."""
         if not self.process:
             return
         with self.lock:
             count = self.count_now()
             if count is None:
+                self.unread += 1
                 return
             self.recheck(count)
-            if count - self.drained > LOG_RING:
-                lost = count - self.drained - LOG_RING
-                self.lost += lost
-                self.drained = count - LOG_RING
-                self.trace_out.write(struct.pack("<IIII", GAP_MARK, lost & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
-            start, keep, kept = self.drained, [], 0  # the newest copied blobs, enough for RECHECK_ROWS rows
+            self.lose(overwritten(count) - self.drained)
+            copied, keep, kept = 0, [], 0    # `keep`: the newest copied blobs, enough for RECHECK_ROWS rows
             while self.drained < count:
                 slot = self.drained % LOG_RING
-                n = min(count - self.drained, LOG_RING - slot, 65536)
+                n = min(count - self.drained, LOG_RING - slot, COPY_ROWS)
                 blob = self.read(LOG_ENTRIES + 16 * slot, 16 * n)
-                if blob is None:
+                after = None if blob is None else self.count_now()
+                if after is None:
+                    self.unread += 1
                     break
+                if (late := min(n, overwritten(after) - self.drained)) > 0:
+                    keep, kept = [], 0       # older still, so overwritten too: nothing left to read again
+                    self.lose(late)
+                    blob, n = blob[16 * late:], n - late
+                    if not n:
+                        continue
                 self.log_draws(blob)
                 keep.append(blob)
                 kept += len(blob)
                 while kept - len(keep[0]) >= 16 * RECHECK_ROWS:
                     kept -= len(keep.pop(0))
                 self.drained += n
-            if keep:
-                data = b"".join(keep)[-16 * RECHECK_ROWS:]
-                self.unchecked += self.drained - start - len(data) // 16  # older rows are never read again
+                copied += n
+            data = b"".join(keep)[-16 * RECHECK_ROWS:]
+            self.unchecked += copied - len(data) // 16  # older rows are never read again
+            if data:
                 self.tails.append((self.drained - len(data) // 16, data, time.monotonic()))
             self.trace_out.flush()
+
+    def lose(self, rows: int) -> None:
+        """The next `rows` rows were overwritten before they were copied."""
+        if rows > 0:
+            self.lost += rows
+            self.drained += rows
+            self.trace_out.write(struct.pack("<IIII", GAP_MARK, rows & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
+
+    def complete(self) -> bool:
+        """At the end of a run: whether the log was copied up to the game's last draw, and no read of it failed."""
+        with self.lock:
+            return bool(self.process) and self.count_now() == self.drained and not self.unread
 
     def sample(self) -> None:
         self.drain()
@@ -1359,7 +1406,7 @@ class RigRunner(hybrid_run.Runner):
             report.setdefault("rig", {}).update(draws=self.drained if self.log_end is None else self.log_rows,
                                                 draws_lost=self.lost,
                                                 draws_disagree=self.disagree, draws_disagree_rows=self.disagree_rows,
-                                                draws_unchecked=self.unchecked)
+                                                draws_unchecked=self.unchecked, draws_complete=self.complete())
         super().write_status(report)
 
     def date(self) -> str:
@@ -1428,6 +1475,7 @@ class RigRunner(hybrid_run.Runner):
                       {"date": self.log_end, "ended": self.log_ended, "draws_read": self.drained},
                       "draws_disagree": self.disagree, "draws_disagree_rows": self.disagree_rows,
                       "draws_unchecked": self.unchecked,
+                      "draws_complete": False,  # until the run's end (`write_status`)
                       "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
                       "capture": self.capture_report()}
         return out
@@ -3148,6 +3196,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         row["wait_labels"] = _waits_of(scenario.get("log", []))
         if any(entry.get("played") for entry in scenario.get("log", [])):
             row["error"] = row["error"] or "a play step ran inside a listen step: its input depends on the build"
+        if report and report.get("rig", {}).get("draws_complete") is not True:
+            row["error"] = row["error"] or "the draw log does not go up to the game's last draw, or a read of it failed"
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")
