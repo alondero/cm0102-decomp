@@ -196,6 +196,7 @@ STAFF_BYTES, STAFF_HUMAN = 110, 0x5f
 # that pins the byte to 0x40 right after the constructor (and, for offsets where an original had the bit set, one
 # that pins it to 0): where the two differ by that bit alone, the contract took it from that read.
 STALE_MEMBER, STALE_BIT, STALE_PIN = "contract.dat", 0x40, "0x004cdaa0"
+CONTRACT_BYTES, CONTRACT_FLAG = 111, 0x35
 STALE_SLOT = 0x6D                    # the pinned byte's ESP displacement at STALE_PIN
 STALE_REASON = "bit 0x40 of contract+0x35: fn_004cda70 takes it from a stack byte it never sets (0x004cdaa0)"
 # what a run's recorded input must name (`rig.run_inputs`, the parts of `rig.reference_key`)
@@ -346,11 +347,24 @@ CARRIED_RECORDS = {"staff history.tmp": (HISTORY_RECORD, HISTORY_TYPE + 1),
                    "match_stats_matches.tmp": (MATCH_RECORD, 16)}
 
 
+def _contracts_alike(at: int, x: bytes, y: bytes) -> bool:
+    """Whether the two games' contracts at `at` are equal apart from the stale bit."""
+    one, two = (data[at:at + CONTRACT_BYTES] for data in (x, y))
+    if at < 0 or len(one) != CONTRACT_BYTES or len(two) != CONTRACT_BYTES:
+        return False
+    other = bytearray(two)
+    if (one[CONTRACT_FLAG] ^ two[CONTRACT_FLAG]) == STALE_BIT:
+        other[CONTRACT_FLAG] ^= STALE_BIT
+    return one == bytes(other)
+
+
 def _carried(block: str, offsets, x: bytes, y: bytes, was_x: bytes, was_y: bytes) -> list[int]:
     """The offsets at which the two games still hold what the saves they started from hold, where those differed:
-    each game's byte unchanged, in the same record. In the contracts only the stale bit may be the difference."""
+    each game's byte unchanged, in the same record. A record of a history file is the same one while its leading
+    bytes are unchanged; a contract counts only while the two games' records are equal apart from the stale bit,
+    at the start and at the end (the game clears a released contract's id, so the id cannot name it)."""
     if block == STALE_MEMBER:
-        size, name = None, 4                      # a contract starts 0x35 before its flag byte, with its id
+        size = name = None
     elif block in CARRIED_RECORDS:
         size, name = CARRIED_RECORDS[block]
     else:
@@ -359,11 +373,14 @@ def _carried(block: str, offsets, x: bytes, y: bytes, was_x: bytes, was_y: bytes
     for i in (int(i) for i in offsets):
         if i >= min(len(was_x), len(was_y)) or was_x[i] == was_y[i] or x[i] != was_x[i] or y[i] != was_y[i]:
             continue
-        if block == STALE_MEMBER and x[i] ^ y[i] != STALE_BIT:
-            continue
-        at = i - i % size if size else i - 0x35
-        if at < 0 or x[at:at + name] != was_x[at:at + name] or y[at:at + name] != was_y[at:at + name]:
-            continue
+        if block == STALE_MEMBER:
+            at = i - CONTRACT_FLAG
+            if x[i] ^ y[i] != STALE_BIT or not (_contracts_alike(at, x, y) and _contracts_alike(at, was_x, was_y)):
+                continue
+        else:
+            at = i - i % size
+            if x[at:at + name] != was_x[at:at + name] or y[at:at + name] != was_y[at:at + name]:
+                continue
         out.append(i)
     return out
 

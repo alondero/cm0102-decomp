@@ -1347,19 +1347,50 @@ def test_nothing_is_carried_from_starting_saves_that_do_not_match(write):
     assert got["verdict"] == "differs" and "starting saves" in got["reason"]
 
 
-def test_nothing_is_carried_in_a_contract_that_is_no_longer_the_same_one(write):
-    def other(bit):
-        data = bytearray(contract(bit))
-        data[10:14] = struct.pack("<I", 9999)
-        return save_bytes([("staff history.tmp", history_record()), ("contract.dat", bytes(data)),
-                           ("general.dat", played(500))])
-    got = carried_compare(write, *START, pieces(seconds=500), pieces(history_record(value=0x11), bit=0x42, seconds=503))
-    assert got["verdict"] == "match-with-mask"
-    ours = bytearray(contract(0x42))
-    ours[10:14] = struct.pack("<I", 9999)
-    end_ours = save_bytes([("staff history.tmp", history_record(value=0x11)), ("contract.dat", bytes(ours)),
-                           ("general.dat", played(503))])
-    assert carried_compare(write, *START, other(0x02), end_ours)["verdict"] == "differs"
+def changed_contract(bit, *, first=8686, other=0):
+    """`contract(bit)` with the record's first dword, and a byte further on in it, as given."""
+    data = bytearray(contract(bit))
+    data[10:14], data[10 + 0x50] = struct.pack("<I", first), other
+    return bytes(data)
+
+
+def part_end(record, data, seconds):
+    return save_bytes([("staff history.tmp", record), ("contract.dat", data), ("general.dat", played(seconds))])
+
+
+def carried_end(write, original, ours):
+    return carried_compare(write, *START, part_end(history_record(), original, 500),
+                           part_end(history_record(value=0x11), ours, 503))
+
+
+def test_a_contract_that_both_games_changed_alike_still_carries_its_flag(write):
+    got = carried_end(write, changed_contract(0x02, first=0xffffffff, other=0xff),
+                      changed_contract(0x42, first=0xffffffff, other=0xff))
+    assert got["verdict"] == "match-with-mask", got
+    assert [row["how"] for row in got["contract_bit"]] == ["carried"]
+
+
+@pytest.mark.parametrize("original, ours", (
+    (changed_contract(0x02), changed_contract(0x42, other=1)),      # another byte of the record differs
+    (changed_contract(0x02), changed_contract(0x42, first=9999)),
+    (changed_contract(0x02), changed_contract(0x02)),               # the flag changed on one side
+    (changed_contract(0x42), changed_contract(0x42)),
+    (changed_contract(0x02), changed_contract(0x43)),               # another bit of the flag byte
+))
+def test_a_contract_flag_is_carried_only_in_records_equal_apart_from_it(write, original, ours):
+    got = carried_end(write, original, ours)
+    if original[10 + 0x35] == ours[10 + 0x35]:                     # no difference left, but not the carried one
+        assert got["carried"] == [row for row in got["carried"] if row["block"] != "contract.dat"]
+    else:
+        assert got["verdict"] == "differs", got
+
+
+@pytest.mark.parametrize("start_ours", (changed_contract(0x42, other=1), changed_contract(0x43)))
+def test_no_contract_flag_is_carried_from_records_that_differed_in_more_at_the_start(write, start_ours):
+    start = part_end(history_record(), contract(0x02), 100), part_end(history_record(), start_ours, 103)
+    got = carried_compare(write, *start, part_end(history_record(), contract(0x02), 500),
+                          part_end(history_record(), start_ours, 503))
+    assert got["verdict"] == "differs", got
 
 
 def test_nothing_is_carried_in_a_member_whose_records_are_not_known(write):

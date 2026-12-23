@@ -463,10 +463,11 @@ starting saves and the mask those two match under: `parity` takes them from `--h
 `--hybrid-save-original`, `--hybrid-save`, `--hybrid-save-mask` and `--base` (the folder the second run was given).
 
 - Carried bytes: a byte may differ at the end when the two starting saves differed there (and matched under their
-  mask), each game still holds its own starting value, and the record there is still the same one (its leading
-  bytes are unchanged in each game). Only `staff history.tmp`, `club history.tmp`, `match_stats_matches.tmp` and
-  `contract.dat` have known records; no other member carries anything. In `contract.dat` the difference must be bit
-  0x40 alone. The result lists them under `carried`.
+  mask), each game still holds its own starting value, and the record there is still the same one. Only
+  `staff history.tmp`, `club history.tmp`, `match_stats_matches.tmp` and `contract.dat` have known records; no other
+  member carries anything. In the first three the record's leading bytes must be unchanged in each game. In
+  `contract.dat` the two games' 111-byte records must be equal apart from bit 0x40 of byte +0x35, at the start and
+  at the end. The result lists them under `carried`.
 - Play time: the total in `general.dat` must differ at the end by exactly what it differed at the start.
 
 `contract_bit` names every contract whose byte +0x35 differs in bit 0x40 (the record's offset, its first dword in
