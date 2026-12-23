@@ -1205,6 +1205,11 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     file anew instead of keeping the copy of the original (cmre.own_pe)."""
     if own_image and not own_tables:
         raise HybridError("an image of our own needs --own-tables")
+    if own_image:
+        try:
+            own_pe.check_folders(output, *([workdir] if workdir else []))
+        except own_pe.OwnImageError as exc:
+            raise HybridError(str(exc)) from exc
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -1448,6 +1453,6 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         raise HybridError("spliced image failed verification: " + "; ".join(problems[:10]))
     output.mkdir(parents=True, exist_ok=True)
     check_tree(output)  # nothing was linked in while the build ran
-    (output / "cm0102.exe").write_bytes(hybrid)
-    (output / "hybrid-manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
+    own_pe.write(output / "cm0102.exe", hybrid)
+    own_pe.write(output / "hybrid-manifest.json", (json.dumps(manifest, indent=1) + "\n").encode("utf-8"))
     return manifest

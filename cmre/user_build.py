@@ -66,19 +66,43 @@ def links_in(folder: Path):
                 yield Path(entry.path)
 
 
-def problems(game: Path, out: Path) -> list[str]:
+def _inventory_problems() -> list[str]:
+    """The inventory is either the pinned exports or, where none of them is here, the tracked table."""
+    from . import function_table
+    pins = {**env.INVENTORY_SHA256, **env.OPTIONAL_INVENTORY_SHA256}
+    if not any(path.is_file() for path in pins):
+        try:
+            function_table.parse(env.FUNCTION_TABLE.read_text(encoding="utf-8"), env.TARGET_SHA256)
+        except (function_table.TableError, OSError, UnicodeDecodeError) as exc:
+            return [f"{env.rel(env.FUNCTION_TABLE)}: {exc}"]
+        return []
+    found = []
+    for path, expected in pins.items():
+        if not path.is_file():
+            found.append(f"missing inventory export: {env.rel(path)} (this checkout holds some of them; remove those "
+                         "to build from the tracked table)")
+        elif _sha256(path) != expected:
+            found.append(f"inventory export differs from its pinned SHA-256: {env.rel(path)}")
+    return found
+
+
+def problems(game: Path, out: Path, *, own_tables: bool = False,
+             own_image: bool = False) -> list[str]:
     """Everything that stops a build, each named; nothing is written."""
     found = [f"missing Python package: {name} (py -3.13 -m pip install {name})"
              for name in PACKAGES if importlib.util.find_spec(name) is None]
     found += [f"missing tool: {env.tool(name)} (install MinGW-w64 i686/x86_64 gcc and binutils; "
               "set CMRE_TOOLCHAIN to its bin folder)" for name in TOOLS if not Path(env.tool(name)).is_file()]
     found += [f"missing file of this checkout: {name}" for name in TRACKED if not (env.ROOT / name).is_file()]
-    for path, expected in {**env.INVENTORY_SHA256, **env.OPTIONAL_INVENTORY_SHA256}.items():
-        if not path.is_file():
-            found.append(f"missing inventory export: {env.rel(path)} (no tool in the public repository makes it "
-                         "yet; see docs/BUILDING.md)")
-        elif _sha256(path) != expected:
-            found.append(f"inventory export differs from its pinned SHA-256: {env.rel(path)}")
+    found += _inventory_problems()
+    if own_image:
+        from . import hybrid, own_pe
+        if not own_tables:
+            found.append("--own-image needs --own-tables")
+        try:
+            own_pe.check_folders(out, out / "work")
+        except (hybrid.HybridError, own_pe.OwnImageError) as exc:
+            found.append(str(exc))
     if not game.is_file():
         found.append(f"no executable at --game {game}")
     elif (actual := _sha256(game)) != env.TARGET_SHA256:
@@ -156,8 +180,9 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     return "\n".join(lines)
 
 
-def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
-    if found := problems(game, out):
+def build(game: Path, out: Path, *, jobs: int, run=None, own_tables: bool = False,
+          own_image: bool = False, direct_calls: bool = False) -> int:
+    if found := problems(game, out, own_tables=own_tables, own_image=own_image):
         print("user-build cannot start:\n" + "\n".join(f"  {line}" for line in found), file=sys.stderr)
         return 2
     if unusable := unusable_published_c():
@@ -181,7 +206,8 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
         ("gap selection", ["gaps", "--out", str(gaps), "--jobs", str(jobs)]),
         ("hybrid build", ["hybrid", "build", str(out), "--jobs", str(jobs), "--workdir", str(out / "work"),
                           "--recompile-accepted", "--published-c", "--gap-entries", str(gaps / "entries.tsv"),
-                          "--pins", PINS]),
+                          "--pins", PINS, *(option for option, asked in (("--own-tables", own_tables),
+                              ("--own-image", own_image), ("--direct-calls", direct_calls)) if asked)]),
     )
     for name, argv in steps:
         print(f"user-build: {name}", file=sys.stderr, flush=True)
@@ -194,7 +220,8 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
 
 
 def command(a) -> int:
-    return build(a.game, a.out, jobs=a.jobs)
+    return build(a.game, a.out, jobs=a.jobs, own_tables=a.own_tables, own_image=a.own_image,
+                 direct_calls=a.direct_calls)
 
 
 def add_commands(sub) -> None:
@@ -202,4 +229,7 @@ def add_commands(sub) -> None:
     p.add_argument("--game", type=Path, required=True, help="your official 3.9.68 cm0102.exe; only read")
     p.add_argument("--out", type=Path, required=True, help="folder for the built cm0102.exe (outside the game folder)")
     p.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1), help="compiler processes")
+    p.add_argument("--own-tables", action="store_true", help="no original byte in .text (under review)")
+    p.add_argument("--own-image", action="store_true", help="write the file anew; needs --own-tables (under review)")
+    p.add_argument("--direct-calls", action="store_true", help="functions call each other directly (under review)")
     p.set_defaults(func=command)

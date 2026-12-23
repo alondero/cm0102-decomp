@@ -1,6 +1,7 @@
 """cmre.own_pe: a built game in a file of our own making. Synthetic images only."""
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -97,8 +98,13 @@ def finished_build(original, extra=b"", tail=b""):
                 "output_sha256": hashlib.sha256(exe).hexdigest(), "replaced": [row], "excluded": {}, "replaced_functions": 1,
                 "own_tables": {"copies": [], "loose_numbers": {}},
                 "section": {"name": ".cmre", "va": f"{start:#010x}", "bytes": len(code),
-                            "sha256": hashlib.sha256(code).hexdigest(), "ranges": []}}
+                            "sha256": hashlib.sha256(code).hexdigest(),
+                            "ranges": [[f"{start:#010x}", f"{start + len(code):#010x}"]]}}
     return exe, manifest
+
+
+def TARGET(parts):
+    return json.loads((parts / "layout.json").read_text(encoding="utf-8"))["target_sha256"]
 
 
 def built(tmp_path, extra=b"", tail=b""):
@@ -107,7 +113,7 @@ def built(tmp_path, extra=b"", tail=b""):
     parts = tmp_path / "parts"
     own_pe.extract(original, parts)
     own_pe.code_parts(exe, manifest, parts)
-    image, record = own_pe.image(parts)
+    image, record = own_pe.image(parts, TARGET(parts))
     out = dict(manifest, own_image=record, output_sha256=hashlib.sha256(image).hexdigest())
     return original, image, out, parts
 
@@ -128,8 +134,8 @@ def test_the_image_step_reads_the_extracted_files_and_nothing_else(tmp_path, mon
     for name, digest in record["files"].items():
         assert hashlib.sha256((parts / name).read_bytes()).hexdigest() == digest
     monkeypatch.setattr(env, "target_bytes", lambda: pytest.fail("the image step read the original"))
-    first, _ = own_pe.image(parts)
-    assert first == own_pe.image(parts)[0]
+    first, _ = own_pe.image(parts, TARGET(parts))
+    assert first == own_pe.image(parts, TARGET(parts))[0]
 
 
 @pytest.mark.parametrize("name", ["rdata.bin", "data.bin", "rsrc.bin", "cmre.bin", "imports.json", "jumps.json"])
@@ -137,14 +143,14 @@ def test_a_changed_extracted_file_refuses_the_image(tmp_path, name):
     *_, parts = built(tmp_path)
     (parts / name).write_bytes((parts / name).read_bytes() + b" ")
     with pytest.raises(own_pe.OwnImageError, match=name):
-        own_pe.image(parts)
+        own_pe.image(parts, TARGET(parts))
 
 
 def test_headers_are_ours_and_the_entry_is_the_compiled_start(tmp_path):
     original, image, *_ = built(tmp_path)
     pe = pefile.PE(data=image)
     assert STUB not in image and pe.DOS_HEADER.e_lfanew == 0x40
-    assert not any(image[2:0x3C]) and pe.FILE_HEADER.TimeDateStamp == 0
+    assert not any(image[2:0x3C])
     assert pe.OPTIONAL_HEADER.AddressOfEntryPoint == CMRE
     assert pe.OPTIONAL_HEADER.SizeOfStackCommit == pe.OPTIONAL_HEADER.SizeOfStackReserve == 0x100000
     assert [(s.Name.rstrip(b"\0"), s.VirtualAddress, s.Misc_VirtualSize) for s in pe.sections] == [
@@ -160,19 +166,11 @@ def test_the_import_table_is_ours_at_the_same_slots(tmp_path):
     assert table.VirtualAddress >= CMRE + 0x1000
 
 
-def test_the_original_import_data_is_zeroed_and_other_bytes_stay(tmp_path):
-    original, image, manifest, _ = built(tmp_path)
-    rdata = image[0x2000:0x3000]
-    assert b"ExitProcess" not in rdata and b"KERNEL32" not in rdata and not any(rdata[0x100:0x800])
-    assert rdata[0x800:0x80A] == b"kept bytes"
-    assert manifest["own_image"]["zeroed"] and not manifest["own_image"]["referenced"]
-
-
-def test_import_data_that_something_names_is_left_and_said(tmp_path):
-    _, image, manifest, _ = built(tmp_path, extra=struct.pack("<I", BASE + RDATA + 0x402))
-    assert b"ExitProcess" in image[0x2000:0x3000]
-    assert manifest["own_image"]["zeroed"] == [] and manifest["own_image"]["referenced"]
-    assert own_pe_verify.verify(original_image(), image, manifest) == []
+def test_the_data_sections_are_the_originals_byte_for_byte(tmp_path):
+    """The original's import descriptors, lookup tables, names and slots stay as plain data: nothing has to prove that
+    no code reads them (review r1: unaligned, computed and RVA references)."""
+    original, image, *_ = built(tmp_path, extra=struct.pack("<I", BASE + RDATA + 0x402))
+    assert image[0x2000:0x5000] == original[0x2000:0x5000]
 
 
 def test_the_checks_pass_on_what_the_writer_made(tmp_path):
@@ -282,25 +280,6 @@ def test_own_image_needs_own_tables(capsys):
     assert "--own-tables" in capsys.readouterr().err
 
 
-NAMED = struct.pack("<I", BASE + RDATA + 0x402)      # an address inside the original's import names
-
-
-@pytest.mark.parametrize("extra, tail, named", [
-    (b"\0" + NAMED, b"", False),                  # packed data: stored pointers are aligned
-    (b"", b"\xE9" + NAMED, False),                # the distance of a jump is no address
-    (b"", b"\x0F\x85" + NAMED, False),
-    (b"", b"\xB8" + NAMED, True),                 # a number the code holds, wherever it falls
-    (b"", b"\x8B\x04\x85" + NAMED, True),        # a displacement
-    (b"", b"\x0F" + b"\x0F" + NAMED, True)])      # bytes the decoder cannot account for
-def test_what_counts_as_naming_an_address(tmp_path, extra, tail, named):
-    original, image, manifest, _ = built(tmp_path, extra=extra, tail=tail)
-    assert bool(manifest["own_image"]["referenced"]) is named
-    assert bool(manifest["own_image"]["zeroed"]) is not named
-    assert own_pe_verify.verify(original, image, manifest) == []
-    if named:       # a manifest that claims the ranges were zeroed all the same is refused
-        claimed = dict(manifest, own_image={**manifest["own_image"],
-                                            "zeroed": [[f"{BASE + RDATA + 0x100:#010x}", f"{BASE + RDATA + 0x480:#010x}"]]})
-        assert own_pe_verify.verify(original, image, claimed)
 
 
 def test_a_build_that_does_not_say_where_its_table_copies_lie_is_refused(tmp_path, finished, capsys):
@@ -311,31 +290,112 @@ def test_a_build_that_does_not_say_where_its_table_copies_lie_is_refused(tmp_pat
     assert "table copies" in capsys.readouterr().err and not (tmp_path / "out/cm0102.exe").exists()
 
 
-@pytest.mark.parametrize("module", [own_pe, own_pe_verify])
-def test_a_hit_in_compiled_code_is_decoded_no_further_than_it_lies(tmp_path, monkeypatch, module):
-    """Capstone decodes all it is given before the first instruction comes back: on the real .cmre that was minutes for
-    each hit."""
-    original, image, manifest, parts = built(tmp_path, tail=b"\xE9" + NAMED)
-    given = []
-    real = module.capstone.Cs
 
-    class Counting:
-        def __init__(self, *args):
-            self.inner = real(*args)
 
-        def __setattr__(self, name, value):
-            if name == "inner":
-                super().__setattr__(name, value)
-            else:
-                setattr(self.inner, name, value)
+# ---------------------------------------------------------------- review r1: the header and what it may not drop
 
-        def disasm(self, code, at):
-            given.append(len(code))
-            return self.inner.disasm(code, at)
+def _poke(data, at, fmt, value):
+    out = bytearray(data)
+    struct.pack_into(fmt, out, at, value)
+    return bytes(out)
 
-    monkeypatch.setattr(module.capstone, "Cs", Counting)
-    if module is own_pe:
-        own_pe.image(parts)
-    else:
-        own_pe_verify.verify(original, image, manifest)
-    assert given and max(given) <= 8 + 5 + 16
+
+OPT = 0x98                                              # of the synthetic original's optional header
+
+
+@pytest.mark.parametrize("change, what", [
+    (lambda d: _poke(d, OPT + 96 + 8 * 11, "<I", 0x2100), "directory 11"),          # bound imports
+    (lambda d: _poke(d, OPT + 96 + 8 * 13, "<I", 0x2100), "directory 13"),          # delayed imports
+    (lambda d: _poke(d, OPT + 96 + 8 * 9, "<I", 0x2100), "directory 9"),            # thread-local storage
+    (lambda d: _poke(d, OPT + 70, "<H", 0x100), "DllCharacteristics"),
+    (lambda d: _poke(d, OPT + 2, "<B", 7), "MajorLinkerVersion"),
+    (lambda d: _poke(d, OPT + 72, "<I", 0x200000), "SizeOfStackReserve"),
+    (lambda d: _poke(d, OPT + 64, "<I", 5), "CheckSum"),
+    (lambda d: d + b"overlay", "past its last section"),
+    (lambda d: _poke(d, 0x2100 + 4, "<I", 1), "time stamp or a forwarder"),
+    (lambda d: _poke(d, 0x2100 + 8, "<I", 1), "time stamp or a forwarder")])
+def test_anything_in_the_original_that_is_not_reproduced_on_purpose_refuses_it(tmp_path, change, what):
+    with pytest.raises(own_pe.OwnImageError, match=what):
+        own_pe.extract(change(original_image()), tmp_path / "parts")
+
+
+def test_the_time_stamp_and_the_import_hints_are_the_originals(tmp_path):
+    original, image, *_ = built(tmp_path)
+    ours, theirs = pefile.PE(data=image), pefile.PE(data=original)
+    assert ours.FILE_HEADER.TimeDateStamp == theirs.FILE_HEADER.TimeDateStamp == 0x3DDCDBA5
+    hints = lambda pe: [i.hint for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports if not i.import_by_ordinal]
+    assert hints(ours) == hints(theirs) == [7, 7]
+
+
+def test_a_row_whose_entry_is_outside_its_compiled_range_is_reported(tmp_path):
+    original, image, manifest, _ = built(tmp_path)
+    row = manifest["replaced"][0]
+    start = int(row["compiled_va"], 16)
+    moved = dict(manifest, replaced=[dict(row, compiled_text=[f"{start + 1:#010x}", row["compiled_text"][1]])])
+    assert any("outside its compiled range" in p for p in own_pe_verify.verify(original, image, moved))
+    section = dict(manifest["section"], ranges=[[f"{start + 0x100:#010x}", f"{start + 0x200:#010x}"]])
+    assert any("not inside a linked .text range" in p
+               for p in own_pe_verify.verify(original, image, dict(manifest, section=section)))
+
+
+@pytest.mark.parametrize("field, value", [("schema", "x"), ("entry", "0x00000000"), ("imports", 0), ("parts", {})])
+def test_every_field_the_manifest_says_about_the_image_is_checked(tmp_path, field, value):
+    original, image, manifest, _ = built(tmp_path)
+    assert set(manifest["own_image"]) == {"schema", "entry", "imports"}
+    wrong = dict(manifest, own_image={**manifest["own_image"], field: value})
+    assert any("own_image" in p for p in own_pe_verify.verify(original, image, wrong))
+
+
+@pytest.mark.parametrize("linked", ["parts/rdata.bin", "parts/layout.json", "cm0102.exe", "hybrid-manifest.json"])
+def test_nothing_is_written_through_a_link_that_stands_in_the_way(tmp_path, finished, linked):
+    source, _ = finished
+    victim = tmp_path / "victim"
+    victim.write_bytes(b"precious")
+    at = tmp_path / "out" / linked
+    at.parent.mkdir(parents=True)
+    os.link(victim, at)
+    own_pe.from_build(source, tmp_path / "out")
+    assert victim.read_bytes() == b"precious" and at.read_bytes() != b"precious"
+
+
+@pytest.mark.parametrize("folder", ["CM0102/Game/parts", "cm0102/game", "CM0102/Original-3.9.60/x",
+                                    "CM0102/InstallMedia", "CM0102/Inspection/x"])
+def test_the_protected_folders_are_refused_for_every_path(tmp_path, folder):
+    (tmp_path / "repo" / ".git").mkdir(parents=True)
+    with pytest.raises(own_pe.OwnImageError, match="protected"):
+        own_pe.extract(original_image(), tmp_path / "repo" / folder)
+    assert not list((tmp_path / "repo").rglob("*.bin"))
+
+
+@pytest.mark.parametrize("out, work", [("repo/out", None), ("repo/CM0102/Analysis/out", "repo/work")])
+def test_an_own_image_build_checks_its_folders_before_anything_is_made(tmp_path, monkeypatch, capsys, out, work):
+    (tmp_path / "repo" / ".git").mkdir(parents=True)
+    monkeypatch.setattr(env, "target_bytes", lambda: pytest.fail("the build started"))
+    monkeypatch.setattr(inventory, "load", lambda: pytest.fail("the build started"))
+    args = ["hybrid", "build", str(tmp_path / out), "--own-tables", "--own-image"]
+    if work:
+        args += ["--workdir", str(tmp_path / work)]
+    assert cli.main(args) == 1 and "tracked" in capsys.readouterr().err
+    with pytest.raises(hybrid.HybridError, match="tracked"):
+        hybrid.build(tmp_path / out, own_tables=True, own_image=True,
+                     workdir=tmp_path / work if work else None)
+    assert [p.name for p in (tmp_path / "repo").iterdir()] == [".git"]
+
+
+def test_parts_of_another_executable_are_refused(tmp_path):
+    original = original_image()
+    exe, manifest = finished_build(original)
+    parts = tmp_path / "parts"
+    own_pe.extract(original, parts)
+    with pytest.raises(own_pe.OwnImageError, match="another executable"):
+        own_pe.code_parts(exe, dict(manifest, target_sha256="0" * 64), parts)
+    own_pe.code_parts(exe, manifest, parts)
+    with pytest.raises(own_pe.OwnImageError, match="another executable"):
+        own_pe.image(parts, "0" * 64)
+
+
+def test_the_output_of_the_image_command_is_not_the_build_it_reads(finished, capsys):
+    source, _ = finished
+    before = (source / "cm0102.exe").read_bytes()
+    assert cli.main(["hybrid", "image", str(source / "." ), "--from", str(source)]) == 1
+    assert "--from" in capsys.readouterr().err and (source / "cm0102.exe").read_bytes() == before

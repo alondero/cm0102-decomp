@@ -7,46 +7,67 @@ completed engine runs rebuilt source and has no original-code fallback.
 
 ## Build the hybrid game from your own copy
 
+*Draft. No player has run this on a machine of their own, and it has not been
+run from start to finish on a fresh copy of this repository.*
+
 The hybrid game is your copy of `cm0102.exe` with its functions replaced by code
-built on your machine; everything that is not replaced runs as before. **You
-cannot build it from a fresh copy of this repository yet**: five analysis files
-are missing from the repository (see below). The command says so and stops.
+built on your machine. What is not replaced runs as before.
 
-What you need:
+### What you need
 
-- the official Championship Manager 01/02 **3.9.68** `cm0102.exe` (the command
-  checks its fingerprint; patched and other versions are refused);
-- Windows, Python 3.13 with `capstone`, `pefile` and `unicorn`, and MinGW-w64
-  `gcc` with its binutils (set `CMRE_TOOLCHAIN` to its `bin` folder unless it
-  is in `C:/ProgramData/mingw64/mingw64/bin`).
+- The official Championship Manager 01/02 **3.9.68** `cm0102.exe`. Patched and
+  other versions are refused.
+- Windows.
+- Python 3.13 with three packages:
+  `py -3.13 -m pip install capstone pefile unicorn`.
+- MinGW-w64 `gcc` and binutils. Set `CMRE_TOOLCHAIN` to their `bin` folder
+  unless it is `C:/ProgramData/mingw64/mingw64/bin`.
+- A copy of this repository. It includes `cmre/function_table.tsv`, which says
+  where each function and data item of that executable lies: addresses, sizes
+  and a yes/no mark per function, about 0.5 MB.
+
+### The command
 
 ```powershell
 py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-hybrid
 ```
 
-The command only reads your game folder; `--out` must be somewhere else. It
-keeps a copy of your executable under `CM0102/Game/` in this folder, downloads
-nothing, and takes about an hour and a quarter on a recent desktop
-(most of it searching the executable for code). It ends with the new executable's SHA-256 and
-the list of what is still original code. To play it, copy your whole game folder
-and put the built `cm0102.exe` in the copy. Loading a saved game needs the
-game disc, or its image mounted as a drive.
+`--out` must be a folder away from your game folder. Your game folder is only
+read.
 
-What works today: with the five files in place, it selects the code, recompiles
-it from your executable and builds the hybrid without any other local file.
+### What it checks before it starts
 
-What does not work yet:
+It names everything that is wrong at once, and builds nothing until all of it is
+right:
 
-- The five missing files list where each function starts and ends. They are
-  exported by the reverse-engineering tool Ghidra from an analysis whose setup
-  scripts are not published. The command names each one.
-- There are no patches (options that change how the game plays).
-- The release tests (a full season, the rollover into the next one, three
-  leagues, saved games) are not finished, so treat a built game as a preview
-  and keep your saves apart.
+- the Python packages and compiler tools are there;
+- the files of this repository that it needs are there;
+- your executable has the fingerprint (SHA-256) of the supported version;
+- the function table is made for that same executable and reads as a table;
+- `--out` does not overlap your game folder and holds no links to other places.
 
-The built executable and the generated code contain the game's own logic: keep
-them to yourself. The publication check refuses the generated files.
+It does not yet check free disk space.
+
+### What it does, and how long it takes
+
+It keeps a copy of your executable under `CM0102/Game/` in the repository folder
+and downloads nothing. It then searches the executable for code the table does
+not list, turns every function into C, compiles it and links the result. Allow
+about an hour and a quarter on a recent desktop, most of it in the search. It
+ends with the new executable's SHA-256 and a list of what is still original
+code.
+
+### Playing it
+
+Copy your whole game folder and put the built `cm0102.exe` in the copy. Loading
+a saved game needs the game disc, or its image mounted as a drive.
+
+There are no patches (options that change how the game plays). Treat a built
+game as a preview and keep its saves apart from your others: the release tests
+are not finished.
+
+The built executable and the generated code contain the game's own logic. Keep
+them to yourself.
 
 ## Current availability
 
