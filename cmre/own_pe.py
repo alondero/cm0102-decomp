@@ -302,7 +302,7 @@ def _headers(sections, entry_rva: int, stamp: int, directories: dict) -> bytes:
     struct.pack_into("<HHIIIHH", head, LFANEW + 4, MACHINE_I386, len(sections), stamp, 0, 0, optional_size, CHARACTERISTICS)
     optional = LFANEW + 24
     code = sum(s[4] for s in sections if s[5] & 0x20)
-    data = sum(s[4] for s in sections if not s[5] & 0x20)
+    data = sum(s[4] for s in sections if s[5] & 0x40)           # .cmre is both code and data
     rva = {s[0]: s[1] for s in sections}
     size_of_image = align(sections[-1][1] + sections[-1][2])
     struct.pack_into("<HBBIIIIII", head, optional, PE32, *LINKER_VERSION, code, data, 0, entry_rva,

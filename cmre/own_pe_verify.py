@@ -80,7 +80,7 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
               ("Characteristics", NT + 22, "H", 0x10F)]
     optional = [("Magic", "H", 0x10B), ("MajorLinkerVersion", "B", 6), ("MinorLinkerVersion", "B", 0),
                 ("SizeOfCode", "I", theirs[".text"].SizeOfRawData + _page(section["bytes"])),
-                ("SizeOfInitializedData", "I", sum(placed[n][3] for n in (".rdata", ".data", ".rsrc", ".idata"))),
+                ("SizeOfInitializedData", "I", sum(raw for _, _, _, raw, flags in wanted if flags & 0x40)),
                 ("SizeOfUninitializedData", "I", 0), ("AddressOfEntryPoint", "I", start - BASE),
                 ("BaseOfCode", "I", theirs[".text"].VirtualAddress), ("BaseOfData", "I", theirs[".rdata"].VirtualAddress),
                 ("ImageBase", "I", BASE), ("SectionAlignment", "I", PAGE), ("FileAlignment", "I", PAGE),

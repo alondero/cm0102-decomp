@@ -158,6 +158,14 @@ def test_headers_are_ours_and_the_entry_is_the_compiled_start(tmp_path):
         (b".cmre", CMRE, 0x200), (b".idata", CMRE + 0x1000, pe.sections[-1].Misc_VirtualSize)]
 
 
+def test_the_initialized_data_size_counts_every_section_so_flagged(tmp_path):
+    """.cmre is code and initialized data, so both size fields count it."""
+    pe = pefile.PE(data=built(tmp_path)[1])
+    flagged = [s for s in pe.sections if s.Characteristics & 0x40]
+    assert b".cmre" in [s.Name.rstrip(b"\0") for s in flagged]
+    assert pe.OPTIONAL_HEADER.SizeOfInitializedData == sum(s.SizeOfRawData for s in flagged)
+
+
 def test_the_import_table_is_ours_at_the_same_slots(tmp_path):
     original, image, *_ = built(tmp_path)
     assert imports_of(image) == imports_of(original)
