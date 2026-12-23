@@ -289,3 +289,26 @@ def test_a_log_that_is_the_beginning_of_the_other_is_not_a_match(tmp_path, monke
     assert cli.main([*command, "--limit", "4500"]) == 1        # one ends by itself before that
     capsys.readouterr()
     assert cli.main(["rig", "compare", str(paths[0]), str(paths[0])]) == 0
+
+
+@pytest.mark.parametrize("packed", [False, True])
+def test_logs_that_both_end_at_a_gap_are_not_a_match(tmp_path, monkeypatch, capsys, packed):
+    """Two runs that lost rows at the same draw: `rig compare` returned 0 for the part before it."""
+    import json
+    from cmre import cli
+    monkeypatch.setattr(rig, "namer", lambda manifest: NAME)
+    data, paths = rows(5000), [tmp_path / "a.bin", tmp_path / "b.bin"]
+    data[4000] = (rig.GAP_MARK, 7, 4007, 0)
+    for path in paths:
+        if packed:
+            write_in_drains(path, data, [5000])
+        else:
+            path.write_bytes(data.tobytes())
+    command = ["rig", "compare", *map(str, paths)]
+    assert cli.main(command) == 1
+    got = json.loads(capsys.readouterr().out)
+    assert got["first_difference"] is None and "longer" not in got
+    assert got["rows_lost_after"] == {str(path): 4000 for path in paths}
+    assert cli.main([*command, "--limit", "4000"]) == 0        # all before the gap
+    assert "rows_lost_after" not in json.loads(capsys.readouterr().out)
+    assert cli.main([*command, "--limit", "4001"]) == 1

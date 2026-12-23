@@ -1309,6 +1309,7 @@ def cmd_rig(a) -> int:
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
                               'draws_lost': report['rig']['draws_lost'],
+                              'draws_disagree': report['rig']['draws_disagree'],
                               'draws_complete': report['rig']['draws_complete'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
@@ -1319,6 +1320,7 @@ def cmd_rig(a) -> int:
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
                          or rig_report['trap_fill']['traps'] or rig_report['pins_error']
                          or not rig_report['draws_complete']
+                         or rig_report['draws_lost'] or rig_report['draws_disagree']
                          or (rig_report['write_watch'] or {}).get('error')
                          or (rig_report['capture'] or {}).get('error')) else 0
         if a.action == 'trap-ranges':
@@ -1338,14 +1340,19 @@ def cmd_rig(a) -> int:
             seeds = rig.trace_seeds(*a.paths)
             note = rig.check_seed(a.seed, seeds, 'rig compare')
             first = rig.load_trace(a.paths[0], a.limit)
-            result = rig.compare(first, rig.load_trace(a.paths[1], a.limit, like=first),
-                                 rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
+            second = rig.load_trace(a.paths[1], a.limit, like=first)
+            result = rig.compare(first, second, rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
             # A log that ends where the other goes on is not a match, unless it was cut there by --limit.
             short, long = sorted((0, 1), key=lambda i: result['draws'][i])
             if result['draws'][short] != result['draws'][long] and (a.limit is None or result['rows'][short] < a.limit):
                 result['longer'] = {'log': str(a.paths[long]), 'by': result['draws'][long] - result['draws'][short]}
+            # nor is one that ends where rows were lost, wherever the other ends
+            lost = {str(path): row for path, log in zip(a.paths, (first, second))
+                    if (row := rig.rows_lost_after(path, log, a.limit)) is not None}
+            if lost:
+                result['rows_lost_after'] = lost
             print(json.dumps({**result, 'seeds': seeds, **({'seed_note': note} if note else {})}, indent=1))
-            return 0 if result['first_difference'] is None and 'longer' not in result else 1
+            return 0 if result['first_difference'] is None and 'longer' not in result and not lost else 1
         if a.action == 'parity':
             if not (a.steps and a.out):
                 print('rig parity: --steps and --out are required', file=sys.stderr)
