@@ -135,7 +135,7 @@ def _ring_runner(tmp_path, monkeypatch, ring=8):
     runner.process, runner.lock = 1, threading.Lock()
     runner.trace_out = (tmp_path / "trace.bin").open("wb")
     monkeypatch.setattr(rig, "RECHECK_AGE", 0)
-    runner.drained = runner.lost = runner.disagree = runner.unchecked = 0
+    runner.drained = runner.lost = runner.disagree = runner.unchecked = runner.counted = 0
     runner.tails, runner.disagree_rows, runner.status_path = [], [], None
     runner.read = lambda address, size: bytes(mem[address - rig.LOG_VA:address - rig.LOG_VA + size])
     return runner, mem
@@ -294,6 +294,128 @@ def test_a_drain_waits_before_it_reads_rows_again(tmp_path, monkeypatch):
     runner.drain()
     runner.trace_out.close()
     assert runner.disagree_rows == [3]
+
+
+def _torn(old, new, new_bytes):
+    """What a reader gets that takes the count's `new_bytes` upper bytes after it rose from `old` to `new`."""
+    keep = 8 * (4 - new_bytes)
+    return new >> keep << keep | old & (1 << keep) - 1
+
+
+def _counts_read(runner, *torn):
+    """The next readings of the count give `torn`, one each; the ones after them are the ring's own."""
+    plain, left = runner.read, list(torn)
+    runner.read = lambda address, size: struct.pack("<I", left.pop(0)) if address == rig.LOG_VA and left \
+        else plain(address, size)
+
+
+@pytest.mark.parametrize("old, new, new_bytes, torn", [(0x1FF, 0x200, 3, 0x2FF), (0x158, 0x204, 3, 0x258),
+                                                       (0xFFFF, 0x10000, 2, 0x1FFFF), (0xFFFF, 0x10002, 3, 0x100FF)])
+def test_a_torn_count_copies_no_row_the_game_has_not_written(tmp_path, monkeypatch, old, new, new_bytes, torn):
+    """22 Dec: ReadProcessMemory does not take the count's four bytes at once. Read while the count rose from 0x1ff to
+    0x200 it gave 0x2ff, and the rig copied up to 255 rows that were still to come: the last lap's, or blank ones."""
+    assert _torn(old, new, new_bytes) == torn
+    runner, mem = _ring_runner(tmp_path, monkeypatch, ring=1 << 17)
+    _put(mem, new, {i: _entry(i) for i in range(new)})
+    _counts_read(runner, torn)
+    runner.drain()
+    assert runner.drained == new and runner.lost == 0
+    _put(mem, new + 300, {i: _entry(i) for i in range(new, new + 300)})
+    runner.drain()
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(new + 300))
+    assert runner.disagree == 0
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (3, 2, 1, 0)])
+@pytest.mark.parametrize("start", [0x1F0, 0xFFF0, 0xFFFFF0, 0x12FFFF, 0x12FEFF])
+def test_the_count_is_one_the_ring_had_however_its_bytes_are_read(tmp_path, monkeypatch, order, start):
+    """The bytes of a reading are taken one after another while the game goes on, over carries of one, two and three
+    bytes: what `count_now` gives is never above the count when it answers. ReadProcessMemory takes the lowest byte
+    first; then it is also never below the count when it was asked."""
+    import random
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    rng, now, plain_too_high = random.Random(start), 0, 0
+
+    def bytewise(address, size):
+        nonlocal now
+        out = bytearray(4)
+        for i in order:
+            now += rng.choice((0, 0, 1, 3, 40))
+            out[i] = now >> 8 * i & 0xFF
+        return bytes(out)
+
+    runner.read = bytewise
+    for _ in range(3000):
+        now, runner.counted = start + rng.randrange(16), 0
+        before, count = now, runner.count_now()
+        assert (before if order[0] == 0 else 0) <= count <= now
+        now = start + rng.randrange(16)
+        plain_too_high += struct.unpack("<I", bytewise(0, 4))[0] > now
+    assert bool(plain_too_high) == (order[0] == 0)       # the model does tear; the highest byte first reads low
+
+
+def test_a_count_that_never_agrees_with_itself_fails_the_run(tmp_path, monkeypatch):
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    readings = []
+
+    def racing(address, size):
+        readings.append(0x1000 * (len(readings) + 1))
+        return struct.pack("<I", readings[-1])
+
+    runner.read = racing
+    with pytest.raises(rig.RigError, match="1000 readings of the draw count, no two in a row that agree"):
+        runner.count_now()
+    assert len(readings) == rig.COUNT_READINGS == 1000
+
+
+def test_a_count_below_the_last_one_fails_the_run(tmp_path, monkeypatch):
+    """The game only adds to the count: a lower one means that the ring's header was overwritten or misread."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    runner.drain()
+    _put(mem, 4, {})
+    with pytest.raises(rig.RigError, match="fell from 5 to 4"):
+        runner.drain()
+
+
+def test_a_count_read_while_the_other_thread_reads_a_later_one_is_no_fall(tmp_path, monkeypatch):
+    """The debug loop and the scenario's thread both read the count: a reading is held against what was accepted
+    before it began."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {})
+    plain = runner.read
+
+    def overtaken(address, size):
+        got = plain(address, size)
+        runner.counted = 9                               # the other thread got its count after this reading
+        return got
+
+    runner.read = overtaken
+    assert runner.count_now() == 5 and runner.counted == 9
+
+
+def test_the_stand_ins_numbers_are_read_in_one_block():
+    """ReadProcessMemory takes 8 bytes and more in pieces that hold a whole 32-bit number, fewer byte by byte
+    (docs/agent/RIG.md): the rest detector's counters and the game date are never read on their own."""
+    import inspect
+    assert rig.SHIM_STATE.size >= 8
+    for reader in (rig.RigRunner.activity, rig.RigRunner.shim):
+        assert "self.read(self.shim_state, SHIM_STATE.size)" in inspect.getsource(reader)
+    assert "self.read(DATE_OBJECT, 16)" in inspect.getsource(rig.RigRunner.date)
+
+
+def test_a_count_of_a_game_that_is_gone_is_none(tmp_path, monkeypatch):
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    runner.read = lambda address, size: None
+    assert runner.count_now() is None
+
+
+def test_the_count_is_read_in_one_place_only():
+    """Every reader of the count goes through `count_now`: a plain read of it can be torn."""
+    import inspect
+    source = Path(rig.__file__).read_text(encoding="utf-8")
+    assert source.count("read(LOG_VA, 4)") == 1 == inspect.getsource(rig.RigRunner.count_now).count("read(LOG_VA, 4)")
 
 
 def test_plan_hook_moves_whole_instructions_of_the_original_entry():
@@ -1635,6 +1757,20 @@ def test_a_clock_can_start_inside_the_next_draw():
     assert runner.clock_started == {"row": 47014, "ms": 5} and not runner.ended
     runner.on_exception(_Event(7, rig.STATUS_WX86_BREAKPOINT, runner.stop_va))
     assert len(runner.ended) == 1                                              # and works
+
+
+def test_a_clock_step_goes_on_when_the_game_starts_a_thread_meanwhile():
+    """The debug loop adds a thread to the list while the scenario's thread walks it: that ended the clock step."""
+    runner, written = _on_draw_runner(stop_row=90000)
+    context = runner.context
+
+    def starting(handle):
+        runner.threads.setdefault(99, handle)
+        return context(handle)
+
+    runner.context = starting
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    assert 99 in runner.threads and written[rig.LOG_VA + 4] == rig._u32(47014)
 
 
 def test_a_clock_that_starts_in_the_draw_the_run_ends_in_does_not_hide_the_end():

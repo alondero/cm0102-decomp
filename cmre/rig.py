@@ -66,6 +66,7 @@ LOG_ENTRIES = LOG_VA + 16
 CODE_VA = LOG_ENTRIES + 16 * LOG_RING   # stubs live after the ring
 REGION_BYTES = 16 + 16 * LOG_RING + 0x10000
 GAP_MARK = 0xFFFFFFFF
+COUNT_READINGS = 1000                   # of the ring's count, for two in a row that agree
 RECHECK_ROWS = 1 << 16                  # the newest rows of a drain, read again later
 RECHECK_AGE = 0.25                      # seconds before a drain's rows are read again
 DISAGREE_ROWS_KEPT = 20                 # row numbers of rows that read differently, kept for the report
@@ -513,6 +514,7 @@ class RigRunner(hybrid_run.Runner):
     log_end: int | None = None   # `end_log`: the date dword the draw log stops before
     log_rows, log_ended = 0, False
     newest_date = 0              # the latest date dword in the log
+    counted = 0                  # the highest count of the ring that was read (`count_now`)
 
     clock_pending: tuple[int, int, int] | None = None  # a clock that waits for a draw: rate, ms, the draw's row
     clock_started: dict | None = None                  # where the last such clock started
@@ -557,8 +559,7 @@ class RigRunner(hybrid_run.Runner):
         ctx = self.context(handle) if handle else None
         self.write(self.capture_va, self.capture_saved)
         self.capture_saved = None
-        head = self.read(LOG_VA, 4)
-        self.capture_draws = struct.unpack("<I", head)[0] if head and any(head) else None
+        self.capture_draws = self.count_now() or None
         try:
             if ctx is None:
                 raise RigError("cannot read the thread context at the function entry")
@@ -818,7 +819,7 @@ class RigRunner(hybrid_run.Runner):
         self.watch_hits += 1
         if self.watch_written >= WATCH_ROW_LIMIT:
             return not others
-        head = self.read(LOG_VA, 4)
+        count = self.count_now()
         where = self.attribution.where(ctx.Eip)
         value = self.read(self.write_watch.address, self.write_watch.size)
         stack = self.read(ctx.Esp, 256) or b""
@@ -829,7 +830,7 @@ class RigRunner(hybrid_run.Runner):
                 frames.append(f"{w['fn']}+{w['offset']:#x}{'*' if w['region'] == 'recovered-c' else ''}")
             if len(frames) >= 8:
                 break
-        row = {"draws": struct.unpack("<I", head)[0] if head else None, "eip": f"{ctx.Eip:#010x}",
+        row = {"draws": count, "eip": f"{ctx.Eip:#010x}",
                "where": f"{where['fn']}+{where['offset']:#x}" if "fn" in where else where["region"],
                "value": value.hex() if value else None, "esp": f"{ctx.Esp:#010x}", "frames": frames,
                "thread": event.dwThreadId}
@@ -978,14 +979,14 @@ class RigRunner(hybrid_run.Runner):
         """Stand at `at_ms` and break in the next draw, where `start_clock` lets the clock run. The game must be
         stopped. A draw that is past its comparison with the stop row but not yet counted cannot break any more:
         the one after it does."""
-        contexts = [self.context(h) for h in self.threads.values()]  # first: this waits until each has stopped
-        head = self.read(LOG_VA, 4)
-        if head is None or None in contexts:
+        contexts = [self.context(h) for h in list(self.threads.values())]  # first: this waits until each has stopped
+        count = self.count_now()
+        if count is None or None in contexts:
             return False
         stub = self.stop_va - STOP_OFFSET
         under_way = any(stub + JUDGED_OFFSET <= c.Eip <= stub + COUNT_OFFSET and c.Eip != self.stop_va
                         for c in contexts)
-        row = (struct.unpack("<I", head)[0] + under_way) & 0xFFFFFFFF
+        row = (count + under_way) & 0xFFFFFFFF
         if not self.write_clock(CLOCK_FROZEN, at_ms) or not self.write(LOG_VA + 4, _u32(row)):
             return False
         self.clock_pending = (calls_per_ms, at_ms, row)
@@ -995,11 +996,11 @@ class RigRunner(hybrid_run.Runner):
         """Inside the draw a clock waited for, the game stopped: from here every run counts the same calls. True
         when the draw is also one the run stops or arms its watch in."""
         rate, at_ms, row = self.clock_pending
-        head = self.read(LOG_VA, 4)
-        if head is not None and head != _u32(row):
+        count = self.count_now()
+        if count is not None and count != row:
             return True     # the run's own stop or watch, raised in the draw before the step came: the clock waits on
         following = self.next_stop_row()
-        if head is None or not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
+        if count is None or not self.write_clock(rate, at_ms) or not self.write(LOG_VA + 4, _u32(following)):
             raise RigError("could not start the virtual clock at a draw")
         self.clock_started = {"row": row, "ms": self.elapsed_ms()}
         self.clock_pending = None  # last: until now `set_clock`, in the scenario's thread, refuses to touch the clock
@@ -1204,12 +1205,11 @@ class RigRunner(hybrid_run.Runner):
 
     def recheck(self, count: int, every: bool = False) -> None:
         """Read the newest rows of earlier drains again, once RECHECK_AGE has passed (all of them if `every`), and
-        count the rows that read differently. Season run w15 (18 Dec) left 66 trace rows holding what their ring
-        slots held one lap earlier while the game drew as w14 did; how the copy came to hold them is not
-        established, so neither copy is taken as right: a run with such rows fails (`draws_disagree`) and is run
-        again. A row is compared only if no newer lap can have reached its slot: its number must be above the count
-        read after the re-read less one ring (the draw at the count may be writing). Rows that cannot be read again,
-        or that a newer lap may have reached, are counted as unchecked."""
+        count the rows that read differently. Until 22 Dec such rows came from a torn count (`count_now`). The check
+        stays for any other cause: neither copy is taken as right, and a run with such rows fails (`draws_disagree`)
+        and is run again. A row is compared only if no newer lap can have reached its slot: its number must be above
+        the count read after the re-read less one ring (the draw at the count may be writing). Rows that cannot be
+        read again, or that a newer lap may have reached, are counted as unchecked."""
         now = time.monotonic()
         due = [t for t in self.tails if every or now - t[2] >= RECHECK_AGE]
         if not due:
@@ -1235,8 +1235,8 @@ class RigRunner(hybrid_run.Runner):
                 row += n
         if not read:
             return
-        head = self.read(LOG_VA, 4)
-        safe_above = struct.unpack("<I", head)[0] - LOG_RING if head else None
+        reached = self.count_now()
+        safe_above = None if reached is None else reached - LOG_RING
         for row, n in read:  # rows a newer lap may have reached during the re-read prove nothing either way
             self.unchecked += n if safe_above is None else max(0, min(row + n, safe_above + 1) - row)
         for row in differ:
@@ -1250,12 +1250,12 @@ class RigRunner(hybrid_run.Runner):
         with self.lock:
             if self.tails:
                 time.sleep(max(0.0, RECHECK_AGE - (time.monotonic() - self.tails[-1][2])))
-                head = self.read(LOG_VA, 4) if self.process else None
-                if head is None:
+                count = self.count_now() if self.process else None
+                if count is None:
                     self.unchecked += sum(len(t[1]) // 16 for t in self.tails)
                     self.tails = []
                 else:
-                    self.recheck(struct.unpack("<I", head)[0], every=True)
+                    self.recheck(count, every=True)
             self.trace_out.flush()
 
     def end_log(self, date: int) -> None:
@@ -1281,15 +1281,35 @@ class RigRunner(hybrid_run.Runner):
             self.log_rows += len(blob) // 16
         self.trace_out.write(blob)
 
+    def count_now(self) -> int | None:
+        """How many rows the game has logged; None when it cannot be read. ReadProcessMemory takes fewer than 8 bytes
+        one by one, the lowest first: read while the game raises the count from 0x1ff to 0x200 it can give 0x2ff, and from 0xffff to
+        0x10000 0x1ffff, so rows up to there are not written yet. The rule: of two readings in a row whose upper
+        three bytes agree the later one is the count. Those bytes did not change between the two, so no carry fell
+        into the later one (only a game that logs some 65,000 rows during the two could hide one)."""
+        accepted, last = self.counted, None
+        for _ in range(COUNT_READINGS):
+            head = self.read(LOG_VA, 4)
+            if head is None:
+                return None
+            before, last = last, struct.unpack("<I", head)[0]
+            if before is not None and before >> 8 == last >> 8:
+                break
+        else:
+            raise RigError(f"{COUNT_READINGS} readings of the draw count, no two in a row that agree")
+        if last < accepted:
+            raise RigError(f"the draw count fell from {accepted} to {last}: the log cannot be trusted")
+        self.counted = max(self.counted, last)
+        return last
+
     def drain(self) -> None:
         """Copy ring entries written since the last drain to the trace. A lapped reader is recorded, not hidden."""
         if not self.process:
             return
         with self.lock:
-            head = self.read(LOG_VA, 4)
-            if head is None:
+            count = self.count_now()
+            if count is None:
                 return
-            count = struct.unpack("<I", head)[0]
             self.recheck(count)
             if count - self.drained > LOG_RING:
                 lost = count - self.drained - LOG_RING
@@ -1355,13 +1375,13 @@ class RigRunner(hybrid_run.Runner):
         when the game's clock calls do not go to it."""
         if "GetSystemTimeAsFileTime" not in self.standins or not self.process or not self.shim_state:
             return None
-        raw, head = self.read(self.shim_state, SHIM_STATE.size), self.read(LOG_VA, 4)
-        if raw is None or head is None:
+        raw, count = self.read(self.shim_state, SHIM_STATE.size), self.count_now()
+        if raw is None or count is None:
             return None
         f = SHIM_STATE.unpack(raw)
         if f[0] != SHIM_MAGIC:
             return None
-        work = (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[22], f[34])
+        work = (count, f[4], f[5], f[20], f[21], f[15], f[22], f[34])
         # the count is made at clock calls: a game that has worked since the last one is not quiet, whatever it says
         quiet = f[36] if sum(work) & 0xFFFFFFFF == f[46] else 0
         return Activity(work, f[13], quiet, rest_calls(f[12]), f[40], f[42], (f[43], f[44]), f[45], f[38], f[47], f[48])
@@ -2036,8 +2056,8 @@ class LiveGame(Game):
 
     def draws(self) -> int:
         """Rows the game has logged, read from the log itself: the debug loop copies them a little later."""
-        head = self.runner.read(LOG_VA, 4) if self.runner.process else None
-        return struct.unpack("<I", head)[0] if head else self.runner.drained
+        count = self.runner.count_now() if self.runner.process else None
+        return self.runner.drained if count is None else count
 
     def end_log(self, date: int) -> None:
         self.runner.end_log(date)

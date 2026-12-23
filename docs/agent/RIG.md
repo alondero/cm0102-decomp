@@ -521,21 +521,42 @@ with no disc mounted, and ends a scenario whose saved game never loads.
 `hybrid-differs` gives the first differing draw: its row number, the calling function in
 each build, the bound and the game day.
 
-First rule out the trace copy. In season run w15 (18 Dec), 66 rows equalled the rows exactly
-one ring lap (8,388,608) earlier in the same trace, and the trace agreed again after them;
-every other row matched another build's run. How the copy came to hold them is not
-established. The rig now reads each drain's newest rows (up to 65,536) again once, 250 ms
-after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
+First rule out the trace copy. The rig reads each drain's newest rows (up to 65,536) again once,
+250 ms after the drain (at the end of the run it waits out those 250 ms), comparing only rows no
 newer lap can have reached. Rows that read differently fail the run (`run-failed`, with
 `rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
-trace keeps what was first copied. Draws after the end `end_on_date` set are checked too, by their
-draw numbers, though the trace does not hold them. `draws_unchecked` counts rows that were not compared: older
-than a drain's newest 65,536, unreadable (the rows of a game that exited, for example), or
-possibly reached by a newer lap; it does not fail a run. The check detects copies that
-disagree; it cannot say which copy was wrong. A row that reads stale both times is not caught: if a difference looks like
-an earlier lap, run the scenario again.
-Season run w30 (22 Dec) had 306 such rows in two places, blank on the first lap and one lap old on the
-fourth. The cause of the lag is not known, so the rig corrects no row: a corrected log could match wrongly.
+trace keeps what was first copied, and the rig corrects no row: a corrected log could match
+wrongly. Draws after the end `end_on_date` set are checked too, by their draw numbers, though the
+trace does not hold them. `draws_unchecked` counts rows that were not compared: older than a
+drain's newest 65,536, unreadable (the rows of a game that exited, for example), or possibly
+reached by a newer lap; it does not fail a run. A row that reads wrong both times is not caught.
+
+### Torn numbers
+
+Until 22 Dec some runs of rebuilt games (w15, w27tp, w30, w33) had 64 to 306 such rows. Those
+looked at were equal to the row one ring lap (8,388,608) earlier, or blank on the first lap. The rows were not old: the
+count was too high. `ReadProcessMemory` takes a read of fewer than 8 bytes byte by byte, the lowest
+first. While the game raised the count from 0x1ff to 0x200 the rig could read 0x2ff, and copied up
+to 255 rows that the game had not written yet. A plain 32-bit writer with no game code shows the
+same, and rows stamped with the processor's time counter were written after the count was read.
+
+- The count is read in one place (`RigRunner.count_now`): of two readings in a row whose upper
+  three bytes agree, the later one is the count. 1,000 readings without such a pair, or a count
+  below an earlier one, fail the run.
+- Other live numbers cannot tear, by measurement and not by a promise of Windows: with a writer
+  that flips whole pages between zeros and ones, 4-byte reads tore 47 times in 419,000 and 2-byte
+  reads 65 times in 519,000; reads of 8 to 4,096 bytes held no torn 32-bit number in 3.1 million.
+  The stand-in library's counters (the clock, the rest detector) are read as one block of 184
+  bytes and the game date in 16; neither holds a 64-bit number. The numbers of one block can
+  still be from slightly different moments. The remaining short reads happen while the game is
+  stopped by the debugger, or read values that no longer change; only the ranges a user names
+  with `--watch` are read once from a running game at the end of a run. The counts of lost and
+  disagreeing rows are the rig's own. Read a new live number in a block of at least 8 bytes.
+- Results from before the fix stand where they are a match. A torn count put wrong rows in the
+  place of right ones; `match` needs two logs of equal length with the same caller, bound and
+  cursor in every compared row, so a wrong row could pass only by holding exactly those values. It
+  could cost a run (`run-failed`) or show as a difference of up to 255 rows. A difference found
+  in one run before the fix, inside one block of 256 row numbers, is worth a second run.
 
 1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file
    list.txt` takes seconds, and several variants can run at once, each with
