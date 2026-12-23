@@ -3006,8 +3006,10 @@ def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tm
 
 def test_every_shipped_scenario_uses_only_known_steps():
     folder = Path(rig.__file__).parent / "rig_scenarios"
-    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json" and not p.name.startswith("pins-")]
-    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json"}
+    # pins and slice plans are other kinds of file; test_cmre_rig_slices.py checks the plan
+    scenarios = [p for p in folder.glob("*.json")
+                 if p.name != "pins.json" and not p.name.startswith("pins-") and not p.name.endswith("-slices.json")]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json", "holiday.json"}
     for path in scenarios:
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
 
