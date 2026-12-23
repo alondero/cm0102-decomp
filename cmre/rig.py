@@ -2868,7 +2868,9 @@ def compare(a, b, name_a, name_b, *, context: int = 6, every_row: bool = False) 
     if every_row:
         draws = [len(a), len(b)]
         common = min(draws)
-        same = lambda start, end: False
+
+        def same(start: int, end: int) -> bool:
+            return False
         if len(packed) == 2:                   # what loading one beside the other found, if it did
             same = next((log.same for log in packed if log.same and {id(log.same.a), id(log.same.b)} == {id(a), id(b)}),
                         None) or rig_trace.SameFrames(a, b)
