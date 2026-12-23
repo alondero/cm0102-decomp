@@ -53,8 +53,10 @@ It does not yet check free disk space.
 
 It keeps a copy of your executable under `CM0102/Game/` in the repository folder
 and downloads nothing. It then searches the executable for code the table does
-not list, turns every function into C, compiles it and links the result. Allow
-about an hour on a recent desktop. It
+not list, turns every function into C, compiles it and links the result. The
+measured build took 36 minutes with 12 compiler processes (the default on a desktop with 12 or more) and left
+321 MB in the output folder; allow an hour or more with fewer processes or a busy computer, and about 500 MB of
+free disk. It
 ends with the new executable's SHA-256 and says whether any original code is
 left; the answer should be "none". It also says whether you got the very file the
 release tests ran on ([RELEASE-NOTES.md](RELEASE-NOTES.md) lists the tests and

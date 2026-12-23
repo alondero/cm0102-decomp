@@ -6,7 +6,7 @@ original code ([ADR 0038](adr/0038-one-release-and-byte-matching.md)), together 
 are kept locally and named here by run.
 
 The released file is SHA-256 `2271b976edba76ca4bc7e4fc8c71a45e1756cf7e2b985aefabae0812017326d5`, built by
-`user-build` from commit `e6abd7e`.
+`user-build` from commit `e6abd7e`. A fresh clone of `cd9e4ff` built the same bytes.
 
 Earlier builds, for reference: A is the player's file `a46bbefd` (replaced, since the released file builds in the
 pinned values and corrects a header field); C is the older form of the same rebuilt code, `ff1912ee`.
