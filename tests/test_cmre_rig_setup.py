@@ -87,7 +87,8 @@ SETUPS = json.loads((Path(__file__).resolve().parents[1] / "cmre" / "rig_setups.
 ROUTES = {"italy-weeks": ("italy-lazio", "2001-07-29", "2001-09-01"),
           "england-weeks": ("england-bristol-city", "2001-07-14", "2001-09-01"),
           # the season, its end and the start of the next one (ADR 0036, decision 1.1 and 1.2)
-          "italy-season": ("italy-lazio", "2001-07-29", "2002-09-15")}
+          "italy-season": ("italy-lazio", "2001-07-29", "2002-09-15"),
+          "england-season": ("england-bristol-city", "2001-07-14", "2002-08-31")}
 
 
 @pytest.mark.parametrize("name", sorted(ROUTES))
