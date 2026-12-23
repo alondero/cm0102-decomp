@@ -1335,6 +1335,9 @@ def cmd_rig(a) -> int:
                     if (row := rig.rows_lost_after(path, log, a.limit)) is not None}
             if lost:
                 result['rows_lost_after'] = lost
+            # logs from before there was an end mark, or of a runner that was stopped: how much is missing is unknown
+            if unmarked := [str(path) for path, log in zip(a.paths, (first, second)) if not getattr(log, 'ended', True)]:
+                result['no_end_mark'] = unmarked
             print(json.dumps({**result, 'seeds': seeds, **({'seed_note': note} if note else {})}, indent=1))
             return 0 if result['first_difference'] is None and 'longer' not in result and not lost else 1
         if a.action == 'parity':

@@ -87,6 +87,7 @@ class TraceWriter:
     def __init__(self, path: Path, frame_rows: int = FRAME_ROWS):
         self.out, self.frame_bytes, self.pending = Path(path).open("wb"), frame_rows * ROW_BYTES, bytearray()
         self.out.write(MAGIC)
+        self.rows = 0
         self.packers = concurrent.futures.ThreadPoolExecutor(PACKERS, thread_name_prefix="rig-trace")
         self.packing: collections.deque = collections.deque()
 
@@ -94,6 +95,7 @@ class TraceWriter:
         if len(data) % ROW_BYTES:
             raise TraceError(f"{len(data)} bytes are not whole draw-log rows")
         self.pending += data
+        self.rows += len(data) // ROW_BYTES
         while len(self.pending) >= self.frame_bytes:
             self.packing.append(self.packers.submit(pack, bytes(self.pending[:self.frame_bytes])))
             del self.pending[:self.frame_bytes]
@@ -109,6 +111,7 @@ class TraceWriter:
         self.out.flush()
 
     def close(self) -> None:
+        """Write what is left and the end mark: a frame of no rows that holds the number of rows in the log."""
         if self.out.closed:
             return
         try:
@@ -116,6 +119,8 @@ class TraceWriter:
                 self.packing.append(self.packers.submit(pack, bytes(self.pending)))
                 self.pending.clear()
             self._store(0)
+            count = struct.pack("<Q", self.rows)
+            self.out.write(FRAME.pack(0, len(count), zlib.crc32(count)) + count)
         finally:
             self.packers.shutdown()
             self.out.close()
@@ -137,19 +142,27 @@ def is_compressed(path: Path) -> bool:
 class TraceRows:
     """A compressed log read like the N x 4 array `rig.load_trace` maps from a plain one: slices, sorted row-number
     arrays, one row, or one column. Frames are unpacked as they are needed and the last one is kept (`threads`: as many
-    as so many readers need)."""
+    as so many readers need). `ended`: the log has its end mark, so it is all that was written. One without it is from
+    before 23 Dec, or its runner was stopped."""
 
     def __init__(self, path: Path, limit: int | None = None):
         self.path, self.frames, self.starts, count = Path(path), [], [], 0
+        self.ended = False
         size = self.path.stat().st_size
         with self.path.open("rb") as f:
             f.seek(len(MAGIC))
-            while len(head := f.read(FRAME.size)) == FRAME.size:
-                rows, packed, crc = FRAME.unpack(head)
-                if not rows:
-                    raise TraceError(f"{self.path}: frame {len(self.frames)} is damaged (it says it holds no rows)")
+            while head := f.read(FRAME.size):
+                rows, packed, crc = FRAME.unpack(head) if len(head) == FRAME.size else (0, 0, 0)
                 if f.tell() + packed > size:
-                    break                            # the runner was stopped while writing this frame
+                    raise TraceError(f"{self.path}: damaged, it ends within frame {len(self.frames)}")
+                if not rows:
+                    held = f.read(packed) if packed == 8 else b""
+                    if len(held) != 8 or zlib.crc32(held) != crc or struct.unpack("<Q", held)[0] != count \
+                            or f.tell() != size:
+                        raise TraceError(f"{self.path}: damaged after frame {len(self.frames) - 1}: no end mark for "
+                                         f"{count} rows with nothing behind it")
+                    self.ended = True
+                    break
                 self.frames.append((f.tell(), rows, packed, crc))
                 self.starts.append(count)
                 count += rows
