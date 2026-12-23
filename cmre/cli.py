@@ -1429,7 +1429,17 @@ def cmd_rig(a) -> int:
                       file=sys.stderr)
                 return 2
             if a.action == 'savecmp':
-                result = rig_saves.compare(*a.paths, mask=rig_saves.load_mask(a.mask) if a.mask else None)
+                given = (a.hybrid_save_original, a.hybrid_save, a.hybrid_save_mask, a.base)
+                if any(given) and not all(given):
+                    print('rig savecmp: the starting saves need --hybrid-save-original, --hybrid-save, '
+                          '--hybrid-save-mask and --base together', file=sys.stderr)
+                    return 2
+                start = stands = None
+                if all(given):
+                    start = (*given[:2], rig_saves.load_mask(given[2]))
+                    stands = rig.stands_from(a.base, a.hybrid_save, rig_saves._game_of(a.paths[1]))
+                result = rig_saves.compare(*a.paths, mask=rig_saves.load_mask(a.mask) if a.mask else None,
+                                           start=start, stands=stands)
                 print(json.dumps(result, indent=1))
                 return 0 if result['verdict'] in ('identical', 'match-with-mask') else 1
             mask = rig_saves.make_mask(a.paths, stale_bit=a.stale_bit or [])
@@ -1594,6 +1604,8 @@ def main(argv=None) -> int:
                    help='savemask: the save of an original run pinning contract+0x35 to 0x40 (RIG.md); give it again '
                         'with the save of one pinning it to 0 where an original holds the bit set')
     s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask')
+    s.add_argument('--base', type=Path, metavar='DIR',
+                   help="savecmp with --hybrid-save: the base game folder the run of the second save was given")
     s.add_argument('--hybrid-save', type=Path, metavar='SAVE',
                    help="parity: the hybrid loads this save, which the same build wrote in an earlier parity (its "
                         "game-hybrid folder), instead of the base folder's; the originals keep original-1's")

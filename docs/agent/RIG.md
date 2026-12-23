@@ -437,9 +437,10 @@ A mask excuses three things:
   records in `staff history.tmp`, and in season records of types 0 and 1 everything between the club and the link
   (bytes 17 to 52 of `staff history.tmp`'s 57, bytes 13 to 48 of `club history.tmp`'s 53): their writers
   `fn_0086a800` and `fn_0086b0b0` set a date, a type, the club and, in the staff file, a staff id, and
-  `fn_0058e340` writes the rest of their stack buffer as it is. The same holds for records of types 2
-  (`fn_0086b710`), 150 and 151 (`fn_00869aa0`), from the first byte after the last one stored to the link: byte 17,
-  17 and 33 of a staff record for types 2, 150 and 151, byte 13 and 29 of a club record for types 2 and 150. In
+  `fn_0058e340` writes the rest of their stack buffer as it is. The same holds for the other record types, from the first byte after the last one their writer
+  stores to the link. First unset byte of a staff record, by type: 5: 17, 6: 21, 7: 21, 8: 17, 9: 17, 10: 25, 50: 25,
+  51: 25, 52: 29, 53: 21, 100: 45, 101: 45, 102: 29, 103: 13, 104: 29, 105: 33, 106: 17, 2: 17, 150: 17, 151: 33;
+  of a club record: 2, 5, 8 and 9: 13, 150: 29 (`STAFF_UNSET_FROM` and `CLUB_UNSET_FROM` name the writers). In
   `match_stats_matches.tmp` (3,450-byte records, each a heap block written whole), an empty player entry (id -1)
   holds leftover memory in bytes 4 to 19 and 31 to 72 of its 73: the constructor stores bytes 20 to 27 and
   `fn_00729ff0` the id and bytes 28 to 30, then skips the rest (`0x0072a867`). Filled entries are compared whole.
@@ -457,7 +458,24 @@ A mask excuses three things:
   an original holds it set and the other game clear, a second run with value `0` is needed, given as a second
   `--stale-bit`.
 
-`fields` excuses nothing. It names the clock fields, today only the play-time total in
+Two further rules apply to games that each went on from their own save (part 2 of a split season). They need both
+starting saves and the mask those two match under: `parity` takes them from `--hybrid-save`, `savecmp` is given
+`--hybrid-save-original`, `--hybrid-save`, `--hybrid-save-mask` and `--base` (the folder the second run was given).
+
+- Carried bytes: a byte may differ at the end when the two starting saves differed there (and matched under their
+  mask), each game still holds its own starting value, and the record there is still the same one. Only
+  `staff history.tmp`, `club history.tmp`, `match_stats_matches.tmp` and `contract.dat` have known records; no other
+  member carries anything. In the first three the record's leading bytes must be unchanged in each game. In
+  `contract.dat` the two games' 111-byte records must be equal apart from bit 0x40 of byte +0x35, at the start and
+  at the end. The result lists them under `carried`.
+- Play time: the total in `general.dat` must differ at the end by exactly what it differed at the start.
+
+`contract_bit` names every contract whose byte +0x35 differs in bit 0x40 (the record's offset, its first dword in
+each save, and what excused it). The game reads this bit: `0x004d0ae3` and `0x008c9e76` choose an argument of
+`fn_00540980` by it when `fn_00542740` of the club is nonzero.
+
+`fields` excuses nothing. With starting saves the rule above judges the play time; the rest of this paragraph is
+about a comparison without them. It names the clock fields, today only the play-time total in
 `general.dat` (4 bytes at `0xf70`), so that a masked comparison lists its value in both saves
 under `clock`. Its bytes are excused only where the originals differed, like any other. A scenario
 that loads a save while the clock runs gets a different total each run; a hybrid whose total

@@ -168,11 +168,14 @@ HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((2
 # buffer to fn_0058e340, which writes it as it is and adds the link. club history.tmp: 49-byte records and a link.
 SEASON_TYPES = (0, 1)
 CLUB_RECORD, CLUB_TYPE = 53, 8
-# Records of types 2, 150 and 151, also built on the stack and handed to fn_0058e340 as they are: fn_0086b710
-# makes type 2 and fn_00869aa0 types 150 and 151, and no other history writer stores these types. Each type's
-# value is the first byte after the last one its writer stores; nothing from there to the link is set.
-STAFF_UNSET_FROM = {2: 17, 150: 17, 151: 33}
-CLUB_UNSET_FROM = {2: 13, 150: 29}
+# The other record types are also built on the stack and handed to fn_0058e340 as they are. Each value is the
+# first byte after the last one that the type's writer stores; nothing from there to the link is set. Writers:
+# 2 fn_0086b710, 5 fn_00868c50, 6 fn_0086cc50, 7 fn_0086c1d0, 8 fn_00869480, 9 fn_0086a1c0, 10 fn_0086a070,
+# 50 fn_0086c730, 51 fn_0086c8c0, 52 fn_0086c390, 53 fn_0086dc30, 100-102 fn_0086cd70, 103-104 fn_0086d800,
+# 105-106 fn_0086da20, 150-151 fn_00869aa0. No other history writer stores these types.
+STAFF_UNSET_FROM = {2: 17, 5: 17, 6: 21, 7: 21, 8: 17, 9: 17, 10: 25, 50: 25, 51: 25, 52: 29, 53: 21, 100: 45,
+                    101: 45, 102: 29, 103: 13, 104: 29, 105: 33, 106: 17, 150: 17, 151: 33}
+CLUB_UNSET_FROM = {2: 13, 5: 13, 8: 13, 9: 13, 150: 29}
 # match_stats_matches.tmp: 3,450-byte records, each a heap block (operator new, not cleared) that fn_00729820 writes
 # whole. Two teams of twenty player entries follow the header. The constructor stores bytes 20 to 27 of an entry
 # (0x54a110). For an empty one (id -1) fn_00729ff0 stores the id and bytes 28 to 30, then skips the rest
@@ -193,6 +196,7 @@ STAFF_BYTES, STAFF_HUMAN = 110, 0x5f
 # that pins the byte to 0x40 right after the constructor (and, for offsets where an original had the bit set, one
 # that pins it to 0): where the two differ by that bit alone, the contract took it from that read.
 STALE_MEMBER, STALE_BIT, STALE_PIN = "contract.dat", 0x40, "0x004cdaa0"
+CONTRACT_BYTES, CONTRACT_FLAG = 111, 0x35
 STALE_SLOT = 0x6D                    # the pinned byte's ESP displacement at STALE_PIN
 STALE_REASON = "bit 0x40 of contract+0x35: fn_004cda70 takes it from a stack byte it never sets (0x004cdaa0)"
 # what a run's recorded input must name (`rig.run_inputs`, the parts of `rig.reference_key`)
@@ -270,7 +274,7 @@ def _season_tail(at: int, size: int, kind_at: int):
 
 
 def _match_tail(at: int, size: int, start: int):
-    return at + start, size - 4 - start, "bytes of a type 2, 150 or 151 record that fn_0086b710 and fn_00869aa0 never set"
+    return at + start, size - 4 - start, "bytes past the last one that the writer of this record type stores"
 
 
 def _match_stats(data: bytes):
@@ -335,6 +339,57 @@ def _clock_fields(save: Save) -> list[dict]:
     return [{"block": block, "offset": offset, "length": length, "kind": CLOCK, "reason": reason}
             for i, block in enumerate(save.names) if block in _FIELDS
             for offset, length, reason in _FIELDS[block](save.member(i))]
+
+
+# files whose records keep their place within a season: (record size, leading bytes that name the record)
+CARRIED_RECORDS = {"staff history.tmp": (HISTORY_RECORD, HISTORY_TYPE + 1),
+                   "club history.tmp": (CLUB_RECORD, CLUB_TYPE + 1),
+                   "match_stats_matches.tmp": (MATCH_RECORD, 16)}
+
+
+def _contracts_alike(at: int, x: bytes, y: bytes) -> bool:
+    """Whether the two games' contracts at `at` are equal apart from the stale bit."""
+    one, two = (data[at:at + CONTRACT_BYTES] for data in (x, y))
+    if at < 0 or len(one) != CONTRACT_BYTES or len(two) != CONTRACT_BYTES:
+        return False
+    other = bytearray(two)
+    if (one[CONTRACT_FLAG] ^ two[CONTRACT_FLAG]) == STALE_BIT:
+        other[CONTRACT_FLAG] ^= STALE_BIT
+    return one == bytes(other)
+
+
+def _carried(block: str, offsets, x: bytes, y: bytes, was_x: bytes, was_y: bytes) -> list[int]:
+    """The offsets at which the two games still hold what the saves they started from hold, where those differed:
+    each game's byte unchanged, in the same record. A record of a history file is the same one while its leading
+    bytes are unchanged; a contract counts only while the two games' records are equal apart from the stale bit,
+    at the start and at the end (the game clears a released contract's id, so the id cannot name it)."""
+    if block == STALE_MEMBER:
+        size = name = None
+    elif block in CARRIED_RECORDS:
+        size, name = CARRIED_RECORDS[block]
+    else:
+        return []                                 # where its records start is not known
+    out = []
+    for i in (int(i) for i in offsets):
+        if i >= min(len(was_x), len(was_y)) or was_x[i] == was_y[i] or x[i] != was_x[i] or y[i] != was_y[i]:
+            continue
+        if block == STALE_MEMBER:
+            at = i - CONTRACT_FLAG
+            if x[i] ^ y[i] != STALE_BIT or not (_contracts_alike(at, x, y) and _contracts_alike(at, was_x, was_y)):
+                continue
+        else:
+            at = i - i % size
+            if x[at:at + name] != was_x[at:at + name] or y[at:at + name] != was_y[at:at + name]:
+                continue
+        out.append(i)
+    return out
+
+
+def _contract_bit(offset: int, x: bytes, y: bytes, how: str) -> dict:
+    """Names the contract whose flag byte (+0x35) differs in the stale bit: its first dword in each save."""
+    at = offset - 0x35
+    ids = [int.from_bytes(data[at:at + 4], "little", signed=True) if at >= 0 else None for data in (x, y)]
+    return {"offset": offset, "record_at": at, "id_a": ids[0], "id_b": ids[1], "how": how}
 
 
 def _outside(offsets, spans):
@@ -450,8 +505,13 @@ def _check_mask(mask: dict, structure: dict, saves: list[Path], stands: dict | N
                         + _structure_difference(mask["structure"], structure))
 
 
-def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None = None) -> dict:
-    """Verdict `identical`, `match-with-mask`, `differs` or, with a save missing, `unchecked`."""
+def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None = None,
+            start: tuple | None = None) -> dict:
+    """Verdict `identical`, `match-with-mask`, `differs` or, with a save missing, `unchecked`.
+
+    `start` is (the save `a`'s game started from, the save `b`'s started from, the mask those two match under),
+    for games that each went on from their own save: a byte the two starting saves differed in, unchanged in both
+    games, is carried (`_carried`), and the play time must differ by what it differed at the start."""
     a, b = Path(a), Path(b)
     out: dict = {"a": str(a), "b": str(b)}
     missing = [str(p) for p in (a, b) if not p.is_file()]
@@ -468,6 +528,18 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
             return {**out, "verdict": "differs", "reason": reason}
         if mask is not None:
             _check_mask(mask, one.structure(), [a, b], stands)
+        was = {}
+        if start is not None:
+            if mask is None:
+                raise SaveError("carried bytes are judged only under a mask")
+            first, second, start_mask = start
+            began = compare(first, second, mask=start_mask)
+            if began["verdict"] not in ("identical", "match-with-mask"):
+                raise SaveError("the starting saves do not match under their mask: "
+                                f"{began.get('reason') or began['verdict']}")
+            was_one, was_two = Save(Path(first).read_bytes()), Save(Path(second).read_bytes())
+            was = {block: (x, y) for block, x, y in _blocks(was_one, was_two)}
+        carried, bits = [], []
         out["members"] = len(one.names)
         sampled = _by_block((mask or {}).get("ranges", []))
         unset = _by_block((mask or {}).get("explained", []))
@@ -482,20 +554,49 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
                 allowed = [int(i) for i in offsets if int(i) in held and x[int(i)] ^ y[int(i)] == STALE_BIT]
                 stale += len(allowed)
                 offsets = offsets[_outside(offsets, [(i, 1) for i in allowed])]
+                bits += [_contract_bit(i, x, y, "proof run") for i in allowed]
             left = offsets[_outside(offsets, unset.get(block, []))]
             explained += len(offsets) - len(left)
             offsets = left
+            if start is not None:  # the play time has a rule of its own, below
+                offsets = offsets[_outside(offsets, timed.get(block, []))]
+            if block in was:
+                same = _carried(block, offsets, x, y, *was[block])
+                record = CARRIED_RECORDS.get(block, (None,))[0]
+                carried += [{"block": block, "offset": i, "a": x[i:i + 1].hex(), "b": y[i:i + 1].hex(),
+                             **({"record": i // record} if record else {})} for i in same]
+                bits += [_contract_bit(i, x, y, "carried") for i in same if block == STALE_MEMBER]
+                offsets = offsets[_outside(offsets, [(i, 1) for i in same])]
             keep = _outside(offsets, sampled.get(block, []))
             in_clock = ~_outside(offsets, timed.get(block, []))
             clocked += int((~keep & in_clock).sum())
             masked += int((~keep & ~in_clock).sum())
             outside += int(keep.sum())
+            if block == STALE_MEMBER:
+                bits += [_contract_bit(int(i), x, y, "sampled") for i in offsets[~keep]
+                         if x[int(i)] ^ y[int(i)] == STALE_BIT]
             for offset, length in _ranges(offsets[keep])[:NAMED - len(found)]:
                 shown = slice(offset, offset + min(length, 16))
                 found.append({"block": block, "offset": offset, "length": length,
                               "a": x[shown].hex(), "b": y[shown].hex()})
+        if start is not None:
+            now, then = (_clock_values(*pair, mask["fields"]) for pair in ((one, two), (was_one, was_two)))
+            for end, began in zip(now, then):
+                drift, meant = ((row["b"] - row["a"]) % 2 ** (8 * row["length"]) for row in (end, began))
+                x, y = (end[key].to_bytes(end["length"], "little") for key in ("a", "b"))
+                if drift != meant:
+                    outside += end["length"]
+                    found.insert(0, {"block": end["block"], "offset": end["offset"], "length": end["length"],
+                                     "a": x.hex(), "b": y.hex(),
+                                     "reason": f"play time differs by {drift}, by {meant} at the start"})
+                else:
+                    clocked += sum(p != q for p, q in zip(x, y))
     except SaveError as exc:
         return {**out, "verdict": "differs", "reason": str(exc)}
+    if bits:
+        out["contract_bit"] = sorted(bits, key=lambda row: row["offset"])
+    if start is not None:
+        out["carried"] = carried
     if mask is not None:
         out["mask_bytes"] = sum(row["length"] for row in mask["ranges"])
         out["masked_bytes"] = masked
@@ -505,7 +606,8 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
         out["stale_bit_differing_bytes"] = stale
     if outside:
         return {**out, "verdict": "differs", "differing_bytes": outside, "differences": found}
-    return {**out, "verdict": "match-with-mask" if masked or explained or clocked or stale else "identical"}
+    return {**out, "verdict": "match-with-mask" if masked or explained or clocked or stale or carried
+            else "identical"}
 
 
 def _pin_rows(save: Path) -> dict:
@@ -750,7 +852,8 @@ def written(base: Path, game: Path) -> dict[str, Path]:
 
 
 def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, mask: Path | None = None,
-                  steps: Path | None = None, stands: dict | None = None, kept: Path | None = None) -> None:
+                  steps: Path | None = None, stands: dict | None = None, kept: Path | None = None,
+                  own: dict | None = None) -> None:
     """Set `result["saves"]` when a run of this parity wrote a save, or the scenario has an `expect_save` step:
     each run's saves against the first run's, or against those of `kept`, an original's game folder of an
     earlier parity. Anything that stops the comparison being made as asked (a mask
@@ -758,6 +861,9 @@ def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, 
     out = {"verdict": "unchecked", "expected": False, "written": {}, "comparisons": []}
     try:
         loaded = load_mask(mask) if mask is not None else None
+        began = None  # the hybrid went on from its own save, the originals from original-1's
+        if own is not None and loaded is not None:
+            began = (Path(own["original"]), Path(own["path"]), load_mask(Path(own["mask"])))
         if kept is not None:
             plans = [{"tag": "kept-original", "dir": Path(kept)}, *plans]
         saves = {plan["tag"]: written(base, plan["dir"]) for plan in plans}
@@ -778,7 +884,8 @@ def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, 
             tag = plan["tag"]
             for name in sorted(set(saves[first]) | set(saves[tag])):
                 if name in saves[first] and name in saves[tag]:
-                    got = compare(saves[first][name], saves[tag][name], mask=loaded, stands=stands)
+                    got = compare(saves[first][name], saves[tag][name], mask=loaded, stands=stands,
+                                  start=began if tag == "hybrid" else None)
                     if got["verdict"] == "unchecked":  # both were written: not reading one is an error
                         got["verdict"] = "differs"
                 else:
