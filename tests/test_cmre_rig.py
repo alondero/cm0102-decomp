@@ -3490,6 +3490,13 @@ def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
         assert rows and all(re.fullmatch(r"fn_[0-9a-f]{8}\s{2,}\S.*", row) for row in rows), path.name
 
 
+def test_the_players_values_each_say_whether_the_original_was_seen_to_hold_them():
+    """These values are built into a player's file (HYBRID.md): a reader must be able to tell a value the original
+    was seen to read from one somebody chose."""
+    for pin in rig.load_pins(Path(rig.__file__).parent / "rig_scenarios" / "pins-season.json"):
+        assert " Value: seen in the original." in pin.why or " Value: a choice" in pin.why, hex(pin.va)
+
+
 def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     """A scenario-specific catalogue (pins-SCENARIO.json) holds the shared pins plus its own, so a build generated
     with it has a hook for every pin of either."""
@@ -4932,3 +4939,70 @@ def test_a_screen_that_says_something_else_is_an_error():
 def test_an_expect_screen_step_names_an_area_and_a_key(value):
     with pytest.raises(rig.RigError, match="needs an area of the screen and the key"):
         rig.check_steps([{"expect_screen": value}])
+
+
+def built_hook_runner(tmp_path, memory, value, size=4):
+    from cmre import cpurec
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.pin_hooks = {HOOK: ("fn_005ce2d0", 0x005CE830, 0x70)}
+    runner.pin_built = {HOOK: (value, size)}
+    memory.update({HOOK + i: b for i, b in enumerate(cpurec.pin_stub(value, size))})
+    return runner
+
+
+def test_a_hook_with_the_runs_value_built_in_is_armed(tmp_path):
+    memory = {}
+    runner = built_hook_runner(tmp_path, memory, 0x12345678)
+    runner.arm_pins()
+    assert memory[HOOK] == 0xCC
+
+
+def test_a_build_holding_another_value_than_the_runs_catalogue_is_refused(tmp_path):
+    with pytest.raises(rig.RigError, match="built"):
+        built_hook_runner(tmp_path, {}, 0x99).arm_pins()
+
+
+def test_a_hook_whose_code_is_not_what_the_manifest_says_is_refused(tmp_path):
+    memory = {}
+    runner = built_hook_runner(tmp_path, memory, 0x12345678)
+    memory[HOOK + 6] = 0
+    with pytest.raises(rig.RigError):
+        runner.arm_pins()
+
+
+def built_manifest(value="0x00000000"):
+    return {"replaced": [], "pin_hooks": {"0x38001000": {
+        "fn": "fn_005ce2d0", "va": "0x005ce830", "esp_disp": "0x00000070", "value": value, "size": 4}}}
+
+
+def test_a_catalogue_that_is_not_the_built_one_is_refused():
+    pin = rig.Pin(0x005CE830, 0x70, 0, 4, "test")
+    rig.check_built_pins(built_manifest(), [pin])
+    for pins in ([], [rig.Pin(0x005CE830, 0x70, 1, 4, "test")], [pin, rig.Pin(0x005CE84F, 0x70, 0, 4, "test")]):
+        with pytest.raises(rig.RigError, match="built"):
+            rig.check_built_pins(built_manifest(), pins)
+    with pytest.raises(rig.RigError, match="built"):
+        rig.check_built_pins({"replaced": []}, [pin])
+
+
+def test_parity_runs_a_build_that_holds_its_pins_without_applying_them(parity_dirs, tmp_path):
+    """What a player gets: the originals are pinned by the rig, the built file only by what is in it."""
+    base, built, steps, out = parity_dirs
+    (built / "hybrid-manifest.json").write_text(json.dumps(built_manifest()))
+    pins = tmp_path / "pins.json"
+    pins.write_text(json.dumps([{"va": "0x005ce830", "esp_disp": "0x70", "value": "0", "why": "test"}]))
+    launcher = fake_launcher(tmp_path, "assert ('--built-in-pins' in sys.argv) == hybrid and '--pins' in sys.argv")
+    got = rig.parity(base, steps, out, hybrid_dir=built, pins=pins, launcher=launcher)
+    assert got["verdict"] == "match" and got["built_in_pins"] is True
+
+
+def test_parity_refuses_a_catalogue_the_build_does_not_hold_before_any_game_starts(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    (built / "hybrid-manifest.json").write_text(json.dumps(built_manifest("0x00000001")))
+    pins = tmp_path / "pins.json"
+    pins.write_text(json.dumps([{"va": "0x005ce830", "esp_disp": "0x70", "value": "0", "why": "test"}]))
+    with pytest.raises(rig.RigError, match="built"):
+        rig.parity(base, steps, out, hybrid_dir=built, pins=pins,
+                   launcher=fake_launcher(tmp_path, "pytest.fail('a run was started')"))
+    assert not list(out.glob("game-*"))

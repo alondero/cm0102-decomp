@@ -191,18 +191,44 @@ def generate(va: int, pins: dict[int, int] | None = None) -> str:
 # a hook instead: one per pinned instruction, a bare `ret` whose symbol `cm_rig_pin_<function>_<pin VA>` names what it
 # covers (the hybrid build keeps every symbol but the entry file-local, so the names stay distinct), with the slot's
 # address and the pinned VA. The rig breaks on the hooks of its own pins and writes them. Without a debugger the hook
-# only returns. The call runs on the shadow stack and is opaque to GCC, so the instruction's volatile read follows
+# only returns, except in a file of our own (`hybrid build --own-image`, the player's): there the catalogue's value is
+# built into the hook (`pin_stub`, its size and value in the symbol), so the game holds it without the rig. The call runs on the shadow stack and is opaque to GCC, so the instruction's volatile read follows
 # it; it is also an optimisation boundary, so the compiled code around it is not byte-for-byte that of a source
 # generated without pins (the x87 flag caveat above applies to both).
 PIN_HOOK_PREFIX = "cm_rig_pin_"
-_PIN_CALL = re.compile(rf"{PIN_HOOK_PREFIX}([0-9a-f]{{8}}_[0-9a-f]{{8}})\(")
+_PIN_CALL = re.compile(rf"{PIN_HOOK_PREFIX}([0-9a-f]{{8}}_[0-9a-f]{{8}}(?:_[124]_[0-9a-f]{{8}})?)\(")
 
 
-def pin_statement(esp_disp: int, va: int) -> str:
+def pin_stub(value: int, size: int) -> bytes:
+    """The code of a hook that holds its value: `mov eax, [esp+4]`, the store of `size` bytes at eax, `ret`."""
+    store = {1: b"\xc6\x00", 2: b"\x66\xc7\x00", 4: b"\xc7\x00"}[size]
+    return b"\x8b\x44\x24\x04" + store + (value & ((1 << 8 * size) - 1)).to_bytes(size, "little") + b"\xc3"
+
+
+def _pin_hook_defs(va: int, body: list[str]) -> list[str]:
+    """The declaration and code of each pin hook the statements in `body` call."""
+    out = []
+    for pin in sorted({m.group(1) for line in body for m in _PIN_CALL.finditer(line)}):
+        hook, parts = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}", pin.split("_")
+        code = "ret" if len(parts) == 2 else \
+            ".byte " + ",".join(f"0x{b:02x}" for b in pin_stub(int(parts[3], 16), int(parts[2])))
+        out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',
+                f'__asm__(".text\\n.globl {hook}\\n{hook}:\\n{code}\\n");']
+    return out
+
+
+def pin_statement(esp_disp: int, va: int, built: tuple[int, int] | None = None) -> str:
     """The hook call before the pinned instruction at `va`; its name also carries the displacement baked into the
     slot address, so the build lists it and the rig refuses a run that pins `va` at another one."""
     disp = esp_disp & 0xFFFFFFFF
-    return f"{PIN_HOOK_PREFIX}{va:08x}_{disp:08x}((u32)(esp + 0x{disp:x}u), 0x{va:x}u);"
+    suffix = f"_{built[1]}_{built[0] & ((1 << 8 * built[1]) - 1):08x}" if built else ""
+    return f"{PIN_HOOK_PREFIX}{va:08x}_{disp:08x}{suffix}((u32)(esp + 0x{disp:x}u), 0x{va:x}u);"
+
+
+def _pin_call(pin, va: int) -> str:
+    """`pin`: the ESP displacement, or (displacement, value, size) for a hook that holds the value."""
+    disp, *held = pin if isinstance(pin, tuple) else (pin,)
+    return pin_statement(disp, va, tuple(held) or None)
 
 
 
@@ -680,7 +706,7 @@ def _written(va: int, lift, pins: dict[int, int]) -> str:
     T.x87_emit, T.FTOL = x87_emit, -1
     try:
         return T.emit(va, order, insns, recs, callee_at, lambda a: 0, {}, 0, 0, "cdecl", set(), live_out, "void", 0,
-                      fpu, cpu=True, marks={a: [pin_statement(pins[a], a)] for a in order if a in pins})
+                      fpu, cpu=True, marks={a: [_pin_call(pins[a], a)] for a in order if a in pins})
     finally:
         T.x87_emit, T.FTOL = saved
 
@@ -1395,10 +1421,7 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             for _, s in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "iat")]
     out += [f'extern char cm_gj_{site:08x}_{raw}[] __asm__("cmgj_{site:08x}_{raw}");'
             for _, site, raw in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "jmp")]
-    for pin in sorted({m.group(1) for line in body for m in _PIN_CALL.finditer(line)}):
-        hook = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}"
-        out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',
-                f'__asm__(".text\\n.globl {hook}\\n{hook}:\\nret\\n");']
+    out += _pin_hook_defs(va, body)
     out += _thunks(va, _pops, lands, stubs, resume)
     out += [f"void cm_cpu_{va:08x}(CMCpu *cpu)", "{",
             "  u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, cf, zf, sf, of, df;",
@@ -2014,10 +2037,7 @@ def _emit_direct(va: int, body: list[str], helpers: set[str]) -> str:
         out += X87_STACK + ["#define cm_x87_in cm_rt_x87_unpack", "#define cm_x87_out cm_rt_x87_pack"] + X87_STATE
     out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(lands)]
     out += _stub_externs(stubs)
-    for pin in sorted({m.group(1) for line in body for m in _PIN_CALL.finditer(line)}):
-        hook = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}"
-        out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',
-                f'__asm__(".text\\n.globl {hook}\\n{hook}:\\nret\\n");']
+    out += _pin_hook_defs(va, body)
     # the thunk of a function that is not called directly opens with one byte more: `cm_find` then does not take it for
     # one whose C a computed call may enter
     asm = [".text", ".p2align 4", f".globl _cm_fn_{va:08x}", f"_cm_fn_{va:08x}:",

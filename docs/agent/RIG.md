@@ -427,15 +427,25 @@ the discs and the Windows folder, plus the run's options (clock, heap, environme
 record that same input, and each run report to say its run wrote the save. Anything else is
 `differs`, naming the parts that differ.
 
-A mask excuses two things:
+A mask excuses three things:
 
 - `ranges`: bytes that differed between those runs. `cause` is `unknown`, or what a named clock
   field is. A few runs can miss a byte that varies.
 - `explained`: ranges written to disk without ever having been set, so they hold whatever memory
   held before. They are excused whether or not the runs differed there: bytes past the end of a
-  string in `general.dat`, one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
+  string in `general.dat`, the first byte of the second name field of a manager slot without a manager (never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
   records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
   `cmre/rig_saves.py`).
+
+- `stale_bits`: bit 0x40 of a contract's byte +0x35 in `contract.dat`, only at the offsets a proof run shows, and
+  only that bit. `fn_004cda70` copies the byte from a stack record in which no code sets it (the read at
+  `0x004cdaa0`), and the originals themselves differ in it: of 267 contracts that took it from there on a short Lazio
+  scenario, it was set in 67 in one original, 68 in another and 69 in the rebuilt game (23 December 2026). To prove
+  the offsets, run one more original with `pins-season.json` plus
+  `{"va": "0x004cdaa0", "esp_disp": "0x6d", "size": 1, "value": "0x40", "why": "proof of the stale bit"}` and give
+  its save as `savemask --stale-bit`. That proves each offset where the first original holds the bit clear. Where
+  an original holds it set and the other game clear, a second run with value `0` is needed, given as a second
+  `--stale-bit`.
 
 `fields` excuses nothing. It names the clock fields, today only the play-time total in
 `general.dat` (4 bytes at `0xf70`), so that a masked comparison lists its value in both saves

@@ -201,11 +201,28 @@ def pin_setup(manifest: dict | None, pins: list) -> dict:
     except hybrid.HybridError as exc:
         raise RigError(f"pins: {exc}") from exc
     return {"replaced": {int(row["va"], 16) for row in manifest["replaced"]},
+            "built": {int(at, 16): (int(hook["value"], 16), hook["size"])
+                      for at, hook in manifest.get("pin_hooks", {}).items() if "value" in hook},
             "hooks": {int(at, 16): (hook["fn"], int(hook["va"], 16), int(hook["esp_disp"], 16))
                       for at, hook in manifest.get("pin_hooks", {}).items()},
             "recompiled": {int(va, 16) for va in manifest.get("recompiled", [])},
             "linked": {int(row["va"], 16) for row in manifest.get("linked", [])},
             "owner": owner}
+
+
+def holds_pins(manifest: dict | None) -> bool:
+    """Whether the build's pin hooks write values themselves (`hybrid build --own-image`)."""
+    return any("value" in hook for hook in (manifest or {}).get("pin_hooks", {}).values())
+
+
+def check_built_pins(manifest: dict | None, pins: list) -> None:
+    """Refuse a run whose catalogue is not the values built into the file, in either direction."""
+    built = {(int(h["va"], 16), int(h["esp_disp"], 16), int(h["value"], 16), h["size"])
+             for h in (manifest or {}).get("pin_hooks", {}).values() if "value" in h}
+    wanted = {(p.va, p.esp_disp & 0xFFFFFFFF, p.value & ((1 << 8 * p.size) - 1), p.size) for p in pins}
+    if built != wanted:
+        raise RigError("the pins built into this file are not this run's catalogue: (va, displacement, value, size) "
+                       f"only in the file {sorted(built - wanted)}, only in the catalogue {sorted(wanted - built)}")
 
 
 def load_pins(path: Path) -> list[Pin]:
@@ -639,7 +656,7 @@ class RigRunner(hybrid_run.Runner):
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset(),
                    hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset(),
-                   linked: set[int] = frozenset(), owner=None) -> None:
+                   linked: set[int] = frozenset(), owner=None, built: dict | None = None) -> None:
         """`hooks` maps each pin hook's address to its recompiled function, pinned VA and the ESP displacement baked
         into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions and `linked` the
         functions it compiled without patching their entry. `owner` names a pin's function as the build does
@@ -647,6 +664,7 @@ class RigRunner(hybrid_run.Runner):
         self.pins = {pin.va: pin for pin in pins}
         self.replaced = set(replaced)
         self.pin_hooks = dict(hooks or {})
+        self.pin_built = dict(built or {})             # hook address -> (value, size) its own code writes
         self.recompiled = set(recompiled)
         self.linked = set(linked)
         self.pin_owner = owner
@@ -713,10 +731,17 @@ class RigRunner(hybrid_run.Runner):
             if (esp_disp - self.pins[va].esp_disp) & 0xFFFFFFFF:
                 raise RigError(f"pin {va:#010x} is at ESP displacement {self.pins[va].esp_disp:#x} in this run but "
                                f"{fn}'s hook was generated with {esp_disp:#x}: regenerate with the run's catalogue")
-            byte = self.read(address, 1)
-            if byte != b"\xc3" or not self.write(address, b"\xcc"):
-                raise RigError(f"pin hook of {va:#010x} in {fn} at {address:#010x}: no `ret` there to break on")
-            self.hook_saved[address] = byte
+            code = b"\xc3"
+            if held := self.pin_built.get(address):
+                from . import cpurec
+                value, size = held
+                if (size, value) != (self.pins[va].size, self.pins[va].value & ((1 << 8 * self.pins[va].size) - 1)):
+                    raise RigError(f"pin {va:#010x} is built into {fn} as {value:#x} ({size} bytes), this run's "
+                                   "catalogue writes another value")
+                code = cpurec.pin_stub(value, size)
+            if self.read(address, len(code)) != code or not self.write(address, b"\xcc"):
+                raise RigError(f"pin hook of {va:#010x} in {fn} at {address:#010x}: not the code to break on")
+            self.hook_saved[address] = code[:1]
             hooked.add(va)
             self.pin_notes[va] = (self.pin_notes[va] + "; " if va in self.pin_notes else "") + \
                 f"armed at its pin hook in recompiled {fn}"
@@ -2470,7 +2495,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         capture_at: int | None = None, fixed_environment: bool = True,
         alias_root: Path | None = ALIAS_ROOT, trap_flows: Path | None = None,
         steps_file: Path | None = None, pins_file: Path | None = None, compress_trace: bool = False,
-        after: Path | None = None) -> dict:
+        after: Path | None = None, built_in_pins: bool = False) -> dict:
     """One scenario run of the executable in `game_dir` on its own hidden desktop.
 
     Writes `out`/run-TAG.json (report) and `out`/trace-TAG.bin (draw log). The game ends with the run.
@@ -2530,6 +2555,10 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         if (seed := seed_of(game_args)) is None:
             raise RigError("the game arguments give no -seed: the game would seed itself from the time")
         inputs = run_inputs(Path(game_dir), steps_file, pins_file, options, seed)
+    if built_in_pins or (pins and holds_pins(manifest)):
+        check_built_pins(manifest, pins or [])
+    if built_in_pins:
+        pins = None     # the file writes them: the run records their file as its input and applies none
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -3521,6 +3550,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
     unaccepted: list = []
+    held = False
     if hybrid_dir is not None:
         # Read before any game starts. A trial build (`hybrid build --candidate`) runs sources that are not
         # accepted: the result says so.
@@ -3529,6 +3559,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         except (OSError, ValueError) as exc:
             raise RigError(f"cannot read the hybrid manifest in {hybrid_dir}: {exc}") from exc
         unaccepted = built.get("unaccepted", [])
+        if held := pins is not None and holds_pins(built):
+            check_built_pins(built, load_pins(pins))
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     key = reference_key(base, steps, pins, seed=seed)  # before any copy runs: the base folder as the runs start from it
@@ -3546,6 +3578,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                 command += ["--manifest", str(plan["manifest"])]
             if pins is not None:
                 command += ["--pins", str(pins)]
+                if plan["manifest"] and held:
+                    command.append("--built-in-pins")
             if compress_trace:
                 command.append("--compress-trace")
             if seed != DEFAULT_SEED:
@@ -3571,6 +3605,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                     "reference_key": key, "seed": seed, "interactive": any("listen" in step for step in scenario_steps)}
     if hybrid_dir is not None:
         result["unaccepted"] = unaccepted
+        result["built_in_pins"] = held
     failed = False
     for plan in plans:
         plan["process"].wait()

@@ -1238,3 +1238,41 @@ def test_the_generator_dispatches_the_short_entries_it_was_given(tmp_path, monke
         {"fn": "fn_00401000", "outcome": "generated"}])
     cpurec.generate_dir(tmp_path / "i", [0x401000], jobs=2, entries={0x401000: 8}, dispatch={0x42E381})
     assert handed == [frozenset({0x42E381})]                           # each worker adds it to its own DISPATCH
+
+
+@pytest.mark.skipif(not _have_toolchain(), reason="needs the 32-bit MinGW toolchain")
+@pytest.mark.parametrize("opt", ["-O0", "-O2"])
+@pytest.mark.parametrize("size", [1, 2, 4])
+def test_a_hook_built_with_its_value_writes_it_without_the_rig(tmp_path, opt, size):
+    """A player's game runs without the rig: in a file of our own the hook itself writes the catalogue's value,
+    that many bytes and no more."""
+    import unicorn
+    from unicorn import x86_const
+    from cmre import hybrid
+    esp0 = STACK + STACK_SIZE - 0x1000
+    slot, pin_va = esp0 - 4 - 0x80 + 0x70, ORIG + 0x40
+    value = 0x12345678 & ((1 << 8 * size) - 1)
+    body = ["esp -= 0x80u;", cpurec.pin_statement(0x70, pin_va, (value, size)), "eax = M32(esp + 0x70u);",
+            "esp += 0x80u;"]
+    before = {}
+
+    def prepare(uc, symbols):
+        ((hook, row),) = hybrid.pin_hooks(symbols, {ORIG}).items()
+        assert row == {"fn": f"fn_{ORIG:08x}", "va": f"{pin_va:#010x}", "esp_disp": "0x00000070",
+                       "value": f"{value:#010x}", "size": size}
+        assert bytes(uc.mem_read(int(hook, 16), len(cpurec.pin_stub(value, size)))) == cpurec.pin_stub(value, size)
+        uc.mem_write(slot, struct.pack("<I", 0xDEADBEEF))
+        before["stack"] = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))
+
+    uc = _run_x87(tmp_path, opt, body, _call_a(0), {}, prepare)
+    assert uc.reg_read(x86_const.UC_X86_REG_EAX) == (0xDEADBEEF & ~((1 << 8 * size) - 1) & 0xFFFFFFFF) | value
+    after = bytes(uc.mem_read(esp0 - 0x200, 0x200 - 4))
+    hole = slot - (esp0 - 0x200)
+    assert after[:hole] + after[hole + 4:] == before["stack"][:hole] + before["stack"][hole + 4:]
+
+
+def test_a_catalogue_with_values_builds_them_into_the_hooks():
+    pins = {0x005CE830: (0x70, 0, 4), 0x005CE84F: 0x70}
+    src = cpurec.generate(0x005CE2D0, pins=pins)
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce830_00000070_4_00000000"' in src
+    assert f'"{cpurec.PIN_HOOK_PREFIX}005ce2d0_005ce84f_00000070"' in src

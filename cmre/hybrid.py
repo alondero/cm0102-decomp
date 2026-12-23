@@ -66,15 +66,40 @@ RECOMPILED_FLAGS = ["-frounding-math"]
 # a recompiled call site's landing pad, labelled with the original return address it stands for
 LANDING = re.compile(r"v_([0-9a-f]{8})")
 # a recompiled function's rig pin hook (cpurec.PIN_HOOK_PREFIX), named after the function and the pinned instruction
-PIN_HOOK = re.compile(r"cm_rig_pin_([0-9a-f]{8})_([0-9a-f]{8})_([0-9a-f]{8})")
+PIN_HOOK = re.compile(r"cm_rig_pin_([0-9a-f]{8})_([0-9a-f]{8})_([0-9a-f]{8})(?:_([124])_([0-9a-f]{8}))?")
 
 
 def pin_hooks(symbols: dict[str, int], placed: set[int]) -> dict[str, dict[str, str]]:
     """Hook address -> {fn, va, esp_disp}: one per pinned instruction of each recompiled function the build placed
-    (`placed`), with the ESP displacement baked into its slot address; the rig breaks on the hooks of its run's pins."""
-    return {f"{address:#010x}": {"fn": f"fn_{m.group(1)}", "va": f"0x{m.group(2)}", "esp_disp": f"0x{m.group(3)}"}
+    (`placed`), with the ESP displacement baked into its slot address; the rig breaks on the hooks of its run's pins.
+    A hook that holds its value (a file of our own) also gives that `value` and `size`."""
+    return {f"{address:#010x}": {"fn": f"fn_{m.group(1)}", "va": f"0x{m.group(2)}", "esp_disp": f"0x{m.group(3)}",
+                                 **({"value": f"0x{m.group(5)}", "size": int(m.group(4))} if m.group(4) else {})}
             for name, address in sorted(symbols.items(), key=lambda kv: kv[1])
             if (m := PIN_HOOK.fullmatch(name)) and int(m.group(1), 16) in placed}
+
+
+def pin_value_problems(hooks: dict | None, read) -> list[str]:
+    """Pin hooks of a file of our own whose code does not write what the manifest says. `read`: VA, size -> the built
+    file's bytes."""
+    from . import cpurec
+    out = []
+    for at, hook in (hooks or {}).items():
+        if "value" not in hook or "size" not in hook:
+            out.append(f"{hook['va']}: the pin hook holds no value, so the game without the rig reads a leftover")
+            continue
+        stub = cpurec.pin_stub(int(hook["value"], 16), hook["size"])
+        if read(int(at, 16), len(stub)) != stub:
+            out.append(f"{hook['va']}: the pin hook's code does not write {hook['value']} ({hook['size']} bytes)")
+    return out
+
+
+def unbuilt_pins(manifest: dict, pins) -> list[int]:
+    """The catalogue pins, as (va, esp_disp, value, size), that no hook of the build holds."""
+    built = {(int(h["va"], 16), int(h["esp_disp"], 16), int(h["value"], 16), h["size"])
+             for h in manifest.get("pin_hooks", {}).values() if "value" in h}
+    return [va for va, disp, value, size in pins
+            if (va, disp & 0xFFFFFFFF, value & ((1 << 8 * size) - 1), size) not in built]
 PROTECTED = ("CM0102/Game", "CM0102/Original-3.9.60", "CM0102/InstallMedia", "CM0102/Inspection")
 
 
@@ -994,7 +1019,9 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         problems = own_pe_verify.verify(original, hybrid, manifest)
         if not problems:            # a file that fails there may not be readable by address
             built = pefile.PE(data=hybrid, fast_load=True)
-            problems = direct_problems(rows, lambda va, size: built.get_data(va - own_pe.IMAGE_BASE, size))
+            def read(va, size):
+                return built.get_data(va - own_pe.IMAGE_BASE, size)
+            problems = direct_problems(rows, read) + pin_value_problems(manifest.get("pin_hooks"), read)
         return problems + _without_row(manifest, {int(r["va"], 16) for r in rows})
     problems = []
     if manifest.get("target_sha256") != hashlib.sha256(original).hexdigest():
