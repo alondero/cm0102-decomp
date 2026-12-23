@@ -101,6 +101,7 @@ class Program:
         self.outside = _assemble(tmp_path, OUTSIDE, outside)[0] if outside else b""
         # what the scan of a callee's entry reads is this program, not the game at the same addresses
         monkeypatch.setattr(image, "primary", lambda: types.SimpleNamespace(
+            text=types.SimpleNamespace(va=ORIG, end=TEXT_END),
             read_upto=lambda va, n: self.page[va - ORIG:va - ORIG + n]))
         monkeypatch.setattr(cpurec, "_ENTRY_FLAGS", {})
         monkeypatch.setattr(cpurec, "_CATCHERS", frozenset(catchers))
