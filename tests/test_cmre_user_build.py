@@ -284,6 +284,30 @@ def test_the_summary_says_that_no_original_code_is_left(tmp_path):
     assert "original code left: none" in text
 
 
+def test_the_summary_says_whether_this_is_the_tested_file(tmp_path):
+    manifest = {"output_sha256": user_build.TESTED_SHA256}
+    assert "the very file that passed the season tests" in user_build.summary(manifest, tmp_path)
+    other = user_build.summary({**manifest, "output_sha256": "f" * 64}, tmp_path)
+    assert "not the tested file" in other and user_build.TESTED_COMPILER in other
+    assert "passed the season tests" not in other
+
+
+def test_the_steps_print_to_a_log_not_to_the_players_screen(bare, monkeypatch, capsys):
+    def run(argv):
+        print("0x00401000\n" * 1000)
+        return _ran(bare["out"], monkeypatch, [])(argv)
+    monkeypatch.setattr(user_build, "write_jump_tables", lambda read: None)
+    assert user_build.build(bare["game"], bare["out"], jobs=2, run=run) == 0
+    assert "0x00401000" not in capsys.readouterr().out
+    assert (bare["out"] / "build.log").read_text(encoding="utf-8").count("0x00401000") == 2000
+
+
+def test_a_failed_step_names_the_log(bare, monkeypatch, capsys):
+    monkeypatch.setattr(user_build, "write_jump_tables", lambda read: None)
+    assert user_build.build(bare["game"], bare["out"], jobs=2, run=lambda argv: 3) == 3
+    assert "build.log" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("damage", [{"own_tables": {"text_original_bytes": 5}}, {"own_tables": None},
                                     {"excluded": {"0x00403000": "refused: bts"}}])
 def test_a_build_with_original_code_left_is_never_called_free_of_it(tmp_path, damage):

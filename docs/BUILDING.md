@@ -7,8 +7,8 @@ completed engine runs rebuilt source and has no original-code fallback.
 
 ## Build the game from your own copy
 
-*Draft. No player has run this on a machine of their own, and it has not been
-run from start to finish on a fresh copy of this repository.*
+*No player has run this on a machine of their own yet. On ours, a fresh copy of
+this repository built the tested file, byte for byte.*
 
 The command writes a new `cm0102.exe` in which every function is code built on
 your machine. Data such as texts and tables come from your own copy; none of its
@@ -54,9 +54,11 @@ It does not yet check free disk space.
 It keeps a copy of your executable under `CM0102/Game/` in the repository folder
 and downloads nothing. It then searches the executable for code the table does
 not list, turns every function into C, compiles it and links the result. Allow
-about an hour and a quarter on a recent desktop, most of it in the search. It
+about an hour on a recent desktop. It
 ends with the new executable's SHA-256 and says whether any original code is
-left; the answer should be "none".
+left; the answer should be "none". It also says whether you got the very file that
+passed the season tests. With MinGW-w64 gcc 15.2.0 you should; another compiler
+version gives another file, which nobody has tested.
 
 ### Playing it
 
@@ -72,12 +74,11 @@ them to yourself.
 
 ## Current availability
 
-This repository is a recovery workspace, not yet a buildable complete game or
-modern port. [STATUS.md](STATUS.md) reports local recovery; it does not establish
-M6. There is currently no complete clean-clone bootstrap that recreates the
-authoritative recovery workspace. The `user-build` command above is not yet
-complete from a clean clone. Do not present the analysis commands below as
-either capability.
+The `user-build` command above builds the complete game from a clean clone. Most
+of the C it compiles is generated from your executable and hard to read; the
+readable source is still being written ([STATUS.md](STATUS.md)), and there is no
+modern port yet. The analysis commands below do not build a game, and no
+bootstrap recreates the authoritative recovery workspace from a clean clone.
 
 A source-only checkout intentionally lacks supplied content, raw analysis,
 generated ledgers, lifted assembly, local hints/fixtures and reference saves.

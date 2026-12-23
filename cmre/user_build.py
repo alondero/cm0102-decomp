@@ -7,6 +7,7 @@ reads it. Nothing is downloaded.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -24,6 +25,9 @@ TOOLS = ("gcc", "as", "ld", "nm", "objcopy", "objdump")
 # declared jump tables the recompiler cannot bound by itself: addresses, index bounds and hashes, no original bytes
 JUMP_TABLES = "cmre/jump_tables.json"
 PINS = "cmre/rig_scenarios/pins-season.json"
+# what this command writes with TESTED_COMPILER; the season tests of the release ran on this file
+TESTED_SHA256 = "a46bbefdfcb5cfb344884c3d49587953177bffdec6473feb335d36e38905312b"
+TESTED_COMPILER = "MinGW-w64 gcc 15.2.0"
 PUBLISHED_ROW = re.compile(r"(fn_[0-9a-f]{8})\t([a-z-]+)\t([0-9a-f]{64})?")
 TRACKED = (JUMP_TABLES, PINS, "recovery/c/STATUS.tsv", "recovery/include/cmre.h")
 
@@ -162,6 +166,8 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     bare = not excluded and (manifest.get("own_tables") or {}).get("text_original_bytes") == 0
     lines = [f"built {out / 'cm0102.exe'}",
              f"SHA-256 {manifest['output_sha256']}",
+             "this is the very file that passed the season tests" if manifest["output_sha256"] == TESTED_SHA256 else
+             f"this is not the tested file ({TESTED_SHA256}); another compiler than {TESTED_COMPILER} gives another file",
              f"compiled functions: {recompiled + fallback} ({recompiled} recompiled from your executable, "
              f"{fallback} from the published C)",
              "original code left: none" if bare else
@@ -201,11 +207,16 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
                           "--recompile-accepted", "--published-c", "--gap-entries", str(gaps / "entries.tsv"),
                           "--pins", PINS, "--own-tables", "--own-image", "--direct-calls"]),
     )
-    for name, argv in steps:
-        print(f"user-build: {name}", file=sys.stderr, flush=True)
-        if code := run(argv):
-            print(f"user-build: {name} failed (exit {code})", file=sys.stderr)
-            return code
+    out.mkdir(parents=True, exist_ok=True)
+    log = out / "build.log"
+    with open(log, "w", encoding="utf-8") as listing:
+        for name, argv in steps:
+            print(f"user-build: {name}", file=sys.stderr, flush=True)
+            with contextlib.redirect_stdout(listing):
+                code = run(argv)
+            if code:
+                print(f"user-build: {name} failed (exit {code}); see {log}", file=sys.stderr)
+                return code
     manifest = json.loads((out / "hybrid-manifest.json").read_text(encoding="utf-8"))
     print(summary(manifest, out, unusable_published_c()))
     return 0
