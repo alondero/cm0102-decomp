@@ -560,6 +560,7 @@ class RigRunner(hybrid_run.Runner):
     newest_date = 0              # the latest date dword in the log
     counted = 0                  # the highest count of the ring that was read (`count_now`)
     unread = 0                   # reads of the ring or its count that failed
+    not_stopped: list[int] = []  # threads that went on when the game was stopped at the run's end
 
     clock_pending: tuple[int, int, int] | None = None  # a clock that waits for a draw: rate, ms, the draw's row
     clock_started: dict | None = None                  # where the last such clock started
@@ -793,8 +794,10 @@ class RigRunner(hybrid_run.Runner):
         self.release_pins()
         super().finish_detached()
         if not self.detach:                  # the game goes no further: the ring's count is now its last
-            for handle in self.threads.values():
-                self.k.Wow64SuspendThread(handle)
+            self.not_stopped = []
+            for tid, handle in self.threads.items():
+                if self.k.Wow64SuspendThread(handle) == 0xFFFFFFFF and ctypes.get_last_error() != ERROR_ACCESS_DENIED:
+                    self.not_stopped.append(tid)     # access is denied to a thread that has ended: that one is still
 
     def pins_error(self) -> str | None:
         return None
@@ -1293,7 +1296,8 @@ class RigRunner(hybrid_run.Runner):
                 row += n
         if not read:
             return
-        reached = self.count_now()
+        if (reached := self.count_now()) is None:
+            self.unread += 1
         safe_above = None if reached is None else reached - LOG_RING
         for row, n in read:  # rows a newer lap may have reached during the re-read prove nothing either way
             self.unchecked += n if safe_above is None else max(0, min(row + n, safe_above + 1) - row)
@@ -1310,6 +1314,7 @@ class RigRunner(hybrid_run.Runner):
                 time.sleep(max(0.0, RECHECK_AGE - (time.monotonic() - self.tails[-1][2])))
                 count = self.count_now() if self.process else None
                 if count is None:
+                    self.unread += 1
                     self.unchecked += sum(len(t[1]) // 16 for t in self.tails)
                     self.tails = []
                 else:
@@ -1417,9 +1422,11 @@ class RigRunner(hybrid_run.Runner):
             self.trace_out.write(struct.pack("<IIII", GAP_MARK, rows & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
 
     def complete(self) -> bool:
-        """At the end of a run: whether the log was copied up to the game's last draw, and no read of it failed."""
+        """At the end of a run: whether the log was copied up to the last draw of a game that stands still, and no
+        read of it failed."""
         with self.lock:
-            return bool(self.process) and self.count_now() == self.drained and not self.unread
+            return (bool(self.process) and self.count_now() == self.drained and not self.unread
+                    and not self.not_stopped)
 
     def sample(self) -> None:
         self.drain()
@@ -1503,6 +1510,7 @@ class RigRunner(hybrid_run.Runner):
                       "draws_disagree": self.disagree, "draws_disagree_rows": self.disagree_rows,
                       "draws_unchecked": self.unchecked,
                       "draws_complete": False,  # until the run's end (`write_status`)
+                      "threads_not_stopped": self.not_stopped,
                       "write_watch": self.watch_report(), "pins": self.pins_report(), "pins_error": self.pins_error(),
                       "capture": self.capture_report()}
         return out
@@ -2755,6 +2763,13 @@ def load_trace(path: Path, limit: int | None = None, like=None):
     return rows
 
 
+def rows_lost_after(path: Path, rows, limit: int | None = None) -> int | None:
+    """The row a log ends before because rows were lost there (a gap marker), None when it does not: `rows` is what
+    `load_trace(path, limit)` gave."""
+    held = len(rig_trace.TraceRows(path)) if rig_trace.is_compressed(path) else Path(path).stat().st_size // 16
+    return len(rows) if len(rows) < len(range(held)[:limit]) else None
+
+
 def _as_rows(rows):
     """A draw log as an N x 4 uint32 array: `load_trace`'s, or a list of rows checked field by field."""
     import numpy as np
@@ -3443,6 +3458,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             row["error"] = row["error"] or "a play step ran inside a listen step: its input depends on the build"
         if report and report.get("rig", {}).get("draws_complete") is not True:
             row["error"] = row["error"] or "the draw log does not go up to the game's last draw, or a read of it failed"
+        if report and (report.get("outcome") or {}).get("kind") != "deadline":
+            row["error"] = row["error"] or f"the rig did not end this game: its outcome is {report.get('outcome')}"
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")

@@ -663,8 +663,10 @@ or possibly reached by a newer lap. **It does not fail a run**: in good runs it 
 
 **`draws_complete` says that the log goes up to the game's last draw.** At the end of a run the rig
 stops the game's threads, copies what is left, and reads the count once more: it must equal the
-number of rows copied. It is false if the count or any row could not be read, at any time in the run, or
-if the game ended by itself. Parity demands it, and `rig run` returns 1 without it.
+number of rows copied. It is false if the count or any row could not be read, at any time in the run and
+whatever later reads gave, if a thread could not be stopped (`threads_not_stopped`; one that has ended need not
+be), or if the game ended by itself. Parity demands it, and an outcome of `deadline`: the rig ended the game.
+`rig run` returns 1 without it, and for any lost or disagreeing row.
 
 Rows whose slot the game may have written to again before they were copied are `draws_lost`, and fail
 the run. The count read after each copy decides: with a count of N, the draw numbered N may be writing over row
@@ -829,7 +831,8 @@ In all other rows the calling function, the bound and the cursor must be equal, 
 equally many such rows. A `match` of a rebuilt game claims that and no more.
 
 `rig compare` returns 0 only when no compared draw differs and neither log goes on after the other's
-end; `longer` names the one that does. A log cut by `--limit` is not judged past the cut.
+end; `longer` names the one that does. A log that ends where rows were lost is no match either, also when
+both end there: `rows_lost_after` gives the row. A log cut by `--limit` is not judged past the cut.
 
 `run` debugs the game it starts, so each run is its own process. `--no-reach` drops the
 function-entry breakpoints (and the gap list). A draw-log record is 16
