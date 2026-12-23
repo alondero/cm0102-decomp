@@ -961,3 +961,112 @@ def test_a_proof_of_a_stale_bit_that_does_not_show_it_is_refused(write, proofs, 
               for i, data in enumerate(proofs)]
     with pytest.raises(rig_saves.SaveError):
         rig_saves.make_mask(originals, stale_bit=pinned)
+
+
+# --- the hybrid starts from the save it wrote itself --------------------------------------------------------------
+
+def save_config(folder=".\\saves\\"):
+    data = bytearray(rig_saves.CFG_BYTES)
+    struct.pack_into("<I", data, 0, rig_saves.CFG_MAGIC)
+    data[rig_saves.FOLDER_AT:rig_saves.FOLDER_AT + len(folder)] = folder.encode()
+    return bytes(data)
+
+
+def inputs_of(game):
+    return {**INPUTS, "base": rig.folder_digest(game, ("cm0102.exe", "ddraw.dll")), "saves": rig_saves.digests(game)}
+
+
+def part_two_launcher(tmp_path, writes):
+    """A stand-in for `cmre rig run` that records its game folder's digests as a real run does, then saves."""
+    for tag, data in writes.items():
+        (tmp_path / f"{tag}.save").write_bytes(data)
+    script = tmp_path / "fake_run2.py"
+    script.write_text(
+        "import hashlib, json, struct, sys\nfrom pathlib import Path\nfrom cmre import rig, rig_saves\n"
+        "game, out, tag = Path(sys.argv[1]), Path(sys.argv[sys.argv.index('--out') + 1]), "
+        "sys.argv[sys.argv.index('--tag') + 1]\n"
+        f"inputs = dict({INPUTS!r}, base=rig.folder_digest(game, ('cm0102.exe', 'ddraw.dll')),"
+        " saves=rig_saves.digests(game))\n"
+        "(out / f'loaded-{tag}.sav').write_bytes((game / 'saves' / 'start.sav').read_bytes())\n"
+        f"data = (Path({str(tmp_path)!r}) / f'{{tag}}.save').read_bytes()\n"
+        "(game / 'saves' / 'end.sav').write_bytes(data)\n"
+        "wrote = [{'save': {'sha256': hashlib.sha256(data).hexdigest()}}]\n"
+        "(out / f'trace-{tag}.bin').write_bytes(struct.pack('<4I', 0x006eb53c, 20, 1, 2) * 3)\n"
+        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {'kind': 'deadline'}, 'faults': [],"
+        " 'scenario': {'log': wrote, 'dialogs': []}, 'rig': {'draws': 3, 'draws_lost': 0, 'draws_complete': True,"
+        " 'inputs': inputs}}))\n", encoding="utf-8")
+    return [sys.executable, str(script)]
+
+
+@pytest.fixture
+def two_parts(parity_dirs, tmp_path, monkeypatch, write):
+    """Part 1 is done: its two originals and its hybrid wrote start.sav (the hybrid's differs in a byte the mask
+    holds). The base folder of part 2 holds original-1's save."""
+    monkeypatch.setattr(env, "ROOT", env.ROOT)
+    base, built, steps, out = parity_dirs
+    one, mine = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "club.dat", 3))
+    saves = {}
+    for tag, data, exe in (("original-1", one, ORIGINAL_EXE), ("original-2", mine, ORIGINAL_EXE),
+                           ("hybrid", mine, b"hybrid!!")):
+        game = tmp_path / "part1" / f"game-{tag}"
+        (game / "saves").mkdir(parents=True)
+        (game / "cm0102.exe").write_bytes(exe)
+        (game / "saves" / "start.sav").write_bytes(data)
+        report(game, data)
+        path = game.parent / f"run-{tag}.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "exe_sha256": hashlib.sha256(exe).hexdigest()}))
+        saves[tag] = game / "saves" / "start.sav"
+    mask = tmp_path / "part1-mask.json"
+    mask.write_text(json.dumps(rig_saves.make_mask([saves["original-1"], saves["original-2"]])))
+    (base / "start.sav").unlink()
+    (base / "saves").mkdir()
+    (base / "saves" / "start.sav").write_bytes(one)
+    (base / "game.cfg").write_bytes(save_config())
+    return base, built, steps, out, saves, mask
+
+
+def test_parity_hybrid_starts_from_its_own_save_and_says_so(two_parts, tmp_path, write):
+    base, built, steps, out, saves, mask = two_parts
+    end, mine = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "general.dat", 7))
+    inputs = inputs_of(base)
+    final = tmp_path / "mask2.json"
+    final.write_text(json.dumps(rig_saves.make_mask([write("m1", end, inputs=inputs), write("m2", mine, inputs=inputs)])))
+    got = rig.parity(base, steps, out, hybrid_dir=built, save_mask=final, hybrid_save=saves["hybrid"],
+                     hybrid_save_mask=mask,
+                     launcher=part_two_launcher(tmp_path, {"original-1": end, "original-2": end, "hybrid": mine}))
+    assert got["verdict"] == "match"
+    assert [c["verdict"] for c in got["saves"]["comparisons"]] == ["identical", "match-with-mask"], got["saves"]
+    assert (out / "loaded-hybrid.sav").read_bytes() == saves["hybrid"].read_bytes()
+    assert (out / "loaded-original-2.sav").read_bytes() == saves["original-1"].read_bytes()
+    named = json.loads((out / "parity.json").read_text())["hybrid_save"]
+    assert named["sha256"] == env.digest(saves["hybrid"]) and named["original_sha256"] == env.digest(saves["original-1"])
+    assert named["verdict"] == "match-with-mask" and named["name"] == "start.sav"
+
+
+@pytest.mark.parametrize("broken, message", (
+    ("differs outside the mask", "does not match the original's"),
+    ("not the originals' start", "originals do not load"),
+    ("another build wrote it", "another build"),
+    ("copied in, no run wrote it", "does not match the original's"),
+    ("no mask", "needs a mask"),
+))
+def test_parity_refuses_a_hybrid_start_save(two_parts, tmp_path, broken, message):
+    base, built, steps, out, saves, mask = two_parts
+    if broken == "differs outside the mask":
+        other = save_bytes(changed(MEMBERS, "general.dat", 9))
+        saves["hybrid"].write_bytes(other)
+        path = saves["hybrid"].parents[2] / "run-hybrid.json"
+        wrote_by = json.loads(path.read_text())["exe_sha256"]
+        report(saves["hybrid"].parents[1], other)
+        path.write_text(json.dumps({**json.loads(path.read_text()), "exe_sha256": wrote_by}))
+    elif broken == "not the originals' start":
+        (base / "saves" / "start.sav").write_bytes(save_bytes(changed(MEMBERS, "club.dat", 5)))
+    elif broken == "another build wrote it":
+        (built / "cm0102.exe").write_bytes(b"newer!!!")
+    elif broken == "copied in, no run wrote it":
+        saves["hybrid"].write_bytes(save_bytes(changed(MEMBERS, "club.dat", 3, b"?")))
+    with pytest.raises(rig.RigError, match=message):
+        rig.parity(base, steps, out, hybrid_dir=built, hybrid_save=saves["hybrid"],
+                   hybrid_save_mask=None if broken == "no mask" else mask,
+                   launcher=part_two_launcher(tmp_path, {}))
+    assert not out.exists() or not list(out.glob("run-*.json"))

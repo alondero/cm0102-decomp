@@ -373,12 +373,17 @@ def _input_difference(a: dict, b: dict) -> str:
     return ", ".join(sorted(key for key in set(a) | set(b) if a.get(key) != b.get(key)))
 
 
-def _check_mask(mask: dict, structure: dict, saves: list[Path]) -> None:
+def _check_mask(mask: dict, structure: dict, saves: list[Path], stands: dict | None = None) -> None:
     _valid(mask)
     if mask["exe_sha256"] != env.TARGET_SHA256:
         raise SaveError("the mask was not made with the pinned original executable")
     for save in saves:
-        other = _input_difference(mask["inputs"], _run_input(save))
+        inputs = _run_input(save)
+        if held := (stands or {}).get(_game_of(save)):     # the game started from a save of its own (rig.parity)
+            given, meant = held
+            if all(inputs.get(key) == value for key, value in given.items()):
+                inputs = {**inputs, **meant}
+        other = _input_difference(mask["inputs"], inputs)
         if other:
             raise SaveError(f"{save}: the mask was made from another input (differs in {other})")
     if _structure_difference(mask["structure"], structure):
@@ -386,7 +391,7 @@ def _check_mask(mask: dict, structure: dict, saves: list[Path]) -> None:
                         + _structure_difference(mask["structure"], structure))
 
 
-def compare(a: Path, b: Path, *, mask: dict | None = None) -> dict:
+def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None = None) -> dict:
     """Verdict `identical`, `match-with-mask`, `differs` or, with a save missing, `unchecked`."""
     a, b = Path(a), Path(b)
     out: dict = {"a": str(a), "b": str(b)}
@@ -403,7 +408,7 @@ def compare(a: Path, b: Path, *, mask: dict | None = None) -> dict:
         if reason:
             return {**out, "verdict": "differs", "reason": reason}
         if mask is not None:
-            _check_mask(mask, one.structure(), [a, b])
+            _check_mask(mask, one.structure(), [a, b], stands)
         out["members"] = len(one.names)
         sampled = _by_block((mask or {}).get("ranges", []))
         unset = _by_block((mask or {}).get("explained", []))
@@ -671,7 +676,7 @@ def written(base: Path, game: Path) -> dict[str, Path]:
 
 
 def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, mask: Path | None = None,
-                  steps: Path | None = None) -> None:
+                  steps: Path | None = None, stands: dict | None = None) -> None:
     """Set `result["saves"]` when a run of this parity wrote a save, or the scenario has an `expect_save` step:
     each run's saves against the first run's. Anything that stops the comparison being made as asked (a mask
     that cannot be used, a file that cannot be read) is `differs`, never `unchecked`."""
@@ -696,7 +701,7 @@ def add_to_parity(result: dict, base: Path, plans: list[dict], *, failed: bool, 
             tag = plan["tag"]
             for name in sorted(set(saves[first]) | set(saves[tag])):
                 if name in saves[first] and name in saves[tag]:
-                    got = compare(saves[first][name], saves[tag][name], mask=loaded)
+                    got = compare(saves[first][name], saves[tag][name], mask=loaded, stands=stands)
                     if got["verdict"] == "unchecked":  # both were written: not reading one is an error
                         got["verdict"] = "differs"
                 else:
