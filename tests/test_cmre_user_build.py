@@ -220,6 +220,8 @@ def test_the_build_runs_gap_selection_then_the_hybrid_build(checkout, monkeypatc
     assert user_build.build(checkout["game"], checkout["out"], jobs=3, run=run) == 0
     assert [c[0] for c in calls] == ["gaps", "hybrid"]
     assert "--published-c" in calls[1] and "--gap-entries" in calls[1]
+    # a slow computer must build the same file: the biggest function takes minutes to translate
+    assert calls[1][calls[1].index("--recompile-timeout") + 1] == "3600"
     assert env.TARGET.read_bytes() == checkout["exe"] == checkout["game"].read_bytes()
     out = capsys.readouterr().out
     assert "f" * 64 in out and "fn_00403000" in out and "bts" in out

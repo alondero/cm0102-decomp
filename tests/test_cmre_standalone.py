@@ -547,3 +547,11 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     monkeypatch.setattr(standalone, "setjmp_returns", lambda *a: {})      # none of setjmp's callers is in this build
     with pytest.raises(hybrid.HybridError, match="no compiled start function"):
         build(hints=standalone.hints_stamp(), own_image=True)
+
+
+def test_a_translation_that_ran_out_of_time_is_said_so_in_plain_words():
+    slow = hybrid.only_code_message([0x401000, 0x77bc80], {0x77bc80: "timeout: no result in 3600 s"})
+    assert "translating fn_0077bc80 took longer than allowed on this computer (no result in 3600 s)" in slow
+    assert "run the command again" in slow and "--jobs" in slow and "lose their only code" not in slow
+    other = hybrid.only_code_message([0x401000], {0x401000: "refused: bts"})
+    assert "1 functions would lose their only code: fn_00401000" in other

@@ -1236,6 +1236,18 @@ def check_tree(directory: Path) -> None:
             check_output(entry)
 
 
+def only_code_message(left: list[int], not_recompiled: dict[int, str]) -> str:
+    """Why an image without original code cannot be built when the functions `left` got no C."""
+    for va in left:
+        why = str(not_recompiled.get(va, ""))
+        if why.startswith("timeout: "):
+            return (f"translating fn_{va:08x} took longer than allowed on this computer ({why[9:]}), so no game was "
+                    "built; run the command again while the computer is doing nothing else, or with fewer processes "
+                    "(--jobs 4)")
+    return (f"--own-tables erases .text, and {len(left)} functions would lose their only code: "
+            + ", ".join(f"fn_{va:08x}" for va in left[:10]))
+
+
 def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude: set[int] | None = None,
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
@@ -1338,8 +1350,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     tables = None
     if own_tables:
         if left := standalone.left_original(entries, {c.va for c in kept}):
-            raise HybridError(f"--own-tables erases .text, and {len(left)} functions would lose their only code: "
-                              + ", ".join(f"fn_{va:08x}" for va in left[:10]))
+            raise HybridError(only_code_message(left, not_recompiled or {}))
         read = lambda va, size: text_bytes[va - text_va:va - text_va + size]  # noqa: E731
         try:
             sources = {c.va: c.source.read_text(encoding="utf-8") for c in kept}

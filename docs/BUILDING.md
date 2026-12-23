@@ -61,6 +61,9 @@ release tests ran on ([RELEASE-NOTES.md](RELEASE-NOTES.md) lists the tests and
 their results). With MinGW-w64 gcc 15.2.0 you should; another compiler version
 gives another file, which nobody has tested.
 
+One step is long and prints nothing: turning the functions into C. The largest function alone takes several
+minutes, more on a slow computer. If a function takes more than an hour the build stops and says so.
+
 The build may begin by saying that some listed sources of the published C "are
 missing or differ, so they have no fallback". This is expected: those functions
 are recompiled from your own executable, and the result is not affected.

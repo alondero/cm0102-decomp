@@ -25,6 +25,9 @@ TOOLS = ("gcc", "as", "ld", "nm", "objcopy", "objdump")
 # declared jump tables the recompiler cannot bound by itself: addresses, index bounds and hashes, no original bytes
 JUMP_TABLES = "cmre/jump_tables.json"
 PINS = "cmre/rig_scenarios/pins-season.json"
+# seconds the translation of one function may take: the biggest takes minutes, and a slow computer must not end up
+# without it
+RECOMPILE_SECONDS = "3600"
 # what this command writes with TESTED_COMPILER; the release tests ran on this file
 TESTED_SHA256 = "2271b976edba76ca4bc7e4fc8c71a45e1756cf7e2b985aefabae0812017326d5"
 TESTED_COMPILER = "MinGW-w64 gcc 15.2.0"
@@ -206,7 +209,8 @@ def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
         ("gap selection", ["gaps", "--out", str(gaps), "--jobs", str(jobs)]),
         ("hybrid build", ["hybrid", "build", str(out), "--jobs", str(jobs), "--workdir", str(out / "work"),
                           "--recompile-accepted", "--published-c", "--gap-entries", str(gaps / "entries.tsv"),
-                          "--pins", PINS, "--own-tables", "--own-image", "--direct-calls"]),
+                          "--pins", PINS, "--own-tables", "--own-image", "--direct-calls",
+                          "--recompile-timeout", RECOMPILE_SECONDS]),
     )
     out.mkdir(parents=True, exist_ok=True)
     log = out / "build.log"
