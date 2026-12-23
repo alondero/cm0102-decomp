@@ -735,3 +735,13 @@ def test_a_whole_yellow_frame_says_yel_however_much_of_the_photo_is_black():
 
 def test_the_tired_mark_is_named_and_lets_the_player_play():
     assert rig_play.load_labels()["3db148e6af3a"] == "Tir"
+
+
+def test_every_season_route_names_its_end_date():
+    routes = sorted(p for p in (env.ROOT / "cmre" / "rig_scenarios").glob("*season*.json") if p.name != "full-season.json")
+    assert routes
+    for route in routes:
+        steps = json.loads(route.read_text(encoding="utf-8"))
+        dates = [i for i, step in enumerate(steps) if "expect_date" in step]
+        assert dates, f"{route.name} names no date"
+        assert not any({"ready", "clock", "play"} & step.keys() for step in steps[dates[-1]:]), route.name
