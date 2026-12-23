@@ -26,7 +26,7 @@ TOOLS = ("gcc", "as", "ld", "nm", "objcopy", "objdump")
 JUMP_TABLES = "cmre/jump_tables.json"
 PINS = "cmre/rig_scenarios/pins-season.json"
 # what this command writes with TESTED_COMPILER; the season tests of the release ran on this file
-TESTED_SHA256 = "a46bbefdfcb5cfb344884c3d49587953177bffdec6473feb335d36e38905312b"
+TESTED_SHA256 = "2271b976edba76ca4bc7e4fc8c71a45e1756cf7e2b985aefabae0812017326d5"
 TESTED_COMPILER = "MinGW-w64 gcc 15.2.0"
 PUBLISHED_ROW = re.compile(r"(fn_[0-9a-f]{8})\t([a-z-]+)\t([0-9a-f]{64})?")
 TRACKED = (JUMP_TABLES, PINS, "recovery/c/STATUS.tsv", "recovery/include/cmre.h")

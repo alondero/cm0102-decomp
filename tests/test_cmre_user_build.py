@@ -284,6 +284,11 @@ def test_the_summary_says_that_no_original_code_is_left(tmp_path):
     assert "original code left: none" in text
 
 
+def test_the_tested_file_is_the_release_build():
+    """The file `user-build` made from e6abd7e, which the release's runs use."""
+    assert user_build.TESTED_SHA256 == "2271b976edba76ca4bc7e4fc8c71a45e1756cf7e2b985aefabae0812017326d5"
+
+
 def test_the_summary_says_whether_this_is_the_tested_file(tmp_path):
     manifest = {"output_sha256": user_build.TESTED_SHA256}
     assert "the very file that passed the season tests" in user_build.summary(manifest, tmp_path)

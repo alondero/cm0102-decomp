@@ -30,7 +30,8 @@ py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-rebuil
 
 Your game folder is only read. The build prints the new file's fingerprint (SHA-256) and whether it is the tested one.
 
-- TODO-FINAL: the fingerprint of the tested file.
+- The release file's fingerprint is
+  `2271b976edba76ca4bc7e4fc8c71a45e1756cf7e2b985aefabae0812017326d5`. Not all of the test runs below are done on it.
 - TODO-FINAL: how long the build takes and how much disk space it needs, measured on the final build.
 - TODO-FINAL: a build from a fresh copy of this repository gives the tested file, byte for byte.
 
@@ -40,10 +41,19 @@ A test program runs the original and the rebuilt game side by side, off screen, 
 random seed, clock and memory layout held still. It compares every random number the two games draw, and where the
 script saves, the saved games. The table of what has passed is [RELEASE-BAR.md](RELEASE-BAR.md).
 
+Done on the release file so far:
+
+- The first half of the Arsenal season: a transfer, a change of tactics, a watched match, and play to 1 January 2002
+  with a saved game. The two games drew the same random numbers, and the saved games are equal apart from the play
+  time, 8 bytes that differ between two runs of the original, and bytes the original writes without ever setting them.
+  Whether anything reads those unset bytes is not shown.
+
+Still to run:
+
 - TODO-FINAL: three whole seasons with the season change, ending in an equal saved game: Arsenal (seed 1), Lazio
   (seed 2) and Bristol City (seed 3). Arsenal and Bristol City are in the same league selection, England, and play in
   different divisions of it.
-- TODO-FINAL: in the Arsenal season, a transfer, a change of tactics, a watched match, and a save and reload midway.
+- TODO-FINAL: in the Arsenal season, the reload of the midway save and the second half of the season.
 - TODO-FINAL: short runs for a purchase, a sale, a tactics change and a substitution, and save then load.
 - TODO-FINAL: a year on holiday.
 - TODO-FINAL: no crash, error dialog or use of original code in any of these.
@@ -57,6 +67,8 @@ script saves, the saved games. The table of what has passed is [RELEASE-BAR.md](
 - **One bit in some offered contracts** of a saved game comes from such memory too and is not fixed. It varies
   between runs of the original itself.
 - **One byte in `general.dat`** for each manager slot without a manager is never written and never read.
+- **Parts of some saved records** (club and staff history, and match statistics) are written without ever being
+  set, so they differ from one build or run to another. Whether anything reads them is not shown.
 - TODO-FINAL: the full list of what the saved-game comparison leaves out ([agent/RIG.md](agent/RIG.md), "Saved
   games").
 

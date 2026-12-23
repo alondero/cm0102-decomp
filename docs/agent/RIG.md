@@ -662,7 +662,7 @@ on the released file (the SHA-256 that `user-build` names as tested):
 
 | Runs | Scenario files | Judged by |
 | --- | --- | --- |
-| Arsenal season and rollover, seed 1 | `full-season.json` | draws and the final saved game |
+| Arsenal season and rollover, seed 1 | `arsenal-part1.json`, then `arsenal-part2.json` from each build's own save (`--hybrid-save`) | draws, the save of part 1 and the final saved game |
 | Lazio season and rollover, seed 2 | `italy-season.json`, or the route made for that seed | draws and the final saved game |
 | Bristol City season and rollover, seed 3 | `england-season.json`, or the route made for that seed | draws and the final saved game |
 | Player actions | `transfer.json`, `sale.json`, `tactics-match.json`, `substitution-match.json` | draws |
