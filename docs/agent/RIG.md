@@ -604,17 +604,26 @@ the scenario's next setting of it.
 
 **An input ends when the game has taken it.** The stand-in library passes on the game's `DispatchMessageA` calls and
 notes each mouse and keyboard message with the counters' sum at that moment. A click is a move, a press and a release.
-On a game at rest, each of these fails the run:
+
+The game's pages poll whether the button is held (0x00b67a34) once a round and clear that flag when they use a press; they
+keep no note of a press that has come and gone. So the rig lets go once the flag is cleared, or after 1,000 quiet clock
+calls with the button down: the page has then looked and is done (a scroll bar's arrow leaves the flag up). The first
+work after a press is no sign that it was used. An open text field closes first (0x005618d6), and the page finds the
+button under the cursor in its next round: until 23 Dec the rig let go in between, and "Next" after typing a name was
+lost every time while its row said it was taken.
+
+A press whose flag went down though nothing came of it was dropped, and fails the run, at rest or not. The rig does not
+click a second time by itself. On a game at rest, each of these fails the run too:
 
 - a message not taken in 600 s;
 - a move or a press that the game takes after doing anything since the rig last looked. The press is sent once what the
   move lit up is done, 1,000 quiet calls later;
-- a release taken that way, unless the game already works on the press: the release is then sent at once;
+- a release taken that way, if the game had done nothing with the press;
 - a game that does nothing for more than 1,000 calls after the click and then starts work: that work is its own.
 
 What this leaves open is work of the game's own that begins within 1,000 calls of a click it ignored. A click on a game
-that is not at rest (start-up's animated screens) cannot be judged so: its row says `unrested`, and parity counts them
-for each run. A plain `click` step logs `idle`: whether the game took the click and did nothing. Season.json has one
+that is not known to rest (start-up, whose slow pages take minutes to reach it) cannot be judged so: its row says
+`unrested`, and parity counts them for each run. A plain `click` step logs `idle`: whether the game took the click and did nothing. Season.json has one
 such click (step 27), so it is judged by comparison: the rebuilt game must do as the originals (`clicks.differing`),
 originals that differ are `original-not-repeatable`, and one that differs from the
 reference is `original-differs-from-reference`.

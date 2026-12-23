@@ -4056,13 +4056,15 @@ class Memory:
 
 class LibraryGame:
     """A live game's view of the real stand-in library, run by an emulator. `plan` says what the game does after each
-    message was posted: one entry at each look of the rig, a number of quiet clock calls, "work", "take" (the message)
-    or a tuple of these. The rig finds the game at rest."""
+    message was posted: one entry at each look of the rig, a number of quiet clock calls, "work", "take" (the message:
+    a press sets the game's held flag, a release clears it), "use" (it clears the flag itself, as its pages do with a
+    press they use) or a tuple of these. The rig finds the game at rest."""
 
     def __init__(self, library, quiet=50_000, plan=()):
         dll, self.exports = library
         self.mu, self.plan, self.looks, self.sent = load(dll), dict(plan), [], []
         self.mu.mem_write(STOP + 0x100, b"\xc2\x04\0")
+        self.held = 0
         set_state(self.mu, self.exports, per_ms=rig.CLOCK_FROZEN, rest=rig.REST_CALLS, dispatch=STOP + 0x100)
         self.runner = object.__new__(rig.RigRunner)
         self.runner.process, self.runner.shim_state = 1, self.exports["cmre_ddraw_state"]
@@ -4081,6 +4083,9 @@ class LibraryGame:
                 message, wparam, lparam = self.sent[-1]
                 self.mu.mem_write(HEAP + 0x200, struct.pack("<7I", 7, message, wparam, lparam, 0, 0, 0))
                 invoke(self.mu, self.exports["cmre_dispatch_message"], HEAP + 0x200)
+                self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0}.get(message, self.held)
+            elif one == "use":
+                self.held = 0
             elif one:                        # the first sees whatever came before, the others only count
                 poll(self.mu, self.exports, 1)
                 set_state(self.mu, self.exports, quiet=state(self.mu, self.exports)[QUIET] + one - 1)
@@ -4088,6 +4093,9 @@ class LibraryGame:
     def read(self, address, size):
         if address == rig.LOG_VA:
             return bytes(4)
+        if address == rig.BUTTON_HELD:
+            assert size >= 8, "a number the game changes is read with what follows it"
+            return struct.pack("<II", self.held, 0)
         if self.looks:
             self.do(self.looks.pop(0))
         return bytes(self.mu.mem_read(address, size))
@@ -4100,7 +4108,7 @@ class LibraryGame:
 
 POINT = (121 << 16) | 45
 # The move lights a button up, the press opens a page, the release does nothing.
-PRESSED = {rig.WM_MOUSEMOVE: [0, ("take", "work"), 40, 1_500], rig.WM_LBUTTONDOWN: [0, ("take", "work"), 40],
+PRESSED = {rig.WM_MOUSEMOVE: [0, ("take", "work"), 40, 1_500], rig.WM_LBUTTONDOWN: [0, ("take", "work", "use"), 40],
            rig.WM_LBUTTONUP: ["take", 1_500]}
 IGNORED = {rig.WM_MOUSEMOVE: ["take", 1_500], rig.WM_LBUTTONDOWN: ["take", 1_500],
            rig.WM_LBUTTONUP: ["take", 1_500, 20_000]}
@@ -4110,6 +4118,7 @@ IGNORED = {rig.WM_MOUSEMOVE: ["take", 1_500], rig.WM_LBUTTONDOWN: ["take", 1_500
 def no_sleep(monkeypatch):
     slept = []
     monkeypatch.setattr(rig.time, "sleep", slept.append)
+    monkeypatch.setattr(rig, "INPUT_SECONDS", 5)     # a plan that leaves the game at work fails soon
     return slept
 
 
@@ -4203,9 +4212,9 @@ def test_a_click_lasts_as_long_as_the_game_takes_to_see_it(library, no_sleep):
     assert sum(no_sleep) < 0.1               # 0.95 s before 22 Dec, whatever the game did
 
 
-def test_the_button_is_let_go_as_soon_as_the_game_works_on_its_press(library, no_sleep):
-    """Loops inside that work look whether the button is held (0x006b4963), and it may be long before a clock call."""
-    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [("take", "work")]})
+def test_the_button_is_let_go_as_soon_as_the_game_has_used_its_press(library, no_sleep):
+    """It may be long before a clock call: the press starts work."""
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [("take", "work", "use")]})
     post, seen = live.post, []
 
     def posted(window, message, wparam, lparam):
@@ -4214,6 +4223,49 @@ def test_the_button_is_let_go_as_soon_as_the_game_works_on_its_press(library, no
     live.post = posted
     assert live.game.click(45, 121) == {"idle": False}
     assert seen[-1] == (rig.WM_LBUTTONUP, rig.NO_ANSWER)     # it went out before the clock call that counts the work
+
+
+@pytest.mark.parametrize("quiet", [50_000, 10])
+def test_the_button_stays_down_until_the_page_has_seen_it_too(library, no_sleep, quiet):
+    """A text field that is open closes first (0x005618d6), and only the page's next round finds the button under the
+    cursor, if it is still held. 23 Dec: "Next" after typing a name was lost every time, and reported as taken."""
+    press = [0, ("take", "work"), 40, ("work", 300), ("work", "use"), 40]
+    live, let_go = LibraryGame(library, quiet=quiet, plan={**PRESSED, rig.WM_LBUTTONDOWN: press}), []
+    post = live.post
+
+    def posted(window, message, wparam, lparam):
+        let_go.extend([live.held] if message == rig.WM_LBUTTONUP else [])
+        post(window, message, wparam, lparam)
+    live.post = posted
+    assert live.game.click(45, 121) == {"idle": False, **({} if quiet > 10 else {"unrested": True})}
+    assert let_go == [0]
+
+
+def test_a_press_the_page_works_on_and_does_not_use_up_ends_when_it_is_quiet(library, no_sleep):
+    """The arrow of a scroll bar leaves the flag up."""
+    press = [0, ("take", "work"), 40, ("work", 900), ("work", 999), 5]
+    assert LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: press}).game.click(45, 121) == {"idle": False}
+
+
+@pytest.mark.parametrize("press", [["take", "use", 1, 1_500], [("take", "use", 1_500)]])
+def test_a_press_the_game_drops_is_an_error(library, no_sleep, press):
+    """The flag is down though the rig has not let go, and nothing came of it: the page never saw the press."""
+    live = LibraryGame(library, plan={**IGNORED, rig.WM_LBUTTONDOWN: press})
+    with pytest.raises(rig.RigError, match="dropped the click at .45, 121."):
+        live.game.click(45, 121)
+
+
+def test_the_press_waits_until_the_game_is_done_with_the_move(library, no_sleep):
+    """Also for a game that was not at rest: what the move lights up would pass for the press's work."""
+    move = [("take", "work"), 40, ("work", 700), ("work", 1_500)]
+    live, quiet = LibraryGame(library, quiet=10, plan={**PRESSED, rig.WM_MOUSEMOVE: move}), []
+    post = live.post
+
+    def posted(window, message, wparam, lparam):
+        quiet.append(state(live.mu, live.exports)[QUIET])
+        post(window, message, wparam, lparam)
+    live.post = posted
+    assert live.game.click(45, 121) == {"idle": False, "unrested": True} and quiet[1] >= 1_000
 
 
 def test_a_click_the_game_takes_and_does_nothing_with_says_so(library, no_sleep):
@@ -4230,7 +4282,7 @@ def test_each_message_of_a_click_must_find_the_game_as_the_rig_last_saw_it(libra
         live.game.click(45, 121)
 
 
-@pytest.mark.parametrize("message, looks", [(rig.WM_LBUTTONDOWN, ["take", (1_300, "work", 1)]),
+@pytest.mark.parametrize("message, looks", [(rig.WM_LBUTTONDOWN, ["take", (1_300, "work", 1), 1_500]),
                                             (rig.WM_LBUTTONUP, ["take", 1_500, (3_000, "work", 1), 20_000])])
 def test_work_that_comes_long_after_an_ignored_click_is_not_its_effect(library, no_sleep, message, looks):
     """A click that the game ignores, and then something else starts: it must not pass as a click that was taken."""
@@ -4241,7 +4293,7 @@ def test_work_that_comes_long_after_an_ignored_click_is_not_its_effect(library, 
 
 def test_a_click_while_the_game_works_is_made_and_says_so(library, no_sleep):
     """Steps that click by the wall clock (an animated screen) reach a game that is not at rest."""
-    plan = {**PRESSED, rig.WM_MOUSEMOVE: [("work", "take")]}
+    plan = {**PRESSED, rig.WM_MOUSEMOVE: [("work", "take"), 1_500]}
     assert LibraryGame(library, quiet=10, plan=plan).game.click(45, 121) == {"idle": False, "unrested": True}
 
 
