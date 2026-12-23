@@ -70,8 +70,8 @@ Still to run:
   anything reads it is not shown.
 - **Parts of some saved records** (club and staff history, and match statistics) are written without ever being
   set, so they differ from one build or run to another. Whether anything reads them is not shown.
-- TODO-FINAL: the full list of what the saved-game comparison leaves out ([agent/RIG.md](agent/RIG.md), "Saved
-  games").
+- The full list of what the saved-game comparison leaves out, each with one place where two runs of the original
+  differ, is in [agent/RIG.md](agent/RIG.md), "What is left out, and where two originals show it".
 
 ## Not tested
 

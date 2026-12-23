@@ -492,6 +492,49 @@ that loads a save while the clock runs gets a different total each run; a hybrid
 differs in a byte the originals agreed on is reported as `differs`. A byte the originals did differ
 in passes with any value.
 
+### What is left out, and where two originals show it
+
+A saved game is to differ only in fields that two runs of the original, given the same input, were seen to differ in.
+Each row below is one rule of the comparison with one such place, read on 23 December 2026 from saves already made.
+The offset is in the decoded member, and record, slot, match, team and entry numbers count from 0. A row shows its
+field differing at that place; it does not show every byte the rule may excuse. The runs are local, under
+`CM0102/Runtime/rig/lanes-20261222/`: `arsenal-season/p1a` and `p2a`, and `rig-season/season-runs/lazio2`, each
+`game-original-1` against `game-original-2`. Carried bytes have no row of their own: their field has one.
+
+| Member | Record | Bytes the original never sets | Originals | Offset | Original 1 / original 2 |
+| --- | --- | --- | --- | --- | --- |
+| `staff history.tmp` | type 0, 57 bytes | 17-52 | Arsenal part 1 | 13757 (record 241, byte 20) | `28 df f1` / `b8 8d 07` |
+| `staff history.tmp` | type 1, 57 bytes | 17-52 | Arsenal part 1 | 14840 (record 260, byte 20) | `28 df f1` / `b8 8d 07` |
+| `staff history.tmp` | type 2, 57 bytes | 17-52 | Arsenal part 1 | 11246 (record 197, byte 17) | `02 d9 06 7f` / `b8 0a 01 26` |
+| `staff history.tmp` | type 3, 57 bytes | 25-52 | Arsenal part 1 | 3333 (record 58, byte 27) | `32` / `35` |
+| `staff history.tmp` | type 4, 57 bytes | 25-52 | Arsenal part 1 | 3455 (record 60, byte 35) | `32` / `35` |
+| `staff history.tmp` | type 5, 57 bytes | 17-52 | Lazio | 142860 (record 2506, byte 18) | `f8 00` / `09 01` |
+| `staff history.tmp` | type 8, 57 bytes | 17-52 | Arsenal part 2 | 206072 (record 3615, byte 17) | `9b 19` / `33 18` |
+| `staff history.tmp` | type 9, 57 bytes | 17-52 | Lazio | 138106 (record 2422, byte 52) | `31` / `10` |
+| `staff history.tmp` | type 50, 57 bytes | 25-52 | Arsenal part 2 | 191450 (record 3358, byte 44) | `38 3b 11` / `f8 b8 1c` |
+| `staff history.tmp` | type 52, 57 bytes | 29-52 | Arsenal part 2 | 219616 (record 3852, byte 52) | `50` / `c8` |
+| `staff history.tmp` | type 100, 57 bytes | 45-52 | Lazio | 93867 (record 1646, byte 45) | `35` / `00` |
+| `staff history.tmp` | type 102, 57 bytes | 29-52 | Arsenal part 1 | 149312 (record 2619, byte 29) | `d9 8e 31` / `3b 12 37` |
+| `staff history.tmp` | type 150, 57 bytes | 17-52 | Arsenal part 1 | 94558 (record 1658, byte 52) | `90` / `41` |
+| `staff history.tmp` | type 151, 57 bytes | 33-52 | Arsenal part 1 | 94607 (record 1659, byte 44) | `b8 76 f5 00` / `f0 5a 02 01` |
+| `club history.tmp` | type 0, 53 bytes | 13-48 | Arsenal part 1 | 226 (record 4, byte 14) | `36` / `26` |
+| `club history.tmp` | type 1, 53 bytes | 13-48 | Arsenal part 1 | 279 (record 5, byte 14) | `36` / `26` |
+| `club history.tmp` | type 2, 53 bytes | 13-48 | Arsenal part 1 | 119 (record 2, byte 13) | `02 d9 06 66` / `b8 0a 01 37` |
+| `club history.tmp` | type 8, 53 bytes | 13-48 | Arsenal part 2 | 5428 (record 102, byte 22) | `00 00` / `04 02` |
+| `club history.tmp` | type 9, 53 bytes | 13-48 | Lazio | 3994 (record 75, byte 19) | `0e` / `02` |
+| `club history.tmp` | type 150, 53 bytes | 29-48 | Arsenal part 1 | 1108 (record 20, byte 48) | `c0` / `f8` |
+| `match_stats_matches.tmp` | empty player entry, 73 bytes | 4-19, 31-72 | Arsenal part 1 | 9119924 (match 2643, team 0, entry 16, byte 6) | `ef` / `00` |
+| `general.dat` | a string cell | past the first NUL | Arsenal part 1 | 12 | `c8 42 f5 00` / `40 ba 0a 01` |
+| `general.dat` | slot without a manager | the second name field, 60 bytes | Arsenal part 1 | 2376 (slot 2, byte 112) | `90 2f ec 46` / `41 cd 70 40` |
+| `index.dat` | one block | 460 bytes after the flag | Arsenal part 1 | 1559 | `70 2f f2 00` / `f0 5a 02 01` |
+| `contract.dat` | 111 bytes | bit 0x40 of byte 0x35 | Arsenal part 1 | 544061 (contract record at 544008, id 7680) | `02` / `42` |
+| `general.dat` | clock field, set from `time()` | none: 4 bytes that follow the clock | Arsenal part 1 | 3952 | `1403418` / `1403409` |
+
+No row rests on a run with a planted value. Staff history types 6, 7, 10, 51, 53, 101 and 103 to 106 and club history
+type 5 have writers that leave bytes unset too, but no two originals on one input were seen to differ in them, so
+nothing is excused there and they are compared whole. Staff types 6, 7 and 103 to 106 differed only against runs with
+other pins, which is weaker evidence; the others not at all.
+
 ### Saving, then loading that save
 
 A running game has no load command. "Game Options", "Restart Game" starts a second copy of the program (`WinExec`
