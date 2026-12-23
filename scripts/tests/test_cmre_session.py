@@ -606,9 +606,9 @@ def test_the_full_suite_is_spread_over_worker_processes_unless_told_otherwise(mo
     assert session.pytest_parallel({}, cpus=24) == []
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == []
     monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: object() if name == "xdist" else real(name, *a))
-    assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile"]
-    assert session.pytest_parallel({}, cpus=4) == ["-n", "2", "--dist", "loadfile"]
-    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == ["-n", "6", "--dist", "loadfile"]
+    assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile", "--no-loadscope-reorder"]
+    assert session.pytest_parallel({}, cpus=4) == ["-n", "2", "--dist", "loadfile", "--no-loadscope-reorder"]
+    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == ["-n", "6", "--dist", "loadfile", "--no-loadscope-reorder"]
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "0"}, cpus=24) == []
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "1"}, cpus=24) == []
     assert session.pytest_parallel({}, cpus=1) == []

@@ -10,7 +10,6 @@ import ast
 import json
 import random
 import struct
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from cmre import build, env, translit  # noqa: E402
 
 
-from test_cmre_translit import BASE, FakeFacts  # noqa: E402
+from test_cmre_translit import FakeFacts  # noqa: E402
 
 unicorn = pytest.importorskip("unicorn")
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL  # noqa: E402
@@ -241,6 +240,12 @@ def is_x87(case: Case) -> bool:
     return case.fp > 0 or any(w.startswith("f") for w in case.asm.replace("\n", " ").split())
 
 
+def random_bytes(rng, size: int) -> bytearray:
+    """`bytearray(rng.getrandbits(8) for _ in range(size))` in one draw: each of those takes the top byte of one
+    32-bit word, and one wide draw takes the same words in the same order."""
+    return bytearray(rng.getrandbits(32 * size).to_bytes(4 * size, "little")[3::4])
+
+
 def build_state(rng, case, regs_override=None, cf=None):
     edge = [0, 1, 2, 0x7F, 0x80, 0xFF, 0x100, 0x7FFF, 0x8000, 0xFFFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, 0xFFFFFFFE]
     regs = {}
@@ -254,11 +259,19 @@ def build_state(rng, case, regs_override=None, cf=None):
     flags = {f: rng.getrandbits(1) for f in (CF, ZF, SF, OF)}
     if cf is not None:
         flags[CF] = cf
-    data = bytearray(rng.getrandbits(8) for _ in range(DATA_SIZE))
+    data = random_bytes(rng, DATA_SIZE)
     stack = [rng.getrandbits(32) for _ in range(16)]
     fps = [random_fp(rng) for _ in range(case.fp)]
     return {"regs": regs, "flags": flags, "data": data, "stack": stack, "fps": fps,
             "fpcw": rng.choice(FPCW) if is_x87(case) else None}
+
+
+@pytest.mark.parametrize("size", [1, 2, 3, 0x400, DATA_SIZE])
+def test_random_bytes_are_the_bytes_drawn_one_at_a_time(size):
+    for seed in range(5):
+        one, all_at_once = random.Random(seed), random.Random(seed)
+        assert random_bytes(all_at_once, size) == bytearray(one.getrandbits(8) for _ in range(size))
+        assert all_at_once.getstate() == one.getstate()  # everything drawn after them is unchanged too
 
 
 def read_registers(code: bytes, case: Case) -> list:

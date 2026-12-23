@@ -43,6 +43,7 @@ def condense(args: tuple[str, ...], lines: list[str]) -> list[str]:
 def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
     """pytest-xdist options for the full suite: half the processors, at most 12 workers, each test file whole on
     one worker (`--dist loadfile`), so tests that share a file's fixtures and state run as they do one after another.
+    Files are handed out as tests/conftest.py orders them, the longest first (`--no-loadscope-reorder`).
     CMRE_PYTEST_JOBS sets the worker count; 0 or 1 runs the suite in this one process, as does a missing xdist."""
     import importlib.util
 
@@ -53,7 +54,7 @@ def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
     jobs = int(raw) if raw else min(12, (cpus if cpus is not None else os.cpu_count() or 1) // 2)
     if jobs < 2 or importlib.util.find_spec("xdist") is None:
         return []
-    return ["-n", str(jobs), "--dist", "loadfile"]
+    return ["-n", str(jobs), "--dist", "loadfile", "--no-loadscope-reorder"]
 
 
 SERIAL_RERUN_LIMIT = 10  # failures in more test files than this are no accident of load: the run stands as it is
