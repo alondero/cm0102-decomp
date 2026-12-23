@@ -38,6 +38,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import zlib
@@ -3580,6 +3581,15 @@ def put_start_save(game: Path, save: Path) -> tuple[dict, dict]:
     return parts(), meant
 
 
+def stands_from(base: Path, save: Path, game: Path) -> dict:
+    """The `stands` of a finished run in `game` that started from `save` instead of the save in `base`, made again
+    the way `parity` makes it (for `savecmp`), on a copy of `base` that is removed afterwards."""
+    with tempfile.TemporaryDirectory(dir=Path(game).resolve().parent) as scratch:
+        copy = Path(scratch) / "game"
+        sync_copy(Path(base), copy, None)
+        return {Path(game).resolve(): put_start_save(copy, Path(save).resolve())}
+
+
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
            pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
@@ -3727,7 +3737,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     if len(label_files) > 1:  # `ready` steps waited by different label files: the runs did not get the same input
         result["labels_differ"] = {row["tag"]: row["labels"] for row in result["runs"]}
         failed = True
-    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps, stands=stands, kept=kept)
+    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps, stands=stands, kept=kept,
+                            own=own)
     if failed:
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

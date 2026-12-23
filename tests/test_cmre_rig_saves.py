@@ -1184,7 +1184,7 @@ def test_a_record_of_another_type_keeps_the_bytes_compared(write, member):
 
     def other(data):
         saved = rig_saves.Save(data).member(0)
-        return save_bytes([(member, saved[:kind_at] + b"\x08" + saved[kind_at + 1:])])
+        return save_bytes([(member, saved[:kind_at] + b"\x63" + saved[kind_at + 1:])])
     one, changed_byte = other(season_records(member)), other(season_records(member, size - 8))
     assert masked_compare(write, one, changed_byte)["verdict"] == "differs"
 
@@ -1252,3 +1252,142 @@ def test_a_match_file_of_another_record_size_is_not_excused(write):
         return save_bytes([("match_stats_matches.tmp", rig_saves.Save(data).member(0) + b"\x00")])
     one, other = longer(match_record(-1)), longer(match_record(-1, 6))
     assert masked_compare(write, one, other)["verdict"] == "differs"
+
+
+# the first byte each writer leaves unset (from the storing instructions)
+STAFF_TYPES = {5: 17, 6: 21, 7: 21, 8: 17, 9: 17, 10: 25, 50: 25, 51: 25, 52: 29, 53: 21, 100: 45, 101: 45, 102: 29,
+               103: 13, 104: 29, 105: 33, 106: 17}
+CLUB_TYPES = {5: 13, 8: 13, 9: 13}
+
+
+@pytest.mark.parametrize("member, kind, first_unset", (
+    *(("staff history.tmp", kind, first) for kind, first in STAFF_TYPES.items()),
+    *(("club history.tmp", kind, first) for kind, first in CLUB_TYPES.items()),
+))
+def test_every_read_history_type_excuses_only_what_is_never_set(write, member, kind, first_unset):
+    size = {"staff history.tmp": 57, "club history.tmp": 53}[member]
+    for at, verdict in ((first_unset - 1, "differs"), (first_unset, "match-with-mask"), (size - 5, "match-with-mask"),
+                        (size - 4, "differs")):
+        got = masked_compare(write, one_type_record(member, kind), one_type_record(member, kind, at))
+        assert got["verdict"] == verdict, at
+
+
+# --- bytes carried from the saves the two games started from -----------------------------------------------------
+
+def history_record(ident=7, value=0x10, extra=0x20):
+    """One 57-byte staff record of a type with no rule: every byte of it is compared."""
+    record = bytearray(57)
+    record[0], record[12], record[20], record[30], record[53:] = ident, 99, value, extra, b"\xff" * 4
+    return bytes(record)
+
+
+def contract(value):
+    data = bytearray(200)
+    data[10:14], data[10 + 0x35] = struct.pack("<I", 8686), value
+    return bytes(data)
+
+
+def played(seconds):
+    data = bytearray(rig_saves.BLOCK_AT + rig_saves.BLOCK_BYTES)
+    struct.pack_into("<I", data, rig_saves.BLOCK_AT + rig_saves.PLAYED_AT, seconds)
+    return bytes(data)
+
+
+def pieces(record=history_record(), bit=0x02, seconds=100):
+    return save_bytes([("staff history.tmp", record), ("contract.dat", contract(bit)),
+                       ("general.dat", played(seconds))])
+
+
+def carried_compare(write, start_original, start_ours, end_original, end_ours, *, other_original=None):
+    start_mask = rig_saves.make_mask([write("s1", start_original), write("s2", other_original or start_ours)])
+    mask = rig_saves.make_mask([write("e1", end_original), write("e2", end_original)])
+    start = (write("so", start_original), write("sh", start_ours, exe=b"hybrid"), start_mask)
+    return rig_saves.compare(write("eo", end_original), write("eh", end_ours, exe=b"hybrid"), mask=mask, start=start)
+
+
+START = pieces(), pieces(history_record(value=0x11), bit=0x42, seconds=103)
+
+
+def test_bytes_carried_from_the_starting_saves_pass_and_are_named(write):
+    end = pieces(seconds=500), pieces(history_record(value=0x11), bit=0x42, seconds=503)
+    got = carried_compare(write, *START, *end)
+    assert got["verdict"] == "match-with-mask", got
+    assert [(row["block"], row["offset"]) for row in got["carried"]] == [
+        ("staff history.tmp", 20), ("contract.dat", 10 + 0x35)]
+    assert got["contract_bit"] == [{"offset": 10 + 0x35, "record_at": 10, "id_a": 8686, "id_b": 8686,
+                                    "how": "carried"}]
+    assert got["clock_differing_bytes"] == 1
+
+
+@pytest.mark.parametrize("original, ours", (
+    ({}, {"record": history_record(value=0x12), "bit": 0x42}),               # ours changed
+    ({"record": history_record(value=0x12)}, {"record": history_record(value=0x11), "bit": 0x42}),  # theirs did
+    ({}, {"record": history_record(value=0x11, extra=0x21), "bit": 0x42}),   # equal at the start, not at the end
+    ({"record": history_record(ident=8)}, {"record": history_record(ident=8, value=0x11), "bit": 0x42}),  # another record
+    ({}, {"record": history_record(value=0x11), "bit": 0x43}),               # more than the one bit
+    ({}, {"record": history_record(value=0x11), "bit": 0x42, "seconds": 504}),  # play time drifted
+    ({}, {"record": history_record(value=0x11), "bit": 0x42, "seconds": 500}),  # play time equal, 3 s apart at start
+))
+def test_a_byte_that_is_not_carried_unchanged_fails(write, original, ours):
+    end_original = pieces(**{"seconds": 500, **original})
+    end_ours = pieces(**{"seconds": 503, **ours})
+    assert carried_compare(write, *START, end_original, end_ours)["verdict"] == "differs"
+
+
+def test_a_carried_contract_byte_may_differ_in_the_one_bit_only(write):
+    start = pieces(), pieces(bit=0x03, seconds=103)
+    got = carried_compare(write, *start, pieces(seconds=500), pieces(bit=0x03, seconds=503))
+    assert got["verdict"] == "differs"
+
+
+def test_nothing_is_carried_from_starting_saves_that_do_not_match(write):
+    start_ours = pieces(history_record(value=0x11), bit=0x42, seconds=103)
+    got = carried_compare(write, pieces(), start_ours, pieces(seconds=500),
+                          pieces(history_record(value=0x11), bit=0x42, seconds=503), other_original=pieces())
+    assert got["verdict"] == "differs" and "starting saves" in got["reason"]
+
+
+def test_nothing_is_carried_in_a_contract_that_is_no_longer_the_same_one(write):
+    def other(bit):
+        data = bytearray(contract(bit))
+        data[10:14] = struct.pack("<I", 9999)
+        return save_bytes([("staff history.tmp", history_record()), ("contract.dat", bytes(data)),
+                           ("general.dat", played(500))])
+    got = carried_compare(write, *START, pieces(seconds=500), pieces(history_record(value=0x11), bit=0x42, seconds=503))
+    assert got["verdict"] == "match-with-mask"
+    ours = bytearray(contract(0x42))
+    ours[10:14] = struct.pack("<I", 9999)
+    end_ours = save_bytes([("staff history.tmp", history_record(value=0x11)), ("contract.dat", bytes(ours)),
+                           ("general.dat", played(503))])
+    assert carried_compare(write, *START, other(0x02), end_ours)["verdict"] == "differs"
+
+
+def test_nothing_is_carried_in_a_member_whose_records_are_not_known(write):
+    def whole(first, seconds):
+        return save_bytes([("club.dat", bytes([first]) + b"x" * 40), ("general.dat", played(seconds))])
+    got = carried_compare(write, whole(1, 100), whole(2, 103), whole(1, 500), whole(2, 503))
+    assert got["verdict"] == "differs"
+
+
+def test_parity_of_part_two_allows_what_part_one_already_allowed(two_parts, tmp_path, write, capsys, monkeypatch):
+    base, built, steps, out, saves, mask = two_parts
+    monkeypatch.setitem(rig_saves.CARRIED_RECORDS, "club.dat", (1, 0))     # the stand-in save's one member
+    end, mine = save_bytes(MEMBERS), save_bytes(changed(MEMBERS, "club.dat", 3))
+    inputs = inputs_of(base)
+    final = tmp_path / "mask2.json"
+    final.write_text(json.dumps(rig_saves.make_mask([write("m1", end, inputs=inputs), write("m2", end, inputs=inputs)])))
+    got = rig.parity(base, steps, out, hybrid_dir=built, save_mask=final, hybrid_save=saves["hybrid"],
+                     hybrid_save_mask=mask,
+                     launcher=part_two_launcher(tmp_path, {"original-1": end, "original-2": end, "hybrid": mine}))
+    against_ours = [c for c in got["saves"]["comparisons"] if c["against"] == "hybrid"]
+    assert got["verdict"] == "match" and against_ours[0]["verdict"] == "match-with-mask", got["saves"]
+    assert [(row["block"], row["offset"]) for row in against_ours[0]["carried"]] == [("club.dat", 3)]
+    named = ["rig", "savecmp", str(out / "game-original-1" / "saves" / "start.sav"),
+             str(out / "game-hybrid" / "saves" / "start.sav"), "--mask", str(final),
+             "--hybrid-save", str(saves["hybrid"]), "--hybrid-save-original", str(saves["original-1"]),
+             "--hybrid-save-mask", str(mask)]
+    assert cli.main(named) == 2                      # the base folder is needed too
+    capsys.readouterr()
+    assert cli.main([*named, "--base", str(base)]) == 0
+    assert json.loads(capsys.readouterr().out)["carried"][0]["block"] == "club.dat"
+    assert cli.main(named[:6]) == 1                  # without the starting saves it is another input
