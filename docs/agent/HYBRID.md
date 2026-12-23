@@ -391,6 +391,33 @@ reachability; every other body objection still refuses.
 The semantic gate cannot judge x87 stack faults: Unicorn starts with every x87
 exception unmasked and does not signal stack underflow.
 
+## A build with no original code byte (`--own-tables`)
+
+Recompiled code still reads tables that lie between the original's functions: switch tables and byte indexes. The
+recompiler names each such address in its C, `cm_table_<va>`, which an ordinary build defines as the address itself.
+
+```powershell
+py -3.13 -m cmre hybrid build OUT ... --own-tables
+```
+
+With `--own-tables` the names are symbols: the build copies the tables from the user's executable into its own section
+and sets every byte of `.text` to `int3`, except the entry jumps it wrote. A table is the whole run of bytes around the
+named address that no function's flow decodes, so its length needs no guess. The build decodes every flow itself. It
+refuses a table it cannot place, a jump table with a slot that some flow takes for code, a table read the C does not name (a replayed
+jump keeps the original's address in its bytes), a plain number that points into a moved table, and any function that
+would lose its only code. `hybrid verify` compares every byte of the erased section and counts apart that all but the
+entry jumps is `int3`.
+
+What stays outside this check: an address that leads into the erased code at no entry jump. Two scans (22 December
+2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a virtual table slot, and the C
+runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and `0x94a633`. In the operands of all
+1,776,769 instructions the recompiled flows decode, besides amounts of money and flag values: `0x944f62`, `0x9450be` and
+`0x9451f4`, where the C runtime goes on after an unwind. Reached, they stop at `int3`, so a C++ or structured exception
+is unproven in such a build. The build lists the plain numbers in its manifest (`own_tables.loose_numbers`: value and
+first instruction). Functions the build links without an entry jump (`linked`, with the reason; counted in
+`own_tables.without_entry`) are `int3` at their original address too: recompiled code calls them through its dispatch,
+but Windows, or a pointer it follows, could not.
+
 ## Accounting for .text
 
 `py -3.13 -m cmre account [--gaps DIR]` (`cmre/account.py`) partitions every byte

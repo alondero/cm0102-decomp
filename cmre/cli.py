@@ -1215,7 +1215,8 @@ def cmd_hybrid(a) -> int:
                                     workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),
                                     not_recompiled=not_recompiled, gap_entries=gap,
                                     native_fallback=dict(native_fallback), object_cache=a.object_cache,
-                                    **({"published": True} if a.published_c else {}))
+                                    **({"published": True} if a.published_c else {}),
+                                    **({"own_tables": True} if a.own_tables else {}))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
             excluded = manifest['excluded']
@@ -1481,6 +1482,9 @@ def main(argv=None) -> int:
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
+    s.add_argument('--own-tables', action='store_true',
+                   help='build: leave no original byte in .text: the tables the recompiled code reads are copied into '
+                        'the build, the rest is erased')
     s.add_argument('--object-cache', type=Path, metavar='DIR',
                    help='build: keep each recompiled source\'s object here by its source, flags, tools and headers; a '
                         'later build compiles only the sources that changed (a local folder; safe to delete)')
