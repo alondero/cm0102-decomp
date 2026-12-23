@@ -384,8 +384,8 @@ another function that is not recompiled then returns through a landing, so
 its return slot holds a landing address even where the first caller was
 original or system code. Functions an exception may resume in
 (`cpurec.catchers`: every registration on the exception chain but those whose
-handler parses as a C++ frame's with no try block) are entered at their address
-and call through original addresses. Only this route's landing finds the right
+handler parses as a C++ frame's with no try block) are entered at their address,
+by computed calls too, and call through original addresses. Only this route's landing finds the right
 record after a caught exception; the route through the original entries crashes
 there, a known fault with a synthetic test. The manifest lists the `catchers`
 and the `setjmp_callers`.

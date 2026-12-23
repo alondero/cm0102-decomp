@@ -1208,6 +1208,10 @@ def cmd_hybrid(a) -> int:
                 # original entry, which a direct call would pass by) and those an exception may resume in
                 entered = ({rig.DRAW_ENTRY} | cpurec.catchers()) & set(rest)
                 direct = set(rest) - entered
+                if not direct:
+                    print('hybrid: --direct-calls leaves no function to call directly: build without it',
+                          file=sys.stderr)
+                    return 2
             try:
                 print(f'recompiling {len(rest)} functions into {env.rel(out)}', file=sys.stderr, flush=True)
                 # the functions build() will link for a patch conflict: computed calls from recompiled code reach

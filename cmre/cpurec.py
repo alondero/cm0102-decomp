@@ -1518,12 +1518,15 @@ X87_RUNTIME = X87_STACK + X87_IMAGE + X87_STATE
 # - a computed call to a recompiled function leaves the dead word below the return slot alone;
 # - a tail transfer to an import or another function that is not recompiled returns to the C through a landing, so
 #   its return slot holds a landing address meanwhile (the old route left the caller's there: a landing address too
-#   where the caller was recompiled, but the machine's own where original or system code called);
+#   where the caller was recompiled, but the machine's own where original or system code called). The word at ESP must
+#   be that return address, and the target may remove at most RET_POP_LIMIT bytes, a multiple of four: more is a
+#   trap. The original's transfers of this kind go to 23 imports with at most 28 bytes of arguments and to its
+#   `terminate`, which does not return;
 # - an exception caught above recompiled functions, a known fault of the old route: its landing takes the newest
 #   record, an abandoned activation's, and the return crashes (tests/test_cmre_cpurec_direct.py,
 #   test_the_old_route_crashes_after_a_caught_exception). Only this route's landing finds the record of the call that
-#   returns. Here a function that may catch (`catchers`) is entered at its original address and calls through original
-#   addresses, so its caller goes on in C. The catching function itself resumes at an original address in its middle:
+#   returns. Here a function that may catch (`catchers`) is entered at its original address, by a pointer too, and calls
+#   through original addresses, so its caller goes on in C. The catching function itself resumes at an original address in its middle:
 #   in recompiled code where the build has a gap entry there, else in original instructions. The dead words of the
 #   calls the exception abandoned keep their landing addresses.
 #
@@ -1903,8 +1906,10 @@ def _emit_direct(va: int, body: list[str], helpers: set[str]) -> str:
         hook = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}"
         out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',
                 f'__asm__(".text\\n.globl {hook}\\n{hook}:\\nret\\n");']
+    # the thunk of a function that is not called directly opens with one byte more: `cm_find` then does not take it for
+    # one whose C a computed call may enter
     asm = [".text", ".p2align 4", f".globl _cm_fn_{va:08x}", f"_cm_fn_{va:08x}:",
-           "movd %eax, %xmm0", f"movl $_cm_cpu_{va:08x}, %eax", "jmp _cm_rt_entry"] + _go_stubs(stubs)
+           *([] if va in DIRECT else ["nop"]), "movd %eax, %xmm0", f"movl $_cm_cpu_{va:08x}, %eax", "jmp _cm_rt_entry"] + _go_stubs(stubs)
     if lands:
         asm.append('.section .text$zz,\\"x\\"')
         for ret in sorted(lands):
@@ -1976,16 +1981,17 @@ def _runtime_asm() -> list[str]:
             f"movl $_cm_rt_go_slot, {o['go']}(%ecx)", "1:",
             f"movl {o['shadow']}(%ecx), %eax", "movl %esp, (%eax)"] + \
         _load_state("%ecx", f"jmp *{o['go']}(%ecx)")
-    # The landing's record is the newest activation's, unless an exception unwound past some: then it is the outermost
-    # one whose call's return slot the original's ESP has passed. `prev_top` leads from an activation to the machine
-    # call it was entered under (its native_esp; the record is that call's first argument, 20 bytes up).
+    # The landing's record is the newest activation's, unless an exception unwound past some: then it is the one of the
+    # outermost return slot the original's ESP has passed. Where a tail transfer left several activations with one
+    # slot, it is the innermost of them: its landing is the one the slot holds. `prev_top` leads from an activation to
+    # the machine call it was entered under (its native_esp; the record is that call's first argument, 20 bytes up).
     land = ["_cm_rt_land:", "movd %eax, %xmm0"] + _find_shadow() + [
         f"movl %esp, {SCRATCH_ESP}(%eax)", f"leal {SCRATCH_ESP}(%eax), %esp", "pushfl", "cld",
         f"movl %ecx, {SCRATCH_ECX}(%eax)", f"movl %edx, {SCRATCH_EDX}(%eax)",
-        "movl (%eax), %ecx", "1:", "movl 20(%ecx), %ecx",
-        f"movl {o['prev_top']}(%ecx), %edx", "subl %eax, %edx", f"cmpl ${SHADOW_BYTES:#x}, %edx", "je 3f",
-        "movl 20(%eax,%edx), %edx", f"movl {o['ret_slot']}(%edx), %edx", f"cmpl {SCRATCH_ESP}(%eax), %edx", "jae 3f",
-        f"movl {o['prev_top']}(%ecx), %ecx", "jmp 1b", "3:",
+        "movd %ebx, %xmm1", "movl (%eax), %ecx", "movl 20(%ecx), %ecx", "movl %ecx, %ebx", "1:",
+        f"movl {o['prev_top']}(%ebx), %edx", "subl %eax, %edx", f"cmpl ${SHADOW_BYTES:#x}, %edx", "je 3f",
+        "movl 20(%eax,%edx), %ebx", f"movl {o['ret_slot']}(%ebx), %edx", f"cmpl {SCRATCH_ESP}(%eax), %edx", "jae 3f",
+        f"cmpl {o['ret_slot']}(%ecx), %edx", "je 1b", "movl %ebx, %ecx", "jmp 1b", "3:", "movd %xmm1, %ebx",
         f"movl {SCRATCH_ESP}(%eax), %edx", f"movl %edx, {o['esp']}(%ecx)",
         f"movl {SCRATCH_ESP - 4}(%eax), %edx", f"movl %edx, {o['eflags']}(%ecx)",
         f"movl {SCRATCH_ECX}(%eax), %edx", f"movl %edx, {o['ecx']}(%ecx)",
@@ -2006,15 +2012,19 @@ def _runtime_asm() -> list[str]:
              "_cm_rt_land_tail:", "jmp _cm_rt_land", ".text"])
 
 
-def runtime_source(text: tuple[int, int], image: tuple[int, int], unpatched: dict[int, bool], bridged=()) -> str:
+def runtime_source(text: tuple[int, int], image: tuple[int, int], unpatched: dict[int, bool], bridged=(),
+                   entered=frozenset()) -> str:
     """The object a direct build's functions share. `text` and `image`: the original's .text and whole image, as VA
     ranges (the build's own section follows the image). `unpatched`: every function entry that holds no entry jump,
     and whether its C is in the build (linked) or not (left original). `bridged`: functions the generator called
     directly but the build has no C-state source for (accepted C, left original): each gets a C that enters it at its
-    original address."""
+    original address. `entered`: functions with a C that no call may enter directly."""
     placed = {va for va, linked in unpatched.items() if linked}
-    rows = [f"  {{ 0x{va:x}u, {f'cm_cpu_{va:08x}, (u32)cm_go_{va:08x}' if va in placed else 'CM_ENTRY, 0u'} }},"
-            for va in sorted(unpatched)]
+
+    def row(va):
+        body = "CM_ENTRY" if va in entered or va not in placed else f"cm_cpu_{va:08x}"
+        return f"  {{ 0x{va:x}u, {body}, {f'(u32)cm_go_{va:08x}' if va in placed else '0u'} }},"
+    rows = [row(va) for va in sorted(unpatched)]
     out = [f"/* {FORM_MARK} runtime (ADR 0033): shared by the direct route's sources; generated by cmre cpurec "
            f"over translit {T.TOOL_DIGEST}. Experiment: not accepted evidence. */",
            '#include "cmre.h"', *PRAGMAS, *VOLATILE_TYPES, RECORD_TYPE, *LAYOUT_CHECKS, *DIRECT_TYPES, *RUNTIME_CALLS,
@@ -2039,7 +2049,7 @@ def runtime_source(text: tuple[int, int], image: tuple[int, int], unpatched: dic
             "    u32 at = tg + 5u + M32(tg + 1u);",
             f"    if (at >= 0x{image[1]:x}u && at < (u32)cm_text_end && M32(at) == 0x{THUNK_HEAD:x}u && "
             f"M8(at + 4u) == 0x{THUNK_BODY:x}u) return (cm_body *)M32(at + 5u);",
-            # accepted C's entry, the rig's draw hook, a thunk under a breakpoint
+            # accepted C's entry, a function that is not called directly, the rig's draw hook, a thunk under a breakpoint
             f"    if (at < 0x{image[0]:x}u || at >= 0x{image[1]:x}u) return CM_ENTRY;",
             "  }",
             "  {",
@@ -2047,18 +2057,20 @@ def runtime_source(text: tuple[int, int], image: tuple[int, int], unpatched: dic
             "    if (cm_unpatched[i].va == tg) return cm_unpatched[i].body;",
             "  }",
             "  return CM_UNKNOWN;", "}",
+            # how the machine gets to `tg`: by the stub of its C when its address holds no entry jump, else as `go` says
+            "static u32 cm_way(u32 tg, u32 go)", "{",
+            "  u32 i = cm_unpatched_from(tg);",
+            "  return cm_unpatched[i].va == tg && cm_unpatched[i].go ? cm_unpatched[i].go : go;", "}",
             "static inline void cm_to_machine(CMCpu *cpu) { if (!cpu->fpmach) cm_rt_x87_out(cpu); }",
             "void CM_RT cm_rt_slow(CMCpu *cpu, u32 tg, u32 landing, u32 go)", "{",
             "  cm_to_machine(cpu); cm_rt_machine(cpu, tg, landing, go);", "}",
             "void CM_RT cm_rt_icall(CMCpu *cpu, u32 tg, u32 landing)", "{",
             "  cm_body *b = cm_find(tg);",
             "  if (CM_IS_BODY(b)) { b(cpu); return; }",
-            "  cm_to_machine(cpu); cm_rt_machine(cpu, tg, landing, 0u);", "}",
-            # a computed call that has to leave through the machine: its target is entered at its original address, or by
-            # its stub when that address holds no entry jump
+            "  cm_rt_mcall(cpu, tg, landing);", "}",
+            # a computed call that has to leave through the machine
             "void CM_RT cm_rt_mcall(CMCpu *cpu, u32 tg, u32 landing)", "{",
-            "  u32 i = cm_unpatched_from(tg);",
-            "  cm_rt_slow(cpu, tg, landing, cm_unpatched[i].va == tg ? cm_unpatched[i].go : 0u);", "}",
+            "  cm_rt_slow(cpu, tg, landing, cm_way(tg, 0u));", "}",
             # a transfer whose return address is already in its slot: a tail transfer, or a bridged function
             "void CM_RT cm_rt_enter(CMCpu *cpu, u32 tg, u32 go)", "{",
             "  u32 slot = cpu->esp;",
@@ -2068,12 +2080,13 @@ def runtime_source(text: tuple[int, int], image: tuple[int, int], unpatched: dic
             "void CM_RT cm_rt_itail(CMCpu *cpu, u32 tg, u32 go)", "{",
             "  cm_body *b = cm_find(tg);",
             "  if (CM_IS_BODY(b)) { b(cpu); return; }",
-            f"  if (b != CM_UNKNOWN && (tg < 0x{image[1]:x}u || tg >= (u32)cm_text_end)) {{ cm_rt_enter(cpu, tg, go); return; }}",
+            f"  if (b != CM_UNKNOWN && (tg < 0x{image[1]:x}u || tg >= (u32)cm_text_end)) {{",
+            "    cm_rt_enter(cpu, tg, cm_way(tg, go)); return;", "  }",
             "  cpu->ret_to = tg; cpu->ret_pop = 0xffffffffu; cpu->go = go;", "}",
             "void CM_RT cm_rt_elsewhere(CMCpu *cpu, u32 ret)", "{",
             "  do {",
             "    cm_body *b = cm_find(cpu->ret_to);",
-            "    if (b == CM_ENTRY) cm_rt_enter(cpu, cpu->ret_to, 0u);",
+            "    if (b == CM_ENTRY) cm_rt_enter(cpu, cpu->ret_to, cm_way(cpu->ret_to, 0u));",
             "    else if (CM_IS_BODY(b)) b(cpu);",
             "    else { cm_to_machine(cpu); cm_rt_leave(cpu); }",
             "  } while (cpu->ret_to != ret);", "}",

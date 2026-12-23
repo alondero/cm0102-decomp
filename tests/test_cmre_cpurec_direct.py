@@ -123,7 +123,8 @@ class Program:
         left = {**{va: False for va in (*original, *native)}, **{va: True for va in linked}}
         if direct:
             runtime, more, self.bridged = hybrid.compile_runtime(
-                names, set(recompiled), left, tmp_path, ((ORIG, TEXT_END), (ORIG, ORIG + 0x1000)))
+                names, set(recompiled), left, tmp_path, ((ORIG, TEXT_END), (ORIG, ORIG + 0x1000)),
+                direct=direct)
             objects.append(runtime)
             names |= more
         self.blob, symbols, _ = hybrid.link(objects, names, HYB, tmp_path, linked=set(linked))
@@ -546,6 +547,59 @@ def test_a_return_by_jump_to_a_landing_writes_no_stack_word(program):
     assert (got.data, got.stack, got.ran) == (want.data, want.stack, [])
 
 
+@pytest.mark.parametrize("linked", [(), (C,)])
+@pytest.mark.parametrize("way, between", [("movl $C, %eax\n call *%eax", "ret"), ("call F", "movl $C, %edx\n jmp *%edx"),
+                                          ("call F", "pushl $C\n ret")], ids=["call", "jump", "return"])
+def test_a_function_that_may_catch_is_entered_at_its_address_by_every_way(program, way, between, linked):
+    """Through a pointer, a computed tail jump and a return, as by a direct call: A's landing, or the runtime's, then
+    stands in its return slot, and after the exception the caller goes on in its C."""
+    p = program({**RAISING, A: RAISING[A].replace("call C", way), F: between}, outside=RESUME,
+                catchers=(C,), direct={A, B, D, E, F}, linked=linked)
+    want = p.run(False, slots=(OUTSIDE,))
+    assert want.data[:12] == struct.pack("<III", 0, 8, 0)
+    got = p.run(True, slots=(OUTSIDE,))
+    assert (got.regs, got.flags, got.data, got.ran) == (want.regs, want.flags, want.data, [])
+
+
+def test_a_function_outside_direct_is_entered_through_its_address_by_a_pointer(program):
+    """The draw function, one that is neither a catcher nor a caller of setjmp: a debugger at its address sees it."""
+    p = program({A: "movl $B, %eax\n call *%eax\n ret", B: "incl %ecx\n ret\n nop\n nop\n nop"}, direct={A})
+    p.same()
+    assert p.run(True, trace=(B,)).hit == [B]
+
+
+@pytest.mark.parametrize("erased", [True, False])
+def test_a_setjmp_caller_called_through_a_pointer_is_resumed(program, monkeypatch, erased):
+    p = _jumps(program, monkeypatch, {
+        A: "movl $B, %eax\n call *%eax\n movl %eax, DATA+4\n ret",
+        B: "pushl %esi\n movl $0x31, %esi\n pushl $0\n pushl $DATA+0x80\n call E\n addl $8, %esp\n testl %eax, %eax\n "
+           "jne 1f\n call C\n movl $1, DATA\n 1: addl %esi, %eax\n popl %esi\n ret",
+        C: "movl $D, %eax\n call *%eax\n movl $2, DATA\n ret",
+        D: "pushl $4\n pushl $DATA+0x80\n movl $F, %eax\n call *%eax\n ret"}, True)
+    assert _same_but_the_buffer(p, erased).data[:8] == struct.pack("<II", 0, 0x35)
+
+
+@pytest.mark.parametrize("ret", ["ret", "ret $8"])
+def test_a_tail_transfer_from_a_function_entered_through_the_machine_leaves_no_landing_behind(program, ret):
+    """A enters B through the machine and B leaves by a tail transfer: both records name one return slot. The landing
+    is B's, then A's, and the dead slot gets the original's return address back."""
+    p = program({A: "pushl %ebp\n movl %esp, %ebp\n pushl $4\n pushl $6\n call B\n movl %esp, DATA+4\n leave\n ret",
+                 B: "incl %edx\n jmp *SLOT\n nop"},
+                outside={OUTSIDE: f"movl 4(%esp), %eax\n {ret}"}, catchers=(A,), direct={B})
+    p.same(slots=(OUTSIDE,))
+
+
+def test_an_exception_under_two_records_of_one_return_slot_finds_the_inner_one(program):
+    """F, entered through the machine, tails to C, which catches: A's record and F's name one slot, B's and D's are
+    abandoned. C returns to F's landing, F to A's."""
+    p = program({**RAISING, A: RAISING[A].replace("call C", "call F"), F: "incl DATA+12\n jmp C"}, outside=RESUME,
+                catchers=(A, C), direct={B, D, E, F})
+    want, got = (p.run(hybrid, slots=(OUTSIDE,)) for hybrid in (False, True))
+    assert (got.regs, got.flags, got.data, got.ran) == (want.regs, want.flags, want.data, [])
+    at = 0x400 - 12                                            # A's call: below its own return address and EBX
+    assert got.stack[at:at + 4] == want.stack[at:at + 4]
+
+
 def test_a_function_whose_entry_is_hooked_is_entered_there(program):
     """The rig counts draws at the original entry: its jump then leads to the rig's code, which goes on at the thunk.
     A computed call must pass by there; a function outside DIRECT is always entered at its original address."""
@@ -644,6 +698,27 @@ def test_direct_calls_leave_the_draw_function_to_be_entered(tmp_path, monkeypatc
     calls.clear()
     assert cli.main(_build_args(tmp_path, "--direct-calls", "--no-recompile")) == 2
     assert "--direct-calls" in capsys.readouterr().err and "build" not in calls
+    # with nothing left to call directly the sources would be the old route's
+    monkeypatch.setattr(hybrid, "not_native", lambda *a, **k: {rig.DRAW_ENTRY})
+    monkeypatch.setattr(rig, "load_pins", lambda path: [])
+    assert cli.main(_build_args(tmp_path, "--direct-calls")) == 2
+    assert "--direct-calls leaves no function" in capsys.readouterr().err and "build" not in calls
+
+
+def test_verify_finds_a_direct_entry_the_thunk_does_not_name():
+    """The rig counts a function as reached at `direct_va`: it must be the C that the function's thunk enters."""
+    from cmre import hybrid
+    image = bytearray(0x100)
+    image[0x10:0x1E] = struct.pack("<IBIB", cpurec.THUNK_HEAD, cpurec.THUNK_BODY, 0x5040, 0xE9) + bytes(4)
+    image[0x30:0x3F] = b"\x90" + image[0x10:0x1E]             # an entered function's opens with one byte more
+    read = lambda va, n: bytes(image[va - 0x5000:va - 0x5000 + n])  # noqa: E731
+    row = {"va": "0x00401000", "compiled_va": "0x00005010", "compiled_text": ["0x00005010", "0x00005080"],
+           "direct_va": "0x00005040"}
+    entered = row | {"compiled_va": "0x00005030"}
+    assert hybrid.direct_problems([row, entered, {"va": "0x00402000"}], read) == []
+    for wrong in (row | {"direct_va": "0x00005044"}, row | {"compiled_va": "0x00005020"},
+                  row | {"compiled_text": ["0x00005010", "0x00005040"]}):
+        assert hybrid.direct_problems([wrong], read) == ["0x00401000: direct_va is not the C its entry names"]
 
 
 def test_a_variant_cannot_restore_a_function_others_call_directly(tmp_path, monkeypatch):
