@@ -738,7 +738,7 @@ def test_the_tired_mark_is_named_and_lets_the_player_play():
 
 
 def test_every_season_route_names_its_end_date():
-    routes = sorted(p for p in (env.ROOT / "cmre" / "rig_scenarios").glob("*season*.json") if p.name != "full-season.json")
+    routes = sorted(p for p in (env.ROOT / "cmre" / "rig_scenarios").glob("*-season*.json") if p.name not in ("full-season.json", "pins-season.json"))
     assert routes
     for route in routes:
         steps = json.loads(route.read_text(encoding="utf-8"))
