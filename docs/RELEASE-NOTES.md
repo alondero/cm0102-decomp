@@ -54,7 +54,7 @@ Still to run:
 
 - TODO-FINAL: the other two whole seasons with the season change, ending in an equal saved game: Lazio (seed 2) and
   Bristol City (seed 3). Arsenal and Bristol City are in the same league selection, England, and play in
-  different divisions of it. In the Bristol City season the manager loses the job around Christmas 2001 and the season runs to 31 August 2002 without a club.
+  different divisions of it. In the Bristol City season the manager is dismissed on 22 December 2001 and the season runs to 31 August 2002 without a club.
 - TODO-FINAL: short runs for a purchase, a sale, a tactics change and a substitution, and save then load.
 - TODO-FINAL: a year on holiday.
 - TODO-FINAL: no crash, error dialog or use of original code in any of these.

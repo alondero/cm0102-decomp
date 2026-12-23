@@ -29,7 +29,7 @@ between two runs of the original too; and 10,017 bytes differ in ranges the orig
 | Point | State | What exists | What is missing |
 | --- | --- | --- | --- |
 | 1. One season and the rollover | met | the released file played the Arsenal season and the rollover: runs `arsenal-season/p1h` and `p2h` | |
-| 2. Three setups that differ in league and seed | open | Arsenal, Lazio, Bristol City, all with seed 1 | Lazio with seed 2 and Bristol City with seed 3. Arsenal and Bristol City share the league selection England and play in different divisions. In the Bristol City season the manager loses the job around Christmas 2001 and the season runs to 31 August 2002 without a club. |
+| 2. Three setups that differ in league and seed | open | Arsenal, Lazio, Bristol City, all with seed 1 | Lazio with seed 2 and Bristol City with seed 3. Arsenal and Bristol City share the league selection England and play in different divisions. In the Bristol City season the manager is dismissed on 22 December 2001 and the season runs to 31 August 2002 without a club. |
 | 3. Transfer, tactics change, watched match, save and reload midway, in the script | met | on the released file: transfer, tactics change, watched match and save in `p1h`; `p2h` loads that save and plays on | |
 | 4. Draws match and the final saved game equals the original's outside a mask | open | the released file's Arsenal season: draws equal, final saved game matches (`p2h`) | the Lazio and Bristol City seasons |
 | 5. No crash or dialog; no dependency on replaced code | open | the released file's Arsenal season: no fault, no dialog. The released form needs no separate trap run ([agent/RIG.md](agent/RIG.md), "Trap run") | the runs of points 2 and 4 on the released file, and `hybrid verify` of it |
