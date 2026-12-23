@@ -651,3 +651,30 @@ def test_an_invitation_to_a_friendly_is_accepted_and_no_other_page_with_those_bu
 def test_each_stored_screen_of_another_club_is_recognised(name, rule):
     screen = rig_play.Screen(rig_play.read_png((SHOTS / f"setup-{name}.png").read_bytes()), rig_play.load_labels())
     assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == rule, screen.describe()
+
+
+class StoredPage(rig.Game):
+    def __init__(self, name):
+        self.image = rig_play.read_png((SHOTS / name).read_bytes())
+
+    def frame(self):
+        return self.image
+
+    def alive(self):
+        return True
+
+    def date(self):
+        return "0101d207"
+
+    def draws(self):
+        return 0
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+def test_the_managers_history_page_tells_a_sacked_manager_from_an_employed_one():
+    """The title is "rig rig (CLUB)" while he has a job and "rig rig" after it (23 Dec, Bristol City)."""
+    step = [{"expect_screen": {"area": "title", "key": "8a1760357777"}}]
+    log = rig.run_steps(StoredPage("history-employed-lazio.png"), step, sleep=lambda s: None, now=lambda: 0)
+    assert log[0]["screen"] == "8a1760357777"
+    with pytest.raises(rig.RigError, match="expect_screen"):
+        rig.run_steps(StoredPage("history-sacked.png"), step, sleep=lambda s: None, now=lambda: 0)

@@ -1609,7 +1609,8 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page"})
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page",
+                        "expect_screen"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1693,6 +1694,11 @@ def _step_value_problem(kind: str, value) -> str | None:
             isinstance(value[key], str) and value[key].lower().endswith(ending) and not set(value[key]) & set("/\\:")
             for key, ending in (("save", ".sav"), ("by", ".json"))))
         return None if ok else f"needs {{\"save\": NAME.sav, \"by\": SCENARIO.json}}, not {value!r}"
+    if kind == "expect_screen":
+        from . import rig_play
+        ok = (isinstance(value, dict) and set(value) == {"area", "key"} and value["area"] in rig_play.AREAS
+              and isinstance(value["key"], str) and re.fullmatch("[0-9a-f]{12}", value["key"]))
+        return None if ok else f"needs an area of the screen and the key of its text, not {value!r}"
     if kind == "expect_date":
         return None if _date_dword(value) else f"needs \"YYYY-MM-DD\", not {value!r}"
     if kind == "shot":
@@ -1774,6 +1780,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         wait until the game folder holds a complete save (`name`, or any) that is new or changed since the run
         began or the last such step; the row's `save` has its name, size and SHA-256. None in
         `rig_saves.SAVE_SECONDS`, or a game that ends first, ends the scenario with an error
+    {"expect_screen": {area, key}}           the text in this area of the screen (`rig_play.AREAS`) hashes to `key`
     {"after_save": {"save": name, "by": scenario}}
         first step only: the save folder holds one save, `name`, and it is the very file (SHA-256) that an earlier
         run of `scenario` (a file beside this one) recorded saving (`earlier`, from `saved_by`); the row's `loads`
@@ -1925,6 +1932,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 raise RigError(f"the game date is {date!r}, not {step['expect_date']}")
             if reload_of is not None:
                 extra, reload_of = {"loaded_still": _earlier_save(game, reload_of, earlier)}, None
+        elif "expect_screen" in step:
+            extra = {"screen": _expect_screen(game, **step["expect_screen"])}
         elif "expect_save" in step:
             try:
                 extra = {"save": rig_saves.expect(game.saves, saved, step["expect_save"], alive=game.alive,
@@ -2079,6 +2088,16 @@ def _earlier_save(game: Game, name: str, earlier: dict[str, str] | None) -> dict
     if (digest := env.digest(found[recorded[0]][2])) != earlier[recorded[0]]:
         raise RigError(f"after_save {name}: {recorded[0]} is {digest}, the earlier run saved {earlier[recorded[0]]}")
     return {"name": recorded[0], "sha256": digest}
+
+
+def _expect_screen(game: Game, area: str, key: str) -> str:
+    """The key of the text in `area` of the screen (`rig_play.mask_key`), which must be `key`."""
+    from . import rig_play
+    frame = game.frame()
+    seen = None if frame is None else rig_play.mask_key(frame, *rig_play.AREAS[area])
+    if seen != key:
+        raise RigError(f"expect_screen: the {area} reads {seen}, not {key}")
+    return seen
 
 
 def _start_save(game: Game, name: str, sha256: str) -> dict:
