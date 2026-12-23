@@ -1,0 +1,1772 @@
+"""General patterns: what the compiler made of ordinary source, turned back into that source.
+
+Loops.
+The accepted C repeats what the compiler made of it: a test in front, the body, and the test again at the end.
+
+    if (n > 0) { i = 0; do { ...; i++; count = n; } while (i < count); }   ->   for (i = 0; i < n; i++) { ... }
+"""
+import collections
+import copy
+import dataclasses
+import itertools
+import math
+
+from pycparser import c_ast as A
+from pycparser.c_parser import CParser
+
+import importer
+import rewrite
+
+SMALL = {("u16", "s16"), ("u8", "s8"), ("s16", "u16"), ("s8", "u8"), ("u32", "s32"), ("s32", "u32")}
+SWAPPED = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+
+
+def for_loops(tree, start_stays: bool = False) -> int:
+    """Rewrite every such loop; returns how many."""
+    fn, count = rewrite.function(tree), 0
+    for items in blocks(fn.body):
+        for at in range(len(items) - 1, -1, -1):
+            count += at < len(items) and one(tree, items, at, start_stays)
+    return count
+
+
+def blocks(node) -> list[list]:
+    out = []
+    if isinstance(node, A.Compound):
+        node.block_items = node.block_items or []
+        out.append(node.block_items)
+    elif isinstance(node, (A.Case, A.Default)):
+        out.append(node.stmts)
+    for child in node:
+        out += blocks(child)
+    return out
+
+
+def one(tree, items: list, at: int, start_stays: bool = False) -> bool:
+    outer = items[at]
+    if not isinstance(outer, A.If) or outer.iffalse is not None or not isinstance(outer.iftrue, A.Compound):
+        return False
+    inner = outer.iftrue.block_items or []
+    end = next((k for k, s in enumerate(inner, 1) if isinstance(s, A.DoWhile)), 0)
+    if not end or not isinstance(inner[end - 1].stmt, A.Compound) or not all(idle(s, items[:at]) for s in inner[end:]):
+        return False
+    inner, behind = inner[:end], inner[end:]
+    loop, body = inner[-1], list(inner[-1].stmt.block_items or [])
+    condition = loop.cond
+    if number(condition) not in (None, 0):  # do { ...; if (!condition) break; } while (1)
+        if not body or not isinstance(body[-1], A.If) or body[-1].iffalse is not None or not only_break(body[-1].iftrue):
+            return False
+        condition = rewrite.negated(body.pop().cond)
+    condition = copy.deepcopy(condition)
+    more = []
+    for at_, s in enumerate(body[:-1]):         # the compiler may take the step before the last statements
+        if (early := stepped(s)) and reads(condition, early) and not any(reads(x, early) for x in body[at_ + 1:]):
+            more = body[at_ + 1:] if all(steps(x) for x in body[at_ + 1:]) else []      # for (...; i++, p += 581)
+            body.append(body.pop(at_))
+            break
+    loads = {}
+    step = index = None
+    while body and step is None:
+        s = body.pop()
+        if name := stepped(s):
+            step, index = s, name
+        elif isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name not in loads:
+            loads[s.lvalue.name] = s.rvalue
+        else:
+            return False
+    if step is None or not isinstance(condition, A.BinaryOp) or condition.op not in SWAPPED:
+        return False
+    while body and isinstance(body[-1], A.Assignment) and body[-1].op == "=" and isinstance(body[-1].lvalue, A.ID) \
+            and reads(condition, body[-1].lvalue.name) and body[-1].lvalue.name != index and body[-1].lvalue.name not in loads:
+        s = body.pop()
+        loads[s.lvalue.name] = s.rvalue
+    if not is_index(condition.left, index):
+        condition = A.BinaryOp(SWAPPED[condition.op], condition.right, condition.left)
+    if not is_index(condition.left, index) or condition.op not in ("<", "<=") or reads(condition.right, index):
+        return False
+    if any(isinstance(n, A.Continue) for s in body for n in below(s, (A.For, A.While, A.DoWhile))):
+        return False
+
+    # What stands in front of the loop: the first value of the index, and the count for the test.
+    before = {}
+    first, walkers, fetched = None, [], {}
+    for s in inner[:-1]:
+        if first is None and starts(s, index):
+            first = s
+        elif walks(rewrite.function(tree), s, body, False):
+            fetched[s.lvalue.name] = s.rvalue
+        elif walks(rewrite.function(tree), s, body):
+            walkers.append(s)
+            by = rewrite.bare(s.rvalue)
+            if isinstance(by, A.BinaryOp) and by.op == "+" and number(by.right):     # added after the test: it is the offset of what is read
+                name = s.lvalue.name
+                body = [x if (steps(x) or "?")[0] == name else put(x, {name: A.BinaryOp("+", A.ID(name), by.right)}) for x in body]
+                s.rvalue = by.left
+        else:
+            return False
+    k = at - 1
+    while k >= 0 and isinstance(items[k], A.Assignment) and items[k].op == "=" and isinstance(items[k].lvalue, A.ID):
+        s = items[k]
+        if first is None and starts(s, index):
+            first = s
+        elif reads(outer.cond, s.lvalue.name) and s.lvalue.name not in before:
+            before[s.lvalue.name] = s
+        else:
+            break
+        k -= 1
+    while first is None and k >= 0 and not isinstance(items[k], A.Label):      # the compiler may set it earlier than the source
+        if starts(items[k], index):
+            first = items[k]
+        elif reads(items[k], index):
+            break
+        k -= 1
+    if first is None:
+        return False
+    limit = put(condition.right, loads)
+    if isinstance(rewrite.bare(limit), A.ID):       # the count was fetched once, in front of the loop
+        limit = put(limit, {n: s.rvalue for n, s in before.items()})
+    start = put(outer.cond, {n: s.rvalue for n, s in before.items()})
+    if not isinstance(start, A.BinaryOp) or start.op not in SWAPPED:
+        return False
+    if number(start.left) is not None:
+        start = A.BinaryOp(SWAPPED[start.op], start.right, start.left)
+    start.left = simple(start.left)
+    if start.op != SWAPPED[condition.op] or number(start.right) != number(first.rvalue) or \
+            not rewrite.equal(normal(start.left), normal(limit)):
+        return False
+    signed = {*map(cast_name, (condition.left, condition.right, start.left, limit))} & {"s32", "s16", "s8"}
+
+    body = [put(s, fetched) for s in body] if fetched else body
+    more = [s for s in more if any(s is x for x in body)]
+    if more:
+        body, step = [s for s in body if not any(s is x for x in more)], A.ExprList([step, *more])
+    stays = start_stays and any(s is first for s in items) and items[at - 1] is not first
+    loop = A.For(None if stays else first, A.BinaryOp(condition.op, A.ID(index), limit), step, A.Compound(body))
+    items[at:at + 1] = [*walkers, loop, *behind]
+    for s in [*([] if stays else [first]), *before.values()]:
+        if any(s is x for x in items) and (s is first or not rewrite.uses(loop, s.lvalue.name) and
+                                           sum(1 for _ in rewrite.uses(rewrite.function(tree).body, s.lvalue.name)) == 1):
+            del items[next(i for i, x in enumerate(items) if x is s)]
+    d = rewrite.declared(tree, index)
+    if signed and d is not None and (kind := rewrite.identifier(d)) and kind.names[0] == "u32":
+        kind.names = ["s32"]
+    return True
+
+
+def idle(s, before: list) -> bool:
+    """Does a statement behind the loop do nothing where the loop does not run? if (n == 14) { ... } after n = 0"""
+    if not isinstance(s, A.If) or s.iffalse is not None:
+        return isinstance(s, A.EmptyStatement)
+    test = rewrite.negated(s.cond)
+    name = rewrite.bare(test.left).name if isinstance(test, A.BinaryOp) and isinstance(rewrite.bare(test.left), A.ID) else None
+    last = next((x for x in reversed(before) if isinstance(x, A.Label) or name and sets(x, name)), None)
+    return last is not None and rewrite.true_at_start(test, [last])
+
+
+def walks(fn, s, body: list, stepping: bool = True) -> bool:
+    """p = table;  in front of a loop with  p = p + 581;  in it, where nothing else uses p.
+    With `stepping` False: a value the compiler fetches once for the whole loop, which never changes it."""
+    if not isinstance(s, A.Assignment) or s.op != "=" or not isinstance(s.lvalue, A.ID):
+        return False
+    name = s.lvalue.name
+    if not any((steps(x) or "?")[0] == name for x in body) if stepping else any(sets(x, name) for x in body):
+        return False
+    return sum(1 for _ in rewrite.uses(fn.body, name)) == sum(1 for _ in rewrite.uses(A.Compound([s, *body]), name))
+
+
+def below(node, stop):
+    yield node
+    for child in node:
+        if not isinstance(child, stop):
+            yield from below(child, stop)
+
+
+def number(node) -> int | None:
+    node = rewrite.bare(node)
+    if isinstance(node, A.Constant):
+        try:
+            return int(node.value.rstrip("uUlL"), 0)
+        except ValueError:
+            return None
+    return None
+
+
+def only_break(node) -> bool:
+    if isinstance(node, A.Compound):
+        return len(node.block_items or []) == 1 and only_break(node.block_items[0])
+    return isinstance(node, A.Break)
+
+
+def stepped(s) -> str | None:
+    """The variable that `s` makes one greater."""
+    if isinstance(s, A.UnaryOp) and s.op in ("++", "p++") and isinstance(s.expr, A.ID):
+        return s.expr.name
+    if isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID):
+        if s.op == "+=" and number(s.rvalue) == 1:
+            return s.lvalue.name
+        v = rewrite.bare(s.rvalue)
+        if s.op == "=" and isinstance(v, A.BinaryOp) and v.op == "+" and number(v.right) == 1 and is_index(v.left, s.lvalue.name):
+            return s.lvalue.name
+    return None
+
+
+def starts(s, index: str) -> bool:
+    return isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == index and number(s.rvalue) is not None
+
+
+def is_index(node, index: str) -> bool:
+    node = rewrite.bare(node)
+    return isinstance(node, A.ID) and node.name == index
+
+
+def reads(node, name: str) -> bool:
+    return bool(rewrite.uses(A.Compound([node]), name))
+
+
+def cast_name(node) -> str | None:
+    """The type a value is seen as: of a cast, or of the memory it is read from."""
+    if isinstance(node, A.Cast):
+        kind = rewrite.identifier(node.to_type)
+        return kind.names[0] if kind else None
+    if isinstance(node, A.UnaryOp) and node.op == "*" and isinstance(node.expr, A.Cast):
+        t = node.expr.to_type.type
+        if isinstance(t, A.PtrDecl) and isinstance(t.type, A.TypeDecl) and isinstance(t.type.type, A.IdentifierType):
+            return t.type.type.names[0]
+    return None
+
+
+def put(node, values: dict):
+    """A copy of node with variables replaced by the values just loaded into them."""
+    holder = A.Compound([copy.deepcopy(node)])
+    for name, value in values.items():
+        for parent, slot, index in rewrite.uses(holder, name):
+            if index is None:
+                setattr(parent, slot, copy.deepcopy(value))
+            else:
+                getattr(parent, slot)[index] = copy.deepcopy(value)
+    return simple(holder.block_items[0])
+
+
+def simple(node):
+    """(s16)*(u16 *)p  ->  *(s16 *)p,   and   (s32)x of a smaller signed x  ->  x"""
+    while isinstance(node, A.Cast) and (outer := cast_name(node)):
+        node.expr = simple(node.expr)
+        inner = cast_name(node.expr)
+        if inner is None:
+            break
+        if inner == outer or outer == "s32" and inner in ("s16", "s8", "u16", "u8"):
+            node = node.expr
+        elif (inner, outer) in SMALL and isinstance(node.expr, A.UnaryOp):
+            node.expr.expr.to_type.type.type.type.names = [outer]
+            node = node.expr
+        elif outer in ("s16", "u16", "s8", "u8") and isinstance(node.expr, A.Cast) and inner in ("s32", "u32"):
+            node.expr = node.expr.expr
+        else:
+            break
+    return node
+
+
+def normal(node):
+    """For comparing two spellings of a place: without casts between plain types."""
+    node = copy.deepcopy(node)
+
+    def visit(n):
+        for slot in n.__slots__[:-2]:
+            child = getattr(n, slot)
+            if isinstance(child, list):
+                setattr(n, slot, [plain(c) if isinstance(c, A.Node) else c for c in child])
+            elif isinstance(child, A.Node):
+                setattr(n, slot, plain(child))
+        return n
+
+    def plain(n):
+        n = rewrite.bare(n)
+        if isinstance(n, A.Constant) and number(n) is not None:
+            return A.Constant("int", str(number(n)))
+        return visit(n)
+
+    return plain(node)
+
+
+# --- values on their way to their only use ----------------------------------------------------------------------------
+
+def carried_values(tree, keep=(), rise: bool = True) -> int:
+    """x = E; ...; f(x);  ->  ...; f(E);   where nothing reads x afterwards and only plain stores stand between.
+    A store that got its value this way rises to where the value was loaded, or stays where it is without `rise`: the
+    compiler loads early and stores late, so the code does not say which it was."""
+    fn, count = rewrite.function(tree), 0
+    names = {d.name for d in fn.body.block_items or [] if isinstance(d, A.Decl) and simple_type(d)} - set(keep)
+    names = {n for n in names if not any(isinstance(p[0], A.UnaryOp) and p[0].op in ("&", "++", "--", "p++", "p--")
+                                         for p in rewrite.uses(fn.body, n))}
+    jumps = any(isinstance(n, (A.Goto, A.Label)) for n in below(fn.body, ()))
+    if jumps:
+        names = {n for n in names if set_before_use(fn.body, n)}
+    changed = True
+    while changed:
+        changed, seen = False, {}
+        for items, after in places(fn.body, []):
+            after = [] if jumps else after
+            for at in range(len(items) - 2, -1, -1):
+                if carry(tree, items, at, after, names, seen, rise):
+                    count, changed = count + 1, True
+    return count
+
+
+def set_before_use(body, name: str) -> bool:
+    """Does every use stand after a store to the variable in the same block, with no label in between?"""
+    fine = 0
+    for items, _ in places(body, []):
+        known = False
+        for s in items:
+            if isinstance(s, A.Label):
+                known = False
+            if known:
+                fine += len(rewrite.uses(A.Compound([s]), name))
+            elif isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name \
+                    and not reads(s.rvalue, name):
+                known, fine = True, fine + 1
+            if known and any(isinstance(n, A.Label) for n in below(s, ())):
+                return False
+    return fine == len(rewrite.uses(body, name))
+
+
+def simple_type(d) -> bool:
+    t = d.type
+    while isinstance(t, A.PtrDecl):
+        t = t.type
+    return isinstance(t, A.TypeDecl) and isinstance(t.type, A.IdentifierType)
+
+
+def places(node, after):
+    """(block, what runs after it: (statements, index of the first), innermost first), inner blocks before outer ones"""
+    if isinstance(node, A.Compound) or isinstance(node, (A.Case, A.Default)):
+        items = node.block_items if isinstance(node, A.Compound) else node.stmts
+        items = items or []
+        for i, s in enumerate(list(items)):  # innermost blocks change first, this one after all of them
+            rest = [(items, i + 1)] + after
+            if isinstance(s, (A.Compound, A.Case, A.Default)):
+                yield from places(s, rest)
+                continue
+            if isinstance(s, A.Switch):
+                rest = [(SwitchEnd(), 0)] + rest
+            for child in s:
+                yield from places(child, [(way_back(s), 0)] + rest if isinstance(s, (A.For, A.While, A.DoWhile)) else rest)
+        yield items, after
+    else:
+        for child in node:
+            yield from places(child, after)
+
+
+def may_rise(s, passed) -> bool:
+    """Can the statement go in front of the ones `passed`? Only past stores to memory: variables keep their order."""
+    if isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID) and any(reads(x, s.lvalue.name) for x in passed):
+        return False
+    return not any(isinstance(n, A.FuncCall) for n in below(s, ())) and not any(isinstance(x.lvalue, A.ID) for x in passed)
+
+
+class WayBack(list):
+    pass
+
+
+class SwitchEnd(list):
+    """Marks in `after` where a break of the switch leads to."""
+
+
+def way_back(loop) -> WayBack:
+    """What runs between the end of a loop's body and its next end."""
+    body = loop.stmt.block_items or [] if isinstance(loop.stmt, A.Compound) else [loop.stmt]
+    return WayBack([n for n in (getattr(loop, "next", None), loop.cond) if n is not None] + body)
+
+
+def named(s, seen: dict) -> frozenset:
+    """The variables a statement mentions. What is remembered of the statements around a change holds a name too many
+    at most, which only delays that change to the next pass."""
+    if id(s) not in seen:
+        seen[id(s)] = s, frozenset(n.name for n in below(s, ()) if isinstance(n, A.ID))
+    return seen[id(s)][1]
+
+
+def carry(tree, items, at, after, names, seen, rise: bool = True) -> bool:
+    s = items[at]
+    if not isinstance(s, A.Assignment) or s.op != "=" or not isinstance(s.lvalue, A.ID) or s.lvalue.name not in names:
+        return False
+    name = s.lvalue.name
+    if reads(s.rvalue, name):
+        return False
+    calls = any(isinstance(n, A.FuncCall) for n in below(s.rvalue, ()))
+    inputs = {n.name for n in below(s.rvalue, ()) if isinstance(n, A.ID)}
+    j = at + 1
+    while j < len(items) and name not in named(items[j], seen):
+        x = items[j]
+        if called(x) == "state__":  # a note of eh.py, no call
+            j += 1
+            continue
+        if calls or not isinstance(x, A.Assignment) or any(isinstance(n, A.FuncCall) for n in below(x, ())) \
+                or isinstance(x.lvalue, A.ID) and x.lvalue.name in inputs:
+            return False
+        j += 1
+    if j == len(items):
+        return False
+    target = items[j]
+    if isinstance(target, A.If):
+        if reads(A.Compound([n for n in (target.iftrue, target.iffalse) if n is not None]), name):
+            return False
+        holder = target
+        found = [p for p in rewrite.uses(target, name)]
+    elif isinstance(target, (A.Assignment, A.FuncCall, A.Cast, A.Return, A.UnaryOp)):
+        if isinstance(target, A.Assignment) and isinstance(target.lvalue, A.ID) and target.lvalue.name == name:
+            return False
+        holder = A.Compound([target])
+        found = rewrite.uses(holder, name)
+    else:
+        return False
+    if len(found) != 1 or not dead(items, j + 1, after, name, seen):
+        return False
+    rewrite.put_value(tree, found, name, s.rvalue)
+    if holder is not target:
+        items[j] = holder.block_items[0]
+    seen.pop(id(target), None)
+    if rise and j > at + 1 and isinstance(target, A.Assignment) and may_rise(items[j], [x for x in items[at + 1:j] if not called(x)]):
+        items.insert(at + 1, items.pop(j))  # the statement stood where its values were loaded
+    del items[at]
+    return True
+
+
+def dead(items, start, after, name: str, seen: dict) -> bool:
+    """Is the variable written before it is read again on every way?"""
+    for group, first in [(items, start), *after]:
+        out = isinstance(group, WayBack)  # a loop also ends: what follows it counts too
+        for k in range(first, len(group)):
+            s = group[k]
+            if name in named(s, seen):
+                if not (isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name
+                        and not reads(s.rvalue, name)):
+                    return False
+                if not out:
+                    return True
+                break
+            out = out or any(isinstance(n, (A.Break, A.Continue)) for n in below(s, ()))
+    return True
+
+
+# --- calls in both branches --------------------------------------------------------------------------------------------
+
+@dataclasses.dataclass(frozen=True)
+class MergedCall:
+    """`push A; jmp L; push B; L: push ...; call target`: the argument that differs, what each branch passes (None when
+    it is no number), and the numbers among the arguments before it."""
+    target: int
+    argument: int
+    first: int | None
+    second: int | None
+    known: tuple = ()
+
+
+def merged_calls(va: int) -> list[MergedCall]:
+    import match
+
+    img = match.game()
+    code = list(match.detail().disasm(img.read(va, img.functions[va]), va))
+    index, out = {i.address: k for k, i in enumerate(code)}, []
+
+    def pushed(i) -> int | None:
+        return i.operands[0].imm & 0xFFFFFFFF if i.operands[0].type == 2 else None
+
+    for k, i in enumerate(code[1:-1], 1):
+        if i.mnemonic != "jmp" or code[k - 1].mnemonic != "push" or i.operands[0].type != 2:
+            continue
+        at = index.get(i.operands[0].imm, 0)
+        if at <= k + 1 or code[at - 1].mnemonic != "push" or \
+                any(x.mnemonic[0] == "j" or x.mnemonic in ("push", "call", "ret") for x in code[k + 1:at - 1]):
+            continue
+        rest = list(itertools.takewhile(lambda x: x.mnemonic[0] != "j" and x.mnemonic not in ("call", "ret"), code[at:]))
+        end = code[at + len(rest)] if at + len(rest) < len(code) else None
+        if end is None or end.mnemonic != "call" or end.operands[0].type != 2:
+            continue
+        others = [pushed(x) for x in rest if x.mnemonic == "push"][::-1]
+        out.append(MergedCall(end.operands[0].imm, len(others), pushed(code[k - 1]), pushed(code[at - 1]),
+                              tuple((n, v) for n, v in enumerate(others) if v is not None)))
+    return out
+
+
+def calls_in_branches(tree, merged: list[MergedCall] | None = None) -> int:
+    """if (c) x = A; else x = B;  f(1, x);   ->   if (c) f(1, A); else f(1, B);
+    The compiler merges the equal ends of the two calls; what is left looks as if only the argument was chosen. The
+    game's code tells which calls these are; `f(1, c ? A : B)` and `f(1, c)` are other ways the accepted C has for them."""
+    fn, count = rewrite.function(tree), 0
+    if merged is None:
+        merged = merged_calls(int(fn.decl.name[-8:], 16))
+    if not merged:
+        return 0
+    members = {d.name for d in tree.ext if isinstance(d, A.Decl) and isinstance(d.type, A.FuncDecl) and "restrict" in quals(d.type)}
+    count += into_branches(tree, lambda call, k: any(is_merged(call, k, m, members) for m in merged))
+    for items in blocks(fn.body):
+        for at, s in enumerate(items):
+            for m in merged:
+                if (new := divided(s, m, members)) is not s:
+                    items[at], count = new, count + 1
+                    break
+    return count
+
+
+def quals(function) -> list:
+    t = function.type
+    while isinstance(t, A.PtrDecl):
+        t = t.type
+    return [*function.type.quals, *getattr(t, "quals", [])] if hasattr(function.type, "quals") else []
+
+
+def is_merged(call, k: int, m: MergedCall, members) -> bool:
+    """Is argument k of the call the one that differs in m?"""
+    if called(call) != f"cm_fn_{m.target:08x}" or call.args is None:
+        return False
+    args = call.args.exprs[1:] if called(call) in members else call.args.exprs
+    return k - (len(call.args.exprs) - len(args)) == m.argument and all(
+        n >= len(args) or (v := number(args[n])) is None or v & 0xFFFFFFFF == value for n, value in m.known)
+
+
+def divided(s, m: MergedCall, members):
+    """The statement with one chosen argument as two statements."""
+    call = rewrite.bare(s.rvalue if isinstance(s, A.Assignment) else s.expr if isinstance(s, A.Return) and s.expr else s)
+    k = next((k for k in range(len(call.args.exprs)) if is_merged(call, k, m, members)), None) if isinstance(call, A.FuncCall) and call.args else None
+    if k is None:
+        return s
+    whole = call.args.exprs[k]
+    value = rewrite.bare(whole)
+    if isinstance(value, A.TernaryOp):
+        cond, sides = value.cond, [value.iftrue, value.iffalse]
+    elif {m.first, m.second} == {0, 1} and (isinstance(value, A.BinaryOp) and value.op in (*rewrite.NEGATE, "&&", "||")
+                                            or isinstance(value, A.UnaryOp) and value.op == "!"):
+        cond, sides = value, [A.Constant("int", "1"), A.Constant("int", "0")]
+    else:
+        return s
+    have = [None if (n := number(x)) is None else n & 0xFFFFFFFF for x in sides]
+    if have != [m.first, m.second] and have[::-1] == [m.first, m.second]:
+        cond, sides = rewrite.negated(cond), sides[::-1]
+    out = []
+    for side in sides:
+        call.args.exprs[k] = side
+        out.append(A.Compound([divided(copy.deepcopy(s), m, members)]))
+    call.args.exprs[k] = whole
+    return A.If(cond, *out)
+
+
+def into_branches(tree, wanted=lambda call, k: True) -> int:
+    """if (c) { ...; x = A; } else x = B;  f(x);   ->   if (c) { ...; f(A); } else f(B);   where nothing reads x afterwards"""
+    fn, count = rewrite.function(tree), 0
+    names = {d.name for d in fn.body.block_items or [] if isinstance(d, A.Decl) and simple_type(d)}
+    names = {n for n in names if not any(isinstance(p[0], A.UnaryOp) and p[0].op in ("&", "++", "--", "p++", "p--") for p in rewrite.uses(fn.body, n))}
+    jumps = any(isinstance(n, (A.Goto, A.Label)) for n in below(fn.body, ()))
+    if jumps:
+        names = {n for n in names if set_before_use(fn.body, n)}
+    for items, after in places(fn.body, []):
+        for at in range(len(items) - 1, -1, -1):
+            count += at < len(items) and into(tree, items, at, [] if jumps else after, names, wanted)
+    return count
+
+
+def into(tree, items, at, after, names, wanted) -> bool:
+    s = items[at]
+    if isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID) and isinstance(rewrite.bare(s.rvalue), A.TernaryOp):
+        target = next((x for x in items[at + 1:] if s.lvalue.name in named(x, {})), None)
+        return s.lvalue.name in argument_names(target, wanted) and carry(tree, items, at, after, names, {})
+    if not isinstance(s, A.If):
+        return False
+    end = next((k for k in range(at + 1, len(items)) if argument_names(items[k], wanted)), at)
+    if not at < end <= at + 3 or not all(isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID) and not any(isinstance(n, A.FuncCall) for n in below(x, ()))
+                                         for x in items[at + 1:end]):
+        return False
+    before = items[at - 1] if at else None
+    for name in argument_names(items[end], wanted) & names:
+        default = s.iffalse is None and isinstance(before, A.Assignment) and isinstance(before.lvalue, A.ID) and before.lvalue.name == name \
+            and not reads(s.cond, name) and not any(isinstance(n, (A.FuncCall, A.Assignment)) for n in below(before.rvalue, ()))
+        other = before if default else s.iffalse
+        if other is None or not sets_last(s.iftrue, name) or not sets_last(other, name) or not dead(items, end + 1, after, name, {}) \
+                or any(name in named(x, {}) for x in items[at + 1:end]):
+            continue
+        tail = items[at + 1:end + 1]
+        new = A.If(s.cond, with_tail(tree, s.iftrue, name, tail), with_tail(tree, other, name, tail))
+        items[at - default:end + 1] = [new]
+        return True
+    return False
+
+
+def argument_names(s, wanted) -> set:
+    """The variables that are, by themselves, an argument of the call which the statement is, or whose result it keeps."""
+    s = rewrite.bare(s.rvalue if isinstance(s, A.Assignment) else s.expr if isinstance(s, A.Return) and s.expr else s) if s is not None else None
+    if not isinstance(s, A.FuncCall) or s.args is None:
+        return set()
+    names = [(k, a.name) for k, x in enumerate(s.args.exprs) if isinstance(a := rewrite.bare(x), A.ID)]
+    return {n for k, n in names if len(rewrite.uses(s.args, n)) == 1 and wanted(s, k)}
+
+
+def sets_last(s, name: str) -> bool:
+    """Does every way through the statement end by setting the variable, or leave?"""
+    if isinstance(s, A.Compound):
+        return bool(s.block_items) and sets_last(s.block_items[-1], name)
+    if isinstance(s, A.If):
+        return s.iffalse is not None and sets_last(s.iftrue, name) and sets_last(s.iffalse, name)
+    return isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name or not goes_on(s)
+
+
+def with_tail(tree, s, name: str, tail: list):
+    if isinstance(s, A.Compound):
+        return A.Compound([*s.block_items[:-1], *with_tail(tree, s.block_items[-1], name, tail).block_items])
+    if isinstance(s, A.If):
+        return A.Compound([A.If(s.cond, with_tail(tree, s.iftrue, name, tail), with_tail(tree, s.iffalse, name, tail))])
+    if not isinstance(s, A.Assignment):
+        return A.Compound([s])
+    whole = A.Compound(copy.deepcopy(tail))
+    declared = rewrite.identifier(rewrite.declared(tree, name))
+    whole_word, value = declared and declared.names[0] in ("s32", "u32"), s.rvalue
+    while whole_word and isinstance(value, A.Cast) and cast_name(value) in ("s32", "u32"):
+        value = value.expr
+    for parent, slot, index in rewrite.uses(whole.block_items[-1], name):
+        new = copy.deepcopy(value) if whole_word else rewrite.value_for(tree, name, value)
+        setattr(parent, slot, new) if index is None else getattr(parent, slot).__setitem__(index, new)
+    return whole
+
+
+# --- loops: what stands in their head ----------------------------------------------------------------------------------
+
+def counted_loops(tree) -> int:
+    """if (n > 0) { do { ...; i = i + 1; } while (i < n); }   ->   for (i = 0; i < n; i = i + 1) { ... }
+    where for_loops sees none, because the compiler moved the start of i further up or loads out of the loop."""
+    fn, count = rewrite.function(tree), 0
+    fixed = importer.single_definitions(fn.body)
+    kinds = {d.name for d in fn.body.block_items or [] if isinstance(d, A.Decl)}
+
+    def visit(items: list, around: list) -> None:
+        nonlocal count
+        for at in range(len(items) - 1, -1, -1):
+            if at < len(items):
+                s = items[at]
+                for inner in blocks_of(s):
+                    visit(inner, [*around, (items, s)])
+                count += counted_loop(fn, items, s, around, fixed, kinds)
+
+    visit(fn.body.block_items, [])
+    return count
+
+
+def blocks_of(s) -> list[list]:
+    """The blocks directly inside a statement."""
+    if isinstance(s, A.Compound):
+        s.block_items = s.block_items or []
+        return [s.block_items]
+    if isinstance(s, (A.Case, A.Default)):
+        return [s.stmts]
+    return [b for child in s for b in blocks_of(child)] if isinstance(s, (A.If, A.For, A.While, A.DoWhile, A.Switch, A.Label)) else []
+
+
+def counted_loop(fn, items: list, s, around: list, fixed: dict, kinds: set) -> bool:
+    inner = contents(s.iftrue) if isinstance(s, A.If) and s.iffalse is None else [s]
+    if not inner or not isinstance(loop := inner[-1], A.DoWhile) or not isinstance(loop.stmt, A.Compound) or not loop.stmt.block_items:
+        return False
+    body, before = list(loop.stmt.block_items), inner[:-1]
+    if (index := stepped(body[-1])) not in kinds or not isinstance(cond := rewrite.bare(loop.cond), A.BinaryOp) or cond.op not in SWAPPED:
+        return False
+    if not is_index(cond.left, index):
+        cond = A.BinaryOp(SWAPPED[cond.op], cond.right, cond.left)
+    if not is_index(cond.left, index) or cond.op not in ("<", "<=") or reads(cond.right, index) or \
+            any(isinstance(n, A.Continue) for x in body for n in below(x, (A.For, A.While, A.DoWhile))) or \
+            not all(isinstance(x, A.Assignment) and x.op == "=" and isinstance(x.lvalue, A.ID) and not reads(x, index) for x in before):
+        return False
+
+    def known(e):
+        return put(e, {n: v for n, v in fixed.items() if n in kinds and rewrite.uses(A.Compound([e]), n)})
+
+    first = None            # the last statement on the way here that mentions the index
+    for block, here in [(items, s), *reversed(around)]:
+        for x in reversed(block[:next(k for k, y in enumerate(block) if y is here)]):
+            if reads(x, index):
+                first = (block, x) if starts(x, index) else None
+                break
+        else:
+            continue
+        break
+    if first is None:
+        return False
+    start = number(first[1].rvalue)
+    if isinstance(s, A.If):
+        test = rewrite.bare(s.cond)
+        if not isinstance(test, A.BinaryOp) or test.op not in SWAPPED:
+            return False
+        if number(test.left) is not None:
+            test = A.BinaryOp(SWAPPED[test.op], test.right, test.left)
+        if test.op != SWAPPED[cond.op] or number(test.right) != start or \
+                not rewrite.equal(normal(simple(known(test.left))), normal(known(cond.right))):
+            return False
+    elif number(cond.right) is None or not (start < number(cond.right) or cond.op == "<=" and start == number(cond.right)):
+        return False
+
+    values, stay = {}, []
+    for x in before:
+        name = x.lvalue.name
+        whole = len(list(rewrite.uses(fn.body, name)))
+        if name in kinds and whole == 1 + sum(len(list(rewrite.uses(b, name))) for b in loop.stmt.block_items) and \
+                not any(isinstance(n, A.Assignment) and isinstance(n.lvalue, A.ID) and n.lvalue.name == name for b in body for n in below(b, ())):
+            values[name] = x.rvalue
+        else:
+            stay.append(x)
+    block, begin = first
+    if len(list(rewrite.uses(fn.body, index))) == 1 + len(list(rewrite.uses(A.Compound([s]), index))):
+        block[:] = [x for x in block if x is not begin]
+    new = A.For(copy.deepcopy(begin), A.BinaryOp(cond.op, A.ID(index), known(cond.right)), body[-1], put(A.Compound(body[:-1]), values))
+    place = next(k for k, y in enumerate(items) if y is s)
+    items[place:place + 1] = [*stay, new]
+    return True
+
+
+def conditions_in_head(tree) -> int:
+    """for (; a; ) { if (b) break; ... }   ->   for (; a && !b; ) { ... }   and the same for while"""
+    count = 0
+    for loop, *_ in rewrite.nodes(tree):
+        if not isinstance(loop, (A.For, A.While)) or loop.cond is None or not isinstance(loop.stmt, A.Compound):
+            continue
+        items = loop.stmt.block_items or []
+        while items and isinstance(items[0], A.If) and items[0].iffalse is None and only_break(items[0].iftrue):
+            loop.cond = A.BinaryOp("&&", loop.cond, rewrite.negated(items.pop(0).cond))
+            count += 1
+    return count
+
+
+def one_counter(tree) -> int:
+    """Counters of loops that are not inside each other become one variable: the authors declared an `i` at the top and
+    used it for every loop. Only counters that nothing outside their loops mentions."""
+    fn, count = rewrite.function(tree), 0
+    loops = [n for n, *_ in rewrite.nodes(tree) if isinstance(n, A.For)]
+    heads: dict[str, list] = {}
+    for loop in loops:
+        if isinstance(loop.init, A.Assignment) and loop.init.op == "=" and isinstance(loop.init.lvalue, A.ID) \
+                and (name := loop.init.lvalue.name) == stepped(loop.next):
+            heads.setdefault(name, []).append(loop)
+    kinds = {d.name: tuple(k.names) for d in fn.body.block_items or [] if isinstance(d, A.Decl) and (k := rewrite.identifier(d))}
+    own = [n for n, mine in heads.items() if n in kinds and
+           len(list(rewrite.uses(fn.body, n))) == sum(len(list(rewrite.uses(x, n))) for x in mine)]
+    kept: list[str] = []
+    for name in own:
+        for other in kept:
+            if kinds[other] == kinds[name] and not any(rewrite.uses(a, y) for x, y in ((name, other), (other, name)) for a in heads[x]):
+                for n, *_ in rewrite.nodes(tree):
+                    if isinstance(n, A.ID) and n.name == name:
+                        n.name = other
+                fn.body.block_items = [d for d in fn.body.block_items if not (isinstance(d, A.Decl) and d.name == name)]
+                heads[other] += heads.pop(name)
+                count += 1
+                break
+        else:
+            kept.append(name)
+    return count
+
+
+# --- results returned where they are known --------------------------------------------------------------------------------
+
+def direct_returns(tree) -> int:
+    """v = E; return v;   ->   return E;   also where every branch in front of the return ends by setting v"""
+    fn, count = rewrite.function(tree), 0
+    own = {d.name for d in fn.body.block_items or [] if isinstance(d, A.Decl) and simple_type(d)}
+    own -= {rewrite.bare(n.expr).name for n, *_ in rewrite.nodes(tree)
+            if isinstance(n, A.UnaryOp) and n.op == "&" and isinstance(rewrite.bare(n.expr), A.ID)}
+    changed = True
+    while changed:
+        changed = False
+        for items in blocks(fn.body):
+            for at, s in enumerate(items):
+                value = rewrite.bare(s.expr) if isinstance(s, A.Return) and s.expr is not None else None
+                before = [k for k in range(at) if not isinstance(items[k], A.EmptyStatement)]
+                if not isinstance(value, A.ID) or value.name not in own or not before:
+                    continue
+                last = items[before[-1]]
+                if not (found := setters(last, value.name)) or not sets_last(last, value.name):
+                    continue
+                items[before[-1]:at + 1] = with_tail(tree, last, value.name, [s]).block_items
+                count, changed = count + found, True
+                break
+            if changed:
+                break
+    return count
+
+
+def setters(s, name: str) -> int:
+    """At how many ends of the statement the variable is set."""
+    if isinstance(s, A.Compound):
+        return setters(s.block_items[-1], name) if s.block_items else 0
+    if isinstance(s, A.If):
+        return setters(s.iftrue, name) + (setters(s.iffalse, name) if s.iffalse is not None else 0)
+    return int(isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name)
+
+
+# --- guards ------------------------------------------------------------------------------------------------------------
+
+def leave_early(tree) -> int:
+    """if (c) { ...; return x; } return 0;   ->   if (!c) return 0;  ...; return x;
+    and no `else` behind a branch that leaves. The code of the short way then stands in front, or is shared with one there."""
+    count = 0
+    changed = True
+    while changed:
+        changed = False
+        for items in blocks(rewrite.function(tree).body):
+            for at, s in enumerate(items):
+                if not isinstance(s, A.If):
+                    continue
+                rest = [x for x in items[at + 1:] if not isinstance(x, A.EmptyStatement)]
+                own = [x.name for side in (s.iftrue, s.iffalse) if side is not None for x in contents(side) if isinstance(x, A.Decl)]
+                if own and (rest or s.iffalse is None or any(isinstance(x, A.Decl) for x in contents(s.iftrue)) or
+                            sum(isinstance(n, A.Decl) and n.name in own for n, *_ in rewrite.nodes(tree)) > len(own)):
+                    continue        # a variable of a block lives until the block ends
+                if s.iffalse is not None and short_way(s.iffalse) and not short_way(s.iftrue):
+                    items[at:at + 1] = [A.If(rewrite.negated(s.cond), s.iffalse, None), *contents(s.iftrue)]
+                elif s.iffalse is not None and not goes_on(s.iftrue):
+                    items[at:at + 1] = [A.If(s.cond, s.iftrue, None), *contents(s.iffalse)]
+                elif s.iffalse is None and len(rest) == 1 and short_way(rest[0]) and not short_way(s.iftrue) and not goes_on(s.iftrue):
+                    items[at:] = [A.If(rewrite.negated(s.cond), A.Compound(rest), None), *contents(s.iftrue)]
+                else:
+                    continue
+                count, changed = count + 1, True
+                break
+            if changed:     # the statements have moved to another list
+                break
+    return count
+
+
+def own_returns(tree) -> int:
+    """A jump to a short return, or a `break` to one, is that return."""
+    body, count, ends = rewrite.function(tree).body, 0, {}
+    for items in blocks(body):
+        for at, s in enumerate(items):
+            behind = next((x for x in items[at + 1:] if not isinstance(x, A.EmptyStatement)), None)
+            if isinstance(s, A.Label) and isinstance(s.stmt, A.EmptyStatement) and behind is not None and short_way(behind):
+                ends[s.name] = only(behind)
+    changes = [(n, ends[n.name]) for n, *_ in rewrite.nodes(tree) if isinstance(n, A.Goto) and n.name in ends]
+
+    def visit(items: list, after) -> None:
+        for at, s in enumerate(items):
+            behind = next((x for x in items[at + 1:] if not isinstance(x, (A.EmptyStatement, A.Label))), after)
+            if isinstance(s, (A.For, A.While, A.DoWhile)):
+                if behind is not None and short_way(behind):
+                    changes.extend((n, only(behind)) for n in below(A.Compound(contents(s.stmt)), (A.For, A.While, A.DoWhile, A.Switch)) if isinstance(n, A.Break))
+                behind = None
+            for part in [s.iftrue, s.iffalse] if isinstance(s, A.If) else blocks(s):
+                visit(part if isinstance(part, list) else contents(part) if part is not None else [], behind if isinstance(s, A.If) else None)
+
+    visit(body.block_items or [], None)
+    for n, end in {id(n): (n, end) for n, end in changes}.values():
+        rewrite.replace(tree, n, copy.deepcopy(end))
+        count += 1
+    for items in blocks(body):
+        items[:] = [x for x in items if not (isinstance(x, A.Label) and x.name in ends)]
+    return count
+
+
+def early_exits(tree) -> int:
+    """leave_early, where a jump to a short return is that return."""
+    body, count = rewrite.function(tree).body, own_returns(tree)
+    for items in blocks(body):          # from the outside inwards: the return behind a nest is the one behind each of its levels
+        rest = [x for x in items if not isinstance(x, A.EmptyStatement)][-2:]
+        if len(rest) == 2 and isinstance(rest[0], A.If) and rest[0].iffalse is None and short_way(rest[1]) and isinstance(rest[0].iftrue, A.Compound):
+            inner = rest[0].iftrue.block_items or []
+            if inner and isinstance(inner[-1], A.If) and inner[-1].iffalse is None and goes_on(inner[-1]):
+                inner.append(copy.deepcopy(only(rest[1])))
+                count += 1
+    return count + leave_early(tree)
+
+
+def contents(s) -> list:
+    return list(s.block_items or []) if isinstance(s, A.Compound) else [s]
+
+
+def only(s):
+    """The statement in a block of one."""
+    while isinstance(s, A.Compound) and len(s.block_items or []) == 1:
+        s = s.block_items[0]
+    return s
+
+
+def short_way(s) -> bool:
+    """Only a return of a number or variable, or without a value."""
+    s = only(s)
+    return isinstance(s, A.Return) and (s.expr is None or rewrite.number(s.expr) is not None or isinstance(rewrite.bare(s.expr), (A.Constant, A.ID)))
+
+
+# --- assertions ------------------------------------------------------------------------------------------------------
+
+SPLIT_PATH, FORMAT, MARK = "cm_fn_00944cff", "cm_fn_00944c9f", 0x00B67A34
+BUILD_DATE = "cm_fn_0090d130"
+
+
+def no_arguments(tree) -> None:
+    """The function that returns the date of the build takes nothing: what is pushed before it is for the next call."""
+    for n in below(tree, ()):
+        if called(n) == BUILD_DATE:
+            rewrite.bare(n).args = None
+        elif isinstance(n, A.Decl) and n.name == BUILD_DATE and isinstance(n.type, A.FuncDecl):
+            n.type.args = None
+
+
+def assertions(tree) -> int:
+    """The game's assertion is a macro: a block with two buffers for the file name, a message, and a global set to 0.
+    The compiler merges the ends of several into one, and the accepted C shows that; here each gets its own again."""
+    no_arguments(tree)
+    fn, count = rewrite.function(tree), 0
+    lines = {last.name for n in below(fn.body, ()) if called(n) == FORMAT and n.args and isinstance(last := rewrite.bare(n.args.exprs[-1]), A.ID)}
+    sites = [(items, s, after) for items, after in places(fn.body, []) for s in items
+             if site(s) or isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID) and s.lvalue.name in lines and number(s.rvalue) is not None]
+    for items, s, after in sites:
+        at = next((i for i, x in enumerate(items) if x is s), None)
+        labels = {x.name: (b, i, a) for b, a in places(fn.body, []) for i, x in enumerate(b) if isinstance(x, A.Label)}
+        count += at is not None and expand(items, at, after, labels)
+    if count:
+        prune(tree)
+        unread(tree)
+        for items in blocks(fn.body):
+            for at in range(len(items) - 1, -1, -1):
+                assertion_first(items, at)
+    return count
+
+
+def assertion_first(items, at: int) -> None:
+    """if (c) { A } ASSERT  ->  if (!c) { ASSERT } else { A }"""
+    s = items[at]
+    if not isinstance(s, A.If) or not isinstance(s.iftrue, A.Compound) or not s.iftrue.block_items or is_assertion(s.iftrue.block_items[0]):
+        return
+    if isinstance(s.iffalse, A.Compound) and s.iffalse.block_items and is_assertion(s.iffalse.block_items[0]):
+        s.cond, s.iftrue, s.iffalse = rewrite.negated(s.cond), s.iffalse, s.iftrue
+    elif s.iffalse is None and at + 1 < len(items) and is_assertion(items[at + 1]) and not goes_on(s.iftrue):
+        end = next((k for k in range(at + 1, len(items)) if isinstance(items[k], (A.Label, A.Case, A.Default))), len(items))
+        items[at:end] = [A.If(rewrite.negated(s.cond), A.Compound(items[at + 1:end]), s.iftrue)]
+
+
+def is_assertion(s) -> bool:
+    return isinstance(s, A.Compound) and any(site(x) for x in s.block_items or [])
+
+
+def prune(tree) -> None:
+    """Remove labels without a jump and statements that nothing reaches."""
+    fn, size = rewrite.function(tree), None
+    while size != (size := sum(1 for _ in below(fn.body, ()))):
+        wanted = {n.name for n in below(fn.body, ()) if isinstance(n, A.Goto)}
+        for items, _ in list(places(fn.body, [])):
+            kept, reached = [], True
+            for s in items:
+                while isinstance(s, A.Label) and s.name not in wanted:
+                    s = s.stmt
+                if reached or any(isinstance(n, (A.Label, A.Case, A.Default, A.Decl)) for n in below(s, ())):
+                    kept.append(s)
+                    reached = goes_on(s)
+            items[:] = kept
+
+
+def unread(tree) -> None:
+    """Remove stores to variables that nothing reads."""
+    fn = rewrite.function(tree)
+    names = {d.name for d in fn.body.block_items if isinstance(d, A.Decl) and simple_type(d)}
+    size = None
+    while size != (size := sum(1 for _ in below(fn.body, ()))):
+        read = collections.Counter(n.name for n in below(fn.body, ()) if isinstance(n, A.ID))
+        read.subtract(n.lvalue.name for n in below(fn.body, ()) if isinstance(n, A.Assignment) and n.op == "=" and isinstance(n.lvalue, A.ID))
+        for items in blocks(fn.body):
+            items[:] = [s for s in items if not (
+                isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name in names
+                and not read[s.lvalue.name] and not any(isinstance(n, (A.FuncCall, A.Assignment)) for n in below(s.rvalue, ())))]
+
+
+def goes_on(s) -> bool:
+    if isinstance(s, (A.Return, A.Goto, A.Break, A.Continue)):
+        return False
+    if isinstance(s, A.Label):
+        return goes_on(s.stmt)
+    if isinstance(s, A.Compound):
+        return all(map(goes_on, s.block_items or []))
+    if isinstance(s, A.If):
+        return s.iffalse is None or goes_on(s.iftrue) or goes_on(s.iffalse)
+    return True
+
+
+def site(s) -> bool:
+    return called(s) == SPLIT_PATH and len(rewrite.bare(s).args.exprs) == 5
+
+
+def called(s) -> str:
+    s = rewrite.bare(s) if isinstance(s, A.Node) else s
+    return s.name.name if isinstance(s, A.FuncCall) and isinstance(s.name, A.ID) else ""
+
+
+def expand(items, at: int, after, labels) -> bool:
+    """Follow what runs from items[at], the first call of an assertion or the line number set for it, to its end."""
+    block, i, path, known, message, seen, first = items, at, [], {}, None, set(), None
+    ended = here = None
+    while ended is None:
+        if i >= len(block):
+            if not after:
+                ended = A.Return(None)
+                break
+            (block, i), after = after[0], after[1:]
+            if isinstance(block, WayBack):
+                return False
+            continue
+        s, i = block[i], i + 1
+        while isinstance(s, A.Label):
+            s = s.stmt
+        if isinstance(s, A.Goto):
+            if s.name not in labels or s.name in seen:
+                return False
+            seen.add(s.name)
+            block, i, after = labels[s.name]
+        elif isinstance(s, A.Compound):
+            block, i, after = s.block_items or [], 0, [(block, i), *after]
+        elif isinstance(s, (A.Case, A.Default)):
+            block, i, after = s.stmts or [], 0, [(block, i), *after]
+        elif isinstance(s, A.Break):
+            left = next((k for k, x in enumerate(after) if isinstance(x[0], (SwitchEnd, WayBack))), None)
+            if left is None:
+                return False
+            block, i, after = [], 0, after[left + 1:]
+        elif isinstance(s, A.Return):
+            ended = s
+        elif isinstance(s, A.EmptyStatement):
+            pass
+        elif isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and message is None:
+            known[s.lvalue.name] = put(s.rvalue, known)
+            path.append(s)
+        elif isinstance(s, (A.FuncCall, A.Cast, A.Assignment)):
+            if site(s) and first is None:
+                first = put(s, known)
+                continue
+            if called(s) == FORMAT:
+                if message is not None or first is None:
+                    return False
+                message = s = put(s, known)
+            path.append(s)
+            if message is not None and marks(s):
+                if block is items and not any(isinstance(n, A.Label) and n.name not in seen for x in items[at + 1:i] for n in below(x, ())):
+                    here = i
+                    break
+        else:
+            return False
+    call = rewrite.bare(message) if message is not None else None
+    if call is None or first is None or len(call.args.exprs) != 6 or number(call.args.exprs[5]) is None or not any(marks(s) for s in path):
+        return False
+    names = ["file_name", "file_type"]
+    if any(isinstance(n, A.ID) and not n.name.startswith("cm_") for n in below(rewrite.bare(first).args.exprs[0], ())):
+        return False
+    rewrite.bare(first).args.exprs[3:5] = [A.ID(n) for n in names]
+    call.args.exprs[3:5] = [A.ID(n) for n in names]
+    last = next(k for k, s in enumerate(path) if marks(s))
+    inner = [s for s in path[:last + 1] if not (isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID) and s.lvalue.name in known)]
+    whole = A.Compound([buffer(n) for n in names] + [first] + copy.deepcopy(inner))
+    if here is not None:
+        items[at:here] = [whole]
+    else:
+        end = next((k for k in range(at + 1, len(items)) if any(isinstance(n, (A.Label, A.Case, A.Default)) for n in below(items[k], ()))), len(items))
+        items[at:end] = [whole] + copy.deepcopy(path[last + 1:]) + [copy.deepcopy(ended)]
+    return True
+
+
+def marks(s) -> bool:
+    """*(u32 *)0x00b67a34 = 0"""
+    return isinstance(s, A.Assignment) and isinstance(s.lvalue, A.UnaryOp) and s.lvalue.op == "*" and \
+        number(strip(s.lvalue.expr)) == MARK
+
+
+def strip(node):
+    while isinstance(node, A.Cast):
+        node = node.expr
+    return node
+
+
+def buffer(name: str):
+    return A.Decl(name, [], [], [], [], A.ArrayDecl(A.TypeDecl(name, [], None, A.IdentifierType(["u8"])),
+                                                    A.Constant("int", "256"), []), None, None)
+
+
+# --- stores ----------------------------------------------------------------------------------------------------------
+
+def parameters_in_order(tree) -> None:
+    """A run of stores that keeps several parameters keeps them in their order; the compiler loads them the other way."""
+    fn = rewrite.function(tree)
+    order = {d.name: i for i, d in enumerate(fn.decl.type.args.params if fn.decl.type.args else ())}
+    items, run = fn.body.block_items or [], []
+    for i, s in enumerate(items):
+        if isinstance(s, (A.Decl, A.EmptyStatement)) or called(s) == "state__":
+            continue
+        if not isinstance(s, A.Assignment) or any(isinstance(n, A.FuncCall) for n in below(s, ())):
+            break
+        value = strip(s.rvalue)
+        if s.op == "=" and isinstance(value, A.ID) and value.name in order and not isinstance(s.lvalue, A.ID):
+            run.append((i, order[value.name]))
+    if len(run) > 1 and run != sorted(run, key=lambda x: x[1]):
+        first = run[0][0]
+        moved = [items[i] for i, _ in sorted(run, key=lambda x: x[1])]
+        rest = [s for s in items if not any(s is m for m in moved)]
+        items[:] = rest[:first] + moved + rest[first:]
+
+
+def bytes_of_ones(tree) -> None:
+    """*(u8 *)p = 0xff  ->  *(s8 *)p = -1: the compiler treats the two differently"""
+    for s in below(rewrite.function(tree).body, ()):
+        if isinstance(s, A.Assignment) and s.op == "=" and number(s.rvalue) == 0xFF and isinstance(s.lvalue, A.UnaryOp) \
+                and s.lvalue.op == "*" and cast_name(s.lvalue) == "u8":
+            s.lvalue = copy.deepcopy(s.lvalue)
+            s.lvalue.expr.to_type.type.type.type.names = ["s8"]
+            s.rvalue = A.UnaryOp("-", A.Constant("int", "1"))
+
+
+def disc_check(tree) -> bool:
+    """The endless loop that asks for the game's disc, as the call of the inline function in disc.h."""
+    fn = rewrite.function(tree)
+    named = lambda node, name: isinstance(node, A.FuncCall) and isinstance(node.name, A.ID) and node.name.name.endswith(name)  # noqa: E731
+    for items in blocks(fn.body):
+        for at, loop in enumerate(items):
+            if not isinstance(loop, A.While) or number(loop.cond) in (None, 0):
+                continue
+            inside = list(rewrite.walk(loop.stmt))
+            strings = {rewrite.number(rewrite.without_casts(n.args.exprs[1])) for n in inside if named(n, "fn_0066f4e0")}
+            found = [n for n in inside if isinstance(n, A.If) and any(named(c, "fn_004c0aa0") for c in rewrite.walk(n.cond))]
+            if len(found) != 1 or strings != {0x987DF4, 0x987DC4} or not any(named(n, "fn_005e8290") for n in inside):
+                continue
+            rest = contents(found[0].iftrue)
+            if isinstance(rest[-1], A.Break):
+                rest.pop()
+            elif not isinstance(rest[-1], (A.Return, A.Goto)):
+                continue
+            behind = items[at + 1:]
+            if rest and not isinstance(rest[-1], A.Goto) or isinstance(rest[-1], A.Goto) and len(rest) > 1:
+                behind = [s for s in behind if not isinstance(s, A.Goto)]       # back into the loop, never reached
+            items[at:] = [A.FuncCall(A.ID("check_disc"), None), *rest, *behind]
+            for one in blocks(fn.body):         # the addresses of the two system functions
+                one[:] = [s for s in one if not (isinstance(s, A.Assignment) and any(rewrite.read_from(s.rvalue, a) for a in (0x9670F8, 0x967100))
+                                                 and isinstance(s.lvalue, A.ID) and len(list(rewrite.uses(fn.body, s.lvalue.name))) == 1)]
+            text = "void check_disc(void);"
+            tree.ext[:0] = [d for d in CParser().parse(text).ext if isinstance(d, A.Decl)]
+            return True
+    return False
+
+
+def steps(s) -> tuple[str, int] | None:
+    """`x = x + 12` -> (x, 12)"""
+    if isinstance(s, A.UnaryOp) and s.op in ("++", "p++", "--", "p--") and isinstance(s.expr, A.ID):
+        return s.expr.name, 1 if "+" in s.op else -1
+    if not isinstance(s, A.Assignment) or not isinstance(s.lvalue, A.ID):
+        return None
+    by, value = None, rewrite.bare(s.rvalue)
+    if s.op in ("+=", "-="):
+        by = rewrite.number(value)
+    elif s.op == "=" and isinstance(value, A.BinaryOp) and value.op in ("+", "-") and is_index(value.left, s.lvalue.name):
+        by = rewrite.number(value.right)
+    return (s.lvalue.name, -by if "-" in (s.op[0], getattr(value, "op", "")) else by) if by else None
+
+
+def sets(node, name: str) -> bool:
+    return any(isinstance(n, A.Assignment) and isinstance(n.lvalue, A.ID) and n.lvalue.name == name or
+               isinstance(n, A.UnaryOp) and n.op in ("++", "p++", "--", "p--", "&") and isinstance(n.expr, A.ID) and n.expr.name == name
+               for n in rewrite.walk(node))
+
+
+def sets_first(s, name: str) -> bool:
+    """The first mention of the variable in the statement gives it a new value."""
+    if isinstance(s, A.If):
+        return not reads(s.cond, name) and all(side is None or not reads(side, name) or sets_first(side, name) for side in (s.iftrue, s.iffalse))
+    if isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name:
+        return not reads(s.rvalue, name)
+    if isinstance(s, A.Compound):
+        return next((sets_first(x, name) for x in s.block_items or [] if reads(x, name)), False)
+    return False
+
+
+def loops_with_way(fn) -> list:
+    """(loop, [(list, place), ...] from the loop outwards to the next loop or the whole function)"""
+    out = []
+
+    def visit(node, chain: list) -> None:
+        if isinstance(node, A.Compound):
+            for at, s in enumerate(node.block_items or []):
+                visit(s, [(node.block_items, at), *chain])
+        elif isinstance(node, A.If):
+            for side in (node.iftrue, node.iffalse):
+                if side is not None:
+                    visit(side, chain)
+        elif isinstance(node, (A.DoWhile, A.While, A.For)):
+            if isinstance(node.stmt, A.Compound):
+                out.append((node, chain))
+                visit(node.stmt, [])
+        else:
+            for child in node:
+                visit(child, [])
+
+    visit(fn.body, [])
+    return out
+
+
+def in_every_loop(tree, change) -> int:
+    """Apply the change until no loop allows another."""
+    fn, count = rewrite.function(tree), 0
+    while any(change(loop, chain) for loop, chain in loops_with_way(fn)):
+        count += 1
+    return count
+
+
+def first_value(name: str, chain: list) -> tuple | None:
+    """(list, statement) that gives the variable its value before the loop"""
+    for items, at in chain:
+        for s in reversed(items[:at]):
+            if isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name:
+                return items, s
+            if isinstance(s, (A.Label, A.Goto)) or sets(s, name):
+                return None
+    return None
+
+
+def used_behind(name: str, chain: list) -> bool:
+    for items, at in chain:
+        for s in items[at + 1:]:
+            if isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name:
+                return reads(s.rvalue, name)
+            if reads(s, name):
+                return not sets_first(s, name)
+    return False
+
+
+def one_scaled_index(loop, chain: list) -> bool:
+    body = contents(loop.stmt)
+    found = {}
+    for at, s in enumerate(body):
+        if (step := steps(s)) and not any(sets(x, step[0]) for x in body if x is not s):
+            found[step[0]] = at, step[1]
+    for name, (at, by) in found.items():
+        for index, (beside, one) in found.items():
+            if index == name or abs(one) != 1 or abs(by) < 2:
+                continue
+            times = by * one
+            low, high = sorted((at, beside))
+            if any(reads(s, name) or reads(s, index) or isinstance(s, A.Continue) for s in body[low + 1:high]):
+                continue
+            start, start_index = first_value(name, chain), first_value(index, chain)
+            if start is None or start_index is None:
+                continue
+            value, base = rewrite.bare(start[1].rvalue), None
+            if rewrite.number(value) is not None and rewrite.number(start_index[1].rvalue) is not None:
+                base = rewrite.number(value) - rewrite.number(start_index[1].rvalue) * times
+            elif isinstance(value, A.BinaryOp) and value.op == "*" and is_index(value.left, index) and rewrite.number(value.right) == times:
+                base = 0
+            if base != 0:
+                continue
+            if used_behind(name, chain):
+                continue
+            for n in list(rewrite.walk(loop)):
+                for field, child in n.children():
+                    if isinstance(child, A.ID) and child.name == name and n is not body[at]:
+                        put_child(n, field, A.BinaryOp("*", A.ID(index), A.Constant("int", str(times)) if times > 0 else
+                                                       A.UnaryOp("-", A.Constant("int", str(-times)))))
+            loop.stmt.block_items = [s for k, s in enumerate(body) if k != at]
+            start[0][:] = [s for s in start[0] if s is not start[1]]
+            return True
+    return False
+
+
+def scaled_indexes(tree) -> int:
+    """i = 0; o = 0; do { ... t + o ...; i++; o += 12; }   ->   i = 0; do { ... t + i * 12 ...; i++; }
+    The source has one index; the compiler steps the product beside it."""
+    return in_every_loop(tree, one_scaled_index)
+
+
+def one_pointer(loop, chain: list) -> bool:
+    """q = p + 194; do { *(q - 60) ... *q ...; q += 200; }   ->   q = p; do { *(q + 134) ... *(q + 194) ...; q += 200; }
+    The compiler moves the pointer to the middle of what the loop uses, for short offsets."""
+    body = contents(loop.stmt)
+    for s in body:
+        step = steps(s)
+        start = step and not any(sets(x, step[0]) for x in body if x is not s) and first_value(step[0], chain)
+        value = start and rewrite.bare(start[1].rvalue)
+        if not start or not isinstance(value, A.BinaryOp) or value.op != "+" or rewrite.number(value.right) in (None, 0) or \
+                rewrite.number(value.left) is not None or used_behind(step[0], chain) or abs(step[1]) < 8:
+            continue
+        name, by = step[0], rewrite.number(value.right)
+        spots = []
+        for n in rewrite.walk(loop):
+            for field, child in n.children():
+                if isinstance(child, A.ID) and child.name == name and n is not s and not any(n is x for x in rewrite.walk(s)):
+                    offset = n if isinstance(n, A.BinaryOp) and n.op in ("+", "-") and n.left is child and rewrite.number(n.right) is not None else None
+                    spots.append((n, field, offset))
+        if not any(offset is not None for *_, offset in spots) or not all(offset is not None or isinstance(n, (A.Cast, A.UnaryOp)) for n, _, offset in spots):
+            continue
+        for n, field, offset in spots:
+            if offset is None:
+                put_child(n, field, A.BinaryOp("+", A.ID(name), A.Constant("int", str(by))))
+                continue
+            total = by + rewrite.number(offset.right) * (1 if offset.op == "+" else -1)
+            offset.op, offset.right = "+" if total >= 0 else "-", A.Constant("int", str(abs(total)))
+        start[1].rvalue = value.left
+        return True
+    return False
+
+
+def whole_pointers(tree) -> int:
+    return in_every_loop(tree, one_pointer)
+
+
+def terms(node, sign: int = 1) -> list[tuple[int, object]]:
+    """a * 55 - b - 3  ->  [(55, a), (-1, b), (-3, None)]"""
+    node = rewrite.without_casts(node)
+    if isinstance(node, A.BinaryOp) and node.op in ("+", "-"):
+        return terms(node.left, sign) + terms(node.right, sign if node.op == "+" else -sign)
+    if (n := rewrite.number(node)) is not None:
+        return [(sign * n, None)]
+    if isinstance(node, A.BinaryOp) and node.op == "*" and (n := rewrite.number(node.right)) is not None:
+        return [(sign * n, node.left)]
+    return [(sign, node)]
+
+
+ROW = 12        # a smaller step may as well be a pointer to numbers
+
+
+def row_indexes(tree) -> int:
+    """p + n * 110 - i * 110 - 15   ->   p + (n - i - 1) * 110 + 95
+    The place inside a row lies between 0 and its size, so the constant tells what belongs to the index."""
+    count = 0
+
+    def split(node, sign: int = 1) -> list:     # like terms(), with every cast that is no part of the sum
+        inner = rewrite.bare(node)
+        if isinstance(inner, A.BinaryOp) and inner.op in ("+", "-"):
+            return split(inner.left, sign) + split(inner.right, sign if inner.op == "+" else -sign)
+        if (n := rewrite.number(inner)) is not None:
+            return [(sign * n, None)]
+        if isinstance(inner, A.BinaryOp) and inner.op == "*" and (n := rewrite.number(inner.right)) is not None:
+            return [(sign * n, inner.left)]
+        return [(sign, node)]
+
+    def joined(parts: list):
+        out = None
+        for c, x in parts:
+            part = A.Constant("int", str(abs(c))) if x is None else x if abs(c) == 1 else A.BinaryOp("*", x, A.Constant("int", str(abs(c))))
+            out = A.BinaryOp("+" if c > 0 else "-", out, part) if out is not None else part if c > 0 else A.UnaryOp("-", part)
+        return out
+
+    def changed(node):
+        nonlocal count
+        parts = split(node)
+        size = max((abs(c) for c, x in parts if x is not None), default=0)
+        rows = [(c // size, x) for c, x in parts if x is not None and size and abs(c) == size]
+        if size < ROW or not any(c > 0 for c, _ in rows):
+            return node
+        fixed = sum(c for c, x in parts if x is None)
+        by, rest = divmod(fixed, size)
+        if len(rows) < 2 and by == 0 or abs(by) > 1000:
+            return node
+        rows.sort(key=lambda r: r[0] < 0)
+        index = A.BinaryOp("*", joined(rows + [(by, None)] * (by != 0)), A.Constant("int", str(size)))
+        out, done = [], False
+        for c, x in parts:
+            if x is not None and abs(c) == size:
+                out += [(1, index)] * (not done)
+                done = True
+            elif x is not None:
+                out.append((c, x))
+        count += 1
+        return joined(out + [(rest, None)] * (rest != 0))
+
+    def visit(node) -> None:
+        for slot, child in node.children():
+            if isinstance(rewrite.bare(child), A.BinaryOp) and rewrite.bare(child).op in ("+", "-") and (new := changed(child)) is not child:
+                put_child(node, slot, new)
+                child = new
+            visit(child)
+
+    visit(rewrite.function(tree).body)
+    return count
+
+
+def table_rows(tree) -> int:
+    """v = i * 55; f(b + v * 2, *(b + v * 2 + 95));   ->   v = i * 110 + b; f(v, *(v + 95));
+    The compiler takes a factor that an address can hold out of the size of a row."""
+    count = 0
+    for items in blocks(rewrite.function(tree).body):
+        for s in list(items):
+            if not (isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID)) or reads(s.rvalue, s.lvalue.name):
+                continue
+            name, parts, at = s.lvalue.name, terms(s.rvalue), next(k for k, x in enumerate(items) if x is s)
+            size = math.gcd(*(c for c, _ in parts))
+            if size < 3 or parts[0][0] < 0 or parts[0][1] is None:
+                continue
+            behind = A.Compound(items[at + 1:])
+            places = [(up, slot, n) for up in rewrite.walk(behind) for slot, n in up.children()
+                      if isinstance(n, A.BinaryOp) and n.op == "+" and isinstance(n.right, A.BinaryOp) and n.right.op == "*"
+                      and isinstance(n.right.left, A.ID) and n.right.left.name == name and rewrite.number(n.right.right) in (2, 4, 8)]
+            total = len(rewrite.uses(rewrite.function(tree).body, name)) - len(rewrite.uses(A.Compound([s]), name))
+            if len(places) < 2 or len(places) != total:
+                continue
+            base, factor = places[0][2].left, rewrite.number(places[0][2].right.right)
+            if any(not rewrite.equal(n.left, base) or rewrite.number(n.right.right) != factor for _, _, n in places) or not isinstance(base, A.ID):
+                continue
+            # the row begins behind the base: only plain values may be set in between
+            first = next(k for k, x in enumerate(items) if k > at and reads(x, name))
+            between = items[at + 1:first]
+            new = max([k for k, x in enumerate(between) if sets(x, base.name)], default=-1) + 1
+            if any(sets(x, base.name) for x in items[first:]) or any(
+                    not isinstance(x, A.Assignment) or not isinstance(x.lvalue, A.ID) or reads(s.rvalue, x.lvalue.name)
+                    or any(isinstance(n, A.FuncCall) for n in rewrite.walk(x)) for x in between[:new]):
+                continue
+            for up, slot, _ in places:
+                put_child(up, slot, A.ID(name))
+            row = None
+            for c, x in parts:
+                c //= size
+                part = A.Constant("int", str(abs(c))) if x is None else x if abs(c) == 1 else A.BinaryOp("*", x, A.Constant("int", str(abs(c))))
+                row = part if row is None else A.BinaryOp("+" if c > 0 else "-", row, part)
+            s.rvalue = A.BinaryOp("+", A.BinaryOp("*", row, A.Constant("int", str(size * factor))), A.ID(base.name))
+            items.insert(at + 1 + new, s)
+            del items[at]
+            count += 1
+    return count
+
+
+def skipped_rests(tree) -> int:
+    """if (c) goto L; A;  where the block ends at L   ->   if (!c) { A; }
+    A jump to a shared return makes the compiler write that return out behind the condition."""
+    count = 0
+
+    def visit(items: list, after: set) -> None:
+        nonlocal count
+        for at in range(len(items) - 1, -1, -1):
+            s, ends, k = items[at], set(), at + 1
+            while k < len(items) and isinstance(items[k], (A.Label, A.EmptyStatement)):
+                if isinstance(items[k], A.Label):
+                    ends.add(items[k].name)
+                    if not isinstance(items[k].stmt, A.EmptyStatement):
+                        break
+                k += 1
+            if k == len(items):
+                ends |= after
+            for part in [s.iftrue, s.iffalse] if isinstance(s, A.If) else [s] if isinstance(s, A.Compound) else []:
+                if isinstance(part, A.Compound) and part.block_items:
+                    visit(part.block_items, ends)
+            if not isinstance(s, (A.If, A.Compound)):
+                for part in blocks(s):
+                    visit(part, set())
+            if not isinstance(s, A.If) or s.iffalse is not None:
+                continue
+            jump = s.iftrue.block_items[0] if isinstance(s.iftrue, A.Compound) and len(s.iftrue.block_items or []) == 1 else s.iftrue
+            if not isinstance(jump, A.Goto):
+                continue
+            end = next((k for k in range(at + 1, len(items)) if isinstance(items[k], A.Label) and items[k].name == jump.name), len(items))
+            rest = items[at + 1:end]
+            if not rest or end == len(items) and jump.name not in after or any(isinstance(x, (A.Label, A.Decl)) for x in rest):
+                continue
+            s.cond, s.iftrue = rewrite.negated(s.cond), A.Compound(rest)
+            del items[at + 1:end]
+            count += 1
+
+    body = rewrite.function(tree).body
+    visit(body.block_items or [], set())
+    if count:
+        used = {n.name for n in rewrite.walk(body) if isinstance(n, A.Goto)}
+        for items in blocks(body):
+            items[:] = [x for x in items if not (isinstance(x, A.Label) and x.name not in used and isinstance(x.stmt, A.EmptyStatement))]
+    return count
+
+
+def one_ending(tree) -> int:
+    """if (c) { return f() == n; } return g() == n;   ->   if (c) { result = f(); } else { result = g(); } return result == n;
+    The compiler copies a short end into both branches."""
+    fn, count, name = rewrite.function(tree), 0, "result"
+    for items in blocks(fn.body):
+        s = items[-2] if len(items) > 1 and isinstance(items[-1], A.Return) else items[-1] if items else None
+        if not isinstance(s, A.If) or (s.iffalse is None) == (s is items[-1]):
+            continue
+        ends = [s.iftrue.block_items or [] if isinstance(s.iftrue, A.Compound) else [], items[-1:] if s.iffalse is None else contents(s.iffalse)]
+        if not all(end and isinstance(end[-1], A.Return) and isinstance(end[-1].expr, A.BinaryOp) for end in ends):
+            continue
+        one, two = (end[-1].expr for end in ends)
+        if one.op != two.op or not rewrite.equal(one.right, two.right) or not (called(one.left) and called(two.left)):
+            continue
+        results = [A.Assignment("=", A.ID(name), x.left) for x in (one, two)]
+        items[items.index(s):] = [A.If(s.cond, A.Compound(ends[0][:-1] + results[:1]), A.Compound((ends[1][:-1] if s.iffalse else []) + results[1:])),
+                                  A.Return(A.BinaryOp(one.op, A.ID(name), one.right))]
+        count += 1
+    if count:
+        fn.body.block_items[:0] = [declaration(name)]
+    return count
+
+
+def while_loops(tree) -> int:
+    """v = next(); if (v != 0) { do { ...; v = next(); } while (v != 0); }   ->   while ((v = next()) != 0) { ... }
+    if (c) { do { ... } while (c); }   ->   while (c) { ... }
+    The compiler writes the test of such a loop twice."""
+    count = 0
+    for items in blocks(rewrite.function(tree).body):
+        for at in range(len(items) - 1, -1, -1):
+            s = items[at]
+            inner = s.iftrue.block_items or [] if isinstance(s, A.If) and s.iffalse is None and isinstance(s.iftrue, A.Compound) else []
+            if not inner or not isinstance(inner[0], A.DoWhile) or not isinstance(inner[0].stmt, A.Compound) or not rewrite.equal(s.cond, inner[0].cond) \
+                    or not all(idle(x, items[:at]) for x in inner[1:]):
+                continue
+            body, cond, start = inner[0].stmt.block_items or [], s.cond, at
+            first, last = items[at - 1] if at else None, body[-1] if body else None
+            if isinstance(last, A.Assignment) and last.op == "=" and isinstance(last.lvalue, A.ID) and isinstance(cond, A.BinaryOp) \
+                    and is_index(cond.left, last.lvalue.name) and isinstance(first, A.Assignment) and rewrite.equal(first, last):
+                body, cond, start = body[:-1], A.BinaryOp(cond.op, last, cond.right), at - 1
+            items[start:at + 1] = [A.While(cond, A.Compound(body)), *inner[1:]]
+            count += 1
+    return count
+
+
+def flat_switches(tree) -> int:
+    """switch (v) { case 1: ...; default: switch (v - 2) { case 1: ... } }   ->   switch (v) { case 1: ...; case 3: ... }
+    The compiler subtracts step by step, so the rest of the value looks like a value of its own."""
+    count = 0
+
+    def behind(outer, inner, before: list):     # inner == outer - k, or None
+        a, b = rewrite.without_casts(outer), rewrite.without_casts(inner)
+        if isinstance(b, A.BinaryOp) and b.op == "-" and rewrite.equal(rewrite.without_casts(b.left), a):
+            return rewrite.number(b.right)
+        if not isinstance(a, A.ID) or not isinstance(b, A.ID):
+            return None
+        for x in reversed(before):
+            if not isinstance(x, A.Assignment) or x.op != "=":
+                return None
+            if is_index(x.lvalue, a.name):
+                r = rewrite.without_casts(x.rvalue)
+                return rewrite.number(r.right) if isinstance(r, A.BinaryOp) and r.op == "+" and is_index(rewrite.without_casts(r.left), b.name) else None
+            if is_index(x.lvalue, b.name):
+                return None
+        return None
+
+    for items in blocks(rewrite.function(tree).body):
+        for at, s in enumerate(items):
+            if not isinstance(s, A.Switch) or not isinstance(s.stmt, A.Compound):
+                continue
+            rows = s.stmt.block_items or []
+            place = next((i for i, r in enumerate(rows) if isinstance(r, A.Default)), None)
+            inside = [x for x in (rows[place].stmts or []) if not isinstance(x, A.EmptyStatement)] if place is not None else []
+            if not inside or not isinstance(inside[0], A.Switch) or not isinstance(inside[0].stmt, A.Compound) \
+                    or not (len(inside) == 1 and place == len(rows) - 1 or len(inside) == 2 and isinstance(inside[1], A.Break)):
+                continue
+            more = inside[0].stmt.block_items or []
+            step = behind(s.cond, inside[0].cond, items[:at])
+            numbers = [rewrite.number(r.expr) for r in more if isinstance(r, A.Case)]
+            if step is None or None in numbers or not all(isinstance(r, (A.Case, A.Default)) for r in more):
+                continue
+            taken = {rewrite.number(r.expr) for r in rows if isinstance(r, A.Case)}
+            if taken & {n + step for n in numbers} or None in taken:
+                continue
+            for r in more:
+                if isinstance(r, A.Case):
+                    r.expr = A.Constant("int", str(rewrite.number(r.expr) + step))
+            if more and not isinstance((more[-1].stmts or [None])[-1], (A.Break, A.Return, A.Goto, A.Continue)):
+                more[-1].stmts = [*(more[-1].stmts or []), A.Break()]
+            rows[place:place + 1] = more
+            count += 1
+    return count
+
+
+def arguments_read(tree) -> int:
+    """n = *b; i = *a;   ->   i = *a; n = *b;   and   i = *a; if (i == 0) return; ...; if (i == 0) return;   ->   ...; i = *a; if (i == 0) return;
+    A comparison function reads its arguments in their order, and again for the second key: the compiler folds a second test of the
+    same variable, but keeps that of a value read anew."""
+    fn, count = rewrite.function(tree), 0
+    order = {p.name: n for n, p in enumerate(getattr(fn.decl.type.args, "params", None) or [])}
+
+    def source(s) -> str | None:
+        if not isinstance(s, A.Assignment) or s.op != "=" or not isinstance(s.lvalue, A.ID) or s.lvalue.name in order:
+            return None
+        value = rewrite.bare(s.rvalue)
+        at = rewrite.without_casts(value.expr) if isinstance(value, A.UnaryOp) and value.op == "*" else None
+        return at.name if isinstance(at, A.ID) and at.name in order else None
+
+    def tested(s) -> str | None:
+        if isinstance(s, A.If) and s.iffalse is None and not goes_on(s.iftrue) and isinstance(s.cond, A.BinaryOp) and s.cond.op == "==" \
+                and number(s.cond.right) == 0 and isinstance(rewrite.bare(s.cond.left), A.ID):
+            return rewrite.bare(s.cond.left).name
+        return None
+
+    for items in blocks(fn.body):
+        moved = True
+        while moved:
+            moved = False
+            for at in range(len(items) - 1):
+                one_, two = source(items[at]), source(items[at + 1])
+                if one_ and two and order[one_] > order[two] and items[at].lvalue.name != items[at + 1].lvalue.name:
+                    items[at], items[at + 1] = items[at + 1], items[at]
+                    moved, count = True, count + 1
+        known, seen, at = {}, set(), 0
+        while at < len(items):
+            s = items[at]
+            if source(s):
+                known[s.lvalue.name] = s
+                seen.discard(s.lvalue.name)
+            elif (name := tested(s)) and name in known and name in seen:
+                names = []
+                for x in items[at:]:
+                    if tested(x) not in known or tested(x) not in seen:
+                        break
+                    names.append(tested(x))
+                items[at:at] = [copy.deepcopy(known[n]) for n in sorted(dict.fromkeys(names), key=lambda n: order[source(known[n])])]
+                seen -= set(names)
+                count += 1
+                continue
+            elif name:
+                seen.add(name)
+            elif isinstance(s, A.Label):
+                known, seen = {}, set()
+            else:
+                known = {n: x for n, x in known.items() if not sets(s, n) and not sets(s, source(x))}
+            at += 1
+    return count
+
+
+def ends_of_loops(tree) -> int:
+    """if (c) { do { ... } while (d); return 0; } ... return 0;   ->   the return behind the loop is the last one of the function."""
+    count = 0
+
+    def visit(items: list, after) -> None:
+        nonlocal count
+        rows = [x for x in items if not isinstance(x, (A.EmptyStatement, A.Label)) or isinstance(x, A.Label) and not isinstance(x.stmt, A.EmptyStatement)]
+        for at, s in enumerate(rows):
+            behind = rows[at + 1] if at + 1 < len(rows) else after
+            if isinstance(s, A.If):
+                for side in (s.iftrue, s.iffalse):
+                    if isinstance(side, A.Compound):
+                        visit(side.block_items or [], behind)
+        if len(rows) > 1 and isinstance(rows[-2], A.DoWhile) and after is not None and short_way(rows[-1]) and short_way(after) and rewrite.equal(only(rows[-1]), only(after)):
+            items.remove(rows[-1])
+            count += 1
+
+    visit(rewrite.function(tree).body.block_items or [], None)
+    return count
+
+
+def put_child(node, field: str, value) -> None:
+    if "[" in field:
+        name, at = field[:-1].split("[")
+        getattr(node, name)[int(at)] = value
+    else:
+        setattr(node, field, value)
+
+
+def running_index(tree) -> int:
+    """f(p + 16); f(p + 32); f(p + 48);   ->   n = 1; f(p + n++ * 16); f(p + n++ * 16); f(p + n++ * 16);
+    The compiler knows the value of the index at each call, but it shows in the order of the instructions."""
+    fn, count = rewrite.function(tree), 0
+    for items in blocks(fn.body):
+        at = 0
+        while at < len(items):
+            run, size, last = [], 0, at
+            for k in range(at, len(items)):
+                call = items[k]
+                if not isinstance(call, A.FuncCall) or not isinstance(call.name, A.ID) or not call.args or run and call.name.name != run[0][0].name.name:
+                    break
+                node = rewrite.bare(call.args.exprs[0])
+                base, offset = (node.left, rewrite.number(node.right)) if isinstance(node, A.BinaryOp) and node.op == "+" else (node, 0)
+                if offset is None:
+                    break
+                if run:
+                    if not size:
+                        size = offset - run[0][2]
+                    same = rewrite.equal(rewrite.without_casts(base), rewrite.without_casts(run[-1][1])) or len(run) == 1 and run[0][2] == 0
+                    if size < 2 or offset != run[-1][2] + size or not same:
+                        break
+                run.append((call, base, offset))
+                last = k
+            if len(run) < 3 or run[0][2] % size:
+                at += 1
+                continue
+            count += 1
+            name = f"index_{count}"
+            base = run[1][1]
+            for call, _, _ in run:
+                index = A.BinaryOp("*", A.UnaryOp("p++", A.ID(name)), A.Constant("int", str(size)))
+                call.args.exprs[0] = A.BinaryOp("+", copy.deepcopy(base), index)
+            items[at:at] = [A.Assignment("=", A.ID(name), A.Constant("int", str(run[0][2] // size)))]
+            fn.body.block_items[:0] = [declaration(name)]
+            at = last + 2
+    return count
+
+
+def declaration(name: str):
+    return CParser().parse(f"typedef int s32; s32 {name};").ext[-1]
+
+
+def one_table(loop, chain: list) -> bool:
+    body = contents(loop.stmt)
+    found = {step[0]: (at, step[1]) for at, s in enumerate(body)
+             if (step := steps(s)) and not any(sets(x, step[0]) for x in body if x is not s)}
+    for name, (at, by) in found.items():
+        for index, (beside, one) in found.items():
+            low, high = sorted((at, beside))
+            if index == name or abs(one) != 1 or abs(by) < 2 or any(reads(s, name) or reads(s, index) for s in body[low + 1:high]) or used_behind(name, chain):
+                continue
+            start, start_index = first_value(name, chain), first_value(index, chain)
+            if start is None or start_index is None or (zero := rewrite.number(start_index[1].rvalue)) is None:
+                continue
+            base, offset = rewrite.bare(start[1].rvalue), -zero * by * one
+            if isinstance(base, A.BinaryOp) and base.op == "+" and rewrite.number(base.right) is not None:
+                base, offset = base.left, offset + rewrite.number(base.right)
+            if rewrite.number(base) is not None or any(isinstance(n, A.FuncCall) for n in rewrite.walk(base)):
+                continue
+            plain = rewrite.without_casts(base)
+            pointer = first_value(plain.name, chain) if isinstance(plain, A.ID) else None
+            if isinstance(plain, A.ID) and sets(loop, plain.name) or any(isinstance(n, A.ID) and n.name in found for n in rewrite.walk(base)):
+                continue
+            if pointer is not None and isinstance(rewrite.bare(pointer[1].rvalue), A.UnaryOp) and not used_behind(plain.name, chain):
+                base = pointer[1].rvalue            # the compiler loads the address of the table once
+                put_for(loop, plain.name, lambda: copy.deepcopy(base), None)
+                pointer[0][:] = [s for s in pointer[0] if s is not pointer[1]]
+
+            def entry():
+                return A.BinaryOp("+", copy.deepcopy(base), A.BinaryOp("*", A.ID(index), A.Constant("int", str(by * one))))
+
+            put_for(loop, name, entry, offset, body[at])
+            loop.stmt.block_items = [s for s in loop.stmt.block_items if s is not body[at]]
+            start[0][:] = [s for s in start[0] if s is not start[1]]
+            return True
+    return False
+
+
+def put_for(loop, name: str, make, offset: int | None, leave=None) -> None:
+    """Put an expression in the place of a variable, and add the offset to the one that is already there."""
+    gone = set(map(id, rewrite.walk(leave))) if leave is not None else set()
+    for n in list(rewrite.walk(loop)):
+        if id(n) in gone:
+            continue
+        for field, child in n.children():
+            if not isinstance(child, A.ID) or child.name != name:
+                continue
+            put_child(n, field, make())
+            if offset is None:
+                continue
+            if isinstance(n, A.BinaryOp) and n.op in ("+", "-") and field == "left" and rewrite.number(n.right) is not None:
+                total = offset + rewrite.number(n.right) * (1 if n.op == "+" else -1)
+                n.op, n.right = "+" if total >= 0 else "-", A.Constant("int", str(abs(total)))
+            elif offset:
+                put_child(n, field, A.BinaryOp("+", make(), A.Constant("int", str(offset))))
+
+
+def tables(tree) -> int:
+    """i = 0; e = p->table + 12; do { ... *(e - 4) ...; i++; e += 16; }   ->   i = 0; do { ... *(p->table + i * 16 + 8) ...; i++; }"""
+    return in_every_loop(tree, one_table)
+
+
+def one_count(loop, chain: list) -> bool:
+    if not isinstance(loop, A.DoWhile):
+        return False
+    test, body = rewrite.bare(loop.cond), contents(loop.stmt)
+    if not isinstance(test, A.BinaryOp) or test.op not in ("!=", ">") or rewrite.number(test.right) != 0 or not isinstance(rewrite.bare(test.left), A.ID):
+        return False
+    name = rewrite.bare(test.left).name
+    step = next((s for s in body if steps(s) == (name, -1)), None)
+    start = first_value(name, chain)
+    if step is None or start is None or used_behind(name, chain) or any(reads(s, name) for s in body if s is not step):
+        return False
+    count = start[1].rvalue
+    if any(isinstance(n, A.FuncCall) or isinstance(n, A.ID) and sets(loop, n.name) for n in rewrite.walk(count)):
+        return False
+    loop.stmt.block_items = [*(s for s in body if s is not step), A.Assignment("=", A.ID(name), A.BinaryOp("+", A.ID(name), A.Constant("int", "1")))]
+    loop.cond = A.BinaryOp("<", A.ID(name), copy.deepcopy(count))
+    start[1].rvalue = A.Constant("int", "0")
+    return True
+
+
+def counts_up(tree) -> int:
+    """v = n; do { ...; v--; } while (v != 0);   ->   v = 0; do { ...; v++; } while (v < n);
+    The compiler counts down where the index is used for nothing else."""
+    return in_every_loop(tree, one_count)

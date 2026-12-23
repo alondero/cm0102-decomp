@@ -1,0 +1,58 @@
+"""What goes to git as match/src is C++ and nothing else: no comments, byte tables, texts of the game or assembly."""
+import re
+from pathlib import Path
+
+import pytest
+
+SRC = Path(__file__).resolve().parents[1] / "match/src"
+PLAIN = re.compile(r"^#(?:pragma pack\((?:push, \d+|pop|\d+)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
+INCLUDES = re.compile(r'^#include "(?:match|classes|disc)\.h"$', re.M)
+
+
+def unfit(text: str) -> str:
+    """Why a source must not be stored, or an empty text."""
+    text = re.sub(r'\bextern "C"', "extern", INCLUDES.sub("", text))
+    text = re.sub(r"'(?:[^'\\\n]|\\x[0-9a-f]{1,2}|\\.)'", "0", text)  # a single character is a number
+    # `// number 0x...` tells match.py that a value which looks like an address is a number.
+    text = re.sub(r"^// number(?: 0x[0-9a-f]+)+$", "", text, flags=re.M)
+    if "#" in PLAIN.sub("", text) or "\\\n" in text:
+        return "directive"
+    if "//" in text or "/*" in text:
+        return "comment"
+    if '"' in text or "'" in text:
+        return "text"
+    if re.search(r"\b_{0,2}(?:asm|emit)(?:__)?\b", text):
+        return "assembly"
+    if re.search(r"\{\s*-?(?:0x[0-9a-fA-F]+|\d+)[uUlL]*\s*(?:,\s*-?(?:0x[0-9a-fA-F]+|\d+)[uUlL]*\s*){7,},?\s*\}", text):
+        return "table of numbers"
+    return ""
+
+
+@pytest.mark.parametrize("text, why", [
+    ('#include "match.h"\n#include "classes.h"\nextern "C" u32 fn_00401000();\nu32 fn_00401000() { return 1; }\n', ""),
+    ('#include "match.h"\n#include "disc.h"\nint a;', ""),
+    ("// number 0x00401000\nint a;", ""),
+    ("int a; // 00401000 push ebp", "comment"),
+    ("/* push ebp */ int a;", "comment"),
+    ('char a[] = "Text";', "text"),
+    ("#include \"windows.h\"\n", "directive"),
+    ("#include <windows.h>\n", "directive"),
+    ("#define P(a, b) a##b\nvoid f() { P(__as, m) { nop } }", "directive"),
+    ("#pragma pack(1)\n#define TEAM (*(s32 *)(self + 8))\nint a;", ""),
+    ("#pragma code_seg(\".x\")\n", "directive"),
+    ("#pragma pack(push, 1)\nstruct A { s8 b; };\n#pragma pack(pop)\n", ""),
+    ("void f() { __as\\\nm { nop } }", "directive"),
+    ("char a = 'xy';", "text"),
+    ("if (a == '\\x1f' || a == '\"' || a == '/' || a == '\\'') { }", ""),
+    ("void f() { __asm { nop } }", "assembly"),
+    ("void f() { __emit 0x90; }", "assembly"),
+    ("u8 a[] = { 0x55, 0x8b, 0xec, 0x83, 0xec, 0x10, 0x53, 0x56 };", "table of numbers"),
+    ("u8 a[4] = { 1, 2, 3, 4 };", ""),
+])
+def test_what_is_unfit(text, why):
+    assert unfit(text) == why
+
+
+def test_every_stored_source_is_plain():
+    found = {p.name: why for p in SRC.glob("*") if (why := unfit(p.read_text(encoding="utf-8")) if p.suffix == ".cpp" else "no source")}
+    assert not found

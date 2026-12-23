@@ -1,0 +1,12 @@
+# address	symbol
+00945640	__ftol
+00945610	__chkstk
+00945e40	__allmul
+00945e20	__allshl
+00945df0	__allshr
+00945e80	__alldiv
+0094dac0	__aulldiv
+00945f30	__allrem
+0094ed10	__aullrem
+00945ff0	__CIpow
+00947998	__setjmp3

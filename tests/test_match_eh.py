@@ -1,0 +1,750 @@
+"""Exception frames in match: nothing with a frame is EXACT unless its cleanup code and FuncInfo were compared too."""
+import re
+import struct
+import sys
+from pathlib import Path
+
+import pytest
+from pycparser import c_parser
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eh  # noqa: E402
+import importer  # noqa: E402
+import lift  # noqa: E402
+import match  # noqa: E402
+from test_match import DIR32, REL32, coff  # noqa: E402
+
+VA, STUB, INFO, DTOR = 0x00401000, 0x00401108, 0x00987010, 0x00401140
+W = lambda *n: struct.pack(f"<{len(n)}I", *(x & 0xFFFFFFFF for x in n))
+BODY = bytes.fromhex("6aff 68 00000000 64a1 00000000 50 6489 25 00000000 c3".replace(" ", ""))
+CLEANUP = b"\x8d\x4d\xec" + b"\xe9" + W(0) + b"\xb8" + W(0) + b"\xe9" + W(0)
+INFO_DATA = W(eh.MAGIC, 1, 0, 0, 0, 0, 0) + W(-1, 0)
+
+
+def linked(cleanup=CLEANUP, info=INFO_DATA, unwind_action=0):
+    """The game's memory: the function, its cleanup code and stub at 00401100, FuncInfo at 00987010."""
+    body = BODY[:3] + W(STUB) + BODY[7:]
+    code = cleanup[:4] + W(DTOR - 0x00401108) + cleanup[8:9] + W(INFO) + cleanup[13:14] + W(eh.HANDLER - (STUB + 10))
+    data = info[:8] + W(INFO + 28) + info[12:32] + W(0x00401100 + unwind_action)
+    text = (body.ljust(0x20, b"\xcc").ljust(0x100, b"\xf4") + code).ljust(0x140, b"\xf4") + b"\xc3"
+    img = match.Image([(VA, text.ljust(0x200, b"\xf4")), (0x00987000, (b"\x11" * 16 + data).ljust(0x80, b"\0"))],
+                      imports={}, functions={VA: len(BODY), DTOR: 1})
+    img.symbols.update({"___CxxFrameHandler": eh.HANDLER})
+    return img
+
+
+def compiled(cleanup=CLEANUP, info=INFO_DATA, handler="$L1"):
+    extra = [(b".text$x", cleanup, "$F1", ((4, "_fn_00401140", REL32), (9, "$T1", DIR32), (14, "___CxxFrameHandler", REL32))),
+             (b".xdata$x", info, "$T1", ((8, "$T1", DIR32), (32, "$F1", DIR32)))]
+    info_with_addend = info[:8] + W(28) + info[12:]
+    extra[1] = (b".xdata$x", info_with_addend, "$T1", extra[1][3])
+    body = BODY[:3] + (W(8) if handler == "$F1" else W(0)) + BODY[7:]
+    return coff(body, ((3, handler, DIR32), (9, "__except_list", DIR32), (17, "__except_list", DIR32)), extra)
+
+
+def test_frame_with_equal_exception_data_is_exact_and_says_what_was_compared():
+    result = match.compare(compiled(handler="$F1"), linked(), VA)
+    assert result.status == "EXACT"
+    assert "00401100" in result.why and "00987010" in result.why
+
+
+@pytest.mark.parametrize("cleanup, info", [
+    (CLEANUP.replace(b"\x8d\x4d\xec", b"\x8d\x4d\xe8"), INFO_DATA),
+    (CLEANUP, W(eh.MAGIC, 1, 0, 0, 0, 0, 0) + W(0, 0)),
+    (CLEANUP, W(eh.MAGIC, 2, 0, 0, 0, 0, 0) + W(-1, 0)),
+])
+def test_other_cleanup_or_states_differ(cleanup, info):
+    assert match.compare(compiled(cleanup, info, "$F1"), linked(), VA).status == "DIFFERS"
+
+
+def test_handler_named_by_its_address_is_not_exact():
+    """Such an object has the right function bytes and carries no exception data at all."""
+    body = BODY
+    obj = coff(body, ((3, f"_fn_{STUB:08x}", DIR32), (9, "__except_list", DIR32), (17, "__except_list", DIR32)))
+    result = match.compare(obj, linked(), VA)
+    assert result.status == "NO FRAME"
+
+
+def test_reads_the_objects_of_a_frame():
+    f = eh.frame(linked(), VA)
+    assert (f.stub, f.info) == (STUB, INFO)
+    assert f.states == [(-1, eh.Action("local", -0x14, 0, DTOR))]
+
+
+@pytest.mark.parametrize("before, after", [
+    ("", "83c420"),                                 # nothing / add esp, 32
+    ("55 8bec 83e4f8", "8be5 5d"),                  # push ebp / mov ebp, esp / and esp, -8 / mov esp, ebp / pop ebp
+])
+def test_an_aligned_stack_leaves_the_objects_where_the_cleanup_code_finds_them(monkeypatch, before, after):
+    # nop / sub esp, 20 / lea ecx, [esp+12] / mov ecx, [esp+20] / mov fs:[0], ecx
+    code = bytes.fromhex(before) + BODY[:3] + W(STUB) + BODY[7:-1] + bytes.fromhex(
+        "90 83ec14 8d4c240c 8b4c2414 64890d00000000" + after + "c3")
+    img = linked()
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\xf4") + text[0x100:])
+    img.functions[VA] = len(code)
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature()})
+    slot = eh.frame(img, VA).states[0][1].slot
+    flow = lift.explore(VA, False)
+    places = [flow.notes[b.key, i.address][1] for b in flow.blocks.values() for i in b.insns if i.mnemonic == "lea"]
+    body = eh.body(img, VA)
+    assert places == [slot] and body.locals >= {slot} and body.balanced
+
+
+@pytest.mark.parametrize("saved, back, place", [
+    ("53 55 bd01000000 56 57", "5f 5e 5d 5b", -24),     # push ebx / push ebp / mov ebp, 1 / push esi / push edi
+    ("53 55 56 57 bd01000000", "5f 5e 5d 5b", -24),
+    ("53 55 56 bd01000000 90 57 bf01000000 5f", "5e 5d 5b", -20),       # edi is saved and restored in between
+])
+def test_a_register_saved_after_the_first_instruction_is_no_argument(monkeypatch, saved, back, place):
+    # sub esp, 20 / the registers / push 1 / call [0x00987000] / lea ecx, [esp+24] / call the destructor / the end
+    code = BODY[:3] + W(STUB) + BODY[7:-1] + bytes.fromhex("83ec14" + saved + "6a01 ff1500709800 8d4c2418")
+    code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex(back + "8b4c2414 64890d00000000 83c420 c3")
+    img = linked()
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:])
+    img.functions[VA] = len(code)
+    monkeypatch.setattr(match, "game", lambda: img)
+    body = eh.body(img, VA)
+    assert body.calls[-1].receiver == ("frame", place) and body.calls[0].pushed[0] == 1 and body.calls[0].arguments == 4 and body.balanced
+
+
+@pytest.mark.parametrize("money, size", [(True, 4), (False, 8)])
+def test_an_amount_of_money_has_four_bytes_also_when_the_next_word_is_used(monkeypatch, money, size):
+    # sub esp, 20 / lea ecx, [esp+12] / call / mov dword [esp+16], 5 / the end; the cleanup code names the object at [esp+12]
+    code = BODY[:3] + W(STUB) + BODY[7:-1] + bytes.fromhex("83ec14 8d4c240c")
+    code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex("c744241005000000 8b4c2414 64890d00000000 83c420 c3")
+    img = linked()
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:])
+    img.functions[VA] = len(code)
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature(ret="void"), DTOR: lift.Signature(ecx=True, ret="void")})
+    monkeypatch.setattr(lift, "helpers", lambda: {})
+    monkeypatch.setattr(eh, "MONEY_MEMBERS", {DTOR} if money else set())
+    assert lift.lift(VA, "void").frame == {-20: size}
+
+
+@pytest.mark.parametrize("call, gone", [
+    ("6a01 6a02 ff5024", 8),            # push 1 / push 2 / call [eax+36]: a member, it removes them; `add esp` at the end frees the locals
+    ("6a01 6a02 ff5024 83c408", 0),
+    ("6a01 {exit}", 4),                 # exit does not come back, so nobody removes the argument
+])
+def test_who_removes_the_arguments(monkeypatch, call, gone):
+    # sub esp, 20 / push ebx / push esi / the call / pop esi / pop ebx / the end
+    code = BODY[:3] + W(STUB) + BODY[7:-1] + bytes.fromhex("83ec14 53 56 bb01000000 be01000000")
+    if "{exit}" in call:
+        code += bytes.fromhex(call.split("{")[0])
+        code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5))
+        monkeypatch.setattr(importer, "NORETURN", {DTOR})
+    else:
+        code += bytes.fromhex(call)
+    code += bytes.fromhex("5e 5b 8b4c2414 64890d00000000 83c420 c3")
+    img = linked()
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:])
+    img.functions[VA] = len(code)
+    monkeypatch.setattr(match, "game", lambda: img)
+    body = eh.body(img, VA)
+    assert body.balanced and [c.arguments for c in body.calls] == [gone]
+
+
+def test_function_without_a_frame():
+    img = linked()
+    assert eh.frame(img, DTOR) is None
+
+
+def test_a_compiler_that_dies_without_a_message_is_not_remembered(tmp_path, monkeypatch):
+    monkeypatch.setattr(match, "CACHE", tmp_path)
+    monkeypatch.setattr(match, "run_compiler", lambda sources, flags: {n: (None, "") for n in sources})
+    assert match.compile_all({"a": "int x;"})["a"][0] is None
+    monkeypatch.setattr(match, "run_compiler", lambda sources, flags: {n: (b"object", "") for n in sources})
+    assert match.compile_all({"a": "int x;"})["a"][0] == b"object"
+
+
+FRAME = """
+    volatile struct { u32 prev, handler, state; } frame;
+    u8 scratch[0xe0];
+    u32 value, result;
+    frame.state = 0xffffffffu;
+    frame.handler = 0x0096297b;
+    frame.prev = CM_FS(u32, 0);
+    CM_FS(u32, 0) = (u32)&frame;
+"""
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+def test_a_hand_made_frame_becomes_an_object(monkeypatch):
+    """The frame, its states and the constructor call go; a function that removes its arguments becomes a member."""
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh.Converter, "copied", lambda self, found: {})
+    text = ('#include "cmre.h"\nextern u32 CM_THISCALL cm_fn_0077bbe0(void *self, u32 a, u32 b);\n'
+            "extern u32 CM_THISCALL cm_fn_00785790(void *self, u32 a, u32 b);\n"
+            "u32 CM_STDCALL cm_fn_00401000(u32 input)\n{" + FRAME +
+            "    cm_fn_0077bbe0(scratch, 0x18, 0);\n    frame.state = 0;\n    value = *(volatile u32 *)input;\n"
+            "    result = cm_fn_00785790(scratch, 1, value);\n    CM_FS(u32, 0) = frame.prev;\n    return result;\n}\n")
+    out = importer.convert_source(text, VA)
+    assert "Message o_scratch(0x18, 0);" in out and "T::fn_00401000(u32 input)" in out
+    assert "frame" not in out.split("T::fn_00401000")[1] and "__fs" not in out and "state__" not in out
+    data, error = match.run_compiler({"fn_00401000": out}, match.FLAGS)["fn_00401000"] if match.COMPILER.exists() else (b"", "")
+    assert data is not None, error
+
+
+TABLE, DELETING, OTHER = 0x00987040, 0x00401180, 0x004011C0
+
+
+def with_table():
+    """The game's memory with a virtual table of two entries: the deleting destructor of DTOR, and OTHER."""
+    img = linked()
+    start, text = img.sections[0]
+    deleting = b"\x56\x8b\xf1\xe8" + W(DTOR - DELETING - 8) + b"\xf6\x44\x24\x08\x01"
+    text = text[:DELETING - start] + deleting + text[DELETING - start + len(deleting):]
+    write = b"\xc7\x06" + W(TABLE)
+    text = text[:OTHER - start] + write + text[OTHER - start + len(write):]
+    at, data = img.sections[1]
+    data = data[:TABLE - at] + W(DELETING, OTHER) + data[TABLE - at + 8:]
+    return match.Image([(start, text), (at, data)], imports={}, functions=img.functions)
+
+
+def test_virtual_table_is_declared_entry_by_entry(monkeypatch):
+    monkeypatch.setattr(match, "game", with_table)
+    eh.tables.cache_clear()
+    try:
+        assert eh.virtual_table(TABLE) == [DELETING, OTHER]
+        assert eh.deleted_by(DELETING) == DTOR and eh.deleted_by(OTHER) is None
+        text = "struct T {\n    u32 fn_00401000(u32);\n};\n\nu32 T::fn_00401000(u32 a)\n{\n    base__004011c0__00401140(a);\n    return 1;\n}\n"
+        text = 'extern "C" void base__004011c0__00401140(u32);\n' + text
+        out = eh.own_text(text, ["00401000", "ctor", "004011c0", "00401140", f"{TABLE:08x}", "8_Date", "10_Held4"])
+    finally:
+        eh.tables.cache_clear()
+    assert "struct fn_004011c0_00401140 { virtual ~fn_004011c0_00401140(); fn_004011c0_00401140(u32); };" in out
+    assert "virtual void fn_004011c0();" in out and "Date m_8; Held4 m_10;" in out
+    assert "fn_00401000_00401140::fn_00401000_00401140(u32 a)\n    : fn_004011c0_00401140(a)" in out
+    assert "struct Held4 { u8 gap[0x4]; Date date;" in out
+
+
+def test_table_of_another_class_is_refused(monkeypatch):
+    monkeypatch.setattr(match, "game", with_table)
+    eh.tables.cache_clear()
+    try:
+        with pytest.raises(eh.importer.Unsupported):
+            eh.own_text("", [f"{OTHER:08x}", "dtor", "none", "none", f"{TABLE:08x}"])
+    finally:
+        eh.tables.cache_clear()
+
+
+def test_a_weak_symbol_leads_to_the_definition_in_the_object():
+    """The table names the deleting destructor by a weak symbol whose stand-in is defined further down in the object."""
+    symbols = {0: match.Symbol("?fn_00401000@@YAXXZ", 0, 1), 1: match.Symbol("??_GC@@UAEPAXI@Z", 0, 0),
+               2: match.Symbol("??_EC@@UAEPAXI@Z", 0, 0, 1), 3: match.Symbol("??_GC@@UAEPAXI@Z", 0, 2)}
+    obj = match.Coff.__new__(match.Coff)
+    obj.symbols = symbols
+    obj.sections = [match.Section(".text", b"\xe8" + W(0), [(1, 2, REL32)], []), match.Section(".text", b"\xc3", [], [])]
+    img = match.Image([(VA, b"\xe8" + W(DTOR - VA - 5) + b"\x90" * 0x200)], imports={}, functions={VA: 5})
+    linker = match.Linker(obj, img, VA)
+    assert linker.link(1) == img.read(VA, 5) and linker.placed[2] == DTOR
+
+
+def test_byte_order_mark_is_no_code():
+    import importer
+
+    assert "feff" not in importer.preprocess("\ufeffint a;\n").lower()
+
+
+@pytest.mark.parametrize("broken", [(None, ""), (b"half an object", ""), (None, "line 1: C1001: INTERNAL COMPILER ERROR")])
+def test_what_a_dying_compiler_left_is_compiled_again_alone(tmp_path, monkeypatch, broken):
+    monkeypatch.setattr(match, "CACHE", tmp_path)
+    name, other, runs, whole = "fn_00401000", "fn_00401140", [], coff(b"\xc3", ())
+
+    def compiler(sources, flags):
+        runs.append(sorted(sources))
+        return {n: broken if n == name and len(sources) > 1 else (whole, "") for n in sources}
+
+    monkeypatch.setattr(match, "run_compiler", compiler)
+    assert match.compile_all({name: "int x;", other: "int y;"})[name][0] == whole
+    assert runs[:2] == [[name, other], [name]]
+    runs[:] = runs[:2]
+    match.compile_all({name: "int x;"})
+    assert len(runs) == 2
+
+
+def scoped(body: str, monkeypatch) -> str:
+    """Runs only Converter.scopes on a function with the objects a and b."""
+    from pycparser import c_generator, c_parser
+
+    text = ("typedef unsigned u32; void object__Date__a(void); void object__Date__b(void); void state__(int); void use(u32 *);"
+            "void f(u32 x) { u32 a; u32 b; " + body + "}")
+    tree = c_parser.CParser().parse(text)
+    monkeypatch.setattr(match, "game", linked)
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.tree, converter.va, converter.fn, converter.objects = tree, VA, tree.ext[-1], {"a": "Date", "b": "Date"}
+    monkeypatch.setattr(converter, "states", lambda: {"a": (0, {0}), "b": (1, {1})}, raising=False)
+    converter.scopes()
+    return " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+
+
+def test_an_object_lives_at_least_until_its_last_use(monkeypatch):
+    text = scoped("object__Date__a(); state__(0); x = 1; state__(5); if (x) { use(&a); } x = 2; x = 3;", monkeypatch)
+    assert text.index("scope__begin") < text.index("object__Date__a();") < text.index("use(&a)") < text.index("scope__end")
+
+
+def test_a_jump_past_an_object_ends_its_life_before_the_label(monkeypatch):
+    text = scoped("if (x) goto L; object__Date__a(); use(&a); x = 1; if (x) goto L; x = 2; L: x = 3; return;", monkeypatch)
+    assert text.index("scope__begin") < text.index("object__Date__a();") < text.index("x = 2") < text.index("scope__end") < text.index("L:")
+
+
+def test_a_jump_into_the_life_of_an_object_is_refused(monkeypatch):
+    with pytest.raises(eh.importer.Unsupported):
+        scoped("if (x) goto L; object__Date__a(); x = 1; L: use(&a);", monkeypatch)
+
+
+def test_an_object_in_a_case_gets_braces(monkeypatch):
+    text = scoped("switch (x) { case 1: object__Date__a(); use(&a); break; case 2: x = 3; }", monkeypatch)
+    assert text.index("scope__begin") < text.index("object__Date__a();") < text.index("break") < text.index("scope__end") < text.index("case 2")
+
+
+def test_a_block_of_its_own_keeps_the_braces_of_its_object(monkeypatch):
+    """Such a block is printed without braces."""
+    text = scoped("if (x) goto L; { object__Date__a(); use(&a); } L: x = 3; return;", monkeypatch)
+    assert text.index("scope__begin") < text.index("object__Date__a();") < text.index("scope__end") < text.index("L:")
+
+
+def test_the_life_of_an_object_does_not_cut_another_one(monkeypatch):
+    text = scoped("object__Date__a(); state__(0); object__Date__b(); use(&a); state__(5); x = 1; use(&b); x = 2; x = 3;", monkeypatch)
+    end = text.index("scope__end")
+    assert text.index("scope__begin") < text.index("object__Date__a();") and text.index("use(&b)") < end
+
+
+@pytest.mark.parametrize("size, asserted, left", [(1032, 2, 4), (520, 1, 4), (1032, 0, 1032), (1300, 2, 276)])
+def test_the_space_of_assertion_buffers_goes_with_them(monkeypatch, size, asserted, left):
+    """The accepted C keeps one array for the whole stack; the buffers now stand in the blocks of the assertions."""
+    from pycparser import c_parser
+
+    text = f"typedef unsigned u32; typedef unsigned char u8; void use(u32); void f(u32 x) {{ u8 s[{size}]; use(*(u32 *)s); }}"
+    tree = c_parser.CParser().parse(text)
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.fn, converter.asserted = tree.ext[-1], asserted
+    converter.locals = {"s": ("arr", eh.importer.BASE["u8"], size)}
+    monkeypatch.setattr(converter, "layout", lambda t: (t[2], 1) if t[0] == "arr" else (1, 1) if t == eh.importer.BASE["u8"] else (4, 4), raising=False)
+    monkeypatch.setattr(converter, "place", lambda n: ("s", 0, eh.importer.UINT) if type(n).__name__ == "UnaryOp" else None, raising=False)
+    monkeypatch.setattr(converter, "address", lambda n: ("s", 0, None) if type(n).__name__ == "ID" and n.name == "s" else None, raising=False)
+    converter.shrink()
+    assert converter.locals["s"][2] == left
+    assert converter.fn.body.block_items[0].type.dim.value == str(left)
+
+
+@pytest.mark.parametrize("text, value", [
+    ("~0u", -1), ("(s & 0xffffff00u) | 3u", 3), ("(s & ~0xffu) | 1", 1), ("s & 0xffffff00u", 0), ("k", 2), ("(u32)k", 2),
+    ("s", None), ("(s & 0xff) | 1", None), ("two", None),
+])
+def test_value_of_a_state(text, value):
+    from pycparser import c_parser
+
+    tree = c_parser.CParser().parse("typedef unsigned u32; void f(u32 s) { u32 k; u32 two; k = 2; two = 1; two = 3; s = " + text + "; }")
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.unit = eh.importer.Unit(0x401000)
+    converter.fn, converter.locals = tree.ext[-1], {"k": eh.importer.UINT, "two": eh.importer.UINT}
+    assert converter.state_value(converter.fn.body.block_items[-1].rvalue) == value
+
+
+@pytest.mark.parametrize("text, value", [
+    ("a = 1; a = g(); if (a == 0) { state = a; }", 0), ("a = 0; g(); state = a; a = 5;", 0), ("a = 3; b = a; state = b; b = g();", 3),
+    ("state = c ? 0 : 1;", None), ("a = 4; a += 1; state = a;", None),
+])
+def test_state_from_a_register_that_holds_other_things_too(text, value):
+    """A wrong guess cannot do harm: the exception data of the game is compared."""
+    from pycparser import c_ast, c_parser
+
+    tree = c_parser.CParser().parse("typedef unsigned u32; u32 g(); void f(u32 c) { u32 a; u32 b; u32 state; " + text + " }")
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.unit = eh.importer.Unit(0x401000)
+    converter.fn, converter.locals = tree.ext[-1], {"a": eh.importer.UINT, "b": eh.importer.UINT}
+    store = next(s for s in converter.find(c_ast.Assignment) if s.lvalue.name == "state")
+    assert converter.state_value(store.rvalue, store) == value
+
+
+FLAT = """    u8 stack[28]; u32 value; u32 result;
+    *(u32 *)(stack + 24) = 0xffffffffu; *(u32 *)(stack + 20) = 0x0096297bu; *(u32 *)(stack + 16) = CM_FS(u32, 0);
+    CM_FS(u32, 0) = (u32)(stack + 16);
+    cm_fn_0068d020((u32)stack);
+    *(u32 *)(stack + 24) = 0;
+    value = *(u32 *)input;
+    result = cm_fn_00785790((u32)stack, 1, value);
+    *(u32 *)(stack + 24) = 0xffffffffu;
+    cm_fn_0068d040((u32)stack);
+    CM_FS(u32, 0) = *(u32 *)(stack + 16);
+"""
+MARKED = """    u8 stack[16]; u32 value; u32 result;
+    cm_fn_0068d020((u32)stack);
+    state__(0);
+    value = *(u32 *)input;
+    result = cm_fn_00785790((u32)stack, 1, value);
+    state__(-1);
+    cm_fn_0068d040((u32)stack);
+"""
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+@pytest.mark.parametrize("draft", [FLAT, MARKED])
+def test_a_draft_from_the_instructions_gets_objects(monkeypatch, draft):
+    """One array for the whole stack, all addresses as numbers; the frame in the instructions' own stores or as marks."""
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh.Converter, "copied", lambda self, found: {})
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern u32 CM_THISCALL cm_fn_00785790(u32 self, u32 a, u32 b);\n'
+            "extern void CM_FASTCALL cm_fn_0068d020(u32 self);\nextern void CM_FASTCALL cm_fn_0068d040(u32 self);\n"
+            "u32 CM_STDCALL cm_fn_00401000(u32 input)\n{\n" + draft + "    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    body = out.split("T::fn_00401000(u32 input)")[1]
+    assert "    List o_stack" in body and "0068d0" not in out
+    assert not any(word in out for word in ("state__", "__fs", "stack__")) and "u8 " not in body.replace("(u8 *)", "")
+
+
+MAKER = 0x004011C0
+
+
+def with_array(code=BODY):
+    """The game's memory: the function's cleanup code destroys the four elements of 16 bytes in front of the record."""
+    img = linked(unwind_action=0x58)
+    start, text = img.sections[0]
+    # push destructor / push 4 / push 16 / lea eax, [ebp-76] / push eax / call / ret
+    clean = b"\x68" + W(DTOR) + bytes.fromhex("6a04 6a10 8d45b4 50 e8") + W(eh.EACH_DESTROY - 0x0040116A) + b"\xc3"
+    code = code[:code.index(b"\x68") + 1] + W(STUB) + code[code.index(b"\x68") + 5:]
+    text = code.ljust(0x100, b"\xf4") + text[0x100:0x158] + clean + text[0x158 + len(clean):]
+    img.sections[0] = (start, text)
+    img.functions[VA] = len(code)
+    return img
+
+
+def test_an_array_on_the_stack_is_one_object_for_the_lifter(monkeypatch):
+    # nop / sub esp, 64 / push destructor / push constructor / push 4 / lea eax, [esp+12] / push 16 / push eax / call
+    code = BODY[:-1] + bytes.fromhex("90 83ec40 68") + W(DTOR) + b"\x68" + W(MAKER) + bytes.fromhex("6a04 8d44240c 6a10 50 e8")
+    code += W(eh.EACH - VA - len(code) - 4)
+    # lea ecx, [esp+32] / mov dword [ecx], 1 / mov ecx, [esp+64] / mov fs:[0], ecx / add esp, 76 / ret
+    code += bytes.fromhex("8d4c2420 c70101000000 8b4c2440 64890d00000000 83c44c c3")
+    img = with_array(code)
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature(), eh.EACH: lift.Signature(pops=5, args=["u32"] * 5)})
+    assert eh.frame(img, VA).states == [(-1, eh.Action("array", -76, 0, DTOR, 16, 4))]
+    assert lift.lift(VA).objects == {-76: 64}
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+@pytest.mark.parametrize("end, result", [("cm_fn_009462bb((u32)stack, 16, 4, 0x00401140); return result;", "u32"),
+                                         ("return cm_fn_009462bb((u32)stack, 16, 4, 0x00401140);", "void")])
+def test_an_array_on_the_stack_is_declared_with_its_class(monkeypatch, end, result):
+    """The two helpers that call the constructor and the destructor of each element become the declaration of the array."""
+    import importer
+
+    img = with_array()
+    monkeypatch.setattr(match, "game", lambda: img)
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern u32 CM_THISCALL cm_fn_00785790(u32 self, u32 a, u32 b);\n'
+            "extern u32 CM_STDCALL cm_fn_009463af(u32, u32, u32, u32, u32);\nextern u32 CM_STDCALL cm_fn_009462bb(u32, u32, u32, u32);\n"
+            "u32 CM_STDCALL cm_fn_00401000(u32 input)\n{\n    u8 stack[64]; u32 value; u32 result;\n"
+            "    cm_fn_009463af((u32)stack, 16, 4, 0x004011c0, 0x00401140);\n    state__(0);\n    value = *(u32 *)input;\n"
+            "    *(u32 *)(stack + 40) = value;\n    result = cm_fn_00785790((u32)stack, 1, value);\n    state__(-1);\n    " + end + "\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    body = out.split("T::fn_00401000(u32 input)")[1]
+    assert "    fn_004011c0_00401140 o_stack[4];" in body and f"{result} T::fn_00401000(u32 input)" in out
+    assert "struct fn_004011c0_00401140 { u8 body[0x10]; fn_004011c0_00401140(); ~fn_004011c0_00401140(); };" in out
+    assert not any(word in out for word in ("state__", "009463af", "009462bb", "Each"))
+    data, error = match.run_compiler({"fn_00401000": out}, match.FLAGS)["fn_00401000"] if match.COMPILER.exists() else (b"", "")
+    assert data is not None, error
+
+
+def test_a_draft_without_its_frame_is_refused(monkeypatch):
+    import importer
+    from pycparser import c_parser
+
+    monkeypatch.setattr(match, "game", linked)
+    tree = c_parser.CParser().parse("typedef unsigned u32; u32 cm_fn_00401000(u32 a) { return a; }")
+    with pytest.raises(importer.Unsupported, match="frame record not found"):
+        eh.with_objects(tree, VA)
+
+
+def slots_of(text, size=20):
+    from pycparser import c_parser
+
+    text = ("typedef unsigned u32; typedef unsigned short u16; typedef unsigned char u8; typedef int s32; void f(u32 x) { u8 s[%d]; " % size) + text + " }"
+    converter = eh.Converter.__new__(eh.Converter)
+    tree = c_parser.CParser().parse(text.replace("typedef unsigned u32; typedef unsigned short u16; typedef unsigned char u8; typedef int s32;",
+                                                  "typedef int u32; typedef int u16; typedef int u8; typedef int s32;"))
+    converter.fn, converter.unit, converter.aliases = tree.ext[-1], eh.importer.Unit(VA), {}
+    converter.unions, converter.locals = set(), {"s": ("arr", eh.importer.BASE["u8"], size)}
+    converter.gather()
+    return [(a, b, t[0]) for a, b, t in converter.slots("s", 0, size)]
+
+
+@pytest.mark.parametrize("text, wanted", [
+    # values at fixed places are variables of their own
+    ("*(u32 *)s = x; *(u32 *)(s + 4) = x; *(u16 *)(s + 8) = 1;", [(0, 4, "int"), (4, 8, "int"), (8, 10, "int")]),
+    # an array that is filled place by place ends with what is filled
+    ("s[0] = 1; s[1] = 2; s[2] = 5; s[3] = 0; g((u32)s);", [(0, 4, "arr")]),
+    # an address given away reaches to the next place that is used for itself
+    ("g((u32)s); *(u32 *)(s + 8) = x; g(*(u32 *)(s + 8));", [(0, 8, "arr"), (8, 12, "int")]),
+    ("g((u32)s, (u32)(s + 4)); x = *(u32 *)(s + 4);", [(0, 4, "int"), (4, 8, "int")]),
+    # what is only read belongs to the address before it
+    ("g((u32)s); x = *(u32 *)s + *(u32 *)(s + 4);", [(0, 20, "arr")]),
+    # so does what is only written: it is read through that address
+    ("s[0] = 2; s[1] = 0; s[2] = 5; *(u32 *)(s + 4) = x; g((u32)s, *(u32 *)(s + 4));", [(0, 4, "arr"), (4, 8, "int")]),
+    # a place found with a variable: an array to the next place that is used for itself
+    ("*(u32 *)s = x; *(u32 *)(s + 4 + x * 4) = 1;", [(0, 4, "int"), (4, 20, "arr")]),
+    ("*(u32 *)s = x; *(u32 *)&s[4 + x * 4] = 1;", [(0, 4, "int"), (4, 20, "arr")]),
+    # a value at a place that is no multiple of its size is part of a packed structure
+    ("s[0] = 1; x = s[0]; *(u32 *)(s + 1) = x; x = *(u32 *)(s + 1); *(u32 *)(s + 8) = x; x = *(u32 *)(s + 8);", [(0, 8, "arr"), (8, 12, "int")]),
+    # parts of a value that is also used whole stay together
+    ("*(u32 *)s = x; s[1] = 2;", [(0, 4, "int")]),
+])
+def test_what_lies_in_one_array_of_the_stack(text, wanted):
+    assert slots_of(text) == wanted
+
+
+def test_a_byte_passed_with_what_lies_behind_it(monkeypatch):
+    """push dword ptr [x] where only the byte x was set: the parameter is a byte."""
+    from pycparser import c_generator, c_parser
+
+    tree = c_parser.CParser().parse("typedef int u32; typedef int u8; void cm_fn_00402000(u32 a, u32 b); void f(u32 x) { u8 s[8]; "
+                                    "*(u8 *)s = 1; *(u32 *)(s + 4) = x; cm_fn_00402000(*(u32 *)s, *(u32 *)(s + 4)); }")
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.tree, converter.fn, converter.unit, converter.aliases = tree, tree.ext[-1], eh.importer.Unit(VA), {}
+    converter.unions, converter.locals = set(), {"s": ("arr", eh.importer.BASE["u8"], 8)}
+    converter.narrow()
+    text = c_generator.CGenerator().visit(tree)
+    assert "cm_fn_00402000(u8, u32 b)" in text and "cm_fn_00402000(*((u8 *) (&(*((u32 *) s)))), *((u32 *) (s + 4)))" in text
+
+
+def test_classes_that_hold_dates():
+    assert eh.size_of("Held4") == 12 and eh.size_of("Held8x10") == 0x18
+    assert eh.held("Held4") == "struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };\n"
+    assert eh.held("Held8x14") == "struct Held8x14 { u8 gap[0x8]; Date date; u8 gap_10[0x4]; Date date_14; Held8x14() {} ~Held8x14() {} };\n"
+    assert eh.size_of("Held4t14") == 0x14
+    assert eh.held("Held4t14") == "struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };\n"
+    assert eh.held("Held0x8") == "struct Held0x8 { Date date; Date date_8; Held0x8() {} ~Held0x8() {} };\n"
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+def test_a_date_inside_an_object(monkeypatch):
+    """The cleanup code destroys something 4 bytes before the date that is built: a class that holds the date."""
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh, "body", lambda img, va: eh.Body(calls=[eh.Call(0x401020, 0x0054A110, ("frame", eh.frame(img, VA).states[0][1].slot + 4), 0)]))
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern void CM_FASTCALL cm_fn_0054a110(u32 self);\nextern u32 CM_CDECL cm_fn_00402000(u32 a);\n'
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u8 s[16]; u32 result;\n    cm_fn_0054a110((u32)s + 4);\n    s[0] = 1; s[1] = 2;\n    state__(0);\n    s[12] = 7;\n    s[13] = 7;\n"
+            "    result = cm_fn_00402000((u32)s);\n    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    assert "struct Held4te {" in out and "    Held4te o_s" in out and "0054a110" not in out
+
+
+def test_states_of_members():
+    """A class with two dates: while the second is built, the first has a state. Its parent is that of the whole."""
+    whole, first, other = (eh.Action("local", at, 0, eh.EMPTY) for at in (-0x28, -0x20, -0x34))
+    assert eh.member_states([(-1, first), (-1, whole), (1, other)], {-0x20, -0x18, -0x30}) == {0}
+    assert eh.member_states([(-1, first), (0, whole)], {-0x20, -0x18}) == set()       # the first lives on
+    assert eh.member_states([(-1, first), (-1, whole)], {-0x20, -0x28}) == set()      # both are built themselves
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+def test_a_date_with_fields_behind_it(monkeypatch):
+    """Fields that are only written, behind a date whose address is given away: one class, up to the next place in use."""
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    monkeypatch.setattr(eh, "body", lambda img, va: eh.Body(calls=[eh.Call(0x401020, 0x0054A110, ("frame", eh.frame(img, VA).states[0][1].slot), 0)]))
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern void CM_FASTCALL cm_fn_0054a110(u32 self);\nextern u32 CM_CDECL cm_fn_00402000(u32 a, u32 b);\n'
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u8 s[64]; u32 result;\n    cm_fn_0054a110((u32)s);\n    state__(0);\n    s[12] = 6;\n    *(u32 *)(s + 8) = input;\n"
+            "    result = cm_fn_00402000((u32)s, (u32)(s + 0x18));\n    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    assert "struct Held0t18 {" in out and "    Held0t18 o_s" in out
+
+
+def test_new_of_a_class_that_is_a_member_function_too():
+    """The constructor is also called directly somewhere: inside T its name means the member function."""
+    text = ('#include "match.h"\nextern "C" u32 new__2b__00402000(u32);\nstruct T {\n    u32 fn_00402000(u32);\n};\n'
+            "u32 f(u32 a)\n{\n    a = new__2b__00402000(a);\n    return ((T *)a)->fn_00402000(1);\n}\n")
+    assert "(u32)new struct fn_00402000(a);" in eh.finish(text)
+    assert "(u32)new fn_00402000(a);" in eh.finish(text.replace("    u32 fn_00402000(u32);\n", ""))
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+def test_every_call_of_a_function_that_returns_a_date_loses_its_place(monkeypatch):
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh.Converter, "copied", lambda self, found: {})
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern void CM_FASTCALL cm_fn_0054a110(u32 self);\nextern u32 CM_CDECL cm_fn_00402000(u32 a, u32 b);\n'
+            "extern u32 CM_THISCALL cm_fn_00417c10(u32 self, u32 out, u32 from);\n"
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u8 s[32]; u32 result;\n    cm_fn_0054a110((u32)s);\n    state__(0);\n"
+            "    cm_fn_0054a110((u32)s + 8);\n    state__(1);\n    cm_fn_00417c10((u32)s, (u32)s + 16, (u32)s + 8);\n    cm_fn_00417c10(input, input + 8, (u32)s);\n"
+            "    result = cm_fn_00402000((u32)s, (u32)s + 8);\n    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    calls = [line.strip() for line in out.splitlines() if "->fn_00417c10(" in line]
+    assert len(calls) == 2 and all(c.count(",") == 0 and "fn_00417c10()" not in c for c in calls), calls
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+@pytest.mark.parametrize("code, wanted", [
+    # an array of objects: the number of elements stands in front of it
+    ("    p = cm_fn_00944cf1((input << 4) + 4u);\n    state__(0);\n    if (p != 0) { result = p + 4; *(u32 *)p = input;"
+     " cm_fn_009463af(result, 0x10, input, 0x00645800, 0x005a53c0); } else result = 0;\n    state__(-1);\n",
+     ["struct fn_00645800_005a53c0 { u8 body[0x10]; fn_00645800_005a53c0(); ~fn_00645800_005a53c0() {} };",
+      "(u32)new fn_00645800_005a53c0[input]"]),
+    # the compiler sets a register back to 0 in between
+    ("    p = cm_fn_00944cf1((input << 4) + 4u);\n    state__(0);\n    if (p != 0) { result = p + 4; *(u32 *)p = input;"
+     " cm_fn_009463af(result, 0x10, input, 0x00645800, 0x005a53c0); input = 0; } else result = 0;\n    state__(-1);\n    result += input;\n",
+     ["(u32)new fn_00645800_005a53c0[input];\n    input = 0;"]),
+    # a class with an array of objects in it
+    ("    p = cm_fn_00944cf1(0xd7a);\n    state__(0);\n    if (p) cm_fn_009463af(p + 0x11f, 0x625, 2, 0x00453c30, 0x00453c10);\n    state__(-1);\n    result = p;\n",
+     ["struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };",
+      "struct New0 { u8 gap[0x11f]; fn_00453c30_00453c10 items[2]; u8 rest[0x11]; New0() {} };", "new New0"]),
+    # delete[], with the class known from new or not
+    ("    if (input != 0) { p = input - 4; result = *(u32 *)(input - 4); cm_fn_009462bb(input, 0x10, result, 0x005a53c0); cm_fn_00944c94(p); }\n    state__(-1);\n",
+     ["struct Each10_005a53c0 { u8 body[0x10]; ~Each10_005a53c0() {} };", "    delete[] (Each10_005a53c0 *)input;"]),
+])
+def test_new_with_arrays(monkeypatch, code, wanted):
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern u32 CM_CDECL cm_fn_00944cf1(u32 size);\n'
+            "extern void CM_STDCALL cm_fn_009463af(u32 at, u32 size, s32 count, u32 constructor, u32 destructor);\n"
+            "extern void CM_STDCALL cm_fn_009462bb(u32 at, u32 size, s32 count, u32 destructor);\nextern void CM_CDECL cm_fn_00944c94(u32 p);\n"
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u32 p; u32 result;\n" + code + "    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    for w in wanted:
+        assert w in out, out
+
+
+def test_the_next_place_on_the_stack_ends_a_class():
+    # 007af600: dates at 0x22c and 0x224 in an object at 0x23c, the buffer of an assertion at 0x20c
+    assert eh.length(-0x23C, 0x20, {-0x23C, -0x22C, -0x224, -0x20C, -0x10C}) == 0x30
+    assert eh.length(-0x218, 0x0C, {-0x218, -0x20C}) == 0x0C           # what rounds up to the same place is no gap
+    assert eh.length(-0x218, 0x0B, {-0x218, -0x20C}) == 0x0B
+    assert eh.length(-0x24, 0x10, {-0x24, 4}) == 0x18                  # the exception record ends the locals
+    assert eh.length(-0x24, 0x10, {-0x24, 4}, 0x14) == 0x10            # our source has something else there
+
+
+def test_a_class_that_begins_with_another_one():
+    """007af600: while the second date is built, what is destroyed is at the beginning of the whole, not at the first date."""
+    whole, first = eh.Action("local", -0x23C, 0, eh.EMPTY), eh.Action("local", -0x22C, 0, eh.EMPTY)
+    assert eh.nested([(-1, whole), (-1, whole)], -0x23C, 0x10)
+    assert not eh.nested([(-1, first), (-1, whole)], -0x23C, 0x10)       # the first date itself
+    assert not eh.nested([(-1, whole)], -0x23C, 0x10)
+    assert not eh.nested([(-1, whole), (0, whole)], -0x23C, 0x10)        # two objects, one after the other
+    assert eh.held_at("Held10n18t30") == [0x10, 0x18] and eh.size_of("Held10n18t30") == 0x30 and eh.size_of("Held10n18") == 0x20
+    assert eh.held("Held10n18t30") == (
+        "struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };\n"
+        "struct Held10n18t30 { Held10 part; Date date_18; u8 rest[0x10]; Held10n18t30() {} ~Held10n18t30() {} };\n")
+
+
+def test_a_class_is_defined_once():
+    text = eh.finish("void f()\n{\n    object__Held10__a();\n    object__Held10n18__b();\n}\n")
+    assert text.count("struct Held10 {") == 1 and text.index("struct Held10 {") < text.index("struct Held10n18 {")
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+def test_a_call_tells_the_length_of_a_class(monkeypatch):
+    """007e1ab0: a record goes to 0068d0d0 with its length, so what our source has as a variable of its own is a field."""
+    import importer
+
+    img = linked()
+    slot = eh.frame(img, VA).states[0][1].slot
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh, "RECORD", slot + 0x40)      # in this small example the object lies right below it
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    monkeypatch.setattr(eh, "body", lambda img, va: eh.Body(calls=[eh.Call(0x401020, 0x0054A110, ("frame", slot + 4), 0),
+                                                                    eh.Call(0x401030, 0x0068D0D0, None, 8, (("frame", slot), 0x20))]))
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern void CM_FASTCALL cm_fn_0054a110(u32 self);\nextern u32 CM_THISCALL cm_fn_0068d0d0(u32 self, u32 a, u32 n);\n'
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u8 s[64]; u32 result;\n    cm_fn_0054a110((u32)s + 4);\n    state__(0);\n    *(u32 *)(s + 0x10) = *(u32 *)input;\n"
+            "    result = *(u32 *)(s + 0x10);\n    result = cm_fn_0068d0d0(input, (u32)s, 0x20);\n    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    assert "    Held4t20 o_s" in out and "o_s_0 + 16)" in out.replace("o_s + 16)", "o_s_0 + 16)")
+
+
+def test_lengths_that_calls_state():
+    calls = [eh.Call(1, 0x0068D0D0, None, 8, (("frame", -0x7C), 0x70, None)), eh.Call(2, 0x0068D0D0, None, 8, (("frame", -0x90), None)),
+             eh.Call(3, 0x00401000, None, 8, (("frame", -0x20), 8)), eh.Call(4, 0x00932C30, None, 8, (("slot", -0x20), 8)),
+             eh.Call(5, 0x00932C30, None, 8, (("frame", -0x10), 0x20))]
+    assert eh.stated_lengths(calls) == {-0x7C: 0x70}        # the last one would reach over the exception record
+
+
+def test_fields_behind_the_date_of_a_class():
+    """007e1ab0: behind the date at 0xa4 come fields that are only set for the function that gets the class; at 0x94 a variable begins."""
+    access = [(-0x9C, 1), (-0x9B, 1), (-0x97, 2), (-0x95, 1), (-0x94, 4), (-0x90, 4)]
+    variable = lambda at, size: at in (-0x94, -0x90)  # noqa: E731
+    assert eh.last_field(-0x9C, -0x8C, access, variable) == -0x94
+    assert eh.last_field(-0x9C, -0x8C, access, lambda at, size: True) == -0x9C
+    assert eh.last_field(-0x9C, -0x9B, access, variable) == -0x9B       # not into the next object
+    assert eh.last_field(-0x9C, -0x8C, [], variable) == -0x9C
+
+
+@pytest.mark.parametrize("text, found", [
+    ("*(s16 *)(p + 21) = *(s16 *)&day;", True),
+    ("*(s16 *)(p + 21) = *(s16 *)((u32)&day + 2);", True),
+    ("v = *(s16 *)f((u32)&day);", False),
+    ("f((u32)&day, 1);", False),
+    ("*(s16 *)(p + 21) = *(s16 *)&other;", False),
+])
+def test_an_object_read_where_it_lies_has_a_name(text, found):
+    # what a temporary holds is read through the address its constructor returns
+    tree = c_parser.CParser().parse("typedef short s16; typedef unsigned u32; u32 f(); void g(u32 p) { u32 day; u32 other; u32 v; " + text + " }")
+    assert eh.read_in_place(tree.ext[-1].body.block_items[-1], "day") is found
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+@pytest.mark.parametrize("handed", [True, False])
+def test_a_returned_date_the_clean_up_does_not_know_has_no_destructor(monkeypatch, handed):
+    """008cf470: one result lies where the clean-up code finds an object, the other is handed on without a state of its own."""
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    slot = eh.frame(img, VA).states[0][1].slot
+    monkeypatch.setattr(eh, "body", lambda img, va: eh.Body(calls=[
+        eh.Call(0x401020 + n * 16, 0x0054C5B0, 0xAE2C90, 0, pushed=[("frame", slot + at), 1]) for n, at in enumerate((0, 8))]))
+    monkeypatch.setattr(eh, "handed_on", lambda img, va, at: handed)
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern u32 CM_THISCALL cm_fn_0054c5b0(u32 self, u32 to, u32 days);\n'
+            "extern u32 CM_CDECL cm_fn_00402000(u32 a, u32 b);\nu32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u8 s[16]; u32 result;\n"
+            "    cm_fn_0054c5b0(input, (u32)s, 365);\n    state__(0);\n    cm_fn_0054c5b0(input, (u32)(s + 8), 1);\n"
+            "    result = cm_fn_00402000((u32)s, (u32)(s + 8));\n    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    assert re.search(r"Date \w+ = \(\(T \*\)\w+\)->fn_0054c5b0\(365\);", out), out
+    if not handed:      # no call while it lives: a date with a destructor would leave no trace either (0040a710)
+        assert "Plain" not in out
+        return
+    assert "((Plain *)input)->fn_0054c5b0(1)" in out and "struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(u32); };" in out, out
+    assert "plain__" not in out
+
+
+def test_the_receiver_of_a_plain_result_may_hold_calls():
+    text = "struct T {\n    Date fn_0054c5b0(s32);\n    s32 fn_00401100(s32);\n};\nvoid f()\n{\n    use((u32)&(plain__(((T *)((T *)a1)->fn_00401100(2))->fn_0054c5b0(1))));\n}\n"
+    out = eh.plain_results(text)
+    assert "&(((Plain *)((T *)a1)->fn_00401100(2))->fn_0054c5b0(1))" in out and "leap; Plain fn_0054c5b0(s32); };\nstruct T {" in out
+
+
+def test_a_result_handed_on_to_the_next_call(monkeypatch):
+    # call / push eax / call / call / mov ecx, eax / call
+    code = bytes.fromhex("e800000000 50 e800000000 e800000000 8bc8 e800000000 c3")
+    img = match.Image([(VA, code.ljust(0x40, b"\xcc"))], {}, {VA: len(code)})
+    assert [eh.handed_on(img, VA, VA + at) for at in (0, 6, 11, 18)] == [True, False, False, False]

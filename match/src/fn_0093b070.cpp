@@ -1,0 +1,12 @@
+#include "match.h"
+
+void fn_0093b0a0(s32, s32, s16, s16);
+
+#pragma pack(push, 1)
+struct Rect58 { u8 pad[0x2a]; s16 x; s16 y; };
+#pragma pack(pop)
+void fn_0093b070(s32 a1)
+{
+    Rect58 *r = (Rect58 *)(*(s32 *)(a1 + 40) + 88);
+    fn_0093b0a0(a1, *(s32 *)(a1 + 66), r->x, r->y);
+}

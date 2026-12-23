@@ -1,0 +1,280 @@
+"""The comparison behind match/match.py: EXACT only for the same bytes with every address resolved."""
+import os
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
+import match  # noqa: E402
+
+VA = 0x00401000
+DIR32, REL32 = 6, 20
+CODE = bytes.fromhex("a1 00000000 50 e8 00000000 83c404 c3")
+ORIGINAL = bytes.fromhex("a1 00709800 50 e8 f5000000 83c404 c3") + b"\x90"
+
+
+def coff(code=CODE, relocs=((1, "_g_00987000", DIR32), (7, "?fn_00401100@@YAXI@Z", REL32)), extra=(), name="_fn_00401000", start=0):
+    """A small object: section 1 is the function, `extra` lists (section name, bytes, symbol, relocations)."""
+    sections = [(b".text", code, relocs), *((n, b, r) for n, b, _, r in extra)]
+    symbols = [(name, start, 1), *((s, 0, i + 2) for i, (_, _, s, _) in enumerate(extra))]
+    known = [s[0] for s in symbols]
+    for _, _, rel in sections:
+        for _, symbol, _ in rel:
+            if symbol not in known:
+                known.append(symbol)
+                symbols.append((symbol, 0, 0))
+    at = 20 + 40 * len(sections)
+    head, body = b"", b""
+    for n, data, rel in sections:
+        raw = at + len(body)
+        body += data + b"".join(struct.pack("<IIH", o, known.index(s), t) for o, s, t in rel)
+        head += struct.pack("<8sIIIIIIHHI", n, 0, 0, len(data), raw, raw + len(data), 0, len(rel), 0, 0x60000020)
+    table, strings = b"", b""
+    for s, value, section in symbols:
+        table += struct.pack("<IIIhHBB", 0, 4 + len(strings), value, section, 0x20, 2, 0)
+        strings += s.encode() + b"\0"
+    header = struct.pack("<HHIIIHH", 0x14C, len(sections), 0, at + len(body), len(symbols), 0, 0)
+    return header + head + body + table + struct.pack("<I", 4 + len(strings)) + strings
+
+
+def image(text=ORIGINAL, data=b"\0" * 64, constants=()):
+    return match.Image([(VA, text.ljust(0x200, b"\x90")), (0x00987000, data)], imports={"GetTickCount": 0x00987010},
+                       functions={VA: 15, 0x00401100: 16, 0x00401120: 16}, constants=dict(constants))
+
+
+def verdict(obj, img=None, source=""):
+    return match.compare(obj, img or image(), VA, source)
+
+
+def test_same_bytes_with_resolved_addresses_is_exact():
+    assert verdict(coff()).status == "EXACT"
+
+
+@pytest.mark.parametrize("before, status", [(b"\x33\xc0\xc3\x90", "EXACT"), (b"\x33\xc9\xc3\x90", "DIFFERS")])
+def test_code_before_the_function_is_compared_too(before, status):
+    img = match.Image([(VA - 4, (b"\x33\xc0\xc3\x90" + ORIGINAL).ljust(0x200, b"\x90")), (0x00987000, b"\0" * 64)], imports={},
+                      functions={VA - 4: 3, VA: 15, 0x00401100: 16})
+    relocs = ((5, "_g_00987000", DIR32), (11, "?fn_00401100@@YAXI@Z", REL32))
+    assert verdict(coff(code=before + CODE, relocs=relocs, start=4), img).status == status
+
+
+@pytest.mark.parametrize("name, symbol, status", [(b".data", "_table", "DATA"), (b".rdata", "_table", "DATA"), (b".bss", "_table", "DATA"),
+                                                  (b".rdata", "??_7fn_00401100@@6B@", "EXACT")])
+def test_data_of_its_own_is_refused(name, symbol, status):
+    """Its length would be ours alone: a table that ends too early has equal bytes. The game's data is named g_<address>."""
+    obj = coff(relocs=((1, symbol, DIR32), (7, "?fn_00401100@@YAXI@Z", REL32)), extra=((name, b"\0" * 4, symbol, ()),))
+    assert verdict(obj).status == status
+
+
+def test_the_compiler_gets_no_options_from_the_environment(monkeypatch):
+    seen = {}
+    monkeypatch.setenv("CL", "-Od")
+    monkeypatch.setenv("_CL_", "-Od")
+    monkeypatch.setattr(match, "run_alone", lambda command, folder, environment, *a, **k: (seen.update(environment), (0, ""))[1])
+    match.run_compiler({"fn_00401000": "int a;"}, match.FLAGS)
+    assert not {"CL", "_CL_"} & set(seen)
+
+
+def test_wrong_byte_fails():
+    result = verdict(coff(code=CODE.replace(b"\x83\xc4\x04", b"\x83\xc4\x08")))
+    assert (result.status, result.offsets) == ("DIFFERS", [13])
+
+
+def test_wrong_call_target_fails():
+    assert verdict(coff(relocs=((1, "_g_00987000", DIR32), (7, "_fn_00401120", REL32)))).status == "DIFFERS"
+
+
+def test_wrong_global_address_fails():
+    assert verdict(coff(relocs=((1, "_g_00987004", DIR32), (7, "_fn_00401100", REL32)))).status == "DIFFERS"
+
+
+def test_unresolved_symbol_fails():
+    result = verdict(coff(relocs=((1, "_somewhere", DIR32), (7, "_fn_00401100", REL32))))
+    assert result.status == "UNRESOLVED" and "_somewhere" in result.why
+
+
+def test_address_written_as_a_number_fails():
+    code = CODE[:1] + struct.pack("<I", 0x00987000) + CODE[5:]
+    result = verdict(coff(code=code, relocs=((7, "_fn_00401100", REL32),)))
+    assert result.status == "ABSOLUTE" and "00987000" in result.why
+
+
+def test_a_number_that_looks_like_an_address_must_be_declared():
+    code = b"\xb8" + struct.pack("<I", 0x00987000) + b"\xc3"
+    img = image(code)
+    img.functions[VA] = 6
+    assert verdict(coff(code=code, relocs=()), img).status == "ABSOLUTE"
+    assert verdict(coff(code=code, relocs=()), img, "// number 0x00987000\n").status == "EXACT"
+
+
+def test_shorter_or_longer_code_fails():
+    img = image(ORIGINAL[:15] + b"\x40\xc3")
+    img.functions[VA] = 17
+    assert verdict(coff(), img).status == "DIFFERS"
+    assert verdict(coff(code=CODE + b"\x40")).status == "DIFFERS"
+
+
+def test_code_after_the_end_that_is_not_padding_fails():
+    assert verdict(coff(), image(ORIGINAL[:15] + b"\x40")).status == "DIFFERS"
+
+
+def test_inline_assembly_is_refused():
+    assert verdict(coff(), source="void f() { __asm nop }").status == "ASSEMBLY"
+    assert verdict(coff(), source="void f() { __emit(0x90); }").status == "ASSEMBLY"
+
+
+def test_import_resolves_through_the_import_table():
+    code = b"\xff\x15\0\0\0\0\xc3"
+    img = image(b"\xff\x15" + struct.pack("<I", 0x00987010) + b"\xc3")
+    img.functions[VA] = 7
+    assert verdict(coff(code=code, relocs=((2, "__imp__GetTickCount@0", DIR32),)), img).status == "EXACT"
+    assert verdict(coff(code=code, relocs=((2, "__imp__Sleep@4", DIR32),)), img).status == "UNRESOLVED"
+
+
+CONSTANT = b"\xdd\x05\0\0\0\0\xc3"
+
+
+@pytest.mark.parametrize("value, status", [(2.5, "EXACT"), (3.5, "DIFFERS")])
+def test_constants_of_the_object_are_compared_with_the_original(value, status):
+    img = image(b"\xdd\x05" + struct.pack("<I", 0x00987008) + b"\xc3", data=b"\0" * 8 + struct.pack("<d", 2.5) + b"\0" * 8,
+                constants={0x00987008: (8, "")})
+    img.functions[VA] = 7
+    obj = coff(CONSTANT, ((2, "__real@8", DIR32),), [(b".rdata", struct.pack("<d", value), "__real@8", ())])
+    assert verdict(obj, img).status == status
+
+
+def test_a_variable_with_the_value_of_a_constant_is_not_that_constant():
+    img = image(b"\xdd\x05" + struct.pack("<I", 0x00987008) + b"\xc3", data=b"\0" * 8 + struct.pack("<d", 2.5) * 2,
+                constants={0x00987010: (8, "")})
+    img.functions[VA] = 7
+    obj = coff(CONSTANT, ((2, "__real@8", DIR32),), [(b".rdata", struct.pack("<d", 2.5), "__real@8", ())])
+    assert verdict(obj, img).status == "DIFFERS"
+
+
+def test_a_constant_the_game_does_not_have_is_refused():
+    img = image(b"\xdd\x05" + struct.pack("<I", 0x00987008) + b"\xc3", data=b"\0" * 8 + struct.pack("<d", 2.5) * 2)
+    img.functions[VA] = 7
+    result = verdict(coff(CONSTANT, ((2, "__real@8", DIR32),), [(b".rdata", struct.pack("<d", 2.5), "__real@8", ())]), img)
+    assert result.status == "CONSTANT" and "not a constant of the game" in result.why
+
+
+def test_a_constant_keeps_its_address_in_code_that_is_shifted():
+    img = image(CONSTANT, data=struct.pack("<d", 2.5), constants={0x00987000: (8, "")})
+    obj = match.Coff(coff(b"\x90" + CONSTANT, ((3, "__real@8", DIR32),), [(b".rdata", struct.pack("<d", 2.5), "__real@8", ())]))
+    assert match.Linker(obj, img, VA).link(1)[3:7] == struct.pack("<I", 0x00987000)
+
+
+LITERAL, DIVISION = "__real@4@3ffbcccccd0000000000", "__real@4@3ffbccccccccccccd000"      # 0.1f and 1 / 10.0f
+
+
+@pytest.mark.parametrize("name, kinds, status", [
+    (LITERAL, ("literal", "division"), "EXACT"), (DIVISION, ("literal", "division"), "DIFFERS"),
+    (LITERAL, ("division", "literal"), "DIFFERS"), (DIVISION, ("division", "literal"), "EXACT"),
+    (LITERAL, ("unsettled", "unsettled"), "CONSTANT")])
+def test_a_constant_kept_at_two_addresses_must_be_the_one_the_original_uses(name, kinds, status):
+    data = struct.pack("<f", 0.1)
+    img = image(b"\xd9\x05" + struct.pack("<I", 0x00987000) + b"\xc3", data=data * 2,
+                constants={0x00987000: (4, kinds[0]), 0x00987004: (4, kinds[1])})
+    img.functions[VA] = 7
+    assert verdict(coff(b"\xd9\x05\0\0\0\0\xc3", ((2, name, DIR32),), [(b".rdata", data, name, ())]), img).status == status
+
+
+def test_jump_table_inside_the_function_resolves():
+    code = b"\xff\x24\x85\0\0\0\0\xc3" + b"\x08\0\0\0"
+    original = b"\xff\x24\x85" + struct.pack("<I", VA + 8) + b"\xc3" + struct.pack("<I", VA + 7)
+    img = image(original)
+    img.functions[VA] = 8
+    good = coff(code[:3] + struct.pack("<I", 8) + b"\xc3" + struct.pack("<I", 7),
+                ((3, "_fn_00401000", DIR32), (8, "_fn_00401000", DIR32)))
+    bad = coff(code[:3] + struct.pack("<I", 8) + b"\xc3" + struct.pack("<I", 0),
+               ((3, "_fn_00401000", DIR32), (8, "_fn_00401000", DIR32)))
+    assert verdict(good, img).status == "EXACT"
+    assert verdict(bad, img).status == "DIFFERS"
+
+
+@pytest.mark.parametrize("a, b, length", [("", "abc", 0), ("abcbdab", "bdcaba", 4), ("xxabyy", "zab", 2), ("abc", "abc", 3)])
+def test_common_counts_the_longest_shared_sequence(a, b, length):
+    assert match.common(list(a), list(b)) == length
+
+
+def test_no_module_defines_a_name_twice():
+    import ast
+
+    for path in sorted((Path(__file__).resolve().parents[1] / "match").glob("*.py")):
+        places = [ast.parse(path.read_text(encoding="utf-8"))]
+        places += [n for n in places[0].body if isinstance(n, ast.ClassDef)]
+        for place in places:
+            names = [n.name for n in place.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+            assert not {n for n in names if names.count(n) > 1}, path.name
+
+
+def test_functions_that_were_cut_in_two_are_whole():
+    listed = {int(a, 16): int(n) for a, n, _ in (line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#")}
+    assert {0x005B3270, 0x007F90D6}.isdisjoint(listed)         # parts of the functions in front of them
+    assert [listed[a] for a in (0x005B31B0, 0x007F8FF0, 0x00408630, 0x0074BBD0)] == [681, 408, 733, 35666]
+
+
+def test_status_counts_exact_code_against_all_code_of_the_game(monkeypatch, capsys):
+    img = match.Image([(0x1000, b"")], {}, {0x1000: 100, 0x1100: 300}, elsewhere={0x1000: 20, 0x1100: 80})
+    monkeypatch.setattr(match, "game", lambda: img)
+    match.report({0x1000: match.Result("EXACT", "", b"")})
+    assert "EXACT 1 of 1 sources, 120 bytes; the game has 2 functions, 500 bytes: 24.0%" in capsys.readouterr().out
+
+
+def test_the_list_holds_functions_only():
+    rows = [line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#"]
+    assert len(rows) == 7069 and sum(int(n) + int(more) for _, n, more in rows) == 5520125
+
+
+HANGS = """
+import subprocess, sys, time
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+open(sys.argv[1], "w").write(str(child.pid))
+until = time.time() + 120
+while time.time() < until:
+    if sys.argv[2] == "waits":
+        time.sleep(1)
+"""
+
+
+def ends(pid: int, within: float = 20) -> bool:
+    until = time.time() + within
+    while time.time() < until:
+        if str(pid) not in subprocess.run(["tasklist", "/fi", f"pid eq {pid}", "/nh"], capture_output=True, text=True).stdout:
+            return True
+        time.sleep(0.2)
+    return False
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="job objects belong to Windows")
+@pytest.mark.parametrize("how, limits", [("spins", {"limit": 2}), ("waits", {"patience": 10})])
+def test_a_compiler_that_hangs_ends_with_all_it_started(tmp_path, monkeypatch, how, limits):
+    monkeypatch.setattr(match, "PRIORITY", 0)
+    note, started = tmp_path / "pid", time.time()
+    assert match.run_alone([sys.executable, "-c", HANGS, str(note), how], tmp_path, dict(os.environ), **limits) == (None, "")
+    assert time.time() - started < 60 and ends(int(note.read_text()))
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="job objects belong to Windows")
+def test_a_compiler_ends_with_the_worker_that_started_it(tmp_path):
+    note = tmp_path / "pid"
+    worker = subprocess.Popen([sys.executable, "-c", f"import os, sys; sys.path.insert(0, {str(match.HERE)!r}); import match; match.PRIORITY = 0; "
+                               f"match.run_alone([sys.executable, '-c', {HANGS!r}, {str(note)!r}, 'waits'], '.', dict(os.environ))"])
+    for _ in range(300):
+        if note.exists() and note.read_text():
+            break
+        time.sleep(0.1)
+    worker.kill()
+    worker.wait()
+    assert ends(int(note.read_text()))
+
+
+def test_a_jump_table_behind_the_code_is_no_code():
+    code = bytes.fromhex("8b442404 ff248510104000 c3 c3 8bff".replace(" ", "")) + bytes.fromhex("0b104000 0c104000")
+    assert len(code) == 0x17
+    assert [text for _, text in match.tokens(code.replace(b"\x10\x10\x40", b"\x0f\x10\x40"), 0x401000)] == \
+        ["mov eax, dword ptr [esp + 4]", "jmp dword ptr [eax*4 + 0x40100f]", "ret ", "ret "]

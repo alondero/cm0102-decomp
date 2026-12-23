@@ -2,8 +2,8 @@
 
 Status: accepted, 2026-12-23. Adam asked for a much faster and simpler way of
 working, with his GPM2 decompilation as the model, and left the open product
-choices to the agent's recommendation. The matching route (decision 3) is on
-trial until its first measurement over all accepted C.
+choices to the agent's recommendation. The matching route (decision 3) was on
+trial for its first day; the measurement below ended the trial.
 
 ## Context
 
@@ -36,6 +36,15 @@ compiler: 53 of 156 under 64 bytes, 1 of 46 over 512 bytes. `-O1` gives 41,
    functions share.
 5. **The compiler is an input**, like the game: each user of the matching tool
    supplies it, and it is never published. The game build does not need it.
+
+## Measured on 23 December 2026
+
+After one day 4,127 of the game's 6,732 functions (without the compiler's own library) are exact, 1,318,378 of 5,404,068
+bytes (24.4%). By size, with the library: 77% of the bytes in functions under 256 bytes, 44% from 256 to 1,023, 19% from
+1 to 4 KB, 7% above. Decision 3 stands. What remains is mostly in large functions, and nothing shows yet how far they go.
+
+An independent review tried to make the checker accept a source that is not exact. Its findings led to a stricter checker;
+no stored source had used one of the gaps.
 
 ## Consequences
 

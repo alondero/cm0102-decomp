@@ -1,0 +1,54 @@
+#include "match.h"
+
+extern "C" u8 g_0098e8cc[];
+extern "C" u8 g_0098e8d0[];
+extern "C" u8 g_009909b8[];
+extern "C" u8 g_009c4304[];
+extern "C" u8 g_009cf74c[];
+extern "C" u8 g_00ae23d0[];
+extern "C" u8 g_00ae317e[];
+extern "C" u8 g_00ae3184[];
+extern "C" u8 g_00b74450[];
+extern "C" u8 g_00b74c4c[];
+extern "C" u8 g_00b77c7a[];
+extern "C" u8 g_00de1f64[];
+void fn_0041c410(s32, s32, s32);
+void fn_0053b7c0(s32, s32, s32);
+void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s16, s32, ...);
+void fn_0066f4e0(s32, s32, ...);
+void fn_0075db00(u8, s32);
+struct T {
+    s32 fn_0055fba0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    void fn_00803f30(s32, s32, s32);
+    void fn_00803f80(s32, s32);
+    void fn_008040a0(s32, s32, s32, s32, s16, s32, s32, s16, s32, s32, s32);
+};
+
+void fn_00570940()
+{
+    s16 local_a;
+    s32 local_8;
+    s32 local_4;
+    s32 v1;
+    s32 v2;
+    s32 v3;
+    s32 v4;
+    v3 = *(s32 *)g_009cf74c;
+    *(s8 *)&local_a = 3;
+    *(s8 *)((u8 *)&local_a + 1) = 1;
+    v2 = v3 * 107 + *(s32 *)g_00ae23d0;
+    fn_0041c410(v2, 0, 0);
+    fn_0075db00(4, 0);
+    fn_0053b7c0(v2, (u32)&local_8, (u32)&local_4);
+    v4 = v2 + 4;
+    ((T *)(u32)g_00b74450)->fn_00803f30(*&local_4, *&local_8, v4);
+    fn_0066f4e0((u32)g_00de1f64, (u32)g_009909b8);
+    ((T *)(u32)g_00b74450)->fn_00803f80((u32)g_00de1f64, 1);
+    fn_0066f4e0((u32)g_00de1f64, (u32)g_009c4304, *(s8 *)(v2 + 55), *(s8 *)(v2 + 55), v4);
+    fn_005ed070(110, 145, 780, 535, 2, 0, 16, 4, *(s16 *)g_00ae3184, (u32)g_00de1f64, v4, 2000, v2, 0);
+    v1 = ((T *)*(s32 *)((u32)g_00b74c4c + *(s16 *)g_00b77c7a * 768))->fn_0055fba0(100, 555, 790, 590, 2, (u32)&local_a, 1, 0, 1, 0, -1);
+    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098e8cc);
+    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 0, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 2, 0);
+    fn_0066f4e0((u32)g_00de1f64, (u32)g_0098e8d0);
+    ((T *)(u32)g_00b74450)->fn_008040a0(v1, 1, 0, 48, *(s16 *)g_00ae317e, 12, 3, *(s16 *)g_00ae3184, (u32)g_00de1f64, 1, 0);
+}

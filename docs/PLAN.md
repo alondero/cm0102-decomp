@@ -68,13 +68,13 @@ zero for R1.
 
 ## Order of work
 
-1. **Release** the game without original code (R1 and M6 in one): finish the bar,
-   merge, one full check, one publication scan. No gameplay patches in the first
-   release.
+1. **Release** the game without original code (R1 and M6 in one): done on
+   23 December 2026 ([RELEASE-NOTES.md](RELEASE-NOTES.md)).
 2. **Matching tool** (`match/`): compile C with the game's own compiler, compare
    bytes, show the lines that differ; then write that C straight from the
    instructions. Measure exact functions and bytes by size, and teach the tool the
-   next shared pattern.
+   next shared pattern. 24.4% of the bytes on 23 December 2026
+   ([agent/MATCHING.md](agent/MATCHING.md)).
 3. **Split the remaining code** over parallel workers once the tool carries most
    functions by itself.
 4. **Names and structure**, by script, with the byte check as the safety net.

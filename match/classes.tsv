@@ -1,0 +1,15 @@
+# address	symbol	(members of the classes in classes.h, and the runtime functions behind frames and new)
+00944f89	___CxxFrameHandler
+00944cf1	??2@YAPAXI@Z
+00944c94	??3@YAXPAX@Z
+009463af	??_L@YGXPAXIHP6EX0@Z1@Z
+009462bb	??_M@YGXPAXIHP6EX0@Z@Z
+0054a110	??0Date@@QAE@XZ
+00549ef0	??0Date@@QAE@FF@Z
+00549f70	??0Date@@QAE@FCFF@Z
+0077bbe0	??0Message@@QAE@HE@Z
+0068d020	??0List@@QAE@XZ
+0068d040	??1List@@QAE@XZ
+004ae590	??0Text@@QAE@I@Z
+004ae630	??1Text@@QAE@XZ
+0085e410	??0Search@@QAE@XZ

@@ -17,8 +17,10 @@ the documented MinGW/Ghidra dependencies.
 
 ## Progress and contributing
 
-This is an AI-assisted behavioral decompilation. New readable C is to be proved by compiling to the original
-bytes ([ADR 0038](docs/adr/0038-one-release-and-byte-matching.md)).
+This is an AI-assisted behavioral decompilation. New readable source is proved by compiling to exactly the original's bytes
+([ADR 0038](docs/adr/0038-one-release-and-byte-matching.md)): on 23 December 2026 this holds for 4,127 functions in
+[`match/src`](match/src), 24.4% of the game's code. Checking them needs your own copy of the game, your own Visual C++ 6 and
+the Python package `pycparser` ([how it works](docs/agent/MATCHING.md)).
 Accepted C/legacy coverage is weighted by original function body bytes; it does
 not mean that the same percentage of a playable game is finished. Lift-inclusive
 recovery, composed calls and live integration are separate measurements.

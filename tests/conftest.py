@@ -1,4 +1,5 @@
 import os
+import sys
 from collections import Counter
 
 import pytest
@@ -60,5 +61,16 @@ def hermetic_hints(tmp_path_factory, monkeypatch):
     from cmre import env
 
     monkeypatch.setattr(env, "HINTS_DIR", tmp_path_factory.mktemp("hints"))
+
+
+@pytest.fixture(autouse=True)
+def own_match_cache(tmp_path_factory, monkeypatch):
+    """The matching tools in match/ save lists, trees and compiled objects. No test writes into the real folder."""
+    if tools := sys.modules.get("match"):
+        folder = tmp_path_factory.mktemp("match-cache")
+        monkeypatch.setattr(tools, "CACHE", folder)
+        if rewrite := sys.modules.get("rewrite"):
+            monkeypatch.setattr(rewrite, "TREES", folder / "trees")
+
 
 pytest_plugins = ['cmre.workspace_audit']

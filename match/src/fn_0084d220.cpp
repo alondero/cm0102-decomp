@@ -1,0 +1,172 @@
+#include "match.h"
+
+extern "C" u8 g_009870e0[];
+extern "C" u8 g_009870e8[];
+extern "C" u8 g_00a82810[];
+extern "C" u8 g_00ae24d0[];
+extern "C" u8 g_00b67a34[];
+void fn_00521e60(s32, s16, u32, u32, s32, u32, s32);
+void fn_00521eb0(s32, s16, u32, u32, s32, u32, u8, s32, u32);
+void fn_005e8290(s8 *, s8 *, s32);
+s8 *fn_0090d130();
+extern "C" u32 fn_00944c9f(u32, u32, ...);
+extern "C" u32 fn_00944cff(u32, u32, u32, void *, void *);
+extern "C" u32 fn_00944e46(u32);
+struct T {
+    void *fn_0084d220(s8, u16 *, u16 *, u32 *);
+};
+
+void *T::fn_0084d220(s8 param_2, u16 *param_3, u16 *param_4, u32 *param_5)
+{
+    u32 param_1 = (u32)this;
+    void *pvVar1;
+    u32 uVar2;
+    u8 scratch[512];
+    if (param_2 == -1) {
+        if (param_5 != (u32 *)0x0) {
+            *param_5 = 0;
+        }
+        *param_3 = 7;
+        *param_4 = 0;
+        pvVar1 = (void *)fn_00944e46(0x2d8);
+        if (pvVar1 == (void *)0x0) {
+            {
+                u8 file_name[256];
+                u8 file_type[256];
+                fn_00944cff((u32)(s8 *)g_00a82810, 0, 0, (void *)file_name, (void *)file_type);
+                fn_00944c9f((u32)(u8 *)g_00ae24d0, (u32)(s8 *)g_009870e8, (u32)fn_0090d130(), file_name, file_type, 0xa8);
+                fn_005e8290((s8 *)g_009870e0, (s8 *)(u8 *)g_00ae24d0, 0);
+                *(u32 *)g_00b67a34 = 0;
+            }
+        } else {
+            fn_00521e60((u32)pvVar1, 0, 0x12, 7, 0, 4, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 0, 0x1e, 7, 0, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            *(u16 *)((s32)pvVar1 + 7) = 0xe6;
+            *(u16 *)((s32)pvVar1 + 9) = 0;
+            *(u16 *)((s32)pvVar1 + 0xb) = 3;
+            *(u16 *)((s32)pvVar1 + 0xd) = 3;
+            *(u8 *)((s32)pvVar1 + 0x17) = 4;
+            *(u16 *)((s32)pvVar1 + 0x18) = 0x26;
+            *(u16 *)((s32)pvVar1 + 0x1a) = 0x13;
+            *(u16 *)((s32)pvVar1 + 0x1c) = 0x26;
+            *(u16 *)((s32)pvVar1 + 0xf) = 0;
+            *(u16 *)((s32)pvVar1 + 0x1e) = 0;
+            *(u8 *)((s32)pvVar1 + 0x20) = 0;
+            *(u8 *)((s32)pvVar1 + 0x21) = 1;
+            *(u8 *)((s32)pvVar1 + 0x22) = 7;
+            *(u32 *)((s32)pvVar1 + 0x5c) = 0;
+            *(u32 *)((s32)pvVar1 + 0x60) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 100) = 0;
+            fn_00521e60((u32)pvVar1, 1, 8, 8, 0, 4, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 1, 0xd, 0xb, 0, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            *(u16 *)((s32)pvVar1 + 0x6f) = 10;
+            *(u16 *)((s32)pvVar1 + 0x71) = 1;
+            *(u16 *)((s32)pvVar1 + 0x73) = 3;
+            *(u16 *)((s32)pvVar1 + 0x75) = 3;
+            *(u16 *)((s32)pvVar1 + 0x77) = 0;
+            *(u8 *)((s32)pvVar1 + 0x7f) = 4;
+            *(u16 *)((s32)pvVar1 + 0x80) = 0x40;
+            *(u16 *)((s32)pvVar1 + 0x82) = 0x20;
+            *(u16 *)((s32)pvVar1 + 0x84) = 0x2d;
+            *(u16 *)((s32)pvVar1 + 0x86) = 0x26;
+            *(u8 *)((s32)pvVar1 + 0x88) = 0;
+            *(u8 *)((s32)pvVar1 + 0x89) = 1;
+            *(u8 *)((s32)pvVar1 + 0x8a) = 0;
+            *(u32 *)((s32)pvVar1 + 0xc4) = 0;
+            *(u32 *)((s32)pvVar1 + 200) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 0xcc) = 0;
+            fn_00521e60((u32)pvVar1, 2, 0xf, 0xb, 0, 4, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 2, 3, 0, 1, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            *(u16 *)((s32)pvVar1 + 0xd7) = 0x14;
+            *(u16 *)((s32)pvVar1 + 0xd9) = 2;
+            *(u16 *)((s32)pvVar1 + 0xdb) = 3;
+            *(u16 *)((s32)pvVar1 + 0xdd) = 3;
+            *(u16 *)((s32)pvVar1 + 0xdf) = 0;
+            *(u8 *)((s32)pvVar1 + 0xe7) = 4;
+            *(u16 *)((s32)pvVar1 + 0xe8) = 0x20;
+            *(u16 *)((s32)pvVar1 + 0xea) = 0x10;
+            *(u16 *)((s32)pvVar1 + 0xec) = 0;
+            *(u16 *)((s32)pvVar1 + 0xee) = 0;
+            *(u8 *)((s32)pvVar1 + 0xf0) = 0;
+            *(u8 *)((s32)pvVar1 + 0xf1) = 1;
+            *(u8 *)((s32)pvVar1 + 0xf2) = 0;
+            *(u32 *)((s32)pvVar1 + 300) = 0;
+            *(u32 *)((s32)pvVar1 + 0x130) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 0x134) = 0;
+            fn_00521e60((u32)pvVar1, 3, 5, 0, 1, 4, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 3, 10, 0, 1, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            *(u16 *)((s32)pvVar1 + 0x13f) = 0x1e;
+            *(u16 *)((s32)pvVar1 + 0x141) = 3;
+            *(u16 *)((s32)pvVar1 + 0x143) = 3;
+            *(u16 *)((s32)pvVar1 + 0x145) = 0;
+            *(u8 *)((s32)pvVar1 + 0x14f) = 4;
+            *(u16 *)((s32)pvVar1 + 0x150) = 0x10;
+            *(u16 *)((s32)pvVar1 + 0x152) = 8;
+            *(u16 *)((s32)pvVar1 + 0x154) = 0;
+            *(u16 *)((s32)pvVar1 + 0x147) = 3;
+            *(u16 *)((s32)pvVar1 + 0x156) = 0;
+            *(u8 *)((s32)pvVar1 + 0x158) = 0;
+            *(u8 *)((s32)pvVar1 + 0x159) = 2;
+            *(u8 *)((s32)pvVar1 + 0x15a) = 7;
+            *(u32 *)((s32)pvVar1 + 0x194) = 0;
+            *(u32 *)((s32)pvVar1 + 0x198) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 0x19c) = 0;
+            fn_00521e60((u32)pvVar1, 4, 0x13, 0, 1, 4, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 4, 0x1f, 0, 1, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            *(u16 *)((s32)pvVar1 + 0x1a7) = 0x78;
+            *(u16 *)((s32)pvVar1 + 0x1a9) = 4;
+            *(u16 *)((s32)pvVar1 + 0x1ab) = 3;
+            *(u16 *)((s32)pvVar1 + 0x1ad) = 0;
+            *(u8 *)((s32)pvVar1 + 0x1b7) = 6;
+            *(u16 *)((s32)pvVar1 + 0x1b8) = 8;
+            *(u16 *)((s32)pvVar1 + 0x1ba) = 4;
+            *(u16 *)((s32)pvVar1 + 0x1bc) = 0;
+            *(u16 *)((s32)pvVar1 + 0x1af) = 3;
+            *(u16 *)((s32)pvVar1 + 0x1be) = 0;
+            *(u8 *)((s32)pvVar1 + 0x1c0) = 0;
+            *(u8 *)((s32)pvVar1 + 0x1c1) = 2;
+            *(u8 *)((s32)pvVar1 + 0x1c2) = 7;
+            *(u32 *)((s32)pvVar1 + 0x1fc) = 0;
+            *(u32 *)((s32)pvVar1 + 0x200) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 0x204) = 0;
+            fn_00521e60((u32)pvVar1, 5, 0x17, 1, 1, 4, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 5, 0xb, 3, 1, 2, 2, (s32)*(s16 *)(param_1 + 0x40), 0);
+            *(u16 *)((s32)pvVar1 + 0x20f) = 0x82;
+            *(u16 *)((s32)pvVar1 + 0x211) = 5;
+            *(u16 *)((s32)pvVar1 + 0x213) = 3;
+            *(u16 *)((s32)pvVar1 + 0x215) = 0;
+            *(u8 *)((s32)pvVar1 + 0x21f) = 6;
+            *(u16 *)((s32)pvVar1 + 0x220) = 4;
+            *(u16 *)((s32)pvVar1 + 0x222) = 2;
+            *(u16 *)((s32)pvVar1 + 0x224) = 0;
+            *(u16 *)((s32)pvVar1 + 0x217) = 3;
+            *(u16 *)((s32)pvVar1 + 0x226) = 0;
+            *(u8 *)((s32)pvVar1 + 0x228) = 0;
+            *(u8 *)((s32)pvVar1 + 0x229) = 2;
+            *(u8 *)((s32)pvVar1 + 0x22a) = 0xe;
+            *(u32 *)((s32)pvVar1 + 0x264) = 0;
+            *(u32 *)((s32)pvVar1 + 0x268) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 0x26c) = 0;
+            fn_00521e60((u32)pvVar1, 6, 0x1a, 3, 1, 3, (s32)*(s16 *)(param_1 + 0x40));
+            fn_00521eb0((u32)pvVar1, 6, 0x1a, 4, 1, 5, 1, (s32)*(s16 *)(param_1 + 0x40), 4);
+            *(u16 *)((s32)pvVar1 + 0x277) = 0x96;
+            *(u16 *)((s32)pvVar1 + 0x279) = 6;
+            *(u16 *)((s32)pvVar1 + 0x27b) = 0;
+            *(u16 *)((s32)pvVar1 + 0x27d) = 3;
+            *(u8 *)((s32)pvVar1 + 0x287) = 6;
+            *(u16 *)((s32)pvVar1 + 0x288) = 2;
+            *(u16 *)((s32)pvVar1 + 0x28a) = 1;
+            *(u16 *)((s32)pvVar1 + 0x28c) = 0;
+            *(u16 *)((s32)pvVar1 + 0x27f) = 0;
+            *(u16 *)((s32)pvVar1 + 0x28e) = 0;
+            *(u8 *)((s32)pvVar1 + 0x290) = 0;
+            *(u8 *)((s32)pvVar1 + 0x291) = 1;
+            *(u8 *)((s32)pvVar1 + 0x292) = 0;
+            *(u32 *)((s32)pvVar1 + 0x2cc) = 0;
+            *(u32 *)((s32)pvVar1 + 0x2d0) = 0xffffffffu;
+            *(u32 *)((s32)pvVar1 + 0x2d4) = 0;
+            return pvVar1;
+        }
+    }
+    return (void *)0x0;
+}
