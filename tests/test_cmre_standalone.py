@@ -505,7 +505,7 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     own = hybrid.build(tmp_path / "own", only={va, start_va}, jobs=2, workdir=tmp_path / "own-work",
                        recompiled={va: path, start_va: start_path}, own_tables=True, own_image=True,
                        hints=standalone.hints_stamp())
-    assert own["own_image"]["zeroed"] and own["own_image"]["referenced"] == []
+    assert own["own_image"]["imports"] == 145
     assert hybrid.verify(original, (tmp_path / "own/cm0102.exe").read_bytes(), own) == []
     import pefile
     pe = pefile.PE(data=built, fast_load=True)

@@ -6,8 +6,6 @@ from __future__ import annotations
 import hashlib
 import struct
 
-import capstone
-import capstone.x86_const
 import pefile
 
 from . import standalone
@@ -28,79 +26,8 @@ def _u32(data: bytes, at: int) -> int:
 
 
 def _imports(pe) -> list:
-    return [(d.dll, [(i.ordinal if i.import_by_ordinal else i.name, i.address) for i in d.imports])
+    return [(d.dll, [(i.ordinal if i.import_by_ordinal else (i.name, i.hint), i.address) for i in d.imports])
             for d in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ())]
-
-
-def _original_blocks(original: bytes, pe) -> list[list[int]]:
-    """[start, end) VAs of the original's import descriptors, lookup tables and names, read by hand."""
-    table = pe.OPTIONAL_HEADER.DATA_DIRECTORY[1].VirtualAddress
-    used, k = set(), 0
-
-    def word(rva):
-        return struct.unpack("<I", pe.get_data(rva, 4))[0]
-
-    def text(rva, extra=0):
-        end = rva + extra
-        while pe.get_data(end, 1) != b"\0":
-            end += 1
-        used.update(range(rva, end + 1))
-        if (end + 1) % 2 and pe.get_data(end + 1, 1) == b"\0":
-            used.add(end + 1)
-
-    while True:
-        used.update(range(table + 20 * k, table + 20 * k + 20))
-        lookup, _, _, name, _ = struct.unpack("<IIIII", pe.get_data(table + 20 * k, 20))
-        if not name:
-            break
-        text(name)
-        at = lookup
-        while value := word(at):
-            used.update(range(at, at + 4))
-            if not value & 0x80000000:
-                text(value, extra=2)
-            at += 4
-        used.update(range(at, at + 4))
-        k += 1
-    spans: list[list[int]] = []
-    for rva in sorted(used):
-        if spans and rva == spans[-1][1] - BASE:
-            spans[-1][1] += 1
-        else:
-            spans.append([BASE + rva, BASE + rva + 1])
-    return spans
-
-
-def _held(data: bytes, va: int, start: int, at: int) -> bool:
-    """Whether an instruction of the compiled function at `start` holds the 4 bytes at `at` as a number. A jump's or
-    call's distance is none; bytes past the decoder's reach are taken for one."""
-    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    decoder.detail = True
-    for ins in decoder.disasm(data[start - va:at - va + 16], start):
-        if ins.address <= at < ins.address + ins.size:
-            branches = {capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL} & set(ins.groups)
-            fields = {ins.disp_offset} if ins.disp_size == 4 else set()
-            if ins.imm_size == 4 and not (branches and ins.operands[0].type == capstone.x86_const.X86_OP_IMM):
-                fields.add(ins.imm_offset)
-            return at - ins.address in fields
-    return True
-
-
-def _names(chunks, zeroed, blocks, spans, slots) -> int | None:
-    """The first place that names an address in `zeroed`: a number compiled code holds, or aligned data."""
-    wanted = {v.to_bytes(4, "little") for a, b in zeroed for v in range(a, b)}
-    highs = sorted({value[2:] for value in wanted})
-    for va, data in chunks:
-        for high in highs:
-            at = data.find(high, 2)
-            while at >= 0:
-                where = va + at - 2
-                if data[at - 2:at + 2] in wanted and where not in slots and not any(a <= where < b for a, b in blocks):
-                    inside = next((low for low, end in spans if low <= where < end), None)
-                    if (where % 4 == 0 if inside is None else _held(data, va, inside, where)):
-                        return where
-                at = data.find(high, at + 1)
-    return None
 
 
 def verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
@@ -143,12 +70,12 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
     imports = _imports(source)
     slots = [address for _, items in imports for _, address in items]
     descriptors = 20 * (len(imports) + 1)
-    resources = source.OPTIONAL_HEADER.DATA_DIRECTORY[2]
-    directories = {1: (idata_rva, descriptors), 2: (resources.VirtualAddress, resources.Size),
-                   12: (min(slots) - BASE, max(slots) + 8 - min(slots))}
+    theirs_at = source.OPTIONAL_HEADER.DATA_DIRECTORY
+    directories = {1: (idata_rva, descriptors), 2: (theirs_at[2].VirtualAddress, theirs_at[2].Size),
+                   12: (theirs_at[12].VirtualAddress, theirs_at[12].Size)}
     fields = [("e_magic", 0, "H", 0x5A4D), ("e_lfanew", 0x3C, "I", NT), ("PE signature", NT, "I", 0x4550),
               ("Machine", NT + 4, "H", 0x14C), ("NumberOfSections", NT + 6, "H", len(wanted)),
-              ("TimeDateStamp", NT + 8, "I", 0), ("PointerToSymbolTable", NT + 12, "I", 0),
+              ("TimeDateStamp", NT + 8, "I", source.FILE_HEADER.TimeDateStamp), ("PointerToSymbolTable", NT + 12, "I", 0),
               ("NumberOfSymbols", NT + 16, "I", 0), ("SizeOfOptionalHeader", NT + 20, "H", 224),
               ("Characteristics", NT + 22, "H", 0x10F)]
     optional = [("Magic", "H", 0x10B), ("MajorLinkerVersion", "B", 6), ("MinorLinkerVersion", "B", 0),
@@ -199,14 +126,21 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
     code = part(".cmre")
     if hashlib.sha256(code[:section["bytes"]]).hexdigest() != section["sha256"] or any(code[section["bytes"]:]):
         problems.append(".cmre differs from the build's manifest")
-    for low, high in (map(lambda v: int(v, 16), r["compiled_text"]) for r in rows):
-        if not int(section["va"], 16) <= low < high <= int(section["va"], 16) + section["bytes"]:
-            problems.append(f"a compiled range {low:#010x}-{high:#010x} is outside .cmre")
+    first, last_va = int(section["va"], 16), int(section["va"], 16) + section["bytes"]
+    linked = [(int(a, 16), int(b, 16)) for a, b in section["ranges"]]
+    for row in rows:
+        low, high = (int(v, 16) for v in row["compiled_text"])
+        if not first <= low < high <= last_va:
+            problems.append(f"{row['va']}: compiled range {low:#010x}-{high:#010x} is outside .cmre")
+        if not any(a <= low and high <= b for a, b in linked):
+            problems.append(f"{row['va']}: compiled range is not inside a linked .text range")
+        if not low <= int(row["compiled_va"], 16) < high:
+            problems.append(f"{row['va']}: compiled_va {row['compiled_va']} is outside its compiled range")
 
     # .idata: walk the descriptors; every byte must be one of theirs, a lookup table's or a name's, or zero
     idata = part(".idata")
     used = bytearray(len(idata))
-    values: dict[int, int] = {}
+    hints = [i.hint for d in source.DIRECTORY_ENTRY_IMPORT for i in d.imports if not i.import_by_ordinal]
 
     def take(rva, size):
         where = rva - idata_rva
@@ -230,10 +164,9 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
         take_text(name)
         for n in range(len(imports[k][1]) + 1):
             value = struct.unpack("<I", take(lookup + 4 * n, 4))[0]
-            values[BASE + first + 4 * n] = value
             if value and not value & 0x80000000:
-                if any(take(value, 2)):
-                    problems.append(f"an import hint at {value:#x} is not zero")
+                if not hints or struct.unpack("<H", take(value, 2))[0] != hints.pop(0):
+                    problems.append(f"the import hint at {value:#x} is not the original's")
                 take_text(value, extra=2)
     if stray := [k for k in range(len(idata)) if not used[k] and idata[k]]:
         problems.append(f"{len(stray)} bytes of .idata belong to no import structure")
@@ -244,24 +177,19 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
     if _imports(ours) != imports:
         problems.append("the import table does not name the original's imports at the original's slots")
 
-    blocks = _original_blocks(original, source)
-    zeroed = [[int(a, 16), int(b, 16)] for a, b in manifest["own_image"]["zeroed"]]
-    if zeroed and zeroed != blocks:
-        problems.append("the zeroed ranges are not the original's import data")
     for name in (".rdata", ".data", ".rsrc"):
         s = theirs[name]
-        expected = bytearray(original[s.PointerToRawData:s.PointerToRawData + s.SizeOfRawData])
-        if name == ".rdata":
-            for slot, value in values.items():
-                struct.pack_into("<I", expected, slot - BASE - s.VirtualAddress, value)
-            for a, b in zeroed:
-                expected[a - BASE - s.VirtualAddress:b - BASE - s.VirtualAddress] = bytes(b - a)
+        expected = original[s.PointerToRawData:s.PointerToRawData + s.SizeOfRawData]
         got = part(name)
         if got != expected:
             where = next(k for k in range(len(expected)) if got[k] != expected[k])
             va = BASE + s.VirtualAddress + where
-            slot = " (an import slot)" if va - va % 4 in values else ""
+            slot = " (an import slot)" if va - va % 4 in slots else ""
             problems.append(f"{name} differs from the original's data at {va:#010x}{slot}")
+
+    record = {"schema": "cmre-own-image/1", "entry": f"{start:#010x}", "imports": len(slots)}
+    if manifest["own_image"] != record:
+        problems.append(f"the manifest's own_image is {manifest['own_image']}, the file is {record}")
 
     spans = sorted(tuple(int(v, 16) for v in r["compiled_text"]) for r in rows)
     if any(b[0] < a[1] for a, b in zip(spans, spans[1:])):
@@ -273,9 +201,4 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
         if not 0 <= at <= section["bytes"] - size or \
                 code[at:at + size] != original[text.PointerToRawData + from_:text.PointerToRawData + from_ + size]:
             problems.append(f"the copy at {copy:#010x} is not the original's table {start_va:#010x}-{end_va:#010x}")
-
-    if zeroed:
-        chunks = [(BASE + placed[n][0], part(n)) for n in (".text", ".rdata", ".data", ".rsrc", ".cmre")]
-        if where := _names(chunks, zeroed, blocks, spans, values):
-            problems.append(f"the 4 bytes at {where:#010x} name an address in the zeroed import data")
     return problems

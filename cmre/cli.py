@@ -1093,8 +1093,7 @@ def cmd_hybrid(a) -> int:
             print(f'hybrid: {exc}', file=sys.stderr)
             return 1
         made = manifest['own_image']
-        left = f", {len(made['referenced'])} references keep the old import data" if made['referenced'] else ''
-        print(f"ok  image of our own, {made['imports']} imports{left}, {manifest['output_sha256']}")
+        print(f"ok  image of our own, {made['imports']} imports, {manifest['output_sha256']}")
         return 0
     if a.action == 'verify':
         manifest = json.loads((a.output / 'hybrid-manifest.json').read_text(encoding='utf-8'))
@@ -1138,6 +1137,14 @@ def cmd_hybrid(a) -> int:
     if a.own_image and not a.own_tables:
         print('hybrid: --own-image needs --own-tables', file=sys.stderr)
         return 2
+    if a.own_image:
+        # before anything is recompiled: that takes an hour
+        from . import own_pe
+        try:
+            own_pe.check_folders(a.output, *([a.workdir] if a.workdir else []))
+        except (hybrid.HybridError, own_pe.OwnImageError, OSError) as exc:
+            print(f'hybrid: {exc}', file=sys.stderr)
+            return 1
     accepted, native_fallback, direct, entered = set(), {}, set(), set()
     try:
         candidates = {}
