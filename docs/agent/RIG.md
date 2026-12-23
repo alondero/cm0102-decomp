@@ -375,10 +375,9 @@ Any `rig run` that ends with steps not done, because the game exited or its time
 asked to end early is not: `--stop-row` or `--stop-draws` reached.
 
 Each copy saves and loads its own save; compare the second leg's logs with `rig compare`. A save mask cannot be
-applied after the second leg, because every run then starts from another save. On 23 Dec one original ran both legs
-and passed: 7,324,825 draws in the second leg, the bid rejected, 19 Jul reached. Two originals and the rebuilt game
-have not yet been compared on this second leg. (Before the save folder held the one save, two originals and w33
-were equal over 7,050,203 draws; that route takes other draws from draw 47,125 on.)
+applied after the second leg, because every run then starts from another save. On 23 Dec two originals and the
+rebuilt game (w33) ran both legs: all draws were equal, 5,273,503 in the first and 7,324,825 in the second, with
+the bid rejected and 19 Jul reached, and the three first-leg saves matched under a mask of the two originals.
 
 Limits, each on the side of reporting a difference:
 
