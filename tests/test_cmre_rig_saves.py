@@ -56,7 +56,7 @@ def report(game, *saves, inputs=INPUTS, pins=()):
     log = json.loads(path.read_text())["scenario"]["log"] if path.is_file() else []
     log += [{"save": {"sha256": hashlib.sha256(data).hexdigest()}} for data in saves]
     path.write_text(json.dumps({"scenario": {"log": log}, "rig": ({} if inputs is None else {"inputs": inputs})
-                                | {"pins": [{"va": va, "hits": hits} for va, hits in pins]}}))
+                                | {"pins": [row if isinstance(row, dict) else {"va": row[0], "hits": row[1]} for row in pins]}}))
 
 
 @pytest.fixture
@@ -913,7 +913,19 @@ def test_the_reload_route_proves_that_it_plays_the_save_just_made():
 
 # the flags byte of a contract that fn_004cda70 takes from its stack: one bit of it is stale at some offsets
 CONTRACTS = [("contract.dat", bytes([2]) * 200)]
-SET = (("0x004cdaa0", 7),)          # the run report of an original whose pin set that byte to 0x40
+def pin_row(va, esp_disp, value, size, hits=7):
+    return {"va": va, "esp_disp": esp_disp, "value": value, "size": size, "hits": hits}
+
+
+CATALOGUE = (pin_row("0x005ce830", "0x70", "0x0", 4), pin_row("0x006c9cd3", "0x6", "0xc0", 1))
+
+
+def proof_pins(value="0x40", disp="0x6d", size=1, hits=7, catalogue=CATALOGUE):
+    """The pin rows of a proof run: the compared runs' catalogue and the one pin that sets or clears the bit."""
+    return (*catalogue, pin_row("0x004cdaa0", disp, value, size, hits))
+
+
+SET = proof_pins()                  # the run report of an original whose pin set that byte to 0x40
 
 
 def contracts(*at, value=b"B"):
@@ -924,8 +936,9 @@ def contracts(*at, value=b"B"):
 
 
 def stale_mask(write, one, *proofs):
-    originals = [write("o1", one), write("o2", one)]
-    pinned = [write(f"pin{i}", data, inputs=INPUTS | {"pins": f"other{i}"}, pins=SET) for i, data in enumerate(proofs)]
+    originals = [write("o1", one, pins=CATALOGUE), write("o2", one, pins=CATALOGUE)]
+    pinned = [write(f"pin{i}", data, inputs=INPUTS | {"pins": f"other{i}"}, pins=proof_pins(("0x40", "0x0")[i]))
+              for i, data in enumerate(proofs)]
     return originals[0], rig_saves.make_mask(originals, stale_bit=pinned)
 
 
@@ -952,11 +965,19 @@ def test_a_bit_set_in_the_original_needs_the_run_that_clears_it(write):
     ((contracts(5, value=b"C"),), {}, SET),                   # the pin changed more than the bit
     ((contracts(5), contracts(9)), {}, SET),                  # the second run does not clear what the first set
     ((contracts(5),), {"seed": 2}, SET),                      # another input than the originals'
-    ((contracts(5),), {}, (("0x004cdaa0", 0),)),              # the pin never fired
+    ((contracts(5),), {}, proof_pins(hits=0)),                # the pin never fired
     ((contracts(5),), {}, ()),
+    ((contracts(5),), {}, CATALOGUE),                         # no pin of the bit at all
+    ((contracts(5),), {}, proof_pins(disp="0x6e")),           # another stack byte
+    ((contracts(5),), {}, proof_pins(size=4)),
+    ((contracts(5),), {}, proof_pins(value="0x0")),           # the first proof sets the bit
+    ((contracts(5), contracts()), {}, SET),                   # the second one clears it
+    ((contracts(5),), {}, proof_pins(catalogue=CATALOGUE[:1])),
+    ((contracts(5),), {}, proof_pins(catalogue=(CATALOGUE[0], pin_row("0x006c9cd3", "0x6", "0x1", 1)))),
+    ((contracts(5),), {}, proof_pins(catalogue=(*CATALOGUE, pin_row("0x004cda99", "0x6e", "0x0", 4)))),
 ))
 def test_a_proof_of_a_stale_bit_that_does_not_show_it_is_refused(write, proofs, inputs, pins):
-    originals = [write("o1", contracts()), write("o2", contracts())]
+    originals = [write("o1", contracts(), pins=CATALOGUE), write("o2", contracts(), pins=CATALOGUE)]
     pinned = [write(f"pin{i}", data, inputs=INPUTS | {"pins": "other"} | inputs, pins=pins)
               for i, data in enumerate(proofs)]
     with pytest.raises(rig_saves.SaveError):

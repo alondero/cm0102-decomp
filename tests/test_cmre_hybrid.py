@@ -10,7 +10,7 @@ from pathlib import Path
 import unicorn
 from unicorn import x86_const as X
 
-from cmre import env, hybrid
+from cmre import env, hybrid, own_pe
 
 needs_target = pytest.mark.skipif(not env.TARGET.is_file(), reason="supplied primary executable absent")
 needs_gcc = pytest.mark.skipif(not Path(env.tool("gcc")).is_file(), reason="MinGW gcc absent")
@@ -1570,17 +1570,69 @@ def test_a_pin_value_in_the_manifest_that_the_code_does_not_hold_is_refused():
         assert "0x006c9cd3" in problem
 
 
-def test_verify_of_an_own_image_reads_the_pin_values_back(monkeypatch):
-    from cmre import cpurec
-    stub = cpurec.pin_stub(0, 4)
+def own_image_hooks():
+    """One hook per place of the player's catalogue: (manifest rows, their code by RVA)."""
+    from cmre import cpurec, rig
+    rows, code = {}, {}
+    for i, pin in enumerate(rig.load_pins(hybrid.OWN_IMAGE_PINS)):
+        at, value = 0x38001000 + 0x10 * i, pin.value & ((1 << 8 * pin.size) - 1)
+        rows[f"{at:#010x}"] = {"fn": f"fn_{pin.va:08x}", "va": f"{pin.va:#010x}",
+                               "esp_disp": f"{pin.esp_disp & 0xFFFFFFFF:#010x}", "value": f"{value:#010x}",
+                               "size": pin.size}
+        code[at - own_pe.IMAGE_BASE] = cpurec.pin_stub(value, pin.size)
+    return rows, code
+
+
+@pytest.fixture
+def own_image(monkeypatch):
+    """`hybrid verify` of an own image of the pinned original, past its structure checks."""
+    rows, code = own_image_hooks()
+    monkeypatch.setattr(env, "TARGET_SHA256", hashlib.sha256(b"").hexdigest())
     monkeypatch.setattr(hybrid.own_pe_verify, "verify", lambda *a: [])
     monkeypatch.setattr(hybrid, "_without_row", lambda *a: [])
     monkeypatch.setattr(hybrid.pefile, "PE", lambda **kw: type("PE", (), {
-        "get_data": staticmethod(lambda rva, size: stub[:size])})())
-    hook = {"fn": "fn_004cda70", "va": "0x004cda99", "esp_disp": "0x0000006e", "value": "0x00000001", "size": 4}
-    manifest = {"own_image": {}, "replaced": [], "pin_hooks": {"0x38001000": hook}}
-    assert hybrid.verify(b"", b"", manifest) != []
-    assert hybrid.verify(b"", b"", {**manifest, "pin_hooks": {"0x38001000": {**hook, "value": "0x00000000"}}}) == []
+        "get_data": staticmethod(lambda rva, size: code.get(rva, b"")[:size])})())
+    return rows, lambda hooks: hybrid.verify(b"", b"", {"own_image": {}, "replaced": [], "pin_hooks": hooks})
+
+
+def test_the_players_catalogue_has_seven_places():
+    from cmre import rig, user_build
+    assert hybrid.OWN_IMAGE_PINS == env.ROOT / user_build.PINS or hybrid.OWN_IMAGE_PINS.name == "pins-season.json"
+    assert len(rig.load_pins(hybrid.OWN_IMAGE_PINS)) == 7
+
+
+def test_verify_of_an_own_image_reads_the_pin_values_back(own_image):
+    rows, verify = own_image
+    assert verify(rows) == []
+    at, row = next(iter(rows.items()))
+    assert verify({**rows, at: {**row, "value": "0x00000001"}}) != []
+
+
+@pytest.mark.parametrize("change", ("missing", "extra", "slot", "size", "value"))
+def test_verify_of_an_own_image_wants_exactly_the_catalogue(own_image, change):
+    rows, verify = own_image
+    at, row = next(iter(rows.items()))
+    if change == "missing":
+        hooks = {k: v for k, v in rows.items() if k != at}
+    elif change == "extra":
+        hooks = {**rows, "0x38002000": {**row, "va": "0x00401000"}}
+    else:
+        new = {"slot": {"esp_disp": "0x00000001"}, "size": {"size": 2}, "value": {"value": "0x00000005"}}[change]
+        hooks = {**rows, at: {**row, **new}}
+    assert any(("catalogue" in p and (row["va"] in p or "0x00401000" in p)) for p in verify(hooks))
+
+
+def test_an_own_image_is_built_with_the_players_catalogue_unless_another_is_named(monkeypatch, tmp_path, capsys):
+    from cmre import cli, rig
+
+    def stop(path):
+        raise rig.RigError(f"catalogue {Path(path).name}")
+    monkeypatch.setattr(rig, "load_pins", stop)
+    for flags, want in ((["--own-image"], "pins-season.json"), (["--own-image", "--pins", "x.json"], "x.json"),
+                        ([], "pins.json")):
+        capsys.readouterr()
+        assert cli.main(["hybrid", "build", str(tmp_path / "out"), "--own-tables", *flags]) != 0
+        assert f"catalogue {want}" in capsys.readouterr().err
 
 
 def test_a_build_names_each_catalogue_pin_no_hook_holds():

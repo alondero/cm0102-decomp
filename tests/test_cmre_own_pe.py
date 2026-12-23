@@ -9,7 +9,7 @@ import sys
 import pefile
 import pytest
 
-from cmre import cli, cpurec, env, hybrid, inventory, own_pe, own_pe_verify, standalone
+from cmre import cli, cpurec, env, hybrid, inventory, own_pe, own_pe_verify, rig, standalone
 
 BASE = 0x400000
 TEXT, RDATA, DATA, RSRC, CMRE = 0x1000, 0x2000, 0x3000, 0x5000, 0x6000
@@ -477,3 +477,22 @@ def test_what_a_row_says_it_replaced_and_wrote_is_checked(tmp_path, list_, field
     row = {**manifest["replaced"][0], field: "00" * 5}
     wrong = {**manifest, list_: [row]}
     assert any(f"{ENTRY:#010x}" in p and what in p for p in own_pe_verify.verify(original, image, wrong))
+
+
+def test_a_built_in_run_reads_the_hooks_from_the_file(tmp_path):
+    """The manifest alone says what was meant; the run checks what the file holds."""
+    at = 0x40
+    hook_va = BASE + TEXT + at
+    manifest = {"replaced": [], "pin_hooks": {f"{hook_va:#010x}": {
+        "fn": "fn_005ce2d0", "va": "0x005ce830", "esp_disp": "0x00000070", "value": "0x00000005", "size": 4}}}
+    pins = [rig.Pin(0x005CE830, 0x70, 5, 4, "test")]
+    data = bytearray(original_image())
+    stub = cpurec.pin_stub(5, 4)
+    data[0x1000 + at:0x1000 + at + len(stub)] = stub
+    exe = tmp_path / "cm0102.exe"
+    exe.write_bytes(data)
+    rig.check_built_pins(manifest, pins, exe)
+    data[0x1000 + at + len(stub) - 2] ^= 1
+    exe.write_bytes(data)
+    with pytest.raises(rig.RigError, match="does not write"):
+        rig.check_built_pins(manifest, pins, exe)

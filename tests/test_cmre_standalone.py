@@ -464,6 +464,8 @@ def test_an_inner_entry_that_is_not_stored_where_it_is_said_to_be_refuses_the_bu
 @needs_gcc
 def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_byte(tmp_path, monkeypatch):
     """One function with a byte index; the rest of .text is said to be decoded."""
+    # one function holds none of the player's pinned places; test_cmre_hybrid covers that check
+    monkeypatch.setattr(hybrid, "pin_catalogue_problems", lambda hooks: [])
     va, t = 0x00449590, 0x4496A8
     src, why = cpurec.transliterate(va)
     assert src, why

@@ -471,9 +471,11 @@ build is refused. `hybrid verify` follows every entry, and checks against the in
 A player's game runs without the rig, so a rig pin alone would leave the recompiled C reading its own leftover
 there. With `--own-image` each pin hook writes the catalogue's value itself. The manifest's `pin_hooks` rows carry
 `value` and `size`, `hybrid verify` reads each hook's code back, and the build refuses a catalogue pin no hook holds.
+The catalogue is `cmre/rig_scenarios/pins-season.json`, also when `--pins` is not given, and `hybrid verify` refuses
+an own image of the pinned original whose hooks are not exactly its places (address, slot, size and value).
 The rig still breaks on the hooks of a run that pins them (same value), refuses a catalogue that is not the built
 one, and with `rig run --built-in-pins` (which `rig parity` adds for such a build) applies none: the originals are
-pinned, the player's file is run as it is.
+pinned, the player's file is run as it is, after the rig has read the hooks' code from the file.
 
 ### Where the file may differ from the original
 

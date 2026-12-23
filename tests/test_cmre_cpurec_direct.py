@@ -104,7 +104,7 @@ class Program:
     says of each write to the exception chain."""
 
     def __init__(self, tmp_path, monkeypatch, functions, *, outside=None, original=(), native=(), linked=(),
-                 opt="-O2", direct=None, catchers=(), chain=None):
+                 opt="-O2", direct=None, catchers=(), chain=None, pins=None):
         from cmre import hybrid, image
         page, sizes = _assemble(tmp_path, ORIG, functions)
         self.page = page.ljust(0x1000, b"\xcc")
@@ -123,7 +123,7 @@ class Program:
         recompiled = [va for va in functions if va not in original and va not in native]
         for va in recompiled:
             code = page[va - ORIG:va - ORIG + sizes[va]].rstrip(b"\x90")     # room for the entry jump
-            source = cpurec.source_from_lift(_lifted(va, code))
+            source = cpurec.source_from_lift(_lifted(va, code), pins)
             path = tmp_path / f"fn_{va:08x}.c"
             path.write_text(source, encoding="utf-8", newline="\n")
             obj, undefined, refusal = hybrid.compile_one(hybrid.Candidate(va, path, "", 0), tmp_path, opt)
@@ -894,3 +894,19 @@ def test_the_build_says_which_access_to_the_exception_chain_it_cannot_follow(tmp
     monkeypatch.setattr(cpurec, "catchers", refuse)
     assert cli.main(_build_args(tmp_path, "--direct-calls")) == 1
     assert "fs:[ebx], eax at 0x00401000" in capsys.readouterr().err and "generate" not in calls
+
+
+def test_two_hooks_of_one_function_write_their_values_on_the_direct_route(program):
+    """The player's build: a direct call into a function whose hooks hold their values, run without the rig."""
+    first, second = A + 8, A + 12
+    p = program({A: "subl $0x20, %esp\n xorl %eax, %eax\n cmpl $1, %eax\n movl 0x10(%esp), %eax\n movl 0x14(%esp), %edx\n sbbl %ecx, %ecx\n "
+                    "addl $0x20, %esp\n ret"},
+                pins={first: (0x10, 0x12345678, 4), second: (0x14, 0x5A, 1)})
+    plain, built = p.run(False), p.run(True)
+    assert built.regs["EAX"] == 0x12345678
+    assert built.regs["EDX"] == (plain.regs["EDX"] & 0xFFFFFF00) | 0x5A
+    assert built.regs["ECX"] == 0xFFFFFFFF and built.regs["ESP"] == plain.regs["ESP"]      # CF outlives the hooks
+    slot = 0x400 - 4 - 0x20                                       # A entered below the return address
+    want = bytearray(plain.stack)
+    want[slot + 0x10:slot + 0x15] = b"\x78\x56\x34\x12\x5a"
+    assert built.stack == bytes(want)
