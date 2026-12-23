@@ -1267,6 +1267,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             if hints is not None and standalone.hints_stamp() != hints:
                 raise HybridError("the recovery hints changed after this build wrote its sources: their tables may differ")
             standalone.check_reads(flows, sources)
+            returns = standalone.setjmp_returns(text_bytes, text_va, original, flows, sources)
             tables = standalone.plan(set().union(*map(standalone.named_tables, sources.values())),
                                      standalone.uncovered(text_va, text_va + len(text_bytes),
                                                           [s for f in flows.values() for s in f.spans]), flows)
@@ -1351,6 +1352,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["own_tables"] = {"names": len(tables.names), "runs": len(tables.runs),
                                   "bytes": sum(r.end - r.start for r in tables.runs),
                                   "text_original_bytes": 0,
+                                  # where a longjmp goes on, and in which function's C
+                                  "setjmp_returns": {f"{back:#010x}": f"{va:#010x}" for back, va in sorted(returns.items())},
                                   # [start, end) in the original and where the finished file holds the copy
                                   "copies": [[f"{r.start:#010x}", f"{r.end:#010x}", f"{at:#010x}"] for r, at in copies],
                                   "loose_numbers": {f"{v:#010x}": f"{at:#010x}" for v, at in loose.items()}}
