@@ -562,6 +562,12 @@ def test_a_linked_function_is_watched_at_both_entries_and_named_linked_when_orig
     assert at.where(0x00669340)["status"] == "linked"
     targets = hybrid_run.reach_targets(at, at.text, manifest)
     assert 0x00669340 in targets and 0x00F00000 in targets
+    # with .text erased its original address holds a jump to the compiled body: no original code can run there
+    erased = {**manifest, "own_tables": {"text_original_bytes": 0}}
+    at = hybrid_run.attribution_for(erased)
+    assert at.where(0x00669340)["status"] == "replaced"
+    targets = hybrid_run.reach_targets(at, at.text, erased)
+    assert 0x00669340 not in targets and 0x00F00000 in targets
 
 
 def test_a_landing_pad_is_named_by_the_function_it_returns_into():

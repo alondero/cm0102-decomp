@@ -131,6 +131,20 @@ from it again.
   164,112,021 draws: five matches, injury pauses in two of them, the European squad list and a bid that is
   rejected.
 
+`transfer.json` and `tactics-match.json` cover the player's actions of the release bar
+([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md), decision 1.3):
+
+- `transfer.json` loads the three-day save, buys Jamie Tolley for Arsenal (bid, contract offer, confirmation), rejects a
+  bid for Henry and ends on 19 Jul 2001 with the player in the Arsenal squad. No sale is made.
+- `tactics-match.json` starts a new game as `first-match.json` does and plays Trabzonspor v Arsenal with Campbell picked
+  instead of Keown, mentality Attacking and passing Short, shown with commentary from kick-off to full time. At half time
+  it sets mentality Defensive. It rejects the Roma bid and ends on 21 Jul. The match is repeatable because the clock is
+  frozen at a fixed instant before the kick-off and before the second half, and runs on while a half plays. Half time
+  is where the game waits for input, so the change made there lands at the same draw in every run; a change while the
+  match clock runs is not covered, and neither is a substitution. That each change reaches the match was checked on
+  23 Dec with the original: the line-up against `first-match.json`, and each instruction against a copy of the scenario
+  that opens the same screens and picks what is already set.
+
 `season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own,
 so the season's stored reference stays valid. The player stopped three times: on 17 Nov and 13 Jan he had cleared the team
 and could not pick a full one, since he misread a mark, and on 22 Dec he had no rule for a question. The steps he had made
@@ -295,7 +309,7 @@ and `--news-label` or stored for the folder's name in `cmre/rig_setups.json`; a 
 prints the two hashes to use after looking at the pictures. `setup.json` holds what was seen and the save's SHA-256.
 `OUT/base` appears only when it is complete, and a failed run can simply be run again.
 The script leaves a page with `next_page`, which clicks again when the title and heading stay and the game waits for
-input: with rig controls 6 the game dropped some of these clicks (23 Dec, cause not found).
+input. It was written for clicks lost while a text field was open; the rig no longer loses those (see the held button above).
 The two here are provisional examples until the product owner chooses leagues and clubs:
 
 ```
@@ -588,8 +602,9 @@ season (23 Dec). The library still counts under a lock, since a rebuilt game or 
 
 **What the counters do not see.** Computing, reading files and playing sound move none of them. If the game did that
 while it kept asking for the time, it would look at rest, and the input would come at a moment that depends on the
-machine. This is a limit of the rule. An input at another moment that matters shows as a difference between the draw
-logs, not as a false match. The season, the full season and the holiday year gave the same logs at different loads, and
+machine. This is a limit of the rule. Such an input shows as a difference only if it moves a compared draw, a count of
+clicks or what a click did; one that changes something else in the game goes unseen. Making a surface is counted. The
+season, the full season and the holiday year gave the same logs at different loads, and
 the same as the old fixed waits did; a new route has to show that for itself, by originals that repeat.
 
 The report's `standin` has the evidence: `longest_quiet_calls` (to compare with `rest_calls`) and `woke`, how often the
@@ -604,17 +619,29 @@ the scenario's next setting of it.
 
 **An input ends when the game has taken it.** The stand-in library passes on the game's `DispatchMessageA` calls and
 notes each mouse and keyboard message with the counters' sum at that moment. A click is a move, a press and a release.
-On a game at rest, each of these fails the run:
+
+The game's pages poll whether the button is held (0x00b67a34) once a round and clear that flag when they use a press; they
+keep no note of a press that has come and gone. So the rig lets go once the flag is cleared, or after 1,000 quiet clock
+calls with the button down: the page has then looked and is done (a scroll bar's arrow leaves the flag up). The first
+work after a press is no sign that it was used. An open text field closes first (0x005618d6), and the page finds the
+button under the cursor in its next round: until 23 Dec the rig let go in between, and "Next" after typing a name was
+lost every time while its row said it was taken.
+
+A press whose flag went down though nothing came of it was dropped, and fails the run, at rest or not. The rig does not
+click a second time by itself. On a game at rest, each of these fails the run too:
 
 - a message not taken in 600 s;
 - a move or a press that the game takes after doing anything since the rig last looked. The press is sent once what the
   move lit up is done, 1,000 quiet calls later;
-- a release taken that way, unless the game already works on the press: the release is then sent at once;
+- a release taken that way, if the game had done nothing with the press;
 - a game that does nothing for more than 1,000 calls after the click and then starts work: that work is its own.
 
+A button that repeats while it is held, such as "+" on the offer pages, cannot be clicked: the rig holds it until the
+game has used the press, so the game never comes to rest and the run fails after 600 s.
+
 What this leaves open is work of the game's own that begins within 1,000 calls of a click it ignored. A click on a game
-that is not at rest (start-up's animated screens) cannot be judged so: its row says `unrested`, and parity counts them
-for each run. A plain `click` step logs `idle`: whether the game took the click and did nothing. Season.json has one
+that is not known to rest (start-up, whose slow pages take minutes to reach it) cannot be judged so: its row says
+`unrested`, and parity counts them for each run. A plain `click` step logs `idle`: whether the game took the click and did nothing. Season.json has one
 such click (step 27), so it is judged by comparison: the rebuilt game must do as the originals (`clicks.differing`),
 originals that differ are `original-not-repeatable`, and one that differs from the
 reference is `original-differs-from-reference`.
@@ -625,6 +652,13 @@ reference is `original-differs-from-reference`.
   step's row lists its `clicks`; where the originals agree on how many there were and how many repeated the one
   before, the rebuilt game must have the same. Where they do not, `clicks.originals_differ` says so and the step is not
   judged. A reference keeps the counts, and `idle` (`step_clicks`).
+- Each click also keeps whether the game did nothing about it (`idle`) and whether it was `unrested`. Where the
+  originals made equally many clicks in a step, these must agree in order: a difference is `clicks.states_differ` and
+  the verdict `original-not-repeatable`, which asks for another run. A rebuilt game's differences are listed in
+  `clicks.hybrid_states` and do not change the verdict.
+- `unrested` before the saved game has loaded (the first `until_date_not` step; in a scenario without one, every step)
+  is only listed between originals too, in `clicks.unrested_before_load`. The waits up to there are fixed seconds, and
+  a game on a busy machine, or a slower build, gets through fewer clock calls in them and may not yet count as rested.
 - After three times the step's seconds without a draw, time decides as before (an animated screen
   never rests). The step's log row says which `ended` it, `rest` or `time`, and each stall click says
   which came before it (`after`).
@@ -675,6 +709,19 @@ N - 8,388,608 (row numbers from 0), so that row and all before it are lost.
 The count has 32 bits, and a full season is at 2,507,852,798 of 4,294,967,295. A run that gets there ends with
 "the draw log is full".
 
+The library's other counts have 32 bits too. The sum of its work is only compared for equality, between two looks a
+moment apart, so it may wrap: it would have to come back to the same number in between. The count of clock calls,
+which gives the time, stops at 4,294,967,294 since the clock was last set, so the time never steps back. A running
+clock then stands, and the run ends with "the clock is full"; a frozen one stands anyway. A season's last setting is
+followed by 1.3 million calls, a full season's by 2 million.
+
+### What a log file must hold
+
+A compressed log ends with a mark that holds its number of rows. A file cut within a frame or its mark, with another
+number of rows than the mark says, or with anything behind the mark is damaged and refused. One that ends after a whole
+frame without a mark is from before 23 Dec, or its runner was stopped: parity fails such a run, and `rig compare` reads
+it and names it in `no_end_mark`. A plain log has no mark; one that ends within a row is refused.
+
 ### Torn numbers
 
 Until 22 Dec some runs of rebuilt games (w15, w27tp, w30, w33) had 64 to 306 such rows. Those
@@ -699,7 +746,8 @@ same, and rows stamped with the processor's time counter were written after the 
 - Matches from before the fix stand for the rows and columns they compared, and for nothing else
   ([what a comparison looks at](#what-a-comparison-looks-at)). A torn count put wrong rows in the
   place of right ones; in a compared row and column a wrong value could pass only by being the
-  other game's. In a rebuilt game's log a wrong date, or a wrong row among those left out, went unseen. A torn count
+  other game's. In a rebuilt game's log a wrong date went unseen until the date was compared too (23 Dec), and a
+  wrong row among those left out still does. A torn count
   could also cost a run (`run-failed`) or show as a difference of up to 255 rows. A difference found
   in one run before the fix, inside one block of 256 row numbers, is worth a second run.
 
@@ -824,10 +872,9 @@ columns: return address, bound, cursor and date.
 - rows the draw function logs by calling itself for a large bound. Only the original's function logs them (a
   rebuilt game's calls its compiled copy). Neither their contents nor their number is compared; the cursor
   of the next compared row shows a different number of draws;
-- the date, in any row. The first difference is reported with both dates (`day`);
 - the return address itself: only the function that holds it. Two calls in one function are not told apart.
 
-In all other rows the calling function, the bound and the cursor must be equal, and the logs must hold
+In all other rows the calling function, the bound, the cursor and the date must be equal, and the logs must hold
 equally many such rows. A `match` of a rebuilt game claims that and no more.
 
 `rig compare` returns 0 only when no compared draw differs and neither log goes on after the other's
