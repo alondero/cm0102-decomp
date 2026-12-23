@@ -985,7 +985,12 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     for s in pe.sections:
         start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
         if "own_tables" in manifest and s.Name.rstrip(b"\0") == b".text":
-            continue                                    # erased: the fresh splice below states every byte of it
+            # erased: what the entry jumps leave is int3, counted here without the code that erased it
+            first = base + s.VirtualAddress
+            jumps = {int(r["va"], 16) - first + k for r in manifest["replaced"] for k in range(PATCH_SIZE)}
+            if other := sum(b != 0xCC and k not in jumps for k, b in enumerate(hybrid[start:end])):
+                problems.append(f"{other} bytes of .text are neither int3 nor part of an entry jump")
+            continue
         if restored[start:end] != original[start:end]:
             problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
     new = pefile.PE(data=hybrid, fast_load=True)
@@ -1097,15 +1102,15 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
           gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
           object_cache: Path | None = None, published: bool = False,
-          own_tables: dict[int, list[tuple[int, int]]] | None = None) -> dict:
+          own_tables: bool = False) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
     that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
     the sources that changed; other sources are always compiled. `not_recompiled` lists the
     functions the recompiler was asked for but gave no source (refused, timeout), with its reason: they run
     original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
     reason}) describes the entries the caller added to the inventory (inventory.Inventory.extend): their rows are
-    marked outside_inventory and the manifest counts them. `own_tables`, the spans of .text each recompiled
-    function's flow decodes (rig trap-ranges), makes a build with no original byte in .text (cmre.standalone)."""
+    marked outside_inventory and the manifest counts them. `own_tables` makes a build with no original byte in
+    .text (cmre.standalone)."""
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -1135,7 +1140,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     check_tree(scratch)
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         # only a recompiled source is kept by its inputs: select() showed it reads project and toolchain headers only
-        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT, object_cache, own_tables is not None)
+        results = list(pool.map(lambda c: compile_one(c, scratch, RECOMPILED_OPT, object_cache, own_tables)
                                 if c.va in selection.recompiled else compile_one(c, scratch, opt), candidates))
         compiled = {}
         for c, (obj, names, refusal) in zip(candidates, results):
@@ -1176,16 +1181,22 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         raise HybridError("no function can be replaced")
     base = image_end(pe)
     tables = None
-    if own_tables is not None:
+    if own_tables:
         if left := standalone.left_original(entries, {c.va for c in kept}):
             raise HybridError(f"--own-tables erases .text, and {len(left)} functions would lose their only code: "
                               + ", ".join(f"fn_{va:08x}" for va in left[:10]))
         read = lambda va, size: text_bytes[va - text_va:va - text_va + size]  # noqa: E731
         try:
-            standalone.check_flows(own_tables, {c.va for c in kept if c.va in selection.recompiled})
-            tables = standalone.plan((c.source.read_text(encoding="utf-8") for c in kept),
+            sources = {c.va: c.source.read_text(encoding="utf-8") for c in kept}
+            flows = standalone.flows([c.va for c in kept if c.va in selection.recompiled],
+                                     gap_entries["entries"] if gap_entries else {}, jobs)
+            bodies = inventory.load().bodies
+            flows.update({c.va: standalone.written_flow(sources[c.va], bodies[c.va], text_va, text_va + len(text_bytes))
+                          for c in kept if c.va not in flows})
+            standalone.check_reads(flows, sources)
+            tables = standalone.plan(set().union(*map(standalone.named_tables, sources.values())),
                                      standalone.uncovered(text_va, text_va + len(text_bytes),
-                                                          [s for spans in own_tables.values() for s in spans]), read)
+                                                          [s for f in flows.values() for s in f.spans]), flows)
             objects = objects + [standalone.table_object(tables, read, scratch)]
         except standalone.StandaloneError as exc:
             raise HybridError(str(exc)) from exc
@@ -1221,6 +1232,10 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         if lost := sorted({c.va for c in kept} - set(patches) - set(unpatched)):
             raise HybridError("--own-tables: compiled but not placed: " + ", ".join(f"fn_{va:08x}" for va in lost[:10]))
         hybrid = standalone.strip(original, hybrid, patches)
+        try:
+            loose = standalone.loose_numbers(flows, tables, set(patches))
+        except standalone.StandaloneError as exc:
+            raise HybridError(str(exc)) from exc
     manifest = {
         "schema": SCHEMA,
         "address_convention": env.ADDRESS_CONVENTION,
@@ -1243,7 +1258,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     if tables is not None:
         manifest["own_tables"] = {"names": len(tables.names), "runs": len(tables.runs),
                                   "bytes": sum(r.end - r.start for r in tables.runs),
-                                  "text_original_bytes": 0}
+                                  "text_original_bytes": 0, "without_entry": len(linked_rows),
+                                  "loose_numbers": {f"{v:#010x}": f"{at:#010x}" for v, at in loose.items()}}
     placed_native = {int(r["va"], 16) for r in rows + linked_rows} - selection.recompiled
     if fallback := {va: why for va, why in (native_fallback or {}).items() if va in placed_native}:
         # asked for as recompiled C (`--recompile-accepted`) but placed as accepted C, with why; one that ended

@@ -583,10 +583,12 @@ _TABLE_USE = re.compile(rf"\b{TABLE_NAME}([0-9a-f]{{8}})\b")
 
 def _named_ea(plain, start: int, end: int):
     """translit.ea_expr with a displacement in [start, end) written as its table name. `lea` computes a number that
-    may be compared or stored, so it keeps the address."""
+    may be compared or stored, so it keeps the address. Only the thread that writes a source here gets names."""
+    writer = threading.get_ident()
+
     def ea(ins, op):
         text, disp = plain(ins, op), op.mem.disp & 0xFFFFFFFF
-        if not start <= disp < end or ins.mnemonic == "lea":
+        if not start <= disp < end or ins.mnemonic == "lea" or threading.get_ident() != writer:
             return text
         number = f"0x{disp:x}u)"
         if not text.endswith(number):

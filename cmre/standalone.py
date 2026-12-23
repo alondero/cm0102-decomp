@@ -1,4 +1,4 @@
-"""A built game whose .text holds no original byte (epic E9): `hybrid build --own-tables FLOWS`.
+"""A built game whose .text holds no original byte (epic E9): `hybrid build --own-tables`.
 
 The rebuilt functions still read tables that lie between the original's functions: switch tables and byte indexes. The
 recompiler names each such address in its C (`cm_table_<va>`, cpurec.TABLE_NAME). An ordinary build defines the name
@@ -6,19 +6,18 @@ as the address itself. This build compiles the sources with `TABLE_DEFINE`, whic
 the tables into its own section and binds the symbols there. Then every byte of .text except the entry jumps the
 build wrote becomes int3.
 
-A table is the whole run of bytes around the named address that no recompiled flow decodes as an instruction, so its
-length needs no guess. A name outside every such run is placed only if a run starts or ends close by and holds exactly
-the switch targets the C lists (memcpy's tables: one is indexed from 1, one downwards from its end). Anything else
-refuses the build. The table object holds bytes of the user's executable: it stays in the local work folder.
+A table is copied with the whole run of bytes around it that no function's flow decodes as an instruction, so no length
+is guessed. The decoder knows every slot of every jump table; one that a flow takes for code refuses the build. The
+table object holds bytes of the user's executable: it stays in the local work folder.
 
-What this does not prove: a read of .text the C does not name (through a pointer in data, say) reads int3 here. The
-parity runs show whether a scenario makes one.
+The build decodes every function once more (`flow`) and refuses a table read its C does not name and a plain number
+that points into a table. What this does not prove: an address in the original's data that leads into .text reads or
+runs int3 here. The parity runs show whether a scenario meets one.
 """
 from __future__ import annotations
 
 import bisect
 import re
-import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,11 +26,7 @@ from . import env
 TABLE_DEFINE = "CM_MOVED_TABLES"
 SYMBOL = re.compile(r"^_?cmtt_([0-9a-f]{8})$")
 NAMED = re.compile(r"\bcm_table_([0-9a-f]{8})\b")
-SWITCH = re.compile(r"switch \(\(u32\)M32\(\(u32\)\([^;{]*?\bcm_table_([0-9a-f]{8})\)\)\) \{([^}]*)\}")
-CASE = re.compile(r"\bcase 0x([0-9a-f]+)u:")
-NEAR = 64            # a table indexed from above 0, or downwards, starts or ends this close to its named address
 INT3 = 0xCC
-PADDING = {0x90, INT3}
 
 
 class StandaloneError(Exception):
@@ -58,43 +53,19 @@ def uncovered(start: int, end: int, flows) -> list[Run]:
     return [r for r in out if r.start < r.end]
 
 
-def named_tables(source: str) -> tuple[set[int], dict[int, set[int]]]:
-    """(every table address a source names, the targets listed by the switches that read each through a dword)."""
-    switches: dict[int, set[int]] = {}
-    for m in SWITCH.finditer(source):
-        switches.setdefault(int(m[1], 16), set()).update(int(c, 16) for c in CASE.findall(m[2]))
-    return {int(v, 16) for v in NAMED.findall(source)}, switches
+def named_tables(source: str) -> set[int]:
+    """Every table address a source names."""
+    return {int(v, 16) for v in NAMED.findall(source)}
 
 
-def _holds_only(read, first: int, last: int, targets: set[int]) -> bool:
-    """Whether [first, last) is one or more dwords, each one of `targets`."""
-    return last - first >= 4 and (last - first) % 4 == 0 and all(
-        struct.unpack("<I", read(p, 4))[0] in targets for p in range(first, last, 4))
-
-
-def place(name: int, runs: list[Run], read, targets: set[int] = frozenset()) -> Run:
-    """The run that holds the table named `name`. `read(va, size)` gives the original's bytes; `targets` are the
-    switch's own cases, needed only when the name lies outside every run."""
-    starts = [r.start for r in runs]
-    i = bisect.bisect_right(starts, name) - 1
-    if i >= 0 and name < runs[i].end:
-        return runs[i]
-    after = runs[i + 1] if i + 1 < len(runs) and runs[i + 1].start - name <= NEAR else None
-    before = runs[i] if i >= 0 and name - runs[i].end <= NEAR else None
-    fits = []
-    for run in (after, before):
-        if run is None:
-            continue
-        # the slots keep the name's alignment; bytes of the run before the first and after the last slot are padding
-        first = run.start + (name - run.start) % 4
-        last = run.end - (run.end - name) % 4
-        while last - first >= 4 and set(read(last - 4, 4)) <= PADDING:
-            last -= 4                                   # alignment padding between the table and the code after it
-        if targets and _holds_only(read, first, last, targets):
-            fits.append(run)
-    if len(fits) != 1:
-        raise StandaloneError(f"table {name:#010x} lies in no uncovered run and {len(fits)} nearby runs hold its targets")
-    return fits[0]
+def place(name: int, runs: list[Run], firsts: dict[int, int]) -> Run:
+    """The run that holds the table named `name`: the one with its first slot, which `firsts` gives for a jump table
+    (memcpy reads one from slot 1 and one downwards from its end, so the name itself may be code)."""
+    at = firsts.get(name, name)
+    i = bisect.bisect_right(runs, at, key=lambda r: r.start) - 1
+    if i < 0 or at >= runs[i].end:
+        raise StandaloneError(f"table {name:#010x} lies in no run of bytes that every flow leaves out")
+    return runs[i]
 
 
 @dataclass(frozen=True)
@@ -106,16 +77,19 @@ class Tables:
         return sorted(set(self.names.values()), key=lambda r: r.start)
 
 
-def plan(sources, runs: list[Run], read) -> Tables:
-    """Place every table the sources (texts) name."""
-    names: set[int] = set()
-    switches: dict[int, set[int]] = {}
-    for text in sources:
-        found, listed = named_tables(text)
-        names |= found
-        for va, targets in listed.items():
-            switches.setdefault(va, set()).update(targets)
-    return Tables({va: place(va, runs, read, switches.get(va, frozenset())) for va in sorted(names)})
+def plan(names, runs: list[Run], found: dict[int, Flow]) -> Tables:
+    """Place every table in `names`. A slot of a jump table that some flow decodes as code refuses the build: its run
+    would be cut short."""
+    firsts: dict[int, int] = {}
+    for va, got in sorted(found.items()):
+        for a, b in got.slots:
+            i = bisect.bisect_right(runs, a, key=lambda r: r.start) - 1
+            if i < 0 or b > runs[i].end:
+                raise StandaloneError(f"fn_{va:08x}: its table {a:#010x}-{b:#010x} is decoded as code")
+        for name, first in got.firsts.items():
+            if firsts.setdefault(name, first) != first:
+                raise StandaloneError(f"table {name:#010x} starts at {firsts[name]:#010x} and at {first:#010x}")
+    return Tables({va: place(va, runs, firsts) for va in sorted(names)})
 
 
 def assembly(tables: Tables, read) -> str:
@@ -166,16 +140,117 @@ def left_original(entries, placed: set[int]) -> list[int]:
     return sorted(set(entries) - placed)
 
 
-def check_flows(flows: dict, recompiled: set[int]) -> None:
-    """Every recompiled function's flow must be known: code of a missing one would pass for a table and be copied."""
-    if missing := sorted(va for va in recompiled if not flows.get(va)):
-        raise StandaloneError(f"the flows lack {len(missing)} recompiled functions: "
-                              + ", ".join(f"fn_{va:08x}" for va in missing[:10]))
+@dataclass(frozen=True)
+class Flow:
+    """What the instructions of one function say about .text."""
+    spans: tuple[tuple[int, int], ...]          # the [start, end) ranges they fill
+    reads: frozenset[int]                       # .text addresses their memory operands name
+    numbers: tuple[tuple[int, int], ...]        # (instruction, .text address it holds as a plain number: operand or lea)
+    slots: tuple[tuple[int, int], ...]          # the [start, end) ranges of its jump tables' slots
+    firsts: dict[int, int]                      # address a table jump names -> its table's first slot
 
 
-def load_flows(path: Path) -> dict[int, list[tuple[int, int]]]:
-    """The flows `rig trap-ranges` wrote, for this or another build of the same functions: they depend on the
-    executable and the entry list only, and `check_flows` compares the functions."""
-    import json
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    return {int(va, 16): [tuple(s) for s in spans] for va, spans in data["flows"].items()}
+def flow(va: int) -> Flow:
+    """The flow of the function at `va`, decoded as cpurec decodes it to write its C."""
+    import capstone
+    from capstone import x86_const as X
+
+    from . import cpurec, image
+    text = image.primary().text
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    spans: list[list[int]] = []
+    reads, numbers, firsts = set(), [], {}
+    lifted = cpurec.discover(va)
+    for at, insn in sorted(lifted.insns.items()):
+        if spans and at <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], at + insn.size)
+        else:
+            spans.append([at, at + insn.size])
+        if not any(text.va <= int.from_bytes(insn.raw[k:k + 4], "little") < text.end for k in range(1, insn.size - 3)):
+            continue
+        ins = next(md.disasm(bytes(insn.raw), at))
+        direct = {X.X86_GRP_JUMP, X.X86_GRP_CALL} & set(ins.groups)
+        for op in ins.operands:
+            if op.type == X.X86_OP_MEM and text.va <= (value := op.mem.disp & 0xFFFFFFFF) < text.end:
+                if ins.mnemonic == "lea":
+                    numbers.append((at, value))
+                else:
+                    reads.add(value)
+                    if insn.kind == "table_jmp":
+                        firsts[value] = insn.table_anchor[0] if insn.table_anchor else value
+            elif op.type == X.X86_OP_IMM and not direct and text.va <= (value := op.imm & 0xFFFFFFFF) < text.end:
+                numbers.append((at, value))
+    slots: list[list[int]] = []
+    for table in sorted(lifted.tables.values(), key=lambda t: t.va):
+        if slots and slots[-1][1] == table.va:
+            slots[-1][1] += 4 * len(table.targets)
+        else:
+            slots.append([table.va, table.va + 4 * len(table.targets)])
+    return Flow(tuple((a, b) for a, b in spans), frozenset(reads), tuple(numbers), tuple((a, b) for a, b in slots), firsts)
+
+
+def _flow_row(va: int) -> tuple[int, Flow | None, str | None]:
+    try:
+        return va, flow(va), None
+    except (Exception, SystemExit) as exc:      # a refusal of the recompiler
+        return va, None, str(exc) or type(exc).__name__
+
+
+def _extend(added: dict[int, int]) -> None:
+    from . import inventory
+    if refused := inventory.load().extend(added):
+        va = min(refused)
+        raise StandaloneError(f"gap entry {va:#010x} is refused in the flow pass: {refused[va]}")
+
+
+def flows(vas, added: dict[int, int], jobs: int) -> dict[int, Flow]:
+    """The flow of every function in `vas`, decoded now by the code that runs the build. `added`: the entries the
+    caller's inventory was extended by."""
+    vas = sorted(vas)
+    if jobs <= 1 or len(vas) < 64:
+        rows = [_flow_row(va) for va in vas]
+    else:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(jobs, initializer=_extend, initargs=(added,)) as pool:
+            rows = list(pool.map(_flow_row, vas, chunksize=32))
+    if refused := {va: why for va, _, why in rows if why}:
+        va = min(refused)
+        raise StandaloneError(f"{len(refused)} functions have no known flow (first fn_{va:08x}: {refused[va]})")
+    return {va: found for va, found, _ in rows}
+
+
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+NUMBER = re.compile(r"\b0[xX]([0-9a-fA-F]+)[uUlL]*\b|\b([1-9][0-9]*)[uUlL]*\b")
+
+
+def written_flow(source: str, body, start: int, end: int) -> Flow:
+    """The flow of a function placed as hand-written C, whose original the recompiler may not be able to decode: its
+    `body` ranges are code, and any number in its C that is an address in [start, end) counts as a table read (which
+    `check_reads` then refuses)."""
+    values = (int(m[1], 16) if m[1] else int(m[2]) for m in NUMBER.finditer(COMMENT.sub(" ", source)))
+    return Flow(tuple(body), frozenset(v for v in values if start <= v < end), (), (), {})
+
+
+def check_reads(found: dict[int, Flow], sources: dict[int, str]) -> None:
+    """Every table a function's instructions read must be named in its C. A read written with the original's address
+    (a replayed jump, hand-written C) would find int3."""
+    for va, got in sorted(found.items()):
+        if bare := sorted(got.reads - named_tables(sources[va])):
+            raise StandaloneError(f"fn_{va:08x} reads {bare[0]:#010x} in .text and its C does not name that table")
+
+
+def loose_numbers(found: dict[int, Flow], tables: Tables, entries) -> dict[int, int]:
+    """Plain numbers that are also .text addresses at no entry jump: value -> the first instruction that holds it. Most
+    are amounts of money or flags; which are not is for a reader to say. One that points into a copied table is a
+    pointer to the original's table and refuses the build."""
+    out: dict[int, int] = {}
+    runs = tables.runs
+    for va, got in sorted(found.items()):
+        for site, value in got.numbers:
+            if any(run.start <= value < run.end for run in runs):
+                raise StandaloneError(f"fn_{va:08x}: the instruction at {site:#010x} holds {value:#010x}, "
+                                      "an address inside a table the build moves")
+            if value not in entries:
+                out[value] = min(site, out.get(value, site))
+    return dict(sorted(out.items()))
