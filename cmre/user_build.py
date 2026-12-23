@@ -1,12 +1,13 @@
 """`cmre user-build`: the player's one command (docs/BUILDING.md).
 
 Checks every input first and names all that are missing, then runs the existing gap selection (`cmre gaps`) and
-hybrid build (`cmre hybrid build`) with the whole-game options the parity rig verifies. It reads the user's
+hybrid build (`cmre hybrid build`) that leaves no original code, with the options the parity rig verifies. It reads the user's
 executable and never writes to its folder; the checkout gets its own copy under CM0102/Game, where every step
 reads it. Nothing is downloaded.
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -24,6 +25,9 @@ TOOLS = ("gcc", "as", "ld", "nm", "objcopy", "objdump")
 # declared jump tables the recompiler cannot bound by itself: addresses, index bounds and hashes, no original bytes
 JUMP_TABLES = "cmre/jump_tables.json"
 PINS = "cmre/rig_scenarios/pins-season.json"
+# what this command writes with TESTED_COMPILER; the season tests of the release ran on this file
+TESTED_SHA256 = "a46bbefdfcb5cfb344884c3d49587953177bffdec6473feb335d36e38905312b"
+TESTED_COMPILER = "MinGW-w64 gcc 15.2.0"
 PUBLISHED_ROW = re.compile(r"(fn_[0-9a-f]{8})\t([a-z-]+)\t([0-9a-f]{64})?")
 TRACKED = (JUMP_TABLES, PINS, "recovery/c/STATUS.tsv", "recovery/include/cmre.h")
 
@@ -86,23 +90,19 @@ def _inventory_problems() -> list[str]:
     return found
 
 
-def problems(game: Path, out: Path, *, own_tables: bool = False,
-             own_image: bool = False) -> list[str]:
+def problems(game: Path, out: Path) -> list[str]:
     """Everything that stops a build, each named; nothing is written."""
+    from . import hybrid, own_pe
     found = [f"missing Python package: {name} (py -3.13 -m pip install {name})"
              for name in PACKAGES if importlib.util.find_spec(name) is None]
     found += [f"missing tool: {env.tool(name)} (install MinGW-w64 i686/x86_64 gcc and binutils; "
               "set CMRE_TOOLCHAIN to its bin folder)" for name in TOOLS if not Path(env.tool(name)).is_file()]
     found += [f"missing file of this checkout: {name}" for name in TRACKED if not (env.ROOT / name).is_file()]
     found += _inventory_problems()
-    if own_image:
-        from . import hybrid, own_pe
-        if not own_tables:
-            found.append("--own-image needs --own-tables")
-        try:
-            own_pe.check_folders(out, out / "work")
-        except (hybrid.HybridError, own_pe.OwnImageError) as exc:
-            found.append(str(exc))
+    try:
+        own_pe.check_folders(out, out / "work")
+    except (hybrid.HybridError, own_pe.OwnImageError) as exc:
+        found.append(str(exc))
     if not game.is_file():
         found.append(f"no executable at --game {game}")
     elif (actual := _sha256(game)) != env.TARGET_SHA256:
@@ -160,18 +160,18 @@ def _read_target(va: int, size: int) -> bytes:
 
 
 def summary(manifest: dict, out: Path, unusable=()) -> str:
-    """The output hash and what a build leaves as original code."""
-    excluded, linked = manifest.get("excluded", {}), manifest.get("linked", [])
-    refused = manifest.get("gap_entries", {}).get("refused", {})
+    """The output hash and whether any original code is left."""
+    excluded = manifest.get("excluded", {})
     recompiled, fallback = len(manifest.get("recompiled", [])), len(manifest.get("native_fallback", {}))
+    bare = not excluded and (manifest.get("own_tables") or {}).get("text_original_bytes") == 0
     lines = [f"built {out / 'cm0102.exe'}",
              f"SHA-256 {manifest['output_sha256']}",
+             "this is the very file that passed the season tests" if manifest["output_sha256"] == TESTED_SHA256 else
+             f"this is not the tested file ({TESTED_SHA256}); another compiler than {TESTED_COMPILER} gives another file",
              f"compiled functions: {recompiled + fallback} ({recompiled} recompiled from your executable, "
              f"{fallback} from the published C)",
-             f"patched into the game: {manifest['replaced_functions']}",
-             f"still original code: {len(excluded)} function(s) left out; {len(linked)} entry point(s) rebuilt "
-             f"but not patched (original code calling them runs the original); {len(refused)} gap entr(y/ies) "
-             "refused; and every byte that is not a function"]
+             "original code left: none" if bare else
+             f"original code left: yes; {len(excluded)} function(s) could not be rebuilt. Please report this build"]
     lines += [f"  fn_{int(va, 16):08x}: {why}" for va, why in sorted(excluded.items())]
     if unusable:
         lines.append(f"{len(unusable)} listed source(s) of the published C are missing or differ from the accepted "
@@ -180,9 +180,8 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     return "\n".join(lines)
 
 
-def build(game: Path, out: Path, *, jobs: int, run=None, own_tables: bool = False,
-          own_image: bool = False, direct_calls: bool = False) -> int:
-    if found := problems(game, out, own_tables=own_tables, own_image=own_image):
+def build(game: Path, out: Path, *, jobs: int, run=None) -> int:
+    if found := problems(game, out):
         print("user-build cannot start:\n" + "\n".join(f"  {line}" for line in found), file=sys.stderr)
         return 2
     if unusable := unusable_published_c():
@@ -206,30 +205,30 @@ def build(game: Path, out: Path, *, jobs: int, run=None, own_tables: bool = Fals
         ("gap selection", ["gaps", "--out", str(gaps), "--jobs", str(jobs)]),
         ("hybrid build", ["hybrid", "build", str(out), "--jobs", str(jobs), "--workdir", str(out / "work"),
                           "--recompile-accepted", "--published-c", "--gap-entries", str(gaps / "entries.tsv"),
-                          "--pins", PINS, *(option for option, asked in (("--own-tables", own_tables),
-                              ("--own-image", own_image), ("--direct-calls", direct_calls)) if asked)]),
+                          "--pins", PINS, "--own-tables", "--own-image", "--direct-calls"]),
     )
-    for name, argv in steps:
-        print(f"user-build: {name}", file=sys.stderr, flush=True)
-        if code := run(argv):
-            print(f"user-build: {name} failed (exit {code})", file=sys.stderr)
-            return code
+    out.mkdir(parents=True, exist_ok=True)
+    log = out / "build.log"
+    with open(log, "w", encoding="utf-8") as listing:
+        for name, argv in steps:
+            print(f"user-build: {name}", file=sys.stderr, flush=True)
+            with contextlib.redirect_stdout(listing):
+                code = run(argv)
+            if code:
+                print(f"user-build: {name} failed (exit {code}); see {log}", file=sys.stderr)
+                return code
     manifest = json.loads((out / "hybrid-manifest.json").read_text(encoding="utf-8"))
     print(summary(manifest, out, unusable_published_c()))
     return 0
 
 
 def command(a) -> int:
-    return build(a.game, a.out, jobs=a.jobs, own_tables=a.own_tables, own_image=a.own_image,
-                 direct_calls=a.direct_calls)
+    return build(a.game, a.out, jobs=a.jobs)
 
 
 def add_commands(sub) -> None:
-    p = sub.add_parser("user-build", help="build the hybrid game from your own cm0102.exe (docs/BUILDING.md)")
+    p = sub.add_parser("user-build", help="build the game from your own cm0102.exe (docs/BUILDING.md)")
     p.add_argument("--game", type=Path, required=True, help="your official 3.9.68 cm0102.exe; only read")
     p.add_argument("--out", type=Path, required=True, help="folder for the built cm0102.exe (outside the game folder)")
     p.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1), help="compiler processes")
-    p.add_argument("--own-tables", action="store_true", help="no original byte in .text (under review)")
-    p.add_argument("--own-image", action="store_true", help="write the file anew; needs --own-tables (under review)")
-    p.add_argument("--direct-calls", action="store_true", help="functions call each other directly (under review)")
     p.set_defaults(func=command)

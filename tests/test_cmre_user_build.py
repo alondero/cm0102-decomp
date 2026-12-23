@@ -1,6 +1,7 @@
 """`cmre user-build`: a player's one command (docs/BUILDING.md). No game files: every input here is synthetic."""
 import csv
 import hashlib
+import argparse
 import json
 import os
 from pathlib import Path
@@ -210,7 +211,7 @@ def test_the_build_runs_gap_selection_then_the_hybrid_build(checkout, monkeypatc
         if argv[:2] == ["hybrid", "build"]:
             checkout["out"].mkdir(exist_ok=True)
             (checkout["out"] / "hybrid-manifest.json").write_text(json.dumps({
-                "output_sha256": "f" * 64, "replaced_functions": 3, "recompiled": ["0x00401000"],
+                "output_sha256": "f" * 64, "recompiled": ["0x00401000"],
                 "linked": [{"va": "0x00402000"}], "excluded": {"0x00403000": "recompiler: refused: bts"}}),
                 encoding="utf-8")
         return 0
@@ -275,12 +276,43 @@ def test_every_local_jump_table_declaration_is_tracked():
                      for fn, rows in tracked.items() if (live / f"{fn}.json").is_file()}
 
 
-def test_the_summary_counts_compiled_and_patched_functions_apart(tmp_path):
-    manifest = {"output_sha256": "f" * 64, "replaced_functions": 5, "linked": ["0x1", "0x2"],
+def test_the_summary_says_that_no_original_code_is_left(tmp_path):
+    manifest = {"output_sha256": "f" * 64, "own_tables": {"text_original_bytes": 0}, "excluded": {},
                 "recompiled": ["0x0"] * 6, "native_fallback": {"0x1": "x"}}
     text = user_build.summary(manifest, tmp_path)
     assert "compiled functions: 7 (6 recompiled from your executable, 1 from the published C)" in text
-    assert "patched into the game: 5" in text
+    assert "original code left: none" in text
+
+
+def test_the_summary_says_whether_this_is_the_tested_file(tmp_path):
+    manifest = {"output_sha256": user_build.TESTED_SHA256}
+    assert "the very file that passed the season tests" in user_build.summary(manifest, tmp_path)
+    other = user_build.summary({**manifest, "output_sha256": "f" * 64}, tmp_path)
+    assert "not the tested file" in other and user_build.TESTED_COMPILER in other
+    assert "passed the season tests" not in other
+
+
+def test_the_steps_print_to_a_log_not_to_the_players_screen(bare, monkeypatch, capsys):
+    def run(argv):
+        print("0x00401000\n" * 1000)
+        return _ran(bare["out"], monkeypatch, [])(argv)
+    monkeypatch.setattr(user_build, "write_jump_tables", lambda read: None)
+    assert user_build.build(bare["game"], bare["out"], jobs=2, run=run) == 0
+    assert "0x00401000" not in capsys.readouterr().out
+    assert (bare["out"] / "build.log").read_text(encoding="utf-8").count("0x00401000") == 2000
+
+
+def test_a_failed_step_names_the_log(bare, monkeypatch, capsys):
+    monkeypatch.setattr(user_build, "write_jump_tables", lambda read: None)
+    assert user_build.build(bare["game"], bare["out"], jobs=2, run=lambda argv: 3) == 3
+    assert "build.log" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("damage", [{"own_tables": {"text_original_bytes": 5}}, {"own_tables": None},
+                                    {"excluded": {"0x00403000": "refused: bts"}}])
+def test_a_build_with_original_code_left_is_never_called_free_of_it(tmp_path, damage):
+    manifest = {"output_sha256": "f" * 64, "own_tables": {"text_original_bytes": 0}, "excluded": {}, **damage}
+    assert "original code left: none" not in user_build.summary(manifest, tmp_path)
 
 
 @pytest.mark.parametrize("own", [
@@ -380,19 +412,21 @@ def _ran(out, monkeypatch, ran):
     return run
 
 
-@pytest.mark.parametrize("asked", [(), ("own_tables",), ("own_tables", "own_image", "direct_calls")])
-def test_the_own_file_options_reach_the_build_only_when_asked_for(bare, monkeypatch, asked):
+def test_a_player_always_gets_the_game_without_original_code(bare, monkeypatch):
     ran = []
-    assert user_build.build(bare["game"], bare["out"], jobs=2, run=_ran(bare["out"], monkeypatch, ran),
-                            **{name: True for name in asked}) == 0
-    build = ran[-1]
-    assert [o for o in ("--own-tables", "--own-image", "--direct-calls") if o in build] == \
-        ["--" + name.replace("_", "-") for name in asked]
+    assert user_build.build(bare["game"], bare["out"], jobs=2, run=_ran(bare["out"], monkeypatch, ran)) == 0
+    assert {"--own-tables", "--own-image", "--direct-calls"} <= set(ran[-1])
 
 
-def test_own_image_without_own_tables_or_into_a_tracked_folder_stops_before_the_gap_selection(bare, monkeypatch):
-    assert any("--own-tables" in p for p in user_build.problems(bare["game"], bare["out"], own_image=True))
+def test_the_command_has_no_choice_of_build(capsys):
+    parser = argparse.ArgumentParser()
+    user_build.add_commands(parser.add_subparsers())
+    with pytest.raises(SystemExit):
+        parser.parse_args(["user-build", "--game", "g", "--out", "o", "--own-tables"])
+
+
+def test_an_output_in_a_tracked_folder_stops_before_the_gap_selection(bare, monkeypatch):
     (bare["root"].parent / "repo/.git").mkdir(parents=True)
     out = bare["root"].parent / "repo/out"
-    [problem] = user_build.problems(bare["game"], out, own_tables=True, own_image=True)
+    [problem] = user_build.problems(bare["game"], out)
     assert "tracked" in problem

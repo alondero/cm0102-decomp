@@ -80,7 +80,7 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
               ("Characteristics", NT + 22, "H", 0x10F)]
     optional = [("Magic", "H", 0x10B), ("MajorLinkerVersion", "B", 6), ("MinorLinkerVersion", "B", 0),
                 ("SizeOfCode", "I", theirs[".text"].SizeOfRawData + _page(section["bytes"])),
-                ("SizeOfInitializedData", "I", sum(placed[n][3] for n in (".rdata", ".data", ".rsrc", ".idata"))),
+                ("SizeOfInitializedData", "I", sum(raw for _, _, _, raw, flags in wanted if flags & 0x40)),
                 ("SizeOfUninitializedData", "I", 0), ("AddressOfEntryPoint", "I", start - BASE),
                 ("BaseOfCode", "I", theirs[".text"].VirtualAddress), ("BaseOfData", "I", theirs[".rdata"].VirtualAddress),
                 ("ImageBase", "I", BASE), ("SectionAlignment", "I", PAGE), ("FileAlignment", "I", PAGE),
@@ -136,6 +136,17 @@ def _verify(original: bytes, built: bytes, manifest: dict) -> list[str]:
             problems.append(f"{row['va']}: compiled range is not inside a linked .text range")
         if not low <= int(row["compiled_va"], 16) < high:
             problems.append(f"{row['va']}: compiled_va {row['compiled_va']} is outside its compiled range")
+
+    # what each row says it replaced and wrote there
+    text_at = BASE + theirs[".text"].VirtualAddress
+    for listed, row in [("replaced", r) for r in manifest["replaced"]] + \
+                       [("linked", r) for r in manifest.get("linked", [])]:
+        at = int(row["va"], 16) - text_at
+        was = original[theirs[".text"].PointerToRawData + at:][:5]
+        if was.hex() != row["original_bytes"]:
+            problems.append(f"{row['va']}: manifest original bytes differ from the target")
+        if listed == "replaced" and part(".text")[at:at + 5].hex() != row["patch_bytes"]:
+            problems.append(f"{row['va']}: patch bytes differ from the manifest")
 
     # .idata: walk the descriptors; every byte must be one of theirs, a lookup table's or a name's, or zero
     idata = part(".idata")
