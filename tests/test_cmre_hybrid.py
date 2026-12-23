@@ -568,6 +568,9 @@ def test_a_linked_function_is_watched_at_both_entries_and_named_linked_when_orig
     assert at.where(0x00669340)["status"] == "replaced"
     targets = hybrid_run.reach_targets(at, at.text, erased)
     assert 0x00669340 not in targets and 0x00F00000 in targets
+    # the build's record of what is left decides, not the option
+    for left in ({"text_original_bytes": 1}, {}):
+        assert hybrid_run.attribution_for({**manifest, "own_tables": left}).where(0x00669340)["status"] == "linked"
 
 
 def test_a_landing_pad_is_named_by_the_function_it_returns_into():

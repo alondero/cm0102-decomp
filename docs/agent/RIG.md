@@ -135,15 +135,34 @@ from it again.
 ([ADR 0036](../adr/0036-release-bar-and-local-recompiled-c.md), decision 1.3):
 
 - `transfer.json` loads the three-day save, buys Jamie Tolley for Arsenal (bid, contract offer, confirmation), rejects a
-  bid for Henry and ends on 19 Jul 2001 with the player in the Arsenal squad. No sale is made.
+  bid for Henry and ends on 19 Jul 2001 with the player in the Arsenal squad.
+- `sale.json` goes the same way up to the bid for Henry, accepts it, completes both transfers and ends on 19 Jul with
+  Henry listed as a Barcelona player.
 - `tactics-match.json` starts a new game as `first-match.json` does and plays Trabzonspor v Arsenal with Campbell picked
   instead of Keown, mentality Attacking and passing Short, shown with commentary from kick-off to full time. At half time
   it sets mentality Defensive. It rejects the Roma bid and ends on 21 Jul. The match is repeatable because the clock is
   frozen at a fixed instant before the kick-off and before the second half, and runs on while a half plays. Half time
-  is where the game waits for input, so the change made there lands at the same draw in every run; a change while the
-  match clock runs is not covered, and neither is a substitution. That each change reaches the match was checked on
+  is where the game waits for input, so the change made there lands at the same draw in every run. That each change reaches the match was checked on
   23 Dec with the original: the line-up against `first-match.json`, and each instruction against a copy of the scenario
   that opens the same screens and picks what is already set.
+- `substitution-match.json` goes on from the half time of `tactics-match.json`: it brings Keown on for Upson, and when
+  Bergkamp is injured in the second half it brings Cygan on for him and sets mentality Defensive, then ends on 21 Jul.
+  The player ratings page records both substitutions. A substitution is a `drag` of the substitute's number onto the
+  number of the player who goes off; the game then asks for confirmation.
+
+A change during play is made on the tactics page the game opens by itself for an injury: the game waits there for
+input, so the change lands at the same draw in every run. Do not use the match screen's Tactics button during a half:
+the game draws round after round while it is held and never clears its held flag, and how many rounds it gets through
+before a release differs from run to run (23 Dec: 6 screen draws and 574 allocations in one original, 4 and 292 in
+another and in the rebuilt game).
+
+A `drag` is made and judged as a `click` is: it fails the run when the game drops it or works by itself between its
+parts, its row says `idle` and `unrested`, and parity and stored references compare those. Its row also records the
+screen draws, allocations and frees the game made across the press (`held`).
+
+Each of the four scenarios requires its result with `expect_screen`, on areas named in `rig_play.AREAS`: the club
+column of a player search (Tolley at Arsenal, Henry at Barcelona), the mentality and passing on Team Instructions, and
+the names and the "sub", "inj" and "on" marks of the player ratings.
 
 `season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own,
 so the season's stored reference stays valid. The player stopped three times: on 17 Nov and 13 Jan he had cleared the team
@@ -324,6 +343,24 @@ routes the player found, frozen. A route is bound to its save: its first step, `
 SHA-256, and `expect_date` checks the game date after the load and at the end, so another save or a route that stops
 fails the run. A new save needs a new route: run the load steps of such a file followed by `{"play": ...}`, copy the
 result's `steps` after them and set the hash and the dates.
+
+An end date does not show that the manager still has a job: a sacked manager's season reaches it too. A route that
+must be a manager's season ends on his History page and requires its title with `{"expect_screen": {"area": "title",
+"key": HASH}}`: the page reads "rig rig (CLUB)" while he is employed and "rig rig" after a sacking.
+
+`italy-season.json` is the Lazio setup's season: from its save (29 Jul 2001) through the season's end to 15 Sep 2002,
+with the manager's decisions, at 2,183,336,507 draws; two originals repeated it (23 Dec). `england-sacked.json` is the
+Bristol City route on which the manager was sacked on 15 Dec 2001 and the world played on to 31 Aug 2002. It is kept
+for that path of the game and no two originals have repeated it yet.
+
+The player fills each place with the first fit player who suits it, in the squad page's order. `"pick": "value"` on
+the `play` step makes that the order by value: the player sorts the page by Value, reads the names, and sorts it back by
+position. (The first Bristol City season, without it, ended in a sacking.)
+
+To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
+check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
+the text in that area, not which page it is on. It waits for the game to be at rest, then reads once, so put it after
+the `ready` or `wait` that follows the click to the page.
 
 ## The two headline numbers
 

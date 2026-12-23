@@ -881,6 +881,14 @@ def test_run_steps_logs_each_step_with_date_and_draws():
     assert game.rates == [(437, None), (rig.CLOCK_FROZEN, 86400000), (2, 5)]
 
 
+def test_a_drag_step_drags_from_the_first_point_to_the_second():
+    game = FakeGame()
+    game.dragged = []
+    game.drag = lambda start, end: game.dragged.append((start, end))
+    log = steps_run(game, [{"drag": [[127, 412], [127, 220]]}])
+    assert game.dragged == [([127, 412], [127, 220])] and not game.clicks and log[0]["done"]
+
+
 def test_continue_draws_clicks_again_when_the_first_click_is_swallowed():
     game = FakeGame(swallow=1)
     log = steps_run(game, [{"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}}])
@@ -3515,6 +3523,10 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"ready": {"half": True}}, "ready"),
     ({"ready": {"seconds": 60, "half": 1}}, "ready"),
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
+    ({"drag": [127, 412]}, "two points"),
+    ({"drag": [[45, 209], [45, 209]]}, "two points"),     # no tap: how often a held button acts is not fixed
+    ({"drag": [[127, 412]]}, "two points"),
+    ({"drag": [[127, 412], [127, 2.5]]}, "two points"),
     ({"wait": -1}, "number"),
     ({"until_draws": [5.5, 10]}, "until_draws"),
     ({"continue_stalls": {"at": [1, 2], "total": 60, "fruitless": 0}}, "fruitless"),
@@ -4227,6 +4239,9 @@ class LibraryGame:
                 self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0}.get(message, self.held)
             elif one == "use":
                 self.held = 0
+            elif one == "present":
+                at = self.exports["cmre_ddraw_state"] + 4 * 4
+                self.mu.mem_write(at, struct.pack("<I", state(self.mu, self.exports)[4] + 1))
             elif one:                        # the first sees whatever came before, the others only count
                 poll(self.mu, self.exports, 1)
                 set_state(self.mu, self.exports, quiet=state(self.mu, self.exports)[QUIET] + one - 1)
@@ -4261,6 +4276,76 @@ def no_sleep(monkeypatch):
     monkeypatch.setattr(rig.time, "sleep", slept.append)
     monkeypatch.setattr(rig, "INPUT_SECONDS", 5)     # a plan that leaves the game at work fails soon
     return slept
+
+
+def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sleep):
+    """The game moves a substitute onto a player only for a press that is still held when the pointer arrives."""
+    held = [0, ("take", "work"), 1_500]        # each message lights or moves something, and the game then waits
+    live = LibraryGame(library, plan={message: held for message in PRESSED})
+    live.game.drag((45, 121), (127, 220))
+    end = (220 << 16) | 127
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT),
+                         (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
+
+
+FAR = (220 << 16) | 127
+
+
+def test_a_drag_says_what_the_game_did_with_it(library, no_sleep):
+    got = LibraryGame(library, plan=PRESSED).game.drag((45, 121), (127, 220))
+    assert got == {"idle": False, "held": {"presents": 0, "allocations": 0, "frees": 0}}
+    assert LibraryGame(library, plan=IGNORED).game.drag((45, 121), (127, 220))["idle"] is True
+
+
+def test_a_drag_the_game_drops_fails_the_run(library, no_sleep):
+    live = LibraryGame(library, plan={**IGNORED, rig.WM_LBUTTONDOWN: ["take", "use", 1_500]})
+    with pytest.raises(rig.RigError, match="dropped"):
+        live.game.drag((45, 121), (127, 220))
+
+
+@pytest.mark.parametrize("before", [(rig.WM_MOUSEMOVE, 1, FAR), (rig.WM_LBUTTONUP, 0, FAR)])
+def test_a_drag_fails_when_the_game_works_by_itself_between_its_parts(library, no_sleep, before):
+    live = LibraryGame(library, plan=IGNORED)
+    post = live.post
+
+    def posting(window, message, wparam, lparam):
+        if (message, wparam, lparam) == before:
+            live.do("work")
+        post(window, message, wparam, lparam)
+    live.game.desktop.post = posting
+    with pytest.raises(rig.RigError, match="came too early"):
+        live.game.drag((45, 121), (127, 220))
+
+
+DRAG = {"drag": [[127, 412], [127, 220]]}
+
+
+def test_a_drag_step_keeps_how_the_game_took_it():
+    game = FakeGame()
+    game.drag = lambda start, end: {"idle": True, "unrested": True}
+    row = steps_run(game, [DRAG])[0]
+    assert rig.click_count(row) == {"idle": True} and rig.click_states(row) == ["unrested"]
+
+
+def test_a_drag_is_judged_like_a_click():
+    def log(**took):
+        return [{"done": DRAG, "draws": 0, **took}]
+    taken, ignored = log(idle=False), log(idle=True)
+    got = rig.judge_clicks([DRAG], [taken, taken], ignored, None)
+    assert got["differing"] == [{"step": 0, "at": DRAG["drag"], "originals": {"idle": False},
+                                 "hybrid": {"idle": True}}]
+    got = rig.judge_click_states([DRAG], [taken, log(idle=False, unrested=True)], None, None)
+    assert [row["step"] for row in got["states_differ"] + got["unrested_before_load"]] == [0]
+
+
+@pytest.mark.parametrize("area, ink", [
+    ("found_names", "yellow"), ("found_clubs", "yellow"), ("instructions", "yellow"),
+    ("ratings_names", "button"), ("ratings_off", "grey"), ("ratings_on", "orange")])
+def test_the_screens_that_prove_the_player_s_actions_are_named(area, ink):
+    """What each scenario of the player's actions requires at its end (`expect_screen`)."""
+    (x0, y0, x1, y1), its = rig_play.AREAS[area]
+    assert its == ink and ink in rig_play.INK and 0 <= x0 < x1 <= 800 and 0 <= y0 < y1 <= 600
+    rig.check_steps([{"expect_screen": {"area": area, "key": "0" * 12}}])
 
 
 def test_rest_ends_with_the_game_s_next_work_and_not_with_its_next_look_at_the_clock(library):
@@ -4464,6 +4549,55 @@ def test_a_click_that_finds_a_rested_game_at_work_fails_the_run(steps):
     with pytest.raises(rig.RigError, match="went back to work by itself"):
         steps_run(game, [LOADED, HOLD, *steps])
     assert len(game.clicks) == 2
+
+
+@pytest.mark.parametrize("read", ["shot", "expect_screen", "expect_date"])
+def test_a_step_that_only_reads_the_game_keeps_the_rest_that_was_seen(read):
+    """A route that reads a page between a wait and a click still has that click checked (review of 0575440)."""
+    game = PollingGame([(1, "draw")], [(1, "draw")])
+    clicked, frame = game.click, PagedGame().frame_of(0)
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": False, "unrested": len(game.clicks) > 1}
+    game.frame = lambda: frame
+    day = datetime.date(2001, 1, 1) + datetime.timedelta(int.from_bytes(bytes.fromhex(game.date()), "little") & 0xFFFF)
+    value = {"shot": "page", "expect_screen": {"area": "heading", "key": _title_key(0)},
+             "expect_date": day.isoformat()}[read]
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, HOLD, {read: value}, {"click": [1, 2]}])
+
+
+def test_a_step_that_only_reads_the_game_does_not_change_what_a_click_records():
+    """The mark comes from the click itself. With no rest seen before, it is stored as it was; a rest kept across a
+    reading step can only fail a run, never turn `unrested` into rested (stored references hold these marks)."""
+    game = PollingGame([(1, "draw")], [(1, "draw")])
+    game.click = lambda x_, y_: {"idle": False, "unrested": True}
+    log = steps_run(game, [{"shot": "a"}, {"click": [1, 2]}])
+    assert log[-1]["unrested"] is True
+
+
+def test_a_screen_check_waits_until_the_game_is_done_drawing():
+    """A click returns when its work begins: the page may be half drawn, or still the one before."""
+    game, pages = PollingGame([(3, "animate")]), PagedGame()
+    game.frame = lambda: pages.frame_of(1 if game.phases else 0)
+    log = steps_run(game, [LOADED, {"click": [1, 2]}, {"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+    assert log[-1]["screen"] == _title_key(0)
+    game, pages = PollingGame([(10_000, "animate")]), PagedGame()
+    game.frame = lambda: pages.frame_of(0)
+    with pytest.raises(rig.RigError, match="expect_screen.*not at rest"):
+        steps_run(game, [LOADED, {"click": [1, 2]}, {"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+
+
+@pytest.mark.parametrize("area", [["title"], {"a": 1}, 3])
+def test_an_area_that_is_no_name_is_refused_as_such(area):
+    with pytest.raises(rig.RigError, match="needs an area of the screen and the key"):
+        rig.check_steps([{"expect_screen": {"area": area, "key": "000000000000"}}])
+
+
+def test_a_screen_check_may_follow_the_end_of_the_draw_log():
+    """It only reads, as a picture does."""
+    end = {"end_on_date": ["2002-05-31", 3600]}
+    rig.check_steps([end, {"expect_screen": {"area": "title", "key": "000000000000"}}, {"shot": "a"}])
+    with pytest.raises(rig.RigError, match="only"):
+        rig.check_steps([end, {"click": [1, 2]}])
 
 
 def test_a_click_made_while_the_game_works_is_in_the_log():
@@ -4738,11 +4872,14 @@ class PagedGame(FakeGame):
     def quiet(self):
         return (0, 10) if self.busy and self.clicks else (100, 10)
 
-    def frame(self):
+    def frame_of(self, page):
         import numpy as np
         out = np.zeros((600, 800, 3), dtype=np.uint8)
-        out[90:93, 200:210 + 5 * self.page] = (255, 255, 0)      # the heading
+        out[90:93, 200:210 + 5 * page] = (255, 255, 0)           # the heading
         return out
+
+    def frame(self):
+        return self.frame_of(self.page)
 
     def sleep(self, seconds):
         super().sleep(seconds)
@@ -4767,3 +4904,26 @@ def test_a_game_still_at_work_is_not_clicked_again():
     game = PagedGame(busy=True)
     steps_run(game, [{"next_page": [1, 2]}])
     assert len(game.clicks) == 1 and game.time > 60
+
+
+def _title_key(page):
+    return rig_play.mask_key(PagedGame().frame_of(page), *rig_play.AREAS["heading"])
+
+
+def test_a_route_can_require_what_the_screen_says():
+    """A season played on by a sacked manager reaches its end date like any other: the page must say he is employed."""
+    game = PagedGame()
+    log = steps_run(game, [{"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+    assert log[0]["screen"] == _title_key(0)
+
+
+def test_a_screen_that_says_something_else_is_an_error():
+    with pytest.raises(rig.RigError, match="expect_screen"):
+        steps_run(PagedGame(), [{"expect_screen": {"area": "heading", "key": _title_key(1)}}])
+
+
+@pytest.mark.parametrize("value", [{"area": "nowhere", "key": "0" * 12}, {"area": "title", "key": "xyz"},
+                                   {"area": "title"}, "title"])
+def test_an_expect_screen_step_names_an_area_and_a_key(value):
+    with pytest.raises(rig.RigError, match="needs an area of the screen and the key"):
+        rig.check_steps([{"expect_screen": value}])
