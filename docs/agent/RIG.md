@@ -450,28 +450,50 @@ Two rules keep a scenario repeatable:
 
 ### Waits by rest
 
-A step's wait ends when the game is **at rest**: it has asked for the time 20,000 times in a row and done nothing
-between. The stand-in library counts these quiet calls itself, at each call: a random draw, an allocation or release of
-memory, a lock or a present of the screen, a refused network call or an input message sets the count to zero. While the
-virtual clock runs, rest is also 12,500 of its milliseconds, since a match pauses by that clock (3.2 s was the longest pause
-measured). With the clock standing, the longest quiet that a season's or a full season's original ended by itself was
-51 and 68 calls. Processor use does not show rest: waiting for a click, the game polls its message queue and the clock
-and uses 0.95 of a processor.
+A step's wait ends when the game is **at rest**: it has asked for the time 20,000 times in a row and moved none of these
+counters between: random draws, memory allocated, released or resized, screen locks and presents, refused network calls.
+The stand-in library keeps the count (`quiet`) at each clock call, with the sum of the counters it counts from. The rig
+believes it only while the live counters still have that sum and a second look agrees, so a game that has gone back to
+work is not at rest even before its next clock call. An input message sets the count to zero. While the virtual clock
+runs, rest is also 12,500 of its milliseconds, since a match pauses by that clock (3.2 s was the longest pause
+measured). With the clock standing, the longest quiet that a season's or a full season's original ended by itself was 51
+and 68 calls. Processor use does not show rest: waiting for a click, the game polls its message queue and the clock and
+uses 0.95 of a processor.
 
-The rule has no seconds in it, so a rebuilt game that polls 15 times more slowly, or a loaded machine, only takes longer to
-reach rest. The report's `standin` has the evidence: `longest_quiet_calls` (to compare with `rest_calls`) and `woke`, how
-often the game went back to work by itself after a rest with the clock standing. If it does that between a step that
-ended at rest and the next input, the run fails.
+One thread of the original makes all its clock calls and takes all its input: 108,933,227 calls and 447 messages in a
+season (23 Dec). The library still counts under a lock, since a rebuilt game or another route may differ.
+
+**What the counters do not see.** Computing, reading files and playing sound move none of them. If the game did that
+while it kept asking for the time, it would look at rest, and the input would come at a moment that depends on the
+machine. This is a limit of the rule. An input at another moment that matters shows as a difference between the draw
+logs, not as a false match. The season, the full season and the holiday year gave the same logs at different loads, and
+the same as the old fixed waits did; a new route has to show that for itself, by originals that repeat.
+
+The report's `standin` has the evidence: `longest_quiet_calls` (to compare with `rest_calls`) and `woke`, how often the
+game went back to work by itself after a rest with the clock standing. If it does that between a step that ended at rest
+and the next input, the run fails.
+
+A `clock` step starts the count anew. A game that was at rest is waited for again if the new clock stands still (some 20
+ms, no game time), so the click after it is still a click on a game at rest.
 
 A quiet game's clock stands after 1,000 virtual seconds, so how long the rig takes to react does not move the clock past
 the scenario's next setting of it.
 
 **An input ends when the game has taken it.** The stand-in library passes on the game's `DispatchMessageA` calls and
-notes each mouse and keyboard message. A click is a move, a press and a release, each sent when the game has taken the one
-before and gone round its loop with it. A message not taken in 600 s, or one that finds the game at work although it was at
-rest when the message was sent, fails the run. A plain `click` step logs `idle`: whether the game took the click and did
-nothing. Season.json has one such click (step 27), so it is judged by comparison: the rebuilt game must do as
-the originals (`clicks.differing`), originals that differ are `original-not-repeatable`, and one that differs from the
+notes each mouse and keyboard message with the counters' sum at that moment. A click is a move, a press and a release.
+On a game at rest, each of these fails the run:
+
+- a message not taken in 600 s;
+- a move or a press that the game takes after doing anything since the rig last looked. The press is sent once what the
+  move lit up is done, 1,000 quiet calls later;
+- a release taken that way, unless the game already works on the press: the release is then sent at once;
+- a game that does nothing for more than 1,000 calls after the click and then starts work: that work is its own.
+
+What this leaves open is work of the game's own that begins within 1,000 calls of a click it ignored. A click on a game
+that is not at rest (start-up's animated screens) cannot be judged so: its row says `unrested`, and parity counts them
+for each run. A plain `click` step logs `idle`: whether the game took the click and did nothing. Season.json has one
+such click (step 27), so it is judged by comparison: the rebuilt game must do as the originals (`clicks.differing`),
+originals that differ are `original-not-repeatable`, and one that differs from the
 reference is `original-differs-from-reference`.
 
 - A hold with `idle`, a `continue_stalls` stall and the repeat of a click that drew nothing act at
@@ -487,9 +509,6 @@ reference is `original-differs-from-reference`.
   stands at another instant when the next input comes. The scenarios set the clock to a fixed instant before play goes on.
 - Draws the game makes after the scenario's last step are compared only if they were copied before
   the run ended.
-- The counters do not see work that only computes, or reads files, while something else polls the
-  clock that often. None was seen in the scenarios here; the check is that originals still repeat
-  and still match references made with fixed waits.
 - A `wait` ends early only after the saved game has loaded. Start-up shows timed screens during
   which the game only polls, so waits before that run in full.
 - With `--real-clock` the calls are not counted, and the wall clock decides everywhere.
@@ -628,9 +647,11 @@ py -3.13 -m cmre rig run GAME_DIR --steps STEPS.json --out OUT --tag NAME [--man
 py -3.13 -m cmre rig compare OUT/trace-A.bin OUT/trace-B.bin [--manifest A.json] [--manifest-b B.json]
 ```
 
-Compared draws are all but two kinds: the first, made before the command-line seed
-applies, and those the draw routine makes by calling itself for a large bound, which
-only the original's routine logs (a hybrid's C routine calls its compiled copy).
+Compared draws are all but two kinds: the first, made before the command-line seed applies, and those the draw routine
+makes by calling itself for a large bound, which only the original's routine logs (a hybrid's C routine calls its
+compiled copy). Of each compared draw it checks the calling function, the bound and the cursor, and not the date. It
+returns 0 only when no compared draw differs and neither log goes on after the other's end; `longer` names the one that
+does. A log cut by `--limit` is not judged past the cut.
 
 `run` debugs the game it starts, so each run is its own process. `--no-reach` drops the
 function-entry breakpoints (and the gap list). A draw-log record is 16

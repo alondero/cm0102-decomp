@@ -1318,8 +1318,12 @@ def cmd_rig(a) -> int:
             first = rig.load_trace(a.paths[0], a.limit)
             result = rig.compare(first, rig.load_trace(a.paths[1], a.limit, like=first),
                                  rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
+            # A log that ends where the other goes on is not a match, unless it was cut there by --limit.
+            short, long = sorted((0, 1), key=lambda i: result['draws'][i])
+            if result['draws'][short] != result['draws'][long] and (a.limit is None or result['rows'][short] < a.limit):
+                result['longer'] = {'log': str(a.paths[long]), 'by': result['draws'][long] - result['draws'][short]}
             print(json.dumps(result, indent=1))
-            return 0 if result['first_difference'] is None else 1
+            return 0 if result['first_difference'] is None and 'longer' not in result else 1
         if a.action == 'parity':
             if not (a.steps and a.out):
                 print('rig parity: --steps and --out are required', file=sys.stderr)

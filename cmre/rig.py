@@ -11,7 +11,7 @@ instrumentation applies to the pinned original and to any hybrid, so two runs di
   refuses windowed mode on a hidden desktop;
 - virtual clock: the import slots of the three time sources and of GetTimeZoneInformation point at the
   stand-in library, whose clock starts at one fixed instant and advances only when the game asks the time,
-  so a run does not depend on wall-clock time;
+  so the time the game reads does not depend on the wall clock;
 - no network: WSAStartup fails, so the game opens no socket (and Windows shows no firewall prompt);
 - fixed address layout: the game process is created with Windows' address randomisation switched off, and
   the game's memory imports (heap blocks, page regions and its one large fixed pool) point at the stand-in
@@ -51,7 +51,7 @@ SCHEMA = "cmre-rig-run/1"
 SHIM_SOURCE = Path(__file__).resolve().parent / "rigshim"
 SHIM_BASE = 0x3A000000
 SHIM_MAGIC = 0x44444D43
-SHIM_STATE = struct.Struct("<46I")  # see struct state in rigshim/ddraw.c
+SHIM_STATE = struct.Struct("<50I")  # see struct state in rigshim/ddraw.c
 
 DRAW_ENTRY = 0x0090CFC0
 PRNG_CURSOR = 0x00DE1F60
@@ -89,6 +89,8 @@ HEAP_STANDINS = {"HeapCreate": "cmre_heap_create", "HeapDestroy": "cmre_heap_des
                  "GlobalAlloc": "cmre_global_alloc", "GlobalFree": "cmre_global_free"}
 ARENA_FIELD, REAL_FIELD, REGION_FIELD = 17 * 4, 23 * 4, 33 * 4
 DRAWS_FIELD, QUIET_FIELD, REST_FIELD, PAUSE_FIELD, DISPATCH_FIELD = 35 * 4, 36 * 4, 37 * 4, 40 * 4, 41 * 4
+WATCH_LOCK = 49               # the index of that field
+NO_ANSWER = 0xFFFFFFFF
 ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201, 0x202, 0x100, 0x101
 
@@ -468,13 +470,19 @@ class Activity:
     """The stand-in library's counts of what the game does (rigshim/ddraw.c, `struct state`)."""
     work: tuple              # draws, presents, screen locks, allocations, frees, refused network calls, ...
     clock_calls: int         # since the clock was last set
-    quiet: int               # clock calls since the game last did any work or took an input message
+    quiet: int               # clock calls since the game last did any work or took an input message, 0 from the work on
     rest: int                # so many of them are rest (`rest_calls`)
     pause_ms: int            # the longest quiet the game ended by itself since the running clock was set
     inputs: int              # input messages the game took so far
     last_input: tuple[int, int]  # the last one's message number and lParam
     input_quiet: int         # `quiet` just before it was taken
     woke: int                # times it went back to work by itself after a rest, the clock standing still
+    input_work: int          # the sum of `work` (modulo 2**32) when it was taken
+    answer: int              # `quiet` when the first work after the last press, key or mouse move began, or NO_ANSWER
+
+    @property
+    def work_sum(self) -> int:
+        return sum(self.work) & 0xFFFFFFFF
 
 
 def import_slots(exe: Path) -> dict[str, int]:
@@ -1025,6 +1033,9 @@ class RigRunner(hybrid_run.Runner):
         try:
             if len(stopped) < len(handles):
                 return False
+            state = self.read(self.shim_state, SHIM_STATE.size)
+            if state and SHIM_STATE.unpack(state)[WATCH_LOCK]:
+                return False                 # a thread is counting a clock call and would write its count over this
             return (self.pend_clock if on_draw else self.write_clock)(calls_per_ms, at_ms) or None
         finally:
             for h in stopped:
@@ -1348,9 +1359,12 @@ class RigRunner(hybrid_run.Runner):
         if raw is None or head is None:
             return None
         f = SHIM_STATE.unpack(raw)
-        return None if f[0] != SHIM_MAGIC else Activity(
-            (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[22], f[34]), f[13], f[36],
-            rest_calls(f[12]), f[40], f[42], (f[43], f[44]), f[45], f[38])
+        if f[0] != SHIM_MAGIC:
+            return None
+        work = (struct.unpack("<I", head)[0], f[4], f[5], f[20], f[21], f[15], f[22], f[34])
+        # the count is made at clock calls: a game that has worked since the last one is not quiet, whatever it says
+        quiet = f[36] if sum(work) & 0xFFFFFFFF == f[46] else 0
+        return Activity(work, f[13], quiet, rest_calls(f[12]), f[40], f[42], (f[43], f[44]), f[45], f[38], f[47], f[48])
 
     def surface(self) -> tuple[bytes, int, int, int] | None:
         """The stand-in's primary surface (16-bit 5-6-5): its bytes, width, height and pitch."""
@@ -1440,7 +1454,9 @@ REST_CLOCK_MS = 12_500
 REST_POLL_SECONDS = 0.002
 INPUT_POLL_SECONDS = 0.001
 SAVE_POLL_SECONDS = 0.25     # each look lists the game's folder
-SEEN_CALLS = 1000            # clock calls after an input message: the game makes one or a few each time round its loop
+# Clock calls after an input message by which the game has gone round its loop and begun what it does about it: it makes
+# one or a few each time round, and no original was ever quiet for more than 68 between two pieces of work.
+SEEN_CALLS = 1000
 INPUT_SECONDS = 600          # a game that computes takes its messages late; one that never does is not listening
 # A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
 UNREST_FACTOR = 3
@@ -1457,8 +1473,9 @@ def at_rest(game: Game) -> bool | None:
     Waiting for a click the game loops over its message queue and the time, so processor use does not tell it from
     work (0.95 of a processor either way, measured 22 Dec). Its counters do: at rest it drew nothing, allocated and
     freed nothing, and neither locked nor presented the screen. The stand-in library counts the clock calls since any of
-    these moved, so rest is seen at once, and the rule holds for a slow build, and for a game the machine starves,
-    without a limit in seconds."""
+    these moved, and the count holds only while none has moved again (`RigRunner.activity`). It is a count of the game's
+    own calls, so a slow build and a game the machine starves take longer to reach it. Work that moves no counter
+    (computing, file reads, sound) is not seen: see "Waits by rest" in RIG.md."""
     state = game.quiet()
     return None if state is None else state[0] >= state[1]
 
@@ -1625,6 +1642,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     check_steps(steps)
     log = [] if log is None else log
     known, loaded = game.quiet() is not None, False
+    resting: tuple[int, int] | None = None   # `pauses` when the step before said that the game was at rest
     saved = game.saves()  # as the run starts, for `expect_save`
 
     def wait_while(condition, timeout: float, poll: float = 1.0) -> None:
@@ -1635,9 +1653,21 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     def reached() -> bool:
         return bool(stop_draws) and game.draws() >= stop_draws
 
+    def unrested(got: dict) -> dict:
+        return {"unrested": True} if got.get("unrested") else {}
+
+    def press(at: list[int], rested: bool) -> dict:
+        """One click. `rested`: the game was seen at rest just before, so it has to take the click at rest."""
+        got = game.click(*at) or {}
+        if rested and got.get("unrested"):
+            raise RigError("the game went back to work by itself between the rest that was seen and the click after it")
+        return got
+
     def listen(idle: float) -> dict:
         """Run steps the author appends (`game.commands()`) until {"end": true}, the game ends, or `idle` seconds
         pass with no new step. A malformed step is refused in its reply; the run goes on."""
+        nonlocal resting
+        resting = None                       # what the step before saw says nothing about these
         since, done, played = now(), 0, {}
         while game.alive() and now() - since < idle:
             batch = game.commands()
@@ -1688,8 +1718,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                 if game.alive():
                     raise RigError(str(exc)) from exc
         elif "click" in step:
-            if (did := game.click(*step["click"])) is not None:
-                extra["idle"] = not did  # whether the game took the click and did nothing
+            extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
         elif "key" in step:
             game.key(step["key"])
         elif "shot" in step:
@@ -1743,8 +1772,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             for _ in range(spec.get("tries", 4)):
                 if game.draws() > floor:
                     break
-                clicks.append({"draws": game.draws(), "date": game.date()})
-                game.click(*spec["at"])
+                before = {"draws": game.draws(), "date": game.date()}
+                rested = at_rest(game) is True if clicks else resting is not None
+                clicks.append({**before, **unrested(press(spec["at"], rested))})
                 start = spec.get("start", 12)
                 wait_while(lambda: game.draws() <= floor and not at_rest(game), start * UNREST_FACTOR if known else start)
                 clicks[-1]["drew"] = game.draws() != clicks[-1]["draws"]
@@ -1778,21 +1808,21 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             end, clicks, fruitless = now() + spec["total"], [], 0
             last, since, stall = game.draws(), now(), spec.get("stall", 25)
             while now() < end and game.alive() and not reached():
-                count, resting = game.draws(), at_rest(game)
+                count, resting_now = game.draws(), at_rest(game)
                 if count != last:
                     last, since = count, now()
-                elif resting or now() - since >= (stall if resting is None else stall * UNREST_FACTOR):
+                elif resting_now or now() - since >= (stall if resting_now is None else stall * UNREST_FACTOR):
                     date = game.date()
                     moved = not clicks or clicks[-1]["draws"] != count or clicks[-1]["date"] != date
                     fruitless = 0 if moved else fruitless + 1
-                    after = "rest" if resting else "time"
+                    after = "rest" if resting_now else "time"
                     if "fruitless" in spec and fruitless >= spec["fruitless"]:
                         extra.update(fruitless=True, ended=after)
                         break
                     if len(clicks) >= spec.get("max_clicks", 40):
                         break
-                    game.click(*spec["at"])
-                    clicks.append({"draws": count, "date": date, "after": after})
+                    clicks.append({"draws": count, "date": date, "after": after,
+                                   **unrested(press(spec["at"], bool(resting_now)))})
                     since = now()
                 sleep(REST_POLL_SECONDS if known else 2)
             for click, after in zip(clicks, [c["draws"] for c in clicks[1:]] + [game.draws()]):
@@ -1811,13 +1841,12 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         if any("expect_save" in step for step in left):
             raise RigError("the game ended before the scenario's expected save")
 
-    resting: tuple[int, int] | None = None   # `pauses` when the step before said that the game was at rest
     for i, step in enumerate(steps):
         if not game.alive():
             log.append({"stopped": "game not running", "at": step, "s": seconds()})
             missed_saves(steps[i:])
             break
-        if resting is not None and game.pauses() != resting:
+        if resting is not None and ((game.pauses() or (0, 0)) != resting or at_rest(game) is False):
             raise RigError(f"the game went back to work by itself after step {i - 1} ended at rest: it was not waiting, "
                            "and the input after it would reach another moment of play")
         extra = execute(step)
@@ -1826,8 +1855,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                         "s": seconds()})
             missed_saves(steps[i + 1:] if "save" in extra else steps[i:])
             break
-        if extra.get("ended") == "rest":
-            resting = game.pauses()
+        if extra.get("ended") == "rest" or ("clock" in step and at_rest(game)):
+            resting = game.pauses() or (0, 0)
         elif "shot" not in step:             # a picture leaves the game where it was
             resting = None
         log.append({"done": step, "date": game.date(), "draws": game.draws(), **extra, "s": seconds()})
@@ -1899,7 +1928,15 @@ class LiveGame(Game):
         return self.runner.outcome is None
 
     def activity(self) -> Activity | None:
-        return self.runner.activity()
+        """The runner's, but a quiet count only where a second look confirms it. Windows may read a number that is
+        being changed in pieces: such a look can only make the game seem busy, never at rest."""
+        state = self.runner.activity()
+        if state is None or not state.quiet:
+            return state
+        again = self.runner.activity()
+        if again is None:
+            return None
+        return dataclasses.replace(again, quiet=min(state.quiet, again.quiet) if state.work == again.work else 0)
 
     def quiet(self) -> tuple[int, int] | None:
         state = self.activity()
@@ -1909,58 +1946,76 @@ class LiveGame(Game):
         state = self.activity()
         return None if state is None else (state.woke, state.pause_ms)
 
-    def send(self, message: int, wparam: int, lparam: int, *, pause: float) -> Activity | None:
+    def send(self, message: int, wparam: int, lparam: int, *, pause: float, since: Activity | None = None,
+             settle: bool = False) -> Activity | None:
         """Post one input message and wait until the game has taken it from its queue and gone round its loop with it:
-        some clock calls later, or as soon as it does something. Returns what it had done before. A game whose
-        activity is not known gets `pause` seconds instead.
+        SEEN_CALLS quiet clock calls later, or, without `settle`, as soon as it does something. Returns what it had
+        done by then; None when the game ended, or when its activity is not known (it then gets `pause` seconds).
 
-        A game at rest must still have been at rest when it took the message. If it was not, it had gone back to work
-        by itself: it was not waiting, and the message reached another moment of play."""
+        `since`: the rig saw the game quiet at that point, so it must have done nothing between that and taking the
+        message. If it did, it had gone back to work by itself, and the message reached another moment of play."""
         before = self.activity()
         self.desktop.post(self.window(), message, wparam, lparam)
         if before is None:
             time.sleep(pause)
             return None
-        end, taken = time.monotonic() + INPUT_SECONDS, None
+        end, taken = time.monotonic() + INPUT_SECONDS, False
+        where = f"input message {message:#x} at ({lparam & 0xFFFF}, {lparam >> 16})"
         while self.alive():
             state = self.activity()
             if state is None:
-                break
-            if taken is None and state.inputs != before.inputs and state.last_input == (message, lparam):
-                taken = state
-                if before.quiet >= before.rest > state.input_quiet:
-                    raise RigError(f"input message {message:#x} at ({lparam & 0xFFFF}, {lparam >> 16}) came too early: "
-                                   f"the game was at rest and went back to work by itself, {state.input_quiet} clock "
-                                   "calls before it took it")
-            if taken and (state.work != before.work or state.quiet >= SEEN_CALLS):
-                break
+                return None
+            if not taken and state.inputs != before.inputs and state.last_input == (message, lparam):
+                taken = True
+                if (state := self.activity()) is None:  # a second look: the first may have caught the library writing
+                    return None
+                if since is not None and state.input_work != since.work_sum:
+                    raise RigError(f"{where} came too early: the game went back to work by itself before it took it "
+                                   f"({state.input_quiet} quiet clock calls before)")
+            if taken and (state.quiet >= SEEN_CALLS or (not settle and state.work != before.work)):
+                return state
             if time.monotonic() >= end:
-                raise RigError(f"the game did not take input message {message:#x} at ({lparam & 0xFFFF}, "
-                               f"{lparam >> 16}) in {INPUT_SECONDS} s")
+                raise RigError(f"the game did not take {where} in {INPUT_SECONDS} s" if not taken else
+                               f"the game did not come to rest in {INPUT_SECONDS} s after it took {where}")
             time.sleep(INPUT_POLL_SECONDS)
-        return before
+        return None
 
-    def click(self, x: int, y: int) -> bool | None:
-        """Move, press, release. True when the game did something from the press on, False when it is at rest again
-        and did not, None when that is not known."""
+    def click(self, x: int, y: int) -> dict | None:
+        """Move, press, release. {"idle": whether the game took it and did nothing}, None when that is not known.
+
+        A game at rest must take each message as the rig last saw it: the move at rest, the press once what the move
+        lit up is done, the release too unless the game already works on the press (it goes out at once then, since
+        that work looks whether the button is held). What the click began, it begins within SEEN_CALLS quiet calls;
+        later work is the game's own, and the click was swallowed. Both fail the run. A click on a game that was not
+        at rest cannot be judged that way: it says `unrested`."""
         position = (y << 16) | x
-        self.send(WM_MOUSEMOVE, 0, position, pause=0.1)
-        before = self.send(WM_LBUTTONDOWN, 1, position, pause=0.25)
-        self.send(WM_LBUTTONUP, 0, position, pause=0.6)
-        while before is not None and self.alive():
+        start = self.activity()
+        rested = start is not None and start.quiet >= start.rest
+        moved = self.send(WM_MOUSEMOVE, 0, position, pause=0.1, since=start if rested else None, settle=rested)
+        pressed = self.send(WM_LBUTTONDOWN, 1, position, pause=0.25, since=moved if rested else None)
+        waiting = rested and moved is not None and pressed is not None and pressed.work == moved.work
+        released = self.send(WM_LBUTTONUP, 0, position, pause=0.6, since=pressed if waiting else None)
+        while released is not None and self.alive():
             state = self.activity()
             if state is None:
                 return None
-            if state.work != before.work:
-                return True
-            if state.quiet >= state.rest:
-                return False
+            if state.answer > SEEN_CALLS and (state := self.activity()) is None:
+                return None                  # a second look: the first may have caught the library writing
+            answered = state.answer != NO_ANSWER
+            if answered and rested and state.answer > SEEN_CALLS:
+                raise RigError(f"the game did nothing about the click at ({x}, {y}) and went back to work by itself "
+                               f"{state.answer} quiet clock calls later")
+            if answered or state.quiet >= state.rest:
+                return {"idle": not answered, **({} if rested else {"unrested": True})}
             time.sleep(INPUT_POLL_SECONDS)
         return None
 
     def key(self, vk: int) -> None:
-        self.send(WM_KEYDOWN, vk, 1, pause=0.05)
-        self.send(WM_KEYUP, vk, 0xC0000001, pause=0)
+        start = self.activity()
+        rested = start is not None and start.quiet >= start.rest
+        pressed = self.send(WM_KEYDOWN, vk, 1, pause=0.05, since=start if rested else None)
+        waiting = rested and pressed is not None and pressed.work == start.work
+        self.send(WM_KEYUP, vk, 0xC0000001, pause=0, since=pressed if waiting else None)
 
     def shot(self, name: str) -> dict:
         png = self.runner.frame_png()
@@ -1988,7 +2043,16 @@ class LiveGame(Game):
         self.runner.end_log(date)
 
     def clock(self, calls_per_ms: int, at_ms: int | None = None, on_draw: bool = False) -> None:
+        """Setting it starts the count of quiet calls anew. A game that was at rest gets to rest again under the new
+        clock before the next step, if that clock stands still: some 20 ms and no game time."""
+        rested = calls_per_ms == CLOCK_FROZEN and at_rest(self)
         self.runner.set_clock(calls_per_ms, at_ms, on_draw)
+        end = time.monotonic() + INPUT_SECONDS
+        while rested and self.alive() and at_rest(self) is False:
+            if time.monotonic() >= end:
+                raise RigError(f"the game was at rest and did not come to rest again in {INPUT_SECONDS} s after its "
+                               "clock was set")
+            time.sleep(INPUT_POLL_SECONDS)
 
 
 def _drives() -> list[str]:
@@ -2960,6 +3024,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
         # failed run); a hybrid that diverged earlier can miss one, and its comparison still names the difference.
         row["missed"] = sum(1 for entry in scenario.get("log", []) if entry.get("missed"))
+        # clicks made while the game was not at rest, whose effect cannot be told from its own work
+        row["unrested"] = sum(bool(made.get("unrested")) for entry in scenario.get("log", [])
+                              for made in (entry, *entry.get("clicks", [])))
         row["labels"] = sorted({entry["labels"] for entry in scenario.get("log", []) if "labels" in entry})
         row["wait_labels"] = _waits_of(scenario.get("log", []))
         if any(entry.get("played") for entry in scenario.get("log", [])):

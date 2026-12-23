@@ -81,13 +81,19 @@ struct state {
     u32 real_dispatch;   /* the system's DispatchMessageA */
     u32 inputs;          /* mouse and keyboard messages the game has taken from its queue */
     u32 input_message, input_at; /* the last one's number and lParam */
-    u32 input_quiet;     /* `quiet` just before it was taken */
+    u32 input_quiet;     /* `quiet` just before it was taken, 0 if the game had done something since it last counted */
+    u32 quiet_work;      /* the work (`work_done`) that `quiet` counts from: once that has moved, `quiet` is an old count */
+    u32 input_work;      /* the work done when the last input message was taken */
+    u32 answer;          /* `quiet` when the first work after the last press, key or mouse move began (NO_ANSWER: none yet) */
+    volatile long watch_lock; /* one thread at a time counts a clock call or an input message */
 };
+#define NO_ANSWER 0xffffffffu
+#define COUNT(field) __sync_fetch_and_add(&cmre_ddraw_state.field, 1u)
 
-__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 9u, 0u, 0u, 0u, 0u, 800u, 600u,
+__attribute__((dllexport)) struct state cmre_ddraw_state = { 0x44444d43u, 10u, 0u, 0u, 0u, 0u, 800u, 600u,
                                                              MAX_W, MAX_H, MAX_W * 2, 0, 1u, 0u, 0u, 0u, 0u,
                                                              0u, 0u, 0u, 0u, 0u, 0u, { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u }, 0u, 0u,
-                                                             0, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u };
+                                                             0, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0 };
 
 static u16 pixels[SURFACES][MAX_W * MAX_H];
 static struct surface surfaces[SURFACES];
@@ -230,7 +236,7 @@ static void present(struct surface *to, struct surface *from, struct rect *r)
     volatile u16 *dst;
     volatile u16 *src;
     if (to->base.index != 0 || !from || from == to) {
-        ++cmre_ddraw_state.other_work;
+        COUNT(other_work);
         return;
     }
     x1 = (s32)from->width;
@@ -249,7 +255,7 @@ static void present(struct surface *to, struct surface *from, struct rect *r)
             dst[y * MAX_W + x] = src[y * MAX_W + x];
     cmre_ddraw_state.frame_width = from->width;   /* the frame is the presented surface's area */
     cmre_ddraw_state.frame_height = from->height;
-    ++cmre_ddraw_state.presents;
+    COUNT(presents);
 }
 
 static u32 STD surface_blt(struct surface *self, struct rect *to, struct surface *from, struct rect *area,
@@ -280,7 +286,7 @@ static u32 STD surface_lock(struct surface *self, struct rect *r, struct desc *d
 {
     (void)flags; (void)event;
     describe(self, d, r);
-    ++cmre_ddraw_state.locks;
+    COUNT(locks);
     return d->surface ? DD_OK : E_INVALIDARG;
 }
 
@@ -351,18 +357,20 @@ static u32 work_done(void)
 }
 
 /* Waiting for input, or for a time to pass, the game loops over its message queue and the clock and does nothing
-   else. `quiet` counts how long it has, in its own calls; every call but the first after some work adds one. */
+   else. `quiet` counts how long it has, in its own calls; every call but the first after some work adds one. Under
+   `watch_lock`: a thread that wrote back a count it read before another thread worked would report a false rest. */
 static void count_quiet(u32 per)
 {
-    static u32 work;
     struct state *s = &cmre_ddraw_state;
     u32 now = work_done(), quiet = s->quiet;
-    if (now == work) {
+    if (now == s->quiet_work) {
         s->quiet = quiet + 1u ? quiet + 1u : quiet;
         return;
     }
-    work = now;
+    s->quiet_work = now;
     s->quiet = 0u;
+    if (s->answer == NO_ANSWER)
+        s->answer = quiet;
     if (per != CLOCK_FROZEN) {
         if (quiet / per > s->longest_quiet_ms)
             s->longest_quiet_ms = quiet / per;
@@ -376,20 +384,31 @@ static void count_quiet(u32 per)
 
 static u32 clock_ms(void)
 {
-    u32 per = cmre_ddraw_state.clock_calls_per_ms ? cmre_ddraw_state.clock_calls_per_ms : 1u;
-    u32 ms = cmre_ddraw_state.clock_offset_ms + cmre_ddraw_state.clock_calls / per;
+    u32 per, ms;
+    while (__sync_lock_test_and_set(&cmre_ddraw_state.watch_lock, 1))
+        __builtin_ia32_pause();
+    per = cmre_ddraw_state.clock_calls_per_ms ? cmre_ddraw_state.clock_calls_per_ms : 1u;
+    ms = cmre_ddraw_state.clock_offset_ms + cmre_ddraw_state.clock_calls / per;
     count_quiet(per);
     if (cmre_ddraw_state.quiet / per < CLOCK_IDLE_MS)
         ++cmre_ddraw_state.clock_calls;
+    __sync_lock_release(&cmre_ddraw_state.watch_lock);
     return ms;
 }
 
 /* Input messages -----------------------------------------------------------------------------------------
    The game takes a message from its queue and hands it to DispatchMessageA. This notes each mouse and keyboard
    message before the game's window procedure sees it, so the rig knows when its click was taken, and whether the
-   game was still waiting then. It uses no stack: what the game finds below its own frames stays as it was. */
+   game was still waiting then: it adds up the work itself, since the game may take a message after some work and
+   before its next clock call. The count goes on then, so that call still sees the game's return to work. `answer`
+   starts anew but at a release, which the work its press began may overtake. It uses one register and no stack: what
+   the game finds below its own frames stays as it was. */
 #define OFFSET(field) __builtin_offsetof(struct state, field)
-_Static_assert(OFFSET(quiet) == 36 * 4 && OFFSET(real_dispatch) == 41 * 4 && OFFSET(inputs) == 42 * 4
+_Static_assert(OFFSET(presents) == 4 * 4 && OFFSET(locks) == 5 * 4 && OFFSET(network_refusals) == 15 * 4
+               && OFFSET(heap_allocations) == 20 * 4 && OFFSET(heap_frees) == 21 * 4
+               && OFFSET(heap_failures) == 22 * 4 && OFFSET(other_work) == 34 * 4 && OFFSET(draws) == 35 * 4
+               && OFFSET(quiet_work) == 46 * 4 && OFFSET(input_work) == 47 * 4 && OFFSET(answer) == 48 * 4
+               && OFFSET(watch_lock) == 49 * 4 && OFFSET(quiet) == 36 * 4 && OFFSET(real_dispatch) == 41 * 4 && OFFSET(inputs) == 42 * 4
                && OFFSET(input_message) == 43 * 4 && OFFSET(input_at) == 44 * 4 && OFFSET(input_quiet) == 45 * 4,
                "the offsets in cmre_dispatch_message");
 __asm__(".globl _cmre_dispatch_message@4\n"
@@ -405,14 +424,43 @@ __asm__(".globl _cmre_dispatch_message@4\n"
         "  cmpl $0x20a, %eax\n"
         "  ja 2f\n"
         "1:\n"
+        "  lock btsl $0, _cmre_ddraw_state+49*4\n"    /* watch_lock */
+        "  jnc 3f\n"
+        "  pause\n"
+        "  jmp 1b\n"
+        "3:\n"
         "  movl %eax, _cmre_ddraw_state+43*4\n"
+        "  cmpl $0x202, %eax\n"                       /* WM_LBUTTONUP, WM_KEYUP */
+        "  je 4f\n"
+        "  cmpl $0x101, %eax\n"
+        "  je 4f\n"
+        "  movl $0xffffffff, _cmre_ddraw_state+48*4\n"
+        "4:\n"
         "  movl 4(%esp), %eax\n"
         "  movl 12(%eax), %eax\n"                      /* MSG.lParam */
         "  movl %eax, _cmre_ddraw_state+44*4\n"
+        "  movl _cmre_ddraw_state+35*4, %eax\n"       /* work_done() */
+        "  testl %eax, %eax\n"
+        "  jz 5f\n"
+        "  movl (%eax), %eax\n"
+        "5:\n"
+        "  addl _cmre_ddraw_state+4*4, %eax\n"
+        "  addl _cmre_ddraw_state+5*4, %eax\n"
+        "  addl _cmre_ddraw_state+15*4, %eax\n"
+        "  addl _cmre_ddraw_state+20*4, %eax\n"
+        "  addl _cmre_ddraw_state+21*4, %eax\n"
+        "  addl _cmre_ddraw_state+22*4, %eax\n"
+        "  addl _cmre_ddraw_state+34*4, %eax\n"
+        "  movl %eax, _cmre_ddraw_state+47*4\n"
+        "  cmpl _cmre_ddraw_state+46*4, %eax\n"
+        "  movl $0, _cmre_ddraw_state+45*4\n"
+        "  jne 6f\n"
         "  movl _cmre_ddraw_state+36*4, %eax\n"
         "  movl %eax, _cmre_ddraw_state+45*4\n"
         "  movl $0, _cmre_ddraw_state+36*4\n"
+        "6:\n"
         "  incl _cmre_ddraw_state+42*4\n"              /* last: the rig reads the others once this moved */
+        "  movl $0, _cmre_ddraw_state+49*4\n"
         "2:\n"
         "  movl 4(%esp), %eax\n"
         "  jmp *_cmre_ddraw_state+41*4\n");
@@ -455,7 +503,7 @@ __attribute__((dllexport)) u32 STD cmre_timezone(u32 *out)
 __attribute__((dllexport)) u32 STD cmre_wsastartup(u32 version, void *data)
 {
     (void)version; (void)data;
-    ++cmre_ddraw_state.network_refusals;
+    COUNT(network_refusals);
     return 10091u; /* WSASYSNOTREADY: the game opens no socket, so no firewall prompt appears */
 }
 
@@ -660,7 +708,7 @@ __attribute__((dllexport)) void *STD cmre_heap_realloc(void *handle, u32 flags, 
     old = b->size;
     if (size <= class_capacity(b->klass)) {
         b->size = size;
-        ++cmre_ddraw_state.other_work;
+        COUNT(other_work);
         q = p;
     } else if (flags & HEAP_REALLOC_IN_PLACE_ONLY) {
         ++cmre_ddraw_state.heap_failures;
@@ -756,7 +804,7 @@ __attribute__((dllexport)) void *STD cmre_virtual_alloc(void *address, u32 size,
     if (!cmre_ddraw_state.arena_base || (a && !in_regions(a)))
         return ((real_valloc)real(6u))(address, size, type, protect);
     if (a) {
-        ++cmre_ddraw_state.other_work;
+        COUNT(other_work);
         return (void *)(a & ~0xfffu);
     }
     need = (size + 0xffffu) & ~0xffffu;
@@ -766,7 +814,7 @@ __attribute__((dllexport)) void *STD cmre_virtual_alloc(void *address, u32 size,
     for (i = 0; i < region_count; ++i)
         if (!regions[i].live && regions[i].size == need) {
             regions[i].live = 1u;
-            ++cmre_ddraw_state.other_work;
+            COUNT(other_work);
             unlock();
             return (void *)regions[i].base;
         }
@@ -780,7 +828,7 @@ __attribute__((dllexport)) void *STD cmre_virtual_alloc(void *address, u32 size,
     regions[region_count].size = need;
     regions[region_count].live = 1u;
     ++region_count;
-    ++cmre_ddraw_state.other_work;
+    COUNT(other_work);
     unlock();
     return (void *)cmre_ddraw_state.region_low;
 }
@@ -811,7 +859,7 @@ __attribute__((dllexport)) int STD cmre_virtual_free(void *address, u32 size, u3
     } else {
         stop(4u, 6u);
     }
-    ++cmre_ddraw_state.other_work;
+    COUNT(other_work);
     unlock();
     return 1;
 }

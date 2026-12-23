@@ -265,3 +265,27 @@ def test_a_frame_that_cannot_be_packed_fails_the_run_and_leaves_no_thread(tmp_pa
     with pytest.raises(MemoryError):         # the log has a hole there and never ends as if it were whole
         out.close()
     assert out.out.closed
+
+
+@pytest.mark.parametrize("packed", [False, True])
+@pytest.mark.parametrize("ends", [(5000, 4000), (4000, 5000)])
+def test_a_log_that_is_the_beginning_of_the_other_is_not_a_match(tmp_path, monkeypatch, capsys, packed, ends):
+    """`rig compare` returned 0 for them: no row they share differs."""
+    import json
+    from cmre import cli
+    monkeypatch.setattr(rig, "namer", lambda manifest: NAME)
+    data, paths = rows(5000), [tmp_path / "a.bin", tmp_path / "b.bin"]
+    for path, end in zip(paths, ends):
+        if packed:
+            write_in_drains(path, data[:end], [end])
+        else:
+            path.write_bytes(data[:end].tobytes())
+    command = ["rig", "compare", *map(str, paths)]
+    assert cli.main(command) == 1
+    got = json.loads(capsys.readouterr().out)
+    assert got["first_difference"] is None and got["longer"] == {"log": str(paths[ends.index(5000)]), "by": 1000}
+    assert cli.main([*command, "--limit", "3000"]) == 0        # the same rows of both, each cut there by request
+    assert "longer" not in json.loads(capsys.readouterr().out)
+    assert cli.main([*command, "--limit", "4500"]) == 1        # one ends by itself before that
+    capsys.readouterr()
+    assert cli.main(["rig", "compare", str(paths[0]), str(paths[0])]) == 0

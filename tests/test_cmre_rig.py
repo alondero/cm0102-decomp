@@ -1,5 +1,6 @@
 """Parity rig (ADR 0035): the machine-code stubs run under Unicorn; scenario and comparison logic run on fakes.
 No game is launched here."""
+import dataclasses
 import ctypes
 import datetime
 import json
@@ -906,7 +907,7 @@ def test_png_565_encodes_pure_colours():
 def test_shim_sources_name_only_methods_the_stub_binds():
     source = (rig.SHIM_SOURCE / "ddraw.c").read_text(encoding="utf-8")
     assert source.count("vtable[0x") == 20  # 7 IDirectDraw, 10 surface, 3 clipper slots
-    assert rig.SHIM_STATE.size == 46 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
+    assert rig.SHIM_STATE.size == 50 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
     assert rig.REGION_FIELD == rig.REAL_FIELD + 4 * len(rig.HEAP_STANDINS)
     assert "cmre_ddraw_state DATA" in (rig.SHIM_SOURCE / "ddraw.def").read_text(encoding="utf-8")
     assert len(rig.shim_digest()) == 64
@@ -984,6 +985,7 @@ def test_virtual_clock_rate_is_calls_per_millisecond(library):
 
 
 QUIET, REST, WOKE, LONGEST, PAUSE, REAL_DISPATCH, INPUTS = range(36, 43)
+INPUT_QUIET, QUIET_WORK, INPUT_WORK, ANSWER, WATCH_LOCK = range(45, 50)
 
 
 def set_state(mu, exports, **fields):
@@ -1054,10 +1056,70 @@ def test_the_library_notes_an_input_message_and_hands_it_on_untouched(library, m
     mu.reg_write(x.UC_X86_REG_EDX, 0x2222)
     assert invoke(mu, exports["cmre_dispatch_message"], msg) == 7
     s = state(mu, exports)
-    assert s[INPUTS:] == ((1, message, 0x0079002D, 77) if counted else (0, 0, 0, 0))
+    assert s[INPUTS:QUIET_WORK] == ((1, message, 0x0079002D, 77) if counted else (0, 0, 0, 0))
+    assert s[WATCH_LOCK] == 0
     assert s[QUIET] == (0 if counted else 77)
     assert bytes(mu.mem_read(STACK + 0x8000 - 64, 64)) == below          # it leaves nothing on the stack
     assert (mu.reg_read(x.UC_X86_REG_ECX), mu.reg_read(x.UC_X86_REG_EDX)) == (0x1111, 0x2222)
+
+
+def test_a_message_taken_after_other_work_is_not_taken_at_rest(library):
+    """The game works by itself and takes the message before it next asks for the time: its loop's normal order. The
+    count of quiet calls is then an old one, and the return to work must not get lost with it."""
+    dll, exports = library
+    mu, real, msg = load(dll), STOP + 0x100, HEAP + 0x200
+    mu.mem_write(real, b"\xc2\x04\0")
+    mu.mem_write(msg, struct.pack("<7I", 0x55, 0x200, 0, 0x0079002D, 9, 8, 7))
+    set_state(mu, exports, dispatch=real, per_ms=rig.CLOCK_FROZEN, rest=30)
+    poll(mu, exports, 40)
+    before = state(mu, exports)
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    invoke(mu, exports["cmre_dispatch_message"], msg)
+    s = state(mu, exports)
+    assert s[INPUT_QUIET] == 0 and s[INPUT_WORK] == before[QUIET_WORK] + 1
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[QUIET], s[WOKE], s[LONGEST]) == (0, 1, 40)
+
+
+@pytest.mark.parametrize("other", ["clock", "input"])
+def test_two_threads_that_count_at_once_leave_no_false_rest(library, other):
+    """One thread is stopped after each instruction of a clock call while another works and asks for the time, or takes a
+    message. A count the first thread read before that must not be written back after it."""
+    dll, exports = library
+    regs = [x.UC_X86_REG_EAX, x.UC_X86_REG_EBX, x.UC_X86_REG_ECX, x.UC_X86_REG_EDX, x.UC_X86_REG_ESI, x.UC_X86_REG_EDI,
+            x.UC_X86_REG_EBP, x.UC_X86_REG_ESP, x.UC_X86_REG_EIP, x.UC_X86_REG_EFLAGS]
+    first, second, real, msg = STACK + 0x4000, STACK + 0x8000, STOP + 0x100, HEAP + 0x200
+    for stopped_after in range(1, 400):
+        mu = load(dll)
+        mu.mem_write(real, b"\xc2\x04\0")
+        mu.mem_write(msg, struct.pack("<7I", 0x55, 0x201, 1, 0x0079002D, 9, 8, 7))
+        set_state(mu, exports, dispatch=real, per_ms=rig.CLOCK_FROZEN, rest=20_000, quiet=19_999)
+        mu.mem_write(first, struct.pack("<II", STOP, HEAP))
+        mu.reg_write(x.UC_X86_REG_ESP, first)
+        mu.emu_start(exports["cmre_filetime"], STOP, count=stopped_after)
+        kept = [mu.reg_read(r) for r in regs]
+        if kept[8] == STOP:
+            break
+        entry, argument = (exports["cmre_filetime"], HEAP + 0x40) if other == "clock" else \
+            (exports["cmre_dispatch_message"], msg)
+        if other == "clock":
+            invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+        mu.mem_write(second, struct.pack("<II", STOP, argument))
+        mu.reg_write(x.UC_X86_REG_ESP, second)
+        mu.emu_start(entry, STOP, count=2_000)       # it may have to wait for the first
+        waiting = [mu.reg_read(r) for r in regs]
+        for r, value in zip(regs, kept):
+            mu.reg_write(r, value)
+        mu.emu_start(kept[8], STOP)
+        if waiting[8] != STOP:
+            for r, value in zip(regs, waiting):
+                mu.reg_write(r, value)
+            mu.emu_start(waiting[8], STOP)
+        s = state(mu, exports)
+        assert s[QUIET] <= 1 and s[WATCH_LOCK] == 0, stopped_after
+        assert s[INPUTS] == (other == "input")
+    assert 30 < stopped_after < 399
 
 
 def test_virtual_clock_jumps_to_an_offset_and_stays_when_frozen(library):
@@ -1522,6 +1584,7 @@ def _clock_runner(fail):
     suspend = runner.k.Wow64SuspendThread
     runner.k.Wow64SuspendThread = lambda h: 0xFFFFFFFF if fail(h, runner) else suspend(h)
     runner.write = lambda address, data: written.update({address: data}) or True
+    runner.read = lambda address, size: bytes(size)
     return runner, written
 
 
@@ -1547,7 +1610,7 @@ def _on_draw_runner(stop_row=None, watch=None):
     runner, written = _clock_runner(lambda handle, runner: False)
     runner.stop_row, runner.write_watch, runner.watch_active = stop_row, watch, False
     runner.stop_va, runner.clock_pending, runner.clock_started = 0x38000028, None, None
-    runner.started_at, runner.read = 0, lambda address, size: rig._u32(47014)
+    runner.started_at, runner.read = 0, lambda address, size: rig._u32(47014).ljust(size, b"\0")
     runner.context = lambda handle: _Ctx(Eip=0x77001000)       # waiting for input, in system code
     runner.elapsed_ms = lambda: 5
     runner.ended = []
@@ -1594,7 +1657,7 @@ def test_a_clock_starts_in_a_draw_wherever_in_the_draw_routine_its_step_finds_th
         mu.mem_write(rig.LOG_VA, struct.pack("<II", 2, rig.NO_STOP if own_stop is None else own_stop))
         runner, _ = _on_draw_runner(stop_row=own_stop)
         runner.stop_va = CODE + rig.STOP_OFFSET
-        runner.read = lambda address, size: bytes(mu.mem_read(address, size))
+        runner.read = lambda address, size: bytes(mu.mem_read(address, size) if address >= rig.LOG_VA else size)
         runner.write = lambda address, data: address < rig.LOG_VA or mu.mem_write(address, data) or True
         runner.shim_state = 0x1000
         runner.context = lambda handle: _Ctx(Eip=mu.reg_read(x.UC_X86_REG_EIP))
@@ -1718,7 +1781,7 @@ def test_a_clock_step_that_comes_while_the_runs_own_stop_is_queued_starts_in_the
     runner, written = _on_draw_runner(stop_row=None if watch else 47014, watch=rig.Watch(0x1000, 4, 47014)
                                       if watch else None)
     count = [47014]
-    runner.read = lambda address, size: rig._u32(count[0])
+    runner.read = lambda address, size: rig._u32(count[0]).ljust(size, b"\0")
     runner.arm_watch = lambda handle: True
     runner.context = lambda handle: _Ctx(Eip=runner.stop_va + 1)
     runner.set_clock(40, 90_000_000, on_draw=True)
@@ -2665,6 +2728,15 @@ def plain_clicks(parity_dirs, tmp_path):
     return run
 
 
+def test_parity_counts_the_clicks_made_on_a_working_game(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"click": [1, 1]}, {"continue_stalls": {"at": [1, 1], "total": 5}}]), encoding="utf-8")
+    body = ("log = report['scenario']['log']\nlog[0]['unrested'] = True\n"
+            "log[1]['clicks'] = [{'draws': 1, 'date': 'd'}, {'draws': 2, 'date': 'd', 'unrested': True}]")
+    got = rig.parity(base, steps, tmp_path / "out", launcher=fake_launcher(tmp_path, body))
+    assert [row["unrested"] for row in got["runs"]] == [2, 2]
+
+
 def test_a_plain_click_that_only_one_game_swallows_fails_the_parity(plain_clicks, tmp_path):
     """The draw logs are the same in every one of these runs. A route can hold a click that does nothing (season.json's
     on [360, 133]), so what counts is that every game did the same with it."""
@@ -3240,6 +3312,13 @@ class PollingGame(FakeGame):
     def quiet(self): return self.polls, rig.rest_calls(self.per_ms)
 
 
+def test_a_rested_game_at_work_that_has_not_asked_for_the_time_yet_fails_the_run_too():
+    game = PollingGame([(1, "draw")])
+    game.shot = lambda name: setattr(game, "polls", 0) or {}
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, HOLD, {"shot": "a"}, {"click": [1, 2]}])
+
+
 class WakingGame(PollingGame):
     """It looks at rest and goes back to work by itself while a picture is taken."""
 
@@ -3344,48 +3423,80 @@ def test_a_wait_that_runs_its_full_time_says_so():
 
 
 class Memory:
-    """A runner's view of a game whose stand-in library counted these things. `post` plays what the game does with each
-    message: a list of changes, one at each later look."""
+    """A runner's view of a game whose stand-in library counted these things."""
 
     def __init__(self, **counts):
         self.f = {"magic": rig.SHIM_MAGIC, "per_ms": rig.CLOCK_FROZEN, "quiet": 50_000, **counts}
         self.at = {"magic": 0, "presents": 4, "locks": 5, "per_ms": 12, "calls": 13, "refused": 15, "allocations": 20,
                    "frees": 21, "failures": 22, "other": 34, "quiet": 36, "woke": 38, "pause": 40, "inputs": 42, "message": 43,
-                   "lparam": 44, "input_quiet": 45}
-        self.draws, self.sent, self.plan, self.looks = self.f.pop("draws", 0), [], {}, []
+                   "lparam": 44, "input_quiet": 45, "quiet_work": 46, "input_work": 47, "answer": 48}
+        self.draws = self.f.pop("draws", 0)
         self.runner = object.__new__(rig.RigRunner)
         self.runner.process, self.runner.shim_state, self.runner.drained = 1, 0x3A0031E0, 100
         self.runner.standins, self.runner.outcome = {"GetSystemTimeAsFileTime": "cmre_filetime"}, None
         self.runner.read = self.read
         self.game = object.__new__(rig.LiveGame)
-        self.game.runner, self.game.desktop, self.game.window = self.runner, self, lambda: 7
+        self.game.runner = self.runner
 
     def read(self, address, size):
         if address == rig.LOG_VA:
             return struct.pack("<I", self.draws)
-        if self.looks:
-            self.change(**self.looks.pop(0))
-        fields = [0] * 46
+        fields = [0] * 50
         for name, value in self.f.items():
             fields[self.at[name]] = value
         return rig.SHIM_STATE.pack(*fields)[:size]
 
-    def change(self, draws=None, **counts):
-        self.draws = self.draws if draws is None else draws
-        self.f.update(counts)
+
+class LibraryGame:
+    """A live game's view of the real stand-in library, run by an emulator. `plan` says what the game does after each
+    message was posted: one entry at each look of the rig, a number of quiet clock calls, "work", "take" (the message)
+    or a tuple of these. The rig finds the game at rest."""
+
+    def __init__(self, library, quiet=50_000, plan=()):
+        dll, self.exports = library
+        self.mu, self.plan, self.looks, self.sent = load(dll), dict(plan), [], []
+        self.mu.mem_write(STOP + 0x100, b"\xc2\x04\0")
+        set_state(self.mu, self.exports, per_ms=rig.CLOCK_FROZEN, rest=rig.REST_CALLS, dispatch=STOP + 0x100)
+        self.runner = object.__new__(rig.RigRunner)
+        self.runner.process, self.runner.shim_state = 1, self.exports["cmre_ddraw_state"]
+        self.runner.standins, self.runner.outcome = {"GetSystemTimeAsFileTime": "cmre_filetime"}, None
+        self.runner.read = self.read
+        self.game = object.__new__(rig.LiveGame)
+        self.game.runner, self.game.desktop, self.game.window = self.runner, self, lambda: 7
+        self.do("work")
+        self.do(quiet)
+
+    def do(self, what):
+        for one in what if isinstance(what, tuple) else (what,):
+            if one == "work":
+                invoke(self.mu, self.exports["cmre_wsastartup"], 0x101, HEAP)
+            elif one == "take":
+                message, wparam, lparam = self.sent[-1]
+                self.mu.mem_write(HEAP + 0x200, struct.pack("<7I", 7, message, wparam, lparam, 0, 0, 0))
+                invoke(self.mu, self.exports["cmre_dispatch_message"], HEAP + 0x200)
+            elif one:                        # the first sees whatever came before, the others only count
+                poll(self.mu, self.exports, 1)
+                set_state(self.mu, self.exports, quiet=state(self.mu, self.exports)[QUIET] + one - 1)
+
+    def read(self, address, size):
+        if address == rig.LOG_VA:
+            return bytes(4)
+        if self.looks:
+            self.do(self.looks.pop(0))
+        return bytes(self.mu.mem_read(address, size))
 
     def post(self, window, message, wparam, lparam):
         assert not self.looks, "a message was posted before the game had taken the one before"
         self.sent.append((message, wparam, lparam))
-        taken = {"inputs": self.f.get("inputs", 0) + 1, "message": message, "lparam": lparam,
-                 "input_quiet": self.f["quiet"], "quiet": 0}
-        self.looks = [{}, *[{**taken, **c} if i == 0 else c for i, c in enumerate(self.plan[message])]]
+        self.looks = [0, *self.plan[message]]
 
 
 POINT = (121 << 16) | 45
-SEEN = {"quiet": 1_500}
-PRESSED = {rig.WM_MOUSEMOVE: [{}, SEEN], rig.WM_LBUTTONDOWN: [{}, {"presents": 9, "quiet": 0}],
-           rig.WM_LBUTTONUP: [{}, {"quiet": 1_500}]}
+# The move lights a button up, the press opens a page, the release does nothing.
+PRESSED = {rig.WM_MOUSEMOVE: [0, ("take", "work"), 40, 1_500], rig.WM_LBUTTONDOWN: [0, ("take", "work"), 40],
+           rig.WM_LBUTTONUP: ["take", 1_500]}
+IGNORED = {rig.WM_MOUSEMOVE: ["take", 1_500], rig.WM_LBUTTONDOWN: ["take", 1_500],
+           rig.WM_LBUTTONUP: ["take", 1_500, 20_000]}
 
 
 @pytest.fixture
@@ -3395,68 +3506,198 @@ def no_sleep(monkeypatch):
     return slept
 
 
-def test_a_click_lasts_as_long_as_the_game_takes_to_see_it(no_sleep):
+def test_rest_ends_with_the_game_s_next_work_and_not_with_its_next_look_at_the_clock(library):
+    live = LibraryGame(library)
+    assert rig.at_rest(live.game) is True
+    live.do("work")                          # and now it computes: no clock call
+    assert rig.at_rest(live.game) is False
+    live.do(20_001)
+    assert rig.at_rest(live.game) is True
+
+
+def test_a_clock_set_at_rest_ends_at_rest_and_the_click_after_it_is_guarded(library, no_sleep):
+    """Setting the clock starts the count anew. 23 Dec: 21 of a season's clicks came right after a `clock` step and
+    were made as on a working game."""
+    live = LibraryGame(library, plan=PRESSED)
+
+    def set_clock(per_ms, at_ms=None, on_draw=False):
+        set_state(live.mu, live.exports, quiet=0)
+        live.looks = [0, 0, 5_000, 5_000, 20_000] if per_ms == rig.CLOCK_FROZEN else []
+    live.runner.set_clock = set_clock
+    live.game.clock(rig.CLOCK_FROZEN, 90_000_000)
+    assert rig.at_rest(live.game) is True
+    assert live.game.click(45, 121) == {"idle": False}
+
+    live.game.clock(1, 90_000_000)           # a clock that runs is not waited for: the wait would be game time
+    assert rig.at_rest(live.game) is False
+
+    live.do("work")
+    before = len(no_sleep)
+    live.game.clock(rig.CLOCK_FROZEN, 90_000_000)    # and a game at work is not waited for either
+    assert len(no_sleep) == before
+
+
+def test_a_game_that_starts_work_after_a_clock_step_that_ended_at_rest_fails_the_run():
+    game = PollingGame([(1, "draw")])
+    game.shot = lambda name: setattr(game, "polls", 0) or {}
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, {"click": [1, 1]}, {"wait": 8}, {"clock": {"at_ms": 5}}, {"shot": "x"},
+                         {"click": [2, 2]}])
+
+
+@pytest.mark.parametrize("field, value", [(QUIET, 20_000 | 0xFFFF), (QUIET_WORK, 255), ("draws", 255)])
+def test_a_number_read_in_pieces_never_makes_a_game_look_at_rest(library, field, value):
+    """Windows may copy a number that is being changed in pieces (23 Dec: 112 of 938,000 reads of 2 or 4 bytes)."""
+    live = LibraryGame(library)
+    set_state(live.mu, live.exports, quiet=100)
+    plain, torn = live.runner.read, [True]
+
+    def read(address, size):
+        assert size >= 8 or address == rig.LOG_VA, "a live counter is read with the whole state"
+        data = plain(address, size)
+        if field == "draws" and address == rig.LOG_VA:
+            return rig._u32(struct.unpack("<I", data)[0] + value)
+        if field != "draws" and address != rig.LOG_VA and torn.pop():
+            torn.append(False)
+            fields = list(rig.SHIM_STATE.unpack(data))
+            fields[field] = value
+            return rig.SHIM_STATE.pack(*fields)
+        return data
+    live.runner.read = read
+    assert rig.at_rest(live.game) is False
+
+
+def test_an_answer_read_in_pieces_does_not_fail_a_good_click(library, no_sleep):
+    live = LibraryGame(library, plan=PRESSED)
+    activity, send, torn, released = live.runner.activity, live.game.send, [], []
+
+    def sent(message, *args, **kw):
+        got = send(message, *args, **kw)
+        released.extend([1] if message == rig.WM_LBUTTONUP else [])
+        return got
+    live.game.send = sent
+
+    def once():
+        state = activity()
+        if released and not torn:
+            torn.append(state.answer)
+            return dataclasses.replace(state, quiet=0, answer=0xFF00 | state.answer)
+        return state
+    live.runner.activity = once
+    assert live.game.click(45, 121) == {"idle": False} and torn
+
+
+def test_a_click_lasts_as_long_as_the_game_takes_to_see_it(library, no_sleep):
     """Move, press and release are three messages. The game empties its queue, then looks once whether the button is
     held: a release in the same round as its press would be no click."""
-    memory = Memory()
-    memory.plan = PRESSED
-    assert memory.game.click(45, 121) is True
-    assert memory.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
+    live = LibraryGame(library, plan=PRESSED)
+    assert live.game.click(45, 121) == {"idle": False}
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
     assert sum(no_sleep) < 0.1               # 0.95 s before 22 Dec, whatever the game did
 
 
-def test_a_click_the_game_takes_and_does_nothing_with_says_so(no_sleep):
-    memory = Memory()
-    memory.plan = {**PRESSED, rig.WM_LBUTTONDOWN: [{}, SEEN], rig.WM_LBUTTONUP: [{}, SEEN, {"quiet": 20_000}]}
-    assert memory.game.click(45, 121) is False
+def test_the_button_is_let_go_as_soon_as_the_game_works_on_its_press(library, no_sleep):
+    """Loops inside that work look whether the button is held (0x006b4963), and it may be long before a clock call."""
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [("take", "work")]})
+    post, seen = live.post, []
+
+    def posted(window, message, wparam, lparam):
+        seen.append((message, state(live.mu, live.exports)[ANSWER]))
+        post(window, message, wparam, lparam)
+    live.post = posted
+    assert live.game.click(45, 121) == {"idle": False}
+    assert seen[-1] == (rig.WM_LBUTTONUP, rig.NO_ANSWER)     # it went out before the clock call that counts the work
 
 
-def test_a_click_that_comes_too_early_is_an_error(no_sleep):
-    """At rest by the count, and then the game went back to work before it took the message: it was not waiting."""
-    memory = Memory()
-    memory.plan = {**PRESSED, rig.WM_MOUSEMOVE: [{"input_quiet": 12, "presents": 3}, SEEN]}
-    with pytest.raises(rig.RigError, match="too early.*12 clock calls"):
-        memory.game.click(45, 121)
+def test_a_click_the_game_takes_and_does_nothing_with_says_so(library, no_sleep):
+    assert LibraryGame(library, plan=IGNORED).game.click(45, 121) == {"idle": True}
 
 
-def test_a_click_while_the_game_works_waits_for_it(no_sleep):
+@pytest.mark.parametrize("message", [rig.WM_MOUSEMOVE, rig.WM_LBUTTONDOWN, rig.WM_LBUTTONUP])
+@pytest.mark.parametrize("first", [("work", "take"), ("work", 12, "take")])
+def test_each_message_of_a_click_must_find_the_game_as_the_rig_last_saw_it(library, no_sleep, message, first):
+    """The game went back to work by itself after the rig had looked, and then took the message, before or after its
+    next clock call: that work is not the click's, and the message reached another moment of play."""
+    live = LibraryGame(library, plan={**IGNORED, message: [first, 1_500, 20_000]})
+    with pytest.raises(rig.RigError, match=f"{message:#x} .* came too early"):
+        live.game.click(45, 121)
+
+
+@pytest.mark.parametrize("message, looks", [(rig.WM_LBUTTONDOWN, ["take", (1_300, "work", 1)]),
+                                            (rig.WM_LBUTTONUP, ["take", 1_500, (3_000, "work", 1), 20_000])])
+def test_work_that_comes_long_after_an_ignored_click_is_not_its_effect(library, no_sleep, message, looks):
+    """A click that the game ignores, and then something else starts: it must not pass as a click that was taken."""
+    live = LibraryGame(library, plan={**IGNORED, message: looks})
+    with pytest.raises(rig.RigError, match="by itself"):
+        live.game.click(45, 121)
+
+
+def test_a_click_while_the_game_works_is_made_and_says_so(library, no_sleep):
     """Steps that click by the wall clock (an animated screen) reach a game that is not at rest."""
-    memory = Memory(quiet=10)
-    memory.plan = PRESSED
-    assert memory.game.click(45, 121) is True
+    plan = {**PRESSED, rig.WM_MOUSEMOVE: [("work", "take")]}
+    assert LibraryGame(library, quiet=10, plan=plan).game.click(45, 121) == {"idle": False, "unrested": True}
 
 
-def test_a_click_the_game_never_takes_is_an_error(monkeypatch):
-    memory, clock = Memory(), [0.0]
-    memory.plan = {rig.WM_MOUSEMOVE: [{"inputs": 0}]}
+def test_a_click_the_game_never_takes_is_an_error(library, monkeypatch):
+    live, clock = LibraryGame(library, plan={rig.WM_MOUSEMOVE: [0]}), [0.0]
     monkeypatch.setattr(rig.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + 10))
     monkeypatch.setattr(rig.time, "monotonic", lambda: clock[0])
     with pytest.raises(rig.RigError, match="did not take input message 0x200 at .45, 121. in 600 s"):
-        memory.game.click(45, 121)
+        live.game.click(45, 121)
 
 
-def test_a_click_ends_when_the_game_does(no_sleep):
-    memory = Memory()
-    memory.post = lambda window, message, wparam, lparam: memory.sent.append(message)
-    memory.runner.outcome = {"kind": "exited"}
-    assert memory.game.click(45, 121) is None
+def test_a_click_ends_when_the_game_does(library, no_sleep):
+    live = LibraryGame(library)
+    live.post = lambda window, message, wparam, lparam: live.sent.append(message)
+    live.runner.outcome = {"kind": "exited"}
+    assert live.game.click(45, 121) is None
+
+
+@pytest.mark.parametrize("steps", [[{"click": [1, 2]}],
+                                   [{"continue_draws": {"at": [1, 2], "more": 0, "start": 2, "hold": 5}}],
+                                   [{"continue_stalls": {"at": [1, 2], "total": 9}}]])
+def test_a_click_that_finds_a_rested_game_at_work_fails_the_run(steps):
+    """The step before, or the step itself, had just seen it at rest."""
+    game = PollingGame([(1, "draw")], [(1, "draw")])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": False, "unrested": len(game.clicks) > 1}
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, HOLD, *steps])
+    assert len(game.clicks) == 2
+
+
+def test_a_click_made_while_the_game_works_is_in_the_log():
+    game = PollingGame([(1, "work")])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": False, "unrested": True}
+    assert steps_run(game, [LOADED, {"click": [1, 2]}])[1]["unrested"] is True
+
+
+def test_the_clock_is_not_set_while_a_thread_counts_a_call():
+    """A thread stopped between reading and writing the count would write the old one over the fresh start."""
+    runner, written = _clock_runner(lambda handle, runner: False)
+    held = [1, 0]
+    runner.read = lambda address, size: rig.SHIM_STATE.pack(*[0] * 49, held.pop(0))
+    assert runner.try_clock(1, 5, False) is False and not written
+    assert runner.try_clock(1, 5, False) is True and written
 
 
 def test_a_click_step_says_when_the_game_did_nothing():
     game = PollingGame([(1, "work")], [])
     clicked = game.click
-    game.click = lambda x_, y_: clicked(x_, y_) or bool(game.phases)
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": not game.phases}
     log = steps_run(game, [LOADED, {"click": [1, 1]}, {"wait": 8}, {"click": [2, 2]}])
     assert log[1]["idle"] is False and log[3]["idle"] is True
 
 
 def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
     memory = Memory(draws=123, presents=7, locks=8, calls=5_000_000, allocations=90, frees=40, refused=1, failures=2,
-                    other=6, quiet=77, per_ms=40, pause=3_200, inputs=5, message=0x200, lparam=POINT, input_quiet=9, woke=3)
+                    other=6, quiet=77, per_ms=40, pause=3_200, inputs=5, message=0x200, lparam=POINT, input_quiet=9, woke=3, quiet_work=277, input_work=270,
+                    answer=4)
     game = memory.game
     assert memory.runner.activity() == rig.Activity(
         work=(123, 7, 8, 90, 40, 1, 2, 6), clock_calls=5_000_000, quiet=77, rest=500_000, pause_ms=3_200, inputs=5,
-        last_input=(0x200, POINT), input_quiet=9, woke=3)
+        last_input=(0x200, POINT), input_quiet=9, woke=3, input_work=270, answer=4)
     assert game.pauses() == (3, 3_200)
     assert game.quiet() == (77, 500_000) and rig.at_rest(game) is False
     assert game.draws() == 123              # what the game has logged, not what the debug loop has copied so far
