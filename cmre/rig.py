@@ -3273,6 +3273,66 @@ def save_reference(out: Path, root: Path = REFERENCE_DIR, *, replace: bool = Fal
     return meta
 
 
+_LAUNCHING = threading.Lock()  # a stop request is either before a launch, which then does not happen, or after it
+
+
+def request_stop(stop: threading.Event) -> None:
+    """Ask the parity tests given this `stop` to end. None of them starts a game after this returns."""
+    with _LAUNCHING:
+        stop.set()
+
+
+class RunnerJob:
+    """The Windows job of one parity test's runs. This process holds its only handle, so however it ends, Windows ends
+    the runs and the games they debug with it. Elsewhere it only starts them."""
+
+    def __init__(self):
+        self.job = None
+        if sys.platform != "win32":
+            return
+
+        class Limits(ctypes.Structure):  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION, by the parts that are not set
+            _fields_ = [("times", ctypes.c_int64 * 2), ("flags", wintypes.DWORD), ("sets", ctypes.c_size_t * 2),
+                        ("active", wintypes.DWORD), ("affinity", ctypes.c_size_t), ("classes", wintypes.DWORD * 2),
+                        ("io", ctypes.c_uint64 * 6), ("memory", ctypes.c_size_t * 4)]
+        self.k = k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateJobObjectW.restype = wintypes.HANDLE
+        k.CreateJobObjectW.argtypes = (ctypes.c_void_p, wintypes.LPCWSTR)
+        k.SetInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
+        k.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+        k.CloseHandle.argtypes = (wintypes.HANDLE,)
+        self.resume = ctypes.WinDLL("ntdll").NtResumeProcess
+        self.resume.argtypes = (wintypes.HANDLE,)
+        self.job = k.CreateJobObjectW(None, None)
+        limits = Limits(flags=0x2000)  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not self.job or not k.SetInformationJobObject(self.job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
+            error = ctypes.get_last_error()
+            self.close()
+            raise RigError(f"no job to hold the runs in: Windows error {error}")
+
+    def start(self, command: list[str], stop: threading.Event | None, **options) -> subprocess.Popen:
+        with _LAUNCHING:
+            if stop is not None and stop.is_set():
+                raise RigError("stopped")
+            if self.job is None:
+                return subprocess.Popen(command, **options)
+            # CREATE_SUSPENDED: it runs, and starts a game, only once it is in the job
+            process = subprocess.Popen(command, creationflags=4, **options)
+            handle = int(process._handle)  # type: ignore[attr-defined]
+            if not self.k.AssignProcessToJobObject(self.job, handle) or self.resume(handle):
+                error = ctypes.get_last_error()
+                process.kill()
+                process.wait()
+                raise RigError(f"could not hold a run in the test's job: Windows error {error}")
+            return process
+
+    def close(self) -> None:
+        """End what is left of the runs."""
+        if self.job:
+            self.k.CloseHandle(self.job)
+            self.job = None
+
+
 def _end_runs(plans: list[dict]) -> None:
     """End the runs a parity test started. A game ends with the run that debugs it."""
     for plan in plans:
@@ -3296,7 +3356,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     `references`, the first original is also compared with the stored reference for this base, scenario and
     pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
     the reference was made in, so its hybrid comparison is not comparable with other sessions'.
-    `stop`, set by another thread, ends the games and raises, as an interruption does."""
+    `stop`, set by another thread (`request_stop`), ends the games and raises, as an interruption does. The games also
+    end with this process, however it ends (`RunnerJob`)."""
     base, out = Path(base), Path(out)
     scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     refuse_play(steps, scenario_steps)
@@ -3316,8 +3377,11 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
     key = reference_key(base, steps, pins, seed=seed)  # before any copy runs: the base folder as the runs start from it
     out.mkdir(parents=True, exist_ok=True)
+    job = RunnerJob()
     try:
         for plan in plans:
+            if stop is not None and stop.is_set():
+                raise RigError("stopped")
             plan["dir"] = out / f"game-{plan['tag']}"
             plan["sync"] = sync_copy(base, plan["dir"], plan["exe"])
             command = [*launcher, str(plan["dir"]), "--steps", str(steps), "--out", str(out), "--tag", plan["tag"],
@@ -3331,7 +3395,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             if seed != DEFAULT_SEED:
                 command += ["--seed", str(seed)]
             plan["log"] = (out / f"launch-{plan['tag']}.log").open("wb")
-            plan["process"] = subprocess.Popen(command, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
+            plan["process"] = job.start(command, stop, cwd=env.ROOT, stdout=plan["log"], stderr=subprocess.STDOUT)
         for plan in plans:
             while plan["process"].poll() is None:
                 if stop is not None and stop.is_set():
@@ -3343,6 +3407,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     except BaseException:  # the games started so far must not play on by themselves
         _end_runs(plans)
         raise
+    finally:
+        job.close()
     result: dict = {"schema": "cmre-rig-parity/1", "steps": str(steps), "steps_sha256": env.digest(Path(steps)),
                     "base": str(base), "runs": [], "comparisons": [],
                     "pins": [vars(pin) for pin in load_pins(pins)] if pins is not None else [],
