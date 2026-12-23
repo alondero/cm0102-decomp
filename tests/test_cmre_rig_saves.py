@@ -1184,6 +1184,71 @@ def test_a_record_of_another_type_keeps_the_bytes_compared(write, member):
 
     def other(data):
         saved = rig_saves.Save(data).member(0)
-        return save_bytes([(member, saved[:kind_at] + b"\x02" + saved[kind_at + 1:])])
+        return save_bytes([(member, saved[:kind_at] + b"\x08" + saved[kind_at + 1:])])
     one, changed_byte = other(season_records(member)), other(season_records(member, size - 8))
     assert masked_compare(write, one, changed_byte)["verdict"] == "differs"
+
+
+def one_type_record(member, kind, at=None):
+    """A record of one history type in a two-record file; `at`: a byte of the first record to change."""
+    size, kind_at = {"staff history.tmp": (57, 12), "club history.tmp": (53, 8)}[member]
+    data = bytearray()
+    for link in (size, -1):
+        record = bytearray([0x5c]) * size
+        record[:kind_at + 1] = bytes(kind_at) + bytes((kind,))
+        record[-4:] = struct.pack("<i", link)
+        data += record
+    if at is not None:
+        data[at] ^= 0x01
+    return save_bytes([(member, bytes(data))])
+
+
+# the last byte each writer stores, the first and last it leaves unset, and the link
+@pytest.mark.parametrize("member, kind, first_unset", (
+    ("staff history.tmp", 2, 17), ("staff history.tmp", 150, 17), ("staff history.tmp", 151, 33),
+    ("club history.tmp", 2, 13), ("club history.tmp", 150, 29),
+))
+def test_a_match_record_excuses_only_what_its_writer_leaves_unset(write, member, kind, first_unset):
+    size = {"staff history.tmp": 57, "club history.tmp": 53}[member]
+    for start in (0, size):
+        for at, verdict in ((first_unset - 1, "differs"), (first_unset, "match-with-mask"),
+                            (size - 5, "match-with-mask"), (size - 4, "differs")):
+            got = masked_compare(write, one_type_record(member, kind), one_type_record(member, kind, start + at))
+            assert got["verdict"] == verdict, (start, at)
+
+
+def test_a_club_record_of_type_151_keeps_the_bytes_compared(write):
+    one, other = one_type_record("club history.tmp", 151), one_type_record("club history.tmp", 151, 48)
+    assert masked_compare(write, one, other)["verdict"] == "differs"
+
+
+def match_record(player, at=None):
+    """One match record of 3,450 bytes: two teams of twenty player entries of 73 bytes, each starting with the
+    player's id. `player`: the id of the entry under test (team 1, entry 16); `at`: its byte to change."""
+    data = bytearray([0x5c]) * 3450
+    entry = 0x11f + 0x625 + 0x71 + 16 * 0x49
+    data[entry:entry + 4] = struct.pack("<i", player)
+    if at is not None:
+        data[entry + at] ^= 0x01
+    return save_bytes([("match_stats_matches.tmp", bytes(data))])
+
+
+@pytest.mark.parametrize("at, verdict", (
+    (0, "differs"), (3, "differs"), (4, "match-with-mask"), (6, "match-with-mask"), (19, "match-with-mask"),
+    (20, "differs"), (27, "differs"), (28, "differs"), (30, "differs"), (31, "match-with-mask"),
+    (72, "match-with-mask"), (73, "differs"),
+))
+def test_an_empty_player_entry_excuses_only_what_nothing_stores(write, at, verdict):
+    assert masked_compare(write, match_record(-1), match_record(-1, at))["verdict"] == verdict
+
+
+@pytest.mark.parametrize("at", (4, 6, 19, 31, 72))
+def test_a_filled_player_entry_keeps_every_byte_compared(write, at):
+    assert masked_compare(write, match_record(7), match_record(7, at))["verdict"] == "differs"
+
+
+def test_a_match_file_of_another_record_size_is_not_excused(write):
+    def longer(data):
+        return save_bytes([("match_stats_matches.tmp", rig_saves.Save(data).member(0) + b"\x00")])
+    one, other = longer(match_record(-1)), longer(match_record(-1, 6))
+    assert masked_compare(write, one, other)["verdict"] == "differs"
