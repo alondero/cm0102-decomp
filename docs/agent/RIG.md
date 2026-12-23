@@ -433,7 +433,7 @@ A mask excuses three things:
   field is. A few runs can miss a byte that varies.
 - `explained`: ranges written to disk without ever having been set, so they hold whatever memory
   held before. They are excused whether or not the runs differed there: bytes past the end of a
-  string in `general.dat`, the first byte of the second name field of a manager slot without a manager (never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
+  string in `general.dat`, the first byte of the second name field of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
   records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
   `cmre/rig_saves.py`).
 

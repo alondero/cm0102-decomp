@@ -199,15 +199,36 @@ def general_save(**args):
     return save_bytes([("general.dat", general(**args))])
 
 
+def staff(*managers, records=40):
+    """staff.dat: records of 110 bytes, each opening with its index; the last 16 are the manager slots', from the
+    last record backwards, and byte 0x5f is 1 where the slot has a human manager (fn_00591f80)."""
+    data = bytearray(records * 110)
+    for i in range(records):
+        data[i * 110:i * 110 + 4] = i.to_bytes(4, "little")
+    for slot in managers:
+        data[(records - 1 - slot) * 110 + 0x5f] = 1
+    return bytes(data)
+
+
+def manager_save(*managers, **args):
+    return save_bytes([("staff.dat", staff(*managers)), ("general.dat", general(**args))])
+
+
 def test_the_first_byte_of_an_empty_slots_second_field_is_excused_under_its_name(write):
     """The writer stores nothing in the second field of a slot without a manager (fn_00591f80), and no reader of
     general.dat reads any name: the loader takes the play time, the save check the version string."""
-    got = masked_compare(write, general_save(), general_save(spare=7))
+    got = masked_compare(write, manager_save(0), manager_save(0, spare=7))
     assert got["verdict"] == "match-with-mask" and got["explained_differing_bytes"] == 1
-    mask = rig_saves.make_mask([write("o1", general_save()), write("o2", general_save())])
+    mask = rig_saves.make_mask([write("o1", manager_save(0)), write("o2", manager_save(0))])
     named = [row for row in mask["explained"] if "no manager" in row["reason"]]
     assert [(row["offset"], row["length"]) for row in named][:2] == [(4 + 0x820 + 0x78, 1), (4 + 0x820 + 0xf0, 1)]
-    assert len(named) == 15                                        # slot 0 has a manager in these saves
+    assert len(named) == 15
+
+
+def test_a_manager_whose_name_is_empty_keeps_the_written_second_field(write):
+    """That manager's slot reads like an empty one, and its second field IS written."""
+    got = masked_compare(write, manager_save(0, 1), manager_save(0, 1, spare=7))
+    assert got["verdict"] == "differs"
 
 
 def masked_compare(write, one, hybrid):
@@ -218,9 +239,12 @@ def masked_compare(write, one, hybrid):
 @pytest.mark.parametrize("one, other", (
     # a manager whose name formats as empty: the second string is stored all the same
     ({"human": b""}, {"human": b"", "club": b"Arsenam"}),
+    ({"human": b"", "club": b""}, {"human": b"", "club": b"x"}),
     # a name longer than its 60-byte cell leaves stored bytes past the second string's NUL
     ({"human": b"M" * 70, "club": b"Ars"}, {"human": b"M" * 64 + b"N" * 6, "club": b"Ars"}),
     ({"human": b"Manager", "club": b"C" * 70}, {"human": b"Manager", "club": b"C" * 64 + b"D" * 6}),
+    # without the staff records nothing shows that a slot has no manager
+    ({}, {"spare": 7}),
 ))
 def test_general_dat_bytes_that_may_be_stored_are_not_excused(write, one, other):
     assert masked_compare(write, general_save(**one), general_save(**other))["verdict"] == "differs"

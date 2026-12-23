@@ -169,6 +169,7 @@ HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((2
 # plus time() now, less time() at the last load or save.
 PLAYED_AT, PLAYED_BYTES = 0xf6c, 4
 NEVER_SET, CLOCK = "never set", "clock"
+STAFF_BYTES, STAFF_HUMAN = 110, 0x5f
 # One bit that both games may hold otherwise, only at offsets a run of the original shows to take it from the stack:
 # fn_004cda70 copies its stack contract's byte +0x35 whole (0x004ce30d..0x004ce345) and no code sets that byte first,
 # so bit 0x40 is what an earlier frame left. It is not the same in every run of the original. The proof is a run
@@ -184,19 +185,10 @@ def _general(data: bytes):
     """Each string is stored up to its NUL, once, in address order, and nothing bounds it to its cell (the
     formatter fn_0053dba0 is told 200 bytes for a 60-byte one). One that ran past its cell leaves no NUL in
     it, and what follows may be stored bytes, so nothing is excused from that cell on. Past a cell's first NUL
-    nothing is stored, with a manager in the slot or without one.
-
-    The first byte of the second field of a slot whose first field is empty is excused too: without a manager
-    fn_00591f80 writes only the first field's NUL, and no reader of general.dat reads a name (the loader at
-    0x82ad10 takes the play time, the save check at 0x838eb0 the version string, the others four bytes)."""
+    nothing is stored, with a manager in the slot or without one (`_no_manager` covers a slot without)."""
     if len(data) < BLOCK_AT + BLOCK_BYTES:
         return
     reason = "stack bytes past a string's end: fn_00591f80 writes up to the NUL, 0x82e7ab never clears the buffer"
-    for slot in range(SLOTS):
-        first = BLOCK_AT + SLOT_AT + slot * SLOT_BYTES
-        if not data[first]:
-            yield first + NAME_BYTES, 1, ("a slot with no manager: fn_00591f80 never writes its second field, and "
-                                          "nothing reads it")
     cells = [*BLOCK_STRINGS, *((SLOT_AT + slot * SLOT_BYTES + at, NAME_BYTES)
                                for slot in range(SLOTS) for at in (0, NAME_BYTES))]
     for start, size in cells:
@@ -205,6 +197,27 @@ def _general(data: bytes):
         if nul < 0:
             return
         yield nul + 1, end - nul - 1, reason
+
+
+def _no_manager(save, data: bytes):
+    """The first byte of the second field of each slot shown to have no manager: fn_00591f80 writes a slot's names
+    only where its staff record says a human manages (byte 0x5f is 1; slot 0 is the last record of staff.dat, slot 1
+    the one before), and otherwise only the first field's NUL. A manager with an empty name leaves that NUL too and
+    does write the second field, so the name alone does not tell. Nothing reads these names: the loader at 0x82ad10
+    takes the play time, the save check at 0x838eb0 the version string, the other readers four bytes."""
+    if "staff.dat" not in save.names or len(data) < BLOCK_AT + BLOCK_BYTES:
+        return
+    staff = save.member(save.names.index("staff.dat"))
+    count = len(staff) // STAFF_BYTES
+    if len(staff) % STAFF_BYTES or count < SLOTS:
+        return
+    for slot in range(SLOTS):
+        record, first = (count - 1 - slot) * STAFF_BYTES, BLOCK_AT + SLOT_AT + slot * SLOT_BYTES
+        if struct.unpack_from("<I", staff, record)[0] != count - 1 - slot:
+            return  # not the layout this was read from
+        if staff[record + STAFF_HUMAN] != 1 and not data[first]:
+            yield first + NAME_BYTES, 1, ("a slot with no manager: fn_00591f80 never writes its second field, and "
+                                          "nothing reads it")
 
 
 def _played(data: bytes):
@@ -249,7 +262,8 @@ def _explained(saves: list) -> list[dict]:
         for n, save in enumerate(saves):
             data = save.member(i)
             found: dict[str, object] = {}
-            for offset, length, reason in rule(data):
+            more = _no_manager(save, data) if block == "general.dat" else ()
+            for offset, length, reason in [*rule(data), *more]:
                 found.setdefault(reason, np.zeros(len(data), dtype=bool))[offset:offset + length] = True
             common = found if not n else {key: at & found[key] for key, at in common.items() if key in found}
         for reason, at in common.items():
