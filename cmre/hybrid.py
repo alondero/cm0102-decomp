@@ -991,7 +991,11 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
     """Problems found re-reading a spliced image against its original and manifest."""
     if "own_image" in manifest:      # a file of our own making (cmre.own_pe): nothing of it is a splice
         rows = manifest["replaced"] + manifest.get("linked", [])
-        return own_pe_verify.verify(original, hybrid, manifest) + _without_row(manifest, {int(r["va"], 16) for r in rows})
+        problems = own_pe_verify.verify(original, hybrid, manifest)
+        if not problems:            # a file that fails there may not be readable by address
+            built = pefile.PE(data=hybrid, fast_load=True)
+            problems = direct_problems(rows, lambda va, size: built.get_data(va - own_pe.IMAGE_BASE, size))
+        return problems + _without_row(manifest, {int(r["va"], 16) for r in rows})
     problems = []
     if manifest.get("target_sha256") != hashlib.sha256(original).hexdigest():
         problems.append("manifest target_sha256 is not the pinned original")
