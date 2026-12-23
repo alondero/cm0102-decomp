@@ -237,7 +237,7 @@ def _index_length(at: int, insns: dict, decode) -> int | None:
         return None
     ends = {insn.va + insn.size: insn.va for insn in insns.values()}
     before, guarded = at, False
-    for _ in range(6):
+    for _ in range(12):
         if (before := ends.get(before)) is None:
             return None
         ins = decode(before)

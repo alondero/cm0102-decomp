@@ -223,6 +223,12 @@ def test_a_two_step_switch_gives_the_length_of_its_index(monkeypatch):
         standalone.plan({0x1100, 0x1200}, [Run(0x1100, 0x1106), runs[1]], {BASE: got})
 
 
+def test_the_compare_may_stand_before_the_functions_pushes(monkeypatch):
+    """fn_006ccb60: the compiler moved four pushes and a mov between the compare and its jump."""
+    code = SWITCH[:3] + bytes.fromhex("53 55 56 57 8be8") + SWITCH[3:]
+    assert decoded(code, monkeypatch, [0x1200]).indexes == {0x1100: 7}
+
+
 @pytest.mark.parametrize("what,code", [
     ("a store", "889100110000"), ("a sum in the table", "018900110000"), ("a replayed jump", "ff2500110000"),
     ("fs:", "648b0500110000"), ("a dword read", "8b8900110000"), ("no compare", "33d2 8a9100110000 ff249500120000"),
