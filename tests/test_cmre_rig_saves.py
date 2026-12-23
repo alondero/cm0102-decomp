@@ -151,7 +151,7 @@ def test_a_mask_takes_the_union_of_any_number_of_originals(write):
         rig_saves.make_mask([a])
 
 
-def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, spare=0):
+def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, spare=0, unset=b""):
     """general.dat as fn_00591f80 leaves its block: `stale` is what the stack held before."""
     block = bytearray([stale]) * 0xf74
     for at, text in ((0, b"England"), (1000, b""), (2000, b"3.9.68"), (0x7e4, human), (0x820, club)):
@@ -160,6 +160,8 @@ def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, sp
         block[0x7e4 + slot * 0x78] = 0
         block[0x820 + slot * 0x78] = 0  # and here what the stack held starts with a NUL
     block[0x820 + 0x78] = spare
+    if unset:  # slot 1's second field, whatever the stack held
+        block[0x820 + 0x78:0x820 + 0x78 + len(unset)] = unset
     block[0xf64:0xf74] = bytes(8) + struct.pack("<2I", played, stamp)
     return bytes(4) + bytes(block) + b"after"
 
@@ -214,15 +216,21 @@ def manager_save(*managers, **args):
     return save_bytes([("staff.dat", staff(*managers)), ("general.dat", general(**args))])
 
 
-def test_the_first_byte_of_an_empty_slots_second_field_is_excused_under_its_name(write):
+def test_an_empty_slots_second_field_is_excused_whole_under_its_name(write):
     """The writer stores nothing in the second field of a slot without a manager (fn_00591f80), and no reader of
     general.dat reads any name: the loader takes the play time, the save check the version string."""
     got = masked_compare(write, manager_save(0), manager_save(0, spare=7))
     assert got["verdict"] == "match-with-mask" and got["explained_differing_bytes"] == 1
     mask = rig_saves.make_mask([write("o1", manager_save(0)), write("o2", manager_save(0))])
     named = [row for row in mask["explained"] if "no manager" in row["reason"]]
-    assert [(row["offset"], row["length"]) for row in named][:2] == [(4 + 0x820 + 0x78, 1), (4 + 0x820 + 0xf0, 1)]
+    assert [(row["offset"], row["length"]) for row in named][:2] == [(4 + 0x820 + 0x78, 60), (4 + 0x820 + 0xf0, 60)]
     assert len(named) == 15
+
+
+def test_a_stale_address_in_an_empty_slots_second_field_is_excused(write):
+    """The stack held an address there: no NUL until its end, so the string rule excuses none of it."""
+    got = masked_compare(write, manager_save(0, unset=b"\x70\x7e\x08\x01"), manager_save(0, unset=b"\xa0\x52\x49\x03"))
+    assert got["verdict"] == "match-with-mask" and got["explained_differing_bytes"] == 4
 
 
 def test_a_manager_whose_name_is_empty_keeps_the_written_second_field(write):
@@ -982,3 +990,42 @@ def test_a_proof_of_a_stale_bit_that_does_not_show_it_is_refused(write, proofs, 
               for i, data in enumerate(proofs)]
     with pytest.raises(rig_saves.SaveError):
         rig_saves.make_mask(originals, stale_bit=pinned)
+
+
+def season_records(member, at=None):
+    """A two-record file of season history as fn_0086a800 (type 0) and fn_0086b0b0 (type 1) leave it: the date, the
+    type and the club set, the rest stack leftovers; the staff file's record also holds a staff id. `at`: a byte of
+    the first record to change."""
+    size, kind_at = {"staff history.tmp": (57, 12), "club history.tmp": (53, 8)}[member]
+    data = bytearray()
+    for kind, link in ((0, size), (1, -1)):
+        record = bytearray([0x5c]) * size
+        record[:kind_at + 5] = bytes(kind_at) + bytes((kind,)) + b"\x55\x01\x00\x00"
+        record[-4:] = struct.pack("<i", link)
+        data += record
+    if at is not None:
+        data[at] ^= 0x01
+    return save_bytes([(member, bytes(data))])
+
+
+@pytest.mark.parametrize("member, at, verdict", (
+    ("staff history.tmp", 16, "differs"), ("staff history.tmp", 17, "match-with-mask"),
+    ("staff history.tmp", 52, "match-with-mask"), ("staff history.tmp", 53, "differs"),
+    ("staff history.tmp", 57 + 16, "differs"), ("staff history.tmp", 57 + 17, "match-with-mask"),
+    ("club history.tmp", 12, "differs"), ("club history.tmp", 13, "match-with-mask"),
+    ("club history.tmp", 48, "match-with-mask"), ("club history.tmp", 49, "differs"),
+    ("club history.tmp", 53 + 12, "differs"), ("club history.tmp", 53 + 13, "match-with-mask"),
+))
+def test_a_season_record_excuses_only_what_its_writers_leave_unset(write, member, at, verdict):
+    assert masked_compare(write, season_records(member), season_records(member, at))["verdict"] == verdict
+
+
+@pytest.mark.parametrize("member", ("staff history.tmp", "club history.tmp"))
+def test_a_record_of_another_type_keeps_the_bytes_compared(write, member):
+    size, kind_at = {"staff history.tmp": (57, 12), "club history.tmp": (53, 8)}[member]
+
+    def other(data):
+        saved = rig_saves.Save(data).member(0)
+        return save_bytes([(member, saved[:kind_at] + b"\x02" + saved[kind_at + 1:])])
+    one, changed_byte = other(season_records(member)), other(season_records(member, size - 8))
+    assert masked_compare(write, one, changed_byte)["verdict"] == "differs"

@@ -163,6 +163,11 @@ INDEX_FLAG, INDEX_UNSET = 1482, 0x1cc
 # staff history.tmp: 53-byte records and a u32 link. fn_0086bdd0 and fn_0086c000 build those of types 3 and 4
 # on the stack and store nothing to bytes 25-52 (their last store, to bytes 21-24, runs with an argument pushed).
 HISTORY_RECORD, HISTORY_TYPE, HISTORY_TYPES, HISTORY_UNSET = 57, 12, (3, 4), ((25, 28),)
+# Season records, types 0 and 1: fn_0086a800 and fn_0086b0b0 make them on the stack, call the date constructor
+# 0x54a110, copy the date, store the type and the club (in the staff file's records also the staff id) and hand the
+# buffer to fn_0058e340, which writes it as it is and adds the link. club history.tmp: 49-byte records and a link.
+SEASON_TYPES = (0, 1)
+CLUB_RECORD, CLUB_TYPE = 53, 8
 
 
 # fn_00591f80 stores the play-time total there as a dword (`mov [esi+0xf6c], ecx` at 0x592227): the saved total
@@ -201,7 +206,7 @@ def _general(data: bytes):
 
 
 def _no_manager(save, data: bytes):
-    """The first byte of the second field of each slot shown to have no manager: fn_00591f80 writes a slot's names
+    """The second field of each slot shown to have no manager: fn_00591f80 writes a slot's names
     only where its staff record says a human manages (byte 0x5f is 1; slot 0 is the last record of staff.dat, slot 1
     the one before), and otherwise only the first field's NUL. A manager with an empty name leaves that NUL too and
     does write the second field, so the name alone does not tell. Nothing reads these names: the loader at 0x82ad10
@@ -217,7 +222,7 @@ def _no_manager(save, data: bytes):
         if struct.unpack_from("<I", staff, record)[0] != count - 1 - slot:
             return  # not the layout this was read from
         if staff[record + STAFF_HUMAN] != 1 and not data[first]:
-            yield first + NAME_BYTES, 1, ("a slot with no manager: fn_00591f80 never writes its second field, and "
+            yield first + NAME_BYTES, NAME_BYTES, ("a slot with no manager: fn_00591f80 never writes its second field, and "
                                           "nothing reads it")
 
 
@@ -232,22 +237,43 @@ def _index(data: bytes):
         yield INDEX_FLAG + 1, INDEX_UNSET, "stack buffer that fn_0052dad0 writes to the file without storing to it"
 
 
-def _staff_history(data: bytes):
-    if len(data) % HISTORY_RECORD:
-        return
+def _records(data: bytes, size: int):
+    """The offsets of the `size`-byte records of a linked history file, or none if the links do not fit that size."""
+    if len(data) % size:
+        return range(0)
     # fn_0058e340 appends a record with link -1 and points an earlier record's link at it: any other link
     # means these are not records of this size, starting where they are read
-    for at in range(0, len(data), HISTORY_RECORD):
-        link = struct.unpack_from("<i", data, at + HISTORY_RECORD - 4)[0]
-        if link != -1 and not (at < link < len(data) and link % HISTORY_RECORD == 0):
-            return
-    for at in range(0, len(data), HISTORY_RECORD):
+    for at in range(0, len(data), size):
+        link = struct.unpack_from("<i", data, at + size - 4)[0]
+        if link != -1 and not (at < link < len(data) and link % size == 0):
+            return range(0)
+    return range(0, len(data), size)
+
+
+def _season_tail(at: int, size: int, kind_at: int):
+    """What neither writer of a season record stores: everything between the club (the four bytes after the type)
+    and the link."""
+    start = kind_at + 5
+    return at + start, size - 4 - start, "bytes of a type 0 or 1 record that fn_0086a800 and fn_0086b0b0 never set"
+
+
+def _staff_history(data: bytes):
+    for at in _records(data, HISTORY_RECORD):
         if data[at + HISTORY_TYPE] in HISTORY_TYPES:
             for offset, length in HISTORY_UNSET:
                 yield at + offset, length, "fields of a type 3 or 4 record that fn_0086bdd0 and fn_0086c000 never set"
+        elif data[at + HISTORY_TYPE] in SEASON_TYPES:
+            yield _season_tail(at, HISTORY_RECORD, HISTORY_TYPE)
 
 
-_EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp": _staff_history}  # never set
+def _club_history(data: bytes):
+    for at in _records(data, CLUB_RECORD):
+        if data[at + CLUB_TYPE] in SEASON_TYPES:
+            yield _season_tail(at, CLUB_RECORD, CLUB_TYPE)
+
+
+_EXPLAINED = {"general.dat": _general, "index.dat": _index, "staff history.tmp": _staff_history,
+              "club history.tmp": _club_history}  # never set
 _FIELDS = {"general.dat": _played}  # clock fields
 
 
