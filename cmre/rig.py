@@ -327,6 +327,8 @@ def _user32():
     u.CreateDesktopW.restype = wintypes.HANDLE
     u.CreateDesktopW.argtypes = (wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_void_p, wintypes.DWORD,
                                  wintypes.DWORD, ctypes.c_void_p)
+    u.OpenDesktopW.restype = wintypes.HANDLE
+    u.OpenDesktopW.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
     u.CloseDesktop.argtypes = u.SetThreadDesktop.argtypes = (wintypes.HANDLE,)
     u.EnumDesktopWindows.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.LPARAM)
     u.EnumChildWindows.argtypes = (wintypes.HWND, ctypes.c_void_p, wintypes.LPARAM)
@@ -338,12 +340,24 @@ def _user32():
     return u
 
 
+def desktop_name(out: Path, tag: str) -> str:
+    """The hidden desktop of the run `tag` in the folder `out`. Windows copies the name into the game's start-up
+    parameters, beside the command line, whose length moves later heap blocks (`game_alias`). So a name differs from
+    another run's in its characters only: it is as long as `cmre-rig-TAG`, which all runs in one tag shared before."""
+    digits = len(f"cmre-rig-{tag}") - len("rig-")
+    of = f"{os.path.abspath(out).lower()}\0{tag}".encode()
+    return "rig-" + hashlib.shake_256(of).hexdigest(digits)[:digits]
+
+
 class Desktop:
     """A desktop of the interactive window station that is never shown: its windows take no input focus and
     cover nothing. It lasts while a handle or a process on it lasts."""
 
     def __init__(self, name: str):
-        self.name, self.u = name, _user32()
+        self.name, self.u, self.handle = name, _user32(), None
+        if there := self.u.OpenDesktopW(name, 0, False, 1):  # DESKTOP_READOBJECTS; CreateDesktopW would share it
+            self.u.CloseDesktop(there)
+            raise RigError(f"the desktop {name!r} exists already: a run of this name in this folder has not ended")
         self.handle = self.u.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
         if not self.handle:
             raise RigError(f"CreateDesktopW({name!r}) failed: {ctypes.get_last_error()}")
@@ -2263,7 +2277,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
             inputs=None, compress_trace=False, earlier=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
-    desktop = Desktop(f"cmre-rig-{tag}")
+    desktop = Desktop(desktop_name(out, tag))
     attribution = hybrid_run.attribution_for(manifest)
     if trap and not manifest:
         raise RigError("trap fill needs a hybrid manifest")

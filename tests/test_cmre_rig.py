@@ -4,6 +4,7 @@ import dataclasses
 import ctypes
 import datetime
 import json
+import re
 import os
 import shutil
 import struct
@@ -486,6 +487,30 @@ def test_the_count_is_read_in_one_place_only():
     import inspect
     source = Path(rig.__file__).read_text(encoding="utf-8")
     assert source.count("read(LOG_VA, 4)") == 1 == inspect.getsource(rig.RigRunner.count_now).count("read(LOG_VA, 4)")
+
+
+def test_each_run_folder_gets_its_own_desktop_name_of_a_length_that_never_changes(tmp_path):
+    """The name is copied into the game's start-up parameters beside its command line, whose length moves the fixed heap:
+    it is as long as `cmre-rig-TAG`, the name every stored reference was made under."""
+    lengths = {"hybrid": 15, "original-1": 19, "original-2": 19}
+    names = [rig.desktop_name(tmp_path / folder, tag) for folder in ("a", "b", "a/2001-07-14") for tag in lengths]
+    assert [len(name) for name in names] == list(lengths.values()) * 3 and len(set(names)) == 9
+    assert all(re.fullmatch(r"rig-[0-9a-f]+", name) for name in names)
+    assert rig.desktop_name(tmp_path / "b/../A", "hybrid") == rig.desktop_name(tmp_path / "a", "hybrid")
+    assert len(rig.desktop_name(tmp_path, "t" * 90)) == 99
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows desktops")
+def test_a_run_refuses_a_desktop_that_another_run_is_on(tmp_path):
+    """Windows gives a second caller the first one's desktop: two games would share it without a word."""
+    name = rig.desktop_name(tmp_path, "test")
+    first = rig.Desktop(name)
+    try:
+        with pytest.raises(rig.RigError, match="exists already"):
+            rig.Desktop(name)
+    finally:
+        first.close()
+    rig.Desktop(name).close()                            # gone with its last handle
 
 
 def test_plan_hook_moves_whole_instructions_of_the_original_entry():

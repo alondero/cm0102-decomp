@@ -455,7 +455,7 @@ run without it was measured to fail or to vary:
 
 | Control | How | Without it |
 | --- | --- | --- |
-| Hidden desktop | the process starts on its own Windows desktop | the game needs the visible desktop |
+| Hidden desktop | the process starts on its own Windows desktop, `rig-` and hex digits from the run folder and the tag, always as long as `cmre-rig-TAG` (15 characters for `hybrid`, 19 for `original-1`); a run refuses a desktop that exists | the game needs the visible desktop; Windows copies the name into the game's start-up parameters, so its length stays fixed like the path's |
 | Stand-in graphics | `cmre/rigshim/ddraw.c` built as `ddraw.dll` beside the executable; it implements the 20 DirectDraw methods the game calls and stops with the method named if any other is called | real DirectDraw refuses windowed mode on a hidden desktop |
 | Posted input | clicks and keys are window messages sent to the game's window, each once the game has taken the one before ([how](#waits-by-rest)) | real input needs focus |
 | Virtual clock | the four time imports go to the stand-in; time starts at 12 Oct 2001 12:00 and advances one millisecond per `N` calls, until the game has been quiet for 1,000 s of it | timed waits and the game's 300-second timer depend on wall-clock time |
