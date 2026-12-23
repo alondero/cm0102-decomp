@@ -100,9 +100,21 @@ WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201,
 DEFAULT_SEED = 1
 
 
+def usable_seed(value) -> int:
+    """A seed the game keeps as given. It reads `-seed` with sscanf "%d" into 32 bits (0x0081b98c), negative numbers
+    included, and seeds from the time when that is 0 (0x0090d0a5)."""
+    try:
+        seed = int(value)
+    except (TypeError, ValueError):
+        raise RigError(f"seed {value!r} is not a number") from None
+    if not -2**31 <= seed < 2**31 or seed == 0:
+        raise RigError(f"seed {seed}: the game keeps -2147483648 to 2147483647, and takes the time for 0")
+    return seed
+
+
 def game_args(seed: int = DEFAULT_SEED) -> tuple[str, ...]:
     """The command line every rig game gets. The seed starts its random numbers."""
-    return ("-windowed", "-seed", str(seed))
+    return ("-windowed", "-seed", str(usable_seed(seed)))
 
 
 class RigError(Exception):
@@ -1578,7 +1590,7 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date"})
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1595,6 +1607,8 @@ def check_steps(steps: list[dict]) -> None:
                 problem = "must be the first step, before the scenario gives the game any input"
             elif not any("expect_date" in later for later in steps[1:]):
                 problem = "needs a later expect_date step: the file is checked again once the save has loaded"
+        if kind == "expect_start_save" and i and not problem:
+            problem = "must be the first step: the file is checked before the game can change it"
         if kind == "end_on_date" and not problem and any("shot" not in s for s in steps[i + 1:]):
             problem = "ends the draw log, so only shots may follow it"
         if problem:
@@ -1602,6 +1616,8 @@ def check_steps(steps: list[dict]) -> None:
 
 
 STEP_SECONDS_LIMIT = 7 * 24 * 3600
+NEXT_PAGE_TRIES = 4
+NEXT_PAGE_AGAIN_SECONDS, NEXT_PAGE_SECONDS = 10, 300
 
 
 def _is_number(v) -> bool:
@@ -1641,13 +1657,18 @@ _SPEC_FIELDS = {
 def _step_value_problem(kind: str, value) -> str | None:
     if kind in ("wait", "until_date_change", "listen"):
         return None if _is_number(value) else f"needs a number of seconds, not {value!r}"
-    if kind == "click":
+    if kind in ("click", "next_page"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
     if kind == "expect_save":
         ok = value is None or isinstance(value, str) and value.lower().endswith(".sav")
         return None if ok else f"needs a .sav file name or null, not {value!r}"
+    if kind == "expect_start_save":
+        ok = (isinstance(value, dict) and set(value) == {"name", "sha256"}
+              and isinstance(value["name"], str) and value["name"].lower().endswith(".sav")
+              and isinstance(value["sha256"], str) and re.fullmatch("[0-9a-f]{64}", value["sha256"]))
+        return None if ok else f"needs a .sav file name and its SHA-256, not {value!r}"
     if kind == "after_save":
         ok = (isinstance(value, dict) and set(value) == {"save", "by"} and all(
             isinstance(value[key], str) and value[key].lower().endswith(ending) and not set(value[key]) & set("/\\:")
@@ -1739,6 +1760,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         run of `scenario` (a file beside this one) recorded saving (`earlier`, from `saved_by`); the row's `loads`
         has its name and SHA-256. The next `expect_date`, which the scenario needs, checks the folder again
         (`loaded_still`). Not taken through `listen`
+    {"expect_start_save": {name, sha256}}    first step: the game folder's save `name` is the one with this hash,
+                                             which binds a frozen route to the save it was recorded on
+    {"next_page": [x, y]}                    click until the page's title or heading changes: clicked again only
+                                             while the game waits for input, NEXT_PAGE_TRIES times at most
     {"expect_date": "YYYY-MM-DD"}            the game date is this one; any other ends the scenario with an error
     {"listen": s}
         hold the game and run steps appended to the run's listen file (`rig run --listen`), each replied with
@@ -1809,6 +1834,27 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             since = now()
         return {"listened": done, **played}
 
+    def page() -> tuple:
+        from . import rig_play
+        frame = game.frame()
+        if frame is None:
+            raise RigError("next_page: the game shows no picture")
+        return tuple(rig_play.mask_key(frame, *rig_play.AREAS[area]) for area in ("title", "heading"))
+
+    def next_page(at: list[int]) -> dict:
+        before, rested = page(), resting is not None
+        press(at, rested)
+        tries, since, clicked = 1, now(), now()
+        while game.alive() and page() == before:
+            waited = now() - clicked >= NEXT_PAGE_AGAIN_SECONDS and at_rest(game)
+            if (waited and tries == NEXT_PAGE_TRIES) or now() - since >= NEXT_PAGE_SECONDS:
+                raise RigError(f"next_page: the page did not change after {tries} clicks at {at}")
+            if waited:
+                press(at, True)
+                tries, clicked = tries + 1, now()
+            sleep(0.5)
+        return {"tries": tries}
+
     def execute(step: dict) -> dict:
         nonlocal loaded, reload_of
         extra: dict = {}
@@ -1836,6 +1882,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     raise RigError(str(exc)) from exc
         elif "click" in step:
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
+        elif "next_page" in step:
+            extra = next_page(step["next_page"])
         elif "key" in step:
             game.key(step["key"])
         elif "shot" in step:
@@ -1846,6 +1894,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             if game.alive() and game.date() in avoid:
                 raise RigError(f"the game date is still {game.date()!r} after {timeout} s: the saved game did not load")
             loaded = True
+        elif "expect_start_save" in step:
+            extra = {"start_save": _start_save(game, **step["expect_start_save"])}
         elif "after_save" in step:
             reload_of = step["after_save"]["save"]
             extra = {"loads": _earlier_save(game, reload_of, earlier)}
@@ -2009,6 +2059,17 @@ def _earlier_save(game: Game, name: str, earlier: dict[str, str] | None) -> dict
     if (digest := env.digest(found[recorded[0]][2])) != earlier[recorded[0]]:
         raise RigError(f"after_save {name}: {recorded[0]} is {digest}, the earlier run saved {earlier[recorded[0]]}")
     return {"name": recorded[0], "sha256": digest}
+
+
+def _start_save(game: Game, name: str, sha256: str) -> dict:
+    """The row of the game folder's one save `name`, which must have this hash."""
+    found = [(path, row[2]) for path, row in game.saves().items() if path.lower().rsplit("/", 1)[-1] == name.lower()]
+    if len(found) != 1:
+        raise RigError(f"expect_start_save {name}: the game folder has {len(found)} saves of that name")
+    path, file = found[0]
+    if (digest := env.digest(file)) != sha256:
+        raise RigError(f"expect_start_save {name}: {path} is {digest}, the route was recorded on {sha256}")
+    return {"name": path, "sha256": digest}
 
 
 def saved_by(report: Path, leg: Path) -> dict[str, str]:
@@ -2266,23 +2327,44 @@ def mounted_discs() -> list[dict]:
 def seed_of(args) -> int | None:
     """The seed the game's arguments give it, None when they give none."""
     args = list(args)
-    return int(args[args.index("-seed") + 1]) if "-seed" in args[:-1] else None
+    return usable_seed(args[args.index("-seed") + 1]) if "-seed" in args[:-1] else None
 
 
-def check_seed(seed: int | None, seeds: list, what: str) -> None:
-    """Refuse when a seed was asked for and a run is known to have had another one."""
-    if seed is not None and any(known not in (None, seed) for known in seeds):
-        raise RigError(f"{what}: seed {seed} was asked for and the runs had {seeds}")
+def check_seed(seed: int | None, seeds: list, what: str) -> str | None:
+    """Refuse runs of other seeds than asked for, or of different seeds. A run's seed is unknown when its report is
+    missing or from before `--seed` existed, when every rig run had seed 1: that is refused when a seed is asked
+    for or another run had another seed, and is otherwise what the returned note says."""
+    unknown = ("a run's seed is not recorded (no report, or one from before `--seed` existed, when every rig run had "
+               "seed 1)")
+    known = {value for value in seeds if value is not None}
+    if seed is not None:
+        if known - {seed}:
+            raise RigError(f"{what}: seed {seed} was asked for and the runs had {seeds}")
+        if None in seeds:
+            raise RigError(f"{what}: seed {seed} was asked for and {unknown}; leave --seed out")
+        return None
+    if len(known) > 1:
+        raise RigError(f"{what}: the runs had different seeds: {seeds}")
+    if None not in seeds:
+        return None
+    if known - {DEFAULT_SEED}:
+        raise RigError(f"{what}: the runs had {seeds} and {unknown}")
+    return unknown
 
 
 def trace_seeds(*traces: Path) -> list[int | None]:
-    """The seed of the run that wrote each draw log, from the report beside it; None when there is none."""
+    """The seed of the run that wrote each draw log, from the report beside it, or from reference.json beside a
+    stored reference's (which names no seed for seed 1); None when there is neither."""
     out = []
     for trace in map(Path, traces):
-        report = trace.with_name(f"run-{trace.stem.removeprefix('trace-')}.json")
         try:
-            out.append(json.loads(report.read_text(encoding="utf-8"))["rig"]["seed"])
-        except (OSError, ValueError, KeyError, TypeError):
+            if trace.name == "trace.bin":
+                meta = json.loads(trace.with_name("reference.json").read_text(encoding="utf-8"))
+                out.append(meta.get("seed", DEFAULT_SEED))
+            else:
+                report = trace.with_name(f"run-{trace.stem.removeprefix('trace-')}.json")
+                out.append(json.loads(report.read_text(encoding="utf-8"))["rig"]["seed"])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             out.append(None)
     return out
 
@@ -2352,7 +2434,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
         options = {"game_args": list(game_args), "virtual_clock": virtual_clock, "calls_per_ms": calls_per_ms,
                    "network": network, "fixed_heap": fixed_heap, "fixed_environment": fixed_environment,
                    "alias": alias_root is not None}
-        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options, seed_of(game_args) or DEFAULT_SEED)
+        if (seed := seed_of(game_args)) is None:
+            raise RigError("the game arguments give no -seed: the game would seed itself from the time")
+        inputs = run_inputs(Path(game_dir), steps_file, pins_file, options, seed)
     shim = install_shim(Path(game_dir))
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
@@ -3214,6 +3298,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     base, out = Path(base), Path(out)
     scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     refuse_play(steps, scenario_steps)
+    usable_seed(seed)
     launcher = launcher or [sys.executable, "-m", "cmre", "rig", "run"]
     plans = [{"tag": f"original-{i + 1}", "exe": None, "manifest": None} for i in range(originals)]
     unaccepted: list = []

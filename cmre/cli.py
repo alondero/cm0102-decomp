@@ -1320,7 +1320,7 @@ def cmd_rig(a) -> int:
                 print('rig compare: give two draw-log files', file=sys.stderr)
                 return 2
             seeds = rig.trace_seeds(*a.paths)
-            rig.check_seed(a.seed, seeds, 'rig compare')
+            note = rig.check_seed(a.seed, seeds, 'rig compare')
             first = rig.load_trace(a.paths[0], a.limit)
             result = rig.compare(first, rig.load_trace(a.paths[1], a.limit, like=first),
                                  rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
@@ -1328,7 +1328,7 @@ def cmd_rig(a) -> int:
             short, long = sorted((0, 1), key=lambda i: result['draws'][i])
             if result['draws'][short] != result['draws'][long] and (a.limit is None or result['rows'][short] < a.limit):
                 result['longer'] = {'log': str(a.paths[long]), 'by': result['draws'][long] - result['draws'][short]}
-            print(json.dumps({**result, 'seeds': seeds}, indent=1))
+            print(json.dumps({**result, 'seeds': seeds, **({'seed_note': note} if note else {})}, indent=1))
             return 0 if result['first_difference'] is None and 'longer' not in result else 1
         if a.action == 'parity':
             if not (a.steps and a.out):
@@ -1531,7 +1531,7 @@ def main(argv=None) -> int:
     s.add_argument('--after', type=Path, help='run: run-TAG.json of the run whose save the scenario plays on from')
     s.add_argument('--seed', type=int,
                    help="run, parity: the game's random seed (default 1), part of the reference key; compare, "
-                        'reference: refuse runs known to have had another one')
+                        'reference: refuse runs of another seed (compare also a log that records none)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

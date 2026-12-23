@@ -4383,7 +4383,8 @@ def test_a_log_comparison_names_the_seeds_of_its_two_runs(tmp_path):
     a, b = tmp_path / "a/trace-x.bin", tmp_path / "b/trace-x.bin"
     assert rig.trace_seeds(a, b) == [1, 7]
     assert rig.trace_seeds(a, tmp_path / "elsewhere.bin") == [1, None]
-    rig.check_seed(7, [7, None], "compare")
+    with pytest.raises(rig.RigError, match="not recorded"):
+        rig.check_seed(7, [7, None], "compare")
     with pytest.raises(rig.RigError, match="seed"):
         rig.check_seed(7, [1, 7], "compare")
 
@@ -4394,3 +4395,123 @@ def test_a_reference_is_refused_when_the_asked_seed_is_not_the_runs(parity_dirs,
     with pytest.raises(rig.RigError, match="seed"):
         rig.save_reference(out, tmp_path / "refs", seed=1)
     assert rig.save_reference(out, tmp_path / "refs", seed=7)["seed"] == 7
+
+
+@pytest.mark.parametrize("seed", [0, 2**31, -2**31 - 1])
+def test_a_seed_the_game_would_not_keep_is_refused(seed):
+    """The game keeps the 32-bit number (0x0081b99e) and takes the time for 0 (0x0090d0a5)."""
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.game_args(seed)
+
+
+def test_seeds_at_the_ends_of_the_range_are_kept():
+    for seed in (-2**31, -1, 2**31 - 1):
+        assert rig.seed_of(rig.game_args(seed)) == seed
+
+
+@pytest.mark.parametrize("args", [("-seed", "0"), ("-seed", "x"), ("-seed", "4294967297")])
+def test_game_arguments_with_an_unusable_seed_are_refused(args):
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.seed_of(args)
+
+
+def test_comparing_without_a_seed_refuses_two_runs_of_different_seeds():
+    with pytest.raises(rig.RigError, match="different seeds"):
+        rig.check_seed(None, [1, 7], "compare")
+    with pytest.raises(rig.RigError, match="seed 1"):
+        rig.check_seed(None, [None, 7], "compare")
+    assert rig.check_seed(None, [7, 7], "compare") is None
+    assert "not recorded" in rig.check_seed(None, [None, 1], "compare")
+    assert "not recorded" in rig.check_seed(None, [None, None], "compare")
+
+
+def test_a_stored_reference_log_states_its_seed(tmp_path):
+    (tmp_path / "trace.bin").write_bytes(b"")
+    (tmp_path / "reference.json").write_text(json.dumps({"name": "x"}))
+    assert rig.trace_seeds(tmp_path / "trace.bin") == [1]
+    (tmp_path / "reference.json").write_text(json.dumps({"name": "x", "seed": 7}))
+    assert rig.trace_seeds(tmp_path / "trace.bin") == [7]
+
+
+class SaveFolderGame(FakeGame):
+    def __init__(self, files):
+        super().__init__()
+        self.files = files
+
+    def saves(self):
+        return {name: (0, 0, path) for name, path in self.files.items()}
+
+
+def _start_save(tmp_path, data=b"the save"):
+    path = tmp_path / "start.sav"
+    path.write_bytes(data)
+    return SaveFolderGame({"saves/start.sav": path}), env.digest(path)
+
+
+def test_a_route_runs_on_the_save_it_was_recorded_on(tmp_path):
+    game, digest = _start_save(tmp_path)
+    log = steps_run(game, [{"expect_start_save": {"name": "start.sav", "sha256": digest}}])
+    assert log[0]["start_save"] == {"name": "saves/start.sav", "sha256": digest}
+
+
+@pytest.mark.parametrize("files", ["other", "none"])
+def test_a_route_refuses_another_save(tmp_path, files):
+    game, _ = _start_save(tmp_path)
+    if files == "none":
+        game = SaveFolderGame({})
+    with pytest.raises(rig.RigError, match="expect_start_save"):
+        steps_run(game, [{"expect_start_save": {"name": "start.sav", "sha256": "0" * 64}}])
+
+
+@pytest.mark.parametrize("steps", [[{"wait": 1}, {"expect_start_save": {"name": "a.sav", "sha256": "0" * 64}}],
+                                   [{"expect_start_save": {"name": "a.sav", "sha256": "short"}}],
+                                   [{"expect_start_save": "a.sav"}]])
+def test_a_start_save_step_is_first_and_names_a_file_and_its_hash(steps):
+    with pytest.raises(rig.RigError, match="expect_start_save"):
+        rig.check_steps(steps)
+
+
+class PagedGame(FakeGame):
+    """Shows page `page`; a click turns it unless it is one of the first `lost`. `busy` clicks leave it working."""
+
+    def __init__(self, lost=0, busy=False):
+        super().__init__()
+        self.lost, self.busy, self.page = lost, busy, 0
+
+    def click(self, x_, y_):
+        self.clicks.append((x_, y_))
+        if len(self.clicks) > self.lost and not self.busy:
+            self.page += 1
+
+    def quiet(self):
+        return (0, 10) if self.busy and self.clicks else (100, 10)
+
+    def frame(self):
+        import numpy as np
+        out = np.zeros((600, 800, 3), dtype=np.uint8)
+        out[90:93, 200:210 + 5 * self.page] = (255, 255, 0)      # the heading
+        return out
+
+    def sleep(self, seconds):
+        super().sleep(seconds)
+        if self.busy and self.time > 60:
+            self.page = 1
+
+
+@pytest.mark.parametrize("lost,clicks", [(0, 1), (2, 3)])
+def test_a_page_click_that_the_game_dropped_is_made_again(lost, clicks):
+    """With rig controls 6 the club click and a Next of the new-game pages were dropped now and then (23 Dec)."""
+    game = PagedGame(lost=lost)
+    log = steps_run(game, [{"next_page": [1, 2]}])
+    assert len(game.clicks) == clicks and log[0]["tries"] == clicks and game.page == 1
+
+
+def test_a_page_that_no_click_turns_is_an_error():
+    with pytest.raises(rig.RigError, match="next_page"):
+        steps_run(PagedGame(lost=99), [{"next_page": [1, 2]}])
+
+
+def test_a_game_still_at_work_is_not_clicked_again():
+    game = PagedGame(busy=True)
+    steps_run(game, [{"next_page": [1, 2]}])
+    assert len(game.clicks) == 1 and game.time > 60
