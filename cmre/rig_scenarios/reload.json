@@ -1,5 +1,5 @@
 [
- {"after_save": "reference-start.sav"},
+ {"after_save": {"save": "reference-start.sav", "by": "save-game.json"}},
  {"clock": 437},
  {"wait": 60},
  {"click": [277, 243]},
@@ -7,6 +7,8 @@
  {"click": [445, 395]},
  {"wait": 3},
  {"clock": {"at_ms": 3600000}},
+ {"click": [445, 257]},
+ {"wait": 3},
  {"click": [704, 573]},
  {"until_date_not": [["", "2800b407", "0000d107"], 300]},
  {"wait": 5},
