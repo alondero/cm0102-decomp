@@ -366,6 +366,10 @@ check: the failure names the key that was read, and the picture shows that it wa
 the text in that area, not which page it is on. It waits for the game to be at rest, then reads once, so put it after
 the `ready` or `wait` that follows the click to the page.
 
+The three whole-season routes (`full-season`, `italy-season`, `england-season`) end by saving over the save they
+loaded, in the run's own save folder, so that `parity.json` compares the final saved games. A mask holds for one input,
+so each route needs two originals of its own for `savemask`.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their

@@ -104,12 +104,32 @@ def test_a_route_is_bound_to_its_save_and_to_its_dates(name):
     assert loaded < dates[0][0] < next(i for i, s in enumerate(steps) if "ready" in s)
     after = steps[dates[1][0] + 1:]
     if name.endswith("-season"):
+        assert_ends_with_a_save(after, "start.sav")
+        after = after[:-len(SAVE_KINDS)]
         # the manager's history page, which names his club only while he has one
         employed = SETUPS[setup_name]["employed_title"]
         assert [next(iter(s)) for s in after] == ["shot", "click", "wait", "click", "wait", "expect_screen", "shot"]
         assert after[5] == {"expect_screen": {"area": "title", "key": employed}}
     else:
         assert all("shot" in s for s in after)
+
+
+# Game Options, Save Game, Ok, and Yes to replacing the file
+SAVE_CLICKS = [[45, 345], [142, 332], [704, 573], [704, 573]]
+SAVE_KINDS = ["click", "wait", "click", "wait", "click", "wait", "click", "expect_save", "shot"]
+
+
+def assert_ends_with_a_save(steps, save):
+    """The release bar compares the final saved game (ADR 0036, point 4)."""
+    tail = steps[-len(SAVE_KINDS):]
+    assert [next(iter(s)) for s in tail] == SAVE_KINDS
+    assert [s["click"] for s in tail if "click" in s] == SAVE_CLICKS
+    assert tail[-2] == {"expect_save": save}
+
+
+def test_the_arsenal_season_ends_with_a_save():
+    path = Path(__file__).resolve().parents[1] / "cmre" / "rig_scenarios" / "full-season.json"
+    assert_ends_with_a_save(json.loads(path.read_text(encoding="utf-8")), "reference-start.sav")
 
 
 @pytest.mark.parametrize("name", sorted(SETUPS))

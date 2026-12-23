@@ -2879,11 +2879,13 @@ def test_a_thread_created_while_a_pin_byte_is_restored_is_held_too(tmp_path):
     assert runner.k.suspended == []
 
 
-def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path):
+def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path, monkeypatch):
+    rig.ctypes.set_last_error(5)    # what an earlier test in this process may leave behind
     memory = {}
     runner = pin_runner(tmp_path, memory)
     runner.arm_pins()
     runner.k.Wow64SuspendThread = lambda handle: 0xFFFFFFFF
+    monkeypatch.setattr(rig.ctypes, "get_last_error", lambda: 6)    # not the error of an ending thread
     with pytest.raises(rig.RigError, match="suspend"):
         runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
 
@@ -3456,7 +3458,10 @@ def test_a_longer_route_opens_with_the_shorter_one_and_can_be_a_reference(openin
     shorter one, which needs the same steps up to there and a wait for rest at its end."""
     folder = Path(rig.__file__).parent / "rig_scenarios"
     short, long = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8")) for n in (opening, name))
-    assert long[:len(short) - 1] == short[:-1] and short[-1] == long[-1] == {"shot": "end"} and "ready" in short[-2]
+    route = long
+    if route[-1] == {"shot": "saved"}:           # a whole season saves after the picture at its end (ADR 0036, point 4)
+        route = route[:max(i for i, step in enumerate(route) if step == {"shot": "end"}) + 1]
+    assert long[:len(short) - 1] == short[:-1] and short[-1] == route[-1] == {"shot": "end"} and "ready" in short[-2]
     assert not [step for step in long if "play" in step or "listen" in step]
     shots = [step["shot"] for step in long if "shot" in step]
     assert len(shots) == len(set(shots))
