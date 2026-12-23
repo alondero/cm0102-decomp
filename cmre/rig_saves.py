@@ -201,7 +201,7 @@ def _general(data: bytes):
 
 
 def _no_manager(save, data: bytes):
-    """The first byte of the second field of each slot shown to have no manager: fn_00591f80 writes a slot's names
+    """The second field of each slot shown to have no manager: fn_00591f80 writes a slot's names
     only where its staff record says a human manages (byte 0x5f is 1; slot 0 is the last record of staff.dat, slot 1
     the one before), and otherwise only the first field's NUL. A manager with an empty name leaves that NUL too and
     does write the second field, so the name alone does not tell. Nothing reads these names: the loader at 0x82ad10
@@ -217,7 +217,7 @@ def _no_manager(save, data: bytes):
         if struct.unpack_from("<I", staff, record)[0] != count - 1 - slot:
             return  # not the layout this was read from
         if staff[record + STAFF_HUMAN] != 1 and not data[first]:
-            yield first + NAME_BYTES, 1, ("a slot with no manager: fn_00591f80 never writes its second field, and "
+            yield first + NAME_BYTES, NAME_BYTES, ("a slot with no manager: fn_00591f80 never writes its second field, and "
                                           "nothing reads it")
 
 

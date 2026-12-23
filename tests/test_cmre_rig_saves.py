@@ -151,7 +151,7 @@ def test_a_mask_takes_the_union_of_any_number_of_originals(write):
         rig_saves.make_mask([a])
 
 
-def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, spare=0):
+def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, spare=0, unset=b""):
     """general.dat as fn_00591f80 leaves its block: `stale` is what the stack held before."""
     block = bytearray([stale]) * 0xf74
     for at, text in ((0, b"England"), (1000, b""), (2000, b"3.9.68"), (0x7e4, human), (0x820, club)):
@@ -160,6 +160,8 @@ def general(*, human=b"Manager", club=b"Arsenal", stale=0, played=0, stamp=0, sp
         block[0x7e4 + slot * 0x78] = 0
         block[0x820 + slot * 0x78] = 0  # and here what the stack held starts with a NUL
     block[0x820 + 0x78] = spare
+    if unset:  # slot 1's second field, whatever the stack held
+        block[0x820 + 0x78:0x820 + 0x78 + len(unset)] = unset
     block[0xf64:0xf74] = bytes(8) + struct.pack("<2I", played, stamp)
     return bytes(4) + bytes(block) + b"after"
 
@@ -214,15 +216,21 @@ def manager_save(*managers, **args):
     return save_bytes([("staff.dat", staff(*managers)), ("general.dat", general(**args))])
 
 
-def test_the_first_byte_of_an_empty_slots_second_field_is_excused_under_its_name(write):
+def test_an_empty_slots_second_field_is_excused_whole_under_its_name(write):
     """The writer stores nothing in the second field of a slot without a manager (fn_00591f80), and no reader of
     general.dat reads any name: the loader takes the play time, the save check the version string."""
     got = masked_compare(write, manager_save(0), manager_save(0, spare=7))
     assert got["verdict"] == "match-with-mask" and got["explained_differing_bytes"] == 1
     mask = rig_saves.make_mask([write("o1", manager_save(0)), write("o2", manager_save(0))])
     named = [row for row in mask["explained"] if "no manager" in row["reason"]]
-    assert [(row["offset"], row["length"]) for row in named][:2] == [(4 + 0x820 + 0x78, 1), (4 + 0x820 + 0xf0, 1)]
+    assert [(row["offset"], row["length"]) for row in named][:2] == [(4 + 0x820 + 0x78, 60), (4 + 0x820 + 0xf0, 60)]
     assert len(named) == 15
+
+
+def test_a_stale_address_in_an_empty_slots_second_field_is_excused(write):
+    """The stack held an address there: no NUL until its end, so the string rule excuses none of it."""
+    got = masked_compare(write, manager_save(0, unset=b"\x70\x7e\x08\x01"), manager_save(0, unset=b"\xa0\x52\x49\x03"))
+    assert got["verdict"] == "match-with-mask" and got["explained_differing_bytes"] == 4
 
 
 def test_a_manager_whose_name_is_empty_keeps_the_written_second_field(write):

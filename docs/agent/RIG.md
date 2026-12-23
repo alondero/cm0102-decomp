@@ -433,7 +433,7 @@ A mask excuses three things:
   field is. A few runs can miss a byte that varies.
 - `explained`: ranges written to disk without ever having been set, so they hold whatever memory
   held before. They are excused whether or not the runs differed there: bytes past the end of a
-  string in `general.dat`, the first byte of the second name field of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
+  string in `general.dat`, the second name field (60 bytes) of a manager slot without a manager (shown by the slot's staff record; never written, and no reader of `general.dat` reads a name), one 460-byte block of `index.dat`, and the unset fields of type 3 and 4
   records in `staff history.tmp`. Add one only with instruction evidence (`_EXPLAINED` in
   `cmre/rig_saves.py`).
 
@@ -489,13 +489,11 @@ the bid rejected and 19 Jul reached, and the three first-leg saves matched under
 
 Limits, each on the side of reporting a difference:
 
-- `general.dat`: the second string of a manager slot nobody fills is never written, but its bytes
-  up to the first NUL cannot be told from a string, so they are compared. From a name longer than
-  its cell onwards nothing is excused. Bytes `3164`-`3165` are such a place: the second string of manager slot 9.
-  The last writer of that stack slot before the save was Windows' own heap code in `ntdll.dll`, inside a
-  `CreateFileA` call that opens a picture: it keeps a heap block's size there, which differs from run to run (rig
-  write watch, 22 Dec). Masked only where the originals of the mask differed; two originals covered one of the two
-  bytes, four covered both.
+- `general.dat`: the second string of a manager slot nobody fills is never written. It is excused whole where the
+  slot's staff record shows no manager and the first name is empty; otherwise its bytes up to the first NUL cannot be
+  told from a string, so they are compared. From a name longer than its cell onwards nothing is excused. Bytes
+  `3164`-`3165` are in such a field (manager slot 9): the last writer of that stack slot before the save was Windows'
+  own heap code in `ntdll.dll`, inside a `CreateFileA` call that opens a picture (rig write watch, 22 Dec).
 - `general.dat` at `0xf74` is the time of the save (`time()`, stored at `0x59223a`). It is compared:
   it repeats only when the scenario saves with the clock at a fixed instant.
 - `index.dat`: only the 460-byte block. If the original found fewer than 22 table entries, the

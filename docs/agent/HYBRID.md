@@ -487,8 +487,8 @@ For the release notes.
 - One bit of some offered contracts in a saved game (bit 0x40 of contract+0x35) is left from the stack by
   `fn_004cda70` and is not pinned. On a short Lazio scenario 267 contracts took it from that read; it was set in 67
   of them in one original, 68 in another and 69 in the rebuilt game.
-- One byte of `general.dat` for each of the 16 manager slots that has no manager (the first byte of its second
-  name field) is never written and never read; a saved game holds whatever the stack held there.
+- One field of `general.dat` for each of the 16 manager slots that has no manager (its second name field, 60
+  bytes) is never written and never read; a saved game holds whatever the stack held there.
 
 ## Accounting for .text
 
