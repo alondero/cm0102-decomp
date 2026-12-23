@@ -542,5 +542,6 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
         hybrid.variant(tmp_path / "out", tmp_path / "less", {va})
     # the same build in a file of our own needs the start function compiled
     monkeypatch.setattr(standalone, "left_original", lambda entries, placed: [])
+    monkeypatch.setattr(standalone, "setjmp_returns", lambda *a: {})      # none of setjmp's callers is in this build
     with pytest.raises(hybrid.HybridError, match="no compiled start function"):
         build(hints=standalone.hints_stamp(), own_image=True)
