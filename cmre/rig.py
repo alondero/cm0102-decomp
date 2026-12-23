@@ -2601,6 +2601,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        standins=import_standins(virtual_clock, network, fixed_heap),
                        exports={name: int(va, 16) for name, va in shim["exports"].items()},
                        trace_path=out / f"trace-{tag}.bin", calls_per_ms=calls_per_ms, stop_row=stop_row,
+                       erased=hybrid_run.erased_text(exe, manifest),
                        compress_trace=compress_trace,
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
@@ -2663,6 +2664,8 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
     if not asked and not scenario.get("error"):
         if error := unfinished(steps, list(scenario["log"]), report.get("outcome")):
             scenario["error"] = error
+    if stray := report.get("stray_entries"):
+        scenario["error"] = f"the game went into erased code at {stray[0]['address']} (from {stray[0]['return']})"
     hybrid_run.write_json(out / f"run-{tag}.json", report, final=True)
     return report
 
@@ -3536,10 +3539,53 @@ def _end_runs(plans: list[dict]) -> None:
             plan["log"].close()
 
 
+def start_save(base: Path, save: Path, mask: Path | None, exe: Path, original: Path | None = None) -> dict:
+    """The save the hybrid starts from instead of the base folder's: one this very build wrote in an earlier parity
+    (`save` in that run's game-hybrid folder; original-1's is `original`, or else beside it). Refused unless the two match under `mask`
+    and the base folder's save of that name, which the originals load, is original-1's."""
+    save = Path(save).resolve()
+    if mask is None:
+        raise RigError("--hybrid-save needs a mask of the run that wrote it (--hybrid-save-mask)")
+    game = rig_saves._game_of(save)
+    original = Path(original).resolve() if original else game.parent / "game-original-1" / save.relative_to(game)
+    report = game.parent / f"run-{game.name.removeprefix('game-')}.json"
+    try:
+        wrote_by = json.loads(report.read_text(encoding="utf-8"))["exe_sha256"]
+        got = rig_saves.compare(original, save, mask=rig_saves.load_mask(mask))
+        folder = rig_saves.save_folder(base)
+        loaded = (folder or Path(base)) / save.name
+        same = loaded.is_file() and original.is_file() and env.digest(loaded) == env.digest(original)
+    except (OSError, ValueError, KeyError, rig_saves.SaveError) as exc:
+        raise RigError(f"--hybrid-save {save} cannot be checked: {exc}") from exc
+    if wrote_by != env.digest(exe):
+        raise RigError(f"--hybrid-save {save} was written by another build than {exe}")
+    if got["verdict"] not in ("identical", "match-with-mask"):
+        raise RigError(f"--hybrid-save {save} does not match the original's: {got.get('reason') or got.get('differences')}")
+    if not same:
+        raise RigError(f"the originals do not load the save beside it: {loaded} is not {original}")
+    return {"name": save.name, "path": str(save), "sha256": env.digest(save), "original": str(original),
+            "original_sha256": env.digest(original), "mask": str(mask), "mask_sha256": env.digest(Path(mask)),
+            "verdict": got["verdict"]}
+
+
+def put_start_save(game: Path, save: Path) -> tuple[dict, dict]:
+    """Put `save` in place of the save of that name in a fresh game copy, keeping that file's times. Returns the
+    parts of the run's input that this changes: (as the run will record them, as the originals record them)."""
+    def parts() -> dict:
+        return {"base": folder_digest(game, ("cm0102.exe", "ddraw.dll")), "saves": rig_saves.digests(game)}
+    there = (rig_saves.save_folder(game) or game) / save.name
+    meant, was = parts(), there.stat()
+    shutil.copy2(save, there)
+    os.utime(there, ns=(was.st_atime_ns, was.st_mtime_ns))
+    return parts(), meant
+
+
 def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None, originals: int = 2,
            seconds: float = 3600, launcher: list[str] | None = None, context: int = 6,
            pins: Path | None = None, references: Path | None = None, save_mask: Path | None = None,
-           compress_trace: bool = False, seed: int = DEFAULT_SEED, stop: threading.Event | None = None) -> dict:
+           compress_trace: bool = False, seed: int = DEFAULT_SEED, stop: threading.Event | None = None,
+           hybrid_save: Path | None = None, hybrid_save_mask: Path | None = None,
+           hybrid_save_original: Path | None = None, kept_originals: Path | None = None) -> dict:
     """Run `originals` copies of the base folder's game and, with `hybrid_dir`, one copy carrying that hybrid,
     all at once, each on its own hidden desktop; compare every draw log with the first original's.
 
@@ -3550,7 +3596,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     pins (`save_reference`); "original-differs-from-reference" means this run's environment is not the one
     the reference was made in, so its hybrid comparison is not comparable with other sessions'.
     `stop`, set by another thread (`request_stop`), ends the games and raises, as an interruption does. The games also
-    end with this process, however it ends (`RunnerJob`)."""
+    end with this process, however it ends (`RunnerJob`). With `hybrid_save` the hybrid starts from a save of
+    its own (`start_save`), which the result names. A hybrid alone (`originals` 0) has its saves compared with
+    those of original-1 in `kept_originals`, the output folder of an earlier parity of the originals."""
     base, out = Path(base), Path(out)
     scenario_steps = json.loads(Path(steps).read_text(encoding="utf-8"))
     refuse_play(steps, scenario_steps)
@@ -3571,6 +3619,20 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             check_built_pins(built, load_pins(pins))
         plans.append({"tag": "hybrid", "exe": Path(hybrid_dir) / "cm0102.exe",
                       "manifest": Path(hybrid_dir) / "hybrid-manifest.json"})
+    kept = None
+    if kept_originals is not None:
+        if originals:
+            raise RigError("--originals-kept is only with --originals 0: this run has originals of its own")
+        kept = (Path(kept_originals) / "game-original-1").resolve()
+        if not (kept / "cm0102.exe").is_file():
+            raise RigError(f"--originals-kept {kept_originals} holds no kept original: {kept} has no game")
+    own = None
+    if hybrid_save is not None:
+        if hybrid_dir is None:
+            raise RigError("--hybrid-save needs --hybrid")
+        own = start_save(base, hybrid_save, hybrid_save_mask, Path(hybrid_dir) / "cm0102.exe",
+                         hybrid_save_original)
+    stands: dict = {}
     key = reference_key(base, steps, pins, seed=seed)  # before any copy runs: the base folder as the runs start from it
     out.mkdir(parents=True, exist_ok=True)
     job = RunnerJob()
@@ -3580,6 +3642,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                 raise RigError("stopped")
             plan["dir"] = out / f"game-{plan['tag']}"
             plan["sync"] = sync_copy(base, plan["dir"], plan["exe"])
+            if own and plan["exe"] is not None:
+                stands[plan["dir"].resolve()] = put_start_save(plan["dir"].resolve(), Path(own["path"]))
             command = [*launcher, str(plan["dir"]), "--steps", str(steps), "--out", str(out), "--tag", plan["tag"],
                        "--seconds", str(seconds)]
             if plan["manifest"]:
@@ -3614,6 +3678,10 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     if hybrid_dir is not None:
         result["unaccepted"] = unaccepted
         result["built_in_pins"] = held
+    if own:
+        result["hybrid_save"] = own
+    if kept:
+        result["kept_originals"] = str(kept.parent)
     failed = False
     for plan in plans:
         plan["process"].wait()
@@ -3627,7 +3695,9 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
                "gap": {k: v for k, v in (report.get("rig", {}).get("gap") or {}).items() if k != "largest"},
                "error": scenario.get("error") or report.get("rig", {}).get("pins_error"),
                "dialogs": scenario.get("dialogs"), "outcome": report.get("outcome"),
-               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])]}
+               "pins": [(pin["va"], pin["armed"], pin["hits"]) for pin in report.get("rig", {}).get("pins", [])],
+               # counted only where the build erased the original code; None says nothing was watched
+               "stray_entries": None if report.get("stray_entries") is None else len(report["stray_entries"])}
         # A run stopped by its time limit can end mid-scenario with no fault or dialog: every step must be done.
         row["completed"] = sum(1 for entry in scenario.get("log", []) if "done" in entry) == len(scenario_steps)
         # A click step whose clicks never made the game draw: an original is then not where the scenario says (a
@@ -3647,6 +3717,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         if report:
             row["error"] = row["error"] or log_fault(out / f"trace-{plan['tag']}.bin")
         row["ok"] = bool(report) and row["completed"] and not (row["error"] or row["dialogs"] or row["faults"]
+                                                               or row["stray_entries"]
                                                                or report.get("rig", {}).get("draws_lost")
                                                                or report.get("rig", {}).get("draws_disagree")
                                                                or (plan["exe"] is None and row["missed"]))
@@ -3656,7 +3727,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     if len(label_files) > 1:  # `ready` steps waited by different label files: the runs did not get the same input
         result["labels_differ"] = {row["tag"]: row["labels"] for row in result["runs"]}
         failed = True
-    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps)
+    rig_saves.add_to_parity(result, base, plans, failed=failed, mask=save_mask, steps=steps, stands=stands, kept=kept)
     if failed:
         result["verdict"] = "run-failed"
         (out / "parity.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

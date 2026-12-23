@@ -490,6 +490,26 @@ applied after the second leg, because every run then starts from another save. O
 rebuilt game (w33) ran both legs: all draws were equal, 5,273,503 in the first and 7,324,825 in the second, with
 the bid rejected and 19 Jul reached, and the three first-leg saves matched under a mask of the two originals.
 
+A season in two parts tests the rebuilt game's own save and load over a long run. Part 1 is an ordinary parity
+that ends with a save. For part 2 the base folder's save folder holds original-1's part-1 save, and the hybrid
+starts from the save it wrote itself:
+
+```powershell
+py -3.13 -m cmre rig parity BASE2 --steps PART2.json --out OUT2 --hybrid BUILD --mask OUT2-MASK.json `
+  --hybrid-save OUT1/game-hybrid/saves/reference-start.sav --hybrid-save-mask PART1-MASK.json
+```
+
+The option is refused unless the save's `run-hybrid.json` names the same executable as `BUILD`, the save matches
+original-1's under `PART1-MASK.json`, and `BASE2` loads exactly original-1's save. `parity.json` names both saves
+with their hashes under `hybrid_save`. `OUT2-MASK.json` is a mask of two originals of part 2.
+
+When the originals ran earlier (`rig parity --originals 2`, stored with `rig reference`), the player's file runs
+alone: `--originals 0 --originals-kept OUT` compares its saves with `OUT/game-original-1`'s, under `--mask`. For
+part 2 also name part 1's original save with `--hybrid-save-original`, which is then not beside the hybrid's.
+
+`arsenal-part1.json` is part 1 of the Arsenal season: it buys Jamie Tolley, picks him, changes mentality and
+passing, watches the match, plays on to 1 January 2002 and saves (about 18 minutes on the original).
+
 Limits, each on the side of reporting a difference:
 
 - `general.dat`: the second string of a manager slot nobody fills is never written. It is excused whole where the
@@ -507,6 +527,17 @@ Limits, each on the side of reporting a difference:
   stores into one is not proven.
 - One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
   has varied between originals. Its cause is unknown, so it is masked only where runs differed.
+
+## Stray entries into erased code
+
+A build that erased the original code (`--own-tables`, a file of our own) holds `int3` there. The rig ends the run at
+the first breakpoint on one of those bytes and reports it in `stray_entries` (address, thread, the word on top of the
+stack). `parity.json` gives each run's count: `0` is a counted result, `null` says the image has no erased code and
+nothing was counted. It needs `--manifest`, which `parity` passes itself.
+
+Runs made before 23 December 2026 did not count these entries: the rig continued any breakpoint it had not set, so a
+jump into erased code slid on over the `int3` bytes unreported. The matches of erased builds from those runs rest on
+their equal draws and saves. Trap runs (below) fill ranges the rig itself records; their counts were not affected.
 
 ## Trap run
 
