@@ -624,7 +624,9 @@ def external_tools() -> dict:
 
 
 def probe_tools(tools: dict) -> tuple[dict, str | None]:
-    """Each tool's path and version, and the first one that does not run. PATH and the choice of tool stay as they are."""
+    """Each tool's path and version, and the first one that does not run. PATH and the choice of tool stay as they are.
+
+    This shows only that the tool starts and prints a version, not that it can do what the tests ask of it."""
     record = {}
     for name, path in tools.items():
         if path is None:

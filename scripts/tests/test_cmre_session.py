@@ -746,7 +746,9 @@ def test_the_receipt_records_the_path_and_version_of_each_tool(tmp_path, monkeyp
 
 
 def test_a_missing_tool_is_named(tmp_path):
-    record, problem = session.probe_tools({"gcc": str(tmp_path / "gcc.exe"), "git": None})
+    record, problem = session.probe_tools({"git": None, "gcc": str(tmp_path / "gcc.exe")})
+    assert record == {} and problem == "git is not on PATH"
+    record, problem = session.probe_tools({"gcc": str(tmp_path / "gcc.exe")})
     assert record == {} and str(tmp_path / "gcc.exe") in problem
 
 

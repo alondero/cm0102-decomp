@@ -1,7 +1,10 @@
 """Publication boundary: original bytes, listings, assets and credentials stay out of Git."""
 import json
+import os
 import random
 import subprocess
+from concurrent.futures.process import BrokenProcessPool
+from types import SimpleNamespace
 
 import pytest
 
@@ -792,3 +795,32 @@ def test_commit_scan_over_processes_finds_a_planted_excerpt(originals, repo, mon
     commit = _commit(repo, {"a.txt": None}, "remove")
     _, findings = pub.scan_commit(repo, commit, originals["index"], private_refs=())
     assert [(f.path, f.kind) for f in findings] == [("a.txt", "original-bytes")]
+
+
+def test_a_scan_over_processes_answers_for_empty_and_tiny_blobs(originals, monkeypatch):
+    monkeypatch.setattr(pub, "BATCH_BYTES", 1)  # a batch each, the empty one too
+    blobs = [("a" * 40, b"", ["empty.py"]), ("b" * 40, b"abc", ["short.py"]), ("c" * 40, b"1234567", ["seven.py"]),
+             ("d" * 40, b"", ["assets/empty.bin", "other.py"])]
+    one = pub.contents_findings(blobs, originals["index"], workers=1)
+    assert pub.contents_findings(blobs, originals["index"], workers=2) == one
+    assert sorted(one) == sorted((name, path) for name, _, paths in blobs for path in paths)
+
+
+def _killed_worker(batch):
+    os._exit(3)
+
+
+def test_a_killed_scan_worker_ends_in_an_error_and_no_receipt(originals, repo, tmp_path, monkeypatch):
+    commit = _commit(repo, {"a.txt": b"authored\n"}, "one")
+    monkeypatch.setattr(pub.env, "ROOT", repo)
+    monkeypatch.setattr(pub, "RECEIPTS", tmp_path / "receipts")
+    monkeypatch.setattr(pub, "supplied_index", lambda: originals["index"])
+    monkeypatch.setattr(pub, "PARALLEL_BYTES", 0)
+    monkeypatch.setattr(pub, "SCAN_WORKERS", 2)
+    monkeypatch.setattr(pub, "_scan_batch", _killed_worker)
+    monkeypatch.setattr(pub, "PRIVATE_REFS", ())
+    arguments = SimpleNamespace(source_reviews=None, commit=commit, staged=False, paths=[], remote="origin",
+                                destination="main", private_ref=None, limit=10)
+    with pytest.raises(BrokenProcessPool):
+        pub.command(arguments)
+    assert not (tmp_path / "receipts").exists()
