@@ -291,10 +291,13 @@ def test_the_tested_file_is_the_release_build():
 
 def test_the_summary_says_whether_this_is_the_tested_file(tmp_path):
     manifest = {"output_sha256": user_build.TESTED_SHA256}
-    assert "the very file that passed the season tests" in user_build.summary(manifest, tmp_path)
+    said = user_build.summary(manifest, tmp_path)
+    assert ("this is the very file the release tests ran on; docs/RELEASE-NOTES.md lists the tests and their "
+            "results") in said
+    assert "passed" not in said
     other = user_build.summary({**manifest, "output_sha256": "f" * 64}, tmp_path)
     assert "not the tested file" in other and user_build.TESTED_COMPILER in other
-    assert "passed the season tests" not in other
+    assert "release tests ran on" not in other
 
 
 def test_the_steps_print_to_a_log_not_to_the_players_screen(bare, monkeypatch, capsys):

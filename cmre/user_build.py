@@ -25,7 +25,7 @@ TOOLS = ("gcc", "as", "ld", "nm", "objcopy", "objdump")
 # declared jump tables the recompiler cannot bound by itself: addresses, index bounds and hashes, no original bytes
 JUMP_TABLES = "cmre/jump_tables.json"
 PINS = "cmre/rig_scenarios/pins-season.json"
-# what this command writes with TESTED_COMPILER; the season tests of the release ran on this file
+# what this command writes with TESTED_COMPILER; the release tests ran on this file
 TESTED_SHA256 = "2271b976edba76ca4bc7e4fc8c71a45e1756cf7e2b985aefabae0812017326d5"
 TESTED_COMPILER = "MinGW-w64 gcc 15.2.0"
 PUBLISHED_ROW = re.compile(r"(fn_[0-9a-f]{8})\t([a-z-]+)\t([0-9a-f]{64})?")
@@ -166,7 +166,8 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     bare = not excluded and (manifest.get("own_tables") or {}).get("text_original_bytes") == 0
     lines = [f"built {out / 'cm0102.exe'}",
              f"SHA-256 {manifest['output_sha256']}",
-             "this is the very file that passed the season tests" if manifest["output_sha256"] == TESTED_SHA256 else
+             "this is the very file the release tests ran on; docs/RELEASE-NOTES.md lists the tests and their results"
+             if manifest["output_sha256"] == TESTED_SHA256 else
              f"this is not the tested file ({TESTED_SHA256}); another compiler than {TESTED_COMPILER} gives another file",
              f"compiled functions: {recompiled + fallback} ({recompiled} recompiled from your executable, "
              f"{fallback} from the published C)",
