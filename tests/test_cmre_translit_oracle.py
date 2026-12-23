@@ -42,7 +42,8 @@ GPR = ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi")
 UC_GPR = {"eax": R.UC_X86_REG_EAX, "ecx": R.UC_X86_REG_ECX, "edx": R.UC_X86_REG_EDX, "ebx": R.UC_X86_REG_EBX,
           "ebp": R.UC_X86_REG_EBP, "esi": R.UC_X86_REG_ESI, "edi": R.UC_X86_REG_EDI}
 STATES = 24
-PART_WAIT_SECONDS = 1200
+IDLE_WAIT_SECONDS = 1200  # without any case finishing; the longest case takes under a minute
+RUN_STARTED = time.time_ns()  # when this process loaded the file, before any of its cases
 
 
 @dataclass
@@ -621,6 +622,26 @@ def part_path(parts, index: int) -> Path:
     return Path(parts) / f"case-{index}.json"
 
 
+def _claim_path(parts, index: int) -> Path:
+    return Path(parts) / f"case-{index}.started"
+
+
+def _twice_path(parts, index: int) -> Path:
+    return Path(parts) / f"case-{index}.twice"
+
+
+def begin_case(parts, index: int, receipt_dir) -> None:
+    """Claim the case before it runs. A case already claimed is running again (its worker died, say), which is a
+    failure of this run whatever either execution would report."""
+    try:
+        with _claim_path(parts, index).open("x", encoding="utf-8") as claim:
+            claim.write(str(RUN_STARTED))
+    except FileExistsError:
+        _twice_path(parts, index).touch()
+        translit.record_oracle_failure(receipt_dir, f"case {index} ran twice")
+        raise
+
+
 def write_part(parts, index: int, stats: dict | None, failure: str | None) -> None:
     """One case's result, once: a second result for the same case is an error."""
     path = part_path(parts, index)
@@ -629,6 +650,9 @@ def write_part(parts, index: int, stats: dict | None, failure: str | None) -> No
                                       "states": stats and stats["states"], "failed": failure}), encoding="utf-8")
     try:
         os.link(unfinished, path)  # appears whole, and never over an earlier one
+    except FileExistsError:
+        _twice_path(parts, index).touch()
+        raise
     finally:
         unfinished.unlink()
 
@@ -636,12 +660,20 @@ def write_part(parts, index: int, stats: dict | None, failure: str | None) -> No
 def put_together(parts, receipt_dir) -> list[str]:
     """Write the receipt if every case has one passing part from this code; otherwise say why not.
 
-    A run that has a part for every case and a failure among them also removes the digest's receipt."""
-    missing, foreign, failed, states = [], [], [], 0
+    A failure among the parts removes the digest's receipt, whether or not every case ran."""
+    missing, foreign, failed, states, started = [], [], [], 0, []
     for index, case in enumerate(CASES):
+        claim = _claim_path(parts, index)
+        if claim.is_file():
+            started.append(int(claim.read_text(encoding="utf-8") or 0))
+        if _twice_path(parts, index).exists():
+            failed.append(f"case {index} ran twice")
         path = part_path(parts, index)
         if not path.is_file():
-            missing.append(f"case {index} did not run")
+            if claim.is_file():
+                failed.append(f"case {index} started and never reported")
+            else:
+                missing.append(f"case {index} did not run")
             continue
         part = json.loads(path.read_text(encoding="utf-8"))
         if part["case"] != index or part["asm"] != case.asm:
@@ -653,8 +685,8 @@ def put_together(parts, receipt_dir) -> list[str]:
         else:
             states += part["states"]
     target = Path(receipt_dir) / f"{translit.TOOL_DIGEST}.json"
-    if failed and not missing:
-        target.unlink(missing_ok=True)
+    if failed:
+        translit.record_oracle_failure(receipt_dir, "; ".join(failed))
     if missing or foreign or failed:
         return missing + foreign + failed
     receipt = {"tool_digest": translit.TOOL_DIGEST, "inputs": translit.tool_inputs(), "complete": True,
@@ -664,7 +696,24 @@ def put_together(parts, receipt_dir) -> list[str]:
     unfinished = target.with_suffix(f".{os.getpid()}.tmp")
     unfinished.write_text(json.dumps(receipt, indent=1), encoding="utf-8")
     unfinished.replace(target)
+    if len(started) == len(CASES):
+        # a failure written since the first case began may be of a run that overlapped this one: its marker stays
+        translit.clear_oracle_failures(receipt_dir, min(started))
     return []
+
+
+def wait_for_parts(parts, idle_seconds: float, pause: float = 1.0) -> list[int]:
+    """Wait while cases go on finishing; the cases still without a result after `idle_seconds` with none."""
+    waiting = list(range(len(CASES)))
+    deadline = time.monotonic() + idle_seconds
+    while True:
+        left = [i for i in waiting if not (part_path(parts, i).is_file() or _twice_path(parts, i).exists())]
+        if len(left) < len(waiting):
+            deadline = time.monotonic() + idle_seconds
+        waiting = left
+        if not waiting or time.monotonic() >= deadline:
+            return waiting
+        time.sleep(pause)
 
 
 def selects_every_case(items) -> bool:
@@ -673,15 +722,23 @@ def selects_every_case(items) -> bool:
     return selected == set(range(len(CASES)))
 
 
+def run_reported_case(parts, receipt_dir, index: int, tmp: Path) -> None:
+    """Run one case and report it: a failure removes the receipt at once, however much of the file is running."""
+    begin_case(parts, index, receipt_dir)
+    case = CASES[index]
+    try:
+        stats = run_case(case, tmp, 7)
+    except BaseException as e:
+        why = f"{case.asm!r}: {str(e)[:160]}"
+        translit.record_oracle_failure(receipt_dir, why)
+        write_part(parts, index, None, why)
+        raise
+    write_part(parts, index, stats, None)
+
+
 @pytest.mark.parametrize("case", CASES, ids=[f"{i}-{c.template}" for i, c in enumerate(CASES)])
 def test_template_matches_unicorn(case, tmp_path, tmp_path_factory):
-    index = CASES.index(case)
-    try:
-        stats = run_case(case, tmp_path, 7)
-    except BaseException as e:
-        write_part(parts_folder(tmp_path_factory), index, None, f"{case.asm!r}: {str(e)[:160]}")
-        raise
-    write_part(parts_folder(tmp_path_factory), index, stats, None)
+    run_reported_case(parts_folder(tmp_path_factory), RECEIPT_DIR, CASES.index(case), tmp_path)
 
 
 def test_zz_oracle_receipt_for_the_current_tool_digest(request, tmp_path_factory):
@@ -690,8 +747,9 @@ def test_zz_oracle_receipt_for_the_current_tool_digest(request, tmp_path_factory
         parts = parts_folder(tmp_path_factory)
         if os.environ.get("PYTEST_XDIST_WORKER"):
             # other workers may still be running cases; all of them were handed out before this test
-            deadline = time.monotonic() + PART_WAIT_SECONDS
-            while time.monotonic() < deadline and not all(part_path(parts, i).is_file() for i in range(len(CASES))):
-                time.sleep(1)
+            waiting = wait_for_parts(parts, IDLE_WAIT_SECONDS)
+            if waiting:
+                print(f"gave up: no oracle case finished for {IDLE_WAIT_SECONDS} s while {len(waiting)} were still "
+                      f"to report (first: {waiting[:5]}); a worker may have died or be stuck")
         assert put_together(parts, RECEIPT_DIR) == []
     assert translit.receipt_problems(RECEIPT_DIR) == []

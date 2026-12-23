@@ -92,6 +92,22 @@ def parallel_failures(lines: list[str], root: Path) -> list[str]:
     return files if len(files) <= SERIAL_RERUN_LIMIT else []
 
 
+ORACLE_SUITE = "tests/test_cmre_translit_oracle.py"
+
+
+def oracle_failed(lines: list[str]) -> bool:
+    """Whether pytest's summary names a test of the translit oracle as FAILED or ERROR."""
+    return any(line.startswith(("FAILED ", "ERROR ")) and line.split()[1].partition("::")[0] == ORACLE_SUITE
+               for line in lines)
+
+
+def drop_oracle_receipt(root: Path) -> None:
+    from cmre import translit
+
+    translit.record_oracle_failure(root / "CM0102/Analysis/cmre/translit-oracle",
+                                   "failed among the parallel workers of a session run")
+
+
 def progress(before: dict, after: dict) -> dict:
     return {k: after.get(k, 0) - before.get(k, 0) for k in PROGRESS_KEYS}
 
@@ -574,6 +590,14 @@ class Journal:
                 for line in condense(args, captured):
                     print(line, end="", flush=True)
                 again = parallel_failures(captured, ROOT) if code == 1 and step.get("parallel") else []
+                if step.get("parallel") and oracle_failed(captured):
+                    # the oracle runs differently among workers (case by case, its receipt put together across
+                    # them), which one process does not repeat: its failure stands, and leaves no receipt
+                    again = []
+                    drop_oracle_receipt(ROOT)
+                    step["oracle_failure"] = "final"
+                    print(f"{ORACLE_SUITE} failed among parallel workers: not run again; its receipt is removed",
+                          flush=True)
                 if again:
                     # tests that race other processes can fail only because the workers load the machine. A run
                     # of part of the suite is no equal of a whole one, so the whole suite is run again in this
