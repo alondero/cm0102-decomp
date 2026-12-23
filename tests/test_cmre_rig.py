@@ -887,6 +887,17 @@ def test_continue_draws_clicks_again_when_the_first_click_is_swallowed():
     assert game.clicks == [(45, 121), (45, 121)] and log[0]["draws"] == 100
 
 
+@pytest.mark.parametrize("step", [{"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}},
+                                  {"continue_stalls": {"at": [45, 121], "total": 90, "stall": 20, "max_clicks": 3}}])
+def test_a_repeating_step_keeps_whether_each_click_did_anything(step):
+    game, answers = FakeGame(swallow=2, loads_after=0), iter([True, False, False])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": next(answers), "unrested": True}
+    row = steps_run(game, [step])[0]
+    assert [(c["idle"], c["unrested"]) for c in row["clicks"]] == [(True, True), (False, True), (False, True)]
+    assert rig.click_states(row) == ["idle, unrested", "unrested", "unrested"]
+
+
 def test_a_click_step_records_its_clicks_and_which_of_them_drew_nothing():
     step = {"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}}
     row, done = steps_run(FakeGame(swallow=2, loads_after=0), [step, step])   # the second is already there: no click
@@ -1154,6 +1165,19 @@ def test_compare_names_callers_per_build_and_skips_row_zero():
     assert result["context"][-1] == {"row": [2, 2], "a": ["fn_00402000", 3, "0x18"], "b": ["fn_00402000", 1, "0x18"]}
 
 
+def test_a_rebuilt_game_that_draws_the_same_on_another_date_differs():
+    """Until 23 Dec the date was not compared: a rebuilt game could be a day or a year off and still match."""
+    a = rows((0x401000, 9, 0x10, 1), (0x401000, 20, 0x14, 0x07D100C2), (0x401000, 3, 0x18, 0x07D100C2))
+    b = rows((0x401000, 9, 0x10, 5), (0xDE8000, 20, 0x14, 0x07D100C2), (0xDE8000, 3, 0x18, 0x07D200C2))
+    name = {0x401000: "fn_00401000", 0xDE8000: "fn_00401000"}.get
+    got = rig.compare(a, b, name, name)
+    assert got["first_difference"] == 2 and got["date"] == ["0x07d100c2", "0x07d200c2"]
+    same = [(*row[:3], 0x07D100C2) for row in a]
+    assert rig.compare(same, [*same[:2], a[2][:3] + (0x07D100C3,)], name, name, every_row=True)["first_difference"] == 2
+    b[2] = (*b[2][:3], 0x07D100C2)
+    assert rig.compare(a, b, name, name)["first_difference"] is None     # the first row is still left out
+
+
 def test_compare_ignores_draws_the_draw_routine_makes_itself():
     # For a large bound the original's draw routine calls itself; those inner draws pass the hooked entry.
     # A hybrid's C draw routine calls its compiled copy directly, so its inner draws are not logged.
@@ -1173,7 +1197,7 @@ def test_compare_ignores_draws_the_draw_routine_makes_itself():
 
 def test_load_trace_stops_at_a_gap_marker(tmp_path):
     path = tmp_path / "t.bin"
-    path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10) + b"\x01\x02")
+    path.write_bytes(struct.pack("<12I", 1, 2, 3, 4, rig.GAP_MARK, 5, 6, 0, 7, 8, 9, 10))
     assert rig.load_trace(path).tolist() == [[1, 2, 3, 4]]
     assert rig.load_trace(path, limit=1).tolist() == [[1, 2, 3, 4]]
     empty = tmp_path / "empty.bin"
@@ -1222,7 +1246,7 @@ def _old_compare(a, b, name_a, name_b, *, context=6, every_row=False):
     common = min(len(keep_a), len(keep_b))
 
     def key(row, name):
-        return tuple(row) if every_row else (name(row[0]), row[1], row[2])
+        return tuple(row) if every_row else (name(row[0]), *row[1:])
     first = next((i for i in range(0 if every_row else 1, common)
                   if key(a[keep_a[i]], name_a) != key(b[keep_b[i]], name_b)), None)
     out = {"rows": [len(a), len(b)], "draws": [len(keep_a), len(keep_b)], "compared": common,
@@ -1230,7 +1254,7 @@ def _old_compare(a, b, name_a, name_b, *, context=6, every_row=False):
     if first is not None:
         ra, rb = a[keep_a[first]], b[keep_b[first]]
         out["row"] = [keep_a[first], keep_b[first]]
-        out["day"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF]
+        out["day"], out["date"] = [ra[3] & 0xFFFF, rb[3] & 0xFFFF], [f"{ra[3]:#010x}", f"{rb[3]:#010x}"]
         out["context"] = [{"row": [keep_a[i], keep_b[i]],
                            "a": [name_a(a[keep_a[i]][0]), a[keep_a[i]][1], f"{a[keep_a[i]][2]:#x}"],
                            "b": [name_b(b[keep_b[i]][0]), b[keep_b[i]][1], f"{b[keep_b[i]][2]:#x}"]}
@@ -1264,7 +1288,7 @@ def test_chunked_compare_and_load_equal_the_old_ones_across_chunk_edges(tmp_path
             rows = rows[:]
             rows.insert(rnd.randrange(len(rows) + 1), (rig.GAP_MARK, 0, 0, 0))
         path = tmp_path / f"{tag}.bin"
-        path.write_bytes(b"".join(struct.pack("<4I", *row) for row in rows) + b"\x01" * rnd.randrange(16))
+        path.write_bytes(b"".join(struct.pack("<4I", *row) for row in rows))
         paths.append(path)
     limit = rnd.choice([None, None, 0, 1, 2, 5, -1, -3, 40])
     old = []
@@ -1381,6 +1405,7 @@ def test_virtual_clock_rate_is_calls_per_millisecond(library):
 
 QUIET, REST, WOKE, LONGEST, PAUSE, REAL_DISPATCH, INPUTS = range(36, 43)
 INPUT_QUIET, QUIET_WORK, INPUT_WORK, ANSWER, WATCH_LOCK = range(45, 50)
+OTHER_WORK = 34
 
 
 def set_state(mu, exports, **fields):
@@ -1422,6 +1447,40 @@ def test_the_library_counts_the_clock_calls_since_the_game_last_did_something(li
     set_state(mu, exports, quiet=0xFFFFFFFE)
     poll(mu, exports, 3)
     assert state(mu, exports)[QUIET] == 0xFFFFFFFF                       # it does not start again by itself
+
+
+@pytest.mark.parametrize("per_ms", [1, 40, rig.CLOCK_FROZEN])
+def test_the_clock_never_steps_back_when_its_count_is_full(library, per_ms):
+    """The count has 32 bits: one call past them the time was back at the clock's last setting."""
+    dll, exports = library
+    mu = load(dll)
+
+    def times(n):
+        out = []
+        for _ in range(n):
+            invoke(mu, exports["cmre_filetime"], HEAP)
+            out.append(struct.unpack("<Q", mu.mem_read(HEAP, 8))[0])
+        return out
+    set_state(mu, exports, per_ms=per_ms)
+    mu.mem_write(exports["cmre_ddraw_state"] + 13 * 4, struct.pack("<I", 0xFFFFFFF0))
+    seen = times(40)
+    assert seen == sorted(seen) and state(mu, exports)[13] == rig.CLOCK_FULL
+
+
+@pytest.mark.parametrize("per_ms, stops", [(40, True), (rig.CLOCK_FROZEN, False)])
+def test_a_running_clock_that_is_full_ends_the_run(per_ms, stops):
+    """It stands from then on, and a game that waits for a time would wait for ever. A frozen clock stands anyway."""
+    runner = object.__new__(rig.RigRunner)
+    runner.shim = lambda: {"clock_calls": rig.CLOCK_FULL, "clock_calls_per_ms": per_ms}
+    if stops:
+        with pytest.raises(rig.RigError, match="clock"):
+            runner.check_clock()
+    else:
+        runner.check_clock()
+    runner.shim = lambda: {"clock_calls": rig.CLOCK_FULL - 1, "clock_calls_per_ms": per_ms}
+    runner.check_clock()
+    runner.shim = lambda: None
+    runner.check_clock()
 
 
 def test_a_quiet_game_s_clock_stands_after_a_thousand_seconds(library):
@@ -1555,7 +1614,9 @@ def test_graphics_standin_creates_locks_and_presents_surfaces(library):
     assert method(draw, 0x50, 0x1234, 8) == 0                    # SetCooperativeLevel
     assert method(draw, 0x54, 2560, 1440, 16) == 0               # SetDisplayMode: the desktop's size
     mu.mem_write(desc, struct.pack("<27I", 0x6C, 1, *([0] * 24), 0x200))
+    worked = state(mu, exports)[OTHER_WORK]
     assert method(draw, 0x18, desc, out, 0) == 0                 # CreateSurface: primary
+    assert state(mu, exports)[OTHER_WORK] == worked + 1          # it clears two million pixels: the game is not at rest
     primary = struct.unpack("<I", mu.mem_read(out, 4))[0]
     mu.mem_write(desc, struct.pack("<27I", 0x6C, 7, 600, 800, *([0] * 22), 0x840))
     assert method(draw, 0x18, desc, out, 0) == 0                 # CreateSurface: 800x600 back buffer
@@ -2912,20 +2973,22 @@ def test_parity_checks_its_originals_against_a_stored_reference(parity_dirs, tmp
 
 def test_a_hybrid_run_alone_is_compared_with_the_reference_as_a_hybrid(parity_dirs, tmp_path):
     """With no originals the hybrid's log meets the stored reference as a hybrid's does an original's: by
-    function, bound and cursor, its return addresses in its own code (15 Dec: every row read as a difference)."""
+    function, bound, cursor and date, its return addresses in its own code (15 Dec: every row read as a
+    difference)."""
     base, built, steps, out = parity_dirs
     refs = tmp_path / "references"
     rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, ""), references=refs)
     rig.save_reference(out, refs)
-    moved = "if hybrid: rows = [(0x01803c77, r[1], r[2], r[3] + 1) for r in rows]"
+    moved = "if hybrid: rows = [(0x01803c77, *r[1:]) for r in rows]"
     alone = rig.parity(base, steps, tmp_path / "alone", hybrid_dir=built, originals=0,
                        launcher=fake_launcher(tmp_path, moved), references=refs)
     assert [r["tag"] for r in alone["runs"]] == ["hybrid"]
     assert alone["verdict"] == "match" and alone["reference"]["first_difference"] is None
-    differs = fake_launcher(tmp_path, moved + "\nif hybrid: rows[30] = (rows[30][0], 44, rows[30][2], rows[30][3])")
-    got = rig.parity(base, steps, tmp_path / "differs", hybrid_dir=built, originals=0, launcher=differs,
-                     references=refs)
-    assert got["verdict"] == "hybrid-differs" and got["reference"]["first_difference"] == 30
+    for name, row in (("bound", "(rows[30][0], 44, *rows[30][2:])"), ("date", "(*rows[30][:3], rows[30][3] + 1)")):
+        differs = fake_launcher(tmp_path, moved + f"\nif hybrid: rows[30] = {row}")
+        got = rig.parity(base, steps, tmp_path / name, hybrid_dir=built, originals=0, launcher=differs,
+                         references=refs)
+        assert got["verdict"] == "hybrid-differs" and got["reference"]["first_difference"] == 30
     unchecked = rig.parity(base, steps, tmp_path / "none", hybrid_dir=built, originals=0,
                            launcher=fake_launcher(tmp_path, ""), references=tmp_path / "empty")
     assert unchecked["verdict"] == "unchecked" and unchecked["reference"]["missing"]
@@ -3000,7 +3063,6 @@ def test_originals_and_the_reference_must_agree_row_for_row(parity_dirs, tmp_pat
 
 @pytest.mark.parametrize("change", [
     lambda rows: rows.__setitem__(0, (rows[0][0], rows[0][1], rows[0][2] + 4, rows[0][3])),  # row 0
-    lambda rows: rows.__setitem__(10, rows[10][:3] + (rows[10][3] + 1,)),                     # date only
     lambda rows: rows.__setitem__(10, (rows[10][0] + 8,) + rows[10][1:]),                     # call site
 ])
 def test_same_build_comparisons_compare_every_field_of_every_row(change):
@@ -3217,6 +3279,86 @@ def test_parity_counts_the_clicks_made_on_a_working_game(parity_dirs, tmp_path):
             "log[1]['clicks'] = [{'draws': 1, 'date': 'd'}, {'draws': 2, 'date': 'd', 'unrested': True}]")
     got = rig.parity(base, steps, tmp_path / "out", launcher=fake_launcher(tmp_path, body))
     assert [row["unrested"] for row in got["runs"]] == [2, 2]
+
+
+STATES = """rows_of = [row for row in report['scenario']['log'] if 'until_date_not' not in row['done']]
+click, stall = rows_of
+click.update(idle=False, unrested=True)
+stall['clicks'] = [{'draws': 1, 'date': 'd', 'idle': True}, {'draws': 1, 'date': 'd', 'idle': False}]
+"""
+LOADED = {"until_date_not": [["", "0000d107"], 30]}
+CLICK, STALL = {"click": [1, 1]}, {"continue_stalls": {"at": [1, 1], "total": 5}}
+RESTED = ("click['unrested'] = False", [["unrested"], ["-"]])
+STALL_RESTED = ("stall['clicks'][1]['unrested'] = True", [["idle", "-"], ["idle", "unrested"]])
+SWAPPED = ("stall['clicks'][0]['idle'], stall['clicks'][1]['idle'] = False, True", [["idle", "-"], ["-", "idle"]])
+
+
+@pytest.fixture
+def click_state_parity(parity_dirs, tmp_path):
+    """Parity on `steps`, where `change` befalls the run `tag`. The draw logs and the numbers of clicks are the same."""
+    base, hybrid_dir, steps, _ = parity_dirs
+
+    def run(name, scenario, tag=None, change="", **kw):
+        steps.write_text(json.dumps(scenario), encoding="utf-8")
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, references=tmp_path / "refs",
+                          launcher=fake_launcher(tmp_path, STATES + (f"if tag == {tag!r}: {change}" if tag else "")), **kw)
+    return run
+
+
+@pytest.mark.parametrize("found, step", [(RESTED, 1), (STALL_RESTED, 2), (SWAPPED, 2)])
+def test_clicks_that_found_or_left_the_game_in_another_state(click_state_parity, tmp_path, found, step):
+    """After the save has loaded two originals must agree. A rebuilt game is only listed."""
+    (change, states), scenario, run = found, [LOADED, CLICK, STALL], click_state_parity
+    same = run("same", scenario)
+    assert same["verdict"] == "match"
+    assert same["clicks"]["states_differ"] == same["clicks"]["hybrid_states"] == \
+        same["clicks"]["unrested_before_load"] == []
+    got = run("originals", scenario, "original-2", change)
+    assert got["verdict"] == "original-not-repeatable" and got["clicks"]["unrested_before_load"] == []
+    assert got["clicks"]["states_differ"] == [{"step": step, "at": [1, 1], "originals": states}]
+    got = run("hybrid", scenario, "hybrid", change)
+    listed = [{"step": step, "at": [1, 1], "originals": states[0], "hybrid": states[1]}]
+    assert got["verdict"] == "match" and got["clicks"]["hybrid_states"] == listed
+    rig.save_reference(tmp_path / "same", tmp_path / "refs")
+    alone = run("alone", scenario, "hybrid", change, originals=0)
+    assert alone["verdict"] == "match" and alone["clicks"]["hybrid_states"] == listed
+
+
+@pytest.mark.parametrize("scenario", [[CLICK, STALL, LOADED], [CLICK, STALL]])     # a route that loads no save at all
+def test_unrested_clicks_before_the_save_loads_are_listed_between_originals_too(click_state_parity, scenario):
+    """23 Dec: one season original of four was not yet at rest at step 6, after a fixed wait on a busy machine."""
+    for step, (change, states) in enumerate((RESTED, STALL_RESTED)):
+        got = click_state_parity(f"listed-{step}", scenario, "original-2", change)
+        assert got["verdict"] == "match" and got["clicks"]["states_differ"] == []
+        assert got["clicks"]["unrested_before_load"] == [{"step": step, "at": [1, 1], "originals": states}]
+    change, states = SWAPPED                 # what the clicks did is judged there too
+    got = click_state_parity("judged", scenario, "original-2", change)
+    assert got["verdict"] == "original-not-repeatable" and got["clicks"]["unrested_before_load"] == []
+    assert got["clicks"]["states_differ"] == [{"step": 1, "at": [1, 1], "originals": states}]
+
+
+def test_parity_refuses_a_compressed_log_without_an_end_mark(parity_dirs, tmp_path):
+    base, hybrid_dir, steps, _ = parity_dirs
+    writer = rig.rig_trace.TraceWriter(tmp_path / "whole.z")
+    writer.write(trace_bytes([(0x006EB53C, 20, 4 * i, 0x07D100C2) for i in range(50)]))
+    writer.close()
+    raw = (tmp_path / "whole.z").read_bytes()
+    launcher = fake_launcher(tmp_path, "")
+    script = Path(launcher[1])
+    text = script.read_text(encoding="utf-8")
+    write = "write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))"
+    assert text.count(write) == 1
+
+    def run(name, held):
+        (tmp_path / "held.z").write_bytes(held)
+        script.write_text(text.replace(write, f"write_bytes(Path({str(tmp_path / 'held.z')!r}).read_bytes())"),
+                          encoding="utf-8")
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, launcher=launcher)
+    assert run("whole", raw)["verdict"] == "match"
+    for name, held, why in (("old", raw[:-rig.rig_trace.FRAME.size - 8], "no end mark"), ("cut", raw[:-3], "damaged"),
+                            ("plain", trace_bytes([(1, 2, 3, 4)])[:-1], "ends within a row")):
+        got = run(name, held)
+        assert got["verdict"] == "run-failed" and why in got["runs"][0]["error"]
 
 
 def test_a_plain_click_that_only_one_game_swallows_fails_the_parity(plain_clicks, tmp_path):
@@ -3952,7 +4094,6 @@ def test_a_game_that_goes_back_to_work_after_its_step_ended_at_rest_fails_the_ru
 
 
 HOLD = {"continue_draws": {"at": [45, 121], "more": 0, "start": 12, "hold": 600, "idle": 20}}
-LOADED = {"until_date_not": [["", "0000d107"], 30]}
 
 
 def test_a_hold_ends_when_the_game_is_at_rest_not_after_its_idle_seconds():
