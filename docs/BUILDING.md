@@ -5,13 +5,14 @@ tests and tools. Each user supplies a supported original installation for game
 assets and databases. Local extraction may use the original executable; the
 completed engine runs rebuilt source and has no original-code fallback.
 
-## Build the hybrid game from your own copy
+## Build the game from your own copy
 
 *Draft. No player has run this on a machine of their own, and it has not been
 run from start to finish on a fresh copy of this repository.*
 
-The hybrid game is your copy of `cm0102.exe` with its functions replaced by code
-built on your machine. What is not replaced runs as before.
+The command writes a new `cm0102.exe` in which every function is code built on
+your machine. Data such as texts and tables come from your own copy; none of its
+code is used.
 
 ### What you need
 
@@ -29,7 +30,7 @@ built on your machine. What is not replaced runs as before.
 ### The command
 
 ```powershell
-py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-hybrid
+py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-rebuilt
 ```
 
 `--out` must be a folder away from your game folder. Your game folder is only
@@ -54,8 +55,8 @@ It keeps a copy of your executable under `CM0102/Game/` in the repository folder
 and downloads nothing. It then searches the executable for code the table does
 not list, turns every function into C, compiles it and links the result. Allow
 about an hour and a quarter on a recent desktop, most of it in the search. It
-ends with the new executable's SHA-256 and a list of what is still original
-code.
+ends with the new executable's SHA-256 and says whether any original code is
+left; the answer should be "none".
 
 ### Playing it
 
