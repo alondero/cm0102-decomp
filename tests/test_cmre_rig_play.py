@@ -747,10 +747,13 @@ def test_every_season_route_names_its_end_date():
         assert not any({"ready", "clock", "play"} & step.keys() for step in steps[dates[-1]:]), route.name
 
 
-def test_every_season_route_freezes_the_clock_after_loading():
+def test_every_scenario_freezes_the_clock_near_its_start():
     """On a clock that counts calls the game's srand(time()) differs from run to run."""
-    routes = sorted(p for p in (env.ROOT / "cmre" / "rig_scenarios").glob("*-season*.json")
-                    if p.name not in ("full-season.json", "pins-season.json"))
+    routes = [p for p in sorted((env.ROOT / "cmre" / "rig_scenarios").glob("*.json")) if not p.name.startswith("pins")]
+    assert routes
     for route in routes:
         steps = json.loads(route.read_text(encoding="utf-8"))
-        assert {"clock": {"at_ms": 86400000}} in steps[:20], route.name
+        if not isinstance(steps, list):                    # holiday-slices.json is a plan over another route
+            continue
+        clocks = [step["clock"] for step in steps[:20] if "clock" in step]
+        assert any(isinstance(clock, dict) and "at_ms" in clock and "per_ms" not in clock for clock in clocks), route.name

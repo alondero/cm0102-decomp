@@ -508,6 +508,12 @@ Limits, each on the side of reporting a difference:
 - One byte in each of two offer records of `contract.dat` (offset `0x39` of the 111-byte record)
   has varied between originals. Its cause is unknown, so it is masked only where runs differed.
 
+## The original seeds rand() from the time
+
+`fn_00696b10` calls `srand(time())` (at `0x696d51`) after its loop. The draw table's offset at its next wrap comes from
+that state, so on a clock that counts calls two originals part some 20,000 draws later, in the season routes from
+mid-July. Every scenario freezes the clock near its start (`{"clock": {"at_ms": N}}`), also the input of a `play` run.
+
 ## Stray entries into erased code
 
 A build that erased the original code (`--own-tables`, a file of our own) holds `int3` there. The rig ends the run at
