@@ -1,0 +1,284 @@
+"""cmre.standalone: a build whose .text holds no original byte. Synthetic bytes only, but for the one marked test."""
+import dataclasses
+import hashlib
+import re
+import struct
+from pathlib import Path
+
+import pytest
+
+from cmre import cpurec, env, hybrid, inventory, standalone
+
+needs_gcc = pytest.mark.skipif(not Path(env.tool("gcc")).is_file(), reason="MinGW gcc absent")
+needs_game = pytest.mark.skipif(not env.TARGET.is_file(), reason="needs the pinned executable and inventory exports")
+BASE = 0x1000
+Run = standalone.Run
+
+
+def reader(data, base=BASE):
+    return lambda va, size: data[va - base:va - base + size]
+
+
+def test_uncovered_runs_are_what_no_flow_decodes():
+    flows = [(0x1010, 0x1020), (0x1018, 0x1030), (0x1040, 0x1050)]
+    assert standalone.uncovered(0x1000, 0x1060, flows) == [Run(0x1000, 0x1010), Run(0x1030, 0x1040), Run(0x1050, 0x1060)]
+    assert standalone.uncovered(0x1000, 0x1060, [(0x1000, 0x1060)]) == []
+    assert standalone.uncovered(0x1000, 0x1060, [(0x1050, 0x2000)]) == [Run(0x1000, 0x1050)]
+
+
+def test_a_name_goes_with_the_run_that_holds_its_first_slot():
+    """A byte index or a table read from slot 0 lies at its name. memcpy reads one table from slot 1 (the bytes at its
+    name are code) and one downwards from its end."""
+    runs = [Run(0x1010, 0x101C), Run(0x1030, 0x1040)]
+    assert standalone.place(0x1014, runs, {}) == runs[0]
+    assert standalone.place(0x100C, runs, {0x100C: 0x1010}) == runs[0]
+    assert standalone.place(0x1040, runs, {0x1040: 0x1030}) == runs[1]
+    for name, firsts in ((0x100C, {}), (0x1014, {0x1014: 0x1020}), (0x1040, {})):
+        with pytest.raises(standalone.StandaloneError, match=f"table {name:#010x} lies in no"):
+            standalone.place(name, runs, firsts)
+
+
+def test_a_table_slot_that_a_flow_decodes_as_code_refuses_the_build():
+    """A flow that runs into a table would cut its run short, and the build would copy a part of it."""
+    whole = flow(slots=[(0x1010, 0x101C)])
+    runs = standalone.uncovered(0x1000, 0x1100, [(0x1000, 0x1010), (0x101C, 0x1100)])
+    assert standalone.plan({0x1010}, runs, {0x1000: whole}).runs == [Run(0x1010, 0x101C)]
+    cut = standalone.uncovered(0x1000, 0x1100, [(0x1000, 0x1010), (0x1018, 0x1100)])
+    with pytest.raises(standalone.StandaloneError, match="fn_00001000: its table 0x00001010-0x0000101c is decoded as code"):
+        standalone.plan({0x1010}, cut, {0x1000: whole})
+
+
+def test_two_functions_must_agree_on_where_a_table_starts():
+    runs = [Run(0x1010, 0x1030)]
+    same = {0x1000: flow(firsts={0x100C: 0x1010}), 0x1040: flow(firsts={0x100C: 0x1010})}
+    assert standalone.plan({0x100C}, runs, same).names == {0x100C: runs[0]}
+    with pytest.raises(standalone.StandaloneError, match="starts at 0x00001010 and at 0x00001014"):
+        standalone.plan({0x100C}, runs, {**same, 0x1040: flow(firsts={0x100C: 0x1014})})
+
+
+def test_names_come_from_the_source():
+    source = "x = M8((u32)(eax + cm_table_00001020)); switch ((u32)M32((u32)(eax * 4u + cm_table_00001030))) {}"
+    assert standalone.named_tables(source) == {0x1020, 0x1030}
+
+
+def test_only_entry_jumps_survive_in_text():
+    data = bytes(range(64))
+    out = standalone.strip_text(data, 16, 32, [4, 27], 5)
+    assert out[:16] == data[:16] and out[48:] == data[48:]
+    text = out[16:48]
+    assert text[4:9] == data[20:25] and text[27:32] == data[43:48]
+    assert set(text[:4] + text[9:27]) == {0xCC}
+    with pytest.raises(standalone.StandaloneError):
+        standalone.strip_text(data, 16, 32, [28], 5)
+
+
+def flow(reads=(), numbers=(), spans=((0x1000, 0x1010),), slots=(), firsts=None):
+    return standalone.Flow(tuple(spans), frozenset(reads), tuple(numbers), tuple(slots), firsts or {})
+
+
+def test_a_table_read_the_c_does_not_name_refuses_the_build():
+    """A replayed jump keeps the original's address in its bytes: `jmp [eax*4+0x1020]` would read int3."""
+    named = "x = M8((u32)(esi + cm_table_00001010));"
+    standalone.check_reads({0x1000: flow(reads=[0x1010])}, {0x1000: named})
+    with pytest.raises(standalone.StandaloneError, match="fn_00001000 reads 0x00001020"):
+        standalone.check_reads({0x1000: flow(reads=[0x1010, 0x1020])}, {0x1000: named})
+
+
+def test_hand_written_c_counts_as_code_and_may_hold_no_text_address():
+    """Its original may be beyond the recompiler, so the C itself is read; comments give its own address."""
+    body = ((0x1000, 0x1038),)
+    clean = "/* VA 0x00001000 */ // 0x1010\nu32 f(u32 a) { return a & 0xffu; }"
+    got = standalone.written_flow(clean, body, 0x1000, 0x2000)
+    assert got == flow(spans=body)
+    for number in ("0x00001020u", "4128", "0X1020"):
+        got = standalone.written_flow(f"u8 f(u32 a) {{ return CM_GLOBAL(u8, {number} + a); }}", body, 0x1000, 0x2000)
+        with pytest.raises(standalone.StandaloneError, match="reads 0x00001020"):
+            standalone.check_reads({0x1000: got}, {0x1000: "x"})
+
+
+def test_a_plain_number_that_points_into_a_table_refuses_the_build():
+    """`mov esi, 0x1024` and a later read through esi: the C holds the original's address."""
+    tables = standalone.Tables({0x1020: Run(0x1020, 0x1030)})
+    with pytest.raises(standalone.StandaloneError, match="0x00001004 .* 0x00001024"):
+        standalone.loose_numbers({0x1000: flow(numbers=[(0x1004, 0x1024)])}, tables, set())
+    # the byte after the table is not in it; an entry keeps its jump; anything else is listed with its first site
+    flows = {0x1000: flow(numbers=[(0x1004, 0x1030), (0x1008, 0x1000), (0x100C, 0x1030)])}
+    assert standalone.loose_numbers(flows, tables, {0x1000}) == {0x1030: 0x1004}
+
+
+@needs_game
+def test_a_functions_flow_lists_its_table_reads_and_plain_numbers():
+    va, t = 0x00449590, 0x4496A8
+    got = standalone.flow(va)
+    assert t in got.reads and all(a < b for a, b in got.spans) and not any(a <= t < b for a, b in got.spans)
+    assert standalone.named_tables(cpurec.transliterate(va)[0]) >= got.reads
+    assert got.slots == ((0x449694, t),) and got.firsts == {0x449694: 0x449694}     # five slots, then the byte index
+    # 0x4cdca5: cmp eax, 5000000: an amount of money that is also an address in .text
+    owner = max(f for f in inventory.load().functions if f <= 0x4CDCA5)
+    assert (0x4CDCA5, 5_000_000) in standalone.flow(owner).numbers
+
+
+def lands(code, base, at):
+    """Where a jump at `at` ends, through any number of jumps."""
+    while True:
+        op = code[at - base]
+        if op == 0xE9:
+            at += 5 + struct.unpack_from("<i", code, at - base + 1)[0]
+        elif op == 0xEB:
+            at += 2 + struct.unpack_from("<b", code, at - base + 1)[0]
+        else:
+            return at
+        if not base <= at < base + len(code):
+            return at
+
+
+def written(jumps, size=0x100, base=BASE):
+    code = bytearray(b"\xCC" * size)
+    for at, raw in jumps.items():
+        assert set(code[at - base:at - base + len(raw)]) == {0xCC}, "two jumps overlap"
+        code[at - base:at - base + len(raw)] = raw
+    return bytes(code)
+
+
+def test_every_function_gets_an_entry_in_an_erased_section():
+    """The next entry 3 bytes on leaves no room for a jump: a short one goes to a free place near by."""
+    targets = {0x1010: 0x9000, 0x1013: 0x9100, 0x1018: 0x9200, 0x10FB: 0x9300}
+    jumps = standalone.entry_jumps(targets, {0x1020}, BASE, BASE + 0x100)
+    code = written(jumps)
+    assert {va: lands(code, BASE, va) for va in targets} == targets
+    assert jumps[0x1010][0] == 0xEB and jumps[0x1013][0] == jumps[0x10FB][0] == 0xE9
+    assert set(code[0x20:0x25]) == {0xCC}               # the window of an entry the build jumps from already
+
+
+def test_an_entry_without_room_for_any_jump_refuses_the_build():
+    with pytest.raises(standalone.StandaloneError, match="fn_00001010 has 1 bytes"):
+        standalone.entry_jumps({0x1010: 0x9000, 0x1011: 0x9100}, set(), BASE, BASE + 0x100)
+    with pytest.raises(standalone.StandaloneError, match="fn_000010fe has 2 bytes and no free place"):
+        full = {va for va in range(0x1000, 0x10FA, 5)}
+        standalone.entry_jumps({0x10FE: 0x9000}, full, BASE, BASE + 0x100)
+
+
+def test_the_check_of_an_erased_section_follows_every_entry():
+    jumps = standalone.entry_jumps({0x1010: 0x9000, 0x1013: 0x9100}, set(), BASE, BASE + 0x100)
+    code, want = written(jumps), {0x1010: 0x9000, 0x1013: 0x9100}
+    assert standalone.erased_problems(code, BASE, want) == []
+    assert "fn_00001010 leads to" in standalone.erased_problems(code, BASE, {**want, 0x1010: 0x9001})[0]
+    assert "fn_00001040 has no entry jump" in standalone.erased_problems(code, BASE, {**want, 0x1040: 0x9200})[0]
+    spared = bytearray(code)
+    spared[0x80:0x82] = b"\x55\x8B"
+    assert standalone.erased_problems(bytes(spared), BASE, want) == ["2 bytes of .text are neither int3 nor part of an entry jump"]
+
+
+def test_functions_left_original_are_named():
+    assert standalone.left_original([0x1000, 0x2000, 0x3000], {0x1000, 0x3000}) == [0x2000]
+
+
+@needs_gcc
+def test_the_table_object_binds_each_name_to_its_byte_and_keeps_alignment(tmp_path):
+    data = bytes((7 * i + 1) & 0xFF for i in range(0x100))
+    run, other = Run(0x1043, 0x1059), Run(0x1080, 0x1084)
+    tables = standalone.Tables({0x1040: run, 0x1050: run, 0x1090: other})
+    obj = standalone.table_object(tables, reader(data), tmp_path)
+    user = tmp_path / "user.c"
+    user.write_text('extern char a[] __asm__("cmtt_00001040"), b[] __asm__("cmtt_00001050"), c[] __asm__("cmtt_00001090");\n'
+                    'char *const at[3] = {a, b, c};\nint start(void) { return 0; }\n', encoding="ascii")
+    use, exe = tmp_path / "user.o", tmp_path / "t.exe"
+    assert not env.run_tool([env.tool("gcc"), "-m32", "-c", str(user), "-o", str(use)]).returncode
+    linked = env.run_tool([env.tool("ld"), "-mi386pe", "--image-base", "0x400000", "--disable-reloc-section",
+                           "--entry", "_start", "-o", str(exe), str(use), str(obj)])
+    assert not linked.returncode, linked.stderr
+    import pefile
+    pe = pefile.PE(str(exe), fast_load=True)
+    symbols = {line.split()[2]: int(line.split()[0], 16)
+               for line in env.run_tool([env.tool("nm"), str(exe)]).stdout.splitlines() if len(line.split()) == 3}
+    a, b, c = struct.unpack("<3I", pe.get_data(symbols["_at"] - 0x400000, 12))
+    assert (a % 16, b % 16) == (0, 0)
+    assert pe.get_data(a + 3 - 0x400000, 0x16) == data[0x43:0x59]     # from the first byte the run holds
+    assert pe.get_data(b - 0x400000, 9) == data[0x50:0x59]
+    assert pe.get_data(c - 0x10 - 0x400000, 4) == data[0x80:0x84]     # the name lies past the run's end
+
+
+@needs_game
+def test_the_recompiler_names_every_table_address_and_by_default_means_the_number(tmp_path):
+    """fn_0041b3d0 switches through 0x41b828 and fn_00449590 reads the byte index at 0x4496a8."""
+    for va, t in ((0x0041B3D0, 0x41B828), (0x00449590, 0x4496A8)):
+        src, why = cpurec.transliterate(va)
+        assert src, why
+        assert f"cm_table_{t:08x}))" in src
+        assert f"#define cm_table_{t:08x} 0x{t:x}u" in src
+        body = src.split("CMCpu;", 1)[1]
+        body = re.sub(r"(?m)^#.*$|^extern char cm_tt_.*$", "", body)
+        assert f"0x{t:x}u" not in body                             # never the bare number where it is read
+
+
+@needs_game
+@needs_gcc
+def test_an_ordinary_object_is_unchanged_and_a_moved_one_asks_for_the_symbol(tmp_path):
+    va, t = 0x00449590, 0x4496A8
+    src, _ = cpurec.transliterate(va)
+    named, plain = tmp_path / "named", tmp_path / "plain"
+    objects = {}
+    for folder, text in ((named, src), (plain, src.replace(f"cm_table_{t:08x}))", f"0x{t:x}u))"))):
+        folder.mkdir()
+        path = folder / f"fn_{va:08x}.c"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        obj, names, refusal = hybrid.compile_one(hybrid.Candidate(va, path, "", 16), folder, "-O2")
+        assert not refusal, refusal
+        objects[folder] = (env.run_tool([env.tool("objdump"), "-dr", obj.name], cwd=folder).stdout, names)
+    assert objects[named] == objects[plain]                         # the name is the number
+    obj, names, refusal = hybrid.compile_one(hybrid.Candidate(va, named / f"fn_{va:08x}.c", "", 16), tmp_path, "-O2",
+                                             own_tables=True)
+    assert not refusal, refusal
+    assert names == objects[named][1]                               # table names are not function boundaries
+    symbols = env.run_tool([env.tool("nm"), str(obj)]).stdout
+    assert f"U cmtt_{t:08x}" in symbols
+
+
+@needs_game
+@needs_gcc
+def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_byte(tmp_path, monkeypatch):
+    """One function with a byte index; the rest of .text is said to be decoded."""
+    va, t = 0x00449590, 0x4496A8
+    src, why = cpurec.transliterate(va)
+    assert src, why
+    path = tmp_path / "recomp" / f"fn_{va:08x}.c"
+    path.parent.mkdir()
+    path.write_text(src, encoding="utf-8", newline="\n")
+    text, base = hybrid._text_image()
+    real = standalone.flows
+
+    def flows(vas, added, jobs):
+        got = real(vas, added, jobs)
+        rest = ((base, va), (t + 0x100, base + len(text)))
+        return {f: dataclasses.replace(x, spans=x.spans + rest) for f, x in got.items()}
+    monkeypatch.setattr(standalone, "flows", flows)
+    build = lambda: hybrid.build(tmp_path / "out", only={va}, jobs=2, workdir=tmp_path / "work",  # noqa: E731
+                                 recompiled={va: path}, own_tables=True)
+    with pytest.raises(hybrid.HybridError, match="would lose their only code"):
+        build()
+    monkeypatch.setattr(standalone, "left_original", lambda entries, placed: [])
+    manifest = build()
+    assert manifest["own_tables"]["names"] >= 1 and manifest["own_tables"]["text_original_bytes"] == 0
+    original, built = env.target_bytes(), (tmp_path / "out/cm0102.exe").read_bytes()
+    assert hybrid.verify(original, built, manifest) == []
+    import pefile
+    pe = pefile.PE(data=built, fast_load=True)
+    code = pe.sections[0].get_data()
+    at = va - base
+    assert code[at] == 0xE9 and set(code[:at] + code[at + 5:]) == {0xCC}
+    assert manifest["own_tables"]["loose_numbers"] == {}
+    # the check of the erased section does not lean on the code that erased it
+    spared = bytearray(built)
+    spared[pe.sections[0].PointerToRawData + 7] = original[pe.sections[0].PointerToRawData + 7] ^ 0x01
+    monkeypatch.setattr(standalone, "strip", lambda *a, **k: bytes(spared))
+    told = {**manifest, "output_sha256": hashlib.sha256(spared).hexdigest()}
+    assert any("1 bytes of .text" in p for p in hybrid.verify(original, bytes(spared), told))
+    monkeypatch.undo()
+    # a byte put back is found, in an erased place and in an entry jump alike
+    raw = pe.sections[0].PointerToRawData
+    for offset in (raw + t - base, raw + at + 1):
+        damaged = bytearray(built)
+        damaged[offset] ^= 0xFF
+        assert hybrid.verify(original, bytes(damaged), manifest)
+    with pytest.raises(hybrid.HybridError, match="no original code"):
+        hybrid.variant(tmp_path / "out", tmp_path / "less", {va})

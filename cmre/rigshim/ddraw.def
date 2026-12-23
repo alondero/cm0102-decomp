@@ -15,4 +15,5 @@ EXPORTS
     cmre_virtual_free = cmre_virtual_free@12
     cmre_global_alloc = cmre_global_alloc@8
     cmre_global_free = cmre_global_free@4
+    cmre_dispatch_message = cmre_dispatch_message@4
     cmre_ddraw_state DATA

@@ -50,10 +50,13 @@ AREAS = {
     "left": ((105, 558, 615, 590), "button"),         # the two buttons (or one) along the bottom
     "right": ((622, 558, 788, 590), "button"),
 }
+# A title names the club ("Arsenal Squad Numbers"), so a page is told by the title's last words, whatever stands before
+# them. Words are runs of ink more than WORD_GAP columns apart: the title's letters are closer than that.
+TITLE_END, WORD_GAP = 2, 7
 CONTINUE, RESPOND, OK, YES, REJECT = (45, 121), (172, 230), (445, 573), (704, 573), (502, 573)
 HELD = "Pause Match"          # on the button while a half goes on, also when the game holds a message
 CLOCK_STEP_MS = 5_000_000     # virtual time between two settings of the clock: longer than a half takes
-CLOCK_PER_MS = 40             # clock calls a millisecond while a match plays (as season.json)
+CLOCK_PER_MS = 1              # clock calls a millisecond while a match plays (as season.json)
 CLOCK_START_MS = 1_800_000_000  # past every setting in season.json; the field holds 4,294,967,295
 READY_SECONDS = 7200          # a frozen step gives the game this long to come to rest
 CLEAR_SQUAD = (592, 135)
@@ -64,7 +67,8 @@ DECISIONS_A_DAY = 60          # more on one game date: the rules go round in a c
 TRIES = 4                     # clicks before a button counts as dead
 STILL_SECONDS = 5             # at rest, when the game's activity is not known
 DARK_SECONDS = 120            # at rest on a screen whose arrows are dark: not a working game any more
-POLL_SECONDS = 0.25
+POLL_SECONDS = 0.25          # when the game's activity is not known
+HELD_POLL_SECONDS = 0.02      # between two looks at the screen of a game at rest that is not ready
 
 
 def read_png(data: bytes):
@@ -122,6 +126,19 @@ def words(frame, box, ink: str, gap: int = 5) -> list[str]:
     return [mask_key(frame, (x0 + int(a), y0, x0 + int(b) + 1, y1), ink) for a, b in zip(starts, ends)]
 
 
+def tail_key(frame, box, ink: str) -> str | None:
+    """`mask_key` of the last TITLE_END words in the box; None when the line has fewer."""
+    import numpy as np
+    x0, y0, x1, y1 = box
+    columns = np.flatnonzero((frame[y0:y1, x0:x1] == np.array(INK[ink], dtype=np.uint8)).all(axis=2).any(axis=0))
+    if not len(columns):
+        return None
+    starts = [columns[0], *columns[np.flatnonzero(np.diff(columns) > WORD_GAP) + 1]]
+    if len(starts) < TITLE_END:
+        return None
+    return mask_key(frame, (x0 + int(starts[-TITLE_END]), y0, x0 + int(columns[-1]) + 1, y1), ink)
+
+
 def read_labels(path: Path | None = None) -> tuple[dict[str, str], str]:
     """The labels by their key, and the SHA-256 of the file they were read from. A file that is missing or is not a
     table of texts, each with the keys `mask_key` gives it, is an error that names it."""
@@ -174,9 +191,10 @@ class Screen:
         self.lit = tuple(int(v) for v in frame[ARROW[1], ARROW[0]]) == INK["yellow"]
 
     def text(self, area: str) -> str | None:
-        """The area's label, `?` and its hash when it is not a known one, None when no text of its ink is there."""
+        """The area's label, `?` and its hash when it is not a known one, None when no text of its ink is there.
+        `title_end` is the last words of the title, None too when the title has fewer."""
         if area not in self.read:
-            key = mask_key(self.frame, *AREAS[area])
+            key = tail_key(self.frame, *AREAS["title"]) if area == "title_end" else mask_key(self.frame, *AREAS[area])
             self.read[area] = None if key is None else self.labels.get(key, f"?{key}")
         return self.read[area]
 
@@ -314,13 +332,16 @@ RULES = (
     Rule("team problem", {"button": None, "heading": "Team Selection", "left": "Ok"}, (OK,), team=True),
     Rule("bid", {"button": None, "left": "Back Reject Delay", "right": "Accept"}, (REJECT,)),
     Rule("reject bid", {"button": None, "reason": "Reason:-", "left": "No", "right": "Yes"}, (YES,)),
+    # accepted: a friendly is one more match of the game played out
+    Rule("friendly invitation", {"button": None, "title": "Friendly Match", "heading": "Invitation", "left": "Back No",
+                                 "right": "Yes"}, (YES,)),
     # "No Comment" is chosen when the page opens
     Rule("media response", {"button": None, "heading": "Select Media Response", "left": "Cancel", "right": "Ok"},
          (YES,)),
-    Rule("european squad", {"button": None, "title": "Arsenal European Squad", "heading": "Please Select",
+    Rule("european squad", {"button": None, "title_end": "European Squad", "heading": "Please Select",
                             "left": "Back", "right": "Submit"}, (AUTO_SQUAD, YES)),
     # the numbers are given out when the page opens
-    Rule("squad numbers", {"button": None, "title": "Arsenal Squad Numbers", "heading": "Please Select",
+    Rule("squad numbers", {"button": None, "title_end": "Squad Numbers", "heading": "Please Select",
                            "left": "Back", "right": "Submit"}, (YES,)),
     # the button "Set" is dark until a status is chosen
     Rule("squad status", {"button": None, "heading": "Set Staff Transfer Status", "left": "Back", "right": None},
@@ -345,28 +366,28 @@ def rested(game: "rig.Game", labels: dict[str, str], deadline: float, *, half: b
     """The screen once the game waits for input: at rest, and its side buttons lit. During a `half` the game also only
     polls the clock while it holds a message, and the match page still offers to pause. A frozen scenario waits with
     this too (the `ready` step): it looks at the screen, and chooses nothing."""
-    rest, state, since, dark = rig.Rest(game, now), None, now(), None
+    state, since, dark = None, now(), None
     while game.alive():
         if now() >= deadline:
             raise Blocked("the game did not come to rest before the step's time was up")
-        still = rest.check()
+        still, poll = rig.at_rest(game), rig.REST_POLL_SECONDS
         if still is None:                     # activity not known: no draw and no change of the screen for a while
             frame = game.frame()
             seen = (game.draws(), None if frame is None else frame.tobytes())
             if seen != state:
                 state, since = seen, now()
-            still = now() - since >= STILL_SECONDS
+            still, poll = now() - since >= STILL_SECONDS, POLL_SECONDS
         frame = game.frame() if still else None
         if frame is not None:
             screen = Screen(frame, labels)
             if screen.lit and not (half and screen.text("button") == HELD):
                 return screen
-            dark = now() if dark is None else dark
+            dark, poll = now() if dark is None else dark, max(poll, HELD_POLL_SECONDS)
             if not screen.lit and now() - dark >= DARK_SECONDS:
                 raise Blocked("no rule: the game is at rest on a screen without its side buttons")
         else:
             dark = None
-        sleep(POLL_SECONDS)
+        sleep(poll)
     raise Blocked("the game ended")
 
 

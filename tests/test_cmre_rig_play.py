@@ -52,12 +52,16 @@ class ScriptedGame(rig.Game):
         self.clicks, self.clocks, self.shots, self.polls = [], [], [], 0
 
     def alive(self): return True
-    def sleep(self, seconds): self.time += seconds; self.polls += int(seconds * 2_400_000)
+    def sleep(self, seconds):
+        self.time += seconds
+        self.polls = int(min(seconds, max(0, self.time - self.busy_until)) * 2_400_000) \
+            + (self.polls if self.time - seconds >= self.busy_until else 0)
+
     def now(self): return self.time
     def draws(self): return self.count + (int(self.time * 10) if self.time < self.busy_until else 0)
     def date(self): return struct.pack("<HH", 0xE5 + self.at, 2001).hex()
     def clock(self, calls_per_ms, at_ms=None): self.clocks.append((calls_per_ms, at_ms))
-    def activity(self): return (self.draws(), self.at), self.polls
+    def quiet(self): return self.polls, rig.rest_calls(self.clocks[-1][0] if self.clocks else rig.CLOCK_FROZEN)
     def shot(self, name): self.shots.append(name); return {"shot": name}
 
     def frame(self):
@@ -67,6 +71,7 @@ class ScriptedGame(rig.Game):
     def click(self, x, y):
         self.clicks.append((x, y))
         assert self.time >= self.busy_until, "a click while the game was working"
+        self.polls = 0
         if self.swallow:
             self.swallow -= 1
         elif [x, y] == self.screens[self.at][1] and self.at + 1 < len(self.screens):
@@ -158,7 +163,7 @@ def test_a_match_half_starts_from_a_frozen_clock_at_an_instant_that_only_the_dec
     first, second = play(game, clock_ms=1_000), play(slow, clock_ms=1_000)
     step = rig_play.CLOCK_STEP_MS
     frozen = rig.CLOCK_FROZEN
-    assert game.clocks == [(frozen, 1000), (40, 1000), (frozen, 1000 + step), (40, 1000 + step),
+    assert game.clocks == [(frozen, 1000), (1, 1000), (frozen, 1000 + step), (1, 1000 + step),
                            (frozen, 1000 + 2 * step)]
     assert slow.clocks == game.clocks and slow.clicks == game.clicks     # speed changes no decision
     assert first["steps"] == second["steps"]
@@ -386,23 +391,39 @@ class Page:
 def test_the_two_pages_that_ask_to_select_are_told_apart_by_their_titles():
     """The squad numbers of 3 Aug 2002 were given out already: "Auto" changed nothing, and the player stopped."""
     page = dict(heading="Please Select", left="Back", right="Submit")
-    numbers = rig_play.rule_for(Page(title="Arsenal Squad Numbers", **page))
-    europe = rig_play.rule_for(Page(title="Arsenal European Squad", **page))
+    numbers = rig_play.rule_for(Page(title_end="Squad Numbers", **page))
+    europe = rig_play.rule_for(Page(title_end="European Squad", **page))
     assert (numbers.name, numbers.clicks) == ("squad numbers", (rig_play.YES,))
     assert (europe.name, europe.clicks) == ("european squad", (rig_play.AUTO_SQUAD, rig_play.YES))
     for other in (None, "?0123456789ab"):
-        assert rig_play.rule_for(Page(title=other, **page)) is None
+        assert rig_play.rule_for(Page(title_end=other, **page)) is None
 
 
-def test_a_title_is_read_in_white_along_the_top():
+def test_a_title_is_known_by_its_last_two_words_whatever_club_stands_before_them():
+    """The titles name the club ("Arsenal Squad Numbers"), and the rules must serve any club."""
     page = [((300, 100), "yellow", 5), ((340, 570), "button", 6), ((680, 570), "button", 7)]
-    names = {5: "Please Select", 6: "Back", 7: "Submit", 9: "Arsenal Squad Numbers", 11: "Arsenal European Squad"}
-    known = {rig_play.mask_key(frame([((50, 50), "white", w)]), (40, 40, 100, 60), "white"): n for w, n in names.items()}
+    europe, numbers = (9, 11), (13, 15)                               # the widths of the two words of each title
 
-    def rule(*title):
-        return getattr(rig_play.rule_for(rig_play.Screen(frame([*page, *title]), known)), "name", None)
-    assert rule(((270, 40), "white", 9)) == "squad numbers" and rule(((270, 40), "white", 11)) == "european squad"
-    assert rule() is rule(((270, 40), "yellow", 9)) is rule(((270, 70), "white", 9)) is None
+    def title(*widths, x=200, ink="white", y=40):
+        marks, out = [], x
+        for width in widths:
+            marks.append(((out, y), ink, width))
+            out += width + 12
+        return marks
+
+    def tail(widths, name):
+        return rig_play.mask_key(frame(title(*widths)), rig_play.AREAS["title"][0], "white"), name
+
+    known = dict([tail(europe, "European Squad"), tail(numbers, "Squad Numbers")])
+    for width, name in ((5, "Please Select"), (6, "Back"), (7, "Submit")):
+        known[rig_play.mask_key(frame([((50, 50), "white", width)]), (40, 40, 100, 60), "white")] = name
+
+    def rule(marks):
+        return getattr(rig_play.rule_for(rig_play.Screen(frame([*page, *marks]), known)), "name", None)
+    for club in ((30,), (21,), (17, 23)):
+        assert rule(title(*club, *europe)) == "european squad" and rule(title(*club, *numbers, x=310)) == "squad numbers"
+    assert rule(title(30, 9)) is None and rule(title(30, *europe, 8)) is None and rule(title(11)) is None
+    assert rule(title(30, *europe, ink="yellow")) is None and rule(title(30, *europe, y=70)) is None
 
 
 def test_a_question_in_a_match_is_confirmed_with_the_clock_set_as_for_an_injury():
@@ -614,3 +635,19 @@ def test_each_decision_is_noted_with_its_steps_as_it_is_made():
     got = play(game)
     assert [n["rule"] for n in game.noted] == ["continue"]
     assert game.noted[0]["steps"] == got["steps"][1:] and got["steps"][1] == {"click": [45, 121]}
+
+
+def test_an_invitation_to_a_friendly_is_accepted_and_no_other_page_with_those_buttons_is():
+    """A Second Division club is asked on its first day (14 Jul 2001); Arsenal's saved game never was."""
+    page = dict(title="Friendly Match", heading="Invitation", left="Back No", right="Yes")
+    got = rig_play.rule_for(Page(**page))
+    assert (got.name, got.clicks) == ("friendly invitation", (rig_play.YES,))
+    for area in ("title", "heading", "left", "right"):
+        assert rig_play.rule_for(Page(**{**page, area: "?0123456789ab"})) is None
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+@pytest.mark.parametrize("name,rule", [("friendly-invitation", "friendly invitation")])
+def test_each_stored_screen_of_another_club_is_recognised(name, rule):
+    screen = rig_play.Screen(rig_play.read_png((SHOTS / f"setup-{name}.png").read_bytes()), rig_play.load_labels())
+    assert (rig_play.rule_for(screen) or rig_play.Rule("none", {}, ())).name == rule, screen.describe()

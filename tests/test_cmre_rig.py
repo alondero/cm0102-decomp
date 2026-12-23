@@ -1,13 +1,17 @@
 """Parity rig (ADR 0035): the machine-code stubs run under Unicorn; scenario and comparison logic run on fakes.
 No game is launched here."""
+import dataclasses
 import ctypes
 import datetime
 import json
+import re
+import os
 import shutil
 import struct
 import threading
 import sys
 import time
+import types
 from pathlib import Path
 import zlib
 
@@ -47,11 +51,13 @@ def call(mu, code, *stack_args, registers=None):
 
 def test_import_standins_follow_the_options():
     assert set(rig.import_standins(virtual_clock=True, network=False, fixed_heap=False)) == {
-        "GetSystemTimeAsFileTime", "GetLocalTime", "GetSystemTime", "GetTimeZoneInformation", "WSAStartup"}
-    assert rig.import_standins(virtual_clock=False, network=True, fixed_heap=False) == {}
+        "GetSystemTimeAsFileTime", "GetLocalTime", "GetSystemTime", "GetTimeZoneInformation", "WSAStartup",
+        "DispatchMessageA"}
+    assert rig.import_standins(virtual_clock=False, network=True, fixed_heap=False) == \
+        {"DispatchMessageA": "cmre_dispatch_message"}         # the rig always asks whether its input was taken
     assert list(rig.import_standins(virtual_clock=False, network=True)) == [
         "HeapCreate", "HeapDestroy", "HeapAlloc", "HeapFree", "HeapReAlloc", "HeapSize", "VirtualAlloc",
-        "VirtualFree", "GlobalAlloc", "GlobalFree"]
+        "VirtualFree", "GlobalAlloc", "GlobalFree", "DispatchMessageA"]
 
 
 def test_game_environment_does_not_depend_on_the_launching_shell(tmp_path):
@@ -124,6 +130,75 @@ def test_launch_passes_the_fixed_environment_block(tmp_path, environment):
         assert created["environment"] == "SystemRoot=C:\\Windows\0TEMP=C:\\g\0\0" + "\0"  # buffer's own NUL
 
 
+# A 32-bit program with no C runtime (there are no 32-bit libraries here): it calls WinExec as the game does and
+# writes down what WinExec returned.
+PROBE = """
+#define API __attribute__((dllimport, stdcall))
+API unsigned WinExec(const char *, unsigned);
+API void *CreateFileA(const char *, unsigned, unsigned, void *, unsigned, unsigned, void *);
+API int WriteFile(void *, const void *, unsigned, unsigned *, void *);
+API void ExitProcess(unsigned);
+void __stdcall start(void) {
+    unsigned got = WinExec(COMMAND, 0), written;
+    char byte = got > 31 ? 'y' : 'n';
+    WriteFile(CreateFileA(RESULT, 0x40000000, 0, 0, 2, 0x80, 0), &byte, 1, &written, 0);
+    ExitProcess(0);
+}
+"""
+IMPORTS = "LIBRARY kernel32.dll\nEXPORTS\nWinExec@8\nCreateFileA@28\nWriteFile@20\nExitProcess@4\n"
+
+
+def build_probe(folder: Path, command: str, result: Path) -> Path:
+    source = PROBE.replace("COMMAND", json.dumps(command)).replace("RESULT", json.dumps(str(result)))
+    (folder / "probe.c").write_text(source, encoding="utf-8")
+    (folder / "k.def").write_text(IMPORTS, encoding="utf-8")
+    for args in ([env.tool("dlltool"), "-m", "i386", "--as-flags=--32", "-k", "-d", "k.def", "-l", "k.a"],
+                 [env.tool("gcc"), "-m32", "-c", "-O1", "-ffreestanding", "probe.c", "-o", "probe.o"],
+                 [env.tool("ld"), "-mi386pe", "--entry", "_start@0", "-o", "probe.exe", "probe.o", "k.a"]):
+        built = env.run_tool(args, cwd=folder)
+        assert built.returncode == 0, built.stderr
+    return folder / "probe.exe"
+
+
+@pytest.mark.skipif(sys.platform != "win32" or not shutil.which(env.tool("gcc")), reason="needs Windows and MinGW gcc")
+@pytest.mark.parametrize("restricted", [True, False])
+def test_the_game_the_rig_starts_cannot_start_a_process_of_its_own(tmp_path, monkeypatch, restricted):
+    """The game's "Restart Game" starts a second copy of itself (WinExec at 0x0068dbda) and exits. That copy would
+    run with the real clock, the network and no draw log, and no run would stop it. Without the restriction the
+    same probe does start its child, so a refusal is the restriction's."""
+    monkeypatch.setattr(rig.hybrid_run, "DEBUG_ONLY_THIS_PROCESS", 0)  # no debug loop: the program runs freely
+    if not restricted:
+        monkeypatch.setattr(rig, "CHILD_PROCESS_RESTRICTED", 0)
+    folder = tmp_path / "with space"
+    folder.mkdir()
+    child, result = folder / "child", folder / "result"
+    cmd = Path(os.environ["SystemRoot"]) / "SysWOW64/cmd.exe"
+    runner = object.__new__(rig.RigRunner)
+    runner.k, runner.desktop, runner.environment, runner.args = rig.hybrid_run._kernel32(), None, None, []
+    runner.exe = build_probe(folder, f'"{cmd}" /c mkdir "{child}"', result)
+    runner.launch()
+
+    def waited_for(done) -> bool:
+        until = time.monotonic() + 30
+        while not done() and time.monotonic() < until:
+            time.sleep(0.05)
+        return bool(done())
+
+    def answer() -> bytes:
+        try:
+            return result.read_bytes()
+        except OSError:  # not there yet, or the probe still has it open
+            return b""
+
+    assert waited_for(answer)
+    if restricted:
+        assert result.read_bytes() == b"n"
+        time.sleep(1)
+        assert not child.exists()
+    else:
+        assert result.read_bytes() == b"y" and waited_for(child.exists)
+
+
 def _ring_runner(tmp_path, monkeypatch, ring=8):
     """A runner draining a fake draw ring of `ring` entries: `mem` is the ring region from LOG_VA."""
     monkeypatch.setattr(rig, "LOG_RING", ring)
@@ -132,7 +207,7 @@ def _ring_runner(tmp_path, monkeypatch, ring=8):
     runner.process, runner.lock = 1, threading.Lock()
     runner.trace_out = (tmp_path / "trace.bin").open("wb")
     monkeypatch.setattr(rig, "RECHECK_AGE", 0)
-    runner.drained = runner.lost = runner.disagree = runner.unchecked = 0
+    runner.drained = runner.lost = runner.disagree = runner.unchecked = runner.counted = 0
     runner.tails, runner.disagree_rows, runner.status_path = [], [], None
     runner.read = lambda address, size: bytes(mem[address - rig.LOG_VA:address - rig.LOG_VA + size])
     return runner, mem
@@ -155,8 +230,9 @@ def test_a_drain_counts_and_names_trace_rows_whose_slots_read_differently_later(
     again; rows that read differently are counted and named, and the trace keeps what was copied (which copy is
     right is not known). The model here: the first copy saw the earlier lap."""
     runner, mem = _ring_runner(tmp_path, monkeypatch)
-    _put(mem, 8, {i: _entry(i) for i in range(8)})
-    runner.drain()                                        # rows 0..7
+    for count in (4, 8):
+        _put(mem, count, {i: _entry(i) for i in range(count - 4, count)})
+        runner.drain()                                    # rows 0..7
     _put(mem, 12, {8: _entry(8)})                         # rows 9..11 still read as what slots 1..3 held
     runner.drain()                                        # a lap earlier: rows 1..3
     _put(mem, 13, {i: _entry(i) for i in range(9, 13)})   # the game's entries are in place now
@@ -183,7 +259,9 @@ def test_rows_that_read_differently_are_counted_after_the_log_has_ended(tmp_path
     _put(mem, 7, {1: _entry(1), 3: late[3], 5: late[5]})
     runner.drain()
     assert runner.disagree == 3 and runner.disagree_rows == [1, 3, 5]
-    _put(mem, 15, {i: late[i] for i in range(7, 14)})                    # row 14, a lap past the end, reads as row 6
+    _put(mem, 11, {i: late[i] for i in range(7, 11)})
+    runner.drain()
+    _put(mem, 15, {i: late[i] for i in range(11, 14)})                   # row 14, a lap past the end, reads as row 6
     runner.drain()
     _put(mem, 15, {14: late[14]})
     runner.drain()
@@ -213,26 +291,27 @@ def test_a_drain_does_not_compare_rows_whose_slots_the_game_has_since_lapped(tmp
     runner.trace_out.close()
     rows = (tmp_path / "trace.bin").read_bytes()
     assert rows[:96] == b"".join(_entry(i) for i in range(6)) and runner.disagree == 0
-    assert runner.lost == 1 and runner.unchecked == 6  # row 6 was never copied before its slot was reused
+    # row 6 was never copied before its slot was reused, and draw 15 may be writing in the slot of row 7
+    assert runner.lost == 2 and runner.unchecked == 6
 
 
 def test_a_drain_leaves_a_row_whose_slot_the_game_reaches_again_while_it_is_read(tmp_path, monkeypatch):
     """The game runs while rows are read again: a row whose slot a newer draw may have written (its row number is
     not above the count read afterwards less one ring) proves nothing either way and is counted as unchecked."""
-    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner, mem = _ring_runner(tmp_path, monkeypatch, ring=9)
     _put(mem, 8, {i: _entry(i) for i in range(8)})
     runner.drain()
     plain = runner.read
 
     def racing(address, size):
-        if address == rig.LOG_ENTRIES + 16:              # reading rows 1..7 again: draws 8 and 9 land meanwhile
-            _put(mem, 9, {8: _entry(8)})
-            mem[16 + 16:16 + 32] = _entry(9)             # draw 9 is writing slot 1; the count still says 9
+        if address == rig.LOG_ENTRIES + 16:              # reading rows 1..7 again: draws 9 and 10 land meanwhile
+            _put(mem, 10, {9: _entry(9)})
+            mem[16 + 16:16 + 32] = _entry(10)            # draw 10 is writing slot 1; the count still says 10
         return plain(address, size)
 
     runner.read = racing
-    _put(mem, 8, {})
-    mem[16:32] = _entry(8)                               # draw 8 is writing slot 0; the count still says 8
+    _put(mem, 9, {8: _entry(8)})
+    mem[16:32] = _entry(9)                               # draw 9 is writing slot 0; the count still says 9
     runner.drain()
     runner.read = plain
     runner.trace_out.close()
@@ -291,6 +370,325 @@ def test_a_drain_waits_before_it_reads_rows_again(tmp_path, monkeypatch):
     runner.drain()
     runner.trace_out.close()
     assert runner.disagree_rows == [3]
+
+
+def _torn(old, new, new_bytes):
+    """What a reader gets that takes the count's `new_bytes` upper bytes after it rose from `old` to `new`."""
+    keep = 8 * (4 - new_bytes)
+    return new >> keep << keep | old & (1 << keep) - 1
+
+
+def _counts_read(runner, *torn):
+    """The next readings of the count give `torn`, one each; the ones after them are the ring's own."""
+    plain, left = runner.read, list(torn)
+    runner.read = lambda address, size: struct.pack("<I", left.pop(0)) if address == rig.LOG_VA and left \
+        else plain(address, size)
+
+
+@pytest.mark.parametrize("old, new, new_bytes, torn", [(0x1FF, 0x200, 3, 0x2FF), (0x158, 0x204, 3, 0x258),
+                                                       (0xFFFF, 0x10000, 2, 0x1FFFF), (0xFFFF, 0x10002, 3, 0x100FF)])
+def test_a_torn_count_copies_no_row_the_game_has_not_written(tmp_path, monkeypatch, old, new, new_bytes, torn):
+    """22 Dec: ReadProcessMemory does not take the count's four bytes at once. Read while the count rose from 0x1ff to
+    0x200 it gave 0x2ff, and the rig copied up to 255 rows that were still to come: the last lap's, or blank ones."""
+    assert _torn(old, new, new_bytes) == torn
+    runner, mem = _ring_runner(tmp_path, monkeypatch, ring=1 << 17)
+    _put(mem, new, {i: _entry(i) for i in range(new)})
+    _counts_read(runner, torn)
+    runner.drain()
+    assert runner.drained == new and runner.lost == 0
+    _put(mem, new + 300, {i: _entry(i) for i in range(new, new + 300)})
+    runner.drain()
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(new + 300))
+    assert runner.disagree == 0
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (3, 2, 1, 0)])
+@pytest.mark.parametrize("start", [0x1F0, 0xFFF0, 0xFFFFF0, 0x12FFFF, 0x12FEFF])
+def test_the_count_is_one_the_ring_had_however_its_bytes_are_read(tmp_path, monkeypatch, order, start):
+    """The bytes of a reading are taken one after another while the game goes on, over carries of one, two and three
+    bytes: what `count_now` gives is never above the count when it answers. ReadProcessMemory takes the lowest byte
+    first; then it is also never below the count when it was asked."""
+    import random
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    rng, now, plain_too_high = random.Random(start), 0, 0
+
+    def bytewise(address, size):
+        nonlocal now
+        out = bytearray(4)
+        for i in order:
+            now += rng.choice((0, 0, 1, 3, 40))
+            out[i] = now >> 8 * i & 0xFF
+        return bytes(out)
+
+    runner.read = bytewise
+    for _ in range(3000):
+        now, runner.counted = start + rng.randrange(16), 0
+        before, count = now, runner.count_now()
+        assert (before if order[0] == 0 else 0) <= count <= now
+        now = start + rng.randrange(16)
+        plain_too_high += struct.unpack("<I", bytewise(0, 4))[0] > now
+    assert bool(plain_too_high) == (order[0] == 0)       # the model does tear; the highest byte first reads low
+
+
+def test_a_count_that_never_agrees_with_itself_fails_the_run(tmp_path, monkeypatch):
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    readings = []
+
+    def racing(address, size):
+        readings.append(0x1000 * (len(readings) + 1))
+        return struct.pack("<I", readings[-1])
+
+    runner.read = racing
+    with pytest.raises(rig.RigError, match="1000 readings of the draw count, no two in a row that agree"):
+        runner.count_now()
+    assert len(readings) == rig.COUNT_READINGS == 1000
+
+
+def test_a_count_below_the_last_one_fails_the_run(tmp_path, monkeypatch):
+    """The game only adds to the count: a lower one means that the ring's header was overwritten or misread."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    runner.drain()
+    _put(mem, 4, {})
+    with pytest.raises(rig.RigError, match="fell from 5 to 4"):
+        runner.drain()
+
+
+def test_a_count_read_while_the_other_thread_reads_a_later_one_is_no_fall(tmp_path, monkeypatch):
+    """The debug loop and the scenario's thread both read the count: a reading is held against what was accepted
+    before it began."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {})
+    plain = runner.read
+
+    def overtaken(address, size):
+        got = plain(address, size)
+        runner.counted = 9                               # the other thread got its count after this reading
+        return got
+
+    runner.read = overtaken
+    assert runner.count_now() == 5 and runner.counted == 9
+
+
+def test_the_stand_ins_numbers_are_read_in_one_block():
+    """ReadProcessMemory takes 8 bytes and more in pieces that hold a whole 32-bit number, fewer byte by byte
+    (docs/agent/RIG.md): the rest detector's counters and the game date are never read on their own."""
+    import inspect
+    assert rig.SHIM_STATE.size >= 8
+    for reader in (rig.RigRunner.activity, rig.RigRunner.shim):
+        assert "self.read(self.shim_state, SHIM_STATE.size)" in inspect.getsource(reader)
+    assert "self.read(DATE_OBJECT, 16)" in inspect.getsource(rig.RigRunner.date)
+
+
+def test_a_count_of_a_game_that_is_gone_is_none(tmp_path, monkeypatch):
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    runner.read = lambda address, size: None
+    assert runner.count_now() is None
+
+
+def test_the_count_is_read_in_one_place_only():
+    """Every reader of the count goes through `count_now`: a plain read of it can be torn."""
+    import inspect
+    source = Path(rig.__file__).read_text(encoding="utf-8")
+    assert source.count("read(LOG_VA, ") == 1 == inspect.getsource(rig.RigRunner.count_now).count("read(LOG_VA, 8)")
+
+
+def test_two_torn_readings_that_agree_do_not_pass_for_the_count(tmp_path, monkeypatch):
+    """Review of the first rule, 22 Dec: read byte by byte, the lowest first, two readings in a row can both give
+    0x1ffff with 65,279 draws between them, while the count is 0x1ff00. Windows took apart only reads of fewer than
+    8 bytes, so the count is read in a block of 8."""
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    counts, now = iter([0xFFFF, 0xFFFF, 0x10000, 0x10000, 0x1FEFF, 0x1FF00, 0x1FF00, 0x1FF00]), 0
+
+    def read(address, size):
+        nonlocal now
+        if size >= 8:                        # every 32-bit number of it whole
+            now = 0x1FF00 if now else 0x10000
+            return struct.pack("<I", now).ljust(size, b"\0")
+        out = bytearray()
+        for i in range(size):
+            now = next(counts)
+            out.append(now >> 8 * i & 0xFF)
+        return bytes(out)
+
+    runner.read = read
+    assert runner.count_now() == 0x1FF00 == now
+
+
+def test_a_full_count_ends_the_run_and_says_so(tmp_path, monkeypatch):
+    """The count has 32 bits and a full season is at 2,507,852,798. The hook compares it with `NO_STOP`, its highest
+    value, so the game breaks in that draw even when no stop was asked for."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner.stop_row, runner.threads = None, {}
+    runner.drained = runner.counted = rig.NO_STOP - 1
+    _put(mem, rig.NO_STOP, {})
+    with pytest.raises(rig.RigError, match="4,294,967,295 draws.*32 bits"):
+        runner.on_stop(_Event(7, rig.STATUS_WX86_BREAKPOINT, 0))
+    _put(mem, 3, {})                         # past it, had nothing stopped there
+    with pytest.raises(rig.RigError, match="32 bits"):
+        runner.count_now()
+    runner.counted = 5
+    with pytest.raises(rig.RigError, match="fell from 5 to 3"):
+        runner.count_now()
+
+
+def test_rows_the_game_overwrites_while_they_are_copied_are_lost_and_not_logged(tmp_path, monkeypatch):
+    """A whole ring behind, the oldest row is the next to go. The draw that overwrites it before it is copied leaves
+    a complete row there, only not that one."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 8, {i: _entry(i) for i in range(8)})
+    plain = runner.read
+
+    def racing(address, size):
+        if address >= rig.LOG_ENTRIES:
+            _put(mem, 9, {8: _entry(8)})     # draw 8 is complete, and draw 9 may be writing in the slot of row 1
+        return plain(address, size)
+
+    runner.read = racing
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.lost == 2 and runner.drained == 8 and runner.disagree == 0
+    assert (tmp_path / "trace.bin").read_bytes() == \
+        struct.pack("<8I", rig.GAP_MARK, 1, 1, 0, rig.GAP_MARK, 1, 2, 0) + b"".join(_entry(i) for i in range(2, 8))
+
+
+def test_a_drain_the_game_laps_half_way_keeps_apart_what_it_copied_before_and_after(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    monkeypatch.setattr(rig, "COPY_ROWS", 3)
+    _put(mem, 7, {i: _entry(i) for i in range(7)})
+    plain = runner.read
+
+    def racing(address, size):
+        if address == rig.LOG_ENTRIES + 16 * 3:
+            _put(mem, 12, {i: _entry(i) for i in range(7, 12)})    # rows 0..3 are overwritten, row 4 may be
+        return plain(address, size)
+
+    runner.read = racing
+    runner.drain()
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(3)) \
+        + struct.pack("<IIII", rig.GAP_MARK, 2, 5, 0) + _entry(5) + _entry(6)
+    assert runner.lost == 2 and runner.unchecked == 3
+    assert [(first, data) for first, data, _ in runner.tails] == [(5, _entry(5) + _entry(6))]
+
+
+def _final(runner):
+    report = {"rig": {}}
+    runner.write_status(report)
+    runner.trace_out.close()
+    return report["rig"]["draws_complete"]
+
+
+def test_a_log_copied_up_to_the_last_count_is_complete(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    assert _final(runner) is True and runner.drained == 5
+
+
+@pytest.mark.parametrize("what", ["count", "rows", "rows once"])
+def test_a_log_whose_end_could_not_be_read_is_not_complete(tmp_path, monkeypatch, what):
+    """The game logs rows after the last drain and is gone at the end: nothing else in the report shows it."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    runner.drain()
+    _put(mem, 5, {i: _entry(i) for i in range(3, 5)})
+    plain, failed = runner.read, []
+
+    def read(address, size):
+        rows = address >= rig.LOG_ENTRIES
+        if what == "count" or what == "rows" and rows or rows and not failed:
+            failed.append(address)
+            return None
+        return plain(address, size)
+    runner.read = read
+    assert _final(runner) is False and runner.lost == runner.disagree == 0
+
+
+@pytest.mark.parametrize("where", ["recheck", "settle"])
+def test_a_failed_read_of_the_count_is_kept_when_later_reads_succeed(tmp_path, monkeypatch, where):
+    """The rows it leaves unchecked fail no run by themselves, so the failed read has to."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    runner.drain()
+    plain, reads, failed = runner.count_now, [], []
+
+    def count_now():
+        reads.append(1)
+        if not failed and len(reads) == (2 if where == "recheck" else 1):
+            failed.append(1)                 # a drain reads the count first, then the recheck in it reads it again
+            return None
+        return plain()
+    runner.count_now = count_now
+    if where == "recheck":
+        runner.drain()
+    else:
+        runner.settle()
+    assert failed and runner.unread == 1 and runner.unchecked == 3
+    _put(mem, 5, {i: _entry(i) for i in range(3, 5)})
+    assert _final(runner) is False and runner.drained == 5
+
+
+def test_a_log_is_not_complete_while_the_game_goes_on_drawing(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    plain = runner.settle
+    runner.settle = lambda: (plain(), _put(mem, 4, {3: _entry(3)}))
+    assert _final(runner) is False
+
+
+def test_a_game_whose_run_ends_stands_still_while_its_last_draws_are_copied():
+    runner, _ = _clock_runner(lambda handle, runner: False)
+    runner.detach, runner.outcome, runner.start = False, None, time.monotonic()
+    runner.pin_rearm, runner.pin_suspended = {}, []
+    runner.finish_detached()
+    assert runner.outcome["kind"] == "deadline" and runner.k.suspended == ["h7", "h8"]
+    assert runner.not_stopped == []
+
+
+@pytest.mark.parametrize("error, complete", [(rig.ERROR_ACCESS_DENIED, True), (6, False)])
+def test_a_thread_that_goes_on_at_the_end_of_a_run_is_reported_and_the_log_not_complete(tmp_path, monkeypatch, error,
+                                                                                       complete):
+    """The last copy is then one of a game that still draws. A thread that has ended cannot be stopped, and need not."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+
+    class Kernel:
+        def Wow64SuspendThread(self, handle):
+            if handle == "h8":
+                rig.ctypes.set_last_error(error)
+                return 0xFFFFFFFF
+            return 0
+    runner.k, runner.threads = Kernel(), {7: "h7", 8: "h8", 9: "h9"}
+    runner.detach, runner.outcome, runner.start = False, None, time.monotonic()
+    runner.pin_rearm, runner.pin_suspended = {}, []
+    runner.finish_detached()
+    assert runner.not_stopped == ([] if complete else [8])
+    assert _final(runner) is complete
+
+
+def test_each_run_folder_gets_its_own_desktop_name_of_a_length_that_never_changes(tmp_path):
+    """The name is copied into the game's start-up parameters beside its command line, whose length moves the fixed heap:
+    it is as long as `cmre-rig-TAG`, the name every stored reference was made under."""
+    lengths = {"hybrid": 15, "original-1": 19, "original-2": 19}
+    names = [rig.desktop_name(tmp_path / folder, tag) for folder in ("a", "b", "a/2001-07-14") for tag in lengths]
+    assert [len(name) for name in names] == list(lengths.values()) * 3 and len(set(names)) == 9
+    assert all(re.fullmatch(r"rig-[0-9a-f]+", name) for name in names)
+    assert rig.desktop_name(tmp_path / "b/../A", "hybrid") == rig.desktop_name(tmp_path / "a", "hybrid")
+    assert len(rig.desktop_name(tmp_path, "t" * 90)) == 99
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows desktops")
+def test_a_run_refuses_a_desktop_that_another_run_is_on(tmp_path):
+    """Windows gives a second caller the first one's desktop: two games would share it without a word."""
+    name = rig.desktop_name(tmp_path, "test")
+    first = rig.Desktop(name)
+    try:
+        with pytest.raises(rig.RigError, match="exists already"):
+            rig.Desktop(name)
+    finally:
+        first.close()
+    rig.Desktop(name).close()                            # gone with its last handle
 
 
 def test_plan_hook_moves_whole_instructions_of_the_original_entry():
@@ -904,7 +1302,7 @@ def test_png_565_encodes_pure_colours():
 def test_shim_sources_name_only_methods_the_stub_binds():
     source = (rig.SHIM_SOURCE / "ddraw.c").read_text(encoding="utf-8")
     assert source.count("vtable[0x") == 20  # 7 IDirectDraw, 10 surface, 3 clipper slots
-    assert rig.SHIM_STATE.size == 35 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
+    assert rig.SHIM_STATE.size == 50 * 4 and rig.CLOCK_FIELD == 48 and rig.REAL_FIELD == rig.ARENA_FIELD + 24
     assert rig.REGION_FIELD == rig.REAL_FIELD + 4 * len(rig.HEAP_STANDINS)
     assert "cmre_ddraw_state DATA" in (rig.SHIM_SOURCE / "ddraw.def").read_text(encoding="utf-8")
     assert len(rig.shim_digest()) == 64
@@ -979,6 +1377,144 @@ def test_virtual_clock_rate_is_calls_per_millisecond(library):
         invoke(mu, exports["cmre_filetime"], HEAP)
     invoke(mu, exports["cmre_systemtime"], HEAP)          # call index 9 of 4 per ms: 2 ms
     assert struct.unpack("<8H", mu.mem_read(HEAP, 16))[7] == 2
+
+
+QUIET, REST, WOKE, LONGEST, PAUSE, REAL_DISPATCH, INPUTS = range(36, 43)
+INPUT_QUIET, QUIET_WORK, INPUT_WORK, ANSWER, WATCH_LOCK = range(45, 50)
+
+
+def set_state(mu, exports, **fields):
+    at = {"per_ms": 12, "calls": 13, "draws": 35, "quiet": QUIET, "rest": REST, "dispatch": REAL_DISPATCH}
+    for name, value in fields.items():
+        mu.mem_write(exports["cmre_ddraw_state"] + 4 * at[name], struct.pack("<I", value))
+
+
+def poll(mu, exports, times):
+    for _ in range(times):
+        invoke(mu, exports["cmre_filetime"], HEAP)
+
+
+def test_the_library_counts_the_clock_calls_since_the_game_last_did_something(library):
+    dll, exports = library
+    mu = load(dll)
+    set_state(mu, exports, per_ms=rig.CLOCK_FROZEN, rest=30, draws=HEAP + 0x100)
+    poll(mu, exports, 5)
+    assert state(mu, exports)[QUIET] == 5
+    mu.mem_write(HEAP + 0x100, struct.pack("<I", 1))                     # a draw, which the draw log counts
+    poll(mu, exports, 1)
+    assert state(mu, exports)[QUIET] == 0
+    poll(mu, exports, 29)
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[QUIET], s[WOKE], s[LONGEST], s[PAUSE]) == (0, 0, 29, 0)
+    poll(mu, exports, 30)                                                # at rest, and then it works by itself
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[QUIET], s[WOKE], s[LONGEST], s[PAUSE]) == (0, 1, 30, 0)
+    set_state(mu, exports, per_ms=4)                                     # with the clock running a pause is time
+    poll(mu, exports, 41)
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[WOKE], s[LONGEST], s[PAUSE]) == (1, 30, 10)
+    set_state(mu, exports, quiet=0xFFFFFFFE)
+    poll(mu, exports, 3)
+    assert state(mu, exports)[QUIET] == 0xFFFFFFFF                       # it does not start again by itself
+
+
+def test_a_quiet_game_s_clock_stands_after_a_thousand_seconds(library):
+    """At one call a millisecond a waiting game's clock ran 2,400 times too fast; how far depended on the rig."""
+    dll, exports = library
+    mu = load(dll)
+    set_state(mu, exports, per_ms=1, quiet=999_990)
+    poll(mu, exports, 50)
+    calls = state(mu, exports)[13]
+    assert calls == 9
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)                  # it goes on with the game's next work
+    poll(mu, exports, 3)
+    assert state(mu, exports)[13] == calls + 3
+
+
+@pytest.mark.parametrize("message, counted", [(0x0F, 0), (0xFF, 0), (0x100, 1), (0x101, 1), (0x102, 0), (0x1FF, 0),
+                                              (0x200, 1), (0x201, 1), (0x202, 1), (0x20A, 1), (0x20B, 0), (0x113, 0)])
+def test_the_library_notes_an_input_message_and_hands_it_on_untouched(library, message, counted):
+    dll, exports = library
+    mu, real, msg = load(dll), STOP + 0x100, HEAP + 0x200
+    mu.mem_write(real, b"\xb8\x07\0\0\0\xc2\x04\0")                    # mov eax, 7; ret 4
+    mu.mem_write(msg, struct.pack("<7I", 0x55, message, 1, 0x0079002D, 9, 8, 7))
+    set_state(mu, exports, dispatch=real, quiet=77)
+    below = bytes(range(1, 65))
+    mu.mem_write(STACK + 0x8000 - 64, below)
+    mu.reg_write(x.UC_X86_REG_ECX, 0x1111)
+    mu.reg_write(x.UC_X86_REG_EDX, 0x2222)
+    assert invoke(mu, exports["cmre_dispatch_message"], msg) == 7
+    s = state(mu, exports)
+    assert s[INPUTS:QUIET_WORK] == ((1, message, 0x0079002D, 77) if counted else (0, 0, 0, 0))
+    assert s[WATCH_LOCK] == 0
+    assert s[QUIET] == (0 if counted else 77)
+    assert bytes(mu.mem_read(STACK + 0x8000 - 64, 64)) == below          # it leaves nothing on the stack
+    assert (mu.reg_read(x.UC_X86_REG_ECX), mu.reg_read(x.UC_X86_REG_EDX)) == (0x1111, 0x2222)
+
+
+def test_a_message_taken_after_other_work_is_not_taken_at_rest(library):
+    """The game works by itself and takes the message before it next asks for the time: its loop's normal order. The
+    count of quiet calls is then an old one, and the return to work must not get lost with it."""
+    dll, exports = library
+    mu, real, msg = load(dll), STOP + 0x100, HEAP + 0x200
+    mu.mem_write(real, b"\xc2\x04\0")
+    mu.mem_write(msg, struct.pack("<7I", 0x55, 0x200, 0, 0x0079002D, 9, 8, 7))
+    set_state(mu, exports, dispatch=real, per_ms=rig.CLOCK_FROZEN, rest=30)
+    poll(mu, exports, 40)
+    before = state(mu, exports)
+    invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+    invoke(mu, exports["cmre_dispatch_message"], msg)
+    s = state(mu, exports)
+    assert s[INPUT_QUIET] == 0 and s[INPUT_WORK] == before[QUIET_WORK] + 1
+    poll(mu, exports, 1)
+    s = state(mu, exports)
+    assert (s[QUIET], s[WOKE], s[LONGEST]) == (0, 1, 40)
+
+
+@pytest.mark.parametrize("other", ["clock", "input"])
+def test_two_threads_that_count_at_once_leave_no_false_rest(library, other):
+    """One thread is stopped after each instruction of a clock call while another works and asks for the time, or takes a
+    message. A count the first thread read before that must not be written back after it."""
+    dll, exports = library
+    regs = [x.UC_X86_REG_EAX, x.UC_X86_REG_EBX, x.UC_X86_REG_ECX, x.UC_X86_REG_EDX, x.UC_X86_REG_ESI, x.UC_X86_REG_EDI,
+            x.UC_X86_REG_EBP, x.UC_X86_REG_ESP, x.UC_X86_REG_EIP, x.UC_X86_REG_EFLAGS]
+    first, second, real, msg = STACK + 0x4000, STACK + 0x8000, STOP + 0x100, HEAP + 0x200
+    for stopped_after in range(1, 400):
+        mu = load(dll)
+        mu.mem_write(real, b"\xc2\x04\0")
+        mu.mem_write(msg, struct.pack("<7I", 0x55, 0x201, 1, 0x0079002D, 9, 8, 7))
+        set_state(mu, exports, dispatch=real, per_ms=rig.CLOCK_FROZEN, rest=20_000, quiet=19_999)
+        mu.mem_write(first, struct.pack("<II", STOP, HEAP))
+        mu.reg_write(x.UC_X86_REG_ESP, first)
+        mu.emu_start(exports["cmre_filetime"], STOP, count=stopped_after)
+        kept = [mu.reg_read(r) for r in regs]
+        if kept[8] == STOP:
+            break
+        entry, argument = (exports["cmre_filetime"], HEAP + 0x40) if other == "clock" else \
+            (exports["cmre_dispatch_message"], msg)
+        if other == "clock":
+            invoke(mu, exports["cmre_wsastartup"], 0x101, HEAP)
+        mu.mem_write(second, struct.pack("<II", STOP, argument))
+        mu.reg_write(x.UC_X86_REG_ESP, second)
+        mu.emu_start(entry, STOP, count=2_000)       # it may have to wait for the first
+        waiting = [mu.reg_read(r) for r in regs]
+        for r, value in zip(regs, kept):
+            mu.reg_write(r, value)
+        mu.emu_start(kept[8], STOP)
+        if waiting[8] != STOP:
+            for r, value in zip(regs, waiting):
+                mu.reg_write(r, value)
+            mu.emu_start(waiting[8], STOP)
+        s = state(mu, exports)
+        assert s[QUIET] <= 1 and s[WATCH_LOCK] == 0, stopped_after
+        assert s[INPUTS] == (other == "input")
+    assert 30 < stopped_after < 399
 
 
 def test_virtual_clock_jumps_to_an_offset_and_stays_when_frozen(library):
@@ -1220,7 +1756,7 @@ def fake_launcher(tmp_path, body):
         "rows = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(50)]\n"
         "report = {'outcome': {'kind': 'deadline'}, 'faults': [],"
         " 'scenario': {'log': [{'done': s} for s in steps], 'dialogs': []},"
-        " 'rig': {'draws': len(rows), 'draws_lost': 0}}\n"
+        " 'rig': {'draws': len(rows), 'draws_lost': 0, 'draws_complete': True}}\n"
         + body +
         "\n(out / f'trace-{tag}.bin').write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))\n"
         "(out / f'run-{tag}.json').write_text(json.dumps(report))\n", encoding="utf-8")
@@ -1288,6 +1824,52 @@ def test_parity_fails_a_run_whose_rows_read_differently_later(parity_dirs, tmp_p
     launcher = fake_launcher(tmp_path, "if hybrid: report['rig']['draws_disagree'] = 66")
     got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
     assert got["verdict"] == "run-failed" and got["comparisons"] == [] and not got["runs"][2]["ok"]
+
+
+@pytest.mark.parametrize("complete, lost, disagree, code", [(True, 0, 0, 0), (False, 0, 0, 1), (True, 3, 0, 1),
+                                                            (True, 0, 66, 1)])
+def test_a_single_run_fails_when_its_log_is_not_whole(tmp_path, monkeypatch, capsys, complete, lost, disagree, code):
+    from cmre import cli
+    report = {"outcome": {}, "faults": [], "scenario": {"log": [], "dialogs": []},
+              "rig": {"draws": 1, "draws_lost": lost, "draws_disagree": disagree, "draws_complete": complete,
+                      "stopped": None, "gap": None, "threads_not_stopped": [],
+                      "trap_fill": {"traps": []}, "pins_error": None, "write_watch": None, "capture": None}}
+    monkeypatch.setattr(rig, "run", lambda *a, **k: report)
+    (tmp_path / "steps.json").write_text("[]")
+    assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
+                     "--tag", "x"]) == code
+    said = json.loads(capsys.readouterr().out)
+    assert (said["draws_complete"], said["draws_lost"], said["draws_disagree"]) == (complete, lost, disagree)
+
+
+@pytest.mark.parametrize("change", ["report['rig']['draws_complete'] = False", "del report['rig']['draws_complete']"])
+def test_parity_demands_a_log_that_goes_to_the_games_last_draw(parity_dirs, tmp_path, change):
+    """Three logs that lack the same end would match."""
+    base, built, steps, out = parity_dirs
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, change))
+    assert got["verdict"] == "run-failed" and "last draw" in got["runs"][0]["error"]
+
+
+@pytest.mark.parametrize("outcome", ["{'kind': 'exited', 'exit_code': '0x00000000'}", "{'kind': 'not-detached'}", "{}",
+                                     "None"])
+def test_parity_demands_a_game_that_the_rig_ended(parity_dirs, tmp_path, outcome):
+    """A game that ended by itself, or was let go, was not stopped before its last draws were copied."""
+    base, built, steps, out = parity_dirs
+    change = f"if hybrid: report['outcome'] = {outcome}"
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, change))
+    assert got["verdict"] == "run-failed" and "outcome" in got["runs"][2]["error"] and got["runs"][0]["ok"]
+
+
+@pytest.mark.parametrize("wrong, tag, verdict", [
+    (None, "", "match"), ("rows[10]", "hybrid", "hybrid-differs"), ("(0, 0, 0, 0)", "hybrid", "hybrid-differs"),
+    ("rows[10]", "original-2", "original-not-repeatable")])
+def test_a_row_that_was_not_read_again_cannot_hide_a_difference(parity_dirs, tmp_path, wrong, tag, verdict):
+    """`draws_unchecked` does not fail a run: 45% of the rows of good runs are never read again. Were such a row an
+    older or an empty one, it would show as a difference, never as a match."""
+    base, built, steps, out = parity_dirs
+    body = "report['rig']['draws_unchecked'] = 40\n" + (f"if tag == {tag!r}: rows[30] = {wrong}" if wrong else "")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, body))
+    assert got["verdict"] == verdict and all(run["ok"] for run in got["runs"])
 
 
 def test_parity_stops_at_a_failed_run(parity_dirs, tmp_path):
@@ -1443,7 +2025,35 @@ def _clock_runner(fail):
     suspend = runner.k.Wow64SuspendThread
     runner.k.Wow64SuspendThread = lambda h: 0xFFFFFFFF if fail(h, runner) else suspend(h)
     runner.write = lambda address, data: written.update({address: data}) or True
+    runner.read = lambda address, size: bytes(size)
     return runner, written
+
+
+@pytest.mark.parametrize("on_draw", [False, True])
+def test_a_thread_that_starts_while_the_clock_is_set_waits_until_all_of_it_is_written(on_draw):
+    """The new thread is not among the stopped ones. The game stands still until the debug loop has answered for it,
+    so the loop answers when the clock is whole."""
+    runner, _ = _on_draw_runner() if on_draw else _clock_runner(lambda handle, runner: False)
+    runner.pin_rearm, runner.watch_active = {}, False
+    plain, happened, loops = runner.write, [], []
+
+    def started():
+        runner.threads[9] = "h9"
+        runner.on_thread_created(9, "h9")
+        happened.append("the new thread runs")
+
+    def write(address, data):
+        if not loops:
+            loops.append(threading.Thread(target=started))
+            loops[0].start()
+            loops[0].join(0.3)
+        happened.append("a field")
+        return plain(address, data)
+
+    runner.write = write
+    runner.set_clock(40, 90_000_000, on_draw=on_draw)
+    loops[0].join(5)
+    assert happened.count("a field") >= 5 and happened.index("the new thread runs") == len(happened) - 1
 
 
 def test_set_clock_retries_when_a_thread_ends_while_it_is_being_stopped(monkeypatch):
@@ -1459,14 +2069,16 @@ def test_set_clock_retries_when_a_thread_ends_while_it_is_being_stopped(monkeypa
 
     runner, written = _clock_runner(ended)
     runner.set_clock(437)
-    assert written == {0x3a003000 + rig.CLOCK_FIELD: rig._u32(437)} and runner.k.suspended == []
+    state = 0x3a003000                       # with the clock, the count of quiet calls starts again
+    assert written == {state + rig.CLOCK_FIELD: rig._u32(437), state + rig.QUIET_FIELD: rig._u32(0),
+                       state + rig.PAUSE_FIELD: rig._u32(0)} and runner.k.suspended == []
 
 
 def _on_draw_runner(stop_row=None, watch=None):
     runner, written = _clock_runner(lambda handle, runner: False)
     runner.stop_row, runner.write_watch, runner.watch_active = stop_row, watch, False
     runner.stop_va, runner.clock_pending, runner.clock_started = 0x38000028, None, None
-    runner.started_at, runner.read = 0, lambda address, size: rig._u32(47014)
+    runner.started_at, runner.read = 0, lambda address, size: rig._u32(47014).ljust(size, b"\0")
     runner.context = lambda handle: _Ctx(Eip=0x77001000)       # waiting for input, in system code
     runner.elapsed_ms = lambda: 5
     runner.ended = []
@@ -1493,6 +2105,20 @@ def test_a_clock_can_start_inside_the_next_draw():
     assert len(runner.ended) == 1                                              # and works
 
 
+def test_a_clock_step_goes_on_when_the_game_starts_a_thread_meanwhile():
+    """The debug loop adds a thread to the list while the scenario's thread walks it: that ended the clock step."""
+    runner, written = _on_draw_runner(stop_row=90000)
+    context = runner.context
+
+    def starting(handle):
+        runner.threads.setdefault(99, handle)
+        return context(handle)
+
+    runner.context = starting
+    runner.set_clock(40, 90_000_000, on_draw=True)
+    assert 99 in runner.threads and written[rig.LOG_VA + 4] == rig._u32(47014)
+
+
 def test_a_clock_that_starts_in_the_draw_the_run_ends_in_does_not_hide_the_end():
     runner, _ = _on_draw_runner(stop_row=47014)
     runner.set_clock(40, 90_000_000, on_draw=True)
@@ -1513,7 +2139,7 @@ def test_a_clock_starts_in_a_draw_wherever_in_the_draw_routine_its_step_finds_th
         mu.mem_write(rig.LOG_VA, struct.pack("<II", 2, rig.NO_STOP if own_stop is None else own_stop))
         runner, _ = _on_draw_runner(stop_row=own_stop)
         runner.stop_va = CODE + rig.STOP_OFFSET
-        runner.read = lambda address, size: bytes(mu.mem_read(address, size))
+        runner.read = lambda address, size: bytes(mu.mem_read(address, size) if address >= rig.LOG_VA else size)
         runner.write = lambda address, data: address < rig.LOG_VA or mu.mem_write(address, data) or True
         runner.shim_state = 0x1000
         runner.context = lambda handle: _Ctx(Eip=mu.reg_read(x.UC_X86_REG_EIP))
@@ -1637,7 +2263,7 @@ def test_a_clock_step_that_comes_while_the_runs_own_stop_is_queued_starts_in_the
     runner, written = _on_draw_runner(stop_row=None if watch else 47014, watch=rig.Watch(0x1000, 4, 47014)
                                       if watch else None)
     count = [47014]
-    runner.read = lambda address, size: rig._u32(count[0])
+    runner.read = lambda address, size: rig._u32(count[0]).ljust(size, b"\0")
     runner.arm_watch = lambda handle: True
     runner.context = lambda handle: _Ctx(Eip=runner.stop_va + 1)
     runner.set_clock(40, 90_000_000, on_draw=True)
@@ -2570,6 +3196,50 @@ def test_a_reference_from_before_clicks_were_kept_says_that_they_are_not_judged(
     assert got["verdict"] == "match" and got["clicks"]["not_judged"] == [0, 2, 3]
 
 
+@pytest.fixture
+def plain_clicks(parity_dirs, tmp_path):
+    """Parity on two plain clicks; `took` maps a run's tag to whether the game did something at each."""
+    base, hybrid_dir, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"click": [45, 121]}, {"click": [360, 133]}]), encoding="utf-8")
+    body = ("for row, took in zip(report['scenario']['log'], {}.get(tag, [True, False])):\n"
+            "    if took is not None: row['idle'] = not took")
+
+    def run(name, took=None, **kw):
+        return rig.parity(base, steps, tmp_path / name, hybrid_dir=hybrid_dir, references=tmp_path / "refs",
+                          launcher=fake_launcher(tmp_path, body.format(took or {})), **kw)
+    return run
+
+
+def test_parity_counts_the_clicks_made_on_a_working_game(parity_dirs, tmp_path):
+    base, _, steps, _ = parity_dirs
+    steps.write_text(json.dumps([{"click": [1, 1]}, {"continue_stalls": {"at": [1, 1], "total": 5}}]), encoding="utf-8")
+    body = ("log = report['scenario']['log']\nlog[0]['unrested'] = True\n"
+            "log[1]['clicks'] = [{'draws': 1, 'date': 'd'}, {'draws': 2, 'date': 'd', 'unrested': True}]")
+    got = rig.parity(base, steps, tmp_path / "out", launcher=fake_launcher(tmp_path, body))
+    assert [row["unrested"] for row in got["runs"]] == [2, 2]
+
+
+def test_a_plain_click_that_only_one_game_swallows_fails_the_parity(plain_clicks, tmp_path):
+    """The draw logs are the same in every one of these runs. A route can hold a click that does nothing (season.json's
+    on [360, 133]), so what counts is that every game did the same with it."""
+    assert plain_clicks("same")["verdict"] == "match"
+    got = plain_clicks("hybrid", {"hybrid": [False, False]})
+    assert got["verdict"] == "hybrid-differs"
+    assert got["clicks"]["differing"] == [{"step": 0, "at": [45, 121], "originals": {"idle": False},
+                                          "hybrid": {"idle": True}}]
+    got = plain_clicks("original", {"original-2": [True, True]})
+    assert got["verdict"] == "original-not-repeatable"
+    assert got["clicks"]["originals_differ"] == [{"step": 1, "at": [360, 133],
+                                                 "originals": [{"idle": True}, {"idle": False}]}]
+    saved = rig.save_reference(tmp_path / "same", tmp_path / "refs")
+    assert saved["step_clicks"] == [{"idle": False}, {"idle": True}]
+    both = {"original-1": [False, False], "original-2": [False, False], "hybrid": [False, False]}
+    assert plain_clicks("later", both)["verdict"] == "original-differs-from-reference"
+    assert plain_clicks("alone", {"hybrid": [True, True]}, originals=0)["verdict"] == "hybrid-differs"
+    unknown = plain_clicks("unknown", {tag: [None, None] for tag in ("original-1", "original-2", "hybrid")})
+    assert unknown["verdict"] == "match" and unknown["clicks"]["not_judged"] == [0, 1]
+
+
 def test_a_scenario_that_chooses_its_input_cannot_become_a_reference(parity_dirs, tmp_path):
     base, _, steps, _ = parity_dirs
     rig.parity(base, steps, tmp_path / "a", launcher=fake_launcher(tmp_path, ""))
@@ -2612,8 +3282,10 @@ def test_a_run_that_did_not_finish_its_scenario_fails_the_parity(parity_dirs, tm
 
 def test_every_shipped_scenario_uses_only_known_steps():
     folder = Path(rig.__file__).parent / "rig_scenarios"
-    scenarios = [p for p in folder.glob("*.json") if p.name != "pins.json" and not p.name.startswith("pins-")]
-    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json"}
+    # pins and slice plans are other kinds of file; test_cmre_rig_slices.py checks the plan
+    scenarios = [p for p in folder.glob("*.json")
+                 if p.name != "pins.json" and not p.name.startswith("pins-") and not p.name.endswith("-slices.json")]
+    assert {p.name for p in scenarios} >= {"three-days.json", "five-days.json", "season.json", "holiday.json"}
     for path in scenarios:
         rig.check_steps(json.loads(path.read_text(encoding="utf-8")))
 
@@ -2648,7 +3320,7 @@ def test_a_longer_route_opens_with_the_shorter_one_and_can_be_a_reference(openin
     held = {i: clock for i, clock in clocks}
     for i in starts:
         before = max(j for j in held if j < i)
-        assert held[i] == {"at_ms": held[before]["at_ms"], "per_ms": 40} and "per_ms" not in held[before]
+        assert held[i] == {"at_ms": held[before]["at_ms"], "per_ms": 1} and "per_ms" not in held[before]
 
 
 def test_every_shipped_recompile_list_names_functions_each_with_its_reason():
@@ -2991,7 +3663,7 @@ def test_an_opening_needs_every_input_of_the_run_to_be_the_same(parity_dirs, tmp
         (base / "Data" / "index.dat").write_bytes(b"other data")
     else:
         real = rig.reference_key
-        monkeypatch.setattr(rig, "reference_key", lambda *a: {**real(*a), other: "another"})
+        monkeypatch.setattr(rig, "reference_key", lambda *a, **k: {**real(*a, **k), other: "another"})
     got = rig.parity(base, short, tmp_path / "o", launcher=fake_launcher(tmp_path, "rows = rows[:20]"), references=refs)
     assert got["reference"]["missing"]
 
@@ -3074,6 +3746,129 @@ def test_a_run_without_the_game_disc_is_refused_before_the_game_starts(tmp_path,
         rig.run(tmp_path, [], tmp_path / "out", "original", expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
 
 
+def test_a_run_hands_the_earlier_legs_saves_to_the_run_that_drives_the_game(tmp_path, monkeypatch):
+    """22 Dec: `run` read them and the function that drives the game never got them: every live run failed."""
+    (tmp_path / "cm0102.exe").write_bytes(b"x")
+    leg = tmp_path / "first.json"
+    leg.write_text(json.dumps([{"expect_save": "end.sav"}]), encoding="utf-8")
+    report = tmp_path / "run-save.json"
+    report.write_text(json.dumps({"faults": [], "rig": {"inputs": {"steps": rig.env.digest(leg)}}, "scenario": {"log": [
+        {"done": {"expect_save": "end.sav"}, "save": {"name": "saves/end.sav", "sha256": "a"}}]}}))
+    seen = {}
+    monkeypatch.setattr(rig, "mounted_discs", lambda: ["disc"])
+    monkeypatch.setattr(rig, "install_shim", lambda game_dir: {})
+    monkeypatch.setattr(rig, "run_inputs", lambda *a, **kw: {})
+    monkeypatch.setattr(rig, "_run_in", lambda *a, **kw: seen.update(kw) or {})
+    steps = [{"after_save": {"save": "end.sav", "by": "first.json"}}, {"expect_date": "2001-07-17"}]
+    rig.run(tmp_path, steps, tmp_path / "out", "original", after=report, alias_root=None,
+            steps_file=tmp_path / "second.json", expected_sha256=rig.env.digest(tmp_path / "cm0102.exe"))
+    assert seen["earlier"] == {"saves/end.sav": "a"}
+
+
+def _driven(tmp_path, monkeypatch, steps, *, lives, stopped=None, draws=0, stop_draws=0, hang=False) -> dict:
+    """`_run_in` with the game, its desktop and its debug loop replaced: the game answers `lives` times that it
+    runs. With `hang`, the debug loop returns while the scenario thread is still inside a step."""
+    release = threading.Event()
+
+    class Runner:
+        pid, clock_pending, watch_out, environment, seconds = 1, None, None, None, 1.0
+
+        def __init__(self, *args, **kw):
+            self.stopped, self.done = stopped, threading.Event()
+            self.trace_out = types.SimpleNamespace(close=lambda: None)
+
+        def setup_pins(self, *args, **kw): ...
+
+        def run(self):
+            if not hang:
+                self.done.wait(20)
+            return {"rig": {"draws": draws}, "faults": [], "outcome": {"kind": "exited", "exit_code": "0x00000000"}}
+
+        def __setattr__(self, name, value):
+            super().__setattr__(name, value)
+            if name == "seconds":
+                self.done.set()  # the scenario thread is through
+
+    class Live(rig.Game):
+        def __init__(self, *args, **kw):
+            self.asked = 0
+
+        def alive(self):
+            self.asked += 1
+            return self.asked <= lives
+
+        def window(self): return True
+        def dialogs(self): return []
+        def date(self): return "c200d107"
+        def draws(self): return draws
+        def key(self, vk):
+            if hang:
+                release.wait(20)
+
+    class Thread(threading.Thread):
+        def join(self, timeout=None):
+            super().join(0.2 if hang else timeout)
+
+    monkeypatch.setattr(rig, "Desktop", lambda name: types.SimpleNamespace(attach_thread=lambda: None,
+                                                                           close=lambda: None))
+    monkeypatch.setattr(rig, "RigRunner", Runner)
+    monkeypatch.setattr(rig, "LiveGame", Live)
+    monkeypatch.setattr(rig.threading, "Thread", Thread)
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: types.SimpleNamespace(text=None))
+    monkeypatch.setattr(rig.hybrid_run, "write_json", lambda *a, **kw: None)
+    monkeypatch.setattr(rig, "raise_priority", lambda target: True)
+    monkeypatch.setattr(rig, "mounted_discs", lambda: [])
+    try:
+        return rig._run_in(tmp_path, tmp_path, steps, tmp_path / "out", "t", "0" * 64, {"exports": {}},
+                           manifest=None, game_args=("-seed", "1"), virtual_clock=True, calls_per_ms=1,
+                           network=False, seconds=1, stop_draws=stop_draws, startup=5, stop_row=None,
+                           fixed_heap=True, reach=False, trap=False, watch=None, pins=None, capture_at=None,
+                           fixed_environment=False)["scenario"]
+    finally:
+        release.set()
+
+
+KEYS = [{"key": 1}, {"key": 2}, {"key": 3}]
+
+
+def test_a_run_with_every_step_done_is_no_failure(tmp_path, monkeypatch):
+    assert not _driven(tmp_path, monkeypatch, KEYS, lives=99).get("error")
+
+
+@pytest.mark.parametrize("lives", (1, 2, 4))  # before the first step, during it, during the second
+def test_a_run_that_ends_with_steps_left_fails_and_says_so(tmp_path, monkeypatch, lives):
+    scenario = _driven(tmp_path, monkeypatch, KEYS, lives=lives)
+    assert "steps not done" in scenario["error"] and "exited" in scenario["error"]
+
+
+def test_a_run_whose_last_step_is_still_running_fails(tmp_path, monkeypatch):
+    """The debug loop's time limit ends the game while a step still sleeps: no row says that it stopped."""
+    assert "steps not done" in _driven(tmp_path, monkeypatch, KEYS, lives=99, hang=True)["error"]
+
+
+@pytest.mark.parametrize("why", ({"stopped": {"row": 5}}, {"draws": 10, "stop_draws": 10}))
+def test_a_run_asked_to_end_early_may_leave_steps(tmp_path, monkeypatch, why):
+    assert not _driven(tmp_path, monkeypatch, KEYS, lives=2, **why).get("error")
+
+
+def test_a_run_that_ended_before_its_stop_draws_fails(tmp_path, monkeypatch):
+    assert "steps not done" in _driven(tmp_path, monkeypatch, KEYS, lives=2, draws=9, stop_draws=10)["error"]
+
+
+@pytest.mark.parametrize("value, said", ((1, "restricted"), (0, "allowed")))
+def test_the_run_report_names_the_child_process_restriction(monkeypatch, value, said):
+    monkeypatch.setattr(rig, "CHILD_PROCESS_RESTRICTED", value)
+    monkeypatch.setattr(rig.hybrid_run.Runner, "report", lambda self: {})
+    for name in ("shim", "watch_report", "pins_report", "pins_error", "capture_report"):
+        monkeypatch.setattr(rig.RigRunner, name, lambda self: None)
+    runner = object.__new__(rig.RigRunner)
+    for name in ("desktop", "hook", "patched", "instance", "priority_raised", "stopped", "traps", "drained", "lost",
+                 "clock_started", "clock_pending", "log_end", "disagree", "disagree_rows", "unchecked"):
+        setattr(runner, name, None)
+    runner.trap_ranges = []
+    assert runner.report()["rig"]["child_processes"] == said
+
+
 def test_mounted_discs_lists_only_optical_drives_holding_a_volume(monkeypatch):
     kinds = {"C:\\": 3, "I:\\": 5, "W:\\": 5}
     monkeypatch.setattr(rig, "_drives", lambda: list(kinds))
@@ -3091,12 +3886,14 @@ class PollingGame(FakeGame):
     def __init__(self, *phases, date="c200d107"):
         super().__init__(swallow=0)
         self.scripts, self.today = list(phases), date
-        self.polls = self.work = 0
+        self.polls = self.work = 0           # `polls`: clock calls since the last work or input
+        self.per_ms, self.drawn = rig.CLOCK_FROZEN, 0.0
 
     def date(self): return self.today
 
     def click(self, x_, y_):
         self.clicks.append((x_, y_, round(self.time, 2)))
+        self.polls = 0
         self.phases = [list(p) for p in (self.scripts.pop(0) if self.scripts else [])]
 
     phases: list = []
@@ -3109,15 +3906,49 @@ class PollingGame(FakeGame):
                 return
             step = min(seconds, self.phases[0][0])
             kind = self.phases[0][1]
-            self.count += int(1000 * step) if kind == "draw" else 0
+            self.polls = 0 if kind in ("draw", "work", "animate") else self.polls
+            self.drawn += 1000 * step if kind == "draw" else 0
+            self.count = round(self.drawn)
             self.work += 1 if kind in ("work", "animate") else 0
-            self.polls += int(self.RATE * step) if kind in ("animate", "pause") else 0
+            self.polls += int(self.RATE * step) if kind == "pause" else 0
             seconds -= step
             self.phases[0][0] -= step
             if self.phases[0][0] <= 1e-9:
                 self.phases.pop(0)
 
-    def activity(self): return (self.count, self.work), self.polls
+    def quiet(self): return self.polls, rig.rest_calls(self.per_ms)
+
+
+def test_a_rested_game_at_work_that_has_not_asked_for_the_time_yet_fails_the_run_too():
+    game = PollingGame([(1, "draw")])
+    game.shot = lambda name: setattr(game, "polls", 0) or {}
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, HOLD, {"shot": "a"}, {"click": [1, 2]}])
+
+
+class WakingGame(PollingGame):
+    """It looks at rest and goes back to work by itself while a picture is taken."""
+
+    def __init__(self, *phases, wakes=True):
+        super().__init__(*phases)
+        self.wakes, self.woke = wakes, 0
+
+    def shot(self, name):
+        self.woke += self.wakes
+        return super().shot(name)
+
+    def pauses(self): return self.woke, 3_200
+
+
+def test_a_game_that_goes_back_to_work_after_its_step_ended_at_rest_fails_the_run():
+    steps = [LOADED, HOLD, {"shot": "a"}, {"click": [1, 2]}]
+    game = WakingGame([(1, "draw")])
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, steps)
+    assert len(game.clicks) == 1             # the click after it was not made
+    assert len(steps_run(WakingGame([(1, "draw")], wakes=False), steps)) == 4
+    after_click = [LOADED, HOLD, {"click": [1, 2]}, {"shot": "a"}, {"click": [1, 2]}]
+    assert len(steps_run(WakingGame([(1, "draw")]), after_click)) == 5      # no wait said that it was at rest
 
 
 HOLD = {"continue_draws": {"at": [45, 121], "more": 0, "start": 12, "hold": 600, "idle": 20}}
@@ -3129,7 +3960,7 @@ def test_a_hold_ends_when_the_game_is_at_rest_not_after_its_idle_seconds():
     game = PollingGame([(10, "draw")])
     row = steps_run(game, [HOLD])[0]
     assert row["draws"] == 10_000 and row["ended"] == "rest" and "cut" not in row
-    assert 11 <= game.time <= 13            # 20 s of quiet by the wall clock before
+    assert 10 <= game.time <= 10.1          # 20 s of quiet by the wall clock before 22 Dec
 
 
 def test_a_rebuilt_game_that_polls_slowly_comes_to_rest_within_seconds():
@@ -3137,15 +3968,17 @@ def test_a_rebuilt_game_that_polls_slowly_comes_to_rest_within_seconds():
     game = PollingGame([(10, "draw")])
     game.RATE = 150_000
     row = steps_run(game, [HOLD])[0]
-    assert row["ended"] == "rest" and game.time <= 15
+    assert row["ended"] == "rest" and game.time <= 10.5
 
 
 @pytest.mark.parametrize("rate", [2_400_000, 150_000])
 def test_a_timed_pause_of_the_match_is_not_rest(rate):
-    """The longest pause seen while a match played took 126,633 clock calls: 3.2 s at 40 calls a millisecond."""
+    """The longest pause seen while a match played took 126,633 clock calls: 3.2 s at 40 calls a millisecond. Rest is
+    therefore also an amount of the virtual clock's time while that clock runs."""
     game = PollingGame([(5, "draw"), (150_000 / rate, "pause"), (5, "draw")])
-    game.RATE = rate
+    game.RATE, game.per_ms = rate, 40
     assert steps_run(game, [HOLD])[0]["draws"] >= 9_990          # 5,000 if the pause ended the hold
+    assert rig.rest_calls(40) == 500_000 and rig.rest_calls(1) == rig.rest_calls(rig.CLOCK_FROZEN) == 20_000
 
 
 @pytest.mark.parametrize("kind", ["work", "starved"])
@@ -3165,7 +3998,7 @@ def test_a_game_that_never_comes_to_rest_ends_a_hold_by_time():
 def test_a_swallowed_click_is_repeated_as_soon_as_the_game_is_at_rest():
     game = PollingGame([], [(1, "draw")])
     row = steps_run(game, [HOLD])[0]
-    assert len(game.clicks) == 2 and game.clicks[1][2] < 3 and row["draws"] == 1000
+    assert len(game.clicks) == 2 and game.clicks[1][2] < 0.1 and row["draws"] == 1000
 
 
 def test_a_click_that_starts_work_without_drawing_is_not_repeated_while_it_works():
@@ -3187,7 +4020,7 @@ def test_a_wait_ends_at_rest_only_once_the_saved_game_is_loaded():
     """Start-up shows timed screens during which the game also only polls the clock: those waits run in full."""
     game = PollingGame([(1, "work")])
     log = steps_run(game, [{"wait": 60}, LOADED, {"click": [1, 1]}, {"wait": 8}])
-    assert log[0]["s"] == 60 and 2 <= game.time - 60 <= 4
+    assert log[0]["s"] == 60 and 1 <= game.time - 60 <= 1.1
     assert "ended" not in log[0] and log[-1]["ended"] == "rest"
 
 
@@ -3196,34 +4029,340 @@ def test_a_wait_that_runs_its_full_time_says_so():
     assert log[-1]["ended"] == "time"
 
 
-def test_a_clock_reset_during_a_wait_starts_the_count_again():
-    game = PollingGame()
-    rest = rig.Rest(game, game.now)
-    assert rest.check() is False
-    game.polls = 2 * rig.REST_POLLS
-    assert rest.check() is False            # a burst of calls in no time at all
-    game.time += rig.REST_SECONDS
-    assert rest.check() is True
-    game.polls = 10                         # {"clock": {"at_ms": ...}} sets the call count to zero
-    assert rest.check() is False
+class Memory:
+    """A runner's view of a game whose stand-in library counted these things."""
+
+    def __init__(self, **counts):
+        self.f = {"magic": rig.SHIM_MAGIC, "per_ms": rig.CLOCK_FROZEN, "quiet": 50_000, **counts}
+        self.at = {"magic": 0, "presents": 4, "locks": 5, "per_ms": 12, "calls": 13, "refused": 15, "allocations": 20,
+                   "frees": 21, "failures": 22, "other": 34, "quiet": 36, "woke": 38, "pause": 40, "inputs": 42, "message": 43,
+                   "lparam": 44, "input_quiet": 45, "quiet_work": 46, "input_work": 47, "answer": 48}
+        self.draws = self.f.pop("draws", 0)
+        self.runner = object.__new__(rig.RigRunner)
+        self.runner.process, self.runner.shim_state, self.runner.drained = 1, 0x3A0031E0, 100
+        self.runner.standins, self.runner.outcome = {"GetSystemTimeAsFileTime": "cmre_filetime"}, None
+        self.runner.read = self.read
+        self.game = object.__new__(rig.LiveGame)
+        self.game.runner = self.runner
+
+    def read(self, address, size):
+        if address == rig.LOG_VA:
+            return struct.pack("<I", self.draws)
+        fields = [0] * 50
+        for name, value in self.f.items():
+            fields[self.at[name]] = value
+        return rig.SHIM_STATE.pack(*fields)[:size]
+
+
+class LibraryGame:
+    """A live game's view of the real stand-in library, run by an emulator. `plan` says what the game does after each
+    message was posted: one entry at each look of the rig, a number of quiet clock calls, "work", "take" (the message:
+    a press sets the game's held flag, a release clears it), "use" (it clears the flag itself, as its pages do with a
+    press they use) or a tuple of these. The rig finds the game at rest."""
+
+    def __init__(self, library, quiet=50_000, plan=()):
+        dll, self.exports = library
+        self.mu, self.plan, self.looks, self.sent = load(dll), dict(plan), [], []
+        self.mu.mem_write(STOP + 0x100, b"\xc2\x04\0")
+        self.held = 0
+        set_state(self.mu, self.exports, per_ms=rig.CLOCK_FROZEN, rest=rig.REST_CALLS, dispatch=STOP + 0x100)
+        self.runner = object.__new__(rig.RigRunner)
+        self.runner.process, self.runner.shim_state = 1, self.exports["cmre_ddraw_state"]
+        self.runner.standins, self.runner.outcome = {"GetSystemTimeAsFileTime": "cmre_filetime"}, None
+        self.runner.read = self.read
+        self.game = object.__new__(rig.LiveGame)
+        self.game.runner, self.game.desktop, self.game.window = self.runner, self, lambda: 7
+        self.do("work")
+        self.do(quiet)
+
+    def do(self, what):
+        for one in what if isinstance(what, tuple) else (what,):
+            if one == "work":
+                invoke(self.mu, self.exports["cmre_wsastartup"], 0x101, HEAP)
+            elif one == "take":
+                message, wparam, lparam = self.sent[-1]
+                self.mu.mem_write(HEAP + 0x200, struct.pack("<7I", 7, message, wparam, lparam, 0, 0, 0))
+                invoke(self.mu, self.exports["cmre_dispatch_message"], HEAP + 0x200)
+                self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0}.get(message, self.held)
+            elif one == "use":
+                self.held = 0
+            elif one:                        # the first sees whatever came before, the others only count
+                poll(self.mu, self.exports, 1)
+                set_state(self.mu, self.exports, quiet=state(self.mu, self.exports)[QUIET] + one - 1)
+
+    def read(self, address, size):
+        if address == rig.LOG_VA:
+            return bytes(4)
+        if address == rig.BUTTON_HELD:
+            assert size >= 8, "a number the game changes is read with what follows it"
+            return struct.pack("<II", self.held, 0)
+        if self.looks:
+            self.do(self.looks.pop(0))
+        return bytes(self.mu.mem_read(address, size))
+
+    def post(self, window, message, wparam, lparam):
+        assert not self.looks, "a message was posted before the game had taken the one before"
+        self.sent.append((message, wparam, lparam))
+        self.looks = [0, *self.plan[message]]
+
+
+POINT = (121 << 16) | 45
+# The move lights a button up, the press opens a page, the release does nothing.
+PRESSED = {rig.WM_MOUSEMOVE: [0, ("take", "work"), 40, 1_500], rig.WM_LBUTTONDOWN: [0, ("take", "work", "use"), 40],
+           rig.WM_LBUTTONUP: ["take", 1_500]}
+IGNORED = {rig.WM_MOUSEMOVE: ["take", 1_500], rig.WM_LBUTTONDOWN: ["take", 1_500],
+           rig.WM_LBUTTONUP: ["take", 1_500, 20_000]}
+
+
+@pytest.fixture
+def no_sleep(monkeypatch):
+    slept = []
+    monkeypatch.setattr(rig.time, "sleep", slept.append)
+    monkeypatch.setattr(rig, "INPUT_SECONDS", 5)     # a plan that leaves the game at work fails soon
+    return slept
+
+
+def test_rest_ends_with_the_game_s_next_work_and_not_with_its_next_look_at_the_clock(library):
+    live = LibraryGame(library)
+    assert rig.at_rest(live.game) is True
+    live.do("work")                          # and now it computes: no clock call
+    assert rig.at_rest(live.game) is False
+    live.do(20_001)
+    assert rig.at_rest(live.game) is True
+
+
+def test_a_clock_set_at_rest_ends_at_rest_and_the_click_after_it_is_guarded(library, no_sleep):
+    """Setting the clock starts the count anew. 23 Dec: 21 of a season's clicks came right after a `clock` step and
+    were made as on a working game."""
+    live = LibraryGame(library, plan=PRESSED)
+
+    def set_clock(per_ms, at_ms=None, on_draw=False):
+        set_state(live.mu, live.exports, quiet=0)
+        live.looks = [0, 0, 5_000, 5_000, 20_000] if per_ms == rig.CLOCK_FROZEN else []
+    live.runner.set_clock = set_clock
+    live.game.clock(rig.CLOCK_FROZEN, 90_000_000)
+    assert rig.at_rest(live.game) is True
+    assert live.game.click(45, 121) == {"idle": False}
+
+    live.game.clock(1, 90_000_000)           # a clock that runs is not waited for: the wait would be game time
+    assert rig.at_rest(live.game) is False
+
+    live.do("work")
+    before = len(no_sleep)
+    live.game.clock(rig.CLOCK_FROZEN, 90_000_000)    # and a game at work is not waited for either
+    assert len(no_sleep) == before
+
+
+def test_a_game_that_starts_work_after_a_clock_step_that_ended_at_rest_fails_the_run():
+    game = PollingGame([(1, "draw")])
+    game.shot = lambda name: setattr(game, "polls", 0) or {}
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, {"click": [1, 1]}, {"wait": 8}, {"clock": {"at_ms": 5}}, {"shot": "x"},
+                         {"click": [2, 2]}])
+
+
+@pytest.mark.parametrize("field, value", [(QUIET, 20_000 | 0xFFFF), (QUIET_WORK, 255), ("draws", 255)])
+def test_a_number_read_in_pieces_never_makes_a_game_look_at_rest(library, field, value):
+    """Windows may copy a number that is being changed in pieces (23 Dec: 112 of 938,000 reads of 2 or 4 bytes)."""
+    live = LibraryGame(library)
+    set_state(live.mu, live.exports, quiet=100)
+    plain, torn = live.runner.read, [True]
+
+    def read(address, size):
+        assert size >= 8 or address == rig.LOG_VA, "a live counter is read with the whole state"
+        data = plain(address, size)
+        if field == "draws" and address == rig.LOG_VA:
+            return rig._u32(struct.unpack("<I", data)[0] + value)
+        if field != "draws" and address != rig.LOG_VA and torn.pop():
+            torn.append(False)
+            fields = list(rig.SHIM_STATE.unpack(data))
+            fields[field] = value
+            return rig.SHIM_STATE.pack(*fields)
+        return data
+    live.runner.read = read
+    assert rig.at_rest(live.game) is False
+
+
+def test_an_answer_read_in_pieces_does_not_fail_a_good_click(library, no_sleep):
+    live = LibraryGame(library, plan=PRESSED)
+    activity, send, torn, released = live.runner.activity, live.game.send, [], []
+
+    def sent(message, *args, **kw):
+        got = send(message, *args, **kw)
+        released.extend([1] if message == rig.WM_LBUTTONUP else [])
+        return got
+    live.game.send = sent
+
+    def once():
+        state = activity()
+        if released and not torn:
+            torn.append(state.answer)
+            return dataclasses.replace(state, quiet=0, answer=0xFF00 | state.answer)
+        return state
+    live.runner.activity = once
+    assert live.game.click(45, 121) == {"idle": False} and torn
+
+
+def test_a_click_lasts_as_long_as_the_game_takes_to_see_it(library, no_sleep):
+    """Move, press and release are three messages. The game empties its queue, then looks once whether the button is
+    held: a release in the same round as its press would be no click."""
+    live = LibraryGame(library, plan=PRESSED)
+    assert live.game.click(45, 121) == {"idle": False}
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
+    assert sum(no_sleep) < 0.1               # 0.95 s before 22 Dec, whatever the game did
+
+
+def test_the_button_is_let_go_as_soon_as_the_game_has_used_its_press(library, no_sleep):
+    """It may be long before a clock call: the press starts work."""
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [("take", "work", "use")]})
+    post, seen = live.post, []
+
+    def posted(window, message, wparam, lparam):
+        seen.append((message, state(live.mu, live.exports)[ANSWER]))
+        post(window, message, wparam, lparam)
+    live.post = posted
+    assert live.game.click(45, 121) == {"idle": False}
+    assert seen[-1] == (rig.WM_LBUTTONUP, rig.NO_ANSWER)     # it went out before the clock call that counts the work
+
+
+@pytest.mark.parametrize("quiet", [50_000, 10])
+def test_the_button_stays_down_until_the_page_has_seen_it_too(library, no_sleep, quiet):
+    """A text field that is open closes first (0x005618d6), and only the page's next round finds the button under the
+    cursor, if it is still held. 23 Dec: "Next" after typing a name was lost every time, and reported as taken."""
+    press = [0, ("take", "work"), 40, ("work", 300), ("work", "use"), 40]
+    live, let_go = LibraryGame(library, quiet=quiet, plan={**PRESSED, rig.WM_LBUTTONDOWN: press}), []
+    post = live.post
+
+    def posted(window, message, wparam, lparam):
+        let_go.extend([live.held] if message == rig.WM_LBUTTONUP else [])
+        post(window, message, wparam, lparam)
+    live.post = posted
+    assert live.game.click(45, 121) == {"idle": False, **({} if quiet > 10 else {"unrested": True})}
+    assert let_go == [0]
+
+
+def test_a_press_the_page_works_on_and_does_not_use_up_ends_when_it_is_quiet(library, no_sleep):
+    """The arrow of a scroll bar leaves the flag up."""
+    press = [0, ("take", "work"), 40, ("work", 900), ("work", 999), 5]
+    assert LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: press}).game.click(45, 121) == {"idle": False}
+
+
+@pytest.mark.parametrize("press", [["take", "use", 1, 1_500], [("take", "use", 1_500)]])
+def test_a_press_the_game_drops_is_an_error(library, no_sleep, press):
+    """The flag is down though the rig has not let go, and nothing came of it: the page never saw the press."""
+    live = LibraryGame(library, plan={**IGNORED, rig.WM_LBUTTONDOWN: press})
+    with pytest.raises(rig.RigError, match="dropped the click at .45, 121."):
+        live.game.click(45, 121)
+
+
+def test_the_press_waits_until_the_game_is_done_with_the_move(library, no_sleep):
+    """Also for a game that was not at rest: what the move lights up would pass for the press's work."""
+    move = [("take", "work"), 40, ("work", 700), ("work", 1_500)]
+    live, quiet = LibraryGame(library, quiet=10, plan={**PRESSED, rig.WM_MOUSEMOVE: move}), []
+    post = live.post
+
+    def posted(window, message, wparam, lparam):
+        quiet.append(state(live.mu, live.exports)[QUIET])
+        post(window, message, wparam, lparam)
+    live.post = posted
+    assert live.game.click(45, 121) == {"idle": False, "unrested": True} and quiet[1] >= 1_000
+
+
+def test_a_click_the_game_takes_and_does_nothing_with_says_so(library, no_sleep):
+    assert LibraryGame(library, plan=IGNORED).game.click(45, 121) == {"idle": True}
+
+
+@pytest.mark.parametrize("message", [rig.WM_MOUSEMOVE, rig.WM_LBUTTONDOWN, rig.WM_LBUTTONUP])
+@pytest.mark.parametrize("first", [("work", "take"), ("work", 12, "take")])
+def test_each_message_of_a_click_must_find_the_game_as_the_rig_last_saw_it(library, no_sleep, message, first):
+    """The game went back to work by itself after the rig had looked, and then took the message, before or after its
+    next clock call: that work is not the click's, and the message reached another moment of play."""
+    live = LibraryGame(library, plan={**IGNORED, message: [first, 1_500, 20_000]})
+    with pytest.raises(rig.RigError, match=f"{message:#x} .* came too early"):
+        live.game.click(45, 121)
+
+
+@pytest.mark.parametrize("message, looks", [(rig.WM_LBUTTONDOWN, ["take", (1_300, "work", 1), 1_500]),
+                                            (rig.WM_LBUTTONUP, ["take", 1_500, (3_000, "work", 1), 20_000])])
+def test_work_that_comes_long_after_an_ignored_click_is_not_its_effect(library, no_sleep, message, looks):
+    """A click that the game ignores, and then something else starts: it must not pass as a click that was taken."""
+    live = LibraryGame(library, plan={**IGNORED, message: looks})
+    with pytest.raises(rig.RigError, match="by itself"):
+        live.game.click(45, 121)
+
+
+def test_a_click_while_the_game_works_is_made_and_says_so(library, no_sleep):
+    """Steps that click by the wall clock (an animated screen) reach a game that is not at rest."""
+    plan = {**PRESSED, rig.WM_MOUSEMOVE: [("work", "take"), 1_500]}
+    assert LibraryGame(library, quiet=10, plan=plan).game.click(45, 121) == {"idle": False, "unrested": True}
+
+
+def test_a_click_the_game_never_takes_is_an_error(library, monkeypatch):
+    live, clock = LibraryGame(library, plan={rig.WM_MOUSEMOVE: [0]}), [0.0]
+    monkeypatch.setattr(rig.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + 10))
+    monkeypatch.setattr(rig.time, "monotonic", lambda: clock[0])
+    with pytest.raises(rig.RigError, match="did not take input message 0x200 at .45, 121. in 600 s"):
+        live.game.click(45, 121)
+
+
+def test_a_click_ends_when_the_game_does(library, no_sleep):
+    live = LibraryGame(library)
+    live.post = lambda window, message, wparam, lparam: live.sent.append(message)
+    live.runner.outcome = {"kind": "exited"}
+    assert live.game.click(45, 121) is None
+
+
+@pytest.mark.parametrize("steps", [[{"click": [1, 2]}],
+                                   [{"continue_draws": {"at": [1, 2], "more": 0, "start": 2, "hold": 5}}],
+                                   [{"continue_stalls": {"at": [1, 2], "total": 9}}]])
+def test_a_click_that_finds_a_rested_game_at_work_fails_the_run(steps):
+    """The step before, or the step itself, had just seen it at rest."""
+    game = PollingGame([(1, "draw")], [(1, "draw")])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": False, "unrested": len(game.clicks) > 1}
+    with pytest.raises(rig.RigError, match="went back to work by itself"):
+        steps_run(game, [LOADED, HOLD, *steps])
+    assert len(game.clicks) == 2
+
+
+def test_a_click_made_while_the_game_works_is_in_the_log():
+    game = PollingGame([(1, "work")])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": False, "unrested": True}
+    assert steps_run(game, [LOADED, {"click": [1, 2]}])[1]["unrested"] is True
+
+
+def test_the_clock_is_not_set_while_a_thread_counts_a_call():
+    """A thread stopped between reading and writing the count would write the old one over the fresh start."""
+    runner, written = _clock_runner(lambda handle, runner: False)
+    held = [1, 0]
+    runner.read = lambda address, size: rig.SHIM_STATE.pack(*[0] * 49, held.pop(0))
+    assert runner.try_clock(1, 5, False) is False and not written
+    assert runner.try_clock(1, 5, False) is True and written
+
+
+def test_a_click_step_says_when_the_game_did_nothing():
+    game = PollingGame([(1, "work")], [])
+    clicked = game.click
+    game.click = lambda x_, y_: clicked(x_, y_) or {"idle": not game.phases}
+    log = steps_run(game, [LOADED, {"click": [1, 1]}, {"wait": 8}, {"click": [2, 2]}])
+    assert log[1]["idle"] is False and log[3]["idle"] is True
 
 
 def test_live_game_reads_its_activity_from_the_draw_log_and_the_standin():
-    fields = [0] * 35
-    fields[0], fields[4], fields[5], fields[13], fields[20], fields[21] = rig.SHIM_MAGIC, 7, 8, 5_000_000, 90, 40
-    fields[15], fields[19], fields[22], fields[33], fields[34] = 1, 4096, 2, 0x5000, 6
-    memory = {0x3A0031E0: rig.SHIM_STATE.pack(*fields), rig.LOG_VA: struct.pack("<I", 123)}
-    runner = object.__new__(rig.RigRunner)
-    runner.process, runner.shim_state, runner.drained = 1, 0x3A0031E0, 100
-    runner.standins = {"GetSystemTimeAsFileTime": "cmre_filetime"}
-    runner.read = lambda address, size: memory[address][:size]
-    game = object.__new__(rig.LiveGame)
-    game.runner = runner
-    assert game.activity() == ((123, 7, 8, 90, 40, 1, 4096, 2, 0x5000, 6), 5_000_000)
+    memory = Memory(draws=123, presents=7, locks=8, calls=5_000_000, allocations=90, frees=40, refused=1, failures=2,
+                    other=6, quiet=77, per_ms=40, pause=3_200, inputs=5, message=0x200, lparam=POINT, input_quiet=9, woke=3, quiet_work=277, input_work=270,
+                    answer=4)
+    game = memory.game
+    assert memory.runner.activity() == rig.Activity(
+        work=(123, 7, 8, 90, 40, 1, 2, 6), clock_calls=5_000_000, quiet=77, rest=500_000, pause_ms=3_200, inputs=5,
+        last_input=(0x200, POINT), input_quiet=9, woke=3, input_work=270, answer=4)
+    assert game.pauses() == (3, 3_200)
+    assert game.quiet() == (77, 500_000) and rig.at_rest(game) is False
     assert game.draws() == 123              # what the game has logged, not what the debug loop has copied so far
-    runner.standins = {}                    # --real-clock: the library never sees the game's polls
-    assert game.activity() is None
-    runner.process = None                   # the game has ended: every row it logged was copied
+    memory.runner.standins = {}             # --real-clock: the library never sees the game's polls
+    assert game.quiet() is None and rig.at_rest(game) is None
+    memory.runner.process = None            # the game has ended: every row it logged was copied
     assert game.draws() == 100
 
 
@@ -3307,3 +4446,183 @@ def test_end_on_date_that_never_comes_is_an_error():
 def test_end_on_date_is_checked_before_the_run_and_only_shots_may_follow(steps):
     with pytest.raises(rig.RigError, match="end_on_date"):
         rig.check_steps(steps)
+
+
+# --- the seed is an input ------------------------------------------------------------------------------------
+
+def test_the_seed_is_part_of_the_reference_key_and_seed_1_keeps_the_stored_keys(parity_dirs):
+    base, _, steps, _ = parity_dirs
+    plain = rig.reference_key(base, steps, None)
+    one, seven = rig.reference_key(base, steps, None, seed=1), rig.reference_key(base, steps, None, seed=7)
+    assert one == plain and "seed" not in one
+    assert seven["seed"] == 7 and seven["key"] != plain["key"]
+    assert rig.game_args(7) == ("-windowed", "-seed", "7")
+
+
+def test_parity_gives_every_run_the_seed_and_says_it(parity_dirs, tmp_path):
+    base, built, steps, out = parity_dirs
+    launcher = fake_launcher(
+        tmp_path, "report['argv_seed'] = sys.argv[sys.argv.index('--seed') + 1] if '--seed' in sys.argv else None")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher, seed=7)
+    assert got["seed"] == 7 and got["reference_key"]["seed"] == 7
+    assert [json.loads((out / f"run-{r['tag']}.json").read_text())["argv_seed"] for r in got["runs"]] == ["7"] * 3
+    got = rig.parity(base, steps, tmp_path / "out-1", launcher=launcher)
+    assert got["seed"] == 1 and "seed" not in got["reference_key"]
+
+
+def test_a_reference_of_another_seed_does_not_check_a_shorter_scenario(tmp_path):
+    steps = [{"wait": 1}]
+    stored = tmp_path / "long-abc"
+    stored.mkdir()
+    (stored / "steps.json").write_text(json.dumps(steps + [{"wait": 2}]))
+    (stored / "trace.bin").write_bytes(trace_bytes([(1, 2, 3, 4)] * 5))
+    meta = {"name": "long-abc", "base": "b", "steps": env.digest(stored / "steps.json"), "step_draws": [3, 5],
+            "trace_sha256": env.digest(stored / "trace.bin"), "seed": 7}
+    (stored / "reference.json").write_text(json.dumps(meta))
+    key = {"key": "k1", "name": "short-k1", "base": "b", "steps": "s"}
+    assert rig.find_reference(tmp_path, key, steps) is None
+    assert rig.find_reference(tmp_path, {**key, "seed": 7}, steps)[1] == 3
+    (stored / "reference.json").write_text(json.dumps({k: v for k, v in meta.items() if k != "seed"}))
+    assert rig.find_reference(tmp_path, key, steps)[1] == 3
+
+
+def test_a_log_comparison_names_the_seeds_of_its_two_runs(tmp_path):
+    for name, seed in (("a", 1), ("b", 7)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "trace-x.bin").write_bytes(b"")
+        (tmp_path / name / "run-x.json").write_text(json.dumps({"rig": {"seed": seed}}))
+    a, b = tmp_path / "a/trace-x.bin", tmp_path / "b/trace-x.bin"
+    assert rig.trace_seeds(a, b) == [1, 7]
+    assert rig.trace_seeds(a, tmp_path / "elsewhere.bin") == [1, None]
+    with pytest.raises(rig.RigError, match="not recorded"):
+        rig.check_seed(7, [7, None], "compare")
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.check_seed(7, [1, 7], "compare")
+
+
+def test_a_reference_is_refused_when_the_asked_seed_is_not_the_runs(parity_dirs, tmp_path):
+    base, _, steps, out = parity_dirs
+    rig.parity(base, steps, out, launcher=fake_launcher(tmp_path, ""), seed=7)
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.save_reference(out, tmp_path / "refs", seed=1)
+    assert rig.save_reference(out, tmp_path / "refs", seed=7)["seed"] == 7
+
+
+@pytest.mark.parametrize("seed", [0, 2**31, -2**31 - 1])
+def test_a_seed_the_game_would_not_keep_is_refused(seed):
+    """The game keeps the 32-bit number (0x0081b99e) and takes the time for 0 (0x0090d0a5)."""
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.game_args(seed)
+
+
+def test_seeds_at_the_ends_of_the_range_are_kept():
+    for seed in (-2**31, -1, 2**31 - 1):
+        assert rig.seed_of(rig.game_args(seed)) == seed
+
+
+@pytest.mark.parametrize("args", [("-seed", "0"), ("-seed", "x"), ("-seed", "4294967297")])
+def test_game_arguments_with_an_unusable_seed_are_refused(args):
+    with pytest.raises(rig.RigError, match="seed"):
+        rig.seed_of(args)
+
+
+def test_comparing_without_a_seed_refuses_two_runs_of_different_seeds():
+    with pytest.raises(rig.RigError, match="different seeds"):
+        rig.check_seed(None, [1, 7], "compare")
+    with pytest.raises(rig.RigError, match="seed 1"):
+        rig.check_seed(None, [None, 7], "compare")
+    assert rig.check_seed(None, [7, 7], "compare") is None
+    assert "not recorded" in rig.check_seed(None, [None, 1], "compare")
+    assert "not recorded" in rig.check_seed(None, [None, None], "compare")
+
+
+def test_a_stored_reference_log_states_its_seed(tmp_path):
+    (tmp_path / "trace.bin").write_bytes(b"")
+    (tmp_path / "reference.json").write_text(json.dumps({"name": "x"}))
+    assert rig.trace_seeds(tmp_path / "trace.bin") == [1]
+    (tmp_path / "reference.json").write_text(json.dumps({"name": "x", "seed": 7}))
+    assert rig.trace_seeds(tmp_path / "trace.bin") == [7]
+
+
+class SaveFolderGame(FakeGame):
+    def __init__(self, files):
+        super().__init__()
+        self.files = files
+
+    def saves(self):
+        return {name: (0, 0, path) for name, path in self.files.items()}
+
+
+def _start_save(tmp_path, data=b"the save"):
+    path = tmp_path / "start.sav"
+    path.write_bytes(data)
+    return SaveFolderGame({"saves/start.sav": path}), env.digest(path)
+
+
+def test_a_route_runs_on_the_save_it_was_recorded_on(tmp_path):
+    game, digest = _start_save(tmp_path)
+    log = steps_run(game, [{"expect_start_save": {"name": "start.sav", "sha256": digest}}])
+    assert log[0]["start_save"] == {"name": "saves/start.sav", "sha256": digest}
+
+
+@pytest.mark.parametrize("files", ["other", "none"])
+def test_a_route_refuses_another_save(tmp_path, files):
+    game, _ = _start_save(tmp_path)
+    if files == "none":
+        game = SaveFolderGame({})
+    with pytest.raises(rig.RigError, match="expect_start_save"):
+        steps_run(game, [{"expect_start_save": {"name": "start.sav", "sha256": "0" * 64}}])
+
+
+@pytest.mark.parametrize("steps", [[{"wait": 1}, {"expect_start_save": {"name": "a.sav", "sha256": "0" * 64}}],
+                                   [{"expect_start_save": {"name": "a.sav", "sha256": "short"}}],
+                                   [{"expect_start_save": "a.sav"}]])
+def test_a_start_save_step_is_first_and_names_a_file_and_its_hash(steps):
+    with pytest.raises(rig.RigError, match="expect_start_save"):
+        rig.check_steps(steps)
+
+
+class PagedGame(FakeGame):
+    """Shows page `page`; a click turns it unless it is one of the first `lost`. `busy` clicks leave it working."""
+
+    def __init__(self, lost=0, busy=False):
+        super().__init__()
+        self.lost, self.busy, self.page = lost, busy, 0
+
+    def click(self, x_, y_):
+        self.clicks.append((x_, y_))
+        if len(self.clicks) > self.lost and not self.busy:
+            self.page += 1
+
+    def quiet(self):
+        return (0, 10) if self.busy and self.clicks else (100, 10)
+
+    def frame(self):
+        import numpy as np
+        out = np.zeros((600, 800, 3), dtype=np.uint8)
+        out[90:93, 200:210 + 5 * self.page] = (255, 255, 0)      # the heading
+        return out
+
+    def sleep(self, seconds):
+        super().sleep(seconds)
+        if self.busy and self.time > 60:
+            self.page = 1
+
+
+@pytest.mark.parametrize("lost,clicks", [(0, 1), (2, 3)])
+def test_a_page_click_that_the_game_dropped_is_made_again(lost, clicks):
+    """With rig controls 6 the club click and a Next of the new-game pages were dropped now and then (23 Dec)."""
+    game = PagedGame(lost=lost)
+    log = steps_run(game, [{"next_page": [1, 2]}])
+    assert len(game.clicks) == clicks and log[0]["tries"] == clicks and game.page == 1
+
+
+def test_a_page_that_no_click_turns_is_an_error():
+    with pytest.raises(rig.RigError, match="next_page"):
+        steps_run(PagedGame(lost=99), [{"next_page": [1, 2]}])
+
+
+def test_a_game_still_at_work_is_not_clicked_again():
+    game = PagedGame(busy=True)
+    steps_run(game, [{"next_page": [1, 2]}])
+    assert len(game.clicks) == 1 and game.time > 60

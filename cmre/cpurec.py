@@ -574,7 +574,52 @@ def _generate(va: int, pins: dict[int, int]) -> str:
     return _source(va, discover(va), pins)
 
 
+# A memory operand whose displacement is an address in .text reads a table that lies between the original's functions.
+# The C writes that address as a name, `cm_table_<va>`, which each source defines: as the address itself, or, compiled
+# with `CM_MOVED_TABLES` (cmre.standalone), as a symbol the build binds to its own copy of the table.
+TABLE_NAME = "cm_table_"
+_TABLE_USE = re.compile(rf"\b{TABLE_NAME}([0-9a-f]{{8}})\b")
+
+
+def _named_ea(plain, start: int, end: int):
+    """translit.ea_expr with a displacement in [start, end) written as its table name. `lea` computes a number that
+    may be compared or stored, so it keeps the address. Only the thread that writes a source here gets names."""
+    writer = threading.get_ident()
+
+    def ea(ins, op):
+        text, disp = plain(ins, op), op.mem.disp & 0xFFFFFFFF
+        if not start <= disp < end or ins.mnemonic == "lea" or threading.get_ident() != writer:
+            return text
+        number = f"0x{disp:x}u)"
+        if not text.endswith(number):
+            T.refuse(f"table address {disp:#x} is not the last term of {text}")
+        return f"{text[:-len(number)]}{TABLE_NAME}{disp:08x})"
+    return ea
+
+
+def table_defines(lines) -> list[str]:
+    """The definitions of every table name the lines use."""
+    names = sorted({name for line in lines for name in _TABLE_USE.findall(line)})
+    if not names:
+        return []
+    return (["#ifdef CM_MOVED_TABLES"] +
+            [f'extern char cm_tt_{n}[] __asm__("cmtt_{n}");\n#define {TABLE_NAME}{n} ((u32)cm_tt_{n})' for n in names] +
+            ["#else"] + [f"#define {TABLE_NAME}{n} 0x{int(n, 16):x}u" for n in names] + ["#endif"])
+
+
 def _source(va: int, lift, pins: dict[int, int]) -> str:
+    """The source, with table addresses named (`_named_ea`). Callers hold _STATE_LOCK: translit's address writer is
+    module state while this runs."""
+    from . import image
+    text, plain = image.primary().text, T.ea_expr
+    T.ea_expr = _named_ea(plain, text.va, text.end)
+    try:
+        return _written(va, lift, pins)
+    finally:
+        T.ea_expr = plain
+
+
+def _written(va: int, lift, pins: dict[int, int]) -> str:
     insns = T.decode(lift)
     recs = lift.insns
     order = _emission_order(va, recs)
@@ -1213,6 +1258,7 @@ def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):
             "typedef struct { u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, eflags, eip, saved_ret, ret_slot, "
             "native_esp, target, landing_slot, ret_pop, prev_top, saved_below, go, ftop, fcc, ftag, shadow, fexc; "
             "long double fs[8]; u8 fpimg[112]; } CMCpu;",
+            *table_defines(body),
             f"_Static_assert(__builtin_offsetof(CMCpu, ftag) == {OFF['ftag']}, \"CMCpu layout\");",
             f"_Static_assert(__builtin_offsetof(CMCpu, fs) == {FS}, \"CMCpu layout\");",
             f"_Static_assert(__builtin_offsetof(CMCpu, fpimg) == {FPIMG}, \"CMCpu layout\");",

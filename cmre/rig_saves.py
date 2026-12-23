@@ -497,10 +497,15 @@ def check_own(game: Path) -> None:
                         "would load and overwrite shared saves. Make the copy with `rig.sync_copy`")
 
 
+def save_folder(game: Path) -> Path | None:
+    """The folder the game folder's game.cfg names: where a run there loads from and saves to."""
+    config = _config(game)
+    return Path(game) / config[1] if config else None
+
+
 def digests(game: Path) -> dict[str, str]:
     """SHA-256 of each save in the folder the game folder's game.cfg names: what a run there can load."""
-    config = _config(game)
-    folder = Path(game) / config[1] if config else None
+    folder = save_folder(game)
     return {path.name: env.digest(path) for path in sorted(folder.glob("*.sav"))} if folder else {}
 
 

@@ -1215,7 +1215,8 @@ def cmd_hybrid(a) -> int:
                                     workdir=a.workdir, candidates=candidates, recompiled=dict(recompiled),
                                     not_recompiled=not_recompiled, gap_entries=gap,
                                     native_fallback=dict(native_fallback), object_cache=a.object_cache,
-                                    **({"published": True} if a.published_c else {}))
+                                    **({"published": True} if a.published_c else {}),
+                                    **({"own_tables": True} if a.own_tables else {}))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
             excluded = manifest['excluded']
@@ -1264,7 +1265,7 @@ def cmd_hybrid(a) -> int:
 
 
 def cmd_rig(a) -> int:
-    from . import hybrid, rig, rig_saves
+    from . import hybrid, rig, rig_saves, rig_slices
 
     def manifest(path):
         return json.loads(path.read_text(encoding='utf-8')) if path else None
@@ -1275,9 +1276,10 @@ def cmd_rig(a) -> int:
                 print('rig run: --steps, --out and --tag are required', file=sys.stderr)
                 return 2
             report = rig.run(a.paths[0], json.loads(a.steps.read_text(encoding='utf-8')), a.out, a.tag,
+                             game_args=rig.game_args(rig.DEFAULT_SEED if a.seed is None else a.seed),
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
-                             seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row,
+                             seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row, after=a.after,
                              fixed_heap=a.fixed_heap, fixed_environment=a.fixed_environment,
                              alias_root=rig.ALIAS_ROOT if a.fixed_path else None,
                              reach=a.reach, trap=a.trap or bool(a.trap_flows), trap_flows=a.trap_flows,
@@ -1290,7 +1292,9 @@ def cmd_rig(a) -> int:
                              steps_file=a.steps, pins_file=a.pins)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
-                              'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
+                              'draws_lost': report['rig']['draws_lost'],
+                              'draws_disagree': report['rig']['draws_disagree'],
+                              'draws_complete': report['rig']['draws_complete'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
                               'write_watch': report['rig']['write_watch'], 'capture': report['rig']['capture'],
@@ -1299,6 +1303,8 @@ def cmd_rig(a) -> int:
             rig_report = report['rig']
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
                          or rig_report['trap_fill']['traps'] or rig_report['pins_error']
+                         or not rig_report['draws_complete']
+                         or rig_report['draws_lost'] or rig_report['draws_disagree']
                          or (rig_report['write_watch'] or {}).get('error')
                          or (rig_report['capture'] or {}).get('error')) else 0
         if a.action == 'trap-ranges':
@@ -1315,19 +1321,41 @@ def cmd_rig(a) -> int:
             if len(a.paths) != 2:
                 print('rig compare: give two draw-log files', file=sys.stderr)
                 return 2
-            result = rig.compare(rig.load_trace(a.paths[0], a.limit), rig.load_trace(a.paths[1], a.limit),
-                                 rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
-            print(json.dumps(result, indent=1))
-            return 0 if result['first_difference'] is None else 1
+            seeds = rig.trace_seeds(*a.paths)
+            note = rig.check_seed(a.seed, seeds, 'rig compare')
+            first = rig.load_trace(a.paths[0], a.limit)
+            second = rig.load_trace(a.paths[1], a.limit, like=first)
+            result = rig.compare(first, second, rig.namer(manifest(a.manifest)), rig.namer(manifest(a.manifest_b)))
+            # A log that ends where the other goes on is not a match, unless it was cut there by --limit.
+            short, long = sorted((0, 1), key=lambda i: result['draws'][i])
+            if result['draws'][short] != result['draws'][long] and (a.limit is None or result['rows'][short] < a.limit):
+                result['longer'] = {'log': str(a.paths[long]), 'by': result['draws'][long] - result['draws'][short]}
+            # nor is one that ends where rows were lost, wherever the other ends
+            lost = {str(path): row for path, log in zip(a.paths, (first, second))
+                    if (row := rig.rows_lost_after(path, log, a.limit)) is not None}
+            if lost:
+                result['rows_lost_after'] = lost
+            print(json.dumps({**result, 'seeds': seeds, **({'seed_note': note} if note else {})}, indent=1))
+            return 0 if result['first_difference'] is None and 'longer' not in result and not lost else 1
         if a.action == 'parity':
             if not (a.steps and a.out):
                 print('rig parity: --steps and --out are required', file=sys.stderr)
                 return 2
             result = rig.parity(a.paths[0], a.steps, a.out, hybrid_dir=a.hybrid, originals=a.originals,
                                 seconds=a.seconds, pins=a.pins, references=a.references, save_mask=a.mask,
-                                compress_trace=a.compress_trace)
+                                compress_trace=a.compress_trace,
+                                seed=rig.DEFAULT_SEED if a.seed is None else a.seed)
             print(json.dumps(result, indent=1))
             return 0 if result['verdict'] == 'match' and rig_saves.passed(result) else 1
+        if a.action == 'slices':
+            if not (a.plan and a.saves and a.out):
+                print('rig slices: --plan, --saves and --out are required', file=sys.stderr)
+                return 2
+            result = rig_slices.run(a.paths[0], a.plan, a.saves, a.out, references=a.references, hybrid=a.hybrid,
+                                    originals=a.originals, games=a.games, only=a.only, store=a.store, keep=a.keep,
+                                    pins=a.pins, seconds=a.seconds, compress_trace=a.compress_trace)
+            print(json.dumps(result, indent=1))
+            return {'match': 0, rig_slices.PARTIAL: 3}.get(result['verdict'], 1)
         if a.action in ('savecmp', 'savemask'):
             many = a.action == 'savemask'
             if len(a.paths) < 2 or (not many and len(a.paths) > 2) or (many and not a.out):
@@ -1345,7 +1373,7 @@ def cmd_rig(a) -> int:
                               'explained_bytes': sum(row['length'] for row in mask['explained'])}))
             return 0
         if a.action == 'reference':
-            print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace), indent=1))
+            print(json.dumps(rig.save_reference(a.paths[0], a.references, replace=a.replace, seed=a.seed), indent=1))
             return 0
         if a.action == 'snapdiff':
             if len(a.paths) != 2:
@@ -1463,6 +1491,9 @@ def main(argv=None) -> int:
     s.add_argument('--opt', default='-O0', choices=('-O0', '-O2'), help='build: gate optimisation level to compile')
     s.add_argument('--jobs', type=int, default=8, help='build: parallel compiles and recompiler processes')
     s.add_argument('--workdir', type=Path, help='build: keep objects and the linked image here')
+    s.add_argument('--own-tables', action='store_true',
+                   help='build: leave no original byte in .text: the tables the recompiled code reads are copied into '
+                        'the build, the rest is erased')
     s.add_argument('--object-cache', type=Path, metavar='DIR',
                    help='build: keep each recompiled source\'s object here by its source, flags, tools and headers; a '
                         'later build compiles only the sources that changed (a local folder; safe to delete)')
@@ -1477,15 +1508,21 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_hybrid)
     s = sub.add_parser('rig', help='parity rig (ADR 0035): run a game copy off the desktop and compare draw logs')
     s.add_argument('action', choices=('parity', 'run', 'compare', 'snapdiff', 'shim', 'reference', 'trap-ranges',
-                                  'savecmp', 'savemask'))
+                                  'savecmp', 'savemask', 'slices'))
     s.add_argument('paths', nargs='+', type=Path,
-                   help='parity: base game folder (never run in); run/shim: game folder to run in; '
+                   help='parity, slices: base game folder (never run in); run/shim: game folder to run in; '
                         'compare: two draw logs; snapdiff: two memory snapshots; '
                         'reference: a parity output folder whose first original becomes the stored reference; '
                         'trap-ranges: a hybrid-manifest.json')
     s.add_argument('--references', type=Path, default=env.ROOT / 'CM0102/Runtime/rig/references',
                    help='parity, reference: folder of stored reference draw logs, one per base, scenario and pins')
     s.add_argument('--mask', type=Path, help='savecmp/parity: save mask from savemask')
+    s.add_argument('--plan', type=Path, help='slices: plan of the slices (cmre/rig_scenarios/holiday-slices.json)')
+    s.add_argument('--saves', type=Path, help="slices: local folder of the plan's saved games")
+    s.add_argument('--games', type=int, default=3, help='slices: how many games may run at once')
+    s.add_argument('--only', action='append', metavar='NAME', help='slices: run this slice (repeat for more)')
+    s.add_argument('--store', action='store_true', help='slices: store each slice whose originals repeat as a reference')
+    s.add_argument('--keep', action='store_true', help='slices: keep the game copies and draw logs of slices that match')
     s.add_argument('--replace', action='store_true', help='reference: overwrite the stored reference for this key')
     s.add_argument('--hybrid', type=Path, help='parity: built hybrid directory (omit to check the original repeats)')
     s.add_argument('--originals', type=int, default=2, help='parity: how many copies of the original to run')
@@ -1498,6 +1535,10 @@ def main(argv=None) -> int:
                    help='run --trap: also fill every instruction the build recompiled (from rig trap-ranges)')
     s.add_argument('--compress-trace', action='store_true',
                    help='run, parity: write the draw log compressed (about 7 times smaller; compare reads both forms)')
+    s.add_argument('--after', type=Path, help='run: run-TAG.json of the run whose save the scenario plays on from')
+    s.add_argument('--seed', type=int,
+                   help="run, parity: the game's random seed (default 1), part of the reference key; compare, "
+                        'reference: refuse runs of another seed (compare also a log that records none)')
     s.add_argument('--stop-row', type=int, help='run: end inside the draw with this row number and snapshot memory')
     s.add_argument('--write-watch', metavar='VA[:SIZE]',
                    help='run: log writes to these 1, 2 or 4 bytes (hex address) to watch-TAG.jsonl '

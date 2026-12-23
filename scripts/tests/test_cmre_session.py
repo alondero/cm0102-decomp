@@ -4,9 +4,11 @@ import os
 import subprocess
 import sys
 from contextlib import nullcontext
+from pathlib import Path
 
 import pytest
 
+from cmre import env
 from scripts import cmre_session as session
 
 
@@ -598,20 +600,39 @@ def test_checkpoint_preserves_parent_gate_failures_outside_function_work_state(t
 def test_the_full_suite_is_spread_over_worker_processes_unless_told_otherwise(monkeypatch):
     """7,077 tests took 60 minutes one after another; whole files go to workers, so a file's tests stay together.
     A machine without pytest-xdist (the CI runner) runs the suite in one process."""
+    import importlib.metadata
     import importlib.util
     real = importlib.util.find_spec
     monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: None if name == "xdist" else real(name, *a))
     assert session.pytest_parallel({}, cpus=24) == []
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == []
     monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: object() if name == "xdist" else real(name, *a))
-    assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile"]
-    assert session.pytest_parallel({}, cpus=4) == ["-n", "2", "--dist", "loadfile"]
-    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == ["-n", "6", "--dist", "loadfile"]
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "3.8.0")
+    assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile", "--no-loadscope-reorder"]
+    assert session.pytest_parallel({}, cpus=4) == ["-n", "2", "--dist", "loadfile", "--no-loadscope-reorder"]
+    assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "6"}, cpus=24) == ["-n", "6", "--dist", "loadfile", "--no-loadscope-reorder"]
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "0"}, cpus=24) == []
     assert session.pytest_parallel({"CMRE_PYTEST_JOBS": "1"}, cpus=24) == []
     assert session.pytest_parallel({}, cpus=1) == []
     with pytest.raises(ValueError, match="CMRE_PYTEST_JOBS"):
         session.pytest_parallel({"CMRE_PYTEST_JOBS": "many"}, cpus=24)
+
+
+@pytest.mark.parametrize("version, ordered", [("3.7.0", False), ("3.8.0", True), ("3.10.1", True), ("4.0.0rc1", True),
+                                              (None, False)])
+def test_an_older_xdist_still_runs_the_suite_in_parallel(monkeypatch, version, ordered):
+    """`--no-loadscope-reorder` came with 3.8: an older one would refuse the option before any test ran."""
+    import importlib.metadata
+    import importlib.util
+    real = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, "find_spec", lambda name, *a: object() if name == "xdist" else real(name, *a))
+
+    def installed(name):
+        if version is None:
+            raise importlib.metadata.PackageNotFoundError(name)
+        return version
+    monkeypatch.setattr(importlib.metadata, "version", installed)
+    assert session.pytest_parallel({}, cpus=24) == ["-n", "12", "--dist", "loadfile"] + ["--no-loadscope-reorder"] * ordered
 
 
 def test_the_pytest_step_runs_in_parallel_and_its_receipt_says_so(tmp_path, monkeypatch):
@@ -710,3 +731,70 @@ def test_failures_in_many_files_are_not_run_again(tmp_path, monkeypatch):
     lines = [f"FAILED test_{n}.py::test_x - x\n" for n in range(session.SERIAL_RERUN_LIMIT + 1)]
     assert session.parallel_failures(lines, tmp_path) == []
     assert session.parallel_failures(lines[:-1], tmp_path) == [f"test_{n}.py" for n in range(session.SERIAL_RERUN_LIMIT)]
+
+
+@pytest.mark.parametrize("mode", ["start", "check"])
+def test_a_tool_that_does_not_run_stops_the_session_before_pytest(tmp_path, monkeypatch, capsys, mode):
+    from cmre import coordination
+
+    broken = tmp_path / "git.cmd"
+    broken.write_text("@exit /b 1\n", encoding="utf-8")
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    monkeypatch.setattr(coordination, "writer", nullcontext)
+    monkeypatch.setattr(session, "external_tools", lambda: {"git": str(broken)})
+    monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: pytest.fail("ran a step with a broken tool"))
+    assert session.main([mode]) == 2
+    assert str(broken) in capsys.readouterr().err
+    receipt = json.loads(next(tmp_path.glob("CM0102/Analysis/cmre/sessions/*/receipt.json")).read_text())
+    assert receipt["exit_code"] == 2 and receipt["state"] == "error" and str(broken) in receipt["error"]
+
+
+def test_the_receipt_records_the_path_and_version_of_each_tool(tmp_path, monkeypatch):
+    from cmre import coordination
+
+    working = tmp_path / "git.cmd"
+    working.write_text("@echo git version 9.9\n", encoding="utf-8")
+    monkeypatch.setattr(session, "ROOT", tmp_path)
+    monkeypatch.setattr(coordination, "writer", nullcontext)
+    monkeypatch.setattr(session, "coverage", lambda: {"source_body_bytes": 40})
+    monkeypatch.setattr(session, "external_tools", lambda: {"git": str(working)})
+    monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: 0)
+    assert session.main(["check"]) == 0
+    receipt = json.loads(next(tmp_path.glob("CM0102/Analysis/cmre/sessions/*/receipt.json")).read_text())
+    assert receipt["tools"] == {"git": {"path": str(working), "version": "git version 9.9"}}
+
+
+def test_a_missing_tool_is_named(tmp_path):
+    record, problem = session.probe_tools({"git": None, "gcc": str(tmp_path / "gcc.exe")})
+    assert record == {} and problem == "git is not on PATH"
+    record, problem = session.probe_tools({"gcc": str(tmp_path / "gcc.exe")})
+    assert record == {} and str(tmp_path / "gcc.exe") in problem
+
+
+def test_the_tools_probed_are_the_ones_the_tests_start():
+    tools = session.external_tools()
+    assert tools["gcc"] == env.tool("gcc") and Path(tools["git"]).stem.lower() == "git"
+    record, problem = session.probe_tools({"git": tools["git"]})
+    assert problem is None and record["git"]["version"].startswith("git version")
+
+
+@pytest.mark.parametrize("output", [
+    "FAILED tests/test_cmre_translit_oracle.py::test_zz - x\n1 failed",
+    "FAILED tests/test_a.py::test_one - x\nFAILED tests/test_cmre_translit_oracle.py::test_case[0] - x\n2 failed",
+    "replacing crashed worker gw1\nFAILED tests/test_cmre_translit_oracle.py::test_case[0] - x",
+    "ERROR tests/test_cmre_translit_oracle.py - ImportError: no module",
+])
+def test_an_oracle_failure_among_parallel_workers_is_final_and_leaves_no_receipt(tmp_path, monkeypatch, output):
+    from cmre import translit
+
+    journal, seen = _parallel_journal(tmp_path, monkeypatch, [(output, 1), ("9 passed", 0)])
+    (tmp_path / "tests/test_cmre_translit_oracle.py").write_text("", encoding="utf-8")
+    receipts = tmp_path / "CM0102/Analysis/cmre/translit-oracle"
+    receipts.mkdir(parents=True)
+    receipt = receipts / f"{translit.TOOL_DIGEST}.json"
+    receipt.write_text("{}", encoding="utf-8")
+    assert journal.execute(("pytest",)) == 1
+    assert len(seen) == 1 and not receipt.exists()
+    assert any("a case failed" in problem for problem in translit.receipt_problems(receipts)) \
+        or "no oracle receipt" in translit.receipt_problems(receipts)[0]
+    assert list(receipts.glob("*.failed"))

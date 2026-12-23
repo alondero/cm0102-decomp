@@ -1,0 +1,14 @@
+{
+ "italy-lazio": {
+  "league": "italy",
+  "confirm_label": "ae2bfa1af725",
+  "news_label": "9e62ed96be36",
+  "save_sha256": "b2f6691e5dc8b393c10572810c593edc952c238577f6a4f32b9685580b5ada91"
+ },
+ "england-bristol-city": {
+  "league": "england",
+  "confirm_label": "b1b33fd5d0cb",
+  "news_label": "37a5a3f8e9a6",
+  "save_sha256": "53ea0c244b24449aa1143ec1453436baec9be73aa9a4bb7bdd509c7f475b5b9f"
+ }
+}

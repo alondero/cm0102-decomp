@@ -3,6 +3,7 @@ import hashlib
 import json
 import struct
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -401,8 +402,8 @@ def launcher(tmp_path, writes):
         "import hashlib\n"
         "wrote = [{'save': {'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}}] if source.is_file() else []\n"
         "(out / f'trace-{tag}.bin').write_bytes(struct.pack('<4I', 0x006eb53c, 20, 1, 2) * 3)\n"
-        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {}, 'faults': [],"
-        f" 'scenario': {{'log': wrote, 'dialogs': []}}, 'rig': {{'draws': 3, 'draws_lost': 0,"
+        "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {'kind': 'deadline'}, 'faults': [],"
+        f" 'scenario': {{'log': wrote, 'dialogs': []}}, 'rig': {{'draws': 3, 'draws_lost': 0, 'draws_complete': True,"
         f" 'inputs': {INPUTS!r}}}}}))\n", encoding="utf-8")
     return [sys.executable, str(script)]
 
@@ -503,8 +504,8 @@ class SavingGame(rig.Game):
             (self.folder / name).write_bytes(data)
 
 
-def play(game, steps, log=None):
-    return rig.run_steps(game, steps, sleep=game.sleep, now=game.now, log=log)
+def play(game, steps, log=None, **kw):
+    return rig.run_steps(game, steps, sleep=game.sleep, now=game.now, log=log, **kw)
 
 
 @pytest.mark.parametrize("bad", ("", "end.txt", 5, ["end.sav"]))
@@ -520,7 +521,7 @@ def test_expect_save_waits_for_the_whole_save_and_logs_it(tmp_path, name):
     game = SavingGame(tmp_path, [(2, "end.sav", data[:DATA_START + 5]), (20, "end.sav", data)])
     row = play(game, [{"expect_save": name}])[0]
     assert row["save"] == {"name": "end.sav", "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-    assert 20 <= game.time < 40 and max(game.polls) <= 1
+    assert 20 <= game.time < 40 and 0.25 <= min(game.polls) <= max(game.polls) <= 1   # each look lists the folder
 
 
 def test_expect_save_takes_an_overwrite_and_not_the_file_already_there(tmp_path):
@@ -673,7 +674,7 @@ def test_the_reference_key_follows_the_saves_a_run_loads(shared, tmp_path):
     steps = tmp_path / "steps.json"
     steps.write_text("[]")
     first = rig.reference_key(base, steps, None)
-    assert first["controls"] == 5 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
+    assert first["controls"] == 6 and set(first["saves"]) == {"a-pad1.sav", "reference-start.sav"}
     (saves / "a-pad1.sav").write_bytes(save_bytes(MEMBERS[:1]))
     assert rig.reference_key(base, steps, None)["key"] != first["key"]
 
@@ -704,3 +705,174 @@ def test_a_mask_can_be_made_from_the_save_folders_of_two_runs(shared, tmp_path, 
     for path in copies:
         report(path.parent.parent, path.read_bytes())
     assert rig_saves.make_mask(copies)["ranges"] == []
+
+
+def sha_of(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+AFTER = {"after_save": {"save": "end.sav", "by": "first.json"}}
+RELOADED = {"expect_date": "2001-07-14"}  # the fake game's "c200d107"
+
+
+def own_save(tmp_path, data=None, name="end.sav") -> dict:
+    """A save in the game folder's save folder, and what the earlier leg recorded for it."""
+    data = save_bytes(MEMBERS) if data is None else data
+    (tmp_path / "saves").mkdir(exist_ok=True)
+    (tmp_path / "saves" / name).write_bytes(data)
+    return {f"saves/{name}": sha_of(data)}
+
+
+def test_after_save_passes_on_the_very_file_and_checks_it_again_once_loaded(tmp_path):
+    earlier = own_save(tmp_path)
+    (tmp_path / "end.sav").write_bytes(b"the base folder's, beside the executable")
+    rows = play(SavingGame(tmp_path), [AFTER, RELOADED, RELOADED], earlier=earlier)
+    expected = {"name": "saves/end.sav", "sha256": earlier["saves/end.sav"]}
+    assert rows[0]["loads"] == expected and rows[1]["loaded_still"] == expected
+    assert "loaded_still" not in rows[2] and "save" not in rows[0]  # that key says which saves this run wrote
+
+
+@pytest.mark.parametrize("after", (None, {}, {"saves/end.sav": "0" * 64}, {"saves/other.sav": "0" * 64}))
+def test_after_save_fails_on_any_other_file(tmp_path, after):
+    own_save(tmp_path)
+    with pytest.raises(rig.RigError, match="end.sav"):
+        play(SavingGame(tmp_path), [AFTER, RELOADED], earlier=after)
+
+
+def test_after_save_fails_without_the_file(tmp_path):
+    with pytest.raises(rig.RigError, match="end.sav"):
+        play(SavingGame(tmp_path), [AFTER, RELOADED], earlier={"saves/end.sav": "0" * 64})
+
+
+def test_after_save_fails_on_a_save_outside_the_save_folder(tmp_path):
+    data = save_bytes(MEMBERS)
+    (tmp_path / "end.sav").write_bytes(data)
+    with pytest.raises(rig.RigError, match="save folder"):
+        play(SavingGame(tmp_path), [AFTER, RELOADED], earlier={"end.sav": sha_of(data)})
+
+
+@pytest.mark.parametrize("other", ("a-pad1.sav", "older.sav"))
+def test_after_save_needs_it_to_be_the_only_save_the_game_can_list(tmp_path, other):
+    earlier = own_save(tmp_path)
+    (tmp_path / "saves" / other).write_bytes(save_bytes(MEMBERS))
+    with pytest.raises(rig.RigError, match=other):
+        play(SavingGame(tmp_path), [AFTER, RELOADED], earlier=earlier)
+
+
+@pytest.mark.parametrize("change", ("content", "another"))
+def test_a_save_folder_changed_before_the_loaded_game_is_checked_fails(tmp_path, change):
+    earlier = own_save(tmp_path)
+    name = "end.sav" if change == "content" else "new.sav"
+    data = save_bytes(changed(MEMBERS, "club.dat", 3))
+    game = SavingGame(tmp_path, [(5, f"saves/{name}", data)])
+    with pytest.raises(rig.RigError, match=name):
+        play(game, [AFTER, {"wait": 10}, RELOADED], earlier=earlier)
+
+
+@pytest.mark.parametrize("steps", (
+    [{"wait": 1}, AFTER, RELOADED],
+    [AFTER],
+    [{"after_save": "end.sav"}, RELOADED],
+    [{"after_save": {"save": "end.txt", "by": "first.json"}}, RELOADED],
+    [{"after_save": {"save": "end.sav", "by": "../first.json"}}, RELOADED],
+    [{"after_save": {"save": "end.sav"}}, RELOADED],
+    [{"after_save": None}, RELOADED]))
+def test_after_save_is_the_first_step_names_its_leg_and_is_checked_again_later(steps):
+    with pytest.raises(rig.RigError, match="after_save"):
+        rig.check_steps(steps)
+
+
+def test_after_save_is_refused_through_listen(tmp_path):
+    class Listening(SavingGame):
+        sent = [[AFTER], [{"end": True}]]
+        replies: list = []
+
+        def commands(self):
+            return self.sent.pop(0) if self.sent else []
+
+        def reply(self, row):
+            self.replies.append(row)
+
+    rows = play(Listening(tmp_path), [{"listen": 100}], earlier=own_save(tmp_path))
+    assert "through listen" in Listening.replies[0]["refused"] and "loads" not in rows[0]
+
+
+def test_a_run_that_needs_an_earlier_leg_refuses_to_start_without_it(tmp_path):
+    with pytest.raises(rig.RigError, match="--after"):
+        rig.run(tmp_path, [AFTER, RELOADED], tmp_path / "out", "t", steps_file=tmp_path / "second.json")
+
+
+def test_after_is_refused_for_a_scenario_that_plays_on_from_no_save(tmp_path):
+    with pytest.raises(rig.RigError, match="after_save"):
+        rig.run(tmp_path, [{"wait": 1}], tmp_path / "out", "t", after=tmp_path / "run-save.json")
+
+
+FIRST = [{"wait": 1}, {"expect_save": "end.sav"}]
+SAVED = {"name": "saves/end.sav", "sha256": "a"}
+
+
+def first_leg(tmp_path, *, rows=None, scenario=None, inputs=None, **top):
+    """The steps file of a first leg and the report of a good run of it, changed by the arguments."""
+    leg = tmp_path / "first.json"
+    leg.write_text(json.dumps(FIRST), encoding="utf-8")
+    rows = [{"done": FIRST[0]}, {"done": FIRST[1], "save": SAVED}] if rows is None else rows
+    report = {"faults": [], "rig": {"inputs": {"steps": env.digest(leg)} if inputs is None else inputs},
+              "scenario": {"log": rows, **(scenario or {})}, **top}
+    path = tmp_path / "run-save.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    return path, leg
+
+
+def test_saved_by_reads_the_saves_of_a_completed_first_leg(tmp_path):
+    assert rig.saved_by(*first_leg(tmp_path)) == {"saves/end.sav": "a"}
+
+
+@pytest.mark.parametrize("change", (
+    {"inputs": {"steps": "0" * 64}},
+    {"inputs": {}},
+    {"rig": {"inputs": None}},
+    {"scenario": {"error": "failed"}},
+    {"scenario": {"dialogs": ["a box"]}},
+    {"faults": [{"code": "0xc0000005"}]},
+    {"faults": None},
+    {"rows": [{"done": FIRST[0]}]},
+    {"rows": [{"done": {"wait": 2}}, {"done": FIRST[1], "save": SAVED}]},
+    {"rows": [{"done": FIRST[0]}, {"stopped": "game stopped during the step", "at": FIRST[1], "save": SAVED}]},
+    {"rows": [{"done": FIRST[0], "save": SAVED}, {"done": FIRST[1]}]},
+    {"rows": []}))
+def test_saved_by_refuses_anything_but_a_completed_run_of_that_leg(tmp_path, change):
+    with pytest.raises(rig.RigError):
+        rig.saved_by(*first_leg(tmp_path, **change))
+
+
+def test_saved_by_refuses_a_missing_report_or_leg(tmp_path):
+    report, leg = first_leg(tmp_path)
+    for paths in ((tmp_path / "none.json", leg), (report, tmp_path / "none.json")):
+        with pytest.raises(rig.RigError):
+            rig.saved_by(*paths)
+
+
+def test_expect_date_passes_on_its_date_and_fails_on_any_other(tmp_path):
+    play(SavingGame(tmp_path), [RELOADED])
+    with pytest.raises(rig.RigError, match="2001-07-17"):
+        play(SavingGame(tmp_path), [{"expect_date": "2001-07-17"}])
+    with pytest.raises(rig.RigError, match="expect_date"):
+        rig.check_steps([{"expect_date": "17 Jul"}])
+
+
+def scenario(name: str) -> list[dict]:
+    return json.loads((Path(rig.__file__).parent / "rig_scenarios" / name).read_text(encoding="utf-8"))
+
+
+def test_the_reload_route_proves_that_it_plays_the_save_just_made():
+    save, reload = scenario("save-game.json"), scenario("reload.json")
+    rig.check_steps(save), rig.check_steps(reload)
+    assert save[-2] == {"expect_save": "reference-start.sav"}
+    assert reload[0] == {"after_save": {"save": "reference-start.sav", "by": "save-game.json"}}
+    loaded = reload.index({"expect_date": "2001-07-17"})
+    # with one save in the folder the File box starts empty: the row has to be clicked before Ok
+    assert reload[:loaded].index({"click": [445, 257]}) < reload[:loaded].index({"click": [704, 573]})
+    bid = next(i for i, step in enumerate(reload) if step == {"click": [360, 133]})
+    assert loaded < bid
+    # the route's last stall ends at a greyed button; only the date tells that from a stop without progress
+    assert reload[-2:] == [{"expect_date": "2001-07-19"}, {"shot": "end"}]
