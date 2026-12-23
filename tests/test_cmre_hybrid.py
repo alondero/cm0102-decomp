@@ -1147,7 +1147,7 @@ def _wired_build(monkeypatch):
                          {"fn": "fn_00403000", "outcome": "timeout", "reason": "no result in 300 s"}]}
 
     monkeypatch.setattr(cpurec, "generate_dir", generate_dir)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {0x401000: Path(d) / "fn_00401000.c"})
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None, direct=None: {0x401000: Path(d) / "fn_00401000.c"})
 
     def build(output, **kw):
         calls["build"] = kw
@@ -1344,7 +1344,7 @@ def test_recompile_accepted_rebuilds_with_accepted_c_for_a_source_the_link_left_
     from cmre import inventory
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None, direct=None: {
         0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
     builds = []
 
@@ -1387,7 +1387,7 @@ def test_recompile_accepted_gives_accepted_c_to_recompiled_code_that_enters_an_a
     cli, calls = _wired_build(monkeypatch)
     monkeypatch.setattr(inventory, "load", _pinned_inventory)
     monkeypatch.setattr(hybrid, "not_native", lambda exclude, candidates: {0x402000, 0x403000})
-    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None: {
+    monkeypatch.setattr(hybrid, "recompiled_sources", lambda d, entries=None, dispatch=None, direct=None: {
         0x401000: Path(d) / "fn_00401000.c", 0x404000: Path(d) / "fn_00404000.c"})
     builds = []
 

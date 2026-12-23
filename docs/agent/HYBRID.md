@@ -59,7 +59,13 @@ of the project headers and the toolchain), so the next build compiles only
 sources that changed; the folder is local and safe to delete. The cache stands
 aside (every source is compiled) when `GCC_EXEC_PREFIX`, `COMPILER_PATH` or an
 include-path variable is set, or gcc finds its compiler or assembler outside
-the toolchain folder. Accepted and candidate C are always compiled. The recompiler refuses the recovery
+the toolchain folder. Accepted and candidate C are always compiled.
+`--direct-calls` lets recompiled functions call each other's C with the same
+register record instead of entering at the original address each time; it is
+off by default. The draw function is still entered at its address, where the
+rig logs draws. Such a build links one shared runtime object
+(`cpurec.runtime_source`), its manifest has a `direct` section, and `variant`
+refuses it: other functions call the C whatever the entry holds. The recompiler refuses the recovery
 tree and any directory holding a `fn_*.c` its own `generate.json` does not list
 with that hash; it replaces those sources and its leftover `.part` files. `--no-recompile`, or naming functions, generates nothing
 (sources given with `--recompiled` are still used). A function with an open confirmed defect in
@@ -371,6 +377,20 @@ decode that body exactly. Lift does not count Ghidra data items against the deco
 where Ghidra never disassembled the function (a body shorter than its entry
 instruction), nor, in a gap entry, where every instruction over the item is
 reached with lift's unproven edges cut; its evidence names those bytes.
+
+With `--direct-calls`, a directly called function's return slot holds the
+original return address, as in the original. A tail transfer to an import or
+another function that is not recompiled then returns through a landing, so
+its return slot holds a landing address even where the first caller was
+original or system code. Functions an exception may resume in
+(`cpurec.catchers`: every registration on the exception chain but those whose
+handler parses as a C++ frame's with no try block) are entered at their address
+and call through original addresses. Only this route's landing finds the right
+record after a caught exception; the route through the original entries crashes
+there, a known fault with a synthetic test. Resuming through `longjmp` is
+unproven on both routes. The manifest lists the `catchers` and the
+`setjmp_callers`. The comment "the direct route" in
+`cmre/cpurec.py` lists every difference.
 
 Recompiled C is a trial, judged by the rig's parity runs. Its known deviations
 are listed in `cmre/cpurec.py`: a callee reading its own return address sees a

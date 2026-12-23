@@ -42,6 +42,11 @@ SECTION_FLAGS = 0xE0000060  # code | initialised data | execute | read | write
 PATCH_SIZE = 5
 ENTRY_PREFIX = "_cmre_hybrid_"
 DECORATED = re.compile(r"^[_@]?cm_fn_([0-9a-f]{8})(@\d+)?$")
+# what an object may leave undefined besides the original's functions: on the recompiler's direct route
+# (cpurec.DIRECT), another recompiled function's C, and the runtime object those sources share
+DIRECT_BODY = re.compile(r"^_cm_cpu_([0-9a-f]{8})$")
+RUNTIME_SYMBOL = re.compile(r"^_cm_rt_\w+$")
+RUNTIME_OBJECT = "cpu-state-runtime"
 # Native execution cannot use these: each needs the emulator's owned EIP dispatch.
 VM_ONLY = {
     "original-call transport": re.compile(r"CM_ORIGINAL_CALL\s*\("),
@@ -159,13 +164,14 @@ def gap_summary(gap: dict, replaced: list[dict]) -> dict:
 
 
 def recompiled_sources(directory: Path, entries: dict[int, int] | None = None,
-                       dispatch: set[int] | None = None) -> dict[int, Path]:
+                       dispatch: set[int] | None = None, direct: set[int] | None = None) -> dict[int, Path]:
     """The CPU-state sources `cmre cpurec generate` wrote to `directory`, as recorded in its generate.json: every
     fn_XXXXXXXX.c there must be listed with the SHA-256 the generator wrote, by the generator now in this checkout
     (`cpurec.generator_digest`). An edited, unlisted or stale source is refused: regenerate it. So is one generated
     with other gap entries than `entries` (they move the region ends the recompiler lifts within), and, given the
     build's `dispatch` (entry_conflicts), one whose recorded dispatch is not that set with the linked gap entries:
-    its computed calls would enter a linked function's original bytes."""
+    its computed calls would enter a linked function's original bytes. `direct`: the functions this build lets
+    recompiled C call directly; sources written for another set, or for the other route, are refused."""
     from . import cpurec
     directory = Path(directory)
     record = directory / "generate.json"
@@ -177,6 +183,9 @@ def recompiled_sources(directory: Path, entries: dict[int, int] | None = None,
                           "regenerate the sources")
     if data.get("entries", {}) != {f"{va:#010x}": size for va, size in sorted((entries or {}).items())}:
         raise HybridError(f"{record} was generated with other gap entries than this build's; regenerate the sources")
+    if data.get("direct") != (cpurec.direct_record(direct) if direct else None):
+        raise HybridError(f"{record} was generated for another set of direct calls than this build's; regenerate the "
+                          "sources")
     if dispatch is not None:
         expected = set(dispatch) | set(cpurec.dispatch_set(entries))
         if {int(v, 16) for v in data.get("dispatch", [])} != expected:
@@ -460,8 +469,10 @@ def _pipeline_digest() -> str:
     """The steps that turn a source into its object and its boundary names, as written in this module: a change to
     them is a change to what a stored entry means."""
     import inspect
-    steps = (compile_one, dependency_reason, gate_c_flags, _symbols, keyed_source, env.tool, env.tool_env, env.run_tool)
+    steps = (compile_one, dependency_reason, _boundary, gate_c_flags, _symbols, keyed_source, env.tool,
+             env.tool_env, env.run_tool)
     return hashlib.sha256("\n".join([*map(inspect.getsource, steps), ENTRY_PREFIX, DECORATED.pattern,
+                                     DIRECT_BODY.pattern, RUNTIME_SYMBOL.pattern,
                                      _FORM_MARK_LINE.pattern.decode(), *RECOMPILED_FLAGS]).encode()).hexdigest()
 
 
@@ -550,7 +561,7 @@ def _cached_object(cache: Path, key: str, final: Path) -> set[str] | None:
     except (OSError, ValueError):
         return None
     names = meta.get("undefined") if isinstance(meta, dict) else None
-    if not isinstance(names, list) or not all(isinstance(n, str) and DECORATED.match(n) for n in names):
+    if not isinstance(names, list) or not all(isinstance(n, str) and _boundary(n) for n in names):
         return None
     digest = hashlib.sha256(blob).hexdigest()
     if meta.get("sha256") != digest or meta.get("check") != _record_check(key, digest, names):
@@ -573,6 +584,16 @@ def _store_object(cache: Path, key: str, final: Path, undefined: set[str]) -> No
         partial = folder / f"{name}.{os.getpid()}.{threading.get_ident()}.tmp"
         partial.write_bytes(data)
         os.replace(partial, folder / name)
+
+
+def _boundary(name: str) -> bool:
+    """Whether an object may leave this name undefined: the build's link binds it."""
+    return bool(DECORATED.match(name) or DIRECT_BODY.match(name) or RUNTIME_SYMBOL.match(name))
+
+
+def original_names(names: set[str]) -> set[str]:
+    """The names bound to an original function's address (or a linked function's entry)."""
+    return {n for n in names if DECORATED.match(n)}
 
 
 def compile_one(c: Candidate, workdir: Path, opt: str, cache: Path | None = None,
@@ -607,7 +628,7 @@ def compile_one(c: Candidate, workdir: Path, opt: str, cache: Path | None = None
         if kind == "U":
             if moved and standalone.SYMBOL.match(name):
                 continue
-            if not match:
+            if not _boundary(name):
                 return None, set(), f"undefined non-boundary symbol {name}"
             undefined.add(name)
         elif match and int(match.group(1), 16) == c.va and kind.upper() == "T":
@@ -617,9 +638,11 @@ def compile_one(c: Candidate, workdir: Path, opt: str, cache: Path | None = None
     private = f"{ENTRY_PREFIX}{c.va:08x}"
     final = workdir / f"fn_{c.va:08x}.hybrid.o"
     # Rename first, then localise every other definition so file-local helpers cannot collide. (A common symbol,
-    # such as the recompiler's shadow-stack table, stays global: the link makes one copy.)
+    # such as the recompiler's shadow-stack table, stays global: the link makes one copy. So does a recompiled
+    # function's C, which the direct route's sources call.)
     for command in ([env.tool("objcopy"), f"--redefine-sym={entry}={private}", str(obj), str(final)],
-                    [env.tool("objcopy"), f"--keep-global-symbol={private}", str(final)]):
+                    [env.tool("objcopy"), f"--keep-global-symbol={private}",
+                     f"--keep-global-symbol=_cm_cpu_{c.va:08x}", str(final)]):
         result = env.run_tool(command)
         if result.returncode:
             return None, set(), f"objcopy failed: {result.stderr.strip()[:300]}"
@@ -720,7 +743,8 @@ class Boundaries:
     the address named, so that build() answers per linked function what it otherwise scans every object's names for."""
 
     def __init__(self, names: dict[int, set[str]]):
-        self.targets = {va: {int(DECORATED.match(n).group(1), 16) for n in own} for va, own in names.items()}
+        self.targets = {va: {int(DECORATED.match(n).group(1), 16) for n in original_names(own)}
+                        for va, own in names.items()}
         self.namers: dict[int, set[int]] = {}
         for va, targets in self.targets.items():
             for t in targets:
@@ -778,7 +802,7 @@ def window_entries(names: set[str], va: int, entries=frozenset()) -> list[int]:
     """Boundary targets va+1..va+4: compiled code that transfers into fn_<va>'s entry window runs those original
     bytes whatever the link binds. A target that is another function's entry (one of `entries`) runs that function,
     compiled or original, not fn_<va>'s bytes (fn_00952ec5 inside three-byte fn_00952ec2's window)."""
-    return sorted({t for m in map(DECORATED.match, names)
+    return sorted({t for m in map(DECORATED.match, original_names(names))
                    if va < (t := int(m.group(1), 16)) < va + PATCH_SIZE and t not in entries})
 
 
@@ -836,6 +860,27 @@ def text_ranges(map_text: str) -> dict[int, tuple[int, int]]:
     return out
 
 
+def compile_runtime(names: set[str], defined: set[int], unpatched: dict[int, bool], workdir: Path,
+                    layout: tuple[tuple[int, int], tuple[int, int]] | None = None) -> tuple[Path, set[str], list[int]]:
+    """The object the direct route's sources share (cpurec.runtime_source): (object, its undefined boundary names,
+    the functions it bridges). `names`: what the build's objects leave undefined; `defined`: the functions whose C
+    is among them; `unpatched`: every entry without an entry jump, and whether its C is linked; `layout`: the
+    original's .text and image ranges."""
+    from . import cpurec
+    if layout is None:
+        pe = pefile.PE(data=env.target_bytes(), fast_load=True)
+        data, text_va = _text_image()
+        layout = (text_va, text_va + len(data)), (pe.OPTIONAL_HEADER.ImageBase, image_end(pe))
+    called = {int(m.group(1), 16) for m in map(DIRECT_BODY.match, names) if m}
+    bridged = sorted(called - defined)
+    source, obj = workdir / f"{RUNTIME_OBJECT}.c", workdir / f"{RUNTIME_OBJECT}.o"
+    source.write_text(cpurec.runtime_source(*layout, unpatched, bridged), encoding="utf-8", newline="\n")
+    result = env.run_tool([env.tool("gcc"), *gate_c_flags(RECOMPILED_OPT), *RECOMPILED_FLAGS, str(source), "-o", str(obj)])
+    if result.returncode:
+        raise HybridError(f"the recompiler's runtime does not compile: {result.stderr.strip()[:2000]}")
+    return obj, {name for kind, name in _symbols(obj) if kind == "U" and DECORATED.match(name)}, bridged
+
+
 def link(objects: list[Path], undefined: set[str], base_va: int, workdir: Path,
          linked: set[int] = frozenset()) -> tuple[bytes, dict[str, int], list[tuple[int, int]]]:
     """Link objects so the first section starts at base_va; return (bytes from base_va, symbols, section ranges).
@@ -846,7 +891,7 @@ def link(objects: list[Path], undefined: set[str], base_va: int, workdir: Path,
         va = int(DECORATED.match(name).group(1), 16)
         return f"{ENTRY_PREFIX}{va:08x}" if va in linked else f"{va:#x}"
     script = workdir / "boundaries.ld"
-    script.write_text("".join(f'"{name}" = {target(name)};\n' for name in sorted(undefined)),
+    script.write_text("".join(f'"{name}" = {target(name)};\n' for name in sorted(original_names(undefined))),
                       encoding="utf-8", newline="\n")
     response = workdir / "objects.rsp"
     response.write_text("\n".join(o.as_posix() for o in objects) + "\n", encoding="utf-8", newline="\n")
@@ -1041,6 +1086,10 @@ def variant(source: Path, output: Path, keep_original: set[int], reason: str = "
                           + ", ".join(f"fn_{va:08x}" for va in bound))
     pe = pefile.PE(data=original, fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
+    if "direct" in manifest and (bound := sorted(keep_original - {int(va, 16) for va in manifest["direct"]["entered"]})):
+        # the same: other functions call its C directly, whatever its entry holds
+        raise HybridError("a build with direct calls restores no entry by a variant; rebuild excluding "
+                          + ", ".join(f"fn_{va:08x}" for va in bound))
     kept, restored = [], {}
     for row in manifest["replaced"]:
         va = int(row["va"], 16)
@@ -1100,8 +1149,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
           gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
-          object_cache: Path | None = None, published: bool = False,
-          own_tables: bool = False) -> dict:
+          object_cache: Path | None = None, published: bool = False, own_tables: bool = False,
+          direct: set[int] | None = None, entered: set[int] = frozenset()) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
     that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
     the sources that changed; other sources are always compiled. `not_recompiled` lists the
@@ -1109,7 +1158,9 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     original code and the manifest says why. `gap_entries` ({source, sha256, entries: VA -> bytes, refused: VA ->
     reason}) describes the entries the caller added to the inventory (inventory.Inventory.extend): their rows are
     marked outside_inventory and the manifest counts them. `own_tables` makes a build with no original byte in
-    .text (cmre.standalone)."""
+    .text (cmre.standalone). `direct`: the functions the recompiled sources call directly (cpurec.DIRECT); the shared
+    runtime is then linked, and a function of that set placed as accepted C or left original is bridged. `entered`:
+    those it left out because something else must see their entry."""
     check_tree(output)
     if workdir:
         check_tree(Path(workdir))  # objects, scripts, map and linked image are written there
@@ -1176,6 +1227,12 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
     kept = [c for c, _, _ in compiled.values()]
     objects = [obj for _, obj, _ in compiled.values()]
     undefined = set().union(*(names for _, _, names in compiled.values()))
+    runtime, bridged = [], []
+    if direct:
+        state = {va for va in compiled if va in selection.recompiled}
+        left = {va: va in state for va in entries if va not in compiled or va in unpatched}
+        obj, names, bridged = compile_runtime(undefined, state, left, scratch)
+        runtime, undefined = [obj], undefined | names
     if not objects:
         raise HybridError("no function can be replaced")
     base = image_end(pe)
@@ -1199,7 +1256,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             objects = objects + [standalone.table_object(tables, read, scratch)]
         except standalone.StandaloneError as exc:
             raise HybridError(str(exc)) from exc
-    blob, symbols, ranges = link(objects, undefined, base, scratch, linked=set(unpatched))
+    blob, symbols, ranges = link(objects + runtime, undefined, base, scratch, linked=set(unpatched))
     placed = text_ranges((scratch / "hybrid-image.map").read_text(encoding="utf-8", errors="replace"))
     patches, rows, linked_rows = {}, [], []
     for c in kept:
@@ -1209,7 +1266,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             problem = "compiled entry missing from the linked image"
         elif c.va not in placed or not (placed[c.va][0] <= target < placed[c.va][1]):
             problem = "compiled entry outside its object's mapped .text"
-        if problem and c.va in unpatched:
+        if problem and (c.va in unpatched or direct):
             raise HybridError(f"fn_{c.va:08x}: {problem}, and its callers are linked to it")
         if problem:
             selection.excluded[c.va] = problem
@@ -1219,6 +1276,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
                "source_sha256": c.source_sha256, "compiled_va": f"{target:#010x}",
                "compiled_text": [f"{placed[c.va][0]:#010x}", f"{placed[c.va][1]:#010x}"],
                "original_bytes": original[offset:offset + PATCH_SIZE].hex()}
+        if direct and c.va in selection.recompiled:
+            row["direct_va"] = f"{symbols[f'_cm_cpu_{c.va:08x}']:#010x}"      # where recompiled callers enter it
         if gap_entries and c.va in gap_entries["entries"]:
             row["outside_inventory"] = True
         if c.va in unpatched:
@@ -1251,7 +1310,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         "replaced_functions": len(rows),
         "replaced_body_bytes": sum(r["body_bytes"] for r in rows),
         # names the link bound to an original VA (a linked function's names are bound to its compiled body)
-        "original_boundaries": sum(int(DECORATED.match(n).group(1), 16) not in unpatched for n in undefined),
+        "original_boundaries": sum(int(DECORATED.match(n).group(1), 16) not in unpatched
+                                   for n in original_names(undefined)),
         "replaced": rows,
         "excluded": {f"{va:#010x}": reason for va, reason in sorted(selection.excluded.items())},
     }
@@ -1265,6 +1325,12 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         # asked for as recompiled C (`--recompile-accepted`) but placed as accepted C, with why; one that ended
         # original is not listed here (its exclusion says why)
         manifest["native_fallback"] = {f"{va:#010x}": why for va, why in sorted(fallback.items())}
+    if direct:
+        from . import cpurec
+        names = {"entered": sorted(entered), "catchers": sorted(cpurec.catchers() & entered), "bridged": bridged,
+                 "setjmp_callers": sorted(set(cpurec.setjmp_callers()) & direct)}
+        manifest["direct"] = {"functions": len(direct),
+                              **{key: [f"{va:#010x}" for va in vas] for key, vas in names.items()}}
     if linked_rows:
         manifest["linked_functions"] = len(linked_rows)
         manifest["linked_body_bytes"] = sum(r["body_bytes"] for r in linked_rows)

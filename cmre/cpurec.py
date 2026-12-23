@@ -53,6 +53,9 @@ neither does a decode larger than Ghidra's body whose only objection is unproven
 indefinite; IE and SF; C1 set for overflow, clear for underflow); with invalid-operation unmasked the C traps.
 Sources compile with -frounding-math, so GCC folds nothing under an assumed rounding mode.
 
+A build may let its recompiled functions call each other's C directly (`DIRECT`; "The direct route" below, with its
+own differences); the text above and the list here describe the route through the original entries.
+
 Known deviations (prototype; the rig's parity runs are the check, not the gate):
 - a callee reading its own return address sees the landing address (above); one that rewrites it never lands, so
   the slot keeps the landing address and the activation's shadow space is not reclaimed;
@@ -70,7 +73,8 @@ Known deviations (prototype; the rig's parity runs are the check, not the gate):
   FIP, FCS, FOP, FDP and FDS keep the entry's values;
 - x87 tags: a written register is tagged valid (00), never zero (01) or special (10), and FXCH exchanges values,
   not tags;
-- an exception that unwinds past a recompiled activation leaves the shadow top below it (space only);
+- an exception caught above a recompiled activation leaves the shadow top at the abandoned record, and the next
+  landing uses it: a crash on the route through the original entries, resolved on the direct route (its notes);
 - a slot stays with its thread: a seventeenth thread to enter recompiled code traps, and so does a recursion
   that outgrows its slot (64 KB; -O2 frames are a few hundred bytes);
 - the C stops where the original's behaviour is not modelled: an unmasked x87 exception pending at entry or after
@@ -94,7 +98,7 @@ FLAGS = {"c", "z", "s", "o"}
 OFF = {"eax": 0, "ecx": 4, "edx": 8, "ebx": 12, "esp": 16, "ebp": 20, "esi": 24, "edi": 28, "eflags": 32,
        "eip": 36, "saved_ret": 40, "ret_slot": 44, "native_esp": 48, "target": 52, "landing_slot": 56, "ret_pop": 60,
        "prev_top": 64, "saved_below": 68, "go": 72, "ftop": 76, "fcc": 80, "ftag": 84, "shadow": 88,
-       "fexc": 92}
+       "fexc": 92, "ret_to": 304, "fpmach": 308}
 FS = 96          # long double fs[8]: the x87 registers by physical number
 FPIMG = 192      # the machine's FNSAVE image (108 bytes) as the thunks last saved or will restore it
 RECORD_BYTES = 0x140
@@ -115,6 +119,8 @@ SCRATCH_ESP, SCRATCH_ECX, SCRATCH_EDX = 0x40, 0x44, 0x48
 # entering the original bytes. Original code reaching them runs them.
 ENTRY_JUMP = 5
 DISPATCH: frozenset[int] = frozenset()
+# The functions whose C calls each other directly ("The direct route" below); empty: every call takes the old route.
+DIRECT: frozenset[int] = frozenset()
 
 
 def dispatch_set(entries: dict[int, int] | None) -> frozenset[int]:
@@ -131,13 +137,16 @@ UNSUPPORTED = {"lahf", "pushfd", "popfd", "pushal", "popal", "bt", "bts", "btr",
 FORM_MARK = "cmre-form: cpu-state"
 
 
-def flag_liveness_cpu(order, insns, recs):
-    """translit.flag_liveness with calls and returns reading every modelled flag (they cross into the record)."""
+def flag_liveness_cpu(order, insns, recs, unread=frozenset()):
+    """translit.flag_liveness with calls and returns reading every modelled flag (they cross into the record), but
+    for the direct calls at the addresses in `unread`, whose callee reads none (see entry_sets_flags)."""
     eff = {}
     for a in order:
         uses, defs = flag_effect(insns[a])
         k = recs[a].kind
-        if k == "ret" or T.is_call(recs[a]) or k in ("tail_jmp", "tail_jcc", "import_jmp", "indirect_jmp"):
+        if a in unread:
+            uses = set(uses) - FLAGS
+        elif k == "ret" or T.is_call(recs[a]) or k in ("tail_jmp", "tail_jcc", "import_jmp", "indirect_jmp"):
             uses = set(uses) | FLAGS
         if T.is_call(recs[a]):
             defs = set(defs) | FLAGS
@@ -635,7 +644,12 @@ def _written(va: int, lift, pins: dict[int, int]) -> str:
     pops = {int(insns[a].op_str, 0) if insns[a].op_str else 0 for a in order if recs[a].kind == "ret"}
     global _pops
     _pops = sorted(pops) or [0]
-    _, live_out = flag_liveness_cpu(order, insns, recs)
+    # a tail_jcc reads its own condition, so only plain calls are ever `unread`
+    unread = {a for a in order if recs[a].kind == "call" and recs[a].target in DIRECT and
+              entry_sets_flags(recs[a].target)}
+    _unread_returns.clear()
+    _unread_returns.update(a + recs[a].size for a in unread)
+    _, live_out = flag_liveness_cpu(order, insns, recs, unread)
     # translit writes an ALU operation on ESP whose flags are dead as an adjustment, `esp +=` or `-= imm`, whatever
     # the operation; right for add and sub only. With a flag live its cpu form computes the operation (the flag is
     # dead, so its value is never read).
@@ -980,6 +994,7 @@ class _Callee:
 
 
 _pops = [0]
+_unread_returns: set[int] = set()      # return VAs of the function's direct calls whose callee reads no flag
 
 # translit's call statements, with the target expression and (calls only) the landing pad
 _CALL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); (?P<mid>.*?)cm_cpu_call\(cpu, tg, \(u32\)cm_land_(?P<ret>[0-9a-f]{8})\);")
@@ -999,7 +1014,7 @@ def tail_target(ins) -> str:
     for the plain near form the C reads exactly (FF /4 with no prefix: no operand- or address-size override and no
     segment, a dword operand). Any other form reads nothing ("0u") and is replayed as it is."""
     raw = bytes(ins.bytes)
-    if not DISPATCH or len(raw) < 2 or raw[0] != 0xFF or (raw[1] >> 3) & 7 != 4 or ins.operands[0].size != 4:
+    if not (DISPATCH or DIRECT) or len(raw) < 2 or raw[0] != 0xFF or (raw[1] >> 3) & 7 != 4 or ins.operands[0].size != 4:
         return "0u"
     try:
         return T.Op(ins, 0, 32).read()
@@ -1218,6 +1233,8 @@ def _thunks(va: int, pops: list[int], lands: dict[int, bool], stubs: set[int]) -
 
 
 def _emit_cpu(va, body, helpers, cpu_calls, maxfp=0, fpu_ret=False, lands=None):  # translit's signature
+    if DIRECT:
+        return _emit_direct(va, body, helpers)
     lands = dict(lands or {})
     body, stubs = route_calls(va, body)
     # a computed call (stub 0) or a computed tail jump (a replay) may target a function the build links but never
@@ -1324,7 +1341,7 @@ T._emit_cpu = _emit_cpu
 # empty and increments TOP; the registers' contents persist, as on the machine. cm_x87_in reads the FNSAVE image the
 # thunks wrote, cm_x87_out writes it back for FRSTOR: the control word and the environment fields stay the
 # machine's, and the sticky exception flags the C's own arithmetic raised are added.
-X87_RUNTIME = [
+X87_STACK = [
     "#define CM_FCW ((u32)*(vu16 *)(u32)(cpu->fpimg))",
     "static void cm_indefinite(long double *v)",
     "{",
@@ -1368,6 +1385,8 @@ X87_RUNTIME = [
     "#define CM_FNCLEX() do { *(vu16 *)(u32)(cpu->fpimg + 4) &= 0x7f00u; cpu->fexc = 0u; "
     "__asm__ volatile (\"fnclex\"); } while (0)",
     "static u32 cm_x87_sticky(void) { u16 sw; __asm__ volatile (\"fnstsw %0\" : \"=am\" (sw)); return sw & 0x3fu; }",
+]
+X87_IMAGE = [
     "static void cm_x87_in(CMCpu *cpu)",
     "{",
     "  u32 sw = *(vu16 *)(u32)(cpu->fpimg + 4), i;",
@@ -1382,6 +1401,8 @@ X87_RUNTIME = [
     "  *(vu16 *)(u32)(cpu->fpimg + 4) = (u16)CM_FSW;",
     "  *(vu16 *)(u32)(cpu->fpimg + 8) = (u16)cpu->ftag;",
     "}",
+]
+X87_STATE = [
     # FNSAVE and FRSTOR run on the machine over the record's image: the record's state goes onto the machine and the
     # machine writes the original's image (FNSAVE then initialises the unit, as the original's); FRSTOR's state is
     # read back into the record, its control word onto the machine. Every x87 register is clobbered.
@@ -1400,6 +1421,610 @@ X87_RUNTIME = [
     "  cm_x87_in(cpu);",
     "}",
 ]
+X87_RUNTIME = X87_STACK + X87_IMAGE + X87_STATE
+
+
+# ---------------------------------------------------------------- the direct route between recompiled functions
+# With `DIRECT` (the functions a build recompiles), a constant call or tail transfer to one of them calls its C with
+# the same record: no thunk, no slot search, no EFLAGS or x87 transfer. A computed one asks the runtime
+# (`cm_rt_icall`, `cm_rt_itail`), which reads what the original address holds: the build's entry jump to a thunk names
+# the C to call. Everything else (imports, functions left original or native, the functions a build must enter at
+# their original address) leaves through the same stubs as on the old route. The stubs, the thunks' common part and the
+# x87 transfers are one object per build (`runtime_source`) instead of a copy in every function's object.
+#
+# What a callee can observe is what the original leaves: the caller's C pushes the original return address, and while
+# a directly called function runs its return slot holds that address (the old route's landing address stands there only
+# for a callee entered on the machine). A `ret` reads its slot into `ret_to`; the caller goes on only if that is its
+# own return address. A function that returned elsewhere is followed there (`cm_rt_elsewhere`): into another
+# recompiled function's C, else onto the machine with the original's registers, as a `ret` does.
+# A `jmp` through a register to an address in .text that is no function's entry is such a return without a slot.
+#
+# The x87 state is on the machine or in the record (`fpmach`). A thunk leaves it on the machine, the first x87
+# statement that needs it moves it into the record (FNSAVE, FLDCW: `CM_FP`), it stays there across direct calls, and
+# leaving for code that is not recompiled puts it back (FRSTOR). Functions without x87 instructions compile without
+# any (`target("general-regs-only")`), so a state left on the machine under them is not disturbed.
+#
+# Differences from the old route, all on the side of the original but the last two:
+# - a directly called function reading its return slot sees the original return address;
+# - a computed call to a recompiled function leaves the dead word below the return slot alone;
+# - a tail transfer to an import or another function that is not recompiled returns to the C through a landing, so
+#   its return slot holds a landing address meanwhile (the old route left the caller's there: a landing address too
+#   where the caller was recompiled, but the machine's own where original or system code called);
+# - an exception caught above recompiled functions, a known fault of the old route: its landing takes the newest
+#   record, an abandoned activation's, and the return crashes (tests/test_cmre_cpurec_direct.py,
+#   test_the_old_route_crashes_after_a_caught_exception). Only this route's landing finds the record of the call that
+#   returns. Here a function that may catch (`catchers`) is entered at its original address and calls through original
+#   addresses, so its caller goes on in C. The catching function itself resumes at an original address in its middle:
+#   in recompiled code where the build has a gap entry there, else in original instructions. The dead words of the
+#   calls the exception abandoned keep their landing addresses;
+# - resuming through `longjmp` is unproven on both routes. A directly called `_setjmp3` saves the original return
+#   address, so the jump goes to the original instructions of setjmp's caller; the old route saves a landing address.
+#   The manifest lists the callers (`setjmp_callers`); a trap run shows one that is resumed.
+STACK_GUARD = 0x1000      # bytes of a slot kept free below a function that calls on: less is a trap, not an overlap
+DIRECT_BODY = re.compile(r"_cm_cpu_([0-9a-f]{8})")
+RUNTIME_SYMBOL = re.compile(r"_cm_rt_\w+")
+RET_POP_LIMIT = 0x100     # largest `ret N` the common exit has a stub for
+_RET = re.compile(r"cpu->ret_slot = esp; cpu->ret_pop = (\d+)u;")
+_PUSHED_CALL = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); esp -= 4u; M32\(esp\) = 0x(?P<ret>[0-9a-f]+)u; CM_CPU_OUT; "
+                          r"cm_cpu_call\(cpu, tg, \(u32\)cm_land_(?P<pad>[0-9a-f]{8})\); CM_CPU_IN; \}")
+_TAIL_LINE = re.compile(r"\{ u32 tg = (?P<tg>[^;]+); CM_CPU_OUT; cm_cpu_tail(?:_f)?\(cpu, tg\); return; ?\}")
+_REPLAY_LINE = re.compile(r"\{ u32 tg = (?P<tg>.+); CM_CPU_OUT; cm_cpu_tail\(cpu, tg, \(u32\)"
+                          r"cm_gj_(?P<site>[0-9a-f]{8})_(?P<raw>[0-9a-f]{2,30})\); return; \}")
+_X87_LINE = re.compile(r"\bST\(|\bFPUSH\(|\bFPOP\(|\bFSET\(|\bFCOM\(|\bFTST\(|\bCM_F|\bcm_fnsave\(|\bcm_frstor\(")
+RECORD_TYPE = ("typedef struct { u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, eflags, eip, saved_ret, ret_slot, "
+               "native_esp, target, landing_slot, ret_pop, prev_top, saved_below, go, ftop, fcc, ftag, shadow, fexc; "
+               "long double fs[8]; u8 fpimg[112]; u32 ret_to, fpmach; } CMCpu;")
+VOLATILE_TYPES = ["typedef volatile u8 __attribute__((may_alias)) vu8;",
+                  "typedef volatile u16 __attribute__((may_alias)) vu16;",
+                  "typedef volatile u32 __attribute__((may_alias)) vu32;",
+                  "typedef volatile long long __attribute__((may_alias)) vs64;",
+                  "typedef volatile float __attribute__((may_alias)) vf32;",
+                  "typedef volatile double __attribute__((may_alias)) vf64;",
+                  "typedef volatile long double __attribute__((may_alias)) vf80;",
+                  "#define M8(a) (*(vu8 *)(u32)(a))", "#define M16(a) (*(vu16 *)(u32)(a))",
+                  "#define M32(a) (*(vu32 *)(u32)(a))"]
+PRAGMAS = [f'#pragma GCC diagnostic ignored "{w}"' for w in (
+    "-Wunused-but-set-variable", "-Wunused-variable", "-Wunused-label", "-Wunused-parameter", "-Wunused-function",
+    "-Warray-bounds")]
+DIRECT_TYPES = ["#define CM_RT __attribute__((regparm(3)))",
+                "typedef void CM_RT cm_body(CMCpu *cpu);"]
+RUNTIME_CALLS = ["void CM_RT cm_rt_slow(CMCpu *cpu, u32 tg, u32 landing, u32 go);",
+                 "void CM_RT cm_rt_icall(CMCpu *cpu, u32 tg, u32 landing);",
+                 "void CM_RT cm_rt_mcall(CMCpu *cpu, u32 tg, u32 landing);",
+                 "void CM_RT cm_rt_itail(CMCpu *cpu, u32 tg, u32 go);",
+                 "void CM_RT cm_rt_enter(CMCpu *cpu, u32 tg, u32 go);",
+                 "void CM_RT cm_rt_elsewhere(CMCpu *cpu, u32 ret);",
+                 "void CM_RT cm_rt_x87_in(CMCpu *cpu);", "void CM_RT cm_rt_x87_out(CMCpu *cpu);",
+                 "void CM_RT cm_rt_x87_unpack(CMCpu *cpu);", "void CM_RT cm_rt_x87_pack(CMCpu *cpu);"]
+LAYOUT_CHECKS = [f'_Static_assert(__builtin_offsetof(CMCpu, {name}) == {at}, "CMCpu layout");' for name, at in
+                 (("ftag", OFF["ftag"]), ("fs", FS), ("fpimg", FPIMG), ("ret_to", OFF["ret_to"]),
+                  ("fpmach", OFF["fpmach"]))] + [f'_Static_assert(sizeof(CMCpu) <= {RECORD_BYTES}, "CMCpu size");']
+ENTRY_SCAN = 24           # instructions read from a callee's entry to find that it sets every flag
+_ENTRY_FLAGS: dict[int, bool] = {}
+
+
+def entry_sets_flags(va: int) -> bool:
+    """Whether the straight line from the function's entry sets CF, ZF, SF and OF before anything reads one, and
+    before any transfer: the caller's flags are then dead at a call to it, in the original as in its C."""
+    if va not in _ENTRY_FLAGS:
+        _ENTRY_FLAGS[va] = _scan_entry_flags(va)
+    return _ENTRY_FLAGS[va]
+
+
+def _scan_entry_flags(va: int) -> bool:
+    import capstone as cs
+
+    from . import image
+    md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_32)
+    md.detail = True
+    try:
+        code = image.primary().read_upto(va, 16 * ENTRY_SCAN)
+    except KeyError:
+        return False
+    unset = set(FLAGS)
+    for ins in md.disasm(code, va, count=ENTRY_SCAN):
+        if any(ins.group(g) for g in (cs.CS_GRP_JUMP, cs.CS_GRP_CALL, cs.CS_GRP_RET, cs.CS_GRP_INT, cs.CS_GRP_IRET)) \
+                or ins.mnemonic.split()[-1] in UNSUPPORTED:
+            return False
+        uses, defs = flag_effect(ins)
+        if set(uses) & unset:
+            return False
+        unset -= set(defs)
+        if not unset:
+            return True
+    return False
+
+
+# every write to the head of the exception chain: mov fs:[0], reg; mov fs:[0], eax; pop fs:[0]; mov fs:[0], imm; and
+# their 16-bit address forms
+_CHAIN_WRITE = re.compile(rb"\x64(?:(?:\x89([\x05\x0d\x15\x1d\x25\x2d\x35\x3d])|(\xa3)|(\x8f\x05)|\xc7\x05)\0\0\0\0|"
+                          rb"\x67(?:\x89[\x06\x0e\x16\x1e\x26\x2e\x36\x3e]|\xa3|\x8f\x06|\xc7\x06)\0\0)", re.S)
+CXX_MAGIC = 0x19930520
+CXX_FRAME_HANDLER = 0x00944F89            # the runtime's __CxxFrameHandler (VA)
+SETJMP = 0x00947998                       # and its __setjmp3
+_CATCHERS: frozenset[int] | None = None
+
+
+def _try_blocks(stub: int) -> int | None:
+    """The number of try blocks of the C++ function whose exception handler is `stub` (`mov eax, description; jmp
+    __CxxFrameHandler`), or None for any other handler."""
+    from . import image
+    img = image.primary()
+    try:
+        if img.read(stub, 1) != b"\xb8" or img.read(stub + 5, 1) != b"\xe9" or \
+                (stub + 10 + img.dword(stub + 6)) & 0xFFFFFFFF != CXX_FRAME_HANDLER:
+            return None
+        description = img.dword(stub + 1)
+        return img.dword(description + 12) if img.dword(description) == CXX_MAGIC else None
+    except KeyError:                                                   # outside the image
+        return None
+
+
+def _chain_write(raw: bytes, m) -> str:
+    """What a write to the exception chain is: "restore" (a value taken from the stack), "unwind" (the registration of
+    a C++ frame without a try block, which only has destructors run while an exception passes) or "catch": any other,
+    the ones not understood included."""
+    if m[3]:                                                           # pop fs:[0]
+        return "restore"
+    reg = 0 if m[2] else m[1][0] >> 3 if m[1] else None
+    if reg == 4:                                                       # mov fs:[0], esp
+        window = raw[max(0, m.start() - 24):m.start()]
+        counts = [_try_blocks(int.from_bytes(window[at + 1:at + 5], "little"))
+                  for at in range(len(window) - 4) if window[at] == 0x68]           # push handler
+        return "unwind" if 0 in counts and not any(counts) else "catch"
+    if reg is not None and any(_keeps_stack_load(raw[at:m.start()], reg)
+                               for at in range(m.start() - 2, max(-1, m.start() - LOAD_WINDOW), -1) if raw[at] == 0x8B):
+        return "restore"
+    return "catch"
+
+
+LOAD_WINDOW = 512                         # bytes before a chain write searched for the load of its register
+
+
+def _keeps_stack_load(code: bytes, reg: int) -> bool:
+    """Whether `code` is whole instructions, the first `mov reg, [esp/ebp + n]` and none after it writing `reg`."""
+    import capstone as cs
+    md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_32)
+    md.detail = True
+    decoded = list(md.disasm(code, 0))
+    if sum(i.size for i in decoded) != len(code) or decoded[0].mnemonic != "mov":
+        return False
+    to, source = decoded[0].operands
+    names = (("eax", "ax", "al", "ah"), ("ecx", "cx", "cl", "ch"), ("edx", "dx", "dl", "dh"), ("ebx", "bx", "bl", "bh"),
+             ("esp", "sp"), ("ebp", "bp"), ("esi", "si"), ("edi", "di"))[reg]
+    return (to.type == cs.x86.X86_OP_REG and decoded[0].reg_name(to.reg) == names[0]
+            and source.type == cs.x86.X86_OP_MEM and source.mem.segment == 0
+            and decoded[0].reg_name(source.mem.base) in ("esp", "ebp")
+            and not any(i.reg_name(r) in names for i in decoded[1:] for r in i.regs_access()[1])
+            and not any(i.group(cs.CS_GRP_CALL) for i in decoded[1:]))
+
+
+def _entries() -> list[int]:
+    from . import inventory
+    return sorted(inventory.load().functions)
+
+
+def _entry_before(entries: list[int], va: int) -> int:
+    return entries[max(0, bisect.bisect_right(entries, va) - 1)]
+
+
+def _callers(targets) -> set[int]:
+    """The functions with a direct call to one of `targets`, by the entry before each call instruction's bytes (a
+    byte pattern that is no instruction adds a function, never leaves one out)."""
+    from . import image
+    text, entries = image.primary().text, _entries()
+    return {_entry_before(entries, text.va + m.start()) for m in re.finditer(rb"\xe8(?=(....))", text.raw, re.S)
+            if (text.va + m.start() + 5 + int.from_bytes(m[1], "little")) & 0xFFFFFFFF in targets}
+
+
+def catchers() -> frozenset[int]:
+    """The functions an exception may resume in: each entry before a chain write that may catch (`_chain_write`), and
+    the callers of one that registers and restores nothing, which may do it for them. They are entered at their
+    original address and call through original addresses, so that every return slot around the catch holds a landing
+    and the recompiled caller goes on."""
+    global _CATCHERS
+    if _CATCHERS is None:
+        from . import image
+        text, entries = image.primary().text, _entries()
+        writes = [(_entry_before(entries, text.va + m.start()), _chain_write(text.raw, m))
+                  for m in _CHAIN_WRITE.finditer(text.raw)]
+        # a function's own restore is the next write in the text (a __finally block between them has its own entry)
+        catching = {va for va, kind in writes if kind == "catch"}
+        kept = {va for (va, kind), (_, after) in zip(writes, writes[1:] + [(0, "")]) if kind == "catch" and after != "restore"}
+        _CATCHERS = frozenset(catching | (_callers(kept) if kept else set()))
+    return _CATCHERS
+
+
+def setjmp_callers() -> list[int]:
+    """The functions a `longjmp` may resume in: recorded in a direct build's manifest. They stay direct."""
+    return sorted(_callers({SETJMP}))
+
+
+def direct_calls(va: int, body: list[str]) -> tuple[list[str], set, set[int], set[int]]:
+    """translit's transfer statements on the direct route: (lines, stubs as `route_calls` gives them, the return VAs
+    that need a landing pad, the functions called directly)."""
+    stubs: set = set()
+    lands: set[int] = set()
+    direct: set[int] = set()
+    entered = va in catchers()
+
+    def call(m):
+        ret, target = int(m["ret"], 16), _constant(m["tg"])
+        if ret != int(m["pad"], 16):
+            T.refuse(f"call statement not routed: {m[0][:160]}")
+        push = f"esp -= 4u; M32(esp) = 0x{ret:x}u; CM_CPU_OUT{'_NF' if ret in _unread_returns else ''}; "
+        back = f"if (__builtin_expect(cpu->ret_to != 0x{ret:x}u, 0)) cm_rt_elsewhere(cpu, 0x{ret:x}u); CM_CPU_IN; }}"
+        if target is not None and not entered and (target in DIRECT or target == va):     # a self call stays inside, as on the old route
+            direct.add(target)
+            return f"{{ {push}cm_cpu_{target:08x}(cpu); {back}"
+        lands.add(ret)
+        if target is not None:
+            stubs.add(target)
+            return (f"{{ {push}cm_rt_slow(cpu, 0x{target:x}u, (u32)cm_land_{ret:08x}, (u32)cm_go_{target:08x}); "
+                    "CM_CPU_IN; }")
+        if entered:
+            return f"{{ u32 tg = {m['tg']}; {push}cm_rt_mcall(cpu, tg, (u32)cm_land_{ret:08x}); CM_CPU_IN; }}"
+        return f"{{ u32 tg = {m['tg']}; {push}cm_rt_icall(cpu, tg, (u32)cm_land_{ret:08x}); {back}"
+
+    def tail(m):
+        target = _constant(m["tg"])
+        if slot := _IAT.fullmatch(m["tg"].strip()):
+            s = int(slot[1], 16)
+            stubs.add(("iat", s))
+            return f"{{ u32 tg = {m['tg']}; CM_CPU_OUT; cm_rt_enter(cpu, tg, (u32)cm_gi_{s:08x}); return; }}"
+        if target is None or target == va:
+            T.refuse(f"tail transfer to a computed or own target: {m['tg']}")
+        if target in DIRECT:
+            direct.add(target)
+            return f"{{ CM_CPU_OUT; cm_cpu_{target:08x}(cpu); return; }}"
+        stubs.add(target)
+        return f"{{ CM_CPU_OUT; cm_rt_enter(cpu, 0x{target:x}u, (u32)cm_go_{target:08x}); return; }}"
+
+    def replay(m):
+        if m["tg"] == "0u":        # the C cannot tell where it goes, so not whether a recompiled function is entered
+            T.refuse(f"a computed tail jump the C does not read exactly: {m['raw']}")
+        stubs.add(("jmp", int(m["site"], 16), m["raw"]))
+        return (f"{{ u32 tg = {m['tg']}; CM_CPU_OUT; cm_rt_itail(cpu, tg, (u32)cm_gj_{m['site']}_{m['raw']}); "
+                "return; }")
+
+    out = []
+    for line in body:
+        line = _REPLAY_LINE.sub(replay, _TAIL_LINE.sub(tail, _PUSHED_CALL.sub(call, line)))
+        line = _RET.sub(r"cpu->ret_to = M32(esp); cpu->ret_pop = \1u;", line)
+        if "cm_cpu_call(" in line or "cm_cpu_tail(" in line or "cm_cpu_tail_f(" in line:
+            T.refuse(f"call statement not routed: {line[:160]}")
+        out.append(line)
+    return out, stubs, lands, direct
+
+
+def _x87_in_record(body: list[str]) -> list[str]:
+    """`CM_FP` before each x87 statement that may find the state on the machine: the first of a stretch of
+    statements with no label and no transfer in it."""
+    out, known = [], False
+    for line in body:
+        if line.startswith("L_") or "cm_rt_" in line or "(cpu); " in line:
+            known = False
+        if _X87_LINE.search(line):
+            if not known:
+                out.append("CM_FP;")
+            known = True
+        out.append(line)
+    return out
+
+
+REGISTERS = ("eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi")
+_WRITTEN = re.compile(r"(?<![\w>])(eax|ecx|edx|ebx|esp|ebp|esi|edi|cf|zf|sf|of|df) (?:[-+&|^]|<<|>>)?= ")
+_GOTO = re.compile(r"\bgoto (L_[0-9a-f]{8});")
+_FLAG_STORE = ("cpu->eflags = (cpu->eflags & ~0x8c1u) | (cf & 1u) | ((zf & 1u) << 6) | ((sf & 1u) << 7) | "
+               "((of & 1u) << 11);")
+
+
+def _record_stores(written: set[str], flags: bool) -> str:
+    """`CM_CPU_OUT` for the locals that may differ from the record."""
+    out = [f"cpu->{r} = {r};" for r in REGISTERS if r in written]
+    if "df" in written:
+        out.append("cpu->eflags = (cpu->eflags & ~0x400u) | ((df & 1u) << 10);")
+    if flags and written & {"cf", "zf", "sf", "of"}:
+        out.append(_FLAG_STORE)
+    return " ".join(out)
+
+
+def _store_what_changed(body: list[str]) -> list[str]:
+    """Each `CM_CPU_OUT` as stores of the registers and flags some path from the last `CM_CPU_IN` (or the entry) to it
+    may have written: every other local still equals the record. Paths follow the text: a line runs on into the next
+    unless it is a plain `goto`, and to every label it names, so the sets only err towards a store too many."""
+    parts = []                                  # per line: written before an OUT (or in all), has OUT, has IN
+    for line in body:
+        head, out, tail = line.partition("CM_CPU_OUT")
+        parts.append((set(_WRITTEN.findall(head)), bool(out), "CM_CPU_IN;" in tail))
+        if out and _WRITTEN.search(tail.split("CM_CPU_IN;")[-1]):
+            T.refuse(f"a register written after a transfer in one statement: {line[:160]}")
+    at = {line[:10]: i for i, line in enumerate(body) if line.startswith("L_")}
+    before: list[set[str]] = [set() for _ in body]
+    work = list(range(len(body)))
+    while work:
+        i = work.pop()
+        written, _, synced = parts[i]
+        after = set() if synced else before[i] | written
+        following = [at[t] for t in _GOTO.findall(body[i])]
+        if not body[i].startswith("goto ") and i + 1 < len(body):
+            following.append(i + 1)
+        for j in following:
+            if not after <= before[j]:
+                before[j] |= after
+                work.append(j)
+    return [re.sub(r"CM_CPU_OUT(_NF)?;", lambda m, i=i: _record_stores(before[i] | parts[i][0], not m[1]), line)
+            if parts[i][1] else line for i, line in enumerate(body)]
+
+
+def _go_stubs(stubs: set) -> list[str]:
+    """The jump stubs of `_thunks`, by kind: a constant target, an import table slot, a replayed jump."""
+    ecx, go = f"movl {OFF['ecx']}(%ecx), %ecx", []
+    for t in sorted(t for t in stubs if isinstance(t, int)):
+        go += [f"cmgo_{t:08x}:", ecx, f"jmp _cm_fn_{t:08x}"]
+    for _, s in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "iat"):
+        go += [f"cmgi_{s:08x}:", ecx, f"jmp *0x{s:x}"]
+    for _, site, raw in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "jmp"):
+        go += [f"cmgj_{site:08x}_{raw}:", ecx,
+               ".byte " + ",".join(f"0x{raw[i:i + 2]}" for i in range(0, len(raw), 2))]
+    return go
+
+
+def _stub_externs(stubs: set) -> list[str]:
+    return ([f'extern char cm_go_{t:08x}[] __asm__("cmgo_{t:08x}");' for t in sorted(t for t in stubs if isinstance(t, int))]
+            + [f'extern char cm_gi_{s:08x}[] __asm__("cmgi_{s:08x}");'
+               for _, s in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "iat")]
+            + [f'extern char cm_gj_{site:08x}_{raw}[] __asm__("cmgj_{site:08x}_{raw}");'
+               for _, site, raw in sorted(t for t in stubs if not isinstance(t, int) and t[0] == "jmp")])
+
+
+def _file_asm(lines: list[str]) -> list[str]:
+    return ["__asm__("] + [f'  "{line}\\n"' for line in lines] + [");"]
+
+
+def _emit_direct(va: int, body: list[str], helpers: set[str]) -> str:
+    """A source on the direct route: its C, a thunk that names it, and the stubs of the transfers that leave the
+    recompiled code. It links only beside `runtime_source`'s object."""
+    if va in DIRECT and va in catchers():
+        raise RuntimeError(f"fn_{va:08x} may catch an exception: it cannot be called directly")
+    body, stubs, lands, direct = direct_calls(va, body)
+    if any("(fp" in line for line in body):
+        T.refuse("static x87 operand left in a record-model source")
+    if any(n % 4 or n > RET_POP_LIMIT for n in _pops):
+        T.refuse(f"a return that pops {max(_pops)} bytes has no exit stub")
+    body = _store_what_changed(_x87_in_record(body))
+    x87 = "CM_FP;" in body
+    calls = any("(cpu); " in line or "cm_rt_" in line for line in body)
+    out = [f"/* {FORM_MARK} direct (ADR 0033). VA 0x{va:08x}, CM0102 3.9.68; generated by cmre cpurec "
+           f"over translit {T.TOOL_DIGEST}. Experiment: not accepted evidence. */",
+           '#include "cmre.h"', *PRAGMAS]
+    if not x87:
+        out.append('#pragma GCC target("general-regs-only")')
+    out += VOLATILE_TYPES
+    for name, text in (("div32", T.DIV32_HELPERS), ("idiv32", T.IDIV32_HELPERS)):
+        if name in helpers:
+            out.extend(text)
+    if helpers & {"div", "idiv"}:
+        out.extend(T.DIV64_HELPERS)
+    if "idiv" in helpers:
+        out.extend(T.IDIV_HELPERS)
+    out += [RECORD_TYPE, *LAYOUT_CHECKS, *DIRECT_TYPES, *RUNTIME_CALLS,
+            "#define CM_CPU_IN do { eax = cpu->eax; ecx = cpu->ecx; edx = cpu->edx; ebx = cpu->ebx; esp = cpu->esp; "
+            "ebp = cpu->ebp; esi = cpu->esi; edi = cpu->edi; cf = cpu->eflags & 1u; zf = (cpu->eflags >> 6) & 1u; "
+            "sf = (cpu->eflags >> 7) & 1u; df = (cpu->eflags >> 10) & 1u; of = (cpu->eflags >> 11) & 1u; } while (0)",
+            "#define CM_FP do { if (cpu->fpmach) cm_rt_x87_in(cpu); } while (0)",
+            'register u32 cm_sp __asm__("esp");',
+            f"#define CM_GUARD do {{ if (cm_sp - cpu->shadow < {STACK_GUARD:#x}u) __builtin_trap(); }} while (0)"]
+    out += [f"cm_body cm_cpu_{t:08x};" for t in sorted(direct | {va})]
+    if x87:
+        out += X87_STACK + ["#define cm_x87_in cm_rt_x87_unpack", "#define cm_x87_out cm_rt_x87_pack"] + X87_STATE
+    out += [f'extern char cm_land_{ret:08x}[] __asm__("v_{ret:08x}");' for ret in sorted(lands)]
+    out += _stub_externs(stubs)
+    for pin in sorted({m.group(1) for line in body for m in _PIN_CALL.finditer(line)}):
+        hook = f"{PIN_HOOK_PREFIX}{va:08x}_{pin}"
+        out += [f'void {PIN_HOOK_PREFIX}{pin}(u32 slot, u32 va) __asm__("{hook}");',
+                f'__asm__(".text\\n.globl {hook}\\n{hook}:\\nret\\n");']
+    asm = [".text", ".p2align 4", f".globl _cm_fn_{va:08x}", f"_cm_fn_{va:08x}:",
+           "movd %eax, %xmm0", f"movl $_cm_cpu_{va:08x}, %eax", "jmp _cm_rt_entry"] + _go_stubs(stubs)
+    if lands:
+        asm.append('.section .text$zz,\\"x\\"')
+        for ret in sorted(lands):
+            asm += [f"v_{ret:08x}:", "jmp _cm_rt_land"]
+    out += _file_asm(asm + [".text"])
+    out += [f"void CM_RT cm_cpu_{va:08x}(CMCpu *cpu)", "{",
+            "  u32 eax, ecx, edx, ebx, esp, ebp, esi, edi, cf, zf, sf, of, df;"]
+    out += ["  CM_GUARD;"] if calls else []
+    out += ["  CM_CPU_IN;"]
+    out += ["  " + b for b in body]
+    out += ["  __builtin_trap();   /* only a call that does not return falls off the end */", "}"]
+    return "\n".join(out) + "\n"
+
+
+THUNK_HEAD = 0xC06E0F66                   # movd %eax, %xmm0: a direct source's thunk opens with it ...
+THUNK_BODY = 0xB8                         # ... and names its C in the movl $body, %eax that follows
+
+
+def _runtime_asm() -> list[str]:
+    """The machine code every direct source shares: the thunks' common entry and exit, the way into code that is not
+    recompiled and the landing back. The old route's (`_thunks`), with the x87 state left where it is, any `ret N`
+    left through one stub table, and the return address a landing stands for put into `ret_to`."""
+    o = OFF
+    entry = ["_cm_rt_entry:",                      # XMM0: the original's EAX; EAX: the function's C
+             "movd %eax, %xmm5"] + _find_shadow() + [
+        f"movl %esp, {SCRATCH_ESP}(%eax)", f"leal {SCRATCH_ESP}(%eax), %esp", "pushfl", "cld",
+        f"movl %ecx, {SCRATCH_ECX}(%eax)", f"movl %edx, {SCRATCH_EDX}(%eax)",
+        f"leal {SHADOW_BYTES}(%eax), %ecx", f"cmpl ${SHADOW_MARK:#x}, 4(%eax)", "jne 1f", "movl (%eax), %ecx", "1:",
+        f"movl ${SHADOW_MARK:#x}, 4(%eax)",
+        f"leal {SHADOW_BYTES}(%eax), %edx", "cmpl %edx, %ecx", "ja 9f",
+        "movl %ecx, %edx", f"leal -{RECORD_BYTES}(%ecx), %ecx", "andl $-16, %ecx",
+        f"movl %edx, {o['prev_top']}(%ecx)",
+        f"leal {SHADOW_MIN_FREE}(%eax), %edx", "cmpl %edx, %ecx", "jb 9f",
+        f"movl %eax, {o['shadow']}(%ecx)",
+        f"movl {SCRATCH_ESP}(%eax), %edx", f"movl %edx, {o['esp']}(%ecx)",
+        f"movl {SCRATCH_ESP - 4}(%eax), %edx", f"movl %edx, {o['eflags']}(%ecx)",
+        f"movl {SCRATCH_ECX}(%eax), %edx", f"movl %edx, {o['ecx']}(%ecx)",
+        f"movl {SCRATCH_EDX}(%eax), %edx", f"movl %edx, {o['edx']}(%ecx)",
+        f"movd %xmm0, {o['eax']}(%ecx)",
+        f"movl %ebx, {o['ebx']}(%ecx)", f"movl %ebp, {o['ebp']}(%ecx)",
+        f"movl %esi, {o['esi']}(%ecx)", f"movl %edi, {o['edi']}(%ecx)",
+        f"movl $1, {o['fpmach']}(%ecx)",
+        "movd %xmm5, %edx", "movl %ecx, %eax", "movl %ecx, %esp", "call *%edx",
+        f"cmpl $0, {o['fpmach']}(%esp)", "jne 2f", "movl %esp, %eax", "call _cm_rt_x87_out", "2:",
+        "movl %esp, %ecx",
+        "5:", f"movl {o['shadow']}(%ecx), %eax", f"movl {o['prev_top']}(%ecx), %edx", "movl %edx, (%eax)",
+        # leave as the original did: by a `ret N` through its slot, or by the replayed jump
+        f"movl {o['ret_pop']}(%ecx), %eax", "cmpl $-1, %eax", "je 4f",
+        "testl $3, %eax", "jnz 9f", f"cmpl ${RET_POP_LIMIT:#x}, %eax", "ja 9f",
+        f"movl {o['esp']}(%ecx), %edx", "subl %eax, %edx", "subl $4, %edx", f"movl %edx, {o['ret_slot']}(%ecx)",
+        "leal 8f(,%eax,2), %eax", f"movl %eax, {o['go']}(%ecx)"] + \
+        _load_state("%ecx", f"movl {o['ret_slot']}(%ecx), %esp|jmp *{o['go']}(%ecx)") + ["4:"] + \
+        _load_state("%ecx", f"jmp *{o['go']}(%ecx)") + ["9:", "ud2", ".p2align 3", "8:"]
+    for n in range(0, RET_POP_LIMIT + 1, 4):
+        entry += [f"movl {o['ecx']}(%ecx), %ecx", f"ret ${n}" if n else "ret", ".p2align 3"]
+    # `cm_rt_leave` (regparm, no return): the rest of the activation is machine code, so its C frames and its record
+    # are given up as at an ordinary exit
+    entry += ["_cm_rt_leave:", "movl %eax, %ecx", "jmp 5b"]
+    slot = ["_cm_rt_go_slot:", f"movl {o['ecx']}(%ecx), %ecx", "jmp *-4(%esp)"]
+    call = ["_cm_rt_machine:", "pushl %ebp", "pushl %ebx", "pushl %esi", "pushl %edi", "movl 20(%esp), %ecx",
+            f"movl %esp, {o['native_esp']}(%ecx)",
+            "movl 24(%esp), %eax", f"movl %eax, {o['target']}(%ecx)",
+            "movl 28(%esp), %edx", f"movl %edx, {o['landing_slot']}(%ecx)",
+            "movl 32(%esp), %ebx", f"movl %ebx, {o['go']}(%ecx)",
+            f"movl {o['esp']}(%ecx), %esi", "movl (%esi), %edi", f"movl %edi, {o['saved_ret']}(%ecx)",
+            f"movl %esi, {o['ret_slot']}(%ecx)", "movl %edx, (%esi)",
+            "testl %ebx, %ebx", "jnz 1f",
+            "movl -4(%esi), %edi", f"movl %edi, {o['saved_below']}(%ecx)", "movl %eax, -4(%esi)",
+            f"movl $_cm_rt_go_slot, {o['go']}(%ecx)", "1:",
+            f"movl {o['shadow']}(%ecx), %eax", "movl %esp, (%eax)"] + \
+        _load_state("%ecx", f"jmp *{o['go']}(%ecx)")
+    # The landing's record is the newest activation's, unless an exception unwound past some: then it is the outermost
+    # one whose call's return slot the original's ESP has passed. `prev_top` leads from an activation to the machine
+    # call it was entered under (its native_esp; the record is that call's first argument, 20 bytes up).
+    land = ["_cm_rt_land:", "movd %eax, %xmm0"] + _find_shadow() + [
+        f"movl %esp, {SCRATCH_ESP}(%eax)", f"leal {SCRATCH_ESP}(%eax), %esp", "pushfl", "cld",
+        f"movl %ecx, {SCRATCH_ECX}(%eax)", f"movl %edx, {SCRATCH_EDX}(%eax)",
+        "movl (%eax), %ecx", "1:", "movl 20(%ecx), %ecx",
+        f"movl {o['prev_top']}(%ecx), %edx", "subl %eax, %edx", f"cmpl ${SHADOW_BYTES:#x}, %edx", "je 3f",
+        "movl 20(%eax,%edx), %edx", f"movl {o['ret_slot']}(%edx), %edx", f"cmpl {SCRATCH_ESP}(%eax), %edx", "jae 3f",
+        f"movl {o['prev_top']}(%ecx), %ecx", "jmp 1b", "3:",
+        f"movl {SCRATCH_ESP}(%eax), %edx", f"movl %edx, {o['esp']}(%ecx)",
+        f"movl {SCRATCH_ESP - 4}(%eax), %edx", f"movl %edx, {o['eflags']}(%ecx)",
+        f"movl {SCRATCH_ECX}(%eax), %edx", f"movl %edx, {o['ecx']}(%ecx)",
+        f"movl {SCRATCH_EDX}(%eax), %edx", f"movl %edx, {o['edx']}(%ecx)",
+        f"movd %xmm0, {o['eax']}(%ecx)", f"movl {o['native_esp']}(%ecx), %esp", "movl %esp, (%eax)"] + \
+        [f"movl %{r}, {o[r]}(%ecx)" for r in ("ebx", "ebp", "esi", "edi")] + \
+        [f"movl {o['saved_ret']}(%ecx), %eax", f"movl %eax, {o['ret_to']}(%ecx)",
+         f"movl {o['ret_slot']}(%ecx), %edx", f"movl {o['landing_slot']}(%ecx), %ebx",
+         "cmpl %ebx, (%edx)", "jne 1f", "movl %eax, (%edx)", "1:",
+         f"cmpl $_cm_rt_go_slot, {o['go']}(%ecx)", "jne 2f",
+         f"movl {o['target']}(%ecx), %ebx", "cmpl %ebx, -4(%edx)", "jne 2f",
+         f"movl {o['saved_below']}(%ecx), %ebx", "movl %ebx, -4(%edx)", "2:",
+         "popl %edi", "popl %esi", "popl %ebx", "popl %ebp", "ret"]
+    return ([".text", ".p2align 4", ".globl _cm_rt_entry"] + entry + [".globl _cm_rt_leave"] + slot +
+            [".globl _cm_rt_machine"] + call + [".globl _cm_rt_land"] + land +
+            [f".comm {SHADOW_SYMBOL}, {SHADOW_SLOTS * SHADOW_BYTES}", '.section .text$zz,\\"x\\"',
+             "_cm_rt_land_tail:", "jmp _cm_rt_land", ".text"])
+
+
+def runtime_source(text: tuple[int, int], image: tuple[int, int], unpatched: dict[int, bool], bridged=()) -> str:
+    """The object a direct build's functions share. `text` and `image`: the original's .text and whole image, as VA
+    ranges (the build's own section follows the image). `unpatched`: every function entry that holds no entry jump,
+    and whether its C is in the build (linked) or not (left original). `bridged`: functions the generator called
+    directly but the build has no C-state source for (accepted C, left original): each gets a C that enters it at its
+    original address."""
+    placed = {va for va, linked in unpatched.items() if linked}
+    rows = [f"  {{ 0x{va:x}u, {f'cm_cpu_{va:08x}, (u32)cm_go_{va:08x}' if va in placed else 'CM_ENTRY, 0u'} }},"
+            for va in sorted(unpatched)]
+    out = [f"/* {FORM_MARK} runtime (ADR 0033): shared by the direct route's sources; generated by cmre cpurec "
+           f"over translit {T.TOOL_DIGEST}. Experiment: not accepted evidence. */",
+           '#include "cmre.h"', *PRAGMAS, *VOLATILE_TYPES, RECORD_TYPE, *LAYOUT_CHECKS, *DIRECT_TYPES, *RUNTIME_CALLS,
+           "void cm_rt_machine(CMCpu *cpu, u32 target, u32 landing, u32 go);",
+           "void CM_RT cm_rt_leave(CMCpu *cpu) __attribute__((noreturn));",
+           'extern char cm_rt_land_tail[] __asm__("_cm_rt_land_tail");', 'extern char cm_text_end[] __asm__("_etext");',
+           # what an address the original transfers to is: no known entry in .text, an entry to go through the
+           # original address for, an address outside .text, else the C of a recompiled function
+           "#define CM_UNKNOWN ((cm_body *)0)", "#define CM_ENTRY ((cm_body *)1)", "#define CM_OUTSIDE ((cm_body *)2)",
+           "#define CM_IS_BODY(b) ((u32)(b) > 2u)"]
+    out += [f"cm_body cm_cpu_{va:08x};" for va in sorted(placed | set(bridged))]
+    out += _stub_externs(placed | set(bridged))
+    out += ["static const struct { u32 va; cm_body *body; u32 go; } cm_unpatched[] = {", *rows,
+            "  { 0xffffffffu, CM_UNKNOWN, 0u }", "};",
+            "static u32 cm_unpatched_from(u32 tg)", "{",
+            f"  u32 lo = 0u, hi = {len(rows)}u;",
+            "  while (lo < hi) { u32 mid = (lo + hi) / 2u; if (cm_unpatched[mid].va < tg) lo = mid + 1u; else hi = mid; }",
+            "  return lo;", "}",
+            "static cm_body *cm_find(u32 tg)", "{",
+            f"  if (tg - 0x{text[0]:x}u >= 0x{text[1] - text[0]:x}u) return CM_OUTSIDE;",
+            "  if (M8(tg) == 0xe9u) {",
+            "    u32 at = tg + 5u + M32(tg + 1u);",
+            f"    if (at >= 0x{image[1]:x}u && at < (u32)cm_text_end && M32(at) == 0x{THUNK_HEAD:x}u && "
+            f"M8(at + 4u) == 0x{THUNK_BODY:x}u) return (cm_body *)M32(at + 5u);",
+            # accepted C's entry, the rig's draw hook, a thunk under a breakpoint
+            f"    if (at < 0x{image[0]:x}u || at >= 0x{image[1]:x}u) return CM_ENTRY;",
+            "  }",
+            "  {",
+            "    u32 i = cm_unpatched_from(tg);",
+            "    if (cm_unpatched[i].va == tg) return cm_unpatched[i].body;",
+            "  }",
+            "  return CM_UNKNOWN;", "}",
+            "static inline void cm_to_machine(CMCpu *cpu) { if (!cpu->fpmach) cm_rt_x87_out(cpu); }",
+            "void CM_RT cm_rt_slow(CMCpu *cpu, u32 tg, u32 landing, u32 go)", "{",
+            "  cm_to_machine(cpu); cm_rt_machine(cpu, tg, landing, go);", "}",
+            "void CM_RT cm_rt_icall(CMCpu *cpu, u32 tg, u32 landing)", "{",
+            "  cm_body *b = cm_find(tg);",
+            "  if (CM_IS_BODY(b)) { b(cpu); return; }",
+            "  cm_to_machine(cpu); cm_rt_machine(cpu, tg, landing, 0u);", "}",
+            # a computed call that has to leave through the machine: its target is entered at its original address, or by
+            # its stub when that address holds no entry jump
+            "void CM_RT cm_rt_mcall(CMCpu *cpu, u32 tg, u32 landing)", "{",
+            "  u32 i = cm_unpatched_from(tg);",
+            "  cm_rt_slow(cpu, tg, landing, cm_unpatched[i].va == tg ? cm_unpatched[i].go : 0u);", "}",
+            # a transfer whose return address is already in its slot: a tail transfer, or a bridged function
+            "void CM_RT cm_rt_enter(CMCpu *cpu, u32 tg, u32 go)", "{",
+            "  u32 slot = cpu->esp;",
+            "  cm_to_machine(cpu); cm_rt_machine(cpu, tg, (u32)cm_rt_land_tail, go);",
+            "  cpu->ret_pop = cpu->esp - slot - 4u;", "}",
+            "void CM_RT cm_rt_itail(CMCpu *cpu, u32 tg, u32 go)", "{",
+            "  cm_body *b = cm_find(tg);",
+            "  if (CM_IS_BODY(b)) { b(cpu); return; }",
+            "  if (b != CM_UNKNOWN) { cm_rt_enter(cpu, tg, go); return; }",
+            "  cpu->ret_to = tg; cpu->ret_pop = 0xffffffffu; cpu->go = go;", "}",
+            "void CM_RT cm_rt_elsewhere(CMCpu *cpu, u32 ret)", "{",
+            "  do {",
+            "    cm_body *b = cm_find(cpu->ret_to);",
+            "    if (b == CM_ENTRY) cm_rt_enter(cpu, cpu->ret_to, 0u);",
+            "    else if (CM_IS_BODY(b)) b(cpu);",
+            "    else { cm_to_machine(cpu); cm_rt_leave(cpu); }",
+            "  } while (cpu->ret_to != ret);", "}",
+            "#define CM_X87_ALL \"st\", \"st(1)\", \"st(2)\", \"st(3)\", \"st(4)\", \"st(5)\", \"st(6)\", \"st(7)\"",
+            "static u32 cm_x87_sticky(void) { u16 sw; __asm__ volatile (\"fnstsw %0\" : \"=am\" (sw)); return sw & 0x3fu; }",
+            "#define CM_FSW (((*(vu16 *)(u32)(cpu->fpimg + 4) & 0x80ffu) | cm_x87_sticky() | cpu->fexc | cpu->fcc | "
+            "(cpu->ftop << 11)) & 0xffffu)",
+            # the registers are copied as integers, ten bytes each: a load and store of a signalling NaN keeps it
+            "#define CM_COPY80(d, s) do { u32 d_ = (u32)(d), s_ = (u32)(s); M32(d_) = M32(s_); "
+            "M32(d_ + 4u) = M32(s_ + 4u); M16(d_ + 8u) = M16(s_ + 8u); } while (0)",
+            "void CM_RT cm_rt_x87_unpack(CMCpu *cpu)", "{",
+            "  u32 sw = *(vu16 *)(u32)(cpu->fpimg + 4), i;",
+            "  if (sw & 0x80u) __builtin_trap();     /* an unmasked exception pending: FNSAVE did not deliver it */",
+            "  cpu->ftop = (sw >> 11) & 7u; cpu->fcc = sw & 0x4700u; cpu->fexc = 0u; "
+            "cpu->ftag = *(vu16 *)(u32)(cpu->fpimg + 8);",
+            "  for (i = 0; i < 8u; i++) CM_COPY80(&cpu->fs[(cpu->ftop + i) & 7u], cpu->fpimg + 28 + 10 * i);", "}",
+            "void CM_RT cm_rt_x87_pack(CMCpu *cpu)", "{",
+            "  u32 i;",
+            "  for (i = 0; i < 8u; i++) CM_COPY80(cpu->fpimg + 28 + 10 * i, &cpu->fs[(cpu->ftop + i) & 7u]);",
+            "  *(vu16 *)(u32)(cpu->fpimg + 4) = (u16)CM_FSW;",
+            "  *(vu16 *)(u32)(cpu->fpimg + 8) = (u16)cpu->ftag;", "}",
+            # FNSAVE leaves the unit initialised, so the C computes under the caller's own control word
+            "void CM_RT cm_rt_x87_in(CMCpu *cpu)", "{",
+            "  __asm__ volatile (\"fnsave %0\\n\\tfldcw %0\" : \"=m\" (*(u8 (*)[108])cpu->fpimg) : : CM_X87_ALL);",
+            "  cm_rt_x87_unpack(cpu); cpu->fpmach = 0u;", "}",
+            "void CM_RT cm_rt_x87_out(CMCpu *cpu)", "{",
+            "  cm_rt_x87_pack(cpu); cpu->fpmach = 1u;",
+            "  __asm__ volatile (\"frstor %0\" : : \"m\" (*(u8 (*)[108])cpu->fpimg));", "}"]
+    out += _file_asm([".text"] + _go_stubs(placed | set(bridged)))
+    for va in sorted(bridged):
+        out += [f"void CM_RT cm_cpu_{va:08x}(CMCpu *cpu) {{ cm_rt_enter(cpu, 0x{va:x}u, (u32)cm_go_{va:08x}); }}"]
+    return "\n".join(out + _file_asm(_runtime_asm())) + "\n"
 
 
 def emit_source(va: int, body: list[str], *, pops=(0,), lands: dict[int, bool] | None = None) -> str:
@@ -1436,15 +2061,15 @@ def _row(va: int, out: Path, src: str | None, why: str | None) -> dict:
 
 
 def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int, int] | None = None,
-            dispatch: frozenset[int] = frozenset()) -> None:
+            dispatch: frozenset[int] = frozenset(), direct: frozenset[int] = frozenset()) -> None:
     """One generating process: receives VAs until None, answers each with its row and the generator it ran.
     `entries` extend its inventory first (inventory.Inventory.extend), as they did the parent's."""
     import importlib
-    global DISPATCH
+    global DISPATCH, DIRECT
     if entries:
         from . import inventory
         inventory.load().extend(entries)
-    DISPATCH = dispatch_set(entries) | dispatch
+    DISPATCH, DIRECT = dispatch_set(entries) | dispatch, direct
     module, _, name = target.partition(":")
     fn = getattr(importlib.import_module(module), name)
     conn.send(("ready", generator_digest()))                         # start-up is not charged to a function
@@ -1459,7 +2084,7 @@ def _worker(conn, out: str, pins: dict[int, int], target: str, entries: dict[int
 
 def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: int, timeout: float | None,
                          target: str, entries: dict[int, int] | None = None,
-                         dispatch: frozenset[int] = frozenset()) -> list[dict]:
+                         dispatch: frozenset[int] = frozenset(), direct: frozenset[int] = frozenset()) -> list[dict]:
     """Rows for `vas` from `jobs` worker processes, each fed through its own pipe so that one past `timeout` seconds
     (a lift that does not finish) is killed alone and recorded as `timeout`. Every worker must have run this
     process's generator (the record states one digest)."""
@@ -1502,7 +2127,8 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
         if not queue:
             return
         parent, child = ctx.Pipe()
-        process = ctx.Process(target=_worker, args=(child, str(out), pins, target, entries, dispatch), daemon=True)
+        process = ctx.Process(target=_worker, args=(child, str(out), pins, target, entries, dispatch, direct),
+                              daemon=True)
         process.start()
         child.close()
         slots[parent] = [process, None, time.monotonic()]              # fed once it reports ready
@@ -1548,6 +2174,13 @@ def _generate_in_workers(vas: list[int], out: Path, pins: dict[int, int], jobs: 
     return rows
 
 
+def direct_record(direct) -> dict:
+    """What generate.json says of the functions the sources call directly: how many, and which by a hash."""
+    listed = sorted(direct)
+    return {"functions": len(listed),
+            "sha256": hashlib.sha256("".join(f"{va:08x}\n" for va in listed).encode()).hexdigest()}
+
+
 def _refuse_recovery(out: Path) -> None:
     from . import env
     resolved, recovery = Path(out).resolve(), Path(env.RECOVERY).resolve()
@@ -1580,14 +2213,15 @@ def _clear_own_output(out: Path) -> None:
 def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_source: Path | None = None,
                  skip=(), jobs: int = 1, timeout: float | None = None,
                  target: str = "cmre.cpurec:transliterate", entries: dict[int, int] | None = None,
-                 dispatch=()) -> dict:
+                 dispatch=(), direct=()) -> dict:
     """Write each function's source to `out` and the record `generate.json` (the build reads only listed sources).
     With `jobs` > 1 or a `timeout`, functions are generated in worker processes and one past `timeout` seconds is
     recorded as `timeout` instead of stopping the run. `pins_source` is the catalogue file `pins` came from. Only
     `out`'s own earlier output is replaced (_clear_own_output). `entries` (VA -> bytes) extend the inventory every
     generator sees (inventory.Inventory.extend), and the record lists them; those the build links are dispatched
     from computed calls (`DISPATCH`), together with `dispatch`: the functions it links for a patch conflict
-    (hybrid.entry_conflicts)."""
+    (hybrid.entry_conflicts). `direct`: the functions whose C the sources call directly (`DIRECT`); the build then
+    needs the same set and links the shared runtime."""
     import json
     out = Path(out)
     if timeout is not None and not (0 < timeout < float("inf")):
@@ -1598,22 +2232,22 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
     pins = dict(pins or {})
     skip = set(skip)
     todo = sorted(set(vas) - skip)
-    extra = frozenset(dispatch)
+    extra, direct = frozenset(dispatch), frozenset(direct)
     if jobs > 1 or timeout is not None:
-        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target, entries, extra)
+        rows = _generate_in_workers(todo, out, pins, max(1, jobs), timeout, target, entries, extra, direct)
     else:
         import importlib
-        global DISPATCH
+        global DISPATCH, DIRECT
         if entries:
             from . import inventory
             inventory.load().extend(entries)
         module, _, name = target.partition(":")
         fn = getattr(importlib.import_module(module), name)
-        earlier, DISPATCH = DISPATCH, dispatch_set(entries) | extra
+        earlier, DISPATCH, DIRECT = (DISPATCH, DIRECT), dispatch_set(entries) | extra, direct
         try:
             rows = [_row(va, out, *fn(va, pins)) for va in todo]
         finally:
-            DISPATCH = earlier
+            DISPATCH, DIRECT = earlier
     if sorted(r["fn"] for r in rows) != [f"fn_{va:08x}" for va in todo]:
         raise RuntimeError("the recompiler did not give exactly one row per function")
     for row in rows:                                                  # a killed or failed worker's file is not a source
@@ -1628,6 +2262,8 @@ def generate_dir(out: Path, vas, *, pins: dict[int, int] | None = None, pins_sou
         record["entries"] = {f"{va:#010x}": size for va, size in sorted(entries.items())}
     if routed := dispatch_set(entries) | extra:
         record["dispatch"] = [f"{va:#010x}" for va in sorted(routed)]
+    if direct:
+        record["direct"] = direct_record(direct)
     if pins_source is not None:
         # the catalogue the sources call pin hooks for (pin_statement); the rig arms only its own run's pins
         record["pins"] = {"path": str(pins_source), "sha256": hashlib.sha256(Path(pins_source).read_bytes()).hexdigest(),
