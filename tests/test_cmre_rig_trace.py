@@ -71,17 +71,35 @@ def test_a_gap_marker_and_a_limit_end_a_compressed_log_as_they_end_a_plain_one(t
     assert len(rig.load_trace(tmp_path / "e.z")) == 0
 
 
-def test_a_log_cut_short_or_damaged_is_refused_or_ends_at_its_last_whole_frame(tmp_path):
+MARK = rig_trace.FRAME.size + 8
+
+
+def test_a_log_cut_short_or_damaged_is_refused(tmp_path):
+    """A log cut within a frame read as a whole shorter one, and bytes after the last frame went unseen."""
     data = rows(3000)
     write_in_drains(tmp_path / "t.z", data, [3000])
     raw = (tmp_path / "t.z").read_bytes()
-    (tmp_path / "cut.z").write_bytes(raw[:-10])       # a runner killed while writing
-    assert len(rig.load_trace(tmp_path / "cut.z")) == 2000
+    assert rig_trace.TraceRows(tmp_path / "t.z").ended and len(rig.load_trace(tmp_path / "t.z")) == 3000
+    for name, held in (("in-mark", raw[:-10]), ("in-frame", raw[:-MARK - 10]), ("head", raw[:-MARK + 5]),
+                       ("after", raw + b"x"), ("twice", raw + raw[len(rig_trace.MAGIC):]),
+                       ("a frame short", raw[:len(rig_trace.MAGIC)] + raw[-MARK:])):
+        (tmp_path / "cut.z").write_bytes(held)
+        with pytest.raises(rig_trace.TraceError, match="damaged"):
+            print(name, len(rig.load_trace(tmp_path / "cut.z")))
+    (tmp_path / "old.z").write_bytes(raw[:-MARK])      # written before there was a mark, or by a rig that was killed
+    old = rig_trace.TraceRows(tmp_path / "old.z")
+    assert not old.ended and len(old) == 3000
     damaged = bytearray(raw)
     damaged[len(rig_trace.MAGIC) + rig_trace.FRAME.size + 40] ^= 0xFF
     (tmp_path / "bad.z").write_bytes(damaged)
     with pytest.raises(rig_trace.TraceError):
         rig.load_trace(tmp_path / "bad.z")[:]
+
+
+def test_a_plain_log_that_ends_within_a_row_is_refused(tmp_path):
+    (tmp_path / "t.bin").write_bytes(rows(10).tobytes()[:-3])
+    with pytest.raises(rig.RigError, match="ends within a row"):
+        rig.load_trace(tmp_path / "t.bin")
 
 
 def test_a_partial_row_is_refused(tmp_path):
@@ -265,6 +283,21 @@ def test_a_frame_that_cannot_be_packed_fails_the_run_and_leaves_no_thread(tmp_pa
     with pytest.raises(MemoryError):         # the log has a hole there and never ends as if it were whole
         out.close()
     assert out.out.closed
+    assert not rig_trace.TraceRows(tmp_path / "t.z").ended
+
+
+def test_a_log_without_an_end_mark_is_named_when_logs_are_compared(tmp_path, monkeypatch, capsys):
+    """Logs from before 23 Dec have none, so `rig compare` still reads them."""
+    import json
+    from cmre import cli
+    monkeypatch.setattr(rig, "namer", lambda manifest: NAME)
+    new, old = tmp_path / "new.z", tmp_path / "old.z"
+    write_in_drains(new, rows(3000), [3000])
+    old.write_bytes(new.read_bytes()[:-MARK])
+    assert cli.main(["rig", "compare", str(new), str(old)]) == 0
+    assert json.loads(capsys.readouterr().out)["no_end_mark"] == [str(old)]
+    assert cli.main(["rig", "compare", str(new), str(new)]) == 0
+    assert "no_end_mark" not in json.loads(capsys.readouterr().out)
 
 
 @pytest.mark.parametrize("packed", [False, True])

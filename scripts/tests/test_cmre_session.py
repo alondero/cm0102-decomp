@@ -526,6 +526,7 @@ def test_closing_check_uses_explicit_parent_and_still_runs_both_gates(tmp_path, 
     preflight(tmp_path, "zzz-new", 500)
     monkeypatch.setattr(session, "ROOT", tmp_path)
     monkeypatch.setattr(coordination, "writer", nullcontext)
+    monkeypatch.setattr(session, "external_tools", lambda: {"tool": sys.executable})     # no compiler on GitHub
     monkeypatch.setattr(session, "coverage", lambda: {"source_body_bytes": 40})
     seen = []
     monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: seen.append(cmd) or 0)
@@ -548,6 +549,7 @@ def test_tooling_can_close_against_a_failed_baseline_without_reusing_it_as_green
     parent.write_text(json.dumps(data))
     monkeypatch.setattr(session, "ROOT", tmp_path)
     monkeypatch.setattr(coordination, "writer", nullcontext)
+    monkeypatch.setattr(session, "external_tools", lambda: {"tool": sys.executable})     # no compiler on GitHub
     monkeypatch.setattr(session, "coverage", lambda: {"source_body_bytes": 40})
     seen = []
     monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: seen.append(cmd) or 0)

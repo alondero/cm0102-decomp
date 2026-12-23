@@ -170,6 +170,7 @@ static u32 STD draw_create_surface(struct object *self, struct desc *d, struct s
             break;
     if (i >= SURFACES || ((caps & DDSCAPS_PRIMARYSURFACE) && i != 0))
         return E_OUTOFMEMORY;
+    COUNT(other_work);
     surfaces[i].base.vtable = surface_vtable;
     surfaces[i].base.kind = 2;
     surfaces[i].base.refs = 1;
@@ -346,6 +347,7 @@ __attribute__((dllexport)) u32 STD DirectDrawCreate(void *guid, struct object **
 #define CLOCK_BASE_MS (12u * 3600000u)
 #define CLOCK_LAST_DAY 16u          /* 12 October + 16 = 28 October */
 #define CLOCK_FROZEN 0xffffffffu
+#define CLOCK_FULL 0xfffffffeu      /* below CLOCK_FROZEN calls, so a frozen clock's time never changes */
 #define CLOCK_IDLE_MS 1000000u      /* a quiet game's clock runs on this long and then stands */
 
 /* The game's work: a sum of counts that only go up, so it changes whenever one of them does. */
@@ -390,7 +392,8 @@ static u32 clock_ms(void)
     per = cmre_ddraw_state.clock_calls_per_ms ? cmre_ddraw_state.clock_calls_per_ms : 1u;
     ms = cmre_ddraw_state.clock_offset_ms + cmre_ddraw_state.clock_calls / per;
     count_quiet(per);
-    if (cmre_ddraw_state.quiet / per < CLOCK_IDLE_MS)
+    /* a count that is full stands: from 0 the time would step back. The rig ends a run whose clock runs then */
+    if (cmre_ddraw_state.quiet / per < CLOCK_IDLE_MS && cmre_ddraw_state.clock_calls < CLOCK_FULL)
         ++cmre_ddraw_state.clock_calls;
     __sync_lock_release(&cmre_ddraw_state.watch_lock);
     return ms;
