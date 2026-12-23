@@ -2333,6 +2333,11 @@ class LiveGame(Game):
         if first != last:
             since = idle_since(self.send(WM_MOUSEMOVE, 1, last, pause=0.25, since=since))
         released = self.send(WM_LBUTTONUP, 0, last, pause=0.6, since=since)
+        made = {}
+        if what == "drag" and moved and released:
+            # what the game did from before the press to the release: under a tap, how often it went round
+            made["held"] = {name: released.work[i] - moved.work[i]
+                            for name, i in (("presents", 1), ("allocations", 3), ("frees", 4))}
         while released is not None and self.alive():
             state = self.activity()
             if state is None:
@@ -2347,7 +2352,7 @@ class LiveGame(Game):
                 raise RigError(f"the game dropped the {what} at ({x}, {y}): it cleared the button before the rig let "
                                "go, and did nothing")
             if answered or state.quiet >= state.rest:
-                return {"idle": not answered, **({} if rested else {"unrested": True})}
+                return {"idle": not answered, **({} if rested else {"unrested": True}), **made}
             time.sleep(INPUT_POLL_SECONDS)
         return None
 

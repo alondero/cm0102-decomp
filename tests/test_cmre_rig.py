@@ -4306,7 +4306,8 @@ def test_a_tap_lets_go_once_the_game_has_drawn_twice_under_the_held_button(libra
     busy = [0, "take", 40, 40, "present", 40, "present", 40] + ["present", 40] * 5_000
     live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: busy, rig.WM_LBUTTONUP: ["take", "work", 1_500]})
     seen, before = _released(live), state(live.mu, live.exports)[4]
-    assert live.game.drag((45, 121), (45, 121)) == {"idle": False}
+    got = live.game.drag((45, 121), (45, 121))
+    assert got["idle"] is False and got["held"]["presents"] == state(live.mu, live.exports)[4] - before
     assert seen["presents"] >= before + 2 and seen["held"] == 1
     assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
 
@@ -4315,7 +4316,7 @@ def test_a_tap_lets_go_when_the_game_uses_the_press(library, no_sleep):
     live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [0, "take", 40, ("work", "use"), 40],
                                       rig.WM_LBUTTONUP: ["take", 1_500]})
     seen = _released(live)
-    assert live.game.drag((45, 121), (45, 121)) == {"idle": False}
+    assert live.game.drag((45, 121), (45, 121))["idle"] is False
     assert seen["held"] == 0
 
 
@@ -4332,8 +4333,9 @@ FAR = (220 << 16) | 127
 
 
 def test_a_drag_says_what_the_game_did_with_it(library, no_sleep):
-    assert LibraryGame(library, plan=PRESSED).game.drag((45, 121), (127, 220)) == {"idle": False}
-    assert LibraryGame(library, plan=IGNORED).game.drag((45, 121), (127, 220)) == {"idle": True}
+    got = LibraryGame(library, plan=PRESSED).game.drag((45, 121), (127, 220))
+    assert got == {"idle": False, "held": {"presents": 0, "allocations": 0, "frees": 0}}
+    assert LibraryGame(library, plan=IGNORED).game.drag((45, 121), (127, 220))["idle"] is True
 
 
 def test_a_drag_the_game_drops_fails_the_run(library, no_sleep):
