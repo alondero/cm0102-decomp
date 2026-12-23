@@ -334,6 +334,10 @@ with the manager's decisions, at 2,183,336,507 draws; two originals repeated it 
 Bristol City route on which the manager was sacked on 15 Dec 2001 and the world played on to 31 Aug 2002. It is kept
 for that path of the game and no two originals have repeated it yet.
 
+`england-season.json` is the Bristol City setup's season with the team picked by value: from its save (14 Jul 2001) to
+31 Aug 2002, the manager still employed (18th in Division Two that season). Like the Italian one it ends on the History
+page.
+
 The player fills each place with the first fit player who suits it, in the squad page's order. `"pick": "value"` on
 the `play` step makes that the order by value: the player sorts the page by Value, reads the names, and sorts it back by
 position. (The first Bristol City season, without it, ended in a sacking.)
