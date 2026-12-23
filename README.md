@@ -4,15 +4,21 @@ This project recovers the official 3.9.68 executable into buildable source that 
 
 Users supply their own supported CM0102 installation for assets and databases.
 The completed engine runs source-built game logic; original files may be used
-for local extraction and validation. The complete game/port and general clean-clone
-bootstrap are not available yet. See the [build/setup contract](docs/BUILDING.md)
-and [publication workflow](docs/agent/PUBLICATION.md). Recovery tooling currently
+for local extraction and validation.
+
+**You can build the game now.** With your own official 3.9.68 `cm0102.exe`, one command,
+`py -3.13 -m cmre user-build`, builds a new `cm0102.exe` that runs without any of the original program code. Read the
+[release notes](docs/RELEASE-NOTES.md) for what you need and what was tested, and [BUILDING.md](docs/BUILDING.md) for
+the steps. Most of that code is still generated from your executable; readable source and the modern port are not
+done. The command does not recreate the recovery workspace. See
+the [publication workflow](docs/agent/PUBLICATION.md). Recovery tooling currently
 requires Python 3.13 with `unicorn`, `capstone`, `pefile`, `numpy`, `pytest`, and
 the documented MinGW/Ghidra dependencies.
 
 ## Progress and contributing
 
-This is an AI-assisted behavioral decompilation, not a byte-matching project.
+This is an AI-assisted behavioral decompilation. New readable C is to be proved by compiling to the original
+bytes ([ADR 0038](docs/adr/0038-one-release-and-byte-matching.md)).
 Accepted C/legacy coverage is weighted by original function body bytes; it does
 not mean that the same percentage of a playable game is finished. Lift-inclusive
 recovery, composed calls and live integration are separate measurements.
@@ -32,7 +38,7 @@ see [license scope and precedents](docs/LICENSING.md).
 
 The authoritative recovery checkout is on the same machine as the supplied game and local analysis. Its agents follow the local `AGENTS.md` and `docs/agent/PLAYBOOK.md`. Use `py -3.13` for Python. The executable, supplied assets, raw analysis, generated lifts, recovery records, hints, and evidence remain local and are not distributed by this repository.
 
-This source repository contains reviewed recovery tooling, tests, scripts, workflow documentation and a subset of reconstructed C and legacy sources. It is not a complete game or an independently runnable copy of the authoritative recovery workspace: original inputs and full local acceptance records are intentionally absent. `recovery/c/STATUS.tsv` records the published source hashes and accepted/WIP status. [docs/PUBLICATION.md](docs/PUBLICATION.md) defines the publication boundary, the scan every commit and push must pass, the local-only components, and historical migration evidence. A clean Git status does not mean those local-only or unreviewed files are backed up or synchronized. See [issue #22](https://github.com/alondero/cm0102-decomp/issues/22) for the completed source migration.
+This source repository contains reviewed recovery tooling, tests, scripts, workflow documentation and a subset of reconstructed C and legacy sources. It is not an independently runnable copy of the authoritative recovery workspace, and it holds no game: original inputs and full local acceptance records are intentionally absent. `recovery/c/STATUS.tsv` records the published source hashes and accepted/WIP status. [docs/PUBLICATION.md](docs/PUBLICATION.md) defines the publication boundary, the scan every commit and push must pass, the local-only components, and historical migration evidence. A clean Git status does not mean those local-only or unreviewed files are backed up or synchronized. See [issue #22](https://github.com/alondero/cm0102-decomp/issues/22) for the completed source migration.
 
 The local authoritative checkout also uses exact Git exclude rules for withheld recovery sources. Review a file and its contents before explicitly adding it; never publish supplied assets, raw executable bytes, original instruction streams, local analysis, or credentials. The prior local Git history is retained separately and must not be pushed to this repository.
 

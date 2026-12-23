@@ -1,7 +1,8 @@
 # Contributing
 
 This project recovers Championship Manager 01/02 version 3.9.68 behavior from
-the original executable. It is not yet a standalone game. Start with
+the original executable. A user can build a standalone game from their own copy; most of its source is still
+generated and not yet readable. Start with
 [README.md](README.md), [BUILDING.md](docs/BUILDING.md) and
 [the project contract](AGENTS.md).
 

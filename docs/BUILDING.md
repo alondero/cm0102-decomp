@@ -7,6 +7,10 @@ completed engine runs rebuilt source and has no original-code fallback.
 
 ## Build the game from your own copy
 
+In short: with your own official 3.9.68 `cm0102.exe` and the MinGW-w64 gcc 15.2.0 compiler, run
+`py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-rebuilt` in this repository's folder.
+It builds a new `cm0102.exe` and says whether it is the tested one.
+
 *No player has run this on a machine of their own yet. On ours, a fresh copy of
 this repository built the tested file, byte for byte.*
 
@@ -63,6 +67,11 @@ release tests ran on ([RELEASE-NOTES.md](RELEASE-NOTES.md) lists the tests and
 their results). With MinGW-w64 gcc 15.2.0 you should; another compiler version
 gives another file, which nobody has tested.
 
+If the fingerprint differs from the tested one, check that `gcc --version` says 15.2.0, then build again into a new,
+empty folder with `--jobs 4` while the computer is otherwise idle. A function that runs past the time limit and has
+published C in this repository is built from that C without a message, so only the fingerprint tells. If it still
+differs, treat the file as untested and report both fingerprints.
+
 One step is long and prints nothing: turning the functions into C. The largest function alone takes several
 minutes, more on a slow computer. If a function takes more than an hour the build stops and says so.
 
@@ -77,7 +86,7 @@ a saved game needs the game disc, or its image mounted as a drive.
 
 There are no patches (options that change how the game plays). Treat a built
 game as a preview and keep its saves apart from your others: the release tests
-are not finished.
+cover only the scripted routes listed in [RELEASE-NOTES.md](RELEASE-NOTES.md).
 
 The built executable and the generated code contain the game's own logic. Keep
 them to yourself.
@@ -247,7 +256,7 @@ checks. A passing synthetic subset is not a green recovery session, successful
 game build or fidelity result. Public CI must use an explicitly asset-free subset;
 game-dependent CI requires separately provisioned local/private inputs.
 
-## Acceptance contract for the future game bootstrap
+## Acceptance contract for the game bootstrap
 
 A clean-clone smoke test must demonstrate: user-selected installation; version
 and required-file validation; unchanged supplied files; import/extraction into

@@ -35,6 +35,8 @@ the most popular.
 
 Suggested listing text:
 
+> (Text as submitted, before the `user-build` command existed; see [RELEASE-NOTES.md](RELEASE-NOTES.md) for today.)
+>
 > Championship Manager 01/02 (Windows PC), official 3.9.68. AI-assisted faithful
 > behavioral decompilation in progress. Progress is accepted C/legacy source
 > coverage weighted by original function body bytes, not byte-identical matching
