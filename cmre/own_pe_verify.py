@@ -76,7 +76,7 @@ def _held(data: bytes, va: int, start: int, at: int) -> bool:
     call's distance is none; bytes past the decoder's reach are taken for one."""
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     decoder.detail = True
-    for ins in decoder.disasm(data[start - va:], start):
+    for ins in decoder.disasm(data[start - va:at - va + 16], start):
         if ins.address <= at < ins.address + ins.size:
             branches = {capstone.CS_GRP_JUMP, capstone.CS_GRP_CALL} & set(ins.groups)
             fields = {ins.disp_offset} if ins.disp_size == 4 else set()

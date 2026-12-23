@@ -301,3 +301,41 @@ def test_what_counts_as_naming_an_address(tmp_path, extra, tail, named):
         claimed = dict(manifest, own_image={**manifest["own_image"],
                                             "zeroed": [[f"{BASE + RDATA + 0x100:#010x}", f"{BASE + RDATA + 0x480:#010x}"]]})
         assert own_pe_verify.verify(original, image, claimed)
+
+
+def test_a_build_that_does_not_say_where_its_table_copies_lie_is_refused(tmp_path, finished, capsys):
+    source, manifest = finished
+    del manifest["own_tables"]["copies"]
+    (source / "hybrid-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert cli.main(["hybrid", "image", str(tmp_path / "out"), "--from", str(source)]) == 1
+    assert "table copies" in capsys.readouterr().err and not (tmp_path / "out/cm0102.exe").exists()
+
+
+@pytest.mark.parametrize("module", [own_pe, own_pe_verify])
+def test_a_hit_in_compiled_code_is_decoded_no_further_than_it_lies(tmp_path, monkeypatch, module):
+    """Capstone decodes all it is given before the first instruction comes back: on the real .cmre that was minutes for
+    each hit."""
+    original, image, manifest, parts = built(tmp_path, tail=b"\xE9" + NAMED)
+    given = []
+    real = module.capstone.Cs
+
+    class Counting:
+        def __init__(self, *args):
+            self.inner = real(*args)
+
+        def __setattr__(self, name, value):
+            if name == "inner":
+                super().__setattr__(name, value)
+            else:
+                setattr(self.inner, name, value)
+
+        def disasm(self, code, at):
+            given.append(len(code))
+            return self.inner.disasm(code, at)
+
+    monkeypatch.setattr(module.capstone, "Cs", Counting)
+    if module is own_pe:
+        own_pe.image(parts)
+    else:
+        own_pe_verify.verify(original, image, manifest)
+    assert given and max(given) <= 8 + 5 + 16

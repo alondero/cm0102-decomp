@@ -224,7 +224,7 @@ def _operand_at(code: bytes, va: int, start: int, at: int) -> bool:
     not a jump's distance, or a displacement. Bytes the decoder cannot account for count as one."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
-    for ins in md.disasm(code[start - va:], start):
+    for ins in md.disasm(code[start - va:at - va + 16], start):     # capstone decodes all it is given
         if at >= ins.address + ins.size:
             continue
         field = at - ins.address
@@ -359,6 +359,9 @@ def from_build(source: Path, output: Path) -> dict:
     original, build = env.target_bytes(), (source / "cm0102.exe").read_bytes()
     if "own_tables" not in manifest:
         raise OwnImageError(f"{source} was not built with --own-tables")
+    if "copies" not in manifest["own_tables"]:
+        raise OwnImageError(f"{source} does not say where its table copies lie, so they cannot be checked: its manifest "
+                            "is from before that check; build again")
     if problems := hybrid.verify(original, build, manifest):
         raise OwnImageError(f"{source} fails verification: {'; '.join(problems[:5])}")
     out, made = rebuild(original, build, manifest, output / "parts")
