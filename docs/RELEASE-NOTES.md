@@ -52,7 +52,7 @@ Still to run:
 
 - TODO-FINAL: three whole seasons with the season change, ending in an equal saved game: Arsenal (seed 1), Lazio
   (seed 2) and Bristol City (seed 3). Arsenal and Bristol City are in the same league selection, England, and play in
-  different divisions of it.
+  different divisions of it. In the Bristol City season the manager loses the job around Christmas 2001 and the season runs to 31 August 2002 without a club.
 - TODO-FINAL: in the Arsenal season, the reload of the midway save and the second half of the season.
 - TODO-FINAL: short runs for a purchase, a sale, a tactics change and a substitution, and save then load.
 - TODO-FINAL: a year on holiday.
@@ -64,9 +64,9 @@ Still to run:
   to the next. The rebuilt game always uses one fixed value for each; the file
   `cmre/rig_scenarios/pins-season.json` names each value and says whether the original was seen to hold it or it
   was chosen.
-- **One bit in some offered contracts** of a saved game comes from such memory too and is not fixed. It varies
-  between runs of the original itself.
-- **One byte in `general.dat`** for each manager slot without a manager is never written and never read.
+- **One contract flag.** For some offered contracts in a saved game the original leaves one flag (bit 0x40 of byte 0x35 of the contract) to leftover memory, an original bug: its own runs give different values. The game does read the flag, at `0x004d0ae3` and `0x008c9e76`, so two runs, of the original or of the rebuilt game, can in principle differ there. The rebuilt game keeps this behaviour. In the seasons compared so far the draws stayed equal.
+- **One name field (60 bytes) in `general.dat`** for each manager slot without a manager is never written. Whether
+  anything reads it is not shown.
 - **Parts of some saved records** (club and staff history, and match statistics) are written without ever being
   set, so they differ from one build or run to another. Whether anything reads them is not shown.
 - TODO-FINAL: the full list of what the saved-game comparison leaves out ([agent/RIG.md](agent/RIG.md), "Saved
