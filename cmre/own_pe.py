@@ -34,8 +34,8 @@ Header values, and why each that something could notice is what it is:
   section names       the usual ones; nothing looks a resource or an import up by name
 The order of the DLLs and of the names in each is the original's: it is the order Windows loads and binds them in.
 
-The extracted files are the user's content. They are refused inside a repository anywhere but under its ignored
-CM0102/ folder.
+The extracted files are the user's content. Inside a git repository they are refused in any folder that git does not
+ignore or that holds a tracked file, and wherever git cannot be asked.
 """
 from __future__ import annotations
 
@@ -43,7 +43,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import struct
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -82,9 +84,35 @@ def align(n: int, to: int = ALIGN) -> int:
     return (n + to - 1) // to * to
 
 
+def _could_be_tracked(root: Path, inside: Path) -> str | None:
+    """Why what is written into `inside` of the repository at `root` could be committed; None if git says it cannot."""
+    environment = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    git = shutil.which("git", path=environment.get("PATH", ""))
+    if git is None:
+        return "git cannot be asked: there is no git on PATH"
+
+    def ask(*args):
+        return subprocess.run([git, "-C", str(root), *args], capture_output=True, env=environment, timeout=60)
+
+    try:
+        top = ask("rev-parse", "--show-toplevel")
+        if top.returncode or Path(top.stdout.decode("utf-8").strip()).resolve() != root:
+            return "git cannot be asked about this repository"
+        name = inside.as_posix()
+        ignored = ask("check-ignore", "-q", "--", f"{name}/probe")       # a file, as what is written there is
+        held = ask("ls-files", "-z", "--", name)
+    except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError) as exc:
+        return f"git cannot be asked ({type(exc).__name__})"
+    if ignored.returncode == 1:
+        return "git does not ignore it"
+    if ignored.returncode or held.returncode:
+        return "git cannot be asked about this repository"
+    return "it holds a tracked file" if held.stdout else None
+
+
 def local_only(folder: Path) -> Path:
-    """`folder`, unless it lies in a protected folder or could be committed: inside a repository only its ignored
-    CM0102/ tree will do."""
+    """`folder`, unless it lies in a protected folder or could be committed: inside a git repository only a folder
+    git ignores, with no tracked file in it, will do."""
     resolved = Path(folder).resolve()
     roots = [root for root in (resolved, *resolved.parents) if (root / ".git").exists()]
     for root in (env.ROOT.resolve(), *roots):
@@ -93,8 +121,8 @@ def local_only(folder: Path) -> Path:
             if parts[:1] == ["cm0102"] and parts[1:2] and parts[1] in PROTECTED:
                 raise OwnImageError(f"{folder}: refusing to write into a protected folder")
     for root in roots:
-        if [part.lower() for part in resolved.relative_to(root).parts[:1]] != ["cm0102"]:
-            raise OwnImageError(f"{folder} could be tracked: extracted game content goes under CM0102/ only")
+        if why := _could_be_tracked(root, resolved.relative_to(root)):
+            raise OwnImageError(f"{folder} could be tracked: {why}")
     return resolved
 
 

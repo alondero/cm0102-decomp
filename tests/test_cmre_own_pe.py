@@ -200,13 +200,50 @@ def test_bytes_past_the_last_section_are_reported(tmp_path):
     assert any("past" in p for p in own_pe_verify.verify(original, changed, manifest))
 
 
+def repository(at, ignore="/CM0102/\n"):
+    at.mkdir(parents=True)
+    subprocess.run(["git", "-C", str(at), "init", "-q"], check=True)
+    (at / ".gitignore").write_text(ignore, encoding="utf-8", newline="\n")
+    return at
+
+
 def test_extracted_content_stays_out_of_tracked_folders(tmp_path):
-    (tmp_path / "repo" / ".git").mkdir(parents=True)
-    for tracked in ("repo/recovery/parts", "repo/parts", "repo"):
+    repo = repository(tmp_path / "repo")
+    for tracked in ("recovery/parts", "parts", "."):
         with pytest.raises(own_pe.OwnImageError, match="tracked"):
-            own_pe.extract(original_image(), tmp_path / tracked)
-        assert not list((tmp_path / "repo").rglob("*.bin"))
-    own_pe.extract(original_image(), tmp_path / "repo/CM0102/Analysis/parts")
+            own_pe.extract(original_image(), repo / tracked)
+        assert not list(repo.rglob("*.bin"))
+    own_pe.extract(original_image(), repo / "CM0102/Analysis/parts")
+
+
+def test_a_folder_named_cm0102_that_git_does_not_ignore_is_refused(tmp_path):
+    repo = repository(tmp_path / "repo", ignore="")
+    with pytest.raises(own_pe.OwnImageError, match="tracked"):
+        own_pe.extract(original_image(), repo / "CM0102/Analysis/parts")
+    assert not list(repo.rglob("*.bin"))
+
+
+def test_an_ignored_folder_that_holds_a_tracked_file_is_refused(tmp_path):
+    repo = repository(tmp_path / "repo")
+    held = repo / "CM0102/Analysis/parts/rdata.bin"
+    held.parent.mkdir(parents=True)
+    held.write_bytes(b"forced")
+    subprocess.run(["git", "-C", str(repo), "add", "-f", str(held)], check=True)
+    with pytest.raises(own_pe.OwnImageError, match="tracked"):
+        own_pe.extract(original_image(), held.parent)
+    assert held.read_bytes() == b"forced"
+
+
+@pytest.mark.parametrize("cannot", ["no git", "not a repository"])
+def test_a_repository_git_cannot_be_asked_about_is_refused(tmp_path, monkeypatch, cannot):
+    if cannot == "no git":
+        repo = repository(tmp_path / "repo")
+        monkeypatch.setenv("PATH", str(tmp_path))
+    else:
+        repo = tmp_path / "repo"
+        (repo / ".git").mkdir(parents=True)
+    with pytest.raises(own_pe.OwnImageError, match="tracked"):
+        own_pe.extract(original_image(), repo / "CM0102/parts")
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="needs the Windows loader")
@@ -421,3 +458,14 @@ def test_an_image_whose_entry_thunk_and_manifest_name_different_bodies_is_refuse
     monkeypatch.setattr(standalone, "INNER", {})
     problems = hybrid.verify(original, image, manifest)
     assert problems == ([] if ok else [f"{ENTRY:#010x}: direct_va is not the C its entry names"])
+
+
+@pytest.mark.parametrize("list_, field, what", [
+    ("replaced", "original_bytes", "original bytes differ from the target"),
+    ("replaced", "patch_bytes", "patch bytes differ from the manifest"),
+    ("linked", "original_bytes", "original bytes differ from the target")])
+def test_what_a_row_says_it_replaced_and_wrote_is_checked(tmp_path, list_, field, what):
+    original, image, manifest, _ = built(tmp_path)
+    row = {**manifest["replaced"][0], field: "00" * 5}
+    wrong = {**manifest, list_: [row]}
+    assert any(f"{ENTRY:#010x}" in p and what in p for p in own_pe_verify.verify(original, image, wrong))
