@@ -2,6 +2,7 @@
 
 The screenshots hold game artwork, so they stay local (CM0102/Analysis/cmre/rig-play-shots); without them those
 tests are skipped, which is not a pass."""
+import dataclasses
 import hashlib
 import importlib
 import json
@@ -618,6 +619,47 @@ def test_a_team_problem_is_answered_with_a_fresh_team(monkeypatch):
     monkeypatch.setattr(rig_play, "squad", lambda screen: players[:10])
     short = play(ScriptedGame([(problem, [445, 573]), (frame(page), None)]))
     assert "only 10 players" in short["blocked"]["why"]
+
+
+def test_a_play_may_ask_for_the_most_valuable_team():
+    spec = {"until": "2002-01-01", "seconds": 10}
+    assert rig_play.spec_problem({**spec, "pick": "value"}) is None
+    assert "pick" in rig_play.spec_problem({**spec, "pick": "youth"})
+
+
+@pytest.mark.skipif(not SHOTS.is_dir(), reason="the stored screenshots are local game content")
+def test_the_order_by_value_is_carried_to_the_positions_page():
+    """The page shows either the values or the positions, never both; the names are on both (23 Dec)."""
+    values, positions = (rig_play.squad(rig_play.Screen(rig_play.read_png((SHOTS / name).read_bytes()),
+                                                        rig_play.load_labels()))
+                         for name in ("squad-by-value.png", "squad-by-position.png"))
+    assert len({p.name for p in positions}) == 20 and {p.name for p in positions} == {p.name for p in values}
+    ranked = rig_play.by_value(positions, values)
+    row_major = sorted(values, key=lambda p: (p.pick[1], p.pick[0]))
+    assert [p.name for p in ranked] == [p.name for p in row_major]
+    murray, burnell = positions[11], positions[1]    # the second row's right and left (the list is by column)
+    assert ranked.index(murray) < 2 and ranked.index(burnell) > 10
+    assert rig_play.pick_team(positions)[2] == burnell and rig_play.pick_team(ranked)[2] == murray     # the DR place
+
+
+def test_a_team_by_value_is_read_from_the_values_and_picked_on_the_positions(monkeypatch):
+    problem = frame([mark(HEADING, "Team Selection", "yellow"), mark((300, 565), "Ok")])
+    page = [mark(HEADING, "Squad", "yellow"), mark(BUTTON, "Continue Game"), ((300, 165), "yellow", WIDTHS["Position(s)"])]
+    first, menu, valued, menu2 = (frame(page), frame([*page, ((300, 300), "white", 2)]),
+                                  frame([*page[:2], ((300, 165), "yellow", 5)]), frame([*page, ((300, 300), "white", 3)]))
+    second = frame([*page, ((300, 300), "white", 4)])
+    players = [dataclasses.replace(row("GK", n=1), name="n1"),
+               *[dataclasses.replace(row("D/M/F", "RLC", n=n), name=f"n{n}") for n in range(2, 13)]]
+    states = [frame([*page, ((115, 200), "yellow", 1 + n)]) for n in range(len(players))]
+    values = [dataclasses.replace(p, pick=(129, 1000 - p.pick[0])) for p in players]      # the reverse order
+    monkeypatch.setattr(rig_play, "squad", lambda screen: values if screen.frame is valued else players)
+    picks = [list(p.pick) for p in rig_play.pick_team(rig_play.by_value(players, values))]
+    assert picks[1] == [12, 0] and [2, 0] not in picks[:11]           # the most valuable first, the least as substitute
+    game = ScriptedGame([(problem, [445, 573]), (first, list(rig_play.SORT_BY)), (menu, list(rig_play.SORT_VALUE)),
+                         (valued, list(rig_play.SORT_BY)), (menu2, list(rig_play.SORT_POSITION)), (second, picks[0]),
+                         *zip(states, [*picks[1:], [45, 121]]), (STRANGE, None)])
+    got = play(game, pick="value")
+    assert [d["rule"] for d in got["decisions"]] == ["team problem", "continue"] and game.at == len(game.screens) - 1
 
 
 def test_rules_that_go_round_in_a_circle_end_the_run():
