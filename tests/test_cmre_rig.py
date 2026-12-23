@@ -4774,11 +4774,14 @@ class PagedGame(FakeGame):
     def quiet(self):
         return (0, 10) if self.busy and self.clicks else (100, 10)
 
-    def frame(self):
+    def frame_of(self, page):
         import numpy as np
         out = np.zeros((600, 800, 3), dtype=np.uint8)
-        out[90:93, 200:210 + 5 * self.page] = (255, 255, 0)      # the heading
+        out[90:93, 200:210 + 5 * page] = (255, 255, 0)           # the heading
         return out
+
+    def frame(self):
+        return self.frame_of(self.page)
 
     def sleep(self, seconds):
         super().sleep(seconds)
@@ -4803,3 +4806,26 @@ def test_a_game_still_at_work_is_not_clicked_again():
     game = PagedGame(busy=True)
     steps_run(game, [{"next_page": [1, 2]}])
     assert len(game.clicks) == 1 and game.time > 60
+
+
+def _title_key(page):
+    return rig_play.mask_key(PagedGame().frame_of(page), *rig_play.AREAS["heading"])
+
+
+def test_a_route_can_require_what_the_screen_says():
+    """A season played on by a sacked manager reaches its end date like any other: the page must say he is employed."""
+    game = PagedGame()
+    log = steps_run(game, [{"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+    assert log[0]["screen"] == _title_key(0)
+
+
+def test_a_screen_that_says_something_else_is_an_error():
+    with pytest.raises(rig.RigError, match="expect_screen"):
+        steps_run(PagedGame(), [{"expect_screen": {"area": "heading", "key": _title_key(1)}}])
+
+
+@pytest.mark.parametrize("value", [{"area": "nowhere", "key": "0" * 12}, {"area": "title", "key": "xyz"},
+                                   {"area": "title"}, "title"])
+def test_an_expect_screen_step_names_an_area_and_a_key(value):
+    with pytest.raises(rig.RigError, match="expect_screen"):
+        rig.check_steps([{"expect_screen": value}])

@@ -336,6 +336,10 @@ SHA-256, and `expect_date` checks the game date after the load and at the end, s
 fails the run. A new save needs a new route: run the load steps of such a file followed by `{"play": ...}`, copy the
 result's `steps` after them and set the hash and the dates.
 
+An end date does not show that the manager still has a job: a sacked manager's season reaches it too. A route that
+must be a manager's season ends on his History page and requires its title with `{"expect_screen": {"area": "title",
+"key": HASH}}`: the page reads "rig rig (CLUB)" while he is employed and "rig rig" after a sacking.
+
 ## The two headline numbers
 
 Each run report carries `rig.gap`: the original functions the run executed, with their
