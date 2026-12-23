@@ -56,9 +56,10 @@ and downloads nothing. It then searches the executable for code the table does
 not list, turns every function into C, compiles it and links the result. Allow
 about an hour on a recent desktop. It
 ends with the new executable's SHA-256 and says whether any original code is
-left; the answer should be "none". It also says whether you got the very file that
-passed the season tests. With MinGW-w64 gcc 15.2.0 you should; another compiler
-version gives another file, which nobody has tested.
+left; the answer should be "none". It also says whether you got the very file the
+release tests ran on ([RELEASE-NOTES.md](RELEASE-NOTES.md) lists the tests and
+their results). With MinGW-w64 gcc 15.2.0 you should; another compiler version
+gives another file, which nobody has tested.
 
 ### Playing it
 
