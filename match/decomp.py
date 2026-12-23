@@ -152,7 +152,7 @@ class Draft:
             return len(places) > 1 or self.blocked(n, places) or len(self.uses[n]) > 1 or self.before_pushes(n) or self.argument_again(n)
         if op in ("load", "fload", "strlen", "strcmp"):
             if len(places) == 1 and not self.blocked(n, places):
-                return self.style.get("temps", False) and len(self.uses[n]) > 1
+                return self.style.get("temps", False) and len(self.uses[n]) > 1 or bool(self.style.get("read first")) and self.before_pushes(n, 2)
             if op in x87.LOADS and self.after_test(n) and all(self.block_of(p) != n.blk for p in places) and self.unchanged(n, places):
                 return False
             return not (self.style.get("reload") and self.unchanged(n, places))
@@ -177,35 +177,37 @@ class Draft:
         return self.blocks[n.blk].term[0] == "br" and n.pos > self.g.written.get((n.blk, "flags"), 1 << 30)
 
     def unchanged(self, n: Node, places: set) -> bool:
-        """Would reading again at each of these places give the same value?"""
+        """Would reading again at each of these places give the same value? A store to another field does no harm."""
+        written = lambda at: (e for e in self.barriers[at] if not self.apart(n, e))  # noqa: E731
         for p in places:
             b = self.block_of(p)
             if b == n.blk and p >= n.pos:
-                if any(n.pos < e < p for e in self.barriers[b]):
+                if any(n.pos < e < p for e in written(b)):
                     return False
                 continue
-            if any(e < p for e in self.barriers[b]) or any(e > n.pos for e in self.barriers[n.blk]):
+            if any(e < p for e in written(b)) or any(e > n.pos for e in written(n.blk)):
                 return False
             seen, todo = {n.blk}, list(self.blocks[b].preds)
             while todo:
                 at = todo.pop()
                 if at not in seen:
                     seen.add(at)
-                    if self.barriers[at]:
+                    if any(True for _ in written(at)):
                         return False
                     todo += self.blocks[at].preds
         return True
 
-    def before_pushes(self, n: Node) -> bool:
+    def before_pushes(self, n: Node, many: int = 1) -> bool:
         """C evaluates the last argument first: a result used in a call belongs in a variable of its own when an argument
-        after it, or any argument where it is the object, was pushed only after the call that gave it. So does a quotient."""
+        after it, or any argument where it is the object, was pushed only after the call that gave it. So does a quotient.
+        A value read from memory may do so when it was there before two pushes: over one the compiler moves the reading itself."""
         at = n
         while len(self.uses[at]) == 1 and self.uses[at][0][0] == "node" and self.uses[at][0][1] not in self.named:
             at = self.uses[at][0][1]
         if len(self.uses[at]) != 1 or self.uses[at][0][0] != "point" or not isinstance(e := self.uses[at][0][2], lift.Effect) or e.kind != "call":
             return False
         later = e.pushes if e.this is at else e.pushes[next((k for k, a in enumerate(e.a) if a is at), len(e.a)) + 1:]
-        return any(p > n.pos for p in later)
+        return sum(p > n.pos for p in later) >= many
 
     def argument_again(self, n: Node) -> bool:
         """Is the result combined with a value that the call got as an argument, and that is read again after the call?
@@ -225,20 +227,33 @@ class Draft:
         return n.op in ("load", "fload", "strlen", "strcmp", "result") or any(self.reads_memory(a) for a in n.a if a.op != "phi")
 
     def blocked(self, n: Node, places: set) -> bool:
-        """Is there a store or call, or another block, between the value and its use?"""
-        b = self.blocks[n.blk]
+        """Is there a store or call, or a block that can be reached in another way, between the value and its use? Branches that
+        share the end of a call go straight on into it: the value stands where it is used."""
         for p in places:
-            if not n.pos <= p <= b.end + 1:
+            way = [n.blk] if n.pos <= p <= self.blocks[n.blk].end + 1 else self.straight(n.blk, self.block_of(p))
+            if not way:
                 return True
-            if any(n.pos < e < p for e in self.barriers[n.blk] if not (n.op == "result" and e == n.v.pos) and not self.apart(n, e)):
-                return True
+            for at in way:
+                if any((at != n.blk or n.pos < e) and (at != way[-1] or e < p) for e in self.barriers[at]
+                       if not (n.op == "result" and e == n.v.pos) and not self.apart(n, e)):
+                    return True
         return False
+
+    def straight(self, first: int, last: int) -> list:
+        """The blocks from one to the other if there is only this one way, without a branch; else nothing."""
+        way = [last]
+        while way[-1] != first:
+            before = self.blocks[way[-1]].preds
+            if len(before) != 1 or before[0] in way or len(self.blocks[before[0]].succs) != 1:
+                return []
+            way.append(before[0])
+        return way[::-1]
 
     def apart(self, n: Node, at: int) -> bool:
         """The statement there stores to another place than the one the value was loaded from."""
         if n.op != "load":
             return False
-        e = next((e for e in self.blocks[n.blk].effects if e.pos == at), None)
+        e = next((e for e in self.blocks[self.block_of(at)].effects if e.pos == at), None)
         if e is None or e.kind != "store":
             return False
         (base, at_), (other, to) = lift.linear(n.a[0]), lift.linear(e.a[0])
@@ -1028,6 +1043,8 @@ class Draft:
         if not self.style.get("joined"):
             out = own_cases(out)
         out = same_end(out)
+        if self.style.get("direct"):
+            out = direct(out)
         while out and out[-1][:2] == ("ret", None):
             out.pop()
         return out
@@ -1644,6 +1661,21 @@ def same_end(items: list, after: tuple | None = (("ret", None),)) -> list:
     return out[::-1]
 
 
+def direct(items: list) -> list:
+    """v = 0; at a place from which control goes straight to the last return, `return v;`   ->   return 0;"""
+    if not items or items[-1][0] != "ret" or not re.fullmatch(r"v\d+", items[-1][1] or ""):
+        return items
+    given = re.compile(rf"{items[-1][1]} = (-?(?:0x[0-9a-f]+|\d+));")
+
+    def visit(rows: list) -> list:
+        if rows and rows[-1][0] == "s" and (m := given.fullmatch(rows[-1][1])):
+            return [*rows[:-1], ("ret", m[1], False)]
+        return [*rows[:-1], ("if", rows[-1][1], visit(rows[-1][2]), visit(rows[-1][3]), rows[-1][4])] if rows and rows[-1][0] == "if" else rows
+
+    out = visit(items[:-1])
+    return out if out != items[:-1] and leaves(out) else [*out, items[-1]]
+
+
 def changed(s: tuple, change) -> tuple:
     """A statement with `change` made to every list of statements inside it."""
     match s[0]:
@@ -1818,7 +1850,7 @@ CONDITION = None
 # --- drafts ----------------------------------------------------------------------------------------------------------
 
 RETURNS = ("s32", "void", "s8", "s16")
-STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"still": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
+STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
           {"rules": "a"}, {"rules": ""}, {"rules": "ag"}, {"rules": "agf"}, {"rules": "agipfn"}, {"rules": "agibfn"}, {"rules": "agibfn", "reload": True}, {"rules": "agiubfn"}, {"rules": "agiubfn", "reload": True}, {"rules": "agifc"}, {"rules": "agc"}, {"rules": "agk"}, {"rules": "ago"}, {"rules": "af"}, {"rules": "afc"},
           {"index": True, "rules": "ag"}, {"index": True, "rules": "agifc"},
           {"index": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agflj"})
@@ -1876,13 +1908,14 @@ def temporaries(tree, placed: bool = True) -> None:
 
 
 def guards(tree) -> int:
-    """if (c) { ... return; } else { B }  ->  if (c) { ... return; } B"""
-    count = 0
+    """if (c) { ... return; } else { B }  ->  if (c) { ... return; } B
+    Behind a switch only where the compiler would refuse the depth."""
+    count, deep = 0, patterns.depth(rewrite.function(tree).body) > 100
     for items in patterns.blocks(rewrite.function(tree).body):
         at = 0
         while at < len(items):
             s = items[at]
-            if isinstance(s, A.If) and s.iffalse is not None and not patterns.goes_on(s.iftrue):
+            if isinstance(s, A.If) and s.iffalse is not None and not patterns.goes_on(s.iftrue, deep):
                 rest = s.iffalse.block_items or [] if isinstance(s.iffalse, A.Compound) else [s.iffalse]
                 if not any(isinstance(x, A.Decl) for x in rest):
                     s.iffalse, count = None, count + 1
@@ -1902,9 +1935,9 @@ def children(node, slot: str) -> list:
     return value if isinstance(value, list) else [value]
 
 
-RULES = {"g": guards, "i": patterns.scaled_indexes, "p": patterns.whole_pointers, "n": patterns.running_index, "b": patterns.tables, "u": patterns.counts_up, "f": patterns.for_loops, "h": lambda tree: patterns.for_loops(tree, start_stays=True), "c": patterns.carried_values, "k": lambda tree: patterns.carried_values(tree, rise=False), "o": patterns.bytes_of_ones,
+RULES = {"g": guards, "z": patterns.same_arguments, "i": patterns.scaled_indexes, "p": patterns.whole_pointers, "n": patterns.running_index, "b": patterns.tables, "u": patterns.counts_up, "f": patterns.for_loops, "h": lambda tree: patterns.for_loops(tree, start_stays=True), "c": patterns.carried_values, "k": lambda tree: patterns.carried_values(tree, rise=False), "o": patterns.bytes_of_ones,
          "l": lambda tree: patterns.counted_loops(tree) + patterns.conditions_in_head(tree), "j": patterns.one_counter,
-         "r": patterns.table_rows, "w": patterns.row_indexes, "s": patterns.skipped_rests, "e": patterns.one_ending, "x": patterns.early_exits, "y": patterns.own_returns, "q": patterns.while_loops, "m": patterns.arguments_read, "v": patterns.flat_switches, "t": patterns.ends_of_loops}
+         "r": patterns.table_rows, "s": patterns.skipped_rests, "e": patterns.one_ending, "x": patterns.early_exits, "y": patterns.own_returns, "q": patterns.while_loops, "m": patterns.arguments_read, "v": patterns.flat_switches, "t": patterns.ends_of_loops}
 FAR = 250       # a first draft this far off gains nothing from another style
 
 
@@ -1936,7 +1969,10 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
                     temporaries(tree, not style.get("built inside"))
             for rule in rules.replace("a", ""):
                 RULES[rule](tree)
+            patterns.shallower(tree)
             rewrite.shared_functions(tree)
+            if has_frame:
+                patterns.narrow_scopes(tree)
             source = importer.emit(tree, False, va)
             if source not in seen:
                 seen.add(source)
@@ -1950,6 +1986,7 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
     return out, why
 
 
+@limits.deep
 def solve(job) -> tuple:
     """(va, score of the best draft, score after the search, C++ source, reason for having none, moves, seconds)."""
     va, rounds = job

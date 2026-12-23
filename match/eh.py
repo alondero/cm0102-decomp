@@ -877,6 +877,15 @@ class Converter:
 
     # --- new ---
 
+    def is_zero(self, node) -> bool:
+        """0, or a variable that is never anything else: the game keeps 0 in a register (006b3c10)."""
+        node = bare(node)
+        if not isinstance(node, A.ID) or node.name not in self.locals:
+            return self.constant(node) == 0
+        given = [x for x in self.find(A.Assignment) if isinstance(x.lvalue, A.ID) and x.lvalue.name == node.name]
+        return bool(given) and all(x.op == "=" and self.constant(bare(x.rvalue)) == 0 for x in given) and not any(
+            isinstance(x.expr, A.ID) and x.expr.name == node.name for x in self.find(A.UnaryOp) if x.op in ("&", "++", "--", "p++", "p--"))
+
     def tests(self, cond, name: str) -> bool | None:
         """Does a condition ask whether `name` is not null (True) or null (False)?"""
         match cond:
@@ -887,7 +896,7 @@ class Converter:
             case A.UnaryOp(op="!"):
                 inner = self.tests(cond.expr, name)
                 return None if inner is None else not inner
-            case A.BinaryOp(op="!=" | "==") if self.constant(bare(cond.right)) == 0:
+            case A.BinaryOp(op="!=" | "==") if self.is_zero(cond.right):
                 inner = self.tests(cond.left, name)
                 return None if inner is None else inner == (cond.op == "!=")
         return None
@@ -909,7 +918,7 @@ class Converter:
                             break
                     end = next((j for j in range(i, min(i + 8, len(block))) if isinstance(block[j], A.If)), None)
                     last = block[end] if end is not None else None
-                    if size is None and end is not None and (new := self.new_array(s.lvalue.name, block[i:end], block[end])):
+                    if end is not None and (new := self.new_array(s.lvalue.name, block[i:end], block[end], size)):
                         block[i - 1:end + 1] = new
                         continue
                     if size is not None and end is not None and (new := self.new_expression(s.lvalue.name, size, block[i:end], block[end])):
@@ -917,7 +926,7 @@ class Converter:
                         block[i:end + 1] = new
                         i += 1
 
-    def new_array(self, name: str, between: list, test: A.If):
+    def new_array(self, name: str, between: list, test: A.If, whole: int | None):
         """p = operator new(n * size + 4); if (p) { *p = n; r = p + 4; construct each } else r = 0;   becomes   r = new X[n]"""
         truth = self.tests(test.cond, name)
         made = test.iftrue if truth else test.iffalse
@@ -929,6 +938,8 @@ class Converter:
             return None
         at, size, count, constructor, destructor = built.args.exprs
         numbers = [self.constant(bare(n)) for n in (size, constructor, destructor)]
+        if whole is not None and (None in numbers or whole != (self.constant(bare(count)) or 0) * numbers[0] + 4):
+            return None                 # one object with an array in it, not an array
         zeroed = [x for x in items[next(i for i, x in enumerate(items) if bare(x) is built) + 1:] if isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID) and self.constant(bare(x.rvalue)) == 0]
         items = [x for x in items if x not in zeroed]
         holder = next((x.lvalue for x in items if isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID)
@@ -962,7 +973,7 @@ class Converter:
             before.append(x)
         result = None
         for x in null + [b for b in before if isinstance(b, A.Assignment) and self.constant(bare(b.rvalue)) == 0 and not null]:
-            if not isinstance(x, A.Assignment) or self.constant(bare(x.rvalue)) != 0:
+            if not isinstance(x, A.Assignment) or not self.is_zero(x.rvalue):
                 return None
             result = x.lvalue
         at = next((k for k, x in enumerate(made) for c in [bare(x.rvalue) if isinstance(x, A.Assignment) else bare(x)]
@@ -1589,8 +1600,51 @@ class Converter:
                     second.add(id(s))
         return first, second
 
+    def builds(self, o: str, node=None) -> list:
+        """The calls that fill the place of the object `o`."""
+        out = []
+        for c in self.find(A.FuncCall, node):
+            target, args = called(c), c.args.exprs if c.args else []
+            at = 1 if target in RETURN_DATE else 0
+            if (target in CONSTRUCTORS or target in RETURN_DATE) and len(args) > at and (not at or self.with_place(c)) and self.object_at(args[at]) == o:
+                out.append(c)
+        return out
+
+    def own_places(self) -> None:
+        """A temporary's place is used for a variable as well: *(s16 *)&date = x; f(*(s32 *)&date);   ->   s16 v; v = x; f(v);
+        Every value read there must have been stored after the last object was built."""
+        for o in list(self.objects):
+            uses, built = [n for n in self.find(A.UnaryOp) if n.op == "*" and (p := self.place(n)) and p[:2] == (o, 0)], self.builds(o)
+            stores = [s.lvalue for s in self.find(A.Assignment) if s.op == "=" and any(s.lvalue is n for n in uses)]
+            kinds = {repr(self.place(n)[2]): self.place(n)[2] for n in stores}
+            if not built or len(kinds) != 1 or self.used(o) != len(uses) + len(built):
+                continue
+            kind, reads = next(iter(kinds.values())), [n for n in uses if not any(n is s for s in stores)]
+            if kind[0] != "int" or any(self.place(n)[2][0] != "int" for n in reads) or not all(self.stored_before(o, n, stores) for n in reads):
+                continue
+            own, mine = f"{o}__own", {id(n) for n in uses}
+            self.locals[own] = kind
+            self.edit(self.fn.body, lambda n, own=own, mine=mine: A.ID(own) if id(n) in mine else None)
+            self.fn.body.block_items.insert(0, declaration(own, kind))
+
+    def stored_before(self, o: str, read, stores: list) -> bool:
+        """Is the last thing that happens to the place before `read`, on every path, one of the stores?"""
+        inside = lambda node, wanted: any(n is wanted for n in self.find(A.Node, node))  # noqa: E731
+        for block in self.blocks():             # the innermost first
+            at = next((i for i, s in enumerate(block) if inside(s, read)), None)
+            if at is None:
+                continue
+            for k in range(at, -1, -1):
+                s = block[k]
+                if k < at and isinstance(s, A.Assignment) and any(s.lvalue is x for x in stores):
+                    return True
+                if any(True for _ in self.find(A.Label, s)) or self.builds(o, s) or k < at and any(inside(s, x) for x in stores):
+                    return False
+        return False
+
     def declare_objects(self) -> None:
         """Turn the first call or assignment that fills each object into its declaration."""
+        self.own_places()
         done: set[str] = set()
         copies, second = self.copies()
 
@@ -1670,7 +1724,7 @@ class Converter:
         o = self.object_at(args[at]) if len(args) > at and (not at or self.with_place(c)) else None
         if o is None:
             return
-        if self.used(o) != 1:
+        if self.used(o) != len(self.builds(o)):         # each fills the place anew
             raise importer.Unsupported("object built inside an expression")
         done.add(o)
         del args[at]
@@ -2202,6 +2256,77 @@ def finish(text: str) -> str:
         text = own_text(re.sub(r"^ *own__\w+\(\);\n", "", text.replace(m[0], ""), flags=re.M), m[1].split("__"))
     head, mark, functions = text.partition('#include "match.h"\n')
     return head + mark + FIRST + classes + functions
+
+
+DAY = re.compile(r"""^(?P<in>\ *)\*\(Words2\ \*\)(?P<at>\w+)\ =\ \*\(Words2\ \*\)\(\(T\ \*\)\(u32\)\w+\)->fn_00549(?:f70|ef0)\((?P<day>.*)\);\n
+\ *(?P<v>v\d+)\ =\ \*\(s32\ \*\)(?P=at);\n
+(?P<if>.*?)\*\(s16\ \*\)\((?P=at)\ \+\ 2\)\ ==\ \*\(s16\ \*\)\((?P<other>\w+)\ \+\ 2\)\ &&\ \(s16\)(?P=v)\ ==\ \*\(s16\ \*\)(?P=other)\b""", re.M | re.X)
+
+
+def date_tests(text: str) -> str:
+    """Is it this day of the year? The game compares two dates with an inline function of the class (00901fd0). An empty line stays
+    for the variable that held the day, since the places of the statements are counted in lines."""
+    start = text.find("\n{\n")
+
+    def inlined(m):
+        if len(re.findall(rf"\b{m['v']}\b", text[start:])) != 1 + 2 * uses[m["v"]]:         # its declaration, then set and read for each test
+            return m[0]
+        day = m["day"].replace(f"*(s16 *)({m['other']} + 2)", f"year_of((Date *){m['other']})")
+        return f"{m['in']}*(Words2 *){m['at']} = *(Words2 *)&Date({day});\n\n{m['if']}*(Date *){m['at']} == *(Date *){m['other']}"
+
+    uses = collections.Counter(m["v"] for m in DAY.finditer(text))
+    out = DAY.sub(inlined, text)
+    if out == text or '#include "classes.h"' in out:
+        return out
+    out = re.sub(rf"^struct (?:{'|'.join(SIZES)}) \{{\n    u8 b\[\d+\];\n\}};\n", "", out, flags=re.M)
+    return out.replace('#include "match.h"\n', '#include "match.h"\n#include "classes.h"\n', 1)
+
+
+def listed(text: str, at: int) -> list[tuple[int, int]]:
+    """Where the arguments behind the bracket at `at` stand."""
+    out, depth, start = [], 0, at + 1
+    for i in range(at, len(text)):
+        depth += (text[i] in "([") - (text[i] in ")]")
+        if depth == 1 and text[i] == "," or depth == 0:
+            out.append((start, i))
+            start = i + 2
+        if depth == 0:
+            break
+    return out
+
+
+OPENING = re.compile(r"^    (?!s32 self\b|(?:struct )?\w+ \**\w+(?:\[\w+\])*;)[^\n]*\n", re.M)      # the first line behind the declarations
+NUMBERED = re.compile(r"\b(?:new (?:struct )?\w+|fn_[0-9a-f]{8})\(")
+
+
+def running_number(text: str) -> str:
+    """v = 1; f(new X(a, 0, ..)); f(new Y(a, v++, ..));   ->   v = 0 after the first statement, and f(new X(a, v++, ..));
+
+    The number of an object in a list (00901d00). The lines keep their places."""
+    body = text.find("\n{\n") + 3
+    for m in re.finditer(r"^( +)(v\d+) = (\d+);\n([^\n]*;)\n", text[body:], re.M):
+        v, begin, line = m[2], body + m.start(), body + m.start(4)
+        declared, number = re.search(rf"^    s32 {v};\n", text[body:begin], re.M), int(m[3]) - 1
+        earlier = text[body + declared.end():begin] if declared else ""
+        if not declared or re.search(rf"\b{v}(?:\+\+|--| [-+*/|&^]?= (?!{number};))|&{v}\b", earlier) or re.search(rf"\b{v}\b", m[4]) \
+                or re.search(rf"\b{v}\b", earlier) and not re.search(rf"^ *{v} = {number};", earlier, re.M):
+            continue
+        around, depth = text[body:begin].split("\n")[:-1], len(m[1])
+        for x in reversed(around):                                      # the heads of the blocks around it
+            if x.strip() and len(x) - len(x.lstrip()) < depth:
+                depth = len(x) - len(x.lstrip())
+                if re.match(r" *(?:do|while|for|switch)\b", x):
+                    break
+        else:
+            later = {n for x in NUMBERED.finditer(text, body + m.end())
+                     for n, (i, j) in enumerate(listed(text, x.end() - 1)) if text[i:j] == f"{v}++"}
+            first = NUMBERED.search(m[4])
+            for n, (i, j) in enumerate(listed(text, line + first.end() - 1) if first else []):
+                if n in later and text[i:j] == str(number):
+                    start = OPENING.search(text, body)
+                    top = start.end() if start.end() <= begin and start[0].endswith(";\n") else start.start()
+                    return text[:top] + f"    {v} = {number};\n" + text[top:begin] + text[line:i] + f"{v}++" + text[j:]
+    return text
 
 
 # --- objects ---------------------------------------------------------------------------------------------------------

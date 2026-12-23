@@ -9,6 +9,7 @@ import collections
 import copy
 import dataclasses
 import itertools
+import re
 import math
 
 from pycparser import c_ast as A
@@ -971,16 +972,92 @@ def unread(tree) -> None:
                 and not read[s.lvalue.name] and not any(isinstance(n, (A.FuncCall, A.Assignment)) for n in below(s.rvalue, ())))]
 
 
-def goes_on(s) -> bool:
+def depth(s) -> int:
+    """How many blocks stand inside each other."""
+    return isinstance(s, A.Compound) + max(map(depth, s), default=0)
+
+
+def shallower(tree) -> None:
+    """if (a) { A } else { if (b) { B } else { ... } }   ->   if (a) { A return; } if (b) { B return; } ...
+    The compiler takes 128 blocks inside each other, so a longer ladder was not written as one: each step leaves it."""
+    fn, count = rewrite.function(tree), 0
+    if depth(fn.body) <= 100:
+        return
+    nothing = isinstance(fn.decl.type.type, A.TypeDecl) and getattr(fn.decl.type.type.type, "names", None) == ["void"]
+    todo = [fn.body.block_items]
+    while todo:
+        items = todo.pop()
+        for at in range(len(items) - 1, -1, -1):
+            s = items[at]
+            if not isinstance(s, A.If) or depth(s) < 20:
+                continue
+            count += 1
+            leave = A.Return(None) if nothing and items is fn.body.block_items and at + 1 == len(items) else A.Goto(f"behind_{count}")
+            flat, jumps = [], False
+            while isinstance(s, A.If) and s.iffalse is not None:
+                if depth(s.iftrue) > depth(s.iffalse):
+                    s.cond, s.iftrue, s.iffalse = rewrite.negated(s.cond), s.iffalse, s.iftrue
+                step, rest = (x.block_items or [] if isinstance(x, A.Compound) else [x] for x in (s.iftrue, s.iffalse))
+                if any(isinstance(x, A.Decl) for x in rest):
+                    break
+                if not step or goes_on(step[-1], True):
+                    step, jumps = [*step, copy.copy(leave)], True
+                flat += [A.If(s.cond, A.Compound(step), None), *rest[:-1]]
+                s = rest[-1] if rest else A.EmptyStatement()
+            flat.append(s)
+            if jumps and isinstance(leave, A.Goto):
+                flat.append(A.Label(leave.name, A.EmptyStatement()))
+            items[at:at + 1] = flat
+        todo += [b for s in items for b in blocks(s) if depth(A.Compound(b)) > 20]
+
+
+def goes_on(s, switches: bool = False) -> bool:
+    """Is what stands behind `s` reached? With `switches`, a switch can end the path too; dead code behind one was in the
+    original source and changes what the compiler makes, so it is only for a tree that does not compile otherwise."""
     if isinstance(s, (A.Return, A.Goto, A.Break, A.Continue)):
         return False
     if isinstance(s, A.Label):
-        return goes_on(s.stmt)
+        return goes_on(s.stmt, switches)
     if isinstance(s, A.Compound):
-        return all(map(goes_on, s.block_items or []))
+        return all(goes_on(x, switches) for x in s.block_items or [])
     if isinstance(s, A.If):
-        return s.iffalse is None or goes_on(s.iftrue) or goes_on(s.iffalse)
+        return s.iffalse is None or goes_on(s.iftrue, switches) or goes_on(s.iffalse, switches)
+    if isinstance(s, A.Switch) and switches:
+        cases = s.stmt.block_items or [] if isinstance(s.stmt, A.Compound) else []
+        return not any(isinstance(c, A.Default) for c in cases) or breaks(s.stmt) or all(map(goes_on, cases[-1].stmts or []))
     return True
+
+
+def breaks(s) -> bool:
+    """Is there a `break` that ends the switch around it?"""
+    return isinstance(s, A.Break) or not isinstance(s, (A.Switch, A.While, A.DoWhile, A.For)) and any(map(breaks, s))
+
+
+def narrow_scopes(tree) -> int:
+    """goto l; ... Date d(p); f(&d); ... l:   ->   goto l; ... { Date d(p); f(&d); } ... l:
+    C++ allows no jump past the beginning of an object into its scope."""
+    body, count = rewrite.function(tree).body, 0
+    for items in blocks(body):
+        at = len(items)
+        while at:
+            at -= 1
+            m = re.fullmatch(r"(?:object|made)__[A-Z]\w*?__(\w+)", called(items[at]))
+            if not m:
+                continue
+            behind = {n.name: k for k in range(at + 1, len(items)) for n in rewrite.walk(items[k]) if isinstance(n, A.Label)}
+            inside = {id(n) for s in items[at:] for n in rewrite.walk(s)}
+            passed = [behind[n.name] for n in rewrite.walk(body) if isinstance(n, A.Goto) and n.name in behind and id(n) not in inside]
+            last = max((k for k in range(at, len(items)) if any(isinstance(n, A.ID) and n.name == m[1] for n in rewrite.walk(items[k]))), default=at)
+            if passed and last < min(passed) and not any(isinstance(s, A.Decl) for s in items[at:last + 1]):
+                items.insert(last + 1, A.FuncCall(A.ID("scope__end"), None))
+                items.insert(at, A.FuncCall(A.ID("scope__begin"), None))
+                count += 1
+    known = {d.name for d in tree.ext if isinstance(d, A.Decl)}
+    for name in ("scope__begin", "scope__end") if count else ():
+        if name not in known:
+            nothing = A.TypeDecl(name, [], None, A.IdentifierType(["void"]))
+            tree.ext.insert(0, A.Decl(name, [], [], [], [], A.FuncDecl(None, nothing), None, None))
+    return count
 
 
 def site(s) -> bool:
@@ -1317,65 +1394,6 @@ def terms(node, sign: int = 1) -> list[tuple[int, object]]:
     return [(sign, node)]
 
 
-ROW = 12        # a smaller step may as well be a pointer to numbers
-
-
-def row_indexes(tree) -> int:
-    """p + n * 110 - i * 110 - 15   ->   p + (n - i - 1) * 110 + 95
-    The place inside a row lies between 0 and its size, so the constant tells what belongs to the index."""
-    count = 0
-
-    def split(node, sign: int = 1) -> list:     # like terms(), with every cast that is no part of the sum
-        inner = rewrite.bare(node)
-        if isinstance(inner, A.BinaryOp) and inner.op in ("+", "-"):
-            return split(inner.left, sign) + split(inner.right, sign if inner.op == "+" else -sign)
-        if (n := rewrite.number(inner)) is not None:
-            return [(sign * n, None)]
-        if isinstance(inner, A.BinaryOp) and inner.op == "*" and (n := rewrite.number(inner.right)) is not None:
-            return [(sign * n, inner.left)]
-        return [(sign, node)]
-
-    def joined(parts: list):
-        out = None
-        for c, x in parts:
-            part = A.Constant("int", str(abs(c))) if x is None else x if abs(c) == 1 else A.BinaryOp("*", x, A.Constant("int", str(abs(c))))
-            out = A.BinaryOp("+" if c > 0 else "-", out, part) if out is not None else part if c > 0 else A.UnaryOp("-", part)
-        return out
-
-    def changed(node):
-        nonlocal count
-        parts = split(node)
-        size = max((abs(c) for c, x in parts if x is not None), default=0)
-        rows = [(c // size, x) for c, x in parts if x is not None and size and abs(c) == size]
-        if size < ROW or not any(c > 0 for c, _ in rows):
-            return node
-        fixed = sum(c for c, x in parts if x is None)
-        by, rest = divmod(fixed, size)
-        if len(rows) < 2 and by == 0 or abs(by) > 1000:
-            return node
-        rows.sort(key=lambda r: r[0] < 0)
-        index = A.BinaryOp("*", joined(rows + [(by, None)] * (by != 0)), A.Constant("int", str(size)))
-        out, done = [], False
-        for c, x in parts:
-            if x is not None and abs(c) == size:
-                out += [(1, index)] * (not done)
-                done = True
-            elif x is not None:
-                out.append((c, x))
-        count += 1
-        return joined(out + [(rest, None)] * (rest != 0))
-
-    def visit(node) -> None:
-        for slot, child in node.children():
-            if isinstance(rewrite.bare(child), A.BinaryOp) and rewrite.bare(child).op in ("+", "-") and (new := changed(child)) is not child:
-                put_child(node, slot, new)
-                child = new
-            visit(child)
-
-    visit(rewrite.function(tree).body)
-    return count
-
-
 def table_rows(tree) -> int:
     """v = i * 55; f(b + v * 2, *(b + v * 2 + 95));   ->   v = i * 110 + b; f(v, *(v + 95));
     The compiler takes a factor that an address can hold out of the size of a row."""
@@ -1641,6 +1659,40 @@ def put_child(node, field: str, value) -> None:
         getattr(node, name)[int(at)] = value
     else:
         setattr(node, field, value)
+
+
+def same_arguments(tree) -> int:
+    """v = self; ... { ...; v = self; }   ->   self in every place, where v never holds anything else.
+    The compiler loads an argument again into a register that an inner loop took."""
+    fn, count = rewrite.function(tree), 0
+    arguments = {p.name for p in (fn.decl.type.args.params if fn.decl.type.args else ()) if isinstance(p, A.Decl)}
+    given, other = {}, set()
+    for n in rewrite.walk(fn.body):
+        if isinstance(n, A.Assignment) and isinstance(n.lvalue, A.ID):
+            value = rewrite.bare(n.rvalue) if n.op == "=" else None
+            given.setdefault(n.lvalue.name, []).append(value.name if isinstance(value, A.ID) else None)
+        elif isinstance(n, A.UnaryOp) and n.op in ("&", "++", "p++", "--", "p--") and isinstance(n.expr, A.ID):
+            other.add(n.expr.name)
+
+    def words(name) -> bool:
+        d = rewrite.declared(tree, name)
+        return d is not None and (kind := rewrite.identifier(d)) is not None and kind.names[0] in ("s32", "u32")
+
+    for name, values in given.items():
+        if len({*values}) != 1 or values[0] not in arguments - {name} or values[0] in given or {name, values[0]} & other:
+            continue
+        if not words(name) or not words(values[0]):
+            continue
+        standing = [s for items in blocks(fn.body) for s in items if isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID) and s.lvalue.name == name]
+        if len(standing) != len(values):        # one stands inside an expression
+            continue
+        for items in blocks(fn.body):
+            items[:] = [s for s in items if not (isinstance(s, A.Assignment) and isinstance(s.lvalue, A.ID) and s.lvalue.name == name)]
+        for parent, slot, index in rewrite.uses(fn.body, name):
+            put_child(parent, slot if index is None else f"{slot}[{index}]", A.ID(values[0]))
+        fn.body.block_items[:] = [d for d in fn.body.block_items if not (isinstance(d, A.Decl) and d.name == name)]
+        count += 1
+    return count
 
 
 def running_index(tree) -> int:

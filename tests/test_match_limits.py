@@ -60,3 +60,15 @@ def test_a_process_cannot_take_more_memory_than_its_cap():
            "try:\n    x = bytearray(400 << 20)\nexcept MemoryError:\n    print('refused')\nelse:\n    print('taken')"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
     assert done.stdout.strip() == "refused", done.stderr
+
+
+def test_a_worker_has_room_for_a_deeply_nested_function():
+    code = f"import sys; sys.path.insert(0, {str(MATCH)!r}); import limits; sys.setrecursionlimit(20000)\n" \
+           "from pycparser import c_generator, c_parser\n" \
+           "text = 'void f(int a) { ' + 'if (a) { ' * 700 + 'a = 1;' + ' }' * 700 + ' }'\n" \
+           "@limits.deep\ndef build(t):\n    return len(c_generator.CGenerator().visit(c_parser.CParser().parse(t)))\n" \
+           "@limits.deep\ndef fails():\n    raise KeyError('kept')\n" \
+           "print(build(text) > 700, build.__name__)\n" \
+           "try:\n    fails()\nexcept KeyError as e:\n    print(e)"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    assert done.stdout.split() == ["True", "build", "'kept'"], (done.returncode, done.stderr[-300:])

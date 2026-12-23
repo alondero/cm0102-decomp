@@ -7,6 +7,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lift  # noqa: E402
+import wide  # noqa: E402
 from test_match_decomp import MANY, ONE, TWO, cpp  # noqa: E402, F401
 
 
@@ -191,3 +192,17 @@ def test_the_lower_half_of_a_wide_parameter_is_its_value_as_a_smaller_integer(wh
     # mov edx, [esp+8] / mov eax, [esp+4] / test edx, edx / jg on / jl out / cmp eax, 1000 / jbe out / on: mov ecx, [esp+12] / mov [ecx], eax / out: ret
     assert whole("8b542408 8b442404 85d2 7f09 7c0d 3de8030000 7606 8b4c240c 8901 c3", ret="void", args=["s64", "s32"]) == \
         ["if (a1 > 1000) {", "*(s32 *)a3 = (s32)a1;"]
+
+
+def test_halves_that_do_not_belong_together_are_looked_at_once():
+    # each variable gets its value from two others, and both of them from the one before; at the far end stand two unrelated numbers
+    from types import SimpleNamespace
+
+    make = SimpleNamespace(raw=lambda *a, **k: None)
+    halves = wide.Halves([], make)
+    low, high = lift.Node("param", (), 9, 32, 0, 0), lift.Node("entry", (), "esi", 32, 0, 0)
+    phi = lambda name, blk, *a: lift.Node("phi", a, name, 32, 0, blk)  # noqa: E731
+    for blk in range(1, 90, 3):
+        low, high = (phi(name, blk + 2, phi(name, blk, n), phi(name, blk + 1, n)) for name, n in ((1, low), (2, high)))
+    lift.limits.start(passes=20_000)
+    assert halves.whole(low, high) is None

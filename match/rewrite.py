@@ -16,6 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import eh
 import importer
 import lift
+import limits
 import match
 import patterns
 from importer import BASE
@@ -27,7 +28,7 @@ NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 FAILED = 1 << 30
-TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "lift", "x87", "wide", "inlined", "limits")     # what a draft depends on
+TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "declared", "lift", "x87", "wide", "inlined", "limits")     # what a draft depends on
 MISFIT = (LookupError, AttributeError, TypeError, ValueError, RecursionError, StopIteration, AssertionError)
 
 
@@ -2250,6 +2251,8 @@ def screen_read_again(tree) -> None:
 
 def row_lookup(tree) -> None:
     """Every place that looks up one of the two fields of a row, as the call of the inline function in match.h."""
+    if not any(number(n) in (0xBA966, 0xBA9A6) for n in walk(function(tree).body)):
+        raise LookupError
     found = False
     for node in [n for n in walk(function(tree).body) if isinstance(n, A.If)]:
         for change in (row_here, row_in_both):
@@ -2274,7 +2277,7 @@ def row_lookup(tree) -> None:
             items, i = block_of(tree, node)
             if items is not None:
                 del items[i]
-    declare_shared(tree, "row_first(u32 object, s16 id); s32 row_second(u32 object, s16 id); s32 row_first_or_usual(u32 object, s16 id);")
+    declare_shared(tree, "row_first(u32 object, s16 id); s32 row_second(u32 object, s16 id); s16 row_first_or_usual(u32 object, s16 id);")
 
 
 def declare_shared(tree, text: str) -> None:
@@ -2387,6 +2390,7 @@ def branched(va: int, rows: list[tuple]) -> list[tuple]:
 TYPE_MOVES = frozenset(("variable-type", "cast-type", "load-sign", "return-type", "argument-type"))
 
 
+@limits.deep
 def begin(va: int) -> tuple:
     """(address, score, name) of the closest beginning, whose tree is saved."""
     try:
@@ -2430,6 +2434,7 @@ def begin(va: int) -> tuple:
         return va, None, ""
 
 
+@limits.deep
 def work(job) -> tuple:
     """(address, score before, score reached, source, moves used), from the saved tree."""
     va, beam = job

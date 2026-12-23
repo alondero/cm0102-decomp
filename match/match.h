@@ -55,7 +55,7 @@ inline s32 club_is_5(s32 person) {
 #define ROW(at) (*(s32 *)(*(s32 *)(object + 0x7fc + *(s16 *)(object + 0x382a) * 768) + id * 396 + (at)))
 inline s32 row_first(u32 object, s16 id) { return id != -1 ? ROW(0xba966) : 0; }
 inline s32 row_second(u32 object, s16 id) { return id != -1 ? ROW(0xba9a6) : 0; }
-inline s32 row_first_or_usual(u32 object, s16 id) {
+inline s16 row_first_or_usual(u32 object, s16 id) {
     s16 v = 0;
     v |= (s16)row_first(object, id);
     return v != 0 ? v : *(s16 *)(object + 0x26278e);

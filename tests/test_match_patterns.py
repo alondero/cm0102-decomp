@@ -633,23 +633,6 @@ def test_a_loop_with_a_pointer_beside_its_index(behind, ok):
 
 
 @pytest.mark.parametrize("before, after", [
-    ("p + n * 110 - i * 110 - 110", "p + (((n - i) - 1) * 110)"),
-    ("p + n * 110 - i * 110 - 15", "(p + (((n - i) - 1) * 110)) + 95"),
-    ("n * 42735 + p - i * 42735 + 723475", "((((n - i) + 16) * 42735) + p) + 39715"),
-    ("p + n * 26 - i * 26", "p + ((n - i) * 26)"),
-    ("p + n * 110 - 53", "(p + ((n - 1) * 110)) + 57"),
-    ("p + n * 110 + 57", None),
-    ("p + n * 4 - i * 4", None),        # as well two steps of a pointer
-    ("p + n * 110 - i", None),
-])
-def test_the_index_of_a_row_is_calculated_first(before, after):
-    tree = c_parser.CParser().parse(TYPES + "s32 f(s32); void g(s32 p, s32 n, s32 i) { f(" + before + "); }")
-    assert patterns.row_indexes(tree) == (after is not None)
-    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
-    assert after is None or f"f({after});" in text, text
-
-
-@pytest.mark.parametrize("before, after", [
     ("do { if (f(i)) { break; } i = i + 1; } while (i < 16); return 0;", "do { if (f(i)) { return 0; } i = i + 1; } while (i < 16); return 0;"),
     ("if (n) { while (i) { if (f(i)) { break; } } } return -1;", "if (f(i)) { return -1; }"),
     ("if (n) { goto L; } f(2); L: ; return 1;", "if (n) { return 1; } f(2); return 1;"),
@@ -712,3 +695,94 @@ def test_arguments_are_read_in_their_order_and_again_for_a_second_test(before, a
     count = patterns.arguments_read(tree)
     text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
     assert count == (after is not None) and (after is None or after in text), text
+
+
+@pytest.mark.parametrize("cases, on", [
+    ("case 1: return; default: goto out;", False),
+    ("case 1: v = 2; default: return;", False),
+    ("case 1: return;", True),                                      # any other value goes on
+    ("case 1: v = 2; break; default: return;", True),
+    ("case 1: while (v) { break; } return; default: return;", False),   # leaves the loop only
+    ("case 1: return; default: v = 3;", True),
+])
+def test_a_switch_whose_cases_all_leave(cases, on):
+    tree = c_parser.CParser().parse(TYPES + f"void g(u32 p) {{ u32 v; switch (p) {{ {cases} }} out: return; }}")
+    assert patterns.goes_on(tree.ext[-1].body.block_items[1], True) == on
+
+
+def test_an_object_ends_before_a_label_reached_past_it():
+    text = "void g(u32 p) { if (p) { goto out; } object__Date__d(p); f(&d); f(p); out: f(p); }"
+    tree = c_parser.CParser().parse(TYPES + text)
+    assert patterns.narrow_scopes(tree) == 1
+    body = c_generator.CGenerator().visit(tree.ext[-1].body)
+    assert body.index("scope__begin()") < body.index("object__Date__d(p)") < body.index("f(&d)") < body.index("scope__end()") < body.index("out:")
+    assert {"scope__begin", "scope__end"} <= {d.name for d in tree.ext[:-1]}       # as every other function the text calls
+    for same in ("void g(u32 p) { object__Date__d(p); f(&d); out: f(p); }",                                 # nobody jumps past it
+                 "void g(u32 p) { if (p) { goto out; } object__Date__d(p); f(p); out: f(&d); }"):           # still used behind the label
+        assert patterns.narrow_scopes(c_parser.CParser().parse(TYPES + same)) == 0
+
+
+def test_only_a_deep_tree_is_flattened_behind_a_switch():
+    import decomp
+    one = "if (p == {}) {{ switch (v) {{ case 1: return; default: return; }} }} else {{ "
+    text = lambda n: TYPES + "void g(u32 p) { u32 v; " + "".join(one.format(k) for k in range(n)) + "f(p);" + " }" * n + " }"  # noqa: E731
+    deep, flat = (c_parser.CParser().parse(text(n)) for n in (120, 3))
+    decomp.guards(flat)
+    assert patterns.depth(flat.ext[-1].body) > 3
+    decomp.guards(deep)
+    assert patterns.depth(deep.ext[-1].body) < 10
+
+
+def test_dead_code_behind_a_switch_stays():
+    tree = c_parser.CParser().parse(TYPES + "u32 g(u32 p) { switch (p) { case 1: return 1; default: return 2; } f(p); return 0; }")
+    patterns.prune(tree)
+    assert "f(p)" in c_generator.CGenerator().visit(tree.ext[-1])
+
+
+def ladder(n: int, tail: str = "", last: str = "f(p);", ret: str = "void"):
+    text = "".join(f"if (p == {k}) {{ f({k}); }} else {{ " if k % 2 else f"if (p != {k}) {{ " for k in range(n))
+    for k in reversed(range(n)):
+        last += " }" if k % 2 else f" }} else {{ f({k}); }}"
+    return c_parser.CParser().parse(TYPES + ret + " g(u32 p) { " + text + last + tail + " }")
+
+
+def test_a_ladder_deeper_than_the_compiler_takes_is_flattened():
+    tree = ladder(130)
+    patterns.shallower(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert patterns.depth(tree.ext[-1].body) < 5 and "else" not in text and "goto" not in text
+    assert text.count("return;") >= 129 and "if (p == 0) { f(0); return; } if (p == 1) { f(1); return; }" in text
+
+
+def test_a_ladder_with_something_behind_it_jumps_there():
+    tree = ladder(130, " f(7);")
+    patterns.shallower(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    label = text.split("goto ")[1].split(";")[0]
+    assert text.count(f"goto {label};") >= 129 and f"{label}: ; f(7);" in text and "return" not in text
+
+
+def test_a_ladder_that_compiles_stays():
+    tree = ladder(60)
+    before = c_generator.CGenerator().visit(tree)
+    patterns.shallower(tree)
+    assert c_generator.CGenerator().visit(tree) == before
+
+
+@pytest.mark.parametrize("before, after", [
+    ("n = p; while (i) { f(n); while (i) { f(2); } n = p; }", "while (i) { f(p); while (i) { f(2); } } }"),
+    ("n = p; f(n); n = p + 1; f(n);", None),            # another value as well
+    ("n = p; f(n); p = 5; f(n);", None),                # the argument changes
+    ("n = p; f(n); n = i; f(n);", None),                # two arguments
+    ("n = p; f(n); h(&n);", None),
+    ("n = p; f(n); h(&p);", None),
+    ("n = p; f(n); n = n + 1;", None),
+    ("n = 4; f(n);", None),
+    ("if (i) { n = p; } f(n);", "if (i) { } f(p);"),     # without a value on the other way nothing depends on it
+    ("switch (i) { case 1: n = p; f(n); }", "case 1: f(p);"),
+])
+def test_a_register_that_only_ever_holds_an_argument_is_the_argument(before, after):
+    tree = c_parser.CParser().parse(TYPES + "s32 f(s32); void h(s32 *); void g(s32 p, s32 i) { s32 n; " + before + " }")
+    assert patterns.same_arguments(tree) == (after is not None)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert after is None and "n = " in text or after and after in text and "n" not in text.replace("int", "").split(), text

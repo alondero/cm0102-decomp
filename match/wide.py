@@ -53,6 +53,8 @@ class Halves:
         self.blocks, self.make = blocks, make
         self.names = lift.helpers()
         self.done: dict = {}            # (lower half, upper half) -> the value and whether something was calculated, or None
+        self.never: set = set()         # pairs that do not belong together, whatever else is found out
+        self.unsure = False             # did the last answer depend on one that was still being looked for?
         self.results: dict = {}         # call -> its whole result
         self.places: list = []          # addresses that hold a 64-bit integer
         self.params: dict = {}          # number of a parameter -> its value
@@ -83,7 +85,19 @@ class Halves:
         self.finish()
 
     def finish(self) -> None:
-        """What is still used of a whole result by itself is its lower half."""
+        """What is still used of a whole result by itself is one of its halves."""
+        upper = [n for n in lift.reachable(self.blocks) if n.op == "high" and n.v.kind == "call" and not self.helper(n.v)]
+        for n in upper:
+            if n.v not in self.results:
+                self.results[n.v] = self.node("result", v=n.v, at=n)
+        half = lambda x, n: lift.Node("trunc", (self.node("sar", x, self.node("const", v=32, at=n), at=n),), None, 32, n.pos, n.blk)  # noqa: E731
+        halves = {n: half(self.results[n.v], n) for n in upper}
+        converted = {id(n.a[0]): self.node("ftol", n.a[0], at=n) for n in lift.reachable(self.blocks) if n.op == "ftolhigh"}
+        for n in lift.reachable(self.blocks) if converted else ():
+            if n.op in ("ftol", "ftolhigh") and n.w == 32 and id(n.a[0]) in converted:
+                x = converted[id(n.a[0])]
+                halves[n] = half(x, n) if n.op == "ftolhigh" else lift.Node("trunc", (x,), None, 32, n.pos, n.blk)
+        lift.substitute(self.blocks, halves)
         made = self.places or self.results or self.params
         tests = {n: n.a[lift.is_const(n.a[0], 0)] for n in lift.reachable(self.blocks) if n.op == "or" and n.v == "halves"}
         if tests and not made:
@@ -249,10 +263,10 @@ class Halves:
             old, last = (p.a[blocks[p.blk].preds.index(k)] for k in keep[p.blk])
             if not lift.same(old, last):
                 return False
-        kept, self.near = self.done, {n, *gone}
+        kept, self.near, self.never = self.done, {n, *gone}, set()
         self.done = {k: found for k, found in kept.items() if found}
         x, y = self.whole(*left), self.whole(*right)
-        self.near = set()
+        self.near, self.never = set(), set()
         if not x or not y or target is not None and not self.is_one(x) and not self.is_one(y) or \
                 any(self.read_too_early(m, k, b) for m, halves in ((x[0], left), (y[0], right)) for k in halves):
             self.done = kept
@@ -306,11 +320,19 @@ class Halves:
     def whole(self, low, high) -> tuple | None:
         """(the value of width 64, was anything calculated with both halves), or None if they do not belong together."""
         key = low.id, high.id
+        if key in self.never:
+            return None
         if key not in self.done:
+            before, self.unsure = self.unsure, False
             self.done[key] = None
             found = self.join(low, high)
+            if not found and not self.unsure:
+                self.never.add(key)
+            self.unsure |= before
             begun = self.done.get(key)          # by a variable that depends on this value
             self.done[key] = found if not begun or found and found[0] is begun[0] else begun
+        elif not self.done[key]:
+            self.unsure = True                  # perhaps only because the answer is still being looked for
         return self.done[key]
 
     def node(self, op: str, *a, v=None, at) -> object:

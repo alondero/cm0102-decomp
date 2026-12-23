@@ -99,12 +99,12 @@ def test_an_aligned_stack_leaves_the_objects_where_the_cleanup_code_finds_them(m
     ("53 55 56 bd01000000 90 57 bf01000000 5f", "5e 5d 5b", -20),       # edi is saved and restored in between
 ])
 def test_a_register_saved_after_the_first_instruction_is_no_argument(monkeypatch, saved, back, place):
-    # sub esp, 20 / the registers / push 1 / call [0x00987000] / lea ecx, [esp+24] / call the destructor / the end
-    code = BODY[:3] + W(STUB) + BODY[7:-1] + bytes.fromhex("83ec14" + saved + "6a01 ff1500709800 8d4c2418")
+    # nop / sub esp, 20 / the registers / push 1 / call [0x00987000] / lea ecx, [esp+24] / call the destructor / the end
+    code = BODY[:3] + W(STUB) + BODY[7:-1] + bytes.fromhex("90 83ec14" + saved + "6a01 ff1500709800 8d4c2418")
     code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex(back + "8b4c2414 64890d00000000 83c420 c3")
     img = linked()
     start, text = img.sections[0]
-    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:])
+    img.sections[0] = (start, code.ljust(0x100, b"\xf4") + text[0x100:])
     img.functions[VA] = len(code)
     monkeypatch.setattr(match, "game", lambda: img)
     body = eh.body(img, VA)
@@ -606,6 +606,10 @@ def test_every_call_of_a_function_that_returns_a_date_loses_its_place(monkeypatc
      " cm_fn_009463af(result, 0x10, input, 0x00645800, 0x005a53c0); } else result = 0;\n    state__(-1);\n",
      ["struct fn_00645800_005a53c0 { u8 body[0x10]; fn_00645800_005a53c0(); ~fn_00645800_005a53c0() {} };",
       "(u32)new fn_00645800_005a53c0[input]"]),
+    # a fixed number of elements (005fb430)
+    ("    p = cm_fn_00944cf1(0x104);\n    state__(0);\n    if (p != 0) { result = p + 4; *(u32 *)p = 16;"
+     " cm_fn_009463af(result, 0x10, 16, 0x00645800, 0x005a53c0); } else result = 0;\n    state__(-1);\n",
+     ["(u32)new fn_00645800_005a53c0[16]"]),
     # the compiler sets a register back to 0 in between
     ("    p = cm_fn_00944cf1((input << 4) + 4u);\n    state__(0);\n    if (p != 0) { result = p + 4; *(u32 *)p = input;"
      " cm_fn_009463af(result, 0x10, input, 0x00645800, 0x005a53c0); input = 0; } else result = 0;\n    state__(-1);\n    result += input;\n",
@@ -748,3 +752,146 @@ def test_a_result_handed_on_to_the_next_call(monkeypatch):
     code = bytes.fromhex("e800000000 50 e800000000 e800000000 8bc8 e800000000 c3")
     img = match.Image([(VA, code.ljust(0x40, b"\xcc"))], {}, {VA: len(code)})
     assert [eh.handed_on(img, VA, VA + at) for at in (0, 6, 11, 18)] == [True, False, False, False]
+
+
+def shared_place(text):
+    """The place `d` of a Date after own_places(), as text."""
+    from pycparser import c_generator, c_parser
+
+    tree = c_parser.CParser().parse("typedef unsigned u32; typedef unsigned char u8; typedef int s32; typedef short s16; u32 cm_fn_00549f70(u32 d, s32 a); "
+                                    "void g(u32 x); void f(s32 x) { " + text + " }")
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.tree, converter.fn, converter.objects = tree, tree.ext[-1], {"d": "Date"}
+    converter.locals, converter.changed = {"d": ("agg", "Date"), "x": eh.importer.INT}, set()
+    converter.unit, converter.aliases, converter.unions = eh.importer.Unit(VA), {}, set()
+    converter.unit.typedefs.update(eh.importer.BASE)
+    converter.own_places()
+    return " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+
+
+SPILL = "*(s16 *)&d = x; g(*(s32 *)&d); "
+BUILT = "g(*(s16 *)cm_fn_00549f70((u32)&d, 3)); "
+
+
+@pytest.mark.parametrize("text, split", [
+    (SPILL + BUILT, True), (BUILT + SPILL, True), ("while (x) { " + SPILL + BUILT + "}", True),
+    (BUILT + "g(*(s32 *)&d);", False),                              # reads the object
+    ("*(s16 *)&d = x; " + BUILT + "g(*(s32 *)&d);", False),         # the object is there by then
+    ("if (x) { *(s16 *)&d = x; } g(*(s32 *)&d); " + BUILT, False),  # not on every path
+    (SPILL + "g((u32)&d); " + BUILT, False),                        # its address is handed on
+    (SPILL, False),                                                 # no object is built there
+])
+def test_a_variable_in_the_place_of_a_temporary_is_one_of_its_own(text, split):
+    out = shared_place(text)
+    assert ("s16 d__own" in out and "g(d__own)" in out) == split, out
+
+
+def dated(*body: str, before: str = "") -> str:
+    return '#include "match.h"\n\nstruct Date {\n    u8 b[8];\n};\nstruct Text {\n    u8 b[8];\n};\n' + before + "\nvoid T::fn_00401000(s32 a1)\n{\n    s32 v1;\n" + \
+        "".join(f"    {line}\n" for line in body) + "}\n"
+
+
+BUILT = "*(Words2 *)local_10 = *(Words2 *)((T *)(u32)local_8)->fn_00549f70(30, 4, {}, -1);"
+SAME_DAY = "*(s16 *)(local_10 + 2) == *(s16 *)(a1 + 2) && (s16)v1 == *(s16 *)a1"
+
+
+def test_a_day_of_the_year_is_compared_by_an_inline_operator():
+    """00901fd0: the day read into a variable of its own gives other registers than the inlined comparison of two dates."""
+    text = dated(BUILT.format("*(s16 *)(a1 + 2)"), "v1 = *(s32 *)local_10;", f"if ({SAME_DAY}) {{", "    f(a1);", "}")
+    out = eh.date_tests(text)
+    assert out.startswith('#include "match.h"\n#include "classes.h"\n') and "u8 b[8]" not in out
+    assert "    *(Words2 *)local_10 = *(Words2 *)&Date(30, 4, year_of((Date *)a1), -1);\n" in out
+    assert "    if (*(Date *)local_10 == *(Date *)a1) {\n" in out and "v1 = " not in out
+    assert out.count("\n", out.index("{\n    s32 v1")) == text.count("\n", text.index("{\n    s32 v1"))      # the lines are counted elsewhere
+    assert eh.date_tests(out) == out
+
+
+def test_a_day_of_a_given_year_or_with_another_condition():
+    out = eh.date_tests(dated(BUILT.format("v6"), "v1 = *(s32 *)local_10;", f"if ({SAME_DAY} && a2 != 0) {{", "}"))
+    assert "&Date(30, 4, v6, -1);" in out and "if (*(Date *)local_10 == *(Date *)a1 && a2 != 0) {" in out
+
+
+@pytest.mark.parametrize("body", [
+    (BUILT.format("v6"), "v1 = *(s32 *)local_10;", f"if ({SAME_DAY}) {{", "}", "f(v1);"),                             # the day is needed later
+    (BUILT.format("v6"), "v1 = *(s32 *)local_10;", f"if ({SAME_DAY.replace('(s16)v1 ==', '(s16)v1 !=')}) {{", "}"),
+    (BUILT.format("v6"), "v1 = *(s32 *)local_10;", f"if ({SAME_DAY.replace('*)a1', '*)a2')}) {{", "}"),                # the day of another date
+    (BUILT.format("v6"), "if (date_earlier((u32)local_10, a1) != 0) {", "}"),
+])
+def test_other_uses_of_a_day_stay(body):
+    assert eh.date_tests(dated(*body)) == dated(*body)
+
+
+def test_a_date_test_beside_objects_needs_no_second_header():
+    text = dated(BUILT.format("v6"), "v1 = *(s32 *)local_10;", f"if ({SAME_DAY}) {{", "}")
+    text = eh.FIRST.join(text.split("\nstruct Date {\n    u8 b[8];\n};\nstruct Text {\n    u8 b[8];\n};\n"))
+    assert eh.date_tests(text).count("classes.h") == 1 and "&Date(" in eh.date_tests(text)
+
+
+@pytest.mark.parametrize("made, date", [
+    ("fn_00549f70(23, 4, *(s16 *)(a1 + 2), 6)", "Date(23, 4, year_of((Date *)a1), 6)"),             # 007f5dc0
+    ("fn_00549ef0(*(s16 *)(self + 182), v2)", "Date(*(s16 *)(self + 182), v2)"),                    # 004c5c90: by the day's number in the year
+])
+def test_the_other_ways_to_give_a_day(made, date):
+    built = f"*(Words2 *)local_10 = *(Words2 *)((T *)(u32)local_8)->{made};"
+    out = eh.date_tests(dated(built, "v1 = *(s32 *)local_10;", f"if ({SAME_DAY}) {{", "}"))
+    assert f"*(Words2 *)local_10 = *(Words2 *)&{date};" in out and "if (*(Date *)local_10 == *(Date *)a1) {" in out
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+@pytest.mark.parametrize("zero, known", [
+    ("none = 0;", True),
+    ("none = 0; if (input == 3) { none = 0; }", True),          # the register is cleared again after a call
+    ("none = 0; if (input == 3) { none = 1; }", False),
+    ("none = 0; cm_fn_00402000((u32)&none);", False),
+])
+def test_a_new_pointer_compared_with_a_register_that_holds_0(monkeypatch, zero, known):
+    """006b3c10: the game keeps 0 in a register and compares the new pointer with it."""
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern u32 CM_CDECL cm_fn_00944cf1(u32 size);\nextern void CM_CDECL cm_fn_00402000(u32 a);\n'
+            "extern u32 CM_THISCALL cm_fn_00645800(u32 self, u32 a);\n"
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u32 p; u32 result; u32 none;\n    " + zero + "\n    p = cm_fn_00944cf1(14);\n    state__(0);\n"
+            "    if (p != none) { result = cm_fn_00645800(p, input); } else { result = none; }\n    state__(-1);\n    return result;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA), packed, VA)
+    assert ("(u32)new fn_00645800(input)" in out) == known, out
+
+
+def numbered(*body: str, more: str = "") -> str:
+    return '#include "match.h"\n\ns32 T::fn_00401000(s32 a1)\n{\n    s32 self = (s32)this;\n    s32 v1;\n    s32 v2;\n' + more + "".join(f"    {line}\n" for line in body) + "    return v2;\n}\n"
+
+
+FIRST_ONE = ("v2 = f(a1);", "if (v2 != 0) {", "    v1 = 1;", "    g((u32)new fn_00402000(a1, 0, h(a1, 3), 1));", "    g((u32)new fn_00403000(a1, v1++, 5));", "    g((u32)new fn_00403000(a1, v1, 6));", "}")
+
+
+def test_a_running_number_begins_with_0_after_the_first_statement():
+    """00901d00: the game clears the register of the number before anything else, and the first use counts it up already."""
+    text = numbered(*FIRST_ONE)
+    out = eh.running_number(text)
+    assert "    s32 v2;\n    v2 = f(a1);\n    v1 = 0;\n    if (v2 != 0) {\n" in out and "    v1 = 1;" not in out
+    assert "new fn_00402000(a1, v1++, h(a1, 3), 1)" in out and "new fn_00403000(a1, v1++, 5)" in out
+    assert out.count("\n") == text.count("\n") and eh.running_number(out) == out
+
+
+@pytest.mark.parametrize("before, after", [
+    ((), ("v1 = 1;", "g(v1);")),                                # 0043d340: the variable is used for something else later
+    (("v1 = 0;", "if (a1 == v1) {", "    return 0;", "}"), ()),    # 0065fec0: it is the 0 of the comparisons before
+])
+def test_a_running_number_whose_variable_has_other_uses(before, after):
+    out = eh.running_number(numbered(*before, *FIRST_ONE, *after))
+    assert "    v1 = 0;\n" in out and "new fn_00402000(a1, v1++, h(a1, 3), 1)" in out and out.count("v1 = 1;") == len(after) // 2
+
+
+@pytest.mark.parametrize("body", [
+    ("g(v1);", *FIRST_ONE),                                                                     # used before
+    ("do {", *("    " + x for x in FIRST_ONE), "} while (v2 != 0);"),                                                 # starts again each time round
+    tuple(x.replace("v1 = 1", "v1 = 2") for x in FIRST_ONE),                                    # the first number is not the one before
+    tuple(x.replace("(a1, 0,", "(0, a1,") for x in FIRST_ONE),                                  # 0 in another place
+    tuple(x.replace("v1++", "v1") for x in FIRST_ONE),
+    tuple(x.replace("h(a1, 3)", "h(v1, 3)") for x in FIRST_ONE),
+    ("v1 = 7;", *FIRST_ONE),
+])
+def test_a_number_that_begins_elsewhere_stays(body):
+    assert eh.running_number(numbered(*body)) == numbered(*body)

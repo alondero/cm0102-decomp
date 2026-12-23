@@ -137,6 +137,29 @@ def test_a_result_converted_to_an_integer_at_once_is_a_float(monkeypatch, tmp_pa
     assert x87.float_functions.__wrapped__() == {ONE}
 
 
+def test_a_result_stored_in_four_bytes_more_often_than_in_eight_is_a_float(monkeypatch, tmp_path):
+    # call 0x401100 / fstp dword [esp+4] / call 0x401100 / fstp dword [esp+4] / call 0x401100 / fstp qword [esp+4] / ret, and the other way round
+    va = 0x00401000
+    short, long = b"\xd9\x5c\x24\x04", b"\xdd\x5c\x24\x04"
+
+    def found(*stores):
+        code = b""
+        for store in stores:
+            code += b"\xe8" + struct.pack("<i", ONE - va - len(code) - 5) + store
+        code += b"\xc3"
+
+        class Image:
+            functions, symbols = {va: len(code)}, {}
+            read = staticmethod(lambda at, size: code)
+
+        monkeypatch.setattr(match, "game", lambda: Image)
+        monkeypatch.setattr(x87, "float_functions", lambda: {ONE})
+        return x87.find_short_results()
+
+    assert found(short, short, long) == [ONE]
+    assert found(short, long) == found(long) == []
+
+
 def test_the_saved_list_of_float_functions_belongs_to_one_program(monkeypatch, tmp_path):
     # call 0x401100 / fstp st(0) / ret; a program without any code was looked at before
     va = 0x00401000
@@ -413,3 +436,29 @@ def test_a_byte_and_a_float_meet_in_one_place(cpp):  # noqa: F811
     code = cpp("51 8b4c2408 8a4108 880424 83790c00 7408 d901 d84104 d91c24 83791000 740a d90424 d80c24 d919 59 c3"
                "8a0424 0401 884108 59 c3", ret="void", args=["s32"])
     assert "s8 v1;" in code and "float v2;" in code and "*(float *)a1 = v2 * v2;" in code and code[-1] == "*(s8 *)(a1 + 8) = v1 + 1;", code
+
+
+def test_the_upper_half_of_a_converted_number_used_alone(real):
+    # fld dword [esp+4] / call __ftol / mov ecx, [esp+8] / mov [ecx], edx / mov [ecx+16], eax / ret
+    text = " ".join(real(f"d9442404 {{two}} 8b4c2408 8911 894110 c3", ret="void", args=["float", "s32"]))
+    assert ">> 32" in text and text.count("(s64)") == 1, text
+
+
+def test_a_status_word_left_in_the_register_is_undefined(real):
+    # fld dword [esp+4] / fcomp qword [0.5] / fnstsw ax / test ah, 1 / je +4 / mov al, [esp+8] / push eax / one / add esp, 4 / ret
+    text = " ".join(real("d9442404 dc1d00709600 dfe0 f6c401 7404 8a442408 50 {one} 83c404 c3", ret="void", args=["float", "s8"]))
+    assert "0.5" in text and "a2" in text and "fsw" not in text, text
+
+
+def test_a_status_word_read_behind_a_join_is_the_same_comparison(real):
+    # as above, but behind the join: test ah, 1 / je +2 / mov al, 1 / ret
+    lines = real("d9442404 dc1d00709600 dfe0 f6c401 7404 8a442408 f6c401 7402 b001 c3", ret="s8", args=["float", "s8"])
+    assert sum("a1 >= 0.5" in line for line in lines) == 2 and "return 1;" in lines, lines
+
+
+def test_sixteen_bits_written_over_a_status_word_end_it(real):
+    # fld dword [esp+4] / fcomp qword [0.5] / mov ecx, [esp+12] / fnstsw ax / test ah, 1 / je +5 / mov ax, [esp+8] / jmp +5 / mov ax, [esp+12]
+    # add ecx, eax / mov [0x967020], ecx / ret
+    text = " ".join(real("d9442404 dc1d00709600 8b4c240c dfe0 f6c401 7407 668b442408 eb05 668b44240c 03c8 890d20709600 c3",
+                         ret="void", args=["float", "s16", "s16"]))
+    assert "0.5" in text and "fsw" not in text, text

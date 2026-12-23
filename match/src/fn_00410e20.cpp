@@ -1,8 +1,6 @@
 #include "match.h"
 #include "classes.h"
 
-inline s32 operator==(const Date &a, const Date &b) { return a.year == b.year && a.day == b.day; }
-inline s16 year_of(const Date *d) { return d->year; }
 struct Words2 { u32 at[2]; };
 struct T {
     virtual void v0(); virtual void v1(); virtual void call2(); virtual s8 call();

@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 
 import eh
 import inlined
+import declared
 import importer
 import limits
 import match
@@ -124,6 +125,7 @@ class Signature:
     edx: bool = False
     ret: str = "s32"
     known: bool = False
+    uses: tuple = ()                # the bits of the result that its callers use
 
 
 PROTOTYPE = re.compile(r"([\w \t*]+?)\s*((?:CM_\w+\s+)?)cm_fn_([0-9a-f]{8})\s*\(((?:[^()]|\([^()]*\))*)\)\s*([;{])")
@@ -170,18 +172,19 @@ def scan(va: int) -> tuple:
     arguments if the call has its own clean-up: as many words removed straight after it as were pushed straight before it. Then
     what the call finds in ecx: "entry" (as the function got it), "set" (a value nobody else has read), "used", "dead" (what the call
     before left there), or None where two ways meet; and for each word pushed straight before it, first argument first, how many
-    bits of it are good if the rest are leftovers in the register, else 0."""
+    bits of it are good if the rest are leftovers in the register, 32 if it was widened for the call, else 0."""
     img = match.game()
     code = img.read(va, img.functions[va])
     pops, live, written, calls = 0, set(), set(), []
     recent, pushes, run, frame, ecx = None, 0, 0, 0, "entry"
     good, pushed = dict.fromkeys(REGS, 32), []      # bits of each register that belong to its value; 0 is not known
+    widened: set = set()                            # registers last filled by a movsx
     code = list(match.detail().disasm(code, va))
     joins = {i.operands[0].imm for i in code if i.mnemonic[0] == "j" and i.operands[0].type == 2}
     for n, i in enumerate(code):
         name = i.mnemonic
         if i.address in joins:
-            run, ecx, good = 0, None, dict.fromkeys(REGS, 0)
+            run, ecx, good, widened = 0, None, dict.fromkeys(REGS, 0), set()
         try:
             reads, writes = i.regs_access()
         except Exception:
@@ -191,20 +194,23 @@ def scan(va: int) -> tuple:
         same = name in ("xor", "sub") and len(i.operands) == 2 and i.operands[0].type == 1 == i.operands[1].type \
             and i.operands[0].reg == i.operands[1].reg
         same = same or name in ("or", "and") and i.operands[0].type == 1 and i.operands[1].type == 2 \
-            and i.operands[1].imm & 0xFFFFFFFF == (0xFFFFFFFF if name == "or" else 0)            # a constant, whatever was there
+            and i.operands[1].imm & (1 << 8 * i.operands[0].size) - 1 == ((1 << 8 * i.operands[0].size) - 1 if name == "or" else 0)     # a constant, whatever was there
         if name != "call":
             if ecx == "set" and not same and any(PARTS.get(x, ("",))[0] == "ecx" for x in reads):
                 ecx = "used"
             if any(PARTS.get(x, ("",))[0] == "ecx" for x in writes):
                 ecx = "set"
         if name == "push":
-            pushed.append(good.get(i.op_str, 0) % 32)
+            pushed.append(32 if i.op_str in widened else good.get(i.op_str, 0) % 32)
         elif name != "call" and i.operands and i.operands[0].type == 1 and i.reg_name(i.operands[0].reg) in PARTS:
             whole, low, width = PARTS[i.reg_name(i.operands[0].reg)]
             if width == 32:
                 good[whole] = 0 if same or name == "mov" and i.operands[1].type == 2 or name == "movzx" else 32
             elif (name == "mov" or name.startswith("set")) and good.get(whole):     # `and al, 0xfe` and the like mean all 32 bits
                 good[whole] = 0 if low else width
+        widened -= {"eax", "ecx", "edx"} if name == "call" else {PARTS[x][0] for x in writes if x in PARTS}
+        if name == "movsx" and i.reg_name(i.operands[0].reg) in REGS:
+            widened.add(i.reg_name(i.operands[0].reg))
         for r in ("ecx", "edx"):
             if r not in written:
                 if any(PARTS.get(x, ("",))[0] == r for x in reads) and not same and not (
@@ -267,15 +273,19 @@ def is_member(pops: int, reads: bool, plain: bool, found: list) -> bool:
 
 
 def narrowed(types: list, pushed: list) -> list:
-    """The types of the arguments, as narrow as the calls prove them: `pushed` holds the good bits of each word (see `scan`). Leftovers
-    above them never reach a function that takes 32 bits."""
+    """The types of the arguments, as narrow or wide as most calls show them: `pushed` holds the good bits of each word (see `scan`).
+    Leftovers above them do not reach a function that takes 32 bits, and nothing is widened for one that takes fewer. A single call
+    proves nothing: `test eax, eax` before it may have shown that the leftovers are 0."""
     out, at = list(types), 0
     for n, t in enumerate(types):
         if t == "...":
             break
-        proof = min((p[at] for p in pushed if len(p) > at and p[at]), default=0)
-        if proof and int((re.fullmatch(r"[su](\d+)", t) or [0, 0])[1]) > proof:
-            out[n] = f"{t[0]}{proof}"
+        shown, own = [p[at] for p in pushed if len(p) > at and p[at]], int((re.fullmatch(r"[su](\d+)", t) or [0, 0])[1])
+        few = [w for w in shown if w < 32]
+        if 2 * len(few) > len(shown) and own > min(few):
+            out[n] = f"{t[0]}{min(few)}"
+        elif 0 < own < 32 and 2 * len(few) < len(shown):
+            out[n] = f"{t[0]}32"
         at += words([t])
     return out
 
@@ -340,11 +350,11 @@ def build_signatures() -> dict:
         use = max((w for w in widths if w), default=0)
         if not ret:
             ret = {0: "void", 8: "s8", 16: "s16", 32: "s32"}[use]
-        out[va] = [pops, args, ecx or convention == "CM_THISCALL", edx and convention != "CM_THISCALL", ret, va in known]
+        out[va] = [pops, args, ecx or convention == "CM_THISCALL", edx and convention != "CM_THISCALL", ret, va in known, sorted(w or 0 for w in widths)]
     return out
 
 
-SIGNATURES = "signatures-9"       # another number whenever build_signatures finds something else
+SIGNATURES = "signatures-12"       # another number whenever build_signatures finds something else
 
 
 def saved_file(name: str, find):
@@ -376,6 +386,12 @@ def signature_file():
 @functools.cache
 def signatures() -> dict[int, Signature]:
     out = {int(k): Signature(*v) for k, v in saved(SIGNATURES, build_signatures).items()}
+    for va, known in declared.saved().items():
+        if va in out and va < importer.RUNTIME:
+            out[va].ret = declared.result(out[va].ret, known, out[va].uses)
+    for va in x87.short_results():
+        if va in out and out[va].ret not in ("float", "double"):
+            out[va].ret = "float"
     for va, types in variadic().items():
         if va in out:
             out[va].args, out[va].pops = types, 0

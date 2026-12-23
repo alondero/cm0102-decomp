@@ -149,6 +149,31 @@ def find_float_functions() -> list[int]:
     return sorted(found)
 
 
+@functools.cache
+def short_results() -> set[int]:
+    import lift
+
+    return set(lift.saved("floats-short-1", find_short_results))
+
+
+def find_short_results() -> list[int]:
+    """Functions whose result is a float: more callers store it straight away in 4 bytes than in 8. The compiler puts a
+    result aside in the size of its type."""
+    img, sizes = match.game(), {va: [] for va in float_functions()}
+    for va, size in img.functions.items():
+        target = None
+        for i in match.detail().disasm(img.read(va, size), va) if va < importer.RUNTIME else ():
+            if i.mnemonic == "call" and i.operands[0].type == 2:
+                target = i.operands[0].imm
+            elif i.mnemonic[0] == "j" or i.mnemonic == "ret":
+                target = None
+            elif is_x87(i):
+                if target in sizes and i.mnemonic in ("fst", "fstp") and i.operands[0].type == 3:
+                    sizes[target].append(i.operands[0].size)
+                target = None
+    return sorted(va for va, found in sizes.items() if found.count(4) > found.count(8))
+
+
 def flow(f, i, s, note) -> bool:
     """The effect of one instruction on the stack depths; False if it is none of ours."""
     name, ops = i.mnemonic, i.operands
@@ -742,6 +767,21 @@ def narrow(blocks) -> None:
         lift.substitute(blocks, replaced)
 
 
+def drop_status(blocks) -> None:
+    """The status word of a comparison that is over: C++ cannot read it, so a register that still holds it has no value.
+    Where anything but the lowest byte is read, it is a comparison that was not understood, and stays."""
+    import lift
+
+    nodes = lift.reachable(blocks)
+    status = {n for n in nodes if n.op == "fsw"}
+    held, size = set(status), 0
+    while size != (size := len(held)):
+        held |= {n for n in nodes if n.op == "phi" and held.intersection(n.a) or n.op == "ins" and not n.v and n.a[0] in held and n.a[1].w == 8}
+    if status and all(n in held or n.op == "trunc" and n.w == 8 or n.op == "ins" and not n.v and n.a[1].w == 16 and n.a[1] not in held
+                      for n in nodes if held.intersection(n.a)):
+        lift.substitute(blocks, {n: lift.Node("undef", (), "fsw", 32, n.pos, n.blk) for n in status})
+
+
 def settle(b) -> None:
     """The compiler keeps several variables in one place of the stack, one after the other, also in the place of a parameter
     that is no longer needed. So not the place is a float or an integer, but each chain of values that flow into each other.
@@ -749,6 +789,7 @@ def settle(b) -> None:
     handed on is what was put into it."""
     import lift
 
+    drop_status(b.blocks)
     split_halves(b)
     split_kinds(b)
     nodes = lift.reachable(b.blocks)

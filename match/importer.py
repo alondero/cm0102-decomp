@@ -825,7 +825,7 @@ def emit(tree: A.FileAST, packed: bool, va: int, marks: dict | None = None) -> s
     import eh
 
     text = "\n".join(head) + "\n\n" + "\n".join(out)
-    done = eh.finish(text)
+    done = eh.running_number(eh.date_tests(eh.finish(text)))
     if marks is not None:
         start = text[:len(text) - len(out[-1])].count("\n") + 3 + len(writer.head)
         start += eh.body_line(done, va) - eh.body_line(text, va)

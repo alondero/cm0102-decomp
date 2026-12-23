@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import ctypes
+import functools
+import threading
 import time
 from ctypes import wintypes
 
@@ -60,6 +62,33 @@ class Basic(ctypes.Structure):
 class Extended(ctypes.Structure):
     _fields_ = [("Basic", Basic), ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
                 ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+
+def deep(work):
+    """`work` with a stack of 250 MB: the tree of a large function is nested thousands deep, and Python simply ends without it."""
+    @functools.wraps(work)
+    def run(*a, **k):
+        done: list = []
+
+        def inside() -> None:
+            try:
+                done.append((work(*a, **k), None))
+            except BaseException as e:  # noqa: BLE001
+                done.append((None, e))
+
+        before = threading.stack_size(250 << 20)
+        try:
+            thread = threading.Thread(target=inside)
+            thread.start()
+        finally:
+            threading.stack_size(before)
+        thread.join()
+        value, error = done[0]
+        if error:
+            raise error
+        return value
+
+    return run
 
 
 def cap_memory(megabytes: int = MEGABYTES) -> None:
