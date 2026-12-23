@@ -423,10 +423,21 @@ py -3.13 -m cmre hybrid build OUT ... --own-tables
 With `--own-tables` the names are symbols: the build copies the tables from the user's executable into its own section
 and sets every byte of `.text` to `int3`, except the entry jumps it wrote. A table is the whole run of bytes around the
 named address that no function's flow decodes, so its length needs no guess. The build decodes every flow itself. It
-refuses a table it cannot place, a jump table with a slot that some flow takes for code, a table read the C does not name (a replayed
-jump keeps the original's address in its bytes), a plain number that points into a moved table, and any function that
-would lose its only code. `hybrid verify` compares every byte of the erased section and counts apart that all but the
-entry jumps is `int3`.
+refuses:
+
+- any use of a `.text` address by a memory operand but two: a switch through a jump table whose first slot the decoder
+  knows, and the byte index of a two-step switch, whose length its own `cmp` gives. A store, a pointer into a table or a
+  jump the C replays would read or write the wrong bytes; this program has none (23 December 2026: 1,275 table jumps,
+  251 byte indexes, nothing else);
+- a table it cannot place, and one that some flow takes for code in part;
+- a table the C does not name, and hand-written C that names one;
+- a plain number that points into a moved table, and one that is an address in `.text` and is not on the list of those
+  somebody looked at (`standalone.NUMBERS`);
+- a function that would lose its only code;
+- hints that changed since the sources were written.
+
+`hybrid verify` compares every byte of the erased section, counts apart that all but the entry jumps is `int3`, and
+reads the copied tables back from the finished file.
 
 What stays outside this check: an address that leads into the erased code at no entry jump; reached, it stops at
 `int3`. Two scans (22 December 2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a

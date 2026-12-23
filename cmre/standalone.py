@@ -18,9 +18,10 @@ runs int3 here. The parity runs show whether a scenario meets one.
 from __future__ import annotations
 
 import bisect
+import hashlib
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import env
@@ -28,6 +29,7 @@ from . import env
 TABLE_DEFINE = "CM_MOVED_TABLES"
 SYMBOL = re.compile(r"^_?cmtt_([0-9a-f]{8})$")
 NAMED = re.compile(r"\bcm_table_([0-9a-f]{8})\b")
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 INT3 = 0xCC
 
 
@@ -56,8 +58,8 @@ def uncovered(start: int, end: int, flows) -> list[Run]:
 
 
 def named_tables(source: str) -> set[int]:
-    """Every table address a source names."""
-    return {int(v, 16) for v in NAMED.findall(source)}
+    """Every table address the code of a source names."""
+    return {int(v, 16) for v in NAMED.findall(COMMENT.sub(" ", source))}
 
 
 def place(name: int, runs: list[Run], firsts: dict[int, int]) -> Run:
@@ -88,6 +90,10 @@ def plan(names, runs: list[Run], found: dict[int, Flow]) -> Tables:
             i = bisect.bisect_right(runs, a, key=lambda r: r.start) - 1
             if i < 0 or b > runs[i].end:
                 raise StandaloneError(f"fn_{va:08x}: its table {a:#010x}-{b:#010x} is decoded as code")
+        for name, size in got.indexes.items():
+            i = bisect.bisect_right(runs, name, key=lambda r: r.start) - 1
+            if i < 0 or name + size > runs[i].end:
+                raise StandaloneError(f"fn_{va:08x}: its index {name:#010x}-{name + size:#010x} is decoded as code")
         for name, first in got.firsts.items():
             if firsts.setdefault(name, first) != first:
                 raise StandaloneError(f"table {name:#010x} starts at {firsts[name]:#010x} and at {first:#010x}")
@@ -210,6 +216,42 @@ class Flow:
     numbers: tuple[tuple[int, int], ...]        # (instruction, .text address it holds as a plain number: operand or lea)
     slots: tuple[tuple[int, int], ...]          # the [start, end) ranges of its jump tables' slots
     firsts: dict[int, int]                      # address a table jump names -> its table's first slot
+    indexes: dict[int, int] = field(default_factory=dict)   # address of a two-step switch's byte index -> its length
+
+
+def _index_length(at: int, insns: dict, decode) -> int | None:
+    """The length of the byte index that the instruction at `at` reads, or None if it is not the middle of a two-step
+    switch: `cmp r, N` / `ja` / `mov r8, [r + T]` / `jmp [r8's register * 4 + ...]`. Nothing between the compare and
+    the read may change r or, before the `ja`, the flags, and nothing decoded here may jump in between."""
+    import capstone
+    from capstone import x86_const as X
+    ins = decode(at)
+    if ins.mnemonic != "mov" or ins.operands[0].type != X.X86_OP_REG or ins.operands[1].type != X.X86_OP_MEM:
+        return None
+    to, mem = ins.reg_name(ins.operands[0].reg), ins.operands[1].mem
+    if ins.operands[1].size != 1 or not mem.base or mem.index or mem.segment or to not in ("al", "bl", "cl", "dl"):
+        return None
+    base, whole = ins.reg_name(mem.base), f"e{to[0]}x"
+    jump = decode(at + ins.size) if at + ins.size in insns else None
+    if jump is None or insns[jump.address].kind != "table_jmp" or jump.reg_name(jump.operands[0].mem.index) != whole:
+        return None
+    ends = {insn.va + insn.size: insn.va for insn in insns.values()}
+    before, guarded = at, False
+    for _ in range(6):
+        if (before := ends.get(before)) is None:
+            return None
+        ins = decode(before)
+        written = {ins.reg_name(r) for r in ins.regs_access()[1]}
+        if guarded and ins.mnemonic == "cmp" and ins.operands[0].type == X.X86_OP_REG:
+            entered = {insn.target for insn in insns.values()} & set(range(before + 1, at + 1))
+            same = ins.reg_name(ins.operands[0].reg) == base and ins.operands[1].type == X.X86_OP_IMM
+            return ins.operands[1].imm + 1 if same and not entered and 0 <= ins.operands[1].imm < 256 else None
+        if ins.mnemonic == "ja" and not guarded:
+            guarded = True
+        elif ins.group(capstone.CS_GRP_JUMP) or ins.group(capstone.CS_GRP_CALL) or ins.group(capstone.CS_GRP_RET) or \
+                written & {base, base[1:], base[1] + "l", base[1] + "h"} or guarded and "eflags" in written:
+            return None
+    return None
 
 
 def flow(va: int) -> Flow:
@@ -222,8 +264,9 @@ def flow(va: int) -> Flow:
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     spans: list[list[int]] = []
-    reads, numbers, firsts = set(), [], {}
+    reads, numbers, firsts, indexes = set(), [], {}, {}
     lifted = cpurec.discover(va)
+    decode = lambda a: next(md.disasm(bytes(lifted.insns[a].raw), a))  # noqa: E731
     for at, insn in sorted(lifted.insns.items()):
         if spans and at <= spans[-1][1]:
             spans[-1][1] = max(spans[-1][1], at + insn.size)
@@ -231,7 +274,7 @@ def flow(va: int) -> Flow:
             spans.append([at, at + insn.size])
         if not any(text.va <= int.from_bytes(insn.raw[k:k + 4], "little") < text.end for k in range(1, insn.size - 3)):
             continue
-        ins = next(md.disasm(bytes(insn.raw), at))
+        ins = decode(at)
         direct = {X.X86_GRP_JUMP, X.X86_GRP_CALL} & set(ins.groups)
         for op in ins.operands:
             if op.type == X.X86_OP_MEM and text.va <= (value := op.mem.disp & 0xFFFFFFFF) < text.end:
@@ -239,8 +282,13 @@ def flow(va: int) -> Flow:
                     numbers.append((at, value))
                 else:
                     reads.add(value)
-                    if insn.kind == "table_jmp":
+                    if insn.kind == "table_jmp" and (insn.table_anchor or value in lifted.tables):
                         firsts[value] = insn.table_anchor[0] if insn.table_anchor else value
+                    elif insn.kind != "table_jmp" and (length := _index_length(at, lifted.insns, decode)):
+                        indexes[value] = max(length, indexes.get(value, 0))
+                    else:       # a store, a pointer into a table, a jump the C replays: none is in this program
+                        raise StandaloneError(f"fn_{va:08x}: the instruction at {at:#010x} ({ins.mnemonic} {ins.op_str}) "
+                                              f"uses {value:#010x} in no way the build knows")
             elif op.type == X.X86_OP_IMM and not direct and text.va <= (value := op.imm & 0xFFFFFFFF) < text.end:
                 numbers.append((at, value))
     slots: list[list[int]] = []
@@ -249,7 +297,13 @@ def flow(va: int) -> Flow:
             slots[-1][1] += 4 * len(table.targets)
         else:
             slots.append([table.va, table.va + 4 * len(table.targets)])
-    return Flow(tuple((a, b) for a, b in spans), frozenset(reads), tuple(numbers), tuple((a, b) for a, b in slots), firsts)
+    return Flow(tuple((a, b) for a, b in spans), frozenset(reads), tuple(numbers), tuple((a, b) for a, b in slots), firsts, indexes)
+
+
+def hints_stamp() -> str:
+    """What the hint files are now. The decoder reads them, so C and flow made under different ones may not agree."""
+    rows = sorted((p.name, (s := p.stat()).st_size, s.st_mtime_ns) for p in Path(env.HINTS_DIR).glob("*.json"))
+    return hashlib.sha256(repr(rows).encode()).hexdigest()
 
 
 def _flow_row(va: int) -> tuple[int, Flow | None, str | None]:
@@ -330,14 +384,15 @@ def inner_sources(entries: dict[int, tuple[int, int]], added: dict[int, int], jo
     return {va: (source, found) for va, source, found, _ in rows}
 
 
-COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 NUMBER = re.compile(r"\b0[xX]([0-9a-fA-F]+)[uUlL]*\b|\b([1-9][0-9]*)[uUlL]*\b")
 
 
 def written_flow(source: str, body, start: int, end: int) -> Flow:
     """The flow of a function placed as hand-written C, whose original the recompiler may not be able to decode: its
     `body` ranges are code, and any number in its C that is an address in [start, end) counts as a table read (which
-    `check_reads` then refuses)."""
+    `check_reads` then refuses). Such C is never compiled with moved tables, so it may not name one."""
+    if named := named_tables(source):
+        raise StandaloneError(f"hand-written C names the table {min(named):#010x}")
     values = (int(m[1], 16) if m[1] else int(m[2]) for m in NUMBER.finditer(COMMENT.sub(" ", source)))
     return Flow(tuple(body), frozenset(v for v in values if start <= v < end), (), (), {})
 
@@ -350,10 +405,21 @@ def check_reads(found: dict[int, Flow], sources: dict[int, str]) -> None:
             raise StandaloneError(f"fn_{va:08x} reads {bare[0]:#010x} in .text and its C does not name that table")
 
 
+# Every plain number of the program that is also a .text address at no entry: value -> what it is (23 December 2026)
+NUMBERS = {
+    0x408800: "bit flags", 0x44AA20: "4,500,000", 0x480018: "bit flags", 0x4C4B40: "5,000,000", 0x500030: "bit flags",
+    0x501BD0: "5,250,000", 0x59B011: "5,877,777, an argument", 0x5B8D80: "6,000,000", 0x6ACFC0: "7,000,000",
+    0x7270E0: "7,500,000", 0x7A1200: "8,000,000", 0x800200: "bit flags", 0x810000: "bit flags", 0x8100C0: "bit flags",
+    0x8118C2: "bit flags", 0x815882: "bit flags", 0x8520C2: "bit flags", 0x880018: "bit flags",
+    0x944F62: "where the C runtime goes on after an unwind: continues in recompiled code",
+    0x9451F4: "the same",
+}
+
+
 def loose_numbers(found: dict[int, Flow], tables: Tables, entries) -> dict[int, int]:
-    """Plain numbers that are also .text addresses at no entry jump: value -> the first instruction that holds it. Most
-    are amounts of money or flags; which are not is for a reader to say. One that points into a copied table is a
-    pointer to the original's table and refuses the build."""
+    """Plain numbers that are also .text addresses at no entry jump: value -> the first instruction that holds it. One
+    that points into a copied table, or that nobody has looked at (`NUMBERS`), refuses the build: it may be a pointer
+    the program reads or jumps through."""
     out: dict[int, int] = {}
     runs = tables.runs
     for va, got in sorted(found.items()):
@@ -362,5 +428,8 @@ def loose_numbers(found: dict[int, Flow], tables: Tables, entries) -> dict[int, 
                 raise StandaloneError(f"fn_{va:08x}: the instruction at {site:#010x} holds {value:#010x}, "
                                       "an address inside a table the build moves")
             if value not in entries:
+                if value not in NUMBERS:
+                    raise StandaloneError(f"fn_{va:08x}: the plain number {value:#010x} at {site:#010x} is an address in "
+                                          ".text; say what it is in standalone.NUMBERS")
                 out[value] = min(site, out.get(value, site))
     return dict(sorted(out.items()))

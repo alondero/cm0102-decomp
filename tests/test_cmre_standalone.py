@@ -96,11 +96,12 @@ def test_hand_written_c_counts_as_code_and_may_hold_no_text_address():
             standalone.check_reads({0x1000: got}, {0x1000: "x"})
 
 
-def test_a_plain_number_that_points_into_a_table_refuses_the_build():
+def test_a_plain_number_that_points_into_a_table_refuses_the_build(monkeypatch):
     """`mov esi, 0x1024` and a later read through esi: the C holds the original's address."""
     tables = standalone.Tables({0x1020: Run(0x1020, 0x1030)})
     with pytest.raises(standalone.StandaloneError, match="0x00001004 .* 0x00001024"):
         standalone.loose_numbers({0x1000: flow(numbers=[(0x1004, 0x1024)])}, tables, set())
+    monkeypatch.setattr(standalone, "NUMBERS", {0x1030: "a test"})
     # the byte after the table is not in it; an entry keeps its jump; anything else is listed with its first site
     flows = {0x1000: flow(numbers=[(0x1004, 0x1030), (0x1008, 0x1000), (0x100C, 0x1030)])}
     assert standalone.loose_numbers(flows, tables, {0x1000}) == {0x1030: 0x1004}
@@ -191,6 +192,72 @@ def test_the_check_of_an_erased_section_follows_every_entry():
     assert standalone.erased_problems(bytes(spared), BASE, want) == ["2 bytes of .text are neither int3 nor part of an entry jump"]
 
 
+def decoded(code, monkeypatch, tables=()):
+    """standalone.flow over one function assembled at BASE; `tables`: addresses of the jump tables it is said to have."""
+    import capstone
+    from types import SimpleNamespace as N
+
+    from cmre import image
+    md, insns = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32), {}
+    for i in md.disasm(code, BASE):
+        kind = "table_jmp" if i.mnemonic == "jmp" and "*4" in i.op_str else "plain"
+        target = int(i.op_str, 16) if i.mnemonic.startswith("j") and i.op_str.startswith("0x") else None
+        insns[i.address] = N(va=i.address, size=i.size, raw=bytes(i.bytes), kind=kind, table_anchor=None, target=target)
+    assert sum(i.size for i in insns.values()) == len(code)
+    monkeypatch.setattr(image, "primary", lambda: N(text=N(va=BASE, end=BASE + 0x1000)))
+    lifted = N(insns=insns, tables={t: N(va=t, targets=[BASE] * 3) for t in tables})
+    monkeypatch.setattr(cpurec, "discover", lambda va: lifted)
+    return standalone.flow(BASE)
+
+
+# cmp ecx, 6 ; ja +11h ; xor edx, edx ; mov dl, [ecx+0x1100] ; jmp [edx*4+0x1200]
+SWITCH = bytes.fromhex("83f906 7711 33d2 8a9100110000 ff249500120000")
+
+
+def test_a_two_step_switch_gives_the_length_of_its_index(monkeypatch):
+    got = decoded(SWITCH, monkeypatch, [0x1200])
+    assert got.reads == {0x1100, 0x1200} and got.indexes == {0x1100: 7}
+    runs = [Run(0x1100, 0x1107), Run(0x1200, 0x120C)]
+    assert standalone.plan({0x1100, 0x1200}, runs, {BASE: got}).names[0x1100] == runs[0]
+    with pytest.raises(standalone.StandaloneError, match="its index 0x00001100-0x00001107 is decoded as code"):
+        standalone.plan({0x1100, 0x1200}, [Run(0x1100, 0x1106), runs[1]], {BASE: got})
+
+
+@pytest.mark.parametrize("what,code", [
+    ("a store", "889100110000"), ("a sum in the table", "018900110000"), ("a replayed jump", "ff2500110000"),
+    ("fs:", "648b0500110000"), ("a dword read", "8b8900110000"), ("no compare", "33d2 8a9100110000 ff249500120000"),
+    ("another register compared", "83f806 7711 33d2 8a9100110000 ff249500120000"),
+    ("a signed test", "83f906 7f11 33d2 8a9100110000 ff249500120000"),
+    ("the index changed between", "83f906 7711 41 8a9100110000 ff249500120000"),
+    ("no table jump after it", "83f906 7711 33d2 8a9100110000 90 c3"),
+    ("a jump in between", "83f906 7711 33d2 8a9100110000 ff249500120000 ebef")])
+def test_any_other_use_of_an_address_in_text_refuses_the_build(monkeypatch, what, code):
+    with pytest.raises(standalone.StandaloneError, match=r"instruction at 0x0000[0-9a-f]{4} .* no way the build knows"):
+        decoded(bytes.fromhex(code), monkeypatch, [0x1200])
+
+
+def test_a_table_jump_whose_first_slot_is_unknown_refuses_the_build(monkeypatch):
+    with pytest.raises(standalone.StandaloneError, match="no way the build knows"):
+        decoded(SWITCH, monkeypatch, [0x1204])
+
+
+def test_only_plain_numbers_somebody_looked_at_are_let_by():
+    tables = standalone.Tables({})
+    known = next(iter(standalone.NUMBERS))
+    assert standalone.loose_numbers({0x1000: flow(numbers=[(0x1004, known)])}, tables, ()) == {known: 0x1004}
+    with pytest.raises(standalone.StandaloneError, match="0x00402001 at 0x00001004 .*NUMBERS"):
+        standalone.loose_numbers({0x1000: flow(numbers=[(0x1004, 0x402001)])}, tables, ())
+
+
+def test_a_name_in_a_comment_names_nothing():
+    assert standalone.named_tables("/* cm_table_00001020 */ // cm_table_00001030\nx = cm_table_00001040;") == {0x1040}
+
+
+def test_hand_written_c_that_names_a_table_is_refused():
+    with pytest.raises(standalone.StandaloneError, match="hand-written"):
+        standalone.written_flow("x = cm_table_00001040;", [(0x1000, 0x1010)], 0x1000, 0x2000)
+
+
 def test_functions_left_original_are_named():
     assert standalone.left_original([0x1000, 0x2000, 0x3000], {0x1000, 0x3000}) == [0x2000]
 
@@ -272,6 +339,21 @@ def test_a_source_of_the_direct_route_names_its_tables_too(tmp_path, monkeypatch
             assert (f"cmtt_{table:08x}" in env.run_tool([env.tool("nm"), str(obj)]).stdout) == own
 
 
+def test_hints_changed_since_the_sources_were_written_refuse_the_build(tmp_path, monkeypatch):
+    monkeypatch.setattr(env, "HINTS_DIR", tmp_path)
+    (tmp_path / "fn_00401000.json").write_text("{}")
+    before = standalone.hints_stamp()
+    assert standalone.hints_stamp() == before
+    (tmp_path / "fn_00401000.json").write_text('{"noreturn": true}')
+    assert standalone.hints_stamp() != before
+
+
+def test_own_tables_take_only_sources_this_build_writes(capsys):
+    from cmre import cli
+    assert cli.main(["hybrid", "build", "OUT", "--own-tables", "--recompiled", "OLD"]) == 2
+    assert "--own-tables" in capsys.readouterr().err
+
+
 def in_this_process(va, size, added):
     """standalone._inner_row without leaving its changes behind (a build runs it in a process of its own)."""
     from cmre import inventory, translit
@@ -339,12 +421,14 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     monkeypatch.setattr(standalone, "flows", flows)
     monkeypatch.setattr(standalone, "inner_sources", lambda entries, added, jobs: {
         v: in_this_process(v, size, added)[1:3] for v, (size, _) in entries.items() if v in (0x94A5DD, 0x9450BE)})
-    build = lambda: hybrid.build(tmp_path / "out", only={va}, jobs=2, workdir=tmp_path / "work",  # noqa: E731
-                                 recompiled={va: path}, own_tables=True)
+    build = lambda **kw: hybrid.build(tmp_path / "out", only={va}, jobs=2, workdir=tmp_path / "work",  # noqa: E731
+                                 recompiled={va: path}, own_tables=True, **kw)
     with pytest.raises(hybrid.HybridError, match="would lose their only code"):
         build()
     monkeypatch.setattr(standalone, "left_original", lambda entries, placed: [])
-    manifest = build()
+    with pytest.raises(hybrid.HybridError, match="hints changed"):
+        build(hints="another state")
+    manifest = build(hints=standalone.hints_stamp())
     assert manifest["own_tables"]["names"] >= 1 and manifest["own_tables"]["text_original_bytes"] == 0
     original, built = env.target_bytes(), (tmp_path / "out/cm0102.exe").read_bytes()
     assert hybrid.verify(original, built, manifest) == []
@@ -366,6 +450,11 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     told = {**manifest, "output_sha256": hashlib.sha256(spared).hexdigest()}
     assert any("1 bytes of .text" in p for p in hybrid.verify(original, bytes(spared), told))
     monkeypatch.undo()
+    # the copied tables are read back from the finished file
+    start, end, copy = (int(x, 16) for x in manifest["own_tables"]["copies"][0])
+    assert start <= t < end
+    wrong = {**manifest, "own_tables": {**manifest["own_tables"], "copies": [[f"{start:#x}", f"{end:#x}", f"{copy + 1:#x}"]]}}
+    assert any("is not the original's table" in p for p in hybrid.verify(original, built, wrong))
     # a function without a row is missed although every row holds
     assert any("functions have no row" in p for p in hybrid.verify(original, built, manifest))
     # a byte put back is found, in an erased place and in an entry jump alike

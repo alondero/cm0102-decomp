@@ -28,7 +28,7 @@ import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from functools import cache
+from functools import cache, partial
 from pathlib import Path
 
 import capstone
@@ -1033,6 +1033,10 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
             # erased: what the entry jumps leave is int3, counted here without the code that erased it
             led = {int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest["replaced"] + manifest.get("linked", [])}
             problems += standalone.erased_problems(hybrid[start:end], base + s.VirtualAddress, led)
+            grown = pefile.PE(data=hybrid, fast_load=True)
+            for start_va, end_va, copy in (map(partial(int, base=16), row) for row in manifest["own_tables"]["copies"]):
+                if grown.get_data(copy - base, end_va - start_va) != pe.get_data(start_va - base, end_va - start_va):
+                    problems.append(f"the copy at {copy:#010x} is not the original's table {start_va:#010x}-{end_va:#010x}")
             # the rows are the manifest's: that they are all the functions is checked against the inventory
             added = (manifest.get("gap_entries") or {}).get("added") or {}
             known = {*inventory.load().functions, *(int(va, 16) for va in added), *standalone.INNER}
@@ -1156,7 +1160,7 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
           jobs: int = 8, workdir: Path | None = None, candidates: dict[int, Path] | None = None,
           recompiled: dict[int, Path] | None = None, not_recompiled: dict[int, str] | None = None,
           gap_entries: dict | None = None, native_fallback: dict[int, str] | None = None,
-          object_cache: Path | None = None, published: bool = False, own_tables: bool = False,
+          object_cache: Path | None = None, published: bool = False, own_tables: bool = False, hints: str | None = None,
           direct: set[int] | None = None, entered: set[int] = frozenset()) -> dict:
     """Build output/cm0102.exe and output/hybrid-manifest.json; return the manifest. `object_cache` is a folder
     that keeps each recompiled source's object by what decides it (`object_key`), so a later build compiles only
@@ -1260,6 +1264,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
                                              gap_entries["entries"] if gap_entries else {}, jobs)
             sources.update({va: source for va, (source, _) in inner.items()})
             flows.update({va: found for va, (_, found) in inner.items()})
+            if hints is not None and standalone.hints_stamp() != hints:
+                raise HybridError("the recovery hints changed after this build wrote its sources: their tables may differ")
             standalone.check_reads(flows, sources)
             tables = standalone.plan(set().union(*map(standalone.named_tables, sources.values())),
                                      standalone.uncovered(text_va, text_va + len(text_bytes),
@@ -1316,6 +1322,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         without = {int(r["va"], 16): int(r["compiled_va"], 16) for r in linked_rows}
         try:
             loose = standalone.loose_numbers(flows, tables, {*patches, *without})
+            copies = sorted({(run, symbols[f"cmtt_{name:08x}"] - (name - run.start)) for name, run in tables.names.items()},
+                            key=lambda row: row[0].start)
             hybrid = standalone.strip(original, hybrid, patches, without, loose)
         except standalone.StandaloneError as exc:
             raise HybridError(str(exc)) from exc
@@ -1343,6 +1351,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         manifest["own_tables"] = {"names": len(tables.names), "runs": len(tables.runs),
                                   "bytes": sum(r.end - r.start for r in tables.runs),
                                   "text_original_bytes": 0,
+                                  # [start, end) in the original and where the finished file holds the copy
+                                  "copies": [[f"{r.start:#010x}", f"{r.end:#010x}", f"{at:#010x}"] for r, at in copies],
                                   "loose_numbers": {f"{v:#010x}": f"{at:#010x}" for v, at in loose.items()}}
     placed_native = {int(r["va"], 16) for r in rows + linked_rows} - selection.recompiled
     if fallback := {va: why for va, why in (native_fallback or {}).items() if va in placed_native}:

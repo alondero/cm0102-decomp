@@ -1116,6 +1116,11 @@ def cmd_hybrid(a) -> int:
         print('hybrid: --direct-calls needs the recompiling build that generates every source itself '
               '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
         return 2
+    if a.own_tables and (a.no_recompile or only is not None or a.recompiled):
+        # it decodes every function again to place the tables, so the C must come from the same inputs
+        print('hybrid: --own-tables needs the recompiling build that generates every source itself '
+              '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
+        return 2
     accepted, native_fallback, direct, entered = set(), {}, set(), set()
     try:
         candidates = {}
@@ -1190,6 +1195,7 @@ def cmd_hybrid(a) -> int:
                       'that keeps no original frame: drop one', file=sys.stderr)
                 return 2
             published = {"published": True} if a.published_c else {}
+            hints = hybrid.standalone.hints_stamp() if a.own_tables else None
             without_c = hybrid.not_native(exclude, candidates, **published)
             if a.recompile_accepted:
                 # accepted C as well: recompiled C keeps the original's frames, so stale-stack reads see what the
@@ -1226,7 +1232,7 @@ def cmd_hybrid(a) -> int:
                                     native_fallback=dict(native_fallback), object_cache=a.object_cache,
                                     direct=direct, entered=entered,
                                     **({"published": True} if a.published_c else {}),
-                                    **({"own_tables": True} if a.own_tables else {}))
+                                    **({"own_tables": True, "hints": hints} if a.own_tables else {}))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
             excluded = manifest['excluded']
