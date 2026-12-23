@@ -622,6 +622,9 @@ click a second time by itself. On a game at rest, each of these fails the run to
 - a release taken that way, if the game had done nothing with the press;
 - a game that does nothing for more than 1,000 calls after the click and then starts work: that work is its own.
 
+A button that repeats while it is held, such as "+" on the offer pages, cannot be clicked: the rig holds it until the
+game has used the press, so the game never comes to rest and the run fails after 600 s.
+
 What this leaves open is work of the game's own that begins within 1,000 calls of a click it ignored. A click on a game
 that is not known to rest (start-up, whose slow pages take minutes to reach it) cannot be judged so: its row says
 `unrested`, and parity counts them for each run. A plain `click` step logs `idle`: whether the game took the click and did nothing. Season.json has one
