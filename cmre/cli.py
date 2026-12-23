@@ -1292,7 +1292,8 @@ def cmd_rig(a) -> int:
                              steps_file=a.steps, pins_file=a.pins)
             scenario = report['scenario']
             print(json.dumps({'outcome': report['outcome'], 'draws': report['rig']['draws'],
-                              'draws_lost': report['rig']['draws_lost'], 'faults': len(report['faults']),
+                              'draws_lost': report['rig']['draws_lost'],
+                              'draws_complete': report['rig']['draws_complete'], 'faults': len(report['faults']),
                               'stopped': report['rig']['stopped'], 'gap': report['rig']['gap'],
                               'traps': report['rig']['trap_fill']['traps'], 'error': scenario.get('error'),
                               'write_watch': report['rig']['write_watch'], 'capture': report['rig']['capture'],
@@ -1301,6 +1302,7 @@ def cmd_rig(a) -> int:
             rig_report = report['rig']
             return 1 if (scenario.get('error') or report['faults'] or scenario.get('dialogs')
                          or rig_report['trap_fill']['traps'] or rig_report['pins_error']
+                         or not rig_report['draws_complete']
                          or (rig_report['write_watch'] or {}).get('error')
                          or (rig_report['capture'] or {}).get('error')) else 0
         if a.action == 'trap-ranges':

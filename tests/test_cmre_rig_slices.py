@@ -61,7 +61,7 @@ def launcher(tmp_path, body=""):
         "\n(out / f'trace-{tag}.bin').write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))\n"
         "(out / f'run-{tag}.json').write_text(json.dumps({'outcome': {'kind': 'deadline'}, 'faults': faults,"
         " 'scenario': {'log': [{'done': s} for s in steps], 'dialogs': []},"
-        " 'rig': {'draws': len(rows), 'draws_lost': 0, 'saves': held}}))\n", encoding="utf-8")
+        " 'rig': {'draws': len(rows), 'draws_lost': 0, 'draws_complete': True, 'saves': held}}))\n", encoding="utf-8")
     return [sys.executable, str(script)]
 
 

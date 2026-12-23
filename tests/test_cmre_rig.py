@@ -230,8 +230,9 @@ def test_a_drain_counts_and_names_trace_rows_whose_slots_read_differently_later(
     again; rows that read differently are counted and named, and the trace keeps what was copied (which copy is
     right is not known). The model here: the first copy saw the earlier lap."""
     runner, mem = _ring_runner(tmp_path, monkeypatch)
-    _put(mem, 8, {i: _entry(i) for i in range(8)})
-    runner.drain()                                        # rows 0..7
+    for count in (4, 8):
+        _put(mem, count, {i: _entry(i) for i in range(count - 4, count)})
+        runner.drain()                                    # rows 0..7
     _put(mem, 12, {8: _entry(8)})                         # rows 9..11 still read as what slots 1..3 held
     runner.drain()                                        # a lap earlier: rows 1..3
     _put(mem, 13, {i: _entry(i) for i in range(9, 13)})   # the game's entries are in place now
@@ -258,7 +259,9 @@ def test_rows_that_read_differently_are_counted_after_the_log_has_ended(tmp_path
     _put(mem, 7, {1: _entry(1), 3: late[3], 5: late[5]})
     runner.drain()
     assert runner.disagree == 3 and runner.disagree_rows == [1, 3, 5]
-    _put(mem, 15, {i: late[i] for i in range(7, 14)})                    # row 14, a lap past the end, reads as row 6
+    _put(mem, 11, {i: late[i] for i in range(7, 11)})
+    runner.drain()
+    _put(mem, 15, {i: late[i] for i in range(11, 14)})                   # row 14, a lap past the end, reads as row 6
     runner.drain()
     _put(mem, 15, {14: late[14]})
     runner.drain()
@@ -288,26 +291,27 @@ def test_a_drain_does_not_compare_rows_whose_slots_the_game_has_since_lapped(tmp
     runner.trace_out.close()
     rows = (tmp_path / "trace.bin").read_bytes()
     assert rows[:96] == b"".join(_entry(i) for i in range(6)) and runner.disagree == 0
-    assert runner.lost == 1 and runner.unchecked == 6  # row 6 was never copied before its slot was reused
+    # row 6 was never copied before its slot was reused, and draw 15 may be writing in the slot of row 7
+    assert runner.lost == 2 and runner.unchecked == 6
 
 
 def test_a_drain_leaves_a_row_whose_slot_the_game_reaches_again_while_it_is_read(tmp_path, monkeypatch):
     """The game runs while rows are read again: a row whose slot a newer draw may have written (its row number is
     not above the count read afterwards less one ring) proves nothing either way and is counted as unchecked."""
-    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner, mem = _ring_runner(tmp_path, monkeypatch, ring=9)
     _put(mem, 8, {i: _entry(i) for i in range(8)})
     runner.drain()
     plain = runner.read
 
     def racing(address, size):
-        if address == rig.LOG_ENTRIES + 16:              # reading rows 1..7 again: draws 8 and 9 land meanwhile
-            _put(mem, 9, {8: _entry(8)})
-            mem[16 + 16:16 + 32] = _entry(9)             # draw 9 is writing slot 1; the count still says 9
+        if address == rig.LOG_ENTRIES + 16:              # reading rows 1..7 again: draws 9 and 10 land meanwhile
+            _put(mem, 10, {9: _entry(9)})
+            mem[16 + 16:16 + 32] = _entry(10)            # draw 10 is writing slot 1; the count still says 10
         return plain(address, size)
 
     runner.read = racing
-    _put(mem, 8, {})
-    mem[16:32] = _entry(8)                               # draw 8 is writing slot 0; the count still says 8
+    _put(mem, 9, {8: _entry(8)})
+    mem[16:32] = _entry(9)                               # draw 9 is writing slot 0; the count still says 9
     runner.drain()
     runner.read = plain
     runner.trace_out.close()
@@ -487,7 +491,134 @@ def test_the_count_is_read_in_one_place_only():
     """Every reader of the count goes through `count_now`: a plain read of it can be torn."""
     import inspect
     source = Path(rig.__file__).read_text(encoding="utf-8")
-    assert source.count("read(LOG_VA, 4)") == 1 == inspect.getsource(rig.RigRunner.count_now).count("read(LOG_VA, 4)")
+    assert source.count("read(LOG_VA, ") == 1 == inspect.getsource(rig.RigRunner.count_now).count("read(LOG_VA, 8)")
+
+
+def test_two_torn_readings_that_agree_do_not_pass_for_the_count(tmp_path, monkeypatch):
+    """Review of the first rule, 22 Dec: read byte by byte, the lowest first, two readings in a row can both give
+    0x1ffff with 65,279 draws between them, while the count is 0x1ff00. Windows took apart only reads of fewer than
+    8 bytes, so the count is read in a block of 8."""
+    runner, _ = _ring_runner(tmp_path, monkeypatch)
+    counts, now = iter([0xFFFF, 0xFFFF, 0x10000, 0x10000, 0x1FEFF, 0x1FF00, 0x1FF00, 0x1FF00]), 0
+
+    def read(address, size):
+        nonlocal now
+        if size >= 8:                        # every 32-bit number of it whole
+            now = 0x1FF00 if now else 0x10000
+            return struct.pack("<I", now).ljust(size, b"\0")
+        out = bytearray()
+        for i in range(size):
+            now = next(counts)
+            out.append(now >> 8 * i & 0xFF)
+        return bytes(out)
+
+    runner.read = read
+    assert runner.count_now() == 0x1FF00 == now
+
+
+def test_a_full_count_ends_the_run_and_says_so(tmp_path, monkeypatch):
+    """The count has 32 bits and a full season is at 2,507,852,798. The hook compares it with `NO_STOP`, its highest
+    value, so the game breaks in that draw even when no stop was asked for."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner.stop_row, runner.threads = None, {}
+    runner.drained = runner.counted = rig.NO_STOP - 1
+    _put(mem, rig.NO_STOP, {})
+    with pytest.raises(rig.RigError, match="4,294,967,295 draws.*32 bits"):
+        runner.on_stop(_Event(7, rig.STATUS_WX86_BREAKPOINT, 0))
+    _put(mem, 3, {})                         # past it, had nothing stopped there
+    with pytest.raises(rig.RigError, match="32 bits"):
+        runner.count_now()
+    runner.counted = 5
+    with pytest.raises(rig.RigError, match="fell from 5 to 3"):
+        runner.count_now()
+
+
+def test_rows_the_game_overwrites_while_they_are_copied_are_lost_and_not_logged(tmp_path, monkeypatch):
+    """A whole ring behind, the oldest row is the next to go. The draw that overwrites it before it is copied leaves
+    a complete row there, only not that one."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 8, {i: _entry(i) for i in range(8)})
+    plain = runner.read
+
+    def racing(address, size):
+        if address >= rig.LOG_ENTRIES:
+            _put(mem, 9, {8: _entry(8)})     # draw 8 is complete, and draw 9 may be writing in the slot of row 1
+        return plain(address, size)
+
+    runner.read = racing
+    runner.drain()
+    runner.trace_out.close()
+    assert runner.lost == 2 and runner.drained == 8 and runner.disagree == 0
+    assert (tmp_path / "trace.bin").read_bytes() == \
+        struct.pack("<8I", rig.GAP_MARK, 1, 1, 0, rig.GAP_MARK, 1, 2, 0) + b"".join(_entry(i) for i in range(2, 8))
+
+
+def test_a_drain_the_game_laps_half_way_keeps_apart_what_it_copied_before_and_after(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    monkeypatch.setattr(rig, "COPY_ROWS", 3)
+    _put(mem, 7, {i: _entry(i) for i in range(7)})
+    plain = runner.read
+
+    def racing(address, size):
+        if address == rig.LOG_ENTRIES + 16 * 3:
+            _put(mem, 12, {i: _entry(i) for i in range(7, 12)})    # rows 0..3 are overwritten, row 4 may be
+        return plain(address, size)
+
+    runner.read = racing
+    runner.drain()
+    runner.trace_out.close()
+    assert (tmp_path / "trace.bin").read_bytes() == b"".join(_entry(i) for i in range(3)) \
+        + struct.pack("<IIII", rig.GAP_MARK, 2, 5, 0) + _entry(5) + _entry(6)
+    assert runner.lost == 2 and runner.unchecked == 3
+    assert [(first, data) for first, data, _ in runner.tails] == [(5, _entry(5) + _entry(6))]
+
+
+def _final(runner):
+    report = {"rig": {}}
+    runner.write_status(report)
+    runner.trace_out.close()
+    return report["rig"]["draws_complete"]
+
+
+def test_a_log_copied_up_to_the_last_count_is_complete(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    assert _final(runner) is True and runner.drained == 5
+
+
+@pytest.mark.parametrize("what", ["count", "rows", "rows once"])
+def test_a_log_whose_end_could_not_be_read_is_not_complete(tmp_path, monkeypatch, what):
+    """The game logs rows after the last drain and is gone at the end: nothing else in the report shows it."""
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    runner.drain()
+    _put(mem, 5, {i: _entry(i) for i in range(3, 5)})
+    plain, failed = runner.read, []
+
+    def read(address, size):
+        rows = address >= rig.LOG_ENTRIES
+        if what == "count" or what == "rows" and rows or rows and not failed:
+            failed.append(address)
+            return None
+        return plain(address, size)
+    runner.read = read
+    assert _final(runner) is False and runner.lost == runner.disagree == 0
+
+
+def test_a_log_is_not_complete_while_the_game_goes_on_drawing(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    _put(mem, 3, {i: _entry(i) for i in range(3)})
+    plain = runner.settle
+    runner.settle = lambda: (plain(), _put(mem, 4, {3: _entry(3)}))
+    assert _final(runner) is False
+
+
+def test_a_game_whose_run_ends_stands_still_while_its_last_draws_are_copied():
+    runner, _ = _clock_runner(lambda handle, runner: False)
+    runner.detach, runner.outcome, runner.start = False, None, time.monotonic()
+    runner.pin_rearm, runner.pin_suspended = {}, []
+    runner.finish_detached()
+    assert runner.outcome["kind"] == "deadline" and runner.k.suspended == ["h7", "h8"]
 
 
 def test_each_run_folder_gets_its_own_desktop_name_of_a_length_that_never_changes(tmp_path):
@@ -1579,7 +1710,7 @@ def fake_launcher(tmp_path, body):
         "rows = [(0x006eb53c, 20, 0xaa0000 + 4 * i, 0x07d100c2) for i in range(50)]\n"
         "report = {'outcome': {'kind': 'deadline'}, 'faults': [],"
         " 'scenario': {'log': [{'done': s} for s in steps], 'dialogs': []},"
-        " 'rig': {'draws': len(rows), 'draws_lost': 0}}\n"
+        " 'rig': {'draws': len(rows), 'draws_lost': 0, 'draws_complete': True}}\n"
         + body +
         "\n(out / f'trace-{tag}.bin').write_bytes(b''.join(struct.pack('<4I', *r) for r in rows))\n"
         "(out / f'run-{tag}.json').write_text(json.dumps(report))\n", encoding="utf-8")
@@ -1647,6 +1778,39 @@ def test_parity_fails_a_run_whose_rows_read_differently_later(parity_dirs, tmp_p
     launcher = fake_launcher(tmp_path, "if hybrid: report['rig']['draws_disagree'] = 66")
     got = rig.parity(base, steps, out, hybrid_dir=built, launcher=launcher)
     assert got["verdict"] == "run-failed" and got["comparisons"] == [] and not got["runs"][2]["ok"]
+
+
+@pytest.mark.parametrize("complete, code", [(True, 0), (False, 1)])
+def test_a_single_run_fails_when_its_log_is_not_complete(tmp_path, monkeypatch, capsys, complete, code):
+    from cmre import cli
+    report = {"outcome": {}, "faults": [], "scenario": {"log": [], "dialogs": []},
+              "rig": {"draws": 1, "draws_lost": 0, "draws_complete": complete, "stopped": None, "gap": None,
+                      "trap_fill": {"traps": []}, "pins_error": None, "write_watch": None, "capture": None}}
+    monkeypatch.setattr(rig, "run", lambda *a, **k: report)
+    (tmp_path / "steps.json").write_text("[]")
+    assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
+                     "--tag", "x"]) == code
+    assert json.loads(capsys.readouterr().out)["draws_complete"] is complete
+
+
+@pytest.mark.parametrize("change", ["report['rig']['draws_complete'] = False", "del report['rig']['draws_complete']"])
+def test_parity_demands_a_log_that_goes_to_the_games_last_draw(parity_dirs, tmp_path, change):
+    """Three logs that lack the same end would match."""
+    base, built, steps, out = parity_dirs
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, change))
+    assert got["verdict"] == "run-failed" and "last draw" in got["runs"][0]["error"]
+
+
+@pytest.mark.parametrize("wrong, tag, verdict", [
+    (None, "", "match"), ("rows[10]", "hybrid", "hybrid-differs"), ("(0, 0, 0, 0)", "hybrid", "hybrid-differs"),
+    ("rows[10]", "original-2", "original-not-repeatable")])
+def test_a_row_that_was_not_read_again_cannot_hide_a_difference(parity_dirs, tmp_path, wrong, tag, verdict):
+    """`draws_unchecked` does not fail a run: 45% of the rows of good runs are never read again. Were such a row an
+    older or an empty one, it would show as a difference, never as a match."""
+    base, built, steps, out = parity_dirs
+    body = "report['rig']['draws_unchecked'] = 40\n" + (f"if tag == {tag!r}: rows[30] = {wrong}" if wrong else "")
+    got = rig.parity(base, steps, out, hybrid_dir=built, launcher=fake_launcher(tmp_path, body))
+    assert got["verdict"] == verdict and all(run["ok"] for run in got["runs"])
 
 
 def test_parity_stops_at_a_failed_run(parity_dirs, tmp_path):
@@ -1804,6 +1968,33 @@ def _clock_runner(fail):
     runner.write = lambda address, data: written.update({address: data}) or True
     runner.read = lambda address, size: bytes(size)
     return runner, written
+
+
+@pytest.mark.parametrize("on_draw", [False, True])
+def test_a_thread_that_starts_while_the_clock_is_set_waits_until_all_of_it_is_written(on_draw):
+    """The new thread is not among the stopped ones. The game stands still until the debug loop has answered for it,
+    so the loop answers when the clock is whole."""
+    runner, _ = _on_draw_runner() if on_draw else _clock_runner(lambda handle, runner: False)
+    runner.pin_rearm, runner.watch_active = {}, False
+    plain, happened, loops = runner.write, [], []
+
+    def started():
+        runner.threads[9] = "h9"
+        runner.on_thread_created(9, "h9")
+        happened.append("the new thread runs")
+
+    def write(address, data):
+        if not loops:
+            loops.append(threading.Thread(target=started))
+            loops[0].start()
+            loops[0].join(0.3)
+        happened.append("a field")
+        return plain(address, data)
+
+    runner.write = write
+    runner.set_clock(40, 90_000_000, on_draw=on_draw)
+    loops[0].join(5)
+    assert happened.count("a field") >= 5 and happened.index("the new thread runs") == len(happened) - 1
 
 
 def test_set_clock_retries_when_a_thread_ends_while_it_is_being_stopped(monkeypatch):

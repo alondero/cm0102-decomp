@@ -627,9 +627,28 @@ newer lap can have reached. Rows that read differently fail the run (`run-failed
 `rig.draws_disagree` and the first row numbers in `draws_disagree_rows`): run it again. The
 trace keeps what was first copied, and the rig corrects no row: a corrected log could match
 wrongly. Draws after the end `end_on_date` set are checked too, by their draw numbers, though the
-trace does not hold them. `draws_unchecked` counts rows that were not compared: older than a
-drain's newest 65,536, unreadable (the rows of a game that exited, for example), or possibly
-reached by a newer lap; it does not fail a run. A row that reads wrong both times is not caught.
+trace does not hold them. A row that reads wrong both times is not caught.
+
+`draws_unchecked` counts rows that were not read again: older than a drain's newest 65,536, unreadable,
+or possibly reached by a newer lap. **It does not fail a run**: in good runs it is 45% of all rows
+(74,375,397 of a season's, 1,120,978,763 of a holiday's, 23 Dec). It cannot hide a difference:
+
+- Reading again is the second check. When a row is copied, the count is already past it and, read
+  again after the copy, has not come round to its slot.
+- Were such a row wrong all the same, it would hold an earlier row or none. In a comparison that is a
+  difference, unless it holds just what the other game's row does in every column compared.
+
+**`draws_complete` says that the log goes up to the game's last draw.** At the end of a run the rig
+stops the game's threads, copies what is left, and reads the count once more: it must equal the
+number of rows copied. It is false if the count or any row could not be read, at any time in the run, or
+if the game ended by itself. Parity demands it, and `rig run` returns 1 without it.
+
+Rows whose slot the game may have written to again before they were copied are `draws_lost`, and fail
+the run. The count read after each copy decides: with a count of N, the draw numbered N may be writing over row
+N - 8,388,608 (row numbers from 0), so that row and all before it are lost.
+
+The count has 32 bits, and a full season is at 2,507,852,798 of 4,294,967,295. A run that gets there ends with
+"the draw log is full".
 
 ### Torn numbers
 
@@ -640,9 +659,9 @@ first. While the game raised the count from 0x1ff to 0x200 the rig could read 0x
 to 255 rows that the game had not written yet. A plain 32-bit writer with no game code shows the
 same, and rows stamped with the processor's time counter were written after the count was read.
 
-- The count is read in one place (`RigRunner.count_now`): of two readings in a row whose upper
-  three bytes agree, the later one is the count. 1,000 readings without such a pair, or a count
-  below an earlier one, fail the run.
+- The count is read in one place (`RigRunner.count_now`), in a block of 8 bytes, and of two readings
+  in a row whose upper three bytes agree, the later one is the count. 1,000 readings without such
+  a pair, or a count below an earlier one, fail the run. Its docstring says what is left.
 - Other live numbers cannot tear, by measurement and not by a promise of Windows: with a writer
   that flips whole pages between zeros and ones, 4-byte reads tore 47 times in 419,000 and 2-byte
   reads 65 times in 519,000; reads of 8 to 4,096 bytes held no torn 32-bit number in 3.1 million.
@@ -652,10 +671,11 @@ same, and rows stamped with the processor's time counter were written after the 
   stopped by the debugger, or read values that no longer change; only the ranges a user names
   with `--watch` are read once from a running game at the end of a run. The counts of lost and
   disagreeing rows are the rig's own. Read a new live number in a block of at least 8 bytes.
-- Results from before the fix stand where they are a match. A torn count put wrong rows in the
-  place of right ones; `match` needs two logs of equal length with the same caller, bound and
-  cursor in every compared row, so a wrong row could pass only by holding exactly those values. It
-  could cost a run (`run-failed`) or show as a difference of up to 255 rows. A difference found
+- Matches from before the fix stand for the rows and columns they compared, and for nothing else
+  ([what a comparison looks at](#what-a-comparison-looks-at)). A torn count put wrong rows in the
+  place of right ones; in a compared row and column a wrong value could pass only by being the
+  other game's. In a rebuilt game's log a wrong date, or a wrong row among those left out, went unseen. A torn count
+  could also cost a run (`run-failed`) or show as a difference of up to 255 rows. A difference found
   in one run before the fix, inside one block of 256 row numbers, is worth a second run.
 
 1. Keep suspects original and rerun: `cmre hybrid variant OUT --from BUILT --exclude-file
@@ -768,11 +788,25 @@ py -3.13 -m cmre rig run GAME_DIR --steps STEPS.json --out OUT --tag NAME [--man
 py -3.13 -m cmre rig compare OUT/trace-A.bin OUT/trace-B.bin [--manifest A.json] [--manifest-b B.json]
 ```
 
-Compared draws are all but two kinds: the first, made before the command-line seed applies, and those the draw routine
-makes by calling itself for a large bound, which only the original's routine logs (a hybrid's C routine calls its
-compiled copy). Of each compared draw it checks the calling function, the bound and the cursor, and not the date. It
-returns 0 only when no compared draw differs and neither log goes on after the other's end; `longer` names the one that
-does. A log cut by `--limit` is not judged past the cut.
+### What a comparison looks at
+
+Two originals, or an original and its stored reference, are compared in parity row by row in all four
+columns: return address, bound, cursor and date.
+
+**A comparison with a rebuilt game looks at less**, and so does `rig compare` for any two logs. It does not look at:
+
+- the first row of each log that is not one of the next kind: it is drawn before the command-line seed applies;
+- rows the draw function logs by calling itself for a large bound. Only the original's function logs them (a
+  rebuilt game's calls its compiled copy). Neither their contents nor their number is compared; the cursor
+  of the next compared row shows a different number of draws;
+- the date, in any row. The first difference is reported with both dates (`day`);
+- the return address itself: only the function that holds it. Two calls in one function are not told apart.
+
+In all other rows the calling function, the bound and the cursor must be equal, and the logs must hold
+equally many such rows. A `match` of a rebuilt game claims that and no more.
+
+`rig compare` returns 0 only when no compared draw differs and neither log goes on after the other's
+end; `longer` names the one that does. A log cut by `--limit` is not judged past the cut.
 
 `run` debugs the game it starts, so each run is its own process. `--no-reach` drops the
 function-entry breakpoints (and the gap list). A draw-log record is 16
