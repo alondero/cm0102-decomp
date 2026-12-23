@@ -877,7 +877,7 @@ def test_a_function_with_two_compiled_entries_is_reached_once(tmp_path):
     runner.attribution, runner.exe, runner.args, runner.pid = at, tmp_path / "x", [], 1
     runner.exe_sha256, runner.outcome, runner.targets, runner.faults = "0", {"kind": "test"}, [], []
     runner.first_chance, runner.watch, runner.process, runner.samples = {}, [], None, {}
-    runner.sample_total, runner.sample_regions, runner.original_eips = 0, {}, {}
+    runner.sample_total, runner.sample_regions, runner.original_eips, runner.erased = 0, {}, {}, None
     runner.reached = {0xDE7000: {"first_ms": 1}, 0xDE7010: {"first_ms": 2}, 0xDE7050: {"first_ms": 3}}
     assert [(r["fn"], r["status"], r["first_ms"]) for r in runner.report()["reach"]["reached"]] == [
         ("fn_00401000", "replaced", 1), ("fn_00402000", "replaced", 3)]

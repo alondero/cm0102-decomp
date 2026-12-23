@@ -1011,7 +1011,8 @@ def part_two_launcher(tmp_path, writes):
         (tmp_path / f"{tag}.save").write_bytes(data)
     script = tmp_path / "fake_run2.py"
     script.write_text(
-        "import hashlib, json, struct, sys\nfrom pathlib import Path\nfrom cmre import rig, rig_saves\n"
+        "import hashlib, json, struct, sys\nfrom pathlib import Path\n"
+        f"sys.path.insert(0, {str(Path(rig.__file__).parents[1])!r})\nfrom cmre import rig, rig_saves\n"
         "game, out, tag = Path(sys.argv[1]), Path(sys.argv[sys.argv.index('--out') + 1]), "
         "sys.argv[sys.argv.index('--tag') + 1]\n"
         f"inputs = dict({INPUTS!r}, base=rig.folder_digest(game, ('cm0102.exe', 'ddraw.dll')),"
