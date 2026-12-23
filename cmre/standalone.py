@@ -131,17 +131,21 @@ def strip_text(data: bytes, raw: int, size: int, jumps, patch_size: int) -> byte
 JUMP, SHORT = 5, 2      # bytes of `jmp rel32` and `jmp rel8`
 
 
-def entry_jumps(targets: dict[int, int], patched, start: int, end: int) -> dict[int, bytes]:
+def entry_jumps(targets: dict[int, int], patched, start: int, end: int, avoid=()) -> dict[int, bytes]:
     """Entry jumps for the functions an ordinary build links without one (`targets`: VA -> compiled body), because
     original code still needs the bytes there. In an erased [start, end) nothing does: only the entries themselves
     are in the way, `patched` being those that have their jump. An entry with less than 5 bytes to the next one gets
-    a short jump to a free place that holds the long one."""
+    a short jump to the nearest free place that holds the long one; `avoid`: addresses no such place may cover, as
+    something may lead there and must then stop at int3. No room, or no place, refuses the build."""
     entries = sorted({*targets, *patched})
     room = {va: following - va for va, following in zip(entries, [*entries[1:], end])}
     taken = bytearray(end - start)
     for va in entries:
         size = min(room[va], JUMP)
         taken[va - start:va - start + size] = b"\1" * size
+    for va in avoid:
+        if start <= va < end:
+            taken[va - start] = 1
     out = {}
     for va, target in sorted(targets.items()):
         if room[va] >= JUMP:
@@ -165,7 +169,7 @@ def erased_problems(code: bytes, start: int, targets: dict[int, int]) -> list[st
     problems, used = [], set()
     for va, target in sorted(targets.items()):
         at = va - start
-        if code[at] == 0xEB:
+        if 0 <= at <= len(code) - SHORT and code[at] == 0xEB:
             used.update(range(at, at + SHORT))
             at += SHORT + struct.unpack_from("<b", code, at + 1)[0]
         if not 0 <= at <= len(code) - JUMP or code[at] != 0xE9:
@@ -179,16 +183,16 @@ def erased_problems(code: bytes, start: int, targets: dict[int, int]) -> list[st
     return problems
 
 
-def strip(original: bytes, data: bytes, patches, linked: dict[int, int], patch_size: int = JUMP) -> bytes:
+def strip(original: bytes, data: bytes, patches, linked: dict[int, int], avoid) -> bytes:
     """A spliced file with its .text erased around the entry jumps at `patches` (addresses), and with an entry jump
-    for each function in `linked` (VA -> compiled body), which the splice left without one."""
+    for each function in `linked` (VA -> compiled body), which the splice left without one (`avoid`: entry_jumps)."""
     import pefile
     pe = pefile.PE(data=original, fast_load=True)
     text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
     base = pe.OPTIONAL_HEADER.ImageBase + text.VirtualAddress
     raw, size = text.PointerToRawData, text.SizeOfRawData
-    out = bytearray(strip_text(data, raw, size, [va - base for va in patches], patch_size))
-    for at, jump in entry_jumps(linked, patches, base, base + size).items():
+    out = bytearray(strip_text(data, raw, size, [va - base for va in patches], JUMP))
+    for at, jump in entry_jumps(linked, patches, base, base + size, avoid).items():
         out[raw + at - base:raw + at - base + len(jump)] = jump
     return bytes(out)
 

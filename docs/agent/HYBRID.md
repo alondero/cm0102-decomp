@@ -437,9 +437,9 @@ these three continue in recompiled code. The other seven get C and an entry jump
 `linked` row with `inner`): each is recompiled in a process of its own, because as an ordinary entry it would cut the
 function around it short. No parity run has raised an exception yet, so exceptions stay unproven. The build lists the plain numbers in its manifest (`own_tables.loose_numbers`: value and
 first instruction). The functions an ordinary build links without an entry jump (`linked`, with the reason) have one
-here: with the original code gone, only the next entry limits the room. One with less than 5 bytes gets a short jump to
-a free place near by that holds the long jump, so a pointer in the data or a callback from Windows reaches every
-function.
+here: with the original code gone, only the next entry limits the room. One with 2 to 4 bytes gets a short jump to the
+nearest free place that holds the long jump, and keeps off the plain numbers; with less room, or no place in reach, the
+build is refused. `hybrid verify` follows every entry, and checks against the inventory that no function lacks one.
 
 ## Accounting for .text
 

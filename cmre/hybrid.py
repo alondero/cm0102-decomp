@@ -1031,8 +1031,14 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
         start, end = s.PointerToRawData, s.PointerToRawData + s.SizeOfRawData
         if "own_tables" in manifest and s.Name.rstrip(b"\0") == b".text":
             # erased: what the entry jumps leave is int3, counted here without the code that erased it
-            problems += standalone.erased_problems(hybrid[start:end], base + s.VirtualAddress, {
-                int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest["replaced"] + manifest.get("linked", [])})
+            led = {int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest["replaced"] + manifest.get("linked", [])}
+            problems += standalone.erased_problems(hybrid[start:end], base + s.VirtualAddress, led)
+            # the rows are the manifest's: that they are all the functions is checked against the inventory
+            added = (manifest.get("gap_entries") or {}).get("added") or {}
+            known = {*inventory.load().functions, *(int(va, 16) for va in added), *standalone.INNER}
+            if left := standalone.left_original(known, set(led)):
+                problems.append(f"{len(left)} functions have no row and so no entry in the erased .text (first "
+                                f"fn_{left[0]:08x})")
             continue
         if restored[start:end] != original[start:end]:
             problems.append(f"{s.Name.rstrip(bytes(1)).decode()}: bytes changed outside patch windows")
@@ -1053,7 +1059,8 @@ def verify(original: bytes, hybrid: bytes, manifest: dict) -> list[str]:
             expected = splice(original, blob, patches)
             if "own_tables" in manifest:
                 expected = standalone.strip(original, expected, patches, {
-                    int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest.get("linked", [])})
+                    int(r["va"], 16): int(r["compiled_va"], 16) for r in manifest.get("linked", [])},
+                    [int(v, 16) for v in manifest["own_tables"]["loose_numbers"]])
         except (HybridError, standalone.StandaloneError) as exc:
             problems.append(f"cannot re-splice: {exc}")
         else:
@@ -1308,8 +1315,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             raise HybridError("--own-tables: compiled but not placed: " + ", ".join(f"fn_{va:08x}" for va in lost[:10]))
         without = {int(r["va"], 16): int(r["compiled_va"], 16) for r in linked_rows}
         try:
-            hybrid = standalone.strip(original, hybrid, patches, without)
             loose = standalone.loose_numbers(flows, tables, {*patches, *without})
+            hybrid = standalone.strip(original, hybrid, patches, without, loose)
         except standalone.StandaloneError as exc:
             raise HybridError(str(exc)) from exc
     manifest = {

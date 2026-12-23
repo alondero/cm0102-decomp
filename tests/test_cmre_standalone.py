@@ -150,6 +150,26 @@ def test_every_function_gets_an_entry_in_an_erased_section():
     assert set(code[0x20:0x25]) == {0xCC}               # the window of an entry the build jumps from already
 
 
+def test_the_long_jump_keeps_off_addresses_something_may_lead_to():
+    targets = {0x1010: 0x9000, 0x1013: 0x9100}
+    held = lambda jumps: next(at for at in jumps if at not in targets)  # noqa: E731
+    first = held(standalone.entry_jumps(targets, set(), BASE, BASE + 0x100))
+    for number in (first, first + 4):
+        jumps = standalone.entry_jumps(targets, set(), BASE, BASE + 0x100, avoid=[number, 0x5000])
+        assert not held(jumps) <= number < held(jumps) + 5
+        assert {va: lands(written(jumps), BASE, va) for va in targets} == targets
+
+
+def test_a_short_jump_reaches_its_whole_range():
+    """rel8 from -128 to +127: the only free places are the first and the last in reach."""
+    for free in (0x1100 + 2 - 128, 0x1100 + 2 + 127):
+        full = {va for va in range(0x1000, 0x1300, 5) if va + 5 <= 0x1100 or va >= 0x1103}
+        full = {va for va in full if not free - 5 < va < free + 5}
+        blocked = [va for va in range(0x1000, 0x1300) if not free <= va < free + 5]
+        jumps = standalone.entry_jumps({0x1100: 0x9000}, full | {0x1102}, BASE, BASE + 0x300, avoid=blocked)
+        assert set(jumps) == {0x1100, free} and lands(written(jumps, 0x300), BASE, 0x1100) == 0x9000
+
+
 def test_an_entry_without_room_for_any_jump_refuses_the_build():
     with pytest.raises(standalone.StandaloneError, match="fn_00001010 has 1 bytes"):
         standalone.entry_jumps({0x1010: 0x9000, 0x1011: 0x9100}, set(), BASE, BASE + 0x100)
@@ -164,6 +184,8 @@ def test_the_check_of_an_erased_section_follows_every_entry():
     assert standalone.erased_problems(code, BASE, want) == []
     assert "fn_00001010 leads to" in standalone.erased_problems(code, BASE, {**want, 0x1010: 0x9001})[0]
     assert "fn_00001040 has no entry jump" in standalone.erased_problems(code, BASE, {**want, 0x1040: 0x9200})[0]
+    for outside in (BASE - 1, BASE + len(code), BASE + len(code) - 1):
+        assert "has no entry jump" in standalone.erased_problems(code, BASE, {**want, outside: 0x9200})[0 if outside < BASE else -1]
     spared = bytearray(code)
     spared[0x80:0x82] = b"\x55\x8B"
     assert standalone.erased_problems(bytes(spared), BASE, want) == ["2 bytes of .text are neither int3 nor part of an entry jump"]
@@ -328,6 +350,8 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     told = {**manifest, "output_sha256": hashlib.sha256(spared).hexdigest()}
     assert any("1 bytes of .text" in p for p in hybrid.verify(original, bytes(spared), told))
     monkeypatch.undo()
+    # a function without a row is missed although every row holds
+    assert any("functions have no row" in p for p in hybrid.verify(original, built, manifest))
     # a byte put back is found, in an erased place and in an entry jump alike
     raw = pe.sections[0].PointerToRawData
     for offset in (raw + t - base, raw + at + 1):
