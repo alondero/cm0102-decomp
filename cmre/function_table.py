@@ -3,8 +3,9 @@
 What a build reads from the five exports is each function's address, size and noreturn flag, its body ranges, and the
 data ranges; names, call lists and module candidates change no generated C (measured on the whole game, 2026-12-23).
 The table holds those numbers and the hash of the executable they describe: no original byte, name or string.
-`cmre function-table OUT` makes it from the exports; `cmre user-build --table` takes it where they are absent.
-Publishing a table is the product owner's decision: it is refused in any tracked folder.
+The tracked cmre/function_table.tsv is that table: the product owner agreed to publish these three lists
+(2026-12-23). `cmre function-table cmre/function_table.tsv` makes it again after an inventory revision; a build takes
+it where the exports are absent. Any other tracked path is refused.
 
     cmre-function-table/1 <TAB> sha256 of the executable
     F <TAB> entry <TAB> bytes <TAB> noreturn 0|1 <TAB> start-end,... of the body, or -
@@ -90,10 +91,11 @@ def _exports():
 def export(output: Path) -> int:
     """Write the table of this checkout's exports to `output`; return the number of functions."""
     from . import own_pe
-    try:
-        own_pe.check_folders(Path(output).parent)
-    except own_pe.OwnImageError as exc:
-        raise TableError(str(exc)) from exc
+    if Path(output).resolve() != env.FUNCTION_TABLE.resolve():
+        try:
+            own_pe.check_folders(Path(output).parent)
+        except own_pe.OwnImageError as exc:
+            raise TableError(str(exc)) from exc
     loaded = _exports()
     text = render(env.TARGET_SHA256, {va: (f.body_bytes, f.noreturn) for va, f in loaded.functions.items()},
                   loaded.bodies, loaded.data_ranges)
@@ -113,6 +115,6 @@ def command(a) -> int:
 
 
 def add_commands(sub) -> None:
-    p = sub.add_parser("function-table", help="write the numbers a build needs of the inventory exports, locally")
+    p = sub.add_parser("function-table", help="write the numbers a build needs of the inventory exports")
     p.add_argument("output", type=Path)
     p.set_defaults(func=command)

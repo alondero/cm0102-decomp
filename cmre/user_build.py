@@ -66,32 +66,27 @@ def links_in(folder: Path):
                 yield Path(entry.path)
 
 
-def _inventory_problems(table: Path | None) -> list[str]:
-    """The inventory is either the pinned exports or, where none is here, one table of numbers."""
+def _inventory_problems() -> list[str]:
+    """The inventory is either the pinned exports or, where none of them is here, the tracked table."""
     from . import function_table
     pins = {**env.INVENTORY_SHA256, **env.OPTIONAL_INVENTORY_SHA256}
-    present = [path for path in pins if path.is_file()]
-    if table and present:
-        return [f"--table is for a checkout without inventory exports, and this one holds {env.rel(present[0])}"]
-    if table is None and not present and env.FUNCTION_TABLE.is_file():
-        table = env.FUNCTION_TABLE
-    if table:
+    if not any(path.is_file() for path in pins):
         try:
-            function_table.parse(table.read_text(encoding="utf-8"), env.TARGET_SHA256)
+            function_table.parse(env.FUNCTION_TABLE.read_text(encoding="utf-8"), env.TARGET_SHA256)
         except (function_table.TableError, OSError, UnicodeDecodeError) as exc:
-            return [f"--table {table}: {exc}"]
+            return [f"{env.rel(env.FUNCTION_TABLE)}: {exc}"]
         return []
     found = []
     for path, expected in pins.items():
         if not path.is_file():
-            found.append(f"missing inventory export: {env.rel(path)} (no tool in the public repository makes it "
-                         "yet; see docs/BUILDING.md)")
+            found.append(f"missing inventory export: {env.rel(path)} (this checkout holds some of them; remove those "
+                         "to build from the tracked table)")
         elif _sha256(path) != expected:
             found.append(f"inventory export differs from its pinned SHA-256: {env.rel(path)}")
     return found
 
 
-def problems(game: Path, out: Path, *, table: Path | None = None, own_tables: bool = False,
+def problems(game: Path, out: Path, *, own_tables: bool = False,
              own_image: bool = False) -> list[str]:
     """Everything that stops a build, each named; nothing is written."""
     found = [f"missing Python package: {name} (py -3.13 -m pip install {name})"
@@ -99,7 +94,7 @@ def problems(game: Path, out: Path, *, table: Path | None = None, own_tables: bo
     found += [f"missing tool: {env.tool(name)} (install MinGW-w64 i686/x86_64 gcc and binutils; "
               "set CMRE_TOOLCHAIN to its bin folder)" for name in TOOLS if not Path(env.tool(name)).is_file()]
     found += [f"missing file of this checkout: {name}" for name in TRACKED if not (env.ROOT / name).is_file()]
-    found += _inventory_problems(table)
+    found += _inventory_problems()
     if own_image:
         from . import hybrid, own_pe
         if not own_tables:
@@ -185,9 +180,9 @@ def summary(manifest: dict, out: Path, unusable=()) -> str:
     return "\n".join(lines)
 
 
-def build(game: Path, out: Path, *, jobs: int, run=None, table: Path | None = None, own_tables: bool = False,
+def build(game: Path, out: Path, *, jobs: int, run=None, own_tables: bool = False,
           own_image: bool = False, direct_calls: bool = False) -> int:
-    if found := problems(game, out, table=table, own_tables=own_tables, own_image=own_image):
+    if found := problems(game, out, own_tables=own_tables, own_image=own_image):
         print("user-build cannot start:\n" + "\n".join(f"  {line}" for line in found), file=sys.stderr)
         return 2
     if unusable := unusable_published_c():
@@ -201,10 +196,6 @@ def build(game: Path, out: Path, *, jobs: int, run=None, table: Path | None = No
         os.close(handle)
         shutil.copyfile(game, partial)
         os.replace(partial, env.TARGET)        # never a half-written executable that a later run would refuse
-    if table:
-        from . import own_pe
-        env.FUNCTION_TABLE.parent.mkdir(parents=True, exist_ok=True)
-        own_pe.write(env.FUNCTION_TABLE, table.read_bytes())     # every step and worker reads it from there
     try:
         write_jump_tables(_read_target)
     except UserBuildError as exc:
@@ -229,7 +220,7 @@ def build(game: Path, out: Path, *, jobs: int, run=None, table: Path | None = No
 
 
 def command(a) -> int:
-    return build(a.game, a.out, jobs=a.jobs, table=a.table, own_tables=a.own_tables, own_image=a.own_image,
+    return build(a.game, a.out, jobs=a.jobs, own_tables=a.own_tables, own_image=a.own_image,
                  direct_calls=a.direct_calls)
 
 
@@ -238,7 +229,6 @@ def add_commands(sub) -> None:
     p.add_argument("--game", type=Path, required=True, help="your official 3.9.68 cm0102.exe; only read")
     p.add_argument("--out", type=Path, required=True, help="folder for the built cm0102.exe (outside the game folder)")
     p.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 1), help="compiler processes")
-    p.add_argument("--table", type=Path, help="function table, where this checkout has no inventory export")
     p.add_argument("--own-tables", action="store_true", help="no original byte in .text (under review)")
     p.add_argument("--own-image", action="store_true", help="write the file anew; needs --own-tables (under review)")
     p.add_argument("--direct-calls", action="store_true", help="functions call each other directly (under review)")

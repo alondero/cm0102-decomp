@@ -191,8 +191,9 @@ def _load_table(path: Path, digest: str, target: str) -> Inventory:
 
 
 def load() -> Inventory:
-    # a player's checkout has no export: the one table stands for them
-    if not env.FUNCTIONS_TSV.exists() and env.FUNCTION_TABLE.exists():
+    # a player's checkout has no export: the tracked table stands for them, never for part of them
+    exports = (*env.INVENTORY_SHA256, *env.OPTIONAL_INVENTORY_SHA256)
+    if env.FUNCTION_TABLE.exists() and not any(path.exists() for path in exports):
         return _load_table(env.FUNCTION_TABLE, env.digest(env.FUNCTION_TABLE), env.TARGET_SHA256)
     # Validate actual bytes on every call, including in-process cache hits.
     _check_pins()

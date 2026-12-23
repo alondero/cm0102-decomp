@@ -37,8 +37,8 @@ INVENTORY_SHA256 = {
     CALLS_TSV: "b4d4c0fa39a8612ebed37c5aa20be8168cb4c751356b2f8b3c964e10f42d873e",
     MODULES_JSON: "3bc01bd5092f0106a9c5416f9cd083697e884c7a44f0e3d1416ee59e56bd5704",
 }
-# one table of numbers that stands for them where none of them is here (cmre.function_table)
-FUNCTION_TABLE = ANALYSIS / "cmre" / "function-table.tsv"
+# tracked: one table of numbers that stands for them where none of them is here (cmre.function_table)
+FUNCTION_TABLE = ROOT / "cmre" / "function_table.tsv"
 # Optional: when a file is absent the lift refuses every body extension ("body-range export
 # unavailable"); when present its hash must match or inventory.load stops.
 OPTIONAL_INVENTORY_SHA256 = {

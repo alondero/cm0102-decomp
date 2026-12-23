@@ -7,11 +7,8 @@ completed engine runs rebuilt source and has no original-code fallback.
 
 ## Build the hybrid game from your own copy
 
-*Draft. Two things are not yet true:*
-
-- *One input, the function table, has no agreed source, so this cannot be
-  followed from a fresh copy of this repository.*
-- *No player has run this on a machine of their own.*
+*Draft. No player has run this on a machine of their own, and it has not been
+run from start to finish on a fresh copy of this repository.*
 
 The hybrid game is your copy of `cm0102.exe` with its functions replaced by code
 built on your machine. What is not replaced runs as before.
@@ -25,15 +22,14 @@ built on your machine. What is not replaced runs as before.
   `py -3.13 -m pip install capstone pefile unicorn`.
 - MinGW-w64 `gcc` and binutils. Set `CMRE_TOOLCHAIN` to their `bin` folder
   unless it is `C:/ProgramData/mingw64/mingw64/bin`.
-- A copy of this repository.
-- The **function table**: one text file of about 0.5 MB saying where each
-  function and data item of that executable lies. It holds addresses, sizes and
-  a yes/no mark per function. *How you get it is not decided yet.*
+- A copy of this repository. It includes `cmre/function_table.tsv`, which says
+  where each function and data item of that executable lies: addresses, sizes
+  and a yes/no mark per function, about 0.5 MB.
 
 ### The command
 
 ```powershell
-py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-hybrid --table D:\function-table.tsv
+py -3.13 -m cmre user-build --game "D:\CM0102\cm0102.exe" --out D:\cm0102-hybrid
 ```
 
 `--out` must be a folder away from your game folder. Your game folder is only
@@ -47,7 +43,7 @@ right:
 - the Python packages and compiler tools are there;
 - the files of this repository that it needs are there;
 - your executable has the fingerprint (SHA-256) of the supported version;
-- the function table was made for that same executable and reads as a table;
+- the function table is made for that same executable and reads as a table;
 - `--out` does not overlap your game folder and holds no links to other places.
 
 It does not yet check free disk space.
