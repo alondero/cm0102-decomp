@@ -720,3 +720,18 @@ def test_the_managers_history_page_tells_a_sacked_manager_from_an_employed_one()
     assert log[0]["screen"] == "8a1760357777"
     with pytest.raises(rig.RigError, match="expect_screen"):
         rig.run_steps(StoredPage("history-sacked.png"), step, sleep=lambda s: None, now=lambda: 0)
+
+
+def test_a_whole_yellow_frame_says_yel_however_much_of_the_photo_is_black():
+    """On a Lazio squad page (seed 2) six of the marks had more black around the word than any word allows. Only
+    "Yel" has this frame: "Bos" is grey, "Inj" and "Sus" are red, "Tir" is orange."""
+    whole = [((0, 1), "frame", 28), *(((0, y), "frame", 1) for y in range(2, 17))]
+    photo = [((3, y), "black", 24) for y in range(6, 12)]
+    player = _one_row([*whole, *photo])
+    assert player.note == "Yel" and player.fit
+    for other in ("button", "yellow"):                                  # a word in another ink is that word
+        assert not _one_row([*whole, ((6, 8), other, 13)]).fit
+
+
+def test_the_tired_mark_is_named_and_lets_the_player_play():
+    assert rig_play.load_labels()["3db148e6af3a"] == "Tir"
