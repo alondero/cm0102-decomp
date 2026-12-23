@@ -1549,6 +1549,7 @@ class Game:
 
     def alive(self) -> bool: raise NotImplementedError
     def click(self, x: int, y: int) -> None: raise NotImplementedError
+    def drag(self, start_at, end_at) -> None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
     def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
@@ -1609,7 +1610,7 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page"})
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1676,6 +1677,9 @@ _SPEC_FIELDS = {
 def _step_value_problem(kind: str, value) -> str | None:
     if kind in ("wait", "until_date_change", "listen"):
         return None if _is_number(value) else f"needs a number of seconds, not {value!r}"
+    if kind == "drag":
+        ok = isinstance(value, list) and len(value) == 2 and all(map(_is_point, value))
+        return None if ok else f"needs two points [[x, y], [x, y]], not {value!r}"
     if kind in ("click", "next_page"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
@@ -1747,6 +1751,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     kept when a step fails).
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
+    {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution); the
+                                             same point twice lets go as soon as the game works on the press
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
@@ -1902,6 +1908,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     raise RigError(str(exc)) from exc
         elif "click" in step:
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
+        elif "drag" in step:
+            game.drag(*step["drag"])
         elif "next_page" in step:
             extra = next_page(step["next_page"])
         elif "key" in step:
@@ -2287,6 +2295,23 @@ class LiveGame(Game):
                 return {"idle": not answered, **({} if rested else {"unrested": True})}
             time.sleep(INPUT_POLL_SECONDS)
         return None
+
+    def drag(self, start_at, end_at) -> None:
+        """Press at one point and let go at another, the button held on the way: how the game moves a substitute onto a
+        player on the match tactics page. With both points the same it lets go as soon as the game has done anything with
+        the press: under the match screen's Tactics button the game works for as long as the button is held, so it never
+        comes to the rest a click waits for. A game that was at rest must take the first messages as the rig last saw
+        it."""
+        first, last = ((y << 16) | x for x, y in (start_at, end_at))
+        tap = first == last
+        start = self.activity()
+        rested = start is not None and start.quiet >= start.rest
+        moved = self.send(WM_MOUSEMOVE, 0, first, pause=0.1, since=start if rested else None)
+        self.send(WM_LBUTTONDOWN, 1, first, pause=0.25, since=moved if rested else None,
+                  done=(lambda: True) if tap else None)
+        if not tap:
+            self.send(WM_MOUSEMOVE, 1, last, pause=0.25)
+        self.send(WM_LBUTTONUP, 0, last, pause=0.6)
 
     def key(self, vk: int) -> None:
         start = self.activity()

@@ -881,6 +881,14 @@ def test_run_steps_logs_each_step_with_date_and_draws():
     assert game.rates == [(437, None), (rig.CLOCK_FROZEN, 86400000), (2, 5)]
 
 
+def test_a_drag_step_drags_from_the_first_point_to_the_second():
+    game = FakeGame()
+    game.dragged = []
+    game.drag = lambda start, end: game.dragged.append((start, end))
+    log = steps_run(game, [{"drag": [[127, 412], [127, 220]]}])
+    assert game.dragged == [([127, 412], [127, 220])] and not game.clicks and log[0]["done"]
+
+
 def test_continue_draws_clicks_again_when_the_first_click_is_swallowed():
     game = FakeGame(swallow=1)
     log = steps_run(game, [{"continue_draws": {"at": [45, 121], "min": 50, "start": 3, "hold": 4}}])
@@ -3515,6 +3523,9 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"ready": {"half": True}}, "ready"),
     ({"ready": {"seconds": 60, "half": 1}}, "ready"),
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
+    ({"drag": [127, 412]}, "two points"),
+    ({"drag": [[127, 412]]}, "two points"),
+    ({"drag": [[127, 412], [127, 2.5]]}, "two points"),
     ({"wait": -1}, "number"),
     ({"until_draws": [5.5, 10]}, "until_draws"),
     ({"continue_stalls": {"at": [1, 2], "total": 60, "fruitless": 0}}, "fruitless"),
@@ -4261,6 +4272,31 @@ def no_sleep(monkeypatch):
     monkeypatch.setattr(rig.time, "sleep", slept.append)
     monkeypatch.setattr(rig, "INPUT_SECONDS", 5)     # a plan that leaves the game at work fails soon
     return slept
+
+
+def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sleep):
+    """The game moves a substitute onto a player only for a press that is still held when the pointer arrives."""
+    held = [0, ("take", "work"), 1_500]        # each message lights or moves something, and the game then waits
+    live = LibraryGame(library, plan={message: held for message in PRESSED})
+    live.game.drag((45, 121), (127, 220))
+    end = (220 << 16) | 127
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT),
+                         (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
+
+
+def test_a_drag_onto_its_own_point_lets_go_of_a_button_the_game_works_under(library, no_sleep):
+    """The match screen's Tactics button during a half: the game works for as long as it is held (23 Dec)."""
+    busy = [0, ("take", "work"), 40] + ["work", 40] * 5_000
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: busy, rig.WM_LBUTTONUP: ["take", 1_500]})
+    post = live.post
+
+    def released(window, message, wparam, lparam):
+        if message == rig.WM_LBUTTONUP:
+            live.looks = []                      # the work ends with the press
+        post(window, message, wparam, lparam)
+    live.game.desktop.post = released
+    live.game.drag((45, 121), (45, 121))
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT), (rig.WM_LBUTTONUP, 0, POINT)]
 
 
 def test_rest_ends_with_the_game_s_next_work_and_not_with_its_next_look_at_the_clock(library):

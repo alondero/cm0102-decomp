@@ -140,10 +140,19 @@ from it again.
   instead of Keown, mentality Attacking and passing Short, shown with commentary from kick-off to full time. At half time
   it sets mentality Defensive. It rejects the Roma bid and ends on 21 Jul. The match is repeatable because the clock is
   frozen at a fixed instant before the kick-off and before the second half, and runs on while a half plays. Half time
-  is where the game waits for input, so the change made there lands at the same draw in every run; a change while the
-  match clock runs is not covered, and neither is a substitution. That each change reaches the match was checked on
+  is where the game waits for input, so the change made there lands at the same draw in every run. That each change reaches the match was checked on
   23 Dec with the original: the line-up against `first-match.json`, and each instruction against a copy of the scenario
   that opens the same screens and picks what is already set.
+- `substitution-match.json` goes on from the half time of `tactics-match.json`: it brings Keown on for Upson, sets
+  mentality Defensive while the second half is in play, replaces the injured Campbell with Cygan and ends on 21 Jul.
+  The player ratings page records both substitutions. A substitution is a `drag` of the substitute's number onto the
+  number of the player who goes off; the game then asks for confirmation.
+
+A change while the ball is in play repeats because the clock is not left running for it. The second half starts with
+the clock frozen, and each following `{"clock": {"at_ms": N}}`, 3,000 ms later than the one before, lets the match go
+on by one step and come to rest. The match screen's Tactics button keeps the game working for as long as the mouse
+button is held, so a `click` on it never ends: a `drag` from the button to the same point presses and lets go. The
+game then opens the page at the next break in play, some steps later. An injury opens the same page by itself.
 
 `season-to-may.json` goes on from `season.json` to Fri 31 May 2002, at 2,305,467,516 draws. It is a scenario of its own,
 so the season's stored reference stays valid. The player stopped three times: on 17 Nov and 13 Jan he had cleared the team
