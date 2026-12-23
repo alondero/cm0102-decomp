@@ -127,10 +127,11 @@ def attribution_for(manifest: dict | None) -> Attribution:
             compiled.append((start, stop, int(row["va"], 16)))
             status[int(row["va"], 16)] = "replaced"
         for row in manifest.get("linked", []):
-            # compiled callers run the compiled body; original code entering it still runs the original
+            # compiled callers run the compiled body; original code entering it still runs the original, unless the
+            # build erased that (`--own-tables`) and left a jump to the compiled body in its place
             start, stop = (int(x, 16) for x in row["compiled_text"])
             compiled.append((start, stop, int(row["va"], 16)))
-            status[int(row["va"], 16)] = "linked"
+            status[int(row["va"], 16)] = "replaced" if "own_tables" in manifest else "linked"
         base = int(manifest["section"]["va"], 16)
         hybrid = (base, base + manifest["section"]["bytes"])
     landings = {int(pad, 16): int(ret, 16) for pad, ret in ((manifest or {}).get("landings") or {}).items()}
