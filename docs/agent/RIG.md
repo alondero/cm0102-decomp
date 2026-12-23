@@ -188,6 +188,33 @@ A log of a holiday year has some two and a half thousand million rows (row numbe
 `--compress-trace` writes it about 7 times smaller, and `compare` reads both forms. `draws_lost` must be 0: at
 holiday speed the ring of 8,388,608 draws fills in about four seconds.
 
+### Season slices
+
+A slice plays a part of the season from a saved game made at its start. Slices run side by side, so a build's first
+defect in any part of the season shows after the longest slice, not after the whole season:
+
+```powershell
+py -3.13 -m cmre rig slices CM0102/Runtime/rig/base --plan cmre/rig_scenarios/holiday-slices.json --saves SAVES --out OUT --originals 2 --games 2 --store --pins cmre/rig_scenarios/pins-season.json --compress-trace
+py -3.13 -m cmre rig slices CM0102/Runtime/rig/base --plan cmre/rig_scenarios/holiday-slices.json --saves SAVES --out OUT2 --originals 0 --hybrid CM0102/Analysis/cmre/hybrid/BUILD --games 3 --pins cmre/rig_scenarios/pins-season.json --compress-trace
+```
+
+The first records each slice with two originals and stores it as a reference; the second tests a build against those.
+`--games` limits the games that run at once, `--only NAME` picks slices (`left_out` names the others). Each slice is an
+ordinary parity run on a copy of the base folder in which its save stands in for `reference-start.sav`, with its report
+in `OUT/NAME/`. `OUT/slices.json` holds the verdicts, and its own is the worst of them. The game copies and draw logs of
+a slice that matches are deleted (`--keep` keeps them).
+
+**The unbroken season stays the proof for R1.** A loaded game draws other numbers than one played through, so a slice is
+not a piece of the season run. It is a test of its own: the original and the rebuilt game start from the same save. What
+goes wrong only after months in one process, such as memory that fills up or a value left over from an earlier month,
+shows only in the unbroken season. Use slices to find defects early.
+
+`holiday-slices.json` cuts the holiday year into eight parts of about equal work; each goes on through the day on which
+the next one's save was made. One original made the seven saves on 22 Dec 2026: a click on the screen calls the manager
+back from his holiday, he saves, and leaves again. The plan names each save by its SHA-256. Saves hold game data: they
+stay local, and new ones need a new plan. A slice covers what the holiday scenario covers and none of the manager's
+decisions; one that has them names its own frozen `steps` in place of `until`.
+
 ### Playing on by reading the screen
 
 `{"play": {"until": "YYYY-MM-DD", "seconds": S}}` (`cmre/rig_play.py`) waits until the game is at rest, reads the
