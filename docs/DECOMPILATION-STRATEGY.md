@@ -48,13 +48,15 @@ These adaptations follow the upstream
 and [structure guide](https://github.com/i12bp8/decomp.wtf/blob/2b0321db4a505a04c4e9aa47ed914758dd7aaf6c/src/decompnet/app/guide/structs.md).
 Console ABI/alignment rules do not transfer to this x86 PE without instruction
 evidence. Ghidra's `windows` compiler specification models an ABI; it does not
-identify the original compiler version or optimization flags.
+identify the original compiler version or optimization flags. The Rich header does:
+Visual C++ 6, build 8966, used with `-O2` ([ADR 0038](adr/0038-one-release-and-byte-matching.md)).
 
-Keep matching scores separate from behavioral acceptance. Scratch matching
+An exact match in `match/`, with every address resolved, proves a function
+(ADR 0038). Keep partial scores separate from behavioral acceptance. Scratch matching
 links at original addresses, while ADR 0001 deliberately tests relocated code.
 The upstream [fork workflow](https://github.com/i12bp8/decomp.wtf/blob/2b0321db4a505a04c4e9aa47ed914758dd7aaf6c/src/decompnet/app/guide/fork.md)
 also excludes inline assembly, which this project may need for faithful behavior.
-An exact or normalized instruction match can help diagnose code generation;
+A normalized or partial instruction match can help diagnose code generation;
 it does not exercise RNG sequencing, state changes, API behavior, or gameplay.
 
 ## REA's role

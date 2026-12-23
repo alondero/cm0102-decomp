@@ -4,20 +4,22 @@ The goal, how progress is measured, the order of work and how to work, on one
 page. Dated state and the next steps are on the plan board
 (`py -3.13 scripts/cmre_board.py show`). Milestone gates are in
 [ROADMAP.md](ROADMAP.md); decisions are
-[ADR 0035](adr/0035-whole-game-first.md) and
-[ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md).
+[ADR 0035](adr/0035-whole-game-first.md),
+[ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md) and
+[ADR 0038](adr/0038-one-release-and-byte-matching.md).
 [PLAN-TO-100.md](PLAN-TO-100.md) is history.
 
 ## Goal
 
 Championship Manager 01/02 3.9.68 rebuilt from source that behaves exactly like
-the original, bugs included. Four stages, each a usable result:
+the original, bugs included. The stages, each a usable result; R1 and M6 are
+released together (ADR 0038):
 
 | Stage | What exists | Done when |
 | --- | --- | --- |
 | R1: patchable preview | A hybrid a user builds from their own game: rebuilt code where we have it, original code elsewhere, patches as build options ([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)) | The [release bar](#r1-release-bar) passes |
 | M6: standalone game | The whole game runs from rebuilt source; no original code executes | A suite run executes zero original code, and the M6 gate in ROADMAP.md passes |
-| Readable source | Every function is readable C; nothing is machine-generated | Readable share is 100%, each replacement passing a parity run |
+| Readable source | Every function is readable C; nothing is machine-generated | Readable share is 100%, each function proved by equal bytes or by a parity run |
 | M7: modern port | Enhancements, performance, community patches as toggles | Per ROADMAP.md, on the frozen faithful baseline |
 
 Users always supply their own game files. Graphics, sounds and the database are
@@ -66,33 +68,17 @@ zero for R1.
 
 ## Order of work
 
-Two tracks. Track A leads to R1, track B to M6; they share the rig and may run in
-the same session.
-
-**A. Parity over longer play**
-
-1. Fix what the rig names: the first differing draw, then the next. Find the
-   culprit with `--stop-row`, `snapdiff` and `cmre hybrid variant`
-   ([RIG.md](agent/RIG.md#finding-the-culprit)).
-2. Longer scenarios: a seed option for `rig parity`, a way to advance days
-   without scripted clicks, then a season, the rollover, and the player actions
-   of the bar.
-3. Saved-game comparison, masking only fields shown to vary in the original.
-4. Patch toggles with the per-patch test; then the user build
-   ([BUILDING.md](BUILDING.md)).
-
-**B. Gap to zero**
-
-1. Bring the CPU-state recompiler in (ADR 0035 decision 4), aimed at the gap
-   list. It covers functions that are lifted-only, unrecovered, or accepted C that
-   cannot build natively (about 560 KB of the first gap).
-2. Retry functions held out of the build by earlier bisects; fix open defects.
-3. Rerun the trap run after every rebuild; widen scenarios so less code is
-   unreached.
-4. Standalone image: no original code section.
-
-Unmeasured on 14 Dec: how long a headless season takes, which save fields vary,
-and how much of the game three setups reach.
+1. **Release** the game without original code (R1 and M6 in one): finish the bar,
+   merge, one full check, one publication scan. No gameplay patches in the first
+   release.
+2. **Matching tool** (`match/`): compile C with the game's own compiler, compare
+   bytes, show the lines that differ; then write that C straight from the
+   instructions. Measure exact functions and bytes by size, and teach the tool the
+   next shared pattern.
+3. **Split the remaining code** over parallel workers once the tool carries most
+   functions by itself.
+4. **Names and structure**, by script, with the byte check as the safety net.
+5. **At most three small patches**, off by default, after the first release.
 
 ## How to work
 
@@ -124,4 +110,6 @@ and how much of the game three setups reach.
 | 2026-12-12 | The goal is a running whole game, not a byte percentage (ADR 0033) |
 | 2026-12-14 | Whole game first; background rig runs are fine while he uses the machine (ADR 0035) |
 | 2026-12-14 | A patchable preview is released when the R1 bar passes (ADR 0036) |
+| 2026-12-23 | Work like GPM2: simpler and much faster; open product choices follow the agent's recommendation (ADR 0038) |
+| 2026-12-23 | The three number lists (function addresses and sizes, body ranges, data ranges) may be published |
 | 2026-12-14 | Recompiled C stays local; the recompiler is published and users generate from their own executable (ADR 0036) |
