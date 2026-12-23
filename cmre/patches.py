@@ -8,8 +8,8 @@ executable is never written. With no patch files nothing here changes what the r
 Prototype: `transliterate` is a `cpurec.generate_dir` target that takes the patch files from the environment
 variable `CMRE_PATCHES` (paths separated by os.pathsep) in each generating worker process. The hybrid build does
 not use it yet, so it accepts only what the build's scans of the original stay right for: every instruction of a
-generated function keeps its address, size, kind and target. A refusal is that function's `error` row in
-generate.json. Tooling, not harness: nothing here is read by `cmre accept`.
+generated function keeps its address, size, kind and target. In a generate_dir with a timeout or several jobs a
+refusal is that function's `error` row in generate.json; in-process it is raised. Tooling, not harness: nothing here is read by `cmre accept`.
 """
 from __future__ import annotations
 
@@ -73,7 +73,10 @@ def parse(data: dict) -> Patch:
 
 
 def load(path: Path) -> Patch:
-    return parse(json.loads(Path(path).read_text(encoding="utf-8")))
+    try:
+        return parse(json.loads(Path(path).read_text(encoding="utf-8")))
+    except (OSError, ValueError, PatchError) as exc:
+        raise PatchError(f"{path}: {exc}") from exc
 
 
 def resolve(patches: list[Patch], read) -> dict[int, bytes]:
@@ -168,17 +171,23 @@ def install(patches: tuple[Patch, ...]) -> None:
     _installed = (patches, original, patched)
 
 
-def _layout(va: int, img: image.Image):
-    """(instruction VA -> size, kind, target; jump tables) of the generator's lift of `va` from `img`, or None
-    where it refuses to lift. Leaves no lift cached."""
+def _on(img: image.Image, action):
+    """`action()` with `img` as the image and no lift cached, before or after."""
     current = image.primary
     image.primary, T._facts = (lambda: img), None
     try:
-        lifted = cpurec.discover(va)
-    except T.Refuse:
-        return None
+        return action()
     finally:
         image.primary, T._facts = current, None
+
+
+def _layout(va: int, img: image.Image):
+    """(instruction VA -> size, kind, target; jump tables) of the generator's lift of `va` from `img`, or None
+    where it refuses to lift."""
+    try:
+        lifted = _on(img, lambda: cpurec.discover(va))
+    except T.Refuse:
+        return None
     return ({a: (i.size, i.kind, i.target) for a, i in lifted.insns.items()},
             {first: tuple(t.targets) for first, t in lifted.tables.items()})
 
@@ -209,6 +218,11 @@ def transliterate(va: int, pins: dict[int, int] | None = None):
         install(named)
     elif _installed is not None:
         raise PatchError("one patch set per process: this one has patches installed and CMRE_PATCHES names none")
-    if _installed is not None:
-        check_function(va)
-    return cpurec.transliterate(va, pins)
+    if _installed is None:
+        return cpurec.transliterate(va, pins)
+    check_function(va)
+    source, why = cpurec.transliterate(va, pins)
+    # the same lift can still be refused at emission (an edit making an unsupported instruction)
+    if source is None and _on(_installed[1], lambda: cpurec.transliterate(va, pins))[0] is not None:
+        raise PatchError(f"fn_{va:08x} generates only without the patches: {why}")
+    return source, why

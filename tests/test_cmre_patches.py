@@ -18,8 +18,9 @@ TEXT_VA = BASE + 0x1000
 CODE = bytes.fromhex("b8e8030000" "6631c0" "eb02" "90" "90" "c3") + bytes([0xCC]) * 19
 
 
-def tiny_pe() -> bytes:
+def tiny_pe(code: bytes | None = None) -> bytes:
     """A minimal 32-bit PE with one .text section: file offset 0x200 at VA TEXT_VA."""
+    code = CODE if code is None else code
     head = bytearray(0x200)
     head[:2] = b"MZ"
     struct.pack_into("<I", head, 0x3C, 0x40)
@@ -30,9 +31,9 @@ def tiny_pe() -> bytes:
     struct.pack_into("<III", head, optional + 28, BASE, 0x1000, 0x200)
     struct.pack_into("<II", head, optional + 56, 0x2000, 0x200)
     struct.pack_into("<I", head, optional + 92, 16)
-    struct.pack_into("<8sIIIIIIHHI", head, optional + 0xE0, b".text", len(CODE), 0x1000, 0x200, 0x200,
+    struct.pack_into("<8sIIIIIIHHI", head, optional + 0xE0, b".text", len(code), 0x1000, 0x200, 0x200,
                      0, 0, 0, 0, 0x60000020)
-    return bytes(head) + CODE + bytes(0x200 - len(CODE))
+    return bytes(head) + code + bytes(0x200 - len(code))
 
 
 def site(va, old, new):
@@ -214,6 +215,59 @@ def test_a_patch_that_stops_the_function_lifting_is_refused(worker, monkeypatch)
     monkeypatch.setattr(cpurec, "discover", refusing)
     with pytest.raises(patches.PatchError, match="no longer lifts"):
         worker(ONE)
+
+
+@pytest.fixture
+def real_worker(monkeypatch, tmp_path):
+    """A worker over a tiny image of one function, lifted and emitted by the real recompiler. `run(code, body,
+    *edits)` patches `code` (the function's `body` instruction bytes first) and generates it."""
+    monkeypatch.setattr(patches, "_installed", None)
+    monkeypatch.setattr(T, "_facts", None)
+    monkeypatch.setattr(multiprocessing, "parent_process", lambda: object())
+
+    def run(code, body, *edits):
+        patches._installed, T._facts = None, None             # each run is a fresh worker
+        original = image.Image(tiny_pe(code), BASE)
+        one = inventory.Inventory({TEXT_VA: inventory.Function(TEXT_VA, "tiny", body, "", False)}, {}, {},
+                                  [TEXT_VA], {TEXT_VA: ((TEXT_VA, TEXT_VA + body),)})
+        monkeypatch.setattr(image, "primary", lambda: original)
+        monkeypatch.setattr(patches.env, "target_bytes", lambda: tiny_pe(code))
+        monkeypatch.setattr(inventory, "load", lambda: one)
+        path = tmp_path / "real.json"
+        path.write_text(json.dumps({"name": "real", "summary": "s", "sites": [
+            site(TEXT_VA + at, code[at:at + len(new)], new) for at, new in edits]}))
+        monkeypatch.setenv(patches.ENV, str(path) if edits else "")
+        return patches.transliterate(TEXT_VA)
+
+    return run
+
+
+def test_a_function_that_generates_only_without_the_patch_is_refused_as_a_patch(real_worker):
+    code = b"\x90\xc3" + b"\xcc" * 14                    # nop | ret
+    source, why = real_worker(code, 2)
+    assert source and why is None
+    with pytest.raises(patches.PatchError, match="only without the patches.*xlatb"):
+        real_worker(code, 2, (0, b"\xd7"))                # nop becomes xlatb: same lift, no emission
+
+
+def test_an_edited_jump_table_slot_that_the_scan_cannot_see_is_refused(real_worker):
+    # jmp [eax*4 + TEXT_VA+12] | ret | ret | int3 x3 | table: TEXT_VA+7, TEXT_VA+8 | int3
+    code = (b"\xff\x24\x85" + struct.pack("<I", TEXT_VA + 12) + b"\xc3\xc3" + b"\xcc" * 3
+            + struct.pack("<II", TEXT_VA + 7, TEXT_VA + 8) + b"\xcc" * 4)
+    source, why = real_worker(code, 9)
+    assert source and why is None
+    # the two slots swapped: the same instructions, the same direct branches (none), another table
+    with pytest.raises(patches.PatchError, match="change control flow"):
+        real_worker(code, 9, (12, b"\x08"), (16, b"\x07"))
+
+
+@pytest.mark.parametrize("content", [None, "{not json", "[]"])
+def test_a_missing_or_unreadable_patch_file_is_refused_with_its_path(tmp_path, content):
+    path = tmp_path / "gone.json"
+    if content is not None:
+        path.write_text(content, encoding="utf-8")
+    with pytest.raises(patches.PatchError, match="gone.json"):
+        patches.load(path)
 
 
 # A made-up edit for this test only, not a community patch: fn_004b0850 compares with 1000; this makes it 1001.

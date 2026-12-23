@@ -35,7 +35,8 @@ code mostly changes bytes that never run. Original code still runs in places
    original.
 3. **Refusals.** The original bytes differ from the stated ones; a site is not
    backed by the file; two sites share a byte; two patches edit one instruction;
-   the function lifts only with or only without the patches; an edit moves an
+   the function lifts, or generates, only without the patches (or lifts only
+   with them); a patch file is missing or unreadable; an edit moves an
    instruction boundary or changes an instruction's kind or target, or a jump
    table (compared between the lift before and after); an edit changes what the
    entry-window scan of `.text` finds (a direct branch or call target). The last
@@ -45,7 +46,9 @@ code mostly changes bytes that never run. Original code still runs in places
    replacement) when no recompiled source can replace it: hand-written C copies
    constants from the code, so an edit of the code does not reach it. A site
    touches a function when its recompiled source differs with the patch on,
-   which also covers shared tails, exception funclets and jump tables.
+   which also covers shared tails, exception funclets and jump tables. Where no
+   recompiled source exists, a site touches the function when its bytes overlap
+   the function's bytes.
 4. **The record names the patches.** `generate.json` and the hybrid manifest
    list each patch's hash and sites; the build refuses sources generated with
    another set; `verify` compares the output with original plus listed edits.
@@ -84,9 +87,14 @@ compiled in under 1 s with the cache warm. A whole patched build was not timed.
 ## Prototype
 
 `cmre/patches.py` (format, refusals, patched image, a `cpurec.generate_dir`
-target) with `tests/test_cmre_patches.py`. It installs patches only in a fresh
-generating worker, one set per process, and a refusal is that function's `error`
-row in `generate.json`. On the pinned executable, with a made-up edit of one
+target) with `tests/test_cmre_patches.py`. It installs one patch set per
+process. It refuses to install in a process that is not a `multiprocessing`
+child, or that holds lifts from the unpatched image. The tests prove those two
+refusals. They do not prove that the process is a fresh `generate_dir` worker:
+any other `multiprocessing` child passes, and so does a process that discarded
+its lift cache. With a timeout or several jobs, a refusal is that function's
+`error` row in `generate.json`; in-process generation raises it and writes no
+record. On the pinned executable, with a made-up edit of one
 compare constant: patches off gave the same sources and objects as the plain
 recompiler and compiled nothing; on changed one source and compiled one object.
 
@@ -99,7 +107,8 @@ Not built:
 - the record of the patch set;
 - the hand-written C refusal;
 - instruction checks for code that no generated function lifts;
-- a check of an edited data word that holds a code address;
+- a check of an edited code address held in a data word or in an instruction's
+  own operand (`mov eax, imm32`, `push imm32`);
 - caves and the rig reference.
 
 ## Consequences
