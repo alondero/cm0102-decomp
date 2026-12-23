@@ -408,10 +408,14 @@ flows that lack one of its functions, and any function that would lose its only 
 byte of the erased section. BUILD is any build of the same functions: the flows depend on the executable and the entry
 list only.
 
-What stays outside this check: a pointer in the original's data that leads into the erased code at no entry jump. A
-scan (22 December 2026) found six besides chance values: `0x5752e0`, a virtual table slot, and the C runtime's exception
-handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and `0x94a633`. Reached, they stop at `int3`. Functions too
-small for an entry jump have none either: recompiled code calls them through its dispatch, but Windows could not.
+What stays outside this check: an address that leads into the erased code at no entry jump. Two scans (22 December
+2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a virtual table slot, and the C
+runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and `0x94a633`. In the operands of all
+1,776,769 instructions the recompiled flows decode, besides amounts of money and flag values: `0x944f62`, `0x9450be` and
+`0x9451f4`, where the C runtime goes on after an unwind. Reached, they stop at `int3`, so a C++ or structured exception
+is unproven in such a build. The same scan found that only `jmp` and `mov` read tables in `.text`, always through a
+displacement the generator names. Functions too small for an entry jump have none either: recompiled code calls them
+through its dispatch, but Windows could not.
 
 ## Accounting for .text
 
