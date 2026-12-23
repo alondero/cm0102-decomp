@@ -1,6 +1,6 @@
 {
  "schema": "cmre-rig-slices/1",
- "scenario": "holiday.json",
+ "scenario": "holiday-alone.json",
  "replaces": "reference-start.sav",
  "slices": [
   {"name": "2001-07-14", "sha256": "efbd92e5b32d86ea9031aba1832bcf4a7f2296ccea9e01134d126ed869341cc8", "until": "2001-09-06"},

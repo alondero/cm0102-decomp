@@ -205,21 +205,33 @@ py -3.13 -m cmre rig slices CM0102/Runtime/rig/base --plan cmre/rig_scenarios/ho
 
 The first records each slice with two originals and stores it as a reference; the second tests a build against those.
 `--games` limits the games that run at once, `--only NAME` picks slices. Each slice is an ordinary parity run on a copy of
-the base folder in which its save stands in for `reference-start.sav`, with its report in `OUT/NAME/`. `OUT/slices.json`
+the base folder whose save folder holds its save alone, as `reference-start.sav`, with its report in `OUT/NAME/`. `OUT/slices.json`
 holds the verdicts, and its own is the worst of them: `match` (exit code 0) only when every
 slice of the plan matches. A part of the plan that matches is `partial-match` (exit code 3; `left_out` names the others),
-and anything else ends with 1. OUT must be new or empty.
-The game copies and draw logs of a slice that matches are deleted (`--keep` keeps them). Ctrl+C ends the games, starts no
-more and writes no `slices.json`; the folders stay.
+and anything else ends with 1. OUT must be new or empty; the command claims it with `claim.json`, so a second one started
+at the same moment is refused. The copies and draw logs of a slice that matches are deleted (`--keep` keeps them). Ctrl+C
+ends the games, starts no more and writes no `slices.json`; the folders stay. The games of a parity run also end when its
+command is killed: they are in a Windows job that only the command holds.
+
+Disk: a slice at work holds about 0.55 GB for its base, as much for each game, 0.1 GB for the build, and each game's draw
+log, 16 bytes a draw or about 2.2 with `--compress-trace` (0.7 GB for 317 M draws). Nothing checks beforehand that it fits.
 
 What a slice was played from is checked, not assumed:
 
-- The plan pins every save by SHA-256, the base folder's own for the first slice too. It is checked in the copy, in the
-  folder the copy's `game.cfg` names, and again in each game's report (`rig.saves`: what stood there as the game started).
+- The plan pins every save by SHA-256, the base folder's own for the first slice too. It is the only file in the save
+  folder of each copy, so the only row of the game's load list; the other saves of the base's save folder are left out. Each
+  game's report must name that one save and no other (`rig.saves`: what stood there as the game started). With one save the
+  load screen's File box starts empty, so the slices play `holiday-alone.json`: `holiday.json` with a click on row one
+  before Ok, as in `reload.json`.
 - A slice's name begins with the date its save starts on. Once the save is loaded, an `expect_date` step compares it with
-  the game's date, so another save at that place in the game's list ends the run.
-- `inputs` in `slices.json` has the SHA-256 of the build, the pins, the plan, every save, the base folder and the stand-in
-  library, taken at the start. They are taken again before and after each slice; one that moved makes the slice `run-failed`.
+  the game's date.
+- Every slice says `until` which date it plays, and the next one must start before that date.
+- `inputs` in `slices.json` has the SHA-256 of the build, the pins, the plan, the base folder, its settings and its
+  executable, the stand-in library, and every save with its time (`saves` those of the slices, `base_saves` those of the
+  base's save folder, wherever it lies), taken at the start. They are taken again before and after each slice; one that
+  moved makes the slice `run-failed`.
+- A slice plays its own copies of the base folder, the build and the pins, checked against `inputs`. After the run, the
+  executable in each game's folder and what its report says it read (files, saves, steps, pins, library) must be the same.
 - A stored reference is used only when its log has the SHA-256 in its `reference.json`.
 
 **The unbroken season stays the proof for R1.** A loaded game draws other numbers than one played through, so a slice is
@@ -231,7 +243,8 @@ shows only in the unbroken season. Use slices to find defects early.
 the next one's save was made. One original made the seven saves on 22 Dec 2026: a click on the screen calls the manager
 back from his holiday, he saves, and leaves again. The plan names each save by its SHA-256. Saves hold game data: they
 stay local, and new ones need a new plan. A slice covers what the holiday scenario covers and none of the manager's
-decisions; one that has them names its own frozen `steps` in place of `until`.
+decisions; one that has them names its own frozen scenario in `steps`, beside `until`. Such a scenario either has an
+`end_on_date` step, which is moved to `until`, or must be on that date after its last step.
 
 ### Playing on by reading the screen
 
