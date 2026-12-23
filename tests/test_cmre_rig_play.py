@@ -745,3 +745,15 @@ def test_every_season_route_names_its_end_date():
         dates = [i for i, step in enumerate(steps) if "expect_date" in step]
         assert dates, f"{route.name} names no date"
         assert not any({"ready", "clock", "play"} & step.keys() for step in steps[dates[-1]:]), route.name
+
+
+def test_every_scenario_freezes_the_clock_near_its_start():
+    """On a clock that counts calls the game's srand(time()) differs from run to run."""
+    routes = [p for p in sorted((env.ROOT / "cmre" / "rig_scenarios").glob("*.json")) if not p.name.startswith("pins")]
+    assert routes
+    for route in routes:
+        steps = json.loads(route.read_text(encoding="utf-8"))
+        if not isinstance(steps, list):                    # holiday-slices.json is a plan over another route
+            continue
+        clocks = [step["clock"] for step in steps[:20] if "clock" in step]
+        assert any(isinstance(clock, dict) and "at_ms" in clock and "per_ms" not in clock for clock in clocks), route.name
