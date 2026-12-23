@@ -19,8 +19,8 @@ def test_the_long_files_are_queued_first_then_the_others_by_their_number_of_test
                    "test_cmre_translit_oracle.py::z", "test_cmre_translit_oracle.py::a", "test_cmre_hybrid.py::a",
                    "test_other.py::a")
     assert [item.name for item in conftest.in_queue_order(items)] == [
-        "test_cmre_translit_oracle.py::z", "test_cmre_translit_oracle.py::a",  # a file keeps its own order
-        "test_cmre_hybrid.py::b", "test_cmre_hybrid.py::a",
+        "test_cmre_hybrid.py::b", "test_cmre_hybrid.py::a",  # a file keeps its own order
+        "test_cmre_translit_oracle.py::z", "test_cmre_translit_oracle.py::a",
         "test_many.py::a", "test_many.py::b",
         "test_few.py::a", "test_other.py::a"]  # as many tests each: as collected
 
@@ -37,3 +37,11 @@ def test_only_a_parallel_run_reorders(monkeypatch):
     monkeypatch.setenv("PYTEST_XDIST_WORKER", "gw0")
     conftest.pytest_collection_modifyitems(items)
     assert [item.name for item in items] == ["test_cmre_hybrid.py::a", "test_few.py::a"]
+
+
+def test_each_oracle_test_is_handed_out_on_its_own_and_every_other_file_stays_whole():
+    oracle = "tests/test_cmre_translit_oracle.py"
+    for nodeid in (f"{oracle}::test_template_matches_unicorn[0-add]", f"{oracle}::test_zz_receipt"):
+        assert conftest.work_unit(nodeid) == nodeid
+    assert conftest.work_unit("tests/test_cmre_hybrid.py::test_a[1]") == "tests/test_cmre_hybrid.py"
+    assert conftest.LONG_FILES[-1] == "test_cmre_translit_oracle.py"  # its many small units fill in behind the others
