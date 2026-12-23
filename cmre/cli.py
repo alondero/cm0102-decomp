@@ -1082,6 +1082,20 @@ def cmd_hybrid(a) -> int:
             return 1
         print(f"ok  {manifest['replaced_functions']} entries ({manifest['derived_from']['restored']} restored), {manifest['output_sha256']}")
         return 0
+    if a.action == 'image':
+        from . import own_pe
+        if not a.source:
+            print('hybrid image: --from BUILD_DIR is required', file=sys.stderr)
+            return 2
+        try:
+            manifest = own_pe.from_build(a.source, a.output)
+        except (hybrid.HybridError, own_pe.OwnImageError, OSError) as exc:
+            print(f'hybrid: {exc}', file=sys.stderr)
+            return 1
+        made = manifest['own_image']
+        left = f", {len(made['referenced'])} references keep the old import data" if made['referenced'] else ''
+        print(f"ok  image of our own, {made['imports']} imports{left}, {manifest['output_sha256']}")
+        return 0
     if a.action == 'verify':
         manifest = json.loads((a.output / 'hybrid-manifest.json').read_text(encoding='utf-8'))
         problems = hybrid.verify(env.target_bytes(), (a.output / 'cm0102.exe').read_bytes(), manifest)
@@ -1120,6 +1134,9 @@ def cmd_hybrid(a) -> int:
         # it decodes every function again to place the tables, so the C must come from the same inputs
         print('hybrid: --own-tables needs the recompiling build that generates every source itself '
               '(no --functions, --no-recompile or --recompiled)', file=sys.stderr)
+        return 2
+    if a.own_image and not a.own_tables:
+        print('hybrid: --own-image needs --own-tables', file=sys.stderr)
         return 2
     accepted, native_fallback, direct, entered = set(), {}, set(), set()
     try:
@@ -1236,7 +1253,8 @@ def cmd_hybrid(a) -> int:
                                     native_fallback=dict(native_fallback), object_cache=a.object_cache,
                                     direct=direct, entered=entered,
                                     **({"published": True} if a.published_c else {}),
-                                    **({"own_tables": True, "hints": hints} if a.own_tables else {}))
+                                    **({"own_tables": True, "hints": hints} if a.own_tables else {}),
+                                    **({"own_image": True} if a.own_image else {}))
             # the link leaves a recompiled source out only after compiling it; an accepted one so left out is
             # built again on its accepted C (each round drops at least one, so this ends)
             excluded = manifest['excluded']
@@ -1355,6 +1373,9 @@ def cmd_rig(a) -> int:
                     if (row := rig.rows_lost_after(path, log, a.limit)) is not None}
             if lost:
                 result['rows_lost_after'] = lost
+            # logs from before there was an end mark, or of a runner that was stopped: how much is missing is unknown
+            if unmarked := [str(path) for path, log in zip(a.paths, (first, second)) if not getattr(log, 'ended', True)]:
+                result['no_end_mark'] = unmarked
             print(json.dumps({**result, 'seeds': seeds, **({'seed_note': note} if note else {})}, indent=1))
             return 0 if result['first_difference'] is None and 'longer' not in result and not lost else 1
         if a.action == 'parity':
@@ -1481,7 +1502,7 @@ def main(argv=None) -> int:
     s.add_argument('--json', action='store_true')
     s.set_defaults(func=cmd_callee_abi)
     s = sub.add_parser('hybrid', help='native hybrid executable: accepted C spliced into a copied primary (M4 tooling)')
-    s.add_argument('action', choices=('build', 'verify', 'run', 'variant'))
+    s.add_argument('action', choices=('build', 'verify', 'run', 'variant', 'image'))
     s.add_argument('output', type=Path, help='build/verify: output directory; run: game directory or exe')
     s.add_argument('functions', nargs='*', help='build: only these fn_XXXXXXXX IDs (default: every eligible C tier); variant: keep these original')
     s.add_argument('--exclude-file', type=Path, action='append', help='build/variant: file of fn IDs to keep original, one per line')
@@ -1514,13 +1535,16 @@ def main(argv=None) -> int:
     s.add_argument('--own-tables', action='store_true',
                    help='build: leave no original byte in .text: the tables the recompiled code reads are copied into '
                         'the build, the rest is erased')
+    s.add_argument('--own-image', action='store_true',
+                   help='build, with --own-tables: write the executable anew (own headers and import table, data from '
+                        'files extracted locally) instead of keeping the copy of the original')
     s.add_argument('--object-cache', type=Path, metavar='DIR',
                    help='build: keep each recompiled source\'s object here by its source, flags, tools and headers; a '
                         'later build compiles only the sources that changed (a local folder; safe to delete)')
     s.add_argument('--direct-calls', action='store_true',
                    help='build: recompiled functions call each other\'s C directly instead of entering at the original '
                         'address each time (faster; a function outside the build is entered as before)')
-    s.add_argument('--from', dest='source', type=Path, help='variant: built hybrid directory to derive from')
+    s.add_argument('--from', dest='source', type=Path, help='variant/image: built hybrid directory to derive from')
     s.add_argument('--manifest', type=Path, help='run: hybrid manifest (omit to run the pinned original)')
     s.add_argument('--seconds', type=float, default=600, help='run: detach after this long')
     s.add_argument('--report', type=Path, help='run: live JSON report path')
