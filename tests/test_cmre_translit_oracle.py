@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import random
 import struct
-import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -22,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from cmre import build, env, translit  # noqa: E402
 
 
-from test_cmre_translit import BASE, FakeFacts  # noqa: E402
+from test_cmre_translit import FakeFacts  # noqa: E402
 
 unicorn = pytest.importorskip("unicorn")
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL  # noqa: E402
@@ -41,8 +42,7 @@ GPR = ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi")
 UC_GPR = {"eax": R.UC_X86_REG_EAX, "ecx": R.UC_X86_REG_ECX, "edx": R.UC_X86_REG_EDX, "ebx": R.UC_X86_REG_EBX,
           "ebp": R.UC_X86_REG_EBP, "esi": R.UC_X86_REG_ESI, "edi": R.UC_X86_REG_EDI}
 STATES = 24
-PASSED: dict[int, dict] = {}
-FAILED: dict[int, str] = {}
+PART_WAIT_SECONDS = 1200
 
 
 @dataclass
@@ -241,6 +241,12 @@ def is_x87(case: Case) -> bool:
     return case.fp > 0 or any(w.startswith("f") for w in case.asm.replace("\n", " ").split())
 
 
+def random_bytes(rng, size: int) -> bytearray:
+    """`bytearray(rng.getrandbits(8) for _ in range(size))` in one draw: each of those takes the top byte of one
+    32-bit word, and one wide draw takes the same words in the same order."""
+    return bytearray(rng.getrandbits(32 * size).to_bytes(4 * size, "little")[3::4])
+
+
 def build_state(rng, case, regs_override=None, cf=None):
     edge = [0, 1, 2, 0x7F, 0x80, 0xFF, 0x100, 0x7FFF, 0x8000, 0xFFFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, 0xFFFFFFFE]
     regs = {}
@@ -254,11 +260,19 @@ def build_state(rng, case, regs_override=None, cf=None):
     flags = {f: rng.getrandbits(1) for f in (CF, ZF, SF, OF)}
     if cf is not None:
         flags[CF] = cf
-    data = bytearray(rng.getrandbits(8) for _ in range(DATA_SIZE))
+    data = random_bytes(rng, DATA_SIZE)
     stack = [rng.getrandbits(32) for _ in range(16)]
     fps = [random_fp(rng) for _ in range(case.fp)]
     return {"regs": regs, "flags": flags, "data": data, "stack": stack, "fps": fps,
             "fpcw": rng.choice(FPCW) if is_x87(case) else None}
+
+
+@pytest.mark.parametrize("size", [1, 2, 3, 0x400, DATA_SIZE])
+def test_random_bytes_are_the_bytes_drawn_one_at_a_time(size):
+    for seed in range(5):
+        one, all_at_once = random.Random(seed), random.Random(seed)
+        assert random_bytes(all_at_once, size) == bytearray(one.getrandbits(8) for _ in range(size))
+        assert all_at_once.getstate() == one.getstate()  # everything drawn after them is unchanged too
 
 
 def read_registers(code: bytes, case: Case) -> list:
@@ -593,25 +607,91 @@ def test_structural_only_templates_are_the_named_ones():
 RECEIPT_DIR = Path(env.ANALYSIS) / "cmre" / "translit-oracle"
 
 
+def parts_folder(tmp_path_factory) -> Path:
+    """One folder for all the workers of this run, new for every run: a part of an earlier run cannot be in it."""
+    base = tmp_path_factory.getbasetemp()
+    if os.environ.get("PYTEST_XDIST_WORKER"):
+        base = base.parent  # each worker's own folder lies in the run's
+    folder = base / "oracle-parts"
+    folder.mkdir(exist_ok=True)
+    return folder
+
+
+def part_path(parts, index: int) -> Path:
+    return Path(parts) / f"case-{index}.json"
+
+
+def write_part(parts, index: int, stats: dict | None, failure: str | None) -> None:
+    """One case's result, once: a second result for the same case is an error."""
+    path = part_path(parts, index)
+    unfinished = path.with_suffix(f".{os.getpid()}.tmp")
+    unfinished.write_text(json.dumps({"tool_digest": translit.TOOL_DIGEST, "case": index, "asm": CASES[index].asm,
+                                      "states": stats and stats["states"], "failed": failure}), encoding="utf-8")
+    try:
+        os.link(unfinished, path)  # appears whole, and never over an earlier one
+    finally:
+        unfinished.unlink()
+
+
+def put_together(parts, receipt_dir) -> list[str]:
+    """Write the receipt if every case has one passing part from this code; otherwise say why not.
+
+    A run that has a part for every case and a failure among them also removes the digest's receipt."""
+    missing, foreign, failed, states = [], [], [], 0
+    for index, case in enumerate(CASES):
+        path = part_path(parts, index)
+        if not path.is_file():
+            missing.append(f"case {index} did not run")
+            continue
+        part = json.loads(path.read_text(encoding="utf-8"))
+        if part["case"] != index or part["asm"] != case.asm:
+            foreign.append(f"case {index} is a part of another case")
+        elif part["tool_digest"] != translit.TOOL_DIGEST:
+            foreign.append(f"case {index} ran on tool digest {part['tool_digest']}")
+        elif part["failed"] is not None:
+            failed.append(f"case {index} failed: {part['failed']}")
+        else:
+            states += part["states"]
+    target = Path(receipt_dir) / f"{translit.TOOL_DIGEST}.json"
+    if failed and not missing:
+        target.unlink(missing_ok=True)
+    if missing or foreign or failed:
+        return missing + foreign + failed
+    receipt = {"tool_digest": translit.TOOL_DIGEST, "inputs": translit.tool_inputs(), "complete": True,
+               "cases": len(CASES), "states_per_build": {"random": STATES, "boundary": len(V) * len(V) * 2},
+               "builds": ["-O0", "-O2"], "structural_only": sorted(STRUCTURAL), "failed": [], "states_run": states}
+    target.parent.mkdir(parents=True, exist_ok=True)
+    unfinished = target.with_suffix(f".{os.getpid()}.tmp")
+    unfinished.write_text(json.dumps(receipt, indent=1), encoding="utf-8")
+    unfinished.replace(target)
+    return []
+
+
+def selects_every_case(items) -> bool:
+    selected = {CASES.index(item.callspec.params["case"]) for item in items
+                if getattr(item, "originalname", None) == "test_template_matches_unicorn"}
+    return selected == set(range(len(CASES)))
+
+
 @pytest.mark.parametrize("case", CASES, ids=[f"{i}-{c.template}" for i, c in enumerate(CASES)])
-def test_template_matches_unicorn(case, tmp_path):
+def test_template_matches_unicorn(case, tmp_path, tmp_path_factory):
     index = CASES.index(case)
     try:
         stats = run_case(case, tmp_path, 7)
     except BaseException as e:
-        FAILED[index] = f"{case.asm!r}: {str(e)[:160]}"
+        write_part(parts_folder(tmp_path_factory), index, None, f"{case.asm!r}: {str(e)[:160]}")
         raise
-    PASSED[index] = stats
+    write_part(parts_folder(tmp_path_factory), index, stats, None)
 
 
-def test_zz_oracle_receipt_for_the_current_tool_digest():
+def test_zz_oracle_receipt_for_the_current_tool_digest(request, tmp_path_factory):
     """A complete run writes the receipt; any run must find a valid one. Absent means failure, not skip."""
-    if len(PASSED) + len(FAILED) == len(CASES):
-        RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
-        receipt = {"tool_digest": translit.TOOL_DIGEST, "inputs": translit.tool_inputs(), "complete": True,
-                   "cases": len(CASES), "states_per_build": {"random": STATES, "boundary": len(V) * len(V) * 2},
-                   "builds": ["-O0", "-O2"], "structural_only": sorted(STRUCTURAL),
-                   "failed": [{"case": i, "why": why} for i, why in sorted(FAILED.items())],
-                   "states_run": sum(s["states"] for s in PASSED.values())}
-        (RECEIPT_DIR / f"{translit.TOOL_DIGEST}.json").write_text(json.dumps(receipt, indent=1), encoding="utf-8")
+    if selects_every_case(request.session.items):
+        parts = parts_folder(tmp_path_factory)
+        if os.environ.get("PYTEST_XDIST_WORKER"):
+            # other workers may still be running cases; all of them were handed out before this test
+            deadline = time.monotonic() + PART_WAIT_SECONDS
+            while time.monotonic() < deadline and not all(part_path(parts, i).is_file() for i in range(len(CASES))):
+                time.sleep(1)
+        assert put_together(parts, RECEIPT_DIR) == []
     assert translit.receipt_problems(RECEIPT_DIR) == []

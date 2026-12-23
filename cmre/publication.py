@@ -30,11 +30,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
+from bisect import bisect_left
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from itertools import groupby
+from multiprocessing.shared_memory import SharedMemory
 from pathlib import Path, PurePosixPath
 
 from . import env
@@ -50,6 +54,18 @@ TEXT_MINIMUM = 24
 TEXT_QUOTE_LIMIT = 64
 TEXT_FILE_LIMIT = 256
 LISTING_LINES = 8
+# How a scan is spread and searched. None of these changes a finding.
+SCAN_WORKERS = 6
+PARALLEL_BYTES = 4 << 20  # smaller scans stay in this process
+BATCH_BYTES = 1 << 20  # blob bytes handed to a worker at a time
+FILTER_BITS = 29  # 64 MiB bit table of block hashes in front of the sorted index
+FILTER_SMALL_BITS = 20
+HASH_MULTIPLIER = 0x9E3779B97F4A7C15
+SCALAR_SLOTS = 16  # more candidate positions than this are extended as arrays
+PAIRS = 1 << 21  # (position, indexed block) pairs screened at a time
+# A run is at least STRIDE + NEARBY bytes, so the bytes right around a block can rule it out. _words pads by these.
+NEARBY = 8
+BEFORE, AFTER = NEARBY, STRIDE + NEARBY
 RECEIPT_SCHEMA = PUBLICATION_SCHEMA
 RECEIPTS = env.ANALYSIS / "cmre/publication"
 SUPPLIED = tuple(env.ROOT / "CM0102" / name for name in ("Game", "Original-3.9.60", "InstallMedia"))
@@ -144,29 +160,36 @@ def _label(path: Path) -> str:
 class OriginalIndex:
     """Sorted 8-byte blocks of the supplied files, extended to full runs on a hit."""
 
-    def __init__(self, files, values, owners, offsets, copies):
+    def __init__(self, files, values, owners, offsets, copies, sizes):
         self.files = files  # [(path, sha256, stride)]
         self.values, self.owners, self.offsets = values, owners, offsets
         self.copies = copies  # size -> [(sha256, or None for unhashed archives, path)]
-        self._data: dict[int, bytes] = {}
+        self.sizes = sizes  # indexed file sizes, in `files` order
+        self._corpus = self._filter = None
 
     @classmethod
     def build(cls, roots=SUPPLIED, copy_only=COPY_ONLY) -> "OriginalIndex":
         import numpy as np
 
-        listed = lambda tree: sorted(p for root in tree if Path(root).is_dir() for p in Path(root).rglob("*") if p.is_file())
+        def listed(tree):
+            return sorted(p for root in tree if Path(root).is_dir() for p in Path(root).rglob("*") if p.is_file())
+
         copies: dict[int, list[tuple[str | None, Path]]] = {}
         unique: dict[str, Path] = {}
-        for path in listed(copy_only):
-            copies.setdefault(path.stat().st_size, []).append((_sha256(path), path))
-        for path in listed(roots):
+        generated, supplied = listed(copy_only), listed(roots)
+        hashed = generated + [p for p in supplied if p.suffix.lower() not in CONTAINERS]
+        with ThreadPoolExecutor(SCAN_WORKERS) as threads:
+            digests = dict(zip(hashed, threads.map(_sha256, hashed)))
+        for path in generated:
+            copies.setdefault(path.stat().st_size, []).append((digests[path], path))
+        for path in supplied:
             if path.suffix.lower() in CONTAINERS:
                 copies.setdefault(path.stat().st_size, []).append((None, path))  # hashed only on a size match
                 continue
-            sha = _sha256(path)
+            sha = digests[path]
             copies.setdefault(path.stat().st_size, []).append((sha, path))
             unique.setdefault(sha, path)
-        files, values, owners, offsets = [], [], [], []
+        files, values, owners, offsets, sizes = [], [], [], [], []
         uniform = np.uint64(0x0101010101010101)
         for sha, path in sorted(unique.items(), key=lambda item: str(item[1])):
             data = path.read_bytes()
@@ -181,6 +204,7 @@ class OriginalIndex:
             offsets.append(np.nonzero(keep)[0].astype(np.int64) * stride)
             owners.append(np.full(int(keep.sum()), len(files), np.int32))
             files.append((path, sha, stride))
+            sizes.append(len(data))
         if files:
             values, owners, offsets = (np.concatenate(x) for x in (values, owners, offsets))
             order = np.argsort(values, kind="stable")
@@ -188,7 +212,7 @@ class OriginalIndex:
         else:
             values = np.zeros(0, np.uint64)
             owners, offsets = np.zeros(0, np.int32), np.zeros(0, np.int64)
-        return cls(files, values, owners, offsets, copies)
+        return cls(files, values, owners, offsets, copies, sizes)
 
     def identity(self) -> str:
         files = [[_label(path), sha, stride] for path, sha, stride in self.files]
@@ -197,10 +221,98 @@ class OriginalIndex:
                    "files": files}
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
-    def _source(self, owner: int) -> bytes:
-        if owner not in self._data:
-            self._data[owner] = self.files[owner][0].read_bytes()
-        return self._data[owner]
+    def _read_sources(self, into) -> None:
+        """Every indexed file, end to end, into one buffer."""
+        position = 0
+        for (path, _, _), size in zip(self.files, self.sizes):
+            with path.open("rb") as handle:
+                if handle.readinto(into[position:position + size]) != size or handle.read(1):
+                    raise SystemExit(f"supplied file changed during the scan: {path}")
+            position += size
+
+    def _build_filter(self, into) -> None:
+        import numpy as np
+
+        for begin in range(0, len(self.values), 1 << 20):
+            slot = self._hash(self.values[begin:begin + (1 << 20)])
+            np.bitwise_or.at(into, slot >> 3, np.left_shift(1, slot & 7).astype(np.uint8))
+
+    def _filter_bits(self) -> int:
+        return FILTER_BITS if len(self.values) > 1 << 16 else FILTER_SMALL_BITS
+
+    def _hash(self, values):
+        import numpy as np
+
+        return ((values * np.uint64(HASH_MULTIPLIER)) >> np.uint64(64 - self._filter_bits())).astype(np.int64)
+
+    def _padded_sources(self, into) -> None:
+        """The sources with NEARBY zeros either side of the block that any position names."""
+        into[:BEFORE] = 0
+        into[len(into) - AFTER:] = 0
+        self._read_sources(memoryview(into)[BEFORE:len(into) - AFTER])
+
+    def _tables(self) -> None:
+        import numpy as np
+
+        if self._corpus is None:
+            padded = np.empty(BEFORE + sum(self.sizes) + AFTER, np.uint8)
+            self._padded_sources(padded)
+            table = np.zeros((1 << self._filter_bits()) // 8, np.uint8)
+            self._build_filter(table)
+            self._attach(padded, table)
+
+    def _attach(self, padded, table) -> None:
+        import numpy as np
+
+        assert min(THRESHOLD, COARSE_MINIMUM) >= STRIDE + NEARBY
+        self._corpus, self._filter = padded[BEFORE:len(padded) - AFTER], table
+        self._words = _words(padded)
+        self._sizes = np.array(self.sizes, np.int64)
+        self._base = np.cumsum(self._sizes) - self._sizes
+        self._minimum = np.array([THRESHOLD if stride == STRIDE else COARSE_MINIMUM for _, _, stride in self.files],
+                                 np.int64)
+
+    def share(self) -> tuple[list[SharedMemory], dict]:
+        """The index in shared memory, and what a worker needs to open it."""
+        import numpy as np
+
+        blocks, arrays = [], {}
+
+        def block(name, dtype, count):
+            memory = SharedMemory(create=True, size=max(1, count * np.dtype(dtype).itemsize))
+            blocks.append(memory)
+            arrays[name] = (memory.name, dtype, count)
+            return np.frombuffer(memory.buf, dtype, count)
+
+        try:
+            for name, dtype in (("values", "<u8"), ("owners", "<i4"), ("offsets", "<i8")):
+                source = getattr(self, name)
+                block(name, dtype, len(source))[:] = source
+            self._padded_sources(block("corpus", "|u1", BEFORE + sum(self.sizes) + AFTER))
+            table = block("filter", "|u1", (1 << self._filter_bits()) // 8)
+            table[:] = 0
+            self._build_filter(table)
+        except BaseException:
+            _release(blocks)
+            raise
+        return blocks, {"arrays": arrays, "files": [(str(path), sha, stride) for path, sha, stride in self.files],
+                        "sizes": self.sizes,
+                        "copies": {size: [(sha, str(path)) for sha, path in rows] for size, rows in self.copies.items()}}
+
+    @classmethod
+    def attach(cls, shared: dict) -> tuple["OriginalIndex", list[SharedMemory]]:
+        import numpy as np
+
+        blocks, arrays = [], {}
+        for name, (memory, dtype, count) in shared["arrays"].items():
+            blocks.append(SharedMemory(name=memory, track=False))
+            arrays[name] = np.frombuffer(blocks[-1].buf, dtype, count)
+        index = cls([(Path(path), sha, stride) for path, sha, stride in shared["files"]], arrays["values"],
+                    arrays["owners"], arrays["offsets"],
+                    {size: [(sha, Path(path)) for sha, path in rows] for size, rows in shared["copies"].items()},
+                    shared["sizes"])
+        index._attach(arrays["corpus"], arrays["filter"])
+        return index, blocks
 
     def copy_of(self, data: bytes) -> Path | None:
         candidates = self.copies.get(len(data))
@@ -214,45 +326,179 @@ class OriginalIndex:
 
     def runs(self, data: bytes) -> list[tuple[int, int, int, int]]:
         """Distinctive copied runs as (start, length, owner, source offset), in data order."""
-        import numpy as np
-
         if len(data) < STRIDE or not len(self.values):
             return []
-        array = np.frombuffer(data, np.uint8)
-        hits = []
-        for phase in range(STRIDE):
-            count = (len(array) - phase) // STRIDE
-            if count <= 0:
-                break
-            windows = array[phase:phase + count * STRIDE].view("<u8")
-            slots = np.minimum(np.searchsorted(self.values, windows), len(self.values) - 1)
-            hits.extend(int(i) * STRIDE + phase for i in np.nonzero(self.values[slots] == windows)[0])
+        self._tables()
         found, covered = [], 0
-        for start in sorted(hits):
+        for start, slots in self._candidates(data):
             if start < covered:
                 continue
-            value = np.frombuffer(data, "<u8", 1, start)[0]
-            lo, hi = np.searchsorted(self.values, value, "left"), np.searchsorted(self.values, value, "right")
-            best = None
-            for slot in range(lo, hi):
-                owner, offset = int(self.owners[slot]), int(self.offsets[slot])
-                source = self._source(owner)
-                back = 0
-                while back < start and back < offset and data[start - back - 1] == source[offset - back - 1]:
-                    back += 1
-                ahead = STRIDE
-                while start + ahead < len(data) and offset + ahead < len(source) and \
-                        data[start + ahead] == source[offset + ahead]:
-                    ahead += 1
-                minimum = THRESHOLD if self.files[owner][2] == STRIDE else COARSE_MINIMUM
-                run = (start - back, back + ahead, owner, offset - back)
-                if run[1] >= minimum and len(set(data[run[0]:run[0] + run[1]])) >= MIN_DISTINCT and (
-                        best is None or run[1] > best[1]):
-                    best = run
+            best = (self._longest_of_few if len(slots) <= SCALAR_SLOTS else self._longest_of_many)(data, start, slots)
             if best:
                 found.append(best)
                 covered = best[0] + best[1]
         return found
+
+    def _candidates(self, data: bytes):
+        """In data order, each position that may start a run, with the index slots that may be its longest.
+
+        A slot is left out only when fewer than NEARBY further bytes agree on both sides of the block together,
+        so its run is shorter than any minimum."""
+        import numpy as np
+
+        positions, values = self._hits(data)
+        if not len(positions):
+            return
+        order = np.argsort(values, kind="stable")  # searching in value order stays in the processor's cache
+        low, high = np.empty(len(values), np.int64), np.empty(len(values), np.int64)
+        low[order] = self.values.searchsorted(values[order], "left")
+        high[order] = self.values.searchsorted(values[order], "right")
+        count = high - low
+        total = np.cumsum(count)
+        words = _words(np.frombuffer(bytes(BEFORE) + data + bytes(AFTER), np.uint8))
+        begin = 0
+        while begin < len(positions):
+            end = max(begin + 1, int(total.searchsorted((total[begin - 1] if begin else 0) + PAIRS, "right")))
+            counts = count[begin:end]
+            hit = np.repeat(np.arange(begin, end), counts)
+            slot = low[hit] + np.arange(len(hit)) - np.repeat(np.cumsum(counts) - counts, counts)
+            where = self._base[self.owners[slot]] + self.offsets[slot]
+            at = positions[hit]
+            ahead = words[at + AFTER] ^ self._words[where + AFTER]
+            # equal bytes straight after the block: trailing zero bytes of the difference
+            same = np.bitwise_count((ahead & (~ahead + np.uint64(1))) - np.uint64(1)) >> 3
+            keep = np.nonzero(same >= NEARBY)[0]
+            rest = np.nonzero(same < NEARBY)[0]
+            # the others need the remaining bytes to agree just before it: the top of the preceding word
+            before = words[at[rest]] ^ self._words[where[rest]]
+            keep = np.sort(np.concatenate([keep, rest[before >> (same[rest] * 8).astype(np.uint64) == 0]]))
+            if len(keep):
+                hit, slot = hit[keep], slot[keep]
+                first = np.concatenate([[0], np.nonzero(np.diff(hit))[0] + 1, [len(hit)]]).tolist()
+                starts = positions[hit[first[:-1]]].tolist()
+                for start, lo, hi in zip(starts, first, first[1:]):
+                    yield start, slot[lo:hi]
+            begin = end
+
+    def _hits(self, data: bytes):
+        """Every position of `data` whose 8 bytes are an indexed block, in order, and those bytes."""
+        import numpy as np
+
+        array = np.frombuffer(data, np.uint8)
+        hits, found = [], []
+        for phase in range(STRIDE):
+            count = (len(array) - phase) // STRIDE
+            if count <= 0:
+                break
+            every = array[phase:phase + count * STRIDE].view("<u8")
+            for begin in range(0, count, 1 << 20):
+                windows = every[begin:begin + (1 << 20)]
+                slot = self._hash(windows)
+                maybe = np.nonzero(self._filter[slot >> 3] >> (slot & 7).astype(np.uint8) & 1)[0]
+                needles = windows[maybe]
+                slots = np.minimum(np.searchsorted(self.values, needles), len(self.values) - 1)
+                same = self.values[slots] == needles
+                hits.append((maybe[same] + begin) * STRIDE + phase)
+                found.append(needles[same])
+        if not hits:
+            return np.zeros(0, np.int64), np.zeros(0, np.uint64)
+        positions = np.concatenate(hits)
+        order = np.argsort(positions, kind="stable")
+        return positions[order], np.concatenate(found)[order]
+
+    def _longest_of_few(self, data: bytes, start: int, slots):
+        source, best = memoryview(self._corpus), None
+        for slot in slots.tolist():
+            owner, offset = int(self.owners[slot]), int(self.offsets[slot])
+            where = int(self._base[owner]) + offset
+            back = _same_before(data, start, source, where, min(start, offset))
+            ahead = STRIDE + _same_after(data, start + STRIDE, source, where + STRIDE,
+                                         min(len(data) - start, self.sizes[owner] - offset) - STRIDE)
+            run = (start - back, back + ahead, owner, offset - back)
+            if run[1] >= self._minimum[owner] and len(set(data[run[0]:run[0] + run[1]])) >= MIN_DISTINCT and (
+                    best is None or run[1] > best[1]):
+                best = run
+        return best
+
+    def _longest_of_many(self, data: bytes, start: int, slots):
+        """`_longest_of_few` over all the positions at once."""
+        import numpy as np
+
+        owners, offsets = self.owners[slots], self.offsets[slots]
+        where = self._base[owners] + offsets
+        array = np.frombuffer(data, np.uint8)
+        back = _extents(array, start, self._corpus, where, np.minimum(offsets, start), -1)
+        limit = np.minimum(self._sizes[owners] - offsets, len(data) - start) - STRIDE
+        ahead = STRIDE + _extents(array, start + STRIDE, self._corpus, where + STRIDE, limit, 1)
+        length = back + ahead
+        eligible = np.nonzero(length >= self._minimum[owners])[0]
+        varied = {}
+        for i in eligible[np.argsort(-length[eligible], kind="stable")].tolist():
+            key = int(back[i]), int(length[i])
+            if key not in varied:
+                first = start - key[0]
+                varied[key] = len(set(data[first:first + key[1]])) >= MIN_DISTINCT
+            if varied[key]:
+                return start - key[0], key[1], int(owners[i]), int(offsets[i]) - key[0]
+        return None
+
+
+def _words(padded):
+    """The 8 bytes at every byte position of a buffer, as integers."""
+    import numpy as np
+
+    return np.ndarray((max(0, len(padded) - 7),), "<u8", buffer=padded, strides=(1,))
+
+
+def _same_after(data, start: int, source, where: int, limit: int) -> int:
+    """How many bytes from data[start:] and source[where:] are equal, up to `limit`."""
+    same, step = 0, 8
+    while same < limit:
+        size = min(step, limit - same)
+        a, b = data[start + same:start + same + size], source[where + same:where + same + size]
+        if a == b:
+            same, step = same + size, step * 2
+        elif size == 1:
+            break
+        else:
+            step = size // 2
+    return same
+
+
+def _same_before(data, start: int, source, where: int, limit: int) -> int:
+    """How many bytes ending before data[start] and source[where] are equal, up to `limit`."""
+    same, step = 0, 8
+    while same < limit:
+        size = min(step, limit - same)
+        if data[start - same - size:start - same] == source[where - same - size:where - same]:
+            same, step = same + size, step * 2
+        elif size == 1:
+            break
+        else:
+            step = size // 2
+    return same
+
+
+def _extents(data, start: int, corpus, where, limit, direction: int):
+    """Per position in `where`: equal bytes from data[start] onward (direction 1) or before it (-1), up to `limit`."""
+    import numpy as np
+
+    same = np.zeros(len(where), np.int64)
+    alive = np.nonzero(limit > 0)[0]
+    done, step = 0, 8
+    while len(alive):
+        step = max(8, min(step, 2_000_000 // len(alive)))
+        span = np.arange(step)
+        offset = done + span if direction > 0 else -(done + span) - 1
+        within = span[None, :] < (limit[alive] - done)[:, None]
+        at = start + offset
+        wanted = data[np.clip(at, 0, len(data) - 1)]
+        equal = (corpus[np.clip(where[alive][:, None] + offset, 0, len(corpus) - 1)] == wanted) & within
+        matched = np.where(equal.all(axis=1), step, np.argmin(equal, axis=1))
+        same[alive] += matched
+        alive = alive[matched == step]
+        done, step = done + step, step * 2
+    return same
 
 
 def hex_sequences(text: bytes):
@@ -260,6 +506,9 @@ def hex_sequences(text: bytes):
     tokens: list[re.Match] = []
 
     def flush():
+        if sum(len(t[1]) for t in tokens) < 2 * THRESHOLD:  # too few digits for any sequence
+            tokens.clear()
+            return []
         written, run = [], []
         for token in tokens + [None]:
             if token is None or len(token[1]) % 2:
@@ -268,7 +517,10 @@ def hex_sequences(text: bytes):
                 run = []
             else:
                 run.append(token)
-        width = lambda t: len(t[1]) if text[t.start() - 2:t.start()].lower() == b"0x" and len(t[1]) in (4, 8, 16) else 0
+
+        def width(t):
+            return len(t[1]) if text[t.start() - 2:t.start()].lower() == b"0x" and len(t[1]) in (4, 8, 16) else 0
+
         for size, group in groupby(tokens, key=width):
             group = list(group)
             if size and len(group) > 1:
@@ -286,6 +538,19 @@ def hex_sequences(text: bytes):
 
 def _line(text: bytes, offset: int) -> int:
     return text.count(b"\n", 0, offset) + 1
+
+
+def _line_numbers(text: bytes):
+    """`_line` for many offsets of one text."""
+    newlines: list[int] = []
+
+    def line(offset: int) -> int:
+        if not newlines:
+            newlines.extend(m.start() for m in re.finditer(rb"\n", text))
+            newlines.append(len(text))
+        return bisect_left(newlines, offset, 0, len(newlines) - 1) + 1
+
+    return line
 
 
 def path_findings(path: str) -> list[Finding]:
@@ -344,12 +609,12 @@ def content_findings(path: str, data: bytes, index: OriginalIndex, source_review
         binary = True
     if binary:
         found.append(Finding(path, "binary", "binary content needs an explicit publication decision"))
-    seen, text = set(), []
+    seen, text, line_of = set(), [], _line_numbers(data)
     candidates = [(None, data)] + list(hex_sequences(data))
     for number, (where, candidate) in enumerate(candidates):
         for start, length, owner, offset in index.runs(candidate):
             run = candidate[start:start + length]
-            line = _line(data, start if where is None else where)
+            line = line_of(start if where is None else where)
             source = _label(index.files[owner][0])
             if PRINTABLE.fullmatch(run):
                 if length >= TEXT_MINIMUM and not IDENTIFIER.fullmatch(run):
@@ -424,6 +689,64 @@ def accepted_mismatch(path: str, data: bytes) -> list[Finding]:
 
 def scan_blob(path: str, data: bytes, index: OriginalIndex, source_reviews=None) -> list[Finding]:
     return sorted(set(path_findings(path) + content_findings(path, data, index, source_reviews)))
+
+
+def _release(blocks) -> None:
+    for memory in blocks:
+        try:
+            memory.close()
+        except BufferError:  # an array still views it; the operating system frees it with the process
+            pass
+        try:
+            memory.unlink()
+        except FileNotFoundError:
+            pass
+
+
+_worker: dict = {}
+
+
+def _open_worker(shared: dict, root: str, source_reviews) -> None:
+    env.ROOT = Path(root)  # labels in findings are relative to the parent's checkout
+    index, blocks = OriginalIndex.attach(shared)
+    _worker.update(index=index, blocks=blocks, reviews=source_reviews)
+
+
+def _scan_batch(batch) -> list:
+    return [((name, path), content_findings(path, data, _worker["index"], _worker["reviews"]))
+            for name, data, paths in batch for path in paths]
+
+
+def contents_findings(blobs, index: OriginalIndex, source_reviews=None, *, workers: int | None = None) -> dict:
+    """{(name, path): content_findings} for `blobs` of (name, data, paths), spread over processes when large.
+
+    A worker that fails or dies raises here, so a scan never reports on part of its input."""
+    blobs = sorted(blobs, key=lambda blob: -len(blob[1]))  # the largest first, so none is left to run alone at the end
+    if workers is None:
+        large = sum(len(data) for _, data, _ in blobs) >= PARALLEL_BYTES
+        workers = min(SCAN_WORKERS, os.cpu_count() or 1) if large else 1
+    if workers < 2:
+        return {(name, path): content_findings(path, data, index, source_reviews)
+                for name, data, paths in blobs for path in paths}
+    batches, size = [], BATCH_BYTES
+    for blob in blobs:
+        if size >= BATCH_BYTES:
+            batches.append([])
+            size = 0
+        batches[-1].append(blob)
+        size += len(blob[1])
+    shared_blocks, shared = index.share()
+    try:
+        with ProcessPoolExecutor(workers, initializer=_open_worker,
+                                 initargs=(shared, str(env.ROOT), source_reviews)) as pool:
+            futures = [pool.submit(_scan_batch, batch) for batch in batches]
+            try:
+                return dict(row for future in as_completed(futures) for row in future.result())
+            except BaseException:
+                pool.shutdown(cancel_futures=True)
+                raise
+    finally:
+        _release(shared_blocks)
 
 
 def _git(repo: Path, *args: str, stdin: bytes | None = None) -> bytes:
@@ -506,10 +829,12 @@ def scan_commit(repo: Path, ref: str, index: OriginalIndex,
             meta, path = line.split("\t", 1)
             tip[path] = meta.split()[2]
     tip_blobs = set(tip.values())
-    for sha, data in _blobs(repo, sorted(named)):
+    content = contents_findings(((sha, data, sorted(named[sha])) for sha, data in _blobs(repo, sorted(named))),
+                                index, source_reviews)
+    for sha in sorted(named):
         for path in sorted(named[sha]):
             found += path_findings(path)
-            entries = content_findings(path, data, index, source_reviews)
+            entries = content[sha, path]
             if entries and sha in published and sha not in tip_blobs:
                 scope = "reachable history only"
                 public_history += [Finding(row.path, row.kind, f"{row.detail} [{scope}; blob {sha[:12]}; "

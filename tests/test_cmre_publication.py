@@ -1,7 +1,10 @@
 """Publication boundary: original bytes, listings, assets and credentials stay out of Git."""
 import json
+import os
 import random
 import subprocess
+from concurrent.futures.process import BrokenProcessPool
+from types import SimpleNamespace
 
 import pytest
 
@@ -686,3 +689,138 @@ def test_no_tracked_file_is_taken_for_recompiler_output():
     paths = [p for p in listed.decode().split("\0") if p and (env.ROOT / p).is_file()]
     assert len(paths) > 100
     assert [p for p in paths if pub.recompiled_match(p, (env.ROOT / p).read_bytes())] == []
+
+
+def _runs_by_hand(index, data):
+    """`OriginalIndex.runs` written as plainly as its rule: every position, every indexed block, byte by byte."""
+    blocks = {}
+    for value, owner, offset in zip(index.values.tolist(), index.owners.tolist(), index.offsets.tolist()):
+        blocks.setdefault(value.to_bytes(8, "little"), []).append((owner, offset))
+    sources = [path.read_bytes() for path, _, _ in index.files]
+    found, covered = [], 0
+    for start in range(len(data) - 7):
+        if start < covered:
+            continue
+        best = None
+        for owner, offset in blocks.get(data[start:start + 8], ()):
+            source, back, ahead = sources[owner], 0, 8
+            while back < start and back < offset and data[start - back - 1] == source[offset - back - 1]:
+                back += 1
+            while start + ahead < len(data) and offset + ahead < len(source) and data[start + ahead] == source[offset + ahead]:
+                ahead += 1
+            minimum = pub.THRESHOLD if index.files[owner][2] == pub.STRIDE else pub.COARSE_MINIMUM
+            run = (start - back, back + ahead, owner, offset - back)
+            if run[1] >= minimum and len(set(data[run[0]:run[0] + run[1]])) >= pub.MIN_DISTINCT and (
+                    best is None or run[1] > best[1]):
+                best = run
+        if best:
+            found.append(best)
+            covered = best[0] + best[1]
+    return found
+
+
+def _excerpts(seed, sources, motif):
+    """Text made of pieces of the sources at every alignment and length, noise and repeated blocks."""
+    rng, pieces = random.Random(seed), []
+    for _ in range(120):
+        source = rng.choice(sources)
+        start = rng.randrange(len(source))
+        pieces.append(rng.choice([source[start:start + rng.randrange(1, 140)], motif + rng.randbytes(rng.randrange(9)),
+                                  motif * rng.randrange(1, 4), rng.randbytes(rng.randrange(1, 30))]))
+    # the first and last bytes of a source and of the text, where the extension stops
+    return sources[0][:40] + b"".join(pieces) + sources[0][-40:]
+
+
+@pytest.mark.parametrize("scalar_slots", [0, 16, 10**9])
+def test_runs_equal_the_plain_rule_for_every_way_of_extending(tmp_path, monkeypatch, scalar_slots):
+    monkeypatch.setattr(pub, "SCALAR_SLOTS", scalar_slots)
+    monkeypatch.setattr(pub, "PAIRS", 64)  # many small screening batches
+    root = tmp_path / "supplied"
+    root.mkdir()
+    rng = random.Random(5)
+    motif = rng.randbytes(8)  # one block at many places, followed and preceded differently
+    image = b"MZ" + bytes(6) + b"".join(motif + rng.randbytes(rng.choice((0, 8, 16, 64))) for _ in range(60))
+    table = b"".join(rng.randbytes(56) + motif + rng.randbytes(64) for _ in range(30))
+    (root / "game.exe").write_bytes(image)
+    (root / "table.dat").write_bytes(table)
+    index = pub.OriginalIndex.build([root])
+    found = 0
+    for seed in range(12):
+        data = _excerpts(seed, [image, table], motif)
+        expected = _runs_by_hand(index, data)
+        assert index.runs(data) == expected
+        found += len(expected)
+    assert found > 100  # the comparison is not of empty lists
+
+
+def test_runs_equal_the_plain_rule_with_the_full_size_block_table(tmp_path):
+    root = tmp_path / "supplied"
+    root.mkdir()
+    image = b"MZ" + _random(9, 600 * 1024)  # more blocks than the small table takes
+    (root / "game.exe").write_bytes(image)
+    index = pub.OriginalIndex.build([root])
+    assert index._filter_bits() == pub.FILTER_BITS
+    for seed in range(3):
+        data = _excerpts(seed, [image], image[64:72])
+        assert index.runs(data) == _runs_by_hand(index, data)
+
+
+def _many_blobs(originals):
+    planted = originals["image"][300:340]
+    blobs = [(f"{n:040x}", b"authored %d\n" % n * 20, [f"src/a{n}.py"]) for n in range(30)]
+    blobs.append(("f" * 40, b"/* " + planted.hex().encode() + b" */\n", ["src/first.c", "src/second.c"]))
+    blobs.append(("e" * 40, originals["data"][64:400], ["docs/copied.txt"]))
+    return blobs
+
+
+def test_a_scan_spread_over_processes_finds_what_one_process_finds(originals, monkeypatch):
+    monkeypatch.setattr(pub, "BATCH_BYTES", 256)
+    one = pub.contents_findings(_many_blobs(originals), originals["index"], workers=1)
+    many = pub.contents_findings(_many_blobs(originals), originals["index"], workers=3)
+    assert many == one
+    assert kinds(one["f" * 40, "src/second.c"]) == ["original-bytes"]
+    assert kinds(one["e" * 40, "docs/copied.txt"]) == ["binary", "original-bytes"]
+
+
+def test_a_scan_worker_that_fails_stops_the_scan(originals):
+    broken = _many_blobs(originals) + [("d" * 40, "not bytes", ["src/broken.c"])]
+    with pytest.raises(AttributeError):
+        pub.contents_findings(broken, originals["index"], workers=2)
+
+
+def test_commit_scan_over_processes_finds_a_planted_excerpt(originals, repo, monkeypatch):
+    monkeypatch.setattr(pub, "PARALLEL_BYTES", 0)
+    monkeypatch.setattr(pub, "SCAN_WORKERS", 2)
+    _commit(repo, {"a.txt": originals["image"][100:140].hex().encode(), "b.txt": b"authored\n"}, "copy")
+    commit = _commit(repo, {"a.txt": None}, "remove")
+    _, findings = pub.scan_commit(repo, commit, originals["index"], private_refs=())
+    assert [(f.path, f.kind) for f in findings] == [("a.txt", "original-bytes")]
+
+
+def test_a_scan_over_processes_answers_for_empty_and_tiny_blobs(originals, monkeypatch):
+    monkeypatch.setattr(pub, "BATCH_BYTES", 1)  # a batch each, the empty one too
+    blobs = [("a" * 40, b"", ["empty.py"]), ("b" * 40, b"abc", ["short.py"]), ("c" * 40, b"1234567", ["seven.py"]),
+             ("d" * 40, b"", ["assets/empty.bin", "other.py"])]
+    one = pub.contents_findings(blobs, originals["index"], workers=1)
+    assert pub.contents_findings(blobs, originals["index"], workers=2) == one
+    assert sorted(one) == sorted((name, path) for name, _, paths in blobs for path in paths)
+
+
+def _killed_worker(batch):
+    os._exit(3)
+
+
+def test_a_killed_scan_worker_ends_in_an_error_and_no_receipt(originals, repo, tmp_path, monkeypatch):
+    commit = _commit(repo, {"a.txt": b"authored\n"}, "one")
+    monkeypatch.setattr(pub.env, "ROOT", repo)
+    monkeypatch.setattr(pub, "RECEIPTS", tmp_path / "receipts")
+    monkeypatch.setattr(pub, "supplied_index", lambda: originals["index"])
+    monkeypatch.setattr(pub, "PARALLEL_BYTES", 0)
+    monkeypatch.setattr(pub, "SCAN_WORKERS", 2)
+    monkeypatch.setattr(pub, "_scan_batch", _killed_worker)
+    monkeypatch.setattr(pub, "PRIVATE_REFS", ())
+    arguments = SimpleNamespace(source_reviews=None, commit=commit, staged=False, paths=[], remote="origin",
+                                destination="main", private_ref=None, limit=10)
+    with pytest.raises(BrokenProcessPool):
+        pub.command(arguments)
+    assert not (tmp_path / "receipts").exists()

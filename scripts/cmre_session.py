@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -42,6 +43,7 @@ def condense(args: tuple[str, ...], lines: list[str]) -> list[str]:
 def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
     """pytest-xdist options for the full suite: half the processors, at most 12 workers, each test file whole on
     one worker (`--dist loadfile`), so tests that share a file's fixtures and state run as they do one after another.
+    Files are handed out as tests/conftest.py orders them, the longest first (`--no-loadscope-reorder`).
     CMRE_PYTEST_JOBS sets the worker count; 0 or 1 runs the suite in this one process, as does a missing xdist."""
     import importlib.util
 
@@ -52,7 +54,7 @@ def pytest_parallel(environ=None, cpus: int | None = None) -> list[str]:
     jobs = int(raw) if raw else min(12, (cpus if cpus is not None else os.cpu_count() or 1) // 2)
     if jobs < 2 or importlib.util.find_spec("xdist") is None:
         return []
-    return ["-n", str(jobs), "--dist", "loadfile"]
+    return ["-n", str(jobs), "--dist", "loadfile", "--no-loadscope-reorder"]
 
 
 SERIAL_RERUN_LIMIT = 10  # failures in more test files than this are no accident of load: the run stands as it is
@@ -614,6 +616,33 @@ class Journal:
         self.save()
 
 
+def external_tools() -> dict:
+    """The programs outside Python that the tests start, resolved as a subprocess of this runner finds them."""
+    from cmre import env
+
+    # a bare name is started as name.exe from PATH on Windows, so a .cmd of the same name is not what would run
+    return {"git": shutil.which("git.exe" if os.name == "nt" else "git"), "gcc": env.tool("gcc")}
+
+
+def probe_tools(tools: dict) -> tuple[dict, str | None]:
+    """Each tool's path and version, and the first one that does not run. PATH and the choice of tool stay as they are.
+
+    This shows only that the tool starts and prints a version, not that it can do what the tests ask of it."""
+    record = {}
+    for name, path in tools.items():
+        if path is None:
+            return record, f"{name} is not on PATH"
+        try:
+            ran = subprocess.run([path, "--version"], capture_output=True, text=True, errors="replace", timeout=120)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return record, f"{name} does not run: {path} ({type(exc).__name__}: {exc})"
+        if ran.returncode or not ran.stdout.strip():
+            said = " ".join((ran.stderr or ran.stdout).split())[:300]
+            return record, f"{name} does not run: {path} (exit {ran.returncode}: {said})"
+        record[name] = {"path": path, "version": ran.stdout.splitlines()[0].strip()}
+    return record, None
+
+
 def drive(mode: str, command: list[str], execute) -> int:
     if mode == 'split-audit':
         tooling = execute(SPLIT_TOOLING)
@@ -689,6 +718,11 @@ def main(argv=None) -> int:
                 journal.save()
             print(f"Receipt: {journal.path}", flush=True)
             try:
+                if args.mode in ("start", "check", "run"):
+                    journal.data["tools"], problem = probe_tools(external_tools())
+                    journal.save()
+                    if problem:
+                        raise RuntimeError("Nothing was run; fix PATH or the installation: " + problem)
                 code = drive(args.mode, getattr(args, "command", []), journal.execute)
                 if code == 0 and args.mode in ("start", "check"):
                     journal.data["coverage"] = coverage()
