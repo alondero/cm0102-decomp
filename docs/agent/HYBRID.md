@@ -428,12 +428,14 @@ jump keeps the original's address in its bytes), a plain number that points into
 would lose its only code. `hybrid verify` compares every byte of the erased section and counts apart that all but the
 entry jumps is `int3`.
 
-What stays outside this check: an address that leads into the erased code at no entry jump. Two scans (22 December
-2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a virtual table slot, and the C
-runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and `0x94a633`. In the operands of all
-1,776,769 instructions the recompiled flows decode, besides amounts of money and flag values: `0x944f62`, `0x9450be` and
-`0x9451f4`, where the C runtime goes on after an unwind. Reached, they stop at `int3`, so a C++ or structured exception
-is unproven in such a build. The build lists the plain numbers in its manifest (`own_tables.loose_numbers`: value and
+What stays outside this check: an address that leads into the erased code at no entry jump; reached, it stops at
+`int3`. Two scans (22 December 2026) looked for them. In the original's data, besides chance values: `0x5752e0`, a
+virtual table slot, and the C runtime's exception handlers `0x946381`, `0x94a5cd`, `0x94a5dd`, `0x94a623` and
+`0x94a633`. In the operands of all 1,776,769 instructions the recompiled flows decode, besides amounts of money and
+flag values: `0x944f62`, `0x9450be` and `0x9451f4`, where the C runtime goes on after an unwind. The first and last of
+these three continue in recompiled code. The other seven get C and an entry jump of their own (`standalone.INNER`; a
+`linked` row with `inner`): each is recompiled in a process of its own, because as an ordinary entry it would cut the
+function around it short. No parity run has raised an exception yet, so exceptions stay unproven. The build lists the plain numbers in its manifest (`own_tables.loose_numbers`: value and
 first instruction). The functions an ordinary build links without an entry jump (`linked`, with the reason) have one
 here: with the original code gone, only the next entry limits the room. One with less than 5 bytes gets a short jump to
 a free place near by that holds the long jump, so a pointer in the data or a callback from Windows reaches every

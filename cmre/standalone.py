@@ -4,7 +4,8 @@ The rebuilt functions still read tables that lie between the original's function
 recompiler names each such address in its C (`cm_table_<va>`, cpurec.TABLE_NAME). An ordinary build defines the name
 as the address itself. This build compiles the sources with `TABLE_DEFINE`, which makes it a symbol, links a copy of
 the tables into its own section and binds the symbols there. Then every byte of .text except the entry jumps becomes
-int3, and the functions an ordinary build can only link get an entry jump too: nothing else needs those bytes now.
+int3, and the functions an ordinary build can only link get an entry jump too: nothing else needs those bytes now. So
+do the few addresses inside functions that the original enters through a stored number (`INNER`).
 
 A table is copied with the whole run of bytes around it that no function's flow decodes as an instruction, so no length
 is guessed. The decoder knows every slot of every jump table; one that a flow takes for code refuses the build. The
@@ -275,6 +276,54 @@ def flows(vas, added: dict[int, int], jobs: int) -> dict[int, Flow]:
         va = min(refused)
         raise StandaloneError(f"{len(refused)} functions have no known flow (first fn_{va:08x}: {refused[va]})")
     return {va: found for va, found, _ in rows}
+
+
+# Addresses inside other functions that the original enters through a stored number: (bytes up to where the flow joins
+# code that has an owner, or ends; where the number is stored). As ordinary entries they would cut the function around
+# them short, so an ordinary build leaves them to the original's bytes.
+INNER = {
+    0x5752E0: (16, 0x969DCC),   # a virtual function
+    0x946381: (3, 0x9713E8),    # exception handlers of the C runtime, from their scope tables
+    0x94A5CD: (3, 0x971554),
+    0x94A5DD: (5, 0x971548),
+    0x94A623: (3, 0x97156C),
+    0x94A633: (5, 0x971560),
+    0x9450BE: (46, 0x945077),   # where fn_00945038 goes on after an unwind (`jmp [ebx+0x18]` at 0x945156)
+}
+
+
+def inner_entries(read) -> dict[int, tuple[int, int]]:
+    """INNER, once `read` (VA, size -> the original's bytes) shows that each address is stored where it is said to be."""
+    for va, (_, at) in INNER.items():
+        if (found := int.from_bytes(read(at, 4), "little")) != va:
+            raise StandaloneError(f"inner entry {va:#010x} is not what {at:#010x} holds ({found:#010x})")
+    return dict(INNER)
+
+
+def _inner_row(va: int, size: int, added: dict[int, int]) -> tuple[int, str | None, Flow | None, str | None]:
+    """(address, C, flow, refusal) of one inner entry. Changes this process's inventory (Inventory.add_inner)."""
+    from . import cpurec, inventory
+    try:
+        _extend(added)
+        inventory.load().add_inner(va, size)
+        source, why = cpurec.transliterate(va)
+        return va, source, flow(va) if source else None, why
+    except (Exception, SystemExit) as exc:
+        return va, None, None, str(exc) or type(exc).__name__
+
+
+def inner_sources(entries: dict[int, tuple[int, int]], added: dict[int, int], jobs: int) -> dict[int, tuple[str, Flow]]:
+    """The C and the flow of each inner entry, each made in a process of its own: no other function's flow may see it.
+    The C enters other functions at their original addresses."""
+    from concurrent.futures import ProcessPoolExecutor
+    if not entries:
+        return {}
+    with ProcessPoolExecutor(max(1, min(jobs, len(entries))), max_tasks_per_child=1) as pool:
+        rows = [f.result() for f in [pool.submit(_inner_row, va, size, added) for va, (size, _) in sorted(entries.items())]]
+    for va, source, _, why in rows:
+        if not source:
+            raise StandaloneError(f"inner entry {va:#010x} has no C: {why}")
+    return {va: (source, found) for va, source, found, _ in rows}
 
 
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)

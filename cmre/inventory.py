@@ -70,6 +70,18 @@ class Inventory:
         self.__dict__.pop("_cpurec_entries", None)                     # cpurec's sorted entries (_owner_region)
         return {va: refused[va] for va in entries if va in refused}
 
+    def add_inner(self, va: int, size: int) -> None:
+        """Make `va` a function of this process's inventory although it lies in another function's region, or in its
+        body: an address only data or a handler record names. No region or body owner changes, but a flow that
+        reaches `va` now sees an entry there, so do this only in a process that then lifts `va` alone."""
+        if va in self.functions:
+            raise ValueError(f"{va:#010x} is already an inventory function")
+        self.body_owner(va)                                     # builds the index of the bodies as they were
+        self.functions[va] = Function(va, f"fn_{va:08x}", size, "", False)
+        self.bodies[va] = ((va, va + size),)
+        self.supplementary.add(va)
+        self.__dict__.pop("_cpurec_entries", None)
+
     def entry_jump_blocker(self, va: int, size: int) -> str | None:
         """Why a hybrid cannot write its 5-byte entry jump at this added entry, or None: the entry is shorter than
         the jump (the bytes after it are not shown to be its own), or Ghidra-defined data lies under the jump (read,

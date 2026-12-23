@@ -1249,11 +1249,27 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
             bodies = inventory.load().bodies
             flows.update({c.va: standalone.written_flow(sources[c.va], bodies[c.va], text_va, text_va + len(text_bytes))
                           for c in kept if c.va not in flows})
+            inner = standalone.inner_sources(standalone.inner_entries(lambda va, size: pe.get_data(va - image_base, size)),
+                                             gap_entries["entries"] if gap_entries else {}, jobs)
+            sources.update({va: source for va, (source, _) in inner.items()})
+            flows.update({va: found for va, (_, found) in inner.items()})
             standalone.check_reads(flows, sources)
             tables = standalone.plan(set().union(*map(standalone.named_tables, sources.values())),
                                      standalone.uncovered(text_va, text_va + len(text_bytes),
                                                           [s for f in flows.values() for s in f.spans]), flows)
             objects = objects + [standalone.table_object(tables, read, scratch)]
+            (scratch / "inner").mkdir(exist_ok=True)
+            for va, (source, _) in sorted(inner.items()):
+                path = scratch / "inner" / f"fn_{va:08x}.c"
+                path.write_text(source, encoding="utf-8", newline="\n")
+                c = Candidate(va, path, hashlib.sha256(path.read_bytes()).hexdigest(), standalone.INNER[va][0])
+                obj, names, refusal = compile_one(c, scratch, RECOMPILED_OPT, object_cache, own_tables)
+                if refusal:
+                    raise HybridError(f"inner entry {va:#010x}: {refusal}")
+                kept.append(c)
+                objects.append(obj)
+                undefined |= names
+                unpatched[va] = "inside another function: entered through a stored number only"
         except standalone.StandaloneError as exc:
             raise HybridError(str(exc)) from exc
     blob, symbols, ranges = link(objects + runtime, undefined, base, scratch, linked=set(unpatched))
@@ -1281,7 +1297,8 @@ def build(output: Path, opt: str = "-O0", only: set[int] | None = None, exclude:
         if gap_entries and c.va in gap_entries["entries"]:
             row["outside_inventory"] = True
         if c.va in unpatched:
-            linked_rows.append({**row, "why": unpatched[c.va]})
+            inside = {"inner": True} if own_tables and c.va in standalone.INNER else {}
+            linked_rows.append({**row, **inside, "why": unpatched[c.va]})
             continue
         patches[c.va] = target
         rows.append({**row, "patch_bytes": jmp_rel32(c.va, target).hex()})

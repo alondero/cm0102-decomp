@@ -234,6 +234,53 @@ def test_an_ordinary_object_is_unchanged_and_a_moved_one_asks_for_the_symbol(tmp
     assert f"U cmtt_{t:08x}" in symbols
 
 
+def in_this_process(va, size, added):
+    """standalone._inner_row without leaving its changes behind (a build runs it in a process of its own)."""
+    from cmre import inventory, translit
+    inv, facts = inventory.load(), translit.facts()
+    inv.body_owner(va)
+    kept = [(d, dict(d)) for d in (inv.functions, inv.bodies, facts._lifted, facts._light)]
+    supplementary = set(inv.supplementary)
+    try:
+        facts._lifted.clear()
+        facts._light.clear()
+        return standalone._inner_row(va, size, added)
+    finally:
+        for d, before in kept:
+            d.clear()
+            d.update(before)
+        inv.supplementary.clear()
+        inv.supplementary.update(supplementary)
+        inv.__dict__.pop("_cpurec_entries", None)
+
+
+@needs_game
+def test_an_inner_entry_gets_its_own_c_and_leaves_the_list_as_it_was():
+    from cmre import image, inventory
+    inv = inventory.load()
+    before = dict(inv.functions), list(inv.entries_sorted), inv.body_owner(0x9450BE)
+    assert before[2] == 0x945038
+    assert standalone.inner_entries(image.primary().read) == standalone.INNER
+    for va, (size, _) in standalone.INNER.items():
+        _, source, found, why = in_this_process(va, size, {})
+        assert source, f"{va:#x}: {why}"
+        assert found.spans[0][0] <= va and any(a <= va < b for a, b in found.spans)
+    # what follows the unwind is decoded to the function's end, and a stub is a jump to the entry it names
+    _, _, found, _ = in_this_process(0x9450BE, 46, {})
+    assert found.spans == ((0x9450BE, 0x9450EC),)
+    assert "0x94f564u" in in_this_process(0x94A5DD, 5, {})[1]
+    assert (dict(inv.functions), list(inv.entries_sorted), inv.body_owner(0x9450BE)) == before
+    with pytest.raises(ValueError, match="already"):
+        inv.add_inner(0x945038, 5)
+
+
+def test_an_inner_entry_that_is_not_stored_where_it_is_said_to_be_refuses_the_build(monkeypatch):
+    monkeypatch.setattr(standalone, "INNER", {0x401005: (5, 0x402000)})
+    assert standalone.inner_entries(lambda va, n: (0x401005).to_bytes(4, "little")) == {0x401005: (5, 0x402000)}
+    with pytest.raises(standalone.StandaloneError, match="0x00401005 is not what 0x00402000 holds"):
+        standalone.inner_entries(lambda va, n: bytes(4))
+
+
 @needs_game
 @needs_gcc
 def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_byte(tmp_path, monkeypatch):
@@ -252,6 +299,8 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
         rest = ((base, va), (t + 0x100, base + len(text)))
         return {f: dataclasses.replace(x, spans=x.spans + rest) for f, x in got.items()}
     monkeypatch.setattr(standalone, "flows", flows)
+    monkeypatch.setattr(standalone, "inner_sources", lambda entries, added, jobs: {
+        v: in_this_process(v, size, added)[1:3] for v, (size, _) in entries.items() if v in (0x94A5DD, 0x9450BE)})
     build = lambda: hybrid.build(tmp_path / "out", only={va}, jobs=2, workdir=tmp_path / "work",  # noqa: E731
                                  recompiled={va: path}, own_tables=True)
     with pytest.raises(hybrid.HybridError, match="would lose their only code"):
@@ -265,7 +314,12 @@ def test_a_whole_build_with_its_own_tables_verifies_and_holds_no_original_code_b
     pe = pefile.PE(data=built, fast_load=True)
     code = pe.sections[0].get_data()
     at = va - base
-    assert code[at] == 0xE9 and set(code[:at] + code[at + 5:]) == {0xCC}
+    rest = bytearray(code)
+    for entry in (va, 0x94A5DD, 0x9450BE):
+        assert rest[entry - base] == 0xE9
+        rest[entry - base:entry - base + 5] = b"\xCC" * 5
+    assert set(rest) == {0xCC}
+    assert [r["va"] for r in manifest["linked"] if r.get("inner")] == ["0x009450be", "0x0094a5dd"]
     assert manifest["own_tables"]["loose_numbers"] == {}
     # the check of the erased section does not lean on the code that erased it
     spared = bytearray(built)
