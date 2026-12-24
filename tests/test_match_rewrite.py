@@ -1,4 +1,5 @@
 """Habits undo what the compiler made of ordinary source; moves are single changes the search may try."""
+import re
 import sys
 import types
 from pathlib import Path
@@ -32,7 +33,7 @@ def after(habit, body: str) -> str:
 
 def moved(name: str, body: str) -> list[str]:
     """What every use of that move gives."""
-    out, saved = [], rewrite.pickle.dumps(tree(body))
+    out, saved = [], rewrite.kept(tree(body))
     for move in rewrite.candidates(tree(body)):
         if move[1] == name:
             try:
@@ -236,7 +237,7 @@ def test_negative_argument_means_a_signed_parameter(arguments, expected):
 
 def test_parameter_types_of_called_functions_can_be_tried():
     t = with_callee("a = cm_fn_00401400(p, a); return a;")
-    saved = rewrite.pickle.dumps(t)
+    saved = rewrite.kept(t)
     results = {whole(rewrite.apply(saved, [m])).split("cm_fn_00401400(")[1].split(")")[0] for m in rewrite.candidates(t) if m[1] == "argument-type"}
     assert results == {"s8, u16", "s32, u16", "u8, s16", "u8, s32"}
 
@@ -491,6 +492,10 @@ def rows(body: str) -> str:
      "if (((s16) p) != (-1)) { cm_fn_00401200(1); } a = row_first((u32) 0x00b74450, (s16) p); return a; }"),
     (f"c = *(s16 *)0x00b77c7a; if ((s16)p != -1) {{ a = {ROW.replace('*(s16 *)0x00b77c7a', 'c')}; }} else {{ a = 0; }} b = a; d = *(s16 *)0x00dd6bde;"
      "if ((s16)a == 0) { b = d; } return b;", "b = row_first_or_usual((u32) 0x00b74450, (s16) p); return b; }"),
+    (f"if ((s16)p != -1) {{ a = {ROW}; }} else {{ a = 0; }} b = a; if ((s16)a == 0) {{ b = (s16)*(s16 *)0x00dd6bde; }} return b;",
+     "b = row_first_or_usual((u32) 0x00b74450, (s16) p); return b; }"),
+    (f"if ((s16)p != -1) {{ a = {ROW}; }} else {{ a = 0; }} b = a; if ((s16)a == 0) {{ b = (s8)*(s16 *)0x00dd6bde; }} return b;",
+     "a = row_first((u32) 0x00b74450, (s16) p); b = a; if (((s16) a) == 0) { b = (s8) (*((s16 *) 0x00dd6bde)); } return b; }"),
     ("if ((s16)p != -1) { a = *(u32 *)(*(u32 *)(*(s16 *)(b + 0x382a) * 768 + b + 2044) + (s16)p * 396 + 0xba966); } else { a = 0; } return a;",
      "a = row_first(b, (s16) p); return a; }"),
 ])
@@ -703,3 +708,33 @@ def test_a_draft_with_a_variable_inside_the_function_is_scored():
     assert "// guard" in source
     first, other, last = rewrite.trial(0x8BA940, [source, source.replace("0x00de1f48", "0x00de1f49"), source])
     assert first == last == 0 < other
+
+
+G = "*(s32 *)g_00500000"
+
+
+@pytest.mark.parametrize("body, wanted", [
+    (f"a = {G} += 1; if (a > 100) {{ a = 0; {G} = 0; }} return a;", f"{G} += 1; if ({G} > 100) {{ {G} = 0; }} return {G};"),
+    (f"a = {G}; if (a > 100) {{ {G} = 0; a = 0; }} return a;", f"if ({G} > 100) {{ {G} = 0; }} return {G};"),
+    (f"a = {G}; if (a > 100) {{ a = 0; }} return a;", None),                       # the variable alone changes
+    (f"a = {G}; if (a > 100) {{ a = 0; {G} = 1; }} return a;", None),
+    (f"a = {G}; f(&a); return a;", None),
+    (f"a = {G}; a++; return a;", None),
+    (f"a = {G};", None),
+    ("b = p; a = *(s32 *)(b + 4); b = 0; return a;", None),                       # another place by then
+    ("b = p; a = *(s32 *)(b + 4); if (a) return a; b = 0;", "b = p; if (*(s32 *)(b + 4)) return *(s32 *)(b + 4); b = 0;"),
+    (f"a = {G}; cm_fn_00401200(1); return a;", None),                                  # the call may change it
+    (f"a = {G}; *(s32 *)p = 1; return a;", None),
+    (f"a = {G}; cm_fn_00401200(a);", f"cm_fn_00401200({G});"),                         # read before the call
+    (f"a = {G}; if (!a) {{ cm_fn_00401200(1); return 0; }} return a;", f"if (!{G}) {{ cm_fn_00401200(1); return 0; }} return {G};"),
+    (f"while (p) {{ if (b) p = a; a = {G}; b = a; }}", None),                          # used again in the next turn
+])
+def test_a_variable_that_mirrors_a_place_is_that_place(body, wanted):
+    shown = moved("use-place", body)
+    assert [re.sub(r"\(u32\)|[() ]", "", x) for x in shown] == ([re.sub(r"\(u32\)|[() ]", "", text(tree(wanted)))] if wanted else [])
+
+
+def test_no_move_turns_an_operation_into_nothing():
+    # | 64 is gone where only `x = x` is left of it, though the score may be better
+    assert not any("= *((u8 *)" in x for x in moved("one-side", "*(u8 *)(p + 217) = *(u8 *)(p + 217) | 64; return 0;"))
+    assert len(moved("one-side", "a = b | 64; return a;")) == 2

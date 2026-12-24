@@ -5,12 +5,16 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "match/src"
-PLAIN = re.compile(r"^#(?:pragma pack\((?:push, \d+|pop|\d+)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
+PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
+# Every function of the game starts at a multiple of 16. From here on they do not: import thunks and Microsoft's runtime library, compiled for size.
+RUNTIME = 0x00944C10
 INCLUDES = re.compile(r'^#include "(?:match|classes|disc)\.h"$', re.M)
 
 
-def unfit(text: str) -> str:
+def unfit(text: str, address: int = 0) -> str:
     """Why a source must not be stored, or an empty text."""
+    if address >= RUNTIME:
+        text = re.sub(r'^#pragma optimize\("s", on\)$', "", text, count=1, flags=re.M)
     text = re.sub(r'\bextern "C"', "extern", INCLUDES.sub("", text))
     text = re.sub(r"'(?:[^'\\\n]|\\x[0-9a-f]{1,2}|\\.)'", "0", text)  # a single character is a number
     # `// number 0x...` tells match.py that a value which looks like an address is a number, `// guard 0x...` where a hidden byte stands.
@@ -44,6 +48,7 @@ def unfit(text: str) -> str:
     ("#pragma pack(1)\n#define TEAM (*(s32 *)(self + 8))\nint a;", ""),
     ("#pragma code_seg(\".x\")\n", "directive"),
     ("#pragma pack(push, 1)\nstruct A { s8 b; };\n#pragma pack(pop)\n", ""),
+    ("#pragma pack(push,1)\nstruct A { s8 b; };\n#pragma pack(pop)\n", ""),
     ("void f() { __as\\\nm { nop } }", "directive"),
     ("char a = 'xy';", "text"),
     ("if (a == '\\x1f' || a == '\"' || a == '/' || a == '\\'') { }", ""),
@@ -56,6 +61,13 @@ def test_what_is_unfit(text, why):
     assert unfit(text) == why
 
 
+@pytest.mark.parametrize("address, why", [(0x00944c10, ""), (0x0094860a, ""), (0x009448b0, "directive"), (0x00401000, "directive"), (0, "directive")])
+def test_only_the_runtime_library_was_compiled_for_size(address, why):
+    assert unfit('#include "match.h"\n#pragma optimize("s", on)\nint a;', address) == why
+    assert unfit('#pragma optimize("", off)\nint a;', address) == "directive"
+
+
 def test_every_stored_source_is_plain():
-    found = {p.name: why for p in SRC.glob("*") if (why := unfit(p.read_text(encoding="utf-8")) if p.suffix == ".cpp" else "no source")}
+    found = {p.name: why for p in SRC.glob("*")
+             if (why := unfit(p.read_text(encoding="utf-8"), int(p.stem[3:11], 16)) if p.suffix == ".cpp" else "no source")}
     assert not found

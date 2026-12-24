@@ -145,7 +145,8 @@ def test_the_search_finds_the_order(monkeypatch):
     assert (score, source) == (0, wanted)
     assert order.arrange(1, text(tree), tree, 0)[0] == 0
     monkeypatch.setattr(order, "elsewhere", lambda a, b: False)
-    assert order.arrange(1, text(tree), tree, 9)[0] == 9
+    assert order.arrange(1, text(tree), tree, order.NEAR + 1)[0] == order.NEAR + 1
+    assert order.arrange(1, text(tree), tree, 9)[0] == 0        # a near draft is worth the search even so
 
 
 def test_good_moves_are_taken_together(monkeypatch):

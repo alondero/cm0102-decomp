@@ -1,4 +1,5 @@
 """The loops of accepted C become the `for` the compiler made them from; anything unclear stays."""
+import copy
 import sys
 from pathlib import Path
 
@@ -96,6 +97,19 @@ def asserted(body: str) -> tuple[int, str]:
 def test_an_assertion_gets_a_block_with_its_buffers():
     count, text = asserted("if (!p) { cm_fn_00944cff(7, 0, 0, s, s + 256); " + TAIL % ("s", "s + 256", "42") + " p = 1; } f(p);")
     assert count == 1 and "if (!p) { " + MACRO % 42 + " p = 1; } f(p);" in text
+
+
+def test_an_assertion_with_a_text_of_its_own():
+    count, text = asserted("if (!p) { cm_fn_00944cff(7, 0, 0, s, s + 256); " + TAIL % ("s", "s + 256", "42, 99") + " p = 1; } f(p);")
+    assert count == 1 and "if (!p) { " + MACRO.replace("%d", "42, 99") + " p = 1; } f(p);" in text
+
+
+def test_the_bytes_that_a_variable_held_for_assertions():
+    one = "{ cm_fn_00944cff(7, 0, 0, s, s + 256); " + TAIL + " } "
+    tree = c_parser.CParser().parse(TYPES + "typedef unsigned char u8; void g(u32 p) { u8 s[512]; u8 t[2000]; "
+                                    + "if (!p) " + one % ("s", "s + 256", "42") + "if (p == 5) " + one % ("s", "s + 256", "50") + "f(t); }")
+    held: dict = {}
+    assert patterns.assertions(tree, held) == 2 and held == {"s": 512}
 
 
 def test_assertions_that_share_their_end():
@@ -846,6 +860,10 @@ def test_cases_with_equal_bodies_had_bodies_of_their_own(before, every, after):
     ("switch (p) { case 1: f(1); goto out; default: f(2); } f(7); out: ;", "default: f(2); f(7); } out:"),
     ("switch (p) { case 1: if (p) { goto out; } break; default: break; } f(7); return; out: ;", "case 1: if (p) { break; } f(7); return; default: f(7); return; } out:"),
     ("switch (p) { case 1: while (p) { break; } goto out; default: break; } f(7); out: ;", "case 1: while (p) { break; } break; default: f(7); break; } out:"),
+    ("switch (p) { case 1: if (p) { return; } f(1); break; default: f(3); break; } f(7);",
+     "case 1: if (p) { break; } f(1); f(7); break; default: f(3); f(7); break; } }"),
+    ("while (p) { switch (p) { case 1: return; default: f(3); break; } f(7); }", None),         # the loop goes on
+    ("switch (p) { case 1: f(1); break; default: f(2); } f(7);", None),
     ("switch (p) { case 1: f(1); break; default: f(2); } f(7); out: ;", None),                  # nothing jumps over it
     ("switch (p) { case 1: goto out; default: break; } out: ;", None),                          # nothing stands between
     ("switch (p) { case 1: goto far; default: break; } f(7); out: ; f(8); far: ;", None),       # it jumps somewhere else
@@ -862,3 +880,287 @@ def test_the_offset_of_a_pointer_beside_the_index_stays_when_a_step_lies_deeper(
     count, text = rewritten("if (m > 0) { i = 0; v = p + 11; do { f(*(s32 *)v); " + step + " i++; } while ((s32)i < (s32)m); }")
     assert count == 1 and "+ 11 =" not in text and "+ 11) =" not in text, text
     assert ("v = p" in text and "v = p + 11" not in text) == moved, text
+
+
+def changed(change, body: str) -> str | None:
+    """The body after the change, or None if it finds nothing to do."""
+    tree = c_parser.CParser().parse(TYPES + "extern u32 g_1[]; s32 f3(s32, s32); void g(s32 p, s32 n) { s32 i, a, b, k; " + body + " }")
+    if not change(tree):
+        return None
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    return text[text.index("k;") + 3:-2]
+
+
+@pytest.mark.parametrize("before, after", [
+    # beside the counter in the head of a for, and in the body of a do
+    ("i = 0; a = p; for (; i < n; i = i + 1, a = a + 50) { f(a); }", "i = 0; for (; i < n; i = i + 1) { f(p + (i * 50)); }"),
+    ("i = 0; a = p + 8; do { f3(a, i); a = a + 4; i++; } while (i < n);", "i = 0; do { f3((p + 8) + (i * 4), i); i++; } while (i < n);"),
+    # downwards, and a counter that does not begin at 0
+    ("i = 0; a = p; do { f(a); a = a - 4; i = i + 1; } while (i < 5);", "i = 0; do { f(p - (i * 4)); i = i + 1; } while (i < 5);"),
+    ("i = 2; a = p; for (; i < n; i++, a += 4) { f(a); }", "i = 2; for (; i < n; i++) { f(p + ((i - 2) * 4)); }"),
+    # two at once
+    ("i = 0; a = p; b = (u32) g_1; for (; i < n; i++, a = a + 2, b = b + 4) { f3(a, b); }",
+     "i = 0; for (; i < n; i++) { f3(p + (i * 2), ((u32) g_1) + (i * 4)); }"),
+    # what is read from memory is read once, so its variable stays
+    ("i = 0; a = *((s32 *) p); for (; i < n; i++, a = a + 4) { f(a); }", "i = 0; a = *((s32 *) p); for (; i < n; i++) { f(a + (i * 4)); }"),
+    # also where the start changes later
+    ("k = p; i = 0; a = k; for (; i < n; i++, a = a + 4) { k = f3(a, k); }", "k = p; i = 0; a = k; for (; i < n; i++) { k = f3(a + (i * 4), k); }"),
+    # the counter has made its step before the pointer is used
+    ("i = 0; a = p; do { i++; f(a); a = a + 4; } while (i < n);", "i = 0; do { f(p + (i * 4)); i++; } while (i < n);"),
+    # a second counter, from wherever it is, and a pointer that begins at its place
+    ("a = p + k * 4; for (; b < n; b = b + n) { f(a); a = a + 4; k++; }", "for (; b < n; b = b + n) { f(p + (k * 4)); k++; }"),
+    ("i = 0; a = 0; for (; i < n; i++, a = a + 59) { f(a); }", "i = 0; for (; i < n; i++) { f(i * 59); }"),
+    ("i = 0; a = k; k = n; for (; i < n; i++, a = a + 4) { f(a); }", "i = 0; a = k; k = n; for (; i < n; i++) { f(a + (i * 4)); }"),
+])
+def test_a_walking_pointer_becomes_an_index(before, after):
+    assert changed(patterns.indexed, before) == after
+
+
+@pytest.mark.parametrize("before, after", [
+    ("i = 0; a = p; for (; i < n; i++, a = a + 50) { f3(a, 1); f(a); }", "i = 0; for (; i < n; i++) { a = p + (i * 50); f3(a, 1); f(a); }"),
+    ("i = 0; a = p; for (; i < n; i++, a = a + 50) { f(a); }", None),                          # used once: the index itself
+    ("i = 0; a = p; for (; f3(a, i); i++, a = a + 50) { f3(a, 1); f(a); }", None),             # needed before the turn begins
+    ("i = 0; a = *((s32 *) p); for (; i < n; i++, a = a + 4) { f(a); f(a); }", None),
+])
+def test_a_pointer_used_often_is_calculated_in_each_turn(before, after):
+    def each(tree):
+        fn = patterns.rewrite.function(tree)
+        return any(patterns.one_walking(fn, loop, chain, named=True) for loop, chain in patterns.loops_with_way(fn))
+    assert changed(each, before) == after
+
+
+@pytest.mark.parametrize("body", [
+    "i = 0; a = p; for (; i < n; i++, a = a + 4) { f(a); } f(a);",                      # needed behind the loop
+    "i = 0; a = p; for (; i < n; i++) { if (i == 3) { a = a + 4; } f(a); }",            # not in every turn
+    "i = 0; a = p; do { a = a + 4; f(a); i++; } while (i < n);",                        # used after its step
+    "i = 0; a = p; do { if (p == 3) continue; f(a); a = a + 4; i++; } while (i < n);",  # a turn may leave the step out
+    "i = 0; a = p; for (; i < n; i++, a = a + 4) { f(a); i = f3(a, i); }",              # the counter changes in another way
+    "a = p; for (; i < n; i++, a = a + 4) { f(a); }",                                   # nobody knows where the counter begins
+    "i = 0; a = p; for (; i < n; a = a + 4) { f(a); i = i + 2; }",
+    "i = 0; a = p; do { i++; if (n == 7) break; f(a); a = a + 4; } while (i < n); f(i);",   # the counter would be another behind the loop
+])
+def test_a_pointer_that_is_more_than_an_index_stays(body):
+    assert changed(patterns.indexed, body) is None
+
+
+@pytest.mark.parametrize("before, after", [
+    ("if (i < 6) { do { f(i); i = i + 1; } while (i < 6); }", "for (; i < 6; i = i + 1) { f(i); }"),
+    ("if (f3(p, n)) { do { f(p); } while (f3(p, n)); }", "while (f3(p, n)) { f(p); }"),
+    ("i = 0; if (n > 0) { do { f(i); i = i + 1; } while (i < n); }", "for (i = 0; i < n; i = i + 1) { f(i); }"),
+    ("i = 0; if (n > 0) { do { a = i + 1; f(i); i = a; } while (a < n); }", "for (i = 0; i < n; i++) { f(i); }"),
+    ("if (i < 6) { do { f(i); i = i + 1; } while (i < 7); }", None),
+    ("if (i < 6) { do { f(i); i = i + 1; } while (i < 6); } else { f(9); }", None),
+    ("if (i < 6) { do { if (p) continue; f(i); i = i + 1; } while (i < 6); }", "while (i < 6) { if (p) continue; f(i); i = i + 1; }"),
+    ("do { f(i); i = i + 1; } while (i < n);", None),
+])
+def test_a_loop_tested_twice_is_a_plain_one(before, after):
+    assert changed(patterns.plain_loops, before) == after
+
+
+@pytest.mark.parametrize("before, after", [
+    ("i = 0; do { f(*((s32 *) (i + p))); i = i + 4; } while (i < 12);", "i = 0; do { f(*((s32 *) ((i * 4) + p))); i = i + 1; } while (i < 3);"),
+    ("i = 0; for (; i < 100; i = i + 50) { f(i); }", "i = 0; for (; i < 2; i = i + 1) { f(i * 50); }"),
+    ("i = 0; for (; i < 13; i = i + 4) { f(i); }", None),
+    ("i = 0; for (; i < 12; i = i + 4) { f(i); } f(i);", None),
+    ("i = 0; for (; i < n; i = i + 4) { f(i); }", None),
+])
+def test_a_counter_in_steps_counts_by_one(before, after):
+    assert changed(lambda tree: any(patterns.one_scaled_counter(patterns.rewrite.function(tree), loop, chain)
+                                  for loop, chain in patterns.loops_with_way(patterns.rewrite.function(tree))), before) == after
+
+
+def test_each_loop_and_each_pointer_changes_alone():
+    body = "i = 0; a = p; b = n; for (; i < n; i++, a = a + 4, b = b + 2) { f3(a, b); } if (k < 6) { do { f(k); k = k + 1; } while (k < 6); }"
+    tree = c_parser.CParser().parse(TYPES + "s32 f3(s32, s32); void g(s32 p, s32 n) { s32 i, a, b, k; " + body + " }")
+    texts = set()
+    for change in patterns.loop_changes(tree):
+        new = copy.deepcopy(tree)
+        if change(new):
+            texts.add(" ".join(c_generator.CGenerator().visit(new.ext[-1]).split()))
+    pointers = {("f3(a," in t, ", b);" in t) for t in texts if "do {" in t}
+    assert pointers == {(True, False), (False, True), (False, False)}
+    assert any("do {" not in t and "f3(a, b)" in t for t in texts) and len(texts) == 4
+
+
+@pytest.mark.parametrize("value, body, head", [
+    ("f3(p, n)", "a = a + i;", "k"),                    # a call is made once
+    ("*((s32 *) p)", "a = a + i;", "*((s32 *) p)"),     # the compiler loads it once by itself
+    ("*((s32 *) p)", "f(i);", "k"),                     # but not where a call or a store may change it
+    ("*((s32 *) p)", "*((s32 *) n) = i;", "k"),
+    ("*((s32 *) p)", "p = p + 4;", "k"),
+    ("n + 1", "f(i);", "n + 1"),
+    ("n + 1", "n = i;", "k"),
+])
+def test_the_head_of_a_loop_repeats_only_what_stays_the_same(value, body, head):
+    text = changed(patterns.counted_loops, f"k = {value}; i = 0; if (k > 0) {{ do {{ {body} i = i + 1; }} while (i < k); }}")
+    assert text.replace("(", "").replace(")", "").split("i < ")[1].split(";")[0] == head.replace("(", "").replace(")", "")
+
+
+@pytest.mark.parametrize("count, work, kept", [
+    ("h(p)", "", True),                             # a call would run again for every pass
+    ("*(s32 *)p", "", False),                       # nothing changes memory: the compiler takes the load out of the loop itself
+    ("*(s32 *)p", "*(s32 *)(p + 8) = v;", True),    # it would load again behind the store
+    ("*(s32 *)p", "h(v);", True),
+    ("p * 2", "h(v);", False),
+])
+def test_a_count_that_the_compiler_could_not_keep_has_a_variable(count, work, kept):
+    """008b4db0: the first draft called the function again on every pass."""
+    done, text = rewritten(f"n = {count}; i = 0; if (n > 0) {{ do {{ v = i * 4; {work} i = i + 1; }} while (i < n); }}".replace("n", "m"))
+    assert done == 1 and ("i < m" in text) == kept, text
+
+
+def written_products(body: str, least: int = 2) -> tuple[int, str]:
+    tree = c_parser.CParser().parse(TYPES + "void g(u32 p) { s32 i; s32 v; s32 m; s16 n; " + body + "}")
+    count = patterns.written_products(tree, least)
+    return count, " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+
+
+def test_the_place_of_a_row_is_written_at_each_use():
+    count, text = written_products("while (i < 9) { v = i * 581; f(v + p); if (m) *(s32 *)(v + p + 4) = 0; i++; }")
+    assert count == 1 and "while (i < 9) { f((i * 581) + p); if (m) *((s32 *) (((i * 581) + p) + 4)) = 0; i++; }" in text
+
+
+@pytest.mark.parametrize("body", [
+    "v = i * 581; i++; f(v);",                                  # the index has moved on
+    "while (m) { f(v); v = i * 581; f(v); }",                   # still the row of the last round
+    "v = i * 581; f(v); v = 3; f(v);",
+    "v = i * 581; f(v); v += 4; f(v);",
+    "if (m) { v = i * 581; f(v); } f(v);",
+    "if (m) goto in; v = i * 581; f(v); in: f(v);",             # one way in does not pass the product
+    "n = i * 581; f(n);",                                       # cut to 16 bits
+    "v = i + 581; f(v);",
+    "v = i * 581;",
+])
+def test_a_product_that_is_more_than_the_place_of_a_row_stays(body):
+    assert written_products(body)[0] == 0
+
+
+def test_the_size_from_which_products_are_written_out():
+    assert [written_products("v = i * 24; f(v); m = i * 25; f(m);", least)[0] for least in (2, 24)] == [2, 1]
+
+
+def used_and_stepped(body: str) -> tuple[int, str]:
+    tree = c_parser.CParser().parse(TYPES + "s32 h(s32, s32); void g(u32 p) { s32 i; s32 v; s32 m; s16 n; " + body + "}")
+    count = patterns.used_and_stepped(tree)
+    return count, " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+
+
+@pytest.mark.parametrize("before, after", [
+    ("v = *(s32 *)p; *(s32 *)p = v + 1; h(3, v);", "h(3, (*((s32 *) p))++);"),
+    ("v = *(s32 *)p; *(s32 *)p = v - 1; m = h(v, 2);", "m = h((*((s32 *) p))--, 2);"),
+    ("v = i; i = v + 1; *(s32 *)(p + v * 4) = m;", "*((s32 *) (p + ((i++) * 4))) = m;"),
+    ("v = i; i = v + 1; if (v == 3) f(1);", "if ((i++) == 3) f(1);"),
+    ("v = i; i = v + 1; f(v); v = 3; f(v);", "f(i++); v = 3; f(v);"),
+    ("n = *(s16 *)p; *(s16 *)p = n + 1; f(n);", "f((*((s16 *) p))++);"),
+    ("v = i; i = v + 1; f(v); if (m) goto out; f(1); out: f(2);", "f(i++); if (m) goto out;"),
+    ("v = i; i = v + 3; f(v + 2);", "i += 2; f(i++);"),
+    ("n = *(s16 *)p; *(s16 *)p = n + 3; f((s16)(n + 2));", "*((s16 *) p) += 2; f((*((s16 *) p))++);"),
+])
+def test_a_value_used_once_before_it_is_stepped(before, after):
+    count, text = used_and_stepped(before)
+    assert count == 1 and after in text
+
+
+@pytest.mark.parametrize("body", [
+    "v = i; i = v + 1; f(v + 1);",                              # the new value
+    "v = i; i = v + 1; h(v, v);",
+    "v = i; i = v + 1; f(v); f(v);",
+    "do { v = i; i = v + 1; f(v); } while (v < 9);",
+    "v = i; i = v + 1; h(v, i);",
+    "v = i; i = v + 4; f(v);",
+    "v = i; i = v + 1; f(3); f(v);",
+    "v = i; i = v + 1; if (m) f(v);",                           # not on every way
+    "v = i; i = v + 1; if (m && v) f(1);",
+    "n = i; i = n + 1; f(n);",                                  # cut to 16 bits
+    "v = h(1, 2); i = v + 1; f(v);",
+])
+def test_a_value_that_is_needed_otherwise_stays(body):
+    assert used_and_stepped(body)[0] == 0
+
+
+def summed_before_step(body: str) -> tuple[int, str]:
+    tree = c_parser.CParser().parse(TYPES + "s32 h(s32, s32); void g(u32 p) { s32 i; s32 v; s32 m; " + body + "}")
+    count = patterns.summed_before_step(tree)
+    return count, " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+
+
+def test_the_sum_is_taken_before_the_step():
+    count, text = summed_before_step("v = h(1, 2); *(s32 *)p += 1; h(v + 130, m);")
+    assert count == 1 and "v = h(1, 2) + 130; *((s32 *) p) += 1; h(v, m);" in text
+
+
+@pytest.mark.parametrize("body", [
+    "v = h(1, 2); *(s32 *)p = 1; h(v + 130, m);",
+    "v = h(1, 2); *(s32 *)p += 1; h(v + 130, v);",
+    "v = h(1, 2); *(s32 *)p += 1; h(v + 130, m); f(v);",
+    "v = h(1, 2); *(s32 *)p += 1; *(s32 *)(v + 4) = m;",        # an address, not an argument
+    "v = m; *(s32 *)p += 1; h(v + 130, m);",
+])
+def test_a_sum_without_a_step_before_it_stays(body):
+    assert summed_before_step(body)[0] == 0
+
+
+def test_a_count_loaded_again_in_the_loop_is_used_behind_it():
+    """008e8e50: behind the loop the draft tested the value from in front of it."""
+    done, text = rewritten("m = *(s32 *)p; i = 0; if (m > 0) { do { f(i); m = *(s32 *)p; i = i + 1; } while (i < m); } f(m);")
+    assert done == 1 and text.index("for (") < text.index("m = *((s32 *) p);") < text.index("f(m);") and text.count("m = ") == 1, text
+    # nobody asks for it: nothing is left of it
+    done, text = rewritten("m = *(s32 *)p; i = 0; if (m > 0) { do { f(i); m = *(s32 *)p; i = i + 1; } while (i < m); } f(v);")
+    assert done == 1 and "m = " not in text, text
+    # used in the loop as well, on the next pass: the loop stays
+    done, text = rewritten("m = *(s32 *)p; i = 0; if (m > 0) { do { f(m); m = *(s32 *)p; i = i + 1; } while (i < m); } f(v);")
+    assert done == 0 or text.count("m = ") == 2 or "f(m)" not in text, text
+    # but not where the loop gives it another value first
+    done, text = rewritten("m = *(s32 *)p; i = 0; if (m > 0) { do { m = i * 4; f(m); m = *(s32 *)p; i = i + 1; } while (i < m); } f(v);")
+    assert done == 1 and "i < m" not in text, text
+
+
+def offset_forms(body: str) -> set[str]:
+    """What each change of a walking offset gives."""
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 o; s32 i; s32 k; " + body + " }")
+    out = set()
+    for change in patterns.offset_changes(tree):
+        new = copy.deepcopy(tree)
+        if change(new):
+            out.add(" ".join(c_generator.CGenerator().visit(new.ext[-1]).split()).partition("s32 k; ")[2][:-2])
+    return out
+
+
+@pytest.mark.parametrize("body, wanted", [
+    # an offset of its own: the compiler makes it from the index
+    ("o = 0; k = 43; do { f(*(s32 *)(o + p)); o = o + 4; k = k - 1; } while (k != 0);",
+     "o = 0; k = 43; do { f(*((s32 *) ((o * 4) + p))); o++; k = k - 1; } while (k != 0);"),
+    ("o = 8; while (o < 48) { f(*(s32 *)(o + p)); o += 4; }", "o = 2; while (o < 12) { f(*((s32 *) ((o * 4) + p))); o++; }"),
+    ("o = 2; do { f(*(s32 *)(o + p)); o = o + 4; } while (i);", None),                       # does not start at a multiple
+    ("o = n; do { f(*(s32 *)(o + p)); o = o + 4; } while (i);", None),
+    ("o = 0; do { f(*(s32 *)(o + p)); o = o + 4; } while (o < n);", None),                   # compared with something else
+    ("o = 0; do { f(*(s32 *)(o + p)); o = o + 4; f(&o); } while (i);", None),
+    ("o = 0; do { f(*(s32 *)(o + p)); o = o + 1; } while (i);", None),
+    # an offset that goes with a counter, also where both are stepped under a condition
+    ("i = n; o = i * 6; do { if (k) { f(*(s32 *)(o + p)); i = i + 1; o = o + 6; } } while (i < n);",
+     "i = n; do { if (k) { f(*((s32 *) ((i * 6) + p))); i = i + 1; } } while (i < n);"),
+    ("i = n; o = i * 6; do { if (k) { f(*(s32 *)(o + p)); i = i + 1; } o = o + 6; } while (i < n);", None),       # not always together
+    ("i = n; o = i * 6; do { f(*(s32 *)(o + p)); i = i + 1; f(o); o = o + 6; } while (i < n);", None),            # used in between
+    ("i = n; o = i * 6; do { f(*(s32 *)(o + p)); i = i + 1; o = o + 4; } while (i < n);", None),
+    ("i = n; o = i * 6; do { f(*(s32 *)(o + p)); i = i + 1; o = o + 6; } while (i < n); i = 0; f(o);", None),
+    ("i = n; o = i * 6; do { f(*(s32 *)(o + p)); i = i + 1; o = o + 6; } while (i < n); i = 0; f(i);",
+     "i = n; do { f(*((s32 *) ((i * 6) + p))); i = i + 1; } while (i < n); i = 0; f(i);"),
+])
+def test_an_offset_that_walks_is_an_index_times_the_length(body, wanted):
+    assert offset_forms(body) == ({wanted} if wanted else set())
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("*(s8 *)(p + 217) = *(s8 *)(p + 217) | 64;", "*((s16 *) (p + 217)) |= 64;"),
+    ("*(s8 *)(p + 5) = *(s8 *)(p + 5) & 223;", "*((s16 *) (p + 5)) &= -33;"),       # the upper half stays as it is
+    ("*(s8 *)(p + 5) |= 128;", "*((s16 *) (p + 5)) |= 128;"),
+    ("*(s8 *)(p + 5) = *(s8 *)(p + 6) | 64;", None),
+    ("*(s8 *)(p + 5) = *(s8 *)(p + 5) | n;", None),
+    ("*(s8 *)(p + 5) = *(s8 *)(p + 5) + 64;", None),                                # it may carry over
+    ("*(s16 *)(p + 5) = *(s16 *)(p + 5) | 64;", None),
+])
+def test_a_bit_set_in_a_byte_may_belong_to_a_wider_field(body, wanted):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { " + body + " }")
+    count = patterns.wider_bits(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("{ ")[2][:-2]
+    assert count == bool(wanted) and (not wanted or text == wanted)

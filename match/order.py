@@ -21,6 +21,7 @@ from places import neutral
 from rewrite import block_of, equal, flip, fold_else, function, negated, nodes, replace, walk
 
 WIDTH = 3           # drafts that are followed further after the first step; twice as many after it
+NEAR = 40           # up to here the moves are tried even where the blocks stand in the same order: they change registers, too
 FARTHEST = 400      # beyond this the instructions differ too much for a comparison of blocks
 ERRORS = (LookupError, AttributeError, TypeError, ValueError, StopIteration)
 
@@ -331,7 +332,7 @@ MOVES = {
 # --- the search ------------------------------------------------------------------------------------------------------
 
 def tries(tree, va: int, seen: set, limit: int = 260) -> list[tuple]:
-    saved, out = pickle.dumps(tree), []
+    saved, out = rewrite.kept(tree), []
     for at, (node, *_) in enumerate(nodes(tree)):
         for move in MOVES.get(type(node), ()):
             try:
@@ -349,7 +350,7 @@ def tries(tree, va: int, seen: set, limit: int = 260) -> list[tuple]:
 
 def together(tree, va: int, moves: list, seen: set) -> list[tuple]:
     """The best moves at different places in one draft: the first two, three, five and so on."""
-    chosen, saved, out = [], pickle.dumps(tree), []
+    chosen, saved, out = [], rewrite.kept(tree), []
     for move in moves:
         if all(move[0] != m[0] for m in chosen):
             chosen.append(move)
@@ -370,7 +371,7 @@ def arrange(va: int, source: str, tree, best: int, seconds: int = 60) -> tuple:
     if not 0 < best < FARTHEST:
         return best, source, tree
     code = match.check({va: source})[va].code
-    if not code or not elsewhere(blocks(match.game().read(va, match.game().functions[va]), va), blocks(code, va)):
+    if not code or best > NEAR and not elsewhere(blocks(match.game().read(va, match.game().functions[va]), va), blocks(code, va)):
         return best, source, tree
     started, tree = time.time(), pickle.loads(pickle.dumps(tree))
     rewrite.tidy(tree)

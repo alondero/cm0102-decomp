@@ -30,12 +30,13 @@ NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 FAILED = 1 << 30
-TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "buffers", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
+TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "bits", "buffers", "chains", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
 MISFIT = (LookupError, AttributeError, TypeError, ValueError, RecursionError, StopIteration, AssertionError)
 
 
 # --- scoring ---------------------------------------------------------------------------------------------------------
 
+@functools.lru_cache(1 << 16)
 def shape(token: str) -> str:
     """An instruction without its registers and stack offsets."""
     token = re.sub(r"\[esp(?: \+ \w+)?\]", "[esp]", token)
@@ -1443,6 +1444,70 @@ def name_part(tree, node):
     function(tree).body.block_items.insert(0, A.Decl(name, [], [], [], [], A.TypeDecl(name, [], None, kind), None, None))
 
 
+def disturbed(tree, node, name: str, changes) -> bool:
+    """Does something for which `changes` holds happen between a statement and a mention of the variable behind it?"""
+    body = function(tree).body
+    order = {id(n): k for k, n in enumerate(walk(body))}
+    end = max(order[id(n)] for n in walk(node))
+    mentioned = [n for n in walk(body) if isinstance(n, A.ID) and n.name == name and order[id(n)] > end]
+    for c in [n for n in walk(body) if order[id(n)] > end and changes(n)]:
+        inside = {id(n) for n in walk(c)}           # what it is given is read before it happens
+        for block in walk(body):                    # nothing behind a block that leaves the function comes after it
+            rows = getattr(block, BLOCKS.get(type(block).__name__, ""), None) or []
+            if rows and isinstance(rows[-1], A.Return) and any(m is c for m in walk(block)):
+                left = {id(n) for n in walk(block)}
+                if order[id(block)] > end:
+                    inside |= {k for k, at in order.items() if k not in left}
+        if any(order[id(m)] > order[id(c)] and id(m) not in inside for m in mentioned):
+            return True
+    return False
+
+
+def use_place(tree, node):
+    """v = *(s32 *)g += 1; if (v > 100) { v = 0; *(s32 *)g = 0; } f(v)   ->   the place itself in all these: the author wrote it out
+    each time, and the compiler kept it in a register. Only where nothing in between can change it."""
+    fn, name, value = function(tree), node.lvalue.name, bare(node.rvalue)
+    place = bare(value.lvalue) if isinstance(value, A.Assignment) else value
+    if not isinstance(place, A.UnaryOp) or place.op != "*" or declared(tree, name) is None or any(isinstance(n, A.FuncCall) for n in walk(place)):
+        raise LookupError
+    twins = []                      # (list, assignment) of each further store of the variable, next to the same one of the place
+    for n in walk(fn.body):
+        if isinstance(n, A.UnaryOp) and n.op in (*STEPS, "&") and isinstance(n.expr, A.ID) and n.expr.name == name:
+            raise LookupError
+        if n is node or not isinstance(n, A.Assignment) or not isinstance(n.lvalue, A.ID) or n.lvalue.name != name:
+            continue
+        items, i = block_of(tree, n)
+        near = [] if items is None else [items[k] for k in (i - 1, i + 1) if 0 <= k < len(items)]
+        twin = next((x for x in near if isinstance(x, A.Assignment) and x.op == "=" and equal(bare(x.lvalue), place) and equal(x.rvalue, n.rvalue)), None)
+        if n.op != "=" or twin is None:
+            raise LookupError
+        twins.append((items, n, twin))
+    keys = {n.name for n in walk(place) if isinstance(n, A.ID)}
+    same = {id(twin) for *_, twin in twins}
+
+    def changes(n) -> bool:
+        return id(n) not in same and patterns.changes_memory(n) or isinstance(n, (A.Assignment, A.UnaryOp)) and \
+            isinstance(t := getattr(n, "lvalue", None) or getattr(n, "expr", None), A.ID) and t.name in keys and (isinstance(n, A.Assignment) or n.op in STEPS)
+
+    items, i = block_of(tree, node)
+    if items is None or len(uses(fn.body, name)) == 1 + len(twins) or mentions(tree, node, name)[0] or disturbed(tree, node, name, changes):
+        raise LookupError
+    items[i:i + 1] = [value] if isinstance(value, A.Assignment) else []
+    for rows, n, _ in twins:
+        rows.remove(n)
+    put_value(tree, uses(fn.body, name), name, place)
+
+
+def place_changes(tree) -> list:
+    """use_place for each variable alone, as changes of a copy of the tree."""
+    def change(at: int):
+        def run(new) -> int:
+            use_place(new, list(walk(function(new).body))[at])
+            return 1
+        return run
+    return [change(k) for k, n in enumerate(walk(function(tree).body)) if isinstance(n, A.Assignment) and n.op == "=" and isinstance(n.lvalue, A.ID)]
+
+
 def split_variable(tree, node):
     """The value stored here and its uses up to the next store get a variable of their own."""
     items, i = block_of(tree, node)
@@ -1515,6 +1580,7 @@ def candidates(tree):
                     yield at, "merge-variables", merge_variables(False)
                     yield at, "merge-variables", merge_variables(True)
                     yield at, "test-stored", test_stored
+                    yield at, "use-place", use_place
                     yield at, "late-step", late_step
                     yield at, "use-copy", use_copy(False)
                     yield at, "use-copy", use_copy(True)
@@ -1627,12 +1693,24 @@ def set_return(tree, name):
 
 # --- the search ------------------------------------------------------------------------------------------------------
 
+def kept(tree) -> bytes:
+    """The tree for `apply`, together with its nodes in order: collecting them again in each copy takes longer than the copy."""
+    return pickle.dumps((tree, [n for n, *_ in nodes(tree)]))
+
+
 def apply(saved: bytes, moves) -> A.FileAST:
-    tree = pickle.loads(saved)
-    places = nodes(tree)
+    """Raises LookupError where a move leaves `x = x` behind: that would be an operation of the game lost, whatever its score."""
+    tree, places = pickle.loads(saved)
+    before = to_itself(tree)
     for at, _, move in moves:
-        move(tree, places[at][0])
+        move(tree, places[at])
+    if to_itself(tree) > before:
+        raise LookupError
     return tree
+
+
+def to_itself(tree) -> int:
+    return sum(isinstance(n, A.Assignment) and n.op == "=" and equal(bare(n.lvalue), bare(n.rvalue)) for n in walk(function(tree)))
 
 
 def text_of(tree, packed, va):
@@ -1683,7 +1761,7 @@ def second_step(va, saved, packed, moves, best, limit):
         marks: dict[int, int] = {}
         source = importer.emit(tree, packed, va, marks)
         close = nearby(tree, marks, wrong_lines(va, source), source)
-        after = pickle.dumps(tree)
+        after = kept(tree)
         built, seen = [], set()
         for move in candidates(tree):
             if move[0] in close and len(built) < limit // 2:
@@ -1719,7 +1797,7 @@ def improve(va: int, tree, packed: bool, rounds: int = 30, beam: int = 0, limit:
         marks: dict[int, int] = {}
         importer.emit(tree, packed, va, marks)
         close = None if everywhere else nearby(tree, marks, wrong_lines(va, source), source)
-        saved = pickle.dumps(tree)
+        saved = kept(tree)
         tried, texts, seen = [], [], {source}
         for move in candidates(tree):
             if close is not None and move[0] not in close or only and move[1] not in only:
@@ -2177,7 +2255,10 @@ def usual_value(items: list, i: int, entry: str, known: dict, owner) -> tuple:
             or len(test.iftrue.block_items or []) != 1:
         raise LookupError
     usual = sets_to(test.iftrue.block_items, copied.lvalue.name)
-    other, at = place_in(loaded_from(usual.rvalue, known), known)
+    value = usual.rvalue
+    if isinstance(value, A.Cast) and getattr(identifier(value.to_type), "names", None) == ["s16"]:       # as wide as the field
+        value = value.expr
+    other, at = place_in(loaded_from(value, known), known)
     if at != 0x26278E or not same_object(owner, other):
         raise LookupError
     return copied.lvalue, kept, i + 1

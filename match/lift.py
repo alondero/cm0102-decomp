@@ -54,6 +54,10 @@ class LeftOver(Unsupported):
     """Half of a 64-bit value is used by itself: these were two variables after all, or wide.py misses something."""
 
 
+class Apart(Exception):
+    """A jump that two paths share looks at different kinds of comparisons: each path needs a copy of it."""
+
+
 class Node:
     __slots__ = ("op", "a", "v", "w", "pos", "blk", "id")
     count = 0
@@ -821,6 +825,8 @@ class Flow:
         self.aligned = False            # rounds the stack pointer down to a multiple of 8
         self.table_cache: dict = {}
         self.flag_cache: dict = {}
+        self.apart: set = set()         # blocks that begin with the jump of a comparison made before them, one copy for each path
+        self.shared: set = set()        # the others of this kind
         self.corrected: dict = {}       # address of the jump in the middle of a remainder -> address behind it
         self.frame = eh.frame(self.img, va)
         self.leaders = self.find_leaders()
@@ -995,7 +1001,9 @@ class Flow:
                     found = True                # of floating-point values
                     break
                 if i.mnemonic[0] == "j" or i.mnemonic.startswith("set") or i.mnemonic in ("sbb", "adc"):
-                    found = True
+                    found = i.mnemonic[0] != "j" or first in self.apart
+                    if not found:
+                        self.shared.add(first)
                     break
                 if i.mnemonic not in ("mov", "push", "pop", "lea", "movsx", "movzx", "nop"):
                     break
@@ -1362,16 +1370,7 @@ class Builder(Maker):
             lengths, reached = eh.stated_lengths(calls), self.reached()
             whole = {a.slot for _, a in self.flow.frame.states if a and a.kind == "local" and a.slot < 0 and a.destructor == eh.EMPTY}
             built = {c.receiver[1] for c in calls if c.target in eh.CONSTRUCTORS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame"}
-            for slot in whole - set(lengths):                       # a class that holds dates: more fields may follow them
-                if slot in built:                                   # it begins with a date, or is nothing but one
-                    until, end = min([o for o in taken | set(sizes) if o > slot], default=-12), slot + sizes[slot]
-                else:
-                    until = min([o for o in taken | whole if o > slot and (o not in built or o in whole)], default=-12)
-                    end = max([o + s for o, s in sizes.items() if slot <= o < until])
-                touched = slot + reached.get(slot, 0)       # by a function that gets the object
-                longer = max(eh.last_field(end, until, access, self.is_variable), touched if touched <= until else end)
-                if longer > end or slot + sizes[slot] < touched <= end:         # its fields may be objects known by themselves
-                    lengths[slot] = (longer if longer > end else touched) - slot
+            class_lengths(lengths, whole, built, sizes, taken, reached, lambda end, until: eh.last_field(end, until, access, self.is_variable))
             for slot, size in lengths.items():                      # what lies in it is no variable of its own
                 sizes = {o: s for o, s in sizes.items() if not slot <= o < slot + size} | {slot: size}
             for _, a in self.flow.frame.states:                     # an unknown class is as long as the functions that get it reach, or this one
@@ -1763,7 +1762,9 @@ class Builder(Maker):
         for b, cc, f in self.later:
             f = self.find(f)
             self.blk, self.pos = self.blocks.index(b), b.end
-            if f.op == "phi":               # different ones: each path knows its own answer
+            if f.op == "phi" and self.blocks[f.blk].key[0] in self.flow.shared:
+                b.term = ("br", self.condition(cc, self.same_comparison(f)))
+            elif f.op == "phi":               # different ones: each path knows its own answer
                 found = self.raw("phi", v="answer", w=32)
                 for blk, x in zip(self.blocks[f.blk].preds, f.a):
                     self.blk, self.pos = blk, self.blocks[blk].end
@@ -1772,6 +1773,20 @@ class Builder(Maker):
                 b.term = ("br", self.raw("ne", found, self.c(0), v=32, w=1))
             else:
                 b.term = ("br", self.condition(cc, f))
+
+    def same_comparison(self, f: Node) -> Node:
+        """The source tests a variable once behind a loop; the jump past the loop has just tested it too and goes to the second jump."""
+        ways, block = [self.find(x) for x in f.a], self.blocks[f.blk]
+        if not any(self.blocks[p].term[0] == "br" for p in block.preds) or any(
+                x.op != "flags" or x.v not in ("logic", "cmp") or x.v != ways[0].v or [a.w for a in x.a] != [a.w for a in ways[0].a]
+                or any(self.find(a) is not self.find(b) and (a.op, a.v) != ("const", b.v) for a, b in zip(x.a[1:], ways[0].a[1:])) for x in ways):
+            raise Apart(block.key[0])       # or equal ends of two branches, which the compiler merged
+        joined = []
+        for values in zip(*(x.a for x in ways)):
+            n = self.raw("phi", v="tested", w=values[0].w)
+            n.a, n.blk, n.pos = list(values), f.blk, self.blocks[f.blk].start
+            joined.append(n)
+        return self.raw("flags", *joined, v=ways[0].v, w=f.w)
 
     def condition(self, cc: str, f: Node | None = None) -> Node:
         f = f or self.read("flags")
@@ -2136,7 +2151,7 @@ class Builder(Maker):
             sig = signatures()[target[1]]
             if sig.edx and sig.ecx:
                 e.this, e.edx = ecx, edx
-            elif sig.ecx or sig.pops and target[1] < importer.RUNTIME and self.fresh(ecx) or not sig.args and not args and note.get("object"):
+            elif sig.ecx and (sig.pops or ecx.op != "undef") or sig.pops and target[1] < importer.RUNTIME and self.fresh(ecx) or not sig.args and not args and note.get("object"):
                 e.this = ecx
         elif target[0] == "pointer":
             pointer = self.value(i, 0)
@@ -2165,6 +2180,22 @@ class Builder(Maker):
 NARROW = {"s8": 8, "u8": 8, "s16": 16, "u16": 16}
 
 
+def class_lengths(lengths: dict, whole: set, built: set, sizes: dict, taken: set, reached: dict, last_field) -> None:
+    """The lengths of the objects of an unknown class (`whole`), added to those a call states: more fields may follow the dates in it."""
+    for slot in sorted(whole - set(lengths), reverse=True):     # the last one first: where it ends decides about those in front of it
+        if slot in built:                                   # it begins with a date, or is nothing but one
+            until, end = min([o for o in taken | set(sizes) if o > slot], default=-12), slot + sizes[slot]
+        else:
+            until = min([o for o in taken | whole if o > slot and (o not in built or o in whole)], default=-12)
+            end = max([o + s for o, s in sizes.items() if slot <= o < until])
+        touched = slot + reached.get(slot, 0)       # by a function that gets the object: its fields may be objects known by themselves
+        if touched > -12 or any(o < touched < o + s for o, s in (sizes | lengths).items() if o != slot):
+            touched = 0                             # past the variables, or into the middle of another object: this says nothing
+        longer = last_field(end, until)
+        if longer > end or slot + sizes[slot] < touched < 0:
+            lengths[slot] = max(longer if longer > end else touched, touched or longer) - slot
+
+
 class Rebuilder(Maker):
     """Rebuilds the graph with every value only as wide as its uses need, simplifying again now that joins are known."""
 
@@ -2174,6 +2205,7 @@ class Rebuilder(Maker):
         self.demand: dict = {}
         self.memo: dict = {}
         self.wide: set = set()
+        self.half = False
 
     def too_large(self, n: Node, w: int) -> bool:
         """Is it a constant, also one of several a condition chooses from, that no value of `w` bits can be, signed or not?"""
@@ -2254,8 +2286,9 @@ class Rebuilder(Maker):
 
     def whole(self, phi: Node) -> bool:
         """A variable filled by a load wider than its uses is that wide itself; a narrow one would narrow the load.
-        So is one that gets a number with `mov eax, 20`: a narrow one gets it with `mov al, 20`."""
-        if any(a.op == "const" and a.v and a.w == phi.w == 32 for a in map(self.find, phi.a)):
+        So is one that gets a number with `mov eax, 20`: a narrow one gets it with `mov al, 20`. With 16 bits the compiler writes
+        `mov eax, 20`, too: `half` takes that for no sign of the width."""
+        if not (self.half and self.demand[phi] == 16) and any(a.op == "const" and a.v and a.w == phi.w == 32 for a in map(self.find, phi.a)):
             return True
         loads, seen, todo = 0, {phi}, [phi]
         while todo:
@@ -2442,7 +2475,7 @@ class Unwritten(Exception):
 
 
 def lift(va: int, ret: str | None = None, split_returns: bool | None = None, options: dict | None = None) -> Graph:
-    options = {**(options or {}), "memory": set()}
+    options = {**(options or {}), "memory": set(), "apart": set()}
     halves = True
     while True:
         try:
@@ -2453,6 +2486,8 @@ def lift(va: int, ret: str | None = None, split_returns: bool | None = None, opt
             halves = False
         except Unwritten as e:
             options["memory"] |= e.args[0]
+        except Apart as e:
+            options["apart"].add(e.args[0])
 
 
 def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict | None, join_halves: bool) -> Graph:
@@ -2462,7 +2497,7 @@ def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict |
         raise Unsupported("64-bit result")
     options = {**(options or {}), "ret": ret, "halves": join_halves}
     split = ret != "void" if split_returns is None else split_returns
-    flow = explore(va, split)
+    flow = explore(va, split, options.get("apart", ()))
     returns = any("ret" in b.term and x87.left(flow.notes[b.key, b.insns[-1].address]) for b in flow.blocks.values())
     ret = (ret if ret in ("float", "double") else sig.ret if sig.ret in ("float", "double") else "double") if returns else \
         "s32" if ret in ("float", "double") else ret
@@ -2471,6 +2506,7 @@ def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict |
     if any(p.v == "flags" for p in ()):
         raise Unsupported("flags")
     r = Rebuilder(b, "void" if ret == "s64" else ret, sig.args)
+    r.half = bool((options or {}).get("half"))
     r.run()
     known_states(b.blocks)
     merged_divisions(b.blocks, r)
@@ -2486,6 +2522,8 @@ def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict |
     if not (options or {}).get("kept"):
         read_in_place(b.blocks)
         recompute(b.blocks)
+        if not (options or {}).get("once"):
+            read_again(b.blocks)
     if (options or {}).get("index"):
         index_loops(b.blocks)
     x87.settle(b)
@@ -2883,7 +2921,8 @@ def read_in_place(blocks) -> None:
         if x in others or not places[x] or not all(holds(blocks, at, address, x, pos) for at, pos, *_ in places[x]):
             continue
         for at, pos, where, k in places[x]:
-            where[k] = Node("load", (address,), None, x.w, min(pos, blocks[at].end), at)
+            place = min(pos, blocks[at].end), at
+            where[k] = Node("load", (in_place(address, *place),), None, x.w, *place)
 
 
 def recompute(blocks) -> None:
@@ -2906,8 +2945,8 @@ def recompute(blocks) -> None:
                                           or first.a[0].op == "frame" and holds(blocks, p, first.a[0], x) for x, p in zip(n.a, blocks[n.blk].preds)):
                 # loaded before the loop and again at its end, for the test: the condition of a `for`
                 address = first.a[0]
-                if all(dom[n.blk] >> x.blk & 1 for x in [address, *leaves_of(address)] if x.op not in ("param", "entry", "const", "frame")):
-                    replaced[n] = Node("load", (address,), None, n.w, blocks[n.blk].start, n.blk)
+                if all(dom[n.blk] >> x.blk & 1 for x in made_of(address)):
+                    replaced[n] = Node("load", (in_place(address, blocks[n.blk].start, n.blk),), None, n.w, blocks[n.blk].start, n.blk)
                 continue
             first = n.a[0]
             if first.op not in ("add", "sub", "mul", "shl"):
@@ -2918,6 +2957,111 @@ def recompute(blocks) -> None:
         if not replaced:
             return
         substitute(blocks, replaced)
+
+
+def other_place(address: Node, w: int, e: Effect) -> bool:
+    """Does the effect surely leave the memory there alone?"""
+    if e.kind != "store":
+        return e.kind == "state"
+    (base, at), (other, to) = linear(address), linear(e.a[0])
+    return base == other and (signed(at, 32) + w // 8 <= signed(to, 32) or signed(to, 32) + e.w // 8 <= signed(at, 32))
+
+
+def untouched(blocks, address: Node, w: int, start: tuple, end: tuple) -> bool:
+    """Does the memory stay the same on every way between two places, each (block, position), and does the address?"""
+    written = lambda at, low, high: any(low < e.pos < high and not other_place(address, w, e) for e in blocks[at].effects)  # noqa: E731
+    (first, low), (last, high) = start, end
+    if first == last and low <= high:
+        return not written(first, low, high)
+    if written(last, -1, high) or written(first, low, 1 << 30):
+        return False
+    moving = {x.blk for x in made_of(address)} - {first}
+    if last in moving:
+        return False
+    seen, todo = {first}, list(blocks[last].preds)
+    while todo:
+        at = todo.pop()
+        if at in seen:
+            continue
+        seen.add(at)
+        if at in moving or written(at, -1, 1 << 30):
+            return False
+        todo += blocks[at].preds
+    return True
+
+
+def read_again(blocks) -> None:
+    """v = *p; do { ...; if (c) { f(v); v = *p; } } while (d);   ->   f(*p)
+    The compiler keeps what it loaded in a register and loads it again only behind what may have changed it. The source reads it
+    in every place, unless the register is used after such a change."""
+    nodes, dom = reachable(blocks), dominators(blocks)
+    groups: dict = {}                   # joined value -> (address, joined values it is made of)
+    for n in nodes:
+        if n.op != "phi":
+            continue
+        made, todo, loads = {n}, [n], []
+        while todo:
+            for x in todo.pop().a:
+                if x.op == "phi" and x not in made:
+                    made.add(x)
+                    todo.append(x)
+                elif x.op != "phi":
+                    loads.append(x)
+        if loads and all(x.op == "load" and x.w == n.w and same(x.a[0], loads[0].a[0]) for x in loads) and all(x.w == n.w for x in made) and \
+                any(all(dom[x.blk] >> first.blk & 1 for x in loads) for first in loads):        # one of them stands in front of the others
+            groups[n] = loads[0].a[0], made
+    if not groups:
+        return
+    whole = {}                          # the largest set around each of them
+    for n, (address, made) in groups.items():
+        joined = made.union(*(whole[x][1] for x in made if x in whole))
+        for x in joined:
+            whole[x] = address, joined
+    uses = defaultdict(list)            # joined value -> (block, position, how to put another in its place)
+    for n in nodes:
+        for k, a in enumerate(n.a):
+            if a in whole and n not in whole:
+                uses[a].append((*((blocks[n.blk].preds[k], 1 << 30) if n.op == "phi" else (n.blk, n.pos)), functools.partial(n.a.__setitem__, k)))
+    for at, b in enumerate(blocks):
+        for e in b.effects:
+            uses_in(e, whole, lambda a, put, at=at, e=e: uses[a].append((at, e.pos, put)))
+        if len(b.term) > 1 and b.term[1] in whole:
+            uses[b.term[1]].append((at, 1 << 30, lambda x, b=b: setattr(b, "term", (b.term[0], x, *b.term[2:]))))
+    for address, joined in {id(j): (a, j) for a, j in whole.values()}.values():
+        begin = lambda x: (x.blk, x.pos if x.op == "load" else -1)  # noqa: E731
+        if all(untouched(blocks, address, n.w, begin(x), (p, 1 << 30)) for n in joined for x, p in zip(n.a, blocks[n.blk].preds)) and \
+                all(untouched(blocks, address, n.w, begin(n), (at, pos)) for n in joined for at, pos, _ in uses[n]):
+            for n in joined:
+                for at, pos, put in uses[n]:
+                    where = min(pos, blocks[at].end), at
+                    put(Node("load", (in_place(address, *where),), None, n.w, *where))
+
+
+CALCULATED = ("add", "sub", "mul", "shl", "sext", "zext")
+
+
+def made_of(address: Node) -> list[Node]:
+    """The values an address is calculated from that have a place in the function."""
+    return [x for x in (leaves_of(address) if address.op in CALCULATED else [address]) if x.op not in ("param", "const", "entry", "frame")]
+
+
+def in_place(n: Node, pos: int, blk: int) -> Node:
+    """The same calculation of an address, made anew there: what two places share becomes a variable."""
+    if n.op not in CALCULATED:
+        return n
+    return Node(n.op, [in_place(x, pos, blk) for x in n.a], n.v, n.w, pos, blk)
+
+
+def uses_in(e: Effect, wanted, found) -> None:
+    """Calls `found` with each value an effect uses and a function that puts another in its place."""
+    for k, a in enumerate(e.a):
+        if a in wanted:
+            found(a, functools.partial(e.a.__setitem__, k))
+    for name in ("this", "edx"):
+        if getattr(e, name) in wanted:
+            found(getattr(e, name), functools.partial(setattr, e, name))
+    if e.kind == "call" and e.target[0] in ("pointer", "virtual") and e.target[-1] in wanted:
+        found(e.target[-1], lambda x: setattr(e, "target", (*e.target[:-1], x)))
 
 
 def leaves_of(n: Node) -> list[Node]:
@@ -3032,7 +3176,7 @@ def fresh_counter(c, limit: Node, test: Node, blk: int) -> Induction:
     return Induction(phi, first, following, 1)
 
 
-def explore(va: int, split: bool) -> Flow:
+def explore(va: int, split: bool, apart=()) -> Flow:
     cleanups, tried, error = {}, 0, None
     options, shown = [{}], False
     allocations: set = set()
@@ -3041,6 +3185,7 @@ def explore(va: int, split: bool) -> Flow:
         cleanups = options.pop(0)
         flow = Flow(va, split, cleanups)
         flow.allocations, flow.shown = allocations, shown and not cleanups
+        flow.apart |= set(apart)
         try:
             flow.run()
         except Unsupported as e:

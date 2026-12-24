@@ -1,5 +1,6 @@
 """Exception frames in match: nothing with a frame is EXACT unless its cleanup code and FuncInfo were compared too."""
 import re
+import dataclasses
 import struct
 import sys
 from pathlib import Path
@@ -381,9 +382,10 @@ def test_the_life_of_an_object_does_not_cut_another_one(monkeypatch):
     assert text.index("scope__begin") < text.index("object__Date__a();") and text.index("use(&b)") < end
 
 
-@pytest.mark.parametrize("size, asserted, left", [(1032, 2, 4), (520, 1, 4), (1032, 0, 1032), (1300, 2, 276)])
+@pytest.mark.parametrize("size, asserted, left", [(1032, {"s": 1024}, 4), (520, {"s": 512}, 4), (1032, {}, 1032), (1300, {"s": 1024}, 276),
+                                                  (2000, {"other": 1024}, 2000)])
 def test_the_space_of_assertion_buffers_goes_with_them(monkeypatch, size, asserted, left):
-    """The accepted C keeps one array for the whole stack; the buffers now stand in the blocks of the assertions."""
+    """The accepted C keeps one array for the whole stack; the buffers now stand in the blocks of the assertions. An array that held none stays."""
     from pycparser import c_parser
 
     text = f"typedef unsigned u32; typedef unsigned char u8; void use(u32); void f(u32 x) {{ u8 s[{size}]; use(*(u32 *)s); }}"
@@ -704,7 +706,7 @@ def test_every_call_of_a_function_that_returns_a_date_loses_its_place(monkeypatc
       "struct New0 { u8 gap[0x11f]; fn_00453c30_00453c10 items[2]; u8 rest[0x11]; New0() {} };", "new New0"]),
     # delete[], with the class known from new or not
     ("    if (input != 0) { p = input - 4; result = *(u32 *)(input - 4); cm_fn_009462bb(input, 0x10, result, 0x005a53c0); cm_fn_00944c94(p); }\n    state__(-1);\n",
-     ["struct Each10_005a53c0 { u8 body[0x10]; ~Each10_005a53c0() {} };", "    delete[] (Each10_005a53c0 *)input;"]),
+     ["struct Each10_fn_005a53c0 { u8 body[0x10]; ~Each10_fn_005a53c0() {} };", "    delete[] (Each10_fn_005a53c0 *)input;"]),
 ])
 def test_new_with_arrays(monkeypatch, code, wanted):
     import importer
@@ -1002,6 +1004,33 @@ def test_a_date_test_beside_objects_needs_no_second_header():
     assert eh.date_tests(text).count("classes.h") == 1 and "&Date(" in eh.date_tests(text)
 
 
+def compared(less: str = "<", more: str = ">", last: str = "<", second: str = "Date o_frame_8 = ((T *)a1)->fn_0054c5b0(1);", between: str = "") -> str:
+    return dated("s32 v2;", "u16 v3;", "u16 v4;", "s32 v5;", "s32 local_10;", "*(Words2 *)&local_10 = *(Words2 *)(u32)&(((T *)a1)->fn_0040a7d0(3));", "v1 = local_10;", *([between] if between else []), second,
+                 "v2 = (u32)&o_frame_8;", "v3 = *(u16 *)(v2 + 2);", "v4 = *(u16 *)((u8 *)&local_10 + 2);", f"if (v4 {less} v3) {{", "    v5 = 1;",
+                 f"}} else if (v4 {more} v3) {{", "    v5 = 0;", "} else {", f"    v5 = (s16)v1 {last} *(s16 *)v2;", "}", "f(v5);")
+
+
+@pytest.mark.parametrize("signs, name", [(("<", ">", "<"), "date_earlier"), ((">", "<", ">"), "date_later")])
+def test_two_returned_dates_are_compared_in_one_statement(signs, name):
+    """008e8c40, 0049f570: the first date is cleaned up while the second is made, so both belong to the statement with the comparison."""
+    text = compared(*signs)
+    out = eh.date_tests(text)
+    assert (f"    v5 = (*(Words2 *)&local_10 = *(Words2 *)(u32)&(((T *)a1)->fn_0040a7d0(3)), {name}((u32)&local_10, "
+            "(u32)&(((T *)a1)->fn_0054c5b0(1))));\n") in out
+    assert "o_frame_8" not in out[out.index("v5 = ("):] and "if (v4" not in out and "f(v5);" in out
+    assert out.count("\n") == text.count("\n") and eh.date_tests(out) == out      # the lines are counted elsewhere
+
+
+@pytest.mark.parametrize("text", [
+    compared(last="<="), compared(more="<"), compared(last=">"),                    # another question
+    compared(between="f(v1);"),                                                      # something happens between the two dates
+    compared().replace("f(v5);", "f(v1);"), compared().replace("f(v5);", "f(v3);"),  # parts of the dates are needed later
+    compared().replace("f(v5);", "f((u32)&o_frame_8);"),
+])
+def test_other_comparisons_of_returned_dates_stay(text):
+    assert eh.date_tests(text) == text
+
+
 @pytest.mark.parametrize("made, date", [
     ("fn_00549f70(23, 4, *(s16 *)(a1 + 2), 6)", "Date(23, 4, year_of((Date *)a1), 6)"),             # 007f5dc0
     ("fn_00549ef0(*(s16 *)(self + 182), v2)", "Date(*(s16 *)(self + 182), v2)"),                    # 004c5c90: by the day's number in the year
@@ -1256,8 +1285,11 @@ def test_a_buffer_filled_before_a_jump_into_a_block_is_one_buffer():
     assert "\n".join(lines).count("u8 text[200];") == 2 and "\n".join(lines).index("} else {") < "\n".join(lines).rindex("u8 text[200];")
 
 
-@pytest.mark.parametrize("callee, inside", [("8b442404 c6400f05 c3", True), ("c3", False)])      # it writes the last byte of the date, or nothing
-def test_a_class_whose_last_field_is_a_date_holds_what_lies_in_front_of_it(monkeypatch, callee, inside):
+@pytest.mark.parametrize("callee, inside, cleaned", [
+    ("8b442404 c6400f05 c3", True, False), ("c3", False, False),            # it writes the last byte of the date, or nothing
+    ("8b442404 c6400f05 c3", True, True), ("8b442404 c6400b05 c3", False, True),            # the clean-up code knows the date too: all of it or only half
+])
+def test_a_class_whose_last_field_is_a_date_holds_what_lies_in_front_of_it(monkeypatch, callee, inside, cleaned):
     # sub esp, 28 / lea ecx, [esp+20] / call the date's constructor / lea eax, [esp+12] / push eax / call / add esp, 4 / mov eax, [esp+16] / mov [a], eax / the end
     code = OPEN + bytes.fromhex("83ec1c 8d4c2414")
     code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex("8d44240c 50")
@@ -1273,6 +1305,105 @@ def test_a_class_whose_last_field_is_a_date_holds_what_lies_in_front_of_it(monke
     monkeypatch.setattr(eh, "CONSTRUCTORS", {DTOR: "Date"})
     monkeypatch.setattr(eh, "DESTRUCTORS", {})
     monkeypatch.setattr(eh, "EMPTY", DTOR)
+    real = eh.frame
+
+    def frame(*a):
+        f = real(*a)
+        return dataclasses.replace(f, states=[*f.states, *((n, dataclasses.replace(s, slot=-20)) for n, s in f.states if s)]) if f and cleaned else f
+
+    monkeypatch.setattr(eh, "frame", frame)
     g = lift.lift(VA, "void")
     assert (g.frame == {-28: 16}) == inside and (inside or g.frame[-20] == 8), g.frame
     assert not inside or [e.a[1].op for b in g.blocks for e in b.effects if e.kind == "store"] == ["load"]
+
+
+@pytest.mark.parametrize("access", ["((struct Bits16_4_4 *)((u8 *)&record + 6))->field = a1;", "a1 = ((struct Bits16_4_4 *)((u8 *)&record + 6))->field;"])
+def test_a_bit_field_of_a_local_object_stays_a_bit_field(monkeypatch, access):
+    """Its bits lie inside the word at 6: neither a whole word there nor one at 8."""
+    import decomp
+    monkeypatch.setattr(match, "game", linked)
+    tree = decomp.parse(f"typedef unsigned char u8; typedef unsigned short u16; typedef int s32; struct Bits16_4_4 {{ u16 before : 4; u16 field : 4; }};\n"
+                        f"int cm_fn_00401000(s32 a1)\n{{\n    u8 record[12];\n    {access}\n    *(u8 *)((u8 *)&record + 2) = 1;\n    return a1;\n}}\n")
+    converter = eh.Converter(tree, VA)
+    converter.record, converter.changed, converter.makers = None, set(), {}
+    converter.split_locals()
+    text = importer.emit(tree, False, VA)
+    assert "Bits16_4_4 *)" in text and "->field" in text, text
+
+
+@pytest.mark.parametrize("states, body, own, left", [
+    # an empty inline constructor and destructor: nobody calls them, only the clean-up code knows the place
+    ([(0, eh.EMPTY)], "*(s32 *)(self + 8) = 1; return self;", "ctor__none__none__none__0_Blank", "= 1;"),
+    ([(0, eh.EMPTY)], "*(s32 *)(self + 8) = 1;", "dtor__none__none__none__0_Blank", "= 1;"),         # a constructor returns the object
+    # the destructor of an unknown class is called for a member, that of the base class in the return
+    ([(0, 0x401200), (16, eh.EMPTY), (24, 0x401300)], "cm_fn_00401300(self + 24); return cm_fn_00401200(self);",
+     "dtor__00000000__00401200__none__10_Blank__18_Own00000000x00401300", None),
+    # the constructor of an unknown class
+    ([(24, 0x401300)], "cm_fn_00401100(self + 24); *(s32 *)(self + 8) = 1;", "ctor__none__none__none__18_Own00401100x00401300", "= 1;"),
+    # a date whose address has a variable
+    ([(24, eh.EMPTY)], "v = self + 24; cm_fn_0054a110(v); *(s32 *)(v + 4) = 1;", "ctor__none__none__none__18_Date", "= 1;"),
+    # while a member is destroyed only those before it are left, so the last one has no state
+    ([(0, eh.EMPTY), (24, 0x68d040)], "cm_fn_0068d040(self + 60); cm_fn_0068d040(self + 24);", "dtor__none__none__none__0_Blank__18_List__3c_List", None),
+])
+def test_members_of_unknown_classes(monkeypatch, states, body, own, left):
+    from types import SimpleNamespace
+
+    import decomp
+    tree = decomp.parse("typedef unsigned char u8; typedef int s32; typedef unsigned u32;\n" + "".join(f"s32 cm_fn_{f:08x}(u32 self);\n" for f in (0x401100, 0x401200, 0x401300, 0x54a110, 0x68d040)) +
+                        f"s32 cm_fn_00401000(u32 self)\n{{\n    u32 v;\n    {body}\n}}\n")
+    monkeypatch.setattr(eh, "frame", lambda *a: SimpleNamespace(states=[(n - 1, SimpleNamespace(kind="pointer", slot=-16, add=at, destructor=d)) for n, (at, d) in enumerate(states)]))
+    monkeypatch.setattr(match, "game", lambda: None)
+    monkeypatch.setattr(eh, "tables", lambda: {})
+    converter = eh.Converter(tree, VA)
+    converter.changed, converter.makers = set(), {}
+    converter.own_class()
+    assert list(converter.makers) == [f"own__00401000__{own}"]
+    from pycparser import c_generator
+    text = c_generator.CGenerator().visit(converter.fn)
+    assert "cm_fn_00401300(" not in text and "cm_fn_00401200(" not in text and (left is None or left in text), text
+
+
+def test_the_text_of_unknown_classes():
+    assert eh.held("Blank") == "struct Blank { u8 body[1]; Blank() {} ~Blank() {} };\n" and eh.size_of("Blank") == 1
+    assert eh.held("Own00401100x00401300") == "struct fn_00401100_00401300 { u8 body[1]; fn_00401100_00401300(); ~fn_00401100_00401300(); };\n"
+    assert eh.held("Own00000000x00401300") == "struct fn_00401300 { u8 body[1]; fn_00401300() {} ~fn_00401300(); };\n"
+
+
+@pytest.mark.parametrize("states, body, own", [
+    # a constructor: an array with a state, and one behind it without, as nothing can fail after it
+    ([("pointer array", 16, 0x401300)], "cm_fn_009463af(self + 16, 6, 4, 0x401100, 0x401300); cm_fn_009463af(self + 40, 5, 2, 0x401100, 0x5a53c0); return self;",
+     "ctor__none__none__none__10_Array6x4c00401100d00401300__28_Array5x2c00401100d005a53c0"),
+    # a destructor: the array is destroyed first, while only the empty class at 0 is left
+    ([("pointer", 0, 0x5a53c0)], "cm_fn_009462bb(self + 40, 5, 2, 0x401300);", "dtor__none__none__none__0_Blank__28_Array5x2c00000000d00401300"),
+])
+def test_arrays_of_objects_as_members(monkeypatch, states, body, own):
+    from types import SimpleNamespace
+
+    import decomp
+    tree = decomp.parse("typedef unsigned char u8; typedef int s32; typedef unsigned u32;\nvoid cm_fn_009463af(u32 a, u32 b, s32 c, u32 d, u32 e);\nvoid cm_fn_009462bb(u32 a, u32 b, s32 c, u32 d);\n"
+                        f"s32 cm_fn_00401000(u32 self)\n{{\n    {body}\n}}\n")
+    monkeypatch.setattr(eh, "frame", lambda *a: SimpleNamespace(states=[(n - 1, SimpleNamespace(kind=k, slot=-16, add=at, destructor=d, size=6, count=4)) for n, (k, at, d) in enumerate(states)]))
+    monkeypatch.setattr(match, "game", lambda: None)
+    monkeypatch.setattr(eh, "tables", lambda: {})
+    converter = eh.Converter(tree, VA)
+    converter.changed, converter.makers = set(), {}
+    converter.own_class()
+    assert list(converter.makers) == [f"own__00401000__{own}"]
+    text = ('#include "match.h"\nextern "C" void own__00401000__' + own + '();\nstruct T {\n    void fn_00401000();\n};\n\nvoid T::fn_00401000()\n{\n    own__00401000__' + own + "();\n}\n")
+    out = eh.finish(text)
+    if "ctor" in own:
+        assert "fn_00401100_00401300 m_10[4]; fn_00401100_005a53c0 m_28[2];" in out and "struct fn_00401100_00401300 { u8 body[0x6]; fn_00401100_00401300(); ~fn_00401100_00401300(); };" in out, out
+    else:
+        assert "Each5_fn_00401300 m_28[2];" in out and "struct Each5_fn_00401300 { u8 body[0x5]; ~Each5_fn_00401300(); };" in out, out
+
+
+@pytest.mark.parametrize("order", [[-60, -40, -28], [-28, -40, -60]])
+def test_a_reach_into_the_middle_of_a_class_says_nothing_once_its_length_is_known(order):
+    """008d1130: the callee reads one byte into the third object, whose own length is found by its last field."""
+    class InOrder(set):
+        def __sub__(self, other):          # whatever order a set has
+            return [x for x in order if x not in other]
+
+    lengths = {}
+    lift.class_lengths(lengths, InOrder(order), set(), {-60: 4, -40: 8, -28: 8}, set(), {-60: 44}, lambda end, until: -15 if end == -20 else end)
+    assert lengths == {-28: 13}

@@ -1,0 +1,150 @@
+#include "match.h"
+#include "classes.h"
+extern "C" u8 g_009cf5e4[];
+extern "C" u8 g_009cfa84[];
+extern "C" u8 g_009cfa88[];
+extern "C" u8 g_009cfa8c[];
+extern "C" u8 g_009cfa90[];
+extern "C" u8 g_009cfa9c[];
+extern "C" u8 g_009cfaa0[];
+extern "C" u8 g_009cfbb4[];
+extern "C" u8 g_009cfbb8[];
+extern "C" u8 g_009cfbc0[];
+extern "C" u8 g_009cfbc4[];
+extern "C" u8 g_009cfbc8[];
+extern "C" u8 g_009cfbcc[];
+extern "C" u8 g_009cfc18[];
+extern "C" u8 g_009cfc28[];
+extern "C" u8 g_009cfc2c[];
+extern "C" u8 g_009cfc30[];
+void before() {}
+
+extern "C" u8 g_009870e0[];
+extern "C" u8 g_009870e8[];
+extern "C" u8 g_00000014[];
+extern "C" u8 g_00000014[];
+extern "C" u8 g_009cfa7c[];
+extern "C" u8 g_009cfbbc[];
+extern "C" u8 g_009cfa94[];
+extern "C" u8 g_009cf5dc[];
+extern "C" u8 g_009cf5dc[];
+extern "C" u8 g_009cfbac[];
+extern "C" u8 g_009cf5e0[];
+extern "C" u8 g_009cf5e0[];
+extern "C" u8 g_009cfe18[];
+extern "C" u8 g_009cfbb0[];
+extern "C" u8 g_009cfa98[];
+extern "C" u8 g_009cfc20[];
+extern "C" u8 g_009cfc24[];
+extern "C" u8 g_009cf5e8[];
+extern "C" u8 g_009cfa80[];
+extern "C" u8 g_009cfc14[];
+extern "C" u8 g_009cfc1c[];
+extern "C" u8 g_009cff70[];
+extern "C" u8 g_00a7b020[];
+extern "C" u8 g_00ae24d0[];
+extern "C" u8 g_00ae2c92[];
+extern "C" u8 g_00b67a34[];
+void fn_005e8290(s32, s32, s32);
+s32 fn_0090d130();
+extern "C" void fn_00944c9f(s32, s32, ...);
+extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
+extern "C" s32 fn_00944e46(s32);
+struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };
+struct T {
+    void fn_007f52b0(s32);
+};
+
+void T::fn_007f52b0(s32 a1)
+{
+    s32 self = (s32)this;
+    s16 early_1;
+    u8 frame[4];
+    s32 v1;
+    s32 v2;
+    s16 v3;
+    s32 v4;
+    s32 v5;
+    s32 v6;
+    s32 v7;
+    s32 v8;
+    s32 v9;
+    s32 v10;
+    s32 v11;
+    s32 v12;
+    s32 v13;
+    s32 v14;
+    s32 v15;
+    s32 v16;
+    s32 v17;
+    s32 v18;
+    s32 v19;
+    s32 v20;
+    s32 v21;
+    s32 v22;
+    s32 v23;
+    s32 v24;
+    s32 v25;
+    s32 v26;
+    s32 v27;
+    s32 v28;
+    s32 v29;
+    s32 v30;
+    s32 v31;
+    s32 v32;
+    s32 v33;
+    s32 v34;
+    s32 v35;
+    s32 v36;
+    s32 v37;
+    s32 v38;
+    s32 v39;
+    s32 v40;
+    v3 = *(s16 *)g_00ae2c92;
+    v4 = 0;
+    early_1 = (s16)(v3 + 1);
+    v5 = *(s32 *)(self + 19);
+    *(s16 *)(self + 8) = 27;
+    v40 = fn_00944e46(108);
+    *(s32 *)(self + 4) = v40;
+    if (v40 == 0) {
+        {
+            u8 file_name[256];
+            u8 file_type[256];
+            fn_00944cff((u32)g_00a7b020, 0, 0, (s32)file_name, (s32)file_type);
+            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 136);
+            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+            *(s32 *)g_00b67a34 = 0;
+        }
+    } else {
+        *(s32 *)*(s32 *)(self + 4) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfa7c, 0x1770, 0x7d0, -1, 1, 0, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 4) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfbbc, 0x1388, 0x5dc, -1, 1, 0, 1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 8) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfa80, 0xfa0, 0x3e8, -1, 1, 0, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 12) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfa94, 0x7d0, 0, *(s32 *)g_009cf5dc, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 16) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfc18, 0xbb8, 0x3e8, *(s32 *)g_009cf5dc, 7, v3, 4, early_1, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 20) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfa84, 0xdac, 0x1f4, *(s32 *)g_009cf5dc, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 24) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfbc0, 0x9c4, 0, *(s32 *)g_009cf5dc, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 28) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfc14, 0x1388, 0x5dc, *(s32 *)g_009cf5dc, 1, 0, 0, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 32) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfbac, 0xfa0, 0x1f4, *(s32 *)g_009cf5dc, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 36) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfa98, 0x3e8, 0, *(s32 *)g_009cf5e0, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 40) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfc20, 0x7d0, 0, *(s32 *)g_009cf5e0, 7, v3, 4, early_1, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 44) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfa88, 0x5dc, 0, *(s32 *)g_009cf5e0, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 48) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfbc4, 0x3e8, 0, *(s32 *)g_009cf5e0, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 52) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfc1c, 0xbb8, 0, *(s32 *)g_009cf5e0, 1, 0, 0, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 56) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfbb0, 0xbb8, 0, *(s32 *)g_009cf5e0, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 60) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfa9c, 0, 0, *(s32 *)g_009cf5e4, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 64) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfc28, 0x1f4, 0, *(s32 *)g_009cf5e4, 7, v3, 4, early_1, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 68) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfa8c, 0x1f4, 0, *(s32 *)g_009cf5e4, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 72) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfbc8, 0xc8, 0, *(s32 *)g_009cf5e4, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 76) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfc24, 0x3e8, 0, *(s32 *)g_009cf5e4, 1, 0, 0, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 80) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfbb4, 0x3e8, 0, *(s32 *)g_009cf5e4, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 84) = (s32)(u32)new fn_008af520(v5, v4++, *(s32 *)g_009cfaa0, 0, 0, *(s32 *)g_009cf5e8, 1, 0, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 88) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfc30, 0xc8, 0, *(s32 *)g_009cf5e8, 7, v3, 4, early_1, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 92) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfa90, 0xc8, 0, *(s32 *)g_009cf5e8, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 96) = (s32)(u32)new fn_00766e10(v5, v4++, *(s32 *)g_009cfbcc, 0x64, 0, *(s32 *)g_009cf5e8, 7, v3, 4, early_1, a1, 1);
+        *(s32 *)(*(s32 *)(self + 4) + 100) = (s32)(u32)new fn_0092fe80(v5, v4++, *(s32 *)g_009cfc2c, 0x1f4, 0, *(s32 *)g_009cf5e8, 1, 0, 0, a1, 0);
+        *(s32 *)(*(s32 *)(self + 4) + 104) = (s32)(u32)new fn_008af520(v5, v4, *(s32 *)g_009cfbb8, 0x1f4, 0, *(s32 *)g_009cf5e8, 1, 0, a1, 1);
+    }
+}

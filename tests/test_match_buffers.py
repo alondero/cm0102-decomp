@@ -187,3 +187,36 @@ def test_braces_in_the_middle_of_a_line_open_and_close_blocks_too():
     inside, ends = buffers.blocks(text.split("\n"))
     assert ends == {2: 7, 3: 5} and inside == {0: -1, 1: -1, 2: -1, 3: 2, 4: 3, 5: 2, 6: 2, 7: -1}
     assert buffers.moves(text)[:0] == []
+
+
+def test_two_changes_that_help_only_together_are_found(monkeypatch):
+    """0090d8f0 needed the counter in both branches and another order of the first values."""
+    goal = buffers.swapped(buffers.spread(BRANCHES, 13), 4)
+    assert goal != BRANCHES
+    monkeypatch.setattr(buffers.rewrite, "trial", lambda va, texts: [0 if t == goal else 5 for t in texts])
+    log = []
+    assert buffers.search(0x401000, BRANCHES, 4, log=log) == (0, goal)
+    assert len(log) == 1 and " and " in log[0]
+    monkeypatch.setattr(buffers.rewrite, "trial", lambda va, texts: [0 if t == goal else 50 for t in texts])
+    assert buffers.search(0x401000, BRANCHES, 45) == (45, BRANCHES)         # not for drafts that are far off
+
+
+def test_a_variable_that_is_set_once_is_written_out_where_it_is_used():
+    """005cccd0: 22 -> 15 instructions by one of them."""
+    source = "void f(s32 a)\n{\n    s32 n;\n    s32 m;\n    s32 k;\n    n = *(s32 *)a;\n    g(n);\n    m = n + 1;\n    m = h(m);\n    k = h(a);\n    g(k);\n}"
+    assert buffers.single(source.split("\n")) == [("n", 5, [6, 7])]          # not m: set twice; not k: the result of a call
+    assert buffers.inlined(source, "n", 6) == source.replace("g(n);", "g((*(s32 *)a));")
+    whole = buffers.inlined(source, "n")
+    assert "n = *(s32" not in whole and "s32 n;" not in whole and "m = (*(s32 *)a) + 1;" in whole
+    assert buffers.single(source.replace("g(n);", "g(&n);").split("\n")) == []
+    names = [what for what, _ in buffers.moves(source)]
+    assert "n written out" in names and "n written out in line 6" in names
+
+
+def test_a_method_with_the_name_of_a_variable_is_not_a_use_of_it():
+    text = "struct T { virtual void n(); };\nvoid f(s32 a)\n{\n    s32 n;\n    s32 m;\n    n = a;\n    g(n);\n    m = a;\n    g(m);\n}"
+    lines = text.split("\n")
+    assert buffers.used(lines, "n") == [5, 6]
+    assert [name for name, *_ in buffers.single(lines)] == ["n", "m"]
+    assert buffers.shared(text, "m", "n").startswith("struct T { virtual void n(); };") and "m = a;\n    g(m);\n    m = a;" in buffers.shared(text, "m", "n")
+    assert buffers.inlined(text, "n").startswith("struct T { virtual void n(); };")

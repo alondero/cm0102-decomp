@@ -24,6 +24,8 @@ WIDTHS = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4}
 LEAST = 5           # bytes: what is shorter is a variable
 PART = 40           # drafts compiled together
 PAIRS = 400         # variables tried as one
+NEAR = 12           # so close, changes are also tried two at a time
+WORSE = 8           # what a change may cost at first, if a second one follows
 SIMPLE = re.compile(r" *(?!return\b|goto\b|break\b|continue\b|case\b|default\b)[^{}:]*[^{}: ];$")
 VALUE = re.compile(r"^( *)(\w+) = (?:-?\w+|\(\w+\)\w+);$")
 VARIABLE = re.compile(r"^    (s8|u8|s16|u16|s32|u32|float|double) (\w+);$")
@@ -55,7 +57,10 @@ def arrays(lines: list[str]) -> dict[str, tuple[int, int]]:
 
 
 def used(lines: list[str], name: str) -> list[int]:
-    return [n for n, line in enumerate(lines) if re.search(rf"\b{name}\b", line) and not ((m := DECLARED.match(line)) and m[1] == name)]
+    """The lines behind its declaration, or all where it has none: a method can have the same name."""
+    word, some = re.compile(rf"\b{name}\b"), [n for n, line in enumerate(lines) if name in line]
+    declared = [n for n in some if (m := DECLARED.match(lines[n])) and m[1] == name]
+    return [n for n in some if n > min(declared, default=-1) and n not in declared and word.search(lines[n])]
 
 
 def smallest(lines: list[str], some: list[int]) -> tuple[int, int, int]:
@@ -156,7 +161,13 @@ def pairs(lines: list[str]) -> list[tuple[str, str]]:
 
 def shared(text: str, first: str, second: str) -> str:
     """One variable in place of two."""
-    return re.sub(rf"\b{second}\b", first, re.sub(rf"(?m)^    \w+ {second};\n", "", text, count=1))
+    lines = text.split("\n")
+    some = used(lines, second)
+    for n in some:
+        lines[n] = re.sub(rf"\b{second}\b", first, lines[n])
+    if some:
+        del lines[next(n for n, line in enumerate(lines) if (m := VARIABLE.match(line)) and m[2] == second)]
+    return "\n".join(lines)
 
 
 def parts(lines: list[str]) -> list[tuple[str, int]]:
@@ -176,6 +187,38 @@ def parted(text: str, name: str, line: int) -> str:
     n = next(n for n, x in enumerate(lines) if (m := VARIABLE.match(x)) and m[2] == name)
     lines[line:] = re.sub(rf"\b{name}\b", f"{name}_{k}", "\n".join(lines[line:])).split("\n")
     return "\n".join([*lines[:n + 1], lines[n].replace(f"{name};", f"{name}_{k};"), *lines[n + 1:]])
+
+
+def once(lines: list[str], name: str, some: list[int]) -> str | None:
+    """The value of a variable that gets only one, and not from a call."""
+    value = re.match(rf"\s*{name} = (.*);$", lines[some[0]])
+    if not value or len(some) < 2 or re.search(rf"[\w\]>]\(|=|\b{name}\b", value[1]):
+        return None
+    changes = re.compile(rf"\b{name} (?:[-+*/%&|^]|<<|>>)?= |&{name}\b|\b{name}(?:\+\+|--)|(?:\+\+|--){name}\b")
+    return None if any(changes.search(lines[n]) for n in some[1:]) else value[1]
+
+
+def single(lines: list[str]) -> list[tuple[str, int, list[int]]]:
+    """(name, line that sets it, lines that use it)"""
+    return [(name, some[0], some[1:]) for name, (_, some) in variables(lines).items() if once(lines, name, some)]
+
+
+def inlined(text: str, name: str, line: int | None = None) -> str:
+    """The value in place of the variable, in one line or everywhere. What the value reads may have changed on the way: only the
+    comparison with the game tells."""
+    lines = text.split("\n")
+    at, *some = used(lines, name)
+    if not (value := once(lines, name, [at, *some])):
+        raise ValueError(name)
+    value = f"({value})"
+    if line is not None and line not in some:
+        raise ValueError(line)          # the lines have moved
+    for n in some if line is None else [line]:
+        lines[n] = re.sub(rf"\b{name}\b", lambda _: value, lines[n])
+    if line is None or len(some) == 1:
+        del lines[at]
+        del lines[next(n for n, x in enumerate(lines) if (m := VARIABLE.match(x)) and m[2] == name)]
+    return "\n".join(lines)
 
 
 def branches(lines: list[str], n: int) -> list[int] | None:
@@ -279,6 +322,10 @@ def moves(text: str) -> list[tuple]:
                     out.append((f"{names[0][0]}[{end - at}]", lambda t, x=[n for n, _ in names], y=end - at: resized(t, x, y)))
     out += [(f"one variable for {a} and {b}", lambda t, x=a, y=b: shared(t, x, y)) for a, b in pairs(lines)]
     out += [(f"{name} from line {n} on", lambda t, x=name, y=n: parted(t, x, y)) for name, n in parts(lines)]
+    for name, _, some in single(lines):
+        out.append((f"{name} written out", lambda t, x=name: inlined(t, x)))
+        if len(some) > 1:
+            out += [(f"{name} written out in line {n}", lambda t, x=name, y=n: inlined(t, x, y)) for n in some]
     out += [(f"line {n} in all branches", lambda t, x=n: spread(t, x)) for n in following(lines)]
     out += [(f"equal ends at line {n} once", lambda t, x=n: gathered(t, x)) for n in equal_ends(lines)]
     out += [(f"lines {n} and {n + 1} swapped", lambda t, x=n: swapped(t, x)) for n in values(lines)]
@@ -290,6 +337,26 @@ def changed(text: str, change) -> str | None:
         return change(text)
     except (StopIteration, KeyError, ValueError, IndexError, TypeError):
         return None
+
+
+def two(va: int, new: list, scores: list, best: int, until: float, seen: set) -> tuple | None:
+    """(score, text, what) of the best two changes that help only together, those first that cost the least alone."""
+    alone = sorted((score, i) for i, score in enumerate(scores) if score is not None and score <= best + WORSE)
+    rows = []
+    for a, (_, i) in enumerate(alone):
+        for _, j in alone[:a]:
+            for first, second in ((i, j), (j, i)):          # a change that moves lines spoils the numbers of the other
+                if (t := changed(new[first][2], new[second][1])) and t not in seen:
+                    seen.add(t)
+                    rows.append((t, f"{new[first][0]} and {new[second][0]}"))
+    for at in range(0, len(rows), PART):
+        if time.time() > until:
+            break
+        good = [(score, k) for k, score in enumerate(rewrite.trial(va, [t for t, _ in rows[at:at + PART]]), at) if score is not None and score < best]
+        if good:
+            score, k = min(good)
+            return score, *rows[k]
+    return None
 
 
 def search(va: int, text: str, best: int, seconds: float = 60, log: list | None = None) -> tuple[int, str]:
@@ -304,7 +371,12 @@ def search(va: int, text: str, best: int, seconds: float = 60, log: list | None 
                 scores += rewrite.trial(va, [t for *_, t in new[at:at + PART]])
         good = sorted((score, i) for i, score in enumerate(scores) if score is not None and score < best)
         if not good:
-            break
+            if best % 10_000 > NEAR or not (found := two(va, new, scores, best, until, seen)):
+                break
+            best, text, what = found
+            if log is not None:
+                log.append(f"{what} -> {best}")
+            continue
         steps, t = [], text
         for _, i in good:           # one after the other in the same text; every stage is tried
             if (following := changed(t, new[i][1])) and following != t:

@@ -12,6 +12,7 @@ import decomp  # noqa: E402
 import importer  # noqa: E402
 import lift  # noqa: E402
 import match  # noqa: E402
+import patterns  # noqa: E402
 import rewrite  # noqa: E402
 
 VA, ONE, TWO, MANY, STOP = 0x00401000, 0x00401100, 0x00401140, 0x00401180, min(importer.NORETURN)
@@ -40,7 +41,9 @@ def compiled(source: str, **targets: int) -> bytes:
 @pytest.fixture
 def cpp(monkeypatch):
     """Assemble `hex {function} hex ...`, where {function} is a call, or take machine code, and return the C++ on one line per statement."""
-    def run(code: str | bytes, extend=lambda img: None, **signature) -> list[str]:
+    def run(code: str | bytes, extend=lambda img: None, style=None, **signature) -> list[str]:
+        if isinstance(extend, dict):
+            extend, style = (lambda img: None), extend
         out = code if isinstance(code, bytes) else b""
         for part in re.split(r"(\{\w+\})", code) if isinstance(code, str) else ():
             if m := CALL.fullmatch(part):
@@ -57,7 +60,7 @@ def cpp(monkeypatch):
         monkeypatch.setattr(lift, "signatures", lambda: signatures)
         signatures.update(getattr(img, "signatures", {}))
         monkeypatch.setattr(lift, "helpers", lambda: {va: name for name, va in img.symbols.items() if name.startswith("__all")})
-        source = importer.emit(decomp.parse(decomp.draft(VA, {})), False, VA)
+        source = importer.emit(decomp.parse(decomp.draft(VA, style or {})), False, VA)
         return [line.strip() for line in source[source.index("\n{\n"):].splitlines() if line.strip() not in ("", "{", "}")]
     return run
 
@@ -127,6 +130,28 @@ def test_a_constant_that_does_not_fit_shows_a_parameter_of_32_bits(cpp):
     # a byte in the lower part of a register, passed in another call, says nothing against it
     cpp("68d0070000 {one} 59 8b442404 8a00 50 {one} 59 c3", narrow_one, ret="void", args=["s32"])
     assert declared().startswith("s32")
+
+
+def test_what_a_call_left_in_ecx_is_no_object(cpp):
+    def member(img):
+        img.signatures = {TWO: lift.Signature(args=[], ret="void", ecx=True)}
+    # push 1 / call / pop ecx / call; and with mov ecx, [esp+4] before the second call
+    assert cpp("6a01 {one} 83c404 {two} c3", member, ret="void", args=[]) == ["fn_00401100(1);", "fn_00401140();"]
+    assert "->fn_00401140();" in cpp("6a01 {one} 83c404 8b4c2404 {two} c3", member, ret="void", args=["s32"])[-1]
+
+
+@pytest.mark.parametrize("body, names", [
+    ("s32 v1; return v1 + 1;", ["v1"]),
+    ("s32 v1; f(&v1); return v1;", []),
+    ("s32 v1; s16 v2; v1 = 3; v1 += v2; return v1;", ["v2"]),
+    ("s32 v1; { s8 v2; v1 = v2 + v2; } return v1;", ["v2"]),
+    ("s32 v1; if (a1) { v1 = 2; } return v1;", []),                 # set on one way: the game does that too
+    ("s32 v1; v1++; u8 text[4]; f(text); return v1;", []),
+    ("s32 v1; return 0;", []),
+])
+def test_a_local_that_nothing_sets_is_reported(body, names):
+    tree = decomp.parse("s32 f(s32 *);\ns32 g(s32 a1)\n{\n" + body + "\n}\n")
+    assert decomp.unset_locals(tree) == names
 
 
 def test_an_argument_pushed_on_either_path(cpp):
@@ -232,6 +257,21 @@ def test_a_mask_that_is_no_remainder(cpp):
         7905 48 83c8fe 40
         7509 51 {one} 83c404 c3""", ret="void", args=["s32"]))
     assert "%" not in text
+
+
+@pytest.mark.parametrize("extend, kind", [("0fbfc0", "s16"), ("0fbec0", "s32")])
+def test_a_number_in_the_whole_register_says_nothing_about_a_variable_of_16_bits(cpp, extend, kind):
+    # x = 1; if (a1) x = 2; return x; the compiler writes `mov eax, 1` for 16 bits as for 32, but `mov al, 1` for 8
+    lines = cpp(f"b801000000 837c240400 7405 b802000000 {extend} c3", {"half": True}, ret="s32", args=["s32"])
+    assert f"{kind} v1;" in lines, lines
+
+
+def test_a_sum_finished_before_a_call_is_the_variable_not_its_parts(cpp):
+    # push esi / mov ecx, [esp+8] / mov esi, [ecx+4] / add esi, [ecx+8] / push 1 / call / add esp, 4 / mov eax, [esi] / pop esi / ret
+    code = "56 8b4c2408 8b7104 037108 6a01 {one} 83c404 8b06 5e c3"
+    assert cpp(code, ret="s32", args=["s32"])[1:] == ["v1 = *(s32 *)(a1 + 4) + *(s32 *)(a1 + 8);", "fn_00401100(1);", "return *(s32 *)v1;"]
+    parts = cpp(code, {"early": False}, ret="s32", args=["s32"])
+    assert "return *(s32 *)(v1 + v2);" in parts or "return *(s32 *)(v2 + v1);" in parts, parts
 
 
 def test_a_structure_is_copied_as_a_whole(cpp):
@@ -1084,6 +1124,9 @@ def test_a_change_of_the_finished_draft_stays_only_where_it_brings_it_nearer(mon
         raise LookupError
     monkeypatch.setattr(importer, "emit", lambda tree, packed, va: "".join(tree))
     monkeypatch.setattr(rewrite, "trial", lambda va, texts: [{"da": 5, "db": 9, "dab": 2, "dba": 4, "dac": None, "de": 8, "df": 8, "def": 1}.get(t) for t in texts])
+    monkeypatch.setattr(patterns, "loop_changes", lambda tree: [])
+    monkeypatch.setattr(rewrite, "place_changes", lambda tree: [])
+    monkeypatch.setattr(patterns, "offset_changes", lambda tree: [])
     monkeypatch.setattr(decomp, "LAST", (adds("b"), adds("a"), adds("c"), fails, lambda tree: 0))
     # a pair brings it from 7 to 4; a alone to 5
     assert decomp.finished(VA, 7, "d", ["d"]) == (4, "dba", ["d", "b", "a"])
@@ -1091,6 +1134,9 @@ def test_a_change_of_the_finished_draft_stays_only_where_it_brings_it_nearer(mon
     assert decomp.finished(VA, 7, "d", ["d"]) == (1, "def", ["d", "e", "f"])        # each alone makes it worse
     monkeypatch.setattr(decomp, "LAST", (adds("b"),))
     assert decomp.finished(VA, 7, "d", ["d"]) == (7, "d", ["d"])
+    # the changes of single loops, one after the other
+    monkeypatch.setattr(patterns, "loop_changes", lambda tree: [adds("a"), fails, adds("b")])
+    assert decomp.finished(VA, 7, "d", ["d"]) == (2, "dab", ["d", "a", "b"])
 
 
 def test_a_draft_may_do_without_the_copy_of_this():
@@ -1392,6 +1438,54 @@ def test_a_buffer_read_in_a_second_part_is_the_one_the_first_part_filled(monkeyp
     assert decomp.declare_inside(lines, "buf", "u8 buf[44];") == split, lines
 
 
+PLACES = {
+    "two that never meet": ("if (a) { one(p); } if (b) { one(p); } if (c) { one(q); } if (d) { one(q); }", {"p", "q"}),
+    "side by side": ("if (a) { one(p); one(q); } if (b) { one(p); one(q); }", set()),
+    "an assertion": ("if (a) { one(p); } if (b) { one(p); } if (c) { cm_fn_00944cff(q); } if (d) { cm_fn_00944cff(q); }", {"p"}),
+    "one alone": ("if (a) { one(p); } if (b) { one(p); }", set()),
+    "one loop": ("while (1) { if (a) { one(p); } if (b) { one(p); } }", {"p"}),
+    "a loop that a jump makes": ("again: two(1); if (a) { one(p); } if (b) { one(p); } if (c) { goto again; }", {"p"}),
+    "the loop ends behind each": ("while (1) { if (a) { one(p); break; } if (b) { one(p); return; } }", set()),
+    "two loops": ("while (1) { one(p); if (a) { break; } } while (1) { one(p); if (b) { break; } }", set()),
+    "both in one loop": ("while (1) { if (a) { one(p); } if (b) { one(q); } } if (c) { one(p); } if (d) { one(q); }", set()),
+}
+
+
+def source_lines(text: str) -> list[str]:
+    """One statement on a line, indented as in a draft"""
+    out, deep = [], 1
+    for part in re.findall(r"[^;{}]*[;{]|\}|\w+:", re.sub(r"(\w+:) ", r"\1\n", text).replace("\n", ";;")):
+        part = part.strip().replace(";;", "")
+        if part in ("", ";"):
+            continue
+        deep -= part == "}"
+        out.append("    " * deep + part)
+        deep += part.endswith("{")
+    return out
+
+
+@pytest.mark.parametrize("name", PLACES)
+def test_a_buffer_that_blocks_would_have_put_elsewhere_belongs_to_the_whole_function(monkeypatch, name):
+    monkeypatch.setattr(lift, "variadic", lambda: {0x401000})
+    text, whole = PLACES[name]
+    lines, files = source_lines(text), {"q"} if "cm_fn_00944cff" in text else set()
+    assert decomp.of_the_function(lines, {o: 200 for o in "pq"}, files) == whole, lines
+
+
+def test_a_buffer_less_than_half_as_large_never_shares(monkeypatch):
+    monkeypatch.setattr(lift, "variadic", lambda: {0x401000})
+    lines = source_lines(PLACES["two that never meet"][0])
+    assert decomp.of_the_function(lines, {"p": 200, "q": 80}, set()) == set()
+
+
+@pytest.mark.parametrize("name, whole", [("one alone", {"p"}), ("an assertion", {"p"})])
+def test_with_exceptions_the_last_of_several_blocks_has_its_own_place(monkeypatch, name, whole):
+    monkeypatch.setattr(lift, "variadic", lambda: {0x401000})
+    lines = source_lines(PLACES[name][0])
+    assert decomp.of_the_function(lines, {"p": 200}, set(), exceptions=True) == {"p"}
+    assert decomp.of_the_function(lines, {"q": 200}, {"q"}, exceptions=True) == set()
+
+
 def test_a_ladder_of_conditions_is_written_as_else_if(cpp):
     code = compiled("""
         int one(int);
@@ -1473,3 +1567,154 @@ def test_a_sum_of_the_source_on_a_changed_register_still_starts_from_there(cpp):
     # push esi / mov esi, [esp+8] / add esi, 118 / push esi / one / lea eax, [esi+8] / push eax / one / add esp, 8 / pop esi / ret
     code = cpp("56 8b742408 83c676 56 {one} 8d4608 50 {one} 83c408 5e c3", ret="void", args=["s32"])
     assert any(line.endswith("+ 118;") for line in code), code
+
+
+@pytest.mark.parametrize("code, expected", [
+    # mov ecx, [esp+4] / mov eax, [esp+8] / and eax, 15 / mov edx, [ecx+6] / and edx, 0xfff0 / or eax, edx / mov [ecx+6], ax / ret
+    ("8b4c2404 8b442408 83e00f 8b5106 81e2f0ff0000 0bc2 66894106 c3", ["((Bits16_0_4 *)(a1 + 6))->field = (u8)(a2 & 15);"]),
+    # the same with shl eax, 4 and 0xff0f / mov word [ecx+2], 1 / and ax, 0xf0ff / mov [ecx+6], ax: a third field, after another store
+    ("8b4c2404 8b442408 83e00f c1e004 8b5106 81e20fff0000 0bc2 66894106 66c741020100 6625fff0 66894106 c3",
+     ["((Bits16_4_4 *)(a1 + 6))->field = (u8)(a2 & 15);", "*(s16 *)(a1 + 2) = 1;", "((Bits16_8_4 *)(a1 + 6))->field = 0;"]),
+    # the same, but the last mask in front of the other store: only two stores of the word say that something stands between the fields
+    ("8b4c2404 8b442408 83e00f c1e004 8b5106 81e20fff0000 0bc2 66894106 6625fff0 66c741020100 66894106 c3",
+     ["((Bits16_4_4 *)(a1 + 6))->field = (u8)(a2 & 15);", "*(s16 *)(a1 + 2) = 1;", "((Bits16_8_4 *)(a1 + 6))->field = 0;"]),
+    # mov al, [esp+8] / mov dl, [ecx+6] / xor al, dl / and al, 15 / xor al, dl / mov [ecx+6], al / ret
+    ("8b4c2404 8a442408 8a5106 32c2 240f 32c2 884106 c3", ["((Bits0_4 *)(a1 + 6))->field = a2;"]),
+    # as the first, but mov word [ecx+2], 1 between the or and the store: the field is set where its value is ready
+    ("8b4c2404 8b442408 83e00f 8b5106 81e2f0ff0000 0bc2 66c741020100 66894106 c3", ["((Bits16_0_4 *)(a1 + 6))->field = (u8)(a2 & 15);", "*(s16 *)(a1 + 2) = 1;"]),
+    # mov eax, [ecx+18] / mov edx, [ecx+6] / push ebx / mov ebx, [ecx+20] / and eax, 15 / and edx, 0xfff0 / or eax, edx / and ebx, 15 / shl ebx, 4
+    # and eax, 0xff0f / or eax, ebx / mov [ecx+6], ax / pop ebx / ret: the second value is read before the first field is ready
+    ("8b4c2404 8b4112 8b5106 53 8b5914 83e00f 81e2f0ff0000 0bc2 83e30f c1e304 250fff0000 0bc3 66894106 5b c3",
+     ["((Bits16_0_4 *)(a1 + 6))->field = *(s32 *)(a1 + 18) & 15;", "((Bits16_4_4 *)(a1 + 6))->field = *(s32 *)(a1 + 20) & 15;"]),
+    # the same with the second value from the word itself, read before the first field changes it: it needs a variable
+    ("8b4c2404 8b4112 8b5106 53 668b5906 83e00f 81e2f0ff0000 0bc2 83e30f c1e304 250fff0000 0bc3 66894106 5b c3",
+     ["((Bits16_0_4 *)(a1 + 6))->field = *(s32 *)(a1 + 18) & 15;", "((Bits16_4_4 *)(a1 + 6))->field = (u8)(v1 & 15);"]),
+    # mov al, [esp+8] / mov dl, [esp+9] / and al, 7 / and dl, 7 / shl dl, 3 / or al, dl / mov dl, [ecx+6] / and dl, 0xc0 / or al, dl / mov [ecx+6], al / ret:
+    # two parts put together are a calculation of the source
+    ("8b4c2404 8a442408 8a542409 2407 80e207 c0e203 0ac2 8a5106 80e2c0 0ac2 884106 c3", None),
+    # mov eax, [ecx+6] / and eax, 0xfff0 / mov [ecx+6], ax / ret: nothing is put in, a plain mask does the same
+    ("8b4c2404 668b4106 6625f0ff 66894106 c3", None),
+    # as the first, but mov [eax], 7 between the read and the store may change the word
+    ("8b4c2404 8b442408 8b5106 c70007000000 83e00f 81e2f0ff0000 0bc2 66894106 c3", None),
+])
+def test_a_value_put_into_some_bits_of_a_word_sets_a_bit_field(cpp, code, expected):
+    lines = cpp(code, ret="void", args=["s32", "s32"])
+    found = [line.strip() for line in lines if "field =" in line or "(a1 + 2) =" in line]
+    assert found == (expected or []) and (expected is None or not any("& 65520" in line or "& 65295" in line for line in lines)), lines
+
+
+@pytest.mark.parametrize("first, second, signed", [("c0e102 c0f902", "d0e0 d0f8", True), ("", "", False)])
+def test_fields_of_bits_copied_one_by_one(cpp, first, second, signed):
+    # mov edx, [esp+4] / mov esi, [esp+12] / mov al, [edx] / mov cl, [esi] / {shl cl, 2 / sar cl, 2} / xor cl, al / and cl, 63 / xor cl, al / mov [edx], cl
+    # mov al, [esi] / {shl al, 1 / sar al, 1} / xor al, cl / and al, 64 / xor al, cl / mov [edx], al
+    # mov cl, [esi] / xor al, cl / and al, 127 / xor al, cl / mov [edx], al: the last one keeps the old bits
+    lines = cpp(f"8b542404 56 8b74240c 8a02 8a0e {first} 32c8 80e13f 32c8 880a 8a06 {second} 32c1 2440 32c1 8802 8a0e 32c1 247f 32c1 8802 5e c3", ret="void", args=["s32", "s32"])
+    s = "S" if signed else ""
+    assert [line for line in lines if "=" in line] == [f"(({s}Bits0_6 *)a1)->field = (({s}Bits0_6 *)a2)->field;", f"(({s}Bits6_1 *)a1)->field = (({s}Bits6_1 *)a2)->field;",
+                                                       "((Bits7_1 *)a1)->field = ((Bits7_1 *)a2)->field;"], lines
+
+
+def test_a_field_copied_from_a_variable_needs_no_shifts(cpp):
+    # mov eax, [esp+8] / mov cl, [eax] / mov [a], 1 (the copy reads before this store) / mov edx, [esp+4] / mov al, [edx] / xor cl, al / and cl, 15 / xor cl, al / mov [edx], cl / ret
+    lines = cpp("8b442408 8a08 c7050070980001000000 8b542404 8a02 32c8 80e10f 32c8 880a c3", ret="void", args=["s32", "s32"])
+    assert any(re.fullmatch(r"\(\(Bits0_4 \*\)a1\)->field = v\d+;", line) for line in lines), lines
+
+
+def test_a_field_of_a_row_uses_the_pointer_to_the_row(cpp):
+    # mov ecx, [esp+4] / imul ecx, ecx, 80 / add ecx, [esp+8] / mov [ecx+2], 0 (32 bits) / mov eax, [esp+12] / mov edx, [ecx+6] / and eax, 15 / and edx, 0xfff0
+    # or eax, edx / mov [ecx+6], ax / mov [ecx+10], 0 (32 bits) / ret
+    lines = cpp("8b4c2404 6bc950 034c2408 c7410200000000 8b44240c 8b5106 83e00f 81e2f0ff0000 0bc2 66894106 c7410a00000000 c3", ret="void", args=["s32"] * 3)
+    assert any(re.fullmatch(r"\(\(Bits16_0_4 \*\)\((v1|a1) \+ 6\)\)->field = .*", line) for line in lines) and sum("* 80" in line for line in lines) == 1, lines
+
+
+def test_a_field_of_32_bits_copied_with_a_mask_in_the_lowest_byte(cpp):
+    # mov ecx, [esp+4] / mov edx, [esp+8] / mov eax, [edx+6] / mov edx, [ecx+6] / xor eax, edx / and eax, 15 / xor eax, edx / mov [ecx+6], eax / ret
+    lines = cpp("8b4c2404 8b542408 8b4206 8b5106 33c2 83e00f 33c2 894106 c3", ret="void", args=["s32", "s32"])
+    assert "((Bits32_0_4 *)(a1 + 6))->field = ((Bits32_0_4 *)(a2 + 6))->field;" in lines, lines
+
+
+def test_a_loop_with_its_test_in_one_branch_and_the_way_out_in_the_other_is_tested_at_the_end(monkeypatch):
+    """while (1) { if (a) { x; if (c) break; } else { return 1; } }   ->   do { if (!a) return 1; x; } while (!c);"""
+    import decomp
+
+    def cond(name):
+        return lift.Node("eq", (lift.Node("reg", (), name, 32, 0, 0), lift.Node("const", (), 0, 32, 0, 0)), None, 1, 0, 0)
+
+    a, c, step, leave = cond("a"), cond("c"), ("s", "x;"), ("ret", "1", False)
+    monkeypatch.setattr(decomp, "CONDITION", lambda n: ("" if n.op == "eq" else "!") + n.a[0].v)
+    off = decomp.flip
+    inner = ("if", "c", [("break",)], [], off(c))
+    wanted = [("do", [("if", "!a", [leave], [], a), step], off(c))]
+    tidied = decomp.tidy([("loop", [("if", "a", [step, inner], [leave], off(a))])])
+    assert [s[0] for s in tidied] == ["do"] and tidied[0][1][0][:4] == wanted[0][1][0][:4] and tidied[0][1][1:] == [step] and tidied[0][2].op == "ne"
+    # the way out may stand first, and may be a `break`
+    tidied = decomp.tidy([("loop", [("if", "!a", [("break",)], [step, inner], a)])])
+    assert tidied[0][0] == "do" and tidied[0][1][0][:4] == ("if", "!a", [("break",)], []) and tidied[0][1][1:] == [step]
+    # a jump back to the beginning would go to the test: no loop of this kind
+    again = ("if", "b", [("continue",)], [], cond("b"))
+    assert decomp.tidy([("loop", [("if", "a", [again, step, inner], [leave], off(a))])])[0][0] == "loop"
+    # both ways go on
+    assert decomp.tidy([("loop", [("if", "a", [step, inner], [step], off(a))])])[0][0] == "loop"
+
+
+@pytest.mark.parametrize("between, test, tests", [
+    ("", "85c9", 1),                    # test ecx, ecx on both ways: the source tests it once, behind the branch
+    ("", "83f907", 2),                  # cmp ecx, 7 on one of them: a jump for each way
+])
+def test_a_jump_past_a_branch_onto_the_next_jump_shares_its_comparison(cpp, between, test, tests):
+    # mov eax, [esp+4] / mov ecx, [eax] / test ecx, ecx / jle L / mov ecx, [eax+4] / {test} / L: jne M / mov dword [eax+8], 1 / ret / M: mov dword [eax+8], 2 / ret
+    n = len(bytes.fromhex(test))
+    lines = cpp(f"8b442404 8b08 85c9 7e{3 + n:02x} 8b4804 {test} 7508 c7400801000000 c3 c7400802000000 c3", ret="void", args=["s32"])
+    text = "\n".join(lines)
+    assert len(re.findall(r"[!=]= [07]\b", text)) == tests and text.count("+ 8) = ") == 2 and ("goto" in text) == (tests == 2), text
+
+
+@pytest.mark.parametrize("again, variable", [("8b08", False), ("8b4804", True)])
+def test_a_value_loaded_again_behind_every_store_is_read_where_it_is_used(cpp, again, variable):
+    # mov eax, [esp+4] / mov edx, [esp+8] / mov ecx, [eax] / L: cmp ecx, [edx] / je S / mov [edx], ecx / mov ecx, [eax] or [eax+4] / S: add edx, 4 / cmp [edx], 0 / jne L / ret
+    n = len(bytes.fromhex(again))
+    lines = cpp(f"8b442404 8b542408 8b08 3b0a 74{2 + n:02x} 890a {again} 83c204 833a00 75{0xf2 - n:02x} c3", ret="void", args=["s32", "s32"])
+    assert any(re.fullmatch(r"v\d+ = \*\(s32 \*\)a1;", line) for line in lines) == variable, lines
+    assert variable or sum(line.count("*(s32 *)a1") for line in lines) == 2, lines
+
+
+def test_loads_on_two_ways_that_exclude_each_other_stay_one_value(cpp):
+    # mov ecx, [esp+4] / mov edx, [esp+8] / mov eax, ecx / cmp ecx, -1 / jne A / mov eax, [edx] / jmp B / A: cmp ecx, 5 / jne B / mov eax, [edx] / B: mov [edx+8], eax / ret
+    # neither load stands behind the other: the value is set in one place, as it would be without the rule
+    code = "8b4c2404 8b542408 8bc1 83f9ff 7504 8b02 eb07 83f905 7502 8b02 894208 c3"
+    lines = cpp(code, ret="void", args=["s32", "s32"])
+    with pytest.MonkeyPatch.context() as without:
+        without.setattr(lift, "read_again", lambda blocks: None)
+        assert lines == cpp(code, ret="void", args=["s32", "s32"])
+
+
+def test_a_value_computed_on_every_way_has_its_address_in_place(cpp):
+    # mov ecx, [esp+4] / mov edx, [esp+8] / mov eax, [ecx+8] / test edx, edx / je B / mov [ecx+16], eax / mov eax, [ecx+8] / B: mov [ecx+20], eax / mov [ecx+24], eax / test eax, eax / je E / mov [ecx+8], edx / E: ret
+    lines = cpp("8b4c2404 8b542408 8b4108 85d2 7406 894110 8b4108 894114 894118 85c0 7403 895108 c3", ret="void", args=["s32", "s32"])
+    assert not any(line.endswith("= a1 + 8;") for line in lines), lines
+
+
+def test_a_value_read_where_it_is_used_has_its_address_in_place(cpp):
+    # as above with [eax+8], and test ecx, ecx / je ret in front of the loop: no variable for a1 + 8 either
+    lines = cpp("8b442404 8b542408 8b4808 85c9 7411 3b0a 7405 890a 8b4808 83c204 833a00 75ef c3", ret="void", args=["s32", "s32"])
+    assert not any(line.endswith("= a1 + 8;") for line in lines) and sum(line.count("*(s32 *)(a1 + 8)") for line in lines) >= 3, lines
+
+
+def test_a_short_end_of_a_branch_is_written_wherever_it_is_jumped_to():
+    """007df3c0: the compiler joins equal ends, also of branches that go on behind them."""
+    a, b, c, d, step = (("s", f"{x};") for x in ("a", "b", "c", "d", "step"))
+    test = lambda yes, no=(): ("if", "x", [*yes], [*no], None)  # noqa: E731
+    #  if (x) { if (x) { a; goto 1; } b; 1: c; } d; return;   ->   if (x) { if (x) { a; c; goto n; } b; c; } n: d; return;
+    body = [test([test([a, ("goto", 1)]), b, ("label", 1), c]), d, ("ret", None, False)]
+    out = decomp.copy_ends(body, 3)
+    behind = out[1]
+    assert behind[0] == "label" and out == [test([test([a, c, ("goto", behind[1])]), b, c]), behind, d, ("ret", None, False)]
+    assert body[0][2][0][2] == [a, ("goto", 1)]                 # the statements that came in are as before
+    # where a label stands already, the jump goes there
+    out = decomp.copy_ends([test([test([a, ("goto", 1)]), b, ("label", 1), c]), ("label", 2), d, ("goto", 2)], 3)
+    assert out[0] == test([test([a, c, ("goto", 2)]), b, c]) and out[1] == ("label", 2)
+    # the step at the end of a loop stands there once, and so does a longer end
+    loop = [("loop", [test([a, ("goto", 1)]), b, ("label", 1), step])]
+    assert decomp.copy_ends(loop, 3) == loop
+    long = [test([test([a, ("goto", 1)]), b, ("label", 1), c, c, c, c]), d]
+    assert decomp.copy_ends(long, 3) == long

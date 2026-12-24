@@ -190,6 +190,12 @@ def popped(img_id, va: int) -> int | None:
 
 def body(img, va: int) -> Body:
     """Follow every path through the function with the stack pointer and what the registers point to."""
+    return followed(id(img), va, bytes(img.read(va, img.functions[va])))
+
+
+@functools.lru_cache(64)
+def followed(img_id: int, va: int, text: bytes) -> Body:
+    img = match.game()
     size = img.functions[va]
     code = {i.address: i for i in match.detail().disasm(img.read(va, size), va)}
     out, seen, todo = Body(), {}, [(va, 0, None, {}, ())]
@@ -356,11 +362,22 @@ SIZES = {"Date": 8, "Money": 4, "Message": 0xE0, "List": 14, "Text": 8, "Search"
 ARRAY = re.compile(r"Array([0-9a-f]+)x([0-9a-f]+)c([0-9a-f]{8})d([0-9a-f]{8})")     # element's size, count, constructor, destructor
 
 
+OWN = re.compile(r"Own([0-9a-f]{8})x([0-9a-f]{8})")       # a class of which only the constructor and the destructor are known, 0 where none is called
+
+
+def type_name(kind: str) -> str:
+    """The name in the source: from `fn_` on, the comparison reads the two addresses."""
+    m = OWN.fullmatch(kind)
+    return kind if not m else f"fn_{m[2]}" if m[1] == "00000000" else f"fn_{m[1]}_{m[2]}"
+
+
 def size_of(name: str) -> int:
     """Also of the classes HeldN: a Date at N in a class of which nothing else is known; HeldNxM has a second one at M, HeldNtS is S long.
     HeldNnM begins with a HeldN and has a date at M."""
     if name in SIZES:
         return SIZES[name]
+    if name == "Blank" or OWN.fullmatch(name):          # nobody knows: the next member has its own place
+        return 1
     if m := ARRAY.fullmatch(name):
         return int(m[1], 16) * int(m[2], 16)
     _, _, whole = name.partition("t")
@@ -393,6 +410,9 @@ def length(slot: int, size: int, used: set[int], ours: int | None = None) -> int
 
 def held(name: str) -> str:
     """The definition of such a class."""
+    if name == "Blank" or OWN.fullmatch(name):
+        t = type_name(name)
+        return f"struct {t} {{ u8 body[1]; {t}(){';' if t.count('_') == 2 else ' {}'} ~{t}(){' {}' if name == 'Blank' else ';'} }};\n"
     places, text, at, before = held_at(name), "", 0, ""
     if "n" in name:
         part = f"Held{places[0]:x}"
@@ -530,14 +550,17 @@ class Converter:
     reached: dict[tuple[str, int], int] = {}        # filled by split_locals
     bases: dict[str, int] = {}          # where a variable of the draft begins on the original's stack; filled by copied
     by_stores = False
+    this_sums: dict[str, int] = {}      # variables that hold `this` and a number; filled by own_class
+    bit_fields: set[str] = set()        # the structures that name some bits of a word
 
-    def __init__(self, tree, va: int, asserted: int = 0, rise: bool = True, placed: bool = True, by_stores: bool = False):
+    def __init__(self, tree, va: int, asserted: dict | None = None, rise: bool = True, placed: bool = True, by_stores: bool = False):
         self.by_stores = by_stores          # what is a date and what an amount is told by how it is set, see is_date
-        self.asserted, self.rise, self.placed = asserted, rise, placed        # placed: an object read in place has a name
+        self.asserted, self.rise, self.placed = asserted or {}, rise, placed        # placed: an object read in place has a name
         self.tree, self.va = tree, va
         self.fn = [n for n in tree.ext if isinstance(n, A.FuncDef)][-1]
         self.unions: set[str] = set()
         self.name_aggregates()
+        self.bit_fields = {n.name for n in self.find(A.Struct, tree) if any(getattr(d, "bitsize", None) for d in n.decls or ())}
         self.unit = importer.Unit(va)
         for item in tree.ext:
             if isinstance(item, A.Typedef):
@@ -620,6 +643,8 @@ class Converter:
                 return node.name, 0, self.locals[node.name]
             case A.StructRef():
                 base = self.place(node.name) if node.type == "." else self.address(node.name)
+                if base and base[2] and base[2][0] == "agg" and base[2][1] in self.bit_fields:
+                    return None             # some bits of a word
                 if base and base[2] and base[2][0] == "agg" and node.field.name in (f := self.fields(base[2])):
                     at, t = f[node.field.name]
                     return base[0], base[1] + at, t
@@ -697,11 +722,15 @@ class Converter:
                 label.stmt = r[0] if len(r) == 1 else A.Compound(r) if r else A.EmptyStatement()
 
     def find(self, kind, node=None):
-        node = node or self.fn.body
-        if isinstance(node, kind):
-            yield node
-        for child in node:
-            yield from self.find(kind, child)
+        left = [iter((node or self.fn.body,))]
+        while left:
+            for n in left[-1]:
+                if isinstance(n, kind):
+                    yield n
+                left.append(iter(n))
+                break
+            else:
+                left.pop()
 
     def used(self, name: str) -> int:
         return sum(n.name == name for n in self.find(A.ID))
@@ -1110,7 +1139,7 @@ class Converter:
     def own_class(self) -> None:
         """States that destroy something through a pointer kept on the stack: `this` of a constructor or destructor, whose
         base class and members they destroy. The calls for those are the compiler's; see `own_text` for the rest."""
-        parts = [a for _, a in frame(match.game(), self.va).states if a and a.kind == "pointer"]
+        parts = [a for _, a in frame(match.game(), self.va).states if a and a.kind in ("pointer", "pointer array")]
         if not parts:
             return
         if len({a.slot for a in parts}) != 1:
@@ -1120,9 +1149,25 @@ class Converter:
             raise importer.Unsupported("cleanup: no this")
         this = params[0].name
         self.this_copies(this)
+        for _ in range(2):              # variables that hold the address of a member
+            self.this_sums = {n: k for n, v in importer.single_definitions(self.fn.body).items() if n in self.locals and (k := self.offset(v, this)) is not None}
         first = [c for c in self.find(A.FuncCall) if called(c) and c.args]
         members, base = [], None
+        arrays = {}                     # place -> (kind, call) of the arrays that are built or destroyed here
+        for c in first:
+            if called(c) in (EACH, EACH_DESTROY) and (at := self.offset(c.args.exprs[0], this)) is not None \
+                    and None not in (numbers := [self.constant(bare(n)) for n in c.args.exprs[1:]]) and len(numbers) == (4 if called(c) == EACH else 3):
+                size, count, *ends = (n & 0xFFFFFFFF for n in numbers)
+                arrays[at] = f"Array{size:x}x{count:x}c{ends[0] if len(ends) == 2 else 0:08x}d{ends[-1]:08x}", c
+        first = [c for c in first if called(c) not in (EACH, EACH_DESTROY)]
         for a in parts:
+            if a.kind == "pointer array":
+                if a.add not in arrays:
+                    raise importer.Unsupported("cleanup: pointer array")
+                kind, c = arrays.pop(a.add)
+                self.drop_calls([c])
+                members.append((a.add, kind, called(c) == EACH))
+                continue
             mine = [c for c in first if (at := self.offset(c.args.exprs[0], this)) is not None and at == a.add]
             ends = [c for c in mine if called(c) == a.destructor]
             begins = [c for c in mine if called(c) != a.destructor]
@@ -1153,9 +1198,14 @@ class Converter:
                     members.append((a.add, f"Held{later[0][0] - a.add:x}", True))
                     continue
             kind = DESTRUCTORS.get(a.destructor) or next((CONSTRUCTORS[called(c)] for c in begins if called(c) in CONSTRUCTORS), None)
-            if kind is None:
-                raise importer.Unsupported("member of an unknown class")
             c = next((c for c in begins if called(c) in CONSTRUCTORS), None)
+            if kind is None and a.destructor == EMPTY and not ends:
+                kind = "Blank"          # its constructor and destructor are empty and inline
+            elif kind is None and (ends or begins):
+                c = None if ends else begins[0]
+                kind = f"Own{called(c) if c is not None else 0:08x}x{a.destructor:08x}"
+            elif kind is None:
+                raise importer.Unsupported("member of an unknown class")
             if c is not None and len(c.args.exprs) > 1:
                 raise importer.Unsupported("member with arguments")
             self.drop_calls(ends or ([c] if c is not None else []))
@@ -1168,7 +1218,19 @@ class Converter:
             if CONSTRUCTORS.get(called(c)) == "Date" and len(c.args.exprs) == 1 and at and at >= max(m[0] + size_of(m[1]) for m in members):
                 self.drop_calls([c])
                 members.append((at, "Date", True))
+        for at, (kind, c) in sorted(arrays.items()):            # the last one needs no state
+            if at > max([m[0] for m in members], default=-1):
+                self.drop_calls([c])
+                members.append((at, kind, called(c) == EACH))
         building = base is not None and base[0] != 0 or base is None and all(m[2] for m in members)
+        if base is None and all(m[1] == "Blank" for m in members):      # nothing is called: a constructor returns the object
+            building = any(s.expr is not None and self.offset(s.expr, this) == 0 for s in self.find(A.Return))
+        # While the last member is destroyed only those before it are left: it has no state either.
+        for c in first if not building else []:
+            at = self.offset(c.args.exprs[0], this)
+            if called(c) in DESTRUCTORS and len(c.args.exprs) == 1 and at and at > max([m[0] for m in members], default=0):
+                self.drop_calls([c])
+                members.append((at, DESTRUCTORS[called(c)], False))
         table = None
         for s in self.find(A.Assignment):
             if s.op == "=" and isinstance(s.lvalue, A.UnaryOp) and s.lvalue.op == "*" and self.offset(s.lvalue.expr, this) == 0 \
@@ -1193,6 +1255,8 @@ class Converter:
 
     def offset(self, node, this: str) -> int | None:
         node = bare(node)
+        if isinstance(node, A.ID) and node.name in self.this_sums:
+            return self.this_sums[node.name]
         if isinstance(node, A.ID) and node.name == this:
             return 0
         if isinstance(node, A.BinaryOp) and node.op == "+" and (k := self.constant(node.right)) is not None:
@@ -1202,7 +1266,8 @@ class Converter:
 
     def drop_calls(self, calls) -> None:
         gone = {id(c) for c in calls}
-        self.statements(lambda s: [] if id(bare(s)) in gone or isinstance(s, A.Assignment) and id(bare(s.rvalue)) in gone else None)
+        self.statements(lambda s: [] if id(bare(s)) in gone or isinstance(s, A.Assignment) and id(bare(s.rvalue)) in gone
+                        else [A.Return(None)] if isinstance(s, A.Return) and s.expr is not None and id(bare(s.expr)) in gone else None)
         if any(id(c) in gone for c in self.find(A.FuncCall)):
             raise importer.Unsupported("base class")
 
@@ -1330,10 +1395,10 @@ class Converter:
 
     def shrink(self) -> None:
         """The accepted C has one array for much of the stack. The buffers of the assertions left it for their own
-        blocks (patterns.assertions), so their space goes too: two pairs at most, as the compiler reuses them."""
-        gone = 512 * min(2, self.asserted)
+        blocks (patterns.assertions), so their space goes too."""
         for d in self.fn.body.block_items:
             t = self.locals.get(d.name) if isinstance(d, A.Decl) else None
+            gone = self.asserted.get(d.name, 0) if t else 0
             if not gone or not t or t[0] != "arr" or self.layout(t)[0] < gone or not isinstance(d.type, A.ArrayDecl):
                 continue
             one, left, need = self.layout(t[1])[0] if t[1][0] != "arr" else 0, self.layout(t)[0] - gone, 4
@@ -2130,12 +2195,12 @@ def transform(tree, va: int, rise: bool = True, placed: bool = True, amounts: bo
     f = frame(match.game(), va)
     if f is None:
         return
-    kinds = {a.kind for _, a in f.states if a} - {"local", "delete", "pointer", "array"}
+    kinds = {a.kind for _, a in f.states if a} - {"local", "delete", "pointer", "array", "pointer array"}
     if kinds:
         raise importer.Unsupported("cleanup: " + ", ".join(sorted(kinds)))
     rewrite.tidy(tree)
     patterns.for_loops(tree)
-    asserted = patterns.assertions(tree)
+    patterns.assertions(tree, asserted := {})
     patterns.bytes_of_ones(tree)
     saved = pickle.dumps(tree)
     try:
@@ -2218,10 +2283,18 @@ def deleted_by(va: int) -> int | None:
     return va + 8 + struct.unpack("<i", m[1])[0] if m else None
 
 
-def own_text(text: str, own: list[str]) -> str:
+def element_name(size: int, constructor: str, destructor: str) -> str:
+    return f"fn_{constructor}_{destructor}" if constructor else f"Each{size:x}_fn_{destructor}"      # behind `fn_` the comparison reads the address
+
+
+def own_text(text: str, own: list[str], elements: dict[str, str] | None = None) -> str:
     """Write the function as constructor or destructor of a class with the base class and members named in `own`.
     With a virtual table every entry is declared, so that the comparison covers the table and the deleting destructor."""
     va, kind, begin, end, table, *members = own
+    items = {}                  # kind of an array -> (the class of its elements, how many)
+    for m in members:
+        if a := ARRAY.fullmatch(m.split("_")[1]):
+            items[a[0]] = elements[a[0]], int(a[2], 16)
     slots = virtual_table(int(table, 16)) if table != "none" else []
     place = next((i for i, f in enumerate(slots) if deleted_by(f) is not None), None)
     owner = f"fn_{va}"
@@ -2247,9 +2320,9 @@ def own_text(text: str, own: list[str]) -> str:
     fields, at = "", 4 if base or slots else 0
     for m in members:
         there, name = int(m.split("_")[0], 16), m.split("_")[1]
-        fields += (f"u8 gap_{at:x}[0x{there - at:x}]; " if there > at else "") + f"{name} m_{there:x}; "
+        fields += (f"u8 gap_{at:x}[0x{there - at:x}]; " if there > at else "") + (f"{items[name][0]} m_{there:x}[{items[name][1]}]; " if name in items else f"{type_name(name)} m_{there:x}; ")
         at = there + size_of(name)
-    for name in sorted({m.split("_")[1] for m in members if m.split("_")[1] not in SIZES}):
+    for name in sorted({m.split("_")[1] for m in members if m.split("_")[1] not in {*SIZES, *items}}):
         classes += held(name)
     method = re.search(rf"^    .*\bfn_{va}\((.*)\);\n", text, re.M)
     text = text.replace(method[0], "", 1)
@@ -2334,9 +2407,10 @@ def finish(text: str) -> str:
 
     def element(size: int, constructor: str, destructor: str) -> str:
         """The class of the elements of an array."""
-        name = f"fn_{constructor}_{destructor}" if constructor else next(
-            (n for (s, d), n in elements.items() if (s, d) == (size, destructor)), f"Each{size:x}_{destructor}")
-        elements.setdefault((size, destructor), name)
+        name = element_name(size, constructor, destructor)
+        if not constructor:
+            name = next((n for n, x in elements.items() if x == (size, destructor)), name)
+        elements.setdefault(name, (size, destructor))
         return name
 
     def held_arrays(m):
@@ -2363,7 +2437,9 @@ def finish(text: str) -> str:
     text = re.sub(r'^extern "C" void deletearray__.*\n', "", text, flags=re.M)
     text = re.sub(r"\bdeletearray__([0-9a-f]+)__(\w{8})\(", lambda m: f"delete[] ({element(int(m[1], 16), '', m[2])} *)(", text)
     text = re.sub(r"(delete\[\] \(\w+ \*\))\((\w+)\);", r"\1\2;", text)
-    for (size, destructor), name in sorted(elements.items()):
+    own = re.search(r'^extern "C" void own__(\w+)\(\);\n', text, re.M)
+    items = {a[0]: element(int(a[1], 16), "" if a[3] == "00000000" else a[3], a[4]) for a in ARRAY.finditer(own[1])} if own else {}
+    for name, (size, destructor) in sorted(elements.items(), key=lambda x: x[::-1]):
         classes += f"struct {name} {{ u8 body[0x{size:x}]; " + (f"{name}(); " if name.startswith("fn_") else "") + \
             f"~{name}()" + (" {}" if int(destructor, 16) == EMPTY else ";") + " };\n"
     text = re.sub(r'^extern "C" u32 new__([0-9a-f]+)__(\d)\(\);',
@@ -2373,7 +2449,7 @@ def finish(text: str) -> str:
     members = set(re.findall(r"^    \w+ fn_([0-9a-f]{8})\(", text, re.M))
     text = re.sub(r"\bnew__[0-9a-f]+__(\w+)\(", lambda m: f"(u32)new {'struct ' if m[1] in members else ''}fn_{m[1]}(", text)
     if m := re.search(r'^extern "C" void own__(\w+)\(\);\n', text, re.M):
-        text = own_text(re.sub(r"^ *own__\w+\(\);\n", "", text.replace(m[0], ""), flags=re.M), m[1].split("__"))
+        text = own_text(re.sub(r"^ *own__\w+\(\);\n", "", text.replace(m[0], ""), flags=re.M), m[1].split("__"), items)
     head, mark, functions = text.partition('#include "match.h"\n')
     return head + mark + FIRST + classes + functions
 
@@ -2381,6 +2457,38 @@ def finish(text: str) -> str:
 DAY = re.compile(r"""^(?P<in>\ *)\*\(Words2\ \*\)(?P<at>\w+)\ =\ \*\(Words2\ \*\)\(\(T\ \*\)\(u32\)\w+\)->fn_00549(?:f70|ef0)\((?P<day>.*)\);\n
 \ *(?P<v>v\d+)\ =\ \*\(s32\ \*\)(?P=at);\n
 (?P<if>.*?)\*\(s16\ \*\)\((?P=at)\ \+\ 2\)\ ==\ \*\(s16\ \*\)\((?P<other>\w+)\ \+\ 2\)\ &&\ \(s16\)(?P=v)\ ==\ \*\(s16\ \*\)(?P=other)\b""", re.M | re.X)
+
+
+VALUE = re.compile(r"""^(?P<in>\ *)\*\(Words2\ \*\)&(?P<at>\w+)\ =\ (?P<one>\*\(Words2\ \*\).*);\n
+\ *(?P<day>\w+)\ =\ (?P=at);\n
+\ *Date\ (?P<date>\w+)\ =\ (?P<two>.*);\n
+\ *(?P<p>\w+)\ =\ \(u32\)&(?P=date);\n
+(?:\ *(?P<b>\w+)\ =\ \*\(u16\ \*\)\((?P=p)\ \+\ 2\);\n|\ *(?P<a>\w+)\ =\ \*\(u16\ \*\)\(\(u8\ \*\)&(?P=at)\ \+\ 2\);\n){2}
+\ *if\ \((?P=a)\ (?P<sign>[<>])\ (?P=b)\)\ \{\n
+\ *(?P<v>\w+)\ =\ 1;\n
+\ *\}\ else\ if\ \((?P=a)\ (?!(?P=sign))[<>]\ (?P=b)\)\ \{\n
+\ *(?P=v)\ =\ 0;\n
+\ *\}\ else\ \{\n
+\ *(?P=v)\ =\ \(s16\)(?P=day)\ (?P=sign)\ \*\(s16\ \*\)(?P=p);\n
+\ *\}\n""", re.M | re.X)
+
+
+def one_statement(text: str) -> str:
+    """Two returned dates and the comparison written out behind them, as one statement with the game's inline comparison: only then
+    is the first date cleaned up if making the second one fails (008e8c40, 0049f570). Empty lines stay for the lines gone."""
+    found = list(VALUE.finditer(text))
+    inside = collections.Counter(w for m in found for w in re.findall(r"\w+", m[0]))
+    overall = collections.Counter(re.findall(r"\w+", text))
+    declared = set(re.findall(r"^    (?:s32|u32|s16|u16) (v\d+);$", text, re.M))
+
+    def joined(m):
+        if m["date"] in declared or overall[m["date"]] != inside[m["date"]] or \
+                any(m[part] not in declared or overall[m[part]] != inside[m[part]] + 1 for part in ("day", "p", "a", "b")):
+            return m[0]
+        name = "date_later" if m["sign"] == ">" else "date_earlier"
+        return f"{m['in']}{m['v']} = (*(Words2 *)&{m['at']} = {m['one']}, {name}((u32)&{m['at']}, (u32)&({m['two']})));" + "\n" * m[0].count("\n")
+
+    return VALUE.sub(joined, text)
 
 
 def date_tests(text: str) -> str:
@@ -2394,6 +2502,7 @@ def date_tests(text: str) -> str:
         day = m["day"].replace(f"*(s16 *)({m['other']} + 2)", f"year_of((Date *){m['other']})")
         return f"{m['in']}*(Words2 *){m['at']} = *(Words2 *)&Date({day});\n\n{m['if']}*(Date *){m['at']} == *(Date *){m['other']}"
 
+    text = one_statement(text)
     uses = collections.Counter(m["v"] for m in DAY.finditer(text))
     out = DAY.sub(inlined, text)
     if out == text or '#include "classes.h"' in out:

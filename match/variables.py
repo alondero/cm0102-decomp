@@ -106,18 +106,18 @@ def tune(va: int, tree, seconds: float = 240, log=None) -> tuple[int, str, objec
     """(score, source, tree) after the best changes; the score counts places first."""
     rewrite.closeness = weighed
     try:
-        saved, end = pickle.dumps(tree), time.time() + seconds
+        saved, end = rewrite.kept(tree), time.time() + seconds
         best, _, source = scored(va, saved, [[]])[0]
         while best and time.time() < end:
-            better = [x for x in scored(va, saved, [[c] for c in changes(pickle.loads(saved))]) if x[0] < best]
+            better = [x for x in scored(va, saved, [[c] for c in changes(pickle.loads(saved)[0])]) if x[0] < best]
             if not better:
                 break
             together = scored(va, saved, [[x[1][0] for x in better[:k]] for k in range(2, min(12, len(better)) + 1)])
             score, moves, text = min([better[0], *together[:1]], key=lambda x: x[0])
             if log is not None:
                 log.append((best, score, [m[1] for m in moves]))
-            saved, best, source = pickle.dumps(rewrite.apply(saved, moves)), score, text
-        return best, source, pickle.loads(saved)
+            saved, best, source = rewrite.kept(rewrite.apply(saved, moves)), score, text
+        return best, source, pickle.loads(saved)[0]
     finally:
         rewrite.closeness = plain_score
 

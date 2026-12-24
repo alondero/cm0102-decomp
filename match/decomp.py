@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import functools
 import itertools
 import pickle
 import re
@@ -22,6 +23,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pycparser import c_ast as A
 from pycparser import c_parser
 
+import bits
+import chains
 import buffers
 import eh
 import importer
@@ -62,8 +65,11 @@ class Draft:
 
     def __init__(self, graph: lift.Graph, style: dict):
         self.g, self.style, self.blocks = graph, style, graph.blocks
+        if not style.get("masks"):
+            bits.Fields(self.blocks).rewrite()
         self.nodes = lift.reachable(self.blocks)
-        self.barriers = {n: sorted(e.pos for e in b.effects if e.kind != "state") for n, b in enumerate(self.blocks)}
+        self.barriers = {n: sorted(bits.Fields.barrier(e, self.nodes) if e.kind == "store" and e.target else e.pos for e in b.effects if e.kind != "state")
+                         for n, b in enumerate(self.blocks)}
         self.block_at = {}
         self.budget = 40 * len(self.nodes) + 2000
         self.find_users()
@@ -185,7 +191,7 @@ class Draft:
         if op in DIVISIONS and len(places) == 1 and self.before_pushes(n):
             return True
         if len(places) <= 1:
-            return False
+            return self.style.get("early", True) and op in lift.POLY and len(places) == 1 and self.reads_memory(n) and self.blocked(n, places)
         if self.style.get("reload"):
             return False
         if op in ("sext", "zext") and n.a[0].op == "load" and n.a[0].pos == n.pos and len(self.uses[n.a[0]]) == 1:
@@ -620,6 +626,12 @@ class Draft:
             return f"{'-' if op == 'neg' else '~'}{self.paren(self.loose(n.a[0]), 15)}", 14, "s32"
         if op == "shr" and w == 8 and (field := self.bit_field(n, None)):
             return field
+        if op == "field":               # see bits.same_field
+            load, (shift, width, sign) = n.a[0], n.v
+            if load in self.leader:         # it is only stored in a field again, which drops the bits above it
+                return (f"{self.paren(self.value(load, 'u'), 11)} >> {shift}", 11, "s32") if shift else self.expr(load)
+            self.fields.add((shift, width, w, "S" if sign else ""))
+            return f"((struct {'S' if sign else ''}Bits{'' if w == 8 else f'{w}_'}{shift}_{width} *){self.pointer(load.a[0])})->field", 15, f"{'s' if sign else 'u'}{w}"
         if op in ("shl", "shr", "sar"):
             left = self.loose(n.a[0]) if op == "shl" else self.value(n.a[0], "u" if op == "shr" else "s")
             return f"{self.paren(left, 11)} {'<<' if op == 'shl' else '>>'} {self.paren(self.loose(n.a[1]), 12)}", 11, \
@@ -691,7 +703,7 @@ class Draft:
             if mask.op != "const" or mask.v & (mask.v + 1) or not mask.v:
                 return None
             width = min(width, mask.v.bit_length())
-        self.fields.add((shift, width))
+        self.fields.add((shift, width, 8, ""))
         return f"((struct Bits{shift}_{width} *){self.pointer(n.a[0])})->field", 15, "u8"
 
     def local(self, off: int) -> str:
@@ -931,6 +943,12 @@ class Draft:
 
     def statement(self, e) -> str | None:
         if e.kind == "store":
+            if e.target:
+                _, shift, width, _ = e.target
+                self.fields.add((shift, width, e.w, "S" if e.a[1].op == "field" and e.a[1].v[2] else ""))
+                name = f"Bits{shift}_{width}" if e.w == 8 else f"Bits{e.w}_{shift}_{width}"
+                name = "S" + name if e.a[1].op == "field" and e.a[1].v[2] else name
+                return f"((struct {name} *){self.pointer(e.a[0])})->field = {self.loose(e.a[1])[0]};"
             if text := self.compound(e):
                 return text
             self.current = e
@@ -1002,7 +1020,7 @@ class Draft:
         rows = [(*self.after(rows, r[0], self.root(r[2])), *r[2:]) if isinstance(r[2], Node) and r[2].op in x87.CONSTANTS else r for r in rows]
         self.delayed = set()
         for e in b.effects:
-            if e.kind == "store" and e.a[1] in self.leader and e.a[1].op in ("add", "sub") and e.a[1].blk == n:
+            if e.kind == "store" and not e.target and e.a[1] in self.leader and e.a[1].op in ("add", "sub") and e.a[1].blk == n:
                 v = e.a[1]
                 self.delayed.add(v)
                 between = [r for r in rows if v.pos < r[0] < e.pos]
@@ -1427,9 +1445,9 @@ class Draft:
             params.append(f"{types.get(n, hinted if hinted[0] in 'su' else 's32')} a{n + 1}")
         qualifier = "const restrict " if g.edx else "restrict " if g.this else "const " if sig.pops else ""
         head = [f"extern {LIBRARY[n]};" for n in sorted(self.library)]
-        for shift, width in sorted(self.fields):
-            low = f"u8 before : {shift}; " if shift else ""
-            head.append(f"struct Bits{shift}_{width} {{ {low}u8 field : {width}; }};")
+        for shift, width, w, sign in sorted(self.fields, key=lambda f: (f[2:], *f)):
+            low, t = f"u{w} before : {shift}; " if shift else "", "s" if sign else "u"
+            head.append(f"struct {sign}Bits{'' if w == 8 else f'{w}_'}{shift}_{width} {{ {low}{t}{w} field : {width}; }};")
         head += [f"struct Words{n} {{ u32 at[{n}]; }};" for n in sorted(self.words)]
         for (_, va), (ret, args, quality) in sorted(self.externs.items(), key=lambda x: x[0][1]):
             if va != g.va:
@@ -1440,15 +1458,14 @@ class Draft:
         out = head + ["", f"{g.ret} {qualifier}cm_fn_{g.va:08x}({', '.join(params) or 'void'})", "{"]
         if g.frame is not None:     # one array for all the objects: eh.py cuts it up
             out.append(f"    u8 frame[{max((self.place(o) + s for o, s in g.frame.items()), default=4)}];")
-        for o in sorted(self.objects):
-            if o < 0 and o not in (g.frame or ()):
-                size = g.objects[o]
-                named = re.compile(rf"{patterns.SPLIT_PATH}\([^;]*\b{self.object_name(o)}\b")
-                if size not in (1, 2, 4) and not self.style.get("flat") and \
-                        not (self.style.get("macros") and size == 256 and any(map(named.search, lines))) and \
-                        declare_inside(lines, self.object_name(o), f"u8 {self.object_name(o)}[{size}];"):
-                    continue
-                out.append(f"    s{8 * size} {self.object_name(o)};" if size in (1, 2, 4) else f"    u8 {self.object_name(o)}[{size}];")
+        own = [o for o in sorted(self.objects) if o < 0 and o not in (g.frame or ())]
+        sizes = {self.object_name(o): g.objects[o] for o in own if g.objects[o] not in (1, 2, 4)}
+        files = {o for o in sizes if sizes[o] == 256 and any(re.search(rf"{patterns.SPLIT_PATH}\([^;]*\b{o}\b", line) for line in lines)}
+        whole = set(sizes) if self.style.get("flat") else of_the_function(lines, sizes, files, g.frame is not None) | (files if self.style.get("macros") else set())
+        for o in own:
+            size, name = g.objects[o], self.object_name(o)
+            if name not in sizes or name in whole or not declare_inside(lines, name, f"u8 {name}[{size}];"):
+                out.append(f"    s{8 * size} {name};" if size in (1, 2, 4) else f"    u8 {name}[{size}];")
         out += [f"    {self.type_of(r)} {self.names[r]};" for r in self.locals]
         out += [f"    {kind} {name};" for name, kind in self.spares.items()]
         out += [f"    {'double' if w == x87.WIDE else f's{w}'} {name};" for name, w in sorted(self.unset)]
@@ -1488,9 +1505,65 @@ def parameter_count(g: lift.Graph) -> int:
     return count
 
 
-def declare_inside(lines: list[str], name: str, declaration: str) -> bool:
-    """Declare a buffer once in each separate part of the function that uses it: the compiler places the buffers of
-    every block anew, which shows in the addresses."""
+def of_the_function(lines: list[str], sizes: dict, files, exceptions: bool = False) -> set:
+    """The buffers (name -> size) that are declared for the whole function. Those declared in blocks share a place if the smaller has at
+    least half the size of the other, unless one loop holds both blocks. With exceptions the last block does not share either: a call
+    in it may leave the function while its buffer is in use. So these were not declared in blocks:
+    - two that the game keeps apart although they would have shared,
+    - one that has one place in the game although its blocks would not have shared.
+    `files`: the buffers of assertions, which always lie in blocks."""
+    inside = blocks(lines)
+    loops = rounds(lines, inside)
+    parts = {o: [(*scope(inside, p), came_round(lines, inside, loops, p)) for p in separate_parts(lines, o)] for o in sizes}
+    alike = lambda a, b: 2 * min(sizes[a], sizes[b]) >= max(sizes[a], sizes[b])  # noqa: E731
+    meet = lambda p, q: p[0] <= q[1] and q[0] <= p[1] or p[2] & q[2]  # noqa: E731
+    out, last = set(), {o: max((p[1] for p in parts[o]), default=0) for o in sizes}
+    for a in sizes:
+        if len(parts[a]) < 2 or a in files:
+            continue
+        others = [b for b in sizes if b != a and len(parts[b]) > 1 and alike(a, b)]
+        if any(not meet(p, q) for b in others if not any(meet(p, q) for p in parts[a] for q in parts[b]) for p in parts[a] for q in parts[b]) \
+                or any(p[2] & q[2] for i, p in enumerate(parts[a]) for q in parts[a][:i]) \
+                or exceptions and all(last[b] <= last[a] for b in sizes if alike(a, b)):
+            out.add(a)
+    return out
+
+
+def blocks(lines: list[str]) -> list[tuple[int, int]]:
+    """(first line, last line) of every pair of braces, the inner ones first"""
+    out, open_ = [], []
+    for n, line in enumerate(lines):
+        if line.lstrip().startswith("}") and open_:
+            out.append((open_.pop(), n))
+        if line.endswith("{"):
+            open_.append(n)
+    return out
+
+
+def scope(inside: list, part) -> tuple[int, int]:
+    """The block around these lines; the lines themselves if that is the whole function."""
+    return min(((first, last) for first, last in inside if first < part[0] and part[1] <= last), key=lambda b: b[1] - b[0], default=tuple(part))
+
+
+def rounds(lines: list[str], inside: list) -> list[tuple[int, int, set]]:
+    """(first line, last line, labels in it) of every loop, also of those that a jump makes"""
+    labels = {m[1]: n for n, line in enumerate(lines) if (m := re.match(r"\s*(\w+):", line))}
+    out = [(first, last) for first, last in inside if re.match(r"\s*(while|for|do)\b", lines[first])]
+    out += [(labels[m[1]], n) for n, line in enumerate(lines) if (m := re.search(r"\bgoto (\w+);", line)) and labels.get(m[1], n) < n]
+    return [(first, last, {name for name, n in labels.items() if first <= n <= last}) for first, last in out]
+
+
+def came_round(lines: list[str], inside: list, loops: list, part) -> frozenset:
+    """The loops (first line) in which these lines can run again: no block around them ends by leaving the loop."""
+    def leaves_it(s: str, labels: set) -> bool:
+        return s == "break;" or s.startswith("return") or bool(m := re.fullmatch(r"goto (\w+);", s)) and m[1] not in labels
+
+    return frozenset(first for first, end, labels in loops if first <= part[0] and part[1] <= end and not any(
+        leaves_it(lines[b - 1].strip(), labels) for a, b in inside if first < a < part[0] and part[1] <= b <= end))
+
+
+def separate_parts(lines: list[str], name: str) -> list[list[int]]:
+    """[first line, last line] of each separate part of the function that uses a buffer; none if they belong together."""
     word, open_, inside, ends = re.compile(rf"\b{name}\b"), [-1], {}, {}
     direct: dict[int, list[int]] = defaultdict(list)
     for n, line in enumerate(lines):
@@ -1514,7 +1587,7 @@ def declare_inside(lines: list[str], name: str, declaration: str) -> bool:
         outer = next((p for p in reversed(parts) if block > p[2] and block < ends.get(p[2], len(lines)) and p[0] < first), None)
         if not fills.search(lines[first]) or reads.search(lines[first]) or outer and not again.search(lines[first]):
             if outer is None:
-                return False
+                return []
             while inside[last] != outer[2] or lines[last].endswith("{"):
                 last += 1
             outer[1] = max(outer[1], last)
@@ -1537,11 +1610,18 @@ def declare_inside(lines: list[str], name: str, declaration: str) -> bool:
         part[:] = low, high, block
     parts = [p[:2] for p in parts if not any(q != p and q[0] <= p[0] and p[1] <= q[1] for q in parts)]
     if len(parts) < 2 or any(p[0] < q[0] <= p[1] < q[1] for p in parts for q in parts):
-        return False
+        return []
+    return parts
+
+
+def declare_inside(lines: list[str], name: str, declaration: str) -> bool:
+    """Declare a buffer once in each separate part of the function that uses it: the compiler places the buffers of
+    every block anew, which shows in the addresses."""
+    parts = separate_parts(lines, name)
     for first, last in sorted(parts, reverse=True):
         pad = " " * (len(lines[first]) - len(lines[first].lstrip()))
         lines[first:last + 1] = [pad + "{", f"{pad}    {declaration}", *("    " + x for x in lines[first:last + 1]), pad + "}"]
-    return True
+    return bool(parts)
 
 
 def leaves(items: list) -> bool:
@@ -1640,20 +1720,42 @@ def statements(items: list) -> int:
     return sum((s[0] != "label") + sum(map(statements, parts(s))) for s in items)
 
 
-def copy_ends(items: list, most: int) -> list:
-    """The compiler joins equal ends of cases and branches: an end of at most so many statements that leaves the function is
-    written out wherever it is jumped to."""
-    ends: dict = {}
+NEW_LABELS = 1_000_000          # higher than the number of any block
 
-    def find(rows: list) -> None:
+
+def copy_ends(items: list, most: int) -> list:
+    """The compiler joins equal ends of cases and branches: an end of at most so many statements that leaves the function, or the
+    branch it stands in, is written out wherever it is jumped to."""
+    ends: dict = {}
+    added: dict = {}                # (list, index) -> the new label behind this statement
+
+    def behind(rows: list, i: int, leave) -> tuple | None:
+        """The jump to what follows the statement."""
+        if i + 1 == len(rows):
+            return leave() if leave else None
+        if rows[i + 1][0] == "label":
+            return "goto", rows[i + 1][1]
+        return "goto", added.setdefault((id(rows), i), NEW_LABELS + len(added) + most_label)
+
+    def find(rows: list, leave=None) -> None:
         for i, s in enumerate(rows):
             if s[0] == "label":
                 last = next((k for k in range(i, len(rows)) if leaves([rows[k]])), None)
                 code = [x for x in rows[i:last + 1] if x[0] != "label"] if last is not None else []
-                if code and code[-1][0] != "goto" and statements(code) <= most and not has(code, "break") and not has(code, "continue") and not labelled(code):
+                if code and code[-1][0] != "goto" and short(code):
                     ends[s[1]] = code
+                elif leave and last is None and s[1] < NEW_LABELS and not any(x[0] == "label" for x in rows[i + 1:]):
+                    code = rows[i + 1:]
+                    if code and short(code) and (jump := leave()):
+                        ends[s[1]] = [*code, jump]
             for part in parts(s):
-                find(part)
+                find(part, functools.partial(behind, rows, i, leave) if s[0] == "if" else None)
+
+    def short(code: list) -> bool:
+        return statements(code) <= most and not has(code, "break") and not has(code, "continue") and not labelled(code)
+
+    def labels(rows: list) -> list:
+        return [n for s in rows for n in ([s[1]] if s[0] == "label" else []) + [x for part in parts(s) for x in labels(part)]]
 
     def labelled(rows: list) -> bool:
         return any(s[0] == "label" or any(map(labelled, parts(s))) for s in rows)
@@ -1663,8 +1765,10 @@ def copy_ends(items: list, most: int) -> list:
 
     def write(rows: list) -> list:
         out = []
-        for s in rows:
+        for i, s in enumerate(rows):
             out += ends[s[1]] if s[0] == "goto" and s[1] in ends else [changed(s, write)]
+            if (id(rows), i) in added:
+                out.append(("label", added[id(rows), i]))
         return out
 
     def reachable(rows: list) -> list:
@@ -1676,6 +1780,7 @@ def copy_ends(items: list, most: int) -> list:
                 out.append(changed(s, reachable))
         return out
 
+    most_label = max([n - NEW_LABELS + 1 for n in labels(items) if n >= NEW_LABELS], default=0)
     find(items)
     if not ends:
         return items
@@ -1782,6 +1887,21 @@ def parts(s: tuple) -> list[list]:
     return []
 
 
+def way_out_first(body: list) -> list:
+    """if (a) { x; if (c) break; } else { return 1; }   ->   if (!a) { return 1; } x; if (c) break;   at the end of a loop."""
+    last = body[-1] if body else None
+    if not last or last[0] != "if" or not last[2] or not last[3]:
+        return body
+    for on, out, there in ((last[2], last[3], False), (last[3], last[2], True)):
+        while on and on[-1] == ("continue",):
+            on = on[:-1]
+        test = on[-1] if on else None
+        if test and test[0] == "if" and test[2] == [("break",)] and not test[3] and leaves(out) and not has(out, "continue") \
+                and not has([*body[:-1], *on], "continue"):
+            return [*body[:-1], ("if", last[1], out, [], last[4]) if there else ("if", CONDITION(last[4]), out, [], flip(last[4])), *on]
+    return body
+
+
 def tidy(items: list) -> list:
     """Loops with a condition at either end, no jump to where control goes anyway, equal ends of branches only once."""
     out: list = []
@@ -1800,6 +1920,7 @@ def tidy(items: list) -> list:
             body = tidy(s[1])
             while body and body[-1] == ("continue",):
                 body.pop()
+            body = way_out_first(body)
             last = body[-1] if body else None
             if last and last[0] == "if" and last[2] == [("break",)] and not last[3] and not has(body[:-1], "continue"):
                 out.append(("do", body[:-1], last[4]))
@@ -1928,7 +2049,7 @@ CONDITION = None
 # --- drafts ----------------------------------------------------------------------------------------------------------
 
 RETURNS = ("s32", "void", "s8", "s16")
-STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"parts": True}, {"parts": True, "reload": True}, {"parts": True, "index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"amounts": True}, {"amounts": True, "index": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
+STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"parts": True}, {"parts": True, "reload": True}, {"parts": True, "index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"early": False}, {"early": False, "reload": True}, {"half": True}, {"amounts": True}, {"amounts": True, "index": True}, {"joined": True}, {"ends": 3}, {"reload": True, "ends": 3}, {"once": True}, {"once": True, "reload": True}, {"in order": True, "reload": True}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
           {"rules": "a"}, {"rules": ""}, {"rules": "ag"}, {"rules": "agf"}, {"rules": "agipfn"}, {"rules": "agibfn"}, {"rules": "agibfn", "reload": True}, {"rules": "agiubfn"}, {"rules": "agiubfn", "reload": True}, {"rules": "agifc"}, {"rules": "agc"}, {"rules": "agk"}, {"rules": "ago"}, {"rules": "af"}, {"rules": "afc"},
           {"index": True, "rules": "ag"}, {"index": True, "rules": "agifc"},
           {"index": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agflj"})
@@ -2048,8 +2169,12 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
                 eh.with_objects(tree, va, not style.get("still"), not style.get("built inside"), bool(style.get("amounts")))
                 if not style.get("named"):
                     temporaries(tree, not style.get("built inside"))
+            if rules:
+                chains.tested_again(tree)
             for rule in rules.replace("a", ""):
                 RULES[rule](tree)
+            patterns.used_and_stepped(tree)
+            patterns.summed_before_step(tree)
             patterns.shallower(tree)
             rewrite.shared_functions(tree)
             if has_frame:
@@ -2127,8 +2252,17 @@ def best_draft(va: int) -> tuple:
     return best, source, tree, chosen, ""
 
 
-# Changes that help one function and harm another: tried on the finished draft, alone and in pairs.
-LAST = (patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True))
+def unset_locals(tree) -> list[str]:
+    """The simple variables of the function that are read, though no statement sets them or takes their address: wrong code, unless
+    the game itself does so."""
+    body = rewrite.function(tree).body
+    kinds = [d for d in rewrite.walk(body) if isinstance(d, A.Decl) and isinstance(d.type, A.TypeDecl) and rewrite.identifier(d) and d.init is None]
+    return sorted({d.name for d in kinds if rewrite.uses(body, d.name) and not patterns.sets(body, d.name)})
+
+
+# Changes that help one function and harm another: tried on the finished draft, alone and in pairs; those of one loop, one after the other.
+LAST = (patterns.wider_bits, patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True),
+        patterns.written_products, lambda tree: patterns.written_products(tree, 24))
 SELF = "    s32 self = (s32)this;\n"
 
 
@@ -2145,7 +2279,8 @@ def finished(va: int, best: int, source: str, tree) -> tuple:
     seen = {source}
     while best:
         saved, tried = pickle.dumps(tree), []
-        for changes in (c for size in range(3) for c in itertools.combinations(LAST, size)):
+        for changes in itertools.chain((c for size in range(3) for c in itertools.combinations(LAST, size)), ((c,) for c in patterns.loop_changes(tree)),
+                                       ((c,) for c in rewrite.place_changes(tree)), ((c,) for c in patterns.offset_changes(tree))):
             new = pickle.loads(saved)
             try:
                 if not all([change(new) for change in changes]):
