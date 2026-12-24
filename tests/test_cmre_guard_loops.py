@@ -56,6 +56,23 @@ def test_a_loop_over_a_literal_list_outside_the_engine_is_allowed(lease, command
     "S=C:/tmp; for f in a b; do echo x > $S/$f.py; T=1 S=cmre; done",
     "S=C:/tmp; for f in a b; do echo x > $S/$f.py; S+=/../../cmre; done",
     "S=C:/tmp; for f in a b; do echo x > $S/$f.py; export S=cmre; done",
+    # the value holds between do and its done only: the loop may run in a shell of its own (review, round 2)
+    "f=cmre; for f in C:/tmp; do echo $f; done & echo x > $f/new.py",
+    "f=cmre; for f in C:/tmp; do echo $f; done | cat; echo x > $f/new.py",
+    "f=cmre; (for f in C:/tmp; do echo $f; done); echo x > $f/new.py",
+    "f=cmre; (for f in C:/tmp; do echo $f; done); echo x > $f/new.py; for g in a; do echo $g; done",
+    "(for f in C:/tmp/; do echo $f; done); echo x > ${f}cmre/new.py",
+    # a value as the command word: it is no assignment, and may be a command that changes something (review, round 2)
+    "S=cmre; for x in S=C:/tmp; do :; $x; echo x > $S/new.py; done",
+    "S=cmre; for x in S; do $x=C:/tmp; echo x > $S/new.py; done",
+    "S=cmre; for x in S=C:/tmp; do T=1 $x; echo x > $S/new.py; done",
+    "S=cmre; for x in S=C:/tmp; do if $x; then :; fi; echo x > $S/new.py; done",
+    "S=cmre; for x in S=C:/tmp; do \"$x\"; echo x > $S/new.py; done",
+    "S=C:/tmp; for x in export; do $x S=cmre; echo x > $S/$x.py; done",
+    # a value next to a redirection does not change where the redirection begins (review, round 2)
+    "for f in x-; do echo result$f>cmre/new.py; done",
+    "for f in x=; do echo result${f}>>cmre/new.py; done",
+    "for f in x-; do echo \"result$f\">cmre/new.py; done",
     # an assignment with a redirection, before or behind it (review, round 1)
     "S=C:/tmp; for f in a b; do S=cmre >/dev/null; echo x > $S/$f.py; done",
     "S=C:/tmp; for f in a b; do S=cmre 2>/dev/null; echo x > $S/$f.py; done",
@@ -104,6 +121,8 @@ def test_a_bare_python_on_a_later_line_is_refused(command):
     "cat > C:/tmp/note.txt <<'EOF'\npython is the name of the language\nEOF",
     "git commit -F - <<'E'\nmatch: x\n\npython scripts run twice\nE",
     "ls\npy -3.13 script.py",
+    "cat <<'EOF-1'\npython is data\nEOF-1",  # review, round 2
+    "cat <<END.txt\npython is data\nEND.txt",
 ])
 def test_the_word_in_a_here_document_or_the_launcher_is_no_bare_python(command):
     assert guard.decide("Bash", {"command": command}, ROOT)[0] == "allow"

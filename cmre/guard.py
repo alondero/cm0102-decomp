@@ -115,6 +115,12 @@ LOOP_CHANGES = re.compile(
 ANY_REDIRECT = re.compile(r"(?:[&*]|\d{1,3})?(?:>>?|<{1,3})\s*&?[^\s;|&<>()]*")  # taken out before the search for changes
 LOOP_ARITHMETIC = re.compile(r"\(\(|\$\{\w+:?=")  # these assign inside double quotes too
 FUNCTION = re.compile(r"\(\s*\)|\b(?:function|alias)\b")
+# `do` counts only where a command begins, `done` as any word of its own: a loop may seem shorter than it is, never longer.
+LOOP_ENDS = re.compile(r"(?:^|[;\n&|(){}]|\b(?:do|then|else)\b)\s*(?P<do>do)\b|(?<![\w$./=-])(?P<done>done)(?![\w./=-])")
+# The shell finds commands, assignments and redirections before it puts values in: a value never becomes one of them.
+LOOP_COMMAND = re.compile(r"(?:^|[;\n&|(){}!]|\b(?:do|then|else|elif|if|while|until|time|command|builtin)\b)\s*"
+                          r"(?:\w+\+?=(?:\"[^\"]*\"|'[^']*'|[^\s\"'])*\s+)*[^\s;|&<>()]*\$\{?(\w+)")
+LOOP_TOUCHES = re.compile(r"\$\{?(\w+)\}?[\"']*[<>&]")
 
 
 def _mask_quotes(cmd: str) -> str:
@@ -122,7 +128,7 @@ def _mask_quotes(cmd: str) -> str:
     return QUOTED.sub(lambda m: m.group(0)[0] + "\0" * (len(m.group(0)) - 2) + m.group(0)[-1], cmd)
 
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_]\w*)\1[^\n]*\n(.*?\n)?[ \t]*\2[ \t]*(?=\n|$)", re.S)
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][\w.-]*)\1[^\n]*\n(.*?\n)?[ \t]*\2[ \t]*(?=\n|$)", re.S)
 HERESTRING = re.compile(r"@(['\"])\n.*?\n\1@", re.S)
 WINDOWS_OPTION = re.compile(r"^/[A-Za-z]+(:\S*)?$")
 # Git subcommands that rewrite working-tree files; their exceptions are handled in _git_writes.
@@ -326,34 +332,56 @@ def _sed_perl_args(verb: str, args: list[str]) -> tuple[bool, list[str], list[st
     return in_place, inline, files, operands
 
 
-def _loops(cmd: str, masked: str) -> tuple[dict[str, list[str]], int]:
-    """(the values of every loop variable whose lists are all literal, where the first loop's body starts).
+def _loop_end(masked: str, start: int) -> int | None:
+    """Where the `done` of the loop begins whose list ends at start; None if it is not found."""
+    depth = 0
+    for m in LOOP_ENDS.finditer(masked, start):
+        depth += 1 if m.group("do") else -1
+        if depth <= 0:
+            return m.start("done") if m.group("done") else None
+    return None
 
-    No values at all where a function, or anything behind the first list, could change a variable or the folder."""
+
+def _loops(cmd: str, masked: str) -> list[tuple[str, list[str], int, int]]:
+    """(variable, its values, start, end) of every loop over a literal list; the values hold between start and end only.
+
+    No loop at all where a function, or anything behind the first list, could change a variable or the folder."""
     loops = list(LOOP.finditer(masked))
     if not loops:
-        return {}, len(masked)
+        return []
     body = loops[0].end()
+    names = {loop.group(1) for loop in loops}
     if (FUNCTION.search(masked) or LOOP_CHANGES.search(ANY_REDIRECT.sub(" ", masked[body:]))
-            or LOOP_ARITHMETIC.search(cmd, body)):
-        return {}, body
-    values: dict[str, list[str]] = {}
-    unknown = set()
+            or LOOP_ARITHMETIC.search(cmd, body)
+            or names & set(LOOP_COMMAND.findall(ANY_REDIRECT.sub(" ", cmd[body:])))):
+        return []
+    found, unknown = [], set()
     for loop in loops:
-        at = loop.start(2)
+        at, end = loop.start(2), _loop_end(masked, loop.end())
         words = [cmd[at + m.start():at + m.end()].replace('"', "").replace("'", "")
                  for m in re.finditer(r"\S+", loop.group(2))]
-        if not words or not all(LOOP_LITERAL.fullmatch(word) for word in words):
+        if end is None or not words or not all(LOOP_LITERAL.fullmatch(word) for word in words):
             unknown.add(loop.group(1))
-        values.setdefault(loop.group(1), []).extend(words)
-    return {name: found for name, found in values.items() if name not in unknown}, body
+        else:
+            found.append((loop.group(1), words, loop.end(), end))
+    return [loop for loop in found if loop[0] not in unknown]
+
+
+def _values_at(loops: list[tuple[str, list[str], int, int]], start: int, stop: int) -> dict[str, list[str]]:
+    """The values each loop variable can have in the command from start to stop."""
+    inside = {name for name, _, first, last in loops if first <= start and stop <= last}
+    values: dict[str, list[str]] = {}
+    for name, words, _, _ in loops:
+        if name in inside:
+            values.setdefault(name, []).extend(words)  # an inner loop of the same name may have set it
+    return values
 
 
 def _unrolled(seg: str, mask: str, values: dict[str, list[str]]) -> list[tuple[str, str]]:
     """(text, masked text) of one command of a loop for every combination of the loop variables it names."""
     name_of = lambda m: m.group(1) or m.group(2)
     used = sorted({name_of(m) for m in SHELL_NAME.finditer(seg)} & values.keys())
-    if not used or math.prod(len(values[name]) for name in used) > LOOP_LIMIT:
+    if not used or set(used) & set(LOOP_TOUCHES.findall(seg)) or math.prod(len(values[name]) for name in used) > LOOP_LIMIT:
         return [(seg, mask)]
     out = []
     for chosen in itertools.product(*(values[name] for name in used)):
@@ -376,7 +404,7 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
     variables: dict[str, str] = {}
     stack: list[str] = []  # pushd / Push-Location history
     looped = set(LOOP_NAME.findall(masked))  # their value is the loop's, never the environment's
-    values, body = _loops(cmd, masked)
+    loops = _loops(cmd, masked)
 
     def expand(word: str) -> str:
         """Expand $NAME, ${NAME} and $env:NAME from this command's assignments, then the environment."""
@@ -389,7 +417,7 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
     bounds = [m.span() for m in SEGMENT_BREAK.finditer(masked)] + [(len(masked), len(masked))]
     pieces: list[tuple[str, str]] = []
     for stop, nxt in bounds:
-        pieces += _unrolled(cmd[start:stop], masked[start:stop], values if start >= body else {})
+        pieces += _unrolled(cmd[start:stop], masked[start:stop], _values_at(loops, start, stop))
         start = nxt
     for seg, segmask in pieces:
         clean = lambda a, b: seg[a:b].replace('"', "").replace("'", "")
