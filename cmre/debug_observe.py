@@ -199,20 +199,22 @@ def run_session(client, *, detach_at: str | None = None,
                 obs.acknowledge_breakpoint(address, request["revision"], success=False, error=str(exc))
                 raise
 
+    def resume_one(tid):
+        lease = suspended[tid]
+        if (threads.get(tid) != lease["handle"]
+                or generations.get(tid) != lease["generation"]):
+            raise RuntimeError("refusing resume through a reused thread identity")
+        previous = lease["previous"]
+        count = k.ResumeThread(lease["handle"])
+        if count == 0xffffffff or count != previous + 1:
+            raise OSError(ctypes.get_last_error(),
+                          f"suspend-count mismatch on thread {tid}: {count} expected {previous + 1}")
+        del suspended[tid]
+        return dict(tid=tid, generation=lease["generation"], restored_count=previous, observed_count=count)
+
     def resume_others():
-        for tid, lease in list(suspended.items()):
-            if (threads.get(tid) != lease["handle"]
-                    or generations.get(tid) != lease["generation"]):
-                raise RuntimeError("refusing resume through a reused thread identity")
-            previous = lease["previous"]
-            count = k.ResumeThread(lease["handle"])
-            if count == 0xffffffff or count != previous + 1:
-                raise OSError(ctypes.get_last_error(),
-                              f"suspend-count mismatch on thread {tid}: {count} expected {previous + 1}")
-            result["cleanup"].setdefault("suspension_releases", []).append(
-                dict(tid=tid, generation=lease["generation"],
-                     restored_count=previous, observed_count=count))
-            del suspended[tid]
+        for tid in list(suspended):
+            result["cleanup"].setdefault("suspension_releases", []).append(resume_one(tid))
 
     def suspend_one(tid, handle):
         if tid in suspended:
@@ -327,8 +329,33 @@ def run_session(client, *, detach_at: str | None = None,
         resume_others()
         stepping = None
 
-    def drain_cleanup_events():
-        """No thread may run while queued traps are normalized and continued."""
+    def finish_started_traps(settled):
+        """Let a trap that is not reported yet arrive while we are still attached.
+
+        SuspendThread can hold a thread between its INT3 and the debug event: nothing
+        is queued then, and after the detach nobody takes the exception. Such a thread
+        still stands at a breakpoint of ours or one byte behind it. It alone runs on
+        until its event is here or it has left that place. ``settled`` threads have
+        had their event. The bytes are restored already, so no new trap can start.
+        """
+        places = {address + step for address in originals for step in (0, 1)}
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            started = [tid for tid in suspended if tid not in settled and context(tid).Eip in places]
+            if not started:
+                return
+            result["cleanup"].setdefault("started_traps", []).append(started)
+            for tid in started:
+                resume_one(tid)
+            drain_cleanup_events(settled)
+            for tid in started:
+                if tid in threads:
+                    suspend_one(tid, threads[tid])
+        raise TimeoutError("a started trap was not reported")
+
+    def drain_cleanup_events(settled):
+        """Threads stay suspended while queued traps are normalized and continued; only
+        finish_started_traps lets one run, until its event arrives."""
         nonlocal pending
         deadline = time.monotonic() + 3
         event = api._DebugEvent()
@@ -348,6 +375,9 @@ def run_session(client, *, detach_at: str | None = None,
                 record = event.u.Exception.ExceptionRecord
                 fact.update(exception_code=record.ExceptionCode, address=record.ExceptionAddress,
                             first_chance=event.u.Exception.dwFirstChance)
+                if tid in threads:
+                    suspend_one(tid, threads[tid])
+                settled.add(tid)
                 ctx = context(tid)
                 fact["raw_context_hex"] = bytes(ctx).hex()
                 if record.ExceptionCode in BREAKPOINT and record.ExceptionAddress in originals:
@@ -650,8 +680,10 @@ def run_session(client, *, detach_at: str | None = None,
                 # drain/rewind those owned traps, then release only our counts.
                 for tid, handle in list(threads.items()):
                     suspend_one(tid, handle)
+                settled = {pending[1]}
                 continue_pending()
-                drain_cleanup_events()
+                drain_cleanup_events(settled)
+                finish_started_traps(settled)
                 checked(k.DebugActiveProcessStop(client.pid), "detach authored child")
                 attached = False
                 result["cleanup"]["detached"] = True

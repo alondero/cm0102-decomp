@@ -1,9 +1,12 @@
 """Live authored child, actual caller continuations; never attach to a game."""
+import ctypes
 import json
 import uuid
 
 import pytest
 
+from cmre import debug_observe
+import native_import_observer
 from native_debug_fixture import ROOT, Unavailable, build_fixture
 from native_import_observer import _FixtureProfile, observe_calls
 from test_cmre_import_observe import ack_all, enter, observer
@@ -195,6 +198,61 @@ def test_native_detach_with_call_in_flight_restores_bytes_ip_tf_and_peer_suspens
         assert step["ip"] == result["manifest"]["entry"] + (1 if point == "step-stop" else 0)
     if scenario == "threads":
         assert result["cleanup"]["suspension_releases"]
+
+
+class _LateReport:
+    """The debugger's view of Windows, with the first trap of the cleanup reported one look later."""
+    def __init__(self, kernel):
+        self.kernel, self.cleaning, self.held, self.late = kernel, False, None, False
+
+    def __getattr__(self, name):
+        return getattr(self.kernel, name)
+
+    def WaitForDebugEvent(self, event, milliseconds):
+        if self.held is not None:
+            ctypes.memmove(event, self.held, len(self.held))
+            self.held = None
+            return 1
+        got = self.kernel.WaitForDebugEvent(event, milliseconds)
+        if got and self.cleaning and not self.late and event._obj.dwDebugEventCode == 1:
+            self.held, self.late = ctypes.string_at(event, ctypes.sizeof(event._obj)), True
+            ctypes.set_last_error(121)
+            return 0
+        return got
+
+
+class _SecondCall(_FixtureProfile):
+    """Leaves out the two first calls: both threads are let go together before the next ones."""
+    def __init__(self):
+        self.calls = 0
+
+    def entry(self, *args):
+        self.calls += 1
+        return None if self.calls <= 2 else super().entry(*args)
+
+
+@pytest.mark.parametrize("point", ["step-prepared", "step-stop"])
+def test_a_breakpoint_reported_late_is_still_taken_back_before_the_detach(external_fixture, monkeypatch, point):
+    """A suspended peer can have executed our INT3 before Windows reports it: no event is
+    queued then. Detached like that, the child died of 0x80000003 (2 % of runs under load)."""
+    kernel, views = debug_observe.api._kernel32, []
+    monkeypatch.setattr(debug_observe.api, "_kernel32", lambda: views.append(_LateReport(kernel())) or views[-1])
+    prepare = native_import_observer._OwnedChildClient.prepare_detach
+
+    def cleaning(self, *args):
+        views[-1].cleaning = True
+        return prepare(self, *args)
+
+    monkeypatch.setattr(native_import_observer._OwnedChildClient, "prepare_detach", cleaning)
+    for _ in range(200):  # about 6 % of the runs have a second trap on its way
+        result = observe_calls(external_fixture, "threads", detach_at=point, _profile=_SecondCall())
+        assert result["child_returncode"] == 0
+        if views[-1].late:
+            break
+    else:
+        pytest.skip("no run had a second trap on its way")
+    trap, = [event for event in result["cleanup"].get("drained_events", []) if event["code"] == 1]
+    assert trap["address"] == trap["rewound_ip"] == result["manifest"]["entry"]
 
 
 @pytest.mark.parametrize("point", ["step-prepared", "step-stop"])
