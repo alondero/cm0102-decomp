@@ -14,7 +14,9 @@ mechanical gates remain the control for those (ADR 0011, ADR 0022).
 """
 from __future__ import annotations
 
+import itertools
 import json
+import math
 import os
 import re
 import subprocess
@@ -57,6 +59,7 @@ REDIRECT = re.compile(r"(?<![<>&-])(?:[&*]|\d)?>>?(?!&)\s*([^\s;|&<>()]+)")  # &
 DISCARD = {"/dev/null", "$null", "nul"}
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*\"""")
 BARE_PYTHON = re.compile(r"(^|[;&|(]\s*|\bthen\s+|\bdo\s+)python3?(\.exe)?\s")
+BARE_PYTHON_LINE = re.compile(r"^[ \t]*python3?(\.exe)?\s", re.M)
 GIT_PULL_OR_PUSH = re.compile(r"\bgit\s+(push|pull)\b")
 # One ordinary fast-forward to main or a same-name PR branch, with an exact scan.
 PUSH = re.compile(r"^\s*(?:rtk\s+)?git\s+push\s+origin\s+([A-Za-z0-9][\w./-]*):(?:refs/heads/)?([A-Za-z0-9][\w./-]*)\s*$")
@@ -95,7 +98,22 @@ SED_SIMPLE = re.compile(rf"[ \t]*(?:{_SED_ADDRESS}(?:,(?:{_SED_ADDRESS}|\+\d+))?
                         r"|y(?P<y>[^\w\s\\[])(?:\\.|(?!(?P=y))[^\\\n])*(?P=y)(?:\\.|(?!(?P=y))[^\\\n])*(?P=y))"
                         r"[ \t]*(?:[;\n]|$)")
 PREFIX_WORDS = {"sudo", "rtk", "env", "command", "builtin", "&", "exec", "nohup", "time"}
+SHELL_NAME = re.compile(r"\$(?:env:)?(?:\{(\w+)\}|(\w+))")
 SEGMENT_BREAK = re.compile(r"&&|\|\||[;|\n()]|&(?!>)")
+
+
+# Shell loops. `for NAME in a b c` gives NAME known values while nothing behind the list can change a variable or the folder.
+LOOP_NAME = re.compile(r"\bfor\s+(\w+)")
+LOOP = re.compile(r"(?:^|[;\n&|({]|\b(?:do|then|else)\b)[ \t]*for[ \t]+(\w+)[ \t]+in\b([^;\n]*)")
+LOOP_LITERAL = re.compile(r"[\w.,:/+@%=-]+")
+LOOP_LIMIT = 256  # combinations worked out for one command of a loop
+_COMMAND_START = r"(?:^|[;\n&|({]|\b(?:do|then|else)\b)\s*"
+LOOP_CHANGES = re.compile(
+    _COMMAND_START + r"\w+\+?=\S*(?:\s+\w+\+?=\S*)*\s*(?:$|[;\n&|()])|" + _COMMAND_START + r"\.\s|"
+    r"(?<![\w$./-])(?:cd|chdir|pushd|popd|read|mapfile|readarray|eval|source|declare|typeset|local|export|readonly|let|"
+    r"getopts|unset|select|printf\s+-v)(?![\w.-])")
+LOOP_ARITHMETIC = re.compile(r"\(\(|\$\{\w+:?=")  # these assign inside double quotes too
+FUNCTION = re.compile(r"\(\s*\)|\b(?:function|alias)\b")
 
 
 def _mask_quotes(cmd: str) -> str:
@@ -307,6 +325,42 @@ def _sed_perl_args(verb: str, args: list[str]) -> tuple[bool, list[str], list[st
     return in_place, inline, files, operands
 
 
+def _loops(cmd: str, masked: str) -> tuple[dict[str, list[str]], int]:
+    """(the values of every loop variable whose lists are all literal, where the first loop's body starts).
+
+    No values at all where a function, or anything behind the first list, could change a variable or the folder."""
+    loops = list(LOOP.finditer(masked))
+    if not loops:
+        return {}, len(masked)
+    body = loops[0].end()
+    if FUNCTION.search(masked) or LOOP_CHANGES.search(masked, body) or LOOP_ARITHMETIC.search(cmd, body):
+        return {}, body
+    values: dict[str, list[str]] = {}
+    unknown = set()
+    for loop in loops:
+        at = loop.start(2)
+        words = [cmd[at + m.start():at + m.end()].replace('"', "").replace("'", "")
+                 for m in re.finditer(r"\S+", loop.group(2))]
+        if not words or not all(LOOP_LITERAL.fullmatch(word) for word in words):
+            unknown.add(loop.group(1))
+        values.setdefault(loop.group(1), []).extend(words)
+    return {name: found for name, found in values.items() if name not in unknown}, body
+
+
+def _unrolled(seg: str, mask: str, values: dict[str, list[str]]) -> list[tuple[str, str]]:
+    """(text, masked text) of one command of a loop for every combination of the loop variables it names."""
+    name_of = lambda m: m.group(1) or m.group(2)
+    used = sorted({name_of(m) for m in SHELL_NAME.finditer(seg)} & values.keys())
+    if not used or math.prod(len(values[name]) for name in used) > LOOP_LIMIT:
+        return [(seg, mask)]
+    out = []
+    for chosen in itertools.product(*(values[name] for name in used)):
+        now = dict(zip(used, chosen))
+        text = SHELL_NAME.sub(lambda m: now.get(name_of(m), m.group(0)), seg)
+        out.append((text, _mask_quotes(text)))
+    return out
+
+
 def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | None, bool]]:
     """(raw path, checkout-relative path, recursive) for every path a shell command writes.
 
@@ -319,19 +373,23 @@ def _shell_writes(cmd: str, cwd: str | None = None) -> list[tuple[str, str | Non
     start = 0
     variables: dict[str, str] = {}
     stack: list[str] = []  # pushd / Push-Location history
+    looped = set(LOOP_NAME.findall(masked))  # their value is the loop's, never the environment's
+    values, body = _loops(cmd, masked)
 
     def expand(word: str) -> str:
         """Expand $NAME, ${NAME} and $env:NAME from this command's assignments, then the environment."""
         def value(m: re.Match) -> str:
             name = m.group(1) or m.group(2)
-            found = variables.get(name, os.environ.get(name))
+            found = None if name in looped else variables.get(name, os.environ.get(name))
             return m.group(0) if found is None else found
-        return re.sub(r"\$(?:env:)?(?:\{(\w+)\}|(\w+))", value, word)
+        return SHELL_NAME.sub(value, word)
 
     bounds = [m.span() for m in SEGMENT_BREAK.finditer(masked)] + [(len(masked), len(masked))]
+    pieces: list[tuple[str, str]] = []
     for stop, nxt in bounds:
-        seg, segmask = cmd[start:stop], masked[start:stop]
+        pieces += _unrolled(cmd[start:stop], masked[start:stop], values if start >= body else {})
         start = nxt
+    for seg, segmask in pieces:
         clean = lambda a, b: seg[a:b].replace('"', "").replace("'", "")
         for m in REDIRECT.finditer(segmask):
             target = expand(clean(*m.span(1)))
@@ -565,7 +623,8 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
         unquoted = QUOTED.sub("''", cmd)  # words inside quotes are data, not commands
         # Read-only Git is allowed. Reversible mutations still respect frozen
         # inputs and generated records, including within compound commands.
-        if BARE_PYTHON.search(unquoted):
+        commands = _mask_quotes(_strip_heredocs(cmd.replace("\r\n", "\n")))
+        if BARE_PYTHON.search(unquoted) or BARE_PYTHON_LINE.search(commands):
             return "deny", "`python` resolves to an unrelated venv here; use `py -3.13` (AGENTS.md)"
         if re.search(r"\btaskkill\b.*/+IM\b|\bStop-Process\b.*-Name\b|\b(pkill|killall)\b", cmd, re.I):
             return "deny", "never kill processes by image name (other programs die too); kill the specific PID tree"
