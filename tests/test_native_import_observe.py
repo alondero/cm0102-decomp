@@ -201,21 +201,30 @@ def test_native_detach_with_call_in_flight_restores_bytes_ip_tf_and_peer_suspens
 
 
 class _LateReport:
-    """The debugger's view of Windows, with the first trap of the cleanup reported one look later."""
+    """The debugger's view of Windows, with the first trap of the cleanup unreported while its thread is held."""
     def __init__(self, kernel):
-        self.kernel, self.cleaning, self.held, self.late = kernel, False, None, False
+        self.kernel, self.cleaning, self.held, self.late, self.running = kernel, False, None, False, False
+
+        def resume(handle):  # a plain function: the debugger sets argtypes on it
+            self.running |= self.held is not None and kernel.GetThreadId(handle) == self.late
+            return kernel.ResumeThread(handle)
+
+        self.ResumeThread = resume
 
     def __getattr__(self, name):
         return getattr(self.kernel, name)
 
     def WaitForDebugEvent(self, event, milliseconds):
         if self.held is not None:
+            if not self.running:
+                ctypes.set_last_error(121)
+                return 0
             ctypes.memmove(event, self.held, len(self.held))
             self.held = None
             return 1
         got = self.kernel.WaitForDebugEvent(event, milliseconds)
         if got and self.cleaning and not self.late and event._obj.dwDebugEventCode == 1:
-            self.held, self.late = ctypes.string_at(event, ctypes.sizeof(event._obj)), True
+            self.held, self.late = ctypes.string_at(event, ctypes.sizeof(event._obj)), event._obj.dwThreadId
             ctypes.set_last_error(121)
             return 0
         return got
