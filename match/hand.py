@@ -175,6 +175,8 @@ def main() -> None:
         parser.error("which function?")
     va = int(args.va.removeprefix("fn_"), 16)
     path, best = source_path(va), best_path(va)
+    if args.note and args.command != "leave":
+        parser.error(f"{args.command} takes no more than the address; it reads {path}")
     if va not in match.game().functions:
         parser.error(f"no function starts at {va:08x}")
     if args.command == "open":

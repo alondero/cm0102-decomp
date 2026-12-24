@@ -23,20 +23,25 @@ from concurrent.futures import ProcessPoolExecutor
 from pycparser import c_ast as A
 from pycparser import c_parser
 
+import apart
 import bits
 import chains
 import buffers
+import dates
 import declared
 import eh
 import importer
 import lift
 import limits
+import lives
 import match
 import meaning
 import order
 import patterns
 import reach
+import records
 import rewrite
+from same import compared as run_both
 import steps
 import wide
 import x87
@@ -109,6 +114,7 @@ class Draft:
     def choose_names(self) -> None:
         self.named: set = set()
         self.where: dict = {}
+        self.standing: dict = {}        # value -> how often it stands in the text if it gets no name
         self.inline_calls: set = set()
         self.sunk: set = set()
         order, seen = [], set()
@@ -140,20 +146,34 @@ class Draft:
                 else:
                     places |= self.where[u[1]]
             self.where[n] = places
+            self.standing[n] = sum(1 if u[0] == "point" or u[1] in self.named else self.standing[u[1]] for u in self.uses[n])
             if self.needs_name(n, places):
                 self.named.add(n)
             elif n.op == "result" and places:
                 self.inline_calls.add(n.v)
 
     def read_before_call(self) -> bool:
-        """A call written where its result is used comes after the variables read from memory in between, which it may have filled:
-        its result needs a variable, too. Were there any?"""
+        """A call written where its result is used comes after the variables read from memory in between, which it may have filled,
+        and after the step of a variable it is given (00586330): its result needs a variable, too. Were there any?"""
         reads = [v for v in self.named if v.op != "phi" and self.reads_memory(v)]
+        stepped = {v: phis for v in self.named if (phis := {u[2] for u in self.uses[v] if u[0] == "point" and isinstance(u[2], Node)})}
+        between = lambda n, v, p: n.v.pos < v.pos < p and n not in v.a and (v.blk == n.blk or v.blk in self.straight(n.blk, self.block_of(p)))  # noqa: E731
         found = {n for n in self.nodes if n.op == "result" and n not in self.named and n not in self.overtaken and any(
-            n.v.pos < v.pos < p and n not in v.a and (v.blk == n.blk or v.blk in self.straight(n.blk, self.block_of(p)))
-            for p in self.where.get(n, ()) for v in reads)}
+            between(n, v, p) for p in self.where.get(n, ()) for v in (*reads, *(v for v, phis in stepped.items() if phis & self.given(n.v))))}
         self.overtaken |= found
         return bool(found)
+
+    def given(self, call) -> set:
+        """The variables of loops and joins that a call reads where it stands: not through a variable of its own."""
+        todo, found = [x for x in (*call.a, call.this, call.edx) if x is not None], set()
+        while todo:
+            x = todo.pop()
+            limits.tick()
+            if x.op == "phi":
+                found.add(x)
+            elif x not in self.named:
+                todo += x.a
+        return found
 
     def needs_name(self, n: Node, places: set) -> bool:
         op = n.op
@@ -176,7 +196,7 @@ class Draft:
         if op == "result":
             if not places:
                 return False
-            return n in self.overtaken or len(places) > 1 or self.blocked(n, places) or len(self.uses[n]) > 1 or self.before_pushes(n) or self.argument_again(n)
+            return n in self.overtaken or len(places) > 1 or self.blocked(n, places) or len(self.uses[n]) > 1 or self.standing[n] > 1 or self.before_pushes(n) or self.argument_again(n)
         if op in ("load", "fload", "strlen", "strcmp"):
             if len(places) == 1 and not self.blocked(n, places):
                 return self.style.get("temps", False) and len(self.uses[n]) > 1 or bool(self.style.get("read first")) and self.before_pushes(n, 2)
@@ -717,8 +737,7 @@ class Draft:
         name = self.object_name(start)
         if self.g.frame and start in self.g.frame:
             return f"(frame + {self.place(start) + off - start})"
-        size = self.g.objects[start]
-        if size in (1, 2, 4):
+        if self.g.objects[start] in (1, 2, 4) or start >= 0:            # the name of an argument is no array
             if off != start:
                 return f"((u8 *)&{name} + {off - start})"
             return f"&{name}"
@@ -2222,7 +2241,9 @@ ONLY_SET = re.compile(r"(?:mov|movsx|movzx|lea) (?:eax|ax|al), |xor (eax|ax|al),
 
 
 def sets_result(va: int) -> bool:
-    """Is a value put into eax that nothing reads before the return? The compiler leaves out what nobody uses, so it is the result."""
+    """Is a value put into eax that nothing reads before the return, straight or by a jump to the end that several ways share? The
+    compiler leaves out what nobody uses, so it is the result: of the exact functions that leave with a number in eax, 1,660 of 1,667
+    give a value back."""
     rows = [t for _, t in match.original_tokens(va)]
     for i, text in enumerate(rows):
         if text.startswith("ret"):
@@ -2231,6 +2252,26 @@ def sets_result(va: int) -> bool:
                     return True
                 if before[0] == "j" or before.startswith(("call", "ret", "f", "mul", "imul", "div", "idiv", "cdq", "rep", "stos", "movs")) or READS.search(before):
                     break
+    return leaves_with_number(list(match.detail().disasm(match.game().read(va, match.game().functions[va]), va)))
+
+
+NUMBER = re.compile(r"mov (?:eax|ax|al), (?:0x)?[0-9a-f]+$|or (?:eax|ax|al), 0xf+$|or (?:eax|ax|al), -1$|xor (eax|ax|al), \1$")
+CLEARING = re.compile(r"pop (?!eax)|leave|nop|add esp,|mov (?:e?[bcd]x|e?[sd]i|e?[sb]p|[bcd][lh]), (?!.*\b(?:eax|ax|al|ah)\b)|mov dword ptr fs:\[0\], (?!eax)")
+
+
+def leaves_with_number(code: list) -> bool:
+    """mov eax, -11; jmp to the end; pop esi; ret: a number in eax and nothing behind it but the clean-up"""
+    at = {i.address: k for k, i in enumerate(code)}
+    for start, i in enumerate(code):
+        if not NUMBER.match(f"{i.mnemonic} {i.op_str}"):
+            continue
+        k, seen = start + 1, set()
+        while k is not None and k < len(code) and k not in seen:
+            seen.add(k)
+            text = f"{code[k].mnemonic} {code[k].op_str}"
+            if text.startswith("ret"):
+                return True
+            k = at.get(code[k].operands[0].imm) if code[k].mnemonic == "jmp" and code[k].operands[0].type == 2 else k + 1 if CLEARING.match(text) else None
     return False
 
 
@@ -2246,10 +2287,29 @@ def best_draft(va: int) -> tuple:
     return found
 
 
+CHECKED = 4         # of the nearest forms, how many run against the game's function
+WORSE = 12          # a form that does what the game does may be this much farther than one that does not
+
+
+def differs(va: int, source: str) -> bool:
+    """Is it shown that this does something else than the game's function? What cannot be judged passes."""
+    return run_both(va, source)[0] == "different"
+
+
+def nearest(va: int, rows: list[tuple], best: int | None, altered: bool) -> tuple | None:
+    """(the nearest row (score, source, ...) that does what the game's function does, False), else the nearest one nearer than `best`
+    with True, else None. `altered`: what we have so far does something else, so that a farther form is welcome too."""
+    rows = sorted((row for row in rows if best is None or altered or row[0] < best), key=lambda row: row[0])
+    for row in rows[:CHECKED]:
+        if not row[0] or not differs(va, row[1]):
+            return row, False
+    return (rows[0], True) if rows and (best is None or altered and rows[0][0] < best) else None
+
+
 def styled_draft(va: int) -> tuple:
     """(score, C++ source, tree, style, reason for having none)"""
     seen, trees = set(), {}
-    best, source, tree, chosen, reason = None, "", None, {}, ""
+    best, source, tree, chosen, reason, altered = None, "", None, {}, "", False
     hinted = lift.signatures()[va].ret
     returns = [{"ret": t} for t in dict.fromkeys((hinted if hinted in lift.INTEGERS else "s32", *RETURNS, "float", "double"))]
     if sets_result(va):
@@ -2262,9 +2322,8 @@ def styled_draft(va: int) -> tuple:
         found, why = drafts(va, [{**chosen, **s} for s in styles], seen, trees)
         reason = reason or why
         scores = rewrite.trial(va, [s for s, _, _ in found]) if found else []
-        for score, (text, t, style) in zip(scores, found):
-            if score is not None and (best is None or score < best):
-                best, source, tree, chosen = score, text, t, style
+        if choice := nearest(va, [(score, *row) for score, row in zip(scores, found) if score is not None], best, altered):
+            (best, source, tree, chosen), altered = choice
         far = best is not None and best % rewrite.OTHER_FRAME > max(FAR, len(match.original_tokens(va)) // 2)
         if far and best < rewrite.OTHER_FRAME:
             break
@@ -2289,7 +2348,7 @@ def unset_locals(tree) -> list[str]:
 
 
 # Changes that help one function and harm another: tried on the finished draft, alone and in pairs; those of one loop, one after the other.
-LAST = (patterns.source_loops, patterns.one_counter, patterns.wider_bits, patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True),
+LAST = (*dates.CHANGES, patterns.source_loops, patterns.one_counter, patterns.wider_bits, patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True),
         patterns.ends_together, patterns.all_indexed, patterns.all_count_up, patterns.checked_loops, lambda tree: patterns.checked_loops(tree, True),
         patterns.written_products, lambda tree: patterns.written_products(tree, 24))
 CAN_ALTER = (patterns.one_value,)       # tried in front of those, but counted only if meaning.py sees the same program or the function becomes exact
@@ -2300,7 +2359,7 @@ SELF = "    s32 self = (s32)this;\n"
 def this_itself(source: str) -> str | None:
     """Without the copy of `this`, whose register the compiler would put into an address as the first of two."""
     head, copied, body = source.partition(SELF)
-    if not copied or re.search(r"\bself (?:[-+*/|&^]|<<|>>)?= |&self\b|\bself(?:\+\+|--)|(?:\+\+|--)self\b", body):
+    if not copied or re.search(r"(?<!\*\))\bself (?:[-+*/|&^]|<<|>>)?= |&self\b|\bself(?:\+\+|--)|(?:\+\+|--)self\b", body):
         return None
     return head + re.sub(r"\bself\b", "((s32)this)", body)
 
@@ -2315,20 +2374,28 @@ def place_by_place(va: int, best: int, tree) -> list:
     """The changes of one place of the finished draft each"""
     out = [*patterns.loop_changes(tree), *rewrite.place_changes(tree), *patterns.offset_changes(tree), *patterns.set_before_test(tree),
            *patterns.pair_arguments(tree), *patterns.narrow_variables(tree), *patterns.choices(tree), *patterns.starts_sooner(tree), *patterns.one_way_out(tree), *patterns.one_result(tree),
-           *patterns.callee_results(tree, declared.votes()), *patterns.other_bounds(tree)]
+           *patterns.callee_results(tree, declared.votes()), *patterns.other_bounds(tree), *patterns.wide_zeros(tree)]
     if best <= CLOSE:
         out += [*patterns.set_later(tree), *patterns.set_sooner(tree)]
-    if result_unused(va):
+    if result_unused(va) and not sets_result(va):
         out.append(lambda tree: rewrite.no_result(tree) or True)
     return out
+
+
+def values_held(tree, singly: bool) -> list:
+    """What `lives` proves to be the same: one variable for two, a variable for its calculation, another type, and the calculation for
+    all variables that are not needed, or singly for one of them."""
+    return lives.without(tree, singly=True) if singly else [*lives.changes(tree), *lives.narrower(tree), *lives.wider(tree), *lives.without(tree)]
 
 
 def finished(va: int, best: int, source: str, tree) -> tuple:
     """(score, source, tree) after every change that brings the best draft nearer."""
     seen, last = {source}, (*CAN_ALTER, *LAST, lambda tree: patterns.short_arguments(tree, short_places(va)))
+    altered = bool(best) and differs(va, source)
     while best:
         saved, before = pickle.dumps(tree), rewrite.wrong(tree)
-        single = [*last, *place_by_place(va, best, tree)]
+        single = [*last, *place_by_place(va, best, tree), *(patterns.called_flags(tree) if altered else ())]
+        limit = best + WORSE if altered else best - 1
         acts = set()
 
         @functools.cache
@@ -2356,7 +2423,7 @@ def finished(va: int, best: int, source: str, tree) -> tuple:
                         tried.append((form, new, group))
             scores = rewrite.trial(va, [form for form, *_ in tried]) if tried else []
             return [(score, *t) for score, t in zip(scores, tried)
-                    if score is not None and score < best and (not score or all(map(unaltered, t[-1])))]
+                    if score is not None and score <= limit and (not score or all(map(unaltered, t[-1])))]
 
         good = attempts([(), *((k,) for k in range(len(single)))])
         good += attempts(itertools.combinations([k for k in range(len(last)) if k in acts], 2))
@@ -2364,18 +2431,49 @@ def finished(va: int, best: int, source: str, tree) -> tuple:
         places = list(dict.fromkeys(g[0] for _, _, _, g in sorted(good, key=lambda x: x[0]) if len(g) == 1 and g[0] >= len(last)))
         sizes = sorted({*(1 << n for n in range(1, len(places).bit_length())), len(places)} - {1, 0})
         good += attempts([tuple(sorted(places[:n], reverse=True)) for n in sizes])
-        if not good:
+        choice = nearest(va, good, best, altered)
+        if not choice:          # nothing else helps
+            first = len(single)
+            single += values_held(tree, False)
+            good = attempts([(k,) for k in range(first, len(single))])
+            if any(k == len(single) - 1 for _, _, _, (k,) in good):
+                first = len(single)
+                single += values_held(tree, True)
+                good += attempts([(k,) for k in range(first, len(single))])
+            choice = nearest(va, good, best, altered)
+        if not choice:
             break
-        best, source, tree, _ = min(good, key=lambda x: x[0])
+        (best, source, tree, _), altered = choice
     return best, source, tree
 
 
+def with_records(va: int, best: int, source: str) -> tuple:
+    """(score, source, way), each record that is copied field by field as one statement where that is nearer"""
+    forms = records.forms(source) if records.WAY is None else {}
+    forms |= {form: way for f, way in forms.items() if (form := this_itself(f))}
+    scores = rewrite.trial(va, list(forms)) if forms else []
+    return min([(best, source, records.WAY), *((score, *form) for score, form in zip(scores, forms.items()) if score is not None)], key=lambda x: x[0])
+
+
 def solve_one(va: int, rounds: int) -> tuple:
+    records.WAY = None
+    try:
+        return solved(va, rounds)
+    finally:
+        records.WAY = None
+
+
+def solved(va: int, rounds: int) -> tuple:
     best, source, tree, _, reason = best_draft(va)
     if best is None:
         return va, None, None, "", reason, []
     first, log = best, []
     best, source, tree = finished(va, best, source, tree)
+    if best:
+        best, source, records.WAY = with_records(va, best, source)
+    if not best:
+        return va, first, best, source, "", log
+    before = best, source
     best, source, tree = order.arrange(va, source, tree, best)
     if best and rounds:
         rewrite.tidy(tree)
@@ -2386,6 +2484,13 @@ def solve_one(va: int, rounds: int) -> tuple:
         best, source = buffers.settled(va, source, best)
         best, source = buffers.search(va, source, best, log=log)
     best, source = buffers.settled(va, source, best)
+    if best and rounds:
+        best, source = apart.search(va, source, best, log=log)
+    if best:
+        best, source, _ = with_records(va, best, source)
+    # whatever stands above has the last word only if it does not spoil what the draft does
+    if best and source != before[1] and differs(va, source) and not differs(va, before[1]):
+        best, source = before
     return va, first, best, source, "", log
 
 

@@ -1516,3 +1516,30 @@ def test_a_list_that_is_handed_on_with_its_count(monkeypatch):
 def test_what_lies_behind_the_part_of_a_list_that_is_copied(behind, wanted):
     reached = {("s", 0): 2, **({("s", 2): 2} if behind else {})}
     assert slots_of("s[0] = 5; s[1] = 10; s[2] = 2; s[3] = 1; g((u32)s); " + behind, reached=reached) == wanted
+
+
+def test_a_value_set_on_the_way_to_the_constructor_stays_set_only_there():
+    """0040a3e0: `new X(.., n++, ..)` leaves n at 0 when there is no memory; the draft set it in front of `new`."""
+    from pycparser import c_generator, c_parser
+
+    tree = c_parser.CParser().parse(
+        "typedef unsigned u32; u32 cm_fn_00944cf1(u32 size); u32 cm_fn_00401000(u32 self, u32 a, u32 b); void use(u32);"
+        "void f(u32 x) { u32 p; u32 r; u32 n; p = cm_fn_00944cf1(8); if (p != 0) { n = 1; r = cm_fn_00401000(p, x, 0); } else { r = 0; n = 0; } use(n); }")
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.tree, converter.fn, converter.makers, converter.unit = tree, tree.ext[-1], {}, eh.importer.Unit(VA)
+    converter.locals = {name: ("", eh.importer.UINT, 0) for name in "prn"}
+    converter.new_expressions()
+    text = c_generator.CGenerator().visit(tree.ext[-1])
+    assert "n = 0;\n  r = new__8__00401000((n = 1, x), 0);\n  use(n);" in text, text
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+def test_a_comma_in_an_argument_keeps_its_parentheses(monkeypatch):
+    import importer
+
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    tree, packed = importer.parse('#include "cmre.h"\nextern u32 CM_CDECL cm_fn_00402000(u32 a);\n'
+                                  "u32 CM_CDECL cm_fn_00401000(u32 x)\n{\n    u32 n; u32 r;\n    r = cm_fn_00402000((n = 1, x));\n    return r + n;\n}\n")
+    out = importer.emit(tree, packed, VA)
+    assert "fn_00402000((n = 1, x))" in out, out

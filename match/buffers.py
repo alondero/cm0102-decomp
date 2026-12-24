@@ -21,6 +21,7 @@ import lives
 import match
 import meaning
 import rewrite
+import same
 
 ARRAY = re.compile(r"^( *)u8 (\w+)\[(\w+)\];$")
 DECLARED = re.compile(r"^ *(?:u8|s8|s16|s32|u16|u32|[A-Z]\w*) (\w+)(?:\[\w+\])*(?:\(.*\)| = .*)?;$")
@@ -440,8 +441,12 @@ def two(va: int, new: list, scores: list, best: int, until: float, seen: set) ->
 
 
 def search(va: int, text: str, best: int, seconds: float = 60, log: list | None = None) -> tuple[int, str]:
-    """(score, text) after the changes that bring the draft closer: each alone, then the good ones together."""
+    """(score, text) after the changes that bring the draft closer: each alone, then the good ones together.
+    A draft that is not shown to do something else than the game's function stays one."""
     until, seen = time.time() + seconds, {text}
+    differs = functools.cache(lambda t: same.compared(va, t)[0] == "different")
+    start = text
+    allowed = lambda t: not differs(t) or differs(start)  # noqa: E731
     while best and time.time() < until:
         new = [(what, change, t) for what, change in moves(text) if (t := changed(text, change)) and t not in seen]
         seen |= {t for *_, t in new}
@@ -451,7 +456,7 @@ def search(va: int, text: str, best: int, seconds: float = 60, log: list | None 
                 scores += rewrite.trial(va, [t for *_, t in new[at:at + PART]])
         good = sorted((score, i) for i, score in enumerate(scores) if score is not None and score < best)
         if not good:
-            if best % 10_000 > NEAR or not (found := two(va, new, scores, best, until, seen)):
+            if best % 10_000 > NEAR or not (found := two(va, new, scores, best, until, seen)) or not allowed(found[1]):
                 break
             best, text, what = found
             if log is not None:
@@ -464,10 +469,12 @@ def search(va: int, text: str, best: int, seconds: float = 60, log: list | None 
                 steps.append((new[i][0], t))
         tried = rewrite.trial(va, [t for _, t in steps]) if len(steps) > 1 else []
         whole = min(((score, i) for i, score in enumerate(tried) if score is not None), default=(best, 0))
+        forms = [(score, new[i][2], new[i][0]) for score, i in good]
         if whole[0] < good[0][0]:
-            best, text, what = whole[0], steps[whole[1]][1], f"{whole[1] + 1} together: {steps[0][0]}, ..."
-        else:
-            best, text, what = good[0][0], new[good[0][1]][2], new[good[0][1]][0]
+            forms.insert(0, (whole[0], steps[whole[1]][1], f"{whole[1] + 1} together: {steps[0][0]}, ..."))
+        if not (form := next((form for form in forms if allowed(form[1])), None)):
+            break
+        best, text, what = form
         if log is not None:
             log.append(f"{what} -> {best}")
     return best, text

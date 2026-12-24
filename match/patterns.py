@@ -96,7 +96,7 @@ def one(tree, items: list, at: int, start_stays: bool = False) -> bool:
 
     # What stands in front of the loop: the first value of the index, and the count for the test.
     before = {}
-    first, walkers, fetched = None, [], {}
+    first, walkers, fetched, starts_at = None, [], {}, []
     for s in inner[:-1]:
         if first is None and starts(s, index):
             first = s
@@ -111,7 +111,7 @@ def one(tree, items: list, at: int, start_stays: bool = False) -> bool:
                          for x in body for n in below(x, ()))
             if isinstance(by, A.BinaryOp) and by.op == "+" and number(by.right) and not deeper:     # added after the test: it is the offset of what is read
                 body = [x if (steps(x) or "?")[0] == name else put(x, {name: A.BinaryOp("+", A.ID(name), by.right)}) for x in body]
-                s.rvalue = by.left
+                starts_at.append((s, by.left))
         else:
             return False
     k = at - 1
@@ -159,6 +159,8 @@ def one(tree, items: list, at: int, start_stays: bool = False) -> bool:
             again.append(A.Assignment("=", A.ID(name), copy.deepcopy(value)))
     stays = start_stays and any(s is first for s in items) and items[at - 1] is not first
     loop = A.For(None if stays else first, A.BinaryOp(condition.op, A.ID(index), limit), step, A.Compound(body))
+    for s, value in starts_at:          # only now: a loop that is refused stays as it was
+        s.rvalue = value
     items[at:at + 1] = [*walkers, loop, *again, *behind]
     afresh = {s.lvalue.name for s in again}
     for s in [*([] if stays else [first]), *before.values()]:
@@ -471,11 +473,19 @@ def carry(tree, items, at, after, names, seen, rise: bool = True) -> bool:
         return False
     if len(found) != 1 or not dead(items, j + 1, after, name, seen):
         return False
+    passed = [x for x in items[at + 1:j] if not called(x)]
+    up = rise and j > at + 1 and isinstance(target, A.Assignment) and may_rise(target, passed) and may_rise(s.rvalue, passed)
+    if passed:
+        memory = seen.setdefault("memory", None) or seen.update(memory=keeping.Memory(tree)) or seen["memory"]
+        between = memory.touched(*passed)
+        up = up and not memory.collide(memory.touched(target), between)
+        if not up and memory.collide(memory.touched(s.rvalue), between):
+            return False                    # neither can the statement go up nor the value down
     rewrite.put_value(tree, found, name, s.rvalue)
     if holder is not target:
         items[j] = holder.block_items[0]
     seen.pop(id(target), None)
-    if rise and j > at + 1 and isinstance(target, A.Assignment) and may_rise(items[j], [x for x in items[at + 1:j] if not called(x)]):
+    if up:
         items.insert(at + 1, items.pop(j))  # the statement stood where its values were loaded
     del items[at]
     return True
@@ -1496,6 +1506,70 @@ def checked_loops(tree, same_type: bool = False) -> int:
     return count + made if made else 0
 
 
+def one_or_all(tree, spots, change) -> list:
+    """A change of a copy of the tree for all these spots together and one for each of them (24 at most)."""
+    count = min(len(spots(tree)), 24)
+
+    def act(chosen):
+        def do(tree) -> bool:
+            found = spots(tree)
+            for k in chosen if chosen is not None else range(len(found)):
+                change(tree, found[k])
+            return bool(found)
+        return do
+
+    return [act(chosen) for chosen in ([None] if count > 1 else []) + [[k] for k in range(count)]]
+
+
+def called_flags(tree) -> list:
+    """u8 flag = f();   ->   flag = f() != 0;   where f gives a whole word: the low byte alone would lose a part of it."""
+    fn = rewrite.function(tree)
+    small = {d.name for d in rewrite.walk(fn.body) if isinstance(d, A.Decl) and (kind := rewrite.identifier(d)) and kind.names[0] in ("u8", "s8")}
+    results = {d.name: kind.names[0] for d in rewrite.walk(tree) if isinstance(d, A.Decl) and isinstance(d.type, A.FuncDecl) and
+               isinstance(d.type.type, A.TypeDecl) and isinstance(kind := d.type.type.type, A.IdentifierType)}
+
+    def spots(tree) -> list:
+        return [n for n in rewrite.walk(rewrite.function(tree).body) if isinstance(n, A.Assignment) and n.op == "=" and isinstance(n.lvalue, A.ID)
+                and n.lvalue.name in small and isinstance(call := rewrite.bare(n.rvalue), A.FuncCall)
+                and results.get(getattr(call.name, "name", getattr(getattr(call.name, "field", None), "name", ""))) in ("s32", "u32")]
+
+    def change(tree, n) -> None:
+        n.rvalue = A.BinaryOp("!=", rewrite.bare(n.rvalue), A.Constant("int", "0"))
+
+    return one_or_all(tree, spots, change)
+
+
+def wide_zeros(tree) -> list:
+    """*(s32 *)(p + 8) = 0; *(s32 *)(p + 12) = 0;   ->   *(s64 *)(p + 8) = 0;   The compiler then reads p only once."""
+    def place(s) -> tuple | None:
+        if not isinstance(s, A.Assignment) or s.op != "=" or number(s.rvalue) != 0 or (rewrite.loaded_type(s.lvalue) or [""])[0] not in ("s32", "u32"):
+            return None
+        at = rewrite.bare(s.lvalue.expr.expr)
+        if isinstance(at, A.BinaryOp) and at.op == "+" and isinstance(by := number(at.right), int):
+            return at.left, by
+        return at, 0
+
+    def spots(tree) -> list:
+        out = []
+        for items in blocks(rewrite.function(tree).body):
+            k = 0
+            while k + 1 < len(items):
+                a, b = place(items[k]), place(items[k + 1])
+                if a and b and abs(a[1] - b[1]) == 4 and rewrite.equal(rewrite.bare(a[0]), rewrite.bare(b[0])):
+                    out.append((items, items[k], items[k + 1], a[1] < b[1]))
+                    k += 1
+                k += 1
+        return out
+
+    def change(tree, spot) -> None:
+        items, one, other, rising = spot
+        first, second = (one, other) if rising else (other, one)
+        first.lvalue.expr.to_type.type.type.type.names = ["s64"]
+        items[:] = [s for s in items if s is not second]
+
+    return one_or_all(tree, spots, change)
+
+
 OTHER_BOUND = {"<": ("<=", -1), "<=": ("<", 1), ">": (">=", 1), ">=": (">", -1)}
 
 
@@ -2210,14 +2284,19 @@ def shallower(tree) -> None:
 
 
 def goes_on(s, switches: bool = False) -> bool:
-    """Is what stands behind `s` reached? With `switches`, a switch can end the path too; dead code behind one was in the
-    original source and changes what the compiler makes, so it is only for a tree that does not compile otherwise."""
+    """Is what stands behind `s` reached? A jump may lead to a label in it. With `switches`, a switch can end the path too;
+    dead code behind one was in the original source and changes what the compiler makes, so it is only for a tree that does not
+    compile otherwise."""
     if isinstance(s, (A.Return, A.Goto, A.Break, A.Continue)):
         return False
     if isinstance(s, A.Label):
         return goes_on(s.stmt, switches)
     if isinstance(s, A.Compound):
-        return all(goes_on(x, switches) for x in s.block_items or [])
+        on = True
+        for x in s.block_items or []:
+            if on or any(isinstance(n, A.Label) for n in rewrite.walk(x)):
+                on = goes_on(x, switches)
+        return on
     if isinstance(s, A.If):
         return s.iffalse is None or goes_on(s.iftrue, switches) or goes_on(s.iffalse, switches)
     if isinstance(s, A.Switch) and switches:

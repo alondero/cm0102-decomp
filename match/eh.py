@@ -1063,12 +1063,17 @@ class Converter:
                 continue  # the compiler's own copy of the pointer for the cleanup code
             before.append(x)
         result = None
+        at = next((k for k, x in enumerate(made) for c in [bare(x.rvalue) if isinstance(x, A.Assignment) else bare(x)]
+                   if called(c) and c.args and isinstance(bare(c.args.exprs[0]), A.ID) and bare(c.args.exprs[0]).name == name), None)
+        on_the_way = {x.lvalue.name for x in made[:at or 0] if isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID)}
+        reset = []                                          # set on the way to the constructor, and to 0 without one
         for x in null + [b for b in before if isinstance(b, A.Assignment) and self.constant(bare(b.rvalue)) == 0 and not null]:
             if not isinstance(x, A.Assignment) or not self.is_zero(x.rvalue):
                 return None
-            result = x.lvalue
-        at = next((k for k, x in enumerate(made) for c in [bare(x.rvalue) if isinstance(x, A.Assignment) else bare(x)]
-                   if called(c) and c.args and isinstance(bare(c.args.exprs[0]), A.ID) and bare(c.args.exprs[0]).name == name), None)
+            if isinstance(x.lvalue, A.ID) and x.lvalue.name in on_the_way:
+                reset.append(x)
+            else:
+                result = x.lvalue
         zeroed = [] if at is None else [x for x in made[at + 1:] if isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID) and self.constant(bare(x.rvalue)) == 0]
         made = [x for x in made if x not in zeroed]         # the compiler sets a register back to 0
         if at is None or len(made) - at > 2:  # the constructor is inline
@@ -1088,6 +1093,8 @@ class Converter:
         if any(n.name == name for x in early for n in self.find(A.ID, x)):
             return self.inline_constructor(name, size, before, made[:at + 1], holder)
         whole = A.ExprList(args)
+        guarded = [x for x in early if isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID) and any(r.lvalue.name == x.lvalue.name for r in reset)]
+        early = [x for x in early if x not in guarded]
         for x in reversed(early):
             if not isinstance(x, A.Assignment) or x.op != "=" or not isinstance(x.lvalue, A.ID):
                 return None
@@ -1105,6 +1112,11 @@ class Converter:
         self.makers[maker] = A.Decl(maker, [], [], [], [], A.FuncDecl(
             A.ParamList(copy.deepcopy(declared.type.args.params[1:])) if args else None, type_node(importer.UINT)), None, None)
         before = [b for b in before if not (isinstance(b, A.Assignment) and result is not None and b.lvalue is result)]
+        if guarded:                                         # arguments are worked out only where there is memory
+            if not whole.exprs:
+                return None
+            before += [x for x in reset if x not in before]
+            whole.exprs[0] = A.ExprList([*guarded, whole.exprs[0]])
         return [*before, A.Assignment("=", holder, A.FuncCall(A.ID(maker), A.ExprList(whole.exprs) if args else None)), *zeroed]
 
     def inline_constructor(self, name: str, size: int, before: list, work: list, holder):
@@ -2525,6 +2537,8 @@ def one_statement(text: str) -> str:
 def date_tests(text: str) -> str:
     """Is it this day of the year? The game compares two dates with an inline function of the class (00901fd0). An empty line stays
     for the variable that held the day, since the places of the statements are counted in lines."""
+    import dates                                    # it needs the importer, which needs this module
+
     start = text.find("\n{\n")
 
     def inlined(m):
@@ -2533,7 +2547,7 @@ def date_tests(text: str) -> str:
         day = m["day"].replace(f"*(s16 *)({m['other']} + 2)", f"year_of((Date *){m['other']})")
         return f"{m['in']}*(Words2 *){m['at']} = *(Words2 *)&Date({day});\n\n{m['if']}*(Date *){m['at']} == *(Date *){m['other']}"
 
-    text = one_statement(text)
+    text = one_statement(dates.written(text))
     uses = collections.Counter(m["v"] for m in DAY.finditer(text))
     out = DAY.sub(inlined, text)
     if out == text or '#include "classes.h"' in out:

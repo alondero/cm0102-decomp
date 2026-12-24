@@ -55,6 +55,7 @@ def test_only_a_result_that_all_callers_drop_may_go(monkeypatch, uses, unused):
     known = {} if uses is None else {0x401000: types.SimpleNamespace(uses=uses)}
     monkeypatch.setattr(decomp.lift, "signatures", lambda: known)
     monkeypatch.setattr(decomp.declared, "votes", dict)
+    monkeypatch.setattr(decomp, "sets_result", lambda va: False)
     body, got = "if (n) return get(n); return 5;", []
     for change in decomp.place_by_place(0x401000, 9, tree(body, "s32")):
         t = tree(body, "s32")

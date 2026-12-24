@@ -29,6 +29,7 @@ def own_game(monkeypatch):
 
 
 def outcome(monkeypatch, theirs: str, ours: str, head: str = HEAD) -> tuple:
+    same.reference.cache_clear()
     monkeypatch.setattr(same, "original", lambda va: same.linked(va, HEAD + theirs + "\n}\n", match.FLAGS))
     return same.compared(0x401000, head + ours + "\n}\n")
 
@@ -61,6 +62,28 @@ def test_another_meaning_is_noticed_and_named(monkeypatch, theirs, ours, why):
     assert found[0] == "different" and why in found[1]
 
 
+def test_what_stands_above_a_narrow_result_does_not_count():
+    end = lambda v: same.Trace(end="end", result=v)  # noqa: E731
+    for garbage in (0x401100, same.OURS + 0x100, same.TOP - 0x100):         # looks like an address in the code, of our own data, on the stack
+        assert same.difference(end(garbage), end(0), 1, {}) == ""
+        assert same.difference(end(garbage + 1), end(0), 1, {}) != ""
+
+
 def test_what_it_cannot_judge_is_not_checked(monkeypatch):
     assert outcome(monkeypatch, "return a1;", "float v = (float)a1; return v > *(float *)a2;") == ("not checked", "floating point")
     assert outcome(monkeypatch, "return a1;", "return nobody(a1);")[0] == "not checked"
+
+
+def test_when_the_time_is_over_only_the_inputs_that_ran_count(monkeypatch):
+    clock = iter(range(0, 1000, 25))
+    monkeypatch.setattr(same.time, "time", lambda: next(clock))
+    assert "on 2 of 2 inputs" in outcome(monkeypatch, "return a1;", "return a1;")[1]
+
+
+def test_the_hidden_pointer_of_a_date_returned_has_all_four_bytes(monkeypatch):
+    """0054c5b0: `Date fn(s16)` is given the address for the date and the number; cut to two bytes, two places on the stack differed."""
+    import lift
+
+    monkeypatch.setattr(lift, "signatures", lambda: {0x0054C5B0: lift.Signature(args=["s32", "s16"], ret="s32")})
+    assert same.widths_of("Date fn_0054c5b0(s16);\n") == {0x0054C5B0: [4, 2]}
+    assert same.widths_of("s32 fn_0054c5b0(s32, s16);\n") == {0x0054C5B0: [4, 2]}

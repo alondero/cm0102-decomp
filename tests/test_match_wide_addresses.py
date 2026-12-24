@@ -58,6 +58,7 @@ def test_the_search_refuses_every_move_that_cuts_an_address():
 
 @pytest.mark.parametrize("name, kept", [("v", False), ("w", True)])
 def test_the_last_stage_refuses_it_too(monkeypatch, name, kept):
+    monkeypatch.setattr(decomp, "differs", lambda va, source: False)
     monkeypatch.setattr(decomp, "short_places", lambda va: {})
     monkeypatch.setattr(decomp, "LAST", (narrowed(name),))
     monkeypatch.setattr(decomp.importer, "emit", lambda tree, *a: "narrow" if "s16" in str([rewrite.identifier(d).names for d in rewrite.walk(rewrite.function(tree).body)

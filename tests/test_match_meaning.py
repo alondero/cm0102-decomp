@@ -28,6 +28,17 @@ def source(*body: str) -> str:
     # what a value reads is counted up later, but not before the value is used
     (("s32 n;", "s32 v;", "n = 0;", "while (n < 9) {", "    v = n + 1;", "    g(v);", "    n = n + 1;", "}"),
      ("s32 n;", "n = 0;", "while (n < 9) {", "    g(n + 1);", "    n = n + 1;", "}")),
+    # 007654d0: a fixed number of rounds, asked behind each of them; and counted down
+    (("s32 i;", "i = 0;", "do {", "    g(i);", "    i = i + 1;", "} while (i < 19);"), ("s32 i;", "for (i = 0; i < 19; i = i + 1) {", "    g(i);", "}")),
+    (("s16 i;", "i = 0;", "do {", "    g(i);", "    i = i + 1;", "} while (i < 19);"), ("s16 i;", "for (i = 0; i < 19; i = i + 1) {", "    g(i);", "}")),
+    (("s32 n;", "s32 p;", "n = 16;", "p = a1;", "do {", "    g(p);", "    p = p + 1976;", "    n = n - 1;", "} while (n != 0);"),
+     ("s32 n;", "for (n = 0; n < 16; n = n + 1) {", "    g(a1 + n * 1976);", "}")),
+    # 005f1360: the first question of the loop stands in front of it
+    (("s32 v;", "v = g(1);", "if (v != 0) {", "    do {", "        h(v);", "        v = *(s32 *)(v + 4);", "    } while (v != 0);", "}"),
+     ("s32 v;", "v = g(1);", "while (v != 0) {", "    h(v);", "    v = *(s32 *)(v + 4);", "}")),
+    # 005b3560: an address in a buffer of the function that steps
+    (("u8 x[40];", "s32 i;", "s32 p;", "p = (u32)x + 8;", "for (i = 0; i < 9; i = i + 1) {", "    *(s32 *)p = i;", "    *(s8 *)(p + 1) = 0;", "    p = p + 4;", "}"),
+     ("u8 x[40];", "s32 i;", "for (i = 0; i < 9; i = i + 1) {", "    *(s32 *)((u32)x + 8 + i * 4) = i;", "    *(s8 *)((u32)x + 9 + i * 4) = 0;", "}")),
 ])
 def test_the_same_program_in_another_form(before, after):
     assert meaning.differences(source(*before), source(*after)) == [] == meaning.differences(source(*after), source(*before))
@@ -50,6 +61,25 @@ def test_the_same_program_in_another_form(before, after):
      ("s32 b;", "s32 r;", "s32 c;", "b = -9;", "while ((r = g(1)) != 0) {", "    if (r > b) {", "        c = r;", "    }", "}"), "nobody reads"),
     (("s32 i;", "for (i = 0; i < 9; i = i + 1) {", "    g(i);", "}"), ("s32 i;", "for (i = 0; i < 12; i = i + 1) {", "    g(i);", "}"), "no longer condition"),
     (("u8 x[8];", "g(*(s32 *)(x + a1 * 4));"), ("u8 x[8];", "g(*(s32 *)(x + a2 * 4));"), "no longer call: g"),
+    (("s32 n;", "n = 16;", "do {", "    g(1);", "    n = n - 1;", "} while (n != 0);"), ("s32 n;", "for (n = 0; n < 12; n = n + 1) {", "    g(1);", "}"), "no longer condition"),
+    (("s32 n;", "n = a1;", "do {", "    g(1);", "    n = n - 1;", "} while (n != 0);"), ("s32 n;", "for (n = 0; n < a1; n = n + 1) {", "    g(1);", "}"), "no longer condition"),
+    (("s32 v;", "v = g(1);", "while (v != 0) {", "    h(v);", "    v = *(s32 *)(v + 4);", "}"),
+     ("s32 v;", "v = g(1);", "if (v != 0) {", "    while (1) {", "        h(v);", "        v = *(s32 *)(v + 4);", "    }", "}"), "no longer condition"),
+    # 0040c720: the loop asks one round further on
+    (("s32 v;", "s32 w;", "w = 0;", "do {", "    g(w);", "    v = w + 1;", "    w = v;", "} while (v < *(s16 *)(a1 + 62));"),
+     ("s32 w;", "w = 0;", "do {", "    g(w);", "    w = w + 1;", "} while (w + 1 < *(s16 *)(a1 + 62));"), "no longer condition"),
+    (("s32 i;", "for (i = 0; i < a2; i = i + 1) {", "    g(i);", "}"), ("s32 i;", "for (i = 0; i + 1 < a2; i = i + 1) {", "    g(i);", "}"), "no longer condition"),
+    (("s32 i;", "for (i = 0; i < a2; i = i + 1) {", "    g(i);", "}"), ("s32 i;", "for (i = 0; i <= a2; i = i + 1) {", "    g(i);", "}"), "no longer condition"),
+    # one round less, with the question behind the round
+    (("s32 i;", "for (i = 0; i < 19; i = i + 1) {", "    g(i);", "}"), ("s32 i;", "i = 0;", "do {", "    g(i);", "    i = i + 1;", "} while (i < 18);"), "no longer condition"),
+    # without the question in front of the first round
+    (("s32 i;", "for (i = 0; i < a2; i = i + 1) {", "    g(i);", "}"), ("s32 i;", "i = 0;", "do {", "    g(i);", "    i = i + 1;", "} while (i < a2);"), "no longer condition"),
+    # a loop that never runs, and one that runs once
+    (("s32 i;", "for (i = 5; i < 3; i = i + 1) {", "    g(i);", "}"), ("s32 i;", "i = 5;", "do {", "    g(i);", "    i = i + 1;", "} while (i < 3);"), "no longer condition"),
+    # 00430ef0, 007ead50: one round more, where the question stands behind the round
+    (("s32 i;", "i = 0;", "if (a2 > 0) {", "    do {", "        g(i);", "        i = i + 1;", "    } while (i < a2);", "}"),
+     ("s32 i;", "i = 0;", "if (a2 > 0) {", "    do {", "        g(i);", "        i = i + 1;", "    } while (i <= a2);", "}"), "no longer condition"),
+    (("s16 i;", "i = 0;", "do {", "    g(i);", "    i = i + 1;", "} while (i < 30);"), ("s16 i;", "i = 0;", "do {", "    g(i);", "    i = i + 1;", "} while (i <= 30);"), "no longer condition"),
 ])
 def test_another_program(before, after, why):
     found = meaning.differences(source(*before), source(*after))

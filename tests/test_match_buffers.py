@@ -60,6 +60,12 @@ def test_the_length_reaches_to_what_follows():
     assert "u8 local_7dc[2000];" in buffers.resized(source, ["local_7dc"], 2000)
 
 
+@pytest.fixture(autouse=True)
+def without_the_game(monkeypatch):
+    """What the emulator would say about each form; the test that asks for more sets its own."""
+    monkeypatch.setattr(buffers.same, "compared", lambda va, source: ("same", ""))
+
+
 def test_good_changes_are_made_together(monkeypatch):
     source = text("u8 local_300[100];", "u8 local_200[100];", "if (a) {", "    use(local_300);", "}", "if (b) {", "    use(local_200);", "}")
     count = lambda t: 10 - 4 * sum(line.startswith("        u8") for line in t.split("\n"))  # noqa: E731    better for each buffer in a block
@@ -69,6 +75,18 @@ def test_good_changes_are_made_together(monkeypatch):
     assert score == 2 and out.count("        u8") == 2 and len(log) == 1
     monkeypatch.setattr(buffers.rewrite, "trial", lambda va, sources: [None] * len(sources))
     assert buffers.search(VA, source, 10) == (10, source)
+
+
+@pytest.mark.parametrize("start, out", [("same", "farther"), ("not checked", "farther"), ("different", "wrong")])
+def test_the_search_keeps_what_the_draft_does(monkeypatch, start, out):
+    """00564080: a number split off its buffer is nearer, but the value written to one no longer reaches the reader of the other"""
+    scores = {"start": 10, "wrong": 5, "farther": 7}
+    monkeypatch.setattr(buffers, "moves", lambda t: [(what, what) for what in ("wrong", "farther")] if t == "start" else [])
+    monkeypatch.setattr(buffers, "changed", lambda t, change: change if t == "start" else None)
+    monkeypatch.setattr(buffers.rewrite, "trial", lambda va, sources: [scores[t] for t in sources])
+    monkeypatch.setattr(buffers.same, "compared", lambda va, source: (start if source == "start" else "different" if source == "wrong" else "same", ""))
+    monkeypatch.setattr(buffers, "NEAR", -1)
+    assert buffers.search(VA, "start", 10) == (scores[out], out)
 
 
 @pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="the compiler is not installed")
@@ -96,6 +114,7 @@ def test_a_draft_ends_with_the_search_over_its_buffers(monkeypatch):
     monkeypatch.setattr(decomp, "finished", lambda va, best, source, tree: (best, source, tree))
     monkeypatch.setattr(buffers, "search", lambda va, text, best, log=None: (3, "closer"))
     monkeypatch.setattr(buffers, "settled", lambda va, text, best: (best, text))     # it compiles
+    monkeypatch.setattr(decomp, "differs", lambda va, text: False)
     assert decomp.solve_one(VA, 0)[1:4] == (9, 3, "closer")
 
 

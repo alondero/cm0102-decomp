@@ -28,6 +28,7 @@ CPP = ((r"\bstruct (?=\w+ \*)", ""), (r"(?:::)?\bnew ?\([^;]*?\) (?=\w+\()", "")
 LONGEST = 60_000        # characters of a source; twice as many take half a minute
 SHORT = {"s8", "u8", "s16", "u16", "float", "char", "short", "signed char", "unsigned char", "unsigned short"}
 ROUNDS = 4              # how far values that depend on each other are followed
+OWN = "own"             # the memory of the function itself, in the compared texts
 TABLE: list[dict] = [{}]        # the parts of all values, for the functions that are compared
 NEGATED = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
 
@@ -48,6 +49,12 @@ def read(text: str):
         return None
 
 
+def every(node):
+    yield node
+    for _, child in node.children():
+        yield from every(child)
+
+
 class Values:
     """What a function does: its stores, calls, conditions and results, each written with the values of the variables instead of their
     names. A value is a sum {part: factor}; the part 0 is the number 1. A variable that several settings reach is the choice between
@@ -55,7 +62,8 @@ class Values:
     that are compared."""
 
     def __init__(self, fn, table: dict):
-        self.table, self.fn, self.known = table, fn, {}
+        self.table, self.fn, self.known, self.fixed_rounds = table, fn, {}, set()
+        self.in_front = {id(part) for loop in every(fn) if isinstance(loop, (A.While, A.For)) and loop.cond for part in every(loop.cond)}
         self.own, self.inside = self.part("own memory"), self.part("in own memory")
         assert self.own == ((1, 1),), "the first entry of the table"
         params = [d.name for d in fn.decl.type.args.params if isinstance(d, A.Decl)] if fn.decl.type.args else []
@@ -312,11 +320,15 @@ class Values:
         for part, factor in value:
             for p, n in self.spelled(part, left, loose, seen):
                 out[p] = out.get(p, 0) + n * factor
+        if out.get(OWN) == 1:
+            out.pop("1", None)
         return tuple(sorted((p, n) for p, n in out.items() if n))
 
     def spelled(self, part: int, left: int, loose: bool, seen: dict) -> tuple:
         if part == 0:
             return (("1", 1),)
+        if part == 1:
+            return ((OWN, 1),)
         if (part, left) in seen:
             return seen[part, left]
         what = self.names()[part]
@@ -324,7 +336,7 @@ class Values:
             out = self.chosen(part, left, loose, seen)
         elif what[0] == "one of":
             out = self.either([self.written(v, left, loose, seen) for v in what[1]])
-        elif what[0] == "cast" and loose:
+        elif what[0] == "cast" and (loose or {p for p, _ in self.written(what[2], left, loose, seen)} <= {"~", "1"}):       # or a counter
             out = self.written(what[2], left, loose, seen)
         else:
             rows = [self.written(x, left, loose, seen) if isinstance(x, tuple) else (x[1:] if loose and what[0] == "memory" and k == 1 else x) for k, x in enumerate(what)]
@@ -335,9 +347,28 @@ class Values:
                 if what[0] == "less":
                     other["1"] = other.get("1", 0) - 1
                 rows[1] = min(rows[1], tuple(sorted((p, n) for p, n in other.items() if n)), key=repr)
+            if what[0] == "memory" and rows[-1] == ((OWN, 1),):
+                rows = ["in own memory"]
+            elif what[0] in ("less", "differs") and (n := self.rounds(what[0], dict(rows[1]))) is not None:
+                rows = ["rounds~", n]
+                self.fixed_rounds.add(self.named(rows))
+            elif what[0] in ("less", "differs") and all(p == "1" for p, _ in rows[1]):
+                rows = ["always the same answer"]
             out = self.named(rows)
         seen[part, left] = out
         return out
+
+    @staticmethod
+    def rounds(what: str, d: dict) -> int | None:
+        """How often a loop with a fixed number of rounds asks before the answer changes: the same whether it counts up or down"""
+        if d.keys() - {"1"} != {"~"}:
+            return None
+        start, step = d.get("1", 0), d["~"]
+        if what == "differs":
+            n = -start // step if start % step == 0 else 0
+        else:
+            n = -(start // step) if step > 0 else start // -step + 1
+        return n if n > 0 else None         # else the first answer is already the last one
 
     @staticmethod
     def either(some: list) -> tuple:
@@ -352,9 +383,17 @@ class Values:
     def chosen(self, part: int, left: int, loose: bool, seen: dict) -> tuple:
         if not left:
             return (("a choice", 1),)
+        if part in self.fixed:
+            setting, self.fixed = self.fixed[part], {}
+            out = self.written(self.set_at(*setting), left, loose, {})
+            self.fixed = {part: setting}
+            return out
         first, steps = [], set()
         for at, name in self.choices[part]:
             value = self.set_at(at, name)
+            what = self.names().get(value[0][0]) if len(value) == 1 and value[0][1] == 1 else None
+            if what and what[0] == "cast" and dict(what[2]).get(part) == 1:     # a counter of 16 bits
+                value = what[2]
             rest = tuple((p, n) for p, n in value if p != part)
             if dict(value).get(part) == 1:
                 if (n := self.constant(rest)) is None:
@@ -366,10 +405,7 @@ class Values:
         some = {self.written(v, left - 1, loose, seen) for v in first}
         if steps and len(steps) == 1 and len(some) == 1:        # a loop: so much more every round
             out, step = dict(next(iter(some))), steps.pop()
-            if self.round != "first":
-                out["~"] = out.get("~", 0) + step
-            if self.round == "next":
-                out["1"] = out.get("1", 0) + step
+            out["~"] = out.get("~", 0) + step
             return tuple(sorted((p, n) for p, n in out.items() if n))
         return self.either([*some, *((("more~", n),) for n in sorted(steps))])
 
@@ -379,16 +415,52 @@ class Values:
         some = [self.set_at(k, name) for k, name in self.choices[value[0][0]]] if what[0] == "choice" else what[1] if what[0] == "one of" else ()
         return [w for v in some for w in self.ways(v, left - 1)] if some and left else [(value,)]
 
-    def does(self, loose: bool = False, which: str = "any") -> dict:
-        """What the function does -> a place where it does it; `which`: with the counters of any round of a loop, of the round after it
-        ("next") or of the first one"""
-        if (loose, which) in self.known:
-            return self.known[loose, which]
-        out, seen, self.round = {}, {}, which
+    def does(self, loose: bool = False) -> dict:
+        """What the function does -> a place where it does it"""
+        if loose in self.known:
+            return self.known[loose]
+        out, seen, self.fixed = {}, {}, {}
         for what, values, node in self.effects:
             for some in self.ways(values[0]) if what == "result" else [values]:        # one return for several ways, or one for each
                 out.setdefault((what, tuple(self.written(v, ROUNDS, loose, seen) for v in some)), node)
-        self.known[loose, which] = out
+        self.known[loose] = out
+        return out
+
+    def each(self, loose: bool) -> dict:
+        """Condition in front of a loop -> the same condition asked for each setting of a variable alone, for every variable in it with
+        more than one"""
+        if ("each", loose) not in self.known:
+            out: dict = {}
+            for what, (value, *_), node in self.effects:
+                if what != "condition" or id(node) not in self.in_front:
+                    continue
+                self.fixed = {}
+                whole = "condition", (self.written(value, ROUNDS, loose, {}),)
+                unasked = [self.named(["always the same answer"])] if whole[1][0] in self.fixed_rounds else []      # 0 < 19
+                for part in self.inside_of(value):
+                    some = set()
+                    for setting in self.choices[part]:
+                        self.fixed = {part: setting}
+                        asked = self.written(value, ROUNDS, loose, {})
+                        if asked not in unasked:
+                            some.add(("condition", (asked,)))
+                    out.setdefault(whole, []).append(some)
+            self.fixed, self.known["each", loose] = {}, out
+        return self.known["each", loose]
+
+    def inside_of(self, value: tuple) -> set:
+        """The choices in a value, without those in their settings"""
+        out, todo, seen = set(), [part for part, _ in value], set()
+        while todo:
+            part = todo.pop()
+            if part in seen or not part:
+                continue
+            seen.add(part)
+            what = self.names()[part]
+            if what[0] == "choice":
+                out.add(part)
+            else:
+                todo += [p for x in (what[1] if what[0] == "one of" else what) if isinstance(x, tuple) for p, _ in x]
         return out
 
 
@@ -421,13 +493,12 @@ def differences(before, after) -> list[str]:
         out.append("constant: a condition is always false")
     text = lambda node: c_generator.CGenerator().visit(node) if node is not None else "a local"  # noqa: E731
     for loose in (True, False):
-        rows = [{which: f.does(loose, which) for which in ("any", "next", "first")} for f in fns]
-        for side, some, other in (("no longer", *rows), ("new", *reversed(rows))):
-            # a loop may ask before a round or behind it, and once more before the first one
-            anywhere = {k for part in other.values() for k in part if k[0] == "condition"}
-            later = {id(node) for what, node in some["next"].items() if what in other["any"]}
-            for what, node in some["any"].items():
-                if what not in other["any"] and not (what[0] == "condition" and (what in anywhere or id(node) in later)):
+        rows, each = [f.does(loose) for f in fns], [f.each(loose) for f in fns]
+        for side, some, other, alone, others in (("no longer", *rows, *each), ("new", *reversed(rows), *reversed(each))):
+            # `while` asks what `if` and `do while` ask in two places: the first value, and the one after each round
+            apart = {k for part in others.values() for settings in part if settings <= some.keys() for k in settings}
+            for what, node in some.items():
+                if what not in other and what not in apart and not any(s <= other.keys() for s in alone.get(what, ())):
                     out.append(f"{'' if loose else 'width: '}{side} {what[0]}: {text(node)}")
         if out:
             break

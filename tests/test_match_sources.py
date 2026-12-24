@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "match/src"
-PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
+PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
 # Every function of the game starts at a multiple of 16. From here on they do not: import thunks and Microsoft's runtime library, compiled for size.
 RUNTIME = 0x00944C10
 INCLUDES = re.compile(r'^#include "(?:match|classes|disc)\.h"$', re.M)
@@ -49,6 +49,8 @@ def unfit(text: str, address: int = 0) -> str:
     ("#pragma code_seg(\".x\")\n", "directive"),
     ("#pragma pack(push, 1)\nstruct A { s8 b; };\n#pragma pack(pop)\n", ""),
     ("#pragma pack(push,1)\nstruct A { s8 b; };\n#pragma pack(pop)\n", ""),
+    ("#pragma pack(1)\nstruct A { s8 b; };\n#pragma pack()\n", ""),
+    ("#pragma pack(show)\n", "directive"),
     ("void f() { __as\\\nm { nop } }", "directive"),
     ("char a = 'xy';", "text"),
     ("if (a == '\\x1f' || a == '\"' || a == '/' || a == '\\'') { }", ""),

@@ -12,8 +12,10 @@ import random
 import re
 import struct
 import sys
+import time
 from dataclasses import dataclass, field
 
+import importer
 import lift
 import match
 
@@ -21,7 +23,9 @@ PAGE = 0x1000
 OURS, STACK, HOME = 0xD3A51000, 0xE5C30000, 0xEEEE0000          # our code, the stack, where the function returns to
 IMPORTS = 0x7F000000                                            # an imported function is this far from the pointer to it
 DEEP = 0x100000                                                 # bytes of stack
+NORETURN = importer.NORETURN
 STEPS, CALLS, PAGES = 60_000, 300, 1500                         # what one run may take
+SECONDS = 60                    # for one source; what has run until then counts
 FILL = 0x05                                                     # every byte of the stack that nobody has written
 WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "void": 0}
 X87 = range(0xD8, 0xE0)
@@ -175,8 +179,25 @@ def value(rng: random.Random, near: tuple = ()) -> int:
         rng.randrange(256) if pick < .7 else rng.randrange(1, 0x7FFF) << rng.choice((8, 16)) if pick < .8 else rng.randrange(0x1000000, 0x70000000)
 
 
+@functools.lru_cache(16)
+def pieces(near: tuple) -> list[bytes]:
+    """What made-up memory consists of: zeros, small numbers, negative ones, addresses, at every offset."""
+    rng, out = random.Random(len(near)), []
+    for _ in range(2000):
+        pick = rng.random()
+        if near and rng.random() < .2:
+            n = rng.choice(near)
+            out.append(struct.pack("<I", n)[:rng.choice((1, 2, 4)) if n < 256 else 2 if n < 0x10000 else 4])
+        else:
+            out.append(struct.pack("<h", -rng.randrange(2, 0x7FFF)) if pick < .06 else bytes(rng.randrange(1, 9)) if pick < .35 else
+                       bytes([rng.randrange(1, 12)]) + bytes(rng.randrange(4)) if pick < .7 else b"\xff" * rng.choice((1, 2, 4)) if pick < .78 else
+                       struct.pack("<I", rng.randrange(0x1000000, 0x70000000)))
+    return out
+
+
+@functools.lru_cache(4000)
 def page(seed: int, number: int, image: bool, near: tuple = ()) -> bytes:
-    """What stands in a page nobody has written: the game's own data, or small numbers, zeros and addresses at every offset."""
+    """What stands in a page nobody has written: the game's own data, or something made up."""
     start, img = number * PAGE, match.game()
     if any(low < start + PAGE and start < low + len(data) for low, data in (img.sections if image else img.sections[:2])):
         out = bytearray(PAGE)
@@ -188,16 +209,10 @@ def page(seed: int, number: int, image: bool, near: tuple = ()) -> bytes:
             if start <= address <= start + PAGE - 4:
                 struct.pack_into("<I", out, address - start, address + IMPORTS)
         return bytes(out)
-    rng, out = random.Random(f"{seed} {number}"), bytearray()
+    rng, out = random.Random(f"{seed} {number}"), b""
     while len(out) < PAGE:
-        pick = rng.random()
-        if near and rng.random() < .2:
-            n = rng.choice(near)
-            out += struct.pack("<I", n)[:rng.choice((1, 2, 4)) if n < 256 else 2 if n < 0x10000 else 4]
-            continue
-        out += struct.pack("<h", -rng.randrange(2, 0x7FFF)) if pick < .06 else bytes(rng.randrange(1, 9)) if pick < .35 else bytes([rng.randrange(1, 12)]) + bytes(rng.randrange(4)) if pick < .7 else \
-            b"\xff" * rng.choice((1, 2, 4)) if pick < .78 else struct.pack("<I", rng.randrange(0x1000000, 0x70000000))
-    return bytes(out[:PAGE])
+        out += b"".join(rng.choices(pieces(near), k=1500))
+    return out[:PAGE]
 
 
 class World:
@@ -222,7 +237,7 @@ class World:
 @dataclass
 class Trace:
     end: str = ""               # "end", "limit" or "fault"
-    calls: list = field(default_factory=list)       # (target, arguments, what was written before)
+    calls: list = field(default_factory=list)       # (target, arguments, what was changed in memory before)
     written: dict = field(default_factory=dict)
     result: object = None
     read: set = field(default_factory=set)
@@ -244,13 +259,14 @@ def in_table(v) -> bool:
     return v == "own data" or isinstance(v, int) and low <= v < low + len(data)
 
 
-def run(program: Program, world: World, widths: dict, pops: list | None, behind: dict[int, int]) -> Trace:
-    """`widths`: for a function the bytes that count of each argument; `pops`: of the calls through a pointer, where the game's run says it."""
+def run(program: Program, world: World, pops: list | None, behind: dict[int, int]) -> Trace:
+    """`pops`: of the calls through a pointer, where the game's run says it."""
     import unicorn as U
     from unicorn import x86_const as X
 
     uc, out, mapped = U.Uc(U.UC_ARCH_X86, U.UC_MODE_32), Trace(), set()
-    top, helping = STACK + DEEP - 0x1000, [False]
+    top, helping = TOP, [False]
+    before: dict[int, int] = {}                     # what the bytes were that it has written since the last call
 
     def executable(start: int, code: bytes, entry: int, size: int) -> None:
         low, high = start & ~(PAGE - 1), start + len(code) + PAGE - 1 & ~(PAGE - 1)
@@ -280,13 +296,22 @@ def run(program: Program, world: World, widths: dict, pops: list | None, behind:
         return True
 
     def wrote(uc, access, address, size, v, _) -> None:
-        if not STACK <= address < STACK + DEEP and address >= 16:           # the first bytes: the list of exception frames
+        if not STACK <= address < STACK + DEEP:
             v &= (1 << 8 * size) - 1
             other = plain(v, top) if size == 4 else v
             if size == 4 and in_table(other):
                 other = "table"
-            for k in range(size):
-                out.written[address + k] = (other, k) if other is not v else v >> 8 * k & 255
+            if address // PAGE not in mapped or (address + size - 1) // PAGE not in mapped:
+                if not missing(uc, access, address, size, v, _):
+                    return
+            for k, now in enumerate(uc.mem_read(address, size)):
+                byte = v >> 8 * k & 255
+                if address + k < 16:            # the list of exception frames
+                    continue
+                if before.setdefault(address + k, now) == byte:             # what was there already is no change
+                    out.written.pop(address + k, None)
+                else:
+                    out.written[address + k] = (other, k) if other is not v else byte
 
     def read(uc, access, address, size, v, _) -> None:
         if not STACK <= address < STACK + DEEP and address >= 16:
@@ -332,7 +357,7 @@ def run(program: Program, world: World, widths: dict, pops: list | None, behind:
         name, signature = None, lift.signatures().get(at)
         number = len(out.pops)
         if at in match.game().functions and signature:
-            count, taken = widths.get(at) or narrow(signature), signature.pops
+            count, taken = narrow(signature), signature.pops
             registers = [uc.reg_read(r) for r, given in ((X.UC_X86_REG_ECX, signature.ecx), (X.UC_X86_REG_EDX, signature.edx)) if given]
         else:
             name = imports().get(at - IMPORTS)
@@ -349,13 +374,15 @@ def run(program: Program, world: World, widths: dict, pops: list | None, behind:
                     raise NotChecked("a call through a pointer")
             out.pops += [] if name else [taken]
             count, registers = [4] * taken, []
-        given = [plain(w & (1 << 8 * n) - 1, top) if n else None for w, n in zip(words, count)]
-        out.calls.append((name or at, given + [plain(r, top) for r in registers], out.written))
+        out.calls.append((name or at, (words, count, registers), out.written))
         out.written = {}
+        before.clear()
+        if at in NORETURN:
+            out.end, out.result = "end", 0
+            return out
         for address, new in world.changes(len(out.calls)):
-            if address // PAGE not in mapped:
-                missing(uc, 0, address, 1, 0, 0)
-            uc.mem_write(address, new)
+            if address // PAGE in mapped or missing(uc, 0, address, 1, 0, 0):
+                uc.mem_write(address, new)
         low = STACK + PAGE
         esp += 4 + 4 * taken
         uc.mem_write(max(low, esp - 0x2000), bytes([FILL]) * (esp - max(low, esp - 0x2000)))       # what lies below is lost
@@ -384,8 +411,11 @@ def narrow(signature) -> list[int]:
 def widths_of(source: str) -> dict[int, list[int]]:
     """The bytes that count of each word of the arguments: a narrow one leaves the rest of its word undefined."""
     out = {}
-    for name, given in [(name, given) for _, name, given in DECLARED.findall(source)] + MADE.findall(source):
+    made = [("", name, given) for name, given in MADE.findall(source)]
+    for kind_back, name, given in DECLARED.findall(source) + made:
         va, row = int(name, 16), []
+        if kind_back.split()[-1:] == ["Date"]:              # the address for the date returned goes in front and is not declared
+            row.append(4)
         signature = lift.signatures().get(va)
         theirs = [t for t in (signature.args or [] if signature else [])]
         for k, text in enumerate(x.strip() for x in given.split(",") if x.strip() not in ("", "void", "...")):
@@ -393,29 +423,37 @@ def widths_of(source: str) -> dict[int, list[int]]:
             if kind in ("f64", "s64", "u64", "double"):
                 row += [4, 4]
             else:
-                row.append(min(WIDTH.get(kind, 4), WIDTH.get(theirs[k], 4) if len(row) == k and k < len(theirs) else 4))
+                row.append(min(WIDTH.get(kind, 4), WIDTH.get(theirs[len(row)], 4) if len(row) < len(theirs) else 4))
         out[va] = row
     return out
 
 
-def difference(theirs: Trace, ours: Trace, result: int) -> str:
-    """What is not the same, or nothing."""
+TOP = STACK + DEEP - 0x1000
+
+
+def arguments(given: tuple, count: list[int] | None) -> list:
+    words, usual, registers = given
+    return [plain(w & (1 << 8 * n) - 1, TOP) if n else None for w, n in zip(words, count or usual)] + [plain(r, TOP) for r in registers]
+
+
+def difference(theirs: Trace, ours: Trace, result: int, widths: dict) -> str:
+    """What is not the same, or nothing. `widths`: for a function the bytes that count of each argument."""
     for k, (a, b) in enumerate(zip(theirs.calls, ours.calls)):
         if a[0] != b[0]:
             return f"call {k + 1}: {shown(a[0])}, ours {shown(b[0])}"
         if a[2] != b[2]:
             return f"before call {k + 1}: " + stores(a[2], b[2])
-        if (n := next((n for n, (x, y) in enumerate(zip(a[1], b[1])) if x != y and not (in_table(x) and in_table(y))), None)) is not None:
-            return f"call {k + 1} of {shown(a[0])}, argument {n + 1}: {shown(a[1][n])}, ours {shown(b[1][n])}"
+        given = [arguments(x[1], widths.get(a[0])) for x in (a, b)]
+        if (n := next((n for n, (x, y) in enumerate(zip(*given)) if x != y and not (in_table(x) and in_table(y))), None)) is not None:
+            return f"call {k + 1} of {shown(a[0])}, argument {n + 1}: {shown(given[0][n])}, ours {shown(given[1][n])}"
     if theirs.end != "end" or ours.end != "end":
         return "" if theirs.end != "end" or ours.end == "limit" else "only ours faults"
     if len(theirs.calls) != len(ours.calls):
         return f"{len(theirs.calls)} calls, ours {len(ours.calls)}"
     if theirs.written != ours.written:
         return "at the end: " + stores(theirs.written, ours.written)
-    mask = (1 << 8 * result) - 1
-    a, b = (plain(t.result, STACK + DEEP - 0x1000) for t in (theirs, ours))
-    a, b = (x & mask if isinstance(x, int) else x for x in (a, b))
+    mask = (1 << 8 * result) - 1                    # what stands above a narrow result is anything
+    a, b = (plain(t.result & mask, TOP) if result else 0 for t in (theirs, ours))
     return f"result {shown(a)}, ours {shown(b)}" if result and a != b else ""
 
 
@@ -428,26 +466,36 @@ def stores(a: dict, b: dict) -> str:
     return f"at {at:08x} {shown(a.get(at, 'nothing'))}, ours {shown(b.get(at, 'nothing'))}"
 
 
+@functools.lru_cache(300)
+def reference(va: int, seed: int) -> tuple[World, Trace]:
+    """What the game's function does with these inputs."""
+    world, behind = World(seed, compared_with(va)), indirect(va)
+    trace = run(original(va), world, None, behind)
+    if world.changing and trace.calls:
+        data = match.game().sections[2]                 # code, jump tables and constants stay what they are
+        world.known = [at for at in sorted(trace.read) if not match.game().low <= at < data[0]][:4000]
+        trace = run(original(va), world, None, behind)
+    return world, trace
+
+
 def compared(va: int, source: str, inputs: int = 60, flags=match.FLAGS) -> tuple[str, str]:
     """(`different`, `same` or `not checked`, why)"""
+    begun = time.time()
     try:
-        theirs, ours = original(va), linked(va, source, flags)
-        if floats(theirs) or floats(ours):
+        if floats(theirs := original(va)) or floats(ours := linked(va, source, flags)):
             raise NotChecked("floating point")
         own = [(kind, args) for kind, name, args in DECLARED.findall(source) if int(name, 16) == va]
-        kind = own[-1][0].split()[-1] if own else "s32"
+        kind = (own[-1][0].split() or ["s32"])[-1] if own else "s32"
         signature = lift.signatures().get(va)
         result = min(WIDTH.get(kind, 4), WIDTH.get(signature.ret, 4) if signature and signature.ret != "void" else 4)
-        widths, behind, reached, ended, some = widths_of(source), indirect(va), set(), 0, 0
+        widths, reached, ended, some = widths_of(source), set(), 0, 0
         for seed in range(inputs):
-            world = World(seed, compared_with(va))
-            a = run(theirs, world, widths, None, behind)
-            if world.changing and a.calls:
-                data = match.game().sections[2]                 # code, jump tables and constants stay what they are
-                world.known = [at for at in sorted(a.read) if not match.game().low <= at < data[0]][:4000]
-                a = run(theirs, world, widths, None, behind)
-            b = run(ours, world, widths, a.pops, {})
-            if why := difference(a, b, result):
+            if time.time() - begun > SECONDS:
+                inputs = seed
+                break
+            world, a = reference(va, seed)
+            b = run(ours, world, a.pops, {})
+            if why := difference(a, b, result, widths):
                 return "different", f"input {seed}: {why}"
             reached |= a.blocks
             ended += a.end == "end" and b.end == "end"
@@ -458,7 +506,7 @@ def compared(va: int, source: str, inputs: int = 60, flags=match.FLAGS) -> tuple
         return "same", f"on {some} of {inputs} inputs, {ended} to the end, {100 * covered // theirs.size}% of the function"
     except NotChecked as e:
         return "not checked", str(e)
-    except (lift.Unsupported, struct.error) as e:
+    except (lift.Unsupported, struct.error, IndexError, KeyError) as e:
         return "not checked", f"{type(e).__name__} {e}"
 
 

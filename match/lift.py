@@ -430,14 +430,17 @@ def saved(name: str, find):
     path = saved_file(name, find)
     try:
         found = json.loads(path.read_text())
-    except (FileNotFoundError, ValueError):
+    except (FileNotFoundError, PermissionError, ValueError):
         found = None
     if not found:
         found = find()
         path.parent.mkdir(parents=True, exist_ok=True)
         new = path.with_suffix(f".{os.getpid()}")
         new.write_text(json.dumps(found))
-        os.replace(new, path)               # other workers never see half a file
+        try:
+            os.replace(new, path)           # other workers never see half a file
+        except PermissionError:             # another one saves the same just now
+            new.unlink(missing_ok=True)
     return found
 
 
@@ -1233,11 +1236,23 @@ class Flow:
             at += i.size
         return outstanding
 
+    def loaded_before(self, at: int, register: str) -> int | None:
+        """The address from which the last instruction in front of `at` that writes the register loads it: the pointer to a function is
+        loaded in front of a loop and used in it, where not all ways that meet have it. Only registers that a call leaves alone."""
+        parts = {"ebx": ("ebx", "bx", "bl", "bh"), "esi": ("esi", "si"), "edi": ("edi", "di"), "ebp": ("ebp", "bp")}.get(register, ())
+        code = [i for i in match.detail().disasm(self.code, self.va) if i.address < at and i.mnemonic != "pop"]     # pop: another way out
+        i = next((i for i in reversed(code) if any(i.reg_name(r) in parts for r in i.regs_access()[1])), None)
+        if i is None or i.mnemonic != "mov" or i.operands[1].type != 3 or i.operands[1].mem.base or i.operands[1].mem.index:
+            return None
+        return i.operands[1].mem.disp & 0xFFFFFFFF
+
     def imported(self, i, op, s: State) -> str | None:
         if op.type == 3 and not op.mem.base and not op.mem.index:
             slot = op.mem.disp & 0xFFFFFFFF
         elif op.type == 1 and (tag := s.regs.get(i.reg_name(op.reg))) and tag[0] == "import":
             slot = tag[1]
+        elif op.type == 1:
+            slot = self.loaded_before(i.address, i.reg_name(op.reg))
         else:
             return None
         return next((n for n, a in self.img.imports.items() if a == slot), None)
@@ -2771,6 +2786,30 @@ def compare_dates(blocks, make: Maker) -> None:
             return None
         return places
 
+    def one_way(source: int, old: int, new: int) -> bool:
+        """Lets `source` go to `new` instead of `old` where that is the same: a block that only leads there or ends just like it"""
+        a, b = blocks[old], blocks[new]
+        phis = [p for p in reachable(blocks) if p.op == "phi" and p.blk in (old, new, *a.succs)]
+        if a.effects or old == new or any(p.blk == old for p in phis):
+            return False
+        ends = a.term[0] == b.term[0] == "ret" and not b.effects and (a.term[1:] == b.term[1:] or None not in a.term + b.term and same(a.term[1], b.term[1]))
+        if a.term[0] == "jmp" and a.succs == [new]:
+            for p in phis:
+                p.a.append(p.a[b.preds.index(old)])
+        elif not ends or any(p.blk == new for p in phis):
+            return False
+        blocks[source].succs[blocks[source].succs.index(old)] = new
+        b.preds.append(source)
+        a.preds.remove(source)
+        if not a.preds:
+            for k in a.succs:
+                for p in phis:
+                    if p.blk == k:
+                        del p.a[blocks[k].preds.index(old)]
+                blocks[k].preds.remove(old)
+            a.term, a.succs = ("stop",), []
+        return True
+
     def call(n: int, name: str, places: list) -> Effect:
         make.blk, make.pos = n, blocks[n].end - 1
         sides = [make.bin("sub", p[2], make.c(p[3])) if p[3] else p[2] for p in places[4:]]
@@ -2822,7 +2861,20 @@ def compare_dates(blocks, make: Maker) -> None:
             false, end = two[2:]
             if kept(n, middle, true, false, end, x, y, two[:2], name, last):
                 break
-            if blocks[end].preds != [middle] or blocks[end].effects or not (three := ordered(blocks[end], last)) or three[2:] != (true, false):
+            if blocks[end].preds != [middle] or blocks[end].effects or not (three := ordered(blocks[end], last)):
+                continue
+            # the days may leave through an end of their own that is equal to the one of the years
+            if three[2] != true:
+                if one_way(n, true, three[2]):
+                    true = three[2]
+                else:
+                    one_way(end, three[2], true)
+            if three[3] != false:
+                if one_way(middle, false, three[3]):
+                    false = three[3]
+                else:
+                    one_way(end, three[3], false)
+            if blocks[end].succs[0] == blocks[end].succs[1] or ordered(blocks[end], last)[2:] != (true, false):
                 continue
             if true == false or not (places := same_dates(x, y, *two[:2], *three[:2])):
                 continue

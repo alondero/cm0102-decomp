@@ -136,3 +136,11 @@ def test_a_broken_closest_source_of_an_earlier_version_is_not_put_back(game, mon
     hand.write(hand.source_path(VA), "far")
     run(monkeypatch, "leave", "00401100", "nothing")
     assert hand.source_path(VA).read_text() == "far"
+
+
+@pytest.mark.parametrize("command", ["open", "test", "store"])
+def test_a_path_behind_the_address_is_refused(game, monkeypatch, capsys, command):
+    """Only `leave` takes a note: a path given to `store` was ignored, and the source of the folder stored in its place."""
+    with pytest.raises(SystemExit) as stop:
+        run(monkeypatch, command, f"{VA:08x}", "elsewhere/source.cpp")
+    assert stop.value.code == 2 and f"it reads {hand.source_path(VA)}" in capsys.readouterr().err

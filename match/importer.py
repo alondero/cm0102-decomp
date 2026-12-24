@@ -696,6 +696,8 @@ class Writer:
         out = []
         for i, a in enumerate(args):
             text, t, level = self.expr(a)
+            if level <= 1:
+                text, level = f"({text})", 16
             if i < len(params):
                 text, level = convert(text, t, level, params[i]), 2 if params[i] == t else 14
             out.append(text if level > 1 else f"({text})")
@@ -829,9 +831,12 @@ def emit(tree: A.FileAST, packed: bool, va: int, marks: dict | None = None) -> s
     if packed:
         head.append("#pragma pack(pop)")
     import eh
+    import records
+    import typed
+    import windows
 
     text = "\n".join(head) + "\n\n" + "\n".join(out)
-    done = eh.running_number(eh.date_tests(eh.finish(text)))
+    done = records.applied(typed.globals_typed(windows.named(eh.running_number(eh.date_tests(eh.finish(text))))))
     if marks is not None:
         start = text[:len(text) - len(out[-1])].count("\n") + 3 + len(writer.head)
         start += eh.body_line(done, va) - eh.body_line(text, va)

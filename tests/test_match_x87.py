@@ -207,6 +207,24 @@ def test_an_empty_or_broken_saved_list_is_made_again(monkeypatch, tmp_path, text
     assert lift.saved("list", find) == [ONE] and len(made) == 2 and len(list(match.CACHE.iterdir())) == 1
 
 
+def test_a_saved_list_held_by_another_worker_stops_nobody(monkeypatch, tmp_path):
+    """Windows refuses to exchange or to open a file while another worker does the same."""
+    class Image:
+        functions = {0x00401000: 5}
+
+    def refused(*args, **more):
+        raise PermissionError(5, "Access is denied")
+
+    monkeypatch.setattr(match, "game", lambda: Image)
+    monkeypatch.setattr(match, "CACHE", tmp_path)
+    with monkeypatch.context() as at_the_same_time:
+        at_the_same_time.setattr(lift.os, "replace", refused)
+        assert lift.saved("list", lambda: [ONE]) == [ONE] and not list(tmp_path.iterdir())
+    with monkeypatch.context() as at_the_same_time:
+        at_the_same_time.setattr(Path, "read_text", refused)
+        assert lift.saved("list", lambda: [ONE]) == [ONE]
+
+
 def test_a_list_from_an_older_rule_is_not_used(monkeypatch, tmp_path):
     class Image:
         functions = {0x00401000: 5}

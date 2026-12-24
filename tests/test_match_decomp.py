@@ -1,5 +1,6 @@
 """match/lift.py and match/decomp.py: from hand-assembled machine code to C++. Needs neither the game nor its compiler."""
 import ast
+import pickle
 import re
 import struct
 import sys
@@ -20,6 +21,12 @@ VA, ONE, TWO, MANY, STOP = 0x00401000, 0x00401100, 0x00401140, 0x00401180, min(i
 CALL = re.compile(r"\{(\w+)\}")
 BARE = 0x004011c0
 TARGETS = {"one": ONE, "two": TWO, "many": MANY, "stop": STOP, "bare": BARE}
+
+
+@pytest.fixture(autouse=True)
+def nothing_to_compare_with(monkeypatch):
+    """The functions here are our own: there is none of the game to run them against."""
+    monkeypatch.setattr(decomp, "differs", lambda va, source: False)
 
 
 def compiled(source: str, **targets: int) -> bytes:
@@ -464,6 +471,17 @@ def test_a_day_loaded_for_the_comparison_of_dates_and_used_after_it(cpp):
     assert "fn_00401100(*(s16 *)a2);" in text or (m := re.search(r"(v\d) = \*\(s16 \*\)a2;", text)) and f"fn_00401100({m[1]});" in text, text
 
 
+@pytest.mark.parametrize("no", ["c3 c3", "c3 ebfd"])
+def test_a_comparison_of_dates_with_two_equal_ends(cpp, no):
+    # the years and the days leave through a return of their own (008d0590), or one through a jump to the other (00757c70)
+    text = " ".join(cpp(f"""
+        8b442404 8b4c2408 668b5002 663b5102  ; mov eax, [esp+4] / mov ecx, [esp+8] / mov dx, [eax+2] / cmp dx, [ecx+2]
+        7711 7219                            ; ja yes / jb no
+        668b10 33c0 663b11 0f9fc0 84c0 740b  ; mov dx, [eax] / xor eax, eax / cmp dx, [ecx] / setg al / test al, al / je the other no
+        6a01 {{one}} 83c404 {no}""", ret="void", args=["s32", "s32"]))
+    assert "date_later(a1, a2)" in text, text
+
+
 def test_a_branch_that_returns_is_a_guard():
     tree = decomp.parse("""
         extern void cm_fn_00401100(s32);
@@ -471,6 +489,15 @@ def test_a_branch_that_returns_is_a_guard():
     assert decomp.guards(tree) == 1
     items = rewrite.function(tree).body.block_items
     assert [type(s).__name__ for s in items] == ["If", "FuncCall", "Return"] and items[0].iffalse is None
+
+
+def test_a_branch_that_jumps_to_a_label_in_it_goes_on():
+    tree = decomp.parse("""
+void f(s32);
+void g(s32 a1, s32 a2) { if (a1) { if (a2) { f(1); goto L1; } else { f(2); goto L1; } L1: f(3); } else { f(4); } }
+""")
+    decomp.guards(tree)
+    assert rewrite.function(tree).body.block_items[0].iffalse is not None
 
 
 def test_a_value_counted_down_is_a_switch(cpp):
@@ -1143,6 +1170,7 @@ def test_a_change_of_the_finished_draft_stays_only_where_it_brings_it_nearer(mon
     monkeypatch.setattr(rewrite, "wrong", lambda tree: (0, 0))
     monkeypatch.setattr(decomp, "place_by_place", lambda va, best, tree: [])
     monkeypatch.setattr(decomp, "short_places", lambda va: {})
+    monkeypatch.setattr(decomp, "values_held", lambda tree, singly: [])
     monkeypatch.setattr(decomp, "LAST", (adds("b"), adds("a"), adds("c"), fails, lambda tree: 0))
     # a pair brings it from 7 to 4; a alone to 5
     assert decomp.finished(VA, 7, "d", ["d"]) == (4, "dba", ["d", "b", "a"])
@@ -1179,6 +1207,7 @@ def test_changes_of_single_places_that_help_are_made_together(monkeypatch):
     monkeypatch.setattr(decomp, "LAST", (adds("a"), lambda tree: 0, adds("b"), lambda tree: 0))
     monkeypatch.setattr(rewrite, "wrong", lambda tree: (0, 0))
     monkeypatch.setattr(decomp, "place_by_place", lambda va, best, tree: [adds("x"), adds("y"), adds("w"), adds("z")])
+    monkeypatch.setattr(decomp, "values_held", lambda tree, singly: [])
     # the last place first: what stands before it keeps its number
     assert decomp.finished(VA, 9, "d", ["d"]) == (1, "dzyx", ["d", "z", "y", "x"])
     assert ["dyx", "dzyx"] in rounds
@@ -1824,3 +1853,62 @@ def test_a_list_of_three_bytes_is_no_number(cpp, monkeypatch):
     # sub esp, 20 / mov byte [esp], 5 / mov byte [esp+1], 6 / mov byte [esp+2], 7 / push 3 / lea eax, [esp+4] / push eax / call many / add esp, 28 / ret
     lines = cpp("83ec14 c6042405 c644240106 c644240207 6a03 8d442404 50 {many} 83c41c c3", ret="void", args=[])
     assert "u8 local_14[3];" in lines, lines
+
+
+def test_what_variables_hold_is_tried_when_nothing_else_helps(monkeypatch):
+    """The single variables that are not needed only where all of them together bring the draft nearer: they are many."""
+    asked = []
+
+    def adds(text):
+        return lambda tree: 0 if text in tree else tree.append(text) or 1
+
+    def held(tree, singly):
+        asked.append(("".join(tree), singly))
+        return [adds("s"), adds("t")] if singly else [adds("j"), adds("k")]
+    scores = {"da": 5, "dak": 4, "dakj": 4, "das": 3}
+    monkeypatch.setattr(importer, "emit", lambda tree, packed, va: "".join(tree))
+    monkeypatch.setattr(rewrite, "trial", lambda va, texts: [scores.get(t) for t in texts])
+    monkeypatch.setattr(rewrite, "wrong", lambda tree: (0, 0))
+    monkeypatch.setattr(decomp, "place_by_place", lambda va, best, tree: [])
+    monkeypatch.setattr(decomp, "short_places", lambda va: {})
+    monkeypatch.setattr(decomp, "CAN_ALTER", ())
+    monkeypatch.setattr(decomp, "LAST", (adds("a"),))
+    monkeypatch.setattr(decomp, "values_held", held)
+    assert decomp.finished(VA, 7, "d", ["d"]) == (3, "das", ["d", "a", "s"])
+    assert asked[:2] == [("da", False), ("da", True)]          # not before `a` is in
+    scores["dak"], asked[:] = 6, []
+    assert decomp.finished(VA, 7, "d", ["d"]) == (5, "da", ["d", "a"]) and asked == [("da", False)]
+
+
+def test_a_value_worked_out_twice_is_taken_from_the_variable():
+    """006cbad0, with a draft of our own"""
+    from pycparser import c_generator, c_parser
+    tree = c_parser.CParser().parse("typedef int s8; typedef int s32; int f(int); void g(int a) { s8 v; s8 w; v = f(a); w = v == 0; f(w); f(v == 0); }")
+    texts = []
+    for change in decomp.values_held(tree, False):
+        new = pickle.loads(pickle.dumps(tree))
+        assert change(new)
+        texts.append(" ".join(c_generator.CGenerator().visit(new.ext[-1]).split()))
+    assert any(t.endswith("w = v == 0; f(w); f(w); }") for t in texts), texts
+
+
+def test_a_call_stays_in_front_of_the_step_of_a_counter_it_is_given(cpp):
+    """00586330: the result is stored behind `add edi, 4`; the call was written there too, and got the next counter."""
+    # push edi / push ebx / mov edi, 32 / mov ebx, 4 / L: push edi / one / add esp, 4 / mov edx, [eax] /
+    # add edi, 4 / dec ebx / mov [edx], 0 / jne L / pop ebx / pop edi / ret
+    code = cpp("57 53 bf20000000 bb04000000 57 {one} 83c404 8b10 83c704 4b c70200000000 75e9 5b 5f c3", ret="void", args=[])
+    call, step = (next(k for k, line in enumerate(code) if part in line) for part in ("fn_00401100(", "+ 4;"))
+    assert call < step, code
+
+
+def test_the_last_stage_tries_other_types_for_a_variable():
+    from pycparser.c_parser import CParser
+    text = "typedef unsigned char u8; typedef signed char s8; typedef int s32; int f(int); int h(int, int); int g(int a) { s32 v; s8 w; v = 255; w = f(2); h(w, w); if (a) v = (u8)f(1); return h(v, a); }"
+    kinds, others = [], []
+    for change in decomp.values_held(CParser().parse(text), False):
+        tree = CParser().parse(text)
+        assert change(tree)
+        kinds.append(decomp.lives.types(rewrite.function(tree)).get("v"))
+        others.append(decomp.lives.types(rewrite.function(tree)).get("w"))
+    assert {"u8", "s16", "u16"} <= set(kinds)
+    assert "s32" in others

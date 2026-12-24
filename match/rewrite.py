@@ -32,7 +32,9 @@ NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 FAILED = 1 << 30
-TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "bits", "buffers", "lives", "meaning", "keeping", "chains", "steps", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
+TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "bits", "buffers", "lives", "meaning", "keeping", "chains",
+        "steps", "declared", "lift", "x87", "wide", "inlined", "limits", "reach", "windows", "dates", "same", "apart",
+        "typed", "records")     # what a draft depends on
 MISFIT = (LookupError, AttributeError, TypeError, ValueError, RecursionError, StopIteration, AssertionError)
 
 
@@ -87,7 +89,7 @@ def trial(va: int, sources: list[str]) -> list[int | None]:
     while waiting:
         left = waiting.pop(0)
         while left:
-            text = sorted({n for i in left for n in re.findall(r'^#include "\w+\.h"', sources[i], re.M)}, reverse=True)
+            text = sorted({n for i in left for n in re.findall(r'^#define DATE_ORDER$|^#include "\w+\.h"', sources[i], re.M)}, key=lambda n: (n[1] == "d", n), reverse=True)
             owner = [None] * len(text)
             for i in left:
                 source = re.sub(r'^#include "\w+\.h"', "", sources[i], flags=re.M)
@@ -118,6 +120,7 @@ def trial(va: int, sources: list[str]) -> list[int | None]:
                     linker.placed, linker.queue, linker.misplaced = {symbol.section: va}, [], []
                     own = {k: s for k, s in obj.symbols.items() if f"@n{m[1]}@" in s.name}
                     linker.source = sources[int(m[1])]
+                    linker.external = lambda name, own=f"@n{m[1]}@@", linker=linker: match.Linker.external(linker, name.replace(own, "@@", 1))
                     linker.guards = match.Linker.guards.func(types.SimpleNamespace(obj=types.SimpleNamespace(symbols=own), source=linker.source))
                     try:
                         code = linker.link(symbol.section)

@@ -9,6 +9,7 @@ import functools
 import re
 import zlib
 from collections import Counter
+from contextlib import suppress
 from pathlib import Path
 
 import match
@@ -63,7 +64,8 @@ def saved() -> dict[int, dict]:
     name = f"declared-{zlib.crc32(state.encode()):08x}"
     for old in match.CACHE.glob("declared-*.json"):
         if not old.name.startswith(name):
-            old.unlink(missing_ok=True)
+            with suppress(PermissionError):         # another worker reads it just now
+                old.unlink(missing_ok=True)
     return {int(k): v for k, v in lift.saved(name, all_sources).items()}
 
 
