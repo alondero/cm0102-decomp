@@ -56,6 +56,13 @@ def test_a_loop_over_a_literal_list_outside_the_engine_is_allowed(lease, command
     "S=C:/tmp; for f in a b; do echo x > $S/$f.py; T=1 S=cmre; done",
     "S=C:/tmp; for f in a b; do echo x > $S/$f.py; S+=/../../cmre; done",
     "S=C:/tmp; for f in a b; do echo x > $S/$f.py; export S=cmre; done",
+    # an assignment with a redirection, before or behind it (review, round 1)
+    "S=C:/tmp; for f in a b; do S=cmre >/dev/null; echo x > $S/$f.py; done",
+    "S=C:/tmp; for f in a b; do S=cmre 2>/dev/null; echo x > $S/$f.py; done",
+    "S=C:/tmp; for f in a b; do S=cmre T=1 2>&1; echo x > $S/$f.py; done",
+    "S=C:/tmp; for f in a b; do S=cmre <list.txt; echo x > $S/$f.py; done",
+    "S=C:/tmp; for f in a b; do >/dev/null S=cmre; echo x > $S/$f.py; done",
+    "S=C:/tmp; for f in a b; do 2>&1 S=cmre; echo x > $S/$f.py; done",
     "for f in a b; do read f; echo x > C:/tmp/$f; done",
     "for f in a b; do eval $CHANGE; echo x > C:/tmp/$f; done",
     "for f in a b; do . ./names.sh; echo x > C:/tmp/$f; done",

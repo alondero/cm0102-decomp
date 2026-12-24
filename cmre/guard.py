@@ -112,6 +112,7 @@ LOOP_CHANGES = re.compile(
     _COMMAND_START + r"\w+\+?=\S*(?:\s+\w+\+?=\S*)*\s*(?:$|[;\n&|()])|" + _COMMAND_START + r"\.\s|"
     r"(?<![\w$./-])(?:cd|chdir|pushd|popd|read|mapfile|readarray|eval|source|declare|typeset|local|export|readonly|let|"
     r"getopts|unset|select|printf\s+-v)(?![\w.-])")
+ANY_REDIRECT = re.compile(r"(?:[&*]|\d{1,3})?(?:>>?|<{1,3})\s*&?[^\s;|&<>()]*")  # taken out before the search for changes
 LOOP_ARITHMETIC = re.compile(r"\(\(|\$\{\w+:?=")  # these assign inside double quotes too
 FUNCTION = re.compile(r"\(\s*\)|\b(?:function|alias)\b")
 
@@ -333,7 +334,8 @@ def _loops(cmd: str, masked: str) -> tuple[dict[str, list[str]], int]:
     if not loops:
         return {}, len(masked)
     body = loops[0].end()
-    if FUNCTION.search(masked) or LOOP_CHANGES.search(masked, body) or LOOP_ARITHMETIC.search(cmd, body):
+    if (FUNCTION.search(masked) or LOOP_CHANGES.search(ANY_REDIRECT.sub(" ", masked[body:]))
+            or LOOP_ARITHMETIC.search(cmd, body)):
         return {}, body
     values: dict[str, list[str]] = {}
     unknown = set()
