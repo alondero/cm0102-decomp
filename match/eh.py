@@ -475,6 +475,20 @@ def stated_lengths(calls) -> dict[int, int]:
     return out
 
 
+COPIES = {0x0055FBA0: ((5, 4), (7, 6))}         # (argument with a list of bytes, argument with their number)
+
+
+def list_lengths(calls) -> dict[int, int]:
+    """Place on the stack -> how many bytes of the list there are copied. The list itself may be longer."""
+    out: dict[int, int] = {}
+    for c in calls:
+        for at, count in COPIES.get(c.target, ()):
+            if len(c.pushed) > at and isinstance(place := c.pushed[at], tuple) and place[0] == "frame" and place[1] < 0 \
+                    and isinstance(c.pushed[count], int) and 0 < c.pushed[count] & 0xFF <= RECORD - place[1]:
+                out[place[1]] = max(c.pushed[count] & 0xFF, out.get(place[1], 0))
+    return out
+
+
 def last_field(end: int, until: int, access, is_variable) -> int:
     """Where a class of unknown length ends that is known up to `end`: places behind it that are no variables of the function
     are its fields. The compiler leaves out stores nobody reads, so what is only written is read by whoever gets the class."""
@@ -544,6 +558,10 @@ def declaration(name: str, t, storage=()) -> A.Decl:
 
 def cast(t, node):
     return A.Cast(A.Typename(None, [], None, type_node(t)), node)
+
+
+LOOSE = False           # the second try of a draft: an object without a place stays as the calls are written
+PLACING = ("a jump into the life of an object", "objects overlap", "object without a beginning", "object built inside an expression")
 
 
 class Converter:
@@ -1142,13 +1160,16 @@ class Converter:
         parts = [a for _, a in frame(match.game(), self.va).states if a and a.kind in ("pointer", "pointer array")]
         if not parts:
             return
+        parts = list({(a.kind, getattr(a, "slot", None), getattr(a, "add", None), getattr(a, "destructor", None)): a for a in parts}.values())
         if len({a.slot for a in parts}) != 1:
-            raise importer.Unsupported("cleanup: several pointers")
+            return
         params = self.fn.decl.type.args.params if self.fn.decl.type.args else []
         if not params:
             raise importer.Unsupported("cleanup: no this")
         this = params[0].name
         self.this_copies(this)
+        if len(params) > 1 and not any(s.expr is not None and self.offset(s.expr, this) == 0 for s in self.find(A.Return)):
+            return                      # a constructor returns the object, and a destructor takes no arguments
         for _ in range(2):              # variables that hold the address of a member
             self.this_sums = {n: k for n, v in importer.single_definitions(self.fn.body).items() if n in self.locals and (k := self.offset(v, this)) is not None}
         first = [c for c in self.find(A.FuncCall) if called(c) and c.args]
@@ -1496,8 +1517,21 @@ class Converter:
         calls = body(match.game(), self.va).calls
         found = reach.records(match.game(), calls)
         self.bases = {**self.based(calls), **self.bases}
-        return {k: size + 3 & ~3 for place, size in found.items()
+        lists = list_lengths(calls)
+        return {k: size if place in lists else size + 3 & ~3 for place, size in found.items()
                 for k in [(f"local_{-place:x}", 0), *((name, place - base) for name, base in self.bases.items())]}
+
+    def filled(self, name: str, stop: int, end: int) -> int:
+        """The end of a buffer that a function gets, `stop` behind what it surely reads: values directly behind that, which are stored and
+        never read, are its end too. The compiler would leave out the stores to a variable nobody reads."""
+        uses = [u for u in self.uses(name) if stop <= u[0] < end]
+        spans = [(at, at + self.layout(t)[0], stored) for at, t, _, stored in uses if t]
+        last = stop
+        while (at := max((b for a, b, _ in spans if a == last), default=last)) > last and at <= end \
+                and all(stored for a, b, stored in spans if a < at and b > last) and not any(last <= u[0] < at for u in uses if not u[1]):
+            last = at
+        behind = min((u[0] for u in uses if u[0] >= last), default=end)
+        return min(last, behind, end)
 
     def slots(self, name: str, start: int, end: int) -> list[tuple]:
         """The variables in a part of the stack, as (start, end, type), from how it is used. Large parts first fall into buffers."""
@@ -1505,6 +1539,7 @@ class Converter:
             stop = min(at + size, end)
             used = [u[0] for u in self.uses(name)]
             if any(at < u < stop for u in used):
+                stop = self.filled(name, stop, end)
                 rest = [r for a, b in ((start, at), (stop, end)) if any(a <= u < b for u in used) for r in self.slots(name, a, b)]
                 return sorted([*rest, (at, stop, ("arr", importer.BASE["u8"], stop - at))], key=lambda r: r[0])
         if end - start >= 128:
@@ -1583,7 +1618,7 @@ class Converter:
         for name, taken in pieces.items():
             taken.sort()
             if any(a[1] > b[0] for a, b in zip(taken, taken[1:])):
-                raise importer.Unsupported("objects overlap")
+                return self.cannot_place("objects overlap")
             t = self.locals[name]
             rows = []
             for start, end, kind in taken:
@@ -1874,9 +1909,9 @@ class Converter:
         for c in list(self.find(A.FuncCall)):
             if called(c) in CONSTRUCTORS or called(c) in RETURN_DATE:
                 self.temporary(c, done)
-        for o in self.objects:
+        for o in list(self.objects):
             if o not in done and self.used(o):
-                raise importer.Unsupported("object without a beginning")
+                self.never_begun(o)
 
     def no_result(self) -> None:
         """What the last destructor call left in eax is no result of the function."""
@@ -1892,6 +1927,21 @@ class Converter:
         new.declname, new.quals = old.declname, old.quals
         return new
 
+    def cannot_place(self, why: str) -> None:
+        """Refuses, or with LOOSE marks the draft, so that whoever works on it by hand knows."""
+        if not LOOSE:
+            raise importer.Unsupported(why)
+        name = "unplaced__" + why.replace(" ", "_")
+        if not any(isinstance(d, A.Decl) and d.name == name for d in self.tree.ext):
+            self.tree.ext.insert(0, A.Decl(name, [], [], [], [], A.FuncDecl(None, type_node(importer.VOID)), None, None))
+
+    def never_begun(self, o: str) -> None:
+        """An object nobody builds is declared nowhere: in a marked draft it is a buffer of its size."""
+        self.cannot_place("object without a beginning")
+        buffer = ("arr", importer.BASE["u8"], size_of(self.objects.pop(o)))
+        self.locals[o] = buffer
+        self.fn.body.block_items.insert(0, declaration(o, buffer))
+
     def temporary(self, c, done) -> None:
         """An object built inside an expression and not used elsewhere is a temporary."""
         target, args = called(c), list(c.args.exprs) if c.args else []
@@ -1900,7 +1950,7 @@ class Converter:
         if o is None:
             return
         if self.used(o) - len(self.named(o)) != len(self.builds(o)):         # each fills the place anew
-            raise importer.Unsupported("object built inside an expression")
+            return self.cannot_place("object built inside an expression")
         done.add(o)
         del args[at]
         if at:
@@ -1983,7 +2033,8 @@ class Converter:
                 label = self.entered(block, begin, stop)
                 if label is not None:
                     if label <= last:
-                        raise importer.Unsupported("a jump into the life of an object")
+                        self.cannot_place("a jump into the life of an object")
+                        continue
                     stop, end = label, label
                 if self.without_braces(block) or label is not None or stop < len(block) and end is not None and not all(
                         isinstance(s, A.Return) or isinstance(s, A.FuncCall) and isinstance(s.name, A.ID)
@@ -2459,36 +2510,16 @@ DAY = re.compile(r"""^(?P<in>\ *)\*\(Words2\ \*\)(?P<at>\w+)\ =\ \*\(Words2\ \*\
 (?P<if>.*?)\*\(s16\ \*\)\((?P=at)\ \+\ 2\)\ ==\ \*\(s16\ \*\)\((?P<other>\w+)\ \+\ 2\)\ &&\ \(s16\)(?P=v)\ ==\ \*\(s16\ \*\)(?P=other)\b""", re.M | re.X)
 
 
-VALUE = re.compile(r"""^(?P<in>\ *)\*\(Words2\ \*\)&(?P<at>\w+)\ =\ (?P<one>\*\(Words2\ \*\).*);\n
-\ *(?P<day>\w+)\ =\ (?P=at);\n
-\ *Date\ (?P<date>\w+)\ =\ (?P<two>.*);\n
-\ *(?P<p>\w+)\ =\ \(u32\)&(?P=date);\n
-(?:\ *(?P<b>\w+)\ =\ \*\(u16\ \*\)\((?P=p)\ \+\ 2\);\n|\ *(?P<a>\w+)\ =\ \*\(u16\ \*\)\(\(u8\ \*\)&(?P=at)\ \+\ 2\);\n){2}
-\ *if\ \((?P=a)\ (?P<sign>[<>])\ (?P=b)\)\ \{\n
-\ *(?P<v>\w+)\ =\ 1;\n
-\ *\}\ else\ if\ \((?P=a)\ (?!(?P=sign))[<>]\ (?P=b)\)\ \{\n
-\ *(?P=v)\ =\ 0;\n
-\ *\}\ else\ \{\n
-\ *(?P=v)\ =\ \(s16\)(?P=day)\ (?P=sign)\ \*\(s16\ \*\)(?P=p);\n
-\ *\}\n""", re.M | re.X)
+KEPT = re.compile(r"^(?P<in> *)(?P<copy>\*\(Words2 \*\)(?:&(?P<at>\w+)|(?P<array>\w+)) = .*);\n(?P<rest> *(?P<v>\w+) = )"
+                  r"(?P<test>date_(?:later|earlier)\(\(u32\)(?:\(u8 \*\))?&?(?:(?P=at)|(?P=array)), .*\));\n", re.M)
 
 
 def one_statement(text: str) -> str:
-    """Two returned dates and the comparison written out behind them, as one statement with the game's inline comparison: only then
-    is the first date cleaned up if making the second one fails (008e8c40, 0049f570). Empty lines stay for the lines gone."""
-    found = list(VALUE.finditer(text))
-    inside = collections.Counter(w for m in found for w in re.findall(r"\w+", m[0]))
-    overall = collections.Counter(re.findall(r"\w+", text))
-    declared = set(re.findall(r"^    (?:s32|u32|s16|u16) (v\d+);$", text, re.M))
-
-    def joined(m):
-        if m["date"] in declared or overall[m["date"]] != inside[m["date"]] or \
-                any(m[part] not in declared or overall[m[part]] != inside[m[part]] + 1 for part in ("day", "p", "a", "b")):
-            return m[0]
-        name = "date_later" if m["sign"] == ">" else "date_earlier"
-        return f"{m['in']}{m['v']} = (*(Words2 *)&{m['at']} = {m['one']}, {name}((u32)&{m['at']}, (u32)&({m['two']})));" + "\n" * m[0].count("\n")
-
-    return VALUE.sub(joined, text)
+    """The first date is copied in the statement that compares it and keeps the answer: only then is it cleaned up if making the
+    second date fails (008e8c40, 0049f570). A date used only by that copy has no name. An empty line stays for each line gone."""
+    text = KEPT.sub(lambda m: f"{m['rest']}({m['copy']}, {m['test']});\n\n", text)
+    return re.sub(r"^ *Date (o_frame_\w+) = (.*);\n( *\w+ = \(\*\(Words2 \*\)&?\w+ = \*\(Words2 \*\))(?:\(\w+\))*&\1(, date_.*\n)",
+                  lambda m: f"{m[3]}(u32)&({m[2]}){m[4]}\n" if len(re.findall(rf"\b{m[1]}\b", text)) == 2 else m[0], text, flags=re.M)
 
 
 def date_tests(text: str) -> str:

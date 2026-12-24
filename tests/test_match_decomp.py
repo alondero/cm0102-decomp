@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 import decomp  # noqa: E402
+import eh  # noqa: E402
 import importer  # noqa: E402
 import lift  # noqa: E402
 import match  # noqa: E402
@@ -434,6 +435,21 @@ def test_merged_ends_of_two_calls_join_behind_the_call(cpp):
         {one} 83c404
         6a07 {two} 83c404 c3""", ret="void", args=["s32"])
     assert sum("(7)" in line for line in lines) == 1
+
+
+@pytest.mark.parametrize("above, below, day, name", [("76", "73", "9f", "date_later"), ("73", "76", "9c", "date_earlier")])
+@pytest.mark.parametrize("last", ["33c0 663b11 0f{day}c0", "33c0 663b11 0f{day}c0 90"])
+def test_a_comparison_of_dates_whose_answer_is_kept(cpp, above, below, day, name, last):
+    # 1, 0 or the answer about the days in one register, where a cleanup stands before the test (008e8c40)
+    last = last.format(day=day)
+    size = len(last.replace(" ", "")) // 2 + 3
+    text = " ".join(cpp(f"""
+        8b442404 8b4c2408 668b5002 663b5102  ; mov eax, [esp+4] / mov ecx, [esp+8] / mov dx, [eax+2] / cmp dx, [ecx+2]
+        {above}07 b801000000 eb{size + 6:02x} ; the year decides: 1
+        {below}04 33c0 eb{size:02x}          ; 0
+        668b10 {last}                        ; mov dx, [eax] / xor eax, eax / cmp dx, [ecx] / set al
+        50 {{one}} 83c404 c3""", ret="void", args=["s32", "s32"]))
+    assert f"{name}(a1, a2)" in text and "if (" not in text, text
 
 
 def test_a_day_loaded_for_the_comparison_of_dates_and_used_after_it(cpp):
@@ -1124,9 +1140,9 @@ def test_a_change_of_the_finished_draft_stays_only_where_it_brings_it_nearer(mon
         raise LookupError
     monkeypatch.setattr(importer, "emit", lambda tree, packed, va: "".join(tree))
     monkeypatch.setattr(rewrite, "trial", lambda va, texts: [{"da": 5, "db": 9, "dab": 2, "dba": 4, "dac": None, "de": 8, "df": 8, "def": 1}.get(t) for t in texts])
-    monkeypatch.setattr(patterns, "loop_changes", lambda tree: [])
-    monkeypatch.setattr(rewrite, "place_changes", lambda tree: [])
-    monkeypatch.setattr(patterns, "offset_changes", lambda tree: [])
+    monkeypatch.setattr(rewrite, "wrong", lambda tree: (0, 0))
+    monkeypatch.setattr(decomp, "place_by_place", lambda va, best, tree: [])
+    monkeypatch.setattr(decomp, "short_places", lambda va: {})
     monkeypatch.setattr(decomp, "LAST", (adds("b"), adds("a"), adds("c"), fails, lambda tree: 0))
     # a pair brings it from 7 to 4; a alone to 5
     assert decomp.finished(VA, 7, "d", ["d"]) == (4, "dba", ["d", "b", "a"])
@@ -1134,9 +1150,39 @@ def test_a_change_of_the_finished_draft_stays_only_where_it_brings_it_nearer(mon
     assert decomp.finished(VA, 7, "d", ["d"]) == (1, "def", ["d", "e", "f"])        # each alone makes it worse
     monkeypatch.setattr(decomp, "LAST", (adds("b"),))
     assert decomp.finished(VA, 7, "d", ["d"]) == (7, "d", ["d"])
-    # the changes of single loops, one after the other
-    monkeypatch.setattr(patterns, "loop_changes", lambda tree: [adds("a"), fails, adds("b")])
+    # what can alter the meaning counts only if the check of the meaning agrees, or the bytes do
+    asked = []
+    monkeypatch.setattr(decomp, "CAN_ALTER", (adds("a"),))
+    monkeypatch.setattr(decomp.meaning, "keeps_meaning", lambda before, after: asked.append((before, after)) or False)
+    assert decomp.finished(VA, 7, "d", ["d"]) == (7, "d", ["d"])
+    assert asked == [(["d"], ["d", "a"])]                   # once, and of that change alone, not of the one behind it
+    monkeypatch.setattr(decomp.meaning, "keeps_meaning", lambda before, after: True)
     assert decomp.finished(VA, 7, "d", ["d"]) == (2, "dab", ["d", "a", "b"])
+    monkeypatch.setattr(decomp.meaning, "keeps_meaning", lambda before, after: False)
+    monkeypatch.setattr(rewrite, "trial", lambda va, texts: [{"da": 5, "dab": 0}.get(t) for t in texts])
+    assert decomp.finished(VA, 7, "d", ["d"]) == (0, "dab", ["d", "a", "b"])
+    monkeypatch.setattr(decomp, "CAN_ALTER", ())
+    monkeypatch.setattr(rewrite, "trial", lambda va, texts: [{"da": 5, "dab": 2}.get(t) for t in texts])
+    monkeypatch.setattr(decomp, "LAST", ())
+    # the changes of single loops, one after the other
+    monkeypatch.setattr(decomp, "place_by_place", lambda va, best, tree: [adds("a"), fails, adds("b")])
+    assert decomp.finished(VA, 7, "d", ["d"]) == (2, "dab", ["d", "a", "b"])
+
+
+def test_changes_of_single_places_that_help_are_made_together(monkeypatch):
+    def adds(text):
+        return lambda tree: 0 if text in tree else tree.append(text) or 1
+    rounds, tried = [], []
+    monkeypatch.setattr(importer, "emit", lambda tree, packed, va: tried.append("".join(tree)) or "".join(tree))
+    monkeypatch.setattr(rewrite, "trial", lambda va, texts: rounds.append(texts) or [{"dx": 8, "dy": 7, "dz": 8, "dw": 9, "dzy": 6, "dzyx": 1}.get(t) for t in texts])
+    monkeypatch.setattr(decomp, "short_places", lambda va: {})
+    monkeypatch.setattr(decomp, "LAST", (adds("a"), lambda tree: 0, adds("b"), lambda tree: 0))
+    monkeypatch.setattr(rewrite, "wrong", lambda tree: (0, 0))
+    monkeypatch.setattr(decomp, "place_by_place", lambda va, best, tree: [adds("x"), adds("y"), adds("w"), adds("z")])
+    # the last place first: what stands before it keeps its number
+    assert decomp.finished(VA, 9, "d", ["d"]) == (1, "dzyx", ["d", "z", "y", "x"])
+    assert ["dyx", "dzyx"] in rounds
+    assert "dab" in tried               # changes of the whole function also in pairs, those that find something
 
 
 def test_a_draft_may_do_without_the_copy_of_this():
@@ -1718,3 +1764,63 @@ def test_a_short_end_of_a_branch_is_written_wherever_it_is_jumped_to():
     assert decomp.copy_ends(loop, 3) == loop
     long = [test([test([a, ("goto", 1)]), b, ("label", 1), c, c, c, c]), d]
     assert decomp.copy_ends(long, 3) == long
+
+
+def test_a_function_that_passes_its_own_address_is_declared_once(cpp):
+    cpp("68 00104000 {one} 83c404 c3", args=[], ret="void")
+    source = importer.emit(decomp.parse(decomp.draft(VA, {})), False, VA)
+    assert "(u32)fn_00401000" in source
+    assert len(re.findall(r"^\w+ fn_00401000\(", source, re.M)) == 1
+
+
+def test_the_clean_up_behind_calls_through_a_pointer_is_believed_when_nothing_else_works(monkeypatch):
+    class Stuck:
+        def __init__(self, va, split, cleanups):
+            self.indirect, self.apart, self.insns, self.shown = {VA}, set(), {}, False
+
+        def run(self):
+            if not self.shown:
+                raise lift.Unsupported("stack depth differs where paths meet")
+
+    monkeypatch.setattr(lift, "Flow", Stuck)
+    monkeypatch.setattr(lift, "unused_pushes", lambda flow: set())
+    assert lift.explore(VA, False).shown
+
+
+def test_an_object_that_has_no_place_is_drafted_only_when_nothing_else_does(monkeypatch):
+    tried = []
+
+    def strictly(va):
+        tried.append(eh.LOOSE)
+        return (7, "text", None, {}, "") if eh.LOOSE else (None, "", None, {}, "objects overlap")
+
+    monkeypatch.setattr(decomp, "styled_draft", strictly)
+    assert decomp.best_draft(VA)[0] == 7 and tried == [False, True] and not eh.LOOSE
+
+
+@pytest.mark.parametrize("use", [
+    "894c2404 db442404 d919",               # mov [esp+4], ecx / fild [esp+4] / fstp [ecx]
+    "894c2404 f76c2404 8901",               # mov [esp+4], ecx / imul [esp+4] / mov [ecx], eax
+    "d901 d95c2404 8b542404 8911",          # fld [ecx] / fstp [esp+4] / mov edx, [esp+4] / mov [ecx], edx
+])
+def test_a_variable_behind_an_object_that_one_operand_reads_or_writes(cpp, use):
+    """007698f0: an integer goes to the floating-point unit through a place on the stack, and that place is no part of the buffer before it."""
+    # sub esp, 8 / lea eax, [esp] / push eax / call ONE / add esp, 4 / mov ecx, [esp+12] / ... / mov eax, [esp] / add esp, 8 / ret
+    lines = cpp("83ec08 8d0424 50 {one} 83c404 8b4c240c " + use + " 8b0424 83c408 c3", ret="s32", args=["s32"])
+    assert not any("[8]" in line for line in lines), lines
+
+
+def test_the_address_of_two_bytes_does_not_reach_into_what_follows(cpp):
+    """0058f7c0: a list of two bytes, and a number behind it"""
+    # sub esp, 8 / lea eax, [esp+2] / push eax / call one / add esp, 4 / mov ecx, [esp+12] / mov [esp+4], ecx / mov eax, [esp+4] / mov [ecx], eax
+    # mov ax, [esp+2] / add esp, 8 / ret
+    lines = cpp("83ec08 8d442402 50 {one} 83c404 8b4c240c 894c2404 8b442404 8901 668b442402 83c408 c3", ret="s16", args=["s32"])
+    assert not any("[6]" in line for line in lines), lines
+
+
+def test_a_list_of_three_bytes_is_no_number(cpp, monkeypatch):
+    """00796340: the place behind a list is free because of the order of the variables, and no part of it"""
+    monkeypatch.setattr(lift.eh, "COPIES", {MANY: ((0, 1),)})
+    # sub esp, 20 / mov byte [esp], 5 / mov byte [esp+1], 6 / mov byte [esp+2], 7 / push 3 / lea eax, [esp+4] / push eax / call many / add esp, 28 / ret
+    lines = cpp("83ec14 c6042405 c644240106 c644240207 6a03 8d442404 50 {many} 83c41c c3", ret="void", args=[])
+    assert "u8 local_14[3];" in lines, lines

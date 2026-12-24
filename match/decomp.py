@@ -26,15 +26,18 @@ from pycparser import c_parser
 import bits
 import chains
 import buffers
+import declared
 import eh
 import importer
 import lift
 import limits
 import match
+import meaning
 import order
 import patterns
 import reach
 import rewrite
+import steps
 import wide
 import x87
 from lift import MASK, NOT, SIGNED, SWAP, UNSIGNED, Node, Unsupported, is_const, linear, same, signed
@@ -155,7 +158,7 @@ class Draft:
     def needs_name(self, n: Node, places: set) -> bool:
         op = n.op
         to_phi = [u for u in self.uses[n] if u[0] == "point" and isinstance(u[2], Node)]
-        if op == "phi":
+        if op == "phi" or op == "result" and n.v.kept:
             return True
         if op in x87.CONSTANTS:
             return len(self.uses[n]) == 1 == len(to_phi)
@@ -2142,6 +2145,19 @@ MOVES_THE_STACK = {"flat", "separate", "wide", "named", "still", "joined", "buil
 FORMS_BY_SIZE = ((2048, MOVES_THE_STACK), (4096, {"separate", "still", "flat"}), (1 << 30, {"separate"}))      # a form of a large function takes half a minute
 
 
+@functools.cache
+def short_places(va: int) -> dict:
+    """patterns.short_places with the names and arguments of the draft, in which the object is the first one"""
+    found = {}
+    for (target, spots), calls in patterns.short_places(match.original_tokens(va)).items():
+        called = lift.signatures().get(target)
+        if called and called.args is not None:
+            built = target in eh.CONSTRUCTORS
+            before = 0 if built else called.ecx + called.edx
+            found[eh.CONSTRUCTORS[target] if built else f"cm_fn_{target:08x}", len(called.args) + before, tuple(k + before for k in spots)] = calls
+    return found
+
+
 def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
     """[(C++ source, tree, style)] for each style that works, and why the first did not."""
     out, why = [], ""
@@ -2173,7 +2189,7 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
                 chains.tested_again(tree)
             for rule in rules.replace("a", ""):
                 RULES[rule](tree)
-            patterns.used_and_stepped(tree)
+            steps.stepped_in_place(tree)
             patterns.summed_before_step(tree)
             patterns.shallower(tree)
             rewrite.shared_functions(tree)
@@ -2219,6 +2235,18 @@ def sets_result(va: int) -> bool:
 
 
 def best_draft(va: int) -> tuple:
+    """styled_draft; where every style refuses to place an object, once more with that object left as it is."""
+    found = styled_draft(va)
+    if found[0] is None and found[4] in eh.PLACING:
+        eh.LOOSE = True
+        try:
+            found = styled_draft(va)
+        finally:
+            eh.LOOSE = False
+    return found
+
+
+def styled_draft(va: int) -> tuple:
     """(score, C++ source, tree, style, reason for having none)"""
     seen, trees = set(), {}
     best, source, tree, chosen, reason = None, "", None, {}, ""
@@ -2261,8 +2289,11 @@ def unset_locals(tree) -> list[str]:
 
 
 # Changes that help one function and harm another: tried on the finished draft, alone and in pairs; those of one loop, one after the other.
-LAST = (patterns.wider_bits, patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True),
+LAST = (patterns.source_loops, patterns.one_counter, patterns.wider_bits, patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True),
+        patterns.ends_together, patterns.all_indexed, patterns.all_count_up, patterns.checked_loops, lambda tree: patterns.checked_loops(tree, True),
         patterns.written_products, lambda tree: patterns.written_products(tree, 24))
+CAN_ALTER = (patterns.one_value,)       # tried in front of those, but counted only if meaning.py sees the same program or the function becomes exact
+CLOSE = 60       # up to this score the many places of a number are tried; farther off they cost more time than all the rest
 SELF = "    s32 self = (s32)this;\n"
 
 
@@ -2274,30 +2305,68 @@ def this_itself(source: str) -> str | None:
     return head + re.sub(r"\bself\b", "((s32)this)", body)
 
 
+def result_unused(va: int) -> bool:
+    """Every call that is known drops what it leaves in eax."""
+    known = lift.signatures().get(va)
+    return known is not None and len(known.uses) > 0 and not any(known.uses)
+
+
+def place_by_place(va: int, best: int, tree) -> list:
+    """The changes of one place of the finished draft each"""
+    out = [*patterns.loop_changes(tree), *rewrite.place_changes(tree), *patterns.offset_changes(tree), *patterns.set_before_test(tree),
+           *patterns.pair_arguments(tree), *patterns.narrow_variables(tree), *patterns.choices(tree), *patterns.starts_sooner(tree), *patterns.one_way_out(tree), *patterns.one_result(tree),
+           *patterns.callee_results(tree, declared.votes()), *patterns.other_bounds(tree)]
+    if best <= CLOSE:
+        out += [*patterns.set_later(tree), *patterns.set_sooner(tree)]
+    if result_unused(va):
+        out.append(lambda tree: rewrite.no_result(tree) or True)
+    return out
+
+
 def finished(va: int, best: int, source: str, tree) -> tuple:
     """(score, source, tree) after every change that brings the best draft nearer."""
-    seen = {source}
+    seen, last = {source}, (*CAN_ALTER, *LAST, lambda tree: patterns.short_arguments(tree, short_places(va)))
     while best:
-        saved, tried = pickle.dumps(tree), []
-        for changes in itertools.chain((c for size in range(3) for c in itertools.combinations(LAST, size)), ((c,) for c in patterns.loop_changes(tree)),
-                                       ((c,) for c in rewrite.place_changes(tree)), ((c,) for c in patterns.offset_changes(tree))):
-            new = pickle.loads(saved)
-            try:
-                if not all([change(new) for change in changes]):
+        saved, before = pickle.dumps(tree), rewrite.wrong(tree)
+        single = [*last, *place_by_place(va, best, tree)]
+        acts = set()
+
+        @functools.cache
+        def unaltered(k: int) -> bool:
+            if k >= len(CAN_ALTER):
+                return True
+            single[k](new := pickle.loads(saved))
+            return meaning.keeps_meaning(pickle.loads(saved), new)
+
+        def attempts(groups) -> list:
+            """(score, source, tree, group) of each group of changes that gives a new source"""
+            tried = []
+            for group in groups:
+                new = pickle.loads(saved)
+                try:
+                    if not all([single[k](new) for k in group]) or any(now > then for now, then in zip(rewrite.wrong(new), before)):
+                        continue
+                    text = importer.emit(new, False, va)
+                except (importer.Unsupported, LookupError, AttributeError, TypeError, ValueError):
                     continue
-                text = importer.emit(new, False, va)
-            except (importer.Unsupported, LookupError, AttributeError, TypeError, ValueError):
-                continue
-            for form in (text, this_itself(text)):
-                if form and form not in seen:
-                    seen.add(form)
-                    tried.append((form, new))
-        scores = rewrite.trial(va, [form for form, _ in tried]) if tried else []
-        good = [(score, k) for k, score in enumerate(scores) if score is not None and score < best]
+                acts.update(group)
+                for form in (text, this_itself(text)):
+                    if form and form not in seen:
+                        seen.add(form)
+                        tried.append((form, new, group))
+            scores = rewrite.trial(va, [form for form, *_ in tried]) if tried else []
+            return [(score, *t) for score, t in zip(scores, tried)
+                    if score is not None and score < best and (not score or all(map(unaltered, t[-1])))]
+
+        good = attempts([(), *((k,) for k in range(len(single)))])
+        good += attempts(itertools.combinations([k for k in range(len(last)) if k in acts], 2))
+        # those of single places together, the last place first: what stands before it keeps its number
+        places = list(dict.fromkeys(g[0] for _, _, _, g in sorted(good, key=lambda x: x[0]) if len(g) == 1 and g[0] >= len(last)))
+        sizes = sorted({*(1 << n for n in range(1, len(places).bit_length())), len(places)} - {1, 0})
+        good += attempts([tuple(sorted(places[:n], reverse=True)) for n in sizes])
         if not good:
             break
-        best, k = min(good)
-        source, tree = tried[k]
+        best, source, tree, _ = min(good, key=lambda x: x[0])
     return best, source, tree
 
 
@@ -2314,7 +2383,9 @@ def solve_one(va: int, rounds: int) -> tuple:
         if score < best:
             best, source = score, text
     if best:
+        best, source = buffers.settled(va, source, best)
         best, source = buffers.search(va, source, best, log=log)
+    best, source = buffers.settled(va, source, best)
     return va, first, best, source, "", log
 
 

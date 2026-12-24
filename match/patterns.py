@@ -9,17 +9,20 @@ import collections
 import copy
 import dataclasses
 import itertools
-import re
 import math
+import re
+from collections import Counter
 
 from pycparser import c_ast as A
 from pycparser.c_parser import CParser
 
 import importer
+import keeping
 import rewrite
 
 SMALL = {("u16", "s16"), ("u8", "s8"), ("s16", "u16"), ("s8", "u8"), ("u32", "s32"), ("s32", "u32")}
 SWAPPED = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+WHOLE = ("s8", "u8", "s16", "u16", "s32", "u32")
 
 
 def for_loops(tree, start_stays: bool = False) -> int:
@@ -437,7 +440,7 @@ def carry(tree, items, at, after, names, seen, rise: bool = True) -> bool:
     if not isinstance(s, A.Assignment) or s.op != "=" or not isinstance(s.lvalue, A.ID) or s.lvalue.name not in names:
         return False
     name = s.lvalue.name
-    if reads(s.rvalue, name):
+    if reads(s.rvalue, name) or called(s.rvalue) in ("date_later", "date_earlier"):     # lift.py names only the answers the game kept
         return False
     calls = any(isinstance(n, A.FuncCall) for n in below(s.rvalue, ()))
     inputs = {n.name for n in below(s.rvalue, ()) if isinstance(n, A.ID)}
@@ -849,7 +852,8 @@ def steps_of(fn, loop) -> dict:
     for items in (head, [] if jumps_over(body) else body):
         for at, s in enumerate(items):
             if (step := advances(s)) and step[0] in kinds and (items is head or not any(reads(x, step[0]) for x in items[at + 1:])) and \
-                    sum(isinstance(n, (A.Assignment, A.UnaryOp)) and sets_itself(n, step[0]) for n in rewrite.walk(loop)) == 1:
+                    sum(isinstance(n, (A.Assignment, A.UnaryOp)) and sets_itself(n, step[0]) for part in (loop.cond, loop.stmt, *head)
+                        if part is not None for n in rewrite.walk(part)) == 1:
                 out[step[0]] = items, s, step[1]
     return out
 
@@ -868,7 +872,8 @@ def one_walking(fn, loop, chain: list, only: tuple | None = None, named: bool = 
         later = own[next(k for k, x in enumerate(own) if x is its_step) + 1:] if own is loop.stmt.block_items else []
         if any(map(leaves, later)):
             continue
-        begins = first_value(counter, chain)
+        head = [] if not isinstance(loop, A.For) or loop.init is None else loop.init.exprs if isinstance(loop.init, A.ExprList) else [loop.init]
+        begins = next(((head, s) for s in head if isinstance(s, A.Assignment) and s.op == "=" and is_index(s.lvalue, counter)), None) or first_value(counter, chain)
         start = number(begins[1].rvalue) if begins else None
         for name, (items, s, step) in steps.items():
             if name == counter or only and only != (name, counter) or (first := first_value(name, chain)) is None or \
@@ -957,6 +962,62 @@ def one_scaled_counter(fn, loop, chain: list) -> bool:
     return True
 
 
+def all_count_up(tree) -> int:
+    """a = n; k = 20; do { f(a); a += 4; k--; } while (k != 0);   ->   for (k = 0; k < 20; k++) f(n + k * 4);     every such loop"""
+    fn, count = rewrite.function(tree), 0
+    for at in range(len(loops_with_way(fn))):
+        loop, chain = loops_with_way(fn)[at]
+        steps = steps_of(fn, loop)
+        down = next((n for n, (_, _, step) in steps.items() if step == -1 and isinstance(loop, A.DoWhile) and reads(loop.cond, n)), None)
+        if down is None or len(steps) < 2 or not one_count(loop, chain):
+            continue
+        count += 1
+        for name in steps:
+            if name != down:
+                one_walking(fn, *loops_with_way(fn)[at], (name, down))
+        plain_loops(tree, loops_with_way(fn)[at][0])
+    return count
+
+
+def all_indexed(tree) -> int:
+    """a = p; for (i = 0; i < n; i++, a += 79) f(a);   ->   for (i = 0; i < n; i++) f(p + i * 79);     every such loop"""
+    fn, count = rewrite.function(tree), 0
+    for at in range(len(loops_with_way(fn))):
+        loop = loops_with_way(fn)[at][0]
+        steps = steps_of(fn, loop)
+        counters = [n for n, (_, _, step) in steps.items() if step == 1]
+        main = next((n for n in counters if loop.cond is not None and reads(loop.cond, n)), counters[0] if counters else None)
+        if main:
+            count += any([one_walking(fn, *loops_with_way(fn)[at], (name, main)) for name in steps if name != main])
+    return count
+
+
+def ends_together(tree) -> int:
+    """if (c) { A; f(); goto x; } B; f(); goto x;   ->   if (c) { A; } else { B; } f(); goto x;
+    The compiler puts what follows the two ways at the end of each of them."""
+    count = 0
+    for items in blocks(rewrite.function(tree).body):
+        for at in reversed(range(len(items) - 1)):
+            way = contents(items[at].iftrue) if isinstance(items[at], A.If) and items[at].iffalse is None else []
+            end = next((k + 1 for k in range(at + 1, len(items)) if isinstance(items[k], A.Goto)), 0)
+            if not end or not way or not isinstance(way[-1], A.Goto):
+                continue
+            rest, same = items[at + 1:end], 0
+            while same < min(len(way), len(rest)) and rewrite.equal(way[-1 - same], rest[-1 - same]):
+                same += 1
+            if same < 2 or same == len(rest) or any(isinstance(n, (A.Label, A.Decl)) for s in rest for n in rewrite.walk(s)):
+                continue
+            first, second = way[:-same], rest[:-same]
+            items[at:end] = [A.If(items[at].cond, A.Compound(first), A.Compound(second)) if first else A.If(rewrite.negated(items[at].cond), A.Compound(second), None), *rest[-same:]]
+            count += 1
+    return count
+
+
+def source_loops(tree) -> int:
+    """What the compiler does around loops, taken back in the whole function at once: each alone may not bring a draft nearer."""
+    return sum(change(tree) for change in (empty_ends, one_tail, step_in_head, plain_loops, ends_together, all_indexed))
+
+
 def loop_changes(tree) -> list:
     """What can be done to each loop alone, as changes of a copy of the tree: the exact sources have both forms in one function."""
     fn, out = rewrite.function(tree), []
@@ -998,6 +1059,91 @@ def stores_of(fn, name: str) -> list | None:
     count = sum(isinstance(n, A.Assignment) and isinstance(n.lvalue, A.ID) and n.lvalue.name == name or
                 isinstance(n, A.UnaryOp) and n.op in ("++", "p++", "--", "p--", "&") and is_index(n.expr, name) for n in rewrite.walk(fn.body))
     return out if len(out) == count else None
+
+
+def one_tail(tree) -> int:
+    """while (1) { if (c) { ...; i++; } else { ...; i++; } }   ->   while (1) { if (c) { ... } else { ... } i++; }
+    The compiler copies the step in the head of a loop to the end of each way through it."""
+    count = 0
+    for loop in [n for n in rewrite.walk(rewrite.function(tree).body) if isinstance(n, (A.While, A.DoWhile, A.For)) and isinstance(n.stmt, A.Compound)]:
+        body = loop.stmt.block_items or []
+        ways = [s.block_items or [] for s in (body[-1].iftrue, body[-1].iffalse) if isinstance(s, A.Compound)] if body and isinstance(body[-1], A.If) else []
+        if len(ways) != 2 or any(isinstance(n, A.Continue) for n in rewrite.walk(loop.stmt)):
+            continue
+        same = 0
+        while same + 1 < min(map(len, ways)) and advances(ways[0][-1 - same]) and rewrite.equal(ways[0][-1 - same], ways[1][-1 - same]):
+            same += 1
+        if same:
+            body += ways[0][-same:]
+            for way in ways:
+                del way[-same:]
+            count += 1
+    return count
+
+
+def step_in_head(tree) -> int:
+    """while (1) { ...; if (i >= n) break; ...; i++; }   ->   for (;; i++) { ...; if (i >= n) break; ... }"""
+    count = 0
+    for items in blocks(rewrite.function(tree).body):
+        for at, s in enumerate(items):
+            body = s.stmt.block_items or [] if isinstance(s, A.While) and rewrite.number(s.cond) == 1 and isinstance(s.stmt, A.Compound) else []
+            first = len(body)
+            while first > 1 and advances(body[first - 1]):
+                first -= 1
+            if first < len(body) and not jumps_over(body):
+                items[at] = A.For(None, None, A.ExprList(body[first:]) if len(body) - first > 1 else body[first], A.Compound(body[:first]))
+                count += 1
+    return count
+
+
+def empty_ends(tree) -> int:
+    """if (n <= 0) goto b; ...; a: ; b: ;   ->   if (n > 0) { ... } a: ;   Two labels with nothing between them are one place."""
+    fn, count = rewrite.function(tree), 0
+
+    def empty(s) -> bool:
+        return isinstance(s, A.EmptyStatement) or isinstance(s, A.Label) and isinstance(s.stmt, A.EmptyStatement)
+
+    for items in blocks(fn.body):
+        at = 0
+        while at < len(items):
+            run = next((k for k in range(at, len(items)) if not empty(items[k])), len(items))
+            labels = [s for s in items[at:run] if isinstance(s, A.Label)]
+            if len(labels) > 1:
+                names = {s.name for s in labels}
+                ways = [n for n in rewrite.walk(fn.body) if isinstance(n, A.Goto) and n.name in names]
+                over = next((k for k in reversed(range(at)) if isinstance(s := items[k], A.If) and s.iffalse is None and len(contents(s.iftrue)) == 1 and
+                             contents(s.iftrue)[0] in ways and not any(isinstance(n, (A.Label, A.Decl)) for x in items[k + 1:at] for n in rewrite.walk(x))), None)
+                if over is not None and over + 1 < at:
+                    way = contents(items[over].iftrue)[0]
+                    ways = [n for n in ways if n is not way]
+                    stay = next((s for s in labels if any(n.name == s.name for n in ways)), None)
+                    for n in ways:
+                        n.name = stay.name
+                    items[at:run] = [stay] if stay else []
+                    items[over:at] = [A.If(rewrite.negated(items[over].cond), A.Compound(items[over + 1:at]), None)]
+                    count, run = count + 1, over + 1
+            at = max(run, at) + 1
+    return count
+
+
+def one_value(tree) -> int:
+    """v = 0; if (n) { ...; v = 0; } f(v);   ->   if (n) { ... } f(0);   The compiler kept the number in a register and loaded it anew."""
+    fn, count = rewrite.function(tree), 0
+    for name in [d.name for d in fn.body.block_items or [] if isinstance(d, A.Decl) and rewrite.identifier(d) and d.init is None]:
+        sets_ = [(parent, slot, index, n) for n, parent, slot, index in rewrite.nodes(tree) if isinstance(n, A.Assignment) and is_index(n.lvalue, name)]
+        whole = sum(isinstance(n, A.UnaryOp) and n.op in ("++", "p++", "--", "p--", "&") and is_index(n.expr, name) for n in rewrite.walk(fn.body))
+        values = {rewrite.number(n.rvalue) if n.op == "=" else None for *_, n in sets_}
+        if whole or len(values) != 1 or None in values or any(not (slot in ("block_items", "stmts") or isinstance(parent, A.If)) for parent, slot, *_ in sets_):
+            continue
+        for parent, slot, index, n in sets_:
+            if index is None:
+                setattr(parent, slot, A.EmptyStatement())
+            else:
+                rows = getattr(parent, slot)
+                del rows[next(k for k, x in enumerate(rows) if x is n)]
+        rewrite_places(rewrite.uses(fn.body, name), A.Constant("int", str(values.pop())))
+        count += 1
+    return count
 
 
 def in_steps(fn, name: str) -> bool:
@@ -1068,6 +1214,500 @@ def offset_changes(tree) -> list:
     fn = rewrite.function(tree)
     walking = list(dict.fromkeys(step[0] for items in blocks(fn.body) for s in items if (step := advances(s)) and step[1] > 1))
     return [lambda new, change=change, name=name: change(rewrite.function(new), name) for name in walking for change in (in_steps, with_counter)]
+
+
+def pair_arguments(tree) -> list:
+    """f(*(s32 *)(p + 8), *(s32 *)(p + 12))   ->   f(*(Words2 *)(p + 8))   A structure of two words is loaded and pushed word by word,
+    the second one first; two arguments are often loaded before the first is pushed. A change of a copy of the tree for each function
+    called so, in all its calls."""
+    def place(node) -> tuple | None:
+        if not isinstance(node, A.UnaryOp) or node.op != "*" or cast_name(node) not in ("s32", "u32"):
+            return None
+        at = rewrite.bare(node.expr.expr)
+        if isinstance(at, A.BinaryOp) and at.op == "+" and number(at.right) is not None:
+            return at.left, number(at.right)
+        return at, 0
+
+    def second(call) -> int | None:
+        """which argument is the second word"""
+        spots = [place(x) for x in (call.args.exprs if call.args else ())]
+        return next((k for k, (a, b) in enumerate(itertools.pairwise(spots), 1) if a and b and b[1] == a[1] + 4 and rewrite.equal(a[0], b[0])), None)
+
+    def calls(tree) -> dict:
+        found = {}
+        for n in rewrite.walk(rewrite.function(tree).body):
+            if isinstance(n, A.FuncCall) and isinstance(n.name, A.ID):
+                found.setdefault(n.name.name, []).append((n, second(n)))
+        return {name: rows for name, rows in found.items() if len({k for _, k in rows}) == 1 and rows[0][1] is not None}
+
+    def declared(tree, name: str):
+        return next((d for d in tree.ext if isinstance(d, A.Decl) and d.name == name and isinstance(d.type, A.FuncDecl) and d.type.args), None)
+
+    def change(name: str):
+        def act(tree) -> bool:
+            words = CParser().parse("typedef unsigned int u32; struct Words2 { u32 at[2]; }; void f(struct Words2);").ext
+            if not any(isinstance(d, A.Decl) and isinstance(d.type, A.Struct) and d.type.name == "Words2" for d in tree.ext):
+                tree.ext.insert(next(k for k, d in enumerate(tree.ext) if not isinstance(d, A.Typedef)), words[1])
+            rows, params = calls(tree)[name], declared(tree, name).type.args.params
+            k = rows[0][1]
+            params[k - 1:k + 1] = [copy.deepcopy(words[2].type.args.params[0])]
+            for call, _ in rows:
+                call.args.exprs[k - 1].expr.to_type.type.type.type = A.Struct("Words2", None)
+                del call.args.exprs[k]
+            return True
+        return act
+
+    return [change(name) for name in calls(tree) if declared(tree, name)]
+
+
+def choices(tree) -> list:
+    """f(n ? 2 : 1);   <->   if (n) v = 2; else v = 1; f(v);   The compiler takes other registers for all that follows. A change of a
+    copy of the tree for each choice (16 of each kind at most)."""
+    def only(branch):
+        rows = branch.block_items or [] if isinstance(branch, A.Compound) else [branch]
+        return rows[0] if len(rows) == 1 and isinstance(rows[0], A.Assignment) and rows[0].op == "=" and isinstance(rows[0].lvalue, A.ID) else None
+
+    def first(s, choice=None) -> bool:
+        """is there something in the statement that may come before the choice, or without it?"""
+        inside = {id(n) for n in rewrite.walk(choice)} if choice else set()
+        rest = [n for n in rewrite.walk(s.cond if isinstance(s, (A.If, A.Switch)) else s) if id(n) not in inside]
+        return sum(isinstance(n, A.FuncCall) for n in rest) > 1 or any(isinstance(n, A.TernaryOp) or isinstance(n, A.BinaryOp) and n.op in ("&&", "||") for n in rest)
+
+    def written(tree) -> list:
+        """(statements, statement, (parent, attribute, index) of a choice in it)"""
+        out = []
+        for items in blocks(rewrite.function(tree).body):
+            for s in items:
+                if isinstance(s, (A.If, A.Switch)):
+                    root = [(s, "cond", None, s.cond)]
+                elif isinstance(s, (A.Assignment, A.FuncCall, A.Return)):
+                    root = []
+                else:
+                    continue
+                inner = [s.cond] if root else [s]
+                out += [(items, s, (parent, slot, index)) for parent, slot, index, x in
+                        root + [(n, slot, k, x) for top in inner for n in rewrite.walk(top) for slot in n.__slots__[:-2]
+                                for value in [getattr(n, slot)] for k, x in (enumerate(value) if isinstance(value, list) else [(None, value)])]
+                        if isinstance(x, A.TernaryOp) and not any(isinstance(n, A.FuncCall) for n in rewrite.walk(x)) and
+                        not (from_memory(x) and first(s, x)) and keeping.comes_first(tree, s, x)]
+        return out[:16]
+
+    def branched(tree) -> list:
+        """(statements, the `if`, the choice, its variable, the one use in the next statement if there is no other)"""
+        fn, out = rewrite.function(tree), []
+        for items in blocks(fn.body):
+            for s, following in zip(items, items[1:]):
+                if isinstance(s, A.If) and s.iffalse and (a := only(s.iftrue)) and (b := only(s.iffalse)) and a.lvalue.name == b.lvalue.name:
+                    use = rewrite.uses(A.Compound([following]), a.lvalue.name)
+                    alone = len(use) == 1 and len(rewrite.uses(fn.body, a.lvalue.name)) == 3 and isinstance(following, (A.Assignment, A.FuncCall, A.Return)) \
+                        and not (first(following) and any(map(from_memory, (s.cond, a.rvalue, b.rvalue))))
+                    out.append((items, s, A.TernaryOp(s.cond, a.rvalue, b.rvalue), a.lvalue, use[0] if alone else None))
+        return out[:16]
+
+    def put(parent, slot: str, index: int | None, node) -> None:
+        if index is None:
+            setattr(parent, slot, node)
+        else:
+            getattr(parent, slot)[index] = node
+
+    def place(items: list, s) -> int:
+        return next(k for k, x in enumerate(items) if x is s)
+
+    def take_out(k: int):
+        def act(tree) -> bool:
+            if k >= len(found := written(tree)):
+                return False
+            items, s, (parent, slot, index) = found[k]
+            choice = getattr(parent, slot) if index is None else getattr(parent, slot)[index]
+            body = rewrite.function(tree).body.block_items
+            name = f"choice_{1 + sum(isinstance(d, A.Decl) and d.name.startswith('choice_') for d in body)}"
+            put(parent, slot, index, A.ID(name))
+            items.insert(place(items, s), A.If(choice.cond, *(A.Compound([A.Assignment("=", A.ID(name), x)]) for x in (choice.iftrue, choice.iffalse))))
+            body.insert(0, CParser().parse(f"typedef int s32; s32 {name};").ext[-1])
+            return True
+        return act
+
+    def put_in(k: int):
+        def act(tree) -> bool:
+            if k >= len(found := branched(tree)):
+                return False
+            items, s, choice, variable, use = found[k]
+            if use:
+                put(*use, choice)
+                del items[place(items, s)]
+            else:
+                items[place(items, s)] = A.Assignment("=", variable, choice)
+            return True
+        return act
+
+    return [take_out(k) for k in range(len(written(tree)))] + [put_in(k) for k in range(len(branched(tree)))]
+
+
+def moves(tree, spots) -> list:
+    """A change of a copy of the tree for each place `spots(tree)` gives a statement (60 at most)."""
+    def change(which: int):
+        def act(tree) -> bool:
+            places = spots(tree)
+            if which >= len(places):
+                return False
+            rows, s, to, front = places[which]
+            rows[:] = [x for x in rows if x is not s]
+            to.insert(next(k for k, x in enumerate(to) if x is front), s)
+            return True
+        return act
+
+    return [change(k) for k in range(min(len(spots(tree)), 60))]
+
+
+def sets_number(s) -> str | None:
+    """The variable of `v = 0;`"""
+    return s.lvalue.name if isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and number(s.rvalue) is not None else None
+
+
+def pointed_at(node) -> set[str]:
+    return {n.expr.name for n in rewrite.walk(node) if isinstance(n, A.UnaryOp) and n.op == "&" and isinstance(n.expr, A.ID)}
+
+
+def set_sooner(tree) -> list:
+    """f(); v = 0; g(v);   ->   v = 0; f(); g(v);   Source often gives a count its number at the top, where it is declared. A change of a
+    copy of the tree for the top of the function and each place before the statement in its block."""
+    def in_order(node, loop: bool = False):
+        yield node, loop
+        for _, x in node.children():
+            yield from in_order(x, loop or isinstance(node, (A.For, A.While, A.DoWhile)))
+
+    def spots(tree) -> list:
+        """(statements, the one that sets, statements it goes to, the one it goes in front of)"""
+        fn, out = rewrite.function(tree), []
+        text = list(in_order(fn.body))
+        position = {id(n): k for k, (n, _) in enumerate(text)}
+        first = {n.name: k for k, (n, _) in reversed(list(enumerate(text))) if isinstance(n, A.ID)}
+        label = min((k for k, (n, _) in enumerate(text) if isinstance(n, A.Label)), default=len(text))
+        out_of_reach = pointed_at(fn.body) | {p.name for p in (fn.decl.type.args.params if fn.decl.type.args else ()) if isinstance(p, A.Decl)}
+        top = fn.body.block_items
+        start = next((x for x in top if not isinstance(x, A.Decl)), None)
+        for items in blocks(fn.body):
+            for at, s in enumerate(items):
+                if not (name := sets_number(s)) or name in out_of_reach:
+                    continue
+                here = position[id(s)]
+                if s is not start and not text[here][1] and here < first[name] and here < label:
+                    out.append((items, s, top, start))
+                for front in reversed(items[:at]):
+                    if isinstance(front, A.Decl) or rewrite.uses(A.Compound([front]), name) or any(
+                            isinstance(n, (A.Label, A.Goto, A.Break, A.Continue)) for n in rewrite.walk(front)):
+                        break
+                    out.append((items, s, items, front))
+        return out
+
+    return moves(tree, spots)
+
+
+def one_way_out(tree) -> list:
+    """if (a) { A; return; } if (b) { B; return; } C;   ->   if (a) { A; } else if (b) { B; } else { C; }
+    Then the compiler keeps the end they share in the first of them. A change of a copy of the tree for each such `if` of the function
+    itself, and for all from each one on. With `return x` where the function ends in the same."""
+    def spots(tree) -> tuple:
+        top = rewrite.function(tree).body.block_items
+        last = top[-1] if top and isinstance(top[-1], A.Return) else None
+
+        def leaves(s) -> bool:
+            end = s.iftrue.block_items[-1] if isinstance(s.iftrue, A.Compound) and s.iftrue.block_items else None
+            if not isinstance(end, A.Return) or (end.expr is None) != (last is None or last.expr is None):
+                return False
+            return end.expr is None or rewrite.equal(rewrite.bare(end.expr), rewrite.bare(last.expr))
+        plain = last is None or last.expr is None or isinstance(rewrite.bare(last.expr), (A.ID, A.Constant))
+        return [k for k, s in enumerate(top) if plain and isinstance(s, A.If) and s.iffalse is None and leaves(s)][-14:], last
+
+    def change(first: int, count: int | None):
+        def act(tree) -> bool:
+            top = rewrite.function(tree).body.block_items
+            places, last = spots(tree)
+            for k in reversed(places[first:None if count is None else first + count]):
+                end = len(top) - (last is not None)
+                rest = top[k + 1:end]
+                if any(isinstance(x, A.Decl) for x in rest):
+                    return False
+                top[k].iftrue.block_items.pop()
+                if rest:
+                    top[k].iffalse = rest[0] if len(rest) == 1 and isinstance(rest[0], A.If) else A.Compound(rest)
+                top[k + 1:end] = []
+            return len(places) > first
+        return act
+
+    found = len(spots(tree)[0])
+    return [change(k, 1) for k in range(found)] + [change(k, None) for k in range(found - 1)]
+
+
+def callee_results(tree, votes: dict) -> list:
+    """extern s8 f(s32);   ->   extern s32 f(s32);   where two or more exact sources have it. A change of a copy of the tree for each
+    function called and each such type, and for the first of all of them."""
+    def others(tree) -> list:
+        out = []
+        for d in tree.ext:
+            name = re.fullmatch(r"cm_fn_([0-9a-f]{8})", d.name or "") if isinstance(d, A.Decl) and isinstance(d.type, A.FuncDecl) else None
+            if name and (now := rewrite.identifier(d.type)) and now.names[0] in WHOLE:
+                out += [(now, kind) for kind, count in votes.get(int(name[1], 16), Counter()).most_common(2) if count > 1 and kind != now.names[0]]
+        return out
+
+    def change(which: list):
+        def act(tree) -> bool:
+            found = others(tree)
+            for k in which:
+                found[k][0].names = [found[k][1]]
+            return True
+        return act
+
+    count = len(others(tree))
+    return [change([k]) for k in range(min(count, 30))] + ([change(list(range(count))[::-1])] if count > 1 else [])
+
+
+def checked_loops(tree, same_type: bool = False) -> int:
+    """if (n > 0) { k = 0; do { f(a[k]); k++; } while (k < n); }   ->   for (k = 0; k < n; k++) f(a[k]);   for a number n of any width,
+    after all_count_up. The compiler makes the check late, when a known n is not looked at any more. With `same_type` the counter
+    gets the type of n where the loop is all it is for."""
+    count = all_count_up(tree)
+    fn = rewrite.function(tree)
+    made = 0
+    for items in blocks(fn.body):
+        for at, s in enumerate(items):
+            test = rewrite.bare(s.cond) if isinstance(s, A.If) and s.iffalse is None else None
+            inner = contents(s.iftrue) if test is not None else []
+            if not isinstance(test, A.BinaryOp) or (test.op, rewrite.number(test.right)) not in ((">", 0), (">=", 1)) or not inner:
+                continue
+            loop, front = inner[-1], inner[:-1]
+            if not isinstance(loop, A.DoWhile) or not isinstance(loop.stmt, A.Compound) or not isinstance(again := rewrite.bare(loop.cond), A.BinaryOp) or \
+                    again.op != "<" or not rewrite.equal(rewrite.bare(again.right), rewrite.bare(test.left)) or not isinstance(rewrite.bare(again.left), A.ID):
+                continue
+            name, body = rewrite.bare(again.left).name, loop.stmt.block_items or []
+            start = [x for x in front if isinstance(x, A.Assignment) and x.op == "=" and is_index(x.lvalue, name) and rewrite.number(x.rvalue) == 0]
+            if len(start) != 1 or not body or advances(body[-1]) != (name, 1) or jumps_over(body) or any(changes(x, name) for x in body[:-1]) or \
+                    not all(isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID) and not reads(test, x.lvalue.name) for x in front):
+                continue
+            outside = {x.lvalue.name for x in front if len(rewrite.uses(s, x.lvalue.name)) != len(rewrite.uses(fn.body, x.lvalue.name))}
+            if outside:
+                continue
+            first = front[0] if len(front) == 1 else A.ExprList(front)
+            items[at] = A.For(first, loop.cond, body[-1], A.Compound(body[:-1]))
+            made += 1
+            known, counter = rewrite.declared(tree, getattr(rewrite.bare(test.left), "name", "")), rewrite.declared(tree, name)
+            if same_type and known is not None and counter is not None and rewrite.identifier(known) and rewrite.identifier(counter):
+                rewrite.identifier(counter).names = list(rewrite.identifier(known).names)
+    return count + made if made else 0
+
+
+OTHER_BOUND = {"<": ("<=", -1), "<=": ("<", 1), ">": (">=", 1), ">=": (">", -1)}
+
+
+def other_bounds(tree) -> list:
+    """x < 7251   ->   x <= 7250   A change of a copy of the tree for each comparison with a number (40 at most)."""
+    def spots(tree) -> list:
+        return [n for n in rewrite.walk(rewrite.function(tree).body) if isinstance(n, A.BinaryOp) and n.op in OTHER_BOUND
+                and isinstance(value := rewrite.number(n.right), int) and 1 < abs(value) < 0x7FFFFFFF]
+
+    def change(which: int):
+        def act(tree) -> bool:
+            n = spots(tree)[which]
+            n.op, by = OTHER_BOUND[n.op]
+            value = rewrite.number(n.right) + by
+            size = A.Constant("int", str(abs(value)))
+            n.right = size if value >= 0 else A.UnaryOp("-", size)
+            return True
+        return act
+
+    return [change(k) for k in range(min(len(spots(tree)), 40))]
+
+
+def one_result(tree) -> list:
+    """if (a) { A; return 1; } B; return x;   ->   s32 result; if (a) { A; result = 1; } else { B; result = x; } return result;
+    A change of a copy of the tree for each `if` of the function itself that returns: from there on all of them set the one variable."""
+    def spots(tree) -> list:
+        top = rewrite.function(tree).body.block_items
+        if not top or not isinstance(top[-1], A.Return) or top[-1].expr is None:
+            return []
+        ends = [(k, contents(s.iftrue)) for k, s in enumerate(top) if isinstance(s, A.If) and s.iffalse is None]
+        return [k for k, items in ends if items and isinstance(items[-1], A.Return) and items[-1].expr is not None][-14:]
+
+    def change(first: int, kind: str):
+        def act(tree) -> bool:
+            top, places = rewrite.function(tree).body.block_items, spots(tree)[first:]
+            if not places or any(isinstance(x, A.Decl) for x in top[places[0]:]) or any(isinstance(n, A.Decl) and n.name == "result" for n in top):
+                return False
+
+            def gives(end):
+                return A.Assignment("=", A.ID("result"), end.expr)
+            behind = [gives(top[-1])]
+            for k in reversed(places):
+                items = contents(top[k].iftrue)
+                top[k].iftrue = A.Compound([*items[:-1], gives(items[-1])])
+                rest = top[k + 1:-1] + behind
+                top[k].iffalse = rest[0] if len(rest) == 1 and isinstance(rest[0], A.If) else A.Compound(rest)
+                top[k + 1:-1], behind = [], []
+            top[-1] = A.Return(A.ID("result"))
+            at = next(k for k, x in enumerate(top) if not isinstance(x, A.Decl))
+            top.insert(at, A.Decl("result", [], [], [], [], A.TypeDecl("result", [], None, A.IdentifierType([kind])), None, None))
+            return True
+        return act
+
+    return [change(k, kind) for k in range(len(spots(tree))) for kind in ("s32", "s8")]
+
+
+def starts_sooner(tree) -> list:
+    """p = table; for (i = 0; ...)   ->   i = 0; p = table; for (; ...)   as in a source that says for (i = 0, p = table; ...).
+    A change of a copy of the tree for each loop and each assignment right in front of it that the start can pass."""
+    def spots(tree) -> list:
+        out = []
+        for items in blocks(rewrite.function(tree).body):
+            for at, loop in enumerate(items):
+                if not isinstance(loop, A.For) or not isinstance(start := loop.init, A.Assignment) or start.op != "=" or not isinstance(start.lvalue, A.ID):
+                    continue
+                for front in reversed(items[:at]):
+                    if not isinstance(front, A.Assignment) or front.op != "=" or not isinstance(front.lvalue, A.ID) or \
+                            reads(front, start.lvalue.name) or sets(front, start.lvalue.name) or reads(start.rvalue, front.lvalue.name) or \
+                            any(isinstance(n, A.FuncCall) for n in rewrite.walk(front)) and rewrite.number(start.rvalue) is None:
+                        break
+                    out.append((items, loop, front))
+        return out
+
+    def change(which: int):
+        def act(tree) -> bool:
+            places = spots(tree)
+            if which >= len(places):
+                return False
+            items, loop, front = places[which]
+            items.insert(next(k for k, x in enumerate(items) if x is front), loop.init)
+            loop.init = None
+            return True
+        return act
+
+    return [change(k) for k in range(len(spots(tree)))]
+
+
+def set_later(tree) -> list:
+    """v = 0; f(); if (n) { g(v); }   ->   f(); v = 0; if (n) ...   and   f(); if (n) { v = 0; g(v); }   The lifter sets a number where
+    the compiler loads it, which is often earlier. A change of a copy of the tree for each place up to the first use (60 at most)."""
+    def spots(tree) -> list:
+        """(statements, the one that sets, statements it goes to, the one it goes in front of)"""
+        fn, out = rewrite.function(tree), []
+        inside = pointed_at(fn.body)
+        for items in blocks(fn.body):
+            for at, s in enumerate(items):
+                if not (name := sets_number(s)) or name in inside:
+                    continue
+                k = at + 1
+                here = len(rewrite.uses(A.Compound(items[at:]), name)) == len(rewrite.uses(fn.body, name))
+                last = max(i for i, x in enumerate(items) if mentioned(x, name))
+                while k < len(items) and not mentioned(items[k], name) and not lands(items[k], here, items[k + 1:last + 1]):
+                    k += 1
+                    if k < len(items):
+                        out.append((items, s, items, items[k]))
+                branch = items[k] if k < len(items) else None
+                if isinstance(branch, A.If) and not reads(branch.cond, name) and not rewrite.read_later(tree, branch, name):
+                    for one, other in ((branch.iftrue, branch.iffalse), (branch.iffalse, branch.iftrue)):
+                        if isinstance(one, A.Compound) and one.block_items and mentioned(one, name) and not (other and mentioned(other, name)):
+                            out.append((items, s, one.block_items, one.block_items[0]))
+        return out
+
+    def mentioned(node, name: str) -> bool:
+        return bool(rewrite.uses(A.Compound([node]), name))
+
+    def lands(node, here: bool, rest: list) -> bool:
+        """may a jump out of the statement, or one to it, reach a place that reads the variable? `here`: only this block does"""
+        jumps = [n for n in rewrite.walk(node) if isinstance(n, A.Goto)]
+        behind = {n.name for x in rest for n in rewrite.walk(x) if isinstance(n, A.Label)}
+        return any(isinstance(n, A.Label) for n in rewrite.walk(node)) or leaves(node) and not here or \
+            any(not here or n.name in behind for n in jumps)
+
+    def leaves(node, switch: bool = False) -> bool:
+        """a break or continue of a loop around the statement"""
+        if isinstance(node, (A.Break, A.Continue)):
+            return isinstance(node, A.Continue) or not switch
+        return not isinstance(node, (A.For, A.While, A.DoWhile)) and any(leaves(x, switch or isinstance(node, A.Switch)) for _, x in node.children())
+
+    return moves(tree, spots)
+
+
+def narrow_variables(tree) -> list:
+    """s32 v = n / f(3); g((s8)v);   ->   s8 v = n / f(3); g(v);   A change of a copy of the tree for each variable that is read
+    only through one cast to a narrower type."""
+    width = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4}
+
+    def kind(node) -> str | None:
+        found = rewrite.identifier(node)
+        return found.names[0] if found else None
+
+    def cast_to(tree, name: str) -> list:
+        return [x for x in rewrite.nodes(tree) if isinstance(x[0], A.Cast) and isinstance(x[0].expr, A.ID) and x[0].expr.name == name]
+
+    def variables(tree) -> list:
+        body, out = rewrite.function(tree).body, []
+        for d in rewrite.walk(body):
+            if isinstance(d, A.Decl) and isinstance(d.type, A.TypeDecl) and d.init is None and kind(d) in width:
+                kinds = {kind(n.to_type) for n, *_ in cast_to(tree, d.name)}
+                whole = any(not (isinstance(parent, A.Cast) or isinstance(parent, A.Assignment) and slot == "lvalue" and parent.op == "=")
+                            for parent, slot, _ in rewrite.uses(body, d.name))
+                if len(kinds) == 1 and not whole and width.get(to := kinds.pop(), 9) < width[kind(d)]:
+                    out.append((d.name, to))
+        return out
+
+    def change(name: str, to: str):
+        def act(tree) -> bool:
+            for d in rewrite.walk(rewrite.function(tree).body):
+                if isinstance(d, A.Decl) and d.name == name:
+                    rewrite.identifier(d).names = [to]
+            for n, parent, slot, index in cast_to(tree, name):
+                if index is None:
+                    setattr(parent, slot, n.expr)
+                else:
+                    getattr(parent, slot)[index] = n.expr
+            return True
+        return act
+
+    return [change(*x) for x in variables(tree)]
+
+
+def set_before_test(tree) -> list:
+    """if (n > 0) { i = 0; do ... while (i < n); }   ->   i = 0; if (n > 0) do ... while (i < n);   The head of a `for` sets its count
+    before the first test. A change of a copy of the tree for each such place, and in front of them one for all together."""
+    def others(fn, branch, name: str) -> bool:                  # values from outside the branch
+        if name in {p.name for p in (fn.decl.type.args.params if fn.decl.type.args else ()) if isinstance(p, A.Decl)}:
+            return True
+        inside, branch.iftrue = branch.iftrue, A.Compound([])
+        try:
+            return sets(fn.body, name)
+        finally:
+            branch.iftrue = inside
+
+    def held(rows: list, index: int, s) -> bool:                # set to the same number just before
+        ahead = itertools.takewhile(lambda x: isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID), reversed(rows[:index]))
+        last = next((x for x in ahead if x.lvalue.name == s.lvalue.name), None)
+        return last is not None and last.op == "=" and rewrite.number(last.rvalue) == rewrite.number(s.rvalue)
+
+    def places(tree) -> list:
+        fn, found = rewrite.function(tree), []
+        for branch, parent, slot, index in rewrite.nodes(tree):
+            if not isinstance(branch, A.If) or index is None or not isinstance(branch.iftrue, A.Compound):
+                continue
+            for s in branch.iftrue.block_items or []:
+                if not (isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and number(s.rvalue) is not None):
+                    break
+                name = s.lvalue.name
+                if not reads(branch.cond, name) and not (branch.iffalse and reads(branch.iffalse, name)) and (
+                        not rewrite.read_later(tree, branch, name) or not others(fn, branch, name) or held(getattr(parent, slot), index, s)):
+                    found.append((getattr(parent, slot), branch, s))
+        return found
+
+    def change(which):
+        def act(tree) -> bool:
+            chosen = [x for k, x in enumerate(places(tree)) if which in (None, k)]
+            for rows, branch, s in chosen:
+                branch.iftrue.block_items = [x for x in branch.iftrue.block_items if x is not s]
+                rows.insert(next(k for k, x in enumerate(rows) if x is branch), s)
+            return bool(chosen)
+        return act
+
+    count = len(places(tree))
+    return [change(k) for k in [*([None] if count > 1 else []), *range(count)]]
 
 
 def wider_bits(tree) -> int:
@@ -1166,49 +1806,6 @@ def written_products(tree, least: int = 2) -> int:
             for x in span:
                 put_for(x, name, lambda: copy.deepcopy(s.rvalue), None)
             items[:] = [x for x in items if x is not s]
-            count += 1
-    return count
-
-
-def used_and_stepped(tree) -> int:
-    """v = x; x = v + 1; f(v);   ->   f(x++);     and     v = x; x = v + 3; f(v + 2);   ->   x += 2; f(x++);"""
-    fn, count, counts = rewrite.function(tree), 0, {}
-    mentions = collections.Counter(n.name for n in rewrite.walk(fn.body) if isinstance(n, A.ID))
-    kinds = {}
-    for name in {n.lvalue.name for n in rewrite.walk(fn.body) if isinstance(n, A.Assignment) and isinstance(n.lvalue, A.ID)}:
-        kind = (d := rewrite.declared(tree, name)) is not None and rewrite.identifier(d)
-        if kind and (mentions[name] == 3 or set_before_use(fn.body, name, counts)):
-            kinds[name] = list(kind.names)
-    for items in blocks(fn.body):
-        at = 0
-        while at + 2 < len(items):
-            first, second, user = items[at:at + 3]
-            at += 1
-            if not all(isinstance(s, A.Assignment) and s.op == "=" for s in (first, second)) or not isinstance(first.lvalue, A.ID) or first.lvalue.name not in kinds:
-                continue
-            name, place, step = first.lvalue.name, rewrite.bare(first.rvalue), rewrite.bare(second.rvalue)
-            if not rewrite.equal(place, rewrite.bare(second.lvalue)) or not (isinstance(place, A.ID) or reads_memory(place)) or any(called(n) for n in rewrite.walk(place)):
-                continue
-            if not isinstance(step, A.BinaryOp) or step.op not in "+-" or not number(step.right) or not is_index(step.left, name) \
-                    or kinds[name] not in (["s32"], ["u32"], rewrite.loaded_type(place)):
-                continue
-            where = user.cond if isinstance(user, A.If) else user.expr if isinstance(user, A.Return) else user if isinstance(user, (A.Assignment, A.FuncCall)) else None
-            if where is None or sum(isinstance(n, A.ID) and n.name == name for n in rewrite.walk(user)) != 1 or not reads(where, name) or sets(user, name) \
-                    or any(rewrite.equal(n, place) for n in rewrite.walk(user)) or any(isinstance(n, A.TernaryOp) or isinstance(n, A.BinaryOp) and n.op in ("&&", "||") for n in rewrite.walk(where)):
-                continue
-            if next((not is_new(s, name) for s in items[at + 2:] if reads(s, name) or sets(s, name)), False):
-                continue
-            before = number(step.right) - 1
-            added = next((n for n in rewrite.walk(where) if isinstance(n, A.BinaryOp) and is_index(n.left, name) and n.op == step.op and number(n.right) in (before, before + 1)), None)
-            if (number(added.right) if added else 0) != before:
-                continue
-            stepped = A.UnaryOp("p" + step.op * 2, copy.deepcopy(second.lvalue))
-            if added is None:
-                put_for(user, name, lambda: stepped, None)
-            else:
-                narrow = [n for n in rewrite.walk(user) if isinstance(n, A.Cast) and rewrite.bare(n) is added and rewrite.identifier(n.to_type).names == rewrite.loaded_type(place)]
-                rewrite.replace(tree, narrow[0] if narrow else added, stepped)
-            items[at - 1:at + 1] = [A.Assignment(step.op + "=", second.lvalue, A.Constant("int", str(before)))] if before else []
             count += 1
     return count
 
@@ -2338,8 +2935,114 @@ def running_index(tree) -> int:
     return count
 
 
-def declaration(name: str):
-    return CParser().parse(f"typedef int s32; s32 {name};").ext[-1]
+def declaration(name: str, kind: str = "s32"):
+    return CParser().parse(f"typedef int s32; typedef short s16; typedef unsigned short u16; {kind} {name};").ext[-1]
+
+
+SHORT_STORED = re.compile(r"mov word ptr \[esp(?: \+ (\w+))?\], [a-ds][xip]$")
+LOADED = re.compile(r"mov (e\w\w), dword ptr \[esp(?: \+ (\w+))?\]$")
+
+
+def short_places(rows: list) -> dict:
+    """(function, arguments counted from 1): (which of its calls, how many it has), where the game stores 16 bits on the stack and passes
+    the word it loads from there, once or as several arguments."""
+    found, calls = {}, collections.Counter(text for _, text in rows if text.startswith("call 0x"))
+    for i, (_, text) in enumerate(rows):
+        if not (stored := SHORT_STORED.match(text)):
+            continue
+        place, register, pushed, count = int(stored[1] or "0", 0), "", [], 0
+        for n, (_, text) in enumerate(rows[i + 1:i + 60], i + 1):
+            if text.startswith(("j", "ret")):
+                break
+            if text.startswith("call"):
+                if pushed and text in calls:
+                    which = found.setdefault((int(text[5:], 16), tuple(sorted(count - k for k in pushed))), (set(), calls[text]))[0]
+                    which.add(sum(t == text for _, t in rows[:n]))
+                break
+            if not register and (m := LOADED.match(text)) and int(m[2] or "0", 0) == place:
+                register = m[1]
+            elif text.startswith("push"):
+                place += 4
+                if register and text == f"push {register}":
+                    pushed.append(count)
+                count += 1
+            elif register and re.match(rf"\w+ {register}(?:,|$)", text) and not text.startswith(("cmp", "test")):
+                register = "none"
+    return found
+
+
+def converted(node) -> str | None:
+    """'s16' for (s16)x"""
+    if isinstance(node, A.Cast) and isinstance(node.to_type.type, A.TypeDecl) and isinstance(node.to_type.type.type, A.IdentifierType):
+        return node.to_type.type.type.names[0]
+    return None
+
+
+def short_arguments(tree, places: dict) -> int:
+    """f(*(s16 *)p)   ->   f(short_object(*(s16 *)p)), a small structure passed by value;   f(*(s16 *)p, *(s16 *)p)   ->   f(word = *(s16 *)p, word)
+    for the places {(name, number of arguments, those of them, counted from 1): (calls, total)}. If the source has another number of calls,
+    all of them change or none, as most do in the game. Seen in open functions only: no exact source has such a place yet."""
+    body, kinds, calls = rewrite.function(tree).body, {}, {}
+    for n in rewrite.walk(body) if places else ():
+        if isinstance(n, A.FuncCall) and isinstance(n.name, A.ID) and n.args:
+            name = re.sub(r"^(?:temp|object)__([A-Za-z]+).*", r"\1", n.name.name)
+            calls.setdefault((name, len(n.args.exprs)), []).append(n)
+    count = 0
+    for (name, size, spots), (which, total) in places.items():
+        there = calls.get((name, size), []) if max(spots) <= size else []
+        if len(there) != total:
+            which = range(len(there) if there and 2 * len(which) > total else 0)
+        for call in (there[n] for n in which):
+            values = [call.args.exprs[k - 1] for k in spots]
+            kind = cast_name(values[0]) if isinstance(values[0], A.UnaryOp) and values[0].op == "*" else converted(values[0])
+            if kind not in ("s16", "u16") or not all(rewrite.equal(values[0], x) for x in values):
+                continue
+            if len(spots) == 1 and (other := short_function(tree, call.name.name, spots[0])):
+                call.name, call.args.exprs[spots[0] - 1] = A.ID(other), A.FuncCall(A.ID("short_object"), A.ExprList(values))
+            else:
+                word = kinds.setdefault(kind, "word" if not kinds else "word_2")
+                for k in spots:
+                    call.args.exprs[k - 1] = A.ID(word)
+                call.args.exprs[spots[-1] - 1] = A.Assignment("=", A.ID(word), values[0])      # the last argument is worked out first
+            called_before(body, call)
+            count += 1
+    body.block_items[:0] = [declaration(word, kind) for kind, word in kinds.items()]
+    return count
+
+
+def called_before(body, call) -> bool:
+    """v = f(short_object(x), g(5))   ->   { s32 held; held = g(5); v = f(short_object(x), held); }   The game reads x behind that call."""
+    inner = [k for k, x in enumerate(call.args.exprs) if isinstance(n := rewrite.bare(x), A.FuncCall) and isinstance(n.name, A.ID) and n.name.name != "short_object"]
+    if len(inner) != 1 or any(isinstance(n, A.FuncCall) and not (isinstance(n.name, A.ID) and n.name.name == "short_object")
+                              for k, x in enumerate(call.args.exprs) if k != inner[0] for n in rewrite.walk(x)):
+        return False
+    for items in blocks(body):
+        for at, s in enumerate(items):
+            if s is call or isinstance(s, A.Assignment) and rewrite.bare(s.rvalue) is call:
+                value, call.args.exprs[inner[0]] = call.args.exprs[inner[0]], A.ID("held")
+                items[at] = A.Compound([declaration("held"), A.Assignment("=", A.ID("held"), value), s])
+                return True
+    return False
+
+
+def short_function(tree, name: str, k: int) -> str | None:
+    """The second declaration of a function, whose argument k is a structure of 16 bits; C++ gives both one name (see importer.rename)."""
+    other = f"{name}__{k}"
+    declared = {d.name: d for d in tree.ext if isinstance(d, A.Decl) and isinstance(d.type, A.FuncDecl)}
+    if other in declared or name not in declared or not declared[name].type.args:
+        return other if other in declared else None
+    if not any(isinstance(d, A.FuncDef) and d.decl.name == "short_object" for d in tree.ext):
+        parts = CParser().parse("typedef unsigned short u16; struct Short { u16 v; }; struct Short short_object(u16 v) { struct Short s; s.v = v; return s; }").ext[1:]
+        at = next(i for i, d in enumerate(tree.ext) if not isinstance(d, A.Typedef))
+        tree.ext[at:at] = parts
+    new = copy.deepcopy(declared[name])
+    new.name, inner = other, new.type.type
+    while not isinstance(inner, A.TypeDecl):
+        inner = inner.type
+    inner.declname = other
+    new.type.args.params[k - 1] = CParser().parse("struct Short { int v; }; void f(struct Short);").ext[1].type.args.params[0]
+    tree.ext.insert(tree.ext.index(declared[name]) + 1, new)
+    return other
 
 
 def one_table(loop, chain: list) -> bool:
@@ -2402,6 +3105,10 @@ def tables(tree) -> int:
     return in_every_loop(tree, one_table)
 
 
+def from_memory(e) -> bool:
+    return any(isinstance(n, (A.ArrayRef, A.StructRef)) or isinstance(n, A.UnaryOp) and n.op == "*" for n in rewrite.walk(e))
+
+
 def one_count(loop, chain: list) -> bool:
     if not isinstance(loop, A.DoWhile):
         return False
@@ -2415,6 +3122,8 @@ def one_count(loop, chain: list) -> bool:
         return False
     count = start[1].rvalue
     if any(isinstance(n, A.FuncCall) or isinstance(n, A.ID) and sets(loop, n.name) for n in rewrite.walk(count)):
+        return False
+    if from_memory(count) and any(map(changes_memory, rewrite.walk(loop.stmt))):
         return False
     loop.stmt.block_items = [*(s for s in body if s is not step), A.Assignment("=", A.ID(name), A.BinaryOp("+", A.ID(name), A.Constant("int", "1")))]
     loop.cond = A.BinaryOp("<", A.ID(name), copy.deepcopy(count))

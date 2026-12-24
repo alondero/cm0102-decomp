@@ -47,6 +47,9 @@ def image(*bodies):
     ("8b4c2408 c7442408 00000000 8b442408 8b4008 8a01 c3", {1: 1}),     # the parameter is a variable of its own later
     ("8b442404 85c0 7403 8b4040 c3", {0: 68}),              # behind a test for zero
     ("8b442404 8b0c88 c3", {}),                             # [eax + ecx*4] says nothing
+    ("56 8b742408 8b4c240c f3a5 5e c3", {}),                # push esi / mov esi, [esp+8] / mov ecx, [esp+12] / rep movsd: how much is not known
+    ("56 8b742408 b907000000 f3a5 5e c3", {0: 28}),         # mov ecx, 7 / rep movsd
+    ("56 8b742408 b907000000 8bc8 f3a5 5e c3", {}),         # mov ecx, eax: not 7 any more
 ])
 def test_own_reach(program, body, found):
     assert reach.everything(program(body)) == ({VA: found} if found else {})

@@ -15,6 +15,7 @@ from collections import Counter
 
 from pycparser import c_ast as A
 
+import keeping
 import match
 import rewrite
 from places import neutral
@@ -319,9 +320,9 @@ def own_bodies(turned: bool):
 
 
 MOVES = {
-    A.If: (guard, good_first, flip, fold_else, skip, rest_in_both, next_in_both(1), next_in_both(3), rewrite.unrotate, rewrite.to_switch, rewrite.merge_and, rewrite.split_or,
+    A.If: (guard, good_first, flip, fold_else, skip, rest_in_both, next_in_both(1), next_in_both(3), keeping.strict(rewrite.unrotate), rewrite.to_switch, rewrite.merge_and, rewrite.split_or,
            own_bodies(False), own_bodies(True), rewrite.whole_test(None), rewrite.whole_test(guard), rewrite.whole_test(flip)),
-    A.While: (rewrite.rotate,), A.DoWhile: (rewrite.rotate,),
+    A.While: (rewrite.rotate,),
     A.Switch: (return_behind,),
     A.Goto: (to_first, copied, written_out),
     A.FuncDef: (all_written_out,),

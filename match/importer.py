@@ -221,7 +221,7 @@ def decay(t):
 
 
 def rename(name: str) -> str:
-    name = re.sub(r"^cm_(?=fn_[0-9a-f]{8}$)", "", name)
+    name = re.sub(r"^cm_(fn_[0-9a-f]{8})(?:__\d+)*$", r"\1", name)         # __3: declared a second time (patterns.short_function)
     return name + "_" if name in RESERVED else name
 
 
@@ -801,6 +801,7 @@ def emit(tree: A.FileAST, packed: bool, va: int, marks: dict | None = None) -> s
     if unit.numbers:
         head.append("// number " + " ".join(f"0x{n:08x}" for n in sorted(unit.numbers)))
     head.append("")
+    head += ["// unplaced: " + d.name[10:].replace("_", " ") for d in tree.ext if isinstance(d, A.Decl) and (d.name or "").startswith("unplaced__")]
     if packed:
         head.append("#pragma pack(push, 1)")
     head += unit.bodies
@@ -819,7 +820,7 @@ def emit(tree: A.FileAST, packed: bool, va: int, marks: dict | None = None) -> s
             calling = {"std": "__stdcall ", "fast": "__fastcall "}.get(fn[3], "")
             head.append(linkage(name) + declare(fn, calling + rename(name)) + ";")
             unit.addresses.discard(int(name[-8:], 16) if re.search("[0-9a-f]{8}$", name) else 0)
-    head += [f"{linkage(f'fn_{a:08x}')}void fn_{a:08x}();" for a in sorted(unit.addresses)]
+    head += [f"{linkage(f'fn_{a:08x}')}void fn_{a:08x}();" for a in sorted(unit.addresses) if a != va or is_member(unit.functions[f"cm_fn_{va:08x}"])]
     if methods:
         head += ["struct T {", *methods, "};"]
     for (slot, ret, params), name in unit.virtuals.items():

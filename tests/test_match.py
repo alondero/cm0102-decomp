@@ -345,7 +345,9 @@ def test_a_compiler_that_hangs_ends_with_all_it_started(tmp_path, monkeypatch, h
     monkeypatch.setattr(match, "PRIORITY", 0)
     note, started = tmp_path / "pid", time.time()
     assert match.run_alone([sys.executable, "-c", HANGS, str(note), how], tmp_path, dict(os.environ), **limits) == (None, "")
-    assert time.time() - started < 60 and ends(int(note.read_text()))
+    assert time.time() - started < 60
+    assert note.exists() and note.read_text(), "the compiler was ended before it had started another"
+    assert ends(int(note.read_text()))
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="job objects belong to Windows")

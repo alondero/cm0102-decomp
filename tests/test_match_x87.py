@@ -481,3 +481,9 @@ def test_sixteen_bits_written_over_a_status_word_end_it(real):
     text = " ".join(real("d9442404 dc1d00709600 8b4c240c dfe0 f6c401 7407 668b442408 eb05 668b44240c 03c8 890d20709600 c3",
                          ret="void", args=["float", "s16", "s16"]))
     assert "0.5" in text and "fsw" not in text, text
+
+
+def test_a_64_bit_integer_of_two_separate_values_is_drafted(cpp):
+    # sub esp, 8 / mov eax, [esp+12] / mov ecx, [eax] / mov edx, [eax+8] / mov [esp], ecx / mov [esp+4], edx / fild qword [esp] / add esp, 8 / ret
+    lines = cpp("83ec08 8b44240c 8b08 8b5008 890c24 89542404 df2c24 83c408 c3", ret="double", args=["s32"])
+    assert lines == ["return (double)(s64)((u64)(u32)*(s32 *)(a1 + 8) << 32 | (u32)*(s32 *)a1);"], lines

@@ -87,6 +87,7 @@ class Effect:
     pushes: list = field(default_factory=list)      # position at which each argument was pushed
     negative: set = field(default_factory=set)      # arguments that are negative constants although their type is unsigned
     types: list = field(default_factory=list)       # "float" or "double" for each argument that is one
+    kept: bool = False              # the result is a variable of the source: it stood in a register over a clean-up
 
 
 @dataclass(eq=False)
@@ -1403,7 +1404,7 @@ class Builder(Maker):
         saves = {self.flow.notes[b.key, i.address].get("to") for b in self.blocks for i in b.insns if i.mnemonic == "push"}
         self.from_one = self.counted_from_one(taken, access, saves)
         taken = {self.from_one.get(t, t) for t in taken}
-        longest: dict = {}
+        longest, lists = {}, eh.list_lengths(eh.body(self.flow.img, self.flow.va).calls)
         for t, size in sorted(self.reached().items()):              # what a function touches that gets the address of an object is part of it
             if t in taken and t not in sizes and not any(o < t < o + s for o, s in longest.items()):
                 until = min([o for o in (*sizes, *saves, *slots) if o is not None and o > t], default=0)
@@ -1436,6 +1437,8 @@ class Builder(Maker):
                     elif len({s for at, s in access if at == o}) > 1:
                         self.parts.add(o)
                     limit = o
+            if t in lists:                                          # as much as is copied of it, or stored in it
+                limit = min(limit, max([t + lists[t]] + [o + s for o, s in access if t <= o < limit]))
             self.objects[t] = limit - t
         spans = sorted({(o, s) for o, s in access if self.object(o) is None})
         for o, s in spans:
@@ -1543,11 +1546,10 @@ class Builder(Maker):
             for i in b.insns:
                 note = self.flow.notes[b.key, i.address]
                 for k, op in enumerate(i.operands):
-                    if op.type == 3 and k in note and note[k] < off + size and off < note[k] + op.size:
+                    if op.type == 3 and k in note and note[k] < off + size and off < note[k] + (1 if i.mnemonic == "lea" else op.size):
                         if note[k] != off or op.size > size or op.size < size and not mixed or note["indexed"]:
                             return False
-                        plain = k == 0 and i.mnemonic == "mov"
-                        uses[n] += ["write"] if plain else ["read", "write"] if k == 0 and i.mnemonic not in ("cmp", "test", "push") else ["read"]
+                        uses[n] += how_used(i, k)
         if off >= 4 and not any("write" in u for u in uses):
             return False
         written, wanted = [True] * len(self.blocks), [False] * len(self.blocks)
@@ -2613,6 +2615,14 @@ def pass_on_whole(blocks) -> None:
 APART = -0x100000       # from here down: places of our own, for objects that take turns at one place of the original's stack
 
 
+def how_used(i, k: int) -> list[str]:
+    """What an instruction does with its operand number `k`, which lies in memory."""
+    if i.mnemonic.startswith(("fst", "fist")) and i.mnemonic != "fstcw" or k == 0 and i.mnemonic == "mov":
+        return ["write"]
+    only = i.mnemonic in ("cmp", "test", "push", "mul", "div", "idiv", "call", "jmp") or i.mnemonic[0] == "f" or i.mnemonic == "imul" and len(i.operands) == 1
+    return ["read"] if k or only else ["read", "write"]
+
+
 def separate_objects(b: Builder) -> None:
     """Every constructor call begins an object of its own, also where the compiler reuses the place of an earlier one.
     A use belongs to the constructor that reaches it; if several do, they fill the same object. In a place of two words
@@ -2741,6 +2751,67 @@ def compare_dates(blocks, make: Maker) -> None:
             x, high = x.a[0], 2
         return (*linear(x.a[0])[:1], linear(x.a[0])[1] + high, x.a[0], high) if x.op == "load" and x.w >= 16 else None
 
+    def copied(day: Node, year: tuple) -> tuple | None:
+        while day.op in ("trunc", "sext", "zext"):
+            day = day.a[0]
+        for b in blocks:
+            for e in b.effects:
+                if e.kind == "store" and e.w == 32 and e.a[1] is day and linear(e.a[0]) == (year[0], year[1] - 2):
+                    return *linear(e.a[0]), e.a[0], 0
+        return None
+
+    def same_dates(*sides) -> list | None:
+        """Where the years, the years again and the days were loaded from, if they are parts of the same two dates."""
+        places = [address(v) for v in sides]
+        for k in (0, 1):    # the day comes from the register that was just copied to the date's place
+            if places[k] and (not places[4 + k] or places[4 + k][0] != places[k][0]):
+                places[4 + k] = copied(sides[4 + k], places[k]) or places[4 + k]
+        if None in places or places[0][:2] != places[2][:2] or places[1][:2] != places[3][:2] or \
+                any(day[0] != year[0] or day[1] + 2 != year[1] for year, day in zip(places[:2], places[4:])):
+            return None
+        return places
+
+    def call(n: int, name: str, places: list) -> Effect:
+        make.blk, make.pos = n, blocks[n].end - 1
+        sides = [make.bin("sub", p[2], make.c(p[3])) if p[3] else p[2] for p in places[4:]]
+        e = Effect("call", sides, make.pos, target=("inline", name))
+        e.result = make.raw("result", v=e)
+        blocks[n].effects.append(e)
+        return e
+
+    def kept(n: int, middle: int, true: int, false: int, end: int, x, y, again, name: str, last: str) -> bool:
+        """The answer stays in a register: 1, 0 or what the days say come together in one block (008e8c40)."""
+        parts = (true, false, end)
+        join = blocks[end].succs[0] if len(blocks[end].succs) == 1 else None
+        if join is None or len(set(parts)) < 3 or any(blocks[k].succs != [join] or blocks[k].effects for k in parts) or \
+                [blocks[k].preds for k in parts] != [[n], [middle], [middle]]:
+            return False
+        at = [blocks[join].preds.index(k) for k in parts]
+        phis = [p for p in reachable(blocks) if p.op == "phi" and p.blk == join]
+        found = [p for p in phis if is_const(p.a[at[0]], 1) and is_const(p.a[at[1]], 0) and p.a[at[2]].op == "bool" and p.a[at[2]].a[0].op == last]
+        if len(found) != 1 or any(not (same(p.a[at[0]], p.a[at[1]]) and same(p.a[at[0]], p.a[at[2]])) for p in phis if p is not found[0]):
+            return False
+        places = same_dates(x, y, *again, *found[0].a[at[2]].a[0].a)
+        if not places:
+            return False
+        e, answer = call(n, name, places), found[0]
+        e.kept = True
+        answer.a[at[0]] = make.trunc(e.result, answer.w) if answer.w < 32 else e.result
+        for k in sorted(at[1:], reverse=True):
+            del blocks[join].preds[k]
+            for p in phis:
+                del p.a[k]
+        blocks[join].preds[blocks[join].preds.index(true)] = n
+        blocks[n].term, blocks[n].succs = ("jmp",), [join]
+        for gone in (middle, *parts):
+            blocks[gone].term, blocks[gone].succs, blocks[gone].preds = ("stop",), [], []
+        for v in reachable(blocks):     # loaded for the comparison, and used again behind it
+            if v.blk in (middle, *parts):
+                v.blk, v.pos = n, blocks[n].end - 1
+        if len(blocks[join].preds) == 1:
+            substitute(blocks, {p: p.a[0] for p in phis})
+        return True
+
     for n, b in enumerate(blocks):
         for name, first, second, last in (("date_later", "ugt", "ult", "sgt"), ("date_earlier", "ult", "ugt", "slt")):
             if not (one := ordered(b, first)):
@@ -2749,11 +2820,11 @@ def compare_dates(blocks, make: Maker) -> None:
             if blocks[middle].preds != [n] or blocks[middle].effects or not (two := ordered(blocks[middle], second)):
                 continue
             false, end = two[2:]
+            if kept(n, middle, true, false, end, x, y, two[:2], name, last):
+                break
             if blocks[end].preds != [middle] or blocks[end].effects or not (three := ordered(blocks[end], last)) or three[2:] != (true, false):
                 continue
-            places = [address(v) for v in (x, y, *two[:2], *three[:2])]
-            if None in places or places[0][:2] != places[2][:2] or places[1][:2] != places[3][:2] or true == false or \
-                    any(day[0] != year[0] or day[1] + 2 != year[1] for year, day in zip(places[:2], places[4:])):
+            if true == false or not (places := same_dates(x, y, *two[:2], *three[:2])):
                 continue
             t, f = blocks[true], blocks[false]
             phis = [p for p in reachable(blocks) if p.op == "phi" and p.blk in (true, false)]
@@ -2765,11 +2836,7 @@ def compare_dates(blocks, make: Maker) -> None:
             t.preds.remove(end)
             f.preds.remove(end)
             f.preds[f.preds.index(middle)] = n
-            make.blk, make.pos = n, b.end - 1
-            sides = [make.bin("sub", p[2], make.c(p[3])) if p[3] else p[2] for p in places[4:]]
-            e = Effect("call", sides, make.pos, target=("inline", name))
-            e.result = make.raw("result", v=e)
-            b.effects.append(e)
+            e = call(n, name, places)
             jumps = blocks[end].succs[0] == true
             b.term, b.succs = ("br", make.compare("ne" if jumps else "eq", e.result, make.c(0))), [true, false] if jumps else [false, true]
             for x in reachable(blocks):     # loaded for the comparison, and used again behind it
@@ -3204,6 +3271,9 @@ def explore(va: int, split: bool, apart=()) -> Flow:
             if fresh and len(cleanups) < 3:
                 at = min(fresh)
                 options += [{**cleanups, at: (None, 0)}] + [{**cleanups, at: (n, p)} for n in range(4) for p in (None, 0)]
+            if (not options or tried == 59) and not shown and flow.indirect:
+                shown = True
+                options.insert(0, {})
             continue
         new = unused_pushes(flow)
         if new - allocations:

@@ -6,7 +6,7 @@ import lift
 import match
 
 THIS = -1               # the receiver; the other arguments count from 0
-REACHES = "reach-1"     # another number whenever something here changes
+REACHES = "reach-2"     # another number whenever something here changes
 LIMIT = 0x4000          # longer than any record on the stack
 
 
@@ -23,7 +23,7 @@ def direct(img, va: int) -> tuple[dict, list]:
             seen.add(at)
             i = code[at]
             ops, name, step, esp = i.operands, i.mnemonic, at + i.size, level.get(at)
-            new = None
+            new, times = None, regs.get("times") if name.startswith("rep") else 1       # a repeated copy: how often, if that is known
             for n, op in enumerate(ops):
                 if op.type != 3 or op.mem.index or op.mem.segment or not op.mem.base:
                     continue
@@ -40,8 +40,8 @@ def direct(img, va: int) -> tuple[dict, list]:
                     k, off = regs[base]
                     if name == "lea":
                         new = k, off + place
-                    elif 0 < off + place + op.size <= LIMIT:
-                        out[k] = max(out.get(k, 0), off + place + op.size)
+                    elif times and 0 < off + place + op.size * times <= LIMIT:
+                        out[k] = max(out.get(k, 0), off + place + op.size * times)
             if name == "mov" and ops[0].type == ops[1].type == 1:
                 new = regs.get(i.reg_name(ops[1].reg))
             elif name in ("add", "sub") and ops[0].type == 1 and ops[1].type == 2 and i.reg_name(ops[0].reg) in regs:
@@ -57,7 +57,9 @@ def direct(img, va: int) -> tuple[dict, list]:
                 if esp is not None:
                     given |= {(p - esp) // 4: v for p, v in pushed.items() if p >= esp}
                 passed += [(ops[0].imm, theirs, k, off) for theirs, (k, off) in given.items() if off >= 0]
-            regs = {r: v for r, v in regs.items() if r not in written}
+            regs = {r: v for r, v in regs.items() if r not in written and not (r == "times" and "ecx" in written)}
+            if name == "mov" and ops[0].type == 1 and ops[1].type == 2 and i.reg_name(ops[0].reg) == "ecx":
+                regs["times"] = ops[1].imm
             if new is not None and name != "push" and ops[0].type == 1:
                 regs[i.reg_name(ops[0].reg)] = new
             if name == "ret":
@@ -124,10 +126,12 @@ def lists() -> None:
 
 def records(img, calls) -> dict[int, int]:
     """Place on the stack -> length, as far as the functions that get its address reach."""
+    lists = eh.list_lengths(calls)
     out: dict[int, int] = eh.stated_lengths(calls)
+    out |= {at: max(size, out.get(at, 0)) for at, size in lists.items()}
     for c in calls:
         row = ends(img).get(c.target, {})
         for k, given in ((THIS, c.receiver), *enumerate(c.pushed)):
-            if k in row and isinstance(given, tuple) and given[0] == "frame" and given[1] < 0:
+            if k in row and isinstance(given, tuple) and given[0] == "frame" and given[1] < 0 and not (given[1] in lists and k in dict(eh.COPIES.get(c.target, ()))):
                 out[given[1]] = max(out.get(given[1], 0), row[k])
     return out

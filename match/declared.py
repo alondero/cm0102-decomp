@@ -5,6 +5,7 @@ arguments are read as well but not used: of 57 drafts they changed, 51 were no b
 """
 from __future__ import annotations
 
+import functools
 import re
 import zlib
 from collections import Counter
@@ -64,6 +65,19 @@ def saved() -> dict[int, dict]:
         if not old.name.startswith(name):
             old.unlink(missing_ok=True)
     return {int(k): v for k, v in lift.saved(name, all_sources).items()}
+
+
+@functools.cache
+def votes() -> dict[int, Counter]:
+    """How often the exact sources give each function which whole number as its result; its own source counts three times."""
+    out = {}
+    for va, known in saved().items():
+        found = Counter(c[0] for c in known["callers"] if c[0] in BITS)
+        if known["own"] and known["own"][0] in BITS:
+            found[known["own"][0]] += 3
+        if found:
+            out[va] = found
+    return out
 
 
 def all_sources() -> dict[int, dict]:

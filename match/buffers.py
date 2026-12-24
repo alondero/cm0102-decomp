@@ -11,11 +11,15 @@ of two with as many uses the one used first. Names and the order of the declarat
 two, or two in place of one, changes the order as well."""
 from __future__ import annotations
 
+import functools
+import itertools
 import re
 import sys
 import time
 
+import lives
 import match
+import meaning
 import rewrite
 
 ARRAY = re.compile(r"^( *)u8 (\w+)\[(\w+)\];$")
@@ -28,6 +32,7 @@ NEAR = 12           # so close, changes are also tried two at a time
 WORSE = 8           # what a change may cost at first, if a second one follows
 SIMPLE = re.compile(r" *(?!return\b|goto\b|break\b|continue\b|case\b|default\b)[^{}:]*[^{}: ];$")
 VALUE = re.compile(r"^( *)(\w+) = (?:-?\w+|\(\w+\)\w+);$")
+FRONT = "void before() {}\n"
 VARIABLE = re.compile(r"^    (s8|u8|s16|u16|s32|u32|float|double) (\w+);$")
 
 
@@ -159,8 +164,78 @@ def pairs(lines: list[str]) -> list[tuple[str, str]]:
     return [(a, b) for _, a, b in sorted(out)[:PAIRS]]
 
 
+def apart(text: str, name: str, nearest: bool) -> str | None:
+    """The buffer declared anew in each block that uses it: the smallest ones, or the largest below that of the function. The compiler
+    joins equal ends of two cases only if they use the same buffer."""
+    lines = text.split("\n")
+    (declared, _), some = arrays(lines)[name], used(lines, name)
+    inside, ends = blocks(lines)
+    switches = {n for n in ends if re.search(r"\bswitch\b", lines[n])}
+    around = lambda n: [n, *around(inside[n])] if n in ends else []  # noqa: E731
+    entered = set()             # a jump to a case leads into these blocks
+    for n, line in enumerate(lines):
+        if re.match(r"\s*(case\b.*|default):", line):
+            entered.update(itertools.takewhile(lambda b: b not in switches, around(inside[n])))
+    outer, found = around(inside[declared]), set()
+    for n in some:
+        ways = [b for b in around(inside[n]) if b not in outer and b not in switches and b not in entered]
+        if not ways:
+            return None
+        found.add(ways[0 if nearest else -1])
+    found = {b for b in found if not found & {*around(b)[1:]}}
+    if len(found) < 2:
+        return None
+    for b in sorted(found, reverse=True):
+        lines.insert(b + 1, " " * (len(lines[b]) - len(lines[b].lstrip()) + 4) + lines[declared].strip())
+    del lines[declared]
+    return "\n".join(lines)
+
+
+def cleft(text: str, name: str) -> str | None:
+    """A number and a text buffer that only share their place on the stack"""
+    word = re.compile(rf"\*\(s32 \*\){name}\b")
+    if not word.search(text) or not re.search(rf"\((?:u32|s8 \*)\){name}\b", text):
+        return None
+    lines = word.sub(f"{name}_n", text).split("\n")
+    first = next(n for n, line in enumerate(lines) if line == "{" or re.match(r"\S.*\) *\{$", line))
+    return "\n".join([*lines[:first + 1], f"    s32 {name}_n;", *lines[first + 1:]])
+
+
+def turned(text: str) -> str:
+    """The first function of a file gets other code than a later one in some cases: the line in front added, or taken away."""
+    if FRONT in text:
+        return text.replace(FRONT, "", 1)
+    end = [0, *(m.end() for m in re.finditer(r'^#include "\w+\.h"\n', text, re.M))][-1]
+    return text[:end] + FRONT + text[end:]
+
+
+def settled(va: int, text: str, best: int) -> tuple[int, str]:
+    """(score, text) of the nearer of both forms, each compiled alone: among others a draft is a later function, stored it is the first."""
+    rows = [(score, n, t) for n, t in enumerate((text, turned(text))) if (score := rewrite.trial(va, [t])[0]) is not None]
+    return (min(rows)[0], min(rows)[2]) if rows else (best, text)
+
+
+@functools.lru_cache(64)
+def flow(text: str) -> tuple[dict, set] | None:
+    """(name -> for each separate part of the variable the lines that use it, pairs of variables that are needed at the same time),
+    or None where the function cannot be read as C or is so long that this would take minutes"""
+    found = meaning.read(text)
+    if not found:
+        return None
+    fn, first = rewrite.function(found[0]), found[1]
+    lines = {name: [{first + n.coord.line - 1 for n in part} for part in some] for name, some in lives.webs(found[0]).items()}
+    return lines, lives.in_each_others_way(fn, set(lives.plain(fn)))
+
+
+def keeps(good: bool, why: str) -> None:
+    if not good:
+        raise ValueError(f"{why}: another meaning")
+
+
 def shared(text: str, first: str, second: str) -> str:
-    """One variable in place of two."""
+    """One variable in place of two, neither of which is set while the other is needed. Without that condition the search found
+    texts nearer to the game that did something else."""
+    keeps((known := flow(text)) is not None and first in known[0] and second in known[0] and (first, second) not in known[1], first)
     lines = text.split("\n")
     some = used(lines, second)
     for n in some:
@@ -178,7 +253,9 @@ def parts(lines: list[str]) -> list[tuple[str, int]]:
 
 
 def parted(text: str, name: str, line: int) -> str:
-    """Two variables: the later uses get their own."""
+    """Two variables: the later uses get their own, if no value from before reaches them, nor one from them the uses before."""
+    known = flow(text)
+    keeps(known is not None and all(min(part) >= line or max(part) < line for part in known[0].get(name, [{line, -1}])), name)
     lines, k = text.split("\n"), 2
     if not re.search(rf"\b{name}\b", lines[line]):
         raise ValueError(name)          # the lines have moved
@@ -204,8 +281,8 @@ def single(lines: list[str]) -> list[tuple[str, int, list[int]]]:
 
 
 def inlined(text: str, name: str, line: int | None = None) -> str:
-    """The value in place of the variable, in one line or everywhere. What the value reads may have changed on the way: only the
-    comparison with the game tells."""
+    """The value in place of the variable, in one line or everywhere. What it reads from memory may have changed on the way:
+    only the comparison with the game tells."""
     lines = text.split("\n")
     at, *some = used(lines, name)
     if not (value := once(lines, name, [at, *some])):
@@ -218,6 +295,7 @@ def inlined(text: str, name: str, line: int | None = None) -> str:
     if line is None or len(some) == 1:
         del lines[at]
         del lines[next(n for n, x in enumerate(lines) if (m := VARIABLE.match(x)) and m[2] == name)]
+    keeps(meaning.keeps_meaning(text, "\n".join(lines)), name)
     return "\n".join(lines)
 
 
@@ -288,6 +366,8 @@ def moves(text: str) -> list[tuple]:
     inside, _ = blocks(lines)
     for name in found:
         out.append((f"{name} in its block", lambda t, x=name: closer(t, x)))
+        out += [(f"{name} in each block{', the smallest' * near}", lambda t, x=name, y=near: apart(t, x, y)) for near in (False, True)]
+        out.append((f"{name} without the number in it", lambda t, x=name: cleft(t, x)))
         groups.setdefault(name if place(name) is None else place(name), []).append(name)
     for names in groups.values():
         if len(names) == 1:

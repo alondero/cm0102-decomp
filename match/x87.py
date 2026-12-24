@@ -988,6 +988,9 @@ def compute(d, n) -> tuple[str, int, str]:
         return f"(float){text if level >= 14 else '(' + text + ')'}", 14, t
     if op == "whole":
         return f"(double)(s64){d.paren(d.expr(n.a[0])[:2], 14)}", 14, t
+    if op == "fild64" and n.a[0].op == "pair":
+        low, high = (d.paren(d.value(part, "u"), 14) for part in n.a[0].a)
+        return f"(double)(s64)(((u64)(u32){high} << 32) | (u32){low})", 14, t
     if op == "fild64" and n.a[0].w == 64:
         return f"(double){integers.operand(d, n.a[0], 14, True)}", 14, t
     if op == "fild64" and n.a[0].op in ("param", "fload"):

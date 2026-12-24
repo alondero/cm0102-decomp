@@ -95,6 +95,7 @@ def test_a_draft_ends_with_the_search_over_its_buffers(monkeypatch):
     monkeypatch.setattr(decomp.order, "arrange", lambda va, source, tree, best: (best, source, tree))
     monkeypatch.setattr(decomp, "finished", lambda va, best, source, tree: (best, source, tree))
     monkeypatch.setattr(buffers, "search", lambda va, text, best, log=None: (3, "closer"))
+    monkeypatch.setattr(buffers, "settled", lambda va, text, best: (best, text))     # it compiles
     assert decomp.solve_one(VA, 0)[1:4] == (9, 3, "closer")
 
 
@@ -220,3 +221,88 @@ def test_a_method_with_the_name_of_a_variable_is_not_a_use_of_it():
     assert [name for name, *_ in buffers.single(lines)] == ["n", "m"]
     assert buffers.shared(text, "m", "n").startswith("struct T { virtual void n(); };") and "m = a;\n    g(m);\n    m = a;" in buffers.shared(text, "m", "n")
     assert buffers.inlined(text, "n").startswith("struct T { virtual void n(); };")
+
+
+def test_a_buffer_of_its_own_in_each_case():
+    """004a5690: with one buffer for all cases the compiler joins equal ends that the game has twice"""
+    source = text("u8 date[20];", "switch (a) {", "case 0:", "    {", "    if (b) {", "        use(date);", "    }", "    return;", "    }",
+                  "case 1:", "    {", "    use(date);", "    return;", "    }", "}")
+    apart = flat(buffers.apart(source, "date", False))
+    assert apart.count("u8 date[20];") == 2 and apart[2] == "switch (a) {"
+    assert apart[4:6] == ["{", "u8 date[20];"] and apart[apart.index("case 1:") + 1:][:2] == ["{", "u8 date[20];"]
+    nearest = flat(buffers.apart(source, "date", True))
+    assert nearest[nearest.index("if (b) {") + 1] == "u8 date[20];" and nearest.count("u8 date[20];") == 2
+
+
+@pytest.mark.parametrize("body", [
+    ("u8 date[20];", "if (a) {", "    use(date);", "}"),                                        # one block only
+    ("u8 date[20];", "use(date);", "if (a) {", "    use(date);", "}"),                          # also used outside
+    ("u8 date[20];", "switch (a) {", "case 0:", "    {", "    use(date);", "    case 1:", "        use(date);", "    }", "}"),    # a jump into the block
+])
+def test_a_buffer_stays_one(body):
+    assert buffers.apart(text(*body), "date", False) is None
+
+
+def test_a_number_and_a_buffer_in_the_same_place():
+    source = text("u8 local_8[8];", "*(s32 *)local_8 = self;", "f(*(s32 *)local_8 + 4);", "g((u32)local_8, 5);")
+    assert flat(buffers.cleft(source, "local_8"))[2:-1] == ["s32 local_8_n;", "u8 local_8[8];", "local_8_n = self;", "f(local_8_n + 4);", "g((u32)local_8, 5);"]
+    assert buffers.cleft(text("u8 local_8[8];", "*(s32 *)local_8 = 1;"), "local_8") is None
+    assert buffers.cleft(text("u8 local_8[8];", "g((u32)local_8, 5);"), "local_8") is None
+
+
+def test_the_line_in_front_goes_in_and_out():
+    source = '#include "match.h"\n#include "disc.h"\n\nvoid f()\n{\n}\n'
+    other = buffers.turned(source)
+    assert other == source.replace('"disc.h"\n', '"disc.h"\nvoid before() {}\n') and buffers.turned(other) == source
+
+
+@pytest.mark.parametrize("alone, chosen", [((36, 0), (0, True)), ((30, 42), (30, False)), ((6, 6), (6, False)), ((None, 3), (3, True)), ((5, None), (5, False))])
+def test_first_or_later_in_a_file(monkeypatch, alone, chosen):
+    """00426900: among several texts a draft had nothing left to change, alone in its file 36 instructions differed"""
+    source = '#include "match.h"\nvoid f()\n{\n}\n'
+    scores = dict(zip((source, buffers.turned(source)), alone))
+    asked = []
+    monkeypatch.setattr(buffers.rewrite, "trial", lambda va, some: asked.append(len(some)) or [scores[t] for t in some])
+    assert buffers.settled(VA, source, 0) == (chosen[0], buffers.turned(source) if chosen[1] else source)
+    assert set(asked) == {1}, "each has to be compiled alone"
+
+
+# 007a5090: `first` is 0 only the first time round
+ROUND = ("s32 first;", "first = 0;", "while (1) {", "    if (first != 0) {", "        break;", "    }", "    first = 1;", "    use(first);", "}")
+
+
+def test_a_variable_is_not_parted_where_a_loop_brings_the_later_value_back():
+    source = text(*ROUND)
+    assert buffers.changed(source, lambda t: buffers.parted(t, "first", 8)) is None
+    straight = text("s32 first;", "first = 0;", "use(first);", "first = 1;", "use(first);")
+    assert flat(buffers.changed(straight, lambda t: buffers.parted(t, "first", 5)))[-4:] == ["use(first);", "first_2 = 1;", "use(first_2);", "}"]
+
+
+def test_a_value_is_not_written_out_past_a_change_of_what_it_reads():
+    loop = ("s32 n;", "s32 v;", "n = 0;", "while (n < 9) {", "    v = n;", "    n = n + 1;", "    use(v);", "}")
+    assert buffers.changed(text(*loop), lambda t: buffers.inlined(t, "v")) is None
+    still = text("s32 n;", "s32 v;", "n = g(1);", "v = n + 1;", "use(v);")
+    assert flat(buffers.changed(still, lambda t: buffers.inlined(t, "v")))[-3:] == ["n = g(1);", "use((n + 1));", "}"]
+
+
+def test_two_variables_that_are_both_needed_stay_two():
+    """008ac600: twice the width was overwritten with twelve times the width and used again later"""
+    source = text("s32 two;", "s32 twelve;", "two = g(2);", "while (h()) {", "    use(two);", "    twelve = g(12);", "    use(twelve);", "}")
+    assert buffers.changed(source, lambda t: buffers.shared(t, "two", "twelve")) is None
+    apart = text("s32 two;", "s32 twelve;", "two = g(2);", "use(two);", "twelve = g(12);", "use(twelve);")
+    assert "twelve" not in buffers.changed(apart, lambda t: buffers.shared(t, "two", "twelve"))
+
+
+def test_what_cannot_be_read_as_c_is_left_alone():
+    source = text("s32 a;", "s32 b;", "a = g(1);", "use(a);", "b = g(2);", "use(b);", "delete [] p;")
+    assert buffers.changed(source, lambda t: buffers.shared(t, "a", "b")) is None
+
+
+@pytest.mark.parametrize("line", ["p = (s32)new Thing((u32)q, 1);", "((V14_0 *)p)->call(1, 0);", "((T *)p)->fn_00401000(1);", "Date d;", "::operator_x(1);",
+                                  "new ((void *)p) Date(1);", "static s16 g_00de1f34 = g(0);", "p = (s32)new New0;", "Message o_frame_20(37, *(s16 *)(p + 4));",
+                                  "p = g((u32)&(Date(23, 7, 1971, -1)));", "(*(void (__stdcall **)(s32, s32))g_009671f8)(p, 1);", "u64 pair;",
+                                  "fn_00645800_005a53c0 o_frame_39[10];", "p = p & 0x80000000i64;", "Date o_frame(fn_00401000(28) + 1, ((T *)p)->fn_00401000(8));"])
+def test_the_c_plus_plus_of_our_drafts_is_understood(line):
+    source = "struct T {\n    void fn_00401000(s32);\n};\n\ns32 T::fn_00401100(s32 q)\n" + "\n".join(["{", "    s32 p;", "    s32 a;", "    s32 b;", "    p = q;",
+                                                                                                "    " + line, "    a = g(1);", "    use(a);", "    b = g(2);", "    use(b);", "}"])
+    assert buffers.changed(source, lambda t: buffers.shared(t, "a", "b")) is not None

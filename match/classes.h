@@ -123,3 +123,301 @@ struct Day {
 #endif
 
 #endif
+
+#if defined(INLINE_007DA070) && !defined(INLINE_007DA070_DONE)
+#define INLINE_007DA070_DONE
+__forceinline s32 pad_007da070(s32 a1, u32 a2)
+{
+    u32 v1;
+    if (a1 == 0 || a2 < 1) {
+        {
+            u8 file_name[256];
+            u8 file_type[256];
+            fn_00944cff((u32)g_00a78a50, 0, 0, (s32)file_name, (s32)file_type);
+            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1600);
+            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+            *(s32 *)g_00b67a34 = 0;
+        }
+        return 0;
+    }
+    v1 = strlen((s8 *)a1);
+    if (v1 < a2) {
+        do {
+            *(s8 *)(v1 + a1) = 32;
+            v1 = v1 + 1;
+            *(s8 *)(v1 + a1) = 0;
+        } while (v1 < a2);
+        return a1;
+    }
+    *(s8 *)(a1 + a2) = 0;
+    return a1;
+}
+#endif
+
+#if defined(INLINE_0086D800) && !defined(INLINE_0086D800_DONE)
+#define INLINE_0086D800_DONE
+__forceinline void add_0086d800(T *self, s32 record, s32 message)
+{
+    if (record == 0 || message == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_00a83b78, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 4112);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+        return;
+    }
+    ((T *)*(s32 *)self)->fn_0058e340(*(s32 *)((s32)self + 12) + *(s32 *)record * 8, *(s32 *)((s32)self + 12) + *(s32 *)record * 8 + 4, message);
+}
+#endif
+
+#if defined(INLINE_005C74D0) && !defined(INLINE_005C74D0_DONE)
+#define INLINE_005C74D0_DONE
+__forceinline s32 kind_005c74d0(s8 a1)
+{
+    switch (a1) {
+    case 1:
+    case 10:
+        return 2;
+    case 2:
+        return 3;
+    default: {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_009cd0a0, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 3864);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+        break;
+    }
+    case 0:
+    case 3:
+    case 4:
+    case 11:
+        break;
+    }
+    return 1;
+}
+#endif
+
+#if defined(INLINE_0053B900) && !defined(INLINE_0053B900_DONE)
+#define INLINE_0053B900_DONE
+__forceinline s32 fn_0053b900_inline(s32 a1)
+{
+    if (a1 == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_009b5ac8, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x349f);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+        return 0;
+    }
+    return *(s32 *)a1 >= *(s32 *)g_00ae235c - *(s32 *)g_00ae2350 * 2;
+}
+#endif
+
+#if defined(INLINE_005A0590) && !defined(INLINE_005A0590_DONE)
+#define INLINE_005A0590_DONE
+__forceinline s32 row_005a0590(const u8 *self, s32 a1)
+{
+    s32 local_204;
+    s32 v1;
+    if (a1 == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_009c8784, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 0x20b5);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+        return 0;
+    }
+    v1 = fn_00540a50(a1, (u32)&local_204, 1);
+    if (v1 != 0 && *&local_204 == 0) {
+        a1 = v1;
+    }
+    return *(s32 *)a1 * 359 + *(s32 *)self;
+}
+#endif
+
+#if defined(INLINE_004A2E10) && !defined(INLINE_004A2E10_DONE)
+#define INLINE_004A2E10_DONE
+__forceinline float value_004a2e10(T *self, s32 a1, s32 a2)
+{
+    s32 v1;
+    if (a1 == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_0099ca94, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 2274);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+    } else {
+        v1 = self->fn_004a4850(a1);
+        if (v1 != 0) {
+            return self->fn_004a2ec0(v1, a2);
+        }
+    }
+    return 0.0f;
+}
+#endif
+
+#if defined(INLINE_00669A10) && !defined(INLINE_00669A10_DONE)
+#define INLINE_00669A10_DONE
+__forceinline u32 fn_00669a10_inline(s32 a1)
+{
+    s32 v1;
+    if (a1 == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_009eaff4, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 983);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+        return 0;
+    }
+    v1 = *(s32 *)a1;
+    if (v1 != *(s32 *)g_009cf79c && v1 != *(s32 *)g_009cf77c && v1 != *(s32 *)g_009cf774 && v1 != *(s32 *)g_009cf770 && v1 != *(s32 *)g_009cf780 && v1 != *(s32 *)g_009cf76c && v1 != *(s32 *)g_009cf778) {
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+#if defined(INLINE_0048D200) && !defined(INLINE_0048D200_DONE)
+#define INLINE_0048D200_DONE
+__forceinline s32 item_0048d200(const u8 *self, s32 a1)
+{
+    if (a1 >= -1 && a1 <= *(s32 *)(self + 48)) {
+        return a1 == -1 ? (s32)self : *(s32 *)(*(s32 *)(self + 12) + a1 * 4);
+    }
+    {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_0099b80c, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 878);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+    }
+    return 0;
+}
+#endif
+
+#if defined(INLINE_00838C60) && !defined(INLINE_00838C60_DONE)
+#define INLINE_00838C60_DONE
+__forceinline s32 free_00838c60()
+{
+    s32 v1;
+    s32 v2;
+    s32 v3;
+    v2 = *(s32 *)g_00ae23bc;
+    if (v2 == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_00a801dc, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 14771);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+        return 0;
+    }
+    v3 = 0;
+    v1 = v2 + *(s32 *)g_00ae2364 * 110 - 110;
+    while (v3 < 16) {
+        if (*(s8 *)(v1 + 95) == 0) {
+            return v1;
+        }
+        v3 = v3 + 1;
+        v1 = v1 - 110;
+    }
+    return 0;
+}
+#endif
+
+#if defined(INLINE_009037B0) && !defined(INLINE_009037B0_DONE)
+#define INLINE_009037B0_DONE
+__forceinline void add_009037b0(u8 *self, s32 a1)
+{
+    s8 v1;
+    s32 v2;
+    if (*(s32 *)(self + 1083) == 0) {
+        *(s8 *)(self + 1087) = 0;
+        v2 = fn_00944e46(120);
+        *(s32 *)(self + 1083) = v2;
+        if (v2 == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_00aa1a1c, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 249);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+            return;
+        }
+    }
+    v1 = *(s8 *)(self + 1087);
+    if (v1 < 30) {
+        *(s32 *)(*(s32 *)(self + 1083) + v1 * 4) = *(s32 *)a1;
+        *(s8 *)(self + 1087) += 1;
+    }
+}
+#endif
+
+#if defined(INLINE_008B3930) && !defined(INLINE_008B3930_DONE)
+#define INLINE_008B3930_DONE
+__forceinline u32 row_008b3930(const u8 *self, s32 a1, s8 a2)
+{
+    s32 v1;
+    v1 = *(s32 *)g_00ae2364 - *(s32 *)a1 - 1;
+    if (v1 >= 0 && v1 < 16) {
+        if (a2 < 0 || a2 >= 10) {
+            a2 = 1;
+        }
+        return a2 * 155 + v1 * 1550 + (u32)self + 1085;
+    }
+    u8 file_name[256];
+    u8 file_type[256];
+    fn_00944cff((u32)g_00a8ccd0, 0, 0, (s32)file_name, (s32)file_type);
+    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 1679);
+    fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+    *(s32 *)g_00b67a34 = 0;
+    return 0;
+}
+#endif
+
+#if defined(INLINE_0086_102C) && !defined(INLINE_0086_102C_DONE)
+#define INLINE_0086_102C_DONE
+__forceinline void add_0086_102c(const u8 *self, const s32 *a1, void *date)
+{
+    if (date == 0) {
+        u8 file_name[256];
+        u8 file_type[256];
+        fn_00944cff((u32)g_00a83b78, 0, 0, (s32)file_name, (s32)file_type);
+        fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), file_name, file_type, 4140);
+        fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
+        *(s32 *)g_00b67a34 = 0;
+    } else {
+        ((T *)*(s32 *)(self + 4))->fn_0058e340(*(s32 *)(self + 16) + *a1 * 8, *(s32 *)(self + 16) + *a1 * 8 + 4, (u32)date);
+    }
+}
+#endif
+
+#if defined(DATE_ORDER) && !defined(DATE_ORDER_DONE)
+#define DATE_ORDER_DONE
+/* The first date is compared from a copy of its two words; a year compares without a sign (005a9ba0, 00830520). */
+struct DateWords { u32 at[2]; };
+inline s32 operator<(const Date &x, const Date &b)
+{
+    DateWords words = *(const DateWords *)&x;
+    Date &a = *(Date *)&words;
+    if ((u16)a.year < (u16)b.year) return 1;
+    if ((u16)a.year > (u16)b.year) return 0;
+    return a.day < b.day;
+}
+inline s32 operator>(const Date &x, const Date &b)
+{
+    DateWords words = *(const DateWords *)&x;
+    Date &a = *(Date *)&words;
+    if ((u16)a.year > (u16)b.year) return 1;
+    if ((u16)a.year < (u16)b.year) return 0;
+    return a.day > b.day;
+}
+#endif

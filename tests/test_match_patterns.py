@@ -3,6 +3,8 @@ import copy
 import sys
 from pathlib import Path
 
+import re
+
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
@@ -10,6 +12,7 @@ pytest.importorskip("pycparser")
 from pycparser import c_generator, c_parser  # noqa: E402
 
 import patterns  # noqa: E402
+import steps  # noqa: E402
 
 TYPES = "typedef int s32; typedef short s16; typedef unsigned u32; typedef unsigned short u16; void f(u32); typedef signed char s8; "
 
@@ -544,11 +547,11 @@ def test_a_pointer_without_an_index_stays(body):
 
 
 def test_a_loop_the_compiler_counts_down():
-    tree = c_parser.CParser().parse(TYPES + """void g(s32 p) { s32 i; s32 e;
-        if (*(s32 *)(p + 8) > 0) { i = *(s32 *)(p + 8); e = *(s32 *)(p + 4); do { f(e); e = e + 16; i = i - 1; } while (i != 0); } }""")
+    tree = c_parser.CParser().parse(TYPES + """void g(s32 p, s32 n) { s32 i; s32 e;
+        if (*(s32 *)(p + 8) > 0) { i = *(s32 *)(p + 8); e = *(s32 *)(p + 4); do { n = n + e; e = e + 16; i = i - 1; } while (i != 0); } }""")
     assert patterns.counts_up(tree) == 1 and patterns.tables(tree) == 1 and patterns.for_loops(tree) == 1
     text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
-    assert "for (i = 0; i < (*((s32 *) (p + 8))); i = i + 1) { f((*((s32 *) (p + 4))) + (i * 16)); }" in text
+    assert "for (i = 0; i < (*((s32 *) (p + 8))); i = i + 1) { n = n + ((*((s32 *) (p + 4))) + (i * 16)); }" in text
 
 
 def test_a_countdown_that_is_used_stays():
@@ -982,6 +985,14 @@ def test_each_loop_and_each_pointer_changes_alone():
     assert any("do {" not in t and "f3(a, b)" in t for t in texts) and len(texts) == 4
 
 
+def test_all_loops_that_count_down_change_together():
+    loop = lambda a: f"{a} = n * 581; k = 20; do {{ f3({a} + p, 0); {a} = {a} + 4; k = k - 1; }} while (k != 0); "  # noqa: E731
+    tree = c_parser.CParser().parse(TYPES + "s32 f3(s32, s32); void g(s32 p, s32 n) { s32 a, b, k; " + loop("a") + loop("b") + "k = 3; do { f(k); k = k - 1; } while (k != 0); }")
+    assert patterns.all_count_up(tree) == 2
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert text.count("for (k = 0; k < 20; k = k + 1) { f3(((n * 581) + (k * 4)) + p, 0); }") == 2, text
+
+
 @pytest.mark.parametrize("value, body, head", [
     ("f3(p, n)", "a = a + i;", "k"),                    # a call is made once
     ("*((s32 *) p)", "a = a + i;", "*((s32 *) p)"),     # the compiler loads it once by itself
@@ -1041,7 +1052,7 @@ def test_the_size_from_which_products_are_written_out():
 
 def used_and_stepped(body: str) -> tuple[int, str]:
     tree = c_parser.CParser().parse(TYPES + "s32 h(s32, s32); void g(u32 p) { s32 i; s32 v; s32 m; s16 n; " + body + "}")
-    count = patterns.used_and_stepped(tree)
+    count = steps.stepped_in_place(tree)
     return count, " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
 
 
@@ -1164,3 +1175,303 @@ def test_a_bit_set_in_a_byte_may_belong_to_a_wider_field(body, wanted):
     count = patterns.wider_bits(tree)
     text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("{ ")[2][:-2]
     assert count == bool(wanted) and (not wanted or text == wanted)
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("k = 0; if (n) { f(k); k = 0; } *(s32 *)p = k;", "if (n) { f(0); } *((s32 *) p) = 0;"),
+    ("k = -1; f(k); k = -1; f(k + n);", "f(-1); f(-1 + n);"),
+    ("k = 0; if (n) k = 0; f(k);", "if (n) ; f(0);"),
+    ("k = 0; f(k); k = 1; f(k);", None),
+    ("k = 0; f(k); k = k + 1;", None),
+    ("k = 0; f(k); k++;", None),
+    ("k = 0; f(&k); f(k);", None),
+    ("k = n; f(k);", None),
+    ("n = 0; f(n);", None),                                     # a parameter: it comes with a value
+    ("for (k = 0; i < k; i++) f(k); f(k);", None),              # set in the head of a loop
+])
+def test_a_variable_that_is_one_number_everywhere_is_that_number(body, wanted):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 i; s32 k; " + body + " }")
+    count = patterns.one_value(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2]
+    assert bool(count) == bool(wanted) and (not wanted or text == wanted), text
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("if (n > 0) { i = 0; do { f(i); i++; } while (i < n); }", ["i = 0; if (n > 0) { do { f(i); i++; } while (i < n); }"]),
+    ("if (n > 0) { k = 5; i = 0; do f(k + i++); while (i < n); }", ["k = 5; i = 0; if (n > 0) { do f(k + (i++)); while (i < n); }",
+                                                                    "k = 5; if (n > 0) { i = 0; do f(k + (i++)); while (i < n); }",
+                                                                    "i = 0; if (n > 0) { k = 5; do f(k + (i++)); while (i < n); }"]),
+    ("i = 2; if (n > 0) { i = 0; f(i); } f(i);", []),           # read behind it: the old value would be lost
+    ("if (n > 0) { i = 0; f(i); } f(i);", ["i = 0; if (n > 0) { f(i); } f(i);"]),      # no old value
+    ("i = 2; f(i); i = 0; k = 1; if (n > 0) { i = 0; f(i); } f(i);", ["i = 2; f(i); i = 0; k = 1; i = 0; if (n > 0) { f(i); } f(i);"]),
+    ("i = 0; f(i); if (n > 0) { i = 0; f(i); } f(i);", []),     # only when it is set just before
+    ("i = 2; f(i); if (n > 0) { i = 0; f(i); } i = 3; f(i);", ["i = 2; f(i); i = 0; if (n > 0) { f(i); } i = 3; f(i);"]),
+    ("if (i > 0) { i = 0; f(i); }", []),                        # read by the test
+    ("if (n > 0) { i = 0; f(i); } else f(i);", []),
+    ("if (n > 0) { i = n; f(i); }", []),
+    ("if (n > 0) { f(n); i = 0; f(i); }", []),                  # not at the start
+    ("while (n) { if (n > 0) { f(n); } }", []),
+])
+def test_a_number_set_first_in_a_branch_may_stand_before_the_test(body, wanted):
+    make = lambda: c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 i; s32 k; " + body + " }")
+    got = []
+    for change in patterns.set_before_test(make()):
+        tree = make()
+        assert change(tree)
+        got.append(" ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2])
+    assert got == wanted
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("h(n, *(s32 *)(p + 8), *(s32 *)(p + 12));", "h(n, *((struct Words2 *) (p + 8)));"),
+    ("h(n, *(s32 *)p, *(s32 *)(p + 4));", "h(n, *((struct Words2 *) p));"),
+    ("h(n, *(s32 *)(p + 8), *(s32 *)(p + 12)); h(1, *(s32 *)n, *(s32 *)(n + 4));",
+     "h(n, *((struct Words2 *) (p + 8))); h(1, *((struct Words2 *) n));"),
+    ("h(n, *(s32 *)(p + 8), *(s32 *)(p + 12)); h(1, 2, 3);", None),      # one call that has no such pair
+    ("h(n, *(s32 *)(p + 12), *(s32 *)(p + 8));", None),
+    ("h(n, *(s32 *)(p + 8), *(s32 *)(n + 12));", None),
+    ("h(n, *(s16 *)(p + 8), *(s16 *)(p + 12));", None),
+])
+def test_two_words_next_to_each_other_may_be_one_structure_argument(body, wanted):
+    make = lambda: c_parser.CParser().parse(TYPES + "s32 h(s32 a, s32 b, s32 c); void g(s32 p, s32 n) { " + body + " }")
+    changes = patterns.pair_arguments(make())
+    assert len(changes) == bool(wanted)
+    for change in changes:
+        tree = make()
+        assert change(tree)
+        text = " ".join(c_generator.CGenerator().visit(tree).split())
+        assert "struct Words2 { u32 at[2]; };" in text and re.search(r"s32 h\(s32 a, struct Words2( b)?\);", text), text
+        assert text.partition("void g(s32 p, s32 n) { ")[2] == wanted + " }"
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("while (1) { if (n) { f(1); i = i + 1; k = k + 4; } else { f(2); i = i + 1; k = k + 4; } }",
+     "while (1) { if (n) { f(1); } else { f(2); } i = i + 1; k = k + 4; }"),
+    ("do { if (n) { f(1); i++; } else { f(2); i++; } } while (i < n);", "do { if (n) { f(1); } else { f(2); } i++; } while (i < n);"),
+    ("while (1) { if (n) { f(1); i = i + 1; } else { f(2); i = i + 2; } }", None),
+    ("while (1) { if (n) { f(1); f(3); } else { f(2); f(3); } }", None),            # only the step of a loop
+    ("while (1) { if (n) { i = i + 1; } else { f(2); i = i + 1; } }", None),        # one way would be empty
+    ("while (1) { if (n) { if (k) { continue; } f(1); i = i + 1; } else { f(2); i = i + 1; } }", None),
+    ("if (n) { f(1); i = i + 1; } else { f(2); i = i + 1; }", None),
+])
+def test_a_step_on_both_ways_through_a_loop_stands_behind_them(body, wanted):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 i; s32 k; " + body + " }")
+    count = patterns.one_tail(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2]
+    assert bool(count) == bool(wanted) and (not wanted or text == wanted), text
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("if (n) { goto a; } if (k <= 0) { goto b; } f(1); a: ; ; b: ; f(2);", "if (n) { goto a; } if (k > 0) { f(1); } a: ; f(2);"),
+    ("if (n) { goto a; } if (k <= 0) { goto b; } f(1); a: f(3); b: ; f(2);", None),         # a jump between them skips something
+    ("if (n) { goto a; } if (k <= 0) { goto b; } f(1); b: ; a: ; f(2);", "if (n) { goto a; } if (k > 0) { f(1); } a: ; f(2);"),
+    ("if (n) { goto c; } if (k <= 0) { goto b; } f(1); c: f(4); a: ; b: ; if (n) { goto a; }", None),   # c lies inside
+])
+def test_a_jump_past_an_empty_end_is_a_condition(body, wanted):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 i; s32 k; " + body + " }")
+    count = patterns.empty_ends(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2]
+    assert bool(count) == bool(wanted) and (not wanted or text == wanted), text
+
+
+@pytest.mark.parametrize("start", ["k = 0; for (", "for (k = 0"])
+def test_all_pointers_beside_a_counter_change_together(start):
+    loop = "{a} = p; " + start + "; k < n; k = k + 1, {a} = {a} + 79) {{ f3({a}, k); }} "
+    tree = c_parser.CParser().parse(TYPES + "s32 f3(s32, s32); void g(s32 p, s32 n) { s32 a, b, k; " + loop.format(a="a") + loop.format(a="b") + "}")
+    assert patterns.all_indexed(tree) == 2
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert text.count(start + "; k < n; k = k + 1) { f3(p + (k * 79), k); }") == 2, text
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("if (n) { if (k) { f(1); f(3); goto a; } f(2); f(3); goto a; } f(4); a: ;", "if (n) { if (k) { f(1); } else { f(2); } f(3); goto a; } f(4); a: ;"),
+    ("if (k) { f(1); f(3); goto a; } f(2); f(4); goto a; b: f(5); a: ;", None),
+    ("if (k) { f(1); f(3); goto a; } f(2); f(3); goto b; b: f(5); a: ;", None),
+    ("if (k) { f(3); goto a; } f(2); f(3); goto a; b: f(5); a: ;", "if (!k) { f(2); } f(3); goto a; b: f(5); a: ;"),
+])
+def test_two_ways_that_end_alike_end_together(body, wanted):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 i; s32 k; " + body + " }")
+    count = patterns.ends_together(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2]
+    assert bool(count) == bool(wanted) and (not wanted or text == wanted), text
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("k = 0; while (1) { i = p; if (k >= i) { break; } f(k); k = k + 1; }", "k = 0; for (;; k = k + 1) { i = p; if (k >= i) { break; } f(k); }"),
+    ("while (1) { if (k >= n) { break; } f(k); k++; i = i + 4; }", "for (;; k++, i = i + 4) { if (k >= n) { break; } f(k); }"),
+    ("while (1) { if (k >= n) { break; } f(k); }", None),
+    ("while (k < n) { f(k); k = k + 1; }", None),
+    ("while (1) { if (k) { continue; } f(k); k = k + 1; }", None),
+])
+def test_an_endless_loop_with_a_step_at_its_end_steps_in_its_head(body, wanted):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 i; s32 k; " + body + " }")
+    count = patterns.step_in_head(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2]
+    assert bool(count) == bool(wanted) and (not wanted or text == wanted), text
+
+
+def test_what_the_compiler_does_around_loops_is_taken_back_together():
+    # in small what 00601a40 does: a number in a register, a step on both ways, a pointer beside the counter, one ending twice
+    body = """k = 0; if (n) { f(k); a = p; i = 0; while (1) { if (i >= n) { break; } if (p) { f(a); i = i + 1; a = a + 79; }
+              else { f(i); i = i + 1; a = a + 79; } } if (p) { f(1); f(3); goto x; } f(2); f(3); goto x; }
+              if (n <= 0) { goto y; } f(5); x: ; k = 0; y: ; f(k);"""
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 a; s32 i; s32 k; " + body + " }")
+    assert patterns.one_value(tree) and patterns.source_loops(tree)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2]
+    assert text == ("if (n) { f(0); i = 0; for (;; i = i + 1) { if (i >= n) { break; } if (p) { f(p + (i * 79)); } else { f(i); } } "
+                    "if (p) { f(1); } else { f(2); } f(3); goto x; } if (n > 0) { f(5); } x: ; f(0);"), text
+
+
+def test_the_game_shows_which_arguments_were_put_into_a_short_variable_first():
+    rows = ["mov ax, word ptr [0x500000]", "push 7", "mov word ptr [esp + 0x14], ax", "push 3", "mov edx, dword ptr [esp + 0x18]", "push edx", "push 1", "push 0", "call 0x401200",
+            "mov word ptr [esp + 8], cx", "mov eax, dword ptr [esp + 0xc]", "push eax", "call 0x401300",
+            "mov word ptr [esp + 8], cx", "mov eax, dword ptr [esp + 8]", "push eax", "push 5", "push eax", "xor eax, eax", "push eax", "call 0x401500",
+            "mov word ptr [esp + 8], cx", "jne *", "mov eax, dword ptr [esp + 8]", "push eax", "call 0x401400"]
+    assert patterns.short_places(list(enumerate(rows))) == {(0x401200, (3,)): ({0}, 1), (0x401500, (2, 4)): ({0}, 1)}
+
+
+def test_a_short_value_goes_into_a_variable_or_a_structure_on_its_way_to_the_call():
+    def changed(places) -> tuple[int, str]:
+        tree = c_parser.CParser().parse(TYPES + "extern s8 g_1[]; void cm_fn_00401000(s32, s16, s32); void fn_2(s16, s16); s32 fn_3(s16, s32, s32); void temp__Date(); void fn_4(s16, s32, s32); void g(void) { s32 v; v = 0; cm_fn_00401000(v, *(s16 *)g_1, 2); cm_fn_00401000(v, (s32)*(s16 *)g_1, 2); "
+                                        "fn_2(*(s16 *)g_1, *(s16 *)(g_1 + 4)); cm_fn_00401000(v, *(s16 *)(g_1 + 2), 3); temp__Date(*(s16 *)g_1, *(s16 *)g_1); temp__Date((s16)(v + 1), (s16)(v + 1)); temp__Date(3, *(s16 *)g_1); "
+                                        "v = fn_3(*(s16 *)g_1, (s32)cm_fn_00402000(5), 7); f(fn_3(*(s16 *)g_1, cm_fn_00402000(5), 7)); fn_4(*(s16 *)g_1, cm_fn_00402000(6), 1 + cm_fn_00402000(7)); }")
+        count = patterns.short_arguments(tree, places)
+        return count, " ".join(c_generator.CGenerator().visit(tree).split())
+
+    name = "cm_fn_00401000"
+    count, text = changed({(name, 3, (2,)): ({2}, 3)})
+    assert count == 1 and f"void {name}__2(s32, struct Short, s32);" in text and f"{name}(v, *((s16 *) g_1), 2);" in text
+    assert f"{name}__2(v, short_object(*((s16 *) (g_1 + 2))), 3);" in text and text.count("struct Short short_object(u16 v)") == 1
+    count, text = changed({(name, 3, (2,)): ({1, 2, 3}, 4)})
+    assert count == 2 and f"{name}__2(v, short_object(*((s16 *) g_1)), 2);" in text and "fn_2(*((s16 *) g_1), *((s16 *) (g_1 + 4)));" in text and text.count(f"void {name}__2(") == 1
+    assert changed({(name, 3, (2,)): ({1}, 4)})[0] == 0
+    count, text = changed({("Date", 2, (1, 2)): ({0, 1, 2}, 3)})
+    assert count == 2 and "s16 word;" in text and "temp__Date(word, word = *((s16 *) g_1)); temp__Date(word, word = (s16) (v + 1)); temp__Date(3, *((s16 *) g_1));" in text
+    count, text = changed({(name, 3, (2,)): ({2}, 3), (name, 3, (3,)): ({2}, 3)})
+    assert count == 1
+    count, text = changed({("fn_2", 2, (1,)): ({0}, 1), ("fn_2", 2, (2,)): ({0}, 1)})
+    assert count == 2 and "fn_2__1__2(short_object(*((s16 *) g_1)), short_object(*((s16 *) (g_1 + 4))));" in text
+    count, text = changed({("fn_3", 3, (1,)): ({0, 1}, 2)})
+    assert count == 2 and "{ s32 held; held = (s32) cm_fn_00402000(5); v = fn_3__1(short_object(*((s16 *) g_1)), held, 7); }" in text
+    assert "f(fn_3__1(short_object(*((s16 *) g_1)), cm_fn_00402000(5), 7));" in text
+    count, text = changed({("fn_4", 3, (1,)): ({0}, 1)})        # two calls keep their order
+    assert count == 1 and "fn_4__1(short_object(*((s16 *) g_1)), cm_fn_00402000(6), 1 + cm_fn_00402000(7));" in text
+    count, text = changed({("Date", 2, (2,)): ({2}, 3)})        # declared without its arguments
+    assert count == 1 and "temp__Date(3, word = *((s16 *) g_1));" in text
+    assert changed({})[0] == 0
+    assert changed({(name, 3, (4,)): ({0}, 3)})[0] == 0
+
+
+@pytest.mark.parametrize("declared, body, wanted", [
+    ("s32", "k = n / h(3); f((s8)k); f((s8)k);", ["s8 k; k = n / h(3); f(k); f(k);"]),
+    ("s32", "k = h(n); if ((s16)k > 3) f((s16)k);", ["s16 k; k = h(n); if (k > 3) f(k);"]),
+    ("s16", "k = h(n); f((s8)k);", ["s8 k; k = h(n); f(k);"]),
+    ("s32", "k = h(n); f((s8)k); f(k);", []),                   # read whole
+    ("s32", "k = h(n); f((s8)k); k++;", []),
+    ("s32", "k = h(n); f((s8)k); f((s16)k);", []),
+    ("s8", "k = h(n); f((s16)k);", []),                         # no narrower than it is
+    ("s32", "k = h(n); f((s8)k); f(&k);", []),
+])
+def test_a_variable_always_read_through_one_narrow_cast_is_that_narrow(declared, body, wanted):
+    make = lambda: c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { " + declared + " k; " + body + " }")
+    got = []
+    for change in patterns.narrow_variables(make()):
+        tree = make()
+        assert change(tree)
+        got.append(" ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("n) { ")[2][:-2])
+    assert got == wanted
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("k = 0; f(1); f(2); f(k);", ["f(1); k = 0; f(2); f(k);", "f(1); f(2); k = 0; f(k);"]),
+    ("k = 0; if (n) { f(k); }", ["if (n) { k = 0; f(k); }"]),
+    ("k = 0; if (n) { f(1); } else { f(k); }", ["if (n) { f(1); } else { k = 0; f(k); }"]),
+    ("k = 0; if (n) { f(k); } f(k);", []),                      # read behind the branch as well
+    ("k = 0; if (n) { f(k); } else { f(k); }", []),
+    ("k = 0; if (k) { f(k); }", []),
+    ("k = n; f(1); f(k);", []),
+    ("k = 0; if (n) goto end; f(k); end: f(k);", []),           # a jump past the new place
+    ("k = 0; if (n) { f(1); return; } f(k);", ["if (n) { f(1); return; } k = 0; f(k);"]),
+    ("{ k = 0; if (n) goto end; f(k); } end: f(1);", ["{ if (n) goto end; k = 0; f(k); } end: f(1);"]),      # nobody reads it there
+    ("k = 0; while (n) { if (p) break; f(1); } f(k);", ["while (n) { if (p) break; f(1); } k = 0; f(k);"]),
+    ("while (n) { k = 0; if (p) break; f(k); } f(k);", []),
+    ("while (n) { k = 0; switch (p) { case 1: continue; } f(k); } f(k);", []),
+    ("while (n) { k = 0; switch (p) { case 1: break; } f(k); } f(k);", ["while (n) { switch (p) { case 1: break; } k = 0; f(k); } f(k);"]),
+    ("k = 0; if (n) goto end; f(k); end: f(1);", ["if (n) goto end; k = 0; f(k); end: f(1);"]),
+    ("k = 0; f(1); h(&k);", []),
+    ("k = 0; f(k);", []),
+])
+def test_a_number_may_be_set_later(body, wanted):
+    make = lambda: c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 k; " + body + " }")
+    got = []
+    for change in patterns.set_later(make()):
+        tree = make()
+        assert change(tree)
+        got.append(" ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2])
+    assert got == wanted
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("f(1); f(2); k = 0; f(k);", ["k = 0; f(1); f(2); f(k);", "f(1); k = 0; f(2); f(k);", "k = 0; f(1); f(2); f(k);"]),
+    ("f(1); if (n) { k = 0; f(k); }", ["k = 0; f(1); if (n) { f(k); }"]),
+    ("k = 3; f(k); k = 0; f(k);", []),                          # an earlier value is still read
+    ("while (n) { f(1); k = 0; f(k); }", ["while (n) { k = 0; f(1); f(k); }"]),     # not out of a loop
+    ("f(1); k = n; f(k);", []),
+    ("h(&k); f(1); k = 0; f(k);", []),
+    ("k = 0; f(k);", []),
+    ("again: f(1); if (n) { k = 0; f(k); } goto again;", []),
+])
+def test_a_number_may_be_set_sooner(body, wanted):
+    make = lambda: c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 k; " + body + " }")
+    got = []
+    for change in patterns.set_sooner(make()):
+        tree = make()
+        assert change(tree)
+        got.append(" ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("s32 k; ")[2][:-2])
+    assert got == wanted
+
+
+@pytest.mark.parametrize("body, wanted", [
+    ("f(n ? 2 : 1);", ["s32 choice_1; if (n) { choice_1 = 2; } else { choice_1 = 1; } f(choice_1);"]),
+    ("if (f(n ? 2 : 1)) f(3);", ["s32 choice_1; if (n) { choice_1 = 2; } else { choice_1 = 1; } if (f(choice_1)) f(3);"]),
+    ("if (n) { k = 2; } else { k = 1; } f(k);", ["f((n) ? (2) : (1));"]),
+    ("if (n) k = 2; else k = 1; f(k); f(k);", ["k = (n) ? (2) : (1); f(k); f(k);"]),
+    ("if (n) { k = 2; } else { p = 1; } f(k);", []),
+    ("while (f(n ? 2 : 1)) ;", []),                             # worked out anew each time round
+    ("h(f(1), f(2) ? 2 : 1);", []),                             # the order of the calls
+    ("h(f(1), *(s32 *)p ? 2 : 1);", []),                        # the call may change the place
+    ("if (p && f(*(s32 *)p ? 2 : 1)) f(3);", []),               # nothing may be there
+    ("if (*(s32 *)p) { k = 2; } else { k = 1; } h(f(1), k);", ["k = (*((s32 *) p)) ? (2) : (1); h(f(1), k);"]),
+    ("if (n) k = 2; else k = 1; if (p) { p = 0; f(k); }", ["k = (n) ? (2) : (1); if (p) { p = 0; f(k); }"]),
+    ("if (n) { k = 2; } f(k);", []),
+])
+def test_a_choice_is_a_variable_or_stands_where_it_is_used(body, wanted):
+    make = lambda: c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 k; " + body + " }")
+    got = []
+    for change in patterns.choices(make()):
+        tree = make()
+        assert change(tree)
+        got.append(" ".join(c_generator.CGenerator().visit(tree.ext[-1]).split()).partition("n) { ")[2][:-2].replace("s32 k; ", ""))
+    assert got == wanted
+
+
+@pytest.mark.parametrize("body, count", [
+    ("k = *(s32 *)p; do { f(k); k--; } while (k != 0);", 0),            # f may change the place
+    ("k = *(s32 *)p; do { n += 3; k--; } while (k != 0);", 1),
+    ("k = n; do { f(1); k--; } while (k != 0);", 1),
+])
+def test_a_loop_counts_up_to_a_number_in_memory_only_if_nothing_in_it_can_change_that(body, count):
+    tree = c_parser.CParser().parse(TYPES + "void g(s32 p, s32 n) { s32 k; " + body.replace("f(k); k--", "f(1); k--") + " }")
+    assert patterns.counts_up(tree) == count
+
+
+def test_a_step_stays_where_a_turn_of_the_loop_can_leave_it_out():
+    text = "void g(s32 p, s32 n) { s32 v; s32 w; v = 0; do { w = v + 1; %s f(v); v = w; } while (w < n); }"
+    assert patterns.one_step(c_parser.CParser().parse(TYPES + text % "")) == 1
+    assert patterns.one_step(c_parser.CParser().parse(TYPES + text % "if (p) continue;")) == 0
+
+
+def test_a_loop_whose_count_in_memory_may_change_keeps_it_in_a_variable():
+    tree = c_parser.CParser().parse(TYPES + """void g(s32 p) { s32 i; s32 e;
+        if (*(s32 *)(p + 8) > 0) { i = *(s32 *)(p + 8); e = *(s32 *)(p + 4); do { f(e); e = e + 16; i = i - 1; } while (i != 0); } }""")
+    assert patterns.counts_up(tree) == 0

@@ -738,3 +738,26 @@ def test_no_move_turns_an_operation_into_nothing():
     # | 64 is gone where only `x = x` is left of it, though the score may be better
     assert not any("= *((u8 *)" in x for x in moved("one-side", "*(u8 *)(p + 217) = *(u8 *)(p + 217) | 64; return 0;"))
     assert len(moved("one-side", "a = b | 64; return a;")) == 2
+
+
+@pytest.mark.parametrize("use, address", [
+    ("f(*(s32 *)k);", True),
+    ("f(*(s16 *)(k + 6));", True),
+    ("*(s32 *)k = 1;", True),
+    ("f(*(s32 *)(n + k * 4));", False),                         # an index may be narrow
+    ("f(*(s32 *)(n + k));", False),
+    ("f(k);", False),
+])
+def test_a_variable_that_is_an_address_never_becomes_narrow(use, address):
+    source = "typedef int s32; typedef short s16; typedef signed char s8; void f(s32 a); void g(s32 n) { s32 k; s32 j; k = n; " + use + " }"
+    for change in (rewrite.retype("s8"), rewrite.retype_all("s32", "s16")):
+        tree = c_parser.CParser().parse(source)
+        at = next(n for n in rewrite.walk(rewrite.function(tree).body) if getattr(n, "name", None) == "k" and hasattr(n, "init"))
+        if address:
+            with pytest.raises(LookupError):
+                change(tree, at)
+        else:
+            change(tree, at)
+            assert rewrite.identifier(at).names[0] in ("s8", "s16")
+    tree = c_parser.CParser().parse(source)
+    rewrite.retype("u32")(tree, next(n for n in rewrite.walk(rewrite.function(tree).body) if getattr(n, "name", None) == "k" and hasattr(n, "init")))

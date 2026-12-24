@@ -16,9 +16,11 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import eh
 import importer
+import keeping
 import lift
 import limits
 import match
+import meaning
 import patterns
 import reach
 from importer import BASE
@@ -30,7 +32,7 @@ NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 FAILED = 1 << 30
-TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "bits", "buffers", "chains", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
+TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "bits", "buffers", "lives", "meaning", "keeping", "chains", "steps", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
 MISFIT = (LookupError, AttributeError, TypeError, ValueError, RecursionError, StopIteration, AssertionError)
 
 
@@ -750,10 +752,48 @@ def off_by_one(tree, node):
     node.op, node.right = op, A.Constant("int", str(int(digits, 0) + step) + tail)
 
 
+NARROW = ("s8", "u8", "s16", "u16")
+
+
+def base_of(node) -> str | None:
+    """v of `v`, `(s32)v` and `v + 6`"""
+    at = bare(node)
+    if isinstance(at, A.BinaryOp) and at.op in ("+", "-") and number(at.right) is not None:
+        at = bare(at.left)
+    return at.name if isinstance(at, A.ID) else None
+
+
+def addresses(tree) -> set[str]:
+    """The variables that are an address: *(s32 *)v, *(s32 *)(v + 6), the object of a member function, and what such a one is set to"""
+    found, copies = set(), []
+    members = {d.name for d in tree.ext if isinstance(d, A.Decl) and "restrict" in (d.funcspec or []) + (d.quals or []) + (d.storage or [])}
+    for n in walk(function(tree).body):
+        if isinstance(n, A.UnaryOp) and n.op == "*" and isinstance(n.expr, A.Cast):
+            found.add(base_of(n.expr.expr))
+        elif isinstance(n, A.FuncCall) and isinstance(n.name, A.ID) and n.name.name in members and n.args and n.args.exprs:
+            found.add(base_of(n.args.exprs[0]))
+        elif isinstance(n, A.Assignment) and n.op == "=" and isinstance(n.lvalue, A.ID) and (source := base_of(n.rvalue)):
+            copies.append((n.lvalue.name, source))
+    while more := {source for target, source in copies if target in found} - found:
+        found |= more
+    return found - {None}
+
+
+def narrow_addresses(tree) -> int:
+    """How often the function keeps only 8 or 16 bits of an address: wrong code, also where its score is better."""
+    fn, known = function(tree), addresses(tree)
+    variables = [*(fn.decl.type.args.params if fn.decl.type.args else ()), *(n for n in walk(fn.body) if isinstance(n, A.Decl))]
+    small = {d.name for d in variables if isinstance(d, A.Decl) and identifier(d) and identifier(d).names[0] in NARROW}
+    return len(small & known) + sum(
+        isinstance(n, A.Cast) and bool(identifier(n.to_type)) and identifier(n.to_type).names[0] in NARROW and is_address(tree, n.expr, known) or
+        isinstance(n, A.Assignment) and n.op == "=" and isinstance(n.lvalue, A.ID) and n.lvalue.name in small and is_address(tree, n.rvalue, known)
+        for n in walk(fn.body))
+
+
 def retype(name):
     def change(tree, node):
         target = identifier(node)
-        if target.names[0] == name:
+        if target.names[0] == name or name not in ("s32", "u32") and node.name in addresses(tree):
             raise LookupError
         target.names = [name]
         for d in tree.ext:
@@ -1648,10 +1688,21 @@ def candidates(tree):
                     yield at, "return-type", return_type(name)
 
 
+def is_address(tree, node, known=None) -> bool:
+    """&v, a buffer, something in the program, a variable used as an address, or any of them with an offset"""
+    at = bare(node)
+    if isinstance(at, A.BinaryOp) and at.op in ("+", "-") and number(at.right) is not None:
+        at = bare(at.left)
+    if isinstance(at, A.ID):
+        return at.name in (addresses(tree) if known is None else known) or any(isinstance(d, A.Decl) and d.name == at.name and isinstance(d.type, A.ArrayDecl)
+                                                 for d in [*tree.ext, *walk(function(tree).body)])
+    return isinstance(at, A.UnaryOp) and at.op == "&" or 0x400000 <= (number(at) or 0) < 0xE00000
+
+
 def retype_cast(name):
     def change(tree, node):
         target = identifier(node.to_type)
-        if target.names[0] == name:
+        if target.names[0] == name or name not in ("s32", "u32") and is_address(tree, node.expr):
             raise LookupError
         target.names = [name]
     return change
@@ -1677,7 +1728,7 @@ def retype_all(old, new):
         fn = function(tree)
         found = [d for d in [*(fn.decl.type.args.params if fn.decl.type.args else ()), *fn.body.block_items]
                  if isinstance(d, A.Decl) and identifier(d) and identifier(d).names[0] == old]
-        if len(found) < 2:
+        if len(found) < 2 or new not in ("s32", "u32") and any(d.name in addresses(tree) for d in found):
             raise LookupError
         for d in found:
             identifier(d).names = [new]
@@ -1699,14 +1750,19 @@ def kept(tree) -> bytes:
 
 
 def apply(saved: bytes, moves) -> A.FileAST:
-    """Raises LookupError where a move leaves `x = x` behind: that would be an operation of the game lost, whatever its score."""
+    """Raises LookupError where a move leaves wrong code behind, whatever its score."""
     tree, places = pickle.loads(saved)
-    before = to_itself(tree)
+    before = wrong(tree)
     for at, _, move in moves:
         move(tree, places[at])
-    if to_itself(tree) > before:
+    if any(new > old for new, old in zip(wrong(tree), before)):
         raise LookupError
     return tree
+
+
+def wrong(tree) -> tuple[int, int]:
+    """`x = x`, an operation of the game lost, and addresses cut to 8 or 16 bits"""
+    return to_itself(tree), narrow_addresses(tree)
 
 
 def to_itself(tree) -> int:
@@ -1753,10 +1809,11 @@ def nearby(tree, marks: dict[int, int], lines: set[int], source: str) -> set[int
     return out
 
 
-def second_step(va, saved, packed, moves, best, limit):
+def second_step(va, saved, packed, moves, best, limit, began):
     """Two changes that only help together: from each near-equal first change, try a second one."""
     found = None
     for first in moves:
+        sure = keeping.kept(saved, [first])
         tree = apply(saved, [first])
         marks: dict[int, int] = {}
         source = importer.emit(tree, packed, va, marks)
@@ -1773,7 +1830,7 @@ def second_step(va, saved, packed, moves, best, limit):
                     seen.add(text)
                     built.append((move, text))
         for (move, text), score in zip(built, trial(va, [t for _, t in built]) if built else []):
-            if score is not None and score < best:
+            if score is not None and score < best and (score == 0 or sure and same_program(after, [move], began, text)):
                 best, found = score, (score, after, move, text, first)
         if best == 0:
             break
@@ -1783,10 +1840,40 @@ def second_step(va, saved, packed, moves, best, limit):
     return score, apply(after, [move]), text, [first[1], move[1]]
 
 
+LOOKED_AT = 60          # changes that look nearer, of which the meaning is compared
+
+
+def same_program(saved, moves, began: str, text: str) -> bool:
+    """Do these changes keep what the draft does? By the rule of each change, and by comparing the text with the one the search began with."""
+    return keeping.kept(saved, moves) and meaning.keeps_meaning(began, text)
+
+
+def apart(moves: list) -> list:
+    """The first change for each place."""
+    out = {}
+    for move in moves:
+        out.setdefault(move[0], move)
+    return list(out.values())
+
+
+def exact_together(va, saved, packed, moves) -> tuple | None:
+    """Changes that may alter the meaning, all at once: they count only where the function becomes exact."""
+    built = []
+    for count in sorted({2, 3, 5, 8, 13, 21, len(moves)}):
+        try:
+            tree = apply(saved, chosen := apart(moves)[:count])
+            if text := text_of(tree, packed, va):
+                built.append((tree, text, [m[1] for m in chosen]))
+        except (LookupError, AttributeError, TypeError, ValueError):
+            continue
+    scores = trial(va, [text for _, text, _ in built]) if built else []
+    return next(((0, *row) for row, score in zip(built, scores) if score == 0), None)
+
+
 def improve(va: int, tree, packed: bool, rounds: int = 30, beam: int = 0, limit: int = 600, log=None, seconds: int = 150,
             only: frozenset | None = None) -> tuple:
     """Greedy search, with every kind of move or only some; returns the best score, its source and its tree."""
-    source = text_of(tree, packed, va)
+    source = began = text_of(tree, packed, va)
     best = trial(va, [source])[0] if source else None
     if best is None:
         return FAILED, source or "", tree
@@ -1813,7 +1900,13 @@ def improve(va: int, tree, packed: bool, rounds: int = 30, beam: int = 0, limit:
             if len(texts) >= limit:
                 break
         scores = trial(va, texts) if texts else []
-        good = sorted((s, i) for i, s in enumerate(scores) if s is not None and s < best)
+        nearer = sorted((s, i) for i, s in enumerate(scores) if s is not None and s < best)
+        good = [(s, i) for s, i in nearer[:LOOKED_AT] if s == 0 or same_program(saved, [tried[i]], began, texts[i])]
+        if not good and len(nearer) > 1 and (found := exact_together(va, saved, packed, [tried[i] for _, i in nearer])):
+            best, tree, source, used = found
+            if log is not None:
+                log.extend(used)
+            break
         if not good and not everywhere:
             everywhere = True
             continue
@@ -1821,7 +1914,7 @@ def improve(va: int, tree, packed: bool, rounds: int = 30, beam: int = 0, limit:
             break
         if not good:
             near = sorted((s, i) for i, s in enumerate(scores) if s is not None and s <= best + 6)[:beam]
-            step = second_step(va, saved, packed, [tried[i] for _, i in near], best, limit)
+            step = second_step(va, saved, packed, [tried[i] for _, i in near], best, limit, began)
             if step is None:
                 break
             best, tree, source, used = step
@@ -1838,6 +1931,7 @@ def improve(va: int, tree, packed: bool, rounds: int = 30, beam: int = 0, limit:
                 if len(chosen) in (2, 3, 5, 8, 13, 21, 34, 55):
                     choices.append(list(chosen))
         choices.append(chosen)
+        choices.append(apart([tried[i] for _, i in nearer]))        # with the guesses, for an exact function only
         built = []
         for choice in choices:
             try:
@@ -1847,8 +1941,9 @@ def improve(va: int, tree, packed: bool, rounds: int = 30, beam: int = 0, limit:
             except (LookupError, AttributeError, TypeError, ValueError):
                 pass
         results = trial(va, [b[1] for b in built]) if built else []
-        ranked = sorted((s, i) for i, s in enumerate(results) if s is not None)
-        if not ranked or ranked[0][0] >= best:
+        ranked = sorted((s, i) for i, s in enumerate(results) if s is not None and s < best)
+        ranked = next(([(s, i)] for s, i in ranked if s == 0 or same_program(saved, built[i][2], began, built[i][1])), [])
+        if not ranked:
             break
         best, (tree, source, used) = ranked[0][0], built[ranked[0][1]]
         if log is not None:

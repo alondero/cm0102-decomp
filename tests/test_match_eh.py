@@ -347,6 +347,7 @@ def scoped(body: str, monkeypatch) -> str:
     converter.tree, converter.va, converter.fn, converter.objects = tree, VA, tree.ext[-1], {"a": "Date", "b": "Date"}
     monkeypatch.setattr(converter, "states", lambda: {"a": (0, {0}), "b": (1, {1})}, raising=False)
     converter.scopes()
+    shared_place.tree = tree
     return " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
 
 
@@ -538,7 +539,7 @@ def test_a_draft_without_its_frame_is_refused(monkeypatch):
         eh.with_objects(tree, VA)
 
 
-def slots_of(text, size=20):
+def slots_of(text, size=20, reached=None):
     from pycparser import c_parser
 
     text = ("typedef unsigned u32; typedef unsigned short u16; typedef unsigned char u8; typedef int s32; void f(u32 x) { u8 s[%d]; " % size) + text + " }"
@@ -547,6 +548,7 @@ def slots_of(text, size=20):
                                                   "typedef int u32; typedef int u16; typedef int u8; typedef int s32;"))
     converter.fn, converter.unit, converter.aliases = tree.ext[-1], eh.importer.Unit(VA), {}
     converter.unions, converter.locals = set(), {"s": ("arr", eh.importer.BASE["u8"], size)}
+    converter.reached = reached or {}
     converter.gather()
     return [(a, b, t[0]) for a, b, t in converter.slots("s", 0, size)]
 
@@ -910,6 +912,7 @@ def shared_place(text, then=()):
     converter.own_places()
     for c in [c for c in converter.find(eh.A.FuncCall) if eh.called(c) in then]:
         converter.temporary(c, set())
+    shared_place.tree = tree
     return " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
 
 
@@ -951,10 +954,13 @@ def test_a_value_only_stored_behind_the_start_of_the_place_is_a_variable():
     assert "d__own" not in shared_place("*(s32 *)((u8 *)&d + 4) = x; *(s16 *)&d = x; " + TEMPORARY)
 
 
-def test_an_object_built_inside_an_expression_may_share_its_place_with_a_named_one():
+def test_an_object_built_inside_an_expression_may_share_its_place_with_a_named_one(monkeypatch):
     assert "temp__Date(3)" in (out := shared_place("if (x) { " + NAMED + "} " + TEMPORARY, {0x549f70})) and "made__Date__d" in out, out
     with pytest.raises(eh.importer.Unsupported, match="inside an expression"):
         shared_place(NAMED + TEMPORARY, {0x549f70})
+    monkeypatch.setattr(eh, "LOOSE", True)                  # the second try: the call stays as written and the draft says so
+    assert "cm_fn_00549f70((u32) (&d), 3)" in shared_place(NAMED + TEMPORARY, {0x549f70})
+    assert shared_place.tree.ext[0].name == "unplaced__object_built_inside_an_expression"
 
 
 def test_a_temporary_made_from_a_name_is_no_type_in_brackets():
@@ -1004,31 +1010,35 @@ def test_a_date_test_beside_objects_needs_no_second_header():
     assert eh.date_tests(text).count("classes.h") == 1 and "&Date(" in eh.date_tests(text)
 
 
-def compared(less: str = "<", more: str = ">", last: str = "<", second: str = "Date o_frame_8 = ((T *)a1)->fn_0054c5b0(1);", between: str = "") -> str:
-    return dated("s32 v2;", "u16 v3;", "u16 v4;", "s32 v5;", "s32 local_10;", "*(Words2 *)&local_10 = *(Words2 *)(u32)&(((T *)a1)->fn_0040a7d0(3));", "v1 = local_10;", *([between] if between else []), second,
-                 "v2 = (u32)&o_frame_8;", "v3 = *(u16 *)(v2 + 2);", "v4 = *(u16 *)((u8 *)&local_10 + 2);", f"if (v4 {less} v3) {{", "    v5 = 1;",
-                 f"}} else if (v4 {more} v3) {{", "    v5 = 0;", "} else {", f"    v5 = (s16)v1 {last} *(s16 *)v2;", "}", "f(v5);")
+COPY = "*(Words2 *){} = *(Words2 *)(u32)&(((T *)a1)->fn_0040a7d0(3));"
 
 
-@pytest.mark.parametrize("signs, name", [(("<", ">", "<"), "date_earlier"), ((">", "<", ">"), "date_later")])
-def test_two_returned_dates_are_compared_in_one_statement(signs, name):
-    """008e8c40, 0049f570: the first date is cleaned up while the second is made, so both belong to the statement with the comparison."""
-    text = compared(*signs)
+@pytest.mark.parametrize("at, used", [("local_10", "local_10"), ("&local_10__0", "(u8 *)&local_10__0")])
+def test_the_copy_of_a_date_belongs_to_the_comparison_whose_answer_is_kept(at, used):
+    """008e8c40, 0049f570: the first date is cleaned up while the second is made, so both belong to one statement."""
+    test = f"date_later((u32){used}, (u32)&(((T *)a1)->fn_0054c5b0(1)))"
+    text = dated(COPY.format(at), f"v1 = {test};", "if (v1 == 0) {", "}")
     out = eh.date_tests(text)
-    assert (f"    v5 = (*(Words2 *)&local_10 = *(Words2 *)(u32)&(((T *)a1)->fn_0040a7d0(3)), {name}((u32)&local_10, "
-            "(u32)&(((T *)a1)->fn_0054c5b0(1))));\n") in out
-    assert "o_frame_8" not in out[out.index("v5 = ("):] and "if (v4" not in out and "f(v5);" in out
+    assert f"    v1 = ({COPY.format(at)[:-1]}, {test});\n\n    if (v1 == 0) {{" in out
     assert out.count("\n") == text.count("\n") and eh.date_tests(out) == out      # the lines are counted elsewhere
 
 
-@pytest.mark.parametrize("text", [
-    compared(last="<="), compared(more="<"), compared(last=">"),                    # another question
-    compared(between="f(v1);"),                                                      # something happens between the two dates
-    compared().replace("f(v5);", "f(v1);"), compared().replace("f(v5);", "f(v3);"),  # parts of the dates are needed later
-    compared().replace("f(v5);", "f((u32)&o_frame_8);"),
+@pytest.mark.parametrize("more, named", [("", False), ("f((u32)&o_frame_8);", True)])
+def test_a_date_that_is_only_copied_for_the_comparison_has_no_name(more, named):
+    text = dated("Date o_frame_8 = ((T *)a1)->fn_0040a7d0(3);", "*(Words2 *)local_10 = *(Words2 *)(s32)(u32)&o_frame_8;",
+                 "v1 = date_later((u32)local_10, a1);", more or "f(v1);")
+    out = eh.date_tests(text)
+    assert ("o_frame_8" in out) == named and out.count("\n") == text.count("\n")
+    assert ("    v1 = (*(Words2 *)local_10 = *(Words2 *)(u32)&(((T *)a1)->fn_0040a7d0(3)), date_later((u32)local_10, a1));\n" in out) != named
+
+
+@pytest.mark.parametrize("body", [
+    (COPY.format("local_10"), "if (date_later((u32)local_10, a1) == 0) {", "}"),    # the answer is not kept
+    (COPY.format("local_10"), "v1 = date_later((u32)local_18, a1);"),                # another date
+    (COPY.format("local_10"), "f(v1);", "v1 = date_later((u32)local_10, a1);"),
 ])
-def test_other_comparisons_of_returned_dates_stay(text):
-    assert eh.date_tests(text) == text
+def test_other_comparisons_of_dates_stay(body):
+    assert eh.date_tests(dated(*body)) == dated(*body)
 
 
 @pytest.mark.parametrize("made, date", [
@@ -1344,6 +1354,8 @@ def test_a_bit_field_of_a_local_object_stays_a_bit_field(monkeypatch, access):
     ([(24, eh.EMPTY)], "v = self + 24; cm_fn_0054a110(v); *(s32 *)(v + 4) = 1;", "ctor__none__none__none__18_Date", "= 1;"),
     # while a member is destroyed only those before it are left, so the last one has no state
     ([(0, eh.EMPTY), (24, 0x68d040)], "cm_fn_0068d040(self + 60); cm_fn_0068d040(self + 24);", "dtor__none__none__none__0_Blank__18_List__3c_List", None),
+    # two states of the clean-up code destroy the same member
+    ([(8, eh.EMPTY), (8, eh.EMPTY)], "*(s32 *)(self + 4) = 1; return self;", "ctor__none__none__none__8_Blank", "= 1;"),
 ])
 def test_members_of_unknown_classes(monkeypatch, states, body, own, left):
     from types import SimpleNamespace
@@ -1407,3 +1419,100 @@ def test_a_reach_into_the_middle_of_a_class_says_nothing_once_its_length_is_know
     lengths = {}
     lift.class_lengths(lengths, InOrder(order), set(), {-60: 4, -40: 8, -28: 8}, set(), {-60: 44}, lambda end, until: -15 if end == -20 else end)
     assert lengths == {-28: 13}
+
+
+@pytest.mark.parametrize("behind, wanted", [
+    ("", [(0, 6, "arr")]),                                                              # 0045f380: six bytes, and the function reads as many as it is told
+    ("x = s[5];", [(0, 5, "arr"), (5, 6, "int")]),                                      # one that is read again is a variable
+    ("*(u32 *)(s + 8) = x;", [(0, 6, "arr"), (8, 12, "int")]),                          # not directly behind it
+])
+def test_what_is_only_stored_behind_a_buffer_is_its_end(behind, wanted):
+    assert slots_of("s[0] = 5; s[1] = 10; s[2] = 2; s[3] = 1; s[4] = 12; s[5] = 3; g((u32)s); " + behind, reached={("s", 0): 4}) == wanted
+
+
+def test_a_function_with_arguments_that_does_not_return_this_is_no_constructor(monkeypatch):
+    from types import SimpleNamespace
+
+    import decomp
+    tree = decomp.parse("typedef int s32; typedef unsigned u32;\ns32 cm_fn_00401000(u32 self, s32 a1)\n{\n    *(s32 *)(self + 8) = a1;\n}\n")
+    part = SimpleNamespace(kind="pointer", slot=-16, add=4, destructor=eh.EMPTY)
+    monkeypatch.setattr(eh, "frame", lambda *a: SimpleNamespace(states=[(-1, part)]))
+    monkeypatch.setattr(match, "game", lambda: None)
+    monkeypatch.setattr(eh, "tables", lambda: {})
+    converter = eh.Converter(tree, VA)
+    converter.changed, converter.makers = set(), {}
+    converter.own_class()
+    assert not converter.makers
+
+
+def test_clean_up_through_two_pointers_leaves_the_calls_as_written(monkeypatch):
+    from types import SimpleNamespace
+
+    import decomp
+    tree = decomp.parse("typedef int s32; typedef unsigned u32;\ns32 cm_fn_00401000(u32 self)\n{\n    return self;\n}\n")
+    parts = [SimpleNamespace(kind="pointer", slot=slot, add=0, destructor=eh.EMPTY) for slot in (-16, -20)]
+    monkeypatch.setattr(eh, "frame", lambda *a: SimpleNamespace(states=list(enumerate(parts))))
+    monkeypatch.setattr(match, "game", lambda: None)
+    converter = eh.Converter(tree, VA)
+    converter.changed, converter.makers = set(), {}
+    converter.own_class()
+    assert not converter.makers
+
+
+def test_a_draft_with_an_unplaced_object_says_so():
+    import decomp
+    tree = decomp.parse("typedef int s32; void unplaced__objects_overlap(void); s32 cm_fn_00401000(s32 a1) { return a1; }")
+    assert "// unplaced: objects overlap\n" in importer_text(tree)
+
+
+def importer_text(tree) -> str:
+    return eh.importer.emit(tree, False, VA)
+
+
+def test_an_object_without_a_beginning_is_a_buffer_in_a_marked_draft(monkeypatch):
+    import decomp
+    tree = decomp.parse("typedef unsigned char u8; typedef int s32; s32 cm_fn_00401000(s32 a1) { return a1; }")
+    converter = eh.Converter(tree, VA)
+    converter.objects, converter.locals, converter.changed = {"o_x": "Date"}, {"o_x": ("agg", "Date")}, set()
+    with pytest.raises(eh.importer.Unsupported, match="without a beginning"):
+        converter.never_begun("o_x")
+    monkeypatch.setattr(eh, "LOOSE", True)
+    converter.never_begun("o_x")
+    assert converter.objects == {} and converter.locals["o_x"] == ("arr", eh.importer.BASE["u8"], 8)
+    assert "unsigned char o_x[8];" in importer_text(tree).replace("u8 ", "unsigned char ")
+
+
+def test_a_jump_into_the_life_of_an_object_is_marked_in_the_second_try(monkeypatch):
+    import decomp
+    text = ("typedef int s32; typedef unsigned u32; void g(u32 x); void made__Date__o_x(void); s32 cm_fn_00401000(s32 a1) "
+            "{ if (a1) goto in; made__Date__o_x(); g((u32)&o_x); in: g((u32)&o_x); return a1; }")
+
+    def scoped():
+        converter = eh.Converter(decomp.parse(text), VA)
+        converter.objects, converter.changed = {"o_x": "Date"}, set()
+        monkeypatch.setattr(converter, "states", dict)
+        converter.scopes()
+        return converter.tree.ext[0]
+
+    with pytest.raises(eh.importer.Unsupported, match="jump into the life"):
+        scoped()
+    monkeypatch.setattr(eh, "LOOSE", True)
+    assert scoped().name == "unplaced__a_jump_into_the_life_of_an_object"
+
+
+def test_a_list_that_is_handed_on_with_its_count(monkeypatch):
+    """fn_0055fba0 copies as many bytes as it is told: 0058ad30 gives it two lists of two bytes, one behind the other"""
+    row = lambda place, count, more=0, many=0: eh.Call(1, 0x0055FBA0, None, 44, (0, 0, 0, 0, count, ("frame", place), many, more, 0, 0, 0))  # noqa: E731
+    calls = [row(-0x220, 2), row(-0x21E, 2), row(-0x218, 7), row(-0x100, ("register", "eax")), row(-0x80, 3, ("frame", -0x90), 5)]
+    monkeypatch.setattr(reach, "ends", lambda img: {0x0055FBA0: {5: 4}})
+    assert eh.stated_lengths(calls) == {}                                               # it may be longer
+    assert reach.records(None, calls) == {-0x220: 2, -0x21E: 2, -0x218: 7, -0x100: 4, -0x80: 3, -0x90: 5}
+
+
+@pytest.mark.parametrize("behind, wanted", [
+    ("g((u32)(s + 2));", [(0, 2, "arr"), (2, 4, "arr")]),                               # 0058ad30: another list
+    ("", [(0, 4, "arr")]),                                                              # 0058f7c0: the list is longer than what is copied of it
+])
+def test_what_lies_behind_the_part_of_a_list_that_is_copied(behind, wanted):
+    reached = {("s", 0): 2, **({("s", 2): 2} if behind else {})}
+    assert slots_of("s[0] = 5; s[1] = 10; s[2] = 2; s[3] = 1; g((u32)s); " + behind, reached=reached) == wanted
