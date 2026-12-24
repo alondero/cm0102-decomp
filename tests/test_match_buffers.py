@@ -145,3 +145,45 @@ def test_a_variable_with_an_address_moves_between_its_block_and_the_top():
     assert buffers.closer(top, "when") == inner
     names = [what for what, _ in buffers.moves(inner)]
     assert "when at the top" in names and "n at the top" not in names       # n has no address
+
+
+BRANCHES = """void f(s32 a)
+{
+    s32 n;
+    s32 m;
+    n = 0;
+    m = 0;
+    if (a) {
+        g(1);
+    } else if (h(a)) {
+        g(2);
+    } else {
+        g(3);
+    }
+    n = n + 1;
+    g(m + n);
+}"""
+
+
+def test_a_statement_moves_into_all_branches_and_back():
+    lines = BRANCHES.split("\n")
+    assert buffers.following(lines) == [13]
+    out = buffers.spread(BRANCHES, 13)
+    assert out.count("        n = n + 1;\n    }") == 3 and "\n    n = n + 1;" not in out
+    assert buffers.equal_ends(out.split("\n")) == [15]
+    assert buffers.gathered(out, 15) == BRANCHES
+    assert buffers.following(BRANCHES.replace(" else {", " else if (a > 2) {").split("\n")) == []        # not every way goes through a branch
+    assert buffers.equal_ends(out.replace("        n = n + 1;\n    } else {", "    } else {").split("\n")) == []
+
+
+def test_two_first_values_change_places():
+    lines = BRANCHES.split("\n")
+    assert buffers.values(lines) == [4]
+    assert "    m = 0;\n    n = 0;\n" in buffers.swapped(BRANCHES, 4)
+
+
+def test_braces_in_the_middle_of_a_line_open_and_close_blocks_too():
+    text = "struct A { s32 a; void f() { g(1); } };\nvoid f(s32 a)\n{\n    if (a) { g(1);\n        g(2);\n    } else { g(3); }\n    g(4);\n}"
+    inside, ends = buffers.blocks(text.split("\n"))
+    assert ends == {2: 7, 3: 5} and inside == {0: -1, 1: -1, 2: -1, 3: 2, 4: 3, 5: 2, 6: 2, 7: -1}
+    assert buffers.moves(text)[:0] == []

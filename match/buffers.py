@@ -24,6 +24,8 @@ WIDTHS = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4}
 LEAST = 5           # bytes: what is shorter is a variable
 PART = 40           # drafts compiled together
 PAIRS = 400         # variables tried as one
+SIMPLE = re.compile(r" *(?!return\b|goto\b|break\b|continue\b|case\b|default\b)[^{}:]*[^{}: ];$")
+VALUE = re.compile(r"^( *)(\w+) = (?:-?\w+|\(\w+\)\w+);$")
 VARIABLE = re.compile(r"^    (s8|u8|s16|u16|s32|u32|float|double) (\w+);$")
 
 
@@ -31,11 +33,18 @@ def blocks(lines: list[str]) -> tuple[dict, dict]:
     """Line -> the line that opens the block around it (-1: none); and the opening line -> the closing one."""
     opened, inside, ends = [-1], {}, {}
     for n, line in enumerate(lines):
-        if line.lstrip().startswith("}"):
-            ends[opened.pop()] = n
-        inside[n] = opened[-1]
-        if line.endswith("{"):
-            opened.append(n)
+        if "{" not in line and "}" not in line:
+            inside[n] = opened[-1]
+            continue
+        started = len(line) - len(line.lstrip(" }"))
+        for at, letter in enumerate(line):
+            if at == started:
+                inside[n] = opened[-1]
+            if letter == "{":
+                opened.append(n)
+            elif letter == "}" and len(opened) > 1 and (begin := opened.pop()) != n:
+                ends[begin] = n
+        inside.setdefault(n, opened[-1])
     return inside, ends
 
 
@@ -169,6 +178,61 @@ def parted(text: str, name: str, line: int) -> str:
     return "\n".join([*lines[:n + 1], lines[n].replace(f"{name};", f"{name}_{k};"), *lines[n + 1:]])
 
 
+def branches(lines: list[str], n: int) -> list[int] | None:
+    """The lines that close the branches of the if that ends in line n; None if a way leads past all of them."""
+    opened = {end: begin for begin, end in blocks(lines)[1].items()}
+    out = []
+    while n in opened:
+        out.append(n)
+        n = opened[n]
+        if not lines[n].lstrip().startswith("} else"):
+            break
+    ways = len(out) > 1 and re.match(r" *if \(.*\{$", lines[n]) and lines[opened[out[0]]].strip() == "} else {"
+    return out if ways else None
+
+
+def following(lines: list[str]) -> list[int]:
+    """Statements directly behind an if with an else"""
+    return [n for n in range(1, len(lines)) if SIMPLE.match(lines[n]) and not DECLARED.match(lines[n]) and lines[n - 1].strip() == "}" and branches(lines, n - 1)]
+
+
+def spread(text: str, n: int) -> str:
+    """The statement in line n at the end of each branch before it"""
+    lines = text.split("\n")
+    for end in branches(lines, n - 1):
+        lines.insert(end, "    " + lines[n])
+        n += 1
+    del lines[n]
+    return "\n".join(lines)
+
+
+def equal_ends(lines: list[str]) -> list[int]:
+    """Ends of an if with an else whose branches all end with the same statement"""
+    return [n for n, line in enumerate(lines) if line.strip() == "}" and (found := branches(lines, n)) and SIMPLE.match(lines[n - 1])
+            and len({lines[end - 1] for end in found}) == 1]
+
+
+def gathered(text: str, n: int) -> str:
+    lines = text.split("\n")
+    if n not in equal_ends(lines):
+        raise ValueError(n)             # the lines have moved
+    lines.insert(n + 1, lines[n - 1][4:])
+    for end in branches(lines, n):
+        del lines[end - 1]
+    return "\n".join(lines)
+
+
+def values(lines: list[str]) -> list[int]:
+    """The first of two neighbouring stores of a constant"""
+    return [n for n in range(len(lines) - 1) if (a := VALUE.match(lines[n])) and (b := VALUE.match(lines[n + 1])) and a[1] == b[1] and a[2] != b[2]]
+
+
+def swapped(text: str, n: int) -> str:
+    lines = text.split("\n")
+    lines[n], lines[n + 1] = lines[n + 1], lines[n]
+    return "\n".join(lines)
+
+
 def place(name: str) -> int | None:
     m = re.match(r"local_([0-9a-f]+?)(?:__([0-9a-f]+))?(?:_\d+)?$", name)
     return int(m[2] or "0", 16) - int(m[1], 16) if m else None
@@ -215,13 +279,16 @@ def moves(text: str) -> list[tuple]:
                     out.append((f"{names[0][0]}[{end - at}]", lambda t, x=[n for n, _ in names], y=end - at: resized(t, x, y)))
     out += [(f"one variable for {a} and {b}", lambda t, x=a, y=b: shared(t, x, y)) for a, b in pairs(lines)]
     out += [(f"{name} from line {n} on", lambda t, x=name, y=n: parted(t, x, y)) for name, n in parts(lines)]
+    out += [(f"line {n} in all branches", lambda t, x=n: spread(t, x)) for n in following(lines)]
+    out += [(f"equal ends at line {n} once", lambda t, x=n: gathered(t, x)) for n in equal_ends(lines)]
+    out += [(f"lines {n} and {n + 1} swapped", lambda t, x=n: swapped(t, x)) for n in values(lines)]
     return out
 
 
 def changed(text: str, change) -> str | None:
     try:
         return change(text)
-    except (StopIteration, KeyError, ValueError, IndexError):
+    except (StopIteration, KeyError, ValueError, IndexError, TypeError):
         return None
 
 
