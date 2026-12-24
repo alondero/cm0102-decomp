@@ -162,13 +162,16 @@ class Unresolved(Exception):
 
 ADDRESS = re.compile(r"(?:^|[^0-9A-Za-z]|^\?\?[01])(fn|g)_([0-9a-f]{8})(?![0-9a-f])")
 IMPORT = re.compile(r"__imp__(\w+?)(?:@\d+)?$")
+# Variables inside a function: `static s16 g_<address>` with the type at the end of the name, and the byte that says it has its value.
+LOCAL = re.compile(r"_?\?g_([0-9a-f]{8})@\?\w+\?\?.*@4(?:[CDEFGHIJKMN]|[UV].*@)A$")
+GUARD = re.compile(r"_?\?\$S(\d+)@\?\w+\?\?.*@4EA$")
 
 
 class Linker:
     """Places the object's function at its original address and everything it refers to where the original keeps it."""
 
-    def __init__(self, obj: Coff, img: Image, va: int):
-        self.obj, self.img = obj, img
+    def __init__(self, obj: Coff, img: Image, va: int, source: str = ""):
+        self.obj, self.img, self.source = obj, img, source
         self.entry = obj.function(va)
         self.placed = {self.entry.section: va - self.entry.value}
         self.queue = [self.entry.section]
@@ -186,6 +189,31 @@ class Linker:
             return found[0]
         self.misplaced.append(f"{name}: " + ("the game has two of these, and which one this is, is not known" if homes else "not a constant of the game"))
         return there
+
+    @functools.cached_property
+    def guards(self) -> dict[str, int]:
+        """The hidden byte of the variables inside a function -> its address, which the source gives as `// guard 0x<address>`."""
+        names = sorted({(int(m[1]), s.name) for s in self.obj.symbols.values() if s.section > 0 and (m := GUARD.match(s.name))})
+        given = [int(n, 16) for line in re.findall(r"//\s*guard((?: 0x[0-9a-fA-F]+)+)", self.source) for n in line.split()]
+        return dict(zip((name for _, name in names), given)) if len(names) == len(given) else {}
+
+    def local(self, symbol: Symbol, addend: int) -> int | None:
+        """Where the game keeps a variable that the source declares inside the function; None: this symbol is something else.
+        The address never comes from the original's code. Arrays stay refused: they look like pointers here."""
+        if self.obj.sections[symbol.section - 1].name != ".bss":
+            return None
+        if m := LOCAL.match(symbol.name):
+            address = int(m[1], 16)
+        elif symbol.name in self.guards:
+            address = self.guards[symbol.name]
+        else:
+            return None
+        own = len(self.obj.sections[symbol.section - 1].data)
+        size = min((s.value for s in self.obj.symbols.values() if s.section == symbol.section and s.value > symbol.value), default=own) - symbol.value
+        text = self.img.sections[0]
+        if text[0] <= address < text[0] + len(text[1]) or not 0 <= addend < size or self.img.read(address, size) != b"\0" * size:
+            return None
+        return address
 
     def external(self, name: str) -> int:
         if name == "__except_list":
@@ -215,7 +243,11 @@ class Linker:
                 target = self.external(symbol.name) + addend
             elif symbol.section < 0:
                 target = symbol.value + addend
+            elif (address := self.local(symbol, addend)) is not None:
+                target = address + addend
             else:
+                if self.obj.sections[symbol.section - 1].name == ".text" and symbol.section not in (index, self.entry.section) and symbol.value + addend:
+                    raise Unresolved(f"{symbol.name} does not begin its section")
                 if symbol.section not in self.placed:
                     there, = struct.unpack("<I", self.img.read(base + at, 4).ljust(4, b"\0"))
                     if kind == REL32:
@@ -240,7 +272,7 @@ def compare(data: bytes, img: Image, va: int, source: str = "") -> Result:
     obj = Coff(data)
     if obj.function(va) is None:
         return Result("MISSING", f"no function fn_{va:08x} in the object")
-    linker = Linker(obj, img, va)
+    linker = Linker(obj, img, va, source)
     try:
         first = linker.queue[0]
         section, start = linker.link(first), linker.entry.value
@@ -260,6 +292,8 @@ def compare(data: bytes, img: Image, va: int, source: str = "") -> Result:
                 if own_data(obj, index):
                     break
                 return Result("DIFFERS", f"{name} at {linker.placed[index] & 0xFFFFFFFF:08x} differs", [], code)
+            if obj.sections[index - 1].name == ".text" and (linker.placed[index] not in img.functions or differences(linked, img, linker.placed[index])):
+                return Result("DIFFERS", f"the function at {linker.placed[index] & 0xFFFFFFFF:08x} is unknown or has another end", [], code)
     except Unresolved as e:
         return Result("UNRESOLVED", str(e))
     if own := [name for index in linker.queue if (name := own_data(obj, index))]:

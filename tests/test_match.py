@@ -70,6 +70,95 @@ def test_data_of_its_own_is_refused(name, symbol, status):
     assert verdict(obj).status == status
 
 
+LOCAL, GUARD = "_?g_00987000@?1??fn_00401000@@YAXH@Z@4FA", "_?$S1@?1??fn_00401000@@YAXH@Z@4EA"
+
+
+def local(*symbols, name=b".bss", **more):
+    """The function reads the first of these from a section of its own object, 4 bytes for each."""
+    return coff(relocs=((1, symbols[0], DIR32), (7, "?fn_00401100@@YAXI@Z", REL32)), extra=((name, b"\0" * 4, symbols[0], ()),), **more)
+
+
+def test_a_variable_inside_the_function_stands_where_its_name_says():
+    assert verdict(local(LOCAL)).status == "EXACT"
+    assert verdict(local(LOCAL.replace("00987000", "00987004"))).status == "DIFFERS"
+
+
+@pytest.mark.parametrize("symbol", ["_table", "_g_00987000", "?g_00987000@@3FA", LOCAL.replace("g_00987000", "seen"),
+                                    LOCAL.replace("@4FA", "@4PAFA"), LOCAL.replace("@4FA", "@4PAY01FA")])
+def test_only_a_named_variable_inside_the_function_is_taken(symbol):
+    """An array has a length, and that would be ours alone; its name is that of a pointer."""
+    assert verdict(local(symbol)).status == "DATA"
+
+
+@pytest.mark.parametrize("kind", ["UDate", "VDate"])
+def test_an_object_inside_the_function_is_taken_by_its_name(kind):
+    assert verdict(local(LOCAL.replace("@4FA", f"@4{kind}@@A"))).status == "EXACT"
+
+
+@pytest.mark.parametrize("behind, status", [(b"\x90" * 15, "EXACT"), (b"\xcc" * 15, "EXACT"), (b"\x40\xc3" + b"\x90" * 13, "DIFFERS")])
+def test_a_function_the_compiler_adds_must_end_where_the_games_does(behind, status):
+    """The cleanup of a static object is often one `ret`, which stands in many places of the game."""
+    code = b"\x68\0\0\0\0\xc3"
+    text = (b"\x68" + struct.pack("<I", VA + 16) + b"\xc3").ljust(16, b"\x90") + b"\xc3" + behind
+    img = match.Image([(VA, text.ljust(0x200, b"\x90")), (0x00987000, b"\0" * 64)], imports={}, functions={VA: 6, VA + 16: 1, VA + 0x40: 16})
+    obj = coff(code=code, relocs=((1, "_$E2", DIR32),), extra=((b".text", b"\xc3", "_$E2", ()),))
+    assert verdict(obj, img).status == status
+    del img.functions[VA + 16]
+    img.entries.remove(VA + 16)
+    assert verdict(obj, img).status == "DIFFERS"      # not a function of the game, as far as we know
+
+
+def test_a_function_the_compiler_adds_is_reached_at_its_beginning_only():
+    """Behind another one in the same section it would be the first one whose place and end are looked at."""
+    text = (b"\x68" + struct.pack("<I", VA + 20) + b"\xc3").ljust(16, b"\x90") + b"\x90" * 4 + b"\xc3"
+    img = match.Image([(VA, text.ljust(0x200, b"\x90")), (0x00987000, b"\0" * 64)], imports={}, functions={VA: 6, VA + 16: 5, VA + 0x40: 16})
+    obj = coff(code=b"\x68\4\0\0\0\xc3", relocs=((1, "_$E2", DIR32),), extra=((b".text", b"\x90" * 4 + b"\xc3", "_$E2", ()),))
+    assert verdict(obj, img).status == "UNRESOLVED"
+
+
+@pytest.mark.parametrize("addend, status", [(2, "EXACT"), (4, "DATA"), (-2, "DATA")])
+def test_only_the_place_of_the_variable_itself_is_reached_through_its_name(addend, status):
+    code = CODE.replace(b"\0\0\0\0", struct.pack("<i", addend), 1)
+    original = ORIGINAL.replace(struct.pack("<I", 0x00987000), struct.pack("<I", 0x00987008 + addend))
+    assert verdict(local(LOCAL.replace("00987000", "00987008"), code=code), image(original)).status == status
+
+
+def test_a_variable_reached_through_the_name_of_the_section_is_refused():
+    obj = coff(relocs=((1, ".bss", DIR32), (7, "?fn_00401100@@YAXI@Z", REL32)), extra=((b".bss", b"\0" * 4, ".bss", ()), ))
+    assert verdict(obj).status == "DATA"
+
+
+@pytest.mark.parametrize("source, status", [("// guard 0x987000 0x987001", "EXACT"), ("// guard 0x987001 0x987000", "DIFFERS")])
+def test_two_hidden_bytes_are_not_mixed_up(source, status):
+    code, text = b"\xa0\0\0\0\0\xa0\0\0\0\0\xc3", b"\xa0" + struct.pack("<I", 0x00987000) + b"\xa0" + struct.pack("<I", 0x00987001) + b"\xc3"
+    img = image(text)
+    img.functions[VA] = 11
+    obj = coff(code=code, relocs=((1, GUARD, DIR32), (6, GUARD.replace("$S1", "$S2"), DIR32)),
+               extra=((b".bss", b"\0", GUARD, ()), (b".bss", b"\0", GUARD.replace("$S1", "$S2"), ())))
+    assert verdict(obj, img, source).status == status
+
+
+@pytest.mark.parametrize("symbol", [LOCAL, LOCAL.replace("@4FA", "@4UDate@@A")])
+def test_the_whole_place_of_a_variable_must_be_empty_at_the_start(symbol):
+    assert verdict(local(symbol), image(data=b"\0\0\0\1" + b"\0" * 60)).status == "DATA"
+
+
+def test_a_variable_with_a_value_from_the_start_is_data():
+    assert verdict(local(LOCAL, name=b".data")).status == "DATA"
+    assert verdict(local(LOCAL), image(data=b"\0\1" + b"\0" * 62)).status != "EXACT"
+
+
+def test_a_variable_inside_the_function_is_not_code():
+    text = ORIGINAL.replace(struct.pack("<I", 0x00987000), struct.pack("<I", 0x00401120)).ljust(0x120, b"\x90") + b"\0" * 16
+    assert verdict(local(LOCAL.replace("00987000", "00401120")), image(text)).status == "DATA"
+
+
+@pytest.mark.parametrize("source, status", [("// guard 0x987000", "EXACT"), ("// guard 0x00987000", "EXACT"), ("// guard 0x987001", "DIFFERS"),
+                                            ("", "DATA"), ("// guard 0x987000 0x987004", "DATA")])
+def test_the_byte_that_says_a_variable_has_its_value_is_named_in_the_source(source, status):
+    assert verdict(local(GUARD), source=source).status == status
+
+
 def test_the_compiler_gets_no_options_from_the_environment(monkeypatch):
     seen = {}
     monkeypatch.setenv("CL", "-Od")

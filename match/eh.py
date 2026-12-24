@@ -167,6 +167,7 @@ class Body:
     news: list[tuple[int, int, int]] = field(default_factory=list)
     balanced: bool = True
     locals: set[int] = field(default_factory=set)
+    words: list[tuple[int, int]] = field(default_factory=list)      # (address, place) of each store of 4 bytes
     level: dict[int, int] = field(default_factory=dict)     # address -> stack pointer before it, counted from the return address
 
 
@@ -227,6 +228,8 @@ def body(img, va: int) -> Body:
                     new = ("global", m.disp)
             elif name == "mov" and ops[0].type == 3 and (place := address(ops[0])) is not None:
                 out.locals.add(place)
+                if ops[0].size == 4:
+                    out.words.append((at, place))
                 held = ("number", ops[1].imm) if ops[1].type == 2 else regs.get(wide(i.reg_name(ops[1].reg)))
                 if place == -4 and held and held[0] == "number":
                     out.stores.append((at, struct.unpack("<i", struct.pack("<I", held[1] & 0xFFFFFFFF))[0]
@@ -410,7 +413,7 @@ def nested(states, slot: int, first: int) -> bool:
 
 
 CONSTRUCTORS = {0x0054A110: "Date", 0x00549EF0: "Date", 0x00549F70: "Date", 0x0077BBE0: "Message", 0x0068D020: "List",
-                0x004AE590: "Text", 0x0085E410: "Search"}
+                0x004AE590: "Text", 0x0085E410: "Search", 0x00450A90: "Money"}
 DEFAULT_DATE = 0x0054A110
 DESTRUCTORS = {0x0068D040: "List", 0x004AE630: "Text"}
 RETURN_DATE = {0x0054C5B0, 0x0054C8E0, 0x0054C770, 0x0054CAB0, 0x00417C10, 0x0040A7D0, 0x0054CC30}
@@ -418,6 +421,14 @@ PLAIN_RESULTS = True            # a date returned to a place that the clean-up c
 TAKES_LENGTH = {0x0068D0D0, 0x00932C30}         # (record, its length): every such constant in the game fits the stack
 TAKES_COUNT = {0x00945BFE, 0x00945CE6, 0x00932C30, 0x00932E10}         # (record, length of one, how many, file): read or written
 MONEY_MEMBERS = {0x0043F460, 0x00450AA0, 0x004671A0, 0x0043F4C0, 0x0043F4E0, 0x0043F580, 0x0043F720, 0x0043F620, 0x0043F440}
+
+
+def is_date(b: Body, slot: int, stated=()) -> bool:
+    """An object that no constructor call shows is a date if its year is set alone or its two words together; an amount has one word."""
+    return slot in stated or slot + 2 in b.locals or any(q == slot + 4 and abs(there - at) <= TOGETHER for at, p in b.words if p == slot for there, q in b.words)
+
+
+TOGETHER = 24           # bytes of code between the stores of a copied date
 
 
 def handed_on(img, va: int, at: int) -> bool:
@@ -518,8 +529,10 @@ def cast(t, node):
 class Converter:
     reached: dict[tuple[str, int], int] = {}        # filled by split_locals
     bases: dict[str, int] = {}          # where a variable of the draft begins on the original's stack; filled by copied
+    by_stores = False
 
-    def __init__(self, tree, va: int, asserted: int = 0, rise: bool = True, placed: bool = True):
+    def __init__(self, tree, va: int, asserted: int = 0, rise: bool = True, placed: bool = True, by_stores: bool = False):
+        self.by_stores = by_stores          # what is a date and what an amount is told by how it is set, see is_date
         self.asserted, self.rise, self.placed = asserted, rise, placed        # placed: an object read in place has a name
         self.tree, self.va = tree, va
         self.fn = [n for n in tree.ext if isinstance(n, A.FuncDef)][-1]
@@ -826,6 +839,29 @@ class Converter:
         self.fn.body.block_items[:] = [s for s in self.fn.body.block_items if not (isinstance(s, A.Decl) and s.name in names)]
         for n in names:
             self.locals.pop(n, None)
+
+    def first_elements(self) -> None:
+        """v = 0; do { v = v + 2; s[14 + v] ..   ->   s[(14 + 2) + (v - 2)]: the array begins where the first turn writes, and 14 belongs to
+        what lies in front of it. The compiler adds the numbers up again."""
+        sets = collections.defaultdict(list)
+        for n in self.find((A.Assignment, A.UnaryOp)):
+            target = n.lvalue if isinstance(n, A.Assignment) else n.expr if n.op in ("&", "++", "--", "p++", "p--") else None
+            if isinstance(target, A.ID):
+                sets[target.name].append(n)
+        for loop in self.find((A.DoWhile, A.While)):
+            step = next(iter(getattr(loop.stmt, "block_items", None) or []), None)
+            value = bare(step.rvalue) if isinstance(step, A.Assignment) and step.op == "=" and isinstance(step.lvalue, A.ID) else None
+            if not isinstance(value, A.BinaryOp) or value.op != "+" or not isinstance(bare(value.left), A.ID) or bare(value.left).name != step.lvalue.name:
+                continue
+            name, by, given = step.lvalue.name, self.constant(value.right), sets[step.lvalue.name]
+            begin = self.constant(bare(given[0].rvalue)) if len(given) == 2 and given[1] is step and isinstance(given[0], A.Assignment) and given[0].op == "=" else None
+            if begin is None or by is None or not 0 < by <= 0xFFFF or begin < 0:
+                continue
+            for n in self.find(A.BinaryOp, loop.stmt):
+                if n.op == "+" and isinstance(bare(n.right), A.ID) and bare(n.right).name == name and self.address(n.left):
+                    first = str(begin + by)
+                    n.left = cast(importer.UINT, A.BinaryOp("+", cast(("ptr", importer.BASE["u8"]), bare(n.left)), A.Constant("int", first)))
+                    n.right = A.BinaryOp("-", n.right, A.Constant("int", first))
 
     # --- narrow arguments ---
 
@@ -1256,7 +1292,8 @@ class Converter:
                     taken = [t for t in taken if t[0] not in inside] + [(at, at + size_of(out[name, at]))]
                 elif 0 <= at < size and not any(a <= at < e for a, e in taken):
                     room = min([a for a, _ in taken if a > at] + [s - base for s in slots if s > slot] + [size]) - at
-                    out[name, at] = "Date" if slot not in amounts and room >= 8 and (slot + 4 in b.locals or slot + 2 in b.locals) else "Money"
+                    date = slot not in amounts and room >= 8 and (slot + 4 in b.locals or slot + 2 in b.locals) and (not self.by_stores or is_date(b, slot, stated))
+                    out[name, at] = "Date" if date else "Money"
                     taken.append((at, at + size_of(out[name, at])))
             for at in [a for (n, a), k in found.items() if n == name and k == "Date" and a in simple and a + base in slots]:
                 bound = min([a for a, _ in taken if a > at] + [size] + ([self.record[1]] if self.record and self.record[0] == name else []))
@@ -1666,14 +1703,26 @@ class Converter:
                 out.append(c)
         return out
 
+    def named(self, o: str, node=None) -> set[int]:
+        """The uses of the place that belong to a declaration of `o`: those behind it in its block."""
+        out: set[int] = set()
+        for block in self.blocks(node):
+            at = next((i for i, s in enumerate(block) if self.declares(s, o)), len(block))
+            out |= {id(n) for s in block[at + 1:] for n in self.find(A.ID, s) if n.name == o}
+        return out
+
+    def declares(self, s, o: str) -> bool:
+        return isinstance(s, A.FuncCall) and called_name(s) in {f"{how}__{kind}__{o}" for how in ("made", "object") for kind in (self.objects[o], "Plain")}
+
     def own_places(self) -> None:
         """A temporary's place is used for a variable as well: *(s16 *)&date = x; f(*(s32 *)&date);   ->   s16 v; v = x; f(v);
         Every value read there must have been stored after the last object was built."""
         for o in list(self.objects):
-            uses, built = [n for n in self.find(A.UnaryOp) if n.op == "*" and (p := self.place(n)) and p[:2] == (o, 0)], self.builds(o)
+            named, built = self.named(o), self.builds(o)
+            uses = [n for n in self.find(A.UnaryOp) if n.op == "*" and (p := self.place(n)) and p[0] == o and not any(id(x) in named for x in self.find(A.ID, n))]
             stores = [s.lvalue for s in self.find(A.Assignment) if s.op == "=" and any(s.lvalue is n for n in uses)]
             kinds = {repr(self.place(n)[2]): self.place(n)[2] for n in stores}
-            if not built or len(kinds) != 1 or self.used(o) != len(uses) + len(built):
+            if not built or len(kinds) != 1 or len({self.place(n)[1] for n in uses}) != 1 or self.used(o) - len(named) != len(uses) + len(built):
                 continue
             kind, reads = next(iter(kinds.values())), [n for n in uses if not any(n is s for s in stores)]
             if kind[0] != "int" or any(self.place(n)[2][0] != "int" for n in reads) or not all(self.stored_before(o, n, stores) for n in reads):
@@ -1686,6 +1735,7 @@ class Converter:
     def stored_before(self, o: str, read, stores: list) -> bool:
         """Is the last thing that happens to the place before `read`, on every path, one of the stores?"""
         inside = lambda node, wanted: any(n is wanted for n in self.find(A.Node, node))  # noqa: E731
+        labels: set[str] = set()                # between the two; all jumps to them must come from there too
         for block in self.blocks():             # the innermost first
             at = next((i for i, s in enumerate(block) if inside(s, read)), None)
             if at is None:
@@ -1693,8 +1743,11 @@ class Converter:
             for k in range(at, -1, -1):
                 s = block[k]
                 if k < at and isinstance(s, A.Assignment) and any(s.lvalue is x for x in stores):
-                    return True
-                if any(True for _ in self.find(A.Label, s)) or self.builds(o, s) or k < at and any(inside(s, x) for x in stores):
+                    near = {id(g) for x in block[k + 1:at + 1] for g in self.find(A.Goto, x)}
+                    return all(id(g) in near for g in self.find(A.Goto) if g.name in labels)
+                labels |= {x.name for x in self.find(A.Label, s)}
+                if self.builds(o, s) or any(self.declares(c, o) for c in self.find(A.FuncCall, s)) \
+                        or k < at and any(inside(s, x) for x in stores):
                     return False
         return False
 
@@ -1752,6 +1805,7 @@ class Converter:
             return [new] if left else [new, holder]
 
         self.statements(convert)
+        self.own_places()               # what the named objects leave
         for c in list(self.find(A.FuncCall)):
             if called(c) in CONSTRUCTORS or called(c) in RETURN_DATE:
                 self.temporary(c, done)
@@ -1780,7 +1834,7 @@ class Converter:
         o = self.object_at(args[at]) if len(args) > at and (not at or self.with_place(c)) else None
         if o is None:
             return
-        if self.used(o) != len(self.builds(o)):         # each fills the place anew
+        if self.used(o) - len(self.named(o)) != len(self.builds(o)):         # each fills the place anew
             raise importer.Unsupported("object built inside an expression")
         done.add(o)
         del args[at]
@@ -1994,6 +2048,7 @@ class Converter:
         self.changed, self.makers = set(), {}
         self.follow_aliases()
         self.strip_frame()
+        self.first_elements()
         self.narrow()
         self.own_class()
         self.split_locals()
@@ -2065,7 +2120,7 @@ def members(tree, va: int) -> None:
         d.type.type.quals = ["restrict"]
 
 
-def transform(tree, va: int, rise: bool = True, placed: bool = True) -> None:
+def transform(tree, va: int, rise: bool = True, placed: bool = True, amounts: bool = False) -> None:
     """Functions that remove their own arguments become members, and the hand-made exception frame becomes objects."""
     if va not in match.game().functions:
         return
@@ -2084,12 +2139,12 @@ def transform(tree, va: int, rise: bool = True, placed: bool = True) -> None:
     patterns.bytes_of_ones(tree)
     saved = pickle.dumps(tree)
     try:
-        Converter(tree, va, asserted, rise, placed).run()
+        Converter(tree, va, asserted, rise, placed, amounts).run()
     except importer.Unsupported as e:
         if "without a beginning" not in str(e):
             raise
         tree.ext[:] = pickle.loads(saved).ext
-        again = Converter(tree, va, asserted, rise, placed)
+        again = Converter(tree, va, asserted, rise, placed, amounts)
         again.copied = lambda found: {}
         again.run()
 
@@ -2104,7 +2159,7 @@ def read_in_place(node, name: str) -> bool:
     return isinstance(node, A.UnaryOp) and node.op == "*" and inside(node.expr) or any(read_in_place(child, name) for child in node)
 
 
-def with_objects(tree, va: int, rise: bool = True, placed: bool = True):
+def with_objects(tree, va: int, rise: bool = True, placed: bool = True, amounts: bool = False):
     """A tree drafted from the instructions of va, with objects instead of its exception frame. It is changed in place
     and returned; importer.emit() writes the C++. Without a frame in the game only the member calls are put right.
     importer.Unsupported says what is missing.
@@ -2126,7 +2181,7 @@ def with_objects(tree, va: int, rise: bool = True, placed: bool = True):
     - no `goto` into the life of an object: the compiler refuses it, so does this.
     A call of the allocator with its test for 0 and the constructor behind it becomes `new`; in a constructor or
     destructor the calls for base class and members go into the class."""
-    transform(tree, va, rise, placed)
+    transform(tree, va, rise, placed, amounts)
     return tree
 
 
@@ -2271,6 +2326,7 @@ def finish(text: str) -> str:
     text = re.sub(r"\bobject__(\w+?)__(\w+)\(", r"\1 \2(", text)
     text = re.sub(r"\bmade__(\w+?)__(\w+)\((.*)\);", r"\1 \2 = \3;", text)
     text = text.replace("scope__begin();", "{").replace("scope__end();", "}")
+    text = re.sub(r"\baddress__\(temp__(\w+?)\((\w+)\)\)", r"(u32)&\1(\2)", text)      # in brackets it would be a type
     text = re.sub(r"\btemp__(\w+?)\(", r"\1(", text)
     text = re.sub(r"\baddress__\(", "(u32)&(", text)
     text = plain_results(text)

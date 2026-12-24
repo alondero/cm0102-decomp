@@ -300,11 +300,11 @@ def carried_values(tree, keep=(), rise: bool = True) -> int:
     compiler loads early and stores late, so the code does not say which it was."""
     fn, count = rewrite.function(tree), 0
     names = {d.name for d in fn.body.block_items or [] if isinstance(d, A.Decl) and simple_type(d)} - set(keep)
-    names = {n for n in names if not any(isinstance(p[0], A.UnaryOp) and p[0].op in ("&", "++", "--", "p++", "p--")
-                                         for p in rewrite.uses(fn.body, n))}
+    names -= {n.expr.name for n in below(fn.body, ()) if isinstance(n, A.UnaryOp) and n.op in ("&", "++", "--", "p++", "p--") and isinstance(n.expr, A.ID)}
     jumps = any(isinstance(n, (A.Goto, A.Label)) for n in below(fn.body, ()))
     if jumps:
-        names = {n for n in names if set_before_use(fn.body, n)}
+        counts: dict = {}
+        names = {n for n in names if set_before_use(fn.body, n, counts)}
     changed = True
     while changed:
         changed, seen = False, {}
@@ -316,8 +316,28 @@ def carried_values(tree, keep=(), rise: bool = True) -> int:
     return count
 
 
-def set_before_use(body, name: str) -> bool:
+def count_uses(node, counts: dict) -> collections.Counter:
+    """How often each variable is named below `node`; kept in `counts` for every statement of a block."""
+    out: collections.Counter = collections.Counter()
+    for slot in node.__slots__[:-2]:
+        child = getattr(node, slot)
+        for c in child if isinstance(child, list) else (child,):
+            if isinstance(c, A.ID):
+                if not (isinstance(node, A.StructRef) and slot == "field"):
+                    out[c.name] += 1
+            elif isinstance(c, A.Node):
+                below_it = count_uses(c, counts)
+                if isinstance(child, list):
+                    counts[id(c)] = below_it
+                out.update(below_it)
+    return out
+
+
+def set_before_use(body, name: str, counts: dict | None = None) -> bool:
     """Does every use stand after a store to the variable in the same block, with no label in between?"""
+    counts = {} if counts is None else counts           # shared by the calls for several variables
+    if not counts:
+        counts[id(body)] = count_uses(body, counts)
     fine = 0
     for items, _ in places(body, []):
         known = False
@@ -325,13 +345,13 @@ def set_before_use(body, name: str) -> bool:
             if isinstance(s, A.Label):
                 known = False
             if known:
-                fine += len(rewrite.uses(A.Compound([s]), name))
+                fine += counts[id(s)][name] if id(s) in counts else isinstance(s, A.ID) and s.name == name
             elif isinstance(s, A.Assignment) and s.op == "=" and isinstance(s.lvalue, A.ID) and s.lvalue.name == name \
                     and not reads(s.rvalue, name):
                 known, fine = True, fine + 1
             if known and any(isinstance(n, A.Label) for n in below(s, ())):
                 return False
-    return fine == len(rewrite.uses(body, name))
+    return fine == counts[id(body)][name]
 
 
 def simple_type(d) -> bool:
@@ -565,7 +585,8 @@ def into_branches(tree, wanted=lambda call, k: True) -> int:
     names = {n for n in names if not any(isinstance(p[0], A.UnaryOp) and p[0].op in ("&", "++", "--", "p++", "p--") for p in rewrite.uses(fn.body, n))}
     jumps = any(isinstance(n, (A.Goto, A.Label)) for n in below(fn.body, ()))
     if jumps:
-        names = {n for n in names if set_before_use(fn.body, n)}
+        counts: dict = {}
+        names = {n for n in names if set_before_use(fn.body, n, counts)}
     for items, after in places(fn.body, []):
         for at in range(len(items) - 1, -1, -1):
             count += at < len(items) and into(tree, items, at, [] if jumps else after, names, wanted)

@@ -685,3 +685,21 @@ def test_a_screen_read_again_asks_only_the_statements_that_read_it_for_their_pla
     rewrite.screen_read_again(t)
     assert "b = *((s16 *) (p + 0x382a));" in text(t), text(t)
     assert len(asked) <= 3, len(asked)
+
+
+def test_one_address_or_one_value_read_gets_a_name_just_before_its_statement():
+    results = moved("name-part", "if (c) { cm_fn_00401200(*(u16 *)(p + a * 4 + 2)); }")
+    assert any("if (c) { part_1 = p + (a * 4); cm_fn_00401200(*((u16 *) (part_1 + 2)));" in t and "s32 part_1;" in t for t in results), results
+    assert any("part_1 = *((u16 *) ((p + (a * 4)) + 2)); cm_fn_00401200(part_1);" in t and "u16 part_1;" in t for t in results), results
+    # what a store writes to is no value, a value that has a name gets no second one, and a loop would calculate it only once
+    assert not any("part_1 = *((u32 *) p)" in t for t in moved("name-part", "*(u32 *)p = 3;"))
+    assert moved("name-part", "a = *(u32 *)p;") == [] == moved("name-part", "while (*(u32 *)p) { cm_fn_00401200(1); }")
+
+
+@pytest.mark.skipif(not match.GAME.exists() or not (match.COMPILER / "Bin/CL.EXE").exists(), reason="needs the game and the compiler")
+def test_a_draft_with_a_variable_inside_the_function_is_scored():
+    """Its hidden byte is named in the source; several drafts in one file have one each."""
+    source = (match.SRC / "fn_008ba940.cpp").read_text(encoding="utf-8")
+    assert "// guard" in source
+    first, other, last = rewrite.trial(0x8BA940, [source, source.replace("0x00de1f48", "0x00de1f49"), source])
+    assert first == last == 0 < other

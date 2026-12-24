@@ -104,4 +104,22 @@ struct Packet {
 #undef PACKET_WRITE
 #endif
 
+#ifdef GAME_DAY
+/* A date whose constructor the compiler copied in: a static one is built where it is first needed.
+   Define GAME_DAY before including. */
+inline s32 leap_year(s16 v)
+{
+    s32 y = (u16)v;
+    return y % 2 != 1 && y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+}
+struct Day {
+    s16 day, year;
+    s32 leap;
+    Day(s16 d, s16 y) { day = d; year = y; leap = leap_year(y); }
+    ~Day() {}
+    Day fn_00417c10(const Day &other) throw();
+    Day fn_0054c5b0(s32 n) throw();
+};
+#endif
+
 #endif

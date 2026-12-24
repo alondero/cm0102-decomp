@@ -114,6 +114,7 @@ class Graph:
     written: dict = field(default_factory=dict)     # (block, register or slot) -> position of the last write
     fparams: dict = field(default_factory=dict)     # index of a floating-point parameter -> 4 or 8
     changed: set = field(default_factory=set)       # positions where a number is added to a register itself
+    wide: set = field(default_factory=set)          # (function, index) of the parameters that have 32 bits here, whatever the signature says
 
 
 # --- what is known about each function -------------------------------------------------------------------------------
@@ -809,6 +810,7 @@ class Flow:
         self.end = va + self.img.functions[va]
         self.code = self.img.read(va, self.img.functions[va])
         self.split_returns, self.cleanups = split_returns, cleanups
+        self.shown = False              # believe the clean-up behind each call through a pointer
         self.insns: dict = {}
         self.blocks: dict = {}
         self.notes: dict = {}           # (key, address) -> what the builder needs to know about the instruction
@@ -1195,7 +1197,8 @@ class Flow:
                 note["target"] = ("import", name)
             else:
                 self.indirect.add(i.address)
-                count, pops = self.cleanups.get(i.address, (None, None))
+                shown = (self.arguments(i.address + i.size, outstanding), 0) if self.shown and self.cleans_up(i.address + i.size) else (None, None)
+                count, pops = self.cleanups.get(i.address, shown)
                 count = outstanding if count is None else count
                 pops = count if pops is None else 0
                 note["target"] = ("pointer",)
@@ -1332,6 +1335,7 @@ class Builder(Maker):
                         else:
                             access.append((note[n], op.size))
         self.objects, self.groups, self.parts = {}, [], set()       # parts: variables that are also written or read in part
+        body = eh.body(self.flow.img, self.flow.va) if self.flow.frame else None
         sizes, slots = {}, []           # slots: where a pointer lies that the clean-up code deletes
         for _, action in self.flow.frame.states if self.flow.frame else ():
             if action and action.kind == "array" and action.slot < 0:
@@ -1340,12 +1344,14 @@ class Builder(Maker):
                 slots.append(action.slot)
             if action and action.kind == "local" and action.slot < 0:
                 kind = eh.DESTRUCTORS.get(action.destructor)
-                sizes[action.slot] = eh.SIZES.get(kind) or (8 if any(o in (action.slot + 2, action.slot + 4) for o, _ in access) else 4)
+                date = any(o in (action.slot + 2, action.slot + 4) for o, _ in access) and (
+                    not self.options.get("amounts") or eh.is_date(body, action.slot, eh.stated_lengths(body.calls)))
+                sizes[action.slot] = eh.SIZES.get(kind) or (8 if date else 4)
         if self.flow.frame:
-            calls = eh.body(self.flow.img, self.flow.va).calls
-            for c in calls:
-                if c.target in eh.MONEY_MEMBERS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame" and c.receiver[1] in sizes:
-                    sizes[c.receiver[1]] = eh.SIZES["Money"]        # the next word is something else
+            calls = body.calls
+            money = {c.receiver[1] for c in calls if c.target in eh.MONEY_MEMBERS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame"}
+            for slot in money & set(sizes):
+                sizes[slot] = eh.SIZES["Money"]                     # the next word is something else
             made: dict = {}
             for c in calls:
                 kind = "Date" if c.target in eh.RETURN_DATE else eh.CONSTRUCTORS.get(c.target)
@@ -1363,10 +1369,17 @@ class Builder(Maker):
                     until = min([o for o in taken | whole if o > slot and (o not in built or o in whole)], default=-12)
                     end = max([o + s for o, s in sizes.items() if slot <= o < until])
                 touched = slot + reached.get(slot, 0)       # by a function that gets the object
-                if (longer := max(eh.last_field(end, until, access, self.is_variable), touched if touched <= until else 0)) > end:
-                    lengths[slot] = longer - slot
+                longer = max(eh.last_field(end, until, access, self.is_variable), touched if touched <= until else end)
+                if longer > end or slot + sizes[slot] < touched <= end:         # its fields may be objects known by themselves
+                    lengths[slot] = (longer if longer > end else touched) - slot
             for slot, size in lengths.items():                      # what lies in it is no variable of its own
                 sizes = {o: s for o, s in sizes.items() if not slot <= o < slot + size} | {slot: size}
+            for _, a in self.flow.frame.states:                     # an unknown class is as long as the functions that get it reach, or this one
+                if a and a.kind == "local" and a.slot in sizes and a.slot not in whole | money and eh.DESTRUCTORS.get(a.destructor) not in eh.SIZES:
+                    until = min([o for o in (*sizes, *slots) if o > a.slot], default=-12)
+                    size = max(sizes[a.slot], min(reached.get(a.slot, 0), until - a.slot))
+                    until = min([until, *(o for o in taken if o > a.slot)])
+                    sizes[a.slot] = size if a.slot + size >= until else max(size, eh.last_field(a.slot + sizes[a.slot], until, access, self.is_variable) - a.slot)
         self.placed = dict(sizes)
         self.copied, self.loads = {}, {}         # loads: (block, address) -> where from, and what was loaded
         for chain in self.structure_copies():
@@ -2149,6 +2162,9 @@ class Builder(Maker):
 
 # --- demand, narrowing and clean-up ----------------------------------------------------------------------------------
 
+NARROW = {"s8": 8, "u8": 8, "s16": 16, "u16": 16}
+
+
 class Rebuilder(Maker):
     """Rebuilds the graph with every value only as wide as its uses need, simplifying again now that joins are known."""
 
@@ -2157,6 +2173,19 @@ class Rebuilder(Maker):
         self.ret = {"void": 0, "s8": 8, "u8": 8, "s16": 16, "u16": 16}.get(ret, 32)
         self.demand: dict = {}
         self.memo: dict = {}
+        self.wide: set = set()
+
+    def too_large(self, n: Node, w: int) -> bool:
+        """Is it a constant, also one of several a condition chooses from, that no value of `w` bits can be, signed or not?"""
+        n = self.find(n)
+        values = [x for a in n.a if (x := self.find(a)).op == "const"] if n.op == "phi" else [n] if n.op == "const" else []
+        return any(x.w == 32 and 1 << w <= x.v & 0xFFFFFFFF < (1 << 32) - (1 << w - 1) for x in values)
+
+    def wide_arguments(self) -> set:
+        """The parameters that must have 32 bits, whatever the signature says: (function, index)."""
+        return {
+            (e.target[1], k) for b in self.b.blocks for e in b.effects if e.kind == "call" and e.target[0] == "fn"
+            for k, (a, t) in enumerate(zip(e.a, signatures()[e.target[1]].args or [])) if t in NARROW and self.too_large(a, NARROW[t])}
 
     def need(self, n: Node, w: int) -> None:
         n = self.find(n)
@@ -2202,6 +2231,14 @@ class Rebuilder(Maker):
             else:
                 for a in n.a:
                     self.need(a, a.w)
+            if not self.todo:
+                self.one_counter()
+
+    def one_counter(self) -> None:
+        """A counter of which one part of the function uses all 32 bits is the same variable where another uses only 16."""
+        for n in [n for n, d in self.demand.items() if n.op == "phi" and d < n.w == 32]:
+            if any(a.op in ("add", "sub") and a.a[1].op == "const" and self.demand.get(a, 0) == 32 for a in map(self.find, n.a)) and not self.half_filled(n):
+                self.need(n, 32)
 
     def half_filled(self, phi: Node) -> bool:
         """`mov ax, [x]` fills a variable of 16 bits. It gets its numbers with `mov eax, 20` all the same."""
@@ -2233,7 +2270,7 @@ class Rebuilder(Maker):
         return loads > 0
 
     def run(self) -> None:
-        self.todo = []
+        self.todo, self.wide = [], self.wide_arguments()
         for b in self.b.blocks:
             if b.term[0] == "ret" and self.ret:
                 b.wide = self.ret < 32 and self.find(b.term[1]).op == "const"
@@ -2244,8 +2281,8 @@ class Rebuilder(Maker):
                 for k, a in enumerate(e.a):
                     w = a.w
                     if e.kind == "call":
-                        t = types[k] if k < len(types) else "s32"
-                        w = {"s8": 8, "u8": 8, "s16": 16, "u16": 16}.get(t, 32)
+                        t = types[k] if k < len(types) and (e.target[1], k) not in self.wide else "s32"
+                        w = NARROW.get(t, 32)
                         if t in ("u8", "u16") and self.find(a).op == "const" and self.find(a).v >> 31:
                             e.negative.add(k)
                         if garbage(self.find(a)):
@@ -2463,11 +2500,15 @@ def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict |
     for n in nodes:
         if n.op == "param":
             n.w = params[n.v] if n.w == params[n.v] else n.w
+    direct = {id(a) for n in nodes if n.op != "phi" for a in n.a} | {id(n) for n in roots(b.blocks)}
+    for n in nodes:
+        if n.op == "entry" and n.v in CALLEE_SAVED and id(n) not in direct:         # a variable that is not set on every way
+            n.op = "undef"
     entries = {n.v for n in nodes if n.op == "entry"}
     if entries - {"ecx", "edx"}:
         raise Unsupported("reads registers its caller set: " + " ".join(sorted(entries - {"ecx", "edx"})))
     this = "ecx" in entries or sig.ecx or sig.pops > 0 and va < importer.RUNTIME    # a function that cleans up its arguments is a member
-    return Graph(va, b.blocks, params, b.objects, this, "edx" in entries, ret, b.placed if flow.frame else None, b.written, b.fparams, b.changed)
+    return Graph(va, b.blocks, params, b.objects, this, "edx" in entries, ret, b.placed if flow.frame else None, b.written, b.fparams, b.changed, r.wide)
 
 
 def known_states(blocks) -> None:
@@ -2502,7 +2543,7 @@ def known_states(blocks) -> None:
         seen.add(n.id)
         out: set = set()
         for before, x in zip(blocks[n.blk].preds, n.a):
-            v = proved(x, before, n.blk)
+            v = proved(x, before, n.blk) if x.op != "const" else None
             out |= values(x, before, seen) if v is None else {v}
         return out
 
@@ -2993,18 +3034,22 @@ def fresh_counter(c, limit: Node, test: Node, blk: int) -> Induction:
 
 def explore(va: int, split: bool) -> Flow:
     cleanups, tried, error = {}, 0, None
-    options = [{}]
+    options, shown = [{}], False
     allocations: set = set()
     while tried < 60 and options:
         tried += 1
         cleanups = options.pop(0)
         flow = Flow(va, split, cleanups)
-        flow.allocations = allocations
+        flow.allocations, flow.shown = allocations, shown and not cleanups
         try:
             flow.run()
         except Unsupported as e:
             error = error or e
             fresh = flow.indirect - cleanups.keys()
+            if len(fresh) > 3 and not shown:
+                shown = True
+                options.insert(0, {})
+                continue
             if tried == 1 and any(i.mnemonic == "push" for i in list(flow.insns.values())[:6]):
                 first = [i.address for i in sorted(flow.insns.values(), key=lambda i: i.address)[:8] if i.mnemonic == "push" and i.op_str == "ecx"]
                 if first and not allocations:

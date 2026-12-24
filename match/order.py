@@ -7,6 +7,7 @@ and ours stand in another order."""
 from __future__ import annotations
 
 import copy
+import itertools
 import pickle
 import re
 import time
@@ -171,6 +172,82 @@ def copied(tree, node) -> None:
     items[k:k + 1] = copy.deepcopy(code)
 
 
+def way(tree, name: str, seen: tuple = ()) -> list:
+    """The statements from a label to the end of the function, across other jumps and out of blocks."""
+    if name in seen:
+        raise LookupError
+    rows, j = label(tree, name)
+    above, out = {id(n): (n, parent, slot, index) for n, parent, slot, index in nodes(tree)}, []
+    holder = next(n for n, *_ in above.values() if getattr(n, rewrite.BLOCKS.get(type(n).__name__, ""), None) is rows)
+    while True:
+        for x in rows[j:]:
+            while isinstance(x, A.Label):
+                x = x.stmt
+            if isinstance(x, A.EmptyStatement):
+                continue
+            if isinstance(x, A.Goto):
+                return out + way(tree, x.name, (*seen, name))
+            if isinstance(x, (A.Break, A.Continue)) or any(isinstance(n, (A.Label, *AROUND)) or isinstance(n, A.Goto) and n.name in (*seen, name)
+                                                              for n in walk(x)) or len(out) >= LONGEST:
+                raise LookupError
+            out.append(x)
+            if ends([x]):
+                return out
+        while True:
+            _, parent, slot, index = above[id(holder)]
+            if isinstance(holder, AROUND):
+                raise LookupError
+            if parent is None or isinstance(parent, A.FuncDef):
+                if not last_rows(tree, function(tree).body.block_items):
+                    raise LookupError
+                return [*out, A.Return(None)]
+            holder = parent
+            if index is not None and slot == rewrite.BLOCKS.get(type(parent).__name__):
+                rows, j = getattr(parent, slot), index + 1
+                break
+
+
+AROUND = (A.While, A.DoWhile, A.For, A.Switch, A.Case, A.Default)
+LONGEST = 12        # statements of an end that is written out
+
+
+def written_out(tree, node) -> None:
+    """Every goto L;  ->  what is done from L to the end of the function, with a return of its own"""
+    places = [block_of(tree, n) for n in gotos(tree, node.name)]
+    if gotos(tree, node.name)[0] is not node or any(items is None for items, _ in places):
+        raise LookupError
+    code = way(tree, node.name)
+    match code:
+        case [*_, A.Assignment(op="=", lvalue=A.ID(name=x), rvalue=A.Constant() as value), A.Return(expr=A.ID(name=y))] if x == y:
+            code = [*code[:-2], A.Return(value)]
+    code = copy.deepcopy(code)
+    for n in gotos(tree, node.name):
+        items, k = block_of(tree, n)
+        items[k:k + 1] = copy.deepcopy(code)
+    rows, i = label(tree, node.name)
+    if i and ends(rows[:i]):        # nothing gets here any more, up to the next label
+        j = next((j for j in range(i + 1, len(rows)) if any(isinstance(n, A.Label) for n in walk(rows[j]))), len(rows))
+        rows[i:j] = []
+    else:
+        rows[i] = rows[i].stmt
+
+
+def all_written_out(tree, node) -> None:
+    done = 0
+    while True:
+        for name in dict.fromkeys(n.name for n, *_ in nodes(tree) if isinstance(n, A.Goto)):
+            try:
+                written_out(tree, gotos(tree, name)[0])
+                done += 1
+                break
+            except LookupError:
+                continue
+        else:
+            break
+    if not done:
+        raise LookupError
+
+
 def one_end(tree, node) -> None:
     """return x; ... return x;  ->  all of them go to the one at the end of the function"""
     items = function(tree).body.block_items
@@ -192,6 +269,22 @@ def rest_in_both(tree, node) -> None:
             or any(isinstance(n, A.Label) for x in rest for n in walk(x)):
         raise LookupError
     node.iftrue = A.Compound(body(node.iftrue) + copy.deepcopy(rest))
+
+
+def next_in_both(most: int):
+    """if (a) ...; else ...; b;  ->  b at the end of both branches"""
+    def change(tree, node) -> None:
+        items, i = rewrite.block_of(tree, node)
+        if items is None or node.iffalse is None:
+            raise LookupError
+        rows = list(itertools.takewhile(lambda n: isinstance(n, (A.Assignment, A.FuncCall)), items[i + 1:i + 1 + most]))
+        if not rows:
+            raise LookupError
+        del items[i + 1:i + 1 + len(rows)]
+        node.iftrue = A.Compound([*body(node.iftrue), *rows])
+        node.iffalse = A.Compound([*body(node.iffalse), *copy.deepcopy(rows)])
+    change.__name__ = f"next_{most}_in_both"
+    return change
 
 
 def return_behind(tree, node) -> None:
@@ -225,11 +318,12 @@ def own_bodies(turned: bool):
 
 
 MOVES = {
-    A.If: (guard, good_first, flip, fold_else, skip, rest_in_both, rewrite.unrotate, rewrite.to_switch, rewrite.merge_and, rewrite.split_or,
+    A.If: (guard, good_first, flip, fold_else, skip, rest_in_both, next_in_both(1), next_in_both(3), rewrite.unrotate, rewrite.to_switch, rewrite.merge_and, rewrite.split_or,
            own_bodies(False), own_bodies(True), rewrite.whole_test(None), rewrite.whole_test(guard), rewrite.whole_test(flip)),
     A.While: (rewrite.rotate,), A.DoWhile: (rewrite.rotate,),
     A.Switch: (return_behind,),
-    A.Goto: (to_first, copied),
+    A.Goto: (to_first, copied, written_out),
+    A.FuncDef: (all_written_out,),
     A.Return: (one_end, rewrite.share_return),
 }
 

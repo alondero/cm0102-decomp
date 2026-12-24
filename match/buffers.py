@@ -1,0 +1,269 @@
+"""Which variables and buffers a function has, where they are declared and how long they are: single changes to a draft's text.
+
+    buffers.py VA...        (tries the kept drafts, keeps what comes closer)
+
+The compiler sorts what lies on the stack by its uses in the text divided by its size, and lets buffers of separate blocks share a
+place if the smaller one has at least half the size of the other. So a buffer declared in another block, two buffers that are one,
+or a wrong length move everything else. The instructions do not show which it is; the compiler's answer does.
+
+Variables lie below that: bytes first, then 4 bytes, then 8. Among equals the one with the most uses in the text is the lowest, and
+of two with as many uses the one used first. Names and the order of the declarations do not count. So one variable in place of
+two, or two in place of one, changes the order as well."""
+from __future__ import annotations
+
+import re
+import sys
+import time
+
+import match
+import rewrite
+
+ARRAY = re.compile(r"^( *)u8 (\w+)\[(\w+)\];$")
+DECLARED = re.compile(r"^ *(?:u8|s8|s16|s32|u16|u32|[A-Z]\w*) (\w+)(?:\[\w+\])*(?:\(.*\)| = .*)?;$")
+WIDTHS = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4}
+LEAST = 5           # bytes: what is shorter is a variable
+PART = 40           # drafts compiled together
+PAIRS = 400         # variables tried as one
+VARIABLE = re.compile(r"^    (s8|u8|s16|u16|s32|u32|float|double) (\w+);$")
+
+
+def blocks(lines: list[str]) -> tuple[dict, dict]:
+    """Line -> the line that opens the block around it (-1: none); and the opening line -> the closing one."""
+    opened, inside, ends = [-1], {}, {}
+    for n, line in enumerate(lines):
+        if line.lstrip().startswith("}"):
+            ends[opened.pop()] = n
+        inside[n] = opened[-1]
+        if line.endswith("{"):
+            opened.append(n)
+    return inside, ends
+
+
+def arrays(lines: list[str]) -> dict[str, tuple[int, int]]:
+    """Name -> (line, length)"""
+    found = {m[2]: (n, int(m[3], 0)) for n, line in enumerate(lines) if (m := ARRAY.match(line))}
+    return {name: x for name, x in found.items() if x[1] >= LEAST}
+
+
+def used(lines: list[str], name: str) -> list[int]:
+    return [n for n, line in enumerate(lines) if re.search(rf"\b{name}\b", line) and not ((m := DECLARED.match(line)) and m[1] == name)]
+
+
+def smallest(lines: list[str], some: list[int]) -> tuple[int, int, int]:
+    """(first line, last line, line that opens the block): the statements of the smallest block that holds these lines"""
+    inside, ends = blocks(lines)
+    opened = {end: begin for begin, end in ends.items()}
+    around = lambda n: [n, *around(inside[n])] if n in inside else [n]  # noqa: E731
+    low, high = min(some), max(some)
+    block = next(b for b in around(inside[low]) if b in around(inside[high]))
+    low, high = (next(x for x in around(n) if inside[x] == block) for n in (low, high))
+    while low in opened:
+        low = opened[low]
+    while high in ends:
+        high = ends[high]
+    return low, high, block
+
+
+def put(lines: list[str], name: str, text: str, top: bool = False) -> str | None:
+    """The text with the buffer or variable declared in the smallest block that holds all its uses; `top`: at the top of the function."""
+    some = used(lines, name)
+    if not some:
+        return None
+    low, high, block = smallest(lines, some)
+    first = next(n for n, line in enumerate(lines) if line == "{" or re.match(r"\S.*\) *\{$", line))
+    before = len(lines[low]) - len(lines[low].lstrip())
+    if top or block < first:
+        block = first
+    whole = block == first and not top or lines[block].lstrip().startswith(("switch", "case ", "default:"))
+    if not whole:
+        return "\n".join([*lines[:block + 1], " " * (len(lines[block]) - len(lines[block].lstrip()) + 4) + text, *lines[block + 1:]])
+    inside, _ = blocks(lines)
+    labels = {m[1]: n for n, line in enumerate(lines) if (m := re.match(r"\s*(\w+):", line))}
+    if lines[high].rstrip()[-1] not in ";}" or re.match(r"\s*(case\b.*|default):", lines[low]) \
+            or any(DECLARED.match(lines[n]) and inside[n] == inside[low] for n in range(low, high + 1)) \
+            or any(low <= labels.get(m[1], -1) <= high and not low <= n <= high for n, line in enumerate(lines) if (m := re.search(r"\bgoto (\w+);", line))):
+        return None                 # braces here would hide a declaration, or something jumps into them
+    pad = " " * before
+    return "\n".join([*lines[:low], pad + "{", f"{pad}    {text}", *("    " + x for x in lines[low:high + 1]), pad + "}", *lines[high + 1:]])
+
+
+def closer(text: str, name: str, top: bool = False) -> str | None:
+    lines = text.split("\n")
+    n = next(n for n, line in enumerate(lines) if (m := DECLARED.match(line)) and m[1] == name)
+    return put(lines, name, lines.pop(n).strip(), top)
+
+
+def joined(text: str, names: list[str], top: bool = False) -> str | None:
+    """One buffer in place of several of the same length."""
+    lines = text.split("\n")
+    found = arrays(lines)
+    if len({found[name][1] for name in names}) > 1:
+        return None
+    for n in sorted((found[name][0] for name in names), reverse=True):
+        del lines[n]
+    lines = re.sub(rf"\b(?:{'|'.join(names)})\b", names[0], "\n".join(lines)).split("\n")
+    return put(lines, names[0], f"u8 {names[0]}[{found[names[0]][1]}];", top)
+
+
+def resized(text: str, names: list[str], length: int) -> str:
+    return re.sub(rf"(?m)^( *u8 (?:{'|'.join(names)}))\[\w+\];$", rf"\1[{length}];", text)
+
+
+def glued(text: str, first: str, second: str, at: int) -> str | None:
+    """What lies directly behind a buffer is its end: one buffer."""
+    lines = text.split("\n")
+    n = next(n for n, line in enumerate(lines) if (m := DECLARED.match(line)) and m[1] == first)
+    k = next(n for n, line in enumerate(lines) if (m := DECLARED.match(line)) and m[1] == second)
+    head, tail = (re.match(r" *(\w+) \w+(?:\[(\w+)\])?;$", lines[x]) for x in (n, k))
+    if not head or not tail or head[1] not in WIDTHS or tail[1] not in WIDTHS or head[2] and head[1] != "u8" or tail[2] and tail[1] != "u8":
+        return None
+    length = at + (int(tail[2], 0) if tail[2] else WIDTHS[tail[1]])
+    lines[n] = re.sub(r"\w+ \w+(?:\[\w+\])?;$", f"u8 {first}[{length}];", lines[n])
+    del lines[k]
+    text = "\n".join(lines)
+    text = re.sub(rf"\b{second}\b", f"({first} + {at})" if tail[2] else f"*({tail[1]} *)({first} + {at})", text)
+    if not head[2]:
+        text = re.sub(rf"(?<!u8 )\b{first}\b(?! \+ {at}\))", f"*({head[1]} *){first}", text)
+    return text
+
+
+def variables(lines: list[str]) -> dict[str, tuple[str, list[int]]]:
+    """Name -> (type, lines that use it), for the variables declared at the top"""
+    found = {m[2]: m[1] for line in lines if (m := VARIABLE.match(line))}
+    return {name: (kind, some) for name, kind in found.items() if (some := used(lines, name))}
+
+
+def stored(line: str, name: str) -> bool:
+    """A new value that does not need the old one"""
+    return bool(m := re.match(rf"\s*{name} = (.*);$", line)) and not re.search(rf"\b{name}\b", m[1])
+
+
+def pairs(lines: list[str]) -> list[tuple[str, str]]:
+    """Variables of one type of which the second begins, with a store, behind the last use of the first."""
+    rows = sorted(((some[0], some[-1], name, kind) for name, (kind, some) in variables(lines).items() if stored(lines[some[0]], name)))
+    out = [(b[0] - a[1], a[2], b[2]) for i, a in enumerate(rows) for b in rows[i + 1:] if a[3] == b[3] and a[1] < b[0]]
+    return [(a, b) for _, a, b in sorted(out)[:PAIRS]]
+
+
+def shared(text: str, first: str, second: str) -> str:
+    """One variable in place of two."""
+    return re.sub(rf"\b{second}\b", first, re.sub(rf"(?m)^    \w+ {second};\n", "", text, count=1))
+
+
+def parts(lines: list[str]) -> list[tuple[str, int]]:
+    """(variable, line): a store in whose block all the later uses lie."""
+    inside, ends = blocks(lines)
+    return [(name, n) for name, (_, some) in variables(lines).items() for n in some[1:]
+            if stored(lines[n], name) and some[-1] < ends.get(inside[n], len(lines))]
+
+
+def parted(text: str, name: str, line: int) -> str:
+    """Two variables: the later uses get their own."""
+    lines, k = text.split("\n"), 2
+    if not re.search(rf"\b{name}\b", lines[line]):
+        raise ValueError(name)          # the lines have moved
+    while re.search(rf"\b{name}_{k}\b", text):
+        k += 1
+    n = next(n for n, x in enumerate(lines) if (m := VARIABLE.match(x)) and m[2] == name)
+    lines[line:] = re.sub(rf"\b{name}\b", f"{name}_{k}", "\n".join(lines[line:])).split("\n")
+    return "\n".join([*lines[:n + 1], lines[n].replace(f"{name};", f"{name}_{k};"), *lines[n + 1:]])
+
+
+def place(name: str) -> int | None:
+    m = re.match(r"local_([0-9a-f]+?)(?:__([0-9a-f]+))?(?:_\d+)?$", name)
+    return int(m[2] or "0", 16) - int(m[1], 16) if m else None
+
+
+def moves(text: str) -> list[tuple]:
+    """(what, change of a text) for each buffer; a change also fits texts to which others were made before."""
+    lines = text.split("\n")
+    found, out, groups = arrays(lines), [], {}
+    inside, _ = blocks(lines)
+    for name in found:
+        out.append((f"{name} in its block", lambda t, x=name: closer(t, x)))
+        groups.setdefault(name if place(name) is None else place(name), []).append(name)
+    for names in groups.values():
+        if len(names) == 1:
+            out.append((f"{names[0]} at the top", lambda t, x=names[0]: closer(t, x, True)))
+            continue
+        out.append((f"{names[0]} and {len(names) - 1} more, at the top", lambda t, x=names: joined(t, x, True)))
+        around: dict = {}
+        for name in names:
+            n = inside[found[name][0]]
+            while n in inside:
+                around.setdefault(n, []).append(name)
+                n = inside[n]
+        for some in {tuple(x) for x in around.values() if len(x) > 1}:
+            out.append((f"{len(some)} copies of {some[0]}", lambda t, x=list(some): joined(t, x)))
+    top = min(inside[n] for n, line in enumerate(lines) if DECLARED.match(line)) if found or any(map(DECLARED.match, lines)) else -1
+    for n, line in enumerate(lines):
+        if (m := re.match(r" +(\w+) (\w+);$", line)) and m[1] in WIDTHS and re.search(rf"&{m[2]}\b", text):
+            up = inside[n] != top
+            out.append((f"{m[2]} {'at the top' if up else 'in its block'}", lambda t, x=m[2], y=up: closer(t, x, y)))
+    taken = {}
+    for line in lines:
+        if (m := re.match(r" +(\w+) (local_\w+?)(?:\[(\w+)\])?;$", line)) and m[1] in WIDTHS and place(m[2]) is not None:
+            taken.setdefault(place(m[2]), []).append((m[2], int(m[3], 0) if m[3] else WIDTHS[m[1]]))
+    for at, names in taken.items():
+        length = max(n for _, n in names)
+        behind = taken.get(at + length, [])
+        if len(names) == len(behind) == 1:
+            out.append((f"{names[0][0]} with {behind[0][0]}", lambda t, x=names[0], y=behind[0]: glued(t, x[0], y[0], x[1])))
+        if length >= LEAST:
+            for end in [p for p in sorted(taken) if p > at][:3] + [-12, 0]:
+                if LEAST <= end - at != length:
+                    out.append((f"{names[0][0]}[{end - at}]", lambda t, x=[n for n, _ in names], y=end - at: resized(t, x, y)))
+    out += [(f"one variable for {a} and {b}", lambda t, x=a, y=b: shared(t, x, y)) for a, b in pairs(lines)]
+    out += [(f"{name} from line {n} on", lambda t, x=name, y=n: parted(t, x, y)) for name, n in parts(lines)]
+    return out
+
+
+def changed(text: str, change) -> str | None:
+    try:
+        return change(text)
+    except (StopIteration, KeyError, ValueError, IndexError):
+        return None
+
+
+def search(va: int, text: str, best: int, seconds: float = 60, log: list | None = None) -> tuple[int, str]:
+    """(score, text) after the changes that bring the draft closer: each alone, then the good ones together."""
+    until, seen = time.time() + seconds, {text}
+    while best and time.time() < until:
+        new = [(what, change, t) for what, change in moves(text) if (t := changed(text, change)) and t not in seen]
+        seen |= {t for *_, t in new}
+        scores: list = []
+        for at in range(0, len(new), PART):
+            if time.time() < until:
+                scores += rewrite.trial(va, [t for *_, t in new[at:at + PART]])
+        good = sorted((score, i) for i, score in enumerate(scores) if score is not None and score < best)
+        if not good:
+            break
+        steps, t = [], text
+        for _, i in good:           # one after the other in the same text; every stage is tried
+            if (following := changed(t, new[i][1])) and following != t:
+                t = following
+                steps.append((new[i][0], t))
+        tried = rewrite.trial(va, [t for _, t in steps]) if len(steps) > 1 else []
+        whole = min(((score, i) for i, score in enumerate(tried) if score is not None), default=(best, 0))
+        if whole[0] < good[0][0]:
+            best, text, what = whole[0], steps[whole[1]][1], f"{whole[1] + 1} together: {steps[0][0]}, ..."
+        else:
+            best, text, what = good[0][0], new[good[0][1]][2], new[good[0][1]][0]
+        if log is not None:
+            log.append(f"{what} -> {best}")
+    return best, text
+
+
+def main() -> None:
+    match.in_background()
+    for va in (int(a, 16) for a in sys.argv[1:]):
+        text = (match.PARTIAL / f"fn_{va:08x}.cpp").read_text(encoding="utf-8")
+        first, log = rewrite.trial(va, [text])[0], []
+        if first is None:
+            continue
+        score, text = search(va, text, first, log=log)
+        print(f"fn_{va:08x} {first} -> {score} {match.keep({va: text})[va].status} {log}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -11,6 +11,7 @@ import hashlib
 import pickle
 import re
 import time
+import types
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import eh
@@ -29,7 +30,7 @@ NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 FAILED = 1 << 30
-TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
+TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "buffers", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
 MISFIT = (LookupError, AttributeError, TypeError, ValueError, RecursionError, StopIteration, AssertionError)
 
 
@@ -107,11 +108,14 @@ def trial(va: int, sources: list[str]) -> list[int | None]:
                 continue
             obj = match.Coff(data)
             for symbol in obj.symbols.values():
-                if symbol.section > 0 and not symbol.name.startswith("??_") and \
+                if symbol.section > 0 and not symbol.name.startswith("??_") and not re.search(r"@\?\w+\?\?", symbol.name) and \
                         (m := re.search(rf"fn_{va:08x}(?:_[0-9a-f]{{8}})?@(?:\w+@)*n(\d+)@", symbol.name)):
                     linker = match.Linker.__new__(match.Linker)
                     linker.obj, linker.img, linker.entry = obj, match.game(), symbol
                     linker.placed, linker.queue, linker.misplaced = {symbol.section: va}, [], []
+                    own = {k: s for k, s in obj.symbols.items() if f"@n{m[1]}@" in s.name}
+                    linker.source = sources[int(m[1])]
+                    linker.guards = match.Linker.guards.func(types.SimpleNamespace(obj=types.SimpleNamespace(symbols=own), source=linker.source))
                     try:
                         code = linker.link(symbol.section)
                         # with nothing else left, a jump may still go to another of several equal ends
@@ -1410,6 +1414,35 @@ def name_argument(k: int, steps: int | None):
     return change
 
 
+def loaded_type(node) -> list | None:
+    """The type of what *(s16 *)x reads."""
+    if isinstance(node, A.UnaryOp) and node.op == "*" and isinstance(node.expr, A.Cast) and isinstance(node.expr.to_type.type, A.PtrDecl) \
+            and isinstance(inner := node.expr.to_type.type.type, A.TypeDecl) and isinstance(inner.type, A.IdentifierType) and inner.type.names[0] in INTS:
+        return list(inner.type.names)
+    return None
+
+
+def in_address(parent) -> bool:
+    return isinstance(parent, A.BinaryOp) and parent.op == "+" or isinstance(parent, A.Cast) and isinstance(parent.to_type.type, A.PtrDecl)
+
+
+def name_part(tree, node):
+    """f(*(s16 *)(p + i * 4 + 2))  ->  v = p + i * 4; f(*(s16 *)(v + 2))   one address or one value read, just before its statement"""
+    items, i = statement_of(tree, node)
+    statement = items[i]
+    if isinstance(statement, (A.While, A.DoWhile, A.For, A.Decl, A.Label, A.Case, A.Default)) or \
+            isinstance(statement, A.Assignment) and (statement.lvalue is node or statement.op == "=" and isinstance(statement.lvalue, A.ID) and bare(statement.rvalue) is node):
+        raise LookupError
+    number = 1
+    while declared(tree, f"part_{number}"):
+        number += 1
+    name = f"part_{number}"
+    replace(tree, node, A.ID(name))
+    items.insert(i, A.Assignment("=", A.ID(name), node))
+    kind = A.IdentifierType(loaded_type(node) or ["s32"])
+    function(tree).body.block_items.insert(0, A.Decl(name, [], [], [], [], A.TypeDecl(name, [], None, kind), None, None))
+
+
 def split_variable(tree, node):
     """The value stored here and its uses up to the next store get a variable of their own."""
     items, i = block_of(tree, node)
@@ -1466,6 +1499,8 @@ def candidates(tree):
                 if kind and kind.names[0] in OTHER_SIGN:
                     yield at, "argument-type", argument_type(k, OTHER_SIGN[kind.names[0]])
                     yield at, "argument-type", argument_type(k, "s32")
+        if loaded_type(node) or isinstance(node, A.BinaryOp) and node.op == "+" and in_address(parent):
+            yield at, "name-part", name_part
         match node:
             case A.Assignment(op="=", lvalue=A.ID()):
                 if index is not None and type(parent).__name__ in BLOCKS:

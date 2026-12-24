@@ -190,6 +190,7 @@ def test_a_variable_in_the_place_of_a_date_that_is_gone(monkeypatch, later, apar
     ("8b442428 89442414 90 8d44240c 03442414", "c3", 8),                  # mov eax, [esp+40] / mov [esp+20], eax / lea eax, [esp+12] / add eax, [esp+20]: a variable
     ("8d44240c", "8b442404 c6400e05 c3", 15),       # the callee: mov eax, [esp+4] / mov byte [eax+14], 5 / ret
     ("8d44240c", "8b442404 c6400205 c3", 8),        # it writes into the date
+    ("8d44240c", "8b442404 c6402805 c3", 8),        # it writes behind everything there is: this says nothing about the class
 ])
 def test_fields_behind_a_date_that_only_the_callee_reads(monkeypatch, behind, callee, size):
     # sub esp, 28 / lea ecx, [esp+12] / call the constructor / .. / push eax / call / add esp, 4 / the end
@@ -893,8 +894,8 @@ def test_fields_end_in_front_of_a_variable_that_is_read_by_halves(monkeypatch, u
     assert converter.fields_behind("s", 8, 24, True) == end
 
 
-def shared_place(text):
-    """The place `d` of a Date after own_places(), as text."""
+def shared_place(text, then=()):
+    """The place `d` of a Date after own_places() and the calls in `then`, as text."""
     from pycparser import c_generator, c_parser
 
     tree = c_parser.CParser().parse("typedef unsigned u32; typedef unsigned char u8; typedef int s32; typedef short s16; u32 cm_fn_00549f70(u32 d, s32 a); "
@@ -905,6 +906,8 @@ def shared_place(text):
     converter.unit, converter.aliases, converter.unions = eh.importer.Unit(VA), {}, set()
     converter.unit.typedefs.update(eh.importer.BASE)
     converter.own_places()
+    for c in [c for c in converter.find(eh.A.FuncCall) if eh.called(c) in then]:
+        converter.temporary(c, set())
     return " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
 
 
@@ -919,10 +922,43 @@ BUILT = "g(*(s16 *)cm_fn_00549f70((u32)&d, 3)); "
     ("if (x) { *(s16 *)&d = x; } g(*(s32 *)&d); " + BUILT, False),  # not on every path
     (SPILL + "g((u32)&d); " + BUILT, False),                        # its address is handed on
     (SPILL, False),                                                 # no object is built there
+    ("*(s16 *)&d = x; if (x) { goto l; } g(x); l: g(*(s32 *)&d); " + BUILT, True),
+    ("if (x) { goto l; } *(s16 *)&d = x; l: g(*(s32 *)&d); " + BUILT, False),       # a way around the store
+    ("l: *(s16 *)&d = x; m: g(*(s32 *)&d); " + BUILT + "if (x) { goto m; }", False),
 ])
 def test_a_variable_in_the_place_of_a_temporary_is_one_of_its_own(text, split):
     out = shared_place(text)
     assert ("s16 d__own" in out and "g(d__own)" in out) == split, out
+
+
+NAMED, TEMPORARY = "made__Date__d(x); g(*(s32 *)&d); ", BUILT
+
+
+@pytest.mark.parametrize("text, split", [
+    ("if (x) { " + NAMED + "} " + BUILT + SPILL, True), (BUILT + SPILL + "if (x) { " + NAMED + "} ", True),
+    (NAMED + BUILT + SPILL, False),                                         # one is in the scope of the other
+    ("*(s16 *)&d = x; if (x) { " + NAMED + "} g(*(s32 *)&d); " + BUILT, False),
+])
+def test_a_named_object_in_a_part_of_its_own_leaves_the_place_to_a_variable(text, split):
+    out = shared_place(text)
+    assert ("g(d__own)" in out and "g(*((s32 *) (&d)))" in out) == split, out
+
+
+def test_a_value_only_stored_behind_the_start_of_the_place_is_a_variable():
+    assert "s32 d__own;" in (out := shared_place("*(s32 *)((u8 *)&d + 4) = x; " + TEMPORARY)) and "d__own = x;" in out, out
+    assert "d__own" not in shared_place("*(s32 *)((u8 *)&d + 4) = x; *(s16 *)&d = x; " + TEMPORARY)
+
+
+def test_an_object_built_inside_an_expression_may_share_its_place_with_a_named_one():
+    assert "temp__Date(3)" in (out := shared_place("if (x) { " + NAMED + "} " + TEMPORARY, {0x549f70})) and "made__Date__d" in out, out
+    with pytest.raises(eh.importer.Unsupported, match="inside an expression"):
+        shared_place(NAMED + TEMPORARY, {0x549f70})
+
+
+def test_a_temporary_made_from_a_name_is_no_type_in_brackets():
+    """The compiler takes `(Money(v2))` for a type, but not `(Money(-v2))`."""
+    assert "    f((u32)&Money(v2));\n" in eh.finish("    f(address__(temp__Money(v2)));\n")
+    assert "    f((u32)&(Money(-v2)));\n" in eh.finish("    f(address__(temp__Money(-v2)));\n")
 
 
 def dated(*body: str, before: str = "") -> str:
@@ -1036,6 +1072,15 @@ def test_a_number_that_begins_elsewhere_stays(body):
     assert eh.running_number(numbered(*body)) == numbered(*body)
 
 
+def test_a_date_sets_both_words_and_an_amount_only_one():
+    """008f9a20: the amount at -1644 has a variable behind it, which is set somewhere else."""
+    b = eh.Body(locals={-1644, -1640, -100, -96, -60, -58}, words=[(0x40, -1644), (0x700, -1640), (0x80, -100), (0x86, -96)])
+    assert [eh.is_date(b, slot) for slot in (-1644, -100, -60)] == [False, True, True]
+    assert not eh.is_date(eh.Body(locals={-20}, words=[(0x40, -20)]), -20)
+    # handed on with its length: a record
+    assert eh.is_date(eh.Body(locals={-20, -16}, words=[(0x40, -20), (0x400, -16)]), -20, {-20: 12})
+
+
 @pytest.mark.parametrize("rest, folded", [
     ("w = *(s16 *)(v + 2);", True),
     ("w = *(s16 *)(v + 2); g(*(s16 *)v);", False),                              # read again
@@ -1128,3 +1173,106 @@ def test_a_reached_record_in_the_middle_of_the_stack_stays_one_variable(reached,
     converter.unit.typedefs.update(eh.importer.BASE)
     converter.locals = {"s": ("arr", eh.importer.BASE["u8"], 32)}
     assert [r[:2] for r in converter.slots("s", 0, 32)] == slots
+
+
+@pytest.mark.parametrize("loop, result", [
+    ("v = 0; do { v = v + 2; *(s16 *)((u32)(s + 14) + v) = x; } while (x);", "(s + 14)) + 2)) + (v - 2)"),       # 14 is never touched
+    ("v = 0; do { *(s16 *)((u32)(s + 14) + v) = x; v = v + 2; } while (x);", None),              # the step stands behind the use
+    ("v = x; do { v = v + 2; *(s16 *)((u32)(s + 14) + v) = x; } while (x);", None),              # where it begins is not known
+    ("v = 0; do { v = v + 2; if (x) { v = 0; } *(s16 *)((u32)(s + 14) + v) = x; } while (x);", None),     # set again in the loop
+    ("v = 0; do { v = v - 2; *(s16 *)((u32)(s + 14) + v) = x; } while (x);", None),              # runs downwards
+])
+def test_an_array_whose_index_steps_before_the_use_begins_one_element_later(loop, result):
+    from pycparser import c_generator, c_parser
+
+    tree = c_parser.CParser().parse("typedef unsigned u32; typedef short s16; typedef int s32; typedef unsigned char u8; void f(s32 x) { u8 s[32]; u32 v; " + loop + " }")
+    converter = eh.Converter.__new__(eh.Converter)
+    converter.tree, converter.fn, converter.aliases, converter.unions = tree, tree.ext[-1], {}, set()
+    converter.unit = eh.importer.Unit(VA)
+    converter.unit.typedefs.update(eh.importer.BASE)
+    converter.locals = {"s": ("arr", eh.importer.BASE["u8"], 32), "v": eh.importer.UINT}
+    before = c_generator.CGenerator().visit(converter.fn)
+    converter.first_elements()
+    after = c_generator.CGenerator().visit(converter.fn)
+    assert result in after if result else after == before, after
+
+
+@pytest.mark.parametrize("before, callee, size", [
+    ("", "8b442404 c6400e05 c3", 15),               # the callee writes the byte at 14 of what it gets
+    ("", "c3", 12),                                 # nobody writes what is read at 8: it belongs to the object all the same
+    ("89442414", "c3", 4),                          # mov [esp+20], eax: a variable of its own
+])
+def test_an_object_of_an_unknown_class_is_as_long_as_the_functions_that_get_it_reach(monkeypatch, before, callee, size):
+    # sub esp, 28 / lea ecx, [esp+12] / call the constructor / lea eax, [esp+12] / push eax / call / add esp, 4 / mov eax, [esp+20] / mov [esp+40], eax / the end
+    code = OPEN + bytes.fromhex("83ec1c 8d4c240c")
+    code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex("8d44240c 50")
+    code += b"\xe8" + struct.pack("<i", DTOR + 0x10 - (VA + len(code) + 5)) + bytes.fromhex("83c404" + before + "8b442414 a300709800 90 8b4c241c 90 64890d00000000 83c428 c3")
+    img = linked(cleanup=CLEANUP.replace(b"\x8d\x4d\xec", b"\x8d\x4d\xe4"))
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:0x150] + bytes.fromhex(callee).ljust(0x10, b"\x90"))
+    img.functions.update({VA: len(code), DTOR + 0x10: len(bytes.fromhex(callee))})
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature(args=["s32"], ret="void"), DTOR: lift.Signature(ecx=True, ret="s32"),
+                                                     DTOR + 0x10: lift.Signature(args=["s32"], ret="void")})
+    monkeypatch.setattr(lift, "helpers", lambda: {})
+    monkeypatch.setattr(eh, "CONSTRUCTORS", {})
+    monkeypatch.setattr(eh, "DESTRUCTORS", {})
+    monkeypatch.setattr(eh, "EMPTY", 0)
+    g = lift.lift(VA, "void")
+    read = [e.a[1].op for b in g.blocks for e in b.effects if e.kind == "store"]
+    assert g.frame[-28] == size and read == (["result"] if before else ["load"]), (g.frame, read)
+
+
+def test_each_form_of_a_function_with_objects_is_tried(monkeypatch):
+    """`built inside` changes only what becomes of the objects, not the draft's text: it must still run after the default."""
+    import decomp
+    tried = []
+    monkeypatch.setattr(match, "game", lambda: None)
+    monkeypatch.setattr(eh, "frame", lambda *a: object())
+    monkeypatch.setattr(decomp, "draft", lambda va, style: "int cm_fn_00000001(void)\n{\n    return 0;\n}\n")
+
+    def with_objects(tree, va, rise=True, placed=True, amounts=False):
+        tried.append((rise, placed, amounts))
+        raise decomp.Unsupported("seen")
+
+    monkeypatch.setattr(eh, "with_objects", with_objects)
+    decomp.drafts(1, [{}, {"still": True}, {"built inside": True}, {"amounts": True}, {}], set(), {})
+    assert tried == [(True, True, False), (False, True, False), (True, False, False), (True, True, True)]
+
+
+def test_a_buffer_filled_before_a_jump_into_a_block_is_one_buffer():
+    """0087a510: the text is written, then a goto leads to where another part reads it."""
+    import decomp
+    lines = ["{", "    if (a) {", "        cm_fn_0066f4e0(text, 1);", "        goto L5;", "    }", "    if (b) {", "        cm_fn_0066f4e0(text, 2);",
+             "    L5:;", "        cm_fn_005e8290(text);", "    }", "    return;", "}"]
+    before = list(lines)
+    assert not decomp.declare_inside(lines, "text", "u8 text[200];") and lines == before
+    del lines[3]
+    assert decomp.declare_inside(lines, "text", "u8 text[200];") and "\n".join(lines).count("u8 text[200];") == 2
+    # a part that has nothing to do with the jump keeps a buffer of its own
+    lines = ["{", "    if (c) {", *("    " + line for line in before[1:10]), "    } else {", "        cm_fn_0066f4e0(text, 3);", "    }", "    return;", "}"]
+    assert decomp.declare_inside(lines, "text", "u8 text[200];")
+    assert [line.strip() for line in lines[:5]] == ["{", "if (c) {", "{", "u8 text[200];", "if (a) {"]
+    assert "\n".join(lines).count("u8 text[200];") == 2 and "\n".join(lines).index("} else {") < "\n".join(lines).rindex("u8 text[200];")
+
+
+@pytest.mark.parametrize("callee, inside", [("8b442404 c6400f05 c3", True), ("c3", False)])      # it writes the last byte of the date, or nothing
+def test_a_class_whose_last_field_is_a_date_holds_what_lies_in_front_of_it(monkeypatch, callee, inside):
+    # sub esp, 28 / lea ecx, [esp+20] / call the date's constructor / lea eax, [esp+12] / push eax / call / add esp, 4 / mov eax, [esp+16] / mov [a], eax / the end
+    code = OPEN + bytes.fromhex("83ec1c 8d4c2414")
+    code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex("8d44240c 50")
+    code += b"\xe8" + struct.pack("<i", DTOR + 0x10 - (VA + len(code) + 5)) + bytes.fromhex("83c404 8b442410 a300709800 90 8b4c241c 90 64890d00000000 83c428 c3")
+    img = linked(cleanup=CLEANUP.replace(b"\x8d\x4d\xec", b"\x8d\x4d\xe4"))
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:0x150] + bytes.fromhex(callee).ljust(0x10, b"\x90"))
+    img.functions.update({VA: len(code), DTOR + 0x10: len(bytes.fromhex(callee))})
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature(args=["s32"], ret="void"), DTOR: lift.Signature(ecx=True, ret="s32"),
+                                                     DTOR + 0x10: lift.Signature(args=["s32"], ret="void")})
+    monkeypatch.setattr(lift, "helpers", lambda: {})
+    monkeypatch.setattr(eh, "CONSTRUCTORS", {DTOR: "Date"})
+    monkeypatch.setattr(eh, "DESTRUCTORS", {})
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    g = lift.lift(VA, "void")
+    assert (g.frame == {-28: 16}) == inside and (inside or g.frame[-20] == 8), g.frame
+    assert not inside or [e.a[1].op for b in g.blocks for e in b.effects if e.kind == "store"] == ["load"]

@@ -22,6 +22,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pycparser import c_ast as A
 from pycparser import c_parser
 
+import buffers
 import eh
 import importer
 import lift
@@ -66,7 +67,10 @@ class Draft:
         self.block_at = {}
         self.budget = 40 * len(self.nodes) + 2000
         self.find_users()
+        self.overtaken: set = set()
         self.choose_names()
+        while self.read_before_call():
+            self.choose_names()
         self.share_names()
         self.vote()
 
@@ -132,6 +136,16 @@ class Draft:
             elif n.op == "result" and places:
                 self.inline_calls.add(n.v)
 
+    def read_before_call(self) -> bool:
+        """A call written where its result is used comes after the variables read from memory in between, which it may have filled:
+        its result needs a variable, too. Were there any?"""
+        reads = [v for v in self.named if v.op != "phi" and self.reads_memory(v)]
+        found = {n for n in self.nodes if n.op == "result" and n not in self.named and n not in self.overtaken and any(
+            n.v.pos < v.pos < p and n not in v.a and (v.blk == n.blk or v.blk in self.straight(n.blk, self.block_of(p)))
+            for p in self.where.get(n, ()) for v in reads)}
+        self.overtaken |= found
+        return bool(found)
+
     def needs_name(self, n: Node, places: set) -> bool:
         op = n.op
         to_phi = [u for u in self.uses[n] if u[0] == "point" and isinstance(u[2], Node)]
@@ -153,7 +167,7 @@ class Draft:
         if op == "result":
             if not places:
                 return False
-            return len(places) > 1 or self.blocked(n, places) or len(self.uses[n]) > 1 or self.before_pushes(n) or self.argument_again(n)
+            return n in self.overtaken or len(places) > 1 or self.blocked(n, places) or len(self.uses[n]) > 1 or self.before_pushes(n) or self.argument_again(n)
         if op in ("load", "fload", "strlen", "strcmp"):
             if len(places) == 1 and not self.blocked(n, places):
                 return self.style.get("temps", False) and len(self.uses[n]) > 1 or bool(self.style.get("read first")) and self.before_pushes(n, 2)
@@ -184,7 +198,9 @@ class Draft:
         return n.op == "add" and n.a[1].op == "const" and n.pos in self.g.changed and any(map(self.calculated, self.sums_on(n)))
 
     def sums_on(self, n: Node) -> list:
-        return [u[1] for u in self.uses[n] if u[0] == "node" and u[1].op == "add" and u[1].a[1].op == "const"]
+        """The sums of the source on n. A copy moves its pointers on by itself: that is none."""
+        copies = {e.pos for b in {u[1].blk for u in self.uses[n] if u[0] == "node"} for e in self.blocks[b].effects if e.kind in ("copy", "set")}
+        return [u[1] for u in self.uses[n] if u[0] == "node" and u[1].op == "add" and u[1].a[1].op == "const" and u[1].pos not in copies]
 
     def calculated(self, n: Node) -> bool:
         """Is the sum a value of the source? An address may be a field, and what is only compared may be a step of a switch."""
@@ -198,7 +214,20 @@ class Draft:
 
     def after_test(self, n: Node) -> bool:
         """A value fetched between the comparison and the jump comes from the branches that use it."""
-        return self.blocks[n.blk].term[0] == "br" and n.pos > self.g.written.get((n.blk, "flags"), 1 << 30)
+        return self.blocks[n.blk].term[0] == "br" and (n.pos > self.g.written.get((n.blk, "flags"), 1 << 30) or self.after_tested_call(n))
+
+    def after_tested_call(self, n: Node) -> bool:
+        """The same between a call and the comparison of its result, when nothing else is done in between."""
+        call = max((e for e in self.blocks[n.blk].effects if e.kind != "state"), key=lambda e: e.pos, default=None)
+        todo, seen = [self.blocks[n.blk].term[1]], set()
+        while todo:
+            at = todo.pop()
+            if at.op == "result" and call is not None and at.v is call and call.pos < n.pos:
+                return True
+            if at.op != "phi" and at not in seen:
+                seen.add(at)
+                todo += at.a
+        return False
 
     def unchanged(self, n: Node, places: set) -> bool:
         """Would reading again at each of these places give the same value? A store to another field does no harm."""
@@ -834,7 +863,9 @@ class Draft:
                 for n, (a, t) in enumerate(zip(x.a, self.argument_types(x))):
                     if a.w < 32 and a.op != "const" and int(t[1:]) < int(self.narrow.get((x.target, len(x.a), n), "s32")[1:]):
                         self.narrow[x.target, len(x.a), n] = t
-        return [self.narrow.get((e.target, len(e.a), n), t) if t in ("s32", "u32") else t for n, t in enumerate(types)]
+        wide = [e.target[0] == "fn" and (e.target[1], n) in self.g.wide for n in range(len(types))]
+        return ["s32" if w and t in lift.NARROW else self.narrow.get((e.target, len(e.a), n), t) if t in ("s32", "u32") and not w else t
+                for n, (t, w) in enumerate(zip(types, wide))]
 
     wide = narrow = None
     current = None                  # the statement being written
@@ -1099,10 +1130,9 @@ class Draft:
             index, targets = term[1], self.succs[n]
             groups = bodies(list(range(len(targets))), targets, False)
             values = {t: [k for k, x in enumerate(targets) if x == t] for t in targets}
-            if index.op == "zext" and index.a[0].op == "load" and index.a[0].w == 8:
-                terms, base = linear(index.a[0].a[0])
-                inner = index.a[0].a[0]
-                if not (inner.op == "add" and inner.a[1].op == "const") or not lift.match.game().functions:
+            inner = index.a[0].a[0] if index.op == "zext" and index.a[0].op == "load" and index.a[0].w == 8 else None
+            if inner and inner.op == "add" and inner.a[1].op == "const" and inner.a[1].v >= 0x400000:       # else the byte is the value itself
+                if not lift.match.game().functions:
                     raise Unsupported("switch map")
                 count = self.limit(n)
                 table = match.game().read(inner.a[1].v, count)
@@ -1489,6 +1519,22 @@ def declare_inside(lines: list[str], name: str, declaration: str) -> bool:
                 last += 1
             outer[1] = max(outer[1], last)
         parts.append([first, last, block])
+    around = lambda n: [n, *around(inside[n])] if n in inside else [n]  # noqa: E731    the lines that open the blocks around n
+    opened = {end: begin for begin, end in ends.items()}
+    labels = {m[1]: n for n, line in enumerate(lines) if (m := re.match(r"\s*(\w+):", line))}
+    jumps = [(n, labels[m[1]]) for n, line in enumerate(lines) if (m := re.search(r"\bgoto (\w+);", line)) and m[1] in labels]
+    while True:                     # whoever jumps into a part may have filled the buffer before: one part for both
+        part, n = next(((p, n) for p in parts for n, to in jumps if p[0] < to <= p[1] and not p[0] <= n <= p[1]), (None, 0))
+        if part is None:
+            break
+        low, high = min(part[0], n), max(part[1], n)
+        block = next(b for b in around(inside[low]) if b in around(inside[high]))
+        low, high = (next(x for x in around(n) if inside[x] == block) for n in (low, high))
+        while low in opened:
+            low = opened[low]
+        while high in ends:
+            high = ends[high]
+        part[:] = low, high, block
     parts = [p[:2] for p in parts if not any(q != p and q[0] <= p[0] and p[1] <= q[1] for q in parts)]
     if len(parts) < 2 or any(p[0] < q[0] <= p[1] < q[1] for p in parts for q in parts):
         return False
@@ -1882,7 +1928,7 @@ CONDITION = None
 # --- drafts ----------------------------------------------------------------------------------------------------------
 
 RETURNS = ("s32", "void", "s8", "s16")
-STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"parts": True}, {"parts": True, "reload": True}, {"parts": True, "index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
+STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"parts": True}, {"parts": True, "reload": True}, {"parts": True, "index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"amounts": True}, {"amounts": True, "index": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
           {"rules": "a"}, {"rules": ""}, {"rules": "ag"}, {"rules": "agf"}, {"rules": "agipfn"}, {"rules": "agibfn"}, {"rules": "agibfn", "reload": True}, {"rules": "agiubfn"}, {"rules": "agiubfn", "reload": True}, {"rules": "agifc"}, {"rules": "agc"}, {"rules": "agk"}, {"rules": "ago"}, {"rules": "af"}, {"rules": "afc"},
           {"index": True, "rules": "ag"}, {"index": True, "rules": "agifc"},
           {"index": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agflj"})
@@ -1983,9 +2029,10 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
             has_frame = eh.frame(match.game(), va) is not None
             rules = style.get("rules", "avgitfnrsem")
             text = draft(va, {**style, "macros": "a" in rules})
-            if (text, rules, has_frame and style.get("still")) in seen:
+            objects = has_frame and tuple(bool(style.get(k)) for k in ("still", "named", "built inside", "amounts"))
+            if (text, rules, objects) in seen:
                 continue
-            seen.add((text, rules, has_frame and style.get("still")))
+            seen.add((text, rules, objects))
             if (text, "a" in rules) not in trees:
                 tree = parse(text)
                 patterns.disc_check(tree)
@@ -1998,7 +2045,7 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
                 trees[text, "a" in rules] = pickle.dumps(tree)
             tree = pickle.loads(trees[text, "a" in rules])
             if has_frame:
-                eh.with_objects(tree, va, not style.get("still"), not style.get("built inside"))
+                eh.with_objects(tree, va, not style.get("still"), not style.get("built inside"), bool(style.get("amounts")))
                 if not style.get("named"):
                     temporaries(tree, not style.get("built inside"))
             for rule in rules.replace("a", ""):
@@ -2131,6 +2178,8 @@ def solve_one(va: int, rounds: int) -> tuple:
         score, text, _ = rewrite.improve(va, tree, False, rounds=rounds, log=log)
         if score < best:
             best, source = score, text
+    if best:
+        best, source = buffers.search(va, source, best, log=log)
     return va, first, best, source, "", log
 
 

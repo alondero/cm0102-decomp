@@ -105,6 +105,30 @@ def test_arguments_of_two_calls_removed_together(cpp):
         83c408 c3""", ret="s32", args=["s32", "s32"]) == ["fn_00401100(a1);", "return fn_00401140(a2);"]
 
 
+def declared() -> str:
+    """How the draft declares the parameters of ONE."""
+    return re.search(rf"cm_fn_{ONE:08x}\(([^)]*)\);", decomp.draft(VA, {}))[1]
+
+
+def narrow_one(img):
+    img.signatures = {ONE: lift.Signature(args=["s8"], ret="void")}
+
+
+def test_a_constant_that_does_not_fit_shows_a_parameter_of_32_bits(cpp):
+    # push 2000 / call / pop ecx / push 1 / call / pop ecx
+    assert cpp("68d0070000 {one} 59 6a01 {one} 59 c3", narrow_one, ret="void", args=[]) == ["fn_00401100(2000);", "fn_00401100(1);"]
+    assert declared().startswith("s32")
+    # -128 and 255 are bytes, signed or not
+    cpp("6a80 {one} 59 68ff000000 {one} 59 c3", narrow_one, ret="void", args=[])
+    assert declared().startswith("s8")
+    # chosen by a condition: the same
+    text = " ".join(cpp("8b442404 85c0 b8d0070000 7505 b803000000 50 {one} 59 c3", narrow_one, ret="void", args=["s32"]))
+    assert "2000" in text and declared().startswith("s32")
+    # a byte in the lower part of a register, passed in another call, says nothing against it
+    cpp("68d0070000 {one} 59 8b442404 8a00 50 {one} 59 c3", narrow_one, ret="void", args=["s32"])
+    assert declared().startswith("s32")
+
+
 def test_an_argument_pushed_on_either_path(cpp):
     assert cpp("""
         8b442404 85c0 7404 ; je
@@ -749,6 +773,24 @@ def test_a_table_that_begins_with_a_value_for_the_default_names_it(cpp):
     assert "case 0:\nreturn 0;" in text and "default:\nreturn 0;" in text, text
 
 
+def test_a_switch_on_a_byte_of_a_text_is_no_map_of_bytes(cpp):
+    text = "\n".join(cpp("""
+        8b4c2404 33c0 8a4101 83f802 7713   ; ecx = a1 / al = [ecx+1] / cmp eax, 2 / ja default
+        ff248524104000                     ; jmp [eax*4 + 401024]
+        b805000000 c3                      ; 401015
+        b806000000 c3                      ; 40101b
+        33c0 c3                            ; 401021: default
+        15104000 1b104000 1b104000""", ret="s32", args=["s32"]))
+    assert "v1 = *(u8 *)(a1 + 1);\nswitch ((s32)v1) {\ncase 0:\nreturn 5;" in text, text
+
+
+def test_many_calls_through_pointers_whose_arguments_the_caller_removes(cpp):
+    # cmp dword [esp+4], 0 / je end / five times: push 1 / call [00b00000] / mov ecx, eax / add esp, 4 / end: ret
+    code = "837c240400 7441" + "6a01 ff150000b000 8bc8 83c404" * 5 + "c3"
+    text = " ".join(cpp(code, ret="void", args=["s32"]))
+    assert text.count("(1);") == 5, text
+
+
 def test_a_whole_table_where_a_map_of_bytes_is_smaller_has_a_body_for_each_value(cpp):
     # the compiler chose the form of its table before it joined the equal bodies
     text = "\n".join(cpp("""
@@ -1287,6 +1329,26 @@ def test_arguments_nobody_looks_at_show_in_all_calls():
     assert not lift.unused([(1, 1)]) and not lift.unused([(1, 1), (0, -1), (1, 1)]) and not lift.unused([(2, -1), (2, None)])
 
 
+def test_a_variable_not_set_on_every_way_is_read(cpp):
+    # push esi / cmp dword [esp+8], 0 / je on / mov esi, [esp+12] / mov esi, [esi] / on: mov eax, esi / pop esi / ret
+    code = cpp("56 837c240800 7406 8b74240c 8b36 {read} 5e c3".format(read="8bc6"), ret="s32", args=["s32", "s32"])
+    assert code == ["s32 v1;", "if (a1 != 0) {", "v1 = *(s32 *)a2;", "return v1;"], code
+    with pytest.raises(lift.Unsupported, match="its caller set: esi"):          # mov eax, esi at the start
+        cpp("8bc6 c3", ret="s32", args=["s32", "s32"])
+
+
+def test_a_branch_that_is_never_taken_proves_nothing_about_a_constant():
+    from types import SimpleNamespace as Block
+
+    one, two = lift.Node("const", (), 1, 32), lift.Node("const", (), 2, 32)
+    state = lift.Effect("state", [lift.Node("phi", [one, one], None, 32, 0, 2)], 0, 32)
+    blocks = [Block(preds=[], succs=[1, 2], term=("br", lift.Node("eq", [one, two], None, 1)), effects=[]),
+              Block(preds=[0], succs=[2], term=("jmp",), effects=[]), Block(preds=[1, 0], succs=[], term=("ret",), effects=[state])]
+    blocks[0].succs.reverse()                           # 1 == 2 leads to the last one
+    lift.known_states(blocks)
+    assert state.a[0].op == "const" and state.a[0].v == 1
+
+
 def test_the_steps_of_a_switch_are_no_change_of_the_variable(cpp):
     code = compiled("""
         int one(int);
@@ -1366,3 +1428,48 @@ def test_the_counter_of_a_text_scan_can_be_a_number_known_from_a_branch(cpp):
     assert "strlen((s8 *)a1)" in " ".join(cpp(code.format(number="ff"), ret="s32", args=["s32", "s32"]))
     with pytest.raises(lift.Unsupported, match="string scan"):
         cpp(code.format(number="fe"), ret="s32", args=["s32", "s32"])
+
+
+@pytest.mark.parametrize("first, second, narrow", [
+    ("8935 0000b000", "668935 0c00b000", False),        # all of the counter is stored in the first loop: one variable of 32 bits
+    ("668935 0000b000 ", "668935 0c00b000", True),      # nobody needs more than 16 bits
+])
+def test_a_counter_used_in_full_in_one_loop_stays_one_variable_in_the_next(cpp, first, second, narrow):
+    # push esi / xor esi, esi / 1: inc esi / mov [a], esi / cmp [b], 0 / jne 1 / 2: inc esi / cmp [c], 0 / jne 2 / mov [d], si / pop esi / ret
+    back = "f0" if len(first.replace(" ", "")) == 12 else "ef"
+    code = cpp(f"56 33f6 46 {first} 833d0400b00000 75{back} 46 833d0800b00000 75f6 {second} 5e c3", ret="void", args=[])
+    assert any("s16" in line and "(s16)" not in line and "*" not in line or "u16 v" in line for line in code) == narrow, code
+
+
+def test_a_call_stays_in_front_of_a_variable_read_from_memory_after_it(cpp):
+    # push esi / one(1) / mov esi, [a] / mov [b], eax / one(esi) / one(esi) / pop esi / ret
+    code = cpp("56 6a01 {one} 83c404 8b3500b00000 a304b00000 56 {one} 56 {one} 83c408 5e c3", ret="void", args=[])
+    call, read = ([part in line for line in code].index(True) for part in ("(1)", "0xb000;"))
+    assert call < read, code
+
+
+def test_a_call_whose_result_is_stored_at_once_needs_no_variable(cpp):
+    code = cpp("56 6a01 {one} 83c404 a304b00000 8b3500b00000 56 {one} 56 {one} 83c408 5e c3", ret="void", args=[])
+    assert any("b004" in line and "(1)" in line for line in code), code
+
+
+@pytest.mark.parametrize("behind, inside", [("", True), ("890d04b00000", False)])       # mov [b], ecx: it is used before the branch, too
+def test_what_is_read_between_a_call_and_the_test_of_its_result_belongs_to_the_branch(cpp, behind, inside):
+    # one(1) / mov ecx, [a] / test eax, eax / je the end / push ecx / one / add esp, 4 / ret
+    code = cpp(f"6a01 {{one}} 83c404 8b0d00b00000 {behind} 85c0 7409 51 {{one}} 83c404 c3", ret="void", args=[])
+    assert any("(*(s32 *)0xb000)" in line for line in code) == inside, code
+    assert any(line.startswith("if (fn_") for line in code) == inside, code
+
+
+def test_a_copy_that_moves_its_own_pointer_on_calculates_nothing(cpp):
+    # push esi / push edi / mov edi, [esp+16] / cmp [esp+20], 0 / je other / mov esi, [esp+12] / {copy} / jmp on / other: mov esi, [esp+12] / mov esi, [esi]
+    # {copy} / on: movsw / movsb / pop edi / pop esi / ret, where {copy} is add esi, 118 / mov ecx, 14 / rep movsd
+    copy = "83c676 b90e000000 f3a5"
+    code = cpp(f"56 57 8b7c2410 837c241400 7410 8b74240c {copy} eb10 8b74240c 8b36 {copy} 66a5 a4 5f 5e c3", ret="void", args=["s32"] * 3)
+    assert not any(line.endswith("+ 118;") for line in code), code
+
+
+def test_a_sum_of_the_source_on_a_changed_register_still_starts_from_there(cpp):
+    # push esi / mov esi, [esp+8] / add esi, 118 / push esi / one / lea eax, [esi+8] / push eax / one / add esp, 8 / pop esi / ret
+    code = cpp("56 8b742408 83c676 56 {one} 8d4608 50 {one} 83c408 5e c3", ret="void", args=["s32"])
+    assert any(line.endswith("+ 118;") for line in code), code

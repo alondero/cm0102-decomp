@@ -13,8 +13,8 @@ def unfit(text: str) -> str:
     """Why a source must not be stored, or an empty text."""
     text = re.sub(r'\bextern "C"', "extern", INCLUDES.sub("", text))
     text = re.sub(r"'(?:[^'\\\n]|\\x[0-9a-f]{1,2}|\\.)'", "0", text)  # a single character is a number
-    # `// number 0x...` tells match.py that a value which looks like an address is a number.
-    text = re.sub(r"^// number(?: 0x[0-9a-f]+)+$", "", text, flags=re.M)
+    # `// number 0x...` tells match.py that a value which looks like an address is a number, `// guard 0x...` where a hidden byte stands.
+    text = re.sub(r"^ *// (?:number|guard)(?: 0x[0-9a-f]+)+$", "", text, flags=re.M)
     if "#" in PLAIN.sub("", text) or "\\\n" in text:
         return "directive"
     if "//" in text or "/*" in text:
@@ -32,6 +32,9 @@ def unfit(text: str) -> str:
     ('#include "match.h"\n#include "classes.h"\nextern "C" u32 fn_00401000();\nu32 fn_00401000() { return 1; }\n', ""),
     ('#include "match.h"\n#include "disc.h"\nint a;', ""),
     ("// number 0x00401000\nint a;", ""),
+    ("// guard 0xadab40\nint a;", ""),
+    ("void f() {\n    // guard 0xadab40\n}", ""),
+    ("int a; // guard 0xadab40", "comment"),
     ("int a; // 00401000 push ebp", "comment"),
     ("/* push ebp */ int a;", "comment"),
     ('char a[] = "Text";', "text"),

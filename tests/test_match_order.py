@@ -67,6 +67,24 @@ def test_an_end_is_copied():
     assert moved(order.copied, A.Goto, "if (a) { goto L; } g(2); L: g(3); return 0;") == flat("{ if (a) { g(3); return 0; } g(2); g(3); return 0; }")
 
 
+def test_an_end_is_written_out_at_every_jump():
+    """008bc020: the source has the error with its own return in each place, and the compiler joins the equal ends."""
+    text = "if (a == 1) { goto L; } if (a == 2) { g(2); goto L; } if (a == 3) { goto M; } return 1; L: ; g(3); goto M; M: ; b = 0; return b;"
+    first = moved(order.written_out, A.Goto, text)
+    assert first == flat("{ if (a == 1) { g(3); return 0; } if (a == 2) { g(2); g(3); return 0; } if (a == 3) { goto M; } return 1; M: ; b = 0; return b; }")
+    every = moved(order.all_written_out, A.FuncDef, text)
+    assert every == flat("{ if (a == 1) { g(3); return 0; } if (a == 2) { g(2); g(3); return 0; } if (a == 3) { return 0; } return 1; }")
+
+
+def test_an_end_that_goes_on_behind_its_block_is_written_out():
+    text = "if (a) { if (b) { goto L; } g(1); goto N; L: g(2); } g(3); return 1; N: return 2;"
+    assert moved(order.written_out, A.Goto, text) == flat("{ if (a) { if (b) { g(2); g(3); return 1; } g(1); goto N; } g(3); return 1; N: return 2; }")
+    for loop in ("while (a) { if (b) { goto L; } g(1); L: g(2); } return 1;", "L: g(1); if (a) { goto L; } return 1;"):
+        with pytest.raises(LookupError):
+            moved(order.written_out, A.Goto, loop)
+    assert moved(order.written_out, A.Goto, "if (a) { goto L; } g(1); L: g(2);", result="void") == flat("{ if (a) { g(2); return; } g(1); g(2); }")
+
+
 def test_equal_returns_go_to_one():
     text = "if (a) { g(1); return 0; } if (b) { g(2); return 0; } return 0;"
     out = flat("{ if (a) { g(1); goto finish; } if (b) { g(2); goto finish; } finish: return 0; }")
@@ -151,3 +169,15 @@ def test_a_jump_to_another_equal_end_is_not_perfect():
     cases = source[head.end():end].replace("break;", result[1]) + f"\n{head[1]}default:\n{head[1]}    {result[1]}"
     other = source[:head.end()] + cases + f"\n{head[1]}}}\n" + rest
     assert rewrite.trial(va, [source, other]) == [0, 1]
+
+
+def test_what_follows_two_branches_stands_in_both():
+    """0090d8f0: the counter is raised in each branch. The compiler joins the two, but counts both for the order on the stack."""
+    text = "if (a) { if (b) { goto L; } } else { if (c) { goto L; } } n = n + 1; L: g(1); return 0;"
+    out = "{ if (a) { if (b) { goto L; } n = n + 1; } else { if (c) { goto L; } n = n + 1; } L: g(1); return 0; }"
+    assert moved(order.next_in_both(1), A.If, text) == flat(out)
+    two = "if (a) { g(1); } else { g(2); } g(3); g(4); L: g(5); return 0;"
+    assert moved(order.next_in_both(3), A.If, two) == flat("{ if (a) { g(1); g(3); g(4); } else { g(2); g(3); g(4); } L: g(5); return 0; }")
+    for text in ("if (a) { g(1); } g(2); return 0;", "if (a) { g(1); } else { g(2); } return 0;", "if (a) { g(1); } else { g(2); } L: g(3); return 0;"):
+        with pytest.raises(LookupError):
+            moved(order.next_in_both(1), A.If, text)
