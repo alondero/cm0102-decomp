@@ -556,7 +556,8 @@ def test_configured_codex_hook_from_subdirectory(tool, tool_input, expected, tmp
                           "tool_input": tool_input}),
         capture_output=True, text=True, cwd=env.ROOT / "recovery",
         env=dict(os.environ, CMRE_AUTHORIZED_PATHS="[]",
-                 CMRE_COORDINATION_PATH=str(tmp_path / "command.lock")), timeout=handler["timeout"],
+                 CMRE_COORDINATION_PATH=str(tmp_path / "command.lock")),
+        timeout=120,  # the answer is tested, not the machine: under full load PowerShell alone took over 10 s
     )
     assert result.returncode == expected, result.stderr
     assert not result.stdout.strip()
