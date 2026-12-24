@@ -1,5 +1,6 @@
 """Habits undo what the compiler made of ordinary source; moves are single changes the search may try."""
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -201,14 +202,14 @@ def test_second_variable_read_before_the_step_stays():
 
 def test_compiler_that_died_is_asked_again(monkeypatch):
     answers = [(None, ""), (None, ""), (b"object", "")]
-    monkeypatch.setattr(match, "run_compiler", lambda sources, flags: {"trial": answers.pop(0)})
+    monkeypatch.setattr(match, "run_compiler", lambda sources, flags, limit: {"trial": answers.pop(0)})
     monkeypatch.setattr(rewrite.time, "sleep", lambda seconds: None)
     assert rewrite.compiled("text") == (b"object", "")
 
 
 def test_real_errors_are_not_repeated(monkeypatch):
     calls = []
-    monkeypatch.setattr(match, "run_compiler", lambda sources, flags: calls.append(1) or {"trial": (None, "line 3: C2065")})
+    monkeypatch.setattr(match, "run_compiler", lambda sources, flags, limit: calls.append(1) or {"trial": (None, "line 3: C2065")})
     assert rewrite.compiled("text") == (None, "line 3: C2065") and len(calls) == 1
 
 
@@ -312,6 +313,7 @@ def test_a_new_draft_is_compared_after_its_types_are_settled(monkeypatch, tmp_pa
     monkeypatch.setattr(rewrite, "scored", lambda va, starts: [(20, *s) for s in starts if s[0] == "saved"])
     monkeypatch.setattr(rewrite, "drafted", lambda va: [(30, "draft", draft, False)])
     monkeypatch.setattr(rewrite, "converted", lambda va: [])
+    monkeypatch.setattr(rewrite.patterns, "merged_calls", lambda va: False)
     monkeypatch.setattr(rewrite, "improve", lambda va, t, packed, **k: (5 if "u16 v" in text(t) else 20, "", t))
     assert rewrite.begin(0x401000) == (0x401000, 5, "draft types")
     assert "u16 v" in text(rewrite.pickle.loads((tmp_path / "00401000").read_bytes())[0])
@@ -624,7 +626,8 @@ def test_the_search_leaves_the_processor_to_others(monkeypatch):
     asked = []
     monkeypatch.setattr(match, "in_background", lambda: asked.append(1))
     monkeypatch.setattr(match, "load", lambda folder: {0x00401000: ""})
-    monkeypatch.setattr(rewrite.lift, "signatures", lambda: {})
+    monkeypatch.setattr(match, "game", lambda: match.Image([(0x00401000, b"\xc3" * 5)], {}, {0x00401000: 5}))
+    monkeypatch.setattr(rewrite.reach, "lists", lambda: None)
     monkeypatch.setattr(rewrite, "ProcessPoolExecutor", lambda n: (_ for _ in ()).throw(InterruptedError))
     with pytest.raises(InterruptedError):
         rewrite.improve_all([0x00401000], 0, 1 << 30, 0, 0)
@@ -648,3 +651,37 @@ def test_a_tree_without_a_row_is_not_searched_place_by_place(monkeypatch):
     monkeypatch.setattr(rewrite, "row_here", lambda *a: pytest.fail("searched"))
     with pytest.raises(LookupError):
         rewrite.row_lookup(tree("if (p) { a = p; } return a;"))
+
+
+def test_row_lookup_asks_only_the_conditions_that_can_be_one_for_their_place(monkeypatch):
+    asked, real = [], rewrite.block_of
+    monkeypatch.setattr(rewrite, "block_of", lambda t, node: asked.append(node) or real(t, node))
+    t = tree("if (a == 1) { b = 2; } if (b != 3) { c = 1; } " * 5 + f"if ((s16)p != -1) {{ a = {ROW}; }} else {{ a = 0; }} return a;")
+    rewrite.row_lookup(t)
+    assert "row_first(" in text(t)
+    assert not [n for n in asked if isinstance(n, rewrite.A.If) and rewrite.number(n.cond.right) in (1, 3)], len(asked)
+
+
+def test_a_compiler_that_never_ends_is_given_up_soon_and_the_others_are_tried_alone(monkeypatch):
+    asked = []
+
+    def run(sources, flags, limit):
+        asked.append((sources["trial"].count("namespace"), limit))
+        return {"trial": (None, match.TOO_LONG) if "endless" in sources["trial"] else (b"object", "")}
+
+    monkeypatch.setattr(match, "run_compiler", run)
+    monkeypatch.setattr(match, "Coff", lambda data: types.SimpleNamespace(symbols={}))
+    assert rewrite.trial(0x401000, ["int a;", "int endless;", "int b;", "int c;"]) == [None] * 4
+    assert [count for count, _ in asked] == [4, 1, 1, 1, 1]
+    assert all(limit <= 20 for _, limit in asked)
+
+
+def test_a_screen_read_again_asks_only_the_statements_that_read_it_for_their_place(monkeypatch):
+    asked, real = [], rewrite.block_of
+    t = tree("a = *(s16 *)(p + 0x382a); " + "c = 1; if (c == 2) { c = 3; } " * 5 + "b = a; return b;")
+    monkeypatch.setattr(rewrite, "SCREENS", 0)
+    monkeypatch.setattr(rewrite, "read_from", lambda value, at: at == 0x382A and isinstance(value, rewrite.A.UnaryOp))
+    monkeypatch.setattr(rewrite, "block_of", lambda t, node: asked.append(node) or real(t, node))
+    rewrite.screen_read_again(t)
+    assert "b = *((s16 *) (p + 0x382a));" in text(t), text(t)
+    assert len(asked) <= 3, len(asked)

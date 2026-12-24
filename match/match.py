@@ -389,14 +389,14 @@ def run_alone(command: list[str], folder, environment: dict, limit: float = 180,
         kernel.CloseHandle(job)
 
 
-def run_compiler(sources: dict[str, str], flags) -> dict[str, tuple[bytes | None, str]]:
+def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str, tuple[bytes | None, str]]:
     environment = {**{k: v for k, v in os.environ.items() if k.upper() not in ("CL", "_CL_")}, "PATH": f"{COMPILER / 'Bin'};{os.environ['PATH']}", "INCLUDE": str(COMPILER / "Include")}
     with tempfile.TemporaryDirectory(prefix="match-") as work:
         for name, source in sources.items():
             Path(work, name + ".cpp").write_text(source, encoding="latin-1", errors="replace", newline="\n")
         for name in HEADERS:
             Path(work, name).write_text(header(name), newline="\n")
-        code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-w", *flags, *(n + ".cpp" for n in sources)], work, environment)
+        code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-w", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
         errors: dict[str, str] = {}
         for line in printed.splitlines():
             if m := re.match(r"(\w+)\.cpp\((\d+)\) : (?:fatal )?error (.*)", line):
@@ -473,7 +473,7 @@ def tokens(code: bytes, va: int) -> list[tuple[int, str]]:
         elif i.mnemonic == "jmp" and (m := re.search(r"\*4 \+ (0x[0-9a-f]+)\]$", operands)) and i.address < int(m[1], 16) < va + end:
             end = int(m[1], 16) - va            # the tables of a switch stand behind the code
         out.append((i.address - va, f"{i.mnemonic} {operands}"))
-    if end < len(code) and len(out) > 1 and out[-1][1] == "mov edi, edi":
+    if end < len(code) and len(out) > 1 and out[-1][1] in ("mov edi, edi", "lea ecx, [ecx]"):
         out.pop()
     while len(out) > 1 and out[-1][1] == "nop ":
         out.pop()

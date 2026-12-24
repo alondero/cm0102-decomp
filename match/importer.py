@@ -388,6 +388,11 @@ class Writer:
                 put(depth, f"if ({self.condition(node.cond)}) {{")
                 self.body(node.iftrue, depth + 1)
                 other = node.iffalse
+                while isinstance(step := other.block_items[0] if isinstance(other, A.Compound) and len(other.block_items or ()) == 1 else other, A.If):
+                    self.marks[id(step)] = len(self.lines)          # the same code, but the compiler takes more of these inside each other
+                    put(depth, f"}} else if ({self.condition(step.cond)}) {{")
+                    self.body(step.iftrue, depth + 1)
+                    other = step.iffalse
                 if other is not None:
                     put(depth, "} else {")
                     self.body(other, depth + 1)

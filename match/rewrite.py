@@ -19,6 +19,7 @@ import lift
 import limits
 import match
 import patterns
+import reach
 from importer import BASE
 from pycparser import c_ast as A
 
@@ -28,7 +29,7 @@ NEGATE = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
 
 
 FAILED = 1 << 30
-TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "declared", "lift", "x87", "wide", "inlined", "limits")     # what a draft depends on
+TOOL = ("rewrite", "importer", "patterns", "eh", "decomp", "order", "declared", "lift", "x87", "wide", "inlined", "limits", "reach")     # what a draft depends on
 MISFIT = (LookupError, AttributeError, TypeError, ValueError, RecursionError, StopIteration, AssertionError)
 
 
@@ -59,11 +60,16 @@ def score_of(obj, symbol, code: bytes, va: int) -> int:
     return closeness(code, va) + (OTHER_FRAME if framed(va) and eh.frame_equal(obj, va, symbol) else 0)
 
 
+def patience(text: str) -> float:
+    """Seconds of processor time for a trial, ten times what a healthy one needs: for some drafts the compiler never ends."""
+    return max(4, len(text) / 20_000)
+
+
 def compiled(text: str) -> tuple[bytes | None, str]:
     """The object or the error; a compiler that died without a word, as it does when memory is short, is asked again."""
     for pause in (0, 1, 5):
         time.sleep(pause)
-        data, error = match.run_compiler({"trial": text}, (*match.FLAGS, "-Gy"))["trial"]
+        data, error = match.run_compiler({"trial": text}, (*match.FLAGS, "-Gy"), patience(text))["trial"]
         if data is not None or error:
             break
     return data, error
@@ -89,6 +95,10 @@ def trial(va: int, sources: list[str]) -> list[int | None]:
                 line = re.match(r"line (\d+)", error)
                 bad = owner[min(int(line[1]), len(owner)) - 1] if line else None
                 if bad is None:
+                    if len(left) > 1 and error == match.TOO_LONG:        # half of them would only wait for the same one again
+                        waiting += [[i] for i in left]
+                        left = []
+                        continue
                     if len(left) > 1:
                         waiting.append(left[len(left) // 2:])
                     left = left[:len(left) // 2] if len(left) > 1 else []
@@ -103,7 +113,9 @@ def trial(va: int, sources: list[str]) -> list[int | None]:
                     linker.obj, linker.img, linker.entry = obj, match.game(), symbol
                     linker.placed, linker.queue, linker.misplaced = {symbol.section: va}, [], []
                     try:
-                        scores[int(m[1])] = score_of(obj, symbol, linker.link(symbol.section), va) or len(linker.misplaced)
+                        code = linker.link(symbol.section)
+                        # with nothing else left, a jump may still go to another of several equal ends
+                        scores[int(m[1])] = score_of(obj, symbol, code, va) or len(linker.misplaced) or int(bool(match.differences(code, match.game(), va)))
                     except match.Unresolved:
                         pass
             break
@@ -2235,9 +2247,9 @@ def screen_read_again(tree) -> None:
     loads = {n.lvalue.name: n.rvalue for n in walk(body) if isinstance(n, A.Assignment) and isinstance(n.lvalue, A.ID)
              and (read_from(n.rvalue, SCREENS + 0x382A) or read_from(n.rvalue, SCREENS + 0x26278E))}
     for s in [n for n in walk(body) if loads and isinstance(n, (A.Assignment, A.FuncCall, A.Return, A.If))]:
-        if block_of(tree, s)[0] is None or not isinstance(s, A.If) and not named(s) & set(loads):
-            continue
         part = A.Compound([s.cond]) if isinstance(s, A.If) else s
+        if not named(part) & set(loads) or block_of(tree, s)[0] is None:
+            continue
         for name in named(part) & set(loads):
             if name not in stored(part) and equal(loads_before(tree, s).get(name, body), loads[name]):
                 for parent, slot, index in uses(part, name):
@@ -2254,7 +2266,7 @@ def row_lookup(tree) -> None:
     if not any(number(n) in (0xBA966, 0xBA9A6) for n in walk(function(tree).body)):
         raise LookupError
     found = False
-    for node in [n for n in walk(function(tree).body) if isinstance(n, A.If)]:
+    for node in [n for n in walk(function(tree).body) if isinstance(n, A.If) and isinstance(n.cond, A.BinaryOp) and n.cond.op == "!=" and number(n.cond.right) == -1]:
         for change in (row_here, row_in_both):
             try:
                 change(tree, node)
@@ -2457,7 +2469,7 @@ def improve_all(wanted: list[int], low: int, high: int, beam: int, within: int) 
     sizes = match.game().functions
     exact_now = set(match.load(match.SRC))
     wanted = [va for va in wanted or sizes if va not in exact_now and low <= sizes[va] < high]
-    lift.signatures()
+    reach.lists()
     text = b"".join((match.HERE / f"{n}.py").read_bytes() for n in TOOL)
     tag = hashlib.sha256(text).hexdigest()[:12]
     begun, finished = match.CACHE / f"begun-{tag}", match.CACHE / f"searched-{tag}-{beam}"

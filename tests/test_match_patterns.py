@@ -217,6 +217,7 @@ def test_the_date_of_the_build_takes_no_arguments():
 
 # --- calls in both branches ------------------------------------------------------------------------------------------
 
+
 def sunk(body: str, count: int = 1) -> str:
     tree = c_parser.CParser().parse(TYPES + "u32 h(u32, u32); u32 g(u32 p, u32 q) { u32 v; u32 w; s32 s; " + body + "}")
     assert patterns.into_branches(tree) == count
@@ -301,6 +302,7 @@ def test_a_store_stays_where_it_is_on_request():
 
 # --- guards ----------------------------------------------------------------------------------------------------------
 
+
 def guarded(body: str, count: int = 1) -> str:
     tree = c_parser.CParser().parse(TYPES + "u32 g(u32 p, u32 q) { u32 v; " + body + "}")
     assert patterns.leave_early(tree) == count
@@ -363,6 +365,7 @@ def test_an_else_with_a_variable_of_its_own_is_unfolded_at_the_end_only():
 
 # --- loops -----------------------------------------------------------------------------------------------------------
 
+
 def looped(rule, body: str, count: int, head: str = "u32 i; u32 j; u32 n;") -> str:
     tree = c_parser.CParser().parse(TYPES + "u32 g(u32 p, u32 q) { " + head + " " + body + "}")
     assert rule(tree) == count
@@ -379,6 +382,8 @@ def test_a_second_condition_belongs_to_the_head_of_the_loop():
 
 @pytest.mark.parametrize("body", ["for (i = 0; i < q; i++) { f(i); if (n >= 4) break; }", "do { if (n) break; f(i); } while (i < q);",
                                   "for (i = 0; i < q; i++) { if (n) { f(i); break; } f(2); }", "for (i = 0; i < q; i++) { if (n) break; else f(1); f(2); }"])
+
+
 def test_no_second_condition(body):
     looped(patterns.conditions_in_head, body, 0)
 
@@ -678,6 +683,14 @@ def test_a_switch_in_the_default_of_a_switch_is_part_of_it(before, after):
     assert count == (after is not None) and (after is None or after in text), text
 
 
+@pytest.mark.parametrize("store, rises", [
+    ("*(u32 *)(p + 8) = 7;", True), ("*(u32 *)&i = 7;", False), ("*(s16 *)((u32)&i + 2) = 7;", False), ("*(u32 *)&m = 7;", True),
+])
+def test_a_store_does_not_rise_past_the_one_that_sets_what_it_reads(store, rises):
+    count, text = carried(f"v = *(u32 *)(p + 4); {store} *(u32 *)v = i + 1;")
+    assert count == 1 and "v =" not in text and (text.index("i + 1") < text.index("= 7")) == rises, text
+
+
 @pytest.mark.parametrize("before, after", [
     ("n = *(s32 *)b; i = *(s32 *)a; if (i == 0) { return 1; }", "i = *((s32 *) a); n = *((s32 *) b); if (i == 0)"),
     ("n = *(s32 *)a; i = *(s32 *)b;", None),
@@ -786,3 +799,66 @@ def test_a_register_that_only_ever_holds_an_argument_is_the_argument(before, aft
     assert patterns.same_arguments(tree) == (after is not None)
     text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
     assert after is None and "n = " in text or after and after in text and "n" not in text.replace("int", "").split(), text
+
+
+@pytest.mark.parametrize("before, after", [
+    ("do { n = i + 1; f(i); i = n; } while (n < p);", "do { f(i); i++; } while (i < p);"),
+    ("do { f(3); n = i - 2; f(i); i = n; } while (n > p);", "do { f(3); f(i); i -= 2; } while (i > p);"),
+    ("do { n = i + 1; f(n); i = n; } while (n < p);", None),                        # the new value is used before the end
+    ("do { n = i + 1; f(i); i = n; } while (n < p); f(n);", None),                  # and behind the loop
+    ("do { n = i + 1; if (p) continue; f(i); i = n; } while (n < p);", None),       # one way does not count up
+    ("do { n = i + 1; i = p; f(i); i = n; } while (n < p);", None),
+    ("do { n = i + 1; f(i); i = n; } while (i < p);", None),                        # no evidence: the test reads i already
+])
+def test_a_counter_that_is_counted_up_before_its_old_value_is_used_is_one_variable(before, after):
+    tree = c_parser.CParser().parse(TYPES + "s32 f(s32); void g(s32 p, s32 i) { s32 n; " + before + " }")
+    assert patterns.one_step(tree) == (after is not None)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert after is None and "i = n;" in text or after and after in text, text
+
+
+def test_a_counter_of_another_width_stays_apart():
+    tree = c_parser.CParser().parse(TYPES + "s32 f(s32); void g(s32 p, s16 i) { s32 n; do { n = i + 1; f(i); i = n; } while (n < p); }")
+    assert patterns.one_step(tree) == 0
+
+
+@pytest.mark.parametrize("before, every, after", [
+    ("case 0: f(1); break; case 2: f(2); break; case 1: case 7: f(3); break; default: f(4);", False,
+     "case 0: f(1); break; case 1: f(3); break; case 2: f(2); break; case 7: f(3); break; default: f(4); break;"),
+    ("case 1: case 2: case 5: f(3); break; case 4: f(1); return;", False, "case 1: case 2: f(3); break; case 4: f(1); return; case 5: f(3); break;"),
+    ("case 1: case 2: f(3); break; case 4: f(1); break;", False, None),
+    ("case 1: case 2: f(3); break; case 4: f(1); break;", True, "case 1: f(3); break; case 2: f(3); break; case 4: f(1); break;"),
+    ("case 1: case 7: f(3); case 4: f(1); break;", True, None),                 # goes on into the next case
+    ("case 1: case 7: x: f(3); break; case 4: goto x;", True, None),            # a label cannot stand twice
+    ("case 1: case 7: f(3); break; case 2: default: f(1); break;", False, "case 1: f(3); break; case 7: f(3); break; case 2: default: f(1); break;"),
+])
+def test_cases_with_equal_bodies_had_bodies_of_their_own(before, every, after):
+    tree = c_parser.CParser().parse(TYPES + "s32 f(s32); void g(s32 p) { switch (p) { " + before + " } }")
+    assert patterns.cases_apart(tree, every) == (after is not None)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert after is None or after in text, text
+
+
+@pytest.mark.parametrize("before, after", [
+    ("switch (p) { case 1: f(1); goto out; case 2: f(2); break; default: f(3); goto out; } f(7); out: ;",
+     "case 1: f(1); break; case 2: f(2); f(7); break; default: f(3); break; } out:"),
+    ("switch (p) { case 1: f(1); goto out; case 2: f(2); break; } f(7); out: ;", "case 2: f(2); f(7); break; default: f(7); } out:"),
+    ("switch (p) { case 1: f(1); goto out; default: f(2); } f(7); out: ;", "default: f(2); f(7); } out:"),
+    ("switch (p) { case 1: if (p) { goto out; } break; default: break; } f(7); return; out: ;", "case 1: if (p) { break; } f(7); return; default: f(7); return; } out:"),
+    ("switch (p) { case 1: while (p) { break; } goto out; default: break; } f(7); out: ;", "case 1: while (p) { break; } break; default: f(7); break; } out:"),
+    ("switch (p) { case 1: f(1); break; default: f(2); } f(7); out: ;", None),                  # nothing jumps over it
+    ("switch (p) { case 1: goto out; default: break; } out: ;", None),                          # nothing stands between
+    ("switch (p) { case 1: goto far; default: break; } f(7); out: ; f(8); far: ;", None),       # it jumps somewhere else
+])
+def test_the_code_behind_a_switch_that_other_cases_jump_over_is_the_end_of_its_cases(before, after):
+    tree = c_parser.CParser().parse(TYPES + "s32 f(s32); void g(s32 p) { " + before + " }")
+    assert patterns.own_tails(tree) == (after is not None)
+    text = " ".join(c_generator.CGenerator().visit(tree.ext[-1]).split())
+    assert after is None or after in text, text
+
+
+@pytest.mark.parametrize("step, moved", [("v = v + 4;", True), ("if (m) v = v + 5; v = v + 1;", False)])
+def test_the_offset_of_a_pointer_beside_the_index_stays_when_a_step_lies_deeper(step, moved):
+    count, text = rewritten("if (m > 0) { i = 0; v = p + 11; do { f(*(s32 *)v); " + step + " i++; } while ((s32)i < (s32)m); }")
+    assert count == 1 and "+ 11 =" not in text and "+ 11) =" not in text, text
+    assert ("v = p" in text and "v = p + 11" not in text) == moved, text

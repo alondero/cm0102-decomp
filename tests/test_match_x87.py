@@ -71,6 +71,8 @@ def test_a_floating_point_argument_is_stored_where_it_was_pushed(real):
     ("d8c1", ("reg", "fadd", False, 0, 1, 0)), ("dee1", ("reg", "fsub", True, 1, 0, True)), ("dee9", ("reg", "fsub", False, 1, 0, True)),
     ("def1", ("reg", "fdiv", True, 1, 0, True)), ("def9", ("reg", "fdiv", False, 1, 0, True)), ("ded9", ("rcom", 1, 2)),
     ("d81d00709600", ("com", 4, 1)), ("dc1500709600", ("com", 8, 0)), ("dfe0", ("status",)), ("ddd8", ("copy", 0, 1))])
+
+
 def test_instructions_are_read_from_their_bytes(code, meaning):
     i = next(match.detail().disasm(bytes.fromhex(code), 0))
     assert x87.decode(i) == meaning
@@ -179,11 +181,10 @@ def test_the_saved_list_of_float_functions_belongs_to_one_program(monkeypatch, t
     assert x87.float_functions.__wrapped__() == {ONE}
 
 
-def test_no_test_writes_into_the_real_cache_folder():
-    if not match.GAME.exists():
-        pytest.skip("needs the game's cm0102.exe")
+def test_no_test_writes_into_the_real_cache_folder(monkeypatch):
     import rewrite
 
+    monkeypatch.setattr(match, "game", lambda: match.Image([(0x00401000, b"\xc3" * 5)], {}, {0x00401000: 5}))
     real = match.HERE / ".cache"
     assert not any(p.is_relative_to(real) for p in (match.CACHE, rewrite.TREES, lift.signature_file()))
 
@@ -338,6 +339,8 @@ def test_a_parameter_handed_on_and_used_as_an_address_is_no_float(cpp):
 
 def test_two_comparisons_whose_end_the_compiler_merged(cpp):
     # mov eax, [esp+4] / test eax, eax / je other / fld dword [esp+8] / fcomp dword [esp+12] / jmp both / other: fld dword [esp+8] / fcomp dword [esp+16]
+    # both: fnstsw ax / test ah, 1 / je no / mov eax, 7 / ret / no: xor eax, eax / ret
+    code = "8b442404 85c0 740a d9442408 d85c240c {} d9442408 d85c2410 {} b807000000 c3 33c0 c3"
     # both: fnstsw ax / test ah, 1 / je no / mov eax, 5 / ret / no: xor eax, eax / ret
     code = "8b442404 85c0 740a d9442408 d85c240c {} d9442408 d85c2410 {} b805000000 c3 33c0 c3"
     for end in (("eb08", "dfe0 f6c401 7406"), ("dfe0 eb0a", "dfe0 f6c401 7406")):         # the second time only the test is shared
@@ -375,6 +378,13 @@ def test_an_integer_and_a_float_meet_in_one_place(cpp):  # noqa: F811
                "8b0424 83c001 894108 59 c3", ret="void", args=["s32"])
     assert code == ["s32 v1;", "float v2;", "v1 = *(s32 *)(a1 + 8) + 5;", "if (*(s32 *)(a1 + 12) != 0) {", "v2 = *(float *)a1 + *(float *)(a1 + 4);",
                     "if (*(s32 *)(a1 + 16) != 0) {", "*(float *)a1 = v2 * v2;", "return;", "*(s32 *)(a1 + 8) = v1 + 1;"]
+
+
+def test_an_integer_whose_place_held_a_float_on_one_way(cpp):  # noqa: F811
+    # push ecx / mov ecx, [esp+8] / mov eax, [ecx+8] / add eax, 5 / mov [esp], eax / cmp dword [ecx+12], 0 / je on / fld [ecx] / fadd [ecx+4]
+    # fstp [esp] / fld [esp] / fmul [esp] / fstp [ecx] / on: mov eax, [esp] / add eax, 1 / mov [ecx+8], eax / pop ecx / ret
+    code = cpp("51 8b4c2408 8b4108 83c005 890424 83790c00 7410 d901 d84104 d91c24 d90424 d80c24 d919 8b0424 83c001 894108 59 c3", ret="void", args=["s32"])
+    assert code[:2] == ["s32 v1;", "v1 = *(s32 *)(a1 + 8) + 5;"] and code[-1] == "*(s32 *)(a1 + 8) = v1 + 1;", code
 
 
 def test_a_byte_handed_on_from_the_place_of_a_float(cpp):  # noqa: F811
@@ -438,9 +448,18 @@ def test_a_byte_and_a_float_meet_in_one_place(cpp):  # noqa: F811
     assert "s8 v1;" in code and "float v2;" in code and "*(float *)a1 = v2 * v2;" in code and code[-1] == "*(s8 *)(a1 + 8) = v1 + 1;", code
 
 
+def test_half_a_double_is_an_integer_that_was_not_set(cpp):  # noqa: F811
+    # sub esp, 8 / mov ecx, [esp+12] / cmp dword [ecx+12], 0 / je number / fld qword [ecx] / fmul qword [ecx+32] / fstp qword [esp] / fld qword [esp] / fadd qword [esp]
+    # fstp qword [ecx+24] / jmp on / number: mov eax, [ecx+16] / or eax, 64 / mov [esp], eax / on: cmp dword [ecx+12], 0 / jne out / mov dx, [esp] / mov [ecx+20], dx
+    # out: add esp, 8 / ret
+    code = cpp("83ec08 8b4c240c 83790c00 7413 dd01 dc4920 dd1c24 dd0424 dc0424 dd5918 eb09 8b4110 83c840 890424 83790c00 7508 668b1424 66895114 83c408 c3",
+               ret="void", args=["s32"])
+    assert "s32 v1;" in code and "v1 = *(s32 *)(a1 + 16) | 64;" in code and code[-1] == "*(s16 *)(a1 + 20) = v1;", code
+
+
 def test_the_upper_half_of_a_converted_number_used_alone(real):
     # fld dword [esp+4] / call __ftol / mov ecx, [esp+8] / mov [ecx], edx / mov [ecx+16], eax / ret
-    text = " ".join(real(f"d9442404 {{two}} 8b4c2408 8911 894110 c3", ret="void", args=["float", "s32"]))
+    text = " ".join(real("d9442404 {two} 8b4c2408 8911 894110 c3", ret="void", args=["float", "s32"]))
     assert ">> 32" in text and text.count("(s64)") == 1, text
 
 

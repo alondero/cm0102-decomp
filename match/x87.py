@@ -721,7 +721,10 @@ def split_kinds(b) -> None:
         calculated = lambda n: any(u.op != "phi" for u in users.get(id(n), ())) or id(n) in addresses  # noqa: E731
         whole_users = [n for n in outside if n.op == "bits" and (calculated(n) or True in reaching(n.a[0]))]
         whole_calls = [(e, k) for i in web for e, k in direct.get(i, []) if k < len(e.types) and reaching(e.a[k]) == {True}]
-        if not whole_users and not whole_calls or not any(n.op not in ("bits", "half") for n in outside) or any(n.op == "half" for n in outside):
+        whole_only = all(n.op == "bits" for n in outside) and any(map(calculated, outside))       # nobody wants the float any more
+        if whole_only:
+            whole_users = outside
+        if not whole_users and not whole_calls or not whole_only and all(n.op in ("bits", "half") for n in outside) or any(n.op == "half" for n in outside):
             continue
         part = {i: lift.Node("phi", (), n.v, 32, n.pos, n.blk) for i, n in web.items()}
         for i, n in web.items():
@@ -734,6 +737,20 @@ def split_kinds(b) -> None:
     if replaced:
         lift.substitute(b.blocks, replaced)
     undone(b.blocks)
+
+
+def unset_halves(blocks) -> None:
+    """Half of a double that meets integers in their place: no source uses only one half, so on this path the integer was
+    not set, and what reads it later is not reached."""
+    import lift
+
+    nodes = lift.reachable(blocks)
+    joined = [(n, k, a) for n in nodes if n.op == "phi" and n.w == 32 for k, a in enumerate(n.a) if a.op == "half" and a.a[0].op != "param"]
+    others = {id(a) for n in nodes if n.op != "phi" for a in n.a if a.op == "half"} | {id(x) for x in lift.roots(blocks) if x.op == "half"}
+    whole = {id(a.a[0]) for a in nodes if a.op == "half" and (a.v or id(a) in others)}
+    for n, k, a in joined:
+        if id(a.a[0]) not in whole:
+            n.a[k] = lift.Node("undef", v="slot", w=32)
 
 
 def narrow(blocks) -> None:
@@ -829,6 +846,7 @@ def settle(b) -> None:
     if replaced:
         lift.substitute(b.blocks, replaced)
         undone(b.blocks)
+    unset_halves(b.blocks)
     narrow(b.blocks)
     for e, k in calls:
         x = e.a[k]

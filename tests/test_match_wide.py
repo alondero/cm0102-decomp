@@ -194,10 +194,11 @@ def test_the_lower_half_of_a_wide_parameter_is_its_value_as_a_smaller_integer(wh
         ["if (a1 > 1000) {", "*(s32 *)a3 = (s32)a1;"]
 
 
-def test_halves_that_do_not_belong_together_are_looked_at_once():
+def test_halves_that_do_not_belong_together_are_looked_at_once(monkeypatch):
     # each variable gets its value from two others, and both of them from the one before; at the far end stand two unrelated numbers
     from types import SimpleNamespace
 
+    monkeypatch.setattr(lift, "helpers", lambda: {})
     make = SimpleNamespace(raw=lambda *a, **k: None)
     halves = wide.Halves([], make)
     low, high = lift.Node("param", (), 9, 32, 0, 0), lift.Node("entry", (), "esi", 32, 0, 0)

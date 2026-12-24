@@ -167,6 +167,7 @@ class Body:
     news: list[tuple[int, int, int]] = field(default_factory=list)
     balanced: bool = True
     locals: set[int] = field(default_factory=set)
+    level: dict[int, int] = field(default_factory=dict)     # address -> stack pointer before it, counted from the return address
 
 
 @functools.cache
@@ -302,7 +303,7 @@ def body(img, va: int) -> Body:
         else:
             if at in seen and seen[at] != esp:
                 out.balanced = False
-    out.calls = [calls[a] for a in sorted(calls)]
+    out.calls, out.level = [calls[a] for a in sorted(calls)], seen
     out.stores.sort()
     return out
 
@@ -415,6 +416,7 @@ DESTRUCTORS = {0x0068D040: "List", 0x004AE630: "Text"}
 RETURN_DATE = {0x0054C5B0, 0x0054C8E0, 0x0054C770, 0x0054CAB0, 0x00417C10, 0x0040A7D0, 0x0054CC30}
 PLAIN_RESULTS = True            # a date returned to a place that the clean-up code does not know is a structure without destructor
 TAKES_LENGTH = {0x0068D0D0, 0x00932C30}         # (record, its length): every such constant in the game fits the stack
+TAKES_COUNT = {0x00945BFE, 0x00945CE6, 0x00932C30, 0x00932E10}         # (record, length of one, how many, file): read or written
 MONEY_MEMBERS = {0x0043F460, 0x00450AA0, 0x004671A0, 0x0043F4C0, 0x0043F4E0, 0x0043F580, 0x0043F720, 0x0043F620, 0x0043F440}
 
 
@@ -436,6 +438,9 @@ def stated_lengths(calls) -> dict[int, int]:
         if c.target in TAKES_LENGTH and len(c.pushed) > 1 and isinstance(c.pushed[0], tuple) and c.pushed[0][0] == "frame" \
                 and isinstance(c.pushed[1], int) and 0 < c.pushed[1] <= RECORD - c.pushed[0][1]:
             out[c.pushed[0][1]] = max(c.pushed[1], out.get(c.pushed[0][1], 0))
+        if c.target in TAKES_COUNT and len(c.pushed) > 2 and isinstance(c.pushed[0], tuple) and c.pushed[0][0] == "frame" \
+                and isinstance(c.pushed[1], int) and isinstance(c.pushed[2], int) and 8 < c.pushed[1] * c.pushed[2] <= RECORD - c.pushed[0][1]:
+            out[c.pushed[0][1]] = max(c.pushed[1] * c.pushed[2], out.get(c.pushed[0][1], 0))
     return out
 
 
@@ -511,6 +516,9 @@ def cast(t, node):
 
 
 class Converter:
+    reached: dict[tuple[str, int], int] = {}        # filled by split_locals
+    bases: dict[str, int] = {}          # where a variable of the draft begins on the original's stack; filled by copied
+
     def __init__(self, tree, va: int, asserted: int = 0, rise: bool = True, placed: bool = True):
         self.asserted, self.rise, self.placed = asserted, rise, placed        # placed: an object read in place has a name
         self.tree, self.va = tree, va
@@ -978,6 +986,8 @@ class Converter:
             result = x.lvalue
         at = next((k for k, x in enumerate(made) for c in [bare(x.rvalue) if isinstance(x, A.Assignment) else bare(x)]
                    if called(c) and c.args and isinstance(bare(c.args.exprs[0]), A.ID) and bare(c.args.exprs[0]).name == name), None)
+        zeroed = [] if at is None else [x for x in made[at + 1:] if isinstance(x, A.Assignment) and isinstance(x.lvalue, A.ID) and self.constant(bare(x.rvalue)) == 0]
+        made = [x for x in made if x not in zeroed]         # the compiler sets a register back to 0
         if at is None or len(made) - at > 2:  # the constructor is inline
             return self.inline_constructor(name, size, before, made, result or A.ID(name)) if made else None
         build = made[at]
@@ -987,7 +997,10 @@ class Converter:
         else:
             holder = made[at + 1].lvalue if at + 1 < len(made) and isinstance(made[at + 1], A.Assignment) else result or A.ID(name)
         if len(made) - at == 2 and isinstance(build, A.Assignment):
-            holder = made[at + 1].lvalue if isinstance(made[at + 1], A.Assignment) else holder
+            if not isinstance(made[at + 1], A.Assignment) or not isinstance(build.lvalue, A.ID) or not patterns.reads(made[at + 1].rvalue, build.lvalue.name) \
+                    or self.used(build.lvalue.name) > 2 + (result is not None and patterns.reads(result, build.lvalue.name)):
+                return None
+            holder = made[at + 1].lvalue
         args, early = list(c.args.exprs[1:]), made[:at]
         if any(n.name == name for x in early for n in self.find(A.ID, x)):
             return self.inline_constructor(name, size, before, made[:at + 1], holder)
@@ -1009,7 +1022,7 @@ class Converter:
         self.makers[maker] = A.Decl(maker, [], [], [], [], A.FuncDecl(
             A.ParamList(copy.deepcopy(declared.type.args.params[1:])) if args else None, type_node(importer.UINT)), None, None)
         before = [b for b in before if not (isinstance(b, A.Assignment) and result is not None and b.lvalue is result)]
-        return [*before, A.Assignment("=", holder, A.FuncCall(A.ID(maker), A.ExprList(whole.exprs) if args else None))]
+        return [*before, A.Assignment("=", holder, A.FuncCall(A.ID(maker), A.ExprList(whole.exprs) if args else None)), *zeroed]
 
     def inline_constructor(self, name: str, size: int, before: list, work: list, holder):
         """A constructor written out after `new`: it becomes an inline function of the class."""
@@ -1210,14 +1223,18 @@ class Converter:
                 place = self.address(c.args.exprs[target in RETURN_DATE]) if c.args and len(c.args.exprs) > (target in RETURN_DATE) else None
                 if place and n < len(there[target]) and there[target][n] is not None:
                     votes[place[0]][there[target][n] - place[1]] += 1
+        import reach
+
         out = {}
         states = frame(match.game(), self.va).states
         members = member_states(states, {c.receiver[1] for c in b.calls if c.target in CONSTRUCTORS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame"})
-        stated = stated_lengths(b.calls)
+        stated, touched = stated_lengths(b.calls), reach.records(match.game(), b.calls)
         slots = {a.slot for k, (_, a) in enumerate(states) if a and a.kind == "local" and a.slot < 0 and a.destructor == EMPTY and k not in members}
         self.plain = self.without_destructor(found, b.calls, states) if PLAIN_RESULTS else set()
+        amounts = {c.receiver[1] for c in b.calls if c.target in MONEY_MEMBERS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame"}
         for name, vote in votes.items():
             base, size = vote.most_common(1)[0][0], self.layout(self.locals[name])[0]
+            self.bases = {**self.bases, name: base}
             taken = [(at, at + size_of(k)) for (n, at), k in found.items() if n == name]
             simple = {place[1] for c in self.find(A.FuncCall) if called(c) == DEFAULT_DATE and (place := self.address(c.args.exprs[0]))
                       and place[0] == name}
@@ -1230,18 +1247,23 @@ class Converter:
                                                                  ([self.record[1]] if self.record and self.record[0] == name else []))
                     end = self.fields_behind(name, end, bound, False)
                     end = at + self.stated_length(at, end - at, stated.get(slot), taken, length(slot, end - at, b.locals, self.next_use(name, end, taken) - at))
+                    if (far := at + touched.get(slot, 0)) <= bound:
+                        end = max(end, far)
                     marks = ["n" if len(inside) > 1 and nested(states, slot, inside[0] - at) else "x"] + ["x"] * len(inside)
                     out[name, at] = "Held" + "".join(f"{a - at:x}{m}" for a, m in zip(inside, marks)).rstrip("xn") + (f"t{end - at:x}" if end > inside[-1] + SIZES["Date"] else "")
                     for a in inside:
                         del found[name, a]
                     taken = [t for t in taken if t[0] not in inside] + [(at, at + size_of(out[name, at]))]
                 elif 0 <= at < size and not any(a <= at < e for a, e in taken):
-                    room = min([a for a, _ in taken if a > at] + [size]) - at
-                    out[name, at] = "Date" if room >= 8 and (slot + 4 in b.locals or slot + 2 in b.locals) else "Money"
+                    room = min([a for a, _ in taken if a > at] + [s - base for s in slots if s > slot] + [size]) - at
+                    out[name, at] = "Date" if slot not in amounts and room >= 8 and (slot + 4 in b.locals or slot + 2 in b.locals) else "Money"
+                    taken.append((at, at + size_of(out[name, at])))
             for at in [a for (n, a), k in found.items() if n == name and k == "Date" and a in simple and a + base in slots]:
                 bound = min([a for a, _ in taken if a > at] + [size] + ([self.record[1]] if self.record and self.record[0] == name else []))
                 end = self.fields_behind(name, at + SIZES["Date"], bound, True)
                 end = at + self.stated_length(at, end - at, stated.get(at + base), taken, length(at + base, end - at, b.locals, self.next_use(name, end, taken) - at))
+                if (far := at + touched.get(at + base, 0)) <= bound:         # a function that gets the object works with fields behind the date
+                    end = max(end, far)
                 if end > at + SIZES["Date"]:
                     del found[name, at]
                     out[name, at] = f"Held0t{end - at:x}"
@@ -1261,8 +1283,8 @@ class Converter:
         up to the next place that is used for itself."""
         uses = [u for u in self.uses(name) if end <= u[0] < bound]
         stop = min([u[0] for u in uses if not u[1]], default=None)
-        read = [u[0] for u in uses if u[1] and not u[3]]
-        if only_written and read:
+        read = [min([s[0] for s in uses if s[1] and s[3] and s[0] <= u[0] < s[0] + self.layout(s[1])[0]] + [u[0]]) for u in uses if u[1] and not u[3]]
+        if only_written and read:           # half of what was stored as a whole is read: the whole is a variable
             stop = min(read + ([stop] if stop is not None else []))
         fields = [u for u in uses if u[1] and (stop is None or u[0] < stop)]
         if not any(u[3] for u in fields):
@@ -1354,8 +1376,35 @@ class Converter:
         visit(self.fn.body)
         return out
 
+    def based(self, calls) -> dict[str, int]:
+        """Where the variables lie on the original's stack, told by the addresses that the same calls get in both."""
+        votes = collections.defaultdict(collections.Counter)
+        for target in {c.target for c in calls}:
+            there, here = [c for c in calls if c.target == target], [c for c in self.find(A.FuncCall) if called(c) == target]
+            for c, own in zip(there, here) if len(there) == len(here) else ():
+                for given, arg in zip(c.pushed, own.args.exprs if own.args else ()):
+                    if isinstance(given, tuple) and given[0] == "frame" and (place := self.address(arg)):
+                        votes[place[0]][given[1] - place[1]] += 1
+        return {name: vote.most_common(1)[0][0] for name, vote in votes.items()}
+
+    def reaches(self) -> dict[tuple[str, int], int]:
+        """(local variable, offset in it) -> how much the functions that get its address touch: that much is one variable."""
+        import reach
+
+        calls = body(match.game(), self.va).calls
+        found = reach.records(match.game(), calls)
+        self.bases = {**self.based(calls), **self.bases}
+        return {k: size + 3 & ~3 for place, size in found.items()
+                for k in [(f"local_{-place:x}", 0), *((name, place - base) for name, base in self.bases.items())]}
+
     def slots(self, name: str, start: int, end: int) -> list[tuple]:
         """The variables in a part of the stack, as (start, end, type), from how it is used. Large parts first fall into buffers."""
+        for at, size in sorted((at, size) for (n, at), size in self.reached.items() if n == name and start <= at < end):
+            stop = min(at + size, end)
+            used = [u[0] for u in self.uses(name)]
+            if any(at < u < stop for u in used):
+                rest = [r for a, b in ((start, at), (stop, end)) if any(a <= u < b for u in used) for r in self.slots(name, a, b)]
+                return sorted([*rest, (at, stop, ("arr", importer.BASE["u8"], stop - at))], key=lambda r: r[0])
         if end - start >= 128:
             cuts = [start, *self.buffers(name, start, end), end]
             return [r for a, b in zip(cuts, cuts[1:]) for r in (self.slots(name, a, b) if b - a < 128 else [(a, b, ("arr", importer.BASE["u8"], b - a))])]
@@ -1405,6 +1454,12 @@ class Converter:
                 there = self.address(n) or self.place(n)
                 if there and there[0] == name and start < there[1] < end:
                     used.add(there[1])
+        sets = collections.Counter(s.lvalue.name for s in self.find(A.Assignment) if isinstance(s.lvalue, A.ID))
+        walked = {there[1] for s in self.find(A.Assignment) if isinstance(s.lvalue, A.ID) and sets[s.lvalue.name] > 1
+                  and (there := self.address(s.rvalue)) and there[0] == name}           # a pointer that is moved on begins here
+        if walked:
+            starts = {u[0] for u in self.uses(name) if not u[1]}
+            used = {k for k in used if k in starts or max((a for a in starts if a <= k), default=None) not in walked}
         edges = [start, *sorted(used), end]
         return [k for a, k, c in zip(edges, edges[1:], edges[2:]) if k - a >= 64 or c - k >= 64]
 
@@ -1417,6 +1472,7 @@ class Converter:
             pieces.setdefault(name, []).append((start, start + size_of(kind), kind))
         if self.record:
             pieces.setdefault(self.record[0], []).append((self.record[1], self.record[1] + 12, None))
+        self.reached = self.reaches()
         for name, t in self.locals.items():
             if name not in pieces and t[0] in ("arr", "agg") and (t == ("arr", importer.BASE["u8"], t[-1]) and t[2] >= 128 or
                                                                   [r[:2] for r in self.slots(name, 0, self.layout(t)[0])] != [(0, self.layout(t)[0])]):
@@ -1884,7 +1940,8 @@ class Converter:
                     holder, extra, target = target.lvalue.name, after[0], block[after[1]]
                 if not isinstance(target, (A.FuncCall, A.Assignment, A.Cast, A.Return)) or \
                         sum(n.name == holder for n in self.find(A.ID, target)) != 1 or \
-                        extra and isinstance(target, A.Assignment) and isinstance(target.lvalue, A.ID) and target.lvalue.name == holder:
+                        extra and (isinstance(target, A.Assignment) and isinstance(target.lvalue, A.ID) and target.lvalue.name == holder
+                                   or self.read_later(block, after[1] + 1, holder)):
                     continue
                 if self.placed and extra is None and read_in_place(target, o):
                     continue
@@ -1902,6 +1959,13 @@ class Converter:
                         block[extra] = A.EmptyStatement()
                     self.objects.pop(o)
                     surplus -= 1
+
+    def read_later(self, block: list, at: int, name: str) -> bool:
+        """Can the variable be read, from this statement of the block on, before it gets another value?"""
+        if any(True for _ in self.find((A.Goto, A.Label))):
+            return not (patterns.set_before_use(self.fn.body, name) and patterns.dead(block, at, [], name, {}))
+        after = next(after for items, after in patterns.places(self.fn.body, []) if items is block)
+        return not patterns.dead(block, at, after, name, {})
 
     def other_users(self) -> None:
         """What uses an object's place before it is built, or outside its block, is another variable."""

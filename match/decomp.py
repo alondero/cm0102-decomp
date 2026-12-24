@@ -27,7 +27,9 @@ import importer
 import lift
 import limits
 import match
+import order
 import patterns
+import reach
 import rewrite
 import wide
 import x87
@@ -75,6 +77,8 @@ class Draft:
         self.uses = users
         for n in self.nodes:
             for k, a in enumerate(n.a):
+                if n.op == "ins" and not n.v and not k:
+                    continue            # what the register held before is not written (see expr)
                 if n.op == "phi":
                     users[a].append(("point", self.blocks[self.blocks[n.blk].preds[k]].end, n))
                 elif not any(u[0] == "node" and u[1] is n for u in users[a]):
@@ -125,7 +129,7 @@ class Draft:
             self.where[n] = places
             if self.needs_name(n, places):
                 self.named.add(n)
-            elif n.op == "result":
+            elif n.op == "result" and places:
                 self.inline_calls.add(n.v)
 
     def needs_name(self, n: Node, places: set) -> bool:
@@ -162,6 +166,8 @@ class Draft:
             return len(places) > 1
         if n.w == x87.WIDE and op in x87.WORK and (len(self.uses[n]) > 1 or any(u[0] == "node" and sum(a is n for a in u[1].a) > 1 for u in self.uses[n])):
             return True             # kept on the x87 stack, not calculated again
+        if self.changed_itself(n):
+            return True
         if op in DIVISIONS and len(places) == 1 and self.before_pushes(n):
             return True
         if len(places) <= 1:
@@ -171,6 +177,24 @@ class Draft:
         if op in ("sext", "zext") and n.a[0].op == "load" and n.a[0].pos == n.pos and len(self.uses[n.a[0]]) == 1:
             return True             # movsx esi, word ptr [...]: the variable itself is wide
         return not (op == "trunc" or op in ("sext", "zext") and n.a[0].op in ("load", "result", "param", "phi"))
+
+    def changed_itself(self, n: Node) -> bool:
+        """`x += 25; f(x); g(x + 35)`: a number was added to the register itself, and later sums start from there. The compiler
+        would calculate x + 25 and x + 60 from x."""
+        return n.op == "add" and n.a[1].op == "const" and n.pos in self.g.changed and any(map(self.calculated, self.sums_on(n)))
+
+    def sums_on(self, n: Node) -> list:
+        return [u[1] for u in self.uses[n] if u[0] == "node" and u[1].op == "add" and u[1].a[1].op == "const"]
+
+    def calculated(self, n: Node) -> bool:
+        """Is the sum a value of the source? An address may be a field, and what is only compared may be a step of a switch."""
+        for u in self.uses[n]:
+            if u[0] == "node":
+                if u[1].op not in ("load", "fload", "add", *NOT) or u[1].op == "add" and u[1].a[1].op != "const":
+                    return True
+            elif not isinstance(u[2], lift.Block) and not (isinstance(u[2], lift.Effect) and u[2].kind == "store" and u[2].a[1] is not n):
+                return True
+        return any(map(self.calculated, self.sums_on(n)))
 
     def after_test(self, n: Node) -> bool:
         """A value fetched between the comparison and the jump comes from the branches that use it."""
@@ -331,6 +355,9 @@ class Draft:
                 a = self.leaf_value.get(a, a)
                 if a in self.leader and self.join(phi, a):
                     continue
+        for n in values:
+            if self.changed_itself(n) and (old := self.leaf_value.get(n.a[0], n.a[0])) in self.leader:
+                self.join(old, n)
         return [old for old, (new, _) in self.advanced.items() if self.root(old) is not self.root(new)]
 
     def place_copies(self, values) -> None:
@@ -814,6 +841,7 @@ class Draft:
 
     def call(self, e) -> tuple[str, int]:
         outer, self.current = self.current, e
+        self.written.add(e)
         text = self.call_text(e)
         self.current = outer
         return text
@@ -935,7 +963,8 @@ class Draft:
         b, rows = self.blocks[n], []
         for v in self.values:
             if v in self.leader and v.blk == n and v.op not in ("phi", "param", "entry") and not any(v is x for x, _ in self.advanced.values()):
-                rows.append((v.pos, 1, v, self.steps(v)))
+                first = any(e.pos == v.pos in self.where[v] for e in b.effects)         # what the instruction itself reads: the length of a copy
+                rows.append((v.pos, -1 if first else 1, v, self.steps(v)))
         for e in b.effects:
             if e.kind != "call" or e not in self.inline_calls_by_id and (e.result is None or e.result not in self.named):
                 rows.append((e.pos, 0, e))
@@ -1342,6 +1371,7 @@ class Draft:
     def text(self) -> str:
         self.variadic: set = set()
         self.signed: set = set()        # (function, argument) that gets a negative constant
+        self.written: set = set()       # calls
         tree = self.structure()
         if self.style.get("for", True):
             tree = loops(tree, lambda n: self.expr(n)[0] if re.fullmatch(r"v\d+", self.expr(n)[0]) else None)
@@ -1349,6 +1379,8 @@ class Draft:
             tree = x87.choices(tree, lambda c: self.condition(c)[0], flip)
         lines: list[str] = []
         show(tree, 1, lines, self.goto_targets(tree))
+        if lost := [e for b in self.blocks for e in b.effects if e.kind == "call" and e not in self.written]:
+            raise Unsupported(f"call left out: {lost[0].target[1]}")
         g = self.g
         params = []
         if g.this or g.edx:
@@ -1440,7 +1472,7 @@ def declare_inside(lines: list[str], name: str, declaration: str) -> bool:
         if line.endswith("{"):
             open_.append(n)
     # a part that does not begin by handing the buffer to a call reads what an earlier one left in it
-    fills = re.compile(rf"\w\([^;]*(?<!\*\))\b{name}\b")
+    fills = re.compile(rf"\w\([^;]*(?<!\*\))(?<!\*\)\()\b{name}\b")
     formats = "|".join(f"{va:08x}" for va in lift.variadic())     # these fill their first argument and read the others
     reads = re.compile(rf"cm_fn_(?:{formats})\((?!(?:\(u32\))?&?{name}\b)[^;]*\b{name}\b")
     again = re.compile(rf"cm_fn_00944cff\(|cm_fn_(?:{formats})\((?:\(u32\))?&?{name}\b")      # the first takes a path apart
@@ -1850,7 +1882,7 @@ CONDITION = None
 # --- drafts ----------------------------------------------------------------------------------------------------------
 
 RETURNS = ("s32", "void", "s8", "s16")
-STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
+STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": True}, {"index": True, "reload": True}, {"parts": True}, {"parts": True, "reload": True}, {"parts": True, "index": True, "reload": True}, {"flat": True}, {"separate": True}, {"wide": True}, {"named": True}, {"returns": True}, {"direct": True}, {"read first": True}, {"still": True}, {"joined": True}, {"ends": 3}, {"built inside": True}, {"rules": "azvgitfnrsem"}, {"rules": "avgitfnrsexm"}, {"rules": "avgitfnrseym"}, {"rules": "avgitfqnrsem"}, {"rules": "avgitfqnrseym"}, {"rules": "avgithnrsem"}, {"reload": True, "rules": "avgithnrsem"}, {"in order": True}, {"in order": True, "rules": "avgitfnrsexm"},
           {"rules": "a"}, {"rules": ""}, {"rules": "ag"}, {"rules": "agf"}, {"rules": "agipfn"}, {"rules": "agibfn"}, {"rules": "agibfn", "reload": True}, {"rules": "agiubfn"}, {"rules": "agiubfn", "reload": True}, {"rules": "agifc"}, {"rules": "agc"}, {"rules": "agk"}, {"rules": "ago"}, {"rules": "af"}, {"rules": "afc"},
           {"index": True, "rules": "ag"}, {"index": True, "rules": "agifc"},
           {"index": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agfl"}, {"index": True, "reload": True, "rules": "agflj"})
@@ -1939,6 +1971,8 @@ RULES = {"g": guards, "z": patterns.same_arguments, "i": patterns.scaled_indexes
          "l": lambda tree: patterns.counted_loops(tree) + patterns.conditions_in_head(tree), "j": patterns.one_counter,
          "r": patterns.table_rows, "s": patterns.skipped_rests, "e": patterns.one_ending, "x": patterns.early_exits, "y": patterns.own_returns, "q": patterns.while_loops, "m": patterns.arguments_read, "v": patterns.flat_switches, "t": patterns.ends_of_loops}
 FAR = 250       # a first draft this far off gains nothing from another style
+MOVES_THE_STACK = {"flat", "separate", "wide", "named", "still", "joined", "built inside"}     # but it may from these, if its frame is another
+FORMS_BY_SIZE = ((2048, MOVES_THE_STACK), (4096, {"separate", "still", "flat"}), (1 << 30, {"separate"}))      # a form of a large function takes half a minute
 
 
 def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
@@ -2022,14 +2056,22 @@ def best_draft(va: int) -> tuple:
         returns = [s for s in returns if s["ret"] != "void"]
     if wide.calculates(va):
         returns.append({"ret": "s64"})
-    for styles in (returns, STYLES[1:]):
+    todo = [returns, STYLES[1:]]
+    while todo:
+        styles = todo.pop(0)
         found, why = drafts(va, [{**chosen, **s} for s in styles], seen, trees)
         reason = reason or why
         scores = rewrite.trial(va, [s for s, _, _ in found]) if found else []
         for score, (text, t, style) in zip(scores, found):
             if score is not None and (best is None or score < best):
                 best, source, tree, chosen = score, text, t, style
-        if best == 0 or best is not None and best > max(FAR, len(match.original_tokens(va)) // 2):
+        far = best is not None and best % rewrite.OTHER_FRAME > max(FAR, len(match.original_tokens(va)) // 2)
+        if far and best < rewrite.OTHER_FRAME:
+            break
+        if best is not None and best >= rewrite.OTHER_FRAME and (far or match.game().functions[va] >= FORMS_BY_SIZE[0][0]):
+            forms = next(f for size, f in FORMS_BY_SIZE if match.game().functions[va] < size)
+            todo = [[s for s in rest if forms & s.keys()] for rest in todo]
+        if best == 0:
             break
         if best is None:
             if found:
@@ -2038,11 +2080,52 @@ def best_draft(va: int) -> tuple:
     return best, source, tree, chosen, ""
 
 
+# Changes that help one function and harm another: tried on the finished draft, alone and in pairs.
+LAST = (patterns.one_step, patterns.own_tails, patterns.cases_apart, lambda tree: patterns.cases_apart(tree, True))
+SELF = "    s32 self = (s32)this;\n"
+
+
+def this_itself(source: str) -> str | None:
+    """Without the copy of `this`, whose register the compiler would put into an address as the first of two."""
+    head, copied, body = source.partition(SELF)
+    if not copied or re.search(r"\bself (?:[-+*/|&^]|<<|>>)?= |&self\b|\bself(?:\+\+|--)|(?:\+\+|--)self\b", body):
+        return None
+    return head + re.sub(r"\bself\b", "((s32)this)", body)
+
+
+def finished(va: int, best: int, source: str, tree) -> tuple:
+    """(score, source, tree) after every change that brings the best draft nearer."""
+    seen = {source}
+    while best:
+        saved, tried = pickle.dumps(tree), []
+        for changes in (c for size in range(3) for c in itertools.combinations(LAST, size)):
+            new = pickle.loads(saved)
+            try:
+                if not all([change(new) for change in changes]):
+                    continue
+                text = importer.emit(new, False, va)
+            except (importer.Unsupported, LookupError, AttributeError, TypeError, ValueError):
+                continue
+            for form in (text, this_itself(text)):
+                if form and form not in seen:
+                    seen.add(form)
+                    tried.append((form, new))
+        scores = rewrite.trial(va, [form for form, _ in tried]) if tried else []
+        good = [(score, k) for k, score in enumerate(scores) if score is not None and score < best]
+        if not good:
+            break
+        best, k = min(good)
+        source, tree = tried[k]
+    return best, source, tree
+
+
 def solve_one(va: int, rounds: int) -> tuple:
     best, source, tree, _, reason = best_draft(va)
     if best is None:
         return va, None, None, "", reason, []
     first, log = best, []
+    best, source, tree = finished(va, best, source, tree)
+    best, source, tree = order.arrange(va, source, tree, best)
     if best and rounds:
         rewrite.tidy(tree)
         score, text, _ = rewrite.improve(va, tree, False, rounds=rounds, log=log)
@@ -2097,7 +2180,7 @@ def shape(change: tuple) -> str:
 def run_all(args) -> None:
     match.in_background()
     sizes = match.game().functions
-    lift.signatures()
+    reach.lists()
     wanted = [va for va, n in sizes.items() if args.min <= n < args.max and (framed if args.frames else plain)(va, args.float)][::args.sample]
     wanted.sort(key=lambda va: -sizes[va])
     already = {va for va in wanted if (match.SRC / f"fn_{va:08x}.cpp").exists()}

@@ -113,6 +113,7 @@ class Graph:
     frame: dict | None = None       # with an exception frame: the objects the clean-up code names, with their sizes
     written: dict = field(default_factory=dict)     # (block, register or slot) -> position of the last write
     fparams: dict = field(default_factory=dict)     # index of a floating-point parameter -> 4 or 8
+    changed: set = field(default_factory=set)       # positions where a number is added to a register itself
 
 
 # --- what is known about each function -------------------------------------------------------------------------------
@@ -167,12 +168,48 @@ def helpers() -> dict[int, str]:
     return {va: name for name, va in match.game().symbols.items() if name.startswith("__") and not name.startswith("___")}
 
 
-def scan(va: int) -> tuple:
+def narrow_slots(code: list, pops: dict) -> dict:
+    """Loads of 32 bits from a place on the stack that is only ever written with fewer: address -> how many of them are good.
+    `pops` says how many arguments each function removes itself. An argument of its own arrives with 32 bits: its place counts
+    only after a store on the straight way to the load."""
+    depth, known, sizes, loads = 0, {}, defaultdict(set), {}
+    joins, stored = {i.operands[0].imm for i in code if i.mnemonic[0] == "j" and i.operands[0].type == 2}, set()
+    for i in code:
+        name, ops = i.mnemonic, i.operands
+        if i.address in joins:
+            stored = set()
+        depth = known.get(i.address, depth)
+        if depth is not None:
+            for n, op in enumerate(ops):
+                if op.type == 3 and i.reg_name(op.mem.base) == "esp":
+                    place = op.mem.disp - depth
+                    if name == "mov" and n == 0 and not op.mem.index:
+                        sizes[place].add(op.size)
+                        stored.add(place)
+                    elif name == "mov" and op.size == 4 and not op.mem.index and (place <= 0 or place in stored):
+                        loads[i.address] = place
+                    elif n == 0 and name not in ("cmp", "test", "push") or name == "lea" or op.mem.index:
+                        sizes[place].add(0)
+            if name in ("push", "pop"):
+                depth += 4 if name == "push" else -4
+            elif name in ("add", "sub") and i.op_str.startswith("esp, "):
+                depth = depth + ops[1].imm * (1 if name == "sub" else -1) if ops[1].type == 2 else None
+            elif name == "call":
+                depth = depth - 4 * pops.get(ops[0].imm, 0) if ops[0].type == 2 else None
+        if name[0] == "j" and ops[0].type == 2:
+            known.setdefault(ops[0].imm, depth)
+        if name in ("jmp", "ret"):
+            depth = None
+    return {at: 8 * min(sizes[place]) for at, place in loads.items() if len(sizes[place]) == 1 and 0 < min(sizes[place]) < 4}
+
+
+def scan(va: int, removed: dict | None = None) -> tuple:
     """Return pops, reads ecx, reads edx, calls made with the clean-up after them, how the result is used, and the number of
     arguments if the call has its own clean-up: as many words removed straight after it as were pushed straight before it. Then
     what the call finds in ecx: "entry" (as the function got it), "set" (a value nobody else has read), "used", "dead" (what the call
     before left there), or None where two ways meet; and for each word pushed straight before it, first argument first, how many
-    bits of it are good if the rest are leftovers in the register, 32 if it was widened for the call, else 0."""
+    bits of it are good if the rest are leftovers in the register, 32 if it was widened for the call, else 0. With `removed`, the
+    number of arguments each function removes itself, that is also known for words that were kept on the stack in between."""
     img = match.game()
     code = img.read(va, img.functions[va])
     pops, live, written, calls = 0, set(), set(), []
@@ -181,6 +218,7 @@ def scan(va: int) -> tuple:
     widened: set = set()                            # registers last filled by a movsx
     code = list(match.detail().disasm(code, va))
     joins = {i.operands[0].imm for i in code if i.mnemonic[0] == "j" and i.operands[0].type == 2}
+    kept = narrow_slots(code, removed) if removed is not None else {}
     for n, i in enumerate(code):
         name = i.mnemonic
         if i.address in joins:
@@ -204,7 +242,12 @@ def scan(va: int) -> tuple:
             pushed.append(32 if i.op_str in widened else good.get(i.op_str, 0) % 32)
         elif name != "call" and i.operands and i.operands[0].type == 1 and i.reg_name(i.operands[0].reg) in PARTS:
             whole, low, width = PARTS[i.reg_name(i.operands[0].reg)]
-            if width == 32:
+            if i.address in kept:
+                good[whole] = kept[i.address]
+            elif removed is not None and 0 < good.get(whole, 0) < 32 and width == 32 and (
+                    name in ("inc", "dec") or name in ("add", "sub") and i.operands[1].type == 2):
+                pass                                                    # what lies above stays a leftover
+            elif width == 32:
                 good[whole] = 0 if same or name == "mov" and i.operands[1].type == 2 or name == "movzx" else 32
             elif (name == "mov" or name.startswith("set")) and good.get(whole):     # `and al, 0xfe` and the like mean all 32 bits
                 good[whole] = 0 if low else width
@@ -290,6 +333,13 @@ def narrowed(types: list, pushed: list) -> list:
     return out
 
 
+def unused(calls: list) -> int:
+    """How many arguments a function gets that never looks at them, from (words pushed straight before the call, words removed at
+    the next clean-up or None) of all its calls: more than one call, each pushes them, and most show that somebody removes them."""
+    least = min((n for n, _ in calls), default=0)
+    return least if len(calls) > 1 and 2 * sum((clean or 0) >= least for _, clean in calls) > len(calls) else 0
+
+
 def words(types: list) -> int:
     """The room arguments of these types take on the stack."""
     return sum(2 if t in ("double", "s64", "u64") else 1 for t in types)
@@ -314,11 +364,15 @@ def build_signatures() -> dict:
     img, known = match.game(), hints()
     with ProcessPoolExecutor(match.WORKERS) as pool:
         rows = list(pool.map(scan, img.functions, chunksize=200))
+        removed = {row[0]: row[1] for row in rows}
+        rows = list(pool.map(functools.partial(scan, removed=removed), img.functions, chunksize=200))
     cleanup, used, certain, found, pushed = defaultdict(list), defaultdict(Counter), defaultdict(list), defaultdict(list), defaultdict(list)
+    found_words: dict = defaultdict(list)
     for _, _, _, _, calls in rows:
         for target, clean, use, count, in_ecx, bits in calls:
             found[target].append(in_ecx)
             pushed[target].append(bits)
+            found_words[target].append((len(bits), clean))
             if count:
                 certain[target].append(count)
             if clean is not None and clean > 0:
@@ -343,6 +397,8 @@ def build_signatures() -> dict:
             args = ["s32"] * pops if pops else believed([], [], certain[va]) or ["s32"] * min(cleanup[va], default=0) or None
         if ecx and not pops and convention != "CM_CDECL":
             args = []                   # the clean-up a caller seems to make for a member belongs to another call
+        if args == [] and not pops and not ecx and (n := unused(found_words[va])):
+            args = ["s32"] * n
         args = args and narrowed(args, pushed[va])
         if certain[va] and not pops:
             ecx = False                 # the caller removes the arguments: no member function
@@ -354,7 +410,7 @@ def build_signatures() -> dict:
     return out
 
 
-SIGNATURES = "signatures-12"       # another number whenever build_signatures finds something else
+SIGNATURES = "signatures-14"       # another number whenever build_signatures finds something else
 
 
 def saved_file(name: str, find):
@@ -658,6 +714,13 @@ def is_sign(s: Node, x: Node) -> bool:
     return s.op == "sar" and is_const(s.a[1], 31) and s.a[0] is x
 
 
+def read_twice(a: Node, b: Node) -> bool:
+    """The compiler that lacks a register reads a number again between the two uses that a division makes of it."""
+    if a.op == b.op in ("sext", "zext"):
+        a, b = a.a[0], b.a[0]
+    return a.op == b.op == "load" and a.w == b.w and same(a.a[0], b.a[0])
+
+
 def divisor(q: Node) -> tuple[Node, int] | None:
     """(x, d) if q is x / d before the sign is corrected: the upper half of x * factor, where the factor may need 33 bits."""
     shift, more = 0, 0
@@ -665,7 +728,7 @@ def divisor(q: Node) -> tuple[Node, int] | None:
         q, shift = q.a[0], q.a[1].v
     if q.op in ("add", "sub"):
         for h, x in (q.a, q.a[::-1]) if q.op == "add" else (q.a,):
-            if h.op == "smulhi" and h.a[0] is x:
+            if h.op == "smulhi" and (h.a[0] is x or read_twice(h.a[0], x)):
                 q, more = h, 1 if q.op == "add" else -1
                 break
     if q.op != "smulhi" or q.a[1].op != "const":
@@ -1231,6 +1294,7 @@ class Builder(Maker):
 
     def __init__(self, flow: Flow, options: dict):
         self.flow, self.options = flow, options
+        self.changed: set = set()
         self.blocks = sorted(flow.blocks.values(), key=lambda b: (b.addr, str(b.key)))
         self.index = {b.key: n for n, b in enumerate(self.blocks)}
         at = 2
@@ -1267,7 +1331,7 @@ class Builder(Maker):
                             taken.add(note[n])
                         else:
                             access.append((note[n], op.size))
-        self.objects, self.groups = {}, []
+        self.objects, self.groups, self.parts = {}, [], set()       # parts: variables that are also written or read in part
         sizes, slots = {}, []           # slots: where a pointer lies that the clean-up code deletes
         for _, action in self.flow.frame.states if self.flow.frame else ():
             if action and action.kind == "array" and action.slot < 0:
@@ -1282,18 +1346,24 @@ class Builder(Maker):
             for c in calls:
                 if c.target in eh.MONEY_MEMBERS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame" and c.receiver[1] in sizes:
                     sizes[c.receiver[1]] = eh.SIZES["Money"]        # the next word is something else
+            made: dict = {}
             for c in calls:
                 kind = "Date" if c.target in eh.RETURN_DATE else eh.CONSTRUCTORS.get(c.target)
                 where = c.pushed[0] if c.target in eh.RETURN_DATE and c.pushed else c.receiver
                 if kind and isinstance(where, tuple) and where[0] == "frame" and where[1] < 0:
-                    sizes[where[1]] = eh.SIZES[kind]
-            lengths = eh.stated_lengths(calls)
+                    made[where[1]] = max(eh.SIZES[kind], made.get(where[1], 0))         # one after the other in one place
+            sizes |= made
+            lengths, reached = eh.stated_lengths(calls), self.reached()
             whole = {a.slot for _, a in self.flow.frame.states if a and a.kind == "local" and a.slot < 0 and a.destructor == eh.EMPTY}
             built = {c.receiver[1] for c in calls if c.target in eh.CONSTRUCTORS and isinstance(c.receiver, tuple) and c.receiver[0] == "frame"}
-            for slot in whole - built - set(lengths):               # a class that holds dates: more fields may follow them
-                until = min([o for o in taken | whole if o > slot and (o not in built or o in whole)], default=-12)
-                end = max([o + s for o, s in sizes.items() if slot <= o < until])
-                if (longer := eh.last_field(end, until, access, self.is_variable)) > end:
+            for slot in whole - set(lengths):                       # a class that holds dates: more fields may follow them
+                if slot in built:                                   # it begins with a date, or is nothing but one
+                    until, end = min([o for o in taken | set(sizes) if o > slot], default=-12), slot + sizes[slot]
+                else:
+                    until = min([o for o in taken | whole if o > slot and (o not in built or o in whole)], default=-12)
+                    end = max([o + s for o, s in sizes.items() if slot <= o < until])
+                touched = slot + reached.get(slot, 0)       # by a function that gets the object
+                if (longer := max(eh.last_field(end, until, access, self.is_variable), touched if touched <= until else 0)) > end:
                     lengths[slot] = longer - slot
             for slot, size in lengths.items():                      # what lies in it is no variable of its own
                 sizes = {o: s for o, s in sizes.items() if not slot <= o < slot + size} | {slot: size}
@@ -1321,6 +1391,12 @@ class Builder(Maker):
         saves = {self.flow.notes[b.key, i.address].get("to") for b in self.blocks for i in b.insns if i.mnemonic == "push"}
         self.from_one = self.counted_from_one(taken, access, saves)
         taken = {self.from_one.get(t, t) for t in taken}
+        longest: dict = {}
+        for t, size in sorted(self.reached().items()):              # what a function touches that gets the address of an object is part of it
+            if t in taken and t not in sizes and not any(o < t < o + s for o, s in longest.items()):
+                until = min([o for o in (*sizes, *saves, *slots) if o is not None and o > t], default=0)
+                longest[t] = min(size, until - t)
+        taken = {t for t in taken if t in sizes or not any(o < t < o + s for o, s in longest.items())}
         starts = sorted(taken)
         low = min([o for o, _ in access] + starts, default=0)
         for n, t in enumerate(starts):
@@ -1334,9 +1410,20 @@ class Builder(Maker):
             if t >= 4:
                 limit = min(limit, max([o + s for o, s in access if t <= o < limit] + [t + 4]))
             if t not in sizes and not self.options.get("wide"):
-                behind = sorted({(o, s) for o, s in access if t < o < limit})
-                while behind and self.is_variable(*behind[-1]) and not any(a + b > behind[-1][0] for a, b in behind[:-1]):
-                    limit = behind.pop()[0]
+                behind: dict = {}
+                for o, s in access:
+                    if t < o < limit:
+                        behind[o] = max(s, behind.get(o, 0))
+                while behind:
+                    o = max(behind)
+                    size = behind.pop(o)
+                    if o < t + longest.get(t, 0) or any(a + b > o for a, b in behind.items()) or not self.is_variable(o, size, mixed=self.options.get("parts", False)):
+                        break
+                    if o in self.options.get("memory", ()):
+                        self.objects[o] = limit - o
+                    elif len({s for at, s in access if at == o}) > 1:
+                        self.parts.add(o)
+                    limit = o
             self.objects[t] = limit - t
         spans = sorted({(o, s) for o, s in access if self.object(o) is None})
         for o, s in spans:
@@ -1356,6 +1443,11 @@ class Builder(Maker):
                     self.groups.append((o & ~3, 4))
         self.low = low
         self.fslots = {g: s for g, s in self.fslots.items() if g in self.groups}
+
+    def reached(self) -> dict[int, int]:
+        import reach
+
+        return reach.records(self.flow.img, eh.body(self.flow.img, self.flow.va).calls)
 
     def counted_from_one(self, taken: set, access: list, saves: set) -> dict:
         """array[n - 1] has its `- 1` folded into the address, which is then a saved register's place: address -> array."""
@@ -1429,17 +1521,18 @@ class Builder(Maker):
                 todo += self.blocks[at].preds
         return found.pop() if len(found) == 1 else None
 
-    def is_variable(self, off: int, size: int) -> bool:
+    def is_variable(self, off: int, size: int, mixed: bool = False) -> bool:
         """A slot behind an object is a variable of its own if the function itself writes it before every read, and reads
         what it writes: nobody else fills or uses it. A parameter is filled by the caller, so there a write of the function's
-        own has to show that it is no part of a structure."""
+        own has to show that it is no part of a structure. With `mixed` a part of it may be written or read: a byte on the
+        stack is pushed with 32 bits."""
         uses: list[list] = [[] for _ in self.blocks]
         for n, b in enumerate(self.blocks):
             for i in b.insns:
                 note = self.flow.notes[b.key, i.address]
                 for k, op in enumerate(i.operands):
                     if op.type == 3 and k in note and note[k] < off + size and off < note[k] + op.size:
-                        if (note[k], op.size) != (off, size) or note["indexed"]:
+                        if note[k] != off or op.size > size or op.size < size and not mixed or note["indexed"]:
                             return False
                         plain = k == 0 and i.mnemonic == "mov"
                         uses[n] += ["write"] if plain else ["read", "write"] if k == 0 and i.mnemonic not in ("cmp", "test", "push") else ["read"]
@@ -1502,7 +1595,7 @@ class Builder(Maker):
         if x87.wide(self, var):
             return x87.initial(self, var)
         if isinstance(var, tuple):
-            return Node("param", v=var[0] // 4 - 1) if var[0] >= 4 else Node("undef", v="slot")
+            return Node("param", v=var[0] // 4 - 1) if var[0] >= 4 else Node("undef", v=("unwritten", var[0]))
         return Node("entry", v=var)
 
     def finish(self) -> None:
@@ -1521,18 +1614,25 @@ class Builder(Maker):
                 n = replaced[n]
             return n
 
+        def single(others: set) -> bool:
+            kinds = {(o.op, o.v) for o in others}
+            return len(others) == 1 or len(kinds) == 1 and next(iter(kinds))[0] in ("entry", "param", "undef")
+
         changed = True
         while changed:
             changed = False
             for phi in self.phis.values():
                 limits.tick()
-                if phi in replaced:
-                    continue
-                others = {find(a) for a in phi.a} - {phi}
-                kinds = {(o.op, o.v) for o in others}
-                if len(others) == 1 or len(kinds) == 1 and next(iter(kinds))[0] in ("entry", "param", "undef"):
+                if phi not in replaced and single(others := {find(a) for a in phi.a} - {phi}):
                     replaced[phi] = others.pop()
                     changed = True
+            if changed:
+                continue
+            for ring in rings([p for p in self.phis.values() if p not in replaced], lambda p: map(find, p.a)):
+                if single(others := {find(a) for p in ring for a in p.a} - ring):
+                    replaced |= dict.fromkeys(ring, others.pop())       # a register loaded again from the slot it was kept in
+                    changed = True
+                    break
         self.replaced, self.find = replaced, find
 
     # registers and memory
@@ -1562,6 +1662,13 @@ class Builder(Maker):
         if w == 32:
             return self.write(full, value)
         self.write(full, self.ins(self.read(full), value, shift))
+
+    def adds_to_itself(self, i) -> bool:
+        ops = i.operands
+        if not ops or ops[0].type != 1 or ops[0].size != 4:
+            return False
+        return i.mnemonic in ("inc", "dec") or i.mnemonic in ("add", "sub") and ops[1].type == 2 or \
+            i.mnemonic == "lea" and ops[1].mem.base == ops[0].reg and not ops[1].mem.index
 
     def address(self, i, n) -> Node:
         op, note = i.operands[n], self.note
@@ -1666,7 +1773,11 @@ class Builder(Maker):
             if op in ("s", "ns"):
                 return self.compare("slt" if op == "s" else "sge", self.bin("sub", a, b), zero)
             return self.compare(op, a, b)
-        if f.v == "logic":
+        if f.v == "shifted" and op in ("ult", "uge", "ugt", "ule"):
+            if op in ("ugt", "ule"):
+                raise Unsupported(f"condition {cc} after a shift")
+            return self.compare("ne" if op == "ult" else "eq", f.a[1], zero)
+        if f.v in ("logic", "shifted"):
             r = f.a[0]
             op = {"s": "slt", "ns": "sge"}.get(op, op)
             return self.compare(op, r, zero)        # no carry: nothing is below 0
@@ -1695,6 +1806,7 @@ class Builder(Maker):
         self.finished = False
         self.later: list = []           # (block, jump, the joined flags)
         self.zeros = []                 # (value, block, what to say if it is not 0 there)
+        self.ones = []                  # the same for -1
         order = self.order()
         for n in order:
             b = self.blocks[n]
@@ -1707,23 +1819,37 @@ class Builder(Maker):
         self.finish()
         self.jumps_behind_joins()
         for n, blk, why in self.zeros:
-            if not self.is_zero(n, blk):
+            if not self.is_number(n, blk, 0):
+                raise Unsupported(why)
+        for n, blk, why in self.ones:
+            n = self.find(n)
+            if not any(self.is_number(x, blk, -1) for x in (n, *(n.a if n.op == "or" else ()))):
                 raise Unsupported(why)
 
-    def is_zero(self, n: Node, blk: int) -> bool:
-        """Is this value 0 in this block: a constant, or proved by the branch that leads here?"""
+    def is_number(self, n: Node, blk: int, number: int) -> bool:
+        """Has this value the number in this block: a constant, or proved by the branch that leads here?"""
         n = whole = self.find(n)
         while whole.op == "trunc":
             whole = self.find(whole.a[0])
         if whole.op == "const":
-            return not whole.v & MASK[n.w]
+            return not (whole.v - number) & MASK[n.w]
+        ways, todo = set(), [whole]
+        while todo and (x := self.find(todo.pop())).op in ("phi", "const"):
+            if x.op == "const" and (x.v - number) & MASK[n.w]:
+                break
+            if x not in ways:
+                ways.add(x)
+                todo += x.a
+        else:
+            if not todo and x.op in ("phi", "const"):
+                return True                                     # on every way here
         seen = set()
         while blk not in seen and len(self.blocks[blk].preds) == 1:
             seen.add(blk)
             before = self.blocks[self.blocks[blk].preds[0]]
             if before.term[0] == "br" and before.succs[0] != before.succs[1]:
                 c = before.term[1]
-                if c.op == ("eq" if before.succs[0] == blk else "ne") and is_const(self.find(c.a[1]), 0) and any(same(self.find(c.a[0]), x) for x in (n, whole)):
+                if c.op == ("eq" if before.succs[0] == blk else "ne") and is_const(self.find(c.a[1]), number) and any(same(self.find(c.a[0]), x) for x in (n, whole)):
                     return True
             blk = self.blocks[blk].preds[0]
         return False
@@ -1758,6 +1884,8 @@ class Builder(Maker):
             return
         if x87.step(self, i):
             return
+        if self.adds_to_itself(i):
+            self.changed.add(self.pos)
         copied = self.copied.get((b.key, i.address), ("",))
         if (b.key, i.address) in self.loads:
             self.loads[b.key, i.address] = self.address(i, 1)
@@ -1863,12 +1991,19 @@ class Builder(Maker):
             count = self.extend("zext", count) if count.op == "const" else count
             count = self.c(count.v, a.w) if count.op == "const" else count
             r = self.bin("shl" if name == "sal" else name, a, count)
-            self.flags("logic" if count.op == "const" else "shift", r)
+            if count.op == "const" and 0 < count.v < a.w:          # the carry is the last bit shifted out
+                out = self.bin("and", self.bin("shr", a, self.c(count.v - 1, a.w)), self.c(1, a.w)) if name[:2] != "sh" or name == "shr" else \
+                    self.bin("shr", self.bin("shl", a, self.c(count.v - 1, a.w)), self.c(a.w - 1, a.w))
+                self.flags("shifted", r, out)
+            else:
+                self.flags("logic" if count.op == "const" else "shift", r)
             self.assign(i, 0, r)
         elif name == "sbb" and self.read("flags").v == "strcmp":
             self.assign(i, 0, self.read("flags").a[0])          # sbb r, r / sbb r, -1
         elif name in ("sbb", "adc"):
-            carry = self.raw("bool", self.condition("b"), v=("byte sbb" if ops[0].size == 1 else "sbb") if name == "sbb" else None, w=ops[0].size * 8)
+            f = self.read("flags")
+            carry = f.a[1] if name == "adc" and f.v == "shifted" and f.a[1].w == ops[0].size * 8 else \
+                self.raw("bool", self.condition("b"), v=("byte sbb" if ops[0].size == 1 else "sbb") if name == "sbb" else None, w=ops[0].size * 8)
             if name == "sbb" and ops[0].type == ops[1].type == 1 and ops[0].reg == ops[1].reg:
                 self.flags("same carry", self.neg(carry), self.condition("b"))
                 return self.assign(i, 0, self.neg(carry))
@@ -1953,8 +2088,9 @@ class Builder(Maker):
         w = {"b": 8, "w": 16, "d": 32}[base[-1]]
         dst = self.read("edi")
         if "scas" in base:
-            if not name.startswith("repne") or w != 8 or not is_const(self.read("ecx"), -1):
+            if not name.startswith("repne") or w != 8:
                 raise Unsupported("string scan")
+            self.ones.append((self.read("ecx"), self.blk, "string scan"))
             self.zeros.append((self.reg("al"), self.blk, "string scan"))
             size = self.bin("add", self.raw("strlen", dst), self.c(1))
             self.write("edi", self.bin("add", dst, size))
@@ -2264,11 +2400,22 @@ def garbage(n: Node) -> int:
     return max(widths, default=0)
 
 
+class Unwritten(Exception):
+    """Bytes of a stack slot are needed that the function never wrote: the slot is memory, no variable."""
+
+
 def lift(va: int, ret: str | None = None, split_returns: bool | None = None, options: dict | None = None) -> Graph:
-    try:
-        return lifted(va, ret, split_returns, options, True)
-    except LeftOver:
-        return lifted(va, ret, split_returns, options, False)
+    options = {**(options or {}), "memory": set()}
+    halves = True
+    while True:
+        try:
+            return lifted(va, ret, split_returns, options, halves)
+        except LeftOver:
+            if not halves:
+                raise
+            halves = False
+        except Unwritten as e:
+            options["memory"] |= e.args[0]
 
 
 def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict | None, join_halves: bool) -> Graph:
@@ -2307,6 +2454,8 @@ def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict |
     x87.settle(b)
     b.fparams.update(halves)
     nodes = reachable(b.blocks)
+    if unwritten := {n.v[1] for n in nodes if n.op == "undef" and isinstance(n.v, tuple)} & b.parts:
+        raise Unwritten(unwritten)
     params: dict = {}
     for n in nodes:
         if n.op == "param":
@@ -2318,7 +2467,7 @@ def lifted(va: int, ret: str | None, split_returns: bool | None, options: dict |
     if entries - {"ecx", "edx"}:
         raise Unsupported("reads registers its caller set: " + " ".join(sorted(entries - {"ecx", "edx"})))
     this = "ecx" in entries or sig.ecx or sig.pops > 0 and va < importer.RUNTIME    # a function that cleans up its arguments is a member
-    return Graph(va, b.blocks, params, b.objects, this, "edx" in entries, ret, b.placed if flow.frame else None, b.written, b.fparams)
+    return Graph(va, b.blocks, params, b.objects, this, "edx" in entries, ret, b.placed if flow.frame else None, b.written, b.fparams, b.changed)
 
 
 def known_states(blocks) -> None:
@@ -2387,35 +2536,48 @@ APART = -0x100000       # from here down: places of our own, for objects that ta
 
 def separate_objects(b: Builder) -> None:
     """Every constructor call begins an object of its own, also where the compiler reuses the place of an earlier one.
-    A use belongs to the constructor that reaches it; if several do, they fill the same object."""
+    A use belongs to the constructor that reaches it; if several do, they fill the same object. In a place of two words
+    each word is followed for itself: a variable may lie in one of them when the object is gone."""
     blocks, lowest = b.blocks, APART
     for place, size in list(b.placed.items()):
         inside = lambda n: n is not None and n.op == "frame" and place <= n.v < place + size  # noqa: E731
-        begins: list[list] = [[] for _ in blocks]
-        alone: set = set()              # stores of one word: a variable kept in the place of an object that is gone
+        words = (0, 4) if size == 8 else (0,)
+        begins: list[list] = [[] for _ in blocks]       # (position, words)
+        alone: set = set()              # stores of one value: a variable kept in the place of an object that is gone
+        pairs: list = []                # stores of two words after each other: a copy of an object
         for n, block in enumerate(blocks):
             for e in block.effects:
                 if e.kind == "call" and e.target[0] == "fn":
                     receiver = e.a[0] if e.target[1] in eh.RETURN_DATE and e.a else e.this if e.target[1] in eh.CONSTRUCTORS else None
                     if receiver is not None and receiver.op == "frame" and receiver.v == place:
-                        begins[n].append(e.pos)
-                elif e.kind == "store" and e.w == 32 and e.a[0].op == "frame" and e.a[0].v == place:
-                    begins[n].append(e.pos)
-                    if size > 4 and not any(x.kind == "store" and x.a[0].op == "frame" and x.a[0].v == place + 4 for x in block.effects):
+                        begins[n].append((e.pos, words))
+                elif e.kind == "store" and inside(e.a[0]):
+                    at = e.a[0].v - place
+                    if size == 8 and (e.w == 32 and at in words or e.w == 64 and not at):
+                        mine = (at,) if e.w == 32 else words
+                        if alone and begins[n] and (n, begins[n][-1][0]) in alone and e.w == 32 and begins[n][-1][1] == (4 - at,):
+                            pairs.append(((n, begins[n][-1][0]), (n, e.pos)))
+                        begins[n].append((e.pos, mine))
                         alone.add((n, e.pos))
+                    elif size != 8 and e.w == 32 and not at:
+                        begins[n].append((e.pos, words))
+                        if size > 4 and not any(x.kind == "store" and x.a[0].op == "frame" and x.a[0].v == place + 4 for x in block.effects):
+                            alone.add((n, e.pos))
         if sum(map(len, begins)) < 2:
             continue
-        reach: list[set] = [set() for _ in blocks]
-        reach[0] = {None}
-        changed = True
-        while changed:
-            changed = False
-            for n, block in enumerate(blocks):
-                out = {(n, begins[n][-1])} if begins[n] else reach[n]
-                for t in block.succs:
-                    if not out <= reach[t]:
-                        reach[t] |= out
-                        changed = True
+        reach: dict = {w: [set() for _ in blocks] for w in words}
+        for w in words:
+            last = [next((p for p, mine in reversed(row) if w in mine), None) for row in begins]
+            reach[w][0] = {None}
+            changed = True
+            while changed:
+                changed = False
+                for n, block in enumerate(blocks):
+                    out = {(n, last[n])} if last[n] is not None else reach[w][n]
+                    for t in block.succs:
+                        if not out <= reach[w][t]:
+                            reach[w][t] |= out
+                            changed = True
         group: dict = {}
 
         def find(x):
@@ -2423,13 +2585,21 @@ def separate_objects(b: Builder) -> None:
                 x = group[x]
             return x
 
-        def at(blk: int, pos: int):
-            before = [p for p in begins[blk] if p <= pos]
-            found = {(blk, before[-1])} if before else reach[blk]
+        def at(blk: int, pos: int, touched):
+            found: set = set()
+            for w in touched:
+                before = [p for p, mine in begins[blk] if p <= pos and w in mine]
+                found |= {(blk, before[-1])} if before else reach[w][blk]
             first, *others = sorted(found, key=str) or [None]
             for other in others:
                 group[find(other)] = find(first)
             return find(first)
+
+        def touched(user, k, a) -> tuple:
+            """The words that a load or a store uses; whoever gets the address uses all."""
+            if isinstance(user, Node) and user.op == "load" or isinstance(user, Effect) and user.kind == "store" and k == 0:
+                return tuple(w for w in words if size != 8 or w < a.v - place + user.w // 8 and a.v - place < w + 4) or words
+            return words
 
         users = [(n, k, a, n.blk, n.pos) for n in reachable(blocks) if n.op != "phi" for k, a in enumerate(n.a) if inside(a)]
         users += [(n, k, a, p, blocks[p].end) for n in reachable(blocks) if n.op == "phi" for k, (a, p) in enumerate(zip(n.a, blocks[n.blk].preds)) if inside(a)]
@@ -2438,23 +2608,31 @@ def separate_objects(b: Builder) -> None:
                 users += [(e, k, a, n, e.pos) for k, a in enumerate(e.a) if inside(a)]
                 if inside(e.this):
                     users.append((e, "this", e.this, n, e.pos))
-        for _, _, _, blk, pos in users:
-            at(blk, pos)
-        places = {at(blk, pos): None for _, _, _, blk, pos in users}
-        plain = {who for who in places if all(x in alone for x in group if x is not None and find(x) == who) and None not in
+        users = [(user, k, a, blk, pos, touched(user, k, a)) for user, k, a, blk, pos in users]
+        for one, other in pairs:
+            group[find(other)] = find(one)
+        for _, _, _, blk, pos, mine in users:
+            at(blk, pos, mine)
+        places = {at(blk, pos, mine): None for _, _, _, blk, pos, mine in users}
+        copied = {find(one) for one, _ in pairs}
+        plain = {who for who in places if who not in copied and all(x in alone for x in group if x is not None and find(x) == who) and None not in
                  [x for x in group if find(x) == who]}
-        plain -= {at(blk, pos) for user, k, a, blk, pos in users if a.v != place or
-                  not (isinstance(user, Node) and user.op == "load" and user.w == 32 or isinstance(user, Effect) and user.kind == "store" and k == 0)}
-        built = {who for who in places if any(x is not None and x not in alone and find(x) == who for x in group)}
+        value = lambda user, k: isinstance(user, Node) and user.op == "load" or isinstance(user, Effect) and user.kind == "store" and k == 0  # noqa: E731
+        plain -= {at(blk, pos, mine) for user, k, a, blk, pos, mine in users if not value(user, k) or user.w not in (32, 64) or
+                  (a.v - place not in words if size == 8 else a.v != place or user.w != 32)}
+        built = {who for who in places if any(x is not None and x not in alone and find(x) == who for x in group)} | copied & places.keys()
+        used: dict = {}
+        for *_, blk, pos, mine in users:
+            used.setdefault(at(blk, pos, mine), set()).update(mine)
         rest = sorted(places, key=lambda who: who not in built)
         for who in rest[1:]:
             lowest -= size + 3 & ~3
-            places[who] = lowest
-            b.objects[lowest] = 4 if who in plain else size
+            places[who] = lowest - (min(used[who]) if who in plain else 0)
+            b.objects[lowest] = (4 * len(used[who]) if size == 8 else 4) if who in plain else size
             if who in built or not built:
                 b.placed[lowest] = size
-        for user, k, a, blk, pos in users:
-            if (new := places[at(blk, pos)]) is not None:
+        for user, k, a, blk, pos, mine in users:
+            if (new := places[at(blk, pos, mine)]) is not None:
                 node = Node("frame", (), new + a.v - place, 32, a.pos, a.blk)
                 if k == "this":
                     user.this = node
@@ -2549,9 +2727,11 @@ def find_switches(blocks, make: Maker) -> None:
         chain, whole, last = [(n, constant)], value, value
         while (following := blocks[other]).preds == [chain[-1][0]] and not following.effects and other not in done and (t := test(following)):
             x, constant, after = t
-            if constant or x.op != "add" or x.a[1].op != "const" or narrow(x.a[0]) is not narrow(last):
+            if constant or x.op != "add" or x.a[1].op != "const" or not same(narrow(x.a[0]), narrow(last)):
                 break
-            whole, last = x.a[0] if len(chain) == 1 else whole, x
+            if len(chain) == 1:
+                whole = last if last.w == x.a[0].w else x.a[0]      # `last` knows what was counted up before
+            last = x
             chain.append((other, None))
             other = after
         if len(chain) < 2:
@@ -2568,6 +2748,39 @@ def find_switches(blocks, make: Maker) -> None:
             block.term = ("br", make.raw(block.term[1].op, root, make.c((constant or 0) - offset, root.w)))
             done.add(at)
         b.cases = [at for at, _ in chain[1:]]
+
+
+def rings(nodes: list, after) -> list[set]:
+    """The groups of nodes that can all be reached from each other, those they lead to first."""
+    inside, number, low, stack, out = set(nodes), {}, {}, [], []
+    for first in nodes:
+        if first in number:
+            continue
+        number[first] = low[first] = len(number)
+        stack.append(first)
+        work = [(first, iter(after(first)))]
+        while work:
+            n, rest = work[-1]
+            limits.tick()
+            for m in rest:
+                if m in inside and m not in number:
+                    number[m] = low[m] = len(number)
+                    stack.append(m)
+                    work.append((m, iter(after(m))))
+                    break
+                if m in inside:
+                    low[n] = min(low[n], number[m])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[n])
+                if low[n] == number[n]:
+                    ring = set()
+                    while n not in ring:
+                        ring.add(stack.pop())
+                    out.append(ring)
+                    inside -= ring
+    return out
 
 
 def merge_equal_phis(blocks) -> None:
@@ -2882,6 +3095,9 @@ def fill(n: Node) -> int | None:
 def join_counts(a: Node, b: Node, make: Maker) -> Node | None:
     if a.op == b.op == "const":
         return make.c(a.v + b.v)
+    if a.op == "mul" and is_const(a.a[1], 4) and a.a[0].op == "shr" and is_const(a.a[0].a[1], 1) and b.op == "mul" and is_const(b.a[1], 2) \
+            and b.a[0].op == "and" and is_const(b.a[0].a[1], 1) and same(b.a[0].a[0], a.a[0].a[0]):
+        return make.bin("mul", b.a[0].a[0], make.c(2))          # 16-bit values, two at a time and the odd one
     if a.op == "mul" and is_const(a.a[1], 4) and a.a[0].op == "shr" and is_const(a.a[0].a[1], 2) and b.op == "and" \
             and is_const(b.a[1], 3) and same(b.a[0], a.a[0].a[0]):
         return b.a[0]
