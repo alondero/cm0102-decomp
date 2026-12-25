@@ -1,0 +1,9 @@
+# What the tests need, on Windows and Linux, with Python 3.13. The game, Visual C++ 6 and MinGW are separate (docs/BUILDING.md).
+pytest==9.0.3
+pytest-xdist==3.8.0
+capstone==5.0.9
+unicorn==2.1.4
+pefile==2024.8.26
+numpy==2.4.4
+pycparser==3.0
+mypy==1.18.2
