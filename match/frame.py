@@ -119,6 +119,18 @@ def records(source: str, height: int | None = None) -> str:
 IN_PLACE = "inline void *operator new(unsigned int, void *place) { return place; }\n"
 
 
+def in_place(source: str, name: str, place: str) -> str:
+    """Every `Date o_frame_NAME` built at this place of a larger piece."""
+    def built(m) -> str:
+        return f"{m[1]}Date &o_frame_{name} = *new ({place}) Date{f'({m[2]})' if m[2] else m[3]};"
+    source = re.sub(rf"^([ \t]+)Date o_frame_{name}(?: = ([^;]*)|([^;=]*));", built, source, flags=re.M)
+    return source if IN_PLACE in source else re.sub(HEAD, lambda m: f"{IN_PLACE}\n{m[0]}", source, count=1)
+
+
+def declared_first(source: str, line: str) -> str:
+    return HEAD.sub(lambda m: m[0] + line, source, count=1)
+
+
 def dates(source: str) -> str:
     """A `Date` and the bytes right behind it in one piece: a function that fills a record gets the address of the date in front.
     The two names may belong to different blocks of the function, so both stay and share the place."""
@@ -129,18 +141,35 @@ def dates(source: str) -> str:
         record, many = f"record_{name}", int(piece[1])
         source = source.replace(piece[0], "", 1)
         source = re.sub(rf"\b{behind}\b", f"(*(u8 (*)[{many}])({record} + 8))", source)
+        source = declared_first(in_place(source, name, record), f"    u8 {record}[{many + 8}];\n")
+    return source
 
-        def built(m) -> str:
-            return f"{m[1]}Date &o_frame_{name} = *new ({record}) Date{f'({m[2]})' if m[2] else m[3]};"
-        source = re.sub(rf"^([ \t]+)Date o_frame_{name}(?: = ([^;]*)|([^;=]*));", built, source, flags=re.M)
-        opened = HEAD.search(source)
-        source = f"{source[:opened.end()]}    u8 {record}[{many + 8}];\n{source[opened.end():]}"
-        if IN_PLACE not in source:
-            source = f"{source[:opened.start()]}{IN_PLACE}\n{source[opened.start():]}"
+
+FILED = ("00932c30", "00932e10")       # the game's functions that read and write a file: (buffer, size, count, file)
+
+
+def in_front(source: str) -> str:
+    """A buffer and the `Date` right behind it in one piece, where more is read or written than the buffer holds: a record with a date in it."""
+    for piece in re.findall(r"^[ \t]+u8 frame__([0-9a-f]+)\[(\d+)\];\n", source, re.M):
+        buffer, many = f"frame__{piece[0]}", int(piece[1])
+        name = f"{int(piece[0], 16) + many:x}"
+        filed = [int(at or 0) + int(size) for at, size in re.findall(
+            rf"\bfn_(?:{'|'.join(FILED)})\(\(u32\)\(?\(u8 \*\)&{buffer}(?: \+ (\d+)\))?, (\d+),", source)]
+        behind = re.search(rf"^[ \t]+u8 record_{name}\[(\d+)\];\n", source, re.M)
+        if max(filed, default=0) <= many or not (behind or re.search(rf"^[ \t]+Date o_frame_{name}\b", source, re.M)):
+            continue
+        joined = f"joined_{piece[0]}"
+        size = max(*filed, many + (int(behind[1]) if behind else 8))
+        source = re.sub(rf"^[ \t]+u8 {buffer}\[\d+\];\n", "", source, flags=re.M)
+        source = re.sub(rf"\b{buffer}\b", f"(*(u8 (*)[{many}]){joined})", source)
+        if behind:
+            source = re.sub(rf"\brecord_{name}\b", f"({joined} + {many})", source.replace(behind[0], "", 1))
+        source = in_place(source, name, f"({joined} + {many})")
+        source = declared_first(source, f"    u8 {joined}[{size}];\n")
     return source
 
 
 def careful(source: str, height: int | None = None) -> str:
     """The form for a draft that plays wrongly: whole words for arguments, one block for the stack. `height`: the size of the game's frame."""
-    source = dates(records(whole_words(source), height))
+    source = in_front(dates(records(whole_words(source), height)))
     return one_frame(source) or source

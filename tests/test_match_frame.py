@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 import frame  # noqa: E402
 
@@ -126,3 +128,29 @@ def test_the_size_of_the_frame_comes_from_the_listing():
     assert frame.top(bytes.fromhex("64892500000000 81ec74000000".replace(" ", ""))) == 0x80
     assert frame.top(bytes.fromhex("81ec84000000535556")) == 0x84
     assert frame.top(bytes.fromhex("5356c3")) is None
+
+
+SAVED = """void fn_0082e430(s32 a1)
+{
+    u8 frame__8[5684];
+    fn_00932e10((u32)((u8 *)&frame__8 + 1744), 3956, 1, a1);
+    fn_0066f4e0((u32)(u8 *)&frame__8, 2001);
+}
+"""
+
+
+@pytest.mark.parametrize("date, behind", [("    Date o_frame_163c;\n", ""), ("    Date o_frame_163c;\n", "    u8 frame__1644[4];\n")])
+def test_a_record_that_ends_in_a_date_is_as_long_as_what_is_written_of_it(date, behind):
+    """0082e430 saves the game and 00838eb0 loads one. Both hand on 3,956 bytes of the stack with a date in them, and the buffer ended where the
+    date began: 16 bytes of something else were overwritten, and the game crashed when it was saved."""
+    text = frame.careful(SAVED.replace("    fn_00932e10", date + behind + "    fn_00932e10"))
+    assert "u8 joined_8[5700];" in text and "frame__8" not in text and "u8 record_" not in text
+    assert "    Date &o_frame_163c = *new ((joined_8 + 5684)) Date;\n" in text
+    assert "fn_00932e10((u32)((u8 *)&(*(u8 (*)[5684])joined_8) + 1744), 3956, 1, a1);" in text
+    assert frame.careful(text) == text
+
+
+def test_a_buffer_that_is_long_enough_stays_apart_from_the_date():
+    """2001 is a year here, no size: only the game's functions that read and write files say how long a record is."""
+    text = frame.careful(SAVED.replace("3956", "3940").replace("    fn_00932e10", "    Date o_frame_163c;\n    fn_00932e10"))
+    assert "joined" not in text and "u8 frame__8[5684];" in text
