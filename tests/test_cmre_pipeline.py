@@ -4,6 +4,7 @@ import json
 import pytest
 
 from cmre import env, ledger, recover
+from unavailable import needs_gcc  # noqa: E402
 
 VA = 0x004671B0
 
@@ -40,6 +41,7 @@ def test_records_are_lf_and_byte_stable(sandbox):
     assert b"\r\n" not in first
 
 
+@needs_gcc
 def test_harness_is_deterministic_across_processes_and_hash_seeds():
     # Per-function acceptance re-runs in-process; cross-process determinism is a harness
     # property, checked here once per harness version.

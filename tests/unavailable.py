@@ -9,6 +9,8 @@ import sys
 from functools import cache
 from pathlib import Path
 
+import pytest
+
 from cmre import env
 
 PATH = re.compile(r"(?:[A-Za-z]:)?[\w.~+-]*(?:[\\/]+[\w.~+-]+)+")
@@ -56,3 +58,8 @@ def reason(error: BaseException | None) -> str:
     if sys.platform != "win32" and isinstance(error, (LookupError, AttributeError, ImportError)) and WINDOWS.search(str(error)):
         return "Windows"
     return needs(error) if without_game() else ""
+
+
+# for tests whose own code turns the missing tool into another result
+needs_gcc = pytest.mark.skipif(not Path(env.tool("gcc")).exists(), reason="unavailable without MinGW gcc")
+needs_windows = pytest.mark.skipif(sys.platform != "win32", reason="unavailable without Windows")

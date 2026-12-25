@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 import pytest
 from cmre import difftest,emu,env,recover
+from unavailable import needs_gcc  # noqa: E402
 
 VA=0x00401000
 REGION=(VA,VA+0x100)
@@ -16,6 +17,7 @@ RAW=VA+0xA0
  (TABLE-1,True,'pass',1),
  (RAW+4,True,'pass',1),
 ])
+@needs_gcc
 def test_c_forwards_known_data_spans_without_hiding_changed_return(tmp_path,monkeypatch,profile,read_address,changed,expected,excluded):
  source=tmp_path/'fn_00401000.c';source.write_text('unsigned int cm_fn_00401000(void) { return 41; }\n')
  monkeypatch.setattr(env,'RUNS',tmp_path/'runs')

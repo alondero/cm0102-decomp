@@ -23,6 +23,7 @@ import unicorn
 from unicorn import x86_const as x
 
 from cmre import env, rig, rig_play
+from unavailable import needs_windows  # noqa: E402
 
 STACK, HEAP, STOP = 0x00100000, 0x00200000, 0x00300000
 CODE = 0x38000000
@@ -2891,6 +2892,7 @@ def test_a_failed_suspend_ends_the_run_with_an_error(tmp_path, monkeypatch):
         runner.on_exception(_Event(7, 0x4000001F, 0x005CE830))
 
 
+@needs_windows
 def test_a_thread_that_is_ending_does_not_stop_a_pinned_run(tmp_path, monkeypatch):
     """22 Dec: a holiday run ended after 74 M draws with 'cannot suspend a thread while the pin byte is restored'.
     Windows refuses to suspend a thread that is ending (ERROR_ACCESS_DENIED) before its exit event reaches the debug
@@ -4036,6 +4038,7 @@ def test_the_run_report_names_the_child_process_restriction(monkeypatch, value, 
     assert runner.report()["rig"]["child_processes"] == said
 
 
+@needs_windows
 def test_mounted_discs_lists_only_optical_drives_holding_a_volume(monkeypatch):
     kinds = {"C:\\": 3, "I:\\": 5, "W:\\": 5}
     monkeypatch.setattr(rig, "_drives", lambda: list(kinds))

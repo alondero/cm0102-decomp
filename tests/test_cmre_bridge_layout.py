@@ -14,6 +14,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 
 from cmre import bridge_layout, build, lift, recover  # noqa: E402
+from unavailable import needs_gcc  # noqa: E402
 
 real_c_dependencies = recover.c_dependencies
 
@@ -191,6 +192,7 @@ def test_a_source_without_the_bridge_header_cannot_define_bridge_state(tmp_path,
     assert problems and "forged thunk state" in problems[0], name
 
 
+@needs_gcc
 def test_a_bridged_source_is_recognised_and_a_plain_one_is_not(tmp_path):
     src = tmp_path / "fn_00401000.c"
     src.write_text(BRIDGED, encoding="utf-8")
@@ -294,6 +296,7 @@ def test_a_forgery_visible_only_when_optimizing_is_refused(tmp_path):
     assert bridge_layout.forgery_problems(src)
 
 
+@needs_gcc
 def test_the_forgery_scan_uses_the_compile_flags_of_the_build(tmp_path, monkeypatch):
     from cmre import env
     seen = []
@@ -487,6 +490,7 @@ BRIDGED_TEXT = '#include "cmre.h"\n#include "cmre_regcall.h"\nu32 cm_fn_00401000
     ((None, "x87 form not modelled"), "the generator refuses"),
     ((BRIDGED_TEXT, None), None),
 ])
+@needs_gcc
 def test_a_bridged_source_runs_only_when_it_is_the_generators_byte_identical_output(tmp_path, monkeypatch,
                                                                                      regenerated, expect):
     from cmre import translit
@@ -518,6 +522,7 @@ PLAIN = '#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { return a + 1; }\n'
 
 
 @pytest.mark.parametrize("text,refused", [(HAND_THUNK, True), (PLAIN, False)])
+@needs_gcc
 def test_acceptance_refuses_assembly_in_a_source_without_the_bridge_header(tmp_path, monkeypatch, text, refused):
     from cmre import difftest, ledger
     src = tmp_path / "fn_00401000.c"
