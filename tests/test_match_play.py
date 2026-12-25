@@ -532,3 +532,17 @@ def test_a_check_brings_back_what_was_seen_and_no_source(folders):
     play.store(out)
     assert (play.PLAYS / f"fn_{VAS[1]:08x}.cpp").read_text() == "corrected"
     assert levels() == {1: "idle", 2: "plays"}
+
+
+def test_each_save_of_a_run_is_judged_by_its_own_bytes(answered, monkeypatch, tmp_path):
+    """Two saves have members of the same names: the second hid what was wrong in the first (review, 25 Dec)."""
+    ours = {5: b"00000x00", 4: b"0000x000"}
+    rows = [{"verdict": "differs", "differences": [{"offset": at}]} for at in ours]
+
+    def differing(result, mask):
+        both = result["saves"]["comparisons"]
+        return {("contract.dat", place["offset"]) for row in both for place in row["differences"]}, {"contract.dat": (b"00000000", ours[place["offset"]]) for row in both for place in row["differences"]}
+    monkeypatch.setattr(play, "differing", differing)
+    monkeypatch.setattr(play.leftovers, "meant", lambda places, pairs, known: {(m, at) for m, at in places if at == 5 and pairs[m][1][at] != pairs[m][0][at]})
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": rows}}, SAVES)
+    assert found["verdict"] == "save-differs"

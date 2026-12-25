@@ -56,7 +56,7 @@ after a match (006fad40 passed the address of the wrong local variable), which a
 
 Part of a save means nothing: bytes of a record that the original never sets, and addresses of its heap. `play.py reference` finds them by
 playing the game's own code on a stack filled with patterns and with a shifted heap (`match/leftovers.py`). Only those bits may differ,
-and where the original has an address there must be one. What the check then names is a fault. To find its writer, stop both games with
+and an address must stand for the same object everywhere in the save (two that change places everywhere are not seen). What the check then names is a fault. To find its writer, stop both games with
 `cmre rig run --stop-row`, look for the bytes in the two snapshots, and give the address to `--write-watch` ([RIG.md](RIG.md)).
 
 A wrong function: read it beside its listing (`match.py diff VA`) and correct what it does. Repair the tool when several

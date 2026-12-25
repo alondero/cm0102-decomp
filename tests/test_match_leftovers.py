@@ -84,3 +84,16 @@ def test_only_what_means_nothing_may_differ(other, left):
 def test_a_value_that_moves_otherwise_than_the_heap_is_no_address():
     known = leftovers.learn([], [(*pairs(save(0x42D15310 + s + 8, 0x41)), s) for s in leftovers.SHIFTS])
     assert known["addresses"] == {}
+
+
+def two(first: int, second: int) -> bytes:
+    return save(first, 0x41) + save(second, 0x41)
+
+
+@pytest.mark.parametrize("ours, passes", [((0x42D153E8, 0x42D20000), True), ((0x42D153E8, 0x42D153E8), False)])
+def test_two_objects_of_the_original_are_two_of_ours(ours, passes):
+    """A pointer to another club is an address too: each of the original's stands for one of ours, and the reverse (review, 25 Dec)."""
+    original = two(0x42D15310, 0x42D20000)
+    known = {"bits": {}, "addresses": {"a.dat": [0, 9]}}
+    assert (not leftovers.meant(*pairs(two(*ours), original), known)) == passes
+    assert (not leftovers.meant(*pairs(original, two(*ours)), known)) == passes

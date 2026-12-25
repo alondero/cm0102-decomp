@@ -100,7 +100,7 @@ def digest(source: str) -> str:
     return hashlib.sha256(source.encode()).hexdigest()
 
 
-SAVE_RULES = b"2"       # what a save may differ in (`save_verdict`, match/leftovers.py): another number asks about every source again
+SAVE_RULES = b"3"       # what a save may differ in (`save_verdict`, match/leftovers.py): another number asks about every source again
 
 
 def dated(scenario: str) -> str:
@@ -271,8 +271,11 @@ def save_verdict(result: dict, kept: Path) -> tuple[str, str]:
     said = result.get("saves") or {"verdict": "unchecked", "reason": "no save was compared"}
     if said["verdict"] in ("identical", "match-with-mask"):
         return "match", ""
-    places, pairs = differing(result, kept / "mask.json")
-    left = leftovers.meant(places, pairs, json.loads((kept / "unset.json").read_text(encoding="utf-8"))) if places else places
+    places, left = set(), set()
+    for row in said.get("comparisons", []):         # one by one: two saves have members of the same names
+        found, pairs = differing({"saves": {"comparisons": [row]}}, kept / "mask.json")
+        places |= found
+        left |= leftovers.meant(found, pairs, json.loads((kept / "unset.json").read_text(encoding="utf-8"))) if found else found
     reasons = [c["reason"] for c in (said, *said.get("comparisons", [])) if c.get("reason")]
     if places and not left and not reasons and all(c.get("differences") or c["verdict"] in ("identical", "match-with-mask") for c in said["comparisons"]):
         return "match", "differs only in what means nothing: " + members(places)

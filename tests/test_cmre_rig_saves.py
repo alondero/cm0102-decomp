@@ -1,4 +1,5 @@
 """Saved-game comparison for the parity rig (ADR 0036 release bar), on synthetic saves. No game is launched."""
+import os
 import hashlib
 import json
 import struct
@@ -568,6 +569,7 @@ def test_expect_save_waits_for_the_whole_save_and_logs_it(tmp_path, name):
 
 def test_expect_save_takes_an_overwrite_and_not_the_file_already_there(tmp_path):
     (tmp_path / "start.sav").write_bytes(save_bytes(MEMBERS))
+    os.utime(tmp_path / "start.sav", (1, 1))        # else both can be of one tick of the clock, and of one size
     data = save_bytes(changed(MEMBERS, "club.dat", 3))
     game = SavingGame(tmp_path, [(5, "start.sav", data)])
     assert play(game, [{"expect_save": None}])[0]["save"]["sha256"] == hashlib.sha256(data).hexdigest()

@@ -131,8 +131,15 @@ def learn(stacks: list[tuple[Places, Pairs]], heaps: list[tuple[Places, Pairs, i
 
 
 def meant(places: Places, pairs: Pairs, known: dict) -> Places:
-    """The differences that remain: in a bit that the original sets, or where one save has an address and the other has none."""
+    """The differences that remain: in a bit that the original sets, or at an address that stands for another object than elsewhere in the
+    save. Two objects that change places everywhere are not seen."""
     left = set()
+    ours, theirs = {}, {}
+    for member, (one, two) in pairs.items():
+        for start in known["addresses"].get(member, []):
+            a, b = _word(one, start), _word(two, start)
+            ours.setdefault(a, set()).add(b)
+            theirs.setdefault(b, set()).add(a)
     for member, at in places:
         if member not in pairs:
             left.add((member, at))
@@ -140,8 +147,10 @@ def meant(places: Places, pairs: Pairs, known: dict) -> Places:
         one, two = pairs[member]
         starts = known["addresses"].get(member, [])
         start = next((s for s in range(at - 3, at + 1) if s in starts), None)
-        if start is not None and all(HEAP[0] <= _word(d, start) < HEAP[1] for d in (one, two)):
-            continue
+        if start is not None:
+            a, b = _word(one, start), _word(two, start)
+            if all(HEAP[0] <= word < HEAP[1] for word in (a, b)) and len(ours[a]) == len(theirs[b]) == 1:
+                continue
         if (one[at] ^ two[at]) & ~known["bits"].get(member, {}).get(str(at), 0):
             left.add((member, at))
     return left
