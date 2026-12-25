@@ -4,7 +4,7 @@ Input: one `fn_XXXXXXXX`. If unassigned, select one from
 `py -3.13 -m cmre next --blocked -n 10`. A delegated worker owns only that ID.
 Its hint/ledger writes (`accept`, `block`, `unblock`) use the parent's allotted
 mutation slot; keep them idle during machine jobs or another writer's slot.
-See [PLAYBOOK.md](PLAYBOOK.md#2-route-the-task) for scheduling.
+See [PLAYBOOK.md](PLAYBOOK.md#1-route-the-task) for scheduling.
 
 1. `py -3.13 -m cmre show fn_XXXXXXXX`: read its facts and complete block reason.
 2. `py -3.13 -m cmre explain fn_XXXXXXXX`: identify original stops.

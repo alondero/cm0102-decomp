@@ -1,32 +1,10 @@
 # Agent playbook
 
 `AGENTS.md` holds the contract and the way of working ([ADR 0039](../adr/0039-the-game-is-the-test.md));
-where this file asks for more, AGENTS.md wins. The preflight, worker, review and
-acceptance rules below apply only to work on the old emulator route, which is retired for new C++. Acceptance policy:
-[ADR 0001](../adr/0001-automated-acceptance-and-two-tier-recovery.md) and
-[ADR 0002](../adr/0002-semantic-c-profile.md).
+where this file asks for more, AGENTS.md wins. The [last section](#3-the-retired-emulator-route) and the rules about
+`cmre accept`, receipts and workers apply only to work on the old emulator route.
 
-## 1. Preflight
-
-Run `py -3.13 scripts/cmre_session.py start` once per parent session (doctor,
-status, full pytest or exact-input receipt reuse; prints a receipt path).
-Every child agent, expert lane or delegated worker is a worker: the parent
-supplies the receipt path and the worker inherits it. Child preflights hold the
-writer lease for a full pytest run and block acceptance. If pytest fails,
-record the failing node IDs: a recovery continuation starts with that defect;
-an explicitly requested docs/tooling task may proceed and report it. Note
-existing `git status --short` changes and leave unrelated work alone.
-
-On continuation, run `py -3.13 scripts/cmre_session.py resume --parent RECEIPT`.
-It requires a finished green preflight and prints the latest checkpoint for
-that parent. It runs no tests and makes no new validation claim. Keep the same
-parent receipt through context compactions and bounded batches.
-
-The coordinator completes [recovery intake](HARNESS.md#recovery-intake) before
-dispatch; workers inherit its frozen receipt. Authorized parallel batches use [candidate ownership](PARALLEL.md#candidate-ownership);
-input repair uses the [input-family loop](TRIAGE.md#input-family-loop).
-
-## 2. Route the task
+## 1. Route the task
 
 First matching row selects the task workflow; an explicit user task outranks the board.
 
@@ -94,22 +72,6 @@ their numbers.
   boundary obligation and discharged at composition.
 - Long machine jobs (inventory sweeps, oracle runs, pool measurements) run
   detached while the session continues in a worktree.
-
-### Worker allocation
-
-Adam authorized MiniMax, DeepSeek and Codex/GPT use for decompilation
-(2026-11-13). When the board names the farm (it is stopped for new work,
-[ADR 0035](../adr/0035-whole-game-first.md)), the [farm](FARM.md) is the allocation: cheap models translate and
-audit, an expert model works the supply lane, and no allocation record or
-dispatch receipt is needed. Older checkpoints with an `allocation` record still
-resume; their workflow is archived under `archive/`.
-
-### Delegated recovery (Claude Code subagents)
-
-Outside the farm, give each `cm-decompiler` worker distinct function IDs. It
-stops at a passing test and returns the ID; the parent accepts serially
-(accept holds an exclusive lease). Packets and leases ([TASKS.md](TASKS.md))
-are for tool-less model workers only.
 
 ### Throughput rules
 
@@ -191,10 +153,10 @@ Working rules:
 - Review the plan's invalidation reasons before counting a harness hash change
   as global execution impact. Use the scope decision in [HARNESS.md](HARNESS.md#validation-scope).
 
-## 3. Close the session
+## 2. Close the session
 
-Run `py -3.13 scripts/cmre_session.py check --parent RECEIPT` (pytest, `cmre verify`, status
-write). Green means both pytest and verify exited 0; it prints accepted-C
+Run `py -3.13 scripts/cmre_session.py check --parent RECEIPT` (pytest, `cmre verify`, atlas
+refresh). Green means both pytest and verify exited 0; it prints accepted-C
 progress against that parent, even if another session started later. A failed
 baseline may be bound for a tooling fix; it cannot be reused as a green preflight.
 The legacy command without `--parent` still selects the latest successful start.
@@ -215,3 +177,26 @@ show` alone starts the next session's first step. Detail that does not fit a
 board line goes under `CM0102/Analysis/` and the line links it.
 When a recovery batch writes a checkpoint (`checkpoint --write-handoff`), a
 `next` line carries its path.
+
+## 3. The retired emulator route
+
+Only for work that the board or Adam names. Acceptance policy: [ADR 0001](../adr/0001-automated-acceptance-and-two-tier-recovery.md)
+and [ADR 0002](../adr/0002-semantic-c-profile.md).
+
+Run `py -3.13 scripts/cmre_session.py start` once per parent session (doctor,
+status, full pytest or exact-input receipt reuse; prints a receipt path).
+Every child agent, expert lane or delegated worker is a worker: the parent
+supplies the receipt path and the worker inherits it. Child preflights hold the
+writer lease for a full pytest run and block acceptance. If pytest fails,
+record the failing node IDs: a recovery continuation starts with that defect;
+an explicitly requested docs/tooling task may proceed and report it. Note
+existing `git status --short` changes and leave unrelated work alone.
+
+On continuation, run `py -3.13 scripts/cmre_session.py resume --parent RECEIPT`.
+It requires a finished green preflight and prints the latest checkpoint for
+that parent. It runs no tests and makes no new validation claim. Keep the same
+parent receipt through context compactions and bounded batches.
+
+The coordinator completes [recovery intake](HARNESS.md#recovery-intake) before
+dispatch; workers inherit its frozen receipt. Authorized parallel batches use [candidate ownership](PARALLEL.md#candidate-ownership);
+input repair uses the [input-family loop](TRIAGE.md#input-family-loop).

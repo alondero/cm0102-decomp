@@ -10,9 +10,9 @@ py -3.13 -m cmre progress
 Start-Process CM0102/Analysis/cmre/progress/index.html
 ```
 
-`cmre status --write` also refreshes it. A successful parent closing check already
+A successful closing check already
 runs this command, so ordinary recovery sessions produce regular visual updates.
-A failed pytest/verify gate does not refresh status or the atlas. Manual exports
+A failed pytest/verify gate does not refresh the atlas. Manual exports
 are accounting snapshots, not a new verification claim. Reload the page after an export.
 
 The default directory is ignored local analysis storage. It contains `index.html`

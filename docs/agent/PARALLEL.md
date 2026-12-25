@@ -94,7 +94,7 @@ the frozen bundle or precise hold artifact path.
 
 ## Integrator loop
 
-1. Follow [parent preflight](PLAYBOOK.md#1-preflight): reuse its receipt on
+1. Follow [parent preflight](PLAYBOOK.md#3-the-retired-emulator-route): reuse its receipt on
    continuation; start once for a new parent. Translators inherit the receipt.
 2. Feed reviewers from `cmre work list --state needs-review`; accept approved
    sources serially with `cmre accept fn_X --c`. Acceptance takes an exclusive,

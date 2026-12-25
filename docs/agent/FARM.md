@@ -26,7 +26,7 @@ configured ladder's last rung: Hy4 Flash via Go in the code default (Terra befor
 Confirmation remains a separate worker run, including when both auditors use
 the same model. Translation outside the farm uses Claude subagents in the
 session: Haiku by default (3 of 4 eval translates, about 5 minutes each; the
-`cm-decompiler` agent defaults to it), Sonnet for harder ones, two or three at a
+worker's default), Sonnet for harder ones, two or three at a
 time. Measure a model with the [model eval](MODEL-EVAL.md) before
 giving it a ladder rung or a role default.
 
@@ -139,13 +139,13 @@ drained eight times in 19 hours and then sat idle for nine.
    parked and which candidates wait for inputs; a new directory dispatches the
    whole held queue again.
 6. **Validation budget.** The coordinator owns session validation as defined in
-   the [preflight](PLAYBOOK.md#1-preflight): it runs `cmre_session.py start` at
+   the [preflight](PLAYBOOK.md#3-the-retired-emulator-route): it runs `cmre_session.py start` at
    session open and `check` at the handoff after the final `stop`, while workers
    inherit the parent receipt. Scope each harness release using the
    [validation budget](PLAYBOOK.md#validation-budget). The session decides when a
    full revalidation or composition run is warranted and records why
    ([ADR 0011](../adr/0011-engineering-decision-rights.md)).
-7. **Hand off on the plan board** ([PLAYBOOK](PLAYBOOK.md#3-close-the-session)).
+7. **Hand off on the plan board** ([PLAYBOOK](PLAYBOOK.md#2-close-the-session)).
 8. **Report byte movement per supply item.** A lane that moves no bytes into
    `ready` or `lifted` after two attempts is reported and replaced with the next
    item, not reviewed again.
@@ -174,11 +174,11 @@ failing case for mismatches). Work the lane with the most bytes that you own:
 | Lane | Owner | Moves by |
 |---|---|---|
 | `lift` | input lane + lift lane (automatic) | farm runs both; low coverage gets authored inputs and captures |
-| `gate-mismatch`, `contract` | expert session | `cm-decompile` from the retained `RUN/src` candidate, then `cmre accept fn_X --c` |
+| `gate-mismatch`, `contract` | expert session | translate by hand ([C.md](C.md)) from the retained `RUN/src` candidate, then `cmre accept fn_X --c` |
 | `input-needed` | input lane | evidenced hints; the farm re-gates by itself |
 | `hint-evidence` | parent, refusals only | the farm already tried `hint-auto-apply`; handle policy changes (`arg_count`, `arena_size`, globals, shared policy) with `scripts/cmre_hint_apply.py` |
 | `budget-bound` | Adam | C exhausts the 200k budget; a raised budget changes shared hints of an accepted lift |
-| `safeguard-blocker` | `cm-triage` | resolve the `BLOCKER:` the candidate declares, then `retry` |
+| `safeguard-blocker` | [triage](TRIAGE.md) | resolve the `BLOCKER:` the candidate declares, then `retry` |
 | `worker-failure` | coordinator | `retry RUN fn_X --reason ...` |
 | `open-defect` | defect lane | [Defect lane](#defect-lane) (`--defect-lane-workers`), or the [defect subagent](#defect-subagent) by hand |
 | `boundary` | none | explicit unknown; a defect only with consumer evidence |
@@ -1118,7 +1118,7 @@ moves; these are the byte pools, largest first:
 | Import out-parameters (`native-directory-output`, `file-search-import-outparams`, `shutdown-uninitialized-find-output`, `cleanup-file-enumeration-output`, `unwritten-*`) | 97 KB, 37 fn | Import stubs that write their output buffers (recorded results, item 1). Two accepted functions (fn_006be710, fn_0070d690) pass only by frame-size luck on this family |
 | x87 live stack across `__ftol` (`x87-live-stack`, `original-live-x87-argument`, `live-x87-call`) | 60 KB, 7 fn (fn_00808690 26 KB, fn_00846920 13 KB, fn_0085fc50 11 KB, fn_00695240 5 KB) | A bridge like ADR 0010 for calls to `0x00945640` that keep deeper x87 values live across the call. Plain-C `__ftol` (ADR 0006) covers only an empty stack |
 | `_CIpow` operand evidence (ADR 0010 condition 3; work blocker `x87-power-boundary`) | 12 accepted fn (10 kept local) | Applied 16 Nov. Breaking each operand left 10 of 12 farm accepts still passing (`diagnostics/x87-cipow-bridge-20261116/mutation-sweep/`), plus fn_004cda70 and fn_006eecb0 (bridged candidates staged). Needs evidenced `c_hints` fixtures until each mutant fails. fn_004d1600 and fn_007109f0 (24 KB) failed translation after the release |
-| Gate mismatches with no blocker (`(none)` family) | 34 KB, 48 fn | Parked after mismatches on every ladder model: hand translation (`cm-decompile`) from the first failing case |
+| Gate mismatches with no blocker (`(none)` family) | 34 KB, 48 fn | Parked after mismatches on every ladder model: hand translation ([C.md](C.md)) from the first failing case |
 | Input-bound candidates (`cmre_farm.py inputs RUN`) | 34 KB, 53 fn (14 KB / 21 fn at coverage 0.5 or more) | Authored `c_hints` fixtures; the farm re-gates the retained candidate by itself |
 | Stack-probe fault address (`callee-stack-probe-address`, `*stack-probe*`) | 22 KB, ~7 fn | A harness rule for a stack-exhaustion fault at the same original instruction whose address differs only by frame layout (`fn_006146b0`: 598 of 600 cases equal) |
 | Virtual-entry inventory (`missing-real-virtual-entry`, `virtual-target-inventory-entry`) | 19 KB, 35 fn | Inventory entries for real vtable targets (the `fn_0051c020` seed flow of 15 Nov) |

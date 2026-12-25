@@ -2,9 +2,8 @@
 
 ## Claude Code specifics
 
-- `cm-session` routes continuation; `cm-review` and `cm-port` select other
-  workflows. `cm-decompile`, `cm-triage` and `cm-subsystem` belong to the retired
-  C loop (ADR 0039). Procedures live in `docs/agent/`; skills are adapters.
+- `cm-session` routes continuation, `verify` proves a change; `cm-review` and
+  `cm-port` select other workflows. Procedures live in `docs/agent/`; skills are adapters.
   Codex's `cm0102` adapter in `.agents/skills/` uses the same playbook.
 - When delegation is authorized, give each worker its own list of wrong functions
   and its own OUT folder for `match/play.py sort`.
