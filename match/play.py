@@ -239,30 +239,38 @@ def originals(scenario: str) -> Path:
     return env.ROOT / "CM0102/Runtime/rig/originals" / dated(scenario).replace("@", "-")
 
 
-def in_full(result: dict, mask: Path) -> dict:
-    """The same comparison with every place that differs; the rig names the first twenty."""
+COMPARING = threading.Lock()       # the rig's limit below holds for the whole process, and `sort` plays from several threads
+
+
+def differing(result: dict, mask: Path) -> set[tuple[str, int]]:
+    """Every byte, (member, offset), in which the saves of a run differ from the original's; the rig itself names the first twenty places."""
     from cmre import rig_saves
-    rows = (result.get("saves") or {}).get("comparisons", [])
-    named, rig_saves.NAMED = rig_saves.NAMED, 1 << 30
-    try:
-        rows[:] = [{**row, **rig_saves.compare(Path(row["a"]), Path(row["b"]), mask=rig_saves.load_mask(mask))} if row.get("differences") and "a" in row else row
-                   for row in rows]
-    finally:
-        rig_saves.NAMED = named
-    return result
+    found = set()
+    with COMPARING:
+        named, rig_saves.NAMED = rig_saves.NAMED, 1 << 30
+        try:
+            for row in (result.get("saves") or {}).get("comparisons", []):
+                if row.get("differences") and "a" in row:
+                    row |= rig_saves.compare(Path(row["a"]), Path(row["b"]), mask=rig_saves.load_mask(mask))
+                found |= {(place["block"], place["offset"] + n) for place in row.get("differences", []) for n in range(place.get("length", 1))}
+        finally:
+            rig_saves.NAMED = named
+    return found
 
 
-def save_verdict(result: dict) -> tuple[str, str]:
-    """(verdict, what differs) for a run whose random numbers match and that had to save: only a save that was compared passes."""
+def save_verdict(result: dict, kept: Path) -> tuple[str, str]:
+    """(verdict, what differs) for a run whose random numbers match and that had to save: only a save that was compared passes. A byte that
+    the original itself never sets (match/leftovers.py) may differ."""
     said = result.get("saves") or {"verdict": "unchecked", "reason": "no save was compared"}
     if said["verdict"] in ("identical", "match-with-mask"):
         return "match", ""
-    rows = [row for c in said.get("comparisons", []) for row in c.get("differences", [])]
-    blocks = Counter()
-    for row in rows:
-        blocks[row["block"]] += row.get("length", 1)
+    places = differing(result, kept / "mask.json")
+    never_set = {(member, at) for member, rows in json.loads((kept / "unset.json").read_text(encoding="utf-8")).items() for at in rows} if places else set()
     reasons = [c["reason"] for c in (said, *said.get("comparisons", [])) if c.get("reason")]
-    return "save-differs", "the save: " + (", ".join(reasons + [f"{block} {n} bytes" for block, n in blocks.items()]) or said["verdict"])
+    if places and places <= never_set and not reasons and all(c.get("differences") or c["verdict"] in ("identical", "match-with-mask") for c in said["comparisons"]):
+        return "match", f"{len(places)} bytes of the save differ that the original never sets"
+    blocks = Counter(member for member, _ in places - never_set)
+    return "save-differs", "the save: " + (", ".join(reasons + [f"{member} {n} bytes" for member, n in sorted(blocks.items())]) or said["verdict"])
 
 
 def remove(folder: Path) -> None:
@@ -277,7 +285,9 @@ def reference(scenario: str, seconds: int) -> None:
     """Play the original twice, and keep what a build is compared with later."""
     kept = originals(scenario)
     if kept.exists():
-        raise SystemExit(f"{kept} is there already")
+        if not saves(scenario) or (kept / "unset.json").exists():
+            raise SystemExit(f"{kept} is there already")
+        return leftover(scenario, seconds)
     out = kept.with_name(kept.name + ".new")
     rig = [sys.executable, "-m", "cmre", "rig"]
     played = subprocess.run([*rig, "parity", "CM0102/Runtime/rig/base", "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
@@ -294,6 +304,39 @@ def reference(scenario: str, seconds: int) -> None:
     for trace in out.glob("trace-*.bin"):
         trace.unlink()
     out.rename(kept)
+    if saves(scenario):
+        leftover(scenario, seconds)
+
+
+def leftover(scenario: str, seconds: int) -> None:
+    """Keep in unset.json which bytes of the save the original never sets: they follow what lay on its stack (match/leftovers.py)."""
+    import leftovers
+    kept, found = originals(scenario), {}
+    vas = [int(p.stem[3:], 16) for p in PLAYS.glob("fn_*.cpp")]
+    (kept / "unset.json").write_text("{}", encoding="utf-8")
+
+    def played(n: int) -> set[tuple[str, int]]:
+        out = kept.with_name(f"{kept.name}-unset-{n}")
+        out.mkdir(exist_ok=True)
+        exe, manifest = leftovers.build(vas, env.TARGET.read_bytes(), leftovers.PATTERNS[n])
+        (out / "cm0102.exe").write_bytes(exe)
+        (out / "hybrid-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        said = play(out, scenario, seconds)
+        result = json.loads((out / f"run-{scenario}/parity.json").read_text(encoding="utf-8"))
+        if said["verdict"] not in ("match", "save-differs") or any(c.get("reason") for c in (result["saves"], *result["saves"]["comparisons"])):
+            raise SystemExit(f"the original does not play the same on another stack, so this says nothing: {said['where']} {said['error']}")
+        places = differing(result, kept / "mask.json")
+        remove(out)
+        return places
+    try:
+        with ThreadPoolExecutor(side_by_side(kept, len(leftovers.PATTERNS))) as pool:
+            for member, at in sorted(set().union(*pool.map(played, range(len(leftovers.PATTERNS))))):
+                found.setdefault(member, []).append(at)
+    except BaseException:
+        (kept / "unset.json").unlink()
+        raise
+    (kept / "unset.json").write_text(json.dumps(found), encoding="utf-8")
+    print(f"{sum(map(len, found.values()))} bytes of the save that the original never sets, in {', '.join(found) or 'no member'}")
 
 
 def side_by_side(folder: Path, wanted: int) -> int:
@@ -311,7 +354,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
         raise SystemExit("less than 3 GB free: a run would fail for that alone")
     compared = []
     if saves(scenario):
-        if not (originals(scenario) / "mask.json").exists():
+        if not all((originals(scenario) / name).exists() for name in ("mask.json", "unset.json")):
             raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
         compared = ["--originals-kept", str(originals(scenario)), "--mask", str(originals(scenario) / "mask.json")]
     with tempfile.TemporaryFile() as sink:
@@ -329,7 +372,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
         raise SystemExit(f"the rig could not keep the log of {run}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
         raise SystemExit(f"the rig says {result['verdict']}, which says nothing about the functions: is a reference stored for {scenario}?")
-    verdict, where = save_verdict(in_full(result, originals(scenario) / "mask.json")) if compared and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
+    verdict, where = save_verdict(result, originals(scenario)) if compared and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
             "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
             "where": where}

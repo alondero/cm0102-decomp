@@ -427,6 +427,7 @@ def answered(monkeypatch, tmp_path):
         if kept:
             play.originals("any").mkdir(parents=True, exist_ok=True)
             (play.originals("any") / "mask.json").write_text("{}")
+            (play.originals("any") / "unset.json").write_text(json.dumps({"contract.dat": [4, 5, 6]}))
         said = []
 
         def run(command, **_):
@@ -502,3 +503,19 @@ def test_a_save_that_could_not_be_compared_is_no_match(answered):
     """A changed comparing tool refuses an older mask; that was read as `nothing differs` once (25 Dec)."""
     found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "reason": "the mask was written by other rules", "comparisons": []}}, SAVES)
     assert found["verdict"] == "save-differs" and "other rules" in found["where"]
+
+
+@pytest.mark.parametrize("places, verdict", [([("contract.dat", 4, 3)], "match"), ([("contract.dat", 4, 4)], "save-differs"),
+                                             ([("contract.dat", 4, 1), ("staff.dat", 4, 1)], "save-differs")])
+def test_only_bytes_that_the_original_never_sets_may_differ(answered, places, verdict):
+    """907 bytes differed in every build because the original writes whatever lay on its stack; 376 others were faults (25 Dec)."""
+    rows = [{"block": member, "offset": at, "length": n} for member, at, n in places]
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": [{"verdict": "differs", "differences": rows}]}}, SAVES)
+    assert found["verdict"] == verdict
+    assert ("never sets" in found["where"]) == (verdict == "match")
+
+
+def test_a_second_save_that_is_missing_is_no_match(answered):
+    rows = [{"verdict": "differs", "differences": [{"block": "contract.dat", "offset": 4}]}, {"verdict": "unchecked"}]
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": rows}}, SAVES)
+    assert found["verdict"] == "save-differs"
