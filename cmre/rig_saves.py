@@ -570,6 +570,7 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
         if mask is not None:
             out["clock"] = _clock_values(one, two, mask["fields"])
         found, outside, masked, explained, clocked, stale = [], 0, 0, 0, 0, 0
+        where: dict[str, int] = {}      # every member that differs, where `found` stops at the first places
         held = {row["offset"] for row in (mask or {}).get("stale_bits", [])}
         for block, x, y in _blocks(one, two):
             offsets = _differing(x, y)
@@ -600,6 +601,8 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
             clocked += int((~keep & in_clock).sum())
             masked += int((~keep & ~in_clock).sum())
             outside += int(keep.sum())
+            if keep.any():
+                where[block] = int(keep.sum())
             if block == STALE_MEMBER:
                 bits += [_contract_bit(int(i), x, y, "sampled") for i in offsets[~keep]
                          if x[int(i)] ^ y[int(i)] == STALE_BIT]
@@ -614,6 +617,7 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
                 x, y = (end[key].to_bytes(end["length"], "little") for key in ("a", "b"))
                 if drift != meant:
                     outside += end["length"]
+                    where[end["block"]] = where.get(end["block"], 0) + end["length"]
                     found.insert(0, {"block": end["block"], "offset": end["offset"], "length": end["length"],
                                      "a": x.hex(), "b": y.hex(),
                                      "reason": f"play time differs by {drift}, by {meant} at the start"})
@@ -633,7 +637,8 @@ def compare(a: Path, b: Path, *, mask: dict | None = None, stands: dict | None =
         out["clock_differing_bytes"] = clocked
         out["stale_bit_differing_bytes"] = stale
     if outside:
-        return {**out, "verdict": "differs", "differing_bytes": outside, "differences": found}
+        return {**out, "verdict": "differs", "differing_bytes": outside, "differing_blocks": where,
+                "differences": found}
     return {**out, "verdict": "match-with-mask" if masked or explained or clocked or stale or carried
             else "identical"}
 
