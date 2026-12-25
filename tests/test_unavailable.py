@@ -1,0 +1,43 @@
+"""In a clone without the game a test that needs it is unavailable; every other failure stays a failure."""
+import pytest
+
+import unavailable
+from cmre import env
+
+
+@pytest.fixture(autouse=True)
+def clone(monkeypatch, tmp_path):
+    monkeypatch.setattr(env, "ROOT", tmp_path)
+    monkeypatch.setattr(env, "TARGET", tmp_path / "CM0102/Game/cm0102.exe")
+    monkeypatch.setattr(unavailable, "published", lambda rel: rel.startswith("docs/"))
+    (tmp_path / "docs").mkdir()
+
+
+def raised(act) -> Exception:
+    with pytest.raises(Exception) as caught:
+        act()
+    return caught.value
+
+
+def test_a_missing_file_of_the_game_makes_a_test_unavailable():
+    assert unavailable.without_game()
+    assert unavailable.needs(raised(lambda: env.TARGET.read_bytes())) == "CM0102/Game/cm0102.exe"
+    assert unavailable.needs(ValueError("Missing local-only fixture local/fixtures/a.json")) == "local/fixtures/a.json"
+
+
+def test_an_error_that_came_from_the_missing_file_counts_too():
+    def act():
+        try:
+            env.TARGET.read_bytes()
+        except OSError as error:
+            raise RuntimeError("no inventory") from error
+    assert unavailable.needs(raised(act)) == "CM0102/Game/cm0102.exe"
+
+
+def test_other_failures_stay_failures(tmp_path):
+    assert unavailable.needs(AssertionError("assert 1 == 2")) == ""
+    assert unavailable.needs(raised(lambda: (env.ROOT / "docs/gone.md").read_text())) == ""       # a clone has it
+    (tmp_path / "CM0102").mkdir()
+    (tmp_path / "CM0102/there.txt").write_text("")
+    assert unavailable.needs(ValueError("CM0102/there.txt is wrong")) == ""
+    assert unavailable.needs(raised(lambda: open("Z:/elsewhere/file.txt"))) == ""

@@ -1,0 +1,47 @@
+"""A clone without the game: a test that needs a local-only file is unavailable, which is neither a pass nor a failure.
+
+Only where the game is missing, and only for an error that names a file that is not there and that no clone has. Any other failure stays one."""
+from __future__ import annotations
+
+import re
+import subprocess
+from functools import cache
+from pathlib import Path
+
+from cmre import env
+
+PATH = re.compile(r"(?:[A-Za-z]:)?[\w.~+-]*(?:[\\/]+[\w.~+-]+)+")
+
+
+def without_game() -> bool:
+    return not env.TARGET.exists()
+
+
+@cache
+def published(rel: str) -> bool:
+    """Whether a clone holds this path: then its absence is a fault."""
+    return bool(subprocess.run(["git", "ls-files", "--", rel], cwd=env.ROOT, capture_output=True, text=True).stdout.strip())
+
+
+def missing(text: str) -> str:
+    """The first local-only path of the project that this error names and that is not there."""
+    for found in PATH.findall(text):
+        path = Path(re.sub(r"[\\/]+", "/", found))
+        path = path if path.is_absolute() else env.ROOT / path
+        if path.is_relative_to(env.ROOT) and path != env.ROOT and not path.exists():
+            rel = path.relative_to(env.ROOT).as_posix()
+            if not published(rel):
+                return rel
+    return ""
+
+
+def needs(error: BaseException | None) -> str:
+    """The missing file behind an error, looking through what it was raised from."""
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        named = " ".join(str(p) for p in (getattr(error, "filename", None), error) if p)
+        if rel := missing(named):
+            return rel
+        error = error.__cause__ or error.__context__
+    return ""
