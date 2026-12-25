@@ -72,3 +72,11 @@ def test_an_assertion_stays_a_failure_whatever_it_was_raised_from():
         except OSError as error:
             raise AssertionError("the answer is wrong") from error
     assert unavailable.reason(raised(act)) == ""
+
+
+def test_a_compiler_that_is_not_there_is_unavailable(monkeypatch, tmp_path):
+    monkeypatch.setattr(env, "TOOLCHAIN", tmp_path / "mingw/bin")
+    gone = FileNotFoundError(2, "No such file or directory", str(env.TOOLCHAIN / "gcc"))
+    assert unavailable.reason(gone) == "MinGW gcc"
+    env.TOOLCHAIN.mkdir(parents=True)
+    assert unavailable.reason(gone) == ""           # there, but broken: a failure

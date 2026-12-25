@@ -62,6 +62,8 @@ def reason(error: BaseException | None) -> str:
     """What this error shows to be missing here: Windows, or a local file of the game."""
     if sys.platform != "win32" and isinstance(error, (LookupError, AttributeError, ImportError)) and WINDOWS.search(str(error)):
         return "Windows"
+    if isinstance(error, FileNotFoundError) and not env.TOOLCHAIN.exists() and Path(str(error.filename)).parent == env.TOOLCHAIN:
+        return "MinGW gcc"
     return needs(error) if without_game() else ""
 
 
