@@ -14,7 +14,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "py -3.13 \"$CLAUDE_PROJECT_DIR/cmre/guard.py\""
+            "command": "if command -v py >/dev/null 2>&1; then py -3.13 \"$CLAUDE_PROJECT_DIR/cmre/guard.py\"; else python3 \"$CLAUDE_PROJECT_DIR/cmre/guard.py\"; fi",
+            "onFailure": "block"
           }
         ]
       }

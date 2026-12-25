@@ -56,6 +56,7 @@ PROTECTED_WORDS = ("CM0102/Game", "CM0102\\Game", "Original-3.9.60", "InstallMed
 MUTATING = re.compile(r"\b(rm|mv|del|rmdir|Remove-Item|Move-Item|Set-Content|Clear-Content|Add-Content|Out-File|sed\s+-i|truncate)\b")
 # Output redirection is judged by its target: `2>&1`, `>/dev/null` and `2>$null` write nothing protected.
 REDIRECT = re.compile(r"(?<![<>&-])(?:[&*]|\d)?>>?(?!&)\s*([^\s;|&<>()]+)")  # &> and *>: all streams
+GIT_MUTATES = re.compile(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b")
 DISCARD = {"/dev/null", "$null", "nul"}
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*\"""")
 BARE_PYTHON = re.compile(r"(^|[;&|(]\s*|\bthen\s+|\bdo\s+)python3?(\.exe)?\s")
@@ -142,6 +143,26 @@ def _strip_heredocs(cmd: str) -> str:
     """cmd without here-document and PowerShell here-string bodies: they are data, not commands."""
     cmd = HEREDOC.sub(lambda m: m.group(0).split("\n", 1)[0], cmd)
     return HERESTRING.sub("''", cmd)
+
+
+PYTHON_FILE = re.compile(r"^cat > (?:[\w./:~-]*/)?([\w.-]+\.py) <<(['\"])(\w+)\2\n(.*?\n)?\3(?=\n|$)", re.S | re.M)
+READS_FILES = re.compile(r"\$\(|`|[*?]|<|(?:^|[\s;|&(])(?:cat|xargs|bash|sh|zsh|source|\.|eval|exec|find|sed|perl|awk)(?=\s|$)", re.M)
+
+
+def _without_python_files(cmd: str) -> str:
+    """cmd without the texts of Python files it writes, where they can only be run by `py`: a path one of them names is then no target
+    of a command beside it. What a Python program itself writes is not seen here in any case (see above). A text that could be read for
+    anything else, or that holds a word that removes or changes files, stays."""
+    files = [m for m in PYTHON_FILE.finditer(cmd) if not MUTATING.search(m[4] or "") and not GIT_MUTATES.search(m[4] or "")]
+    if not files:
+        return cmd
+    rest = cmd
+    for m in files:
+        rest = rest.replace(m[0], "", 1)
+    left = rest
+    for m in files:
+        left = re.sub(rf"\bpy -3\.13 (?:-\w+ )*[^\s;|&<>()]*{re.escape(m[1])}(?=[\s;|&)]|$)", "", left)
+    return cmd if READS_FILES.search(left) or any(m[1] in left for m in files) else rest
 
 
 def _absolute(path: str, cwd: str) -> str:
@@ -664,8 +685,8 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
         targets = [t for t in REDIRECT.findall(unquoted) if t.lower() not in DISCARD]
         if any(names(t) for t in targets):
             return "deny", "command would redirect output into a protected or generated path; use cmre commands"
-        mutates = MUTATING.search(cmd) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", cmd)
-        if mutates and names(cmd):
+        shown = _without_python_files(cmd.replace("\r\n", "\n"))
+        if (MUTATING.search(shown) or GIT_MUTATES.search(shown)) and names(shown):
             return "deny", "command would modify a protected or generated path; use cmre commands"
         writes = _shell_writes(cmd, cwd)
         if any(names(raw) or names(rel or "") for raw, rel, _ in writes):

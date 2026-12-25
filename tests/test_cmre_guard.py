@@ -2,8 +2,10 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -404,6 +406,48 @@ def test_only_a_glob_in_a_folder_outside_the_checkout_is_known_to_miss_it(tmp_pa
     "cat > /tmp/a.txt <<'E' && rm -r CM0102/Game\nx\nE"])
 def test_a_document_hides_no_command_on_protected_paths(command):
     assert decide("Bash", command=command)[0] == "deny"
+
+
+READS = "cat > C:/tmp/iso.py <<'E'\nrun('CM0102/Game/cm0102.exe')\nE\n"
+
+
+def test_a_python_file_that_names_the_game_does_not_colour_a_command_beside_it():
+    """25 Dec 2026: a scratch script that read the game was refused because old scratch folders were removed in the same call."""
+    assert decide("Bash", command=READS + "S=C:/tmp; rm -rf $S/old $S/mut\npy -3.13 $S/iso.py | tail -3")[0] == "allow"
+    assert decide("Bash", command=READS.replace("<<'E'", "<<E") + "rm -rf C:/tmp/old")[0] == "deny"         # an unquoted document is expanded
+
+
+@pytest.mark.parametrize("command", [
+    READS + "rm -rf CM0102/Game", READS + "rm -rf $(cat C:/tmp/iso.py)", READS + "rm -rf `cat C:/tmp/iso.py`", READS + "xargs rm < C:/tmp/iso.py",
+    READS + "while read f; do rm $f; done < C:/tmp/iso.py", READS + "rm -rf C:/tmp/old; bash C:/tmp/iso.py", READS + "rm -rf C:/tmp/old; . C:/tmp/iso.py",
+    READS + "sed 's/run/rm/' C:/tmp/iso.py | sh; rm -rf C:/tmp/old", READS + "mapfile a < C:/tmp/iso.py; rm ${a[@]}",
+    READS.replace("run(", "os.system('rm -r x'); run(") + "rm -rf C:/tmp/old", READS.replace(".py", ".txt") + "rm -rf C:/tmp/old"])
+def test_a_python_file_is_ignored_only_where_nothing_else_reads_it(command):
+    assert decide("Bash", command=command)[0] == "deny"
+
+
+CLAUDE_HOOK = json.loads((env.ROOT / ".claude/settings.json").read_text(encoding="utf-8"))["hooks"]["PreToolUse"][0]["hooks"][0]
+
+
+@pytest.mark.parametrize("launcher", ["py", "python3"])
+def test_the_configured_claude_hook_guards_with_and_without_the_windows_launcher(launcher, tmp_path):
+    """A cloud session runs on Linux, which has no `py`: the hook failed to start, and Claude Code went on without the guard."""
+    bash = shutil.which("bash") if sys.platform != "win32" else "C:/Program Files/Git/bin/bash.exe"
+    if not Path(bash or "").is_file():
+        pytest.skip("no bash here")
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    (folder / launcher).write_text(f'#!/bin/bash\n[ "$1" = -3.13 ] && shift\nexec "{Path(sys.executable).as_posix()}" "$@"\n', newline="\n")
+    (folder / launcher).chmod(0o755)
+    for path, expected in (("cmre/x.py", 0), ("CM0102/Game/cm0102.exe", 2)):
+        ran = subprocess.run([bash, "--noprofile", "--norc", "-c", f'PATH="$(cd "{folder.as_posix()}" && pwd)"; {CLAUDE_HOOK["command"]}'],
+                             input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": path}}), capture_output=True, text=True, timeout=120,
+                             env=dict(os.environ, CLAUDE_PROJECT_DIR=env.ROOT.as_posix(), CMRE_COORDINATION_PATH=str(tmp_path / "command.lock")))
+        assert ran.returncode == expected, ran.stderr
+
+
+def test_a_guard_that_cannot_start_stops_the_action():
+    assert CLAUDE_HOOK["onFailure"] == "block"
 
 
 def test_cmre_edits_are_allowed_again_once_the_lease_is_free(tmp_path):
