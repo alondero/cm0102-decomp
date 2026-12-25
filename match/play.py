@@ -29,6 +29,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
 from pathlib import Path
 
@@ -238,14 +239,30 @@ def originals(scenario: str) -> Path:
     return env.ROOT / "CM0102/Runtime/rig/originals" / dated(scenario).replace("@", "-")
 
 
+def in_full(result: dict, mask: Path) -> dict:
+    """The same comparison with every place that differs; the rig names the first twenty."""
+    from cmre import rig_saves
+    rows = (result.get("saves") or {}).get("comparisons", [])
+    named, rig_saves.NAMED = rig_saves.NAMED, 1 << 30
+    try:
+        rows[:] = [{**row, **rig_saves.compare(Path(row["a"]), Path(row["b"]), mask=rig_saves.load_mask(mask))} if row.get("differences") and "a" in row else row
+                   for row in rows]
+    finally:
+        rig_saves.NAMED = named
+    return result
+
+
 def save_verdict(result: dict) -> tuple[str, str]:
     """(verdict, what differs) for a run whose random numbers match and that had to save: only a save that was compared passes."""
     said = result.get("saves") or {"verdict": "unchecked", "reason": "no save was compared"}
     if said["verdict"] in ("identical", "match-with-mask"):
         return "match", ""
-    rows = [f"{row['block']} at {row['offset']}" for c in said.get("comparisons", []) for row in c.get("differences", [])]
+    rows = [row for c in said.get("comparisons", []) for row in c.get("differences", [])]
+    blocks = Counter()
+    for row in rows:
+        blocks[row["block"]] += row.get("length", 1)
     reasons = [c["reason"] for c in (said, *said.get("comparisons", [])) if c.get("reason")]
-    return "save-differs", "the save: " + (", ".join(reasons + rows[:5]) or said["verdict"])
+    return "save-differs", "the save: " + (", ".join(reasons + [f"{block} {n} bytes" for block, n in blocks.items()]) or said["verdict"])
 
 
 def remove(folder: Path) -> None:
@@ -312,7 +329,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
         raise SystemExit(f"the rig could not keep the log of {run}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
         raise SystemExit(f"the rig says {result['verdict']}, which says nothing about the functions: is a reference stored for {scenario}?")
-    verdict, where = save_verdict(result) if compared and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
+    verdict, where = save_verdict(in_full(result, originals(scenario) / "mask.json")) if compared and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
             "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
             "where": where}

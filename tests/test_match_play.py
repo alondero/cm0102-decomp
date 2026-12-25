@@ -496,3 +496,9 @@ def test_a_copy_of_the_game_with_read_only_files_can_be_removed(tmp_path):
     (tmp_path / "game" / "arial.fnt").chmod(0o444)
     play.remove(tmp_path / "game")
     assert not (tmp_path / "game").exists()
+
+
+def test_a_save_that_could_not_be_compared_is_no_match(answered):
+    """A changed comparing tool refuses an older mask; that was read as `nothing differs` once (25 Dec)."""
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "reason": "the mask was written by other rules", "comparisons": []}}, SAVES)
+    assert found["verdict"] == "save-differs" and "other rules" in found["where"]
