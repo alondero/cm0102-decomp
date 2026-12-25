@@ -25,7 +25,7 @@ Pick by what changed, and report the command with its result.
 ## What a pass means
 
 The functions that ran changed no random number and no part of the save that is compared. That is less than "correct": of six functions
-broken on purpose, three days caught one. Say "plays", name the scenario, and count `idle` functions as unchecked.
+broken on purpose, `match/broken.py` saw three caught. Say "plays", name the scenario, and count `idle` functions as unchecked.
 
 ## Without the game
 

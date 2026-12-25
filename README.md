@@ -23,9 +23,9 @@ the original, random number by random number ([ADR 0039](docs/adr/0039-the-game-
 | Part of the game's code | What is known of the C++ |
 | --- | --- |
 | 40.8% | `exact`: it compiles to the original's bytes ([`match/src`](match/src)) |
-| 30.7% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
-| 8.4% | `same`: it has not run in the game, and does the same in an emulator |
-| 15.7% | `idle`: nothing has checked it |
+| 31.4% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
+| 8.3% | `same`: it has not run in the game, and does the same in an emulator |
+| 15.1% | `idle`: nothing has checked it |
 | 4.4% | no C++ yet |
 
 `py -3.13 match/play.py show` prints the current numbers. It needs your own copy of the game

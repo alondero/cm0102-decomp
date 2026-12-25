@@ -11,6 +11,9 @@ A function is done when its C++ plays like the original inside the game, or comp
     py -3.13 match/play.py run OUT to-august                          the build up to 10 August (two and a half minutes)
     py -3.13 match/play.py run OUT season --seconds 7200              the same build over a whole season (five minutes)
     py -3.13 match/unset.py RUN.json                                  where the original hands on stack bytes it never set (two minutes)
+    py -3.13 match/play.py reference save-game                        once per machine: the original's save, to compare with (ten minutes)
+    py -3.13 match/play.py check                                      all of match/plays plays three days and saves (two minutes)
+    py -3.13 match/broken.py                                          functions broken on purpose: how many does playing catch?
     py -3.13 match/play.py store OUT                                  take the result over into match/plays
     py -3.13 match/play.py show                                       how much of the game is at which level
 
@@ -46,6 +49,15 @@ goes to penalties) and the last byte of a list entry in 0041a360. A build with a
 the original weeks later (1 and 14 August). No C++ can repair that, and a function with a pin stays the game's own code. To find such a
 place, read what the game tests just before the first differing draw and who should have set it; `match/unset.py` lists the candidates.
 Log what stood there each time the instruction ran, and pin the usual value.
+
+Random numbers do not show everything. A scenario with an `expect_save` step (`save-game`) also compares the save. On 25 December the
+first save of all C++ crashed (0082e430 wrote a record of 3,956 bytes into 3,940), and once it did not, two players had a wrong number
+after a match (006fad40 passed the address of the wrong local variable), which a whole season of random numbers had not shown.
+
+Part of a save means nothing: bytes of a record that the original never sets, and addresses of its heap. `play.py reference` finds them by
+playing the game's own code on a stack filled with patterns and with a shifted heap (`match/leftovers.py`). Only those bits may differ,
+and where the original has an address there must be one. What the check then names is a fault. To find its writer, stop both games with
+`cmre rig run --stop-row`, look for the bytes in the two snapshots, and give the address to `--write-watch` ([RIG.md](RIG.md)).
 
 A wrong function: read it beside its listing (`match.py diff VA`) and correct what it does. Repair the tool when several
 functions share the cause. Seen so far:
