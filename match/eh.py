@@ -568,6 +568,7 @@ class Converter:
     reached: dict[tuple[str, int], int] = {}        # filled by split_locals
     bases: dict[str, int] = {}          # where a variable of the draft begins on the original's stack; filled by copied
     by_stores = False
+    rise: bool | None = True
     this_sums: dict[str, int] = {}      # variables that hold `this` and a number; filled by own_class
     bit_fields: set[str] = set()        # the structures that name some bits of a word
 
@@ -1547,6 +1548,8 @@ class Converter:
 
     def slots(self, name: str, start: int, end: int) -> list[tuple]:
         """The variables in a part of the stack, as (start, end, type), from how it is used. Large parts first fall into buffers."""
+        if self.rise is None:           # to be played: cutting it is a guess that can lose a part of what others fill
+            return [(start, end, ("arr", importer.BASE["u8"], end - start))]
         for at, size in sorted((at, size) for (n, at), size in self.reached.items() if n == name and start <= at < end):
             stop = min(at + size, end)
             used = [u[0] for u in self.uses(name)]
@@ -2189,7 +2192,8 @@ class Converter:
         self.declare_objects()
         self.remaining_places()
         self.fold_temporaries()
-        patterns.carried_values(self.tree, self.objects, self.rise)
+        if self.rise is not None:       # None: everything stays in the order of the game
+            patterns.carried_values(self.tree, self.objects, self.rise)
         patterns.parameters_in_order(self.tree)
         self.other_users()
         self.scopes()
@@ -2287,7 +2291,7 @@ def read_in_place(node, name: str) -> bool:
     return isinstance(node, A.UnaryOp) and node.op == "*" and inside(node.expr) or any(read_in_place(child, name) for child in node)
 
 
-def with_objects(tree, va: int, rise: bool = True, placed: bool = True, amounts: bool = False):
+def with_objects(tree, va: int, rise: bool | None = True, placed: bool = True, amounts: bool = False):
     """A tree drafted from the instructions of va, with objects instead of its exception frame. It is changed in place
     and returned; importer.emit() writes the C++. Without a frame in the game only the member calls are put right.
     importer.Unsupported says what is missing.

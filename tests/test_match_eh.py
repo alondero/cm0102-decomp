@@ -1211,7 +1211,10 @@ def test_a_reached_record_in_the_middle_of_the_stack_stays_one_variable(reached,
     converter.unit = eh.importer.Unit(VA)
     converter.unit.typedefs.update(eh.importer.BASE)
     converter.locals = {"s": ("arr", eh.importer.BASE["u8"], 32)}
+    converter.rise = True
     assert [r[:2] for r in converter.slots("s", 0, 32)] == slots
+    converter.rise = None                           # a draft to be played: nothing is cut, since a guess at the parts can lose one
+    assert converter.slots("s", 0, 32) == [(0, 32, ("arr", eh.importer.BASE["u8"], 32))]
 
 
 @pytest.mark.parametrize("loop, result", [
@@ -1236,12 +1239,15 @@ def test_an_array_whose_index_steps_before_the_use_begins_one_element_later(loop
     assert result in after if result else after == before, after
 
 
-@pytest.mark.parametrize("before, callee, size", [
-    ("", "8b442404 c6400e05 c3", 15),               # the callee writes the byte at 14 of what it gets
-    ("", "c3", 12),                                 # nobody writes what is read at 8: it belongs to the object all the same
-    ("89442414", "c3", 4),                          # mov [esp+20], eax: a variable of its own
+@pytest.mark.parametrize("before, callee, size, options", [
+    ("", "8b442404 c6400e05 c3", 15, {}),           # the callee writes the byte at 14 of what it gets
+    ("", "c3", 12, {}),                             # nobody writes what is read at 8: it belongs to the object all the same
+    ("89442414", "c3", 4, {}),                      # mov [esp+20], eax: a variable of its own
+    ("89442414", "c3", 8, {"in order": True}),      # to be played it gets all the space up to there: a callee may fill it in a loop (0066f4e0)
+    ("", "c3", 16, {"in order": True}),
+    ("8d542418 8a12", "c3", 16, {"in order": True}),        # lea edx, [esp+24] / mov dl, [edx]: a list in the record that only the callee fills
 ])
-def test_an_object_of_an_unknown_class_is_as_long_as_the_functions_that_get_it_reach(monkeypatch, before, callee, size):
+def test_an_object_of_an_unknown_class_is_as_long_as_the_functions_that_get_it_reach(monkeypatch, before, callee, size, options):
     # sub esp, 28 / lea ecx, [esp+12] / call the constructor / lea eax, [esp+12] / push eax / call / add esp, 4 / mov eax, [esp+20] / mov [esp+40], eax / the end
     code = OPEN + bytes.fromhex("83ec1c 8d4c240c")
     code += b"\xe8" + struct.pack("<i", DTOR - (VA + len(code) + 5)) + bytes.fromhex("8d44240c 50")
@@ -1257,9 +1263,25 @@ def test_an_object_of_an_unknown_class_is_as_long_as_the_functions_that_get_it_r
     monkeypatch.setattr(eh, "CONSTRUCTORS", {})
     monkeypatch.setattr(eh, "DESTRUCTORS", {})
     monkeypatch.setattr(eh, "EMPTY", 0)
-    g = lift.lift(VA, "void")
+    g = lift.lift(VA, "void", options=options)
     read = [e.a[1].op for b in g.blocks for e in b.effects if e.kind == "store"]
-    assert g.frame[-28] == size and read == (["result"] if before else ["load"]), (g.frame, read)
+    assert g.frame[-28] == size and read == (["result"] if before == "89442414" else ["load"]), (g.frame, read)
+
+
+@pytest.mark.skipif(not Path("C:/ProgramData/mingw64/mingw64/bin/gcc.exe").exists(), reason="the importer needs gcc as a preprocessor")
+@pytest.mark.parametrize("rise", [True, None])
+def test_two_calls_stay_in_the_order_of_the_game(monkeypatch, rise):
+    """fn_006b7f20 draws a random number for the player, then one for the club. In one expression the compiler takes the club's first."""
+    img = linked()
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(eh, "body", lambda img, va: eh.Body(calls=[eh.Call(0x401020, 0x0054A110, ("frame", eh.frame(img, VA).states[0][1].slot), 0)]))
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    text = ('#include "cmre.h"\nextern void state__(s32);\nextern void CM_FASTCALL cm_fn_0054a110(u32 self);\nextern s32 CM_CDECL cm_fn_00402000(u32 a);\n'
+            "u32 CM_CDECL cm_fn_00401000(u32 input)\n{\n    u8 s[16]; s32 first;\n    cm_fn_0054a110((u32)s);\n    state__(0);\n"
+            "    first = cm_fn_00402000(input);\n    if (first > cm_fn_00402000(5)) {\n        input = (u32)s;\n    }\n    return input;\n}\n")
+    tree, packed = importer.parse(text)
+    out = importer.emit(eh.with_objects(tree, VA, rise), packed, VA)
+    assert ("first = fn_00402000(" in out) == (rise is None), out
 
 
 def test_each_form_of_a_function_with_objects_is_tried(monkeypatch):
@@ -1275,8 +1297,8 @@ def test_each_form_of_a_function_with_objects_is_tried(monkeypatch):
         raise decomp.Unsupported("seen")
 
     monkeypatch.setattr(eh, "with_objects", with_objects)
-    decomp.drafts(1, [{}, {"still": True}, {"built inside": True}, {"amounts": True}, {}], set(), {})
-    assert tried == [(True, True, False), (False, True, False), (True, False, False), (True, True, True)]
+    decomp.drafts(1, [{}, {"still": True}, {"built inside": True}, {"amounts": True}, {}, {"in order": True, "rules": "a"}], set(), {})
+    assert tried == [(True, True, False), (False, True, False), (True, False, False), (True, True, True), (None, True, False)]
 
 
 def test_a_buffer_filled_before_a_jump_into_a_block_is_one_buffer():

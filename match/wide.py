@@ -125,7 +125,7 @@ class Halves:
             raise lift.LeftOver("half of a 64-bit value")
 
     def lower_halves(self, calls: set) -> None:
-        replaced = {n: lift.Node("trunc", (self.results[n.v],), None, 32, n.pos, n.blk) for n in lift.reachable(self.blocks)
+        replaced = {n: lift.Node("trunc", (self.results[n.v],), None, n.w, n.pos, n.blk) for n in lift.reachable(self.blocks)
                     if n.op == "result" and n.w <= 32 and n.v in calls}
         if replaced:
             lift.substitute(self.blocks, replaced)

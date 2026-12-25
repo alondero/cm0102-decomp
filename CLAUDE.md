@@ -2,14 +2,12 @@
 
 ## Claude Code specifics
 
-- `cm-session` routes continuation; `cm-decompile` runs the C loop
-  (`docs/agent/C.md`); `cm-triage`, `cm-subsystem`, `cm-review` and `cm-port`
-  select the other workflows. Procedures live in `docs/agent/`; skills are
-  adapters. Codex's `cm0102` adapter in `.agents/skills/` uses the same playbook.
-- When delegation is authorized, give each `cm-decompiler` worker distinct
-  function IDs. Workers write `recovery/c/fn_X.c` and run `cmre test --c`; the
-  parent accepts serially (accept holds an exclusive lease) and owns preflight,
-  machine jobs and the final gate.
+- `cm-session` routes continuation; `cm-review` and `cm-port` select other
+  workflows. `cm-decompile`, `cm-triage` and `cm-subsystem` belong to the retired
+  C loop (ADR 0039). Procedures live in `docs/agent/`; skills are adapters.
+  Codex's `cm0102` adapter in `.agents/skills/` uses the same playbook.
+- When delegation is authorized, give each worker its own list of wrong functions
+  and its own OUT folder for `match/play.py sort`.
 - A PreToolUse guard (`cmre/guard.py`, wired in `.claude/settings.json`) blocks
   edits to protected or generated paths, redirection into them, bare `python`,
   pushes without a passing publication receipt, and name-based process kills.

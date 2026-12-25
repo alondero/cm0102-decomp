@@ -1,8 +1,102 @@
-# Byte matching
+# C++ for the game's functions
 
-We write C++ that Visual C++ 6 compiles to exactly the bytes of the game ([ADR 0038](../adr/0038-one-release-and-byte-matching.md)).
-Equal bytes are the whole proof of a function in `match/src`: it needs no emulator gate, coverage bar or review of its
-own. Functions that do not match keep their present proof. The compiler is an input like the game and is never published.
+A function is done when its C++ plays like the original inside the game, or compiles to its exact bytes
+([ADR 0039](../adr/0039-the-game-is-the-test.md)). The compiler is Visual C++ 6; like the game it is an input and never published.
+
+## Play it
+
+    py -3.13 match/play.py draft DIR --only LIST                      two plain drafts for each function of a list
+    py -3.13 match/play.py sort OUT --drafts DIR [--drafts DIR2]      which are wrong; the first version that plays wins
+    py -3.13 match/play.py sort OUT second-match --drafts DIR         the same with a longer scenario (two matches, to 23 July; two minutes a run)
+    py -3.13 match/play.py run OUT to-august                          the build up to 10 August (two and a half minutes)
+    py -3.13 match/play.py run OUT season --seconds 7200              the same build over a whole season (five minutes)
+    py -3.13 match/unset.py RUN.json                                  where the original hands on stack bytes it never set (two minutes)
+    py -3.13 match/play.py store OUT                                  take the result over into match/plays
+    py -3.13 match/play.py show                                       how much of the game is at which level
+
+A build puts every draft into a new section of a copy of the game and turns the first five bytes of the old function into a
+jump. `sort` plays groups of functions side by side, compares every random number with the original's, halves the groups that
+differ and plays each suspect alone. First it asks the emulator (`match/same.py`) which of the drafts of a function do the same
+as the game's. `OUT/verdicts.tsv` keeps the answers per source text, so a new start only plays what changed.
+
+`match/plays` holds the C++ that is not exact, and `seen.tsv` there what each source was seen to do: `plays` in a scenario, `same`
+in the emulator, or `partly` where the inputs compared less than 80% of it or fewer than ten came to the end. `idle` means that
+nothing has checked the function. An answer holds for one source text with its headers, and for one state of the scenario with its
+pins or of the emulator's rules (`same.rules`): change those and everything is asked again, which takes half an hour. What was
+wrong once stays in `seen.tsv` and is not taken again. `store` takes over a result only if all of it together has matched. What
+never ran and differs in the emulator is not stored: read it, starting at the address in the answer (`py -3.13 match/same.py VA`).
+
+What the emulator compares comes from the game's code, never from the draft's declarations:
+
+- every call with its arguments, as many bytes of each as the caller sets and the called function uses, and what that function,
+  and those it hands the address on to, read of local variables whose address it gets;
+- every byte written to memory between two calls, and that something is written even where the value is a leftover;
+- the result, as many bytes as some caller uses, with edx where a caller reads that too, and that the function ends.
+
+The game's function runs twice, with other leftovers in registers and on the stack. What they change does not count, and behind a
+branch they decide nothing is compared or counted as reached. A called function stores small made-up values where its code stores
+something on every way; what it, or a function it hands the address on to, stores on some ways only is stored for half of the inputs, so
+that a missing starting value shows (00716c90). False alarms remain where a caller passes a whole word of which only a part is meant, and where two made-up pointers overlap.
+
+A scenario needs a stored reference of the original (`cmre rig reference`, [RIG.md](RIG.md)). It stops being valid when
+the pins file or the rig changes; the run then says so. `second-match` and `to-august` are the first steps of `season`, so the
+reference of the season serves all three. The pins are in `cmre/rig_scenarios/pins-play.json`: those of the season and three more, for
+records that the original builds on its stack and does not fill: two fields of a match in 0084be20 (one decides whether a level friendly
+goes to penalties) and the last byte of a list entry in 0041a360. A build with another stack leaves something else there and parts from
+the original weeks later (1 and 14 August). No C++ can repair that, and a function with a pin stays the game's own code. To find such a
+place, read what the game tests just before the first differing draw and who should have set it; `match/unset.py` lists the candidates.
+Log what stood there each time the instruction ran, and pin the usual value.
+
+A wrong function: read it beside its listing (`match.py diff VA`) and correct what it does. Repair the tool when several
+functions share the cause. Seen so far:
+
+- two calls in one expression: the compiler chooses which runs first, so each result gets its own variable;
+- a value calculated on every path but set on one only (0051a150). `CL -W4` names such variables (C4701) for functions no
+  scenario reaches; most of its hits are harmless, so it is a list to read, not a verdict;
+- stores to the stack that the function itself never reads. The compiler leaves out such a store, so one that is there belongs
+  to a record or table whose address others get (005c5f40, 0088e420). The tool lost them in more than 100 functions, most of them idle;
+- a constant that a build took from the game's import table, where Windows writes addresses. A build has its own constants;
+- a table on the stack taken for two variables, a date in one word declared as `s16` (`frame.careful` repairs both, and is tried first);
+- a record of unknown class made too short for what a callee fills in a loop (0066f4e0): it now gets the space up to the next object;
+- a wrong width or sign, or an argument missing in a call (00945b13);
+- a result that was dropped because no direct call uses it: 006bd840 is called by qsort (`lift.needed` now follows every call);
+- half of a result of 64 bits: 0081b4e0 returns one bit of 64, and its draft gave back 0 for most of them. Who reads edx behind a
+  call shows it (`lift.wide_calls`);
+- the high byte of a number that stands in the file with the high byte first: `mov ah, [x]`, `mov al, [x + 1]` (00942a40, which reads
+  fonts, changed the results of the season from 17 July on). `lift.ins` puts the two together now;
+- a `Search` and the `Date` 0x51 bytes behind it are one record of 111 bytes for a list (004cc490, 004ce4e0; `frame.records`);
+- a `Date` with the rest of its record behind it: 007e4fa0 fills 31 bytes from the address of the date, and 0077bc80 kept the 23 behind it
+  elsewhere, which ended the game on 28 July (`frame.dates` keeps both in one place, in 41 functions);
+- two values change places at a join, and one of them becomes a constant: it was cleared before it was handed on (0062c680;
+  `decomp` now orders them);
+- only the low byte or word of a value is replaced and the whole goes on (`mov byte ptr [esp+0x44], al`; 00864550, 0085fc50): write
+  `*(s8 *)&a4 = x`, not `a4 = x`;
+- a sum of money taken for an address, which has no sign: 0x989680 is ten million pounds (0085fc50 left two draws out from 21 July on);
+- a value read before a call where the game reads it afterwards, or the reverse (006ceb90, 005470d0);
+- a call through a table of functions without its object: `mov ecx, [esp+0x24]`, `call [edx+0x20]` (008c2180; season, 21 July). Give it a
+  structure with virtual functions, `((V20_4 *)v40)->call(...)`;
+- `memset(x, 0, n)` followed by `*(s32 *)x = 0`: this compiler then drops the whole memset (00667150);
+- a function that the compiler calls by itself: 64-bit `*` in 00945e40 is a call of 00945e40;
+- a structure of your own without `#pragma pack(push, 1)`: the compiler moves fields that lie at odd places (008d1130);
+- a result where there is none: what a destructor leaves in eax was returned, so the draft called it once itself and the class again;
+- a `float` that the compiler rounds when it puts it aside (007109f0 drew from 393, not 392). Drafts to be played calculate in
+  `double` and have `#pragma optimize("p", on)`: a value is rounded where the game stores it as a float, and nowhere else;
+- a variable that nothing sets, because the tool lost an assignment (004cd230); `draft` names them;
+- `s8 f(s32, ...)` in a class: Visual C++ then passes `this` on the stack, and every argument is one place off (0083f3a0).
+  Each number of arguments gets a declaration of its own;
+- a flag that is also the address of a function: `x & (u32)fn_00800000` tests the bytes there. Write the number (006e2f20);
+- two values in one variable at the end of a loop: the copy for the way out belongs behind the branch (00538bc0);
+- a record that is read in pieces and holds objects: one structure with the objects inside, not separate variables (0082a9c0);
+- the original reads stack memory that it never set (007c1e30). A block of the size of the game's frame, with these values
+  at their old places, reads the same. If the difference then appears inside `fn_005ce2d0`, that function itself does so;
+- a variable that lives in the place of an argument and starts as the bits of that argument: `v6 = *(float *)&a1` (006c2050);
+- a number compared before it is rounded: `fst` without a pop stores a float and goes on with the full value (006c2050);
+- a value of 16 bits widened without its sign, `and eax, 0xffff` (0051cb90);
+- a record that ends too early, so that its last fields are set elsewhere and what a callee reads there is a leftover (004c7ac0,
+  008bee50): the game crashed on it in August. The size of the copies and what the callees read give the true length.
+
+Equal bytes are the strongest proof and cost nothing to test, but nobody searches for them any more: register order and
+stack slots of a function that plays are left alone. The rest of this page is for reading listings and for the tool.
 
 ## Use
 

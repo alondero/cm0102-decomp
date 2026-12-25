@@ -5,12 +5,10 @@ description: Routes CM0102 faithful recovery and native modern port work after p
 
 # Recovery session
 
-Read `docs/PLAN.md` (goal, release bar, order of work, how to work). Then
-follow "How to work" in `AGENTS.md`: `py -3.13 scripts/cmre_board.py show`,
-`py -3.13 scripts/cmre_session.py start`, set the session target on the board,
-then work the board's first next step through the workflow
-`docs/agent/PLAYBOOK.md` routes it to. The user's explicit task outranks the
-board.
+Follow "How to work" in `AGENTS.md`: `py -3.13 scripts/cmre_board.py show`, then
+work the first next step. For C++ that is `docs/agent/MATCHING.md`: draft, play,
+correct. The user's explicit task outranks the board. Other tasks:
+`docs/agent/PLAYBOOK.md`.
 
-End with the board current (`note`, `done --why`, `next`) and the closing
-`scripts/cmre_session.py check`.
+End with the board current (`note`, `done --why`, `next`). Before a push run
+`py -3.13 scripts/cmre_session.py check` once.

@@ -105,6 +105,7 @@ class Unit:
     addresses: set = field(default_factory=set)
     numbers: set = field(default_factory=set)
     members: dict = field(default_factory=dict)
+    forms: dict = field(default_factory=dict)       # function that clears the stack itself -> the parameters it is called with, where they differ
     virtuals: dict = field(default_factory=dict)
     count: int = 0
 
@@ -281,7 +282,7 @@ class Writer:
         self.definitions = single_definitions(node.body)
 
     def write(self) -> str:
-        unit, (_, ret, params, conv, variadic) = self.unit, self.fn
+        _, ret, params, conv, variadic = self.fn
         args = self.node.decl.type.args
         named = [p for p in args.params if not isinstance(p, A.EllipsisParam) and p.name] if args else []
         if len(named) != len(params):
@@ -512,7 +513,7 @@ class Writer:
             return value, ("ptr", BASE["s8"]), 16
         digits = re.sub(r"[uUlL]+$", "", value)
         number, suffix = int(digits, 0), value[len(digits):].lower()
-        if LOW <= number < HIGH and suffix.count("l") < 2 and digits.lower().startswith("0x") and len(digits) >= 8:
+        if LOW <= number < HIGH and number & 0xFFFFF and suffix.count("l") < 2 and digits.lower().startswith("0x") and len(digits) >= 8:
             if number >= DATA:
                 self.unit.globals.add(number)
                 return f"(u32)g_{number:08x}", UINT, 14
@@ -641,6 +642,10 @@ class Writer:
             fn = self.unit.functions[name]
             if name != self.name:
                 self.unit.members.setdefault(name, fn)
+            if variadic and (is_member(fn) or conv in ("std", "fast")):       # with `...` it would no longer be that kind of function
+                first = params[:is_member(fn)]
+                params = (*first, *(self.passed(a) for a in args[len(first):]))
+                self.unit.forms.setdefault(name, {})[params] = None
             if is_member(fn):
                 return f"((T *){self.at(args[0], 14)})->{rename(name)}({self.arguments(args[1:], params[1:])})", ret, 15
             return f"{rename(name)}({self.arguments(args, params)})", ret, 15
@@ -652,6 +657,10 @@ class Writer:
         if is_member(t[1]):
             return self.virtual(node.name, args, t[1])
         return f"{text if level >= 15 else '(' + text + ')'}({self.arguments(args, params)})", ret, 15
+
+    def passed(self, node):
+        t = decay(self.expr(node)[1])
+        return DOUBLE if t in (FLOAT, DOUBLE) else BASE["s64"] if t in (BASE["s64"], BASE["u64"]) else INT
 
     def virtual(self, target, args, fn):
         while isinstance(target, A.Cast) or isinstance(target, A.UnaryOp) and target.op == "*" and \
@@ -815,7 +824,9 @@ def emit(tree: A.FileAST, packed: bool, va: int, marks: dict | None = None) -> s
     head += [f'extern "C" u8 g_{g:08x}[];' for g in sorted(unit.globals)]
     methods, defined = [], {h.decl.name for h in helpers}
     called = {**unit.members, **{n: unit.functions[n] for n in defined}}
-    for name, fn in sorted(called.items()):
+    shapes = [(name, form) for name, fn in sorted(called.items())
+              for form in ([(*fn[:2], params, fn[3], False) for params in unit.forms[name]] if name in unit.forms else [fn])]
+    for name, fn in shapes:
         if is_member(fn):
             methods.append("    " + declare((fn[0], fn[1], fn[2][1:], "", fn[4]), rename(name)) + ";")
         elif name not in defined and name not in IN_HEADER:

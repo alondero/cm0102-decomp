@@ -883,9 +883,23 @@ def settle(b) -> None:
 
 # --- C++ (decomp.Draft) ----------------------------------------------------------------------------------------------
 
-def spelled(size: int, data: bytes, address: int | None) -> tuple[str, int, bool]:
+def unrounded(d) -> bool:
+    """For a draft to be played every value on the x87 stack is a double: the compiler rounds a float whenever it has to put it aside."""
+    return bool(d.style.get("in order"))
+
+
+def single(d, n) -> bool:
+    """Is it written as something of type float?"""
+    if n in d.leader or n in d.leaf_value:
+        return type_of(d, n) == "float"
+    return float_in_memory(d, n) or n.op in ("fvar", "fneg") and size_of(d, n) == 4
+
+
+def spelled(size: int, data: bytes, address: int | None, plain: bool = False) -> tuple[str, int, bool]:
     """(text, precedence, is it the reciprocal of the text's number) of a constant."""
     value, = struct.unpack("<f" if size == 4 else "<d", data)
+    if plain:
+        return short(value, 8), 14 if value < 0 else 16, False
     kind = match.game().constants.get(address, (0, ""))[1] if address else ""
     text = short(value, size)
     if kind != "literal" and value and (kind == "division" or len(text.strip("-").replace(".", "").lstrip("0").split("e")[0]) > 6):
@@ -938,11 +952,14 @@ def type_of(d, n) -> str:
     if root.op == "param" and d.g.fparams.get(root.v) == "s64":
         d.real_types[root] = "s64"
         return "s64"
-    if root in copied(d):
+    if root in copied(d) and not unrounded(d):
         d.real_types[root] = "float"
         return "float"
     group = [m for m in d.values if m in d.leader and d.root(m) is root] or [root]
     sizes = [m.v for m in group if m.op == "fvar"] + [d.g.fparams[m.v] for m in group if m.op == "param" and m.v in d.g.fparams]
+    if unrounded(d):
+        d.real_types[root] = "float" if sizes and max(sizes) == 4 else "double"
+        return d.real_types[root]
     if not sizes and root in last_used(d):
         d.real_types[root] = "float"
         return "float"
@@ -977,7 +994,7 @@ def copied(d) -> set:
 def compute(d, n) -> tuple[str, int, str]:
     op, t = n.op, "f80"
     if op == "fconst":
-        text, level, turned = spelled(*n.v)
+        text, level, turned = spelled(*n.v, unrounded(d))
         return (f"1 / {text}", 13, t) if turned else (text, level, t)
     if op == "fload":
         return f"*({SIZES[n.v]} *){d.pointer(n.a[0])}", 14, t
@@ -985,7 +1002,7 @@ def compute(d, n) -> tuple[str, int, str]:
         return (*d.expr(n.a[0])[:2], t)
     if op in ("fild", "ufild"):
         text, level = d.value(n.a[0], "s" if op == "fild" else "u")
-        return f"(float){text if level >= 14 else '(' + text + ')'}", 14, t
+        return f"({'double' if unrounded(d) else 'float'}){text if level >= 14 else '(' + text + ')'}", 14, t
     if op == "whole":
         return f"(double)(s64){d.paren(d.expr(n.a[0])[:2], 14)}", 14, t
     if op == "fild64" and n.a[0].op == "pair":
@@ -1007,6 +1024,10 @@ def compute(d, n) -> tuple[str, int, str]:
             # as a float it would have been the operand of the instruction, or loaded before the other one
             return f"{d.paren(d.expr(a)[:2], level)} {symbol} (double){d.paren(d.value(b.a[0], 's'), 14)}", level, t
         left = d.paren(d.expr(a)[:2], level)
+        if unrounded(d):
+            if single(d, a) and single(d, b):           # the compiler takes the wider type of the two
+                left = f"(double){d.paren(d.expr(a)[:2], 14)}"
+            return f"{left} {symbol} {d.paren(d.expr(b)[:2], level + 1)}", level, t
         if b.op == "fconst" and b.v[0] == 4 and a.op == "fcall" and a not in d.leader:
             left = f"(float){left}"         # the constant would have been a double beside the double result
         if op == "fmul" and b.op == "fconst" and spelled(*b.v)[2]:

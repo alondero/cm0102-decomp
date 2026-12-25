@@ -444,7 +444,7 @@ def test_club_lookup_that_does_something_else_stays(body):
 
 
 def test_club_lookup_reads_the_table_again_for_its_other_use():
-    body = f"a = cm_fn_004cf5a0(*(u32 *)0x00ae1050, p); c = *(u32 *)0x00ae23b4; *(u32 *)0x00ae1080 = a; " \
+    body = "a = cm_fn_004cf5a0(*(u32 *)0x00ae1050, p); c = *(u32 *)0x00ae23b4; *(u32 *)0x00ae1080 = a; " \
            "if (a) { b = c + *(u32 *)(a + 4) * 581u; } else { b = 0; } cm_fn_00401200(c + p * 581u); return b;"
     assert clubs(body) == "b = club_of(p); cm_fn_00401200((*((u32 *) 0x00ae23b4)) + (p * 581u)); return b; }"
 

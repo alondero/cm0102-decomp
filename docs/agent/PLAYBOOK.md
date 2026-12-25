@@ -1,7 +1,8 @@
 # Agent playbook
 
-`AGENTS.md` holds the fidelity and preservation contract. This file routes work;
-the selected workflow holds its procedure. Acceptance policy:
+`AGENTS.md` holds the contract and the way of working ([ADR 0039](../adr/0039-the-game-is-the-test.md));
+where this file asks for more, AGENTS.md wins. The preflight, worker, review and
+acceptance rules below apply only to work on the old emulator route, which is retired for new C++. Acceptance policy:
 [ADR 0001](../adr/0001-automated-acceptance-and-two-tier-recovery.md) and
 [ADR 0002](../adr/0002-semantic-c-profile.md).
 
@@ -32,6 +33,7 @@ First matching row selects the task workflow; an explicit user task outranks the
 | Task | Read next |
 | --- | --- |
 | Continue / make progress / decompile (default) | [The plan](../PLAN.md), then the first next step of the plan board (`py -3.13 scripts/cmre_board.py show`), then the row below that matches it |
+| C++ for functions: draft, play, correct (the main work) | [MATCHING.md](MATCHING.md) |
 | The board names the farm (stopped for new work by [ADR 0035](../adr/0035-whole-game-first.md); ready supply or spare model credits alone do not start it) | [Recovery farm](FARM.md) |
 | Does a build behave like the original; which original code a build still runs; a live divergence | [Parity rig](RIG.md) |
 | Translate one named function by hand, or a farm worker's rules | [C translation](C.md) |

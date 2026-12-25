@@ -505,3 +505,16 @@ def test_a_64_bit_integer_of_two_separate_values_is_drafted(cpp):
     # sub esp, 8 / mov eax, [esp+12] / mov ecx, [eax] / mov edx, [eax+8] / mov [esp], ecx / mov [esp+4], edx / fild qword [esp] / add esp, 8 / ret
     lines = cpp("83ec08 8b44240c 8b08 8b5008 890c24 89542404 df2c24 83c408 c3", ret="double", args=["s32"])
     assert lines == ["return (double)(s64)((u64)(u32)*(s32 *)(a1 + 8) << 32 | (u32)*(s32 *)a1);"], lines
+
+
+def test_to_be_played_nothing_is_rounded_that_the_game_does_not_round(real):
+    """007109f0: `v * 75.0f` is a float, and Visual C++ 6 rounds it whenever it has to put it aside; a draw was then 393, not 392."""
+    play = {"in order": True}
+    assert real("db442404 dc6c2408 dd442408 dc0d00709600 def9 c3", style=play, ret="double") == ["return (a2 - (double)a1) / (a2 * 0.5);"]
+    assert real("d9442404 d80d08709600 c3", style=play, ret="double") == ["return a1 * 0.10000000149011612;"]
+    assert real("d9442404 d80d0c709600 c3", style=play, ret="double") == ["return a1 * 0.10000000149011612;"]       # not / 10.0
+    assert real("d9442404 d84c2408 c3", style=play, ret="double") == ["return (double)a1 * a2;"]
+    assert real("d9442404 d84c2404 c3", style=play, ret="double") == ["return (double)a1 * a1;"]
+    # what the game stores as a float is one: fld a1 / fmul 0.1 / fstp local / fld local / fadd local
+    lines = real("51 d9442408 d80d08709600 d95c2400 6a01 {one} 83c404 d8442400 59 c3", style=play, ret="double")
+    assert lines == ["float v1;", "v1 = a1 * 0.10000000149011612;", "return fn_00401100(1) + v1;"]

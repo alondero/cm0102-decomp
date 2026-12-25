@@ -1,0 +1,73 @@
+#include "match.h"
+
+extern "C" u8 g_0098a148[];
+extern "C" u8 g_009ccd2c[];
+extern "C" u8 g_009cce90[];
+extern "C" u8 g_009eaa3c[];
+extern "C" u8 g_009eaa94[];
+extern "C" u8 g_009eaae8[];
+extern "C" u8 g_009eab38[];
+extern "C" s32 g_00ae23a8;
+extern "C" u8 g_00de1f64[];
+s32 fn_0053b3d0(s32);
+s32 fn_006181d0(s32, s32, s32, s32);
+void fn_0066f4e0(s32, s32, ...);
+struct T {
+    void fn_004ae660(s32);
+    s32 fn_004ae8a0(s32, s32, s32);
+    s32 fn_00661b40(s32, s32, s32);
+    s32 fn_00785830(s32);
+    s32 fn_008e91b0(s32, s32, s32);
+};
+
+s32 T::fn_00661b40(s32 a1, s32 a2, s32 a3)
+{
+    s32 self = (s32)this;
+    u8 local_64[100];
+    s32 v1;
+    s32 v2;
+    s32 v3;
+    s8 v4;
+    s8 v5;
+    v4 = ((T *)a1)->fn_00785830(1);
+    v5 = ((T *)a1)->fn_00785830(2);
+    v3 = ((T *)a1)->fn_00785830(5);
+    if (a2 == 0) {
+        return ((T *)self)->fn_008e91b0(a1, 0, a3);
+    }
+    v2 = v3 * 290;
+    v1 = fn_006181d0(v2 + g_00ae23a8, (u32)local_64, 100, 2);
+    if (v4 == 3) {
+        fn_0066f4e0((u32)g_00de1f64, (u32)g_0098a148, 100, 100, (u32)local_64);
+    } else {
+        if (v4 == 0) {
+            if (v5 < 2) {
+                fn_0066f4e0((u32)g_00de1f64, (u32)g_009cce90, 100, 100, (u32)local_64);
+            } else {
+                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eab38, 100, 100, (u32)local_64);
+            }
+            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+            return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(v2 + g_00ae23a8));
+        }
+        if (v4 == 1) {
+            if (v5 < 2) {
+                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eaae8, 100, 100, (u32)local_64);
+            } else {
+                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eaa94, 100, 100, (u32)local_64);
+            }
+            ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+            return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(v2 + g_00ae23a8));
+        }
+        if (v4 == 2) {
+            if (v5 < v4) {
+                fn_0066f4e0((u32)g_00de1f64, (u32)g_009ccd2c, 100, 100, (u32)local_64);
+            } else {
+                fn_0066f4e0((u32)g_00de1f64, (u32)g_009eaa3c, 100, 100, (u32)local_64);
+            }
+        } else {
+            return v1;
+        }
+    }
+    ((T *)a3)->fn_004ae660((u32)g_00de1f64);
+    return ((T *)a3)->fn_004ae8a0((u32)local_64, 2005, fn_0053b3d0(v2 + g_00ae23a8));
+}

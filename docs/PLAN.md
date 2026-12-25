@@ -5,8 +5,9 @@ page. Dated state and the next steps are on the plan board
 (`py -3.13 scripts/cmre_board.py show`). Milestone gates are in
 [ROADMAP.md](ROADMAP.md); decisions are
 [ADR 0035](adr/0035-whole-game-first.md),
-[ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md) and
-[ADR 0038](adr/0038-one-release-and-byte-matching.md).
+[ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md),
+[ADR 0038](adr/0038-one-release-and-byte-matching.md) and
+[ADR 0039](adr/0039-the-game-is-the-test.md).
 [PLAN-TO-100.md](PLAN-TO-100.md) is history.
 
 ## Goal
@@ -19,7 +20,7 @@ released together (ADR 0038):
 | --- | --- | --- |
 | R1: patchable preview | A hybrid a user builds from their own game: rebuilt code where we have it, original code elsewhere, patches as build options ([ADR 0036](adr/0036-release-bar-and-local-recompiled-c.md)) | The [release bar](#r1-release-bar) passes |
 | M6: standalone game | The whole game runs from rebuilt source; no original code executes | A suite run executes zero original code, and the M6 gate in ROADMAP.md passes |
-| Readable source | Every function is readable C; nothing is machine-generated | Readable share is 100%, each function proved by equal bytes or by a parity run |
+| Readable source | Every function is readable C++; no generated code is left | Every function is `exact` or `plays`; what no scenario reaches is named |
 | M7: modern port | Enhancements, performance, community patches as toggles | Per ROADMAP.md, on the frozen faithful baseline |
 
 Users always supply their own game files. Graphics, sounds and the database are
@@ -46,8 +47,8 @@ Report both, in this order:
 Accepted, readable and mechanical bytes from `cmre status` are reported after
 these two. Percent of inventory decompiled is not the goal's measure.
 
-First measurement (14 Dec 2026, three game days, 4,569 rebuilt functions): parity
-2,834,490 draws; gap 349 functions, 653,815 bytes.
+For the C++ that replaces the generated code, report the levels of `match/play.py show` apart
+([ADR 0039](adr/0039-the-game-is-the-test.md)): `exact`, `plays`, `same`, `idle`, `none`.
 
 ## R1 release bar
 
@@ -70,15 +71,14 @@ zero for R1.
 
 1. **Release** the game without original code (R1 and M6 in one): done on
    23 December 2026 ([RELEASE-NOTES.md](RELEASE-NOTES.md)).
-2. **Matching tool** (`match/`): compile C with the game's own compiler, compare
-   bytes, show the lines that differ; then write that C straight from the
-   instructions. Measure exact functions and bytes by size, and teach the tool the
-   next shared pattern. 24.4% of the bytes on 23 December 2026
-   ([agent/MATCHING.md](agent/MATCHING.md)).
-3. **Split the remaining code** over parallel workers once the tool carries most
-   functions by itself.
-4. **Names and structure**, by script, with the byte check as the safety net.
-5. **At most three small patches**, off by default, after the first release.
+2. **C++ for everything, judged by the game** (`match/play.py`,
+   [agent/MATCHING.md](agent/MATCHING.md)): draft all, sort by playing, correct the wrong ones.
+   Done when no function is `wrong` and a full season matches with every draft in the game.
+3. **Idle to plays**: longer and different scenarios reach the rest; what no scenario
+   reaches is read beside its listing.
+4. **One program from source**: link all C++ into a game of its own, without the generated code.
+5. **Names, types and structure**, by script, with a run of the game as the safety net.
+6. **At most three small patches**, off by default, then the modern port.
 
 ## How to work
 
@@ -89,12 +89,11 @@ zero for R1.
   or a parity run points.
 - **Validate tools, not functions.** A recompiler, a scenario or a comparison
   checked once covers everything it handles.
-- **Stopped for new work** (ADR 0035 decision 8): per-function proof machinery, the
-  recovery farm, coverage bars for generated code, accepted-byte session
-  targets. They run again only when the board names them.
-- **Light process.** One independent review per engineering change, at most two
-  rounds. An ADR records a decision that changes policy; routine work needs none.
-  Tests first for every defect.
+- **Retired for new work** (ADR 0039): the emulator gate and `cmre accept`, per-function
+  proof and reviews, coverage bars, the farm, and the search for equal bytes.
+- **Light process.** One review for a change in what counts as done, or in the guard;
+  none for recovered C++. The full check runs once, before a push. A new ADR only when
+  policy changes. Tests first for every defect in a tool.
 - **Unchanged.** The fidelity, preservation and publication rules in
   [AGENTS.md](../AGENTS.md).
 - **Adam decides** product scope, money, use of his desktop and publication.
@@ -112,4 +111,5 @@ zero for R1.
 | 2026-12-14 | A patchable preview is released when the R1 bar passes (ADR 0036) |
 | 2026-12-23 | Work like GPM2: simpler and much faster; open product choices follow the agent's recommendation (ADR 0038) |
 | 2026-12-23 | The three number lists (function addresses and sizes, body ranges, data ranges) may be published |
+| 2026-12-24 | 100 times faster and cheaper, a working base to extend; every rule may be challenged (ADR 0039) |
 | 2026-12-14 | Recompiled C stays local; the recompiler is published and users generate from their own executable (ADR 0036) |

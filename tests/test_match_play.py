@@ -1,0 +1,412 @@
+"""C++ that is not byte-exact runs inside the game: placed in a section of its own, reached by a jump, and judged by playing."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
+pytest.importorskip("pycparser")
+pytest.importorskip("unicorn")
+import match  # noqa: E402
+import play  # noqa: E402
+
+compiler = pytest.mark.skipif(not (match.COMPILER / "Bin" / "CL.EXE").exists(), reason="Visual C++ 6 is not here")
+AT = 0xDE7000
+
+
+@pytest.fixture
+def own_game(monkeypatch):
+    image = match.Image([(0x401000, bytes(0x1000)), (0x967000, b"\1" * 0x1000), (0x987000, bytes(0x1000))], {}, {0x401000: 64, 0x401800: 16})
+    monkeypatch.setattr(match, "game", lambda: image)
+    play.same.tables.cache_clear()
+
+
+def placed(text: str) -> tuple[bytes, int, int]:
+    source = '#include "match.h"\ns32 fn_00401800(s32);\nextern "C" u8 g_00987010[];\n' + text
+    data, error = match.compile_all({"fn_00401000": source})["fn_00401000"]
+    assert data, error
+    return play.place(0x401000, data, source, AT)
+
+
+def execute(code: bytes, entry: int, argument: int) -> int:
+    """Run it in an emulator; the game's function at 00401800 gives back its argument plus 1."""
+    import unicorn
+    from unicorn import x86_const as x
+
+    uc = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    for low, size in ((0x400000, 0x590000), (AT & ~0xFFF, 0x10000), (0x100000, 0x10000)):
+        uc.mem_map(low, size)
+    uc.mem_write(AT, code)
+    uc.mem_write(0x401800, bytes.fromhex("8b44240440c3"))
+    uc.mem_write(0x108000, (0x402000).to_bytes(4, "little") + argument.to_bytes(4, "little"))
+    uc.reg_write(x.UC_X86_REG_ESP, 0x108000)
+    uc.emu_start(entry, 0x402000, count=10_000)
+    return uc.reg_read(x.UC_X86_REG_EAX)
+
+
+@compiler
+def test_a_placed_function_calls_the_game_at_its_old_address(own_game):
+    code, entry, _ = placed("s32 fn_00401000(s32 a1) { return fn_00401800(a1) * 3; }")
+    assert execute(code, entry, 6) == 21
+
+
+@compiler
+def test_what_a_function_refers_to_comes_with_it(own_game):
+    code, entry, _ = placed("static s32 mine(s32 v) { return v > 0 ? mine(v - 1) + 1 : fn_00401800(100); }\n"
+                            "s32 fn_00401000(s32 a1) {\n switch (a1) { case 0: return mine(5); case 1: return 11; case 2: return fn_00401800(40);\n"
+                            " case 3: return 77; case 4: return mine(1); case 5: return 9; }\n return 0; }")
+    assert [execute(code, entry, n) for n in range(7)] == [106, 11, 41, 77, 102, 9, 0]
+
+
+@compiler
+def test_a_constant_is_a_copy_of_its_own(own_game):
+    """The game's data holds four zero bytes in its table of imports as well, where Windows writes addresses at the start: 0.0f was one of them."""
+    match.game().sections[1] = (0x967000, bytes(0x1000))
+    code, _, _ = placed("s32 fn_00401000(float a) { return a == 0.0f; }")
+    named = {int.from_bytes(code[k:k + 4], "little") for k in range(len(code) - 3)}
+    assert not [a for a in named if 0x967000 <= a < 0x968000] and [a for a in named if AT <= a < AT + len(code)]
+
+
+def test_the_place_of_the_first_difference_names_both_functions():
+    row = {"a": ["fn_006fad40", 0, "0x1"], "b": ["fn_0070ec80", 0, "0x1"]}
+    assert play.place_of({"identical": True}) == ""
+    assert play.place_of({"first_difference": 7, "context": [{"a": 1, "b": 1}, row]}) == \
+        "agrees for 7 draws, then ['fn_006fad40', 0] in the game and ['fn_0070ec80', 0] here"
+
+
+VAS = [0x401000 + 0x10 * n for n in range(6)]
+
+
+@pytest.fixture
+def acted(monkeypatch, tmp_path):
+    """Sort six functions, each with these versions, with a game played by `verdict(address -> source of the build)`."""
+    monkeypatch.setattr(match, "game", lambda: match.Image([(0x401000, bytes(16))], {}, dict.fromkeys(VAS, 16)))
+    monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
+    monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
+    monkeypatch.setattr(play, "PLAYS", tmp_path / "plays")
+    monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
+    (tmp_path / "game").write_bytes(b"")
+    games = []
+
+    def run(verdict, versions=("source",), scenario="any", emulated=lambda va, source: "same", refused="none") -> dict:
+        monkeypatch.setattr(play, "emulated", lambda versions, verdicts: [
+            verdicts.add({va: s}, emulated(va, s), play.emulator()) for va, texts in versions.items() for s in texts])
+        monkeypatch.setattr(play, "build", lambda sources, original: (b"", {
+            "replaced": [{"va": hex(va), "text": s, "source_sha256": play.digest(s)} for va, s in sources.items() if s != refused],
+            "excluded": {hex(va): "does not compile" for va, s in sources.items() if s == refused}}))
+
+        def played(folder, scenario):
+            group = {int(r["va"], 16): r["text"] for r in json.loads((folder / "hybrid-manifest.json").read_text())["replaced"]}
+            games.append(group)
+            return {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": set(VAS[:5])} | verdict(group)
+        monkeypatch.setattr(play, "play", played)
+        best = play.sort(tmp_path, {va: list(versions) for va in VAS}, scenario, 1)
+        said = play.Verdicts(tmp_path / "verdicts.tsv")
+        return {VAS.index(va): (s, said.of(va, s, play.dated(scenario))) for va, s in best.items()}
+    run.games = games
+    return run
+
+
+GOOD = {n: ("source", "plays") for n in range(5)} | {5: ("source", "idle")}
+
+
+def test_a_match_says_nothing_about_a_function_that_never_ran(acted):
+    assert acted(lambda group: {}) == GOOD
+
+
+def test_halving_finds_the_one_that_differs(acted):
+    assert acted(lambda group: {"verdict": "hybrid-differs"} if VAS[3] in group else {}) == {n: v for n, v in GOOD.items() if n != 3}
+
+
+def test_the_next_version_has_its_turn(acted):
+    said = acted(lambda group: {"verdict": "hybrid-differs"} if group.get(VAS[3]) == "first" else {}, ("first", "second"))
+    assert said[3] == ("second", "plays") and said[2] == ("first", "plays")
+
+
+def test_a_suspect_is_wrong_only_if_it_fails_alone(acted):
+    """Function 1 hands something wrong to function 2, which crashes."""
+    said = acted(lambda group: {"verdict": "run-failed", "suspect": f"fn_{VAS[2]:08x}" if VAS[2] in group else ""} if VAS[1] in group else {})
+    assert said == {n: v for n, v in GOOD.items() if n != 1}
+
+
+def test_a_large_group_is_halved_whoever_is_suspected(acted, monkeypatch):
+    """Taking one suspect after the other out of 647 functions would play the game hundreds of times."""
+    monkeypatch.setattr(play, "GROUP", 2)
+    acted(lambda group: {"reached": {VAS[5]}} | ({"verdict": "run-failed", "suspect": f"fn_{min(group):08x}"} if len(group) > 2 else {}))
+    assert sorted(len(g) for g in acted.games)[-2:] == [5, 6] and 4 not in map(len, acted.games)        # 6 are all together at the end
+
+
+def test_a_version_that_cannot_be_placed_gives_way_to_the_next(acted):
+    assert acted(lambda group: {}, ("first", "second"), refused="first") == {n: ("second", word) for n, (_, word) in GOOD.items()}
+    assert acted(lambda group: {}, refused="source") == {}
+
+
+def test_the_emulator_chooses_between_versions_and_judges_what_never_ran(acted):
+    """It may see a difference that the game never makes, so a function that plays stays; one that never ran has nothing else for it."""
+    said = acted(lambda group: {}, ("first", "second"), emulated=lambda va, s: "different" if s == "first" or va in (VAS[4], VAS[5]) else "same")
+    assert said == {0: ("second", "plays"), 1: ("second", "plays"), 2: ("second", "plays"), 3: ("second", "plays"), 4: ("first", "plays")}
+
+
+def test_answers_are_kept_and_hold_for_their_scenario_only(acted):
+    acted(lambda group: {})
+    acted.games.clear()
+    acted(lambda group: {})
+    assert len(acted.games) == 1                    # only all of them together
+    acted(lambda group: {}, scenario="longer")
+    assert len(acted.games) > 2
+
+
+def test_the_suspect_is_ours_and_nearest_to_the_end():
+    fault = {"where": {"region": "original", "fn": "fn_1"}, "stack_code_words": [{"region": "original", "fn": "fn_2"}, {"region": "recovered-c", "fn": "fn_3"}]}
+    assert play.suspect({"faults": [fault]}) == "fn_3"
+    assert play.suspect({"faults": [], "samples": {"top": [["fn_4 original lifted", 9], ["fn_5 recovered-c", 3]]}}) == "fn_5"
+    assert play.suspect({}) == ""
+
+
+def test_two_that_fail_only_together_are_not_stored(acted, tmp_path):
+    """The groups match and all together do not: nothing of it may be taken over."""
+    acted(lambda group: {"verdict": "hybrid-differs"} if len(group) == 6 else {})
+    with pytest.raises(SystemExit, match="together"):
+        play.store(tmp_path)
+
+
+@pytest.fixture
+def folders(monkeypatch, tmp_path):
+    """An OUT folder with these sources and answers: out({number: (text, {scenario: word})}, those in the build)"""
+    monkeypatch.setattr(match, "game", lambda: match.Image([(0x401000, bytes(16))], {}, dict.fromkeys(VAS, 16)))
+    monkeypatch.setattr(match, "SRC", tmp_path / "src")
+    monkeypatch.setattr(play, "PLAYS", tmp_path / "plays")
+    monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
+    monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
+    (tmp_path / "src").mkdir()
+
+    def folder(name: str, given: dict, built=None):
+        out = tmp_path / name
+        (out / "src").mkdir(parents=True)
+        for n, (text, said) in given.items():
+            (out / "src" / f"fn_{VAS[n]:08x}.cpp").write_text(text, newline="\n")
+            for where, word in said.items():
+                play.Verdicts(out / "verdicts.tsv").add({VAS[n]: text}, word, where)
+        (out / "hybrid-manifest.json").write_text(json.dumps({"replaced": [
+            {"va": hex(VAS[n]), "source_sha256": play.digest(text)} for n, (text, _) in given.items() if built is None or n in built]}))
+        (out / "together.txt").write_text("match")
+        return out
+    return folder
+
+
+def levels() -> dict[int, str]:
+    return {n: level for n, va in enumerate(VAS) if (level := play.levels().get(va))}
+
+
+def test_the_stored_sources_say_what_each_was_seen_to_do(folders):
+    (match.SRC / f"fn_{VAS[0]:08x}.cpp").write_text("exact")
+    out = folders("out", {1: ("one", {"days@1": "plays", play.emulator(): "different"}), 2: ("two", {"days@1": "idle", play.emulator(): "same"}),
+                          3: ("three", {"days@1": "idle", play.emulator(): "partly"}), 4: ("four", {"days@1": "idle", play.emulator(): "different"})})
+    play.store(out)
+    assert sorted(p.name for p in play.PLAYS.glob("*.cpp")) == [f"fn_{va:08x}.cpp" for va in VAS[1:4]]          # nothing speaks for the last
+    assert levels() == {0: "exact", 1: "plays", 2: "same", 3: "idle"}
+    (play.PLAYS / f"fn_{VAS[1]:08x}.cpp").write_text("another source")
+    assert levels() == {0: "exact", 1: "idle", 2: "same", 3: "idle"}            # what was seen holds for the text that was played
+    (match.SRC / f"fn_{VAS[2]:08x}.cpp").write_text("exact too")
+    play.store(out)
+    assert levels() == {0: "exact", 1: "plays", 2: "exact", 3: "idle"} and not (play.PLAYS / f"fn_{VAS[2]:08x}.cpp").exists()
+
+
+def test_answers_of_different_runs_are_kept_together_and_wrong_wins(folders):
+    play.store(folders("first", {1: ("one", {"season@1": "plays"}), 2: ("two", {"days@1": "plays"})}))
+    play.store(folders("second", {1: ("one", {"days@1": "idle"}), 2: ("two", {"season: crash": "wrong"})}))
+    assert levels() == {1: "plays"} and not (play.PLAYS / f"fn_{VAS[2]:08x}.cpp").exists()
+
+
+def test_a_longer_run_of_all_together_counts_for_each_that_ran(folders):
+    """Function 2 is in the folder and not in the build: the game's own code ran."""
+    out = folders("out", {n: ("source", {}) for n in range(3)}, built=(0, 1))
+    row = {"verdict": "match", "reached": {VAS[0], VAS[2]}}
+    play.learn(out, "season", row | {"verdict": "hybrid-differs"})
+    assert not (out / "verdicts.tsv").exists()
+    play.learn(out, "season", row)
+    said = play.Verdicts(out / "verdicts.tsv")
+    assert [said.of(va, "source", "season@1") for va in VAS[:3]] == ["plays", "idle", ""]
+
+
+def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monkeypatch, tmp_path):
+    before = play.Verdicts.key(VAS[0], '#include "match.h"')
+    monkeypatch.setattr(match, "header", lambda name: "changed")
+    assert play.Verdicts.key(VAS[0], '#include "match.h"') != before
+    (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
+    steps, pins = tmp_path / "cmre/rig_scenarios/days.json", tmp_path / "pins.json"
+    steps.write_text("1"), pins.write_text("1")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", pins)
+    names = [play.dated("days")]
+    steps.write_text("2")
+    names.append(play.dated("days"))
+    pins.write_text("2")
+    names.append(play.dated("days"))
+    assert len(set(names)) == 3 and all(n.startswith("days@") for n in names)
+
+
+@pytest.mark.parametrize("why, word", [("on 60 of 60 inputs, 50 to the end, 80% of the function", "same"), ("on 60 of 60 inputs, 2 to the end, 79% of the function", "partly")])
+def test_the_emulator_speaks_only_for_what_it_reached(monkeypatch, why, word):
+    monkeypatch.setattr(play.same, "compared", lambda va, source, inputs: ("same", why))
+    assert play.compared(VAS[0], ["source", "next"]) == (VAS[0], [("source", word)])
+
+
+@compiler
+def test_a_source_with_data_of_its_own_is_refused(own_game):
+    """The game's variable has a name with its address; a private copy would have another value."""
+    with pytest.raises(match.Unresolved, match="own data"):
+        placed("s32 counter = 5; s32 fn_00401000(s32 a1) { return counter += a1; }")
+
+
+def test_a_draft_returns_what_a_caller_needs(monkeypatch):
+    """Eight functions lost their result, because no call was known that uses it; a result too many does no harm."""
+    import decomp
+    import lift
+
+    asked = []
+    monkeypatch.setattr(decomp, "drafts", lambda va, options, *_: asked.append(options[0]["ret"]) or ([], "no"))
+    cases = {1: ("void", 4, "s32"), 2: ("void", 0, "void"), 3: ("void", 2, "s16"), 4: ("s8", 4, "s32"), 5: ("u8", 1, "u8"), 6: ("s32", 0, "s32"), 7: ("double", 4, "double")}
+    monkeypatch.setattr(lift, "signatures", lambda: {va: lift.Signature(ret=ret) for va, (ret, *_) in cases.items()})
+    monkeypatch.setattr(lift, "needed", lambda: {va: need for va, (_, need, _) in cases.items()})
+    for va, (*_, first) in cases.items():
+        asked.clear()
+        play.drafted(va)
+        assert asked[0] == first, va
+    asked.clear()
+    cases[8] = ("u32", 1, "u32")                # 007172d0: no draft returns 32 bits, since the game sets only 8
+    monkeypatch.setattr(lift, "signatures", lambda: {8: lift.Signature(ret="u32")})
+    play.drafted(8)
+    assert asked == ["u32", "s8", "s32", "void", "double"]
+
+
+def test_floating_point_is_rounded_where_the_source_says_so():
+    whole = '#include "match.h"\nextern "C" double pow(double, double);\n\ns32 fn_00401000()\n{\n    return 1;\n}\n'
+    assert play.rounding(whole.replace("double pow(double, double)", "s32 abs(s32)")) == whole.replace("double pow(double, double)", "s32 abs(s32)")
+    real = whole.replace("return 1;", "return (s32)(1.5 * 2);")
+    root = real.replace("pow(double, double)", "sqrt(double)").replace("1.5", "sqrt(1.5)")
+    assert play.rounding(root) == root          # it would call __CIsqrt, which the game does not have
+    assert play.rounding(real) == real.replace("\n\ns32", '\n\n#pragma optimize("p", on)\ns32')
+
+
+@pytest.mark.parametrize("body, names", [
+    ("s16 v1;\n    s16 v2;\n    v1 = v2;", ["v2"]),              # 004cd230: the game loads it from a date once more
+    ("s32 v1;\n    s32 v2;\n    v1 = v2 = 3;\n    v1 = v2;", []),
+    ("s32 v1;\n    fn_00401800((u32)&v1);\n    a1 = v1;", []),
+    ("s32 v1;\n    v1++;", ["v1"]),
+    ("s32 v1;\n    s32 v12;\n    v12 = 1;\n    if (v1 == 2) {\n    }", ["v1"]),
+])
+def test_a_variable_that_nothing_sets_is_named(body, names):
+    assert play.never_set("\nvoid fn_00401000(s32 a1)\n{\n    " + body + "\n}\n") == names
+
+
+def test_a_virtual_function_of_the_same_name_is_no_variable():
+    """`virtual void v6();` in a class of placeholders: 50 of 53 drafts were named for this."""
+    source = "struct V8_0 { virtual void v0(); virtual void v1(); };\n\nvoid fn_00401000(s32 a1)\n{\n    s32 v1;\n    v0 = a1;\n}\n"
+    assert play.never_set(source) == []
+
+
+def test_an_answer_holds_for_the_rules_it_was_given_under(folders):
+    """The review of 24 December: 24 of 64 answers of the emulator were others under the rules of the day."""
+    play.store(folders("out", {1: ("one", {"days@1": "idle", "emulator@0": "same"}), 2: ("two", {"days": "plays"}), 3: ("three", {play.emulator(): "same"})}))
+    assert levels() == {1: "idle", 2: "idle", 3: "same"}
+
+
+def test_the_rules_of_the_emulator_have_a_name(monkeypatch):
+    monkeypatch.setattr(play.same, "rules", lambda: "one")
+    before = play.emulator()
+    monkeypatch.setattr(play.same, "rules", lambda: "two")
+    assert before.startswith("emulator@") and play.emulator() != before
+
+
+def test_what_was_wrong_once_stays_wrong(folders):
+    first = folders("first", {1: ("one", {"days@1": "plays"})})
+    play.store(first)
+    play.store(folders("second", {1: ("one", {"season: crash": "wrong"})}))
+    play.store(first)
+    assert levels() == {}
+
+
+def test_a_sort_that_does_not_reach_its_end_stores_nothing(acted, tmp_path):
+    acted(lambda group: {})
+    assert (tmp_path / "together.txt").read_text() == "match"
+    with pytest.raises(ZeroDivisionError):
+        acted(lambda group: 1 / 0, versions=("another",))
+    with pytest.raises(SystemExit, match="together"):
+        play.store(tmp_path)
+
+
+@pytest.mark.parametrize("why, answer", [
+    ("on 60 of 60 inputs, 60 to the end, 95% of the function", "same"), ("on 60 of 60 inputs, 60 to the end, 70% of the function", "partly"),
+    ("on 60 of 60 inputs, 2 to the end, 95% of the function", "partly"), ("on 3 of 60 inputs, 3 to the end, 95% of the function", "partly"),
+])
+def test_few_inputs_show_a_part_only(monkeypatch, why, answer):
+    monkeypatch.setattr(play.same, "compared", lambda *_: ("same", why))
+    assert play.compared(VAS[0], ["source"]) == (VAS[0], [("source", answer)])
+
+
+def test_a_result_of_64_bits_is_drafted_as_one(monkeypatch):
+    """00598800 was drafted with half of its result, and its caller tests edx."""
+    import decomp
+    import lift
+
+    tried = []
+    monkeypatch.setattr(lift, "signatures", lambda: {VAS[0]: lift.Signature(ret="s32")})
+    monkeypatch.setattr(lift, "needed", lambda: {VAS[0]: 8})
+    monkeypatch.setattr(decomp, "drafts", lambda va, styles, *_: (tried.append(styles[0]["ret"]) or [], "no"))
+    play.drafted(VAS[0])
+    assert tried == ["s64"]                 # and nothing narrower when that fails
+
+
+def rig(monkeypatch, tmp_path, error: str, free: int = 1 << 40):
+    """A run of the rig that ends with this error."""
+    def ran(command, **_):
+        out = Path(command[command.index("--out") + 1])
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "parity.json").write_text(json.dumps({"verdict": "run-failed"}))
+        (out / "run-hybrid.json").write_text(json.dumps({"error": error}))
+
+    monkeypatch.setattr(play.subprocess, "run", ran)
+    monkeypatch.setattr(play.shutil, "disk_usage", lambda _: type("Usage", (), {"free": free}))
+    return play.play(tmp_path, "days")
+
+
+def test_a_failure_of_the_rig_is_no_fault_of_a_function(monkeypatch, tmp_path):
+    """Eight runs at once filled the disk, and two right functions were called wrong."""
+    assert rig(monkeypatch, tmp_path, "the run ended with 14 of 38 steps not done: the game exited with code 0xc0000005")["verdict"] == "run-failed"
+    with pytest.raises(SystemExit, match="nothing about the functions"):
+        rig(monkeypatch, tmp_path, "the draw log does not go up to the game's last draw, or a read of it failed")
+
+
+def test_the_runs_side_by_side_have_to_fit_on_the_disk(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit, match="free"):
+        rig(monkeypatch, tmp_path, "any", free=play.ROOM - 1)
+    monkeypatch.setattr(play.shutil, "disk_usage", lambda _: type("Usage", (), {"free": 3 * play.ROOM}))
+    assert play.side_by_side(tmp_path, 10) == 3 and play.side_by_side(tmp_path, 2) == 2
+
+
+def test_what_plays_elsewhere_is_tried_in_large_groups(acted, tmp_path, monkeypatch):
+    """Five hundred functions that played three days are nearly all right in a longer scenario too."""
+    monkeypatch.setattr(play, "GROUP", 1)
+    acted(lambda group: {}, scenario="short")
+    before = len(acted.games)
+    assert acted(lambda group: {"verdict": "hybrid-differs"} if VAS[3] in group else {}, scenario="long") == {n: v for n, v in GOOD.items() if n != 3}
+    assert len(acted.games[before]) == 0 and max(map(len, acted.games[before + 1:-1])) == 5
+
+
+def test_what_does_the_same_in_the_emulator_is_played_as_one(acted, monkeypatch):
+    """A thousand functions of which none or few are wrong cost one run, or a few halvings, not a run for every six."""
+    monkeypatch.setattr(play, "GROUP", 1)
+    assert acted(lambda group: {}, emulated=lambda va, source: "different" if va in VAS[3:5] else "same") == GOOD
+    assert sorted(map(len, acted.games[1:-1])) == [1, 1, 1, 3]                  # the last 1 is the function that never runs
+
+
+def test_the_pins_of_the_season_hold_here_too():
+    """`pins-play.json` repeats them, since a run takes one catalogue; the values must not drift apart."""
+    def values(name: str) -> dict:
+        rows = json.loads((play.match.HERE.parent / "cmre/rig_scenarios" / name).read_text(encoding="utf-8"))
+        assert len({row["va"] for row in rows}) == len(rows)            # the rig keeps one pin for each instruction
+        return {row["va"]: {k: v for k, v in row.items() if k != "why"} for row in rows}
+    season, here = values("pins-season.json"), values(play.PINS.name)
+    assert season.items() <= here.items() and set(here) - set(season) == {"0x0041a378", "0x0084be3b", "0x0084be40"}

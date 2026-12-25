@@ -45,7 +45,7 @@ from same import compared as run_both
 import steps
 import wide
 import x87
-from lift import MASK, NOT, SIGNED, SWAP, UNSIGNED, Node, Unsupported, is_const, linear, same, signed
+from lift import MASK, NOT, SIGNED, UNSIGNED, Node, Unsupported, linear, same, signed
 
 sys.setrecursionlimit(20000)
 DIVISIONS = {"sdiv", "udiv", "smod", "umod"}
@@ -66,6 +66,9 @@ def flip(cond):
     if cond.op == "const":
         return Node("const", (), 1 - cond.v, 1, cond.pos, cond.blk)
     return Node(NOT[cond.op], cond.a, cond.v, 1, cond.pos, cond.blk)
+
+
+AMOUNT = 500_000        # a multiple of this is a sum of money, also where the game's data lies: 0x989680 is ten million pounds
 
 
 class Draft:
@@ -423,6 +426,10 @@ class Draft:
         self.edge_copies: dict = defaultdict(list)
         self.first: dict = defaultdict(list)        # block -> variables that take their first value in it, long before its use
         first_spans: dict = defaultdict(int)
+        self.phis_in: dict = defaultdict(list)
+        for n in values:
+            if n.op == "phi":
+                self.phis_in[n.blk].append(n)
         for phi in (n for n in values if n.op == "phi"):
             for a, pred in zip(phi.a, self.blocks[phi.blk].preds):
                 source = self.leaf_value.get(a, a)
@@ -436,11 +443,22 @@ class Draft:
                     if not any(self.root(p) is self.root(phi) and x is a for p, x in self.first[a.blk]):
                         self.first[a.blk].append((phi, a))
                     continue
-                if a in self.sunk or self.live[self.root(phi)] >> (end + 1) & 1 and any(self.live_in(self.root(phi), t, phi) for t in self.blocks[pred].succs) \
+                if a in self.sunk or self.taken_elsewhere(phi, pred) or self.live[self.root(phi)] >> (end + 1) & 1 and any(self.live_in(self.root(phi), t, phi) for t in self.blocks[pred].succs) \
                         or self.live[self.root(phi)] >> (end + 1) & 1 and self.blocks[pred].term[0] != "jmp":
                     self.edge_copies[pred, phi.blk].append((phi, a))
                 else:
                     self.copies[pred].append((phi, a))
+
+    def taken_elsewhere(self, phi: Node, pred: int) -> bool:
+        """The other way out of the block ends in a phi that reads or fills the same variable."""
+        root = self.root(phi)
+        for t in set(self.blocks[pred].succs) - {phi.blk}:
+            k = self.blocks[t].preds.index(pred)
+            for other in self.phis_in[t]:
+                source = self.leaf_value.get(other.a[k], other.a[k])
+                if self.root(other) is root or source in self.leader and self.root(source) is root:
+                    return True
+        return False
 
     def early(self, phi: Node, a: Node, pred: int, spans: dict) -> bool:
         """Can the variable take its first value where the register did, in an earlier block?"""
@@ -564,8 +582,10 @@ class Draft:
     def number(self, v: int, w: int, sign: str) -> str:
         if w == 64:
             return wide.number(v)
-        if w == 32 and (lift.DATA <= v < lift.HIGH or v in match.game().functions):
+        if w == 32 and (lift.DATA <= v < lift.HIGH and v % AMOUNT or v in match.game().functions and v & 0xFFFFF):       # 0x800000 is a flag
             return f"0x{v:08x}"
+        if w == 32 and lift.DATA <= v < lift.HIGH:
+            return str(v)                           # in hexadecimal it would be read as an address again
         if sign == "s":
             v = signed(v, w)
             return str(v) if abs(v) < 4096 else f"{'-' if v < 0 else ''}{hex(abs(v))}" if v != -(1 << 31) else "0x80000000u"
@@ -738,6 +758,7 @@ class Draft:
         if self.g.frame and start in self.g.frame:
             return f"(frame + {self.place(start) + off - start})"
         if self.g.objects[start] in (1, 2, 4) or start >= 0:            # the name of an argument is no array
+            start = start & ~3 if start >= 0 else start                 # an argument begins at a whole word, wherever the object does
             if off != start:
                 return f"((u8 *)&{name} + {off - start})"
             return f"&{name}"
@@ -805,7 +826,7 @@ class Draft:
         level = 12 if len(parts) > 1 else 14
         if total:
             value = signed(total & 0xFFFFFFFF, 32)
-            address = lift.DATA <= total & 0xFFFFFFFF < lift.HIGH
+            address = lift.DATA <= total & 0xFFFFFFFF < lift.HIGH and total % AMOUNT
             if address:
                 return f"{self.number(total, 32, 's')} + {self.paren((text, level), 13)}", 12
             text += f" {'-' if value < 0 else '+'} {self.number(abs(value), 32, 's')}"
@@ -864,16 +885,17 @@ class Draft:
         if e.result is None:
             return "void"
         if e.result.w == x87.WIDE:
-            known = lift.signatures()[e.target[1]].ret if e.target[0] == "fn" else ""
+            known = lift.signatures()[e.target[1]].ret if e.target[0] == "fn" and not x87.unrounded(self) else ""
             return known if known in ("float", "double") else "double"
         return ("u" if self.votes[self.owner(e.result)] < 0 else "s") + str(e.result.w)
 
     def widest(self, e) -> str:
         """The type of the result in all calls of this function here: one declaration serves them all, whichever is written first."""
         if self.wide is None:
-            self.wide = {}
+            self.wide, self.counts = {}, defaultdict(set)
             for x in (x for b in self.blocks for x in b.effects if x.kind == "call" and x.target[0] == "fn"):
                 self.wide[x.target] = max(self.wide.get(x.target, "void"), self.returned(x), key=x87.rank)
+                self.counts[x.target].add(len(x.a))
         return max(self.wide.get(e.target, "void"), self.returned(e), key=x87.rank)
 
     def argument_types(self, e) -> list[str]:
@@ -922,6 +944,9 @@ class Draft:
             text, level = self.loose(a) if a.w in (32, x87.WIDE) or a.op == "const" else self.value(a, None)
             args.append(text)
         ret = self.widest(e) if kind == "fn" else self.returned(e)
+        if kind == "fn" and len(self.counts[e.target]) > 1 and (e.this is not None or e.cleanup == "callee"):
+            # it clears the stack itself, so the calls agree on the bytes: one passes a wide value and the other its two halves
+            args = [f"({'s64' if a.w == 64 else 'double'})({t})" if a.w in (64, x87.WIDE) else t for a, t in zip(e.a, args)]
         if kind == "inline":
             self.library.add(e.target[1])
             return f"{e.target[1]}({', '.join(args)})", 15
@@ -1049,11 +1074,12 @@ class Draft:
                 if between or not self.compound(e):
                     self.delayed.discard(v)
         rows = [r for r in rows if not (isinstance(r[2], Node) and r[2] in self.delayed)]
-        late = []
+        late, read = [], " ".join(self.expr(a)[0] for _, a in self.copies[n] if a.op not in (*x87.CONSTANTS, "undef"))
         for phi, a in sorted(self.copies[n], key=lambda c: self.g.written.get((n, c[0].v), b.end)):
             at = self.g.written.get((n, phi.v), b.end)
             span = (1 << b.end) - (1 << at)
-            if a.op in x87.CONSTANTS and not self.live[self.root(phi)] & span and not self.defs[self.root(phi)] & span:
+            kept = re.search(rf"\b{self.names[self.root(phi)]}\b", read)        # its old value goes to another variable here
+            if a.op in x87.CONSTANTS and not kept and not self.live[self.root(phi)] & span and not self.defs[self.root(phi)] & span:
                 rows.append((*self.after(rows, at, self.root(phi)), (phi, a)))
             else:
                 late.append((phi, a))
@@ -2080,10 +2106,13 @@ STYLES = ({}, {"split": False}, {"split": True}, {"index": True}, {"reload": Tru
 def draft(va: int, style: dict) -> str:
     global CONDITION
     limits.start()
-    graph = lift.lift(va, ret=style.get("ret"), split_returns=style.get("split"), options=style)
-    d = Draft(graph, style)
-    CONDITION = lambda c: d.condition(c)[0]  # noqa: E731
-    return d.text()
+    try:
+        graph = lift.lift(va, ret=style.get("ret"), split_returns=style.get("split"), options=style)
+        d = Draft(graph, style)
+        CONDITION = lambda c: d.condition(c)[0]  # noqa: E731
+        return d.text()
+    finally:
+        limits.stop()
 
 
 def parse(text: str):
@@ -2201,7 +2230,7 @@ def drafts(va: int, styles: list, seen: set, trees: dict) -> tuple[list, str]:
                 trees[text, "a" in rules] = pickle.dumps(tree)
             tree = pickle.loads(trees[text, "a" in rules])
             if has_frame:
-                eh.with_objects(tree, va, not style.get("still"), not style.get("built inside"), bool(style.get("amounts")))
+                eh.with_objects(tree, va, None if style.get("in order") else not style.get("still"), not style.get("built inside"), bool(style.get("amounts")))
                 if not style.get("named"):
                     temporaries(tree, not style.get("built inside"))
             if rules:

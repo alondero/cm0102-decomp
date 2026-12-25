@@ -1,4 +1,5 @@
 """match/limits.py: a draft that grows without end stops, and no process takes the machine's memory."""
+import contextlib
 import subprocess
 import sys
 import time
@@ -46,6 +47,22 @@ def test_waiting_for_a_busy_machine_does_not_count():
     for _ in range(2000):
         limits.tick()
         lift.const(1)
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_the_budget_ends_with_its_draft(monkeypatch, fails):
+    """What the process does later, another test for example, must not run into the time of a draft long finished."""
+    decomp = pytest.importorskip("decomp")
+
+    def lifted(*_, **__):
+        assert limits.nodes_left is not None
+        if fails:
+            raise lift.Unsupported("no draft")
+    monkeypatch.setattr(lift, "lift", lifted)
+    monkeypatch.setattr(decomp, "Draft", lambda graph, style: type("D", (), {"text": lambda self: "text"})())
+    with contextlib.suppress(lift.Unsupported):
+        assert decomp.draft(0x401000, {}) == "text"
+    assert limits.nodes_left is None and limits.passes_left is None
 
 
 def test_each_draft_starts_with_a_new_budget():

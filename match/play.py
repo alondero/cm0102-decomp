@@ -1,0 +1,528 @@
+"""Put C++ that is not byte-exact into a copy of the game, so that the game itself says whether it is right.
+
+    play.py draft DIR                       the plainest C++ of every open function, a few seconds each
+    play.py sort OUT [SCENARIO] --drafts DIR [--drafts DIR2]
+                                            play them in groups and find the wrong ones; each function's next version is tried until
+                                            one plays. OUT/src gets the result, OUT/verdicts.tsv keeps the answers for the next start
+    play.py build OUT --drafts OUT/src      the game with all of them
+    play.py run OUT [SCENARIO] [--seconds N]
+                                            play it and compare every random number with the stored run of the original
+    play.py store OUT                       take the result over into match/plays, with what each source was seen to do
+    play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
+
+An exact source compiles to the bytes the game has anyway, so its original bytes stay. Every other source goes into a new
+section, and the function's first five bytes become a jump to it; pointers and calls keep the old address. A build takes
+well under a minute, and leaving a function out is one jump less. OUT gets cm0102.exe and hybrid-manifest.json for
+`cmre rig parity --hybrid OUT`. The executable holds the game's code: it stays local."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
+from pathlib import Path
+
+import frame
+import match
+import same
+
+sys.path.insert(0, str(match.HERE.parent))
+from cmre import env, hybrid  # noqa: E402
+
+PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
+JUMP = 5
+GROUP = 6           # functions in the first groups; about one in seven drafts that ran was wrong
+ROOM = 3 << 30
+LIMIT = 600         # seconds for one run of the game; a good one of `play-days` takes 25 to 45, of `second-match` 85 to 120
+
+
+def pinned() -> set[int]:
+    """Functions that read memory the game never sets. The rig gives them a value at an original instruction, so they stay original."""
+    owner = hybrid.pin_owner(None)
+    return {owner(int(pin["va"], 16)) for pin in json.loads(PINS.read_text(encoding="utf-8"))}
+
+
+def place(va: int, data: bytes, source: str, at: int) -> tuple[bytes, int, int]:
+    """(everything the object's function refers to, linked for address `at`; the function's own address; its end)"""
+    obj = match.Coff(data)
+    if obj.function(va) is None:
+        raise match.Unresolved("the object lacks the function")
+    if own := next((name for k in range(1, len(obj.sections) + 1) if obj.sections[k - 1].name != ".rdata" and (name := match.own_data(obj, k))), ""):
+        raise match.Unresolved(f"own data {own}: the game's variable is named by its address")
+    linker = match.Linker(obj, match.game(), va, source)
+    first, spot = linker.entry.section, at
+    linker.placed = {}
+    for k in [first, *(k for k in range(1, len(obj.sections) + 1) if k != first)]:
+        linker.placed[k] = spot
+        spot += len(obj.sections[k - 1].data) + 31 & ~15
+    shared = {s.section for s in obj.symbols.values() if s.name.startswith("??_7")}     # tables of virtual functions are the game's
+    for k in closure(linker, obj, first) & shared:
+        if home := same.there(obj, linker, k, va):
+            linker.placed[k] = home
+    out, end = bytearray(spot - at), 0
+    for k in closure(linker, obj, first):
+        if at <= linker.placed[k] < spot:
+            code, start = linker.link(k), linker.placed[k] - at
+            out[start:start + len(code)] = code
+            end = max(end, start + len(code))
+    entry = at + linker.entry.value
+    return bytes(out[:end]), entry, at + len(obj.sections[first - 1].data)
+
+
+def closure(linker, obj, first: int) -> set[int]:
+    todo, done = [first], set()
+    while todo:
+        if (k := todo.pop()) in done:
+            continue
+        done.add(k)
+        for _, number, _ in obj.sections[k - 1].relocs:
+            symbol = obj.symbols[number]
+            if symbol.section == 0 and symbol.default is not None:
+                symbol = next((s for s in obj.symbols.values() if s.section > 0 and s.name == obj.symbols[symbol.default].name), symbol)
+            if symbol.section > 0 and linker.local(symbol, 0) is None:
+                todo.append(symbol.section)
+    return done
+
+
+def digest(source: str) -> str:
+    return hashlib.sha256(source.encode()).hexdigest()
+
+
+def dated(scenario: str) -> str:
+    """The scenario and what it consists of: an answer holds for these steps and pins."""
+    steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
+    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes()).hexdigest()[:6]}"
+
+
+def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
+    """(the executable, its manifest). A function that cannot be placed stays original and is named in `excluded`."""
+    import pefile
+
+    base = hybrid.image_end(pefile.PE(data=original, fast_load=True))
+    objects = match.compile_all({f"fn_{va:08x}": source for va, source in sources.items()})
+    blob, rows, excluded = bytearray(), [], {}
+    for va, source in sorted(sources.items()):
+        data, error = objects[f"fn_{va:08x}"]
+        try:
+            if data is None:
+                raise match.Unresolved("does not compile: " + error)
+            if match.game().functions[va] < JUMP:
+                raise match.Unresolved("no room for a jump")
+            code, entry, end = place(va, data, source, base + len(blob))
+        except (match.Unresolved, struct.error, KeyError, IndexError) as e:
+            excluded[f"{va:#010x}"] = f"{type(e).__name__}: {e}"
+            continue
+        rows.append({"va": f"{va:#010x}", "body_bytes": match.game().functions[va], "source": f"fn_{va:08x}.cpp",
+                     "source_sha256": digest(source), "compiled_va": f"{entry:#010x}",
+                     "compiled_text": [f"{base + len(blob):#010x}", f"{end:#010x}"], "patch_bytes": hybrid.jmp_rel32(va, entry).hex()})
+        blob += code + b"\xcc" * (-len(code) % 16)
+    blob = blob or bytearray(b"\xcc" * 16)          # a build of nothing plays the original
+    exe = hybrid.splice(original, bytes(blob), {int(r["va"], 16): int(r["compiled_va"], 16) for r in rows})
+    return exe, {"schema": "cmre-hybrid/1", "made_by": "match/play.py", "target_sha256": hashlib.sha256(original).hexdigest(),
+                 "output_sha256": hashlib.sha256(exe).hexdigest(), "section": {"va": f"{base:#010x}", "bytes": len(blob)},
+                 "replaced_functions": len(rows), "replaced_body_bytes": sum(r["body_bytes"] for r in rows),
+                 "replaced": rows, "linked": [], "excluded": excluded, "unaccepted": [r["va"] for r in rows]}
+
+
+def gather(folders: list[Path], exact: bool = False) -> dict[int, list[str]]:
+    """The versions of each open function, in the order of the folders, then the repaired form of each (frame.careful).
+    With `exact` the exact sources instead, which tests this builder itself."""
+    stored, found = match.load(match.SRC), {}
+    if exact:
+        return {va: [source] for va, source in stored.items()}
+    for folder in [f for folder in folders for f in (folder, folder / BARE)]:
+        for path in sorted(folder.glob("fn_????????.cpp")):
+            va = int(path.stem[3:], 16)
+            if va in match.game().functions and va not in stored:
+                found.setdefault(va, []).append(path.read_text(encoding="utf-8"))
+    # with its stack like the game's first: 0066f4e0 played for days with a table cut in two, and crashed later in the season
+    def height(va: int, source: str) -> int | None:
+        return frame.top(match.game().read(va, 64)) if "Search o_frame_" in source else None
+    return {va: list(dict.fromkeys([frame.careful(s, height(va, s)) for s in texts] + texts)) for va, texts in found.items()}
+
+
+BARE = "bare"       # a folder of drafts may hold second drafts in this one
+
+
+def draft(out: Path, vas: list[int]) -> None:
+    """The plainest drafts of each function: no search and no trials for the game's exact bytes, which can change what it does."""
+    (out / BARE).mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(match.WORKERS, initializer=match.in_background) as pool:
+        running = {pool.submit(drafted, va): va for va in vas}
+        for done in as_completed(running):          # a large one takes minutes, and the others are not to wait for it
+            va, (sources, why) = running[done], done.result()
+            if sources and (names := never_set(sources[0])):
+                print(f"fn_{va:08x} reads {', '.join(names)}, which nothing sets: read it beside the listing")
+            for folder, source in zip((out / BARE, out), reversed(sources)):        # the first is the sign that both are there
+                (folder / f"fn_{va:08x}.cpp").write_text(source, encoding="utf-8", newline="\n")
+            if not sources:
+                print(f"fn_{va:08x} {match.game().functions[va]} bytes: {why}")
+
+
+def drafted(va: int) -> tuple[list[str], str]:
+    """One with loops and conditions as a person writes them, one with every jump and value as the instructions have it."""
+    import decomp
+    import lift
+    import limits
+
+    hinted, why = lift.result(va), ""
+    narrow = [t for n, t in ((1, "s8"), (2, "s16")) if lift.needed().get(va) == n]
+    for ret in ["s64"] if hinted == "s64" else dict.fromkeys((hinted if hinted in lift.INTEGERS else "double" if hinted in ("float", "double") else "s32",
+                                                              *narrow, "s32", "void", "double")):
+        try:
+            found, why = limits.deep(decomp.drafts)(va, [{"ret": ret, "in order": True}, {"ret": ret, "in order": True, "rules": "a"}], set(), {})
+        except Exception as e:          # the tool gives up on a function in many ways, and the next one goes on
+            found, why = [], f"{type(e).__name__} {e}"
+        if found:
+            return [rounding(found[0][0]), rounding(found[-1][0])], ""
+    return [], str(why)
+
+
+def never_set(source: str) -> list[str]:
+    """Variables a draft reads and nothing sets: the tool has lost an assignment."""
+    text = re.sub(r"^ *(?:const )?\w+ v\d+;$|\bvirtual [^;]*;", "", source, flags=re.M)
+    names = dict.fromkeys(re.findall(r"^ *\w+ (v\d+);$", source, re.M))
+    return [v for v in names if re.search(rf"\b{v}\b", text) and not re.search(rf"(?<!\w){v} = |&{v}\b", text)]
+
+
+def rounding(source: str) -> str:
+    """With floating point: what is stored as a float is rounded there, as by the game's instructions, and not kept in a register."""
+    if not re.search(r"\b(float|double)\b|\d\.\d", source) or re.search(r"\b(sqrt|sin|cos|atan2)\(", source):       # then instructions, not calls
+        return source
+    at = source.rfind("\n", 0, source.rfind("\n{\n")) + 1         # behind the declarations: `pow` declared below it would be another function
+    return source[:at] + '#pragma optimize("p", on)\n' + source[at:]
+
+
+def place_of(reference: dict) -> str:
+    """Up to which draw the two games agree, and who draws next in each."""
+    if reference.get("identical") or "first_difference" not in reference:
+        return ""
+    row = next((c for c in reference.get("context") or [] if c["a"] != c["b"]), None)
+    return f"agrees for {reference['first_difference']} draws" + (f", then {row['a'][:2]} in the game and {row['b'][:2]} here" if row else "")
+
+
+def suspect(report: dict) -> str:
+    """Our function nearest to the end of a run that failed: the one that faulted, else the last of ours on the stack, else the one
+    a game that hangs is busy in. It may only have been handed something wrong, so this accuses nobody yet."""
+    for fault in reversed(report.get("faults") or []):
+        for place in (fault["where"], *fault.get("stack_code_words", [])):
+            if place.get("region") == "recovered-c":
+                return place["fn"]
+    busy = [name.split()[0] for name, _ in (report.get("samples") or {}).get("top", []) if name.endswith("recovered-c")]
+    return busy[0] if busy else ""
+
+
+def how_it_ended(report: dict) -> str:
+    faults, outcome = report.get("faults") or [], report.get("outcome") or {}
+    if faults:
+        return f"{faults[-1]['name']} at {faults[-1]['address']} ({faults[-1]['where'].get('fn', 'outside')}), data {faults[-1].get('data_address')}"
+    return f"{outcome.get('kind')} {outcome.get('exit_code', '')} after {outcome.get('ms', 0) // 1000} s, dialogs {report.get('dialogs')}"
+
+
+def side_by_side(folder: Path, wanted: int) -> int:
+    """So many runs at once as the disk has room for."""
+    return max(1, min(wanted, shutil.disk_usage(folder).free // ROOM))
+
+
+def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
+    """Play the build in `folder` against the stored reference: {verdict, suspect, where (what differed), reached}"""
+    run = folder.resolve() / f"run-{scenario}"
+    for old in run.glob("*"):       # the copy of the game stays: the rig then copies only what a run has changed
+        if old.name != "game-hybrid":
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
+    if shutil.disk_usage(folder).free < ROOM:
+        raise SystemExit("less than 3 GB free: a run would fail for that alone")
+    with tempfile.TemporaryFile() as sink:
+        subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", "CM0102/Runtime/rig/base", "--hybrid", str(folder.resolve()), "--originals", "0",
+                        "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or LIMIT)],
+                       cwd=env.ROOT, stdout=sink, stderr=subprocess.STDOUT)
+        sink.seek(0)
+        said = sink.read().decode("utf-8", "replace")
+    try:
+        result = json.loads((run / "parity.json").read_text(encoding="utf-8"))
+        report = json.loads((run / "run-hybrid.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise SystemExit(f"the rig itself failed, so this says nothing about the functions:\n{said[-1500:]}") from None
+    if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
+        raise SystemExit(f"the rig could not keep the log of {run}, which says nothing about the functions: {report['error']}")
+    if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
+        raise SystemExit(f"the rig says {result['verdict']}, which says nothing about the functions: is a reference stored for {scenario}?")
+    return {"verdict": result["verdict"], "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
+            "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
+            "where": place_of(result.get("reference") or {})}
+
+
+class Verdicts:
+    """What playing has said, by source text: a changed source is a new one. `wrong` holds everywhere, `plays` and `idle` for one scenario;
+    `same`, `partly`, `different` and `not checked` are what the emulator says (match/same.py)."""
+
+    def __init__(self, path: Path):
+        self.path, self.lock, self.said = path, threading.Lock(), {}
+        for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+            key, word, why = line.split("\t")
+            self.said.setdefault(key, {})[why if word != "wrong" else ""] = word
+
+    @staticmethod
+    def key(va: int, source: str) -> str:
+        return f"{va:08x}:{match.key(source)[:16]}"             # with the headers it uses
+
+    def of(self, va: int, source: str, scenario: str) -> str:
+        said = self.said.get(self.key(va, source), {})
+        return "wrong" if "" in said else said.get(scenario, "")
+
+    def add(self, sources: dict[int, str], word: str, why: str) -> None:
+        with self.lock, open(self.path, "a", encoding="utf-8", newline="\n") as f:
+            for va, source in sources.items():
+                self.said.setdefault(self.key(va, source), {})[why if word != "wrong" else ""] = word
+                f.write(f"{self.key(va, source)}\t{word}\t{' '.join(why.split())}\n")
+
+
+def emulator() -> str:
+    """The emulator and the rules it judges by: with others it is asked again."""
+    return "emulator@" + same.rules()
+
+
+RANK = {"same": 0, "partly": 1, "not checked": 2, "": 2, "different": 3}
+INPUTS = 60
+ENOUGH = 80             # per cent of the function that the inputs reach; below it the emulator is right about a part only
+RUNS = 10               # and so many of them have to say something and to come to the end
+
+
+def emulated(versions: dict[int, list[str]], verdicts: Verdicts) -> None:
+    """Ask the emulator about the versions of each function in turn, until one does the same as the game's."""
+    todo = {va: texts for va, texts in versions.items() if not {"same", "partly"} & set(said := [verdicts.of(va, s, emulator()) for s in texts]) and not all(said)}
+    with ProcessPoolExecutor(match.WORKERS, initializer=match.in_background) as pool:
+        for done in as_completed([pool.submit(compared, va, texts) for va, texts in todo.items()]):
+            va, answers = done.result()
+            for source, answer in answers:
+                verdicts.add({va: source}, answer, emulator())
+
+
+def compared(va: int, texts: list[str]) -> tuple[int, list[tuple[str, str]]]:
+    answers = []
+    for source in texts:
+        try:
+            answer, why = same.compared(va, source, INPUTS)
+            if answer == "same":
+                said, _, ended, share = map(int, re.findall(r"\d+", why))
+                answer = "same" if min(said, ended) >= RUNS and share >= ENOUGH else "partly"
+        except Exception:               # it gives up on a function in many ways, which says nothing about the function
+            answer = "not checked"
+        answers.append((source, answer if answer in RANK else "not checked"))
+        if answer in ("same", "partly"):
+            break
+    return va, answers
+
+
+def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int) -> dict[int, str]:
+    """The best version of each function: one that is not wrong, and of these the first that the emulator likes best. Groups that match are
+    right, any other is halved, and a function is wrong only if it fails alone; then its next version has its turn. In the end all play
+    together, since two may fail only side by side, without those that never ran and differ in the emulator."""
+    name, scenario = scenario, dated(scenario)
+    original, verdicts, reached = env.TARGET.read_bytes(), Verdicts(out / "verdicts.tsv"), set()
+    (out / "together.txt").unlink(missing_ok=True)
+    emulated(versions, verdicts)
+
+    def chosen() -> dict[int, str]:
+        left = {va: [s for s in texts if verdicts.of(va, s, scenario) != "wrong"] for va, texts in versions.items()}
+        return {va: min(texts, key=lambda s: RANK[verdicts.of(va, s, emulator())]) for va, texts in left.items() if texts}
+
+    def judge(sources: dict[int, str]) -> tuple[dict, list[dict[int, str]]]:
+        """What playing these alone gives, and the groups that remain to be played."""
+        begun, folder = time.time(), out / f"group-{threading.current_thread().name.rsplit('_')[-1]}"
+        manifest = write(folder, sources, original)
+        placed = {va: sources[va] for r in manifest["replaced"] if (va := int(r["va"], 16)) in sources}
+        for at, why in manifest["excluded"].items():
+            verdicts.add({int(at, 16): sources[int(at, 16)]}, "wrong", f"cannot be placed: {why}")
+        if sources and not placed:
+            return {}, []
+        found = play(folder, name)
+        ran, slept = ({va: s for va, s in placed.items() if (va in found["reached"]) == which} for which in (True, False))
+        named = int(found["suspect"][3:], 16) if found["verdict"] == "run-failed" and found["suspect"] else None
+        if found["verdict"] == "match":
+            verdicts.add(ran, "plays", scenario)
+            verdicts.add(slept, "idle", scenario)
+            rest = []
+        elif len(placed) == 1:
+            verdicts.add(placed, "wrong", f"{scenario}: {found['verdict']} {found['error']} {found['where']}"[:400])
+            rest = []
+        elif named in placed and len(placed) <= GROUP:          # alone it shows whether the fault is its own
+            rest = [{named: placed[named]}, {va: s for va, s in placed.items() if va != named}]
+        else:                           # only what ran can be the cause
+            one = list((ran or placed).items())
+            rest = [dict(one[:len(one) // 2]), dict(one[len(one) // 2:]), slept if ran else {}]
+        print(f"{len(placed)} functions, {time.time() - begun:.0f} s: {found['verdict']} "
+              f"{found['suspect'] or found['where'] or found['error'][:80]}", flush=True)
+        return found, [group for group in rest if group]
+
+    while todo := {va: s for va, s in chosen().items() if not verdicts.of(va, s, scenario)}:
+        if not reached:                 # what the scenario runs at all: the game without any of them says it
+            found, _ = judge({})
+            if found["verdict"] != "match":
+                raise SystemExit(f"the original itself does not match: {found['error']} {found['where']}")
+            reached = found["reached"]
+        ran = sorted(va for va in todo if va in reached)
+        likely = [va for va in ran if "plays" in (said := verdicts.said.get(verdicts.key(va, todo[va]), {})).values() or said.get(emulator()) in ("same", "partly")]
+        other = [va for va in ran if va not in likely]          # nearly all of the likely ones are right: they start as one group
+        groups = [likely, *(other[i:i + GROUP] for i in range(0, len(other), GROUP)), [va for va in todo if va not in reached]]
+        print(f"{len(todo)} to play, {len(ran)} of them run in {scenario}", flush=True)
+        with ThreadPoolExecutor(side_by_side(out, at_once)) as pool:
+            running = {pool.submit(judge, {va: todo[va] for va in group}) for group in groups if group}
+            while running:
+                done, running = wait(running, return_when=FIRST_COMPLETED)
+                running |= {pool.submit(judge, group) for f in done for group in f.result()[1]}
+    best = chosen()
+    for word, answer, text in (("plays", "same", "ran and played like the original"), ("plays", "partly", "did so too, and the emulator reaches a part of them"),
+                               ("plays", "not checked", "did so too, and the emulator cannot check them"),
+                               ("plays", "different", "did so too, but differ in the emulator: read them"),
+                               ("idle", "same", "were not reached, and do the same in the emulator"),
+                               ("idle", "partly", "were not reached, and the emulator reaches a part of them"), ("idle", "not checked", "were not reached or checked"),
+                               ("idle", "different", "were not reached and differ in the emulator: left out")):
+        named = [va for va, s in best.items() if (verdicts.of(va, s, scenario), verdicts.of(va, s, emulator()) or "not checked") == (word, answer)]
+        print(f"{len(named)} functions, {size(named):,} bytes {text}")
+        if (word, answer) == ("idle", "different"):
+            unlike = named
+    print(f"{len(versions) - len(best)} functions, {size(versions.keys() - best.keys()):,} bytes are wrong in every version")
+    best = {va: s for va, s in best.items() if va not in unlike}
+    shutil.rmtree(out / "src", ignore_errors=True)
+    (out / "src").mkdir()
+    for va, source in best.items():
+        (out / "src" / f"fn_{va:08x}.cpp").write_text(source, encoding="utf-8", newline="\n")
+    write(out, best, original)
+    found = play(out, name)
+    (out / "together.txt").write_text(found["verdict"], encoding="utf-8")
+    print(f"all {len(best)} together: {found['verdict']} {found['suspect']} {found['where']}")
+    return best
+
+
+def learn(out: Path, scenario: str, found: dict) -> None:
+    """A run of the whole build that matches speaks for each of its functions: those that ran play, the others stay idle there."""
+    if found["verdict"] == "match":
+        built = {int(r["va"], 16): r["source_sha256"] for r in json.loads((out / "hybrid-manifest.json").read_text(encoding="utf-8"))["replaced"]}
+        sources = {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in (out / "src").glob("fn_*.cpp")}
+        sources, verdicts = {va: s for va, s in sources.items() if built.get(va) == digest(s)}, Verdicts(out / "verdicts.tsv")
+        scenario = dated(scenario)
+        verdicts.add({va: s for va, s in sources.items() if va in found["reached"]}, "plays", scenario)
+        verdicts.add({va: s for va, s in sources.items() if va not in found["reached"]}, "idle", scenario)
+
+
+PLAYS = match.HERE / "plays"            # the C++ that is not exact, and in seen.tsv what each source was seen to do
+
+
+def store(out: Path) -> None:
+    """Take over what `sort` chose, except what never ran and differs in the emulator. What was seen of a source earlier stays."""
+    if not (out / "together.txt").exists() or (out / "together.txt").read_text(encoding="utf-8") != "match":
+        raise SystemExit("all of them together have not matched, so nothing is stored")
+    verdicts = Verdicts(out / "verdicts.tsv")
+    PLAYS.mkdir(exist_ok=True)
+    before = seen()
+    rows = {key: said for key, said in before.items() if "" in said}            # what was wrong once is not taken again
+    rows |= {key: {"": "wrong"} for key, said in verdicts.said.items() if "" in said}
+    for path in sorted((out / "src").glob("fn_*.cpp")):
+        va, source = int(path.stem[3:], 16), path.read_text(encoding="utf-8")
+        said = before.get(verdicts.key(va, source), {}) | verdicts.said.get(verdicts.key(va, source), {})
+        if "" not in said and ("plays" in said.values() or said.get(emulator()) != "different"):
+            (PLAYS / path.name).write_text(source, encoding="utf-8", newline="\n")
+    for path in sorted(PLAYS.glob("fn_*.cpp")):
+        key = verdicts.key(int(path.stem[3:], 16), path.read_text(encoding="utf-8"))
+        said = before.get(key, {}) | verdicts.said.get(key, {})
+        if (match.SRC / path.name).exists() or "" in said:
+            path.unlink()
+            continue
+        rows[key] = said
+    lines = ["\t".join([key, *(f"{where}={word}" for where, word in sorted(said.items()))]) + "\n" for key, said in sorted(rows.items())]
+    (PLAYS / "seen.tsv").write_text("".join(lines), encoding="utf-8", newline="\n")
+
+
+def seen() -> dict[str, dict[str, str]]:
+    path = PLAYS / "seen.tsv"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return {key: dict(word.split("=") for word in words) for key, *words in (line.split("\t") for line in lines)}
+
+
+def levels() -> dict[int, str]:
+    """`exact`: the game's own bytes. `plays`: ran in the game, and every random number stayed as it was. `same`: never ran, and does the
+    same in the emulator, which reached most of it.
+    `idle`: neither. The answers hold for the text they were given for."""
+    out, known = {}, seen()
+    for path in PLAYS.glob("fn_*.cpp"):
+        va = int(path.stem[3:], 16)
+        said = known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {})
+        if "" in said:
+            continue
+        plays = any(word == "plays" and "@" in where for where, word in said.items())           # without its steps a scenario says nothing
+        out[va] = "plays" if plays else "same" if said.get(emulator()) == "same" else "idle"
+    return out | {int(p.stem[3:], 16): "exact" for p in match.SRC.glob("fn_*.cpp")}
+
+
+def show() -> None:
+    known, total = levels(), size(match.game().functions)
+    for level, text in (("exact", "the game's own bytes"), ("plays", "ran in the game, and every random number stayed as it was"), ("same", "never ran; the same in the emulator"),
+                        ("idle", "never ran, not verified"), ("none", "no C++ that is not known to be wrong")):
+        named = [va for va in match.game().functions if known.get(va, "none") == level]
+        print(f"{level:6}{len(named):6} functions {size(named):10,} bytes {size(named) / total:6.1%}  {text}")
+
+
+def size(vas) -> int:
+    return sum(match.game().functions[va] for va in vas)
+
+
+def write(folder: Path, sources: dict[int, str], original: bytes) -> dict:
+    exe, manifest = build(sources, original)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "cm0102.exe").write_bytes(exe)
+    (folder / "hybrid-manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
+    return manifest
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("what", choices=("draft", "sort", "build", "run", "store", "show"))
+    parser.add_argument("out", type=Path, nargs="?")
+    parser.add_argument("scenario", nargs="?", default="play-days")
+    parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
+    parser.add_argument("--only", type=Path, help="a file of addresses, one per line")
+    parser.add_argument("--exact", action="store_true", help="the exact sources: a test of this tool")
+    parser.add_argument("--at-once", type=int, default=6, help="how many games play side by side")
+    parser.add_argument("--seconds", type=int, default=LIMIT, help="the longest a run may take; a season takes half an hour")
+    a = parser.parse_args()
+    if a.what == "show":
+        return show()
+    if a.out is None:
+        parser.error("which folder?")
+    if a.what == "store":
+        store(a.out)
+        return show()
+    if a.what == "run":
+        found = play(a.out, a.scenario, a.seconds)
+        learn(a.out, a.scenario, found)
+        print(json.dumps(found | {"reached": len(found["reached"])}, indent=1))
+        sys.exit(found["verdict"] != "match")
+    wanted = {int(line.split()[0].removeprefix("fn_"), 16) for line in a.only.read_text().splitlines() if line.strip()} if a.only else None
+    if a.what == "draft":
+        stored = {int(p.stem[3:], 16) for folder in (match.SRC, a.out) for p in folder.glob("fn_????????.cpp")}
+        return draft(a.out, sorted(va for va in match.game().functions if va not in stored and (wanted is None or va in wanted)))
+    without = pinned()
+    versions = {va: texts for va, texts in gather(a.drafts or [PLAYS], a.exact).items() if va not in without and (wanted is None or va in wanted)}
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.what == "sort":
+        sort(a.out, versions, a.scenario, a.at_once)
+        sys.exit((a.out / "together.txt").read_text(encoding="utf-8") != "match")
+    begun = time.time()
+    manifest = write(a.out, {va: texts[0] for va, texts in versions.items()}, env.TARGET.read_bytes())
+    print(f"{manifest['replaced_functions']} functions, {manifest['replaced_body_bytes']:,} bytes of the game as C++ "
+          f"in {time.time() - begun:.0f} s; {len(manifest['excluded'])} left out")
+    for va, why in list(manifest["excluded"].items())[:20]:
+        print(" ", va, why)
+
+
+if __name__ == "__main__":
+    main()

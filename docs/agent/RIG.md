@@ -75,7 +75,7 @@ py -3.13 -m cmre rig reference CM0102/Runtime/rig/NAME
 A reference keeps its scenario and the draw count its originals agreed on after each step, so it
 also checks every scenario whose steps are its opening (screenshots at the end aside), up to that
 step's count; `reference.opening_of` then names it. three-days, five-days, first-match and
-second-match are openings of `season.json`: run them with `--pins cmre/rig_scenarios/pins-season.json`
+second-match are openings of `season.json` (so is to-august): run them with `--pins cmre/rig_scenarios/pins-season.json`
 and one stored season reference checks all five. Only a step after which every original was at rest
 with the same count ends an opening, and a run must log exactly that many draws.
 

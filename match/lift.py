@@ -351,9 +351,11 @@ def words(types: list) -> int:
     return sum(2 if t in ("double", "s64", "u64") else 1 for t in types)
 
 
-def believed(args: list, cleanups: list, certain: list = ()) -> list | None:
+def believed(args: list, cleanups: list, certain: list = (), small: bool = False) -> list | None:
     """The arguments of a hint, as far as the callers agree. `certain` are the numbers shown by calls with a clean-up of their own.
-    Any other clean-up may serve several calls, but never less than one."""
+    Any other clean-up may serve several calls, but never less than one. In a `small` caller a pop may be the first of several."""
+    if small and args and all(c < words(args) for c in (*cleanups, *certain)):
+        return args
     if "..." in args or words(args) in certain or not certain and 2 * sum(c < words(args) for c in cleanups) <= len(cleanups):
         return args
     if len(set(certain)) > 1:
@@ -398,7 +400,7 @@ def build_signatures() -> dict:
         if args is not None and pops and words(args) != pops:
             args = None
         if args is not None and not pops:
-            args = believed(args, cleanup[va], certain[va])
+            args = believed(args, cleanup[va], certain[va], va >= importer.RUNTIME)
         if args is None:
             args = ["s32"] * pops if pops else believed([], [], certain[va]) or ["s32"] * min(cleanup[va], default=0) or None
         if ecx and not pops and convention != "CM_CDECL":
@@ -416,7 +418,7 @@ def build_signatures() -> dict:
     return out
 
 
-SIGNATURES = "signatures-14"       # another number whenever build_signatures finds something else
+SIGNATURES = "signatures-15"       # another number whenever build_signatures finds something else
 
 
 def saved_file(name: str, find):
@@ -446,6 +448,195 @@ def saved(name: str, find):
 
 def signature_file():
     return saved_file(SIGNATURES, build_signatures)
+
+
+def changes_part(i) -> bool:
+    """`or al, 1`, `and al, 0xfc`: the compiler's short way to change a whole eax, whose upper bytes stay."""
+    return i.mnemonic in ("and", "or", "xor", "add", "sub", "inc", "dec", "not", "neg") and i.op_str.split(",")[0] in ("al", "ax") and \
+        i.op_str not in ("al, al", "ax, ax")
+
+
+def wide_calls(code: list) -> set[int]:
+    """The functions behind which edx is read before anything sets it: they give back 64 bits."""
+    at, out = {i.address: n for n, i in enumerate(code)}, set()
+    for n, call in enumerate(code):
+        if call.mnemonic != "call" or call.operands[0].type != 2:
+            continue
+        todo, seen = [n + 1], set()
+        while todo:
+            k = todo.pop()
+            if k in seen or k >= len(code):
+                continue
+            seen.add(k)
+            i = code[k]
+            reads, writes = ({i.reg_name(r) for r in some} for some in i.regs_access())
+            if i.mnemonic in ("xor", "sub", "sbb") and i.op_str == "edx, edx" or i.mnemonic == "cdq" or (i.mnemonic, i.op_str) == ("or", "edx, 0xffffffff"):
+                continue
+            if "edx" in reads:
+                out.add(call.operands[0].imm)
+                break
+            if writes & {"edx", "dx", "dl", "dh"} or i.mnemonic in ("call", "ret"):
+                continue
+            if i.mnemonic[0] == "j":
+                if i.operands[0].type == 2 and i.operands[0].imm in at:
+                    todo.append(at[i.operands[0].imm])
+                if i.mnemonic == "jmp":
+                    continue
+            todo.append(k + 1)
+    return out
+
+
+def fates(code: list) -> list[tuple[int, int, bool]]:
+    """What becomes of the result of each call to a known function: (the function, bytes of eax read on some way after it, does it reach
+    the end, so that the caller of this function gets it?). Every way is followed until eax is another."""
+    at, out = {i.address: n for n, i in enumerate(code)}, []
+
+    def after(n: int) -> tuple[int, bool]:
+        todo, seen, read, up = [n], set(), 0, False
+        while todo:
+            n = todo.pop()
+            if n in seen or n >= len(code):
+                continue
+            seen.add(n)
+            i = code[n]
+            reads, writes = ({i.reg_name(r) for r in some} for some in i.regs_access())
+            if i.mnemonic in ("xor", "sub") and i.op_str == "eax, eax":
+                reads = set()
+            if i.mnemonic == "and" and i.op_str.startswith("eax, ") and i.operands[1].type == 2 and i.operands[1].imm in (0xFF, 0xFFFF):
+                reads, writes = {"al" if i.operands[1].imm == 0xFF else "ax"}, {"eax"}
+            read = max([read] + [{"eax": 4, "ax": 2, "ah": 2, "al": 1}.get(r, 0) for r in reads])
+            if i.mnemonic == "ret":
+                up = True
+            elif i.mnemonic[0] == "j":
+                if i.operands[0].type != 2:
+                    read = 4                                                # a table of jumps: anything may follow
+                elif i.operands[0].imm in at:
+                    todo.append(at[i.operands[0].imm])
+                else:
+                    up = True                                               # the last call of a function, written as a jump
+                if i.mnemonic != "jmp":
+                    todo.append(n + 1)
+            elif i.mnemonic != "call" and (changes_part(i) or not writes & {"eax", "ax", "al"}):         # above a new low byte there is only a leftover
+                todo.append(n + 1)
+        return read, up
+
+    for n, i in enumerate(code):
+        if i.mnemonic == "call" and i.operands[0].type == 2:
+            out.append((i.operands[0].imm, *after(n + 1)))
+        elif i.mnemonic[0] == "j" and i.operands[0].type == 2 and i.operands[0].imm not in at:
+            out.append((i.operands[0].imm, 0, True))
+    return out
+
+
+def own_width(code: list) -> tuple[int, set]:
+    """The bytes of its result a function sets itself, and the functions whose result it hands on. Every way back from a return is followed
+    to what sets eax. `xor al, al` before a return is no int: its upper bytes would be a leftover. With nothing at all there is no result."""
+    at, ahead = {i.address: n for n, i in enumerate(code)}, defaultdict(list)
+    for n, i in enumerate(code):
+        if i.mnemonic[0] == "j" and i.operands[0].type == 2 and i.operands[0].imm in at:
+            ahead[at[i.operands[0].imm]].append(n)
+        if i.mnemonic not in ("jmp", "ret"):
+            ahead[n + 1].append(n)
+    found, last = 4, set()
+    todo, seen = [(n, 4) for n, i in enumerate(code) if i.mnemonic == "ret"], set()
+    while todo:
+        n, part = todo.pop()
+        if (n, part) in seen:
+            continue
+        seen.add((n, part))
+        if n == 0:
+            found = min(found, part if part < 4 else 0)
+        for k in ahead[n]:
+            i = code[k]
+            if i.mnemonic == "call":
+                if part < 4:                # what is above the byte comes from the callee
+                    found = min(found, part)
+                elif i.operands[0].type == 2:
+                    last.add(i.operands[0].imm)
+                continue
+            writes = {i.reg_name(r) for r in i.regs_access()[1]}
+            clear = i.mnemonic in ("xor", "sub") and i.op_str in ("eax, eax", "al, al", "ax, ax")
+            if "eax" in writes:             # a xor eax, eax above it makes the narrow value an int
+                found = found if clear else min(found, part)
+            elif writes & {"al", "ax"} and part == 4 and not changes_part(i):
+                part_here = 1 if "al" in writes else 2
+                if clear or i.mnemonic == "mov" and i.operands[1].type == 2:
+                    found = min(found, part_here)
+                else:
+                    todo.append((k, part_here))
+            else:
+                todo.append((k, part))
+    return found, last
+
+
+def fates_of(va: int) -> tuple[list, int, set, set]:
+    code = list(match.detail().disasm(match.game().read(va, match.game().functions[va]), va))
+    return fates(code), *own_width(code), wide_calls(code)
+
+
+def needs(rows: dict, pointers: set) -> dict:
+    """The bytes of its result that a function has to get right (-1: it has none, 8: edx too): what some caller reads, and all of it when it can be
+    called through a pointer or nobody is seen calling it, but no more than it sets. A caller that hands the result on needs what its own
+    callers need."""
+    own = {va: 0 if va in eh.DESTRUCTORS else row[1] for va, row in rows.items()}
+    behind = defaultdict(set)
+    for va, row in rows.items():
+        for target in row[2] & own.keys():
+            behind[target].add(va)
+    todo = [va for va, n in own.items() if n < 4]
+    while todo:                             # one way that ends in a function without a result shows it for all
+        target = todo.pop()
+        for va in behind[target]:
+            if own[target] < own[va]:
+                own[va] = own[target]
+                todo.append(va)
+    need, handed, called = dict.fromkeys(rows, 0), defaultdict(set), set()
+    for va, row in rows.items():
+        for target, read, up in row[0]:
+            if target in need:
+                called.add(target)
+                need[target] = max(need[target], read)
+                if up:
+                    handed[va].add(target)
+    used = dict(need)
+    for va in need:
+        if va in pointers or va not in called:
+            need[va] = 4
+        need[va] = min(need[va], own[va] or used[va])           # a caller that reads it is believed
+    need |= {va: 8 for row in rows.values() for va in row[3] if va in need}
+    todo = [va for va, n in need.items() if n]
+    while todo:
+        va = todo.pop()
+        for target in handed[va]:
+            if need[target] < (n := min(need[va], own[target] or need[va])):
+                need[target] = n
+                todo.append(target)
+    return need | {va: -1 for va, n in need.items() if not n and not own[va]}
+
+
+def build_needed() -> dict:
+    from concurrent.futures import ProcessPoolExecutor
+
+    img = match.game()
+    with ProcessPoolExecutor(match.WORKERS) as pool:
+        rows = dict(zip(img.functions, pool.map(fates_of, img.functions, chunksize=100)))
+    return needs(rows, {v for _, data in img.sections for k in range(4) for v, in struct.iter_unpack("<I", data[k:k + (len(data) - k & ~3)])})
+
+
+@functools.cache
+def needed() -> dict[int, int]:
+    return {int(va): n for va, n in saved("needed-6", build_needed).items()}
+
+
+def result(va: int) -> str:
+    """What a draft has to return. A result too many does no harm."""
+    signature, need = signatures()[va], needed().get(va, 4)
+    if signature.ret in ("float", "double", "s64", "u64"):
+        return signature.ret
+    if need in (-1, 8):
+        return "void" if need < 0 else "s64"
+    have = {"void": 0, "s8": 1, "u8": 1, "s16": 2, "u16": 2}.get(signature.ret, 4)
+    return signature.ret if need <= have else {1: "s8", 2: "s16"}.get(need, "s32")
 
 
 @functools.cache
@@ -591,6 +782,8 @@ class Maker:
             return self.extend("sext", value)           # the other half was never set: nothing can depend on it
         if old.op == "ins" and old.v == shift and old.a[1].w <= w:
             return self.ins(old.a[0], value, shift)
+        if not shift and value.op != "bool" and moved_up(old, w):
+            return self.bin("or", old, self.extend("zext", value, old.w))       # two bytes put together, the high one first
         if value.op in ("and", "or", "xor") and value.a[1].op == "const" and old.w == 32:
             # x & ~63 only touches the lowest byte, so only that is written
             part = old if not shift else self.bin("shr", old, self.c(shift))
@@ -603,7 +796,7 @@ class Maker:
     def bin(self, op: str, a: Node, b: Node) -> Node:
         w = a.w
         if a.op == "const" and b.op == "const":
-            x, y, sx, sy = a.v, b.v, signed(a.v, w), signed(b.v, w)
+            x, y, sx = a.v, b.v, signed(a.v, w)
             folded = {"add": x + y, "sub": x - y, "mul": x * y, "and": x & y, "or": x | y, "xor": x ^ y,
                       "shl": x << (y & 31), "shr": x >> (y & 31), "sar": sx >> (y & 31)}
             if op in folded:
@@ -721,6 +914,11 @@ def summands(n: Node, depth: int = 5) -> list[Node]:
 
 def is_sign(s: Node, x: Node) -> bool:
     return s.op == "sar" and is_const(s.a[1], 31) and s.a[0] is x
+
+
+def moved_up(n: Node, w: int) -> bool:
+    """A value that was moved to the left, so that its lowest `w` bits are free: `mov ah, [x]` after `xor eax, eax`."""
+    return n.op == "shl" and n.a[1].op == "const" and n.a[1].v >= w or n.op == "mul" and n.a[1].op == "const" and n.a[1].v > 0 and not n.a[1].v & MASK[w]
 
 
 def read_twice(a: Node, b: Node) -> bool:
@@ -1358,6 +1556,7 @@ class Builder(Maker):
                             taken.add(note[n])
                         else:
                             access.append((note[n], op.size))
+        passed = set(taken)
         self.objects, self.groups, self.parts = {}, [], set()       # parts: variables that are also written or read in part
         body = eh.body(self.flow.img, self.flow.va) if self.flow.frame else None
         sizes, slots = {}, []           # slots: where a pointer lies that the clean-up code deletes
@@ -1393,8 +1592,12 @@ class Builder(Maker):
                 if a and a.kind == "local" and a.slot in sizes and a.slot not in whole | money and eh.DESTRUCTORS.get(a.destructor) not in eh.SIZES:
                     until = min([o for o in (*sizes, *slots) if o > a.slot], default=-12)
                     size = max(sizes[a.slot], min(reached.get(a.slot, 0), until - a.slot))
-                    until = min([until, *(o for o in taken if o > a.slot)])
+                    given = {w[1] for c in calls for w in (*c.pushed, c.receiver) if isinstance(w, tuple) and w[0] == "frame"}
+                    # to be played: an address that no call gets is a list in the object, which others fill
+                    until = min([until, *(o for o in taken if o > a.slot and (o in given or not self.options.get("in order")))])
                     sizes[a.slot] = size if a.slot + size >= until else max(size, eh.last_field(a.slot + sizes[a.slot], until, access, self.is_variable) - a.slot)
+                    if self.options.get("in order"):                # to be played: a callee may fill more of it than can be seen, so it gets the gap
+                        sizes[a.slot] = min([until, *(o for o, _ in access if o >= a.slot + sizes[a.slot])]) - a.slot
         self.placed = dict(sizes)
         self.copied, self.loads = {}, {}         # loads: (block, address) -> where from, and what was loaded
         for chain in self.structure_copies():
@@ -1471,8 +1674,55 @@ class Builder(Maker):
                 self.groups.remove((o, s))
                 if (o & ~3, 4) not in self.groups:
                     self.groups.append((o & ~3, 4))
+        self.keep_stores(passed)
         self.low = low
         self.fslots = {g: s for g, s in self.fslots.items() if g in self.groups}
+
+    def keep_stores(self, passed: set) -> None:
+        """The compiler leaves out a store that nobody reads. One that is there belongs to the object below it: to the one whose address
+        others got (`passed`), with what lies between, or behind an object that is longer than its class. A slot that is read elsewhere
+        may as well be a register put away for nothing: only right behind such an object it is part of it."""
+        for g in sorted((g for g in self.groups if g[0] < 0), reverse=True):        # a table that a pointer walks down
+            if g[0] + g[1] in passed & self.objects.keys() - self.placed.keys() and self.unread(g) == (True, False):
+                self.groups.remove(g)
+                self.objects[g[0]] = g[1] + self.objects.pop(g[0] + g[1])
+                passed = passed | {g[0]}
+        for g in sorted(g for g in self.groups if g[0] < 0 and g not in self.fslots and not (self.flow.frame and -12 <= g[0])):
+            stored, read = self.unread(g)
+            below = max((o for o in self.objects if o < g[0]), default=None)
+            start = max((o for o in self.objects if o < g[0] and o in passed), default=None)
+            if not stored or below is None or any(below < o < g[0] for o, _ in self.groups):
+                continue
+            own = start is None or start in self.placed or any(start < o < g[0] for o in (*self.placed, *(o for o, _ in self.groups)))
+            if read and (own or g[0] - below - self.objects[below] > 3):
+                continue
+            self.groups.remove(g)
+            if own:
+                self.objects[g[0]] = g[1]
+            else:
+                self.objects = {o: s for o, s in self.objects.items() if not start < o < g[0]} | {start: g[0] + g[1] - start}
+
+    def unread(self, g: tuple) -> tuple[bool, bool]:
+        """(is there a store in this slot that no path reads after it, is it read at all)"""
+        uses: list[list] = [[] for _ in self.blocks]
+        for n, b in enumerate(self.blocks):
+            for i in b.insns:
+                note = self.flow.notes[b.key, i.address]
+                for k, op in enumerate(i.operands):
+                    if op.type == 3 and k in note and "argument" not in note and self.group(note[k]) == g:
+                        how = ["read"] if i.mnemonic == "lea" else how_used(i, k)
+                        uses[n] += [h if h == "read" or op.size == g[1] else "in part" for h in how]
+        wanted, stored, changed = [False] * len(self.blocks), False, True
+        while changed:
+            changed = stored = False
+            for n in reversed(range(len(self.blocks))):
+                now = any(wanted[t] for t in self.blocks[n].succs)
+                for how in reversed(uses[n]):
+                    stored |= how != "read" and not now
+                    now = how == "read" or now and how == "in part"
+                changed |= now != wanted[n]
+                wanted[n] = now
+        return stored, any("read" in u for u in uses)
 
     def reached(self) -> dict[int, int]:
         import reach
@@ -3072,7 +3322,7 @@ def recompute(blocks) -> None:
                 continue
             if pure(first) and all(pure(x) and same(first, x) for x in n.a[1:]) and all(
                     dom[n.blk] >> x.blk & 1 for x in leaves_of(first) if x.op != "param"):
-                replaced[n] = first
+                replaced[n] = in_place(first, blocks[n.blk].start, n.blk)       # not in the first path alone
         if not replaced:
             return
         substitute(blocks, replaced)

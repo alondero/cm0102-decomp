@@ -64,7 +64,7 @@ def test_a_value_that_is_used_later_stays():
 
 
 def test_a_method_with_a_buffer_and_bit_fields():
-    bits = [f"((SBits0_6 *)(self + 12))->field = ((SBits0_6 *)(a1 + 12))->field;", "((Bits7_1 *)(self + 12))->field = ((Bits7_1 *)(a1 + 12))->field;"]
+    bits = ["((SBits0_6 *)(self + 12))->field = ((SBits0_6 *)(a1 + 12))->field;", "((Bits7_1 *)(self + 12))->field = ((Bits7_1 *)(a1 + 12))->field;"]
     text = records.joined(source(*FRONT, *bits, "((T *)(self + 13))->fn_00a00100((u32)local_8, a1 + 13);"))
     assert "s8 b12_0 : 6;\n    u8 : 1;\n    u8 b12_7 : 1;" in text and "u8 buffer[8]; ((T *)this)->fn_00a00100((u32)buffer, (s32)&o);" in text
 

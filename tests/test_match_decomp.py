@@ -14,7 +14,6 @@ import eh  # noqa: E402
 import importer  # noqa: E402
 import lift  # noqa: E402
 import match  # noqa: E402
-import patterns  # noqa: E402
 import rewrite  # noqa: E402
 
 VA, ONE, TWO, MANY, STOP = 0x00401000, 0x00401100, 0x00401140, 0x00401180, min(importer.NORETURN)
@@ -622,6 +621,8 @@ def test_a_call_with_its_own_clean_up_shows_the_number_of_arguments(monkeypatch)
     assert lift.believed([], [2], [2]) == ["s32", "s32"] and lift.believed(["u8", "u32", "u32"], [3, 1], [1]) == ["u8"]
     assert lift.believed(["u32", "u32"], [2], [1, 2]) == ["u32", "u32"]     # one of them agrees
     assert lift.believed(["u32"], [4, 5], [4, 5]) is None                   # any number of arguments: every call shows its own
+    # the runtime library was built to be small: a caller there removes two arguments with two pops and other work between them
+    assert lift.believed(["u32", "u32"], [1, 1], [1, 1], small=True) == ["u32", "u32"]
 
 
 def test_a_caller_that_gives_up_its_own_frame_removes_no_arguments(monkeypatch):
@@ -1912,3 +1913,184 @@ def test_the_last_stage_tries_other_types_for_a_variable():
         others.append(decomp.lives.types(rewrite.function(tree)).get("w"))
     assert {"u8", "s16", "u16"} <= set(kinds)
     assert "s32" in others
+
+
+def test_a_value_that_every_path_calculates_is_set_on_every_path(cpp):
+    """0051a150: each case of a switch works out the same address. The variable for it was set in the first case only."""
+    out = cpp("8b542404 8b442408 85c0 740c"         # if (a2 != 0)
+              "8d4a43 c7421001000000 eb0a"          # { ecx = a1 + 67; a1[4] = 1; }
+              "8d4a43 c7421002000000"               # else { ecx = a1 + 67; a1[4] = 2; }
+              "8b01 8902 8b4104 894204 c3", args=["s32", "s32"], ret="void")
+    text = "\n".join(out)
+    named = re.search(r"(v\d+) = a1 \+ 67;", text)
+    assert not named or text.index(named[0]) < text.index("if (") or text.index(named[0]) > text.rindex("= 2;") or text.count(named[0]) == 2, text
+
+
+def test_what_the_game_stores_and_never_reads_belongs_to_the_record_below(cpp):
+    """005c5f40 hands a record of 79 bytes to a function. Two words copied into its middle were an object of their own, and what is stored
+    behind them had no reader left: 25 stores were lost."""
+    out = cpp("83ec18 8b44241c c7042405000000"               # sub esp, 24; eax = a1; record[0] = 5
+              "8b08 8b5004 894c2408 8954240c"                # record[2], record[3] = a1[0], a1[1]
+              "c744241009000000 c644241407"                  # record[4] = 9; the byte at 20 = 7
+              "8d0c24 51 {one} 83c404 83c418 c3", args=["s32"], ret="void")
+    text = "\n".join(out)
+    assert "= 9;" in text and "= 7;" in text and text.count("u8 local_") == 1, text
+
+
+def test_a_store_that_nobody_reads_after_it_belongs_to_the_record_it_adjoins(cpp):
+    """005c5f40: the last word of the record is read, changed and stored, and the function never looks at it again."""
+    out = cpp("83ec18 8b44241c c7042405000000"               # sub esp, 24; eax = a1; record[0] = 5
+              "8b08 8b5004 894c2408 8954240c"                # record[2], record[3] = a1[0], a1[1]
+              "668164241001f8 8b442410 83c803 6689442410"    # the word at 16 &= 0xf801; the word at 16 |= 3
+              "8d0c24 51 {one} 83c404 83c418 c3", args=["s32"], ret="void")
+    text = "\n".join(out)
+    assert "| 3" in text and text.count("u8 local_") == 1, text
+
+
+def test_a_table_that_is_walked_down_starts_below_the_address_taken(cpp):
+    """0088e420: six bytes on the stack, the address of the last one, and a pointer that counts down. The other five were lost."""
+    out = cpp("83ec04 c6042401 c644240102 c644240204 c644240308"      # u8 table[4] = {1, 2, 4, 8};
+              "8d442403 50 {one} 83c404 83c404 c3", args=["s32"], ret="void")
+    text = "\n".join(out)
+    assert all(f"= {n};" in text for n in (1, 2, 4, 8)) and "local_4 + 3)" in text, text
+
+
+def test_the_last_byte_of_an_argument_used_as_a_variable(cpp):
+    """0094fe81 reads one byte into the top byte of its third argument: the address was that of the lowest."""
+    out = cpp("8d442407 50 {one} 83c404 c3", args=["s32"], ret="void")          # lea eax, [esp+7]; push eax; call
+    assert out == ["fn_00401100((u32)((u8 *)&a1 + 3));"]
+
+
+@pytest.mark.parametrize("behind, read, up", [
+    ("c3", 0, True),                            # handed on
+    ("33c0 c3", 0, False),
+    ("85c0 c3", 4, True),
+    ("3c01 7402 33c0 c3", 1, True),             # cmp al, 1; je over the xor
+    ("7404 8bc6 eb02 0bf0 c3", 4, True),        # read on one way only
+    ("668bc8 b805000000 c3", 2, False),
+    ("84c0 8a4604 50 c3", 1, False),            # test al, al; mov al, [esi+4]; push eax: what is above is a leftover
+    ("25ff000000 c3", 1, False),                # and eax, 0xff
+    ("25ffff0000 c3", 2, False),
+    ("2500010000 c3", 4, False),
+    ("e8f0000000 c3", 0, False),                # the next call answers something else
+    ("ff248500104000", 4, False),
+    ("0c01 50 c3", 4, True), ("24fc 50 c3", 4, True), ("0c01 84c0 33c0 c3", 1, False),      # `x | 1` as or al, 1 keeps the upper bytes
+    ("41414141414141414141414141 3c01 33c0 c3", 1, False),      # the old rule gave up after ten instructions
+])
+def test_every_way_behind_a_call_shows_what_becomes_of_its_result(behind, read, up):
+    code = bytes.fromhex("e8fb0f0000" + behind.replace(" ", ""))
+    assert lift.fates(list(match.detail().disasm(code, 0x401000)))[0] == (0x402000, read, up)
+
+
+@pytest.mark.parametrize("code, width", [
+    ("33c0 c3", 4), ("32c0 c3", 1), ("b001 5e 83c408 c20400", 1), ("8a4604 c3", 1),
+    ("33c0 8a4604 c3", 4), ("8b4608 8a4604 c3", 1), ("83f801 0f94c0 c3", 1), ("8b4608 3bc1 0f94c0 c3", 1),
+    ("8b4608 c3 32c0 c3", 1),                   # one return shows it for all
+    ("8b4608 0c01 c3", 4), ("8a4608 0c01 c3", 1), ("8b4608 24fc c3", 4),        # or al, 1; and al, 0xfc: a part of an int
+    ("668b4604 c3", 2), ("8b4608 668b4604 c3", 2), ("66b80300 c3", 2),
+    ("33c0 85c9 7403 8b5104 8a4604 c3", 4),     # xor eax, eax in front of a branch holds on both ways
+    ("85c9 7402 33c0 8a4604 c3", 1),            # and on one of them only
+    ("85c9 7403 8b4604 c3", 0),                 # test ecx, ecx / je over mov eax, [esi+4]: nothing sets it on the other way
+    ("ff248500104000 8a4604 c3", 4),            # reached through a table: unknown
+])
+def test_a_function_shows_the_width_of_its_result(code, width):
+    assert lift.own_width(list(match.detail().disasm(bytes.fromhex(code.replace(" ", "")), 0x401000)))[0] == width
+
+
+def test_a_flag_is_no_address_though_a_function_lies_there(cpp):
+    """`x & (u32)fn_00800000`: Visual C++ 6 tests the bytes at that address. 006e2f20 and 40 others had a flag of 0x800000."""
+    out = cpp("f744240400008000 7403 b001 c3 32c0 c3", lambda img: img.functions.update({0x00800000: 16}), args=["s32"], ret="s8")
+    assert out[0] == "if ((a1 & 0x800000) != 0) {"
+
+
+def test_a_byte_of_a_result_whose_upper_half_is_used_too_stays_a_byte(cpp):
+    """006bc030 tested the whole of eax after 006cb780, which sets al only: `(s32)v21 != 0`."""
+    # call one / mov ecx, [esp+4] / mov [ecx+8], edx / test al, al / je / mov [ecx], 7 / ret
+    text = " ".join(cpp("{one} 8b4c2404 895108 84c0 7406 c70107000000 c3", ret="void", args=["s32"]))
+    assert ">> 32" in text and "(s8)v1 != 0" in text, text
+
+
+def test_a_copy_for_the_way_out_leaves_the_variable_of_the_next_round_alone(cpp):
+    """00538bc0: the sum began each round at the sum of the last one, since `v20 = v21;` stood in front of the branch."""
+    # mov edx, [esp+4] / mov ecx, [edx+16] / L: mov eax, ecx / cmp [edx], 0 / je J / I: add eax, [edx+4] / dec [edx+12] / jne I
+    # cmp eax, 12 / jge X / xor ecx, ecx / J: dec [edx+8] / jne L / X: mov [edx+20], eax / mov [edx+24], eax / ret
+    code = cpp("8b542404 8b4a10 8bc1 833a00 740f 034204 ff4a0c 75f8 83f80c 7d07 33c9 ff4a08 75e5 894214 894218 c3", ret="void", args=["s32"])
+    end = code.index("} while (v3 != 0);")
+    assert code[end - 2:end] == ["v1 = 0;", "v3 = *(s32 *)(a1 + 8) -= 1;"] and "v1 = v2;" in code[end:], "\n".join(code)
+
+
+def test_a_method_called_with_a_pair_and_with_two_halves_has_two_forms(cpp):
+    """0083f3a0: `s8 fn_0084af00(s32, ...)` in a class makes Visual C++ push `this`, and every argument was one place off."""
+    def method(img):
+        img.signatures = {ONE: lift.Signature(pops=2, ecx=True, args=["u32", "u32"], ret="void")}
+
+    # mov ecx, [esp+4] / push 1 / push 2 / call one / push 3 / call two / add esp, 4 / push edx / push eax / mov ecx, [esp+12] / call one / ret
+    body = cpp("8b4c2404 6a01 6a02 {one} 6a03 {two} 83c404 52 50 8b4c240c {one} c3", method, ret="void", args=["s32"])
+    assert body == ["((T *)a1)->fn_00401100(2, 1);", "((T *)a1)->fn_00401100(fn_00401140(3));"], body
+    source = importer.emit(decomp.parse(decomp.draft(VA, {})), False, VA)
+    assert "    void fn_00401100(s32, s32);\n    void fn_00401100(s64);\n" in source and "..." not in source, source
+
+
+def test_what_a_destructor_leaves_behind_is_no_result(monkeypatch):
+    """0084b580 ends with the destructor of a list. A draft that returned its eax called it by hand, and the class did once more."""
+    def code(text, target):
+        data = bytes.fromhex(text) + b"\xe8" + struct.pack("<i", target - (0x401000 + len(bytes.fromhex(text)) + 5)) + bytes.fromhex("83c408 c3")
+        return list(match.detail().disasm(data, 0x401000))
+
+    destructor = next(iter(lift.eh.DESTRUCTORS))
+    assert lift.own_width(code("8d4c2410", destructor)) == (4, {destructor})
+    # two that call it last, one of them with a caller that reads the result
+    rows = {destructor: ([], 0, set(), set()), 1: ([(2, 0, False)], 4, {destructor}, set()), 2: ([(3, 4, False)], 4, {1}, set()), 3: ([(1, 0, False)], 4, {destructor}, set()), 4: ([], 4, set(), set())}
+    assert lift.needs(rows, pointers={1, 4}) == {destructor: -1, 1: -1, 2: -1, 3: 4, 4: 4}
+    for need, known, ret in ((0, "s32", "s32"), (-1, "s32", "void"), (-1, "double", "double")):       # nobody uses it; it sets none; not in eax
+        monkeypatch.setattr(lift, "needed", lambda: {VA: need})
+        monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature(ret=known)})
+        assert lift.result(VA) == ret
+
+
+def test_what_a_caller_reads_stands_against_a_way_without_a_result():
+    """1 has a value on some of its ways out only, 2 hands it on, and 3 reads all of it."""
+    rows = {1: ([], 0, set(), set()), 2: ([(1, 0, True)], 4, {1}, set()), 3: ([(2, 4, False)], 4, set(), set())}
+    assert lift.needs(rows, pointers={3}) == {1: 4, 2: 4, 3: 4}
+    rows[3] = ([(2, 4, False)], 4, set(), {2})                  # and edx: both halves on the whole way
+    assert lift.needs(rows, pointers={3}) == {1: 8, 2: 8, 3: 4}
+
+
+@pytest.mark.parametrize("behind, wide", [
+    ("52 50 c3", True), ("85d2 c3", True),          # push edx; push eax: both halves
+    ("33d2 52 c3", False), ("99 52 c3", False), ("8bd0 52 c3", False), ("8a5104 52 c3", False),    # xor edx, edx; cdq; mov edx, eax; dl only
+    ("85c0 7401 52 c3", True), ("e8f0000000 52 c3", False), ("1bd2 52 c3", False), ("83caff 52 c3", False),      # sbb edx, edx; or edx, -1
+])
+def test_who_reads_edx_behind_a_call_reads_64_bits(behind, wide):
+    code = list(match.detail().disasm(bytes.fromhex("e8fb0f0000" + behind.replace(" ", "")), 0x401000))
+    assert (0x402000 in lift.wide_calls(code)) == wide
+
+
+def test_a_number_whose_high_byte_stands_first(cpp):
+    """00942a40 reads the tables of a font file: `mov ah, [x]`, `mov al, [x + 1]`. The high byte got lost."""
+    for code in ("8b4c2404 33c0 8a21 8a4101 c3", "8b4c2404 33c0 8a4101 8a21 c3",
+                 "8b4c2404 33c0 660fb611 41 8ae2 8a01 c3"):                # movzx dx, [ecx] / inc ecx / mov ah, dl / mov al, [ecx]
+        text = " ".join(cpp(code, ret="s32", args=["s32"]))
+        assert "<< 8" in text or "* 256" in text, text
+        assert "|" in text or "+" in text.split("return")[1], text
+
+
+def test_what_a_register_held_above_a_new_byte_is_still_left_out(cpp):
+    # mov eax, [esp + 4] / mov ecx, [eax] / mov al, [ecx] / ret: above al is a pointer, which is not meant
+    text = " ".join(cpp("8b442404 8b08 8a01 c3", ret="s32", args=["s32"]))
+    assert "|" not in text
+
+
+def test_ten_million_pounds_are_no_address(cpp):
+    """0085fc50 compared 12,500,000 + x with 0. As an address (0x00bebc20 lies in the data) the sum had no sign, and the branch never ran."""
+    # mov eax, [esp + 4] / add eax, 12500000 / test eax, eax / jge +3 / xor eax, eax / ret / mov eax, 1 / ret
+    text = " ".join(cpp("8b442404 0520bcbe00 85c0 7d03 33c0 c3 b801000000 c3", ret="s32", args=["s32"]))
+    assert "g_00bebc20" not in text and "12500000" in text, text
+
+
+def test_a_value_is_handed_on_before_its_variable_is_cleared(cpp):
+    """0062c680: at one join the days go from one place into another and their own place becomes 0. The draft cleared it first."""
+    # sub esp, 8 / xor eax, eax / mov [esp], eax / mov [esp+4], eax / mov esi, [esp+0xc] / add esi, 3 / cmp esi, 10 / jge +5
+    # mov [esp], esi / jmp +4 / mov [esp+4], esi / mov ecx, [esp] / mov edx, [esp+4] / lea eax, [ecx+ecx*2] / lea eax, [eax+edx*4] / add esp, 8 / ret
+    text = " ".join(cpp("83ec08 33c0 890424 89442404 8b74240c 83c603 83fe0a 7d05 893424 eb04 89742404 8b0c24 8b542404 8d0449 8d0490 83c408 c3", ret="s32", args=["s32"]))
+    assert not re.search(r"\b(v\d+) = 0; (?:v\d+ = \w+; )*v\d+ = \1;", text), text
