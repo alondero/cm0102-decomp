@@ -760,5 +760,6 @@ def test_a_folder_that_holds_a_protected_one_is_not_deleted(tool, command):
 
 
 @pytest.mark.parametrize("command", ["rm -rf CM0102/Runtime/scratch", "rm notes.txt", "rm -rf C:/tmp/old", "rm notes.txt; git merge origin/main"])
-def test_other_deletions_stay_allowed(command):
-    assert decide("Bash", command=command)[0] == "allow"
+def test_other_deletions_stay_allowed(command, tmp_path):
+    """With a lease of its own: a full check holds the real one while this runs."""
+    assert decide_with_lease(tmp_path / "command.lock", "Bash", command=command)[0] == "allow"
