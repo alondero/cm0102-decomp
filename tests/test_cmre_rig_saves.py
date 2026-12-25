@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from cmre import cli, env, rig, rig_saves
+from unavailable import needs_windows  # noqa: E402
 
 ORIGINAL_EXE = b"original"
 DATA_START = 12 + 268 * 1000
@@ -667,6 +668,7 @@ def test_a_config_that_is_not_as_expected_is_not_patched(shared, tmp_path, bad, 
 
 
 @pytest.mark.parametrize("folder", (None, "..\\shared-saves\\"))
+@needs_windows
 def test_a_run_refuses_a_save_folder_outside_its_copy(shared, tmp_path, monkeypatch, folder):
     base, saves = shared
     if folder:

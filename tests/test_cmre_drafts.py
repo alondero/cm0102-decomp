@@ -17,6 +17,7 @@ undefined4 __thiscall FUN_006869a0(int param_1,uint param_2)
 """
 
 
+@needs_gcc
 def test_types_conventions_functions_and_helpers_are_converted():
     source, problems = drafts.convert(0x006869A0, GHIDRA)
     assert problems == []

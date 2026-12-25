@@ -28,6 +28,7 @@ from test_cmre_translit import FakeFacts  # noqa: E402
 unicorn = pytest.importorskip("unicorn")
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_PROT_ALL  # noqa: E402
 from unicorn import x86_const as R  # noqa: E402
+from unavailable import needs_gcc  # noqa: E402
 
 DATA = 0x00B02000
 DATA_SIZE = 0x3000
@@ -741,6 +742,7 @@ def test_template_matches_unicorn(case, tmp_path, tmp_path_factory):
     run_reported_case(parts_folder(tmp_path_factory), RECEIPT_DIR, CASES.index(case), tmp_path)
 
 
+@needs_gcc
 def test_zz_oracle_receipt_for_the_current_tool_digest(request, tmp_path_factory):
     """A complete run writes the receipt; any run must find a valid one. Absent means failure, not skip."""
     if selects_every_case(request.session.items):

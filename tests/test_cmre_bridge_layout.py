@@ -138,6 +138,7 @@ def gate(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("text,status,levels", [(VIOLATING, "fail", ("-O0", "-O2"))])
+@needs_gcc
 def test_the_gate_reports_a_layout_violation_at_every_built_level_as_build_failed(tmp_path, gate, text, status, levels):
     src = tmp_path / "fn_00401000.c"
     src.write_text(text, encoding="utf-8")
@@ -167,6 +168,7 @@ FORGERS = {
 }
 
 
+@needs_gcc
 def test_a_source_without_the_bridge_header_may_carry_ordinary_assembly(tmp_path):
     src = tmp_path / "fn_00401000.c"
     src.write_text('#include "cmre.h"\nu32 cm_fn_00401000(u32 a) { __asm__ volatile("fnop"); return a; }\n', encoding="utf-8")
@@ -210,12 +212,14 @@ def test_a_forging_source_is_refused(tmp_path, name):
 
 
 @pytest.mark.parametrize("text", [PLAIN, BRIDGED, ALIASED])
+@needs_gcc
 def test_an_honest_source_is_not_refused_as_a_forgery(tmp_path, text):
     src = tmp_path / "fn_00401000.c"
     src.write_text(text, encoding="utf-8")
     assert bridge_layout.forgery_problems(src) == []
 
 
+@needs_gcc
 def test_the_reviewed_x87_header_with_its_own_assembly_is_not_a_forgery(tmp_path):
     src = tmp_path / "fn_00401000.c"
     src.write_text('#include "cmre.h"\n#include "cmre_x87.h"\nu32 cm_fn_00401000(u32 a) { return a; }\n', encoding="utf-8")
@@ -545,6 +549,7 @@ def test_acceptance_refuses_assembly_in_a_source_without_the_bridge_header(tmp_p
         assert report["status"] == "operand-evidence-needed" and reached == [1]
 
 
+@needs_gcc
 def test_the_test_gate_still_runs_fixture_assembly_outside_acceptance(tmp_path):
     src = tmp_path / "fn_00401000.c"
     src.write_text(HAND_THUNK, encoding="utf-8", newline="\n")
