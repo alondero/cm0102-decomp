@@ -56,6 +56,7 @@ PROTECTED_WORDS = ("CM0102/Game", "CM0102\\Game", "Original-3.9.60", "InstallMed
 MUTATING = re.compile(r"\b(rm|mv|del|rmdir|Remove-Item|Move-Item|Set-Content|Clear-Content|Add-Content|Out-File|sed\s+-i|truncate)\b")
 # Output redirection is judged by its target: `2>&1`, `>/dev/null` and `2>$null` write nothing protected.
 REDIRECT = re.compile(r"(?<![<>&-])(?:[&*]|\d)?>>?(?!&)\s*([^\s;|&<>()]+)")  # &> and *>: all streams
+DELETES = re.compile(r"\b(rm|rmdir|del|Remove-Item)\b")
 GIT_MUTATES = re.compile(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b")
 DISCARD = {"/dev/null", "$null", "nul"}
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*\"""")
@@ -287,6 +288,11 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
 
 def _names_protected(text: str) -> bool:
     return any(p.rstrip("/").lower() in text.replace("\\", "/").lower() for p, _ in PROTECTED)
+
+
+def _holds_protected(rel: str) -> bool:
+    rel = "" if rel in ("", ".") else rel.replace("\\", "/").strip("/").lower() + "/"
+    return any(p.lower().startswith(rel) for p, _ in PROTECTED if p.endswith("/"))
 
 
 def _sed_may_write(script: str, in_place: bool) -> bool:
@@ -698,6 +704,9 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
         if any(_engine_write(rel, recursive) for _, rel, recursive in writes) and writer_active():
             return "deny", ("cmre/: a recovery writer (revalidate, batch, check or accept) holds the command lease; "
                             "wait for it to finish, or make the change in a separate worktree")
+        # a whole-tree Git write has no path of its own; Git leaves the ignored folders alone
+        if DELETES.search(unquoted) and any(whole and not raw.startswith("<git") and rel is not None and _holds_protected(rel) for raw, rel, whole in writes):
+            return "deny", "command would delete a folder that holds a protected one"
     return "allow", ""
 
 

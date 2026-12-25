@@ -749,3 +749,16 @@ def test_remote_state_checks_push_urls_and_rejects_multiple_destinations(tmp_pat
     else:
         assert state["url"] == "" and state["visibility"] == "UNKNOWN"
         assert len(calls) == 1
+
+
+@pytest.mark.parametrize("tool, command", [
+    ("Bash", "rm -rf CM0102"), ("Bash", "rm -r recovery"), ("Bash", "rm -rf ."), ("Bash", "rm -rf ./CM0102/"), ("Bash", "cd CM0102 && rm -rf ."),
+    ("PowerShell", "Remove-Item -Recurse -Force CM0102")])
+def test_a_folder_that_holds_a_protected_one_is_not_deleted(tool, command):
+    """Only commands that name the protected folder itself were refused (review, 25 Dec 2026)."""
+    assert decide(tool, command=command)[0] == "deny"
+
+
+@pytest.mark.parametrize("command", ["rm -rf CM0102/Runtime/scratch", "rm notes.txt", "rm -rf C:/tmp/old", "rm notes.txt; git merge origin/main"])
+def test_other_deletions_stay_allowed(command):
+    assert decide("Bash", command=command)[0] == "allow"
