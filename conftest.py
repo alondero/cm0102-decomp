@@ -9,9 +9,9 @@ sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "tests")) if p not in sys.path
 
 
 def _unavailable(report, call) -> None:
-    """In a clone without the game, an error over a missing local-only file is a skip that names the file."""
+    """An error over a missing local-only file, or over Windows where there is none, is a skip that names it."""
     import unavailable
-    if report.failed and call.excinfo and unavailable.without_game() and (rel := unavailable.needs(call.excinfo.value)):
+    if report.failed and call.excinfo and (rel := unavailable.reason(call.excinfo.value)):
         report.outcome = "skipped"
         report.longrepr = (str(getattr(report, "fspath", "")), 0, f"Skipped: unavailable without {rel}")
 

@@ -41,3 +41,18 @@ def test_other_failures_stay_failures(tmp_path):
     (tmp_path / "CM0102/there.txt").write_text("")
     assert unavailable.needs(ValueError("CM0102/there.txt is wrong")) == ""
     assert unavailable.needs(raised(lambda: open("Z:/elsewhere/file.txt"))) == ""
+
+
+@pytest.mark.parametrize("error", [LookupError("unknown encoding: mbcs"), AttributeError("module 'ctypes' has no attribute 'WinDLL'"),
+                                   ModuleNotFoundError("No module named '_winapi'")])
+def test_what_only_windows_has_is_unavailable_elsewhere(monkeypatch, error):
+    monkeypatch.setattr(unavailable.sys, "platform", "linux")
+    assert unavailable.reason(error) == "Windows"
+    monkeypatch.setattr(unavailable.sys, "platform", "win32")
+    assert unavailable.reason(error) == ""
+
+
+@pytest.mark.parametrize("error", [AssertionError("no attribute 'WinDLL'"), AttributeError("module 'cmre.guard' has no attribute 'main'"), LookupError("fn_00401000")])
+def test_other_errors_on_linux_stay_failures(monkeypatch, error):
+    monkeypatch.setattr(unavailable.sys, "platform", "linux")
+    assert unavailable.reason(error) == ""

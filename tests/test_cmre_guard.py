@@ -154,6 +154,8 @@ _BASH_ROOT = "/" + str(env.ROOT)[0].lower() + str(env.ROOT)[2:].replace(chr(92),
 ])
 def test_shell_writes_into_cmre_are_denied_while_a_writer_holds_the_lease(tmp_path, tool, command):
     # 2026-12-05: an Edit was refused under the lease, then `sed -i` changed the same file.
+    if os.name != "nt" and ("\\" in command or command.startswith("cd //")):
+        pytest.skip("a Windows spelling: elsewhere it names another file")
     from cmre import coordination
     lease = tmp_path / "command.lock"
     with coordination.lock(lease):

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 from functools import cache
 from pathlib import Path
 
@@ -45,3 +46,13 @@ def needs(error: BaseException | None) -> str:
             return rel
         error = error.__cause__ or error.__context__
     return ""
+
+
+WINDOWS = re.compile(r"unknown encoding: mbcs|module 'ctypes' has no attribute '(WinDLL|WinError|windll|[gs]et_last_error)'|No module named '(_winapi|winreg|msvcrt)'")
+
+
+def reason(error: BaseException | None) -> str:
+    """What this error shows to be missing here: Windows, or a local file of the game."""
+    if sys.platform != "win32" and isinstance(error, (LookupError, AttributeError, ImportError)) and WINDOWS.search(str(error)):
+        return "Windows"
+    return needs(error) if without_game() else ""
