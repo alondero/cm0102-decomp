@@ -34,6 +34,7 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolE
 from pathlib import Path
 
 import frame
+import leftovers
 import match
 import same
 
@@ -99,10 +100,13 @@ def digest(source: str) -> str:
     return hashlib.sha256(source.encode()).hexdigest()
 
 
+SAVE_RULES = b"2"       # what a save may differ in (`save_verdict`, match/leftovers.py): another number asks about every source again
+
+
 def dated(scenario: str) -> str:
     """The scenario and what it consists of: an answer holds for these steps and pins."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
-    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes()).hexdigest()[:6]}"
+    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')).hexdigest()[:6]}"
 
 
 def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
@@ -242,35 +246,41 @@ def originals(scenario: str) -> Path:
 COMPARING = threading.Lock()       # the rig's limit below holds for the whole process, and `sort` plays from several threads
 
 
-def differing(result: dict, mask: Path) -> set[tuple[str, int]]:
-    """Every byte, (member, offset), in which the saves of a run differ from the original's; the rig itself names the first twenty places."""
+def differing(result: dict, mask: Path) -> tuple[leftovers.Places, leftovers.Pairs]:
+    """Every byte, (member, offset), in which the saves of a run differ from the original's, and those members of both; the rig itself names
+    the first twenty places."""
     from cmre import rig_saves
-    found = set()
+    places, pairs = set(), {}
     with COMPARING:
         named, rig_saves.NAMED = rig_saves.NAMED, 1 << 30
         try:
             for row in (result.get("saves") or {}).get("comparisons", []):
                 if row.get("differences") and "a" in row:
                     row |= rig_saves.compare(Path(row["a"]), Path(row["b"]), mask=rig_saves.load_mask(mask))
-                found |= {(place["block"], place["offset"] + n) for place in row.get("differences", []) for n in range(place.get("length", 1))}
+                    both = (rig_saves.Save(Path(row[side]).read_bytes()) for side in "ab")
+                    pairs |= {member: (one, two) for member, one, two in rig_saves._blocks(*both)}
+                places |= {(place["block"], place["offset"] + n) for place in row.get("differences", []) for n in range(place.get("length", 1))}
         finally:
             rig_saves.NAMED = named
-    return found
+    return places, pairs
 
 
 def save_verdict(result: dict, kept: Path) -> tuple[str, str]:
-    """(verdict, what differs) for a run whose random numbers match and that had to save: only a save that was compared passes. A byte that
-    the original itself never sets (match/leftovers.py) may differ."""
+    """(verdict, what differs) for a run whose random numbers match and that had to save: only a save that was compared passes. What the
+    original's own code saves otherwise on another stack or heap means nothing (match/leftovers.py) and may differ."""
     said = result.get("saves") or {"verdict": "unchecked", "reason": "no save was compared"}
     if said["verdict"] in ("identical", "match-with-mask"):
         return "match", ""
-    places = differing(result, kept / "mask.json")
-    never_set = {(member, at) for member, rows in json.loads((kept / "unset.json").read_text(encoding="utf-8")).items() for at in rows} if places else set()
+    places, pairs = differing(result, kept / "mask.json")
+    left = leftovers.meant(places, pairs, json.loads((kept / "unset.json").read_text(encoding="utf-8"))) if places else places
     reasons = [c["reason"] for c in (said, *said.get("comparisons", [])) if c.get("reason")]
-    if places and places <= never_set and not reasons and all(c.get("differences") or c["verdict"] in ("identical", "match-with-mask") for c in said["comparisons"]):
-        return "match", f"{len(places)} bytes of the save differ that the original never sets"
-    blocks = Counter(member for member, _ in places - never_set)
-    return "save-differs", "the save: " + (", ".join(reasons + [f"{member} {n} bytes" for member, n in sorted(blocks.items())]) or said["verdict"])
+    if places and not left and not reasons and all(c.get("differences") or c["verdict"] in ("identical", "match-with-mask") for c in said["comparisons"]):
+        return "match", "differs only in what means nothing: " + members(places)
+    return "save-differs", "the save: " + (", ".join([*reasons, *([members(left)] if left else [])]) or said["verdict"])
+
+
+def members(places: leftovers.Places) -> str:
+    return ", ".join(f"{member} {n} bytes" for member, n in sorted(Counter(member for member, _ in places).items()))
 
 
 def remove(folder: Path) -> None:
@@ -309,34 +319,39 @@ def reference(scenario: str, seconds: int) -> None:
 
 
 def leftover(scenario: str, seconds: int) -> None:
-    """Keep in unset.json which bytes of the save the original never sets: they follow what lay on its stack (match/leftovers.py)."""
-    import leftovers
-    kept, found = originals(scenario), {}
-    vas = [int(p.stem[3:], 16) for p in PLAYS.glob("fn_*.cpp")]
-    (kept / "unset.json").write_text("{}", encoding="utf-8")
+    """Keep in unset.json what of the save means nothing: the original's own code saves it otherwise on another stack or heap."""
+    kept = originals(scenario)
 
-    def played(n: int) -> set[tuple[str, int]]:
+    def used(report: dict) -> int:
+        return report["rig"]["standin"]["heap"]["used"]
+    before = used(json.loads((kept / "run-original-1.json").read_text(encoding="utf-8")))
+
+    def played(n: int) -> tuple[leftovers.Places, leftovers.Pairs, int]:
         out = kept.with_name(f"{kept.name}-unset-{n}")
         out.mkdir(exist_ok=True)
-        exe, manifest = leftovers.build(vas, env.TARGET.read_bytes(), leftovers.PATTERNS[n])
+        exe, manifest = leftovers.build(env.TARGET.read_bytes(), pinned(), *leftovers.RUNS[n])
         (out / "cm0102.exe").write_bytes(exe)
         (out / "hybrid-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-        said = play(out, scenario, seconds)
-        result = json.loads((out / f"run-{scenario}/parity.json").read_text(encoding="utf-8"))
-        if said["verdict"] not in ("match", "save-differs") or any(c.get("reason") for c in (result["saves"], *result["saves"]["comparisons"])):
-            raise SystemExit(f"the original does not play the same on another stack, so this says nothing: {said['where']} {said['error']}")
-        places = differing(result, kept / "mask.json")
+        result, report, _ = run_rig(out, scenario, seconds, kept)
+        saved = result.get("saves") or {}
+        if result["verdict"] != "match" or not saved.get("comparisons") or any(c.get("reason") for c in (saved, *saved["comparisons"])):
+            raise SystemExit(f"the original does not play the same on another stack or heap, so this says nothing: {out} {result['verdict']} {report.get('error')} {saved.get('reason')}")
+        found = differing(result, kept / "mask.json")
+        moved = used(report) - before
+        if (moved != 0) != (leftovers.RUNS[n][1] != 0):
+            raise SystemExit(f"{out}: the heap grew by {moved} bytes, with {leftovers.RUNS[n][1]} taken at the start")
         remove(out)
-        return places
-    try:
-        with ThreadPoolExecutor(side_by_side(kept, len(leftovers.PATTERNS))) as pool:
-            for member, at in sorted(set().union(*pool.map(played, range(len(leftovers.PATTERNS))))):
-                found.setdefault(member, []).append(at)
-    except BaseException:
-        (kept / "unset.json").unlink()
-        raise
-    (kept / "unset.json").write_text(json.dumps(found), encoding="utf-8")
-    print(f"{sum(map(len, found.values()))} bytes of the save that the original never sets, in {', '.join(found) or 'no member'}")
+        return *found, moved
+    with ThreadPoolExecutor(side_by_side(kept, len(leftovers.RUNS))) as pool:
+        found = list(pool.map(played, range(len(leftovers.RUNS))))
+    known = leftovers.learn([(places, pairs) for places, pairs, moved in found if not moved], [row for row in found if row[2]])
+    if not known["addresses"]:
+        raise SystemExit("no address of the heap is in the save, or none moved with the heap: too much would count as meaningless")
+    done = kept / "unset.json.new"
+    done.write_text(json.dumps(known), encoding="utf-8")
+    done.replace(kept / "unset.json")
+    for word, rows in known.items():
+        print(f"{word} that mean nothing: " + (", ".join(f"{member} {len(at)}" for member, at in rows.items()) or "none"))
 
 
 def side_by_side(folder: Path, wanted: int) -> int:
@@ -344,19 +359,15 @@ def side_by_side(folder: Path, wanted: int) -> int:
     return max(1, min(wanted, shutil.disk_usage(folder).free // ROOM))
 
 
-def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
-    """Play the build in `folder` against the stored reference: {verdict, suspect, where (what differed), reached}"""
+def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tuple[dict, dict, str]:
+    """Play the build in `folder` against the stored reference: (the rig's comparison, the report of the run, what the rig printed)"""
     run = folder.resolve() / f"run-{scenario}"
     for old in run.glob("*"):       # the copy of the game stays: the rig then copies only what a run has changed
         if old.name != "game-hybrid":
             shutil.rmtree(old) if old.is_dir() else old.unlink()
     if shutil.disk_usage(folder).free < ROOM:
         raise SystemExit("less than 3 GB free: a run would fail for that alone")
-    compared = []
-    if saves(scenario):
-        if not all((originals(scenario) / name).exists() for name in ("mask.json", "unset.json")):
-            raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
-        compared = ["--originals-kept", str(originals(scenario)), "--mask", str(originals(scenario) / "mask.json")]
+    compared = ["--originals-kept", str(kept), "--mask", str(kept / "mask.json")] if kept else []
     with tempfile.TemporaryFile() as sink:
         subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", "CM0102/Runtime/rig/base", "--hybrid", str(folder.resolve()), "--originals", "0",
                         "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or LIMIT), *compared],
@@ -364,15 +375,22 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
         sink.seek(0)
         said = sink.read().decode("utf-8", "replace")
     try:
-        result = json.loads((run / "parity.json").read_text(encoding="utf-8"))
-        report = json.loads((run / "run-hybrid.json").read_text(encoding="utf-8"))
+        return json.loads((run / "parity.json").read_text(encoding="utf-8")), json.loads((run / "run-hybrid.json").read_text(encoding="utf-8")), said
     except (OSError, ValueError):
         raise SystemExit(f"the rig itself failed, so this says nothing about the functions:\n{said[-1500:]}") from None
+
+
+def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
+    """Play the build in `folder` and judge it: {verdict, suspect, where (what differed), reached}"""
+    kept = originals(scenario) if saves(scenario) else None
+    if kept and not all((kept / name).exists() for name in ("mask.json", "unset.json")):
+        raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
+    result, report, _ = run_rig(folder, scenario, seconds, kept)
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
-        raise SystemExit(f"the rig could not keep the log of {run}, which says nothing about the functions: {report['error']}")
+        raise SystemExit(f"the rig could not keep the log of {folder}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
         raise SystemExit(f"the rig says {result['verdict']}, which says nothing about the functions: is a reference stored for {scenario}?")
-    verdict, where = save_verdict(result, originals(scenario)) if compared and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
+    verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
             "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
             "where": where}
@@ -545,6 +563,7 @@ def check(out: Path) -> bool:
         (out / name / "src").mkdir(parents=True)
         for va, source in sources.items():
             (out / name / "src" / f"fn_{va:08x}.cpp").write_text(source, encoding="utf-8", newline="\n")
+        (out / name / "as-stored").write_text("", encoding="utf-8")
         builds[name] = write(out / name, sources, env.TARGET.read_bytes())
     left_out = builds[CHECKED[0]]["excluded"]
     print(f"{builds[CHECKED[0]]['replaced_functions']} functions in the build, {len(left_out)} left out {dict(list(left_out.items())[:5]) or ''}", flush=True)
@@ -570,7 +589,7 @@ def store(out: Path) -> None:
     before = seen()
     rows = {key: said for key, said in before.items() if "" in said}            # what was wrong once is not taken again
     rows |= {key: {"": "wrong"} for key, said in verdicts.said.items() if "" in said}
-    for path in sorted((out / "src").glob("fn_*.cpp")):
+    for path in sorted((out / "src").glob("fn_*.cpp")) if not (out / "as-stored").exists() else ():     # `check` played what was stored then
         va, source = int(path.stem[3:], 16), path.read_text(encoding="utf-8")
         said = before.get(verdicts.key(va, source), {}) | verdicts.said.get(verdicts.key(va, source), {})
         if "" not in said and ("plays" in said.values() or said.get(emulator()) != "different"):

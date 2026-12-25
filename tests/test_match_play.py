@@ -236,11 +236,11 @@ def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monke
     assert play.Verdicts.key(VAS[0], '#include "match.h"') != before
     (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
     steps, pins = tmp_path / "cmre/rig_scenarios/days.json", tmp_path / "pins.json"
-    steps.write_text("1"), pins.write_text("1")
+    steps.write_text("[]"), pins.write_text("1")
     monkeypatch.setattr(play.env, "ROOT", tmp_path)
     monkeypatch.setattr(play, "PINS", pins)
     names = [play.dated("days")]
-    steps.write_text("2")
+    steps.write_text("[{}]")
     names.append(play.dated("days"))
     pins.write_text("2")
     names.append(play.dated("days"))
@@ -427,7 +427,7 @@ def answered(monkeypatch, tmp_path):
         if kept:
             play.originals("any").mkdir(parents=True, exist_ok=True)
             (play.originals("any") / "mask.json").write_text("{}")
-            (play.originals("any") / "unset.json").write_text(json.dumps({"contract.dat": [4, 5, 6]}))
+            (play.originals("any") / "unset.json").write_text(json.dumps({"bits": {"contract.dat": {"4": 255, "5": 255, "6": 1}}, "addresses": {}}))
         said = []
 
         def run(command, **_):
@@ -505,17 +505,30 @@ def test_a_save_that_could_not_be_compared_is_no_match(answered):
     assert found["verdict"] == "save-differs" and "other rules" in found["where"]
 
 
-@pytest.mark.parametrize("places, verdict", [([("contract.dat", 4, 3)], "match"), ([("contract.dat", 4, 4)], "save-differs"),
-                                             ([("contract.dat", 4, 1), ("staff.dat", 4, 1)], "save-differs")])
-def test_only_bytes_that_the_original_never_sets_may_differ(answered, places, verdict):
-    """907 bytes differed in every build because the original writes whatever lay on its stack; 376 others were faults (25 Dec)."""
-    rows = [{"block": member, "offset": at, "length": n} for member, at, n in places]
-    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": [{"verdict": "differs", "differences": rows}]}}, SAVES)
+@pytest.mark.parametrize("other, verdict", [(b"0000xx10", "match"), (b"0000xx20", "save-differs"), (b"0000xx11", "save-differs")])
+def test_only_what_the_original_never_sets_may_differ(answered, monkeypatch, other, verdict):
+    """907 bytes differed in every build because the original writes whatever lay on its stack (25 Dec)."""
+    places = {("contract.dat", n) for n in range(8) if other[n] != b"00000000"[n]}
+    monkeypatch.setattr(play, "differing", lambda result, mask: (places, {"contract.dat": (b"00000000", other)}))
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": [{"verdict": "differs", "differences": [{}]}]}}, SAVES)
     assert found["verdict"] == verdict
-    assert ("never sets" in found["where"]) == (verdict == "match")
+    assert ("means nothing" in found["where"]) == (verdict == "match")
 
 
-def test_a_second_save_that_is_missing_is_no_match(answered):
+def test_a_second_save_that_is_missing_is_no_match(answered, monkeypatch):
+    monkeypatch.setattr(play, "differing", lambda result, mask: ({("contract.dat", 4)}, {"contract.dat": (b"00000000", b"0000x000")}))
     rows = [{"verdict": "differs", "differences": [{"block": "contract.dat", "offset": 4}]}, {"verdict": "unchecked"}]
     found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": rows}}, SAVES)
     assert found["verdict"] == "save-differs"
+
+
+def test_a_check_brings_back_what_was_seen_and_no_source(folders):
+    """The stored source was corrected after the check: storing its answers put the wrong one back (review, 25 Dec)."""
+    out = folders("out", {1: ("wrong", {"days@1": "plays"}), 2: ("two", {"days@1": "plays"})})
+    (out / "as-stored").write_text("")
+    play.PLAYS.mkdir()
+    (play.PLAYS / f"fn_{VAS[1]:08x}.cpp").write_text("corrected")
+    (play.PLAYS / f"fn_{VAS[2]:08x}.cpp").write_text("two")
+    play.store(out)
+    assert (play.PLAYS / f"fn_{VAS[1]:08x}.cpp").read_text() == "corrected"
+    assert levels() == {1: "idle", 2: "plays"}

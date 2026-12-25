@@ -1,17 +1,22 @@
-"""Which bytes of a saved game does the original never set? The game's own code, played on a stack full of something else.
+"""Which parts of a saved game mean nothing? The game's own code, played on a stack full of something else and with a shifted heap.
 
-The original writes records from its stack to the disk without setting every byte of them; such a byte holds what an earlier function left
-there, so it differs in any build with other stack frames. Here a stub in front of many functions fills the unused stack below them with
-a pattern and then goes on with the game's own instructions. A program that sets what it uses cannot notice. What a save then differs in
-is a leftover, and in every other byte a build of C++ has to save the same. The executable holds the game's code: it stays local."""
+The original writes records to the disk without setting every byte of them: such a byte holds what an earlier function left on the stack.
+It also writes heap addresses, which follow the order in which memory was taken. Both differ in a build whose functions do the same with
+other stack frames. Here a stub in front of every function with a stack frame fills the unused stack below it with a pattern and goes on
+with the game's own instructions; in two more runs one block of memory taken at the start moves every later one. A program that sets what
+it uses cannot notice. In all else a build of C++ has to save the same. The executables hold the game's code: they stay local."""
 from __future__ import annotations
 
 import hashlib
 
 import match
 
-DEEP = 2048         # bytes below the stack pointer; less than a page, which Windows adds to the stack one at a time
-PATTERNS = (0x00000000, 0x5A5A5A5A, 0xA7C3E19B)        # a leftover can be equal to one of them by chance
+PATTERNS = (0x00000000, 0xFFFFFFFF, 0x5A5A5A5A, 0xA7C3E19B)        # a leftover can be equal to one of them by chance
+SHIFTS = (0x10100, 0x20300)
+RUNS = [(pattern, 0) for pattern in PATTERNS] + [(PATTERNS[0], shift) for shift in SHIFTS]
+HEAP = (0x40000000, 0x60000000)     # the rig's stand-in heap (`rig.standin.heap` in a run's report)
+START, NEW = 0x005CCCD0, 0x00944CF1  # VA: the game's main function, which runs once, and `operator new`
+BESIDE = 256        # bytes filled below a frame: what a callee is handed lies there
 # instructions that do the same at another address
 MOVABLE = {"push", "mov", "sub", "xor", "test", "lea", "cmp", "and", "or", "movsx", "movzx", "add", "fld", "nop", "inc", "dec"}
 
@@ -33,37 +38,110 @@ def head(code: bytes, va: int, least: int) -> int:
     return taken if taken >= least and not any(va < t < va + taken for t in targets) else 0
 
 
-def stub(moved: bytes, va: int, at: int, pattern: int) -> bytes:
-    """Fill the stack below, then the function's first instructions, then on behind them in the game's own code."""
+def frame(code: bytes, va: int) -> int:
+    """The bytes of local variables that the first instructions make room for; 0 without any."""
+    import capstone
+
+    room = large = 0
+    for n, at in enumerate(capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32).disasm(code[:96], va)):
+        if n > 16 or at.mnemonic.startswith(("j", "ret")):
+            break
+        if at.mnemonic == "sub" and at.op_str.startswith("esp, "):
+            return room + int(at.op_str[5:], 0)
+        if at.mnemonic == "mov" and at.op_str.startswith("eax, 0x"):
+            large = int(at.op_str[5:], 16)
+        elif at.mnemonic == "call":         # a large frame: the size in eax, and a helper that touches each page of it
+            return room + large if 0x1000 <= large < 0x40000 else room
+        elif at.mnemonic == "push" and at.op_str == "ecx":
+            room += 4
+    return room
+
+
+def stub(moved: bytes, va: int, at: int, pattern: int, deep: int, shift: int = 0) -> bytes:
+    """Fill the stack below, then the function's first instructions, then on behind them in the game's own code. With `shift`, first take
+    so much memory."""
     def word(n: int) -> bytes:
         return (n & 0xFFFFFFFF).to_bytes(4, "little")
-    fill = (b"\x8d\xa4\x24" + word(-DEEP)                 # lea esp, [esp - DEEP]: the registers are kept below what is filled
-            + b"\x9c\x60\xfc"                               # pushfd; pushad; cld
-            + b"\x8d\x7c\x24\x24"                           # lea edi, [esp + 36]
-            + b"\xb9" + word(DEEP // 4) + b"\xb8" + word(pattern)
-            + b"\xf3\xab\x61\x9d"                           # rep stosd; popad; popfd
-            + b"\x8d\xa4\x24" + word(DEEP))                 # lea esp, [esp + DEEP]
-    code = fill + moved
+    code = (b"\x8d\xa4\x24" + word(-deep)                   # lea esp, [esp - deep]: the registers are kept below what is filled
+            + b"\x9c\x60\xfc")                              # pushfd; pushad; cld
+    if shift:
+        code += b"\x68" + word(shift) + b"\xb8" + word(NEW) + b"\xff\xd0\x59"               # push shift; mov eax, NEW; call eax; pop ecx
+    code += (b"\x8d\x7c\x24\x24"                            # lea edi, [esp + 36]
+             + b"\xb9" + word(deep // 4) + b"\xb8" + word(pattern)
+             + b"\xf3\xab\x61\x9d"                          # rep stosd; popad; popfd
+             + b"\x8d\xa4\x24" + word(deep)                 # lea esp, [esp + deep]
+             + moved)
     return code + b"\xe9" + word(va + len(moved) - (at + len(code) + 5))
 
 
-def build(vas, original: bytes, pattern: int) -> tuple[bytes, dict]:
-    """(the executable, its manifest) with such a stub in front of each of these functions that allows one."""
+def build(original: bytes, without: set[int], pattern: int, shift: int = 0) -> tuple[bytes, dict]:
+    """(the executable, its manifest) with such a stub in front of every function with a frame that allows one."""
     import pefile
 
     from cmre import hybrid
     base = hybrid.image_end(pefile.PE(data=original, fast_load=True))
     game, blob, rows = match.game(), bytearray(), []
-    for va in sorted(vas):
-        size = game.functions[va]
-        if not (taken := head(game.read(va, size), va, 5)):
+    for va, size in sorted(game.functions.items()):
+        code = game.read(va, size)
+        if va in without or not (room := frame(code, va)) or not (taken := head(code, va, 5)):
             continue
         at = base + len(blob)
-        code = stub(game.read(va, taken), va, at, pattern)
+        made = stub(code[:taken], va, at, pattern, (room + BESIDE + 3) & ~3, shift if va == START else 0)
         rows.append({"va": f"{va:#010x}", "body_bytes": size, "source": "the game's own code", "source_sha256": "", "compiled_va": f"{at:#010x}",
-                     "compiled_text": [f"{at:#010x}", f"{at + len(code):#010x}"], "patch_bytes": hybrid.jmp_rel32(va, at).hex()})
-        blob += code + b"\xcc" * (-len(code) % 16)
+                     "compiled_text": [f"{at:#010x}", f"{at + len(made):#010x}"], "patch_bytes": hybrid.jmp_rel32(va, at).hex()})
+        blob += made + b"\xcc" * (-len(made) % 16)
+    if not any(row["va"] == f"{START:#010x}" for row in rows):
+        raise SystemExit("no stub in front of the game's main function, which shifts the heap")
     exe = hybrid.splice(original, bytes(blob), {int(r["va"], 16): int(r["compiled_va"], 16) for r in rows})
     return exe, {"schema": "cmre-hybrid/1", "made_by": "match/leftovers.py", "target_sha256": hashlib.sha256(original).hexdigest(),
                  "output_sha256": hashlib.sha256(exe).hexdigest(), "section": {"va": f"{base:#010x}", "bytes": len(blob)},
                  "replaced_functions": len(rows), "replaced_body_bytes": 0, "replaced": rows, "linked": [], "excluded": {}, "unaccepted": []}
+
+
+Pairs = dict[str, tuple[bytes, bytes]]      # member of the save: its bytes in the original's save and in another
+Places = set[tuple[str, int]]
+
+
+def _word(data: bytes, at: int) -> int:
+    return int.from_bytes(data[at:at + 4], "little")
+
+
+def _moved(one: bytes, two: bytes, at: int, moved: int) -> int | None:
+    """The start of the 32-bit value around byte `at` that is larger by `moved` in the second and an address of the heap in both."""
+    return next((s for s in range(max(0, at - 3), at + 1) if s + 4 <= min(len(one), len(two)) and _word(two, s) - _word(one, s) == moved
+                 and all(HEAP[0] <= _word(d, s) < HEAP[1] for d in (one, two))), None)
+
+
+def learn(stacks: list[tuple[Places, Pairs]], heaps: list[tuple[Places, Pairs, int]]) -> dict:
+    """What the original's saves say: `bits`, member -> offset -> the bits that follow the stack (or, in no whole address, the heap), and
+    `addresses`, member -> where an address of the heap begins: a value that moved by exactly as much as the heap in every such run."""
+    bits: dict[str, dict[str, int]] = {}
+    found = [{(m, s) for m, at in places if (s := _moved(*pairs[m], at, moved)) is not None} for places, pairs, moved in heaps]
+    addresses = set.intersection(*found) if found else set()
+    for places, pairs in [*stacks, *((places, pairs) for places, pairs, _ in heaps)]:
+        for member, at in places:
+            if not any((member, at - n) in addresses for n in range(4)):
+                one, two = pairs[member]
+                row = bits.setdefault(member, {})
+                row[str(at)] = row.get(str(at), 0) | (one[at] ^ two[at])
+    where: dict[str, list[int]] = {}
+    for member, at in sorted(addresses):
+        where.setdefault(member, []).append(at)
+    return {"bits": bits, "addresses": where}
+
+
+def meant(places: Places, pairs: Pairs, known: dict) -> Places:
+    """The differences that remain: in a bit that the original sets, or where one save has an address and the other has none."""
+    left = set()
+    for member, at in places:
+        if member not in pairs:
+            left.add((member, at))
+            continue
+        one, two = pairs[member]
+        starts = known["addresses"].get(member, [])
+        start = next((s for s in range(at - 3, at + 1) if s in starts), None)
+        if start is not None and all(HEAP[0] <= _word(d, start) < HEAP[1] for d in (one, two)):
+            continue
+        if (one[at] ^ two[at]) & ~known["bits"].get(member, {}).get(str(at), 0):
+            left.add((member, at))
+    return left
