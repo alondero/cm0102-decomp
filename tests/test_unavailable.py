@@ -56,3 +56,19 @@ def test_what_only_windows_has_is_unavailable_elsewhere(monkeypatch, error):
 def test_other_errors_on_linux_stay_failures(monkeypatch, error):
     monkeypatch.setattr(unavailable.sys, "platform", "linux")
     assert unavailable.reason(error) == ""
+
+
+@pytest.mark.parametrize("error", [AssertionError("assert 'local/out/fn_2.json' == 'local/out/fn_1.json'"), ValueError("1/2 done"),
+                                   FileNotFoundError(2, "No such file", "match/typo.py"), ValueError("no such file: match/typo.py")])
+def test_a_wrong_answer_or_a_mistyped_name_stays_a_failure(error):
+    """Any text with a slash in it was taken for a missing file (review, 25 Dec 2026)."""
+    assert unavailable.reason(error) == ""
+
+
+def test_an_assertion_stays_a_failure_whatever_it_was_raised_from():
+    def act():
+        try:
+            env.TARGET.read_bytes()
+        except OSError as error:
+            raise AssertionError("the answer is wrong") from error
+    assert unavailable.reason(raised(act)) == ""

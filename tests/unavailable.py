@@ -16,6 +16,11 @@ from cmre import env
 PATH = re.compile(r"(?:[A-Za-z]:)?[\w.~+-]*(?:[\\/]+[\w.~+-]+)+")
 
 
+# what .gitignore keeps on the owner's computer
+LOCAL = ("CM0102/", "local/", "tools/", "recovery/ledger/", "recovery/lifted/", "recovery/blocked/", "recovery/hints/", "recovery/c/",
+         "recovery/inventory", "recovery/registry.json")
+
+
 def without_game() -> bool:
     return not env.TARGET.exists()
 
@@ -33,15 +38,15 @@ def missing(text: str) -> str:
         path = path if path.is_absolute() else env.ROOT / path
         if path.is_relative_to(env.ROOT) and path != env.ROOT and not path.exists():
             rel = path.relative_to(env.ROOT).as_posix()
-            if not published(rel):
+            if rel.startswith(LOCAL) and not published(rel):
                 return rel
     return ""
 
 
 def needs(error: BaseException | None) -> str:
-    """The missing file behind an error, looking through what it was raised from."""
+    """The missing file behind an error, looking through what it was raised from. An assertion speaks of an answer, never of a file."""
     seen = set()
-    while error is not None and id(error) not in seen:
+    while error is not None and id(error) not in seen and not isinstance(error, AssertionError):
         seen.add(id(error))
         named = " ".join(str(p) for p in (getattr(error, "filename", None), error) if p)
         if rel := missing(named):

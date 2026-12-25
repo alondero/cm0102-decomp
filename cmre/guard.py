@@ -146,23 +146,26 @@ def _strip_heredocs(cmd: str) -> str:
 
 
 PYTHON_FILE = re.compile(r"^cat > (?:[\w./:~-]*/)?([\w.-]+\.py) <<(['\"])(\w+)\2\n(.*?\n)?\3(?=\n|$)", re.S | re.M)
-READS_FILES = re.compile(r"\$\(|`|[*?]|<|(?:^|[\s;|&(])(?:cat|xargs|bash|sh|zsh|source|\.|eval|exec|find|sed|perl|awk)(?=\s|$)", re.M)
+PYTHON_CHANGES = re.compile(r"\b(?:rmtree|unlink|removedirs|os\.remove|write_text|write_bytes)\b")
+# What may stand beside such a file: single commands with written-out arguments, whose output at most a filter for the eye reads.
+_WORD = r"(?:[\w./:=,+~-]|\$\w+)+"
+PLAIN_COMMAND = re.compile(rf"(?:\w+={_WORD}|cd {_WORD}|echo(?: {_WORD})*|(?:rm|mkdir)(?: {_WORD})+"
+                           rf"|(?:timeout \d+ )?py -3\.13 (?!-)[\w./:$~-]+\.py(?: {_WORD})*(?: 2>&1)?(?: \| (?:head|tail)(?: -[\w]+)*)?)")
 
 
 def _without_python_files(cmd: str) -> str:
-    """cmd without the texts of Python files it writes, where they can only be run by `py`: a path one of them names is then no target
-    of a command beside it. What a Python program itself writes is not seen here in any case (see above). A text that could be read for
-    anything else, or that holds a word that removes or changes files, stays."""
-    files = [m for m in PYTHON_FILE.finditer(cmd) if not MUTATING.search(m[4] or "") and not GIT_MUTATES.search(m[4] or "")]
-    if not files:
-        return cmd
+    """cmd without the texts of Python files it writes, where all else in it is plain: a path that one of them names is then no target of a
+    command beside it. What a Python program itself writes is not seen here in any case (see above). A text with a word that removes or
+    changes files stays, and so does every text beside a command that could read it or what it prints."""
+    files = [m for m in PYTHON_FILE.finditer(cmd) if not any(p.search(m[4] or "") for p in (MUTATING, GIT_MUTATES, PYTHON_CHANGES))]
     rest = cmd
     for m in files:
         rest = rest.replace(m[0], "", 1)
-    left = rest
-    for m in files:
-        left = re.sub(rf"\bpy -3\.13 (?:-\w+ )*[^\s;|&<>()]*{re.escape(m[1])}(?=[\s;|&)]|$)", "", left)
-    return cmd if READS_FILES.search(left) or any(m[1] in left for m in files) else rest
+    commands = [c.strip() for c in re.split(r"&&|[;\n]", rest) if c.strip()]
+    known = {name for c in commands for name in re.findall(r"^(\w+)=", c)}
+    if any(not PLAIN_COMMAND.fullmatch(c) or not set(re.findall(r"\$(\w+)", c)) <= known for c in commands):
+        return cmd
+    return rest
 
 
 def _absolute(path: str, cwd: str) -> str:

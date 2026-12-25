@@ -423,7 +423,14 @@ def test_a_python_file_that_names_the_game_does_not_colour_a_command_beside_it()
     READS + "rm -rf CM0102/Game", READS + "rm -rf $(cat C:/tmp/iso.py)", READS + "rm -rf `cat C:/tmp/iso.py`", READS + "xargs rm < C:/tmp/iso.py",
     READS + "while read f; do rm $f; done < C:/tmp/iso.py", READS + "rm -rf C:/tmp/old; bash C:/tmp/iso.py", READS + "rm -rf C:/tmp/old; . C:/tmp/iso.py",
     READS + "sed 's/run/rm/' C:/tmp/iso.py | sh; rm -rf C:/tmp/old", READS + "mapfile a < C:/tmp/iso.py; rm ${a[@]}",
-    READS.replace("run(", "os.system('rm -r x'); run(") + "rm -rf C:/tmp/old", READS.replace(".py", ".txt") + "rm -rf C:/tmp/old"])
+    READS.replace("run(", "os.system('rm -r x'); run(") + "rm -rf C:/tmp/old", READS.replace(".py", ".txt") + "rm -rf C:/tmp/old",
+    # what the program prints can name the target too (review, 25 Dec 2026)
+    READS + 'py -3.13 C:/tmp/iso.py | while read f; do rm -rf "$f"; done', READS + "py -3.13 C:/tmp/iso.py | (read v; rm -rf $v)",
+    READS + "py -3.13 C:/tmp/iso.py | (mapfile a; rm ${a[@]})", READS + "py -3.13 C:/tmp/iso.py | parallel rm -rf",
+    READS + "py -3.13 C:/tmp/iso.py | git rm --pathspec-from-file=-", READS + "py -3.13 C:/tmp/iso.py | git checkout HEAD --pathspec-from-file=-",
+    READS + "cd C:/tmp; py -3.13 -m iso | while read f; do rm $f; done", READS + "cd C:/tmp; py -3.13 -c 'import iso' | tee x; rm -rf C:/tmp/old",
+    READS + "cd C:/tmp; py -3.13 -m iso; rm -rf C:/tmp/old", READS.replace("run(", "shutil.rmtree(") + "rm -rf C:/tmp/old",
+    READS + "py -3.13 C:/tmp/iso.py > C:/tmp/list; rm -rf @C:/tmp/list", READS + "rm -rf $UNKNOWN"])
 def test_a_python_file_is_ignored_only_where_nothing_else_reads_it(command):
     assert decide("Bash", command=command)[0] == "deny"
 
