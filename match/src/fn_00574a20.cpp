@@ -1,5 +1,5 @@
 #include "match.h"
-// number 0x004c4b40
+// number 0x004c4b40 0xb71b00
 
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];
@@ -10,7 +10,6 @@ extern "C" u8 g_00ae23b4[];
 extern "C" u8 g_00ae24d0[];
 extern "C" u8 g_00ae2c92[];
 extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00b71b00[];
 void fn_005e8290(s32, s32, s32);
 s32 fn_0090d130();
 extern "C" void fn_00944c9f(s32, s32, s32, s32, s32, s32);
@@ -69,7 +68,7 @@ u32 T::fn_00574a20()
     *(s32 *)(self + 40) = ((T *)self)->fn_00682f70(0x3d090);
     *(s8 *)(self + 225) = 1;
     if (*(u16 *)g_00ae2c92 > 1999) {
-        ((T *)self)->fn_00683010((u32)g_00b71b00, 0);
+        ((T *)self)->fn_00683010(12000000, 0);
         return 1;
     }
     ((T *)self)->fn_00683010(5000000, 0);

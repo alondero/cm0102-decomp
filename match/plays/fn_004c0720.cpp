@@ -1,6 +1,5 @@
 #include "match.h"
 
-extern "C" u8 g_00989680[];
 extern "C" s32 g_00ae2a38;
 void fn_00541f90(s32, s32, s32);
 void fn_006e2000(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -31,7 +30,7 @@ u32 fn_004c0720(s32 a1)
     s32 v12;
     v2 = 0;
     if (a1 == 0) {
-        return -(u32)g_00989680;
+        return -10000000;
     }
     v12 = g_00ae2a38;
     if (v12 == 0) {

@@ -8,7 +8,6 @@ struct Bits4_4 {
     u8 before : 4;
     u8 field : 4;
 };
-extern "C" u8 g_00989680[];
 extern "C" u8 g_009a7f48[];
 extern "C" s32 g_009cf2e4;
 extern "C" s32 g_009cf300;
@@ -723,7 +722,7 @@ s32 T::fn_004d1600(s32 a1, s32 a2, s32 a3, s32 a4, s8 a5, s32 a6)
                     if (v47 > 0x4c4b40) {
                         v47 = (s32)((double)v47 * 0.625 + 1875000.0);
                     }
-                    if (v47 > (s32)(u32)g_00989680) {
+                    if (v47 > 10000000) {
                         v47 = (s32)((double)v47 * 0.125 + 8750000.0);
                     }
                     v45 = v45 + (s32)(*(double *)(local_4c + 36) * *(double *)(local_4c + 52) * (double)v47);

@@ -27,7 +27,6 @@ struct SBits6_1 {
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];
 extern "C" u8 g_009880a8[];
-extern "C" u8 g_00989680[];
 extern "C" u8 g_00989ad8[];
 extern "C" u8 g_0098a1a0[];
 extern "C" u8 g_0098ba0c[];
@@ -471,7 +470,7 @@ void fn_004deac0()
             *(s32 *)((*(u8 (*)[36])(whole_frame + 124)) + 16) = 0xf4240;
             *(s32 *)((*(u8 (*)[36])(whole_frame + 124)) + 20) = 0x2625a0;
             *(s32 *)((*(u8 (*)[36])(whole_frame + 124)) + 24) = 0x4c4b40;
-            *(s32 *)((*(u8 (*)[36])(whole_frame + 124)) + 28) = (u32)g_00989680;
+            *(s32 *)((*(u8 (*)[36])(whole_frame + 124)) + 28) = 10000000;
             *(s32 *)((*(u8 (*)[36])(whole_frame + 124)) + 32) = 0xe4e1c0;
             *(s32 *)((*(u8 (*)[16])(whole_frame + 60)) + 12) = ((T *)v31)->fn_004d4660(v9);
             v29 = fn_005e5cd0(3);

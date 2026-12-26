@@ -35,7 +35,6 @@ extern "C" u8 g_00ae1050[];
 extern "C" u8 g_00ae23bc[];
 extern "C" u8 g_00ae2c90[];
 extern "C" u8 g_00ae2c92[];
-extern "C" u8 g_00b71b00[];
 extern "C" s32 g_00b74350;
 extern "C" s32 g_00dd6ec8;
 extern "C" s16 g_00dd6eca;
@@ -362,7 +361,7 @@ void T::fn_0085e960(s32 a1, s32 a2)
                     v42 = *(double *)local_100020;
                 }
                 v41 = (s32)v42;
-                if (v41 > (s32)(u32)g_00b71b00) {
+                if (v41 > 12000000) {
                     v41 = (s32)((double)v41 * 0.21 + 9500000.0);
                 }
                 v40 = v43 + v41;

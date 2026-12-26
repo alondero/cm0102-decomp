@@ -74,3 +74,18 @@ def test_every_stored_source_is_plain():
     found = {p.name: why for p in SRC.glob("*")
              if (why := unfit(p.read_text(encoding="utf-8"), int(p.stem[3:11], 16)) if p.suffix == ".cpp" else "no source")}
     assert not found
+
+
+def test_a_sum_of_money_is_not_written_as_an_address():
+    """10,000,000 pounds is 0x989680, where the game's texts stand. While the data keeps its place the two are equal, so no run
+    of the game shows it; where the data moves, the transfer fee moves with it."""
+    wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
+             if any(int(address, 16) % 500_000 == 0 for address in re.findall(r"\bg_([0-9a-f]{8})\b", p.read_text(encoding="utf-8")))}
+    assert wrong == set()
+
+
+def test_a_length_less_one_is_compared_with_its_sign():
+    """`n <= strlen(text) - 1` is true for every n when the text is empty; the game compares with a sign (jle) and stops."""
+    wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
+             if re.search(r"(?<!\(s32\))(?<!\(s32\)\()\bstrlen\([^;{}]*\) - 1\)+(?:;| \{)", p.read_text(encoding="utf-8"))}
+    assert wrong == set()

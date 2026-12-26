@@ -1,7 +1,6 @@
 #include "match.h"
 // number 0x00989680
 
-extern "C" u8 g_00989680[];
 extern "C" s8 g_009cc270;
 extern "C" s32 g_009cf218;
 extern "C" s32 g_009cf244;
@@ -504,7 +503,7 @@ L54_l:;
                 ;
                 if (v40 != 0 && *(s32 *)v40 != g_009cf314) {
                     if (v42 < v68 - 0x989680i64) {
-                        v42 = *(s32 *)self - (u32)g_00989680;
+                        v42 = *(s32 *)self - 10000000;
                     }
                     if (v67 != 0) {
                         v70 = v42 >> 31;

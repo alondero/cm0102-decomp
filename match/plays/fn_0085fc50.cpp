@@ -17,7 +17,6 @@ struct Bits4_4 {
 };
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];
-extern "C" u8 g_00989680[];
 extern "C" s32 g_009cf2e4;
 extern "C" s32 g_009cf2fc;
 extern "C" s32 g_009cf360;
@@ -39,7 +38,6 @@ extern "C" s32 g_00ae2c94;
 extern "C" s32 g_00ae2d0c;
 extern "C" u8 g_00b63d77[];
 extern "C" u8 g_00b67a34[];
-extern "C" u8 g_00bebc20[];
 extern "C" s32 g_00de1f54;
 extern "C" u8 g_00de1f64[];
 s32 fn_0053b620(s32);
@@ -620,7 +618,7 @@ L94_l:;
         } else {
             v195 = *(s8 *)(a1 + 87);
             v194 = *(s8 *)(a1 + 89);
-            if ((s32)(u32)g_00bebc20 + (-(v195 * 0x1e848) - v194 * 0x1e848) < 0) {
+            if (12500000 + (-(v195 * 0x1e848) - v194 * 0x1e848) < 0) {
                 *(s8 *)&a4 = 1;
                 if (*(s8 *)(a1 + 90) <= 5 && *(s16 *)(*(s32 *)(a1 + 97) + 13) <= 0x186a) {
                     v14 = ((T *)self)->fn_00864550(a1, a2, 0, 1, 11, 2);
@@ -631,7 +629,7 @@ L94_l:;
                 v95 = 1;
                 goto L160_l;
             }
-            if ((s32)(u32)g_00989680 + (-(v195 * 0x1e848) - v194 * 0x1e848) < 0) {
+            if (10000000 + (-(v195 * 0x1e848) - v194 * 0x1e848) < 0) {
                 if ((s8)a4 != 1) {
                     *(s8 *)&a4 = 2;
                 }
