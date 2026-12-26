@@ -199,6 +199,14 @@ def test_answers_are_kept_and_hold_for_their_scenario_only(acted):
     assert len(acted.games) > 2
 
 
+def test_what_is_stored_is_not_asked_again(acted):
+    """26 Dec: two sorts asked the emulator for an hour what the store had the answers to."""
+    play.PLAYS.mkdir()
+    rows = [f"{play.Verdicts.key(va, 'source')}\temulator@1=same\tany@1=plays\n" for va in VAS[:5]] + [f"{play.Verdicts.key(VAS[5], 'source')}\t=wrong\n"]
+    (play.PLAYS / "seen.tsv").write_text("".join(rows), newline="\n")
+    assert acted(lambda group: {}) == {n: ("source", "") for n in range(5)} and len(acted.games) == 1       # all together, without the wrong one
+
+
 def test_the_suspect_is_ours_and_nearest_to_the_end():
     fault = {"where": {"region": "original", "fn": "fn_1"}, "stack_code_words": [{"region": "original", "fn": "fn_2"}, {"region": "recovered-c", "fn": "fn_3"}]}
     assert play.suspect({"faults": [fault]}) == "fn_3"
@@ -503,6 +511,32 @@ def test_a_failed_run_gives_the_reason_of_the_rig(answered):
     assert found["error"] == "step 7: the game is not at rest"
     found, _ = answered({"verdict": "run-failed", "runs": [row | {"error": None, "draws_lost": 3}]}, [])
     assert found["error"] == "completed: False, draws_lost: 3"
+
+
+@pytest.mark.parametrize("early, verdict, runs", [(0, "match", 1), (2, "match", 3), (9, "run-failed", 3)])
+def test_an_input_at_the_wrong_moment_is_played_again(answered, monkeypatch, early, verdict, runs):
+    """26 Dec: 3 of 500 runs ended when a click met a menu that was still at work, one of them the original's own."""
+    answered({"verdict": "match", "runs": []}, [])
+    given = []
+
+    def run_rig(*_):
+        given.append(1)
+        if len(given) > early:
+            return {"verdict": "match", "runs": [], "reference": {}}, {"outcome": {}}, ""
+        row = {"error": "RigError('input message 0x201 at (150, 283) came too early: the game went back to work by itself before it took it')"}
+        return {"verdict": "run-failed", "runs": [row]}, {"outcome": {}}, ""
+    monkeypatch.setattr(play, "run_rig", run_rig)
+    assert play.play(play.env.ROOT / "out", "any")["verdict"] == verdict and len(given) == runs
+
+
+def test_a_long_scenario_gets_its_time_and_a_small_log(answered):
+    """A game with all leagues makes 1.2 thousand million random numbers in a quarter of an hour: 19 GB as they are."""
+    result = {"verdict": "match", "runs": [], "reference": {}}
+    _, command = answered(result, [])
+    assert "--compress-trace" in command and command[command.index("--seconds") + 1] == str(play.LIMIT)
+    (play.originals("any") / "run-original-1.json").write_text(json.dumps({"outcome": {"kind": "deadline", "ms": 900_000}}))
+    _, command = answered(result, [])
+    assert command[command.index("--seconds") + 1] == "2700"
 
 
 SAVES = [{"wait": 1}, {"expect_save": "a.sav"}]

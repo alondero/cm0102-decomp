@@ -46,7 +46,7 @@ PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
 JUMP = 5
 GROUP = 6           # functions in the first groups; about one in seven drafts that ran was wrong
 ROOM = 3 << 30
-LIMIT = 600         # seconds for one run of the game; a good one of `play-days` takes 25 to 45, of `second-match` 85 to 120
+LIMIT = 600         # seconds for one run of the game at least; a good one of `play-days` takes 25 to 45, of `second-match` 85 to 120
 
 
 def pins() -> dict[int, dict[int, int]]:
@@ -391,7 +391,7 @@ def reference(scenario: str, seconds: int) -> None:
     out = kept.with_name(kept.name + ".new")
     rig = [sys.executable, "-m", "cmre", "rig"]
     played = subprocess.run([*rig, "parity", "CM0102/Runtime/rig/base", "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
-                             "--out", str(out), "--seconds", str(seconds)], cwd=env.ROOT, capture_output=True, text=True)
+                             "--out", str(out), "--seconds", str(seconds), "--compress-trace"], cwd=env.ROOT, capture_output=True, text=True)
     result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
     if result.get("verdict") != "match":
         raise SystemExit(f"the original does not repeat itself in {scenario}: {result.get('verdict')} {played.stderr[-800:]}")
@@ -451,6 +451,12 @@ def side_by_side(folder: Path, wanted: int) -> int:
     return max(1, min(wanted, shutil.disk_usage(folder).free // ROOM))
 
 
+def limit(scenario: str) -> int:
+    """The seconds after which a run is given up: three times what the original took."""
+    known = originals(scenario) / "run-original-1.json"
+    return max(LIMIT, 3 * json.loads(known.read_text(encoding="utf-8")).get("outcome", {}).get("ms", 0) // 1000) if known.exists() else LIMIT
+
+
 def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tuple[dict, dict, str]:
     """Play the build in `folder` against the stored reference: (the rig's comparison, the report of the run, what the rig printed)"""
     run = folder.resolve() / f"run-{scenario}"
@@ -462,7 +468,8 @@ def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tup
     compared = ["--originals-kept", str(kept), "--mask", str(kept / "mask.json")] if kept else []
     with tempfile.TemporaryFile() as sink:
         subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", "CM0102/Runtime/rig/base", "--hybrid", str(folder.resolve()), "--originals", "0",
-                        "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or LIMIT), *compared],
+                        "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or limit(scenario)),
+                        "--compress-trace", *compared],
                        cwd=env.ROOT, stdout=sink, stderr=subprocess.STDOUT)
         sink.seek(0)
         said = sink.read().decode("utf-8", "replace")
@@ -480,7 +487,10 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     shown = originals(scenario) if screens(scenario) else None
     if shown and not all((shown / f"run-original-{n}.json").exists() for n in (1, 2)):
         raise SystemExit(f"no pictures of the original to compare with: py -3.13 match/play.py reference {scenario}")
-    result, report, _ = run_rig(folder, scenario, seconds, kept)
+    for _ in range(3):              # a click that met the game at work spoils the run: 3 of 500 did, the original's own too
+        result, report, _ = run_rig(folder, scenario, seconds, kept)
+        if not any("came too early" in (row.get("error") or "") for row in result.get("runs", [])):
+            break
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
         raise SystemExit(f"the rig could not keep the log of {folder}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
@@ -562,6 +572,7 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
     name, scenario = scenario, dated(scenario)
     original, verdicts, reached = env.TARGET.read_bytes(), Verdicts(out / "verdicts.tsv"), set()
     (out / "together.txt").unlink(missing_ok=True)
+    verdicts.said = {key: before.get(key, {}) | verdicts.said.get(key, {}) for before in [seen()] for key in before.keys() | verdicts.said.keys()}
     emulated(versions, verdicts)
 
     def chosen() -> dict[int, str]:
