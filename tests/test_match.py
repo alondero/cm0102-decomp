@@ -303,7 +303,7 @@ def test_no_module_defines_a_name_twice():
 
 def test_functions_that_were_cut_in_two_are_whole():
     listed = {int(a, 16): int(n) for a, n, _ in (line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#")}
-    assert {0x005B3270, 0x007F90D6}.isdisjoint(listed)         # parts of the functions in front of them
+    assert {0x005B3270, 0x007F90D6, 0x00434550, 0x00434620}.isdisjoint(listed)         # parts of the functions in front of them
     assert [listed[a] for a in (0x005B31B0, 0x007F8FF0, 0x00408630, 0x0074BBD0)] == [681, 408, 733, 35666]
 
 
@@ -316,7 +316,7 @@ def test_status_counts_exact_code_against_all_code_of_the_game(monkeypatch, caps
 
 def test_the_list_holds_functions_only():
     rows = [line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#"]
-    assert len(rows) == 7069 and sum(int(n) + int(more) for _, n, more in rows) == 5520125
+    assert len(rows) == 7067 and sum(int(n) + int(more) for _, n, more in rows) == 5520141
 
 
 HANGS = """
