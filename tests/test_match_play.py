@@ -481,6 +481,7 @@ def rig(monkeypatch, tmp_path, error: str, free: int = 1 << 40):
         (out / "run-hybrid.json").write_text(json.dumps({"error": error}))
 
     monkeypatch.setattr(play.subprocess, "run", ran)
+    monkeypatch.setattr(play, "wait_for_memory", lambda _: None)
     monkeypatch.setattr(play.shutil, "disk_usage", lambda _: type("Usage", (), {"free": free}))
     return play.play(tmp_path, "play-days")
 
@@ -492,13 +493,26 @@ def test_a_failure_of_the_rig_is_no_fault_of_a_function(monkeypatch, tmp_path):
         rig(monkeypatch, tmp_path, "the draw log does not go up to the game's last draw, or a read of it failed")
 
 
-def test_a_run_waits_until_there_is_memory_for_it(monkeypatch):
-    """The game stops at a page "No Memory" when Windows is short of it; the run's time then ends, and the function played alone gets the blame."""
-    left, slept = [1 << 30, 2 << 30, play.MEMORY], []
+def test_a_run_waits_until_there_is_memory_for_it(monkeypatch, tmp_path):
+    """The game adds free RAM (Windows says 2 GB at most) and free page file in 32 bits: with 2.0 GB left the sum is about 0,
+    it stops at a page "No Memory", and the function that played alone got the blame when the run's time was over."""
+    left, slept = [1 << 30, play.MEMORY - 1, play.MEMORY], []
     monkeypatch.setattr(play, "free_memory", lambda: left.pop(0))
     monkeypatch.setattr(play.time, "sleep", slept.append)
-    play.wait_for_memory()
+    play.wait_for_memory(tmp_path / "starts")
     assert not left and len(slept) == 2
+
+
+def test_runs_that_have_just_started_have_not_taken_their_memory_yet(monkeypatch, tmp_path):
+    now = [1000.0]
+    monkeypatch.setattr(play, "free_memory", lambda: play.MEMORY + play.EACH)
+    monkeypatch.setattr(play.time, "time", lambda: now[0])
+    monkeypatch.setattr(play.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
+    play.wait_for_memory(tmp_path / "starts")
+    play.wait_for_memory(tmp_path / "starts")
+    assert now[0] == 1000                                       # room for two
+    play.wait_for_memory(tmp_path / "starts")
+    assert 1000 + play.SETTLED <= now[0] <= 1000 + play.SETTLED + 60    # and the third waits until theirs shows
 
 
 def test_the_runs_side_by_side_have_to_fit_on_the_disk(monkeypatch, tmp_path):

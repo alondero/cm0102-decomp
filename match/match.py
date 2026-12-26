@@ -423,6 +423,9 @@ def run_alone(command: list[str], folder, environment: dict, limit: float = 180,
         kernel.CloseHandle(job)
 
 
+ROUNDED = re.compile(r"(\w+)\.cpp\((\d+)\) : warning (C4244: .* from '(?:const )?(?:double|float)' to '(?!float|double).*)")
+
+
 def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str, tuple[bytes | None, str]]:
     environment = {**{k: v for k, v in os.environ.items() if k.upper() not in ("CL", "_CL_")}, "PATH": f"{COMPILER / 'Bin'};{os.environ['PATH']}", "INCLUDE": str(COMPILER / "Include")}
     with tempfile.TemporaryDirectory(prefix="match-") as work:
@@ -430,14 +433,20 @@ def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str
             Path(work, name + ".cpp").write_text(source, encoding="latin-1", errors="replace", newline="\n")
         for name in HEADERS:
             Path(work, name).write_text(header(name), newline="\n")
-        code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-w", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
+        code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-W3", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
         errors: dict[str, str] = {}
+        rounded: dict[str, str] = {}
         for line in printed.splitlines():
             if m := re.match(r"(\w+)\.cpp\((\d+)\) : (?:fatal )?error (.*)", line):
                 errors.setdefault(m[1], f"line {m[2]}: {m[3]}")
+            elif m := ROUNDED.match(line):              # the original asks for it: it calls __ftol
+                rounded.setdefault(m[1], f"line {m[2]}: {m[3]}")
         out = {}
         for name in sources:
             path = Path(work, name + ".obj")
+            if name in rounded:
+                out[name] = None, errors.get(name, rounded[name])
+                continue
             out[name] = (path.read_bytes(), "") if path.exists() and path.stat().st_size else (None, errors.get(name, "" if code is not None else TOO_LONG))
         return out
 

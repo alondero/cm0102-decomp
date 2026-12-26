@@ -21,7 +21,9 @@ from __future__ import annotations
 import argparse
 import functools
 import hashlib
+import itertools
 import json
+import os
 import re
 import shutil
 import struct
@@ -46,7 +48,10 @@ PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
 JUMP = 5
 GROUP = 6           # functions in the first groups; about one in seven drafts that ran was wrong
 ROOM = 3 << 30
-MEMORY = 4 << 30    # a run takes about 2 GB of what Windows can still give out, RAM and page file together
+MEMORY = 5 << 30    # what Windows can still give out, RAM and page file together, when a run may start
+EACH = 2 << 30      # what a run takes of it
+SETTLED = 90        # seconds until it has taken it
+COUNT = itertools.count()
 LIMIT = 600         # seconds for one run of the game at least; a good one of `play-days` takes 25 to 45, of `second-match` 85 to 120
 
 
@@ -500,7 +505,7 @@ def side_by_side(folder: Path, wanted: int) -> int:
 def free_memory() -> int:
     """The bytes that Windows can still give out."""
     if sys.platform != "win32":
-        return MEMORY
+        return 1 << 40
     import ctypes
 
     told = (ctypes.c_ulonglong * 8)(64)     # MEMORYSTATUSEX: its size and the load in the first, then total and free RAM, total and free commit
@@ -508,9 +513,26 @@ def free_memory() -> int:
     return told[4]
 
 
-def wait_for_memory() -> None:
-    """The game stops at its page "No Memory" when Windows is short of it, and nobody answers there: such a run fails at the end of its time."""
-    while free_memory() < MEMORY:
+def wait_for_memory(starts: Path) -> None:
+    """The game adds the free RAM (Windows tells it 2 GB at most) and the free page file in 32 bits. With 2.0 GB left that is about 0:
+    it stops at its page "No Memory", and nobody answers there. So a run waits for its turn, and counts those before it that have not
+    taken their memory yet: each has a file in `starts`, new while it waits and at its start."""
+    starts.mkdir(parents=True, exist_ok=True)
+    mine = starts / f"{time.time():017.3f}-{os.getpid()}-{next(COUNT):06}"
+    while True:
+        mine.touch()
+        os.utime(mine, (time.time(), time.time()))
+        before = 0
+        for other in starts.iterdir():
+            try:
+                fresh = time.time() - other.stat().st_mtime < SETTLED
+                if not fresh:
+                    other.unlink()
+            except OSError:         # another run has just removed it
+                continue
+            before += fresh and other.name < mine.name
+        if free_memory() >= MEMORY + before * EACH:
+            return
         time.sleep(20)
 
 
@@ -528,7 +550,7 @@ def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tup
             shutil.rmtree(old) if old.is_dir() else old.unlink()
     if shutil.disk_usage(folder).free < ROOM:
         raise SystemExit("less than 3 GB free: a run would fail for that alone")
-    wait_for_memory()
+    wait_for_memory(env.ROOT / "CM0102/Runtime/play-starts")
     compared = ["--originals-kept", str(kept), "--mask", str(kept / "mask.json")] if kept else []
     with tempfile.TemporaryFile() as sink:
         subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", str(base_of(scenario)), "--hybrid", str(folder.resolve()), "--originals", "0",

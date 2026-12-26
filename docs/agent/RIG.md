@@ -461,8 +461,10 @@ when there is none, so these scenarios first play some weeks.
 TrueType fonts to offer, then changes the font, the currency and how wages are shown. `tournament-invitation.json` accepts and
 refuses an invitation to a friendly tournament; `world-appeal.json` appeals against bans.
 
-The game shows a page "No Memory" and waits for ever when Windows has less than 50 MB of memory to give; the run then
-ends with "the run's time ran out", which looks like a fault of the C++. `play.py` waits for 4 GB before each run.
+The game shows a page "No Memory" and waits for ever when Windows has 2.00 to 2.05 GB of memory left to give: it adds the
+free RAM, of which Windows tells it 2 GB at most, and the free page file in 32 bits, and that sum is then about 0. The run
+ends with "the run's time ran out", which looks like a fault of the C++. `play.py` starts a run only when 5 GB are left,
+and 2 GB more for each run that has just started.
 
 `start-pages.json` opens the pages of the start screen, `verify-files.json` runs the makers' checks of the game's files,
 `tactics-page.json` changes the tactics of a team and of single players, and `manager-notes.json` writes, changes and

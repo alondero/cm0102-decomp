@@ -1,9 +1,11 @@
 """The comparison behind match/match.py: EXACT only for the same bytes with every address resolved."""
 import os
+import re
 import struct
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -369,3 +371,26 @@ def test_a_jump_table_behind_the_code_is_no_code():
     assert len(code) == 0x17
     assert [text for _, text in match.tokens(code.replace(b"\x10\x10\x40", b"\x0f\x10\x40"), 0x401000)] == \
         ["mov eax, dword ptr [esp + 4]", "jmp dword ptr [eax*4 + 0x40100f]", "ret ", "ret "]
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_a_decimal_number_that_becomes_an_integer_unasked_is_an_error():
+    """fld and fstp copy pointers too: a club read as a float was rounded to 0x17 on its way to fn_004cf5f0, and the number
+    1, read as the float 1.4e-45, reached fn_006c2050 as 0. Both functions had played whole days."""
+    told = match.run_compiler({
+        "pointer": "int f(int);\nint g(int a) { double v = *(float *)(a + 57); return f(v); }",
+        "asked": "int f(int);\nint g(int a) { double v = *(float *)(a + 57); return f((int)v); }",
+        "narrower": "void g(float *a, double v) { *a = v; }",
+    }, match.FLAGS)
+    assert told["pointer"][0] is None and told["pointer"][1].startswith("line 2: C4244")
+    assert told["asked"][0] and told["narrower"][0]
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_no_stored_source_rounds_a_number_unasked():
+    sources = {p.stem: text for folder in ("src", "plays") for p in (match.HERE / folder).glob("fn_*.cpp")
+               if re.search(r"\b(double|float)\b", text := p.read_text(encoding="utf-8"))}
+    names = sorted(sources)
+    with ThreadPoolExecutor(match.WORKERS) as pool:
+        told = pool.map(lambda n: match.run_compiler({name: sources[name] for name in names[n:n + 32]}, match.FLAGS), range(0, len(names), 32))
+    assert {name: error for part in told for name, (_, error) in part.items() if "C4244" in error} == {}
