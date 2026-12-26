@@ -10,6 +10,8 @@ A function is done when its C++ plays like the original inside the game, or comp
     py -3.13 match/play.py sort OUT second-match --drafts DIR         the same with a longer scenario (two matches, to 23 July; two minutes a run)
     py -3.13 match/play.py run OUT to-august                          the build up to 10 August (two and a half minutes)
     py -3.13 match/play.py run OUT season --seconds 7200              the same build over a whole season (five minutes)
+    py -3.13 match/play.py sort OUT tour-more --drafts DIR            the pages of the game, compared by their pictures
+    py -3.13 match/play.py sort OUT world-start --drafts DIR          a new game with every league (nine minutes a run)
     py -3.13 match/unset.py RUN.json                                  where the original hands on stack bytes it never set (two minutes)
     py -3.13 match/play.py reference save-game                        once per machine: the original's save, to compare with (ten minutes)
     py -3.13 match/play.py check                                      all of match/plays plays three days and saves (two minutes)
@@ -54,6 +56,10 @@ Random numbers do not show everything. A scenario with an `expect_save` step (`s
 first save of all C++ crashed (0082e430 wrote a record of 3,956 bytes into 3,940), and once it did not, two players had a wrong number
 after a match (006fad40 passed the address of the wrong local variable), which a whole season of random numbers had not shown.
 
+A page of the game draws no random number either, so scenarios with `screen` steps (`tour-pages`, `tour-more`, `world-start`) compare
+pictures of the window, each taken when the picture has come to rest. A reference must repeat its own pictures; only those that both
+originals share are compared.
+
 Part of a save means nothing: bytes of a record that the original never sets, and addresses of its heap. `play.py reference` finds them by
 playing the game's own code on a stack filled with patterns and with a shifted heap (`match/leftovers.py`). Only those bits may differ,
 and an address must stand for the same object everywhere in the save (two that change places everywhere are not seen). What the check then names is a fault. To find its writer, stop both games with
@@ -93,14 +99,24 @@ functions share the cause. Seen so far:
 - a result where there is none: what a destructor leaves in eax was returned, so the draft called it once itself and the class again;
 - a `float` that the compiler rounds when it puts it aside (007109f0 drew from 393, not 392). Drafts to be played calculate in
   `double` and have `#pragma optimize("p", on)`: a value is rounded where the game stores it as a float, and nowhere else;
-- a variable that nothing sets, because the tool lost an assignment (004cd230); `draft` names them;
+- a variable that nothing sets, or that is read before it is set, because the tool lost an assignment (004cd230, 00535a80, 006b36f0).
+  `draft` names the first kind, and `play.py check` fails on both;
+- one block of the frame split into two buffers: what is stored in one is read from the other, which nobody fills (00782b70, 0089f710,
+  004d7770). Give both the name that the frame offset says;
+- the bits of a `float` in a whole number that goes to a `float` parameter: C++ converts the number (006c9cd0). Declare it `float`;
 - `s8 f(s32, ...)` in a class: Visual C++ then passes `this` on the stack, and every argument is one place off (0083f3a0).
   Each number of arguments gets a declaration of its own;
 - a flag that is also the address of a function: `x & (u32)fn_00800000` tests the bytes there. Write the number (006e2f20);
 - two values in one variable at the end of a loop: the copy for the way out belongs behind the branch (00538bc0);
 - a record that is read in pieces and holds objects: one structure with the objects inside, not separate variables (0082a9c0);
+- a value that the game never sets and hands on: pin it for the original (`cmre/rig_scenarios/pins-play.json`) and set the same value in
+  the C++ with `NEVER_SET(place, value);` from `never_set.h`, so that both do the same (0081e8d0, 0084be20). `play.py` places a function
+  with a pin only if its text sets exactly those values;
+- a difference in the emulator that you have read and that cannot arise in the game: say so at the top of the text,
+  `// Emulator: differs, but only ...`. The function is then stored as `idle`, never as checked;
 - the original reads stack memory that it never set (007c1e30). A block of the size of the game's frame, with these values
-  at their old places, reads the same. If the difference then appears inside `fn_005ce2d0`, that function itself does so;
+  at their old places, reads the same. 00828110 sets up a new game and was right, yet something it calls reads a leftover: it only played
+  once `sub esp` had the game's number. 4 bytes too many gave the same wrong draw as 1,052, so test with the exact size. If the difference then appears inside `fn_005ce2d0`, that function itself does so;
 - a variable that lives in the place of an argument and starts as the bits of that argument: `v6 = *(float *)&a1` (006c2050);
 - a number compared before it is rounded: `fst` without a pop stores a float and goes on with the full value (006c2050);
 - a value of 16 bits widened without its sign, `and eax, 0xffff` (0051cb90);

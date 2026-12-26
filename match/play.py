@@ -65,14 +65,16 @@ def pins_of(catalogue: str) -> dict[int, dict[int, int]]:
 def settled(va: int, source: str) -> dict[int, int] | None:
     """The pins whose values this text sets itself, with NEVER_SET(place, value), so that it can stand in for the original
     instructions; None if it leaves one out or sets another value."""
-    wanted = pins().get(va, {})
+    wanted, source = pins().get(va, {}), re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+    if "NEVER_SET(" in source and (not wanted or "#if" in source):              # a value that no pin gives the original, or perhaps not compiled
+        return None
     said = {int(v, 0) for v in re.findall(r"^\s*NEVER_SET\(.*, (\w+)\);", source.replace("; NEVER_SET", ";\nNEVER_SET"), re.M)}
     return wanted if said == set(wanted.values()) else None
 
 
 def placeable(versions: dict[int, list[str]]) -> dict[int, list[str]]:
     """Without the texts that would read a leftover of our own stack where the original reads one of its own."""
-    kept = {va: [s for s in texts if va not in pins() or settled(va, s) is not None] for va, texts in versions.items()}
+    kept = {va: [s for s in texts if settled(va, s) is not None] for va, texts in versions.items()}
     return {va: texts for va, texts in kept.items() if texts}
 
 
@@ -237,8 +239,22 @@ def drafted(va: int) -> tuple[list[str], str]:
 def never_set(source: str) -> list[str]:
     """Variables a draft reads and nothing sets: the tool has lost an assignment."""
     text = re.sub(r"^ *(?:const )?\w+ v\d+;$|\bvirtual [^;]*;", "", source, flags=re.M)
-    names = dict.fromkeys(re.findall(r"^ *\w+ (v\d+);$", source, re.M))
-    return [v for v in names if re.search(rf"\b{v}\b", text) and not re.search(rf"(?<!\w){v} = |&{v}\b", text)]
+    used, is_set = set(re.findall(r"\bv\d+\b", text)), set(re.findall(r"(?<!\w)(v\d+) = ", text)) | set(re.findall(r"&(v\d+)\b", text))
+    return [v for v in dict.fromkeys(re.findall(r"^ *\w+ (v\d+);$", source, re.M)) if v in used - is_set]
+
+
+def set_too_late(sources: dict[int, str]) -> dict[int, str]:
+    """Function -> a variable the compiler sees read before anything sets it. Buffers, and variables named `unset...`, are so on purpose."""
+    found, todo = {}, {va: "#pragma warning(error: 4700)\n" + source for va, source in sources.items()}
+    while todo:                     # the compiler's first complaint only: what is on purpose is made static, and it is asked again
+        again = {}
+        for name, (_, error) in match.compile_all({f"fn_{va:08x}": text for va, text in todo.items()}).items():
+            va = int(name[3:], 16)
+            if m := re.search(r"C4700: local variable '(\w+)'", error):
+                text = re.sub(rf"^( *)(?=[\w ]+ (?:{m[1]}(?:\[\d+\])+|{m[1] if m[1].startswith('unset') else '-'});$)", r"\1static ", todo[va], flags=re.M)
+                found, again = (found | {va: m[1]}, again) if text == todo[va] else (found, again | {va: text})
+        todo = again
+    return found
 
 
 def rounding(source: str) -> str:
@@ -487,10 +503,11 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     shown = originals(scenario) if screens(scenario) else None
     if shown and not all((shown / f"run-original-{n}.json").exists() for n in (1, 2)):
         raise SystemExit(f"no pictures of the original to compare with: py -3.13 match/play.py reference {scenario}")
-    for _ in range(3):              # a click that met the game at work spoils the run: 3 of 500 did, the original's own too
+    for n in range(3):              # a click that met the game at work spoils the run: 3 of 500 did, the original's own too
         result, report, _ = run_rig(folder, scenario, seconds, kept)
         if not any("came too early" in (row.get("error") or "") for row in result.get("runs", [])):
             break
+        print(f"{folder.name}: a click came too early in run {n + 1}", flush=True)
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
         raise SystemExit(f"the rig could not keep the log of {folder}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
@@ -533,9 +550,10 @@ def emulator() -> str:
     return "emulator@" + same.rules()
 
 
-RANK = {"same": 0, "partly": 1, "not checked": 2, "": 2, "different": 3}
+RANK = {"same": 0, "partly": 1, "not checked": 2, "": 2, "explained": 2, "different": 3}
 INPUTS = 60
 ENOUGH = 80             # per cent of the function that the inputs reach; below it the emulator is right about a part only
+EXPLAINED = re.compile(r"^// Emulator: differs, but \S", re.M)       # someone read why, and wrote it there: the function may be stored, unverified
 RUNS = 10               # and so many of them have to say something and to come to the end
 
 
@@ -557,6 +575,8 @@ def compared(va: int, texts: list[str]) -> tuple[int, list[tuple[str, str]]]:
             if answer == "same":
                 said, _, ended, share = map(int, re.findall(r"\d+", why))
                 answer = "same" if min(said, ended) >= RUNS and share >= ENOUGH else "partly"
+            elif answer == "different" and EXPLAINED.search(source):
+                answer = "explained"
         except Exception:               # it gives up on a function in many ways, which says nothing about the function
             answer = "not checked"
         answers.append((source, answer if answer in RANK else "not checked"))
@@ -573,6 +593,10 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
     original, verdicts, reached = env.TARGET.read_bytes(), Verdicts(out / "verdicts.tsv"), set()
     (out / "together.txt").unlink(missing_ok=True)
     verdicts.said = {key: before.get(key, {}) | verdicts.said.get(key, {}) for before in [seen()] for key in before.keys() | verdicts.said.keys()}
+    for n in range(max(map(len, versions.values()), default=0)):
+        nth = {va: texts[n] for va, texts in versions.items() if len(texts) > n and verdicts.of(va, texts[n], scenario) != "wrong"}
+        for va, name_of in set_too_late(nth).items():
+            verdicts.add({va: nth[va]}, "wrong", f"reads {name_of} before anything sets it")
     emulated(versions, verdicts)
 
     def chosen() -> dict[int, str]:
@@ -589,7 +613,7 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
         if sources and not placed:
             return {}, []
         found = play(folder, name)
-        if len(placed) == 1 and found["verdict"] != "match":            # a busy machine spoils a run now and then, and `wrong` holds for ever
+        if len(placed) == 1 and found["verdict"] == "run-failed":       # a busy machine spoils a run now and then, and `wrong` holds for ever
             print(f"fn_{next(iter(placed)):08x} alone: {found['verdict']} {found['error']} {found['where']}; once more", flush=True)
             found = play(folder, name)
         ran, slept = ({va: s for va, s in placed.items() if (va in found["reached"]) == which} for which in (True, False))
@@ -626,12 +650,19 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
             while running:
                 done, running = wait(running, return_when=FIRST_COMPLETED)
                 running |= {pool.submit(judge, group) for f in done for group in f.result()[1]}
+    for copy in out.glob("group-*/run-*/game-*"):          # 600 MB each; finished sorts filled the disk (26 Dec)
+        try:
+            remove(copy)
+        except OSError as e:
+            print(f"{copy} is left there: {e}")
     best = chosen()
     for word, answer, text in (("plays", "same", "ran and played like the original"), ("plays", "partly", "did so too, and the emulator reaches a part of them"),
                                ("plays", "not checked", "did so too, and the emulator cannot check them"),
+                               ("plays", "explained", "did so too, and differ in the emulator for a reason that their text gives"),
                                ("plays", "different", "did so too, but differ in the emulator: read them"),
                                ("idle", "same", "were not reached, and do the same in the emulator"),
                                ("idle", "partly", "were not reached, and the emulator reaches a part of them"), ("idle", "not checked", "were not reached or checked"),
+                               ("idle", "explained", "were not reached, and differ in the emulator for a reason that their text gives"),
                                ("idle", "different", "were not reached and differ in the emulator: left out")):
         named = [va for va, s in best.items() if (verdicts.of(va, s, scenario), verdicts.of(va, s, emulator()) or "not checked") == (word, answer)]
         print(f"{len(named)} functions, {size(named):,} bytes {text}")
@@ -677,6 +708,10 @@ def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool
         (out / name / "as-stored").write_text("", encoding="utf-8")
         builds[name] = write(out / name, sources, env.TARGET.read_bytes())
     left_out = builds[names[0]]["excluded"]
+    if late := set_too_late(sources):
+        print("read before they are set:", ", ".join(f"{v} of fn_{va:08x}" for va, v in late.items()), flush=True)
+    if original := sorted(stored.keys() - sources.keys()):
+        print("not played, since they do not set what the game leaves unset:", ", ".join(f"fn_{va:08x}" for va in original))
     print(f"{builds[names[0]]['replaced_functions']} functions in the build, {len(left_out)} left out {dict(list(left_out.items())[:5]) or ''}", flush=True)
     with ThreadPoolExecutor(side_by_side(out, len(names))) as pool:
         found = dict(zip(names, pool.map(lambda name: play(out / name, name, seconds), names)))
@@ -685,7 +720,7 @@ def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool
         (out / name / "together.txt").write_text(said["verdict"], encoding="utf-8")         # so that `store` can take over what was seen
         print(f"{name}: {said['verdict']}, {len(said['reached'] & sources.keys())} of them ran {said['suspect']} {said['where']}"
               + (f" {said['error']}" if said["verdict"] != "match" else ""))
-    return not left_out and all(said["verdict"] == "match" for said in found.values())
+    return not left_out and not original and not late and all(said["verdict"] == "match" for said in found.values())
 
 
 PLAYS = match.HERE / "plays"            # the C++ that is not exact, and in seen.tsv what each source was seen to do
@@ -697,6 +732,9 @@ def store(out: Path) -> None:
         raise SystemExit("all of them together have not matched, so nothing is stored")
     verdicts = Verdicts(out / "verdicts.tsv")
     PLAYS.mkdir(exist_ok=True)
+    chosen = {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in (out / "src").glob("fn_*.cpp")}
+    if late := set_too_late(chosen):
+        raise SystemExit("read before they are set, so nothing is stored: " + ", ".join(f"{v} of fn_{va:08x}" for va, v in late.items()))
     before = seen()
     rows = {key: said for key, said in before.items() if "" in said}            # what was wrong once is not taken again
     rows |= {key: {"": "wrong"} for key, said in verdicts.said.items() if "" in said}

@@ -170,7 +170,6 @@ u32 T::fn_005acbe0(s32 a1, s32 a2, u16 a3, u16 a4, s32 a5, s32 a6, s32 a7, s8 a8
                             a1 = v2;
                         } while (a1 < v7);
                     }
-                    a1 = v1;
                     v1 = *(s8 *)((*(u8 (*)[24])(whole_frame + 4)) + 20) += 1;
                 } while (v1 < 3);
                 v6 = *(s32 *)((*(u8 (*)[24])(whole_frame + 4)) + 16) + 1;

@@ -114,6 +114,7 @@ def acted(monkeypatch, tmp_path):
     monkeypatch.setattr(match, "game", lambda: match.Image([(0x401000, bytes(16))], {}, dict.fromkeys(VAS, 16)))
     monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
     monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
+    monkeypatch.setattr(play, "set_too_late", lambda sources: {})
     monkeypatch.setattr(play, "PLAYS", tmp_path / "plays")
     monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
     (tmp_path / "game").write_bytes(b"")
@@ -159,6 +160,24 @@ def test_a_run_that_fails_once_accuses_nobody(acted):
             return {} if len(group) == 6 else {"verdict": "run-failed"}
         return {}
     assert acted(once) == GOOD and alone == [1]
+
+
+def test_a_function_that_differs_gets_no_second_chance(acted):
+    """One that goes by a leftover may match the next time; a busy machine never changes a random number."""
+    alone = []
+
+    def once(group):
+        if VAS[3] in group and (len(group) > 1 or not alone):
+            alone.extend([1] * (len(group) == 1))
+            return {"verdict": "hybrid-differs"}
+        return {}
+    assert acted(once) == {n: v for n, v in GOOD.items() if n != 3} and alone == [1]
+
+
+def test_a_text_that_reads_what_nothing_set_is_not_played(acted, monkeypatch, tmp_path):
+    monkeypatch.setattr(play, "set_too_late", lambda sources: {va: "v9" for va, s in sources.items() if s == "first" and va == VAS[2]})
+    assert acted(lambda group: {}, ("first", "second"))[2] == ("second", "plays")
+    assert "v9" in (tmp_path / "verdicts.tsv").read_text()
 
 
 def test_the_next_version_has_its_turn(acted):
@@ -207,6 +226,13 @@ def test_what_is_stored_is_not_asked_again(acted):
     assert acted(lambda group: {}) == {n: ("source", "") for n in range(5)} and len(acted.games) == 1       # all together, without the wrong one
 
 
+def test_a_difference_that_was_read_and_explained_leaves_the_function_unverified(monkeypatch):
+    monkeypatch.setattr(play.same, "compared", lambda va, source, inputs: ("different", "input 3: call 4") if "odd" in source else ("same", "on 60 of 60 inputs, 60 to the end, 100% of the function"))
+    explained = "// Emulator: differs, but only with an index past the table\n"
+    assert [play.compared(VAS[0], [s])[1][0][1] for s in ("odd", explained + "odd", explained + "even", "// Emulator: differs, but\nodd")] == \
+        ["different", "explained", "same", "different"]
+
+
 def test_the_suspect_is_ours_and_nearest_to_the_end():
     fault = {"where": {"region": "original", "fn": "fn_1"}, "stack_code_words": [{"region": "original", "fn": "fn_2"}, {"region": "recovered-c", "fn": "fn_3"}]}
     assert play.suspect({"faults": [fault]}) == "fn_3"
@@ -229,6 +255,7 @@ def folders(monkeypatch, tmp_path):
     monkeypatch.setattr(play, "PLAYS", tmp_path / "plays")
     monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
     monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
+    monkeypatch.setattr(play, "set_too_late", lambda sources: {})
     (tmp_path / "src").mkdir()
 
     def folder(name: str, given: dict, built=None):
@@ -351,6 +378,25 @@ def test_a_variable_that_nothing_sets_is_named(body, names):
     assert play.never_set("\nvoid fn_00401000(s32 a1)\n{\n    " + body + "\n}\n") == names
 
 
+@compiler
+@pytest.mark.parametrize("body, why", [
+    ("s32 v1;\n    s32 v2;\n    v2 = *(s32 *)v1;\n    v1 = a1;\n    return v2 + *(s32 *)v1;", "v1"),       # 006b36f0: read through a pointer set four lines later
+    ("s32 v1;\n    v1 = a1;\n    return *(s32 *)v1;", None),
+    ("s32 unset32;\n    return unset32;", None),                 # the game itself returns what happens to be there
+    ("s32 local_48;\n    return local_48;", "local_48"),
+    ("s32 unset32;\n    u8 b[8];\n    s32 v1;\n    a1 = unset32 + *(s32 *)b;\n    return v1 + a1;", "v1"),       # behind two that are so on purpose
+])
+def test_a_variable_that_is_set_too_late_is_named(body, why):
+    source = '#include "match.h"\ns32 fn_00401000(s32 a1)\n{\n    ' + body + "\n}\n"
+    assert play.set_too_late({0x401000: source}) == ({0x401000: why} if why else {})
+
+
+def test_every_variable_of_a_stored_function_is_set():
+    """26 Dec: 00535a80 took an index from a variable that nothing set, and the game with all leagues crashed there."""
+    stored = {p.name: play.never_set(p.read_text(encoding="utf-8")) for p in play.PLAYS.glob("fn_*.cpp")}
+    assert {name: names for name, names in stored.items() if names} == {}
+
+
 def test_a_virtual_function_of_the_same_name_is_no_variable():
     """`virtual void v6();` in a class of placeholders: 50 of 53 drafts were named for this."""
     source = "struct V8_0 { virtual void v0(); virtual void v1(); };\n\nvoid fn_00401000(s32 a1)\n{\n    s32 v1;\n    v0 = a1;\n}\n"
@@ -471,7 +517,9 @@ def test_a_function_with_pins_is_played_once_its_text_sets_each_value():
     assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);") is None                  # one of two
     assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);\n NEVER_SET(*(u8 *)(m + 78), 0x51);") == {0x0084BE3B: 0x51, 0x0084BE40: 0x2A20}
     assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);") == {0x005CE830: 0, 0x005CE84F: 0}
-    assert play.settled(0x00401000, "anything") == {}
+    assert play.settled(0x00401000, "anything") == {} and play.settled(0x00401000, "NEVER_SET(a, 1);") is None       # nobody saw that value
+    for hidden in ("/*\nNEVER_SET(a, 0x90);\n*/", "#if 0\nNEVER_SET(a, 0x90);\n#endif"):
+        assert play.settled(one, hidden) is None
     kept = play.placeable({one: ["", "NEVER_SET(a, 0x90);"], two: [""], 0x00401000: ["x"]})
     assert kept == {one: ["NEVER_SET(a, 0x90);"], 0x00401000: ["x"]}
 

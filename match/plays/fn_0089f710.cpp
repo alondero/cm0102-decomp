@@ -147,7 +147,7 @@ struct T {
 u32 fn_0089f710(s32 a1)
 {
     u8 whole_frame[1784];
-    u8 o_local_100078_8_plain[14];
+    u8 o_local_100078_8_plain[16];
     u8 o_local_100078_0[8];
 
 
@@ -160,7 +160,7 @@ u32 fn_0089f710(s32 a1)
     s32 local_1000c0;
     s32 local_1000a8;
     s32 local_100090;
-    u8 local_100060[24];
+    u8 local_100060[4];
     s32 local_100048;
     s32 local_100040;
     s32 local_100038;
@@ -1844,9 +1844,9 @@ L136_l:;
                                 *(s32 *)local_100060 = v51;
                                 v40 = 800;
                                 if (v50 != -1) {
-                                    v46 = v47 - *(s32 *)(local_100060 + 12);
+                                    v46 = v47 - *(s32 *)((u8 *)&o_local_100078_8_plain + 4);
                                     v29 = (u32)g_009cc368;
-                                    v42 = v43 - *(s32 *)(local_100060 + 8);
+                                    v42 = v43 - *(s32 *)&o_local_100078_8_plain;
                                     do {
                                         v49 = *(s16 *)v29;
                                         if (*(s32 *)(v2 + 4) != 0) {
@@ -1855,7 +1855,7 @@ L136_l:;
                                             v48 = 0;
                                         }
                                         fn_008ad780(*(s16 *)v29, *&(*(s32 *)(whole_frame + 72)), *(s32 *)((*(u8 (*)[12])(whole_frame + 36)) + 8), *&local_100010, *(s32 *)local_100060, (u32)(*(u8 (*)[12])(whole_frame + 36)), (u32)&(*(s32 *)(whole_frame + 84)), ((T *)(v2 + 3652))->fn_005b2e80(v49, v48));
-                                        *(s32 *)((*(u8 (*)[12])(whole_frame + 36)) + 4) = (*(s32 *)(local_100060 + 12) + v46 / 2 - *&(*(s32 *)(whole_frame + 84))) * (*(s32 *)(local_100060 + 12) + v46 / 2 - *&(*(s32 *)(whole_frame + 84))) + (v42 / 2 + *(s32 *)(local_100060 + 8) - *(s32 *)(*(u8 (*)[12])(whole_frame + 36))) * (v42 / 2 + *(s32 *)(local_100060 + 8) - *(s32 *)(*(u8 (*)[12])(whole_frame + 36)));
+                                        *(s32 *)((*(u8 (*)[12])(whole_frame + 36)) + 4) = (*(s32 *)((u8 *)&o_local_100078_8_plain + 4) + v46 / 2 - *&(*(s32 *)(whole_frame + 84))) * (*(s32 *)((u8 *)&o_local_100078_8_plain + 4) + v46 / 2 - *&(*(s32 *)(whole_frame + 84))) + (v42 / 2 + *(s32 *)&o_local_100078_8_plain - *(s32 *)(*(u8 (*)[12])(whole_frame + 36))) * (v42 / 2 + *(s32 *)&o_local_100078_8_plain - *(s32 *)(*(u8 (*)[12])(whole_frame + 36)));
                                         v41 = (s32)sqrt((double)*(s32 *)((*(u8 (*)[12])(whole_frame + 36)) + 4));
                                         if (v41 < v40) {
                                             v28 = *(s16 *)v29;
