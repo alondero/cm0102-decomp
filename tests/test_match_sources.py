@@ -8,7 +8,7 @@ SRC = Path(__file__).resolve().parents[1] / "match/src"
 PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
 # Every function of the game starts at a multiple of 16. From here on they do not: import thunks and Microsoft's runtime library, compiled for size.
 RUNTIME = 0x00944C10
-INCLUDES = re.compile(r'^#include "(?:match|classes|disc)\.h"$', re.M)
+INCLUDES = re.compile(r'^#include "(?:match|classes|disc|never_set)\.h"$', re.M)
 
 
 def unfit(text: str, address: int = 0) -> str:
@@ -35,6 +35,7 @@ def unfit(text: str, address: int = 0) -> str:
 @pytest.mark.parametrize("text, why", [
     ('#include "match.h"\n#include "classes.h"\nextern "C" u32 fn_00401000();\nu32 fn_00401000() { return 1; }\n', ""),
     ('#include "match.h"\n#include "disc.h"\nint a;', ""),
+    ('#include "match.h"\n#include "never_set.h"\nint a;', ""),
     ("// number 0x00401000\nint a;", ""),
     ("// guard 0xadab40\nint a;", ""),
     ("void f() {\n    // guard 0xadab40\n}", ""),

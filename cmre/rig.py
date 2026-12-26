@@ -208,6 +208,7 @@ def pin_setup(manifest: dict | None, pins: list) -> dict:
                       for at, hook in manifest.get("pin_hooks", {}).items()},
             "recompiled": {int(va, 16) for va in manifest.get("recompiled", [])},
             "linked": {int(row["va"], 16) for row in manifest.get("linked", [])},
+            "settled": {int(va, 16): value for va, value in manifest.get("settled_pins", {}).items()},
             "owner": owner}
 
 
@@ -665,11 +666,14 @@ class RigRunner(hybrid_run.Runner):
 
     def setup_pins(self, pins: list[Pin], replaced: set[int] = frozenset(),
                    hooks: dict[int, tuple[str, int, int]] | None = None, recompiled: set[int] = frozenset(),
-                   linked: set[int] = frozenset(), owner=None, built: dict | None = None) -> None:
+                   linked: set[int] = frozenset(), owner=None, built: dict | None = None,
+                   settled: dict[int, int] | None = None) -> None:
         """`hooks` maps each pin hook's address to its recompiled function, pinned VA and the ESP displacement baked
         into its call (manifest `pin_hooks`); `recompiled` holds the build's recompiled functions and `linked` the
         functions it compiled without patching their entry. `owner` names a pin's function as the build does
-        (hybrid.pin_owner); without it the run's attribution does."""
+        (hybrid.pin_owner); without it the run's attribution does. `settled`: pinned VA -> the value that the native
+        C of its function sets itself (manifest `settled_pins`)."""
+        self.pin_settled = dict(settled or {})
         self.pins = {pin.va: pin for pin in pins}
         self.replaced = set(replaced)
         self.pin_hooks = dict(hooks or {})
@@ -709,11 +713,13 @@ class RigRunner(hybrid_run.Runner):
         # build recompiles every pinned function.
         native = (self.replaced | self.linked) - self.recompiled
         for va in sorted(self.pins):
-            if (owner := self.owner_of(va)) in native:
+            if (owner := self.owner_of(va)) in native and self.pin_settled.get(va) == self.pins[va].value:
+                self.pin_notes[va] = f"not armed: the native C of fn_{owner:08x} sets the value itself"
+            elif owner in native:
                 raise RigError(f"pin {va:#010x} is inside fn_{owner:08x}, which this build runs as native C that "
                                "cannot be pinned: rebuild with the run's catalogue (`hybrid build --pins` recompiles "
                                "pinned functions)")
-        for va in sorted(self.pins):
+        for va in sorted(set(self.pins) - set(self.pin_notes)):
             where = self.attribution.where(va)
             owner = int(where["fn"][3:], 16) if "fn" in where else None
             if va in traps:

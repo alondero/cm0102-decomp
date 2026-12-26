@@ -60,6 +60,28 @@ def test_a_placed_function_calls_the_game_at_its_old_address(own_game):
 
 
 @compiler
+@pytest.mark.parametrize("original, fits", [("c20800", True), ("c3", False), ("c20400", False), ("90", True), ("7402c3c20800", True)])
+def test_a_function_takes_its_arguments_off_the_stack_like_the_original(own_game, original, fits):
+    """26 Dec: 00952f86 was written as a method. It took eight bytes too many off its caller's stack, and the game crashed later, elsewhere."""
+    match.game().sections[0] = (0x401000, bytes.fromhex(original).ljust(0x1000, b"\x90"))
+    text = '#include "match.h"\nstruct T { s32 fn_00401000(s32, s32); };\ns32 T::fn_00401000(s32 a1, s32 a2) { return a1 + a2; }'
+    data, error = match.compile_all({"fn_00401000": text})["fn_00401000"]
+    assert data, error
+    if fits:
+        play.place(0x401000, data, text, AT)
+    else:
+        with pytest.raises(match.Unresolved, match="bytes off the stack"):
+            play.place(0x401000, data, text, AT)
+
+
+@compiler
+def test_a_function_can_set_what_the_game_never_sets(own_game):
+    code, entry, _ = placed('#include "never_set.h"\ns32 fn_00401000(s32 a1)\n{\n    u8 left[8];\n    NEVER_SET(*(u16 *)(left + 2), 0x2a20);\n'
+                            '    return *(u16 *)(left + 2) + a1;\n}')
+    assert execute(code, entry, 1) == 0x2A21
+
+
+@compiler
 def test_what_a_function_refers_to_comes_with_it(own_game):
     code, entry, _ = placed("static s32 mine(s32 v) { return v > 0 ? mine(v - 1) + 1 : fn_00401800(100); }\n"
                             "s32 fn_00401000(s32 a1) {\n switch (a1) { case 0: return mine(5); case 1: return 11; case 2: return fn_00401800(40);\n"
@@ -125,6 +147,18 @@ def test_a_match_says_nothing_about_a_function_that_never_ran(acted):
 
 def test_halving_finds_the_one_that_differs(acted):
     assert acted(lambda group: {"verdict": "hybrid-differs"} if VAS[3] in group else {}) == {n: v for n, v in GOOD.items() if n != 3}
+
+
+def test_a_run_that_fails_once_accuses_nobody(acted):
+    """26 Dec: 8b1750 and 94fba8 failed alone and were right: the machine was busy, and `wrong` holds for ever."""
+    alone = []
+
+    def once(group):
+        if VAS[3] in group and (len(group) > 1 or not alone):
+            alone.extend([1] * (len(group) == 1))
+            return {} if len(group) == 6 else {"verdict": "run-failed"}
+        return {}
+    assert acted(once) == GOOD and alone == [1]
 
 
 def test_the_next_version_has_its_turn(acted):
@@ -420,6 +454,20 @@ def test_the_pins_of_the_season_hold_here_too():
     assert season.items() <= here.items() and set(here) - set(season) == {"0x0041a378", "0x0084be3b", "0x0084be40"}
 
 
+def test_a_function_with_pins_is_played_once_its_text_sets_each_value():
+    """It stayed original, since the rig gives the value at an original instruction."""
+    one, two = 0x0041A360, 0x0084BE20
+    assert play.settled(one, "NEVER_SET(o.rest[0], 0x90);") == {0x0041A378: 0x90}
+    for text in ("", "NEVER_SET(o.rest[0], 0x91);", "NEVER_SET(a, 0x90); NEVER_SET(b, 7);", "// NEVER_SET(a, 0x90);"):
+        assert play.settled(one, text) is None
+    assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);") is None                  # one of two
+    assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);\n NEVER_SET(*(u8 *)(m + 78), 0x51);") == {0x0084BE3B: 0x51, 0x0084BE40: 0x2A20}
+    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);") == {0x005CE830: 0, 0x005CE84F: 0}
+    assert play.settled(0x00401000, "anything") == {}
+    kept = play.placeable({one: ["", "NEVER_SET(a, 0x90);"], two: [""], 0x00401000: ["x"]})
+    assert kept == {one: ["NEVER_SET(a, 0x90);"], 0x00401000: ["x"]}
+
+
 @pytest.fixture
 def answered(monkeypatch, tmp_path):
     """`play` with a rig that gives this answer: answered(parity result, steps of the scenario) -> (what `play` says, the rig's command)"""
@@ -447,6 +495,14 @@ def answered(monkeypatch, tmp_path):
         monkeypatch.setattr(play.subprocess, "run", run)
         return play.play(tmp_path / "out", "any"), said[0]
     return ask
+
+
+def test_a_failed_run_gives_the_reason_of_the_rig(answered):
+    row = {"error": "step 7: the game is not at rest", "dialogs": [], "faults": [], "ok": False, "completed": False, "missed": []}
+    found, _ = answered({"verdict": "run-failed", "runs": [row]}, [])
+    assert found["error"] == "step 7: the game is not at rest"
+    found, _ = answered({"verdict": "run-failed", "runs": [row | {"error": None, "draws_lost": 3}]}, [])
+    assert found["error"] == "completed: False, draws_lost: 3"
 
 
 SAVES = [{"wait": 1}, {"expect_save": "a.sav"}]
@@ -522,7 +578,7 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
     monkeypatch.setattr(play.frame, "careful", lambda source, height=None: "repaired " + source)
     monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
     (tmp_path / "game").write_bytes(b"")
-    monkeypatch.setattr(play, "pinned", set)
+    monkeypatch.setattr(play, "pins", dict)
     monkeypatch.setattr(play, "build", lambda sources, original: (b"", {
         "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "source_sha256": play.digest(s)} for va, s in sources.items()]}))
     good = {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": {VAS[1]}}

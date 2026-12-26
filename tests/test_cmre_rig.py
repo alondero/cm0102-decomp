@@ -2714,6 +2714,23 @@ def test_a_pin_inside_a_function_replaced_by_native_c_is_refused(tmp_path, va):
     assert memory[va] == 0x8B
 
 
+@pytest.mark.parametrize("value, right", [(0, True), (7, False)])
+def test_a_native_function_that_sets_the_pinned_value_itself_needs_no_pin(tmp_path, value, right):
+    """Its text says what the memory holds that the original never sets; another value than the run's is refused."""
+    memory, va = {}, 0x005CE830
+    runner = pin_runner(tmp_path, memory)
+    pins = [rig.Pin(va, 0x70, 0, 4, "test")]
+    manifest = {"replaced": [{"va": "0x005ce2d0"}], "settled_pins": {"0x005ce830": value}}
+    runner.setup_pins(pins, **{**rig.pin_setup(manifest, []), "owner": None})
+    if right:
+        runner.arm_pins()
+        assert "sets the value itself" in runner.pins_report()[0]["note"]
+    else:
+        with pytest.raises(rig.RigError, match="native C"):
+            runner.arm_pins()
+    assert memory.get(va, 0x8B) == 0x8B
+
+
 def test_a_pin_inside_a_linked_native_function_is_refused(tmp_path):
     """A linked function keeps its original entry but runs as native C whenever compiled code calls it: there the pin
     has neither its instruction nor a hook."""

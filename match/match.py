@@ -357,7 +357,7 @@ def detail():
 
 # --- compiling -------------------------------------------------------------------------------------------------------
 
-HEADERS = ("match.h", "classes.h", "disc.h")
+HEADERS = ("match.h", "classes.h", "disc.h", "never_set.h")
 
 
 def key(source: str, flags=FLAGS) -> str:

@@ -19,6 +19,7 @@ well under a minute, and leaving a function out is one jump less. OUT gets cm010
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -48,10 +49,36 @@ ROOM = 3 << 30
 LIMIT = 600         # seconds for one run of the game; a good one of `play-days` takes 25 to 45, of `second-match` 85 to 120
 
 
-def pinned() -> set[int]:
-    """Functions that read memory the game never sets. The rig gives them a value at an original instruction, so they stay original."""
-    owner = hybrid.pin_owner(None)
-    return {owner(int(pin["va"], 16)) for pin in json.loads(PINS.read_text(encoding="utf-8"))}
+def pins() -> dict[int, dict[int, int]]:
+    """Function -> {instruction: value}, for those that read memory the game never sets. The rig gives them the value there."""
+    return pins_of(PINS.read_text(encoding="utf-8"))
+
+
+@functools.cache
+def pins_of(catalogue: str) -> dict[int, dict[int, int]]:
+    owner, found = hybrid.pin_owner(None), {}
+    for pin in json.loads(catalogue):
+        found.setdefault(owner(at := int(pin["va"], 16)), {})[at] = int(pin["value"], 0)
+    return found
+
+
+def settled(va: int, source: str) -> dict[int, int] | None:
+    """The pins whose values this text sets itself, with NEVER_SET(place, value), so that it can stand in for the original
+    instructions; None if it leaves one out or sets another value."""
+    wanted = pins().get(va, {})
+    said = {int(v, 0) for v in re.findall(r"^\s*NEVER_SET\(.*, (\w+)\);", source.replace("; NEVER_SET", ";\nNEVER_SET"), re.M)}
+    return wanted if said == set(wanted.values()) else None
+
+
+def placeable(versions: dict[int, list[str]]) -> dict[int, list[str]]:
+    """Without the texts that would read a leftover of our own stack where the original reads one of its own."""
+    kept = {va: [s for s in texts if va not in pins() or settled(va, s) is not None] for va, texts in versions.items()}
+    return {va: texts for va, texts in kept.items() if texts}
+
+
+def taken(code: bytes) -> set[str]:
+    """How many bytes of arguments its returns take off the stack."""
+    return {operands or "0" for _, _, name, operands in match.fast().disasm_lite(code, 0) if name == "ret"}
 
 
 def place(va: int, data: bytes, source: str, at: int) -> tuple[bytes, int, int]:
@@ -63,6 +90,9 @@ def place(va: int, data: bytes, source: str, at: int) -> tuple[bytes, int, int]:
         raise match.Unresolved(f"own data {own}: the game's variable is named by its address")
     linker = match.Linker(obj, match.game(), va, source)
     first, spot = linker.entry.section, at
+    ours, its = taken(obj.sections[first - 1].data[linker.entry.value:]), taken(match.game().read(va, match.game().functions[va]))
+    if ours and its and not ours & its:             # one in common is enough: tables between the code are read as code too
+        raise match.Unresolved(f"takes {'/'.join(sorted(ours))} bytes off the stack, the original {'/'.join(sorted(its))}")
     linker.placed = {}
     for k in [first, *(k for k in range(1, len(obj.sections) + 1) if k != first)]:
         linker.placed[k] = spot
@@ -146,7 +176,8 @@ def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
     return exe, {"schema": "cmre-hybrid/1", "made_by": "match/play.py", "target_sha256": hashlib.sha256(original).hexdigest(),
                  "output_sha256": hashlib.sha256(exe).hexdigest(), "section": {"va": f"{base:#010x}", "bytes": len(blob)},
                  "replaced_functions": len(rows), "replaced_body_bytes": sum(r["body_bytes"] for r in rows),
-                 "replaced": rows, "linked": [], "gap_entries": {"added": unlisted()}, "excluded": excluded, "unaccepted": [r["va"] for r in rows]}
+                 "replaced": rows, "linked": [], "gap_entries": {"added": unlisted()}, "excluded": excluded, "unaccepted": [r["va"] for r in rows],
+                 "settled_pins": {f"{at:#010x}": value for r in rows for at, value in (settled(int(r["va"], 16), sources[int(r["va"], 16)]) or {}).items()}}
 
 
 def gather(folders: list[Path], exact: bool = False) -> dict[int, list[str]]:
@@ -242,6 +273,13 @@ def how_it_ended(report: dict) -> str:
     if faults:
         return f"{faults[-1]['name']} at {faults[-1]['address']} ({faults[-1]['where'].get('fn', 'outside')}), data {faults[-1].get('data_address')}"
     return f"{outcome.get('kind')} {outcome.get('exit_code', '')} after {outcome.get('ms', 0) // 1000} s, dialogs {report.get('dialogs')}"
+
+
+def why_failed(result: dict, report: dict) -> str:
+    """The rig's own reason for refusing a run in which nothing faulted."""
+    row = (report.get("rig") or {}) | (result.get("runs") or [{}])[-1]
+    odd = {k: v for k, v in row.items() if k in ("dialogs", "stray_entries", "draws_lost", "draws_disagree") and v or k == "completed" and not v}
+    return "" if row.get("ok", True) or row.get("faults") else row.get("error") or ", ".join(f"{k}: {v}" for k, v in odd.items())
 
 
 def saves(scenario: str) -> bool:
@@ -383,7 +421,7 @@ def leftover(scenario: str, seconds: int) -> None:
     def played(n: int) -> tuple[leftovers.Places, leftovers.Pairs, int]:
         out = kept.with_name(f"{kept.name}-unset-{n}")
         out.mkdir(exist_ok=True)
-        exe, manifest = leftovers.build(env.TARGET.read_bytes(), pinned(), *leftovers.RUNS[n])
+        exe, manifest = leftovers.build(env.TARGET.read_bytes(), set(pins()), *leftovers.RUNS[n])
         (out / "cm0102.exe").write_bytes(exe)
         (out / "hybrid-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         result, report, _ = run_rig(out, scenario, seconds, kept)
@@ -450,7 +488,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     if shown and verdict == "match":
         verdict, where = screen_verdict(report, shown)
-    return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
+    return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or why_failed(result, report) or how_it_ended(report),
             "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
             "where": where}
 
@@ -540,6 +578,9 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
         if sources and not placed:
             return {}, []
         found = play(folder, name)
+        if len(placed) == 1 and found["verdict"] != "match":            # a busy machine spoils a run now and then, and `wrong` holds for ever
+            print(f"fn_{next(iter(placed)):08x} alone: {found['verdict']} {found['error']} {found['where']}; once more", flush=True)
+            found = play(folder, name)
         ran, slept = ({va: s for va, s in placed.items() if (va in found["reached"]) == which} for which in (True, False))
         named = int(found["suspect"][3:], 16) if found["verdict"] == "run-failed" and found["suspect"] else None
         if found["verdict"] == "match":
@@ -614,8 +655,8 @@ CHECKED = ("play-days", "save-game")
 
 def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool:
     """Whether all that is stored, together in one build, plays and saves like the original. Under two minutes."""
-    without = pinned()
-    sources = {va: p.read_text(encoding="utf-8") for p in sorted(PLAYS.glob("fn_*.cpp")) if (va := int(p.stem[3:], 16)) not in without}
+    stored = {int(p.stem[3:], 16): [p.read_text(encoding="utf-8")] for p in sorted(PLAYS.glob("fn_*.cpp"))}
+    sources = {va: text for va, [text] in placeable(stored).items()}
     builds = {}
     for name in names:
         shutil.rmtree(out / name / "src", ignore_errors=True)
@@ -737,8 +778,7 @@ def main() -> None:
     if a.what == "draft":
         stored = {int(p.stem[3:], 16) for folder in (match.SRC, a.out) for p in folder.glob("fn_????????.cpp")}
         return draft(a.out, sorted(va for va in match.game().functions if va not in stored and (wanted is None or va in wanted)))
-    without = pinned()
-    versions = {va: texts for va, texts in gather(a.drafts or [PLAYS], a.exact).items() if va not in without and (wanted is None or va in wanted)}
+    versions = placeable({va: texts for va, texts in gather(a.drafts or [PLAYS], a.exact).items() if wanted is None or va in wanted})
     a.out.mkdir(parents=True, exist_ok=True)
     if a.what == "sort":
         sort(a.out, versions, a.scenario, a.at_once)
