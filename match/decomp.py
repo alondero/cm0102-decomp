@@ -51,7 +51,7 @@ sys.setrecursionlimit(20000)
 DIVISIONS = {"sdiv", "udiv", "smod", "umod"}
 LEAF = {"const", "fconst", "param", "entry", "frame", "undef"}
 EDGES = (0, 64, 128, 256, 512, 1024, 2048, 1 << 30)
-LIBRARY = {"memset": "s32 *memset(s32 *, s32, u32)", "memcpy": "s32 *memcpy(s32 *, s32 *, u32)", "strlen": "u32 strlen(s8 *)", "strcmp": "s32 strcmp(s8 *, s8 *)",
+LIBRARY = {"memset": "s32 *memset(s32 *, s32, u32)", "memcpy": "s32 *memcpy(s32 *, s32 *, u32)", "strlen": "u32 strlen(s8 *)", "strcmp": "s32 strcmp(s8 *, s8 *)", "memcmp": "s32 memcmp(s32 *, s32 *, u32)",
            "strcpy": "s8 *strcpy(s8 *, s8 *)", "strcat": "s8 *strcat(s8 *, s8 *)", "abs": "s32 abs(s32)",
            "date_later": "s32 date_later(u32, u32)", "date_earlier": "s32 date_earlier(u32, u32)", **x87.LIBRARY}
 
@@ -200,7 +200,7 @@ class Draft:
             if not places:
                 return False
             return n in self.overtaken or len(places) > 1 or self.blocked(n, places) or len(self.uses[n]) > 1 or self.standing[n] > 1 or self.before_pushes(n) or self.argument_again(n)
-        if op in ("load", "fload", "strlen", "strcmp"):
+        if op in ("load", "fload", "strlen", "strcmp", "memcmp"):
             if len(places) == 1 and not self.blocked(n, places):
                 return self.style.get("temps", False) and len(self.uses[n]) > 1 or bool(self.style.get("read first")) and self.before_pushes(n, 2)
             if op in x87.LOADS and self.after_test(n) and all(self.block_of(p) != n.blk for p in places) and self.unchanged(n, places):
@@ -309,7 +309,7 @@ class Draft:
 
     def reads_memory(self, n: Node) -> bool:
         limits.tick()
-        return n.op in ("load", "fload", "strlen", "strcmp", "result") or any(self.reads_memory(a) for a in n.a if a.op != "phi")
+        return n.op in ("load", "fload", "strlen", "strcmp", "memcmp", "result") or any(self.reads_memory(a) for a in n.a if a.op != "phi")
 
     def blocked(self, n: Node, places: set) -> bool:
         """Is there a store or call, or a block that can be reached in another way, between the value and its use? Branches that
@@ -704,6 +704,9 @@ class Draft:
         if op == "strcmp":
             self.library.add("strcmp")
             return f"strcmp({self.pointer(n.a[0], 's8')}, {self.pointer(n.a[1], 's8')})", 15, "s32"
+        if op == "memcmp":
+            self.library.add("memcmp")
+            return f"memcmp({self.pointer(n.a[0], 's32')}, {self.pointer(n.a[1], 's32')}, {self.loose(n.a[2])[0]})", 15, "s32"
         if op == "abs":
             self.library.add("abs")
             return f"abs({self.value(n.a[0], 's')[0]})", 15, "s32"
@@ -1020,7 +1023,11 @@ class Draft:
                 if src.w == 8 and src.op != "const":
                     self.library.add("memset")
                     return f"memset({self.pointer(dst, 's32')}, {self.loose(src)[0]}, {self.loose(count)[0]});"
-                raise Unsupported("fill with a pattern")
+                if count.op != "const" or count.v % (e.w // 8):
+                    raise Unsupported("fill with a pattern of unknown length")
+                self.fills = getattr(self, "fills", 0) + 1
+                to, n = f"to{self.fills}", f"n{self.fills}"
+                return f"{{ s{e.w} *{to} = {self.pointer(dst, f's{e.w}')}; for (s32 {n} = {count.v // (e.w // 8)}; {n} > 0; {n}--) *{to}++ = {self.loose(src)[0]}; }}"
             self.library.add("memset")
             return f"memset({self.pointer(dst, 's32')}, {signed(byte, 8)}, {self.loose(count)[0]});"
         terms, one = linear(count)

@@ -2329,7 +2329,7 @@ class Builder(Maker):
             a, c = self.value(i, 0), self.value(i, 1)
             self.assign(i, 0, c)
             self.assign(i, 1, a)
-        elif "stos" in name or "movs" in name or "scas" in name:
+        elif "stos" in name or "movs" in name or "scas" in name or "cmps" in name:
             self.string(name)
         else:
             raise Unsupported(f"instruction {name}")
@@ -2393,6 +2393,13 @@ class Builder(Maker):
             self.flags("scan", size)
             return
         count = self.bin("mul", self.read("ecx"), self.c(w // 8)) if rep else self.c(w // 8)
+        if "cmps" in base:
+            if name.split()[0] not in ("repe", "repz", "rep"):
+                raise Unsupported("comparison of one place")
+            self.flags("strcmp", self.raw("memcmp", self.read("esi"), dst, count))
+            for r in ("esi", "edi", "ecx"):
+                self.write(r, self.raw("undef", v=r))
+            return
         if "stos" in base:
             self.effects.append(Effect("set", [dst, self.trunc(self.read("eax"), w), count], self.pos, w))
         else:

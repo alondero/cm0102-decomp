@@ -481,12 +481,13 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
         "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "source_sha256": play.digest(s)} for va, s in sources.items()]}))
     good = {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": {VAS[1]}}
     bad = {name: {"verdict": "run-failed"} for name in ()}
-    monkeypatch.setattr(play, "play", lambda folder, name: good | bad.get(name, {}))
+    monkeypatch.setattr(play, "play", lambda folder, name, seconds: good | bad.get(name, {}))
     assert play.check(tmp_path / "check")
     saved = tmp_path / "check" / "save-game"
     assert {p.read_text() for p in (saved / "src").glob("*.cpp")} == {"one", "two"}
     play.store(saved)
     assert play.seen()[play.Verdicts.key(VAS[1], "one")]["save-game@1"] == "plays"
+    assert play.check(tmp_path / "check", ("holiday",)) and (tmp_path / "check/holiday/together.txt").exists()
     bad["save-game"] = {"verdict": "save-differs"}
     assert not play.check(tmp_path / "check") and (saved / "together.txt").read_text() == "save-differs"
 

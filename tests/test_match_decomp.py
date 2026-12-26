@@ -2094,3 +2094,15 @@ def test_a_value_is_handed_on_before_its_variable_is_cleared(cpp):
     # mov [esp], esi / jmp +4 / mov [esp+4], esi / mov ecx, [esp] / mov edx, [esp+4] / lea eax, [ecx+ecx*2] / lea eax, [eax+edx*4] / add esp, 8 / ret
     text = " ".join(cpp("83ec08 33c0 890424 89442404 8b74240c 83c603 83fe0a 7d05 893424 eb04 89742404 8b0c24 8b542404 8d0449 8d0490 83c408 c3", ret="s32", args=["s32"]))
     assert not re.search(r"\b(v\d+) = 0; (?:v\d+ = \w+; )*v\d+ = \1;", text), text
+
+
+def test_a_comparison_of_a_length_is_memcmp(cpp):
+    # push esi / push edi / mov ecx, 0x4f / mov edi, [esp+16] / mov esi, [esp+12] / xor eax, eax / repe cmpsb / pop edi / pop esi / jne on / mov eax, 1 / on: ret
+    code = cpp("56 57 b94f000000 8b7c2410 8b74240c 33c0 f3a6 5f 5e 7505 b801000000 c3", ret="s32", args=["s32", "s32"])
+    assert "memcmp((s32 *)a1, (s32 *)a2, 79)" in " ".join(code), code
+
+
+def test_a_row_of_words_of_a_pattern_is_filled(cpp):
+    # push edi / mov edi, [esp+8] / mov ecx, 10 / mov eax, 0x7fffffff / rep stosd / pop edi / ret
+    code = cpp("57 8b7c2408 b90a000000 b8ffffff7f f3ab 5f c3", ret="void", args=["s32"])
+    assert " ".join(code).endswith("to1 = (s32 *)a1; n1 = 10; for (; n1 > 0; n1--) { *to1++ = 0x7fffffff;"), code

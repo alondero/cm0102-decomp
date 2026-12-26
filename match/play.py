@@ -8,7 +8,7 @@
     play.py run OUT [SCENARIO] [--seconds N]
                                             play it and compare every random number with the stored run of the original
     play.py reference SCENARIO              play the original twice and keep its random numbers, and its save if the scenario saves
-    play.py check [OUT]                     everything stored in match/plays, in one build: plays three days and saves the game
+    play.py check [OUT [SCENARIO]]          everything stored in match/plays, in one build: plays three days and saves the game, or that scenario
     play.py store OUT                       take the result over into match/plays, with what each source was seen to do
     play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
 
@@ -556,22 +556,22 @@ def learn(out: Path, scenario: str, found: dict) -> None:
 CHECKED = ("play-days", "save-game")
 
 
-def check(out: Path) -> bool:
+def check(out: Path, names: tuple[str, ...] = CHECKED, seconds: int = 0) -> bool:
     """Whether all that is stored, together in one build, plays and saves like the original. Under two minutes."""
     without = pinned()
     sources = {va: p.read_text(encoding="utf-8") for p in sorted(PLAYS.glob("fn_*.cpp")) if (va := int(p.stem[3:], 16)) not in without}
     builds = {}
-    for name in CHECKED:
+    for name in names:
         shutil.rmtree(out / name / "src", ignore_errors=True)
         (out / name / "src").mkdir(parents=True)
         for va, source in sources.items():
             (out / name / "src" / f"fn_{va:08x}.cpp").write_text(source, encoding="utf-8", newline="\n")
         (out / name / "as-stored").write_text("", encoding="utf-8")
         builds[name] = write(out / name, sources, env.TARGET.read_bytes())
-    left_out = builds[CHECKED[0]]["excluded"]
-    print(f"{builds[CHECKED[0]]['replaced_functions']} functions in the build, {len(left_out)} left out {dict(list(left_out.items())[:5]) or ''}", flush=True)
-    with ThreadPoolExecutor(side_by_side(out, len(CHECKED))) as pool:
-        found = dict(zip(CHECKED, pool.map(lambda name: play(out / name, name), CHECKED)))
+    left_out = builds[names[0]]["excluded"]
+    print(f"{builds[names[0]]['replaced_functions']} functions in the build, {len(left_out)} left out {dict(list(left_out.items())[:5]) or ''}", flush=True)
+    with ThreadPoolExecutor(side_by_side(out, len(names))) as pool:
+        found = dict(zip(names, pool.map(lambda name: play(out / name, name, seconds), names)))
     for name, said in found.items():
         learn(out / name, name, said)
         (out / name / "together.txt").write_text(said["verdict"], encoding="utf-8")         # so that `store` can take over what was seen
@@ -653,7 +653,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "check", "store", "show"))
     parser.add_argument("out", type=Path, nargs="?")
-    parser.add_argument("scenario", nargs="?", default="play-days")
+    parser.add_argument("scenario", nargs="?")
     parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
     parser.add_argument("--only", type=Path, help="a file of addresses, one per line")
     parser.add_argument("--exact", action="store_true", help="the exact sources: a test of this tool")
@@ -663,7 +663,8 @@ def main() -> None:
     if a.what == "show":
         return show()
     if a.what == "check":
-        sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check"))
+        sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check", (a.scenario,) if a.scenario else CHECKED, a.seconds))
+    a.scenario = a.scenario or "play-days"
     if a.what == "reference":
         return reference(str(a.out or a.scenario), a.seconds)
     if a.out is None:
