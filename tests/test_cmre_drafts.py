@@ -2,6 +2,7 @@
 import pytest
 
 from cmre import drafts, env, recover
+from unavailable import needs_gcc  # noqa: E402
 
 GHIDRA = """/* UNVALIDATED GHIDRA 12.1.4 PSEUDOCODE for preferred-image VA 0x006869a0. */
 
@@ -16,6 +17,7 @@ undefined4 __thiscall FUN_006869a0(int param_1,uint param_2)
 """
 
 
+@needs_gcc
 def test_types_conventions_functions_and_helpers_are_converted():
     source, problems = drafts.convert(0x006869A0, GHIDRA)
     assert problems == []
@@ -75,6 +77,7 @@ def test_converted_draft_passes_semantic_gate(tmp_path, monkeypatch):
     assert recover.test_c(0x006869A0, source=path, profile="semantic")["status"] == "pass"
 
 
+@needs_gcc
 def test_accepted_prototype_strips_nested_attributes():
     proto = drafts.accepted_prototype(0x00785D40)
     assert proto.startswith("unsigned long long CM_THISCALL cm_fn_00785d40(")

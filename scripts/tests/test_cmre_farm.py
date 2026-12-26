@@ -13,6 +13,7 @@ import sys
 import time
 
 import pytest
+from unavailable import needs_windows  # noqa: E402
 
 MODULE = Path(__file__).resolve().parents[1] / 'cmre_farm.py'
 spec = importlib.util.spec_from_file_location('cmre_farm', MODULE)
@@ -3871,6 +3872,7 @@ def test_release_survives_a_busy_work_lock(monkeypatch):
     assert len(calls) == 3
 
 
+@needs_windows
 def test_v2_kill_interrupts_the_session_in_the_shared_service(root, monkeypatch):
     # Killing only the run client leaves the session running in the service.
     log = root / 'w.jsonl'
@@ -6604,7 +6606,7 @@ def test_lanes_board_orders_the_expert_queue_by_bytes_and_names_each_owner():
     for name, lane in board.items():
         assert lane['owner'] and lane['next'], name
     text = farm.lanes_text(board)
-    assert 'gate-mismatch' in text and 'fn_00408000' in text and 'cm-decompile' in text
+    assert 'gate-mismatch' in text and 'fn_00408000' in text and 'docs/agent/C.md' in text
 
 
 def test_lanes_keeps_quarantined_acceptance_out_of_retry_lanes():

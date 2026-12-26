@@ -236,11 +236,11 @@ def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monke
     assert play.Verdicts.key(VAS[0], '#include "match.h"') != before
     (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
     steps, pins = tmp_path / "cmre/rig_scenarios/days.json", tmp_path / "pins.json"
-    steps.write_text("1"), pins.write_text("1")
+    steps.write_text("[]"), pins.write_text("1")
     monkeypatch.setattr(play.env, "ROOT", tmp_path)
     monkeypatch.setattr(play, "PINS", pins)
     names = [play.dated("days")]
-    steps.write_text("2")
+    steps.write_text("[{}]")
     names.append(play.dated("days"))
     pins.write_text("2")
     names.append(play.dated("days"))
@@ -369,7 +369,7 @@ def rig(monkeypatch, tmp_path, error: str, free: int = 1 << 40):
 
     monkeypatch.setattr(play.subprocess, "run", ran)
     monkeypatch.setattr(play.shutil, "disk_usage", lambda _: type("Usage", (), {"free": free}))
-    return play.play(tmp_path, "days")
+    return play.play(tmp_path, "play-days")
 
 
 def test_a_failure_of_the_rig_is_no_fault_of_a_function(monkeypatch, tmp_path):
@@ -410,3 +410,139 @@ def test_the_pins_of_the_season_hold_here_too():
         return {row["va"]: {k: v for k, v in row.items() if k != "why"} for row in rows}
     season, here = values("pins-season.json"), values(play.PINS.name)
     assert season.items() <= here.items() and set(here) - set(season) == {"0x0041a378", "0x0084be3b", "0x0084be40"}
+
+
+@pytest.fixture
+def answered(monkeypatch, tmp_path):
+    """`play` with a rig that gives this answer: answered(parity result, steps of the scenario) -> (what `play` says, the rig's command)"""
+    (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
+    (tmp_path / "out").mkdir()
+    (tmp_path / "pins.json").write_text("[]")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
+    monkeypatch.setattr(play, "ROOM", 0)
+
+    def ask(result: dict, steps: list, kept: bool = True):
+        (tmp_path / "cmre/rig_scenarios/any.json").write_text(json.dumps(steps))
+        if kept:
+            play.originals("any").mkdir(parents=True, exist_ok=True)
+            (play.originals("any") / "mask.json").write_text("{}")
+            (play.originals("any") / "unset.json").write_text(json.dumps({"bits": {"contract.dat": {"4": 255, "5": 255, "6": 1}}, "addresses": {}}))
+        said = []
+
+        def run(command, **_):
+            said.append(command)
+            out = Path(command[command.index("--out") + 1])
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "parity.json").write_text(json.dumps(result))
+            (out / "run-hybrid.json").write_text(json.dumps({"reach": {"reached": [{"fn": "fn_00401000"}]}, "outcome": {}}))
+        monkeypatch.setattr(play.subprocess, "run", run)
+        return play.play(tmp_path / "out", "any"), said[0]
+    return ask
+
+
+SAVES = [{"wait": 1}, {"expect_save": "a.sav"}]
+
+
+def test_a_game_whose_save_differs_does_not_match(answered):
+    """1,641 functions played a season like the original, and the game crashed when it was saved: nobody had saved."""
+    saves = {"verdict": "differs", "comparisons": [{"name": "a.sav", "verdict": "differs", "differences": [{"block": "general.dat", "offset": 7}]}]}
+    found, command = answered({"verdict": "match", "saves": saves}, SAVES)
+    assert found["verdict"] == "save-differs" and "general.dat" in found["where"]
+    assert command[command.index("--originals-kept") + 1] == str(play.originals("any"))
+    assert command[command.index("--mask") + 1] == str(play.originals("any") / "mask.json")
+
+
+@pytest.mark.parametrize("saves, verdict", [({"verdict": "match-with-mask"}, "match"), ({"verdict": "identical"}, "match"), ({"verdict": "unchecked"}, "save-differs"),
+                                            (None, "save-differs")])
+def test_a_save_passes_only_when_it_was_compared(answered, saves, verdict):
+    found, _ = answered({"verdict": "match"} | ({"saves": saves} if saves else {}), SAVES)
+    assert found["verdict"] == verdict
+
+
+def test_a_scenario_without_a_save_is_judged_by_its_random_numbers(answered):
+    found, command = answered({"verdict": "match"}, [{"wait": 1}], kept=False)
+    assert found["verdict"] == "match" and "--mask" not in command
+
+
+def test_a_save_needs_the_originals_to_compare_with(answered):
+    with pytest.raises(SystemExit, match="play.py reference any"):
+        answered({"verdict": "match"}, SAVES, kept=False)
+
+
+def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
+    """A repair that is new since a source was stored would hide that the stored one is wrong; what played can be taken over with `store`."""
+    play.store(folders("out", {1: ("one", {"days@1": "plays"}), 2: ("two", {"days@1": "idle"})}))
+    monkeypatch.setattr(play.frame, "careful", lambda source, height=None: "repaired " + source)
+    monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
+    (tmp_path / "game").write_bytes(b"")
+    monkeypatch.setattr(play, "pinned", set)
+    monkeypatch.setattr(play, "build", lambda sources, original: (b"", {
+        "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "source_sha256": play.digest(s)} for va, s in sources.items()]}))
+    good = {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": {VAS[1]}}
+    bad = {name: {"verdict": "run-failed"} for name in ()}
+    monkeypatch.setattr(play, "play", lambda folder, name: good | bad.get(name, {}))
+    assert play.check(tmp_path / "check")
+    saved = tmp_path / "check" / "save-game"
+    assert {p.read_text() for p in (saved / "src").glob("*.cpp")} == {"one", "two"}
+    play.store(saved)
+    assert play.seen()[play.Verdicts.key(VAS[1], "one")]["save-game@1"] == "plays"
+    bad["save-game"] = {"verdict": "save-differs"}
+    assert not play.check(tmp_path / "check") and (saved / "together.txt").read_text() == "save-differs"
+
+
+def test_a_copy_of_the_game_with_read_only_files_can_be_removed(tmp_path):
+    (tmp_path / "game").mkdir()
+    (tmp_path / "game" / "arial.fnt").write_text("")
+    (tmp_path / "game" / "arial.fnt").chmod(0o444)
+    play.remove(tmp_path / "game")
+    assert not (tmp_path / "game").exists()
+
+
+def test_a_save_that_could_not_be_compared_is_no_match(answered):
+    """A changed comparing tool refuses an older mask; that was read as `nothing differs` once (25 Dec)."""
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "reason": "the mask was written by other rules", "comparisons": []}}, SAVES)
+    assert found["verdict"] == "save-differs" and "other rules" in found["where"]
+
+
+@pytest.mark.parametrize("other, verdict", [(b"0000xx10", "match"), (b"0000xx20", "save-differs"), (b"0000xx11", "save-differs")])
+def test_only_what_the_original_never_sets_may_differ(answered, monkeypatch, other, verdict):
+    """907 bytes differed in every build because the original writes whatever lay on its stack (25 Dec)."""
+    places = {("contract.dat", n) for n in range(8) if other[n] != b"00000000"[n]}
+    monkeypatch.setattr(play, "differing", lambda result, mask: (places, {"contract.dat": (b"00000000", other)}))
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": [{"verdict": "differs", "differences": [{}]}]}}, SAVES)
+    assert found["verdict"] == verdict
+    assert ("means nothing" in found["where"]) == (verdict == "match")
+
+
+def test_a_second_save_that_is_missing_is_no_match(answered, monkeypatch):
+    monkeypatch.setattr(play, "differing", lambda result, mask: ({("contract.dat", 4)}, {"contract.dat": (b"00000000", b"0000x000")}))
+    rows = [{"verdict": "differs", "differences": [{"block": "contract.dat", "offset": 4}]}, {"verdict": "unchecked"}]
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": rows}}, SAVES)
+    assert found["verdict"] == "save-differs"
+
+
+def test_a_check_brings_back_what_was_seen_and_no_source(folders):
+    """The stored source was corrected after the check: storing its answers put the wrong one back (review, 25 Dec)."""
+    out = folders("out", {1: ("wrong", {"days@1": "plays"}), 2: ("two", {"days@1": "plays"})})
+    (out / "as-stored").write_text("")
+    play.PLAYS.mkdir()
+    (play.PLAYS / f"fn_{VAS[1]:08x}.cpp").write_text("corrected")
+    (play.PLAYS / f"fn_{VAS[2]:08x}.cpp").write_text("two")
+    play.store(out)
+    assert (play.PLAYS / f"fn_{VAS[1]:08x}.cpp").read_text() == "corrected"
+    assert levels() == {1: "idle", 2: "plays"}
+
+
+def test_each_save_of_a_run_is_judged_by_its_own_bytes(answered, monkeypatch, tmp_path):
+    """Two saves have members of the same names: the second hid what was wrong in the first (review, 25 Dec)."""
+    ours = {5: b"00000x00", 4: b"0000x000"}
+    rows = [{"verdict": "differs", "differences": [{"offset": at}]} for at in ours]
+
+    def differing(result, mask):
+        both = result["saves"]["comparisons"]
+        return {("contract.dat", place["offset"]) for row in both for place in row["differences"]}, {"contract.dat": (b"00000000", ours[place["offset"]]) for row in both for place in row["differences"]}
+    monkeypatch.setattr(play, "differing", differing)
+    monkeypatch.setattr(play.leftovers, "meant", lambda places, pairs, known: {(m, at) for m, at in places if at == 5 and pairs[m][1][at] != pairs[m][0][at]})
+    found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": rows}}, SAVES)
+    assert found["verdict"] == "save-differs"

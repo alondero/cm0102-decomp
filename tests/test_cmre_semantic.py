@@ -6,7 +6,7 @@ import struct
 
 import pytest
 
-from cmre import difftest, emu, recover, semantic
+from cmre import difftest, emu, env, recover, semantic
 
 REGS = dict(zip(emu.REG_NAMES, range(len(emu.REG_NAMES))))
 
@@ -226,6 +226,8 @@ def test_idiomatic_scalar_deleting_destructor(tmp_path, source, status):
 
 
 def test_existing_abi_record_keeps_its_profile():
+    if not (env.LEDGER_DIR / "fn_007e6130.json").exists():
+        pytest.skip("unavailable without recovery/ledger/fn_007e6130.json")
     assert recover.c_profile(0x007E6130) == "abi"
 
 

@@ -56,6 +56,8 @@ PROTECTED_WORDS = ("CM0102/Game", "CM0102\\Game", "Original-3.9.60", "InstallMed
 MUTATING = re.compile(r"\b(rm|mv|del|rmdir|Remove-Item|Move-Item|Set-Content|Clear-Content|Add-Content|Out-File|sed\s+-i|truncate)\b")
 # Output redirection is judged by its target: `2>&1`, `>/dev/null` and `2>$null` write nothing protected.
 REDIRECT = re.compile(r"(?<![<>&-])(?:[&*]|\d)?>>?(?!&)\s*([^\s;|&<>()]+)")  # &> and *>: all streams
+DELETES = re.compile(r"\b(rm|rmdir|del|Remove-Item)\b")
+GIT_MUTATES = re.compile(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b")
 DISCARD = {"/dev/null", "$null", "nul"}
 QUOTED = re.compile(r"""'[^']*'|"(?:\\.|[^"\\])*\"""")
 BARE_PYTHON = re.compile(r"(^|[;&|(]\s*|\bthen\s+|\bdo\s+)python3?(\.exe)?\s")
@@ -142,6 +144,29 @@ def _strip_heredocs(cmd: str) -> str:
     """cmd without here-document and PowerShell here-string bodies: they are data, not commands."""
     cmd = HEREDOC.sub(lambda m: m.group(0).split("\n", 1)[0], cmd)
     return HERESTRING.sub("''", cmd)
+
+
+PYTHON_FILE = re.compile(r"^cat > (?:[\w./:~-]*/)?([\w.-]+\.py) <<(['\"])(\w+)\2\n(.*?\n)?\3(?=\n|$)", re.S | re.M)
+PYTHON_CHANGES = re.compile(r"\b(?:rmtree|unlink|removedirs|os\.remove|write_text|write_bytes)\b")
+# What may stand beside such a file: single commands with written-out arguments, whose output at most a filter for the eye reads.
+_WORD = r"(?:[\w./:=,+~-]|\$\w+)+"
+PLAIN_COMMAND = re.compile(rf"(?:\w+={_WORD}|cd {_WORD}|echo(?: {_WORD})*|(?:rm|mkdir)(?: {_WORD})+"
+                           rf"|(?:timeout \d+ )?py -3\.13 (?!-)[\w./:$~-]+\.py(?: {_WORD})*(?: 2>&1)?(?: \| (?:head|tail)(?: -[\w]+)*)?)")
+
+
+def _without_python_files(cmd: str) -> str:
+    """cmd without the texts of Python files it writes, where all else in it is plain: a path that one of them names is then no target of a
+    command beside it. What a Python program itself writes is not seen here in any case (see above). A text with a word that removes or
+    changes files stays, and so does every text beside a command that could read it or what it prints."""
+    files = [m for m in PYTHON_FILE.finditer(cmd) if not any(p.search(m[4] or "") for p in (MUTATING, GIT_MUTATES, PYTHON_CHANGES))]
+    rest = cmd
+    for m in files:
+        rest = rest.replace(m[0], "", 1)
+    commands = [c.strip() for c in re.split(r"&&|[;\n]", rest) if c.strip()]
+    known = {name for c in commands for name in re.findall(r"^(\w+)=", c)}
+    if any(not PLAIN_COMMAND.fullmatch(c) or not set(re.findall(r"\$(\w+)", c)) <= known for c in commands):
+        return cmd
+    return rest
 
 
 def _absolute(path: str, cwd: str) -> str:
@@ -263,6 +288,11 @@ def _git_subcommand(sub: str, rest: list[str], cwd: str) -> tuple[list[str], boo
 
 def _names_protected(text: str) -> bool:
     return any(p.rstrip("/").lower() in text.replace("\\", "/").lower() for p, _ in PROTECTED)
+
+
+def _holds_protected(rel: str) -> bool:
+    rel = "" if rel in ("", ".") else rel.replace("\\", "/").strip("/").lower() + "/"
+    return any(p.lower().startswith(rel) for p, _ in PROTECTED if p.endswith("/"))
 
 
 def _sed_may_write(script: str, in_place: bool) -> bool:
@@ -664,8 +694,8 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
         targets = [t for t in REDIRECT.findall(unquoted) if t.lower() not in DISCARD]
         if any(names(t) for t in targets):
             return "deny", "command would redirect output into a protected or generated path; use cmre commands"
-        mutates = MUTATING.search(cmd) or re.search(r"\bgit\s+(rm|reset|checkout|restore|clean|rebase|cherry-pick)\b", cmd)
-        if mutates and names(cmd):
+        shown = _without_python_files(cmd.replace("\r\n", "\n"))
+        if (MUTATING.search(shown) or GIT_MUTATES.search(shown)) and names(shown):
             return "deny", "command would modify a protected or generated path; use cmre commands"
         writes = _shell_writes(cmd, cwd)
         if any(names(raw) or names(rel or "") for raw, rel, _ in writes):
@@ -674,6 +704,9 @@ def decide(tool: str, tool_input: dict, cwd: str | None = None) -> tuple[str, st
         if any(_engine_write(rel, recursive) for _, rel, recursive in writes) and writer_active():
             return "deny", ("cmre/: a recovery writer (revalidate, batch, check or accept) holds the command lease; "
                             "wait for it to finish, or make the change in a separate worktree")
+        # a whole-tree Git write has no path of its own; Git leaves the ignored folders alone
+        if DELETES.search(unquoted) and any(whole and not raw.startswith("<git") and rel is not None and _holds_protected(rel) for raw, rel, whole in writes):
+            return "deny", "command would delete a folder that holds a protected one"
     return "allow", ""
 
 

@@ -22,7 +22,8 @@ draft (match/decomp.py)  ->  py -3.13 match/play.py sort OUT  ->  correct the wr
    beside its listing (`match/hand.py`) when it is alone.
 3. Trust your reading. When you see what the code does, write it and play it.
    Spend no time on register order or stack slots of a function that plays.
-4. Run the tests of the files you changed. Run
+4. Run the tests of the files you changed. After a change to C++ run
+   `py -3.13 match/play.py check` (2 minutes): all of it plays and saves. Run
    `py -3.13 scripts/cmre_session.py check` once, before a push.
 5. A run of the game takes about half a minute. Start a longer one only for a
    question that the short one cannot answer.

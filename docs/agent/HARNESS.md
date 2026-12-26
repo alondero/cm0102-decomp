@@ -174,7 +174,7 @@ diagnostic cannot authorize a pin change or replace inventory revalidation.
 
 Docs-only work can preserve an observed failing baseline and report it; it
 cannot label that session green. Keep failing contracts intact. Finish through
-the parent [playbook](PLAYBOOK.md#3-close-the-session).
+the parent [playbook](PLAYBOOK.md#2-close-the-session).
 
 ## Page-write diagnostics
 

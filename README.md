@@ -17,18 +17,20 @@ the documented MinGW/Ghidra dependencies.
 
 ## Progress and contributing
 
-This is an AI-assisted behavioral decompilation. New readable source is proved by compiling to exactly the original's bytes
-([ADR 0038](docs/adr/0038-one-release-and-byte-matching.md)): on 23 December 2026 this holds for 4,127 functions in
-[`match/src`](match/src), 24.4% of the game's code. Checking them needs your own copy of the game, your own Visual C++ 6 and
-the Python package `pycparser` ([how it works](docs/agent/MATCHING.md)).
-Accepted C/legacy coverage is weighted by original function body bytes; it does
-not mean that the same percentage of a playable game is finished. Lift-inclusive
-recovery, composed calls and live integration are separate measurements.
-See [current recovery status](docs/STATUS.md), the
-[live progress atlas](https://alondero.github.io/cm0102-decomp/)
-([offline copy](public/progress/index.html)), the
-[progress atlas and hosting instructions](docs/agent/PROGRESS.md), and the
-[public launch and tracker assessment](docs/PUBLIC-LAUNCH.md).
+This is an AI-assisted behavioral decompilation. New C++ is put into a copy of the game, which is then played and compared with
+the original, random number by random number ([ADR 0039](docs/adr/0039-the-game-is-the-test.md)). On 25 December 2026:
+
+| Part of the game's code | What is known of the C++ |
+| --- | --- |
+| 40.8% | `exact`: it compiles to the original's bytes ([`match/src`](match/src)) |
+| 31.4% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
+| 8.3% | `same`: it has not run in the game, and does the same in an emulator |
+| 15.1% | `idle`: nothing has checked it |
+| 4.4% | no C++ yet |
+
+`py -3.13 match/play.py show` prints the current numbers. It needs your own copy of the game
+([how it works](docs/agent/MATCHING.md)). The [progress atlas](https://alondero.github.io/cm0102-decomp/) and
+[docs/STATUS.md](docs/STATUS.md) show the earlier route, C accepted function by function in an emulator.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes. Game files,
 databases, extracted content and raw analysis must remain on your own machine.
@@ -44,24 +46,10 @@ This source repository contains reviewed recovery tooling, tests, scripts, workf
 
 The local authoritative checkout also uses exact Git exclude rules for withheld recovery sources. Review a file and its contents before explicitly adding it; never publish supplied assets, raw executable bytes, original instruction streams, local analysis, or credentials. The prior local Git history is retained separately and must not be pushed to this repository.
 
-## Parallel work
+## Working on it
 
-See the [issues](https://github.com/alondero/cm0102-decomp/issues) and
-[recovery farm workflow](docs/agent/FARM.md). The authoritative workspace uses
-coordinated workers and acceptance gates. External contributions need maintainer
-review and local validation before they count as recovered source.
+[AGENTS.md](AGENTS.md) is the way of working, [docs/PLAN.md](docs/PLAN.md) the plan, and [SECURITY.md](SECURITY.md) what must never be
+published. With the game and Visual C++ 6 present, `py -3.13 match/play.py check` builds the stored C++ into the game, plays three days and saves.
 
-## Local checks
-
-For a visual overview, run `py -3.13 -m cmre progress` and open
-`CM0102/Analysis/cmre/progress/index.html`. The interactive treemap tracks accepted
-C/legacy, lifts, composed calls and live integration separately, with search and
-history. Successful session checks refresh it automatically. See
-[visual progress](docs/agent/PROGRESS.md) for worktree use and sharing.
-
-For live farm activity, run `py -3.13 scripts/cmre_farm_dashboard.py serve` and open
-[the local pipeline dashboard](http://127.0.0.1:8042/). See the
-[farm dashboard guide](docs/agent/FARM.md#live-pipeline-dashboard) for capacity,
-supply, and reporting expert assignments.
-
-From the authoritative checkout, start a parent session with `py -3.13 scripts/cmre_session.py start`. The C workflow uses `py -3.13 -m cmre next --c`, `cmre brief`, `cmre test --c`, and `cmre accept --c`. Close the session with `py -3.13 scripts/cmre_session.py check --parent RECEIPT`; both pytest and `cmre verify` must pass. The local `docs/ROADMAP.md` defines the runtime, integration, subsystem, and standalone parity gates. Accepted C, lifts, composed calls, and live integration are separate measures.
+A clone without the game can run the tests with Python 3.13: `python -m pip install -r requirements-dev.txt`, then
+`python -m pytest -n auto --dist loadfile`. Tests that need the game say `unavailable`.

@@ -10,6 +10,7 @@ import pytest
 
 from cmre import env
 from scripts import cmre_session as session
+from unavailable import needs_gcc  # noqa: E402
 
 
 def commands_with_failure(failed, code=1):
@@ -36,23 +37,23 @@ def test_failing_baseline_prevents_large_jobs(job):
     assert not any(job in cmd for cmd in seen)
 
 
-def test_check_records_both_gates_and_keeps_generated_status_on_failure():
+def test_check_records_both_gates_and_keeps_the_atlas_on_failure():
     seen, execute = commands_with_failure(("pytest",))
     assert session.drive("check", [], execute) == 1
     assert ("cmre", "verify") in seen
-    assert ("cmre", "status", "--write") not in seen
+    assert ("cmre", "progress") not in seen
 
 
-def test_verification_failure_also_prevents_status_write():
+def test_verification_failure_also_keeps_the_atlas():
     seen, execute = commands_with_failure(("cmre", "verify"), 3)
     assert session.drive("check", [], execute) == 3
-    assert ("cmre", "status", "--write") not in seen
+    assert ("cmre", "progress") not in seen
 
 
-def test_green_check_regenerates_status_through_cmre():
+def test_a_green_check_refreshes_the_atlas_and_leaves_the_tracked_files_alone():
     seen, execute = commands_with_failure(None)
     assert session.drive("check", [], execute) == 0
-    assert seen[-1] == ("cmre", "status", "--write")
+    assert seen[-1] == ("cmre", "progress")
 
 
 def test_machine_failure_propagates_and_options_reach_cli_unchanged():
@@ -531,7 +532,7 @@ def test_closing_check_uses_explicit_parent_and_still_runs_both_gates(tmp_path, 
     seen = []
     monkeypatch.setattr(session.Journal, "execute", lambda self, cmd: seen.append(cmd) or 0)
     assert session.main(["check", "--parent", str(parent)]) == 0
-    assert seen == [("pytest",), ("cmre", "verify"), ("cmre", "status", "--write")]
+    assert seen == [("pytest",), ("cmre", "verify"), ("cmre", "progress")]
     path = next(parent.parent.parent.glob("*-check/receipt.json"))
     data = json.loads(path.read_text())
     assert data["progress"]["source_body_bytes"] == 30
@@ -751,6 +752,7 @@ def test_a_tool_that_does_not_run_stops_the_session_before_pytest(tmp_path, monk
     assert receipt["exit_code"] == 2 and receipt["state"] == "error" and str(broken) in receipt["error"]
 
 
+@needs_gcc
 def test_the_receipt_records_the_path_and_version_of_each_tool(tmp_path, monkeypatch):
     from cmre import coordination
 

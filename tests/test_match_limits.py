@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 import pytest
+from unavailable import needs_windows  # noqa: E402
 
 MATCH = Path(__file__).resolve().parents[1] / "match"
 sys.path.insert(0, str(MATCH))
@@ -72,6 +73,7 @@ def test_each_draft_starts_with_a_new_budget():
             lift.const(1)
 
 
+@needs_windows
 def test_a_process_cannot_take_more_memory_than_its_cap():
     code = f"import sys; sys.path.insert(0, {str(MATCH)!r}); import limits; limits.cap_memory(200)\n" \
            "try:\n    x = bytearray(400 << 20)\nexcept MemoryError:\n    print('refused')\nelse:\n    print('taken')"

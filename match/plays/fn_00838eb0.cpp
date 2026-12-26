@@ -28,13 +28,12 @@ inline void *operator new(unsigned int, void *place) { return place; }
 
 u32 fn_00838eb0(s32 a1)
 {
+    u8 joined_0[4472];
     u8 whole_frame[4488];
-    u8 record_1168[16];
 
 
-    u8 frame__0[4456];
 
-    Date &o_frame_1168 = *new (record_1168) Date;
+    Date &o_frame_1168 = *new ((joined_0 + 4456)) Date;
     *&(*(s32 *)(whole_frame + 0)) = fn_009326e0(a1, (u32)g_009c7b84, 0, 21, 4);
     if (*&(*(s32 *)(whole_frame + 0)) == 0) {
         fn_00944cff((u32)g_00a801dc, *&(*(s32 *)(whole_frame + 0)), *&(*(s32 *)(whole_frame + 0)), (u32)(*(u8 (*)[256])(whole_frame + 264)), (u32)(*(u8 (*)[256])(whole_frame + 8)));
@@ -44,7 +43,7 @@ u32 fn_00838eb0(s32 a1)
         fn_005e8290((u32)g_00ae28bc, (u32)g_00ae26c4, 0);
         return 0;
     }
-    if (fn_00932c30((u32)(u8 *)&frame__0, 4, 1, *&(*(s32 *)(whole_frame + 0))) != 1) {
+    if (fn_00932c30((u32)(u8 *)&(*(u8 (*)[4456])joined_0), 4, 1, *&(*(s32 *)(whole_frame + 0))) != 1) {
         fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 8)), (u32)(*(u8 (*)[256])(whole_frame + 264)));
         fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 8)), (u32)(*(u8 (*)[256])(whole_frame + 264)), 0x3a3d, (u32)g_00a8244c);
         fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
@@ -53,8 +52,8 @@ u32 fn_00838eb0(s32 a1)
         fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
         return 0;
     }
-    if (abs(*(s32 *)&frame__0) < 0x3e027) {
-        if (fn_00932c30((u32)((u8 *)&frame__0 + 516), 3952, 1, *&(*(s32 *)(whole_frame + 0))) != 1) {
+    if (abs(*(s32 *)&(*(u8 (*)[4456])joined_0)) < 0x3e027) {
+        if (fn_00932c30((u32)((u8 *)&(*(u8 (*)[4456])joined_0) + 516), 3952, 1, *&(*(s32 *)(whole_frame + 0))) != 1) {
             fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 8)), (u32)(*(u8 (*)[256])(whole_frame + 264)));
             fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 8)), (u32)(*(u8 (*)[256])(whole_frame + 264)), 0x3a48, (u32)g_00a82408);
             fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
@@ -63,8 +62,8 @@ u32 fn_00838eb0(s32 a1)
             fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
             return 0;
         }
-        *(s32 *)((u8 *)&(*(u8 (*)[8])(record_1168 + 8)) + 4) = 0;
-    } else if (fn_00932c30((u32)((u8 *)&frame__0 + 516), 3956, 1, *&(*(s32 *)(whole_frame + 0))) != 1) {
+        *(s32 *)((u8 *)&(*(u8 (*)[8])((joined_0 + 4456) + 8)) + 4) = 0;
+    } else if (fn_00932c30((u32)((u8 *)&(*(u8 (*)[4456])joined_0) + 516), 3956, 1, *&(*(s32 *)(whole_frame + 0))) != 1) {
         fn_00944cff((u32)g_00a801dc, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 8)), (u32)(*(u8 (*)[256])(whole_frame + 264)));
         fn_00944c9f((u32)g_00ae24d0, (u32)g_009a8120, fn_0090d130(), (u32)(*(u8 (*)[256])(whole_frame + 8)), (u32)(*(u8 (*)[256])(whole_frame + 264)), 0x3a55, (u32)g_00a82408);
         fn_0066f4e0((u32)g_00ae28bc, (u32)g_009af3e0);
@@ -73,5 +72,5 @@ u32 fn_00838eb0(s32 a1)
         fn_00932b00((u32)&(*(s32 *)(whole_frame + 0)));
         return 0;
     }
-    return strcmp((s8 *)fn_0090d130(), (s8 *)((u8 *)&frame__0 + 2516)) == 0;
+    return strcmp((s8 *)fn_0090d130(), (s8 *)((u8 *)&(*(u8 (*)[4456])joined_0) + 2516)) == 0;
 }

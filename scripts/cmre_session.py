@@ -350,8 +350,7 @@ def checkpoint_allocation(previous: tuple[Path, dict] | None) -> dict:
 
 def allocation_summary(allocation: dict, path: Path | str | None) -> str:
     if allocation["mode"] == "unresolved":
-        return ("Worker allocation: unresolved; complete docs/agent/PLAYBOOK.md#worker-allocation "
-                "before recovery.")
+        return "Worker allocation: unresolved; only the retired farm needs one."
     if path is None:
         raise ValueError("Worker allocation requires its snapshot path")
     counts = {state: sum(a["state"] == state for a in allocation["assignments"])
@@ -686,7 +685,7 @@ def drive(mode: str, command: list[str], execute) -> int:
     if mode == "check":
         tests = execute(("pytest",))
         verify = execute(("cmre", "verify"))
-        return tests or verify or execute(("cmre", "status", "--write"))
+        return tests or verify or execute(("cmre", "progress"))
     for args in (("cmre", "doctor"), ("cmre", "status"), ("pytest",)):
         code = execute(args)
         if code:

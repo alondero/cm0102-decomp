@@ -161,8 +161,11 @@ struct T {
 };
 struct V1c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void call(s32); };
 
+inline void *operator new(unsigned int, void *place) { return place; }
+
 u32 fn_0082e430(s32 a1, s32 a2)
 {
+    u8 joined_8[5700];
     u8 whole_frame[5992];
 
 
@@ -172,7 +175,6 @@ u32 fn_0082e430(s32 a1, s32 a2)
 
 
 
-    u8 frame__8[5684];
     s32 local_100008;
 
 
@@ -221,7 +223,7 @@ u32 fn_0082e430(s32 a1, s32 a2)
     s32 v42;
     s32 v43;
     *(s32 *)g_00dd7110 = -0x3e047;
-    Date o_frame_163c;
+    Date &o_frame_163c = *new ((joined_8 + 5684)) Date;
     if ((*(s32 *)(g_00ae3138 + 4) & 0x20000000) != 0) {
         if (fn_007a1820(0) < 25) {
             g_00dd7134 = 1;
@@ -312,8 +314,8 @@ L8_l:;
                         *&(*(s32 *)(whole_frame + 0)) = v41;
                         if (v41 != 0) {
                             if (fn_00932e10((u32)g_00dd7110, 4, v1, v41) == v1) {
-                                fn_00591f80((u32)((u8 *)&frame__8 + 1744));
-                                if (fn_00932e10((u32)((u8 *)&frame__8 + 1744), 3956, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
+                                fn_00591f80((u32)((u8 *)&(*(u8 (*)[5684])joined_8) + 1744));
+                                if (fn_00932e10((u32)((u8 *)&(*(u8 (*)[5684])joined_8) + 1744), 3956, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
                                     if (fn_00932e10((u32)g_00dd7120, 4, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
                                         if (fn_00932e10((u32)g_00dd7114, v1, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {
                                             if (fn_00932e10((u32)g_00dd6ec8, 8, v1, *&(*(s32 *)(whole_frame + 0))) == v1) {

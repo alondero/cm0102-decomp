@@ -20,8 +20,8 @@ unchanged. Do not obtain replacement game content for tests.
 
 Follow the setup and asset-free checks in [BUILDING.md](docs/BUILDING.md).
 State the checks actually run and any missing local inputs. A public CI pass
-does not establish behavioral fidelity. Recovery changes need the maintainer's
-local differential tests and `cmre accept`; do not edit generated ledgers or
+does not establish behavioral fidelity. New C++ goes in `match/` and needs the
+maintainer's `match/play.py` runs; do not edit generated ledgers or
 claim acceptance based on source presence.
 
 Keep changes focused and stage explicit paths. Include the reason for the

@@ -7,6 +7,8 @@
     play.py build OUT --drafts OUT/src      the game with all of them
     play.py run OUT [SCENARIO] [--seconds N]
                                             play it and compare every random number with the stored run of the original
+    play.py reference SCENARIO              play the original twice and keep its random numbers, and its save if the scenario saves
+    play.py check [OUT]                     everything stored in match/plays, in one build: plays three days and saves the game
     play.py store OUT                       take the result over into match/plays, with what each source was seen to do
     play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
 
@@ -27,10 +29,12 @@ import sys
 import tempfile
 import threading
 import time
+from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
 from pathlib import Path
 
 import frame
+import leftovers
 import match
 import same
 
@@ -96,10 +100,13 @@ def digest(source: str) -> str:
     return hashlib.sha256(source.encode()).hexdigest()
 
 
+SAVE_RULES = b"3"       # what a save may differ in (`save_verdict`, match/leftovers.py): another number asks about every source again
+
+
 def dated(scenario: str) -> str:
     """The scenario and what it consists of: an answer holds for these steps and pins."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
-    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes()).hexdigest()[:6]}"
+    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')).hexdigest()[:6]}"
 
 
 def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
@@ -227,37 +234,169 @@ def how_it_ended(report: dict) -> str:
     return f"{outcome.get('kind')} {outcome.get('exit_code', '')} after {outcome.get('ms', 0) // 1000} s, dialogs {report.get('dialogs')}"
 
 
+def saves(scenario: str) -> bool:
+    return any("expect_save" in step for step in json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8")))
+
+
+def originals(scenario: str) -> Path:
+    """The kept run of the original for a scenario that saves: its save, and in mask.json the bytes in which two such saves differ."""
+    return env.ROOT / "CM0102/Runtime/rig/originals" / dated(scenario).replace("@", "-")
+
+
+COMPARING = threading.Lock()       # the rig's limit below holds for the whole process, and `sort` plays from several threads
+
+
+def differing(result: dict, mask: Path) -> tuple[leftovers.Places, leftovers.Pairs]:
+    """Every byte, (member, offset), in which the saves of a run differ from the original's, and those members of both; the rig itself names
+    the first twenty places."""
+    from cmre import rig_saves
+    places, pairs = set(), {}
+    with COMPARING:
+        named, rig_saves.NAMED = rig_saves.NAMED, 1 << 30
+        try:
+            for row in (result.get("saves") or {}).get("comparisons", []):
+                if row.get("differences") and "a" in row:
+                    row |= rig_saves.compare(Path(row["a"]), Path(row["b"]), mask=rig_saves.load_mask(mask))
+                    both = (rig_saves.Save(Path(row[side]).read_bytes()) for side in "ab")
+                    pairs |= {member: (one, two) for member, one, two in rig_saves._blocks(*both)}
+                places |= {(place["block"], place["offset"] + n) for place in row.get("differences", []) for n in range(place.get("length", 1))}
+        finally:
+            rig_saves.NAMED = named
+    return places, pairs
+
+
+def save_verdict(result: dict, kept: Path) -> tuple[str, str]:
+    """(verdict, what differs) for a run whose random numbers match and that had to save: only a save that was compared passes. What the
+    original's own code saves otherwise on another stack or heap means nothing (match/leftovers.py) and may differ."""
+    said = result.get("saves") or {"verdict": "unchecked", "reason": "no save was compared"}
+    if said["verdict"] in ("identical", "match-with-mask"):
+        return "match", ""
+    places, left = set(), set()
+    for row in said.get("comparisons", []):         # one by one: two saves have members of the same names
+        found, pairs = differing({"saves": {"comparisons": [row]}}, kept / "mask.json")
+        places |= found
+        left |= leftovers.meant(found, pairs, json.loads((kept / "unset.json").read_text(encoding="utf-8"))) if found else found
+    reasons = [c["reason"] for c in (said, *said.get("comparisons", [])) if c.get("reason")]
+    if places and not left and not reasons and all(c.get("differences") or c["verdict"] in ("identical", "match-with-mask") for c in said["comparisons"]):
+        return "match", "differs only in what means nothing: " + members(places)
+    return "save-differs", "the save: " + (", ".join([*reasons, *([members(left)] if left else [])]) or said["verdict"])
+
+
+def members(places: leftovers.Places) -> str:
+    return ", ".join(f"{member} {n} bytes" for member, n in sorted(Counter(member for member, _ in places).items()))
+
+
+def remove(folder: Path) -> None:
+    """A copy of the game, some of whose files are read-only."""
+    def writable(delete, path, _):
+        Path(path).chmod(0o666)
+        delete(path)
+    shutil.rmtree(folder, onexc=writable)
+
+
+def reference(scenario: str, seconds: int) -> None:
+    """Play the original twice, and keep what a build is compared with later."""
+    kept = originals(scenario)
+    if kept.exists():
+        if not saves(scenario) or (kept / "unset.json").exists():
+            raise SystemExit(f"{kept} is there already")
+        return leftover(scenario, seconds)
+    out = kept.with_name(kept.name + ".new")
+    rig = [sys.executable, "-m", "cmre", "rig"]
+    played = subprocess.run([*rig, "parity", "CM0102/Runtime/rig/base", "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
+                             "--out", str(out), "--seconds", str(seconds)], cwd=env.ROOT, capture_output=True, text=True)
+    result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
+    if result.get("verdict") != "match":
+        raise SystemExit(f"the original does not repeat itself in {scenario}: {result.get('verdict')} {played.stderr[-800:]}")
+    if "missing" in result.get("reference", {}):
+        subprocess.run([*rig, "reference", str(out)], cwd=env.ROOT, check=True, stdout=subprocess.DEVNULL)
+    if saves(scenario):
+        names = result["saves"]["written"]["original-1"]
+        subprocess.run([*rig, "savemask", *(str(out / f"game-original-{n}" / names[-1]) for n in (1, 2)), "--out", str(out / "mask.json")], cwd=env.ROOT, check=True)
+    remove(out / "game-original-2")
+    for trace in out.glob("trace-*.bin"):
+        trace.unlink()
+    out.rename(kept)
+    if saves(scenario):
+        leftover(scenario, seconds)
+
+
+def leftover(scenario: str, seconds: int) -> None:
+    """Keep in unset.json what of the save means nothing: the original's own code saves it otherwise on another stack or heap."""
+    kept = originals(scenario)
+
+    def used(report: dict) -> int:
+        return report["rig"]["standin"]["heap"]["used"]
+    before = used(json.loads((kept / "run-original-1.json").read_text(encoding="utf-8")))
+
+    def played(n: int) -> tuple[leftovers.Places, leftovers.Pairs, int]:
+        out = kept.with_name(f"{kept.name}-unset-{n}")
+        out.mkdir(exist_ok=True)
+        exe, manifest = leftovers.build(env.TARGET.read_bytes(), pinned(), *leftovers.RUNS[n])
+        (out / "cm0102.exe").write_bytes(exe)
+        (out / "hybrid-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        result, report, _ = run_rig(out, scenario, seconds, kept)
+        saved = result.get("saves") or {}
+        if result["verdict"] != "match" or not saved.get("comparisons") or any(c.get("reason") for c in (saved, *saved["comparisons"])):
+            raise SystemExit(f"the original does not play the same on another stack or heap, so this says nothing: {out} {result['verdict']} {report.get('error')} {saved.get('reason')}")
+        found = differing(result, kept / "mask.json")
+        moved = used(report) - before
+        if (moved != 0) != (leftovers.RUNS[n][1] != 0):
+            raise SystemExit(f"{out}: the heap grew by {moved} bytes, with {leftovers.RUNS[n][1]} taken at the start")
+        remove(out)
+        return *found, moved
+    with ThreadPoolExecutor(side_by_side(kept, len(leftovers.RUNS))) as pool:
+        found = list(pool.map(played, range(len(leftovers.RUNS))))
+    known = leftovers.learn([(places, pairs) for places, pairs, moved in found if not moved], [row for row in found if row[2]])
+    if not known["addresses"]:
+        raise SystemExit("no address of the heap is in the save, or none moved with the heap: too much would count as meaningless")
+    done = kept / "unset.json.new"
+    done.write_text(json.dumps(known), encoding="utf-8")
+    done.replace(kept / "unset.json")
+    for word, rows in known.items():
+        print(f"{word} that mean nothing: " + (", ".join(f"{member} {len(at)}" for member, at in rows.items()) or "none"))
+
+
 def side_by_side(folder: Path, wanted: int) -> int:
     """So many runs at once as the disk has room for."""
     return max(1, min(wanted, shutil.disk_usage(folder).free // ROOM))
 
 
-def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
-    """Play the build in `folder` against the stored reference: {verdict, suspect, where (what differed), reached}"""
+def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tuple[dict, dict, str]:
+    """Play the build in `folder` against the stored reference: (the rig's comparison, the report of the run, what the rig printed)"""
     run = folder.resolve() / f"run-{scenario}"
     for old in run.glob("*"):       # the copy of the game stays: the rig then copies only what a run has changed
         if old.name != "game-hybrid":
             shutil.rmtree(old) if old.is_dir() else old.unlink()
     if shutil.disk_usage(folder).free < ROOM:
         raise SystemExit("less than 3 GB free: a run would fail for that alone")
+    compared = ["--originals-kept", str(kept), "--mask", str(kept / "mask.json")] if kept else []
     with tempfile.TemporaryFile() as sink:
         subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", "CM0102/Runtime/rig/base", "--hybrid", str(folder.resolve()), "--originals", "0",
-                        "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or LIMIT)],
+                        "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or LIMIT), *compared],
                        cwd=env.ROOT, stdout=sink, stderr=subprocess.STDOUT)
         sink.seek(0)
         said = sink.read().decode("utf-8", "replace")
     try:
-        result = json.loads((run / "parity.json").read_text(encoding="utf-8"))
-        report = json.loads((run / "run-hybrid.json").read_text(encoding="utf-8"))
+        return json.loads((run / "parity.json").read_text(encoding="utf-8")), json.loads((run / "run-hybrid.json").read_text(encoding="utf-8")), said
     except (OSError, ValueError):
         raise SystemExit(f"the rig itself failed, so this says nothing about the functions:\n{said[-1500:]}") from None
+
+
+def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
+    """Play the build in `folder` and judge it: {verdict, suspect, where (what differed), reached}"""
+    kept = originals(scenario) if saves(scenario) else None
+    if kept and not all((kept / name).exists() for name in ("mask.json", "unset.json")):
+        raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
+    result, report, _ = run_rig(folder, scenario, seconds, kept)
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
-        raise SystemExit(f"the rig could not keep the log of {run}, which says nothing about the functions: {report['error']}")
+        raise SystemExit(f"the rig could not keep the log of {folder}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
         raise SystemExit(f"the rig says {result['verdict']}, which says nothing about the functions: is a reference stored for {scenario}?")
-    return {"verdict": result["verdict"], "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
+    verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
+    return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
             "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
-            "where": place_of(result.get("reference") or {})}
+            "where": where}
 
 
 class Verdicts:
@@ -414,6 +553,33 @@ def learn(out: Path, scenario: str, found: dict) -> None:
         verdicts.add({va: s for va, s in sources.items() if va not in found["reached"]}, "idle", scenario)
 
 
+CHECKED = ("play-days", "save-game")
+
+
+def check(out: Path) -> bool:
+    """Whether all that is stored, together in one build, plays and saves like the original. Under two minutes."""
+    without = pinned()
+    sources = {va: p.read_text(encoding="utf-8") for p in sorted(PLAYS.glob("fn_*.cpp")) if (va := int(p.stem[3:], 16)) not in without}
+    builds = {}
+    for name in CHECKED:
+        shutil.rmtree(out / name / "src", ignore_errors=True)
+        (out / name / "src").mkdir(parents=True)
+        for va, source in sources.items():
+            (out / name / "src" / f"fn_{va:08x}.cpp").write_text(source, encoding="utf-8", newline="\n")
+        (out / name / "as-stored").write_text("", encoding="utf-8")
+        builds[name] = write(out / name, sources, env.TARGET.read_bytes())
+    left_out = builds[CHECKED[0]]["excluded"]
+    print(f"{builds[CHECKED[0]]['replaced_functions']} functions in the build, {len(left_out)} left out {dict(list(left_out.items())[:5]) or ''}", flush=True)
+    with ThreadPoolExecutor(side_by_side(out, len(CHECKED))) as pool:
+        found = dict(zip(CHECKED, pool.map(lambda name: play(out / name, name), CHECKED)))
+    for name, said in found.items():
+        learn(out / name, name, said)
+        (out / name / "together.txt").write_text(said["verdict"], encoding="utf-8")         # so that `store` can take over what was seen
+        print(f"{name}: {said['verdict']}, {len(said['reached'] & sources.keys())} of them ran {said['suspect']} {said['where']}"
+              + (f" {said['error']}" if said["verdict"] != "match" else ""))
+    return not left_out and all(said["verdict"] == "match" for said in found.values())
+
+
 PLAYS = match.HERE / "plays"            # the C++ that is not exact, and in seen.tsv what each source was seen to do
 
 
@@ -426,7 +592,7 @@ def store(out: Path) -> None:
     before = seen()
     rows = {key: said for key, said in before.items() if "" in said}            # what was wrong once is not taken again
     rows |= {key: {"": "wrong"} for key, said in verdicts.said.items() if "" in said}
-    for path in sorted((out / "src").glob("fn_*.cpp")):
+    for path in sorted((out / "src").glob("fn_*.cpp")) if not (out / "as-stored").exists() else ():     # `check` played what was stored then
         va, source = int(path.stem[3:], 16), path.read_text(encoding="utf-8")
         said = before.get(verdicts.key(va, source), {}) | verdicts.said.get(verdicts.key(va, source), {})
         if "" not in said and ("plays" in said.values() or said.get(emulator()) != "different"):
@@ -485,7 +651,7 @@ def write(folder: Path, sources: dict[int, str], original: bytes) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("draft", "sort", "build", "run", "store", "show"))
+    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "check", "store", "show"))
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("scenario", nargs="?", default="play-days")
     parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
@@ -496,6 +662,10 @@ def main() -> None:
     a = parser.parse_args()
     if a.what == "show":
         return show()
+    if a.what == "check":
+        sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check"))
+    if a.what == "reference":
+        return reference(str(a.out or a.scenario), a.seconds)
     if a.out is None:
         parser.error("which folder?")
     if a.what == "store":
