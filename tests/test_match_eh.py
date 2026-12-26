@@ -1565,3 +1565,17 @@ def test_a_comma_in_an_argument_keeps_its_parentheses(monkeypatch):
                                   "u32 CM_CDECL cm_fn_00401000(u32 x)\n{\n    u32 n; u32 r;\n    r = cm_fn_00402000((n = 1, x));\n    return r + n;\n}\n")
     out = importer.emit(tree, packed, VA)
     assert "fn_00402000((n = 1, x))" in out, out
+
+
+def test_a_date_returned_by_value_is_used_by_its_address(monkeypatch):
+    """26 Dec, 008a7440: `day(clock, place, 24) + 2` lost its place and added 2 to the date itself."""
+    from pycparser import c_generator
+
+    one = f"cm_fn_{min(eh.RETURN_DATE):08x}"
+    tree = c_parser.CParser().parse(f"typedef unsigned u32; u32 {one}(u32, u32, u32); void f(void) {{ u32 x, s; x = {one}(1, &s, 24) + 2; {one}(1, &s, 3); }}")
+    converter = object.__new__(eh.Converter)
+    converter.tree, converter.fn, converter.changed = tree, tree.ext[-1], {one}
+    monkeypatch.setattr(converter, "with_place", lambda c: len(c.args.exprs) > 2, raising=False)
+    converter.remaining_places()
+    text = c_generator.CGenerator().visit(tree.ext[-1])
+    assert f"x = address__({one}(1, 24)) + 2;" in text and f"  {one}(1, 3);" in text

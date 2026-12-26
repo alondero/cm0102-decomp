@@ -39,7 +39,7 @@ import match
 import same
 
 sys.path.insert(0, str(match.HERE.parent))
-from cmre import env, hybrid  # noqa: E402
+from cmre import env, hybrid, inventory  # noqa: E402
 
 PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
 JUMP = 5
@@ -109,6 +109,12 @@ def dated(scenario: str) -> str:
     return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')).hexdigest()[:6]}"
 
 
+def unlisted() -> dict[str, int]:
+    """The functions that the rig's own list of entries lacks, and their sizes: it watches them only when a build names them."""
+    known = inventory.load().functions
+    return {f"{va:#010x}": n for va, n in match.game().functions.items() if va not in known}
+
+
 def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
     """(the executable, its manifest). A function that cannot be placed stays original and is named in `excluded`."""
     import pefile
@@ -136,7 +142,7 @@ def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
     return exe, {"schema": "cmre-hybrid/1", "made_by": "match/play.py", "target_sha256": hashlib.sha256(original).hexdigest(),
                  "output_sha256": hashlib.sha256(exe).hexdigest(), "section": {"va": f"{base:#010x}", "bytes": len(blob)},
                  "replaced_functions": len(rows), "replaced_body_bytes": sum(r["body_bytes"] for r in rows),
-                 "replaced": rows, "linked": [], "excluded": excluded, "unaccepted": [r["va"] for r in rows]}
+                 "replaced": rows, "linked": [], "gap_entries": {"added": unlisted()}, "excluded": excluded, "unaccepted": [r["va"] for r in rows]}
 
 
 def gather(folders: list[Path], exact: bool = False) -> dict[int, list[str]]:
@@ -238,8 +244,28 @@ def saves(scenario: str) -> bool:
     return any("expect_save" in step for step in json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8")))
 
 
+def screens(scenario: str) -> bool:
+    return any("screen" in step for step in json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8")))
+
+
+def pictures(report: dict) -> list[tuple[str, str | None]]:
+    """(name, hash) of each `screen` step a run came to."""
+    return [(row["done"]["screen"], row["screen"]) for row in (report.get("scenario") or {}).get("log") or [] if "screen" in row["done"]]
+
+
+def screen_verdict(report: dict, kept: Path) -> tuple[str, str]:
+    """(verdict, which screen differs) for a run whose random numbers match: each picture that both originals show alike has to be the same.
+    Most functions of a page draw no random number, so only its picture tells."""
+    one, two = (pictures(json.loads((kept / f"run-original-{n}.json").read_text(encoding="utf-8"))) for n in (1, 2))
+    ours = pictures(report)
+    if [name for name, _ in ours] != [name for name, _ in one] or [name for name, _ in two] != [name for name, _ in one]:
+        return "screen-differs", f"{len(ours)} pictures, the game has {len(one)}"
+    unlike = [name for (name, a), (_, b), (_, c) in zip(one, two, ours) if a is not None and a == b and a != c]
+    return ("screen-differs", f"{len(unlike)} of {len(one)} pictures: " + ", ".join(unlike[:5])) if unlike else ("match", "")
+
+
 def originals(scenario: str) -> Path:
-    """The kept run of the original for a scenario that saves: its save, and in mask.json the bytes in which two such saves differ."""
+    """The kept run of the original for a scenario that saves or shows its screens: its save, and in mask.json the bytes in which two such saves differ."""
     return env.ROOT / "CM0102/Runtime/rig/originals" / dated(scenario).replace("@", "-")
 
 
@@ -388,12 +414,17 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     kept = originals(scenario) if saves(scenario) else None
     if kept and not all((kept / name).exists() for name in ("mask.json", "unset.json")):
         raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
+    shown = originals(scenario) if screens(scenario) else None
+    if shown and not all((shown / f"run-original-{n}.json").exists() for n in (1, 2)):
+        raise SystemExit(f"no pictures of the original to compare with: py -3.13 match/play.py reference {scenario}")
     result, report, _ = run_rig(folder, scenario, seconds, kept)
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
         raise SystemExit(f"the rig could not keep the log of {folder}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
         raise SystemExit(f"the rig says {result['verdict']}, which says nothing about the functions: is a reference stored for {scenario}?")
     verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
+    if shown and verdict == "match":
+        verdict, where = screen_verdict(report, shown)
     return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or how_it_ended(report),
             "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
             "where": where}

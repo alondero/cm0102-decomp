@@ -183,6 +183,37 @@ def sort(img, low: int, high: int, listed: set[int], entries: set[int], leaves: 
     return Sorted(kinds, owners, sizes, dict(elsewhere), sum(covered.values()), codes)
 
 
+ENDS = ("ret", "jmp", "int3")
+FILLING = (b"\x8d\xa4\x24\0\0\0\0", b"\x8d\x64\x24\0", b"\x8d\x49\0", b"\x8b\xff", b"\x90", b"\xcc")
+
+
+def cut_wrongly(img) -> list[tuple[int, str]]:
+    """Listed functions whose code goes on behind their last byte, or begins before their first."""
+    import importer
+
+    out = []
+
+    def runs_on(start: int, end: int) -> bool:
+        last = None
+        for last in match.detail().disasm(img.read(start, end - start), start):
+            pass
+        return last is not None and last.address + last.size == end and last.mnemonic not in ENDS \
+            and not (last.mnemonic == "call" and last.operands[0].type == 2 and last.operands[0].imm in importer.NORETURN)
+    every = sorted(img.functions)
+    for va, following in zip(every, every[1:]):
+        end = va + img.functions[va]
+        if end == following and runs_on(va, end):
+            out.append((va, f"runs on into {following:08x}"))
+
+        def table() -> bool:
+            return following - end >= 4 and va <= struct.unpack("<I", img.read(end, 4))[0] < following
+        while not table() and (filling := next((f for f in FILLING if img.read(end, following - end).startswith(f)), None)):
+            end += len(filling)
+        if following > end and not table() and max(img.read(end, min(following - end, 8))) >= 0x40 and runs_on(end, following):
+            out.append((following, f"code from {end:08x} on runs into it"))
+    return out
+
+
 def main() -> None:
     import importer
 
@@ -198,6 +229,8 @@ def main() -> None:
     for va in sorted(set(img.functions) & set(result.sizes)):
         if result.sizes[va] > img.functions[va]:
             print(f"{va:08x} is listed with {img.functions[va]} bytes, its code has {result.sizes[va]}")
+    for va, why in cut_wrongly(img):
+        print(f"{va:08x}: {why}")
     if found:
         rows = ["# address\tbytes\tbytes elsewhere: cleanups, catch blocks and the handler"]
         for va in sorted(result.sizes):

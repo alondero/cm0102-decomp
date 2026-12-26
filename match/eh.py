@@ -2000,10 +2000,13 @@ class Converter:
         return n > 1 and (called_name(c) not in self.changed or d is None or n > len(d.type.args.params))
 
     def remaining_places(self) -> None:
-        """Once a function returns its result by value, all its calls do."""
-        for c in self.find(A.FuncCall):
+        """Once a function returns its result by value, all its calls do; who uses the place they gave back uses the result's."""
+        alone = {id(s) for block in self.blocks() for s in block}
+        for c in list(self.find(A.FuncCall)):
             if called(c) in RETURN_DATE and called_name(c) in self.changed and self.with_place(c):
                 del c.args.exprs[1]
+                if id(c) not in alone:
+                    c.name, c.args = A.ID("address__"), A.ExprList([A.FuncCall(c.name, c.args)])
 
     def without_braces(self, block) -> bool:
         """Statements of a case, or a block of its own inside another: the writer prints no braces around either."""

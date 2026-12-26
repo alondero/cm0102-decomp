@@ -883,6 +883,16 @@ def test_run_steps_logs_each_step_with_date_and_draws():
     assert game.rates == [(437, None), (rig.CLOCK_FROZEN, 86400000), (2, 5)]
 
 
+def test_a_screen_step_keeps_a_hash_of_the_picture():
+    import numpy as np
+    game, pages = FakeGame(), [np.zeros((600, 800, 3), dtype=np.uint8), np.zeros((600, 800, 3), dtype=np.uint8), np.ones((600, 800, 3), dtype=np.uint8), None]
+    game.frame = lambda: pages.pop(0)
+    one, two, other, none = (row["screen"] for row in steps_run(game, [{"screen": name} for name in "abcd"]))
+    assert one == two != other and len(one) == 64 and none is None
+    with pytest.raises(rig.RigError, match="needs a name"):
+        rig.check_steps([{"screen": 3}])
+
+
 def test_a_drag_step_drags_from_the_first_point_to_the_second():
     game = FakeGame()
     game.dragged = []
@@ -4302,6 +4312,22 @@ def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sl
     end = (220 << 16) | 127
     assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT),
                          (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
+
+
+def test_a_page_that_redraws_while_the_button_is_down_gets_its_release(library, no_sleep):
+    """26 Dec: a click on the button of the page that is open already. The game showed the page again and again for as
+    long as the button was held, and the rig waited for it to come to rest before it let go."""
+    again = [("work", "present", 2)] * (rig.HELD_PRESENTS + 5)
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [("take", 2), *again]})
+    post = live.post
+
+    def posting(window, message, wparam, lparam):
+        if message == rig.WM_LBUTTONUP:
+            live.looks = []                      # it would have gone on
+        post(window, message, wparam, lparam)
+    live.game.desktop.post = posting
+    assert live.game.click(45, 121) == {"idle": False}
+    assert [m for m, *_ in live.sent] == [rig.WM_MOUSEMOVE, rig.WM_LBUTTONDOWN, rig.WM_LBUTTONUP]
 
 
 FAR = (220 << 16) | 127

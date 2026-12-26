@@ -1619,6 +1619,9 @@ SAVE_POLL_SECONDS = 0.25     # each look lists the game's folder
 # Clock calls after an input message by which the game has gone round its loop and begun what it does about it: it makes
 # one or a few each time round, and no original was ever quiet for more than 68 between two pieces of work.
 SEEN_CALLS = 1000
+# A page that shows itself anew this often under a held button does so until the button goes up. (No press that the
+# game used needed as many: it clears its held flag first.)
+HELD_PRESENTS = 300
 INPUT_SECONDS = 600          # a game that computes takes its messages late; one that never does is not listening
 # A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
 UNREST_FACTOR = 3
@@ -1645,7 +1648,7 @@ def at_rest(game: Game) -> bool | None:
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
                         "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag",
-                        "expect_screen"})
+                        "expect_screen", "screen"})
 
 
 def check_steps(steps: list[dict]) -> None:
@@ -1664,7 +1667,7 @@ def check_steps(steps: list[dict]) -> None:
                 problem = "needs a later expect_date step: the file is checked again once the save has loaded"
         if kind == "expect_start_save" and i and not problem:
             problem = "must be the first step: the file is checked before the game can change it"
-        if kind == "end_on_date" and not problem and any(not {"shot", "expect_screen"} & s.keys() for s in steps[i + 1:]):
+        if kind == "end_on_date" and not problem and any(not {"shot", "expect_screen", "screen"} & s.keys() for s in steps[i + 1:]):
             problem = "ends the draw log, so only shots and screen checks may follow it"
         if problem:
             raise RigError(f"scenario step {i} ({kind}): {problem}")
@@ -1672,7 +1675,7 @@ def check_steps(steps: list[dict]) -> None:
 
 STEP_SECONDS_LIMIT = 7 * 24 * 3600
 SCREEN_REST_SECONDS = 600          # how long a screen check waits for the game to finish its page
-READ_ONLY_KINDS = frozenset({"shot", "expect_screen", "expect_date"})     # they give the game no input and no time
+READ_ONLY_KINDS = frozenset({"shot", "expect_screen", "screen", "expect_date"})     # they give the game no input and no time
 NEXT_PAGE_TRIES = 4
 NEXT_PAGE_AGAIN_SECONDS, NEXT_PAGE_SECONDS = 10, 300
 
@@ -1741,7 +1744,7 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if ok else f"needs an area of the screen and the key of its text, not {value!r}"
     if kind == "expect_date":
         return None if _date_dword(value) else f"needs \"YYYY-MM-DD\", not {value!r}"
-    if kind == "shot":
+    if kind in ("shot", "screen"):
         return None if isinstance(value, str) and value else f"needs a name, not {value!r}"
     if kind == "until_date_not":
         ok = (isinstance(value, list) and len(value) == 2 and isinstance(value[0], list)
@@ -1793,6 +1796,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     kept when a step fails).
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
+    {"screen": name}                         keep a hash of the picture, for match/play.py to compare
     {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution)
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
@@ -1963,6 +1967,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             game.key(step["key"])
         elif "shot" in step:
             extra = game.shot(step["shot"])
+        elif "screen" in step:
+            frame = game.frame()
+            extra = {"screen": None if frame is None else hashlib.sha256(frame.tobytes()).hexdigest()}
         elif "until_date_not" in step:
             avoid, timeout = step["until_date_not"]
             wait_while(lambda: game.date() in avoid, timeout)
@@ -2280,7 +2287,8 @@ class LiveGame(Game):
     def send(self, message: int, wparam: int, lparam: int, *, pause: float, since: Activity | None = None,
              done=None) -> Activity | None:
         """Post one input message and wait until the game has taken it from its queue and gone round its loop with it:
-        SEEN_CALLS quiet clock calls later, or as soon as it has done something after taking it and `done` says so.
+        SEEN_CALLS quiet clock calls later, or as soon as it has done something after taking it and `done` says so, or
+        when it goes on showing the page anew because the button is down (HELD_PRESENTS).
         Returns what it had done by then; None when the game ended, or when its activity is not known (it then gets
         `pause` seconds).
 
@@ -2304,9 +2312,12 @@ class LiveGame(Game):
                 if since is not None and state.input_work != since.work_sum:
                     raise RigError(f"{where} came too early: the game went back to work by itself before it took it "
                                    f"({state.input_quiet} quiet clock calls before)")
+                shown = state.work[1]
             # a clock call or work since it was taken: the window procedure has returned
             if taken and (state.quiet >= SEEN_CALLS or done is not None and done()
                           and (state.quiet or state.work_sum != state.input_work)):
+                return state
+            if taken and message != WM_LBUTTONUP and self.button_held() and (state.work[1] - shown) & 0xFFFFFFFF >= HELD_PRESENTS:
                 return state
             if time.monotonic() >= end:
                 raise RigError(f"the game did not take {where} in {INPUT_SECONDS} s" if not taken else

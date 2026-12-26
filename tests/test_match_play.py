@@ -29,6 +29,14 @@ def placed(text: str) -> tuple[bytes, int, int]:
     return play.place(0x401000, data, source, AT)
 
 
+def test_a_build_names_the_functions_that_the_rig_does_not_know(own_game, monkeypatch):
+    """26 Dec: 204 open functions, the page of a player among them, were never seen to run: only functions.tsv lists them."""
+    import types
+
+    monkeypatch.setattr(play.inventory, "load", lambda: types.SimpleNamespace(functions={0x401000: None}))
+    assert play.unlisted() == {"0x00401800": 16}
+
+
 def execute(code: bytes, entry: int, argument: int) -> int:
     """Run it in an emulator; the game's function at 00401800 gives back its argument plus 1."""
     import unicorn
@@ -463,6 +471,25 @@ def test_a_save_passes_only_when_it_was_compared(answered, saves, verdict):
 def test_a_scenario_without_a_save_is_judged_by_its_random_numbers(answered):
     found, command = answered({"verdict": "match"}, [{"wait": 1}], kept=False)
     assert found["verdict"] == "match" and "--mask" not in command
+
+
+@pytest.mark.parametrize("ours, verdict, where", [
+    ("ab", "match", ""), ("ax", "screen-differs", "1 of 3 pictures: second"), ("a", "screen-differs", "2 pictures, the game has 3")])
+def test_every_picture_that_the_original_repeats_has_to_be_the_same(answered, monkeypatch, ours, verdict, where):
+    """A page draws no random number: a function that wrote a wrong name there would have passed. The third picture differs between the originals."""
+    def report(hashes):
+        return {"scenario": {"log": [{"done": {"wait": 3}}] + [{"done": {"screen": name}, "screen": h} for name, h in zip(("first", "second", "third"), hashes)]}}
+    steps = [{"screen": "first"}, {"screen": "second"}, {"screen": "third"}]
+    with pytest.raises(SystemExit, match="play.py reference any"):
+        answered({"verdict": "match"}, steps, kept=False)
+    kept = play.originals("any")
+    kept.mkdir(parents=True)
+    for n, third in ((1, "c"), (2, "d")):
+        (kept / f"run-original-{n}.json").write_text(json.dumps(report(["a", "b", third])))
+    real = play.run_rig
+    monkeypatch.setattr(play, "run_rig", lambda *a: (lambda r, rep, said: (r, rep | report([*ours, "e"]), said))(*real(*a)))
+    found, _ = answered({"verdict": "match"}, steps, kept=False)
+    assert (found["verdict"], found["where"]) == (verdict, where)
 
 
 def test_a_save_needs_the_originals_to_compare_with(answered):
