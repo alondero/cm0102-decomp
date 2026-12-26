@@ -290,6 +290,23 @@ def test_the_stored_sources_say_what_each_was_seen_to_do(folders):
     assert levels() == {0: "exact", 1: "plays", 2: "exact", 3: "idle"} and not (play.PLAYS / f"fn_{VAS[2]:08x}.cpp").exists()
 
 
+
+def test_a_function_that_nothing_reaches_is_named_with_its_reason(folders, monkeypatch, capsys):
+    monkeypatch.setattr(match, "game", lambda: type("Game", (), {"functions": {VAS[1]: 10, VAS[2]: 20, VAS[3]: 30}}))
+    play.store(folders("out", {1: ("one", {"days@1": "plays"}), 2: ("two", {"days@1": "idle"}), 3: ("three", {"days@1": "idle"})}))
+    (play.PLAYS / "unreached.tsv").write_text(f"# network\tneeds a second computer\n{VAS[2]:08x}\tnetwork\n", newline="\n")
+    assert play.unreached() == {VAS[2]: "needs a second computer"}
+    play.show()
+    assert "1 functions, 20 bytes that nothing reaches: needs a second computer" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not match.GAME.exists(), reason="the game is not here")
+def test_the_named_functions_are_known_and_nothing_shows_that_they_run():
+    named, known = play.unreached(), play.levels()
+    assert set(named) <= set(match.game().functions)
+    assert [f"{va:08x}" for va in named if known.get(va) in ("exact", "plays")] == []
+
+
 def test_answers_of_different_runs_are_kept_together_and_wrong_wins(folders):
     play.store(folders("first", {1: ("one", {"season@1": "plays"}), 2: ("two", {"days@1": "plays"})}))
     play.store(folders("second", {1: ("one", {"days@1": "idle"}), 2: ("two", {"season: crash": "wrong"})}))
@@ -473,6 +490,15 @@ def test_a_failure_of_the_rig_is_no_fault_of_a_function(monkeypatch, tmp_path):
     assert rig(monkeypatch, tmp_path, "the run ended with 14 of 38 steps not done: the game exited with code 0xc0000005")["verdict"] == "run-failed"
     with pytest.raises(SystemExit, match="nothing about the functions"):
         rig(monkeypatch, tmp_path, "the draw log does not go up to the game's last draw, or a read of it failed")
+
+
+def test_a_run_waits_until_there_is_memory_for_it(monkeypatch):
+    """The game stops at a page "No Memory" when Windows is short of it; the run's time then ends, and the function played alone gets the blame."""
+    left, slept = [1 << 30, 2 << 30, play.MEMORY], []
+    monkeypatch.setattr(play, "free_memory", lambda: left.pop(0))
+    monkeypatch.setattr(play.time, "sleep", slept.append)
+    play.wait_for_memory()
+    assert not left and len(slept) == 2
 
 
 def test_the_runs_side_by_side_have_to_fit_on_the_disk(monkeypatch, tmp_path):
