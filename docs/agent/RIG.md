@@ -382,10 +382,23 @@ it plays one build at a time.
 
 Scenarios of clicked pages keep to two rules. **The clock is frozen**, and runs only around a `{"move": [x, y]}`, which
 rests the mouse on a menu entry so that its submenu opens: with the clock running, `manager-weeks` (26 Dec, dropped)
-repeated twice and parted the third time, because the rest came at another draw. **Nothing is printed or saved from a
-page** ("Print", "Save As", a tactic): a print goes to the real printer, and the start save names its manager's folder
-by its full path, `CM0102/Runtime/gdi-england`, so such a file lands there and not in the run's copy of the game. The
-tours wrote `Tactics/4-4-2.tct` there; their references were recorded with it, so it stays.
+repeated twice and parted the third time, because the rest came at another draw. **A manager's files stay in
+the run's own game**: the start save names his folders by full paths in `CM0102/Runtime/gdi-england`, so
+`{"files_in": "own"}` comes before the first "Print" or "Save As" of a printout, a search or a training schedule. Such
+a print is a text file while the game's option of direct printing is off, as it is in the start save; never turn it on.
+A tactic has another folder: do not save one. (The tours did, and wrote `Tactics/4-4-2.tct` there; their references were
+recorded with it, so it stays.)
+
+`manager-files.json` prints two clubs and a league, and saves, loads and deletes a search and a training schedule. Its
+`{"file": "own/a.txt"}` steps keep a hash of what the game wrote, and `play.py` compares them as it does pictures.
+
+`news.json` shows 157 news texts of 41 types that no played season brings. Its `news` steps write the message into the
+manager's list, with the number of a real player or club wherever the text names one, and other numbers that vary: **the
+facts are made up**. It proves how the game's code writes a text, never when the game would send it. Types 30 and 31 are
+left out, because the numbers tried end the original. An impossible number can also bring the game's error box, which
+then covers all that follows: look for steps that show the same picture before you file a reference of clicks.
+A message is shown only if the manager's menu opens it (Reference Manager, News): "You Have News" opens the oldest
+unread one, and is gone when all are read.
 
 To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
 check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves

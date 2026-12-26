@@ -617,6 +617,7 @@ def test_every_picture_that_the_original_repeats_has_to_be_the_same(answered, mo
     """A page draws no random number: a function that wrote a wrong name there would have passed. The third picture differs between the originals."""
     def report(hashes):
         return {"scenario": {"log": [{"done": {"wait": 3}}] + [{"done": {"screen": name}, "screen": h} for name, h in zip(("first", "second", "third"), hashes)]}}
+    assert play.pictures({"scenario": {"log": [{"done": {"file": "print/a.txt"}, "screen": "h"}]}}) == [("print/a.txt", "h")]
     steps = [{"screen": "first"}, {"screen": "second"}, {"screen": "third"}]
     with pytest.raises(SystemExit, match="play.py reference any"):
         answered({"verdict": "match"}, steps, kept=False)
@@ -764,3 +765,16 @@ def test_a_reference_is_recorded_again_after_a_click_that_came_too_early(monkeyp
         with pytest.raises(SystemExit, match="does not repeat itself"):
             play.reference("any", 1)
     assert play.originals("any").exists() == kept and not left
+
+
+def test_a_finished_run_goes_to_another_drive_with_its_read_only_files(tmp_path, monkeypatch):
+    out, kept = tmp_path / "work/run", tmp_path / "originals/run"
+    out.mkdir(parents=True)
+    (out / "a.fnt").write_text("font")
+    (out / "a.fnt").chmod(0o444)
+
+    def other_drive(*_):
+        raise OSError(17, "The system cannot move the file to a different disk drive")
+    monkeypatch.setattr(Path, "rename", other_drive)
+    play.keep(out, kept)
+    assert (kept / "a.fnt").read_text() == "font" and not out.exists()

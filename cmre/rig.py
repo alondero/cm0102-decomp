@@ -45,7 +45,7 @@ import zlib
 from ctypes import wintypes
 from pathlib import Path
 
-from . import env, hybrid, hybrid_run, rig_saves, rig_trace
+from . import env, hybrid, hybrid_run, rig_manager, rig_saves, rig_trace
 from .capture_record import STATUS_WX86_BREAKPOINT
 
 SCHEMA = "cmre-rig-run/1"
@@ -1591,6 +1591,9 @@ class Game:
     def click(self, x: int, y: int) -> None: raise NotImplementedError
     def drag(self, start_at, end_at) -> dict | None: raise NotImplementedError
     def move(self, x: int, y: int) -> None: raise NotImplementedError
+    def news(self, messages: list[list[int]]) -> None: raise NotImplementedError
+    def files_in(self, folder: str) -> None: raise NotImplementedError
+    def file(self, name: str) -> bytes | None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
     def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
@@ -1654,7 +1657,8 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "move",
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "move", "news",
+                        "files_in", "file",
                         "expect_screen", "screen"})
 
 
@@ -1729,6 +1733,14 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if ok else f"needs two points [[x, y], [x, y]] that differ, not {value!r}"
     if kind in ("click", "next_page", "move"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
+    if kind == "news":
+        ok = isinstance(value, list) and 0 < len(value) <= rig_manager.PLACES and all(
+            isinstance(m, list) and 0 < len(m) <= 1 + rig_manager.FIELD_COUNT and all(type(n) is int and -1 << 31 <= n < 1 << 31 for n in m) for m in value)
+        return None if ok else f"needs messages [[type, field, ..], ..] of whole numbers, not {value!r}"
+    if kind == "files_in":
+        return None if isinstance(value, str) and re.fullmatch(r"\w+", value) else f"needs the name of a folder, not {value!r}"
+    if kind == "file":
+        return None if isinstance(value, str) and re.fullmatch(r"\w+/[\w ]+\.\w+", value) else f"needs a file FOLDER/NAME.EXT, not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
     if kind == "expect_save":
@@ -1806,6 +1818,11 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"screen": name}                         keep a hash of the picture, for match/play.py to compare
     {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution)
     {"move": [x, y]}                         rest the mouse there, pressing nothing: opens a menu inside a menu
+    {"news": [[type, field, ..], ..]}        the newest messages of the manager on the screen become these: the game's
+                                             own code then writes and shows news that no played season brings
+    {"files_in": folder}                     the manager on the screen keeps his printouts, searches and training in this
+                                             new folder of the run's own game
+    {"file": "FOLDER/NAME.txt"}              keep a hash of such a file, for match/play.py to compare as a picture
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
@@ -1975,6 +1992,13 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
         elif "drag" in step:
             extra = taken(game.drag(*step["drag"]), resting is not None, "drag")
+        elif "news" in step:
+            game.news(step["news"])
+        elif "files_in" in step:
+            game.files_in(step["files_in"])
+        elif "file" in step:
+            text = game.file(step["file"])
+            extra = {"screen": None if text is None else hashlib.sha256(text).hexdigest()}
         elif "move" in step:
             game.move(*step["move"])
         elif "next_page" in step:
@@ -2366,6 +2390,17 @@ class LiveGame(Game):
         """Press at one point and let go at another, the button held on the way: how the game moves a substitute onto a
         player on the match tactics page. It is guarded and answered as a `click` is."""
         return self._press("drag", tuple(start_at), tuple(end_at))
+
+    def news(self, messages: list[list[int]]) -> None:
+        rig_manager.put(self.runner.read, self.runner.write, messages)
+
+    def files_in(self, folder: str) -> None:
+        (self.game_dir / folder).mkdir(exist_ok=True)
+        rig_manager.files_in(self.runner.read, self.runner.write, folder)
+
+    def file(self, name: str) -> bytes | None:
+        path = self.game_dir / name
+        return path.read_bytes() if path.is_file() else None
 
     def move(self, x: int, y: int) -> None:
         """Rest the mouse at a point. A game at rest must take it as the rig last saw it, as it does a press."""

@@ -308,8 +308,9 @@ def screens(scenario: str) -> bool:
 
 
 def pictures(report: dict) -> list[tuple[str, str | None]]:
-    """(name, hash) of each `screen` step a run came to."""
-    return [(row["done"]["screen"], row["screen"]) for row in (report.get("scenario") or {}).get("log") or [] if "screen" in row["done"]]
+    """(name, hash) of each `screen` and `file` step a run came to."""
+    return [(row["done"].get("screen") or row["done"]["file"], row["screen"]) for row in (report.get("scenario") or {}).get("log") or []
+            if {"screen", "file"} & set(row["done"])]
 
 
 UNLIKE = 0.05           # how many of its pictures the original may show otherwise the second time
@@ -398,6 +399,16 @@ def remove(folder: Path) -> None:
     shutil.rmtree(folder, onexc=writable)
 
 
+def keep(out: Path, kept: Path) -> None:
+    """File a finished run of the game, from another drive too."""
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        out.rename(kept)
+    except OSError:
+        shutil.copytree(out, kept)
+        remove(out)
+
+
 def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
     """Play the original twice, and keep what a build is compared with later. `work`: the folder for the raw logs."""
     kept = originals(scenario)
@@ -427,8 +438,7 @@ def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
     remove(out / "game-original-2")
     for trace in out.glob("trace-*.bin"):
         trace.unlink()
-    kept.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(out, kept)              # `work` may be on another drive
+    keep(out, kept)
     if saves(scenario):
         leftover(scenario, seconds)
 

@@ -893,6 +893,23 @@ def test_a_screen_step_keeps_a_hash_of_the_picture():
         rig.check_steps([{"screen": 3}])
 
 
+def test_a_news_step_hands_the_messages_to_the_game():
+    game = FakeGame()
+    game.given = []
+    game.news = game.given.append
+    steps_run(game, [{"news": [[3002, 5], [46]]}])
+    assert game.given == [[[3002, 5], [46]]]
+
+
+def test_a_file_step_keeps_a_hash_of_the_text_file():
+    game = FakeGame()
+    game.folder = []
+    game.files_in, game.file = game.folder.append, {"print/a.txt": b"Squad"}.get
+    log = steps_run(game, [{"files_in": "print"}, {"file": "print/a.txt"}, {"file": "print/b.txt"}])
+    assert game.folder == ["print"]
+    assert [row.get("screen") for row in log] == [None, hashlib.sha256(b"Squad").hexdigest(), None]
+
+
 def test_a_move_step_moves_the_mouse_and_presses_nothing():
     game = FakeGame()
     game.moved = []
@@ -3575,6 +3592,11 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
     ({"drag": [127, 412]}, "two points"),
     ({"move": [127]}, "a point"),
+    ({"news": [[]]}, "messages"),
+    ({"files_in": "C:/elsewhere"}, "folder"),
+    ({"files_in": ".."}, "folder"),
+    ({"file": "../a.txt"}, "file"),
+    ({"news": [[3002, 1 << 31]]}, "messages"),
     ({"drag": [[45, 209], [45, 209]]}, "two points"),     # no tap: how often a held button acts is not fixed
     ({"drag": [[127, 412]]}, "two points"),
     ({"drag": [[127, 412], [127, 2.5]]}, "two points"),
