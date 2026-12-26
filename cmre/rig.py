@@ -1862,6 +1862,12 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         while now() < end and game.alive() and condition():
             sleep(poll)
 
+    def whole_page(what: str) -> None:
+        """A page is whole only at rest."""
+        wait_while(lambda: at_rest(game) is False, SCREEN_REST_SECONDS)
+        if at_rest(game) is False:
+            raise RigError(f"{what}: the game is not at rest after {SCREEN_REST_SECONDS} s")
+
     def reached() -> bool:
         return bool(stop_draws) and game.draws() >= stop_draws
 
@@ -1968,6 +1974,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
         elif "shot" in step:
             extra = game.shot(step["shot"])
         elif "screen" in step:
+            whole_page("screen")
             frame = game.frame()
             extra = {"screen": None if frame is None else hashlib.sha256(frame.tobytes()).hexdigest()}
         elif "until_date_not" in step:
@@ -1988,9 +1995,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             if reload_of is not None:
                 extra, reload_of = {"loaded_still": _earlier_save(game, reload_of, earlier)}, None
         elif "expect_screen" in step:
-            wait_while(lambda: at_rest(game) is False, SCREEN_REST_SECONDS)     # a page is whole only at rest
-            if at_rest(game) is False:
-                raise RigError(f"expect_screen: the game is not at rest after {SCREEN_REST_SECONDS} s")
+            whole_page("expect_screen")
             extra = {"screen": _expect_screen(game, **step["expect_screen"])}
         elif "expect_save" in step:
             try:
@@ -2312,13 +2317,16 @@ class LiveGame(Game):
                 if since is not None and state.input_work != since.work_sum:
                     raise RigError(f"{where} came too early: the game went back to work by itself before it took it "
                                    f"({state.input_quiet} quiet clock calls before)")
-                shown = state.work[1]
+                shown, again = state.work[1], False
             # a clock call or work since it was taken: the window procedure has returned
             if taken and (state.quiet >= SEEN_CALLS or done is not None and done()
                           and (state.quiet or state.work_sum != state.input_work)):
                 return state
-            if taken and message != WM_LBUTTONUP and self.button_held() and (state.work[1] - shown) & 0xFFFFFFFF >= HELD_PRESENTS:
-                return state
+            if taken and message != WM_LBUTTONUP:
+                many = (state.work[1] - shown) & 0xFFFFFFFF >= HELD_PRESENTS
+                if many and again and self.button_held():
+                    return state
+                again = many            # one look may have caught the number while it changed
             if time.monotonic() >= end:
                 raise RigError(f"the game did not take {where} in {INPUT_SECONDS} s" if not taken else
                                f"the game did not come to rest in {INPUT_SECONDS} s after it took {where}")

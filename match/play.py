@@ -103,10 +103,14 @@ def digest(source: str) -> str:
 SAVE_RULES = b"3"       # what a save may differ in (`save_verdict`, match/leftovers.py): another number asks about every source again
 
 
+SCREEN_RULES = b"1"     # how a picture is taken and compared (`screen_verdict`, the rig's `screen` step)
+
+
 def dated(scenario: str) -> str:
     """The scenario and what it consists of: an answer holds for these steps and pins."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
-    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')).hexdigest()[:6]}"
+    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')
+                                        + (SCREEN_RULES if screens(scenario) else b'')).hexdigest()[:6]}"
 
 
 def unlisted() -> dict[str, int]:
@@ -253,13 +257,32 @@ def pictures(report: dict) -> list[tuple[str, str | None]]:
     return [(row["done"]["screen"], row["screen"]) for row in (report.get("scenario") or {}).get("log") or [] if "screen" in row["done"]]
 
 
+UNLIKE = 0.05           # how many of its pictures the original may show otherwise the second time
+
+
+def of_originals(kept: Path) -> tuple[list, list]:
+    return tuple(pictures(json.loads((kept / f"run-original-{n}.json").read_text(encoding="utf-8"))) for n in (1, 2))
+
+
+def unlike_pictures(kept: Path) -> str | None:
+    """Why the pictures of the two originals are nothing to compare with; None when they are good."""
+    one, two = of_originals(kept)
+    if not one or any(a is None for _, a in one + two):
+        return "no picture of a step"
+    unlike = [name for (name, a), (_, b) in zip(one, two) if a != b]
+    if [n for n, _ in one] != [n for n, _ in two] or len(unlike) > UNLIKE * len(one):
+        return f"{len(unlike)} of {len(one)} pictures differ between two originals: {', '.join(unlike[:5])}"
+    return None
+
+
 def screen_verdict(report: dict, kept: Path) -> tuple[str, str]:
     """(verdict, which screen differs) for a run whose random numbers match: each picture that both originals show alike has to be the same.
     Most functions of a page draw no random number, so only its picture tells."""
-    one, two = (pictures(json.loads((kept / f"run-original-{n}.json").read_text(encoding="utf-8"))) for n in (1, 2))
-    ours = pictures(report)
+    (one, two), ours = of_originals(kept), pictures(report)
     if [name for name, _ in ours] != [name for name, _ in one] or [name for name, _ in two] != [name for name, _ in one]:
-        return "screen-differs", f"{len(ours)} pictures, the game has {len(one)}"
+        return "screen-differs", f"{len(ours)} pictures, the game has {len(one)}, or other names"
+    if not any(a is not None and a == b for (_, a), (_, b) in zip(one, two)):
+        return "screen-differs", "the originals have no picture in common"
     unlike = [name for (name, a), (_, b), (_, c) in zip(one, two, ours) if a is not None and a == b and a != c]
     return ("screen-differs", f"{len(unlike)} of {len(one)} pictures: " + ", ".join(unlike[:5])) if unlike else ("match", "")
 
@@ -334,6 +357,8 @@ def reference(scenario: str, seconds: int) -> None:
     result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
     if result.get("verdict") != "match":
         raise SystemExit(f"the original does not repeat itself in {scenario}: {result.get('verdict')} {played.stderr[-800:]}")
+    if screens(scenario) and (why := unlike_pictures(out)):
+        raise SystemExit(f"{scenario}: {why}")
     if "missing" in result.get("reference", {}):
         subprocess.run([*rig, "reference", str(out)], cwd=env.ROOT, check=True, stdout=subprocess.DEVNULL)
     if saves(scenario):

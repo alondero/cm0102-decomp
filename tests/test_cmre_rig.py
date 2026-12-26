@@ -4330,6 +4330,28 @@ def test_a_page_that_redraws_while_the_button_is_down_gets_its_release(library, 
     assert [m for m, *_ in live.sent] == [rig.WM_MOUSEMOVE, rig.WM_LBUTTONDOWN, rig.WM_LBUTTONUP]
 
 
+def test_one_wrong_look_does_not_let_the_button_go(library, no_sleep):
+    """A number read while the game changes it can seem far too large: the release then came before the press was used."""
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: ["take", *[("work", "present", 1)] * 5, "use", 1_500]})
+    look, post, looks, held = live.game.activity, live.post, [], []
+
+    def activity():
+        state = look()
+        if live.sent and live.sent[-1][0] == rig.WM_LBUTTONDOWN:
+            looks.append(1)
+            if len(looks) == 4:
+                return dataclasses.replace(state, work=(state.work[0], state.work[1] + 1_000_000, *state.work[2:]))
+        return state
+
+    def posting(window, message, wparam, lparam):
+        if message == rig.WM_LBUTTONUP:
+            held.append(live.game.button_held())
+        post(window, message, wparam, lparam)
+    live.game.activity, live.game.desktop.post = activity, posting
+    live.game.click(45, 121)
+    assert len(looks) > 4 and held == [False]
+
+
 FAR = (220 << 16) | 127
 
 
@@ -4626,6 +4648,18 @@ def test_a_screen_check_waits_until_the_game_is_done_drawing():
     game.frame = lambda: pages.frame_of(0)
     with pytest.raises(rig.RigError, match="expect_screen.*not at rest"):
         steps_run(game, [LOADED, {"click": [1, 2]}, {"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+
+
+def test_a_picture_is_kept_when_the_game_is_done_drawing():
+    """A half-drawn page would make a right build differ."""
+    game, pages = PollingGame([(3, "animate")]), PagedGame()
+    game.frame = lambda: pages.frame_of(1 if game.phases else 0)
+    log = steps_run(game, [LOADED, {"click": [1, 2]}, {"screen": "page"}])
+    assert log[-1]["screen"] == hashlib.sha256(pages.frame_of(0).tobytes()).hexdigest()
+    game = PollingGame([(10_000, "animate")])
+    game.frame = lambda: pages.frame_of(0)
+    with pytest.raises(rig.RigError, match="screen.*not at rest"):
+        steps_run(game, [LOADED, {"click": [1, 2]}, {"screen": "page"}])
 
 
 @pytest.mark.parametrize("area", [["title"], {"a": 1}, 3])

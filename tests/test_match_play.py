@@ -474,7 +474,7 @@ def test_a_scenario_without_a_save_is_judged_by_its_random_numbers(answered):
 
 
 @pytest.mark.parametrize("ours, verdict, where", [
-    ("ab", "match", ""), ("ax", "screen-differs", "1 of 3 pictures: second"), ("a", "screen-differs", "2 pictures, the game has 3")])
+    ("ab", "match", ""), ("ax", "screen-differs", "1 of 3 pictures: second"), ("a", "screen-differs", "2 pictures, the game has 3, or other names")])
 def test_every_picture_that_the_original_repeats_has_to_be_the_same(answered, monkeypatch, ours, verdict, where):
     """A page draws no random number: a function that wrote a wrong name there would have passed. The third picture differs between the originals."""
     def report(hashes):
@@ -490,6 +490,25 @@ def test_every_picture_that_the_original_repeats_has_to_be_the_same(answered, mo
     monkeypatch.setattr(play, "run_rig", lambda *a: (lambda r, rep, said: (r, rep | report([*ours, "e"]), said))(*real(*a)))
     found, _ = answered({"verdict": "match"}, steps, kept=False)
     assert (found["verdict"], found["where"]) == (verdict, where)
+
+
+def shown(*hashes):
+    return {"scenario": {"log": [{"done": {"screen": f"s{n}"}, "screen": h} for n, h in enumerate(hashes)]}}
+
+
+@pytest.mark.parametrize("one, two, ours, verdict", [
+    ([None, None], [None, None], "xy", "screen-differs"), ("ab", "cd", "xy", "screen-differs"), ("ab", "ab", ["a", None], "screen-differs"), ("ab", "ab", "ab", "match")])
+def test_pictures_that_say_nothing_are_no_match(tmp_path, one, two, ours, verdict):
+    for n, hashes in ((1, one), (2, two)):
+        (tmp_path / f"run-original-{n}.json").write_text(json.dumps(shown(*hashes)))
+    assert play.screen_verdict(shown(*ours), tmp_path)[0] == verdict
+
+
+@pytest.mark.parametrize("one, two, why", [("a" * 40, "a" * 40, None), ("a" * 40, "a" * 39 + "b", None), ("a" * 40, "a" * 30 + "b" * 10, "10 of 40"), ([None], [None], "no picture")])
+def test_a_reference_has_to_repeat_its_pictures(tmp_path, one, two, why):
+    for n, hashes in ((1, one), (2, two)):
+        (tmp_path / f"run-original-{n}.json").write_text(json.dumps(shown(*hashes)))
+    assert (play.unlike_pictures(tmp_path) or "").startswith(why or "") and bool(play.unlike_pictures(tmp_path)) == bool(why)
 
 
 def test_a_save_needs_the_originals_to_compare_with(answered):
