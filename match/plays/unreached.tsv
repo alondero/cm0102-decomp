@@ -25,6 +25,7 @@
 00941ba0	hinting
 00941f10	hinting
 009422d0	hinting
+009446a0	hinting
 # letter-programs	instructions of TrueType letters, which run with that fitting only; the start programs of the game's fonts and of 20 fonts of Windows use none of them
 00936ff0	letter-programs
 00937360	letter-programs
@@ -50,6 +51,7 @@
 0093adf0	letter-programs
 0093ae60	letter-programs
 0093b0a0	letter-programs
+00944760	letter-programs
 009447e0	letter-programs
 # bold	bold letters: no caller of fn_005b0d80 and fn_005b18a0 asks for them
 0093d870	bold
@@ -59,6 +61,8 @@
 00562370	network
 005680f0	network
 00568560	network
+007654d0	network
+007657c0	network
 0077a610	network
 0077a9f0	network
 0077ac30	network
@@ -77,6 +81,8 @@
 0054dc90	old-database
 0054e9a0	old-database
 0054ffd0	old-database
+# printer	prints on a printer of Windows; the runs print to a file
+0084c830	printer
 # runtime	Microsoft's C runtime library, which comes with the compiler
 00944c10	runtime
 00944c16	runtime
@@ -106,9 +112,11 @@
 00944f3a	runtime
 00944f89	runtime
 00944fbf	runtime
+00945013	runtime
 00945038	runtime
 009450ec	runtime
 009451dc	runtime
+009451fc	runtime
 0094521e	runtime
 00945286	runtime
 009452a9	runtime
@@ -131,12 +139,16 @@
 00946419	runtime
 00946540	runtime
 00946fa0	runtime
+0094700c	runtime
 00947120	runtime
 0094791c	runtime
 00947998	runtime
 00947a13	runtime
 00947c67	runtime
+00948ee4	runtime
 00949399	runtime
+00949987	runtime
+00949b8f	runtime
 00949df7	runtime
 0094a0a3	runtime
 0094a141	runtime
@@ -149,6 +161,7 @@
 0094a5e2	runtime
 0094a640	runtime
 0094a6aa	runtime
+0094a711	runtime
 0094ab50	runtime
 0094b8ee	runtime
 0094ba98	runtime
@@ -163,30 +176,51 @@
 0094bd5c	runtime
 0094be8c	runtime
 0094bf5c	runtime
+0094c019	runtime
 0094c0fe	runtime
 0094c3a0	runtime
+0094c3b0	runtime
+0094cdcd	runtime
 0094d006	runtime
 0094dac0	runtime
+0094dbe1	runtime
 0094de8d	runtime
+0094df1d	runtime
+0094e2fc	runtime
 0094e432	runtime
 0094ed10	runtime
 0094ed85	runtime
 0094f0f0	runtime
 0094f425	runtime
+0094f4e0	runtime
 0094f57b	runtime
+0094f780	runtime
+0094f80c	runtime
+0094f84e	runtime
 0094fb44	runtime
+0094fba8	runtime
 00950140	runtime
 00950931	runtime
 0095101e	runtime
 009510df	runtime
 00951183	runtime
+0095128c	runtime
+00951373	runtime
+00951552	runtime
 00951756	runtime
+009519fe	runtime
+00951bdd	runtime
 00951ce0	runtime
 00951d10	runtime
+00951e15	runtime
+00952034	runtime
+00952128	runtime
+0095288c	runtime
 009529d2	runtime
 00952c85	runtime
 00952ec5	runtime
 00952ed3	runtime
 00952ee2	runtime
 00952f05	runtime
+00953222	runtime
 009532a0	runtime

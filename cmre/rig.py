@@ -1597,6 +1597,7 @@ class Game:
     def news(self, messages: list[list[int]]) -> None: raise NotImplementedError
     def files_in(self, folder: str) -> None: raise NotImplementedError
     def give(self, name: str, lines: list[str]) -> None: raise NotImplementedError
+    def copy(self, source: str, target: str) -> None: raise NotImplementedError
     def file(self, name: str) -> bytes | None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
@@ -1662,7 +1663,7 @@ def at_rest(game: Game) -> bool | None:
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
                         "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "right_click", "move", "news",
-                        "files_in", "file", "give", "switches",
+                        "files_in", "file", "give", "copy", "switches",
                         "expect_screen", "screen"})
 
 
@@ -1749,6 +1750,9 @@ def _step_value_problem(kind: str, value) -> str | None:
         ok = isinstance(value, dict) and set(value) == {"name", "lines"} and isinstance(value["name"], str) and re.fullmatch(
             r"\w+\.(cfg|qst|txt)", value["name"]) and isinstance(value["lines"], list) and all(isinstance(line, str) for line in value["lines"])
         return None if ok else f"needs a text file {{\"name\": NAME.cfg, \"lines\": [..]}}, not {value!r}"
+    if kind == "copy":
+        ok = isinstance(value, list) and len(value) == 2 and all(isinstance(name, str) and re.fullmatch(r"(\w+/)*\w+\.\w+", name) for name in value)
+        return None if ok else f"needs two files inside the game's folder [FROM, TO], not {value!r}"
     if kind == "switches":
         ok = isinstance(value, list) and value and all(
             isinstance(switch, str) and re.fullmatch(r"-(?!seed\b)[a-z]+( \w+\.\w+)?", switch) for switch in value)
@@ -1837,6 +1841,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                                              new folder of the run's own game
     {"give": {name, lines}}                  put a text file (.cfg, .qst, .txt) into the run's own game folder: the start page
                                              reads auto_setup.cfg and quick_start.cfg there
+    {"copy": [from, to]}                     copy one of the game's own files to another place in the run's own game folder:
+                                             the game offers the TrueType files in Data/Fonts
     {"switches": ["-verifypics", ..]}        words for the game's command line (`game_args`); the step itself does nothing
     {"file": "FOLDER/NAME.txt"}              keep a hash of such a file, for match/play.py to compare as a picture
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
@@ -2018,6 +2024,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             pass        # on the command line since the start
         elif "give" in step:
             game.give(**step["give"])
+        elif "copy" in step:
+            game.copy(*step["copy"])
         elif "file" in step:
             text = game.file(step["file"])
             extra = {"screen": None if text is None else hashlib.sha256(text).hexdigest()}
@@ -2426,6 +2434,10 @@ class LiveGame(Game):
 
     def give(self, name: str, lines: list[str]) -> None:
         (self.game_dir / name).write_text("".join(line + "\n" for line in lines), encoding="latin-1", newline="\r\n")
+
+    def copy(self, source: str, target: str) -> None:
+        (self.game_dir / target).parent.mkdir(exist_ok=True)
+        shutil.copyfile(self.game_dir / source, self.game_dir / target)
 
     def file(self, name: str) -> bytes | None:
         path = self.game_dir / name

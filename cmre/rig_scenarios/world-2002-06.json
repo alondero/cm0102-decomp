@@ -20,6 +20,6 @@
  {"click": [704, 573]},
  {"wait": 3},
  {"clock": {"at_ms": 90000000, "per_ms": 40, "on_draw": true}},
- {"end_on_date": ["2002-06-18", 20000]},
+ {"end_on_date": ["2002-06-24", 20000]},
  {"shot": "end"}
 ]

@@ -910,6 +910,17 @@ def test_a_file_step_keeps_a_hash_of_the_text_file():
     assert [row.get("screen") for row in log] == [None, hashlib.sha256(b"Squad").hexdigest(), None]
 
 
+def test_a_copy_step_puts_a_file_of_the_game_at_another_place_of_the_same_folder(tmp_path):
+    """The game offers the TrueType files in Data\\Fonts; it has one of its own beside that folder."""
+    (tmp_path / "Data").mkdir()
+    (tmp_path / "Data/symbol.ttf").write_bytes(b"font")
+    game = object.__new__(rig.LiveGame)
+    game.game_dir = tmp_path
+    game.copy("Data/symbol.ttf", "Data/Fonts/symbol.ttf")
+    assert (tmp_path / "Data/Fonts/symbol.ttf").read_bytes() == b"font"
+    rig.check_steps([{"copy": ["Data/symbol.ttf", "Data/Fonts/symbol.ttf"]}])
+
+
 def test_a_give_step_puts_a_text_file_into_the_folder_of_the_run():
     game = FakeGame()
     game.given = []
@@ -3618,6 +3629,8 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"files_in": ".."}, "folder"),
     ({"file": "../a.txt"}, "file"),
     ({"give": {"name": "../a.cfg", "lines": []}}, "text file"),
+    ({"copy": ["../a.ttf", "Data/a.ttf"]}, "inside the game"),
+    ({"copy": ["Data/a.ttf"]}, "inside the game"),
     ({"give": {"name": "cm0102.exe", "lines": []}}, "text file"),
     ({"give": {"name": "a.cfg", "lines": [1]}}, "text file"),
     ({"news": [[3002, 1 << 31]]}, "messages"),

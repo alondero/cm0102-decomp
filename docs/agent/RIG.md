@@ -448,6 +448,22 @@ club's board an ultimatum). The offer of the job and the board's refusal are `ne
 that the manager can answer works like one that the game sent. **Answer each question before you open another page**: the
 game counts open questions, and greys "Respond" and "Continue Game" while one is left behind.
 
+`world-media.json` answers the media as manager of a club and of England (messages 3046 and 3048, all answers), then
+resigns. The original has a bug here, which our C++ keeps: the answer to 3046 is written to field 18 and read from field
+20, so the question stays open and greys "Continue Game" until the manager leaves the club.
+
+`languages-1.json` to `-3.json` change the language in Game Settings, three languages each, and show every kind of news
+once and the pages of a club, a player and the menus. The texts of the game branch on the language: a function that
+"plays" in English has not run its other branches. Some kinds of news look up a real transfer deal and stop the original
+when there is none, so these scenarios first play some weeks.
+
+`fonts-and-money.json` copies the game's own `Data/symbol.ttf` into `Data/Fonts` (step `copy`), where the game looks for
+TrueType fonts to offer, then changes the font, the currency and how wages are shown. `tournament-invitation.json` accepts and
+refuses an invitation to a friendly tournament; `world-appeal.json` appeals against bans.
+
+The game shows a page "No Memory" and waits for ever when Windows has less than 50 MB of memory to give; the run then
+ends with "the run's time ran out", which looks like a fault of the C++. `play.py` waits for 4 GB before each run.
+
 `start-pages.json` opens the pages of the start screen, `verify-files.json` runs the makers' checks of the game's files,
 `tactics-page.json` changes the tactics of a team and of single players, and `manager-notes.json` writes, changes and
 deletes notes on players and clubs.
