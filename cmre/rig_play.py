@@ -418,6 +418,7 @@ class Player:
         self.game, self.labels, self.sleep, self.now = game, labels, sleep, now
         self.until = rig._date_dword(spec["until"])
         self.deadline, self.clock_ms = now() + spec["seconds"], spec.get("clock_ms", CLOCK_START_MS)
+        self.stop_at = spec.get("stop_at", [])             # rules it does not follow: what they answer is chosen elsewhere
         self.best_value = spec.get("pick") == "value"      # else the first who suits each place, in page order
         self.decisions: list[dict] = []
         self.steps: list[dict] = []           # the same inputs as a plain scenario
@@ -501,6 +502,8 @@ class Player:
                    "screen": screen.describe()}
             if rule is None:
                 raise Blocked(f"no rule for this screen: {row['screen']}")
+            if rule.name in self.stop_at:
+                raise Blocked(f"asked to stop at {rule.name}")
             if sum(d["date"] == row["date"] for d in self.decisions) >= DECISIONS_A_DAY:
                 raise Blocked(f"{DECISIONS_A_DAY} decisions on one date: the rules go round in a circle")
             self.decisions.append({**row, "rule": rule.name})
@@ -525,8 +528,10 @@ def play(game: "rig.Game", spec: dict, *, labels: dict[str, str] | None = None, 
 
 
 def spec_problem(value) -> str | None:
-    if not isinstance(value, dict) or not {"until", "seconds"} <= set(value) <= {"until", "seconds", "clock_ms", "pick"}:
-        return f"play needs until and seconds, and may have clock_ms and pick, not {value!r}"
+    if not isinstance(value, dict) or not {"until", "seconds"} <= set(value) <= {"until", "seconds", "clock_ms", "pick", "stop_at"}:
+        return f"play needs until and seconds, and may have clock_ms, pick and stop_at, not {value!r}"
+    if not isinstance(stops := value.get("stop_at", []), list) or any(name not in [rule.name for rule in RULES] for name in stops):
+        return f"play's stop_at is a list of rule names, not {value['stop_at']!r}"
     if value.get("pick", "value") != "value":
         return f"play's pick can only be \"value\", not {value['pick']!r}"
     if rig._date_dword(value["until"]) is None or not rig._is_number(value["seconds"]) \

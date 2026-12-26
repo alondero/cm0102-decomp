@@ -56,9 +56,10 @@ def pins() -> dict[int, dict[int, int]]:
 
 @functools.cache
 def pins_of(catalogue: str) -> dict[int, dict[int, int]]:
-    owner, found = hybrid.pin_owner(None), {}
+    functions, found = match.game().functions, {}
     for pin in json.loads(catalogue):
-        found.setdefault(owner(at := int(pin["va"], 16)), {})[at] = int(pin["value"], 0)
+        at = int(pin["va"], 16)
+        found.setdefault(next(va for va, size in functions.items() if va <= at < va + size), {})[at] = int(pin["value"], 0)
     return found
 
 
@@ -397,18 +398,23 @@ def remove(folder: Path) -> None:
     shutil.rmtree(folder, onexc=writable)
 
 
-def reference(scenario: str, seconds: int) -> None:
-    """Play the original twice, and keep what a build is compared with later."""
+def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
+    """Play the original twice, and keep what a build is compared with later. `work`: the folder for the raw logs."""
     kept = originals(scenario)
     if kept.exists():
         if not saves(scenario) or (kept / "unset.json").exists():
             raise SystemExit(f"{kept} is there already")
         return leftover(scenario, seconds)
-    out = kept.with_name(kept.name + ".new")
+    out = (work or kept.parent).absolute() / (kept.name + ".new")
     rig = [sys.executable, "-m", "cmre", "rig"]
-    played = subprocess.run([*rig, "parity", "CM0102/Runtime/rig/base", "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
-                             "--out", str(out), "--seconds", str(seconds), "--compress-trace"], cwd=env.ROOT, capture_output=True, text=True)
-    result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
+    for _ in range(3):
+        if out.exists():
+            remove(out)
+        played = subprocess.run([*rig, "parity", "CM0102/Runtime/rig/base", "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
+                                 "--out", str(out), "--seconds", str(seconds), "--compress-trace"], cwd=env.ROOT, capture_output=True, text=True)
+        result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
+        if not too_early(result):
+            break
     if result.get("verdict") != "match":
         raise SystemExit(f"the original does not repeat itself in {scenario}: {result.get('verdict')} {played.stderr[-800:]}")
     if screens(scenario) and (why := unlike_pictures(out)):
@@ -421,7 +427,8 @@ def reference(scenario: str, seconds: int) -> None:
     remove(out / "game-original-2")
     for trace in out.glob("trace-*.bin"):
         trace.unlink()
-    out.rename(kept)
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(out, kept)              # `work` may be on another drive
     if saves(scenario):
         leftover(scenario, seconds)
 
@@ -495,6 +502,10 @@ def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tup
         raise SystemExit(f"the rig itself failed, so this says nothing about the functions:\n{said[-1500:]}") from None
 
 
+def too_early(result: dict) -> bool:
+    return any("came too early" in (row.get("error") or "") for row in result.get("runs", []))
+
+
 def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     """Play the build in `folder` and judge it: {verdict, suspect, where (what differed), reached}"""
     kept = originals(scenario) if saves(scenario) else None
@@ -505,7 +516,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
         raise SystemExit(f"no pictures of the original to compare with: py -3.13 match/play.py reference {scenario}")
     for n in range(3):              # a click that met the game at work spoils the run: 3 of 500 did, the original's own too
         result, report, _ = run_rig(folder, scenario, seconds, kept)
-        if not any("came too early" in (row.get("error") or "") for row in result.get("runs", [])):
+        if not too_early(result):
             break
         print(f"{folder.name}: a click came too early in run {n + 1}", flush=True)
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
@@ -805,6 +816,7 @@ def main() -> None:
     parser.add_argument("--exact", action="store_true", help="the exact sources: a test of this tool")
     parser.add_argument("--at-once", type=int, default=6, help="how many games play side by side")
     parser.add_argument("--seconds", type=int, default=LIMIT, help="the longest a run may take; a season takes half an hour")
+    parser.add_argument("--work", type=Path, help="where `reference` puts its raw logs, 2 bytes for each random number (default: beside the kept runs)")
     a = parser.parse_args()
     if a.what == "show":
         return show()
@@ -812,7 +824,7 @@ def main() -> None:
         sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check", (a.scenario,) if a.scenario else CHECKED, a.seconds))
     a.scenario = a.scenario or "play-days"
     if a.what == "reference":
-        return reference(str(a.out or a.scenario), a.seconds)
+        return reference(str(a.out or a.scenario), a.seconds, a.work)
     if a.out is None:
         parser.error("which folder?")
     if a.what == "store":

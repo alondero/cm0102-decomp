@@ -505,7 +505,7 @@ def test_the_pins_of_the_season_hold_here_too():
         assert len({row["va"] for row in rows}) == len(rows)            # the rig keeps one pin for each instruction
         return {row["va"]: {k: v for k, v in row.items() if k != "why"} for row in rows}
     season, here = values("pins-season.json"), values(play.PINS.name)
-    assert season.items() <= here.items() and set(here) - set(season) == {"0x0041a378", "0x0084be3b", "0x0084be40"}
+    assert season.items() <= here.items() and set(here) - set(season) == {"0x0041a378", "0x0081e8ef", "0x0084be3b", "0x0084be40"}
 
 
 def test_a_function_with_pins_is_played_once_its_text_sets_each_value():
@@ -731,3 +731,36 @@ def test_each_save_of_a_run_is_judged_by_its_own_bytes(answered, monkeypatch, tm
     monkeypatch.setattr(play.leftovers, "meant", lambda places, pairs, known: {(m, at) for m, at in places if at == 5 and pairs[m][1][at] != pairs[m][0][at]})
     found, _ = answered({"verdict": "match", "saves": {"verdict": "differs", "comparisons": rows}}, SAVES)
     assert found["verdict"] == "save-differs"
+
+
+def test_every_pin_belongs_to_a_function_of_the_game():
+    """The old list of functions lacks 0081e8d0, so its pin was nobody's, and any text could stand in for it."""
+    owners = play.pins()
+    assert None not in owners and owners[0x0081E8D0] == {0x0081E8EF: 0}
+    assert all(va <= at < va + match.game().functions[va] for va, given in owners.items() for at in given)
+
+
+@pytest.mark.parametrize("errors, kept", [(["came too early", None], True), (["came too early"] * 3, False), (["the game exited"], False)])
+def test_a_reference_is_recorded_again_after_a_click_that_came_too_early(monkeypatch, tmp_path, errors, kept):
+    """26 Dec: `tour-more` lost its eight minutes to one click of 900."""
+    (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
+    (tmp_path / "cmre/rig_scenarios/any.json").write_text("[]")
+    (tmp_path / "pins.json").write_text("[]")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
+    left = list(errors)
+
+    def ran(command, **_):
+        out = Path(command[command.index("--out") + 1])
+        (out / "game-original-2").mkdir(parents=True)
+        error = left.pop(0)
+        (out / "parity.json").write_text(json.dumps({"verdict": "run-failed" if error else "match", "runs": [{"error": error}]}))
+        return type("Ran", (), {"stderr": ""})
+    monkeypatch.setattr(play.subprocess, "run", ran)
+    if kept:
+        play.reference("any", 1, tmp_path / "elsewhere")          # a season's raw logs are 15 GB: not every drive has the room
+        assert not list((tmp_path / "elsewhere").iterdir())
+    else:
+        with pytest.raises(SystemExit, match="does not repeat itself"):
+            play.reference("any", 1)
+    assert play.originals("any").exists() == kept and not left

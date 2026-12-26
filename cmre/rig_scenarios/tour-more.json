@@ -10,7 +10,7 @@
  {"wait": 5},
  {"click": [400, 330]},
  {"wait": 8},
- {"clock": {"at_ms": 86400000, "per_ms": 4}},
+ {"clock": {"at_ms": 86400000}},
  {"wait": 2},
  {"screen": "start"},
  {"click": [704, 572]}, {"wait": 2}, {"screen": "click-001"},

@@ -893,6 +893,14 @@ def test_a_screen_step_keeps_a_hash_of_the_picture():
         rig.check_steps([{"screen": 3}])
 
 
+def test_a_move_step_moves_the_mouse_and_presses_nothing():
+    game = FakeGame()
+    game.moved = []
+    game.move = lambda x, y: game.moved.append((x, y))
+    steps_run(game, [{"move": [700, 162]}])
+    assert game.moved == [(700, 162)] and not game.clicks
+
+
 def test_a_drag_step_drags_from_the_first_point_to_the_second():
     game = FakeGame()
     game.dragged = []
@@ -3566,6 +3574,7 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"ready": {"seconds": 60, "half": 1}}, "ready"),
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
     ({"drag": [127, 412]}, "two points"),
+    ({"move": [127]}, "a point"),
     ({"drag": [[45, 209], [45, 209]]}, "two points"),     # no tap: how often a held button acts is not fixed
     ({"drag": [[127, 412]]}, "two points"),
     ({"drag": [[127, 412], [127, 2.5]]}, "two points"),
@@ -4319,6 +4328,13 @@ def no_sleep(monkeypatch):
     monkeypatch.setattr(rig.time, "sleep", slept.append)
     monkeypatch.setattr(rig, "INPUT_SECONDS", 5)     # a plan that leaves the game at work fails soon
     return slept
+
+
+def test_a_move_sends_one_message_and_waits_for_the_game_to_take_it(library, no_sleep):
+    """A menu inside a menu opens when the mouse rests on its line; a press there closes both."""
+    live = LibraryGame(library, plan={rig.WM_MOUSEMOVE: [0, ("take", "work"), 1_500]})
+    live.game.move(700, 162)
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, (162 << 16) | 700)]
 
 
 def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sleep):

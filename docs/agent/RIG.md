@@ -367,6 +367,26 @@ The player fills each place with the first fit player who suits it, in the squad
 the `play` step makes that the order by value: the player sorts the page by Value, reads the names, and sorts it back by
 position. (The first Bristol City season, without it, ended in a sacking.)
 
+`"stop_at": ["media response"]` on the `play` step names rules the player leaves alone: it stops at that screen, and
+the answer is somebody's to click. By itself it gives every question one fixed answer, "No Comment" to the press.
+
+`player-actions.json` is a manager's work from 21 Aug to 6 Oct 2001: two players compared, a transfer and a loan bid,
+contracts, discipline, reports, scouts, requests to the board, and the news that these bring. Such pages run code
+that no played season reaches.
+
+`manager-season.json` goes on from the same work with a whole season and answers to the press that vary, until the
+manager is sacked and, on holiday, is offered another job (10 Dec 2002). It makes 3.5 billion draws of the
+4,294,967,295 that a log can count, so a longer game needs another start. Its raw logs take 2 bytes a draw:
+`play.py reference manager-season --seconds 14000 --work FOLDER` puts them on a drive with 16 GB free, and a sort in
+it plays one build at a time.
+
+Scenarios of clicked pages keep to two rules. **The clock is frozen**, and runs only around a `{"move": [x, y]}`, which
+rests the mouse on a menu entry so that its submenu opens: with the clock running, `manager-weeks` (26 Dec, dropped)
+repeated twice and parted the third time, because the rest came at another draw. **Nothing is printed or saved from a
+page** ("Print", "Save As", a tactic): a print goes to the real printer, and the start save names its manager's folder
+by its full path, `CM0102/Runtime/gdi-england`, so such a file lands there and not in the run's copy of the game. The
+tours wrote `Tactics/4-4-2.tct` there; their references were recorded with it, so it stays.
+
 To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
 check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
 the text in that area, not which page it is on. It waits for the game to be at rest, then reads once, so put it after

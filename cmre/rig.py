@@ -1590,6 +1590,7 @@ class Game:
     def alive(self) -> bool: raise NotImplementedError
     def click(self, x: int, y: int) -> None: raise NotImplementedError
     def drag(self, start_at, end_at) -> dict | None: raise NotImplementedError
+    def move(self, x: int, y: int) -> None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
     def frame(self): raise NotImplementedError  # the screen as rows of RGB pixels (numpy), None when there is none
@@ -1653,7 +1654,7 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag",
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "move",
                         "expect_screen", "screen"})
 
 
@@ -1726,7 +1727,7 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "drag":
         ok = isinstance(value, list) and len(value) == 2 and all(map(_is_point, value)) and value[0] != value[1]
         return None if ok else f"needs two points [[x, y], [x, y]] that differ, not {value!r}"
-    if kind in ("click", "next_page"):
+    if kind in ("click", "next_page", "move"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
@@ -1804,6 +1805,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
     {"screen": name}                         keep a hash of the picture, for match/play.py to compare
     {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution)
+    {"move": [x, y]}                         rest the mouse there, pressing nothing: opens a menu inside a menu
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
@@ -1973,6 +1975,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
         elif "drag" in step:
             extra = taken(game.drag(*step["drag"]), resting is not None, "drag")
+        elif "move" in step:
+            game.move(*step["move"])
         elif "next_page" in step:
             extra = next_page(step["next_page"])
         elif "key" in step:
@@ -2362,6 +2366,11 @@ class LiveGame(Game):
         """Press at one point and let go at another, the button held on the way: how the game moves a substitute onto a
         player on the match tactics page. It is guarded and answered as a `click` is."""
         return self._press("drag", tuple(start_at), tuple(end_at))
+
+    def move(self, x: int, y: int) -> None:
+        """Rest the mouse at a point. A game at rest must take it as the rig last saw it, as it does a press."""
+        start = self.activity()
+        self.send(WM_MOUSEMOVE, 0, (y << 16) | x, pause=0.1, since=start if start is not None and start.quiet >= start.rest else None)
 
     def _press(self, what: str, start_at: tuple, end_at: tuple) -> dict | None:
         x, y = start_at
