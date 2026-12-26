@@ -303,6 +303,18 @@ def saves(scenario: str) -> bool:
     return any("expect_save" in step for step in json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8")))
 
 
+def base_of(scenario: str) -> Path:
+    """The game folder a scenario starts from: the setup that holds the save its first step names, or the usual one."""
+    steps = json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8"))
+    named = next((step["expect_start_save"] for step in steps if "expect_start_save" in step), None)
+    if named is None:
+        return env.ROOT / "CM0102/Runtime/rig/base"
+    for save in sorted((env.ROOT / "CM0102/Runtime/rig/setups").glob(f"*/base/saves/{named['name']}")):
+        if env.digest(save) == named["sha256"]:
+            return save.parents[1]
+    raise SystemExit(f"{scenario} starts from a {named['name']} that no setup in CM0102/Runtime/rig/setups holds")
+
+
 def screens(scenario: str) -> bool:
     return any("screen" in step for step in json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8")))
 
@@ -421,7 +433,7 @@ def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
     for _ in range(3):
         if out.exists():
             remove(out)
-        played = subprocess.run([*rig, "parity", "CM0102/Runtime/rig/base", "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
+        played = subprocess.run([*rig, "parity", str(base_of(scenario)), "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
                                  "--out", str(out), "--seconds", str(seconds), "--compress-trace"], cwd=env.ROOT, capture_output=True, text=True)
         result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
         if not too_early(result):
@@ -500,7 +512,7 @@ def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tup
         raise SystemExit("less than 3 GB free: a run would fail for that alone")
     compared = ["--originals-kept", str(kept), "--mask", str(kept / "mask.json")] if kept else []
     with tempfile.TemporaryFile() as sink:
-        subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", "CM0102/Runtime/rig/base", "--hybrid", str(folder.resolve()), "--originals", "0",
+        subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", str(base_of(scenario)), "--hybrid", str(folder.resolve()), "--originals", "0",
                         "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or limit(scenario)),
                         "--compress-trace", *compared],
                        cwd=env.ROOT, stdout=sink, stderr=subprocess.STDOUT)

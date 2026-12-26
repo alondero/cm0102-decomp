@@ -778,3 +778,23 @@ def test_a_finished_run_goes_to_another_drive_with_its_read_only_files(tmp_path,
     monkeypatch.setattr(Path, "rename", other_drive)
     play.keep(out, kept)
     assert (kept / "a.fnt").read_text() == "font" and not out.exists()
+
+
+def test_a_route_that_names_its_save_is_played_from_the_base_folder_that_holds_it(monkeypatch, tmp_path):
+    import hashlib
+
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    routes, setups = tmp_path / "cmre/rig_scenarios", tmp_path / "CM0102/Runtime/rig/setups"
+    routes.mkdir(parents=True)
+    for name in ("one", "two"):
+        (setups / name / "base/saves").mkdir(parents=True)
+        (setups / name / "base/saves/start.sav").write_bytes(name.encode())
+
+    def route(*steps):
+        (routes / "way.json").write_text(json.dumps(steps), encoding="utf-8")
+        return play.base_of("way")
+    named = {"name": "start.sav", "sha256": hashlib.sha256(b"two").hexdigest()}
+    assert route({"wait": 1}) == tmp_path / "CM0102/Runtime/rig/base"
+    assert route({"expect_start_save": named}) == setups / "two/base"
+    with pytest.raises(SystemExit, match="start.sav"):
+        route({"expect_start_save": named | {"sha256": "0" * 64}})

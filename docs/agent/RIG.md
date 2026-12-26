@@ -392,13 +392,26 @@ recorded with it, so it stays.)
 `manager-files.json` prints two clubs and a league, and saves, loads and deletes a search and a training schedule. Its
 `{"file": "own/a.txt"}` steps keep a hash of what the game wrote, and `play.py` compares them as it does pictures.
 
-`news.json` shows 157 news texts of 41 types that no played season brings. Its `news` steps write the message into the
+`news.json` shows 156 news texts of 41 types that no played season brings. Its `news` steps write the message into the
 manager's list, with the number of a real player or club wherever the text names one, and other numbers that vary: **the
-facts are made up**. It proves how the game's code writes a text, never when the game would send it. Types 30 and 31 are
-left out, because the numbers tried end the original. An impossible number can also bring the game's error box, which
+facts are made up**. It proves how the game's code writes a text, never when the game would send it. `news-records.json`
+shows each of the 32 club records, and squads to choose and money from television. `news-bans.json` shows 204 texts of the two types of bans: each cause, length,
+result and way of appeal. **A number that no `case` knows, or a match left out where the text names one, makes the original
+write what its stack happens to hold**; correct C++ then differs (2002 and 3048 did, 26 Dec), so read the original's
+picture before you call the C++ wrong. An impossible number can also bring the game's error box, which
 then covers all that follows: look for steps that show the same picture before you file a reference of clicks.
 A message is shown only if the manager's menu opens it (Reference Manager, News): "You Have News" opens the oldest
 unread one, and is gone when all are read.
+
+`match-pages.json` opens the pages of a match at half time and at full time: overview, statistics, action zones, report,
+ratings, latest scores and the live league table.
+
+`tournaments.json` arranges a friendly league and a friendly cup, sends six scouts out (a cup, our next opponent, youth,
+a club, a nation, a region) and plays to 7 Aug 2001. `managers.json` cancels a tournament and a friendly, and adds a second
+manager with a password. `password.json` starts from a save of that game: a wrong and the right password, then this
+manager resigns, sends abuse, applies for four jobs and retires. Its setup is `setups/two-managers/base`: the usual
+base without `reference-start.sav`, the `game.cfg` of another setup, and as `saves/start.sav` the game saved where
+`managers.json` ends. `play.py` finds the setup of a scenario by the hash in its `expect_start_save`.
 
 To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
 check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
