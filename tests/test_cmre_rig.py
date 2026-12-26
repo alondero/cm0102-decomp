@@ -4334,7 +4334,7 @@ class LibraryGame:
                 message, wparam, lparam = self.sent[-1]
                 self.mu.mem_write(HEAP + 0x200, struct.pack("<7I", 7, message, wparam, lparam, 0, 0, 0))
                 invoke(self.mu, self.exports["cmre_dispatch_message"], HEAP + 0x200)
-                self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0}.get(message, self.held)
+                self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0, rig.WM_RBUTTONDOWN: 1, rig.WM_RBUTTONUP: 0}.get(message, self.held)
             elif one == "use":
                 self.held = 0
             elif one == "present":
@@ -4347,7 +4347,10 @@ class LibraryGame:
     def read(self, address, size):
         if address == rig.LOG_VA:
             return bytes(4)
-        if address == rig.BUTTON_HELD:
+        right = rig.WM_RBUTTONDOWN in self.plan
+        if address == rig.BUTTON_HELD + 4 * (not right):
+            return bytes(8)                 # the other button
+        if address == rig.BUTTON_HELD + 4 * right:
             assert size >= 8, "a number the game changes is read with what follows it"
             return struct.pack("<II", self.held, 0)
         if self.looks:
@@ -4391,6 +4394,23 @@ def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sl
     end = (220 << 16) | 127
     assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT),
                          (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
+
+
+def test_a_right_click_presses_the_other_button(library, no_sleep):
+    """The tactics page opens a player's instructions for it."""
+    live = LibraryGame(library, plan={rig.WM_MOUSEMOVE: PRESSED[rig.WM_MOUSEMOVE], rig.WM_RBUTTONDOWN: PRESSED[rig.WM_LBUTTONDOWN],
+                                      rig.WM_RBUTTONUP: PRESSED[rig.WM_LBUTTONUP]})
+    assert live.game.right_click(45, 121) == {"idle": False}
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_RBUTTONDOWN, 2, POINT), (rig.WM_RBUTTONUP, 0, POINT)]
+
+
+def test_a_right_click_step_is_judged_like_a_click():
+    game = FakeGame()
+    game.right_click = lambda x, y: {"idle": (x, y) == (3, 4)}
+    log = steps_run(game, [{"right_click": [1, 2]}, {"right_click": [3, 4]}])
+    assert [row["idle"] for row in log] == [False, True]
+    with pytest.raises(rig.RigError, match="right_click"):
+        steps_run(game, [{"right_click": [1]}])
 
 
 def test_a_page_that_redraws_while_the_button_is_down_gets_its_release(library, no_sleep):

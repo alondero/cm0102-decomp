@@ -100,6 +100,7 @@ ARENA_VA, ARENA_BYTES = 0x40000000, 0x20000000   # 512 MB for the game's heaps
 # at a release or a repaint; its pages poll it, and clear it when they use the press.
 BUTTON_HELD = 0x00B67A34
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_KEYDOWN, WM_KEYUP = 0x200, 0x201, 0x202, 0x100, 0x101
+WM_RBUTTONDOWN, WM_RBUTTONUP = 0x204, 0x205     # its held flag is the four bytes after BUTTON_HELD
 
 
 DEFAULT_SEED = 1
@@ -1591,6 +1592,7 @@ class Game:
     def alive(self) -> bool: raise NotImplementedError
     def click(self, x: int, y: int) -> None: raise NotImplementedError
     def drag(self, start_at, end_at) -> dict | None: raise NotImplementedError
+    def right_click(self, x: int, y: int) -> dict | None: raise NotImplementedError
     def move(self, x: int, y: int) -> None: raise NotImplementedError
     def news(self, messages: list[list[int]]) -> None: raise NotImplementedError
     def files_in(self, folder: str) -> None: raise NotImplementedError
@@ -1659,7 +1661,7 @@ def at_rest(game: Game) -> bool | None:
 
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
-                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "move", "news",
+                        "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "right_click", "move", "news",
                         "files_in", "file", "give", "switches",
                         "expect_screen", "screen"})
 
@@ -1733,7 +1735,7 @@ def _step_value_problem(kind: str, value) -> str | None:
     if kind == "drag":
         ok = isinstance(value, list) and len(value) == 2 and all(map(_is_point, value)) and value[0] != value[1]
         return None if ok else f"needs two points [[x, y], [x, y]] that differ, not {value!r}"
-    if kind in ("click", "next_page", "move"):
+    if kind in ("click", "right_click", "next_page", "move"):
         return None if _is_point(value) else f"needs a point [x, y], not {value!r}"
     if kind == "news":
         ok = isinstance(value, list) and 0 < len(value) <= rig_manager.PLACES and all(
@@ -1826,6 +1828,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
 
     {"wait": s} | {"click": [x, y]} | {"key": vk} | {"shot": name}
     {"screen": name}                         keep a hash of the picture, for match/play.py to compare
+    {"right_click": [x, y]}                  a click with the other button (a player's instructions)
     {"drag": [[x, y], [x, y]]}               press at the first point and let go at the second (a substitution)
     {"move": [x, y]}                         rest the mouse there, pressing nothing: opens a menu inside a menu
     {"news": [[type, field, ..], ..]}        the newest messages of the manager on the screen become these: the game's
@@ -2003,6 +2006,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                     raise RigError(str(exc)) from exc
         elif "click" in step:
             extra = press(step["click"], resting is not None)  # `idle`: the game took the click and did nothing
+        elif "right_click" in step:
+            extra = taken(game.right_click(*step["right_click"]), resting is not None, "right click")
         elif "drag" in step:
             extra = taken(game.drag(*step["drag"]), resting is not None, "drag")
         elif "news" in step:
@@ -2373,9 +2378,9 @@ class LiveGame(Game):
             if taken and (state.quiet >= SEEN_CALLS or done is not None and done()
                           and (state.quiet or state.work_sum != state.input_work)):
                 return state
-            if taken and message != WM_LBUTTONUP:
+            if taken and message not in (WM_LBUTTONUP, WM_RBUTTONUP):
                 many = (state.work[1] - shown) & 0xFFFFFFFF >= HELD_PRESENTS
-                if many and again and self.button_held():
+                if many and again and self.button_held(message == WM_RBUTTONDOWN):
                     return state
                 again = many            # one look may have caught the number while it changed
             if time.monotonic() >= end:
@@ -2384,9 +2389,9 @@ class LiveGame(Game):
             time.sleep(INPUT_POLL_SECONDS)
         return None
 
-    def button_held(self) -> bool | None:
+    def button_held(self, right: bool = False) -> bool | None:
         """Whether the game still takes the button to be down (`BUTTON_HELD`); None when that cannot be read."""
-        raw = self.runner.read(BUTTON_HELD, 8)
+        raw = self.runner.read(BUTTON_HELD + 4 * right, 8)
         return None if raw is None else struct.unpack_from("<I", raw)[0] != 0
 
     def click(self, x: int, y: int) -> dict | None:
@@ -2408,6 +2413,10 @@ class LiveGame(Game):
         player on the match tactics page. It is guarded and answered as a `click` is."""
         return self._press("drag", tuple(start_at), tuple(end_at))
 
+    def right_click(self, x: int, y: int) -> dict | None:
+        """A click with the right button, guarded and answered as a `click` is."""
+        return self._press("right click", (x, y), (x, y), right=True)
+
     def news(self, messages: list[list[int]]) -> None:
         rig_manager.put(self.runner.read, self.runner.write, messages)
 
@@ -2427,15 +2436,15 @@ class LiveGame(Game):
         start = self.activity()
         self.send(WM_MOUSEMOVE, 0, (y << 16) | x, pause=0.1, since=start if start is not None and start.quiet >= start.rest else None)
 
-    def _press(self, what: str, start_at: tuple, end_at: tuple) -> dict | None:
+    def _press(self, what: str, start_at: tuple, end_at: tuple, right: bool = False) -> dict | None:
         x, y = start_at
         first, last = ((py << 16) | px for px, py in (start_at, end_at))
         start = self.activity()
         rested = start is not None and start.quiet >= start.rest
         moved = self.send(WM_MOUSEMOVE, 0, first, pause=0.1, since=start if rested else None)
-        pressed = self.send(WM_LBUTTONDOWN, 1, first, pause=0.25, since=moved if rested else None,
-                            done=lambda: self.button_held() is False)
-        used = pressed is not None and self.button_held() is False
+        pressed = self.send(WM_RBUTTONDOWN if right else WM_LBUTTONDOWN, 2 if right else 1, first, pause=0.25,
+                            since=moved if rested else None, done=lambda: self.button_held(right) is False)
+        used = pressed is not None and self.button_held(right) is False
 
         def idle_since(state):
             """`state` when the next message must still find the game as it is: the last one led to no work."""
@@ -2443,7 +2452,9 @@ class LiveGame(Game):
         since = idle_since(pressed)
         if first != last:
             since = idle_since(self.send(WM_MOUSEMOVE, 1, last, pause=0.25, since=since))
-        released = self.send(WM_LBUTTONUP, 0, last, pause=0.6, since=since)
+        # the library starts `answer` anew at a right release (its text is in the key of every stored reference, so it stays)
+        reacted = right and pressed is not None and pressed.work_sum != pressed.input_work
+        released = self.send(WM_RBUTTONUP if right else WM_LBUTTONUP, 0, last, pause=0.6, since=since)
         made = {}
         if what == "drag" and moved and released:
             # what the game did from before the press to the release, to compare between runs
@@ -2453,10 +2464,10 @@ class LiveGame(Game):
             state = self.activity()
             if state is None:
                 return None
-            if state.answer > SEEN_CALLS and (state := self.activity()) is None:
+            if not reacted and state.answer > SEEN_CALLS and (state := self.activity()) is None:
                 return None                  # a second look: the first may have caught the library writing
-            answered = state.answer != NO_ANSWER
-            if answered and rested and state.answer > SEEN_CALLS:
+            answered = reacted or state.answer != NO_ANSWER
+            if answered and not reacted and rested and state.answer > SEEN_CALLS:
                 raise RigError(f"the game did nothing about the {what} at ({x}, {y}) and went back to work by itself "
                                f"{state.answer} quiet clock calls later")
             if used and not answered and state.quiet >= state.rest:
@@ -3347,7 +3358,7 @@ def step_draws(out: Path, originals: int) -> list[int | None]:
             and all(row.get("ended") == "rest" for row in rows) else None for rows in zip(*logs)]
 
 
-CLICK_STEPS = ("continue_draws", "continue_stalls", "click", "drag")    # the step kinds whose input is judged
+CLICK_STEPS = ("continue_draws", "continue_stalls", "click", "right_click", "drag")    # the step kinds whose input is judged
 
 
 def click_count(row: dict) -> dict | None:
@@ -3419,7 +3430,7 @@ def judge_clicks(steps: list[dict], originals: list[list[dict]], hybrid: list[di
         kind = next((k for k in CLICK_STEPS if k in step), None)
         if kind is None:
             continue
-        row = {"step": i, "at": step[kind] if kind in ("click", "drag") else step[kind]["at"]}
+        row = {"step": i, "at": step[kind] if kind in ("click", "right_click", "drag") else step[kind]["at"]}
         want = agreed[i] if i < len(agreed) else None
         kept = stored[i] if stored and i < len(stored) else None
         if want is None:
@@ -3897,7 +3908,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     def swallowed(which: str) -> bool:
         """Whether a plain click did something in one original and nothing in another, or in the reference's. Steps that
         choose their clicks may differ there: they click again."""
-        return any({"click", "drag"} & scenario_steps[row["step"]].keys() for row in result["clicks"][which])
+        return any({"click", "right_click", "drag"} & scenario_steps[row["step"]].keys() for row in result["clicks"][which])
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
         got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin", like=first), names, namer(manifest),

@@ -160,6 +160,10 @@ A `drag` is made and judged as a `click` is: it fails the run when the game drop
 parts, its row says `idle` and `unrested`, and parity and stored references compare those. Its row also records the
 screen draws, allocations and frees the game made across the press (`held`).
 
+A `right_click` presses the other mouse button (on the tactics page it opens a player's own instructions). The shim
+counts the game's answers anew when that button is released, so the rig also takes work done while it was down as the
+answer.
+
 Each of the four scenarios requires its result with `expect_screen`, on areas named in `rig_play.AREAS`: the club
 column of a player search (Tolley at Arsenal, Henry at Barcelona), the mentality and passing on Team Instructions, and
 the names and the "sub", "inj" and "on" marks of the player ratings.
@@ -436,6 +440,17 @@ A `switches` step adds words to the game's command line. The game knows `-load F
 `world-YEAR-MONTH.json` each play some weeks of a world with Wales in the foreground and all other leagues in the
 background, from a save of that world made by the original (`setups/world-YEAR-MONTH/base/saves/start.sav`): the rules
 of leagues and cups run only on their dates. One month is about 270 million draws and a log of 600 MB.
+
+Pages of those worlds: `world-pages.json` (December 2001: world rankings, awards, average points, seedings, the columns
+of a player search), `world-scout.json` (the same, and scouts who report until 22 December) and `world-national.json`
+(August 2002: the manager takes the job of England, clears the squad and moves players between its teams, and gives his
+club's board an ultimatum). The offer of the job and the board's refusal are `news` messages (6004 and 6022): a message
+that the manager can answer works like one that the game sent. **Answer each question before you open another page**: the
+game counts open questions, and greys "Respond" and "Continue Game" while one is left behind.
+
+`start-pages.json` opens the pages of the start screen, `verify-files.json` runs the makers' checks of the game's files,
+`tactics-page.json` changes the tactics of a team and of single players, and `manager-notes.json` writes, changes and
+deletes notes on players and clubs.
 
 To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
 check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
