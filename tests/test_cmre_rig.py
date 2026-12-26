@@ -910,6 +910,27 @@ def test_a_file_step_keeps_a_hash_of_the_text_file():
     assert [row.get("screen") for row in log] == [None, hashlib.sha256(b"Squad").hexdigest(), None]
 
 
+def test_a_give_step_puts_a_text_file_into_the_folder_of_the_run():
+    game = FakeGame()
+    game.given = []
+    game.give = lambda name, lines: game.given.append((name, lines))
+    steps_run(game, [{"give": {"name": "auto_setup.cfg", "lines": ["DATABASE=MINIMUM"]}}])
+    assert game.given == [("auto_setup.cfg", ["DATABASE=MINIMUM"])]
+
+
+def test_the_switches_of_a_scenario_go_on_the_command_line():
+    steps = [{"switches": ["-verifypics", "-load start.sav"]}, {"wait": 1}]
+    assert rig.game_args(3, steps) == ("-windowed", "-seed", "3", "-verifypics", "-load", "start.sav")
+    assert rig.game_args(3, [{"wait": 1}]) == rig.game_args(3)
+    steps_run(FakeGame(), steps)
+
+
+@pytest.mark.parametrize("value", ["-verifypics", [], ["verify\n"], ["-seed 4"], ["-load ../x.sav"], [3]])
+def test_malformed_switches_are_refused(value):
+    with pytest.raises(rig.RigError, match="switches"):
+        steps_run(FakeGame(), [{"switches": value}])
+
+
 def test_a_move_step_moves_the_mouse_and_presses_nothing():
     game = FakeGame()
     game.moved = []
@@ -3596,6 +3617,9 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"files_in": "C:/elsewhere"}, "folder"),
     ({"files_in": ".."}, "folder"),
     ({"file": "../a.txt"}, "file"),
+    ({"give": {"name": "../a.cfg", "lines": []}}, "text file"),
+    ({"give": {"name": "cm0102.exe", "lines": []}}, "text file"),
+    ({"give": {"name": "a.cfg", "lines": [1]}}, "text file"),
     ({"news": [[3002, 1 << 31]]}, "messages"),
     ({"drag": [[45, 209], [45, 209]]}, "two points"),     # no tap: how often a held button acts is not fixed
     ({"drag": [[127, 412]]}, "two points"),

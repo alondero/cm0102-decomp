@@ -1,0 +1,10 @@
+[
+ {"give": {"name": "quick_start.cfg", "lines": ["AUTO_SETUP=wales*.txt"]}},
+ {"give": {"name": "wales.txt", "lines": ["DATABASE=MINIMUM", "MATCH_STATS=SMALL", "BACKGROUND_LEAGUES=NORTHERN_IRELAND", "FOREGROUND_LEAGUES=WALES", "LANGUAGE=ENGLISH", "ENABLE_MATCH_ENGINE=NO", "ENABLE_COMPUTER_BIDS=NO", "ON_HOLIDAY=NO"]}},
+ {"give": {"name": "auto_setup.cfg", "lines": ["DATABASE=NORMAL", "MATCH_STATS=LARGE", "BACKGROUND_LEAGUES=ENGLAND", "FOREGROUND_LEAGUES=WALES", "ENABLE_MATCH_ENGINE=YES", "ENABLE_COMPUTER_BIDS=YES", "ON_HOLIDAY=YES"]}},
+ {"clock": 437},
+ {"until_draws": [2, 300]},
+ {"clock": {"at_ms": 3600000, "per_ms": 40, "on_draw": true}},
+ {"end_on_date": ["2001-08-29", 20000]},
+ {"shot": "end"}
+]

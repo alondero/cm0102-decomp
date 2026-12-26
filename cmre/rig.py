@@ -117,9 +117,10 @@ def usable_seed(value) -> int:
     return seed
 
 
-def game_args(seed: int = DEFAULT_SEED) -> tuple[str, ...]:
-    """The command line every rig game gets. The seed starts its random numbers."""
-    return ("-windowed", "-seed", str(usable_seed(seed)))
+def game_args(seed: int = DEFAULT_SEED, steps: list[dict] = ()) -> tuple[str, ...]:
+    """The command line every rig game gets, and the switches its scenario names. The seed starts its random numbers."""
+    return ("-windowed", "-seed", str(usable_seed(seed)),
+            *(word for step in steps for switch in step.get("switches", ()) for word in switch.split()))
 
 
 class RigError(Exception):
@@ -1593,6 +1594,7 @@ class Game:
     def move(self, x: int, y: int) -> None: raise NotImplementedError
     def news(self, messages: list[list[int]]) -> None: raise NotImplementedError
     def files_in(self, folder: str) -> None: raise NotImplementedError
+    def give(self, name: str, lines: list[str]) -> None: raise NotImplementedError
     def file(self, name: str) -> bytes | None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
     def shot(self, name: str) -> dict: raise NotImplementedError
@@ -1658,7 +1660,7 @@ def at_rest(game: Game) -> bool | None:
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
                         "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "move", "news",
-                        "files_in", "file",
+                        "files_in", "file", "give", "switches",
                         "expect_screen", "screen"})
 
 
@@ -1741,6 +1743,14 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if isinstance(value, str) and re.fullmatch(r"\w+", value) else f"needs the name of a folder, not {value!r}"
     if kind == "file":
         return None if isinstance(value, str) and re.fullmatch(r"\w+/[\w ]+\.\w+", value) else f"needs a file FOLDER/NAME.EXT, not {value!r}"
+    if kind == "give":
+        ok = isinstance(value, dict) and set(value) == {"name", "lines"} and isinstance(value["name"], str) and re.fullmatch(
+            r"\w+\.(cfg|qst|txt)", value["name"]) and isinstance(value["lines"], list) and all(isinstance(line, str) for line in value["lines"])
+        return None if ok else f"needs a text file {{\"name\": NAME.cfg, \"lines\": [..]}}, not {value!r}"
+    if kind == "switches":
+        ok = isinstance(value, list) and value and all(
+            isinstance(switch, str) and re.fullmatch(r"-(?!seed\b)[a-z]+( \w+\.\w+)?", switch) for switch in value)
+        return None if ok else f"needs a list of switches like \"-verifypics\" or \"-load NAME.sav\", not {value!r}"
     if kind == "key":
         return None if isinstance(value, int) and not isinstance(value, bool) else f"needs a virtual-key code, not {value!r}"
     if kind == "expect_save":
@@ -1822,6 +1832,9 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                                              own code then writes and shows news that no played season brings
     {"files_in": folder}                     the manager on the screen keeps his printouts, searches and training in this
                                              new folder of the run's own game
+    {"give": {name, lines}}                  put a text file (.cfg, .qst, .txt) into the run's own game folder: the start page
+                                             reads auto_setup.cfg and quick_start.cfg there
+    {"switches": ["-verifypics", ..]}        words for the game's command line (`game_args`); the step itself does nothing
     {"file": "FOLDER/NAME.txt"}              keep a hash of such a file, for match/play.py to compare as a picture
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
@@ -1996,6 +2009,10 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             game.news(step["news"])
         elif "files_in" in step:
             game.files_in(step["files_in"])
+        elif "switches" in step:
+            pass        # on the command line since the start
+        elif "give" in step:
+            game.give(**step["give"])
         elif "file" in step:
             text = game.file(step["file"])
             extra = {"screen": None if text is None else hashlib.sha256(text).hexdigest()}
@@ -2397,6 +2414,9 @@ class LiveGame(Game):
     def files_in(self, folder: str) -> None:
         (self.game_dir / folder).mkdir(exist_ok=True)
         rig_manager.files_in(self.runner.read, self.runner.write, folder)
+
+    def give(self, name: str, lines: list[str]) -> None:
+        (self.game_dir / name).write_text("".join(line + "\n" for line in lines), encoding="latin-1", newline="\r\n")
 
     def file(self, name: str) -> bytes | None:
         path = self.game_dir / name

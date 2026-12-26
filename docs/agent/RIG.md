@@ -413,6 +413,30 @@ manager resigns, sends abuse, applies for four jobs and retires. Its setup is `s
 base without `reference-start.sav`, the `game.cfg` of another setup, and as `saves/start.sav` the game saved where
 `managers.json` ends. `play.py` finds the setup of a scenario by the hash in its `expect_start_save`.
 
+`auto-setup.json` clicks nothing. Its `give` steps put text files into the run's own game folder, which the start page
+reads (`fn_00827110`): `quick_start.cfg` names set-up files (`AUTO_SETUP=wales*.txt`) and makes a quick-start file of
+each, `auto_setup.cfg` starts a game. The words, one `NAME=VALUE` a line, in capitals:
+
+| Name | Values |
+| --- | --- |
+| `DATABASE` | `MINIMUM`, `NORMAL`, `MAXIMUM` |
+| `MATCH_STATS` | `SMALL`, `NORMAL`, `LARGE` |
+| `BACKGROUND_LEAGUES` | a nation, `ALL`, `EUROPE`, `SCANDINAVIA`, `EASTERN_EUROPE`, `ASIA`, `AMERICAS` |
+| `FOREGROUND_LEAGUES` | a nation; put it after the background ones, which would turn it back |
+| `ENABLE_MATCH_ENGINE`, `ENABLE_COMPUTER_BIDS`, `ON_HOLIDAY` | `YES`, `NO` |
+
+With `ON_HOLIDAY=YES` the game plays by itself. The clock has to follow the draws from the second draw on: the loading
+screen needs a running clock, and the game seeds from the time soon after. `quick-start.json` starts a game from such a
+quick-start file (`qstart/wales.qst` of the setup `two-managers`) and shows the page of a saved game.
+
+A `switches` step adds words to the game's command line. The game knows `-load FILE`, `-nosound`, `-defaultfont`,
+`-nonetwork`, `-dontcheckram`, `-ignoreenv`, `-media` and the makers' own checks `-verifypics`, `-verifyhist`,
+`-verifysounds`, `-verifyeurocfg` and `-verifyplcfg`, which run when a new game starts.
+
+`world-YEAR-MONTH.json` each play some weeks of a world with Wales in the foreground and all other leagues in the
+background, from a save of that world made by the original (`setups/world-YEAR-MONTH/base/saves/start.sav`): the rules
+of leagues and cups run only on their dates. One month is about 270 million draws and a log of 600 MB.
+
 To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
 check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves
 the text in that area, not which page it is on. It waits for the game to be at rest, then reads once, so put it after
