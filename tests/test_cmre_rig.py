@@ -4205,6 +4205,39 @@ class WakingGame(PollingGame):
     def pauses(self): return self.woke, 3_200
 
 
+class StartedGame(FakeGame):
+    """A new game that makes `total` draws in ten seconds and then waits for input; `total` is less than the original's count, as a
+    build's own draw routine calls itself without a row in the log."""
+
+    def __init__(self, total, date="c200d107"):
+        super().__init__()
+        self.total, self.day = total, date
+
+    def date(self): return self.day
+    def draws(self): return min(self.total, int(self.time * self.total / 10))
+    def quiet(self): return (0 if self.time < 10 else int((self.time - 10) * 100_000), rig.REST_CALLS)
+
+
+def test_waiting_for_draws_ends_when_a_started_game_rests():
+    """27 Dec: 30 of the 226 million draws of world-start's setup are such calls, so the wait lost its whole half an hour."""
+    game = StartedGame(195)
+    row = steps_run(game, [{"until_draws": [225, 1800]}])[-1]
+    assert row["ended"] == "rest" and row["draws"] == 195 and 10 <= game.time < 12
+
+
+def test_waiting_for_draws_that_the_log_reaches_does_not_speak_of_rest():
+    assert "ended" not in steps_run(StartedGame(225), [{"until_draws": [225, 1800]}])[-1]
+
+
+@pytest.mark.parametrize("date", ["", "2800b407", "0000d107"])
+def test_a_game_that_is_not_started_may_rest_before_its_first_draws(date):
+    """The start-up shows timed screens during which the game only polls. Too few draws at the end of the time are an error."""
+    game = StartedGame(1, date)
+    with pytest.raises(rig.RigError, match="1 of 2 draws after 300 s"):
+        steps_run(game, [{"until_draws": [2, 300]}])
+    assert game.time >= 300
+
+
 def test_a_game_that_goes_back_to_work_after_its_step_ended_at_rest_fails_the_run():
     steps = [LOADED, HOLD, {"shot": "a"}, {"click": [1, 2]}]
     game = WakingGame([(1, "draw")])

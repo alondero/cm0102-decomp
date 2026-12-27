@@ -1637,6 +1637,7 @@ SEEN_CALLS = 1000
 # A page that shows itself anew this often under a held button does so until the button goes up. (No press that the
 # game used needed as many: it clears its held flag first.)
 HELD_PRESENTS = 300
+NOT_STARTED = ("", "2800b407", "0000d107")      # the date before a game is loaded or set up
 INPUT_SECONDS = 600          # a game that computes takes its messages late; one that never does is not listening
 # A game that never comes to rest (an animated screen) still ends an idle test, after this many times its seconds.
 UNREST_FACTOR = 3
@@ -1848,7 +1849,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
     {"until_date_not": [[dates], timeout]}   wait while the date is one of `dates`; still one after `timeout`
                                              (the saved game never loaded) ends the scenario with an error
     {"until_date_change": timeout}           wait until the date changes
-    {"until_draws": [n, timeout]}            wait until n draws are logged
+    {"until_draws": [n, timeout]}            wait until n draws are logged, or a started game is at rest: a build logs
+                                             fewer (`compare`); too few after `timeout` end the scenario with an error
     {"end_on_date": ["YYYY-MM-DD", timeout]}  wait until the game date gets there, and end the draw log with the last
                                              draw before it: an end that is the same in every faithful run although
                                              the game plays on (a holiday never comes to rest). Last step but shots
@@ -2073,7 +2075,14 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             wait_while(lambda: game.date() == before, step["until_date_change"])
         elif "until_draws" in step:
             target, timeout = step["until_draws"]
-            wait_while(lambda: game.draws() < target, timeout)
+
+            def resting_short() -> bool:
+                return game.date() not in NOT_STARTED and bool(at_rest(game)) and game.draws() < target
+            wait_while(lambda: game.draws() < target and not resting_short(), timeout)
+            if resting_short():
+                extra["ended"] = "rest"
+            elif game.alive() and game.draws() < target:
+                raise RigError(f"until_draws: {game.draws()} of {target} draws after {timeout} s")
         elif "play" in step:
             from . import rig_play
             got = rig_play.play(game, step["play"], sleep=sleep, now=now)
