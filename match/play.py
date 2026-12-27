@@ -77,8 +77,25 @@ def pins_file(scenario: str) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
         part.write_text(text, encoding="utf-8", newline="\n")
-        part.replace(path)
+        try:
+            part.replace(path)
+        except PermissionError:         # another run made the same file and has it open
+            part.unlink()
+            if not path.exists():
+                raise
     return path
+
+
+def unpinned(va: int, scenario: str) -> list[int]:
+    """The pins of a function that this scenario lacks: there the original finds other values than our text sets."""
+    here = pins_of(pins_file(scenario).read_text(encoding="utf-8")).get(va, {})
+    return sorted(pins().get(va, {}).keys() - here.keys())
+
+
+def places(va: int) -> Counter:
+    """value -> in how many places of the stack the pins of this function put it"""
+    size, rows = match.game().functions[va], json.loads(PINS.read_text(encoding="utf-8")) + more_pins()
+    return Counter(value for _, value in {(int(p["esp_disp"], 16), int(p["value"], 0)) for p in rows if va <= int(p["va"], 16) < va + size})
 
 
 @functools.cache
@@ -96,8 +113,8 @@ def settled(va: int, source: str) -> dict[int, int] | None:
     wanted, source = pins().get(va, {}), re.sub(r"/\*.*?\*/", "", source, flags=re.S)
     if "NEVER_SET(" in source and (not wanted or "#if" in source):              # a value that no pin gives the original, or perhaps not compiled
         return None
-    said = {int(v, 0) for v in re.findall(r"^\s*NEVER_SET\(.*, (\w+)\);", source.replace("; NEVER_SET", ";\nNEVER_SET"), re.M)}
-    return wanted if said == set(wanted.values()) else None
+    said = Counter(int(v, 0) for _, v in set(re.findall(r"^\s*NEVER_SET\((.*), (\w+)\);", source.replace("; NEVER_SET", ";\nNEVER_SET"), re.M)))
+    return wanted if not wanted or said.keys() == set(wanted.values()) and said >= places(va) else None
 
 
 def placeable(versions: dict[int, list[str]]) -> dict[int, list[str]]:
@@ -503,6 +520,8 @@ def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
         result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
         if not too_early(result):
             break
+    if originals(scenario) != kept:
+        raise SystemExit(f"the steps or pins of {scenario} changed during the run: {kept.name}, now {originals(scenario).name}")
     if result.get("verdict") != "match":
         raise SystemExit(f"the original does not repeat itself in {scenario}: {result.get('verdict')} {played.stderr[-800:]}")
     if screens(scenario) and (why := unlike_pictures(out)):
@@ -630,7 +649,7 @@ def too_early(result: dict) -> bool:
 
 def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     """Play the build in `folder` and judge it: {verdict, suspect, where (what differed), reached}"""
-    kept = originals(scenario) if saves(scenario) else None
+    begun, kept = dated(scenario), originals(scenario) if saves(scenario) else None
     if kept and not all((kept / name).exists() for name in ("mask.json", "unset.json")):
         raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
     shown = originals(scenario) if screens(scenario) else None
@@ -641,6 +660,8 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
         if not too_early(result):
             break
         print(f"{folder.name}: a click came too early in run {n + 1}", flush=True)
+    if dated(scenario) != begun:
+        raise SystemExit(f"the steps or pins of {scenario} changed during the run, which so says nothing: {begun}, now {dated(scenario)}")
     if "draw log does not go up to" in (report.get("error") or ""):         # a full disk, or a machine that is far too busy
         raise SystemExit(f"the rig could not keep the log of {folder}, which says nothing about the functions: {report['error']}")
     if result["verdict"] not in ("match", "hybrid-differs", "run-failed"):
@@ -749,12 +770,17 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
         if len(placed) == 1 and found["verdict"] == "run-failed":       # a busy machine spoils a run now and then, and `wrong` holds for ever
             print(f"fn_{next(iter(placed)):08x} alone: {found['verdict']} {found['error']} {found['where']}; once more", flush=True)
             found = play(folder, name)
+        if dated(name) != scenario:
+            raise SystemExit(f"the steps or pins of {name} changed since the sort began: {scenario}, now {dated(name)}")
         ran, slept = ({va: s for va, s in placed.items() if (va in found["reached"]) == which} for which in (True, False))
         named = int(found["suspect"][3:], 16) if found["verdict"] == "run-failed" and found["suspect"] else None
         if found["verdict"] == "match":
             verdicts.add(ran, "plays", scenario)
             verdicts.add(slept, "idle", scenario)
             rest = []
+        elif len(placed) == 1 and (lacks := unpinned(next(iter(placed)), name)):
+            raise SystemExit(f"fn_{next(iter(placed)):08x} fails alone in {name}, which lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks)}: "
+                             f"add the scenario to them in {MORE_PINS.name} and record it again")
         elif len(placed) == 1:
             verdicts.add(placed, "wrong", f"{scenario}: {found['verdict']} {found['error']} {found['where']}"[:400])
             rest = []

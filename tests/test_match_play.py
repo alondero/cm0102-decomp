@@ -116,6 +116,7 @@ def acted(monkeypatch, tmp_path):
     monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
     monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
     monkeypatch.setattr(play, "set_too_late", lambda sources: {})
+    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [])
     monkeypatch.setattr(play, "PLAYS", tmp_path / "plays")
     monkeypatch.setattr(play.env, "TARGET", tmp_path / "game")
     (tmp_path / "game").write_bytes(b"")
@@ -179,6 +180,22 @@ def test_a_text_that_reads_what_nothing_set_is_not_played(acted, monkeypatch, tm
     monkeypatch.setattr(play, "set_too_late", lambda sources: {va: "v9" for va, s in sources.items() if s == "first" and va == VAS[2]})
     assert acted(lambda group: {}, ("first", "second"))[2] == ("second", "plays")
     assert "v9" in (tmp_path / "verdicts.tsv").read_text()
+
+
+def test_a_function_is_not_wrong_where_a_pin_of_its_own_is_missing(acted, monkeypatch, tmp_path):
+    """Our text sets the value that the original was seen to find; without the pin, the original of this scenario finds another."""
+    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [0x00401004] if va == VAS[1] else [])
+    with pytest.raises(SystemExit, match="fn_00401010.*any.*0x00401004"):
+        acted(lambda group: {"verdict": "hybrid-differs"} if VAS[1] in group else {})
+    assert "wrong" not in (tmp_path / "verdicts.tsv").read_text()
+
+
+def test_steps_or_pins_that_change_during_a_sort_end_it(acted, monkeypatch, tmp_path):
+    names = iter(["any@1"])
+    monkeypatch.setattr(play, "dated", lambda scenario: next(names, "any@2"))
+    with pytest.raises(SystemExit, match="changed"):
+        acted(lambda group: {})
+    assert "any@" not in (tmp_path / "verdicts.tsv").read_text()
 
 
 def test_the_next_version_has_its_turn(acted):
@@ -343,6 +360,45 @@ def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monke
     assert len(set(names)) == 3 and all(n.startswith("days@") for n in names)
 
 
+def test_two_runs_can_need_the_same_catalogue_of_pins_at_once(monkeypatch, tmp_path):
+    """Windows refuses to replace a file that another process has open."""
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
+    monkeypatch.setattr(play, "MORE_PINS", tmp_path / "more.json")
+    play.PINS.write_text("[]")
+    play.MORE_PINS.write_text(json.dumps([{"va": "0x005ce311", "esp_disp": "0x7c", "value": "0", "scenarios": ["year"]}]))
+    replace = Path.replace
+
+    def refused(part, path):
+        replace(part, path)             # the other one was first
+        part.write_text("ours")
+        raise PermissionError(13, "Access is denied")
+    monkeypatch.setattr(Path, "replace", refused)
+    path = play.pins_file("year")
+    assert json.loads(path.read_text()) and [p.name for p in path.parent.iterdir()] == [path.name]
+
+
+def test_a_recording_whose_pins_change_meanwhile_is_not_filed(monkeypatch, tmp_path):
+    (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
+    (tmp_path / "cmre/rig_scenarios/any.json").write_text("[]")
+    (tmp_path / "pins.json").write_text("[]")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
+    monkeypatch.setattr(play, "wait_for_memory", lambda _: None)
+
+    def ran(command, **_):
+        out = Path(command[command.index("--out") + 1])
+        (out / "game-original-2").mkdir(parents=True)
+        (out / "parity.json").write_text(json.dumps({"verdict": "match", "runs": []}))
+        play.PINS.write_text("[ ]")
+        return type("Ran", (), {"stderr": ""})
+    monkeypatch.setattr(play.subprocess, "run", ran)
+    before = play.originals("any")
+    with pytest.raises(SystemExit, match="changed"):
+        play.reference("any", 1)
+    assert not before.exists() and not play.originals("any").exists()
+
+
 def test_a_pin_for_some_scenarios_leaves_the_runs_of_the_others_valid(monkeypatch, tmp_path):
     steps = tmp_path / "cmre/rig_scenarios"
     steps.mkdir(parents=True)
@@ -357,6 +413,8 @@ def test_a_pin_for_some_scenarios_leaves_the_runs_of_the_others_valid(monkeypatc
     play.MORE_PINS.write_text(json.dumps([one]))
     assert play.dated("days") == before[0] and play.dated("year") != before[1]
     assert play.pins_file("days") == play.PINS
+    monkeypatch.setattr(play.match, "game", lambda: match.Image([(0x5CE2D0, bytes(16))], {}, {0x5CE2D0: 0x4000}))
+    assert play.unpinned(0x5CE2D0, "days") == [0x005CE311] and play.unpinned(0x5CE2D0, "year") == []
     assert json.loads(play.pins_file("year").read_text(encoding="utf-8")) == [usual, {k: v for k, v in one.items() if k != "scenarios"}]
 
 
@@ -605,7 +663,9 @@ def test_a_function_with_pins_is_played_once_its_text_sets_each_value():
         assert play.settled(one, text) is None
     assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);") is None                  # one of two
     assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);\n NEVER_SET(*(u8 *)(m + 78), 0x51);") == {0x0084BE3B: 0x51, 0x0084BE40: 0x2A20}
-    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);") == {0x005CE830: 0, 0x005CE84F: 0, 0x005CE311: 0}
+    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);") is None                # two places, and the same value in both
+    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);\n NEVER_SET(*(s32 *)(a + 10), 0);") is None
+    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);\n NEVER_SET(*(s32 *)b, 0);") == {0x005CE830: 0, 0x005CE84F: 0, 0x005CE311: 0}
     assert play.settled(0x00401000, "anything") == {} and play.settled(0x00401000, "NEVER_SET(a, 1);") is None       # nobody saw that value
     for hidden in ("/*\nNEVER_SET(a, 0x90);\n*/", "#if 0\nNEVER_SET(a, 0x90);\n#endif"):
         assert play.settled(one, hidden) is None
@@ -640,6 +700,13 @@ def answered(monkeypatch, tmp_path):
         monkeypatch.setattr(play.subprocess, "run", run)
         return play.play(tmp_path / "out", "any"), said[0]
     return ask
+
+
+def test_a_run_whose_steps_or_pins_change_meanwhile_says_nothing(answered, monkeypatch):
+    names = iter(["any@1"])
+    monkeypatch.setattr(play, "dated", lambda scenario: next(names, "any@2"))
+    with pytest.raises(SystemExit, match="changed"):
+        answered({"verdict": "match", "runs": []}, [], kept=False)
 
 
 def test_a_failed_run_gives_the_reason_of_the_rig(answered):
