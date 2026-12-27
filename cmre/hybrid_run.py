@@ -287,6 +287,10 @@ class Runner:
                            "return": f"{struct.unpack('<I', word)[0]:#010x}" if word else None})
         self.k.TerminateProcess(self.process, STRAY_EXIT)
 
+    def date(self) -> str | None:
+        """The game's date, for a runner that knows where the game keeps it."""
+        return None
+
     def on_breakpoint(self, event, address: int) -> int:
         if address not in self.saved:
             if self.in_erased(address):
@@ -306,6 +310,8 @@ class Runner:
         if caller is not None:
             row["caller"] = f"{caller:#010x}"
             row["caller_where"] = self.attribution.where(caller)
+        if (date := self.date()) is not None:
+            row["date"] = date
         self.reached[address] = row
         return DBG_CONTINUE
 

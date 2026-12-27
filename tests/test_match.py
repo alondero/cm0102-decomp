@@ -394,3 +394,10 @@ def test_no_stored_source_rounds_a_number_unasked():
     with ThreadPoolExecutor(match.WORKERS) as pool:
         told = pool.map(lambda n: match.run_compiler({name: sources[name] for name in names[n:n + 32]}, match.FLAGS), range(0, len(names), 32))
     assert {name: error for part in told for name, (_, error) in part.items() if "C4244" in error} == {}
+
+
+def test_a_new_rule_for_the_compiler_asks_about_every_source_again(monkeypatch):
+    """Objects kept from before the rule about rounding were still served (review, 27 Dec)."""
+    before, name = match.object_file("one"), match.key("one")
+    monkeypatch.setattr(match, "COMPILE_RULES", "another")
+    assert match.object_file("one") != before and match.key("one") == name      # the answers about it stay

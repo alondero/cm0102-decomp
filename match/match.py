@@ -365,6 +365,14 @@ def key(source: str, flags=FLAGS) -> str:
     return hashlib.sha256("\0".join([source, *used, *flags]).encode("latin-1", "replace")).hexdigest()
 
 
+COMPILE_RULES = "1"     # what `run_compiler` refuses: another number compiles every source again, and changes no answer about a source
+
+
+def object_file(source: str, flags=FLAGS) -> Path:
+    name = hashlib.sha256(f"{COMPILE_RULES} {key(source, flags)}".encode()).hexdigest()
+    return CACHE / name[:2] / name
+
+
 @functools.cache
 def header(name: str) -> str:
     return (HERE / name).read_text()
@@ -467,7 +475,7 @@ def compile_all(sources: dict[str, str], flags=FLAGS, batch: int = 32) -> dict[s
     """name -> (object or None, first error), from the cache where the source is unchanged."""
     out, todo, keys = {}, {}, {}
     for name, source in sources.items():
-        keys[name] = CACHE / key(source, flags)[:2] / key(source, flags)
+        keys[name] = object_file(source, flags)
         try:
             data = keys[name].read_bytes()
             out[name] = (None, data[1:].decode("latin-1")) if data[:1] == b"!" else (data, "")

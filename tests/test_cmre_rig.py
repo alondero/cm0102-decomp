@@ -5226,3 +5226,12 @@ def test_a_single_run_says_its_stray_entries_and_fails_on_one(tmp_path, monkeypa
     assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
                      "--tag", "x"]) == code
     assert json.loads(capsys.readouterr().out)["stray_entries"] == entries
+
+
+def test_the_first_call_of_a_function_has_the_date_of_the_game():
+    """What runs only after the last compared day has not been compared."""
+    runner = object.__new__(rig.RigRunner)
+    runner.saved, runner.threads, runner.reached = {0x401000: b"\x55"}, {}, {}
+    runner.write, runner.elapsed_ms, runner.date = lambda *_: None, lambda: 7, lambda: "d300d107"
+    runner.on_breakpoint(type("Event", (), {"dwThreadId": 1}), 0x401000)
+    assert runner.reached == {0x401000: {"first_ms": 7, "thread": 1, "date": "d300d107"}}

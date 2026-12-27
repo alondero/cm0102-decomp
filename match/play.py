@@ -145,11 +145,41 @@ SAVE_RULES = b"3"       # what a save may differ in (`save_verdict`, match/lefto
 SCREEN_RULES = b"1"     # how a picture is taken and compared (`screen_verdict`, the rig's `screen` step)
 
 
+REACH_RULES = b"1"      # which functions of a run with a last compared day have played (`compared_calls`)
+
+
+def last_day(scenario: str) -> int | None:
+    """The game's date from which on the rig compares no random number, though the game plays on until the rig sees that date."""
+    from cmre import rig
+    steps = json.loads((env.ROOT / f"cmre/rig_scenarios/{scenario}.json").read_text(encoding="utf-8"))
+    return next((rig._date_dword(step["end_on_date"][0]) for step in steps if "end_on_date" in step), None)
+
+
+def compared_calls(report: dict, scenario: str) -> set[int]:
+    """The functions that the game called while its random numbers were compared."""
+    rows, end = (report.get("reach") or {}).get("reached", []), last_day(scenario)
+    if end is not None:
+        rows = [r for r in rows if "date" in r and int.from_bytes(bytes.fromhex(r["date"] or "00"), "little") < end]
+    return {int(r["fn"][3:], 16) for r in rows}
+
+
+@functools.cache
+def answers() -> set[str]:
+    """What the answers of the present scenarios, pins and rules are called: older ones say nothing."""
+    return {dated(p.stem) for p in (env.ROOT / "cmre/rig_scenarios").glob("*.json") if isinstance(json.loads(p.read_text(encoding="utf-8")), list)}
+
+
 def dated(scenario: str) -> str:
-    """The scenario and what it consists of: an answer holds for these steps and pins."""
+    """The scenario, what it consists of and how it is judged: an answer holds for these."""
+    return named(scenario, REACH_RULES if last_day(scenario) is not None else b"")
+
+
+def named(scenario: str, more: bytes = b"") -> str:
+    """The scenario and its steps and pins: a run of the original holds for these."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
     return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')
-                                        + (SCREEN_RULES if screens(scenario) else b'')).hexdigest()[:6]}"
+                                        + (SCREEN_RULES if screens(scenario) else b'')
+                                        + more).hexdigest()[:6]}"
 
 
 def unlisted() -> dict[str, int]:
@@ -363,7 +393,7 @@ def screen_verdict(report: dict, kept: Path) -> tuple[str, str]:
 
 def originals(scenario: str) -> Path:
     """The kept run of the original for a scenario that saves or shows its screens: its save, and in mask.json the bytes in which two such saves differ."""
-    return env.ROOT / "CM0102/Runtime/rig/originals" / dated(scenario).replace("@", "-")
+    return env.ROOT / "CM0102/Runtime/rig/originals" / named(scenario).replace("@", "-")
 
 
 COMPARING = threading.Lock()       # the rig's limit below holds for the whole process, and `sort` plays from several threads
@@ -437,6 +467,8 @@ def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
     out = (work or kept.parent).absolute() / (kept.name + ".new")
     rig = [sys.executable, "-m", "cmre", "rig"]
     for _ in range(3):
+        for _original in range(2):          # both start at once, and two that both stop for want of memory agree
+            wait_for_memory(env.ROOT / "CM0102/Runtime/play-starts")
         if out.exists():
             remove(out)
         played = subprocess.run([*rig, "parity", str(base_of(scenario)), "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
@@ -590,7 +622,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     if shown and verdict == "match":
         verdict, where = screen_verdict(report, shown)
     return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or why_failed(result, report) or how_it_ended(report),
-            "reached": {int(r["fn"][3:], 16) for r in (report.get("reach") or {}).get("reached", [])},
+            "reached": compared_calls(report, scenario),
             "where": where}
 
 
@@ -844,7 +876,7 @@ def levels() -> dict[int, str]:
         said = known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {})
         if "" in said:
             continue
-        plays = any(word == "plays" and "@" in where for where, word in said.items())           # without its steps a scenario says nothing
+        plays = any(word == "plays" and where in answers() for where, word in said.items())
         out[va] = "plays" if plays else "same" if said.get(emulator()) == "same" else "idle"
     return out | {int(p.stem[3:], 16): "exact" for p in match.SRC.glob("fn_*.cpp")}
 
@@ -868,6 +900,10 @@ def show() -> None:
                         ("idle", "never ran, not verified"), ("none", "no C++ that is not known to be wrong")):
         named = [va for va in match.game().functions if known.get(va, "none") == level]
         print(f"{level:6}{len(named):6} functions {size(named):10,} bytes {size(named) / total:6.1%}  {text}")
+    before = seen()
+    stored = {int(p.stem[3:], 16): before.get(Verdicts.key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")), {}) for p in PLAYS.glob("fn_*.cpp")}
+    earlier = [va for va, said in stored.items() if known.get(va) in ("same", "idle") and any(w == "plays" and "@" in where for where, w in said.items())]
+    print(f"{len(earlier)} functions, {size(earlier):,} bytes played under earlier steps or rules, and have to play again")
     named = unreached()
     for reason in dict.fromkeys(named.values()):
         vas = [va for va in named if named[va] == reason]

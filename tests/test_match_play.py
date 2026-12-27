@@ -256,6 +256,7 @@ def folders(monkeypatch, tmp_path):
     monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@1")
     monkeypatch.setattr(play, "emulator", lambda: "emulator@1")
     monkeypatch.setattr(play, "set_too_late", lambda sources: {})
+    monkeypatch.setattr(play, "answers", lambda: {"days@1", "season@1"})
     (tmp_path / "src").mkdir()
 
     def folder(name: str, given: dict, built=None):
@@ -838,3 +839,63 @@ def test_a_route_that_names_its_save_is_played_from_the_base_folder_that_holds_i
     assert route({"expect_start_save": named}) == setups / "two/base"
     with pytest.raises(SystemExit, match="start.sav"):
         route({"expect_start_save": named | {"sha256": "0" * 64}})
+
+
+@pytest.fixture
+def ended(answered, monkeypatch):
+    """What `play` calls reached in a scenario with these steps, when the game first called functions 1, 2 … at these dates."""
+    answered({"verdict": "match", "runs": []}, [])
+
+    def ask(steps: list, *dates: str | None) -> set[int]:
+        (play.env.ROOT / "cmre/rig_scenarios/any.json").write_text(json.dumps(steps))
+        rows = [{"fn": f"fn_{n:08x}"} | ({} if date is None else {"date": date}) for n, date in enumerate(dates, 1)]
+        monkeypatch.setattr(play, "run_rig", lambda *_: ({"verdict": "match", "runs": [], "reference": {}},
+                                                         {"outcome": {}, "reach": {"reached": rows}}, ""))
+        return play.play(play.env.ROOT / "out", "any")["reached"]
+    return ask
+
+
+def test_a_function_first_called_after_the_last_compared_day_has_not_played(ended):
+    """The rig drops every random number from the date of `end_on_date` on, and the game plays on until the rig sees that date
+    (review, 27 Dec: up to 23,000 numbers in a run)."""
+    until = [{"end_on_date": ["2001-08-01", 60]}]                       # day 212 of 2001, counted from 0
+    assert ended(until, "", "d300d107", "d400d107", "0000d207") == {1, 2}
+    assert ended(until, "d300d107", None) == {1}                        # a report without dates says nothing
+    assert ended([{"wait": 1}], "d400d107", None) == {1, 2}             # here every number is compared
+
+
+def test_an_answer_of_a_run_with_a_last_day_holds_for_the_rule_of_that_day(answered, monkeypatch):
+    for steps, asked_again in ([{"end_on_date": ["2001-08-01", 60]}], True), ([{"wait": 1}], False):
+        answered({"verdict": "match", "runs": []}, steps)
+        monkeypatch.setattr(play, "REACH_RULES", b"1")
+        before = play.dated("any")
+        monkeypatch.setattr(play, "REACH_RULES", b"2")
+        assert (play.dated("any") != before) == asked_again
+        kept = play.originals("any")
+        monkeypatch.setattr(play, "REACH_RULES", b"3")
+        assert play.originals("any") == kept                # the original's own runs stay what they are
+
+
+def test_what_played_under_earlier_steps_or_rules_has_to_play_again(folders, monkeypatch, capsys):
+    """27 Dec: 604 of 1,526 functions counted as played by answers that no scenario gives any more."""
+    monkeypatch.setattr(play, "answers", lambda: {"days@2"})
+    monkeypatch.setattr(match, "game", lambda: type("Game", (), {"functions": {VAS[1]: 10, VAS[2]: 20}}))
+    play.store(folders("out", {1: ("one", {"days@1": "plays"}), 2: ("two", {"days@1": "plays", "days@2": "plays"})}))
+    assert levels() == {1: "idle", 2: "plays"}
+    play.show()
+    assert "1 functions, 10 bytes played under earlier steps or rules" in capsys.readouterr().out
+
+
+def test_two_originals_have_memory_for_both_of_them(monkeypatch, tmp_path):
+    """Two games that both stop at "No Memory" agree with each other (review, 27 Dec)."""
+    asked = []
+    monkeypatch.setattr(play, "wait_for_memory", lambda _: asked.append(1))
+    monkeypatch.setattr(play, "originals", lambda _: tmp_path / "kept")
+    monkeypatch.setattr(play, "base_of", lambda _: tmp_path)
+
+    def run(*_, **__):
+        assert len(asked) == 2
+        raise KeyboardInterrupt
+    monkeypatch.setattr(play.subprocess, "run", run)
+    with pytest.raises(KeyboardInterrupt):
+        play.reference("any", 1)
