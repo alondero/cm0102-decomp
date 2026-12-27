@@ -32,6 +32,9 @@ extern "C" void fn_00945a09(s32);
 extern "C" s32 fn_00945b00(s32, s32);
 extern "C" s32 fn_00945ce6(s32, s32, s32, s32);
 extern "C" s32 *memset(s32 *, s32, u32);
+#pragma pack(push, 1)
+struct Held { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };
+#pragma pack(pop)
 struct T {
     s32 fn_00729000(s32, s32);
     s32 fn_0072aa80(s32);
@@ -46,7 +49,6 @@ s32 T::fn_00729000(s32 a1, s32 a2)
 
 
 
-    u8 frame__0[287];
     s32 v1;
     s32 v2;
     s32 v3;
@@ -58,7 +60,7 @@ s32 T::fn_00729000(s32 a1, s32 a2)
     s32 v9;
     s8 v10;
     s32 v11;
-    fn_00453c30_00453c10 o_local_c69[2];
+    Held held;
     v4 = 0;
     while (1) {
         if (GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[256])(whole_frame + 512))) != 0) {
@@ -114,9 +116,9 @@ s32 T::fn_00729000(s32 a1, s32 a2)
                                     }
                                     goto L27_l;
                                 }
-                                memset((s32 *)(u8 *)&frame__0, 0, 3450);
+                                memset((s32 *)&held, 0, 3450);
                                 for (v2 = 0; v2 < a2; v2 = v2 + 1) {
-                                    if (fn_00945ce6((u32)(u8 *)&frame__0, 3450, 1, v1) != 1) {
+                                    if (fn_00945ce6((u32)&held, 3450, 1, v1) != 1) {
                                         {
                                             u8 file_name_3[256];
                                             u8 file_type_4[256];

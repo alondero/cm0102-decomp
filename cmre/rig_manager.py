@@ -23,7 +23,7 @@ def newest(read, sleep=time.sleep) -> tuple[int, int, int]:
         ring = _number(read, _number(read, MESSAGES) + 8) + _manager(read) * 12
         first, following = _number(read, ring), _number(read, ring + 4)
         if first < 0:
-            raise ValueError("the manager on the screen has no messages")
+            raise LookupError("the manager on the screen has no messages")
         records, at = _number(read, _number(read, MESSAGES)), following - 1 if following > first else first + PLACES - 1
         if (number := _number(read, records + at * RECORD + NUMBER)) <= 0:
             raise LookupError(f"the newest message has the number {number}")

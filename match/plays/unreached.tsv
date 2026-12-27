@@ -85,6 +85,22 @@
 008f8450	old-dialogue
 # printer	prints on a printer of Windows; the runs print to a file
 0084c830	printer
+# old-results	match results of 1998 to 2001, entered when a new game starts in 2003 (fn_0057ce10) or 2004 (fn_009202b0, fn_00918200) or later; a new game starts in 2001
+00582ef0	old-results
+0091db60	old-results
+00922350	old-results
+# season-1999	the play-off of the Scottish First Division for the season of 1999 (fn_007edfc0); a new game starts in 2001
+007ef340	season-1999
+# regional-awards	the clubs of the German Regional leagues for the awards of a year; fn_005dfd70 asks for the First and the Second Division
+005ddff0	regional-awards
+# positions	keeps where the players stand at each event of a match, if the byte at +3 of the record of the match is set; fn_006d5bf0 clears it and nothing sets it
+006d1770	positions
+# flag-aebe28	draws again below a drawn page if g_00aebe28 is set; the program reads it in one place and never writes it
+005e7f60	flag-aebe28
+# exception-only	clears an object up when a C++ exception leaves the function that owns it; the one jump to it stands at 0x955056, in the unwinding code
+004481b0	exception-only
+# macintosh	reads tactics saved by the Macintosh version of the game
+0043f350	macintosh
 # runtime	Microsoft's C runtime library, which comes with the compiler
 00944c10	runtime
 00944c16	runtime

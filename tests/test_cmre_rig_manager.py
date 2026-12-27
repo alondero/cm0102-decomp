@@ -114,3 +114,13 @@ def test_a_look_that_finds_no_message_or_changes_is_repeated():
     struct.pack_into("<i", held, RECORDS + 101 * news.RECORD + news.NUMBER, 0)
     with pytest.raises(ValueError, match="number 0"):
         news.put(read, write, [[46]], sleep=lambda s: None)
+
+
+def test_a_moment_that_shows_a_manager_without_messages_is_waited_out():
+    held, read, write = memory()
+    moments = [struct.pack("<i", -1)] * 2
+
+    def between(at, size):
+        return moments.pop() if at == RINGS + 17 * 12 and moments else read(at, size)
+    news.put(between, write, [[46]], sleep=lambda s: None)
+    assert struct.unpack_from("<i", held, RECORDS + 101 * news.RECORD)[0] == 46
