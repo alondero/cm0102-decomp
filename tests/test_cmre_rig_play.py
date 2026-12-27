@@ -756,6 +756,8 @@ def test_every_season_route_names_its_end_date():
         steps = json.loads(route.read_text(encoding="utf-8"))
         if "end_on_date" in steps[-1]:          # the run fails when the game does not get there
             continue
+        if "screen" in steps[-1]:               # play.py compares every picture, the last one too, with the original's
+            continue
         dates = [i for i, step in enumerate(steps) if "expect_date" in step]
         assert dates, f"{route.name} names no date"
         assert not any({"ready", "clock", "play"} & step.keys() for step in steps[dates[-1]:]), route.name
