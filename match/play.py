@@ -10,6 +10,7 @@
     play.py reference SCENARIO              play the original twice and keep its random numbers, and its save if the scenario saves
     play.py check [OUT [SCENARIO]]          everything stored in match/plays, in one build: plays three days and saves the game, or that scenario
     play.py store OUT                       take the result over into match/plays, with what each source was seen to do
+    play.py watch SCENARIO                  play the original once more and note all functions it calls, those too that the rig's list lacks
     play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
 
 An exact source compiles to the bytes the game has anyway, so its original bytes stay. Every other source goes into a new
@@ -197,6 +198,39 @@ def compared_calls(report: dict, scenario: str) -> set[int]:
     if end is not None:
         rows = [r for r in rows if "date" in r and int.from_bytes(bytes.fromhex(r["date"] or "00"), "little") < end]
     return {int(r["fn"][3:], 16) for r in rows}
+
+
+def other_calls(report: dict, scenario: str) -> str:
+    """The functions that only the build called, or only the original. A recording of the original says nothing about the functions that
+    the rig's own list lacks, unless `watch` has played it with all of them."""
+    kept = originals(scenario)
+    recorded = {name: json.loads((kept / name).read_text(encoding="utf-8")) for name in ("run-original-1.json", "run-watched.json") if (kept / name).exists()}
+    if not any(run.get("reach") for run in recorded.values()):
+        print(f"{scenario}: its recording names no calls, so they are not compared", flush=True)
+        return ""
+    ours, theirs = compared_calls(report, scenario), set().union(*(compared_calls(run, scenario) for run in recorded.values()))
+    unknown = set() if "run-watched.json" in recorded else {int(va, 16) for va in unlisted()}
+    rows = {"only the original calls": theirs - ours, "only the build calls": ours - theirs - unknown}
+    return "; ".join(f"{who} " + ", ".join(f"fn_{va:08x}" for va in sorted(vas)[:8]) + (f" and {len(vas) - 8} more" if len(vas) > 8 else "")
+                     for who, vas in rows.items() if vas)
+
+
+def watch(scenario: str) -> None:
+    """Play the original once more in a build of nothing, which watches every function, and keep what it called."""
+    kept = originals(scenario)
+    if not (kept / "run-original-1.json").exists():
+        raise SystemExit(f"no recording of the original: py -3.13 match/play.py reference {scenario}")
+    out = kept.with_name(f"{kept.name}-watched")
+    out.mkdir(exist_ok=True)
+    write(out, {}, env.TARGET.read_bytes())
+    found = play(out, scenario)
+    if found["verdict"] != "match":
+        raise SystemExit(f"the original does not repeat itself in {scenario}: {found['verdict']} {found['where']} {found['error']}")
+    done = kept / "run-watched.json.new"
+    shutil.copyfile(out / f"run-{scenario}/run-hybrid.json", done)
+    done.replace(kept / "run-watched.json")
+    remove(out)
+    print(f"{scenario}: the original called {len(found['reached'])} functions")
 
 
 @functools.cache
@@ -667,6 +701,8 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     if shown and verdict == "match":
         verdict, where = screen_verdict(report, shown)
+    if verdict == "match" and (other := other_calls(report, scenario)):
+        verdict, where = "calls-differ", other
     return {"verdict": verdict, "played": begun, "suspect": suspect(report), "error": report.get("error") or why_failed(result, report) or how_it_ended(report),
             "reached": compared_calls(report, scenario),
             "where": where}
@@ -977,7 +1013,7 @@ def write(folder: Path, sources: dict[int, str], original: bytes) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "check", "store", "show"))
+    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "watch", "check", "store", "show"))
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("scenario", nargs="?")
     parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
@@ -994,6 +1030,8 @@ def main() -> None:
     a.scenario = a.scenario or "play-days"
     if a.what == "reference":
         return reference(str(a.out or a.scenario), a.seconds, a.work)
+    if a.what == "watch":
+        return watch(str(a.out or a.scenario))
     if a.out is None:
         parser.error("which folder?")
     if a.what == "store":

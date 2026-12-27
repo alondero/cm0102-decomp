@@ -1027,6 +1027,50 @@ def test_a_function_first_called_after_the_last_compared_day_has_not_played(ende
     assert ended([{"wait": 1}], "d400d107", None) == {1, 2}             # here every number is compared
 
 
+@pytest.fixture
+def called(answered, monkeypatch):
+    """What `play` says of a build that calls `ours` where the original calls `theirs`; `watched` is the original with every function watched."""
+    answered({"verdict": "match", "runs": []}, [])
+    monkeypatch.setattr(play, "unlisted", lambda: {"0x00000009": 16})
+
+    def report(calls) -> dict:
+        return {"outcome": {}, "reach": {"reached": [{"fn": f"fn_{n:08x}", "date": date} for n, date in calls.items()]}}
+
+    def ask(ours: dict, theirs: dict, watched: dict | None = None, verdict: str = "match", steps=()) -> tuple[str, str]:
+        (play.env.ROOT / "cmre/rig_scenarios/any.json").write_text(json.dumps(list(steps)))
+        kept = play.originals("any")
+        kept.mkdir(parents=True, exist_ok=True)
+        (kept / "run-original-1.json").write_text(json.dumps(report(theirs)))
+        if watched is not None:
+            (kept / "run-watched.json").write_text(json.dumps(report(watched)))
+        monkeypatch.setattr(play, "run_rig", lambda *_: ({"verdict": verdict, "runs": [], "reference": {}}, report(ours), ""))
+        said = play.play(play.env.ROOT / "out", "any")
+        return said["verdict"], said["where"]
+    return ask
+
+
+def test_a_build_that_calls_other_functions_than_the_original_does_not_match(called):
+    """27 Dec: fn_00937090 had a branch the wrong way round, so no start program of a font ran; every number and picture was the same."""
+    day = "d300d107"
+    assert called({1: day, 2: day}, {1: day, 2: day}) == ("match", "")
+    assert called({1: day, 3: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002; only the build calls fn_00000003")
+    assert called({1: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002")
+    assert called({1: day}, {1: day, 2: day}, verdict="hybrid-differs")[0] == "hybrid-differs"        # the first difference is the news
+
+
+def test_calls_after_the_last_compared_day_are_not_compared(called):
+    until = [{"end_on_date": ["2001-08-01", 60]}]
+    assert called({1: "d300d107", 2: "d400d107"}, {1: "d300d107", 3: "d400d107"}, steps=until) == ("match", "")
+
+
+def test_a_function_that_the_original_was_not_watched_for_says_nothing_until_it_is(called):
+    """The rig's own list lacks 1,701 functions: a build names them, a recording of the original does not."""
+    day = "d300d107"
+    assert called({1: day, 9: day}, {1: day}) == ("match", "")
+    assert called({1: day, 9: day}, {1: day}, watched={1: day}) == ("calls-differ", "only the build calls fn_00000009")
+    assert called({1: day}, {1: day}, watched={1: day, 9: day}) == ("calls-differ", "only the original calls fn_00000009")
+
+
 def test_an_answer_of_a_run_with_a_last_day_holds_for_the_rule_of_that_day(answered, monkeypatch):
     for steps, asked_again in ([{"end_on_date": ["2001-08-01", 60]}], True), ([{"wait": 1}], False):
         answered({"verdict": "match", "runs": []}, steps)
