@@ -212,6 +212,7 @@ def _ring_runner(tmp_path, monkeypatch, ring=8):
     runner.drained = runner.lost = runner.disagree = runner.unchecked = runner.counted = 0
     runner.tails, runner.disagree_rows, runner.status_path = [], [], None
     runner.read = lambda address, size: bytes(mem[address - rig.LOG_VA:address - rig.LOG_VA + size])
+    runner.write = lambda address, data: True
     return runner, mem
 
 
@@ -769,6 +770,50 @@ def test_drawlog_stub_counts_a_row_only_after_it_is_written():
     for _ in range(3):
         call(mu, rig.drawlog_stub(CODE, displaced, STOP), 37)
     assert torn == [] and struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 3
+
+
+def test_a_draw_waits_while_the_reader_is_nearly_a_ring_behind():
+    """regional-2002-03-02 lost rows three times: a busy machine kept the reader away longer than a trip round the ring."""
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    drained = rig.LOG_VA + 0x800
+    stub = rig.drawlog_stub(CODE, displaced, STOP, drained)
+    assert stub[:rig.COUNT_OFFSET + 7] == rig.drawlog_stub(CODE, displaced, STOP)[:rig.COUNT_OFFSET + 7]
+    regs = {x.UC_X86_REG_EAX: 0x11111111, x.UC_X86_REG_ECX: 0x22222222}
+    for behind, waits in ((rig.RING_WAIT - 1, False), (rig.RING_WAIT, True)):
+        mu, turns = machine(), []
+        count = 0x90000010                                           # above what fits a signed number
+        mu.mem_write(rig.LOG_VA, struct.pack("<I", count - 1))
+        mu.mem_write(drained, struct.pack("<I", count - behind))
+
+        def pause(uc, address, size, _):
+            if bytes(uc.mem_read(address, 2)) == b"\xf3\x90":
+                turns.append(struct.unpack("<I", uc.mem_read(rig.LOG_VA, 4))[0])
+                if len(turns) == 3:                                  # the reader catches up
+                    uc.mem_write(drained, struct.pack("<I", count))
+
+        mu.hook_add(unicorn.UC_HOOK_CODE, pause, begin=CODE, end=CODE + 0x100)
+        call(mu, stub, 37, registers=regs)
+        assert turns == ([count] * 3 if waits else [])               # the row is whole and counted while it waits
+        assert mu.reg_read(x.UC_X86_REG_EAX) == 0x11111111
+        assert mu.reg_read(x.UC_X86_REG_ESI) == 37
+
+
+def test_a_drain_says_how_far_it_has_copied(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    said = []
+    runner.write = lambda address, data: said.append((address, struct.unpack("<I", data)[0])) or True
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    runner.drain()
+    runner.trace_out.close()
+    assert said[-1] == (rig.DRAINED_VA, 5)
+    (tmp_path / "trace.bin").unlink()
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner.write = lambda address, data: said.append((address, struct.unpack("<I", data)[0])) or True
+    monkeypatch.setattr(rig, "overwritten", lambda count: count)     # every row lost: nothing to copy
+    _put(mem, 7, {})
+    runner.drain()
+    runner.trace_out.close()
+    assert said[-1] == (rig.DRAINED_VA, 7)
 
 
 def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):

@@ -66,6 +66,8 @@ LOG_RING = 1 << 23                      # entries; one entry is 16 bytes
 LOG_ENTRIES = LOG_VA + 16
 CODE_VA = LOG_ENTRIES + 16 * LOG_RING   # stubs live after the ring
 REGION_BYTES = 16 + 16 * LOG_RING + 0x10000
+DRAINED_VA = LOG_VA + REGION_BYTES - 16 # how many rows the rig has copied, for the game to wait by
+RING_WAIT = LOG_RING // 8 * 7           # rows the rig may be behind before a draw waits for it
 GAP_MARK = 0xFFFFFFFF
 COUNT_READINGS = 1000                   # of the ring's count, for two in a row that agree
 COPY_ROWS = 1 << 16                     # the most rows of the ring copied by one read
@@ -272,7 +274,7 @@ def jmp_rel32(source_va: int, target_va: int) -> bytes:
     return b"\xe9" + struct.pack("<i", target_va - (source_va + 5))
 
 
-def drawlog_stub(at: int, displaced: bytes, resume: int) -> bytes:
+def drawlog_stub(at: int, displaced: bytes, resume: int, drained: int | None = None) -> bytes:
     """Append one draw-log entry, run the displaced instructions, continue at `resume`.
 
     Ring header: count at LOG_VA, stop row at +4, saved ECX at +8, saved EAX at +12. Entry: return address,
@@ -282,8 +284,19 @@ def drawlog_stub(at: int, displaced: bytes, resume: int) -> bytes:
     The draw whose row number equals the stop row raises a breakpoint (`STOP_OFFSET` into the stub) before it
     is logged, counted or run, with every register but EAX and ECX as the caller left it.
 
+    With `drained`, the address at which the rig says how many rows it has copied, a draw whose row is counted waits
+    while the rig is `RING_WAIT` rows behind. A busy machine then costs time and no rows. The game cannot tell: its
+    clock counts calls.
+
     One thread at a time: the two save slots and the count are shared. The game creates no threads and draws
     only on its main thread."""
+    wait = b"" if drained is None else (
+            b"\xa1" + _u32(LOG_VA)                            # mov eax, [log]
+            + b"\x2b\x05" + _u32(drained)                     # sub eax, [drained]
+            + b"\x3d" + _u32(RING_WAIT)                       # cmp eax, RING_WAIT
+            + b"\x72\x04"                                     # jb +4
+            + b"\xf3\x90"                                     # pause
+            + b"\xeb\xea")                                    # jmp -22
     code = (b"\xa3" + _u32(LOG_VA + 12)                       # mov [log+12], eax
             + b"\x89\x0d" + _u32(LOG_VA + 8)                  # mov [log+8], ecx
             + b"\xa1" + _u32(LOG_VA)                          # mov eax, [log]
@@ -301,6 +314,7 @@ def drawlog_stub(at: int, displaced: bytes, resume: int) -> bytes:
             + b"\x8b\x0d" + _u32(DATE_DWORD)                  # mov ecx, [date]
             + b"\x89\x88" + _u32(LOG_ENTRIES + 12)
             + b"\xf0\xff\x05" + _u32(LOG_VA)                  # lock inc dword ptr [log]
+            + wait
             + b"\x8b\x0d" + _u32(LOG_VA + 8)                  # mov ecx, [log+8]
             + b"\xa1" + _u32(LOG_VA + 12)                     # mov eax, [log+12]
             + displaced)
@@ -1011,7 +1025,7 @@ class RigRunner(hybrid_run.Runner):
             raise RigError("draw log: cannot read the draw entry")
         displaced, resume, size = plan_hook(entry, DRAW_ENTRY)
         at = self.code_next
-        stub = drawlog_stub(at, displaced, resume)
+        stub = drawlog_stub(at, displaced, resume, DRAINED_VA)
         if stub[STOP_OFFSET] != 0xCC or stub[COUNT_OFFSET:COUNT_OFFSET + 3] != b"\xf0\xff\x05":
             raise RigError("draw log: the stop breakpoint or the count is not where its offset says")
         self.place(at, stub)
@@ -1453,6 +1467,7 @@ class RigRunner(hybrid_run.Runner):
                 while kept - len(keep[0]) >= 16 * RECHECK_ROWS:
                     kept -= len(keep.pop(0))
                 self.drained += n
+                self.write(DRAINED_VA, _u32(self.drained))
                 copied += n
             data = b"".join(keep)[-16 * RECHECK_ROWS:]
             self.unchecked += copied - len(data) // 16  # older rows are never read again
@@ -1465,6 +1480,7 @@ class RigRunner(hybrid_run.Runner):
         if rows > 0:
             self.lost += rows
             self.drained += rows
+            self.write(DRAINED_VA, _u32(self.drained))
             self.trace_out.write(struct.pack("<IIII", GAP_MARK, rows & 0xFFFFFFFF, self.drained & 0xFFFFFFFF, 0))
 
     def complete(self) -> bool:
