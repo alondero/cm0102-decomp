@@ -46,6 +46,7 @@ sys.path.insert(0, str(match.HERE.parent))
 from cmre import env, hybrid, inventory  # noqa: E402
 
 PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
+MORE_PINS = PINS.with_name("pins-more.json")        # pins for the scenarios they name; the runs of the others stay valid
 JUMP = 5
 GROUP = 6           # functions in the first groups; about one in seven drafts that ran was wrong
 ROOM = 3 << 30
@@ -58,7 +59,26 @@ LIMIT = 600         # seconds for one run of the game at least; a good one of `p
 
 def pins() -> dict[int, dict[int, int]]:
     """Function -> {instruction: value}, for those that read memory the game never sets. The rig gives them the value there."""
-    return pins_of(PINS.read_text(encoding="utf-8"))
+    return pins_of(json.dumps(json.loads(PINS.read_text(encoding="utf-8")) + more_pins()))
+
+
+def more_pins() -> list[dict]:
+    return json.loads(MORE_PINS.read_text(encoding="utf-8")) if MORE_PINS.exists() else []
+
+
+def pins_file(scenario: str) -> Path:
+    """The catalogue of pins for the runs of a scenario."""
+    more = [{k: v for k, v in pin.items() if k != "scenarios"} for pin in more_pins() if scenario in pin["scenarios"]]
+    if not more:
+        return PINS
+    text = json.dumps(json.loads(PINS.read_text(encoding="utf-8")) + more, indent=1) + "\n"
+    path = env.ROOT / f"CM0102/Runtime/play-pins/{scenario}-{hashlib.sha256(text.encode()).hexdigest()[:6]}.json"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
+        part.write_text(text, encoding="utf-8", newline="\n")
+        part.replace(path)
+    return path
 
 
 @functools.cache
@@ -178,7 +198,7 @@ def dated(scenario: str) -> str:
 def named(scenario: str, more: bytes = b"") -> str:
     """The scenario and its steps and pins: a run of the original holds for these."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
-    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + PINS.read_bytes() + (SAVE_RULES if saves(scenario) else b'')
+    return f"{scenario}@{hashlib.sha256(steps.read_bytes() + pins_file(scenario).read_bytes() + (SAVE_RULES if saves(scenario) else b'')
                                         + (SCREEN_RULES if screens(scenario) else b'')
                                         + more).hexdigest()[:6]}"
 
@@ -456,7 +476,11 @@ def keep(out: Path, kept: Path) -> None:
     try:
         out.rename(kept)
     except OSError:
-        shutil.copytree(out, kept)
+        part = kept.with_name(kept.name + ".part")      # a copy cut short must not pass for a finished run
+        if part.exists():
+            remove(part)
+        shutil.copytree(out, part)
+        part.rename(kept)
         remove(out)
 
 
@@ -474,7 +498,7 @@ def reference(scenario: str, seconds: int, work: Path | None = None) -> None:
             wait_for_memory(env.ROOT / "CM0102/Runtime/play-starts")
         if out.exists():
             remove(out)
-        played = subprocess.run([*rig, "parity", str(base_of(scenario)), "--originals", "2", "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json",
+        played = subprocess.run([*rig, "parity", str(base_of(scenario)), "--originals", "2", "--pins", str(pins_file(scenario)), "--steps", f"cmre/rig_scenarios/{scenario}.json",
                                  "--out", str(out), "--seconds", str(seconds), "--compress-trace"], cwd=env.ROOT, capture_output=True, text=True)
         result = json.loads((out / "parity.json").read_text(encoding="utf-8")) if (out / "parity.json").exists() else {}
         if not too_early(result):
@@ -589,7 +613,7 @@ def run_rig(folder: Path, scenario: str, seconds: int, kept: Path | None) -> tup
     compared = ["--originals-kept", str(kept), "--mask", str(kept / "mask.json")] if kept else []
     with tempfile.TemporaryFile() as sink:
         subprocess.run([sys.executable, "-m", "cmre", "rig", "parity", str(base_of(scenario)), "--hybrid", str(folder.resolve()), "--originals", "0",
-                        "--pins", str(PINS), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or limit(scenario)),
+                        "--pins", str(pins_file(scenario)), "--steps", f"cmre/rig_scenarios/{scenario}.json", "--out", str(run), "--seconds", str(seconds or limit(scenario)),
                         "--compress-trace", *compared],
                        cwd=env.ROOT, stdout=sink, stderr=subprocess.STDOUT)
         sink.seek(0)

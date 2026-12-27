@@ -807,6 +807,7 @@ void fn_005ce2d0()
     s32 v615;
     *(s8 *)((*(u8 (*)[22])(whole_frame + 2)) + 1) = 0;
     List o_frame_8;
+    NEVER_SET(*(s32 *)(*(u8 (*)[28])(whole_frame + 24)), 0);
     v615 = *(s32 *)g_00ae2364;
     v4 = *(s32 *)g_00ae23bc;
     *(s32 *)((*(u8 (*)[22])(whole_frame + 2)) + 6) = v4;

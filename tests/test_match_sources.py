@@ -246,7 +246,7 @@ def uses_of(name, line):
 
 def read_unset(source):
     """Fixed places of local buffers that are read although no line before writes there or hands the buffer over"""
-    lines, found = source.split("\n"), set()
+    lines, found = re.sub(r"\bNEVER_SET\((.*), (\w+)\);", r"\1 = \2;", source).split("\n"), set()
     for n, line in enumerate(lines):
         if declared := re.match(r" *u8 (\w+)\[\d+\];$", line):
             done = []
@@ -263,10 +263,8 @@ def read_unset(source):
 NEVER_SET_THERE = {
     "fn_0044c650": [("local_10002c", 0)],                           # behind its error message
     "fn_008c2180": [("local_244", 0)],                              # behind its error message
-    "fn_0051cb90": [("local_154", 60), ("local_154", 77)],          # flags of which it clears some bits
+    "fn_0051cb90": [("local_154", 77)],                             # flags of which it clears some bits
     "fn_005c5f40": [("local_148", 77)],
-    "fn_006dbc50": [("whole_frame", 474)],                          # pinned
-    "fn_0084be20": [("whole_frame", 76), ("whole_frame", 98)],      # pinned
     "fn_007942c0": [("local_10", 2)],                               # these three have the original's bytes
     "fn_007cd630": [("local_10", 2)],
     "fn_007d3be0": [("local_10", 2)],

@@ -343,6 +343,23 @@ def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monke
     assert len(set(names)) == 3 and all(n.startswith("days@") for n in names)
 
 
+def test_a_pin_for_some_scenarios_leaves_the_runs_of_the_others_valid(monkeypatch, tmp_path):
+    steps = tmp_path / "cmre/rig_scenarios"
+    steps.mkdir(parents=True)
+    (steps / "days.json").write_text("[]"), (steps / "year.json").write_text("[]")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", steps / "pins-play.json")
+    monkeypatch.setattr(play, "MORE_PINS", steps / "pins-more.json")
+    usual = {"va": "0x005ce830", "esp_disp": "0x70", "value": "0", "why": "seen"}
+    play.PINS.write_text(json.dumps([usual]))
+    before = [play.dated("days"), play.dated("year")]
+    one = {"va": "0x005ce311", "esp_disp": "0x7c", "value": "0", "why": "seen", "scenarios": ["year"]}
+    play.MORE_PINS.write_text(json.dumps([one]))
+    assert play.dated("days") == before[0] and play.dated("year") != before[1]
+    assert play.pins_file("days") == play.PINS
+    assert json.loads(play.pins_file("year").read_text(encoding="utf-8")) == [usual, {k: v for k, v in one.items() if k != "scenarios"}]
+
+
 @pytest.mark.parametrize("why, word", [("on 60 of 60 inputs, 50 to the end, 80% of the function", "same"), ("on 60 of 60 inputs, 2 to the end, 79% of the function", "partly")])
 def test_the_emulator_speaks_only_for_what_it_reached(monkeypatch, why, word):
     monkeypatch.setattr(play.same, "compared", lambda va, source, inputs: ("same", why))
@@ -588,7 +605,7 @@ def test_a_function_with_pins_is_played_once_its_text_sets_each_value():
         assert play.settled(one, text) is None
     assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);") is None                  # one of two
     assert play.settled(two, "NEVER_SET(*(u16 *)(m + 56), 0x2a20);\n NEVER_SET(*(u8 *)(m + 78), 0x51);") == {0x0084BE3B: 0x51, 0x0084BE40: 0x2A20}
-    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);") == {0x005CE830: 0, 0x005CE84F: 0}
+    assert play.settled(0x005CE2D0, "NEVER_SET(*(s32 *)(a + 10), 0);") == {0x005CE830: 0, 0x005CE84F: 0, 0x005CE311: 0}
     assert play.settled(0x00401000, "anything") == {} and play.settled(0x00401000, "NEVER_SET(a, 1);") is None       # nobody saw that value
     for hidden in ("/*\nNEVER_SET(a, 0x90);\n*/", "#if 0\nNEVER_SET(a, 0x90);\n#endif"):
         assert play.settled(one, hidden) is None
@@ -839,17 +856,43 @@ def test_a_reference_is_recorded_again_after_a_click_that_came_too_early(monkeyp
     assert play.originals("any").exists() == kept and not left
 
 
-def test_a_finished_run_goes_to_another_drive_with_its_read_only_files(tmp_path, monkeypatch):
+@pytest.fixture
+def other_drive(tmp_path, monkeypatch):
+    """A finished run in `work`, which is on another drive than `originals`."""
     out, kept = tmp_path / "work/run", tmp_path / "originals/run"
     out.mkdir(parents=True)
     (out / "a.fnt").write_text("font")
     (out / "a.fnt").chmod(0o444)
+    rename = Path.rename
 
-    def other_drive(*_):
-        raise OSError(17, "The system cannot move the file to a different disk drive")
-    monkeypatch.setattr(Path, "rename", other_drive)
+    def renamed(path, target):
+        if path == out:
+            raise OSError(17, "The system cannot move the file to a different disk drive")
+        return rename(path, target)
+    monkeypatch.setattr(Path, "rename", renamed)
+    return out, kept
+
+
+def test_a_finished_run_goes_to_another_drive_with_its_read_only_files(other_drive):
+    out, kept = other_drive
     play.keep(out, kept)
     assert (kept / "a.fnt").read_text() == "font" and not out.exists()
+
+
+def test_a_run_that_did_not_fit_on_the_other_drive_is_not_taken_for_a_finished_one(other_drive, monkeypatch):
+    out, kept = other_drive
+    copytree = play.shutil.copytree
+
+    def full(source, target, **more):
+        copytree(source, target, **more)
+        raise OSError(112, "There is not enough space on the disk")
+    monkeypatch.setattr(play.shutil, "copytree", full)
+    with pytest.raises(OSError, match="not enough space"):
+        play.keep(out, kept)
+    assert not kept.exists() and (out / "a.fnt").exists()
+    monkeypatch.setattr(play.shutil, "copytree", copytree)
+    play.keep(out, kept)
+    assert (kept / "a.fnt").read_text() == "font" and [p.name for p in kept.parent.iterdir()] == ["run"]
 
 
 def test_a_route_that_names_its_save_is_played_from_the_base_folder_that_holds_it(monkeypatch, tmp_path):
