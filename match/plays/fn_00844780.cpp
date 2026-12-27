@@ -344,10 +344,10 @@ double T::fn_00844780(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
                             *(s32 *)((*(u8 (*)[32])(whole_frame + 0)) + 16) = 0;
                         }
                         v25 = (double)*(s8 *)(a1 + 87);
-                        v24 = 1.4 - v25 * 0.025 - (double)*(s8 *)(a1 + 91) * 0.025;
+                        v24 = (1.4 - v25 * 0.025) - (double)*(s8 *)(a1 + 91) * 0.025;
                         v26 = v25 * 0.02 + 0.8;
                         v27 = v25 * 0.05 + 0.5;
-                        v23 = (double)v27 + v26 + v24 + *(float *)((*(u8 (*)[32])(whole_frame + 0)) + 16) + 1.0;
+                        v23 = ((((double)v27 + v26) + v24) + *(float *)((*(u8 (*)[32])(whole_frame + 0)) + 16)) + 1.0;
                         if (v23 <= 0.0) {
                             v23 = 0.5;
                         }
@@ -933,7 +933,7 @@ double T::fn_00844780(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
                         } else {
                             v28 = (double)*(s16 *)(*(s32 *)a2 * 9 + *(s32 *)(self + 220) + 5) * 0.4 + (double)v29 * 0.6;
                         }
-                        v22 = (s32)(((double)(s16)v59 * v27 + (double)v33 * v26 + (double)v39 * *(float *)((*(u8 (*)[32])(whole_frame + 0)) + 16) + (double)v31 * v24 + (double)(s16)(s32)v28) / v23);
+                        v22 = (s32)((((((double)(s16)v59 * v27 + (double)v33 * v26) + (double)v39 * *(float *)((*(u8 (*)[32])(whole_frame + 0)) + 16)) + (double)v31 * v24) + (double)(s16)(s32)v28) / v23);
                         if (fn_0053b900(a2) != 0 && *(s32 *)(a2 + 83) == *(s32 *)(a1 + 26)) {
                             v22 = (s32)((double)(s16)v22 * 1.45);
                         }
@@ -1271,7 +1271,7 @@ double T::fn_00844780(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
                             } else {
                                 v96 = (double)*(s16 *)(*(s32 *)v74 * 9 + *(s32 *)(self + 220) + 5) * 0.4 + (double)v73 * 0.6;
                             }
-                            v91 = (s32)(((double)(s16)v116 * v27 + (double)v31 * v26 + (double)v104 * *(float *)((*(u8 (*)[32])(whole_frame + 0)) + 16) + (double)(s16)v98 * v24 + (double)(s16)(s32)v96) / v23);
+                            v91 = (s32)((((((double)(s16)v116 * v27 + (double)v31 * v26) + (double)v104 * *(float *)((*(u8 (*)[32])(whole_frame + 0)) + 16)) + (double)(s16)v98 * v24) + (double)(s16)(s32)v96) / v23);
                             if (fn_0053b900(v74) == 0) {
                                 v147 = *(s8 *)(v74 + 100);
                                 if (v147 != 1) {
@@ -1406,7 +1406,7 @@ double T::fn_00844780(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
                                     } else {
                                         v72 = 500;
                                     }
-                                    v69 = (double)v84 * (double)v33 / ((double)v72 * (double)v70);
+                                    v69 = ((double)v84 * (double)v33) / ((double)v72 * (double)v70);
                                     if (v69 < 0.01) {
                                         v69 = 0.01;
                                     } else if (v69 > 10.0) {
@@ -1475,7 +1475,7 @@ double T::fn_00844780(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
                                 *(double *)((*(u8 (*)[32])(whole_frame + 0)) + 24) = v130 * v136;
                                 *(double *)(*(u8 (*)[32])(whole_frame + 0)) = (double)((T *)v135)->fn_00597db0(a4);
                                 if (*(double *)((*(u8 (*)[32])(whole_frame + 0)) + 24) > *(double *)(*(u8 (*)[32])(whole_frame + 0)) && *(double *)((*(u8 (*)[32])(whole_frame + 0)) + 24) > 0.0) {
-                                    v2 = *(double *)(*(u8 (*)[32])(whole_frame + 0)) / *(double *)((*(u8 (*)[32])(whole_frame + 0)) + 24) * v2;
+                                    v2 = (*(double *)(*(u8 (*)[32])(whole_frame + 0)) / *(double *)((*(u8 (*)[32])(whole_frame + 0)) + 24)) * v2;
                                     v134 = *(double *)(*(u8 (*)[32])(whole_frame + 0));
                                 } else {
                                     v134 = *(double *)((*(u8 (*)[32])(whole_frame + 0)) + 24);

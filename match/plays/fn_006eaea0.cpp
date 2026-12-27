@@ -506,7 +506,7 @@ L72_l:;
                 v39 = 1500;
             L159_l:;
                 ;
-                v32 = (double)(v42 * 2000) * (double)*(s8 *)(a2 + 91) * (double)*(s8 *)(a2 + 91) * v36 * v26 / (double)v39;
+                v32 = (((((double)(v42 * 2000) * (double)*(s8 *)(a2 + 91)) * (double)*(s8 *)(a2 + 91)) * v36) * v26) / (double)v39;
                 goto L164_l;
             }
         }
@@ -522,7 +522,7 @@ L72_l:;
         v33 = 1500;
     L163_l:;
         ;
-        v32 = (double)((*(s8 *)(*(s32 *)(self + 109) + 44) + 10) * v38 * 100) * (double)*(s8 *)(a2 + 91) * (double)*(s8 *)(a2 + 91) * v36 * v26 / (double)v33;
+        v32 = (((((double)((*(s8 *)(*(s32 *)(self + 109) + 44) + 10) * v38 * 100) * (double)*(s8 *)(a2 + 91)) * (double)*(s8 *)(a2 + 91)) * v36) * v26) / (double)v33;
     L164_l:;
         ;
         v23 = fn_0090cfc0((s32)v32);

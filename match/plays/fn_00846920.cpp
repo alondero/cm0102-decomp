@@ -385,7 +385,7 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
         v197 = *(s8 *)(a1 + 24);
         v34 = (double)*(s8 *)(a1 + 87);
         v6 = *(s8 *)(a1 + 91);
-        v33 = 1.4 - v34 * 0.025 - (double)v6 * 0.025;
+        v33 = (1.4 - v34 * 0.025) - (double)v6 * 0.025;
         v35 = v34 * 0.02 + 0.8;
         v36 = v34 * 0.05 + 0.5;
         v86 = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(a1);
@@ -583,7 +583,7 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
                     } else {
                         v6 = v13;
                     }
-                    v1 = 0.025 / (double)v6 * v1;
+                    v1 = (0.025 / (double)v6) * v1;
                     if (a6 != 0) {
                         *(s32 *)a6 = *(s32 *)a6 | 32;
                         goto L125_l;
@@ -1141,11 +1141,11 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
             if (v54 > v53) {
                 v53 = v54;
             }
-            v32 = (double)v36 + v35 + v33 + 2.0;
+            v32 = (((double)v36 + v35) + v33) + 2.0;
             if (v32 <= 0.0) {
                 v32 = 0.5;
             }
-            v27 = (s32)(((double)(s16)v74 * v36 + (double)v66 * v35 + (double)(s16)v58 * v33 + (double)(s16)(s32)((double)v54 * 0.65 + (double)v53 * 0.35) + (double)v37) / v32);
+            v27 = (s32)((((((double)(s16)v74 * v36 + (double)v66 * v35) + (double)(s16)v58 * v33) + (double)(s16)(s32)((double)v54 * 0.65 + (double)v53 * 0.35)) + (double)v37) / v32);
             v256 = *(s8 *)(a2 + 100);
             if (v256 != 1) {
                 if (v8 == 0 || (s8)(*(s8 *)(v8 + 69) & 16) == 0 || *(s8 *)(a1 + 34) != 0) {
@@ -1321,13 +1321,13 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
                                 v245 = *(s8 *)(a1 + 87);
                                 *&local_100080 = *(s8 *)(a1 + 86);
                                 *&local_100078 = v245;
-                                v1 = ((double)*&local_100080 * 0.005 + (double)*&local_100078 * 0.02 + 0.8) * v1;
+                                v1 = (((double)*&local_100080 * 0.005 + (double)*&local_100078 * 0.02) + 0.8) * v1;
                                 goto L487_l;
                             case 1:
                                 v244 = *(s8 *)(a1 + 87);
                                 *&local_100070 = *(s8 *)(a1 + 86);
                                 *&local_100068 = v244;
-                                v1 = ((double)*&local_100070 * 0.005 + (double)*&local_100068 * 0.02 + 0.7) * v1;
+                                v1 = (((double)*&local_100070 * 0.005 + (double)*&local_100068 * 0.02) + 0.7) * v1;
                                 goto L487_l;
                             case 4:
                                 v1 = v1 * 0.2;
@@ -1786,7 +1786,7 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
             if (v131 > v130) {
                 v130 = v131;
             }
-            v109 = (s32)(((double)v136 * v36 + (double)(s16)v74 * v35 + (double)*(s16 *)local_100088 * v33 + (double)(s16)(s32)((double)v131 * 0.65 + (double)v130 * 0.35) + (double)v110) / v32);
+            v109 = (s32)((((((double)v136 * v36 + (double)(s16)v74 * v35) + (double)*(s16 *)local_100088 * v33) + (double)(s16)(s32)((double)v131 * 0.65 + (double)v130 * 0.35)) + (double)v110) / v32);
             if (a4 == 0 && fn_005444a0(a1, 0) != 0) {
                 v109 = (s32)((double)(s16)v109 * 0.9);
             }
@@ -1954,9 +1954,9 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
                     if (v173 * v212 < 10.0) {
                         v170 = 10.0 * 0.01;
                     } else if (v1 < 50.0) {
-                        v170 = v173 * v1 * 0.01;
+                        v170 = (v173 * v1) * 0.01;
                     } else {
-                        v170 = v173 * 50.0 * 0.01;
+                        v170 = (v173 * 50.0) * 0.01;
                     }
                 } else {
                     v170 = v1 * 0.01;
@@ -2053,7 +2053,7 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
                     } else {
                         v150 = 500;
                     }
-                    v147 = (double)v151 * (double)v66 / ((double)v150 * (double)v148);
+                    v147 = ((double)v151 * (double)v66) / ((double)v150 * (double)v148);
                     if (v147 < 0.01) {
                         v147 = 0.01;
                     } else if (v147 > 10.0) {
@@ -2189,7 +2189,7 @@ double T::fn_00846920(s32 a1, s32 a2, s32 a3, s8 a4, s32 a5, s32 a6)
                                 return v1 * v185;
                             }
                         }
-                        v1 = v1 * (((20.0 - v189) * v185 + v189) * 0.05 / v192);
+                        v1 = v1 * ((((20.0 - v189) * v185 + v189) * 0.05) / v192);
                     }
                     return v1;
                 }

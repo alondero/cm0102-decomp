@@ -331,7 +331,7 @@ L45_l:;
                                     if (v8 >= 1) {
                                         v23 = v7;
                                     }
-                                    v5 = (double)v24 / (double)v23 * 0.1 * 0.3;
+                                    v5 = (((double)v24 / (double)v23) * 0.1) * 0.3;
                                 } else {
                                     goto L128_l;
                                 }
@@ -343,7 +343,7 @@ L45_l:;
                                     if (v8 >= 1) {
                                         v21 = v7;
                                     }
-                                    v5 = (double)v22 / (double)v21 * 0.1 * 0.35;
+                                    v5 = (((double)v22 / (double)v21) * 0.1) * 0.35;
                                     if (v5 > 0.75) {
                                         v5 = 0.75;
                                         goto L128_l;
@@ -360,7 +360,7 @@ L45_l:;
                                 if (v8 >= 1) {
                                     v19 = v7;
                                 }
-                                v5 = (double)v20 / (double)v19 * 0.1 * 0.55;
+                                v5 = (((double)v20 / (double)v19) * 0.1) * 0.55;
                             } else {
                                 goto L128_l;
                             }
@@ -373,7 +373,7 @@ L45_l:;
                             if (v8 >= 1) {
                                 v6 = v7;
                             }
-                            v5 = (double)v14 / (double)v6 * 0.1 * 0.65;
+                            v5 = (((double)v14 / (double)v6) * 0.1) * 0.65;
                         } else {
                             goto L128_l;
                         }
@@ -396,11 +396,11 @@ L45_l:;
                     v28 = *(s16 *)(v29 + 105);
                     v27 = *(s16 *)(v26 + 105);
                     if (v28 > v27) {
-                        v3 = (s32)((double)(v28 * v28 * v28) * v4 * 1.25) - (s32)((double)(v27 * v27 * v27) * v4 * -1.25);
+                        v3 = (s32)(((double)(v28 * v28 * v28) * v4) * 1.25) - (s32)(((double)(v27 * v27 * v27) * v4) * -1.25);
                         goto L134_l;
                     }
                 }
-                v3 = (s32)((double)(*(s16 *)(v26 + 105) * *(s16 *)(v26 + 105) * *(s16 *)(v26 + 105)) * v4 * 2.5);
+                v3 = (s32)(((double)(*(s16 *)(v26 + 105) * *(s16 *)(v26 + 105) * *(s16 *)(v26 + 105)) * v4) * 2.5);
             L134_l:;
                 ;
                 if (v3 < 200) {
@@ -417,7 +417,7 @@ L45_l:;
         if (v59 >= 1) {
             v58 = v59;
         }
-        v56 = *(s32 *)(self + 12) - ((s32)((double)v60 * (double)v60 * (double)v60 * v4 / (double)v58) + early) / 52;
+        v56 = *(s32 *)(self + 12) - ((s32)(((((double)v60 * (double)v60) * (double)v60) * v4) / (double)v58) + early) / 52;
         if (v61 == (u32)g_009c86a8) {
             v63 = v60 / 10 * 8;
             v55 = (double)(*(s64 *)(v63 + v61) - v56) * v4;
@@ -541,9 +541,9 @@ L68_l:;
 L180_l:;
     ;
     if (a1 != 0) {
-        v98 = (double)*(s16 *)(v10 + 128) * (double)*(s16 *)(v10 + 128) * v4 * 0.0001 + (double)*(s32 *)(self + 16);
+        v98 = (((double)*(s16 *)(v10 + 128) * (double)*(s16 *)(v10 + 128)) * v4) * 0.0001 + (double)*(s32 *)(self + 16);
         if ((double)((T *)*(s32 *)g_00ae1050)->fn_004d0c20(a1) < v98) {
-            v38 = (double)*(s16 *)(v10 + 128) * (double)*(s16 *)(v10 + 128) * v4 * 0.0001 + (double)*(s32 *)(self + 16);
+            v38 = (((double)*(s16 *)(v10 + 128) * (double)*(s16 *)(v10 + 128)) * v4) * 0.0001 + (double)*(s32 *)(self + 16);
         } else {
             v38 = (double)((T *)*(s32 *)g_00ae1050)->fn_004d0c20(a1);
         }
@@ -831,7 +831,7 @@ L180_l:;
             }
         }
     } else {
-        v1 = (s32)((double)(s16)v46 * (double)(s16)v46 * v4 * 0.0001 + (double)*(s32 *)(self + 16));
+        v1 = (s32)((((double)(s16)v46 * (double)(s16)v46) * v4) * 0.0001 + (double)*(s32 *)(self + 16));
         if (v1 < v43) {
             v1 = (s32)((double)v1 * 0.75 + (double)v43 * 0.25);
         }

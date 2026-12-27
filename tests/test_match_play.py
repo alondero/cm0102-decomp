@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 pytest.importorskip("pycparser")
 pytest.importorskip("unicorn")
+import brackets  # noqa: E402
 import match  # noqa: E402
 import play  # noqa: E402
 
@@ -383,6 +384,35 @@ def test_floating_point_is_rounded_where_the_source_says_so():
     root = real.replace("pow(double, double)", "sqrt(double)").replace("1.5", "sqrt(1.5)")
     assert play.rounding(root) == root          # it would call __CIsqrt, which the game does not have
     assert play.rounding(real) == real.replace("\n\ns32", '\n\n#pragma optimize("p", on)\ns32')
+
+
+@pytest.mark.parametrize("before, after", [
+    ("v1 = (double)a1 * v2 * 0.2 * 0.02;", "v1 = (((double)a1 * v2) * 0.2) * 0.02;"),                 # 004d0c60: one pound more, as * 0.004
+    ("v1 = 1.0 - v2 * v2 * 0.2 * 0.02;", "v1 = 1.0 - ((v2 * v2) * 0.2) * 0.02;"),
+    ("return (s32)(v1 + 1.0 + 2.0 - v2);", "return (s32)(((v1 + 1.0) + 2.0) - v2);"),
+    ("v1 = (double)(a1 * 3 * 5) * v2 / 7.0;", "v1 = ((double)(a1 * 3 * 5) * v2) / 7.0;"),
+    ("v3 = a1 * 3 * a2 + 1 + 2;", "v3 = a1 * 3 * a2 + 1 + 2;"),                                        # whole numbers come out the same
+    ("v1 = (double)*(s8 *)(a1 + 4 + a2) * v2 * 0.5;", "v1 = ((double)*(s8 *)(a1 + 4 + a2) * v2) * 0.5;"),
+    ("v3 = (s32)(v1 * 0.5) + a1 + 3;", "v3 = (s32)(v1 * 0.5) + a1 + 3;"),
+    ("if (a1 != 0 && v1 * 0.5 * v2 < -v1 * 2.0 * v2) {\n    }", "if (a1 != 0 && (v1 * 0.5) * v2 < (-v1 * 2.0) * v2) {\n    }"),
+    ("v1 = fn_00401800(v1 * 2.0 * v2, a1)[2] * v1 * 1e-08;", "v1 = (fn_00401800((v1 * 2.0) * v2, a1)[2] * v1) * 1e-08;"),
+    ("v1 = a1 > 2 ? v1 + v2 + 1.0 : 0.0;", "v1 = a1 > 2 ? (v1 + v2) + 1.0 : 0.0;"),
+    ("v1 = *(double *)(*(u8 (*)[8])(a1 + 4)) * v2 * 3.0;", "v1 = (*(double *)(*(u8 (*)[8])(a1 + 4)) * v2) * 3.0;"),
+    ("v1 *= v2 * 3.0 * v2;", "v1 *= (v2 * 3.0) * v2;"),
+    ("v1 = a1 % 3 * a2 * 0.5;", "v1 = (a1 % 3 * a2) * 0.5;"),                                           # `%` is a step like `*` and `/`
+    ("v1 = a1 % a2 / 2 * v1;", "v1 = (a1 % a2 / 2) * v1;"),
+    ("v1 = a1 % 20 + v1 + v2;", "v1 = (a1 % 20 + v1) + v2;"),
+    ("v1 = v5 * v6 * v5;", "v1 = (v5 * v6) * v5;"),                                                    # the second name of a declaration
+    ("v1 = v7[0] * v7[1] * v7[2];", "v1 = (v7[0] * v7[1]) * v7[2];"),
+    ("v1 = static_cast<s32>(v1) * v2 * v1;", "v1 = static_cast<s32>(v1) * v2 * v1;"),                  # not understood: left alone
+    ("v1 = sizeof v1 * v2 * v1;", "v1 = sizeof v1 * v2 * v1;"),
+])
+def test_floating_point_is_calculated_in_the_order_it_is_written(before, after):
+    """Without brackets the compiler joins constants and reorders factors, and then the last digit may be another."""
+    source = '#include "match.h"\n\ns32 fn_00401000(s32 a1, s32 a2)\n{{\n    double v1;\n    float v2;\n    s32 v3;\n    double v4 = 1.0, v5, v6;\n    double *v7;\n    {}\n}}\n'
+    assert brackets.bracketed(source.format(before)) == source.format(after)
+    assert brackets.bracketed(source.format(after)) == source.format(after)
+    assert after in play.rounding(source.format(before))
 
 
 @pytest.mark.parametrize("body, names", [

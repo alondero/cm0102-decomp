@@ -36,6 +36,7 @@ from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, as_completed, wait
 from pathlib import Path
 
+import brackets
 import frame
 import leftovers
 import match
@@ -295,7 +296,9 @@ def set_too_late(sources: dict[int, str]) -> dict[int, str]:
 
 
 def rounding(source: str) -> str:
-    """With floating point: what is stored as a float is rounded there, as by the game's instructions, and not kept in a register."""
+    """With floating point: each step is calculated in the order of the source, and what is stored as a float is rounded there, as by the
+    game's instructions, and not kept in a register."""
+    source = brackets.bracketed(source)
     if not re.search(r"\b(float|double)\b|\d\.\d", source) or re.search(r"\b(sqrt|sin|cos|atan2)\(", source):       # then instructions, not calls
         return source
     at = source.rfind("\n", 0, source.rfind("\n{\n")) + 1         # behind the declarations: `pow` declared below it would be another function
