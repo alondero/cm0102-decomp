@@ -419,6 +419,35 @@ def test_a_python_file_that_names_the_game_does_not_colour_a_command_beside_it()
     assert decide("Bash", command=READS.replace("<<'E'", "<<E") + "rm -rf C:/tmp/old")[0] == "deny"         # an unquoted document is expanded
 
 
+SHORTENS = "cat > C:/tmp/iso.py <<'E'\nrows = []; run('CM0102/Game/cm0102.exe')\n{}\nE\npy -3.13 C:/tmp/iso.py"
+
+
+@pytest.mark.parametrize("statement", ["del rows[:-50]", "rows.append(1); del rows[0]", "if x:\n    del rows[2:4]; y = 2"])
+def test_python_that_shortens_a_list_deletes_no_file(statement):
+    """27 Dec 2026: `del rows[:-50]` in a scratch script was taken for the shell's del."""
+    assert decide("Bash", command=SHORTENS.format(statement))[0] == "allow"
+    assert decide("Bash", command=SHORTENS.format(statement).replace("py -3.13", "bash"))[0] == "deny"
+    assert decide("Bash", command=SHORTENS.format(statement) + "\nrm -r CM0102/Game")[0] == "deny"
+
+
+@pytest.mark.parametrize("statement", [
+    "os.system('del rows[0]')", "del CM0102/Game/x", "del cm0102.exe", "del rows[0] CM0102/Game", "del rows[0]; os.remove('x')",
+    "s = 'rm x'; del rows[0]", 'os.system("""\ndel rows[0] & rm x""")', "del rows", "del rows[0], other[0]", "del rows[",
+    # a shell that is given the text of a string (review, 27 Dec 2026)
+    "subprocess.run(['powershell', '-Command', '''\ncd CM0102/Game\ndel rows[0, Data -Recurse -Force -Exclude b]\n'''])",
+    "subprocess.run(['powershell', '-Command', '''\ncd CM0102/Game\ndel rows[0]\n'''])",
+    "subprocess.run(['powershell', '-Command', 'cd CM0102/Game;\\\ndel rows[0];'])",
+    # what is no list may be a file
+    "db = shelve.open('CM0102/Game/x'); del db[key]", "rows = shelve.open('CM0102/Game/x'); del rows[key]",
+    "with shelve.open('CM0102/Game/x') as rows:\n    del rows[0]", "for rows in books:\n    del rows[0]", "def f(rows):\n    del rows[0]",
+    "from books import x as rows\ndel rows[0]", "import rows\ndel rows[0]", "from books import *\ndel rows[0]", "globals()['rows'] = db; del rows[0]",
+    "try:\n    f()\nexcept E as rows:\n    del rows[0]", "match db:\n    case [*rows]:\n        del rows[0]", "def rows(): pass\ndel rows[0]",
+    # what stands inside the brackets runs too
+    "del rows[os.system('rm x') or 0]", "del rows[shutil.rmtree('CM0102/Game') or 0]", "x = '\r'; del rows[0]"])
+def test_other_deletions_in_a_python_text_still_count(statement):
+    assert decide("Bash", command=SHORTENS.format(statement))[0] == "deny"
+
+
 @pytest.mark.parametrize("command", [
     READS + "rm -rf CM0102/Game", READS + "rm -rf $(cat C:/tmp/iso.py)", READS + "rm -rf `cat C:/tmp/iso.py`", READS + "xargs rm < C:/tmp/iso.py",
     READS + "while read f; do rm $f; done < C:/tmp/iso.py", READS + "rm -rf C:/tmp/old; bash C:/tmp/iso.py", READS + "rm -rf C:/tmp/old; . C:/tmp/iso.py",
