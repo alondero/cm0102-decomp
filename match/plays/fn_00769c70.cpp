@@ -2,6 +2,7 @@
 #include "classes.h"
 void before() {}
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
+struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; };
 
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];
@@ -43,10 +44,8 @@ struct T {
 #pragma optimize("p", on)
 void T::fn_00769c70(s32 a1, s32 a2)
 {
-    u8 whole_frame[3128];
     s32 self = (s32)this;
 
-    u8 frame__98[799];
     s32 local_100010;
     s32 local_100008;
 
@@ -95,7 +94,7 @@ void T::fn_00769c70(s32 a1, s32 a2)
     v2 = 0;
     v1 = 0;
     {
-    fn_00453c30_00453c10 o_local_c69[2];
+    Played played;
     v29 = a2 + 29;
     if (date_earlier((u32)(u8 *)&o_frame_18, v29) != 0) {
         ((T *)(u32)(u8 *)&o_frame_18)->fn_00417c10(v29);
@@ -116,7 +115,7 @@ void T::fn_00769c70(s32 a1, s32 a2)
             if (v12 != 0) {
                 do {
                     v26 = *(s32 *)(v12 + 8);
-                    if (v26 == -1 || ((T *)g_00b6b7c0)->fn_00729600(v26, (u32)((u8 *)&frame__98 + 512)) == 0) {
+                    if (v26 == -1 || ((T *)g_00b6b7c0)->fn_00729600(v26, (u32)&played) == 0) {
                         v3 = 0;
                         v2 = 0;
                         goto L46_l;
@@ -134,7 +133,7 @@ void T::fn_00769c70(s32 a1, s32 a2)
                         v18 = v13 * 1573;
                         v14 = 0;
                         *&local_100010 = v18;
-                        v17 = (u32)(*(u8 (*)[3052])(whole_frame + 64)) + v18;
+                        v17 = (u32)&played + 400 + v18;
                         v15 = v3 * 11;
                         v19 = v20 * 11;
                         v22 = v3;
@@ -177,7 +176,7 @@ void T::fn_00769c70(s32 a1, s32 a2)
                                             }
                                             *(s8 *)(v15 + v1 + 8) = *(s8 *)(v17 + 53);
                                             if (v14 < 11) {
-                                                *(s16 *)(v15 + v1 + 9) = *(s16 *)((u32)(*(u8 (*)[60])(whole_frame + 4)) + *&local_100010 + v14 * 2);
+                                                *(s16 *)(v15 + v1 + 9) = *(s16 *)((u32)&played + 340 + *&local_100010 + v14 * 2);
                                             } else {
                                                 v16 = *(s32 *)g_00ae23bc + *(s32 *)v17 * 110;
                                                 if (*(s32 *)(v16 + 97) != 0) {

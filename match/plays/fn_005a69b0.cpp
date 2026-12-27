@@ -2,6 +2,7 @@
 #include "classes.h"
 void before() {}
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
+struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; };
 
 struct Bits0_4 {
     u8 field : 4;
@@ -33,10 +34,9 @@ struct T {
 
 u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
 {
-    u8 whole_frame[3544];
+    u8 whole_frame[80];
     s32 self = (s32)this;
 
-    u8 frame__44[367];
 
     s8 v1;
     u8 v2;
@@ -85,7 +85,7 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
     s32 v45;
     s32 v46;
     {
-    fn_00453c30_00453c10 o_local_c69[2];
+    Played played;
     v44 = 0;
     {
     List o_frame_0;
@@ -157,12 +157,12 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
                             do {
                                 if (*(s8 *)(v37 + 67) > -1) {
                                     memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 0)), (s32 *)v37, 79);
-                                    ((T *)g_00b6b7c0)->fn_00729600(*(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 8), (u32)((u8 *)&frame__44 + 80));
+                                    ((T *)g_00b6b7c0)->fn_00729600(*(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 8), (u32)&played);
                                     v36 = *(s32 *)*(s32 *)(a1 + 57);
-                                    if (*(s32 *)((u8 *)&frame__44 + 80) == v36) {
-                                        v32 = (u32)(u8 *)&o_local_c69;
-                                    } else if (*(s32 *)((u8 *)&frame__44 + 84) == v36) {
-                                        v32 = (u32)(*(u8 (*)[1592])(whole_frame + 1940));
+                                    if (*(s32 *)&played == v36) {
+                                        v32 = (u32)&played.sides[0];
+                                    } else if (*(s32 *)((u8 *)&played + 4) == v36) {
+                                        v32 = (u32)&played.sides[1];
                                     } else {
                                         goto L89_l;
                                     }
@@ -229,12 +229,12 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
                         do {
                             if (*(s8 *)(v26 + 67) > -1) {
                                 memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 0)), (s32 *)v26, 79);
-                                ((T *)g_00b6b7c0)->fn_00729600(*(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 8), (u32)((u8 *)&frame__44 + 80));
+                                ((T *)g_00b6b7c0)->fn_00729600(*(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 8), (u32)&played);
                                 v25 = *(s32 *)*(s32 *)(a1 + 57);
-                                if (*(s32 *)((u8 *)&frame__44 + 80) == v25) {
-                                    v21 = (u32)(u8 *)&o_local_c69;
-                                } else if (*(s32 *)((u8 *)&frame__44 + 84) == v25) {
-                                    v21 = (u32)(*(u8 (*)[1592])(whole_frame + 1940));
+                                if (*(s32 *)&played == v25) {
+                                    v21 = (u32)&played.sides[0];
+                                } else if (*(s32 *)((u8 *)&played + 4) == v25) {
+                                    v21 = (u32)&played.sides[1];
                                 } else {
                                     goto L111_l;
                                 }
@@ -286,12 +286,12 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
                         do {
                             if (*(s8 *)(v13 + 67) > -1) {
                                 memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 0)), (s32 *)v13, 79);
-                                ((T *)g_00b6b7c0)->fn_00729600(*(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 8), (u32)((u8 *)&frame__44 + 80));
+                                ((T *)g_00b6b7c0)->fn_00729600(*(s32 *)((*(u8 (*)[80])(whole_frame + 0)) + 8), (u32)&played);
                                 v12 = *(s32 *)*(s32 *)(a1 + 57);
-                                if (*(s32 *)((u8 *)&frame__44 + 80) == v12) {
-                                    v9 = (u32)(u8 *)&o_local_c69;
-                                } else if (*(s32 *)((u8 *)&frame__44 + 84) == v12) {
-                                    v9 = (u32)(*(u8 (*)[1592])(whole_frame + 1940));
+                                if (*(s32 *)&played == v12) {
+                                    v9 = (u32)&played.sides[0];
+                                } else if (*(s32 *)((u8 *)&played + 4) == v12) {
+                                    v9 = (u32)&played.sides[1];
                                 } else {
                                     goto L111_l;
                                 }

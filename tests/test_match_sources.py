@@ -111,3 +111,26 @@ def test_no_field_is_written_beside_its_record():
     assert written_only(apart.replace("other + 4", "record + 4")) == []
     assert written_only(apart.replace("s8 *)(other + 4) = 1", "s32 *)(other + 4) = self")) == []        # the compiler parks a pointer
     assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := written_only(p.read_text(encoding="utf-8")))} == {}
+
+
+# What fn_00729600 (find a played match) copies: 287 bytes and two sides of 1,573
+PLAYED = 287 + 2 * 1573
+
+
+def played_match_buffers(source):
+    """Size of each local buffer that a source gives to fn_00729600 as a place for the match"""
+    sizes = {name: int(size) for name, size in re.findall(r"^ +u8 (\w+)\[(\d+)\];$", source, re.M)}
+    found = []
+    for line in source.split("\n"):
+        for name, offset in re.findall(r"fn_00729600\(.*, \(u32\)\(*(?:\(u8 \*\)&?)?(\w+)(?: \+ (\d+))?\)", line):
+            if name in sizes:
+                found.append(sizes[name] - int(offset or 0))
+    return found
+
+
+def test_a_played_match_has_room_for_all_its_bytes():
+    """00769c70 gave 287 bytes; the copy went over its return address (tour-august stopped at 0x570227)."""
+    small = "    u8 frame__98[799];\n    if (((T *)g_00b6b7c0)->fn_00729600(v26, (u32)((u8 *)&frame__98 + 512)) == 0) {\n"
+    assert played_match_buffers(small) == [287]
+    found = {p.stem: played_match_buffers(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert {stem: sizes for stem, sizes in found.items() if any(size < PLAYED for size in sizes)} == {}
