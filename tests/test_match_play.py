@@ -838,6 +838,7 @@ def test_a_reference_is_recorded_again_after_a_click_that_came_too_early(monkeyp
     (tmp_path / "pins.json").write_text("[]")
     monkeypatch.setattr(play.env, "ROOT", tmp_path)
     monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
+    monkeypatch.setattr(play, "wait_for_memory", lambda _: None)
     left = list(errors)
 
     def ran(command, **_):
