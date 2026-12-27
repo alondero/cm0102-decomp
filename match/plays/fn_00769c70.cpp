@@ -2,7 +2,7 @@
 #include "classes.h"
 void before() {}
 struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
-struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; };
+struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };
 
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];

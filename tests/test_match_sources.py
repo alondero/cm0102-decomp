@@ -113,24 +113,32 @@ def test_no_field_is_written_beside_its_record():
     assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := written_only(p.read_text(encoding="utf-8")))} == {}
 
 
-# What fn_00729600 (find a played match) copies: 287 bytes and two sides of 1,573
-PLAYED = 287 + 2 * 1573
+PLAYED = 0xd7a          # the bytes fn_00729600 reads into the place it is given: one played match
 
 
-def played_match_buffers(source):
-    """Size of each local buffer that a source gives to fn_00729600 as a place for the match"""
-    sizes = {name: int(size) for name, size in re.findall(r"^ +u8 (\w+)\[(\d+)\];$", source, re.M)}
+def bytes_of(source, kind):
+    """Size of a type of a source whose fields are bytes, or records of bytes"""
+    if kind == "u8":
+        return 1
+    body = re.search(rf"^struct {kind} {{ (.*) }};$", source, re.M)[1]
+    return sum(bytes_of(source, part) * int(count, 0) for part, count in re.findall(r"(\w+) \w+\[(\w+)\];", body))
+
+
+def played_match_places(source):
+    """Size of each local place that a source gives to fn_00729600"""
     found = []
-    for line in source.split("\n"):
-        for name, offset in re.findall(r"fn_00729600\(.*, \(u32\)\(*(?:\(u8 \*\)&?)?(\w+)(?: \+ (\d+))?\)", line):
-            if name in sizes:
-                found.append(sizes[name] - int(offset or 0))
+    for name, offset in re.findall(r"fn_00729600\(.*?, \(u32\)\(*(?:\(u8 \*\))?&?(\w+)(?: \+ (\d+))?\)", source):
+        if place := re.search(rf"^ +(\w+) {name}(?:\[(\d+)\])?;$", source, re.M):
+            found.append(bytes_of(source, place[1]) * int(place[2] or 1) - int(offset or 0))
     return found
 
 
 def test_a_played_match_has_room_for_all_its_bytes():
-    """00769c70 gave 287 bytes; the copy went over its return address (tour-august stopped at 0x570227)."""
+    """00769c70 gave 287 bytes, then 3433: the copy went over its return address (tour-august stopped inside 0056fab0)."""
     small = "    u8 frame__98[799];\n    if (((T *)g_00b6b7c0)->fn_00729600(v26, (u32)((u8 *)&frame__98 + 512)) == 0) {\n"
-    assert played_match_buffers(small) == [287]
-    found = {p.stem: played_match_buffers(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert played_match_places(small) == [287]
+    record = "struct Side { u8 body[0x625]; Side(); };\nstruct Played { u8 head[287]; Side sides[2]; };\n    Played played;\n    fn_00729600(v26, (u32)&played);\n"
+    assert played_match_places(record) == [3433]
+    found = {p.stem: played_match_places(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert found["fn_00769c70"] and found["fn_005a69b0"]
     assert {stem: sizes for stem, sizes in found.items() if any(size < PLAYED for size in sizes)} == {}
