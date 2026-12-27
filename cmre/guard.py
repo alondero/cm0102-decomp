@@ -14,6 +14,7 @@ mechanical gates remain the control for those (ADR 0011, ADR 0022).
 """
 from __future__ import annotations
 
+import ast
 import itertools
 import json
 import math
@@ -154,11 +155,35 @@ PLAIN_COMMAND = re.compile(rf"(?:\w+={_WORD}|cd {_WORD}|echo(?: {_WORD})*|(?:rm|
                            rf"|(?:timeout \d+ )?py -3\.13 (?!-)[\w./:$~-]+\.py(?: {_WORD})*(?: 2>&1)?(?: \| (?:head|tail)(?: -[\w]+)*)?)")
 
 
+def _without_shortened_lists(text: str) -> str:
+    """A Python text without the word `del` of its statements `del rows[:-50]`, where the text itself gives `rows` a list and never
+    anything else: they delete no file. What stands in the brackets stays, and so do the same words inside a string, since a shell may run
+    them. A text that is no Python, or that can set a name unseen, stays whole."""
+    try:
+        nodes = list(ast.walk(ast.parse(text)))
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return text
+    used = {n.id for n in nodes if isinstance(n, ast.Name)} | {n.name for n in nodes if isinstance(n, ast.alias)}
+    if "\r" in text or used & {"*", "exec", "eval", "globals", "locals", "vars"}:
+        return text
+    lists = [t for n in nodes if isinstance(n, ast.Assign) and isinstance(n.value, (ast.List, ast.ListComp)) for t in n.targets if isinstance(t, ast.Name)]
+    others = {word for n in nodes if n not in lists and not (isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Store))
+              for _, value in ast.iter_fields(n) for word in (value if isinstance(value, list) else [value]) if isinstance(word, str)}
+    names = {t.id for t in lists} - others              # `others`: whatever else has a name here, be it import, parameter, pattern or string
+    lines = [line.encode() for line in text.split("\n")]
+    for n in nodes:
+        if isinstance(n, ast.Delete) and all(isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and t.value.id in names for t in n.targets):
+            line = lines[n.lineno - 1]
+            lines[n.lineno - 1] = line[:n.col_offset] + b"   " + line[n.col_offset + 3:]
+    return b"\n".join(lines).decode()
+
+
 def _without_python_files(cmd: str) -> str:
     """cmd without the texts of Python files it writes, where all else in it is plain: a path that one of them names is then no target of a
     command beside it. What a Python program itself writes is not seen here in any case (see above). A text with a word that removes or
     changes files stays, and so does every text beside a command that could read it or what it prints."""
-    files = [m for m in PYTHON_FILE.finditer(cmd) if not any(p.search(m[4] or "") for p in (MUTATING, GIT_MUTATES, PYTHON_CHANGES))]
+    files = [m for m in PYTHON_FILE.finditer(cmd)
+             if not any(p.search(_without_shortened_lists(m[4] or "")) for p in (MUTATING, GIT_MUTATES, PYTHON_CHANGES))]
     rest = cmd
     for m in files:
         rest = rest.replace(m[0], "", 1)
