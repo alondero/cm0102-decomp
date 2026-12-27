@@ -8,7 +8,7 @@ void fn_0068afd0();
 struct T {
     s32 fn_0068ac40(s32);
 };
-struct V68_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void call(s32, s8, float, s32, s32); };
+struct V68_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void call(s32, s8, s32, s32, s32); };
 
 #pragma optimize("p", on)
 s32 T::fn_0068ac40(s32 a1)
@@ -27,7 +27,7 @@ s32 T::fn_0068ac40(s32 a1)
     s32 v11;
     float v12;
     double v13;
-    s16 v14;
+    s32 best;
     s32 v15;
     double v16;
     s16 v17;
@@ -82,6 +82,7 @@ s32 T::fn_0068ac40(s32 a1)
                 v19 = *(s16 *)(self + 62);
                 for (v10 = 0; v10 < v19; v10 = v10 + 1) {
                     if (*(s32 *)(v5 + v10 * 14) == a1) {
+                        best = (u8)(v10 + 1);
                         v9 = v10 * 14 + v5;
                         v18 = *(float *)(v9 + 4) * 1.5;
                         *(float *)(v9 + 4) = v18;
@@ -111,7 +112,7 @@ s32 T::fn_0068ac40(s32 a1)
                     }
                 }
                 fn_00944c94(v5);
-                ((V68_0 *)self)->call(a1, *(s8 *)(self + 68), v12, v11, v1);
+                ((V68_0 *)self)->call(a1, *(s8 *)(self + 68), best, v11, v1);
                 return 1;
             }
             break;

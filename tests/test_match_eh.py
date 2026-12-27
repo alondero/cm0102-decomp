@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pycparser import c_parser
+from pycparser import c_generator, c_parser
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -184,6 +184,27 @@ def test_a_variable_in_the_place_of_a_date_that_is_gone(monkeypatch, later, apar
         assert stores[1] == stores[0] + 4 and stores[0] in g.frame, stores
     else:
         assert stores == (list(others) if apart else [-16][:len(stores)]), stores
+
+
+def test_a_byte_behind_a_date_outlives_the_date_that_is_built_beside_it(monkeypatch):
+    """fn_004e4ea0: the kind of an offer was stored under one name and read under another, so every offer was of the wrong kind."""
+    # sub esp, 28 / mov eax, [esp+44] / mov [esp+20], al / mov [esp+12], eax / mov [esp+16], eax / lea ecx, [esp+12] / call / mov al, [esp+20]
+    code = OPEN + bytes.fromhex("83ec1c 8b44242c 88442414 90 8944240c 90 8944240c 89442410 90 8d44240c 50")
+    code += b"\xe8" + struct.pack("<i", DTOR + 0x10 - (VA + len(code) + 5)) + bytes.fromhex("83c404 8a442414 90 8b4c241c 90 64890d00000000 83c428 c3")
+    img = linked(cleanup=CLEANUP.replace(b"\x8d\x4d\xec", b"\x8d\x4d\xe4"))
+    start, text = img.sections[0]
+    img.sections[0] = (start, code.ljust(0x100, b"\x90") + text[0x100:0x150] + bytes.fromhex("8b442404 c6400800 c3").ljust(0x10, b"\x90"))
+    img.functions.update({VA: len(code), DTOR + 0x10: 9})
+    monkeypatch.setattr(match, "game", lambda: img)
+    monkeypatch.setattr(lift, "signatures", lambda: {VA: lift.Signature(args=["s32"], ret="s8"), DTOR: lift.Signature(ecx=True, ret="s32"),
+                                                     DTOR + 0x10: lift.Signature(args=["s32"], ret="void")})
+    monkeypatch.setattr(lift, "helpers", lambda: {})
+    monkeypatch.setattr(eh, "CONSTRUCTORS", {DTOR: "Date"})
+    monkeypatch.setattr(eh, "EMPTY", DTOR)
+    g = lift.lift(VA, "s8")
+    byte = [e.a[0].v for b in g.blocks for e in b.effects if e.kind == "store" and e.w == 8]
+    loads = [n.a[0].v for n in lift.reachable(g.blocks) if n.op == "load" and n.w == 8 and n.a[0].op == "frame"]
+    assert len(byte) == 1 and loads == byte, (byte, loads, g.frame, g.objects)
 
 
 @pytest.mark.parametrize("behind, callee, size", [
@@ -1565,3 +1586,34 @@ def test_a_comma_in_an_argument_keeps_its_parentheses(monkeypatch):
                                   "u32 CM_CDECL cm_fn_00401000(u32 x)\n{\n    u32 n; u32 r;\n    r = cm_fn_00402000((n = 1, x));\n    return r + n;\n}\n")
     out = importer.emit(tree, packed, VA)
     assert "fn_00402000((n = 1, x))" in out, out
+
+
+def test_a_date_returned_by_value_is_used_by_its_address(monkeypatch):
+    """26 Dec, 008a7440: `day(clock, place, 24) + 2` lost its place and added 2 to the date itself."""
+    from pycparser import c_generator
+
+    one = f"cm_fn_{min(eh.RETURN_DATE):08x}"
+    tree = c_parser.CParser().parse(f"typedef unsigned u32; u32 {one}(u32, u32, u32); void f(void) {{ u32 x, s; x = {one}(1, &s, 24) + 2; {one}(1, &s, 3); }}")
+    converter = object.__new__(eh.Converter)
+    converter.tree, converter.fn, converter.changed = tree, tree.ext[-1], {one}
+    monkeypatch.setattr(converter, "with_place", lambda c: len(c.args.exprs) > 2, raising=False)
+    converter.remaining_places()
+    text = c_generator.CGenerator().visit(tree.ext[-1])
+    assert f"x = address__({one}(1, 24)) + 2;" in text and f"  {one}(1, 3);" in text
+
+
+@pytest.mark.parametrize("inside, elsewhere", [
+    ("use(&o); if (a) *(int *) &o = a;", True),                                     # fn_007b0050: the club of the next opponent, in the place of a date that is gone
+    ("use(&o); if (a) *(int *) &o = a; a = *(int *) &o;", False),                   # the date's own word is read after it
+    ("use(&o); while (a) { a = *(int *) &o; *(int *) &o = 5; }", False),            # and here in the next round
+    ("*(int *) &o = a; use(&o);", False),
+])
+@pytest.mark.parametrize("kind", ["Date", "Text"])
+def test_a_store_after_the_last_use_of_a_date_belongs_to_the_variable_in_its_place(inside, elsewhere, kind):
+    tree = c_parser.CParser().parse("void f(int a) { *(int *) &o = 0; { made__%s__o(a); %s } g(*(int *) &o); }" % (kind, inside))
+    c = eh.Converter.__new__(eh.Converter)
+    c.tree, c.fn, c.objects = tree, tree.ext[-1], {"o": kind}
+    c.other_users()
+    text = c_generator.CGenerator().visit(tree)
+    assert "g(*((int *) (&o_plain)))" in text
+    assert text.count("o_plain") == (4 if elsewhere and kind == "Date" else 3), text

@@ -8,7 +8,7 @@ SRC = Path(__file__).resolve().parents[1] / "match/src"
 PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
 # Every function of the game starts at a multiple of 16. From here on they do not: import thunks and Microsoft's runtime library, compiled for size.
 RUNTIME = 0x00944C10
-INCLUDES = re.compile(r'^#include "(?:match|classes|disc)\.h"$', re.M)
+INCLUDES = re.compile(r'^#include "(?:match|classes|disc|never_set)\.h"$', re.M)
 
 
 def unfit(text: str, address: int = 0) -> str:
@@ -35,6 +35,7 @@ def unfit(text: str, address: int = 0) -> str:
 @pytest.mark.parametrize("text, why", [
     ('#include "match.h"\n#include "classes.h"\nextern "C" u32 fn_00401000();\nu32 fn_00401000() { return 1; }\n', ""),
     ('#include "match.h"\n#include "disc.h"\nint a;', ""),
+    ('#include "match.h"\n#include "never_set.h"\nint a;', ""),
     ("// number 0x00401000\nint a;", ""),
     ("// guard 0xadab40\nint a;", ""),
     ("void f() {\n    // guard 0xadab40\n}", ""),
@@ -73,3 +74,231 @@ def test_every_stored_source_is_plain():
     found = {p.name: why for p in SRC.glob("*")
              if (why := unfit(p.read_text(encoding="utf-8"), int(p.stem[3:11], 16)) if p.suffix == ".cpp" else "no source")}
     assert not found
+
+
+def test_a_sum_of_money_is_not_written_as_an_address():
+    """10,000,000 pounds is 0x989680, where the game's texts stand. While the data keeps its place the two are equal, so no run
+    of the game shows it; where the data moves, the transfer fee moves with it."""
+    wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
+             if any(int(address, 16) % 500_000 == 0 for address in re.findall(r"\bg_([0-9a-f]{8})\b", p.read_text(encoding="utf-8")))}
+    assert wrong == set()
+
+
+def test_a_length_less_one_is_compared_with_its_sign():
+    """`n <= strlen(text) - 1` is true for every n when the text is empty; the game compares with a sign (jle) and stops."""
+    wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
+             if re.search(r"(?<!\(s32\))(?<!\(s32\)\()\bstrlen\([^;{}]*\) - 1\)+(?:;| \{)", p.read_text(encoding="utf-8"))}
+    assert wrong == set()
+
+
+def written_only(source: str) -> list[str]:
+    """Buffers that get a field of one or two bytes and that nothing reads: the game writes it into a record that stands under another name"""
+    body = source[source.find("\n{\n"):]
+    found = []
+    for name in dict.fromkeys(re.findall(r"^ +u8 (\w+)\[\d+\];$", body, re.M)):
+        uses = [line.strip() for line in body.split("\n") if re.search(rf"\b{name}\b", line)][1:]
+        write = re.compile(rf"\*\(([su]\d+) \*\)\(*(?:\(u8 \*\)&)?{name}(?: \+ \d+)?\)* = (?!.*\b{name}\b)")
+        writes = [write.match(line) for line in uses]
+        if uses and all(writes) and any(m[1] in ("s8", "u8", "s16", "u16") for m in writes):
+            found.append(name)
+    return found
+
+
+def test_no_field_is_written_beside_its_record():
+    """005ab510 put two fields of a record into a buffer of their own; world-start then read them from the list and stopped with a fault."""
+    apart = "\n{\n    u8 record[15];\n    u8 other[15];\n    *(s32 *)record = a1;\n    *(s8 *)(other + 4) = 1;\n    fn_0068d0d0((u32)record, 15);\n}\n"
+    assert written_only(apart) == ["other"]
+    assert written_only(apart.replace("other + 4", "record + 4")) == []
+    assert written_only(apart.replace("s8 *)(other + 4) = 1", "s32 *)(other + 4) = self")) == []        # the compiler parks a pointer
+    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := written_only(p.read_text(encoding="utf-8")))} == {}
+
+
+PLAYED = 0xd7a          # the bytes fn_00729600 reads into the place it is given: one played match
+
+
+def bytes_of(source, kind):
+    """Size of a type of a source whose fields are bytes, or records of bytes"""
+    if kind == "u8":
+        return 1
+    body = re.search(rf"^struct {kind} {{ (.*) }};$", source, re.M)[1]
+    return sum(bytes_of(source, part) * int(count, 0) for part, count in re.findall(r"(\w+) \w+\[(\w+)\];", body))
+
+
+def played_match_places(source):
+    """Size of each local place that a source gives to fn_00729600"""
+    found = []
+    for name, offset in re.findall(r"fn_00729600\(.*?, \(u32\)\(*(?:\(u8 \*\))?&?(\w+)(?: \+ (\d+))?\)", source):
+        if place := re.search(rf"^ +(\w+) {name}(?:\[(\d+)\])?;$", source, re.M):
+            found.append(bytes_of(source, place[1]) * int(place[2] or 1) - int(offset or 0))
+    return found
+
+
+def test_a_played_match_has_room_for_all_its_bytes():
+    """00769c70 gave 287 bytes, then 3433: the copy went over its return address (tour-august stopped inside 0056fab0)."""
+    small = "    u8 frame__98[799];\n    if (((T *)g_00b6b7c0)->fn_00729600(v26, (u32)((u8 *)&frame__98 + 512)) == 0) {\n"
+    assert played_match_places(small) == [287]
+    record = "struct Side { u8 body[0x625]; Side(); };\nstruct Played { u8 head[287]; Side sides[2]; };\n    Played played;\n    fn_00729600(v26, (u32)&played);\n"
+    assert played_match_places(record) == [3433]
+    found = {p.stem: played_match_places(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert found["fn_00769c70"] and found["fn_005a69b0"]
+    assert {stem: sizes for stem, sizes in found.items() if any(size < PLAYED for size in sizes)} == {}
+
+
+# The original compares these values before it rounds them to a float (fst, then fcomp): function and limit
+WIDE = [("fn_00546ab0", "8.0"), ("fn_006f4aa0", "0.65"), ("fn_00849d60", "1.5")]
+
+
+def compared_rounded(source, limit):
+    """Floats that a source compares with a limit in the statement after the one that rounds them"""
+    floats = set(re.findall(r"^ +float (\w+)(?: = .*)?;$", source, re.M))
+    pairs = re.findall(rf"^ *(\w+) = .*;\n *if \((\w+) [<>]=? {re.escape(limit)}\b", source, re.M)
+    return [a for a, b in pairs if a == b and a in floats]
+
+
+def test_a_value_is_compared_with_its_limit_before_it_is_rounded():
+    """13 of 20 is 0.65, but 0.64999998 as a float: the original does not find it below 0.65."""
+    rounded = "    float v1;\n    v1 = (double)a / (double)b;\n    if (v1 < 0.65) {\n"
+    assert compared_rounded(rounded, "0.65") == ["v1"]
+    assert compared_rounded(rounded.replace("float", "double"), "0.65") == []
+    found = {stem: compared_rounded((SRC.parent / f"plays/{stem}.cpp").read_text(encoding="utf-8"), limit) for stem, limit in WIDE}
+    assert {stem: names for stem, names in found.items() if names} == {}
+
+
+# A callee and its argument that it reads, or that it does not write on every way
+READS = {("fn_004ae660", 0), ("fn_004ae8a0", 0), ("fn_009466d0", 1), ("fn_00591840", 1), ("fn_00417c10", 1), ("memcpy", 1),
+         ("fn_005465a0", 3), ("fn_00542100", 2), ("fn_00775610", 2), ("fn_008aa830", 1)}
+
+
+def argument(line, at):
+    """(callee, number of the argument) of the innermost call around a place of a line"""
+    depth = number = 0
+    for i in range(at, -1, -1):
+        if line[i] == ")":
+            depth += 1
+        elif line[i] == "(" and depth:
+            depth -= 1
+        elif line[i] == "(":
+            if called := re.search(r"(\w+)$", line[:i]):
+                return called[1], number
+            number = 0
+        elif line[i] == "," and not depth:
+            number += 1
+    return None
+
+
+def read_unwritten(source):
+    """Local buffers whose first use is a call that reads them, while another buffer of the same stack place was filled before"""
+    lines, found, first = source.split("\n"), [], {}
+    for n, line in enumerate(lines):
+        if declared := re.match(r" *u8 (local_([0-9a-f]+)(?:_\d+)?)\[\d+\];$", line):
+            name, use = declared[1], re.compile(rf"\b{declared[1]}\b")
+            if used := next((k for k in range(n + 1, len(lines)) if use.search(lines[k])), None):
+                first[name] = declared[2], used, argument(lines[used], use.search(lines[used]).start())
+    for name, (place, used, call) in first.items():
+        if call in READS and any(place == other and before < used for other, before, _ in first.values()):
+            found.append(name)
+    return found
+
+
+def test_a_buffer_is_filled_before_it_is_read():
+    """0041b030 wrote its text into one buffer and handed over another: right only while the compiler gives both the same place."""
+    split = "    {\n        u8 local_64[100];\n        fn_0066f4e0((u32)local_64, v1);\n    }\n    {\n        u8 local_64_1[100];\n        ((T *)a3)->fn_004ae660((u32)local_64_1);\n    }\n"
+    assert read_unwritten(split) == ["local_64_1"]
+    assert read_unwritten(split.replace("    }\n    {\n        u8 local_64_1[100];\n", "").replace("local_64_1", "local_64")) == []
+    found = {p.stem: read_unwritten(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert {stem: names for stem, names in found.items() if names} == {}
+
+
+WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "s64": 8, "u64": 8, "double": 8}
+CAST = re.compile(r"(?:\((?:u32|s32|(?:u8|s8|s16|u16|s32|u32|float|double|s64) \*)\)|&)$")
+ACCESS = re.compile(r"\*\((\w+) \*\)$")
+
+
+def uses_of(name, line):
+    """(`read`, `write`, `given` or `some`, first byte, end) of each use of a buffer; `given`: its address leaves, `some`: an index picks the place"""
+    for m in re.finditer(rf"\b{name}\b", line):
+        a, b, at = m.start(), m.end(), 0
+        while True:
+            before = line[:a]
+            if before.endswith("(") and (plus := re.match(r" \+ (\d+)\)", line[b:])):
+                at, a, b = at + int(plus[1]), a - 1, b + plus.end()
+            elif before.endswith("(") and line[b:b + 1] == ")" and not re.search(r"\w\($", before):
+                a, b = a - 1, b + 1
+            elif cast := re.search(r"\*\(u8 \(\*\)\[\d+\]\)$", before) or not ACCESS.search(before) and CAST.search(before):
+                a = cast.start()
+            else:
+                break
+        access = ACCESS.search(before)
+        indexed = re.search(r"\*\(\w+ \*\)\($", before)
+        if access and access[1] in WIDTH:
+            store = not line[:access.start()].strip() and line[b:].startswith(" = ")
+            address = re.search(r"&\(?$", line[:access.start()])
+            yield "given" if address else "write" if store else "read", at, at + WIDTH[access[1]]
+        elif indexed and line[b:].startswith(" + "):
+            end, depth = b, 1
+            while end < len(line) and depth:
+                depth += (line[end] == "(") - (line[end] == ")")
+                end += 1
+            yield "given" if not line[:indexed.start()].strip() and line[end:].startswith(" = ") else "some", at, 0
+        else:
+            yield "given", at, 0
+
+
+def read_unset(source):
+    """Fixed places of local buffers that are read although no line before writes there or hands the buffer over"""
+    lines, found = re.sub(r"\bNEVER_SET\((.*), (\w+)\);", r"\1 = \2;", source).split("\n"), set()
+    for n, line in enumerate(lines):
+        if declared := re.match(r" *u8 (\w+)\[\d+\];$", line):
+            done = []
+            for later in lines[n + 1:]:
+                for kind, a, b in sorted(uses_of(declared[1], later), key=lambda use: use[0] == "write") if declared[1] in later else ():
+                    if kind == "read" and not any(x < b and a < y for x, y in done):
+                        found.add((declared[1], a))
+                    elif kind in ("write", "given"):
+                        done.append((a, b) if kind == "write" else (0, 1 << 30))
+    return sorted(found)
+
+
+# The original reads these before anything sets them
+NEVER_SET_THERE = {
+    "fn_0044c650": [("local_10002c", 0)],                           # behind its error message
+    "fn_008c2180": [("local_244", 0)],                              # behind its error message
+    "fn_0051cb90": [("local_154", 77)],                             # flags of which it clears some bits
+    "fn_005c5f40": [("local_148", 77)],
+    "fn_007942c0": [("local_10", 2)],                               # these three have the original's bytes
+    "fn_007cd630": [("local_10", 2)],
+    "fn_007d3be0": [("local_10", 2)],
+}
+
+
+def test_a_place_in_a_buffer_is_set_before_it_is_read():
+    """0077bc80 wrote three of six countries into one buffer and read all six from another: a crash on the page of host bids."""
+    split = "    u8 local_60[31];\n    u8 record_1[298];\n    *(s32 *)(local_60 + 4) = v1;\n    v2 = *(s32 *)((u8 *)&(*(u8 (*)[290])(record_1 + 8)) + 14);\n"
+    assert read_unset(split) == [("record_1", 22)]
+    assert read_unset(split.replace("(u8 *)&(*(u8 (*)[290])(record_1 + 8)) + 14", "local_60 + 4")) == []
+    assert read_unset("    u8 a[8];\n    if (fn(v1, (u32)a) != 0 && *(s32 *)a == 0) {\n") == []
+    found = {p.stem: read_unset(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert {stem: places for stem, places in found.items() if places} == NEVER_SET_THERE
+
+
+def test_a_source_that_sets_a_leftover_compiles():
+    """Without the header the function is left out of the build, and the game matches with the original instructions."""
+    sources = [p for d in ("plays", "src") for p in (SRC.parent / d).glob("*.cpp")]
+    texts = {p.name: p.read_text(encoding="utf-8") for p in sources}
+    assert [n for n, t in texts.items() if "NEVER_SET(" in t and '#include "never_set.h"' not in t] == []
+
+
+def test_a_negated_byte_has_a_variable_of_its_own():
+    """Visual C++ 6 makes `a + (s8)-b` into `a - b`: 004cb250 lost the overflow of -128. As an argument the byte is safe."""
+    dropped = re.compile(r"(?<!\()(?<!, )\((?:s8|s16)\)-(?!\d)")
+    assert dropped.search("v12 = v11 + (s8)-v1;") and not dropped.search("fn(v1, (s8)-v2, v3)") and not dropped.search("fn((s8)-v2)")
+    found = [f"{p.stem}: {line.strip()[:80]}" for p in sorted(SRC.parent.glob("*/fn_*.cpp"))
+             for line in p.read_text(encoding="utf-8").split("\n") if dropped.search(line)]
+    assert found == []
+
+
+def test_no_call_through_a_table_takes_a_float():
+    """0068ac40 passed a share of points that lay in the place of the best rank: a team was never second there (regional-2002-03-02)."""
+    taken = re.compile(r"virtual \w+ call\([^)]*\b(?:float|double)\b")
+    assert taken.search("virtual void call(s32, s8, float, s32, s32);")
+    assert [p.stem for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if taken.search(p.read_text(encoding="utf-8"))] == []

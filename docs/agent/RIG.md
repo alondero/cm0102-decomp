@@ -160,6 +160,10 @@ A `drag` is made and judged as a `click` is: it fails the run when the game drop
 parts, its row says `idle` and `unrested`, and parity and stored references compare those. Its row also records the
 screen draws, allocations and frees the game made across the press (`held`).
 
+A `right_click` presses the other mouse button (on the tactics page it opens a player's own instructions). The shim
+counts the game's answers anew when that button is released, so the rig also takes work done while it was down as the
+answer.
+
 Each of the four scenarios requires its result with `expect_screen`, on areas named in `rig_play.AREAS`: the club
 column of a player search (Tolley at Arsenal, Henry at Barcelona), the mentality and passing on Team Instructions, and
 the names and the "sub", "inj" and "on" marks of the player ratings.
@@ -366,6 +370,118 @@ page.
 The player fills each place with the first fit player who suits it, in the squad page's order. `"pick": "value"` on
 the `play` step makes that the order by value: the player sorts the page by Value, reads the names, and sorts it back by
 position. (The first Bristol City season, without it, ended in a sacking.)
+
+`"stop_at": ["media response"]` on the `play` step names rules the player leaves alone: it stops at that screen, and
+the answer is somebody's to click. By itself it gives every question one fixed answer, "No Comment" to the press.
+
+`player-actions.json` is a manager's work from 21 Aug to 6 Oct 2001: two players compared, a transfer and a loan bid,
+contracts, discipline, reports, scouts, requests to the board, and the news that these bring. Such pages run code
+that no played season reaches.
+
+`manager-season.json` goes on from the same work with a whole season and answers to the press that vary, up to
+25 Oct 2002: 11,503 steps in about 50 minutes. It makes 3.16 billion draws of the 4,294,967,295 that a log can count,
+so a longer game needs another start. Its raw logs take 2 bytes a draw:
+`play.py reference manager-season --seconds 14000 --work FOLDER` puts them on a drive with 16 GB free, and a sort in
+it plays one build at a time. Comparing its logs needs free memory: with none left the reader waits up to 20 minutes.
+
+**Pins for some scenarios.** `cmre/rig_scenarios/pins-play.json` is part of every reference's key, so it stays as it is.
+A stack place that nobody sets and that shows in a new scenario goes into `pins-more.json`, whose `scenarios` list says
+where it holds; the C++ sets the same value with `NEVER_SET(place, value);` and includes `never_set.h`. Add a scenario
+to a pin only before it is recorded or when it is recorded again, and never while it runs.
+
+Scenarios of clicked pages keep to two rules. **The clock is frozen**, and runs only around a `{"move": [x, y]}`, which
+rests the mouse on a menu entry so that its submenu opens: with the clock running, `manager-weeks` (26 Dec, dropped)
+repeated twice and parted the third time, because the rest came at another draw. **A manager's files stay in
+the run's own game**: the start save names his folders by full paths in `CM0102/Runtime/gdi-england`, so
+`{"files_in": "own"}` comes before the first "Print" or "Save As" of a printout, a search or a training schedule. Such
+a print is a text file while the game's option of direct printing is off, as it is in the start save; never turn it on.
+A tactic has another folder: do not save one. (The tours did, and wrote `Tactics/4-4-2.tct` there; their references were
+recorded with it, so it stays.)
+
+`manager-files.json` prints two clubs and a league, and saves, loads and deletes a search and a training schedule. Its
+`{"file": "own/a.txt"}` steps keep a hash of what the game wrote, and `play.py` compares them as it does pictures.
+
+`news.json` shows 156 news texts of 41 types that no played season brings. Its `news` steps write the message into the
+manager's list, with the number of a real player or club wherever the text names one, and other numbers that vary: **the
+facts are made up**. It proves how the game's code writes a text, never when the game would send it. `news-records.json`
+shows each of the 32 club records, and squads to choose and money from television. `news-bans.json` shows 204 texts of the two types of bans: each cause, length,
+result and way of appeal. **A number that no `case` knows, or a match left out where the text names one, makes the original
+write what its stack happens to hold**; correct C++ then differs (2002 and 3048 did, 26 Dec), so read the original's
+picture before you call the C++ wrong. An impossible number can also bring the game's error box, which
+then covers all that follows: look for steps that show the same picture before you file a reference of clicks.
+A message is shown only if the manager's menu opens it (Reference Manager, News): "You Have News" opens the oldest
+unread one, and is gone when all are read.
+
+`match-pages.json` opens the pages of a match at half time and at full time: overview, statistics, action zones, report,
+ratings, latest scores and the live league table.
+
+`tournaments.json` arranges a friendly league and a friendly cup, sends six scouts out (a cup, our next opponent, youth,
+a club, a nation, a region) and plays to 7 Aug 2001. `managers.json` cancels a tournament and a friendly, and adds a second
+manager with a password. `password.json` starts from a save of that game: a wrong and the right password, then this
+manager resigns, sends abuse, applies for four jobs and retires. Its setup is `setups/two-managers/base`: the usual
+base without `reference-start.sav`, the `game.cfg` of another setup, and as `saves/start.sav` the game saved where
+`managers.json` ends. `play.py` finds the setup of a scenario by the hash in its `expect_start_save`.
+
+`auto-setup.json` clicks nothing. Its `give` steps put text files into the run's own game folder, which the start page
+reads (`fn_00827110`): `quick_start.cfg` names set-up files (`AUTO_SETUP=wales*.txt`) and makes a quick-start file of
+each, `auto_setup.cfg` starts a game. The words, one `NAME=VALUE` a line, in capitals:
+
+| Name | Values |
+| --- | --- |
+| `DATABASE` | `MINIMUM`, `NORMAL`, `MAXIMUM` |
+| `MATCH_STATS` | `SMALL`, `NORMAL`, `LARGE` |
+| `BACKGROUND_LEAGUES` | a word that holds a nation's three-letter code (`WALES`, `ENGLAND`, but `ESP` for Spain), `ALL`, `EUROPE`, `SCANDINAVIA`, `EASTERN_EUROPE`, `ASIA`, `AMERICAS` |
+| `FOREGROUND_LEAGUES` | the same; put it after the background ones, which would turn it back |
+| `ENABLE_MATCH_ENGINE`, `ENABLE_COMPUTER_BIDS`, `ON_HOLIDAY` | `YES`, `NO` |
+
+With `ON_HOLIDAY=YES` the game plays by itself. The clock has to follow the draws from the second draw on: the loading
+screen needs a running clock, and the game seeds from the time soon after. `quick-start.json` starts a game from such a
+quick-start file (`qstart/wales.qst` of the setup `two-managers`) and shows the page of a saved game.
+
+A `switches` step adds words to the game's command line. The game knows `-load FILE`, `-nosound`, `-defaultfont`,
+`-nonetwork`, `-dontcheckram`, `-ignoreenv`, `-media` and the makers' own checks `-verifypics`, `-verifyhist`,
+`-verifysounds`, `-verifyeurocfg` and `-verifyplcfg`, which run when a new game starts.
+
+`world-YEAR-MONTH.json` each play some weeks of a world with Wales in the foreground and all other leagues in the
+background, from a save of that world made by the original (`setups/world-YEAR-MONTH/base/saves/start.sav`): the rules
+of leagues and cups run only on their dates. One month is about 270 million draws and a log of 600 MB.
+
+Pages of those worlds: `world-pages.json` (December 2001: world rankings, awards, average points, seedings, the columns
+of a player search), `world-scout.json` (the same, and scouts who report until 22 December) and `world-national.json`
+(August 2002: the manager takes the job of England, clears the squad and moves players between its teams, and gives his
+club's board an ultimatum). The offer of the job and the board's refusal are `news` messages (6004 and 6022): a message
+that the manager can answer works like one that the game sent. **Answer each question before you open another page**: the
+game counts open questions, and greys "Respond" and "Continue Game" while one is left behind.
+
+`world-media.json` answers the media as manager of a club and of England (messages 3046 and 3048, all answers), then
+resigns. The original has a bug here, which our C++ keeps: the answer to 3046 is written to field 18 and read from field
+20, so the question stays open and greys "Continue Game" until the manager leaves the club.
+
+`languages-1.json` to `-3.json` change the language in Game Settings, three languages each, and show every kind of news
+once and the pages of a club, a player and the menus. The texts of the game branch on the language: a function that
+"plays" in English has not run its other branches. Some kinds of news look up a real transfer deal and stop the original
+when there is none, so these scenarios first play some weeks.
+
+`fonts-and-money.json` copies the game's own `Data/symbol.ttf` into `Data/Fonts` (step `copy`), where the game looks for
+TrueType fonts to offer, then changes the font, the currency and how wages are shown. `tournament-invitation.json` accepts and
+refuses an invitation to a friendly tournament; `world-appeal.json` appeals against bans.
+
+`negotiated-bid.json` puts players on the list and answers the first bid with a higher price that every club hears of.
+`national-squad.json` goes on from `national-vote.json` until the manager of England has to name a squad for the World
+Cup; after an offer made with `news`, "Continue Game" stays without effect until the game has been saved once.
+`name-search.json` finds a player by name. `news-divisions.json`, `news-rules.json` and `news-spain.json` show news of
+divisions, awards and the Spanish Second Division B, which exists only with `DATABASE=NORMAL` or larger. `news` replaces
+messages that are there: at most as many at a time as the newest one's number. A message that the game would never write
+(a stage a competition does not have) stops it, the original too.
+
+The game shows a page "No Memory" and waits for ever when Windows has 2.00 to 2.05 GB of memory left to give: it adds the
+free RAM, of which Windows tells it 2 GB at most, and the free page file in 32 bits, and that sum is then about 0. The run
+ends with "the run's time ran out", which looks like a fault of the C++. `play.py` starts a run only when 5 GB are left,
+and 2 GB more for each run that has just started.
+
+`start-pages.json` opens the pages of the start screen, `verify-files.json` runs the makers' checks of the game's files,
+`tactics-page.json` changes the tactics of a team and of single players, and `manager-notes.json` writes, changes and
+deletes notes on players and clubs.
 
 To get a page's HASH, run the steps that reach it with any twelve hex digits as the key and a `shot` before the
 check: the failure names the key that was read, and the picture shows that it was the intended page. The step proves

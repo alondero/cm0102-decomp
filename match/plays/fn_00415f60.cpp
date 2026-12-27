@@ -79,7 +79,7 @@ void fn_00415f60(s32 a1, s32 a2)
     u8 whole_frame[6840];
 
 
-    u8 frame__0[6363];
+    u8 frame__0[6371];
 
 
 

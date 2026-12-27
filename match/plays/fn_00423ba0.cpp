@@ -133,6 +133,8 @@ void T::fn_00423ba0()
                     v11 = v11 - 1;
                 } while (v11 != 0);
                 if (v9 != 0 && v6 != 0) {
+                    *(s32 *)(whole_frame + 76) = v9;
+                    *(s32 *)(whole_frame + 80) = v6;
                     v1 = 0;
                     v2 = ((V3c_0 *)self)->call(9, (u32)&(*(s32 *)(whole_frame + 24)), (u32)&(*(s32 *)(whole_frame + 0)), 0);
                     v4 = (u32)new fn_00522e00(self, 14, (u32)(*(u8 (*)[48])(whole_frame + 28)), *&(*(s32 *)(whole_frame + 24)), *(s32 *)(self + 4), v2, *(s16 *)(self + 64), 9, 1, *&(*(s32 *)(whole_frame + 0)), 20, 0, 0, 0, (u32)(*(u8 (*)[20])(whole_frame + 4)));

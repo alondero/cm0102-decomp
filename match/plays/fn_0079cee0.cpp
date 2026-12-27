@@ -18,17 +18,16 @@ s32 fn_0090d130();
 extern "C" void fn_00944c9f(s32, s32, ...);
 extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
 struct T {
-    void fn_0079cee0(s32);
+    u8 fn_0079cee0(s32);
 };
 
-void T::fn_0079cee0(s32 a1)
+u8 T::fn_0079cee0(s32 a1)
 {
     u8 whole_frame[512];
     s32 self = (s32)this;
 
 
     s32 v1;
-    s32 v2;
     s32 v3;
     s32 v4;
     s32 v5;
@@ -76,9 +75,6 @@ void T::fn_0079cee0(s32 a1)
                                 v11 = *(s32 *)v3;
                                 v20 = 1;
                                 v1 = *(s32 *)(v3 + 4);
-                                v2 = v1;
-                            } else {
-                                v1 = v2;
                             }
                         }
                         v3 = v3 + 16;
@@ -152,8 +148,9 @@ void T::fn_0079cee0(s32 a1)
                         } while (v1 != 0);
                     }
                 }
-                return;
+                return 1;
             }
         }
     }
+    return 0;
 }

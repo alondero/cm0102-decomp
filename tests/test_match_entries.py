@@ -87,3 +87,26 @@ def test_cleanup_code_counts_with_its_function():
     img.functions[LOW + 0x70] = 1
     s = entries.sort(img, LOW, LOW + 0x400, {LOW, LOW + 0x70}, set(), set())
     assert s.sizes[LOW] == 6 and s.elsewhere == {LOW: 13} and s.code == 6 + 13 + 1
+
+
+def test_a_function_that_runs_on_into_the_next_entry_is_cut_wrongly():
+    """26 Dec: 00434050 was listed as three functions, cut behind a `push`, and 005752f0 began 16 bytes too late."""
+    one = image({LOW: bytes.fromhex("6a01"), LOW + 2: bytes.fromhex("6a025959c3")})
+    one.functions = {LOW: 2, LOW + 2: 5}
+    assert entries.cut_wrongly(one) == [(LOW, "runs on into 00401002")]
+    late = image({LOW: b"\xc3" + b"\x90" * 3 + bytes.fromhex("53558b2c90"), LOW + 9: bytes.fromhex("5e5d5bc3")})
+    late.functions = {LOW: 1, LOW + 9: 4}
+    assert entries.cut_wrongly(late) == [(LOW + 9, "code from 00401004 on runs into it")]
+
+
+def test_a_jump_table_or_filling_between_two_functions_is_no_part_of_the_next_one():
+    table = struct.pack("<2I", LOW, LOW + 1)
+    one = image({LOW: b"\x90\xc3\x8b\xff" + table + b"\x00\x01" + b"\x90" * 2, LOW + 0x10: b"\xc3", LOW + 0x11: b"\xcc" * 15, LOW + 0x20: b"\xc3"})
+    one.functions = {LOW: 2, LOW + 0x10: 1, LOW + 0x20: 1}
+    assert entries.cut_wrongly(one) == []
+
+
+def test_no_function_of_the_game_is_cut_wrongly():
+    if not match.GAME.exists():
+        pytest.skip("needs the game's cm0102.exe")
+    assert [va for va, _ in entries.cut_wrongly(match.game()) if va < 0x00944b00] == []

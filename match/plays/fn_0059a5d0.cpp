@@ -221,12 +221,12 @@ void T::fn_0059a5d0(s32 a1, s32 a2)
     if (*(s8 *)(v19 + 100) == 1) {
         if (*(s16 *)(v19 + 128) != 0) {
             v18 = *(s16 *)(v19 + 128);
-            v14 = (s32)((double)fn_0090cfc0(200) + (double)v7 * 1.25 + (double)v18 * 0.5 + 300.0);
+            v14 = (s32)((((double)fn_0090cfc0(200) + (double)v7 * 1.25) + (double)v18 * 0.5) + 300.0);
             if (v18 > 0x128e) {
                 v14 = (s32)((double)v14 * 1.25);
             }
         } else {
-            v14 = (s32)((double)fn_0090cfc0(400) + (double)v7 * 1.25 + 600.0);
+            v14 = (s32)(((double)fn_0090cfc0(400) + (double)v7 * 1.25) + 600.0);
         }
     } else {
         v51 = *(s16 *)(v19 + 128);

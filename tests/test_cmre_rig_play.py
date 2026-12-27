@@ -621,6 +621,18 @@ def test_a_team_problem_is_answered_with_a_fresh_team(monkeypatch):
     assert "only 10 players" in short["blocked"]["why"]
 
 
+def test_a_play_stops_at_the_screens_it_is_asked_to_leave_alone():
+    """Every question has one fixed answer, "No Comment" to the press for one: another answer is somebody's to click."""
+    asked = frame([mark(HEADING, "Please Confirm", "yellow"), mark((300, 565), "No"), mark((690, 565), "Yes")])
+    script = [(NEWS, [45, 121]), (asked, [704, 573]), (STRANGE, None)]
+    assert [d["rule"] for d in play(ScriptedGame(script))["decisions"]] == ["continue", "confirm team"]
+    left = play(ScriptedGame([script[0], (asked, None)]), stop_at=["confirm team"])
+    assert [d["rule"] for d in left["decisions"]] == ["continue"] and "asked to stop at confirm team" in left["blocked"]["why"]
+    spec = {"until": "2002-01-01", "seconds": 10}
+    assert rig_play.spec_problem({**spec, "stop_at": ["media response"]}) is None
+    assert all("stop_at" in rig_play.spec_problem({**spec, "stop_at": bad}) for bad in (["press"], "media response", [{}]))
+
+
 def test_a_play_may_ask_for_the_most_valuable_team():
     spec = {"until": "2002-01-01", "seconds": 10}
     assert rig_play.spec_problem({**spec, "pick": "value"}) is None
@@ -742,6 +754,10 @@ def test_every_season_route_names_its_end_date():
     assert routes
     for route in routes:
         steps = json.loads(route.read_text(encoding="utf-8"))
+        if "end_on_date" in steps[-1]:          # the run fails when the game does not get there
+            continue
+        if "screen" in steps[-1]:               # play.py compares every picture, the last one too, with the original's
+            continue
         dates = [i for i, step in enumerate(steps) if "expect_date" in step]
         assert dates, f"{route.name} names no date"
         assert not any({"ready", "clock", "play"} & step.keys() for step in steps[dates[-1]:]), route.name
@@ -755,7 +771,12 @@ def test_every_scenario_freezes_the_clock_near_its_start():
         steps = json.loads(route.read_text(encoding="utf-8"))
         if not isinstance(steps, list):                    # holiday-slices.json is a plan over another route
             continue
-        clocks = [step["clock"] for step in steps[:20] if "clock" in step]
+        loaded = next((i for i, step in enumerate(steps) if "until_date_not" in step), 0)
+        clocks = [step["clock"] for step in steps[:max(20, loaded + 4)] if "clock" in step]
+        if not {"click", "key", "next_page", "play"} & {name for step in steps for name in step}:
+            # it plays by itself from set-up files: a clock set at the first draw is the same in every run
+            assert any(isinstance(clock, dict) and clock.get("on_draw") for clock in clocks), route.name
+            continue
         assert any(isinstance(clock, dict) and "at_ms" in clock and "per_ms" not in clock for clock in clocks), route.name
 
 

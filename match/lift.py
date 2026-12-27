@@ -2329,7 +2329,7 @@ class Builder(Maker):
             a, c = self.value(i, 0), self.value(i, 1)
             self.assign(i, 0, c)
             self.assign(i, 1, a)
-        elif "stos" in name or "movs" in name or "scas" in name:
+        elif "stos" in name or "movs" in name or "scas" in name or "cmps" in name:
             self.string(name)
         else:
             raise Unsupported(f"instruction {name}")
@@ -2393,6 +2393,13 @@ class Builder(Maker):
             self.flags("scan", size)
             return
         count = self.bin("mul", self.read("ecx"), self.c(w // 8)) if rep else self.c(w // 8)
+        if "cmps" in base:
+            if name.split()[0] not in ("repe", "repz", "rep"):
+                raise Unsupported("comparison of one place")
+            self.flags("strcmp", self.raw("memcmp", self.read("esi"), dst, count))
+            for r in ("esi", "edi", "ecx"):
+                self.write(r, self.raw("undef", v=r))
+            return
         if "stos" in base:
             self.effects.append(Effect("set", [dst, self.trunc(self.read("eax"), w), count], self.pos, w))
         else:
@@ -2890,12 +2897,12 @@ def how_used(i, k: int) -> list[str]:
 
 def separate_objects(b: Builder) -> None:
     """Every constructor call begins an object of its own, also where the compiler reuses the place of an earlier one.
-    A use belongs to the constructor that reaches it; if several do, they fill the same object. In a place of two words
-    each word is followed for itself: a variable may lie in one of them when the object is gone."""
+    A use belongs to the constructor that reaches it; if several do, they fill the same object. Each word is followed for
+    itself: a variable may lie in one of them when the object is gone, and what lies behind a date outlives it."""
     blocks, lowest = b.blocks, APART
     for place, size in list(b.placed.items()):
         inside = lambda n: n is not None and n.op == "frame" and place <= n.v < place + size  # noqa: E731
-        words = (0, 4) if size == 8 else (0,)
+        words = tuple(range(0, max(size, 1), 4))
         begins: list[list] = [[] for _ in blocks]       # (position, words)
         alone: set = set()              # stores of one value: a variable kept in the place of an object that is gone
         pairs: list = []                # stores of two words after each other: a copy of an object
@@ -2914,7 +2921,7 @@ def separate_objects(b: Builder) -> None:
                         begins[n].append((e.pos, mine))
                         alone.add((n, e.pos))
                     elif size != 8 and e.w == 32 and not at:
-                        begins[n].append((e.pos, words))
+                        begins[n].append((e.pos, (0,)))
                         if size > 4 and not any(x.kind == "store" and x.a[0].op == "frame" and x.a[0].v == place + 4 for x in block.effects):
                             alone.add((n, e.pos))
         if sum(map(len, begins)) < 2:
@@ -2952,7 +2959,7 @@ def separate_objects(b: Builder) -> None:
         def touched(user, k, a) -> tuple:
             """The words that a load or a store uses; whoever gets the address uses all."""
             if isinstance(user, Node) and user.op == "load" or isinstance(user, Effect) and user.kind == "store" and k == 0:
-                return tuple(w for w in words if size != 8 or w < a.v - place + user.w // 8 and a.v - place < w + 4) or words
+                return tuple(w for w in words if w < a.v - place + user.w // 8 and a.v - place < w + 4) or words
             return words
 
         users = [(n, k, a, n.blk, n.pos) for n in reachable(blocks) if n.op != "phi" for k, a in enumerate(n.a) if inside(a)]

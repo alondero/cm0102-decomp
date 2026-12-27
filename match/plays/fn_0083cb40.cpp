@@ -852,7 +852,7 @@ void T::fn_0083cb40(s32 a1, s32 a2, s8 a3, s32 a4)
                             }
                             goto L259_l;
                         }
-                        v159 = (s32)(((double)v160 * 0.13 - 1.98) * (double)*&(*(s32 *)(whole_frame + 88)) * 0.02);
+                        v159 = (s32)((((double)v160 * 0.13 - 1.98) * (double)*&(*(s32 *)(whole_frame + 88))) * 0.02);
                         v172 = *(s32 *)(v161 + 97);
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *&(*(s32 *)(whole_frame + 88)) / 68 - 35;
                         v173 = *(s16 *)(v172 + 7);
@@ -865,7 +865,7 @@ void T::fn_0083cb40(s32 a1, s32 a2, s8 a3, s32 a4)
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 44)) = v171;
                         v167 = *(s32 *)(*(u8 (*)[8])(whole_frame + 44));
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 44)) = v170;
-                        *(s32 *)(*(u8 (*)[8])(whole_frame + 44)) = (s32)((double)v169 * 0.25 + (double)v168 * 12.5 + (double)v167 * 12.5 + (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 44)) * 0.25);
+                        *(s32 *)(*(u8 (*)[8])(whole_frame + 44)) = (s32)((((double)v169 * 0.25 + (double)v168 * 12.5) + (double)v167 * 12.5) + (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 44)) * 0.25);
                         if (*(s8 *)(v161 + 61) == 11 && fn_006e86d0(*(s32 *)(a2 + 207), v161, a2, 1, *(s32 *)(*(u8 (*)[8])(whole_frame + 44))) < v159) {
                             if (((Bits0_6 *)(v158 + 53))->field != 2 || ((T *)(u32)g_00ae2c90)->fn_0054cdb0(*(s32 *)(v161 + 62), *(s32 *)(v161 + 66)) > *(s8 *)(v161 + 91) + *(s8 *)(v161 + 90) + 450 && ((T *)(v158 + 45))->fn_0054cdb0(*(s32 *)g_00ae2c90, g_00ae2c94) < 450) {
                                 v166 = *(s32 *)(v161 + 82);
@@ -1066,7 +1066,7 @@ void T::fn_0083cb40(s32 a1, s32 a2, s8 a3, s32 a4)
                     if (v59 >= 1) {
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 0)) = v59;
                     }
-                    v126 = (s32)((100.0 - (double)v127 / (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 0)) * 100.0) * 0.5) + (20 - (s8)(s32)((100.0 - (double)v127 / (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 0)) * 100.0) * 0.5) / 5);
+                    v126 = (s32)((100.0 - ((double)v127 / (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 0))) * 100.0) * 0.5) + (20 - (s8)(s32)((100.0 - ((double)v127 / (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 0))) * 100.0) * 0.5) / 5);
                     if (v71 != 0) {
                         v132 = *(s32 *)(*(u8 (*)[8])(whole_frame + 44));
                         v134 = v126;
@@ -1391,15 +1391,15 @@ void T::fn_0083cb40(s32 a1, s32 a2, s8 a3, s32 a4)
                     switch ((s32)v65) {
                     case 0:
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s16 *)(a2 + 128);
-                        *(s32 *)(v62 + 11) = (s32)((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * v64 + v61 * 2.5 - v58 * 2.5);
+                        *(s32 *)(v62 + 11) = (s32)(((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * v64 + v61 * 2.5) - v58 * 2.5);
                         break;
                     case 1:
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s16 *)(a2 + 128);
-                        *(s32 *)(v62 + 11) = (s32)((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * v64 + (v61 + v61) - (v58 + v58));
+                        *(s32 *)(v62 + 11) = (s32)(((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * v64 + (v61 + v61)) - (v58 + v58));
                         break;
                     case 2:
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s16 *)(a2 + 128);
-                        *(s32 *)(v62 + 11) = (s32)((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * v64 + v61 * 1.8 - v58 * 1.8);
+                        *(s32 *)(v62 + 11) = (s32)(((double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8)) * v64 + v61 * 1.8) - v58 * 1.8);
                         break;
                     case 3:
                     case 4:
@@ -1423,7 +1423,7 @@ void T::fn_0083cb40(s32 a1, s32 a2, s8 a3, s32 a4)
                         break;
                     case 1:
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s16 *)(a2 + 128);
-                        v50 = (double)v51 + (double)v51 + (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8));
+                        v50 = ((double)v51 + (double)v51) + (double)*(s32 *)(*(u8 (*)[8])(whole_frame + 8));
                         break;
                     case 2:
                         *(s32 *)(*(u8 (*)[8])(whole_frame + 8)) = *(s16 *)(a2 + 128);

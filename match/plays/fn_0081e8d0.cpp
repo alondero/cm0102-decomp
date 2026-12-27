@@ -1,3 +1,4 @@
+#include "never_set.h"
 #include "match.h"
 #include "classes.h"
 void before() {}
@@ -43,6 +44,7 @@ void fn_0081e8d0()
     fn_004568f0_005a53c0 o_frame[35];
     v4 = 0;
     v2 = 0;
+    NEVER_SET(v1, 0);
     fn_0041bfb0();
     fn_0066f4e0((u32)g_00dd70a8, (u32)g_00a80288);
     ((T *)(u32)g_00b74450)->fn_00803f30(g_00ae31a8, g_00ae3184, (u32)g_00dd70a8);

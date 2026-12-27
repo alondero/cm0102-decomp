@@ -104,10 +104,6 @@ void T::fn_0083f3a0(s32 a1, s32 a2, s32 a3)
     u8 whole_frame[256];
     s32 self = (s32)this;
     u8 local_100040[8];
-    s32 local_100038;
-    s32 local_100030;
-    s32 local_100028;
-    s32 local_100020;
     u8 local_100018[8];
     u8 local_100010[8];
     u8 local_100008[8];
@@ -189,8 +185,7 @@ void T::fn_0083f3a0(s32 a1, s32 a2, s32 a3)
     s32 v71;
     s32 v72;
     s32 v73;
-    s32 v74;
-    s32 v75;
+    s64 least;
     s32 v76;
     s32 v77;
     s32 v78;
@@ -742,23 +737,18 @@ void T::fn_0083f3a0(s32 a1, s32 a2, s32 a3)
                                                                     if (v20 == 11 && v72 != 0 && ((T *)g_00ae2a38)->fn_005a0590(v72) != 0 && *(s8 *)(((T *)g_00ae2a38)->fn_005a0590(v72) + 357) == 1) {
                                                                         if (fn_00600a50(v72, 0, 1, 0, 0) != 0) {
                                                                             if (*(s64 *)(*(u8 (*)[20])(whole_frame + 4)) < ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(v9, v72, 0, -1, 0)) {
-                                                                                v74 = *(s32 *)(*(u8 (*)[20])(whole_frame + 4));
-                                                                                *&local_100020 = *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4);
+                                                                                least = *(s64 *)(*(u8 (*)[20])(whole_frame + 4));
                                                                             } else {
-                                                                                v74 = ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(v9, v72, 0, -1, 0);
-                                                                                *&local_100028 = v74 >> 31;
+                                                                                least = ((T *)*(s32 *)g_00ae1050)->fn_004d0c60(v9, v72, 0, -1, 0);
                                                                             }
                                                                         } else {
-                                                                            v74 = *(s32 *)(v9 + 82);
-                                                                            v75 = *(s32 *)((*(u8 (*)[20])(whole_frame + 4)) + 4);
-                                                                            if (*(s64 *)(*(u8 (*)[20])(whole_frame + 4)) < v74) {
-                                                                                v74 = *(s32 *)(*(u8 (*)[20])(whole_frame + 4));
-                                                                                *&local_100030 = v75;
+                                                                            least = *(s32 *)(v9 + 82);
+                                                                            if (*(s64 *)(*(u8 (*)[20])(whole_frame + 4)) < least) {
+                                                                                least = *(s64 *)(*(u8 (*)[20])(whole_frame + 4));
                                                                             } else {
-                                                                                *&local_100038 = v74 >> 31;
                                                                             }
                                                                         }
-                                                                        *(s64 *)(*(u8 (*)[20])(whole_frame + 4)) = v74;
+                                                                        *(s64 *)(*(u8 (*)[20])(whole_frame + 4)) = least;
                                                                     }
                                                                     if (*(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 8) == 0) {
                                                                         *(s32 *)((*(u8 (*)[32])(whole_frame + 24)) + 8) = ((T *)*(s32 *)g_00ae1050)->fn_004cf5a0(v9);

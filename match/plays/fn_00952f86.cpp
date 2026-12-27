@@ -6,13 +6,8 @@ struct Bits0_1 {
 extern "C" s32 fn_00951f87(s32, s32, s32);
 extern "C" void fn_00952006(s32);
 extern "C" void fn_00952034(s32);
-struct T {
-    u32 fn_00952f86(s32, s32);
-};
-
-u32 T::fn_00952f86(s32 a1, s32 a2)
+extern "C" u32 fn_00952f86(s32 a1, s32 a2)
 {
-    s32 self = (s32)this;
     struct { u8 sum[12]; s32 count; } frame;
     u8 *local_28 = frame.sum;
     s32 v1;

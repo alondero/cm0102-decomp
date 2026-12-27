@@ -1334,8 +1334,9 @@ def cmd_rig(a) -> int:
             if not (a.steps and a.out and a.tag):
                 print('rig run: --steps, --out and --tag are required', file=sys.stderr)
                 return 2
-            report = rig.run(a.paths[0], json.loads(a.steps.read_text(encoding='utf-8')), a.out, a.tag,
-                             game_args=rig.game_args(rig.DEFAULT_SEED if a.seed is None else a.seed),
+            steps = json.loads(a.steps.read_text(encoding='utf-8'))
+            report = rig.run(a.paths[0], steps, a.out, a.tag,
+                             game_args=rig.game_args(rig.DEFAULT_SEED if a.seed is None else a.seed, steps),
                              manifest=manifest(a.manifest), virtual_clock=a.virtual_clock,
                              calls_per_ms=a.calls_per_ms, network=a.network,
                              seconds=a.seconds, stop_draws=a.stop_draws, stop_row=a.stop_row, after=a.after,

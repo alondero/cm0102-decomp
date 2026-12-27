@@ -12,6 +12,7 @@ import argparse
 import collections
 import copy
 import functools
+import itertools
 import pickle
 import re
 import struct
@@ -2000,10 +2001,13 @@ class Converter:
         return n > 1 and (called_name(c) not in self.changed or d is None or n > len(d.type.args.params))
 
     def remaining_places(self) -> None:
-        """Once a function returns its result by value, all its calls do."""
-        for c in self.find(A.FuncCall):
+        """Once a function returns its result by value, all its calls do; who uses the place they gave back uses the result's."""
+        alone = {id(s) for block in self.blocks() for s in block}
+        for c in list(self.find(A.FuncCall)):
             if called(c) in RETURN_DATE and called_name(c) in self.changed and self.with_place(c):
                 del c.args.exprs[1]
+                if id(c) not in alone:
+                    c.name, c.args = A.ID("address__"), A.ExprList([A.FuncCall(c.name, c.args)])
 
     def without_braces(self, block) -> bool:
         """Statements of a case, or a block of its own inside another: the writer prints no braces around either."""
@@ -2152,6 +2156,20 @@ class Converter:
         after = next(after for items, after in patterns.places(self.fn.body, []) if items is block)
         return not patterns.dead(block, at, after, name, {})
 
+    def stores_after(self, o: str, items: list) -> list:
+        """The uses of `o` as the target of a store, after which nothing in its block uses it: a date, whose destructor is empty, is gone there."""
+        uses = [n for s in items for n in self.find(A.ID, s) if n.name == o]
+        targets = {id(t.expr.expr.expr) for s in items for e in [s, *self.find(A.Assignment, s)] if isinstance(e, A.Assignment) and e.op == "="
+                   and isinstance(t := e.lvalue, A.UnaryOp) and t.op == "*" and isinstance(t.expr, A.Cast) and isinstance(t.expr.expr, A.UnaryOp)}
+        found = list(itertools.takewhile(lambda n: id(n) in targets, reversed(uses)))
+        last, before = {id(n) for n in found}, {id(n) for n in uses[:len(uses) - len(found)]}
+        for s in items:
+            for loop in [s, *self.find((A.While, A.DoWhile, A.For), s)]:
+                inside = {id(n) for n in self.find(A.ID, loop)} if isinstance(loop, (A.While, A.DoWhile, A.For)) else set()
+                if inside & last and inside & before:
+                    return []
+        return found
+
     def other_users(self) -> None:
         """What uses an object's place before it is built, or outside its block, is another variable."""
         for o, kind in list(self.objects.items()):
@@ -2162,6 +2180,7 @@ class Converter:
                 inside = {id(n) for s in block[at + 1:] for n in self.find(A.ID, s)}
                 outside = [n for n in self.find(A.ID) if n.name == o and id(n) not in inside]
                 if outside:
+                    outside += self.stores_after(o, block[at + 1:]) if kind == "Date" else []
                     plain = f"{o}_plain"
                     t = ("arr", importer.BASE["u32"], size_of(kind) // 4) if size_of(kind) % 4 == 0 else ("arr", importer.BASE["u8"], size_of(kind))
                     self.fn.body.block_items.insert(0, declaration(plain, t))

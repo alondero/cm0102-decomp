@@ -28,7 +28,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, PARTIAL, CACHE = HERE / "src", HERE / "partial", HERE / ".cache"
-MAIN = Path(os.environ.get("CM0102_ROOT", "F:/src/cm0102-decompiled"))
+
+
+def main_folder(usual: Path = Path("F:/src/cm0102-decompiled")) -> Path:
+    """Where the game and the compiler are: for a worktree the main folder, for a clone elsewhere its own."""
+    given = os.environ.get("CM0102_ROOT")
+    return Path(given) if given else usual if usual.exists() else HERE.parent
+
+
+MAIN = main_folder()
 GAME = MAIN / "CM0102/Game/cm0102.exe"
 GAME_SHA256 = "0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86"
 COMPILER = MAIN / "tools/msvc6/msvc6.5"
@@ -357,12 +365,20 @@ def detail():
 
 # --- compiling -------------------------------------------------------------------------------------------------------
 
-HEADERS = ("match.h", "classes.h", "disc.h")
+HEADERS = ("match.h", "classes.h", "disc.h", "never_set.h")
 
 
 def key(source: str, flags=FLAGS) -> str:
     used = [header(name) for name in HEADERS if f'"{name}"' in source or name == "match.h"]
     return hashlib.sha256("\0".join([source, *used, *flags]).encode("latin-1", "replace")).hexdigest()
+
+
+COMPILE_RULES = "1"     # what `run_compiler` refuses: another number compiles every source again, and changes no answer about a source
+
+
+def object_file(source: str, flags=FLAGS) -> Path:
+    name = hashlib.sha256(f"{COMPILE_RULES} {key(source, flags)}".encode()).hexdigest()
+    return CACHE / name[:2] / name
 
 
 @functools.cache
@@ -423,6 +439,9 @@ def run_alone(command: list[str], folder, environment: dict, limit: float = 180,
         kernel.CloseHandle(job)
 
 
+ROUNDED = re.compile(r"(\w+)\.cpp\((\d+)\) : warning (C4244: .* from '(?:const )?(?:double|float)' to '(?!float|double).*)")
+
+
 def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str, tuple[bytes | None, str]]:
     environment = {**{k: v for k, v in os.environ.items() if k.upper() not in ("CL", "_CL_")}, "PATH": f"{COMPILER / 'Bin'};{os.environ['PATH']}", "INCLUDE": str(COMPILER / "Include")}
     with tempfile.TemporaryDirectory(prefix="match-") as work:
@@ -430,14 +449,20 @@ def run_compiler(sources: dict[str, str], flags, limit: float = 180) -> dict[str
             Path(work, name + ".cpp").write_text(source, encoding="latin-1", errors="replace", newline="\n")
         for name in HEADERS:
             Path(work, name).write_text(header(name), newline="\n")
-        code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-w", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
+        code, printed = run_alone([str(COMPILER / "Bin/CL.EXE"), "-nologo", "-c", "-W3", *flags, *(n + ".cpp" for n in sources)], work, environment, limit)
         errors: dict[str, str] = {}
+        rounded: dict[str, str] = {}
         for line in printed.splitlines():
             if m := re.match(r"(\w+)\.cpp\((\d+)\) : (?:fatal )?error (.*)", line):
                 errors.setdefault(m[1], f"line {m[2]}: {m[3]}")
+            elif m := ROUNDED.match(line):              # the original asks for it: it calls __ftol
+                rounded.setdefault(m[1], f"line {m[2]}: {m[3]}")
         out = {}
         for name in sources:
             path = Path(work, name + ".obj")
+            if name in rounded:
+                out[name] = None, errors.get(name, rounded[name])
+                continue
             out[name] = (path.read_bytes(), "") if path.exists() and path.stat().st_size else (None, errors.get(name, "" if code is not None else TOO_LONG))
         return out
 
@@ -458,7 +483,7 @@ def compile_all(sources: dict[str, str], flags=FLAGS, batch: int = 32) -> dict[s
     """name -> (object or None, first error), from the cache where the source is unchanged."""
     out, todo, keys = {}, {}, {}
     for name, source in sources.items():
-        keys[name] = CACHE / key(source, flags)[:2] / key(source, flags)
+        keys[name] = object_file(source, flags)
         try:
             data = keys[name].read_bytes()
             out[name] = (None, data[1:].decode("latin-1")) if data[:1] == b"!" else (data, "")

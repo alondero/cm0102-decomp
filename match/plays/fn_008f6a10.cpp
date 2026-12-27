@@ -5,7 +5,6 @@ void before() {}
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];
 extern "C" u8 g_009880a8[];
-extern "C" u8 g_00989680[];
 extern "C" u8 g_0098ba0c[];
 extern "C" u8 g_0099cc54[];
 extern "C" u8 g_009afcc0[];
@@ -141,7 +140,7 @@ void fn_008f6a10()
     *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 16) = 0xf4240;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 20) = 0x2625a0;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 24) = 0x4c4b40;
-    *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 28) = (u32)g_00989680;
+    *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 28) = 10000000;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 32) = 0xe4e1c0;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 72)) + 36) = 0x1312d00;
     v16 = ((T *)v29)->fn_004cf5f0(v11, v28);

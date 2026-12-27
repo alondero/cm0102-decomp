@@ -18,7 +18,6 @@ extern "C" u8 g_009870e0[];
 extern "C" u8 g_009870e8[];
 extern "C" u8 g_0098806c[];
 extern "C" u8 g_009880a8[];
-extern "C" u8 g_00989680[];
 extern "C" u8 g_0098a1a0[];
 extern "C" u8 g_0098ba0c[];
 extern "C" u8 g_0098e6e8[];
@@ -309,7 +308,7 @@ void fn_008e9760()
     *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 16) = 0xf4240;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 20) = 0x2625a0;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 24) = 0x4c4b40;
-    *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 28) = (u32)g_00989680;
+    *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 28) = 10000000;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 32) = 0xe4e1c0;
     *(s32 *)((*(u8 (*)[40])(whole_frame + 156)) + 36) = 0x1312d00;
     *&(*(s32 *)(whole_frame + 116)) = 0;

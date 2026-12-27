@@ -212,6 +212,7 @@ def _ring_runner(tmp_path, monkeypatch, ring=8):
     runner.drained = runner.lost = runner.disagree = runner.unchecked = runner.counted = 0
     runner.tails, runner.disagree_rows, runner.status_path = [], [], None
     runner.read = lambda address, size: bytes(mem[address - rig.LOG_VA:address - rig.LOG_VA + size])
+    runner.write = lambda address, data: True
     return runner, mem
 
 
@@ -771,6 +772,50 @@ def test_drawlog_stub_counts_a_row_only_after_it_is_written():
     assert torn == [] and struct.unpack("<I", mu.mem_read(rig.LOG_VA, 4))[0] == 3
 
 
+def test_a_draw_waits_while_the_reader_is_nearly_a_ring_behind():
+    """regional-2002-03-02 lost rows three times: a busy machine kept the reader away longer than a trip round the ring."""
+    displaced, _, _ = rig.plan_hook(ORIGINAL_ENTRY, rig.DRAW_ENTRY)
+    drained = rig.LOG_VA + 0x800
+    stub = rig.drawlog_stub(CODE, displaced, STOP, drained)
+    assert stub[:rig.COUNT_OFFSET + 7] == rig.drawlog_stub(CODE, displaced, STOP)[:rig.COUNT_OFFSET + 7]
+    regs = {x.UC_X86_REG_EAX: 0x11111111, x.UC_X86_REG_ECX: 0x22222222}
+    for behind, waits in ((rig.RING_WAIT - 1, False), (rig.RING_WAIT, True)):
+        mu, turns = machine(), []
+        count = 0x90000010                                           # above what fits a signed number
+        mu.mem_write(rig.LOG_VA, struct.pack("<I", count - 1))
+        mu.mem_write(drained, struct.pack("<I", count - behind))
+
+        def pause(uc, address, size, _):
+            if bytes(uc.mem_read(address, 2)) == b"\xf3\x90":
+                turns.append(struct.unpack("<I", uc.mem_read(rig.LOG_VA, 4))[0])
+                if len(turns) == 3:                                  # the reader catches up
+                    uc.mem_write(drained, struct.pack("<I", count))
+
+        mu.hook_add(unicorn.UC_HOOK_CODE, pause, begin=CODE, end=CODE + 0x100)
+        call(mu, stub, 37, registers=regs)
+        assert turns == ([count] * 3 if waits else [])               # the row is whole and counted while it waits
+        assert mu.reg_read(x.UC_X86_REG_EAX) == 0x11111111
+        assert mu.reg_read(x.UC_X86_REG_ESI) == 37
+
+
+def test_a_drain_says_how_far_it_has_copied(tmp_path, monkeypatch):
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    said = []
+    runner.write = lambda address, data: said.append((address, struct.unpack("<I", data)[0])) or True
+    _put(mem, 5, {i: _entry(i) for i in range(5)})
+    runner.drain()
+    runner.trace_out.close()
+    assert said[-1] == (rig.DRAINED_VA, 5)
+    (tmp_path / "trace.bin").unlink()
+    runner, mem = _ring_runner(tmp_path, monkeypatch)
+    runner.write = lambda address, data: said.append((address, struct.unpack("<I", data)[0])) or True
+    monkeypatch.setattr(rig, "overwritten", lambda count: count)     # every row lost: nothing to copy
+    _put(mem, 7, {})
+    runner.drain()
+    runner.trace_out.close()
+    assert said[-1] == (rig.DRAINED_VA, 7)
+
+
 def test_snapshots_compare_by_region_and_report_differing_ranges(tmp_path):
     def snapshot(name, regions, bound, protect=4):
         path, index, offset = tmp_path / name, [], 0
@@ -851,9 +896,10 @@ class FakeGame(rig.Game):
     def __init__(self, loads_after=2, draws_per_click=100, swallow=1):
         self.clicks, self.keys, self.rates, self.time = [], [], [], 0.0
         self.loads_after, self.draws_per_click, self.swallow = loads_after, draws_per_click, swallow
-        self.count, self.running = 0, True
+        self.count, self.running, self.kept = 0, True, []
 
     def alive(self): return self.running
+    def keep(self, name, frame): self.kept.append((name, frame))
     def key(self, vk): self.keys.append(vk)
     def shot(self, name): return {"shot": name}
     def date(self): return "c200d107" if len(self.clicks) >= self.loads_after else "0000d107"
@@ -881,6 +927,73 @@ def test_run_steps_logs_each_step_with_date_and_draws():
     assert [row["done"] for row in log] == steps
     assert log[1]["draws"] == 100 and log[3]["shot"] == "a" and game.keys == [27] and game.time == 5
     assert game.rates == [(437, None), (rig.CLOCK_FROZEN, 86400000), (2, 5)]
+
+
+def test_a_screen_step_keeps_a_hash_of_the_picture():
+    import numpy as np
+    game, pages = FakeGame(), [np.zeros((600, 800, 3), dtype=np.uint8), np.zeros((600, 800, 3), dtype=np.uint8), np.ones((600, 800, 3), dtype=np.uint8), None]
+    game.frame = lambda: pages.pop(0)
+    one, two, other, none = (row["screen"] for row in steps_run(game, [{"screen": name} for name in "abcd"]))
+    assert one == two != other and len(one) == 64 and none is None
+    with pytest.raises(rig.RigError, match="needs a name"):
+        rig.check_steps([{"screen": 3}])
+
+
+def test_a_news_step_hands_the_messages_to_the_game():
+    game = FakeGame()
+    game.given = []
+    game.news = game.given.append
+    steps_run(game, [{"news": [[3002, 5], [46]]}])
+    assert game.given == [[[3002, 5], [46]]]
+
+
+def test_a_file_step_keeps_a_hash_of_the_text_file():
+    game = FakeGame()
+    game.folder = []
+    game.files_in, game.file = game.folder.append, {"print/a.txt": b"Squad"}.get
+    log = steps_run(game, [{"files_in": "print"}, {"file": "print/a.txt"}, {"file": "print/b.txt"}])
+    assert game.folder == ["print"]
+    assert [row.get("screen") for row in log] == [None, hashlib.sha256(b"Squad").hexdigest(), None]
+
+
+def test_a_copy_step_puts_a_file_of_the_game_at_another_place_of_the_same_folder(tmp_path):
+    """The game offers the TrueType files in Data\\Fonts; it has one of its own beside that folder."""
+    (tmp_path / "Data").mkdir()
+    (tmp_path / "Data/symbol.ttf").write_bytes(b"font")
+    game = object.__new__(rig.LiveGame)
+    game.game_dir = tmp_path
+    game.copy("Data/symbol.ttf", "Data/Fonts/symbol.ttf")
+    assert (tmp_path / "Data/Fonts/symbol.ttf").read_bytes() == b"font"
+    rig.check_steps([{"copy": ["Data/symbol.ttf", "Data/Fonts/symbol.ttf"]}])
+
+
+def test_a_give_step_puts_a_text_file_into_the_folder_of_the_run():
+    game = FakeGame()
+    game.given = []
+    game.give = lambda name, lines: game.given.append((name, lines))
+    steps_run(game, [{"give": {"name": "auto_setup.cfg", "lines": ["DATABASE=MINIMUM"]}}])
+    assert game.given == [("auto_setup.cfg", ["DATABASE=MINIMUM"])]
+
+
+def test_the_switches_of_a_scenario_go_on_the_command_line():
+    steps = [{"switches": ["-verifypics", "-load start.sav"]}, {"wait": 1}]
+    assert rig.game_args(3, steps) == ("-windowed", "-seed", "3", "-verifypics", "-load", "start.sav")
+    assert rig.game_args(3, [{"wait": 1}]) == rig.game_args(3)
+    steps_run(FakeGame(), steps)
+
+
+@pytest.mark.parametrize("value", ["-verifypics", [], ["verify\n"], ["-seed 4"], ["-load ../x.sav"], [3]])
+def test_malformed_switches_are_refused(value):
+    with pytest.raises(rig.RigError, match="switches"):
+        steps_run(FakeGame(), [{"switches": value}])
+
+
+def test_a_move_step_moves_the_mouse_and_presses_nothing():
+    game = FakeGame()
+    game.moved = []
+    game.move = lambda x, y: game.moved.append((x, y))
+    steps_run(game, [{"move": [700, 162]}])
+    assert game.moved == [(700, 162)] and not game.clicks
 
 
 def test_a_drag_step_drags_from_the_first_point_to_the_second():
@@ -1851,6 +1964,23 @@ def parity_dirs(tmp_path, monkeypatch):
     return base, built, steps, tmp_path / "out"
 
 
+@pytest.mark.parametrize("originals", [0, 2])
+def test_a_function_only_the_build_lists_has_one_name_in_both_logs(parity_dirs, tmp_path, monkeypatch, originals):
+    """27 Dec: 008f48b0 is in no inventory. Its draws had its own name in the build and its neighbour's in the original."""
+    base, built, steps, _ = parity_dirs
+    (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": [], "gap_entries": {"added": {"0x008f48b0": 952}}}))
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: type("A", (), {"where": staticmethod(
+        lambda address: {"fn": "fn_008f48b0" if manifest or address > 0x00DE7000 else "fn_008f41b0"})})())
+    launch = fake_launcher(tmp_path, "rows = [(0x01139F00 if hybrid else 0x008F4A32, *r[1:]) for r in rows]")
+    stored = {}
+    if not originals:
+        rig.parity(base, steps, tmp_path / "ref", originals=2, launcher=launch, references=tmp_path / "references")
+        rig.save_reference(tmp_path / "ref", tmp_path / "references")
+        stored = {"references": tmp_path / "references"}
+    got = rig.parity(base, steps, tmp_path / "h", hybrid_dir=built, originals=originals, launcher=launch, **stored)
+    assert got["verdict"] == "match", got
+
+
 def test_sync_copy_restores_the_base_files_and_places_the_executable(parity_dirs, tmp_path):
     base, built, _, out = parity_dirs
     target = out / "game"
@@ -2704,6 +2834,23 @@ def test_a_pin_inside_a_function_replaced_by_native_c_is_refused(tmp_path, va):
     assert memory[va] == 0x8B
 
 
+@pytest.mark.parametrize("value, right", [(0, True), (7, False)])
+def test_a_native_function_that_sets_the_pinned_value_itself_needs_no_pin(tmp_path, value, right):
+    """Its text says what the memory holds that the original never sets; another value than the run's is refused."""
+    memory, va = {}, 0x005CE830
+    runner = pin_runner(tmp_path, memory)
+    pins = [rig.Pin(va, 0x70, 0, 4, "test")]
+    manifest = {"replaced": [{"va": "0x005ce2d0"}], "settled_pins": {"0x005ce830": value}}
+    runner.setup_pins(pins, **{**rig.pin_setup(manifest, []), "owner": None})
+    if right:
+        runner.arm_pins()
+        assert "sets the value itself" in runner.pins_report()[0]["note"]
+    else:
+        with pytest.raises(rig.RigError, match="native C"):
+            runner.arm_pins()
+    assert memory.get(va, 0x8B) == 0x8B
+
+
 def test_a_pin_inside_a_linked_native_function_is_refused(tmp_path):
     """A linked function keeps its original entry but runs as native C whenever compiled code calls it: there the pin
     has neither its instruction nor a hook."""
@@ -3505,8 +3652,11 @@ def test_every_shipped_pin_catalogue_loads_and_extends_the_shared_one():
     with it has a hook for every pin of either."""
     folder = Path(rig.__file__).parent / "rig_scenarios"
     shared = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins.json")}
-    for path in folder.glob("pins-*.json"):
+    # pins-more.json is no catalogue: match/play.py adds its pins to those of pins-play.json, for the scenarios each one names
+    for path in (p for p in folder.glob("pins-*.json") if p.name != "pins-more.json"):
         assert shared <= {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(path)}, path.name
+    taken, more = {p.va for p in rig.load_pins(folder / "pins-play.json")}, rig.load_pins(folder / "pins-more.json")
+    assert more and not taken & {p.va for p in more}            # one pin for each instruction
     season = {(p.va, p.esp_disp, p.size, p.value) for p in rig.load_pins(folder / "pins-season.json")}
     # stale local bytes found on the season, each pinned before its function's body to the byte the original read
     # where the season parted: fn_006c9cd0's [esp+0x16], fn_00697c40's [esp+0x2b] and fn_0041add0's record byte; and
@@ -3539,6 +3689,17 @@ def test_an_unknown_step_is_refused_before_any_step_runs():
     ({"ready": {"seconds": 60, "half": 1}}, "ready"),
     ({"clock": {"at_ms": 5, "per_ms": 40, "on_draw": 1}}, "on_draw"),
     ({"drag": [127, 412]}, "two points"),
+    ({"move": [127]}, "a point"),
+    ({"news": [[]]}, "messages"),
+    ({"files_in": "C:/elsewhere"}, "folder"),
+    ({"files_in": ".."}, "folder"),
+    ({"file": "../a.txt"}, "file"),
+    ({"give": {"name": "../a.cfg", "lines": []}}, "text file"),
+    ({"copy": ["../a.ttf", "Data/a.ttf"]}, "inside the game"),
+    ({"copy": ["Data/a.ttf"]}, "inside the game"),
+    ({"give": {"name": "cm0102.exe", "lines": []}}, "text file"),
+    ({"give": {"name": "a.cfg", "lines": [1]}}, "text file"),
+    ({"news": [[3002, 1 << 31]]}, "messages"),
     ({"drag": [[45, 209], [45, 209]]}, "two points"),     # no tap: how often a held button acts is not fixed
     ({"drag": [[127, 412]]}, "two points"),
     ({"drag": [[127, 412], [127, 2.5]]}, "two points"),
@@ -4110,6 +4271,39 @@ class WakingGame(PollingGame):
     def pauses(self): return self.woke, 3_200
 
 
+class StartedGame(FakeGame):
+    """A new game that makes `total` draws in ten seconds and then waits for input; `total` is less than the original's count, as a
+    build's own draw routine calls itself without a row in the log."""
+
+    def __init__(self, total, date="c200d107"):
+        super().__init__()
+        self.total, self.day = total, date
+
+    def date(self): return self.day
+    def draws(self): return min(self.total, int(self.time * self.total / 10))
+    def quiet(self): return (0 if self.time < 10 else int((self.time - 10) * 100_000), rig.REST_CALLS)
+
+
+def test_waiting_for_draws_ends_when_a_started_game_rests():
+    """27 Dec: 30 of the 226 million draws of world-start's setup are such calls, so the wait lost its whole half an hour."""
+    game = StartedGame(195)
+    row = steps_run(game, [{"until_draws": [225, 1800]}])[-1]
+    assert row["ended"] == "rest" and row["draws"] == 195 and 10 <= game.time < 12
+
+
+def test_waiting_for_draws_that_the_log_reaches_does_not_speak_of_rest():
+    assert "ended" not in steps_run(StartedGame(225), [{"until_draws": [225, 1800]}])[-1]
+
+
+@pytest.mark.parametrize("date", ["", "2800b407", "0000d107"])
+def test_a_game_that_is_not_started_may_rest_before_its_first_draws(date):
+    """The start-up shows timed screens during which the game only polls. Too few draws at the end of the time are an error."""
+    game = StartedGame(1, date)
+    with pytest.raises(rig.RigError, match="1 of 2 draws after 300 s"):
+        steps_run(game, [{"until_draws": [2, 300]}])
+    assert game.time >= 300
+
+
 def test_a_game_that_goes_back_to_work_after_its_step_ended_at_rest_fails_the_run():
     steps = [LOADED, HOLD, {"shot": "a"}, {"click": [1, 2]}]
     game = WakingGame([(1, "draw")])
@@ -4252,7 +4446,7 @@ class LibraryGame:
                 message, wparam, lparam = self.sent[-1]
                 self.mu.mem_write(HEAP + 0x200, struct.pack("<7I", 7, message, wparam, lparam, 0, 0, 0))
                 invoke(self.mu, self.exports["cmre_dispatch_message"], HEAP + 0x200)
-                self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0}.get(message, self.held)
+                self.held = {rig.WM_LBUTTONDOWN: 1, rig.WM_LBUTTONUP: 0, rig.WM_RBUTTONDOWN: 1, rig.WM_RBUTTONUP: 0}.get(message, self.held)
             elif one == "use":
                 self.held = 0
             elif one == "present":
@@ -4265,7 +4459,10 @@ class LibraryGame:
     def read(self, address, size):
         if address == rig.LOG_VA:
             return bytes(4)
-        if address == rig.BUTTON_HELD:
+        right = rig.WM_RBUTTONDOWN in self.plan
+        if address == rig.BUTTON_HELD + 4 * (not right):
+            return bytes(8)                 # the other button
+        if address == rig.BUTTON_HELD + 4 * right:
             assert size >= 8, "a number the game changes is read with what follows it"
             return struct.pack("<II", self.held, 0)
         if self.looks:
@@ -4294,6 +4491,13 @@ def no_sleep(monkeypatch):
     return slept
 
 
+def test_a_move_sends_one_message_and_waits_for_the_game_to_take_it(library, no_sleep):
+    """A menu inside a menu opens when the mouse rests on its line; a press there closes both."""
+    live = LibraryGame(library, plan={rig.WM_MOUSEMOVE: [0, ("take", "work"), 1_500]})
+    live.game.move(700, 162)
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, (162 << 16) | 700)]
+
+
 def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sleep):
     """The game moves a substitute onto a player only for a press that is still held when the pointer arrives."""
     held = [0, ("take", "work"), 1_500]        # each message lights or moves something, and the game then waits
@@ -4302,6 +4506,61 @@ def test_a_drag_holds_the_button_down_from_one_point_to_the_other(library, no_sl
     end = (220 << 16) | 127
     assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_LBUTTONDOWN, 1, POINT),
                          (rig.WM_MOUSEMOVE, 1, end), (rig.WM_LBUTTONUP, 0, end)]
+
+
+def test_a_right_click_presses_the_other_button(library, no_sleep):
+    """The tactics page opens a player's instructions for it."""
+    live = LibraryGame(library, plan={rig.WM_MOUSEMOVE: PRESSED[rig.WM_MOUSEMOVE], rig.WM_RBUTTONDOWN: PRESSED[rig.WM_LBUTTONDOWN],
+                                      rig.WM_RBUTTONUP: PRESSED[rig.WM_LBUTTONUP]})
+    assert live.game.right_click(45, 121) == {"idle": False}
+    assert live.sent == [(rig.WM_MOUSEMOVE, 0, POINT), (rig.WM_RBUTTONDOWN, 2, POINT), (rig.WM_RBUTTONUP, 0, POINT)]
+
+
+def test_a_right_click_step_is_judged_like_a_click():
+    game = FakeGame()
+    game.right_click = lambda x, y: {"idle": (x, y) == (3, 4)}
+    log = steps_run(game, [{"right_click": [1, 2]}, {"right_click": [3, 4]}])
+    assert [row["idle"] for row in log] == [False, True]
+    with pytest.raises(rig.RigError, match="right_click"):
+        steps_run(game, [{"right_click": [1]}])
+
+
+def test_a_page_that_redraws_while_the_button_is_down_gets_its_release(library, no_sleep):
+    """26 Dec: a click on the button of the page that is open already. The game showed the page again and again for as
+    long as the button was held, and the rig waited for it to come to rest before it let go."""
+    again = [("work", "present", 2)] * (rig.HELD_PRESENTS + 5)
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: [("take", 2), *again]})
+    post = live.post
+
+    def posting(window, message, wparam, lparam):
+        if message == rig.WM_LBUTTONUP:
+            live.looks = []                      # it would have gone on
+        post(window, message, wparam, lparam)
+    live.game.desktop.post = posting
+    assert live.game.click(45, 121) == {"idle": False}
+    assert [m for m, *_ in live.sent] == [rig.WM_MOUSEMOVE, rig.WM_LBUTTONDOWN, rig.WM_LBUTTONUP]
+
+
+def test_one_wrong_look_does_not_let_the_button_go(library, no_sleep):
+    """A number read while the game changes it can seem far too large: the release then came before the press was used."""
+    live = LibraryGame(library, plan={**PRESSED, rig.WM_LBUTTONDOWN: ["take", *[("work", "present", 1)] * 5, "use", 1_500]})
+    look, post, looks, held = live.game.activity, live.post, [], []
+
+    def activity():
+        state = look()
+        if live.sent and live.sent[-1][0] == rig.WM_LBUTTONDOWN:
+            looks.append(1)
+            if len(looks) == 4:
+                return dataclasses.replace(state, work=(state.work[0], state.work[1] + 1_000_000, *state.work[2:]))
+        return state
+
+    def posting(window, message, wparam, lparam):
+        if message == rig.WM_LBUTTONUP:
+            held.append(live.game.button_held())
+        post(window, message, wparam, lparam)
+    live.game.activity, live.game.desktop.post = activity, posting
+    live.game.click(45, 121)
+    assert len(looks) > 4 and held == [False]
 
 
 FAR = (220 << 16) | 127
@@ -4600,6 +4859,27 @@ def test_a_screen_check_waits_until_the_game_is_done_drawing():
     game.frame = lambda: pages.frame_of(0)
     with pytest.raises(rig.RigError, match="expect_screen.*not at rest"):
         steps_run(game, [LOADED, {"click": [1, 2]}, {"expect_screen": {"area": "heading", "key": _title_key(0)}}])
+
+
+def test_a_picture_is_kept_when_the_game_is_done_drawing():
+    """A half-drawn page would make a right build differ."""
+    game, pages = PollingGame([(3, "animate")]), PagedGame()
+    game.frame = lambda: pages.frame_of(1 if game.phases else 0)
+    log = steps_run(game, [LOADED, {"click": [1, 2]}, {"screen": "page"}])
+    assert log[-1]["screen"] == hashlib.sha256(pages.frame_of(0).tobytes()).hexdigest()
+    assert [(name, frame.tobytes()) for name, frame in game.kept] == [("page", pages.frame_of(0).tobytes())]
+    game = PollingGame([(10_000, "animate")])
+    game.frame = lambda: pages.frame_of(0)
+    with pytest.raises(rig.RigError, match="screen.*not at rest"):
+        steps_run(game, [LOADED, {"click": [1, 2]}, {"screen": "page"}])
+
+
+def test_a_compared_picture_is_kept_as_a_file(tmp_path):
+    """A hash alone does not say what was different (autumn-in-charge, page-19 of 27 December)."""
+    game = rig.LiveGame(None, None, tmp_path / "shots", "hybrid")
+    game.keep("page-19", PagedGame().frame_of(1))
+    with pytest.importorskip("PIL.Image").open(tmp_path / "shots" / "hybrid-page-19.png") as picture:
+        assert picture.convert("RGB").tobytes() == PagedGame().frame_of(1).tobytes()
 
 
 @pytest.mark.parametrize("area", [["title"], {"a": 1}, 3])
@@ -5054,3 +5334,12 @@ def test_a_single_run_says_its_stray_entries_and_fails_on_one(tmp_path, monkeypa
     assert cli.main(["rig", "run", str(tmp_path), "--steps", str(tmp_path / "steps.json"), "--out", str(tmp_path),
                      "--tag", "x"]) == code
     assert json.loads(capsys.readouterr().out)["stray_entries"] == entries
+
+
+def test_the_first_call_of_a_function_has_the_date_of_the_game():
+    """What runs only after the last compared day has not been compared."""
+    runner = object.__new__(rig.RigRunner)
+    runner.saved, runner.threads, runner.reached = {0x401000: b"\x55"}, {}, {}
+    runner.write, runner.elapsed_ms, runner.date = lambda *_: None, lambda: 7, lambda: "d300d107"
+    runner.on_breakpoint(type("Event", (), {"dwThreadId": 1}), 0x401000)
+    assert runner.reached == {0x401000: {"first_ms": 7, "thread": 1, "date": "d300d107"}}

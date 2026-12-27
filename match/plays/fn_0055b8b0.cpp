@@ -1,4 +1,5 @@
 #include "match.h"
+#include "never_set.h"
 #include "classes.h"
 void before() {}
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
@@ -142,6 +143,7 @@ void T::fn_0055b8b0(s32 a1, s32 a2, s32 a3)
     s8 v60;
     *&(*(s8 *)(whole_frame + 2)) = 0;
     Held10t1c o_frame_28;
+    NEVER_SET(*(u8 *)(*(u8 (*)[100])(whole_frame + 84)), 0);
     Held0t1f o_frame_0;
     v3 = ((T *)a1)->fn_00785830((*&(*(s8 *)(whole_frame + 2)))++);
     ((T *)a1)->fn_00785830((*&(*(s8 *)(whole_frame + 2)))++);

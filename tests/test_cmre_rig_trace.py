@@ -1,5 +1,7 @@
 """Compressed draw logs (cmre/rig_trace.py): the same rows as a plain log, whatever the drain sizes."""
 import struct
+import threading
+import zlib
 
 import numpy as np
 import pytest
@@ -206,6 +208,26 @@ def test_a_log_loaded_beside_one_with_the_same_bytes_is_not_unpacked_again(tmp_p
         rig.load_trace(copy, like=first)
 
 
+@pytest.mark.parametrize("times", [2, None])
+def test_a_reader_waits_while_the_machine_has_no_memory(tmp_path, monkeypatch, times):
+    """A 50-minute run must not be lost to a machine that is full for a moment; one that stays full is reported."""
+    data, waits, whole = rows(3000), [], zlib.decompressobj
+
+    class Full:
+        def decompress(self, packed):
+            raise MemoryError("Unable to allocate output buffer.")
+
+    write_in_drains(tmp_path / "t.bin", data, [3000])
+    monkeypatch.setattr(rig_trace.time, "sleep", waits.append)
+    monkeypatch.setattr(rig_trace.zlib, "decompressobj", lambda: Full() if times is None or len(waits) < times else whole())
+    if times is None:
+        with pytest.raises(MemoryError):
+            rig_trace.TraceRows(tmp_path / "t.bin")[0]
+        assert len(waits) == rig_trace.MEMORY_TRIES - 1
+    else:
+        assert (rig_trace.TraceRows(tmp_path / "t.bin")[5] == data[5]).all() and len(waits) == times
+
+
 @pytest.mark.parametrize("frames_b", [1000, 999, 5000])
 @pytest.mark.parametrize("change", [None, 0, 999, 1000, 4999, "shorter"])
 def test_compressed_logs_compare_as_plain_ones_whatever_their_frames(tmp_path, monkeypatch, change, frames_b):
@@ -345,3 +367,60 @@ def test_logs_that_both_end_at_a_gap_are_not_a_match(tmp_path, monkeypatch, caps
     assert cli.main([*command, "--limit", "4000"]) == 0        # all before the gap
     assert "rows_lost_after" not in json.loads(capsys.readouterr().out)
     assert cli.main([*command, "--limit", "4001"]) == 1
+
+
+class SlowFile:
+    """A file on a drive that takes its time: each write waits until it may go on."""
+    def __init__(self, fails=False):
+        self.go, self.got, self.closed, self.fails = threading.Event(), [], False, fails
+
+    def write(self, data):
+        assert self.go.wait(10)
+        if self.fails:
+            raise OSError(28, "No space left on device")
+        self.got.append(bytes(data))
+
+    def close(self): self.closed = True
+
+
+def test_a_slow_drive_does_not_keep_the_drain_waiting():
+    """regional-2002-03-02 lost 4.5 and 12.8 million rows: the game went round the ring while a write waited for the drive."""
+    file = SlowFile()
+    out = rig_trace.LateWriter(file)
+    parts = [bytes([n]) * 16 for n in range(50)]
+    for part in parts:
+        out.write(part)
+        out.flush()
+    assert file.got == []
+    file.go.set()
+    out.close()
+    assert (file.got, file.closed) == (parts, True)
+    out.close()
+
+
+def test_a_late_writer_holds_no_more_than_its_limit():
+    file = SlowFile()
+    out = rig_trace.LateWriter(file, limit=32)
+    out.write(bytes(32))
+    third = threading.Thread(target=out.write, args=(bytes(16),))
+    third.start()
+    third.join(0.2)
+    assert third.is_alive()
+    file.go.set()
+    third.join(10)
+    assert not third.is_alive()
+    out.close()
+    assert sum(map(len, file.got)) == 48
+
+
+def test_a_failed_late_write_ends_the_run():
+    """A log that is not whole must not be compared."""
+    file = SlowFile(fails=True)
+    out = rig_trace.LateWriter(file, limit=16)
+    out.write(bytes(16))
+    file.go.set()
+    with pytest.raises(OSError, match="No space"):
+        out.write(bytes(16))
+    with pytest.raises(OSError, match="No space"):
+        out.close()
+    assert file.closed

@@ -1,4 +1,5 @@
 #include "match.h"
+#include "never_set.h"
 #include "classes.h"
 void before() {}
 
@@ -127,6 +128,7 @@ u32 T::fn_006835c0()
     v45 = 0;
     *&(*(s8 *)(whole_frame + 7)) = 0;
     Date o_frame_8;
+    NEVER_SET(*(s32 *)((*(u8 (*)[80])(whole_frame + 28)) + 40), 0x40);
     v83 = v7 * 4 + 4;
     *(s32 *)(self + 221) = 0;
     v6 = fn_00944cf1(v83);

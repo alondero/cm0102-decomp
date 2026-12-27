@@ -1,3 +1,4 @@
+#include "never_set.h"
 #include "match.h"
 #include "classes.h"
 void before() {}
@@ -151,6 +152,7 @@ L12_l:;
             *(s8 *)(local_154 + 74) = -1;
             *(s32 *)(local_154 + 8) = -1;
             *(s8 *)(local_154 + 66) = v27;
+            NEVER_SET(*(u8 *)(local_154 + 60), 0x90);
             *(s8 *)(local_154 + 61) = 0;
             *(s8 *)(local_154 + 62) = 0;
             *(s8 *)(local_154 + 59) = -1;

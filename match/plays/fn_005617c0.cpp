@@ -202,11 +202,11 @@ L7_l:;
             }
             if (v10 > -1) {
                 if (v10 < (s32)strlen(&(*(s8 *)(whole_frame + 8))) && v13 == 46) {
-                    if (v10 <= strlen(&(*(s8 *)(whole_frame + 8))) - 1) {
+                    if (v10 <= (s32)strlen(&(*(s8 *)(whole_frame + 8))) - 1) {
                         do {
                             *(s8 *)((u32)&(*(s8 *)(whole_frame + 8)) + v10) = *(s8 *)((u32)(*(u8 (*)[255])(whole_frame + 9)) + v10);
                             v10 = v10 + 1;
-                        } while (v10 <= strlen(&(*(s8 *)(whole_frame + 8))) - 1);
+                        } while (v10 <= (s32)strlen(&(*(s8 *)(whole_frame + 8))) - 1);
                     }
                     *(s32 *)(v1 + 0xbaade) = 1;
                     v12 = *(s32 *)(v1 + 0xba9aa);

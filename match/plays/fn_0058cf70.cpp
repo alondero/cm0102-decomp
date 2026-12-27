@@ -34,6 +34,7 @@ void T::fn_0058cf70(s32 a1)
     double v3;
     s8 v4;
     float v5;
+    double wide;
     double v6;
     s32 v7;
     s32 v8;
@@ -226,16 +227,17 @@ void T::fn_0058cf70(s32 a1)
                         v4 = 5;
                     }
                     v21 = *(s32 *)(a1 + 24);
-                    v13 = v14 * ((double)v15 * 0.2) * 0.3 + v14;
-                    v2 = v3 * ((double)v4 * 0.2) * 0.3 + v3;
+                    v13 = (v14 * ((double)v15 * 0.2)) * 0.3 + v14;
+                    v2 = (v3 * ((double)v4 * 0.2)) * 0.3 + v3;
                     if (v21 != 0) {
                         v20 = *(s32 *)(v21 + 56);
                         if (v20 != 0 && *(s32 *)(v20 + 31) == *(s32 *)(v9 + 83)) {
                             v2 = v2 + 0.30000001192092896;
                         }
                     }
-                    v5 = v10 * v6;
-                    v12 = (double)v5 * v13;
+                    wide = v10 * v6;
+                    v5 = wide;
+                    v12 = wide * v13;
                     v1 = (double)v5 * v2;
                     if (v12 < 0.0) {
                         v12 = 0.0;

@@ -1,9 +1,11 @@
 """The comparison behind match/match.py: EXACT only for the same bytes with every address resolved."""
 import os
+import re
 import struct
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -303,7 +305,7 @@ def test_no_module_defines_a_name_twice():
 
 def test_functions_that_were_cut_in_two_are_whole():
     listed = {int(a, 16): int(n) for a, n, _ in (line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#")}
-    assert {0x005B3270, 0x007F90D6}.isdisjoint(listed)         # parts of the functions in front of them
+    assert {0x005B3270, 0x007F90D6, 0x00434550, 0x00434620}.isdisjoint(listed)         # parts of the functions in front of them
     assert [listed[a] for a in (0x005B31B0, 0x007F8FF0, 0x00408630, 0x0074BBD0)] == [681, 408, 733, 35666]
 
 
@@ -316,7 +318,7 @@ def test_status_counts_exact_code_against_all_code_of_the_game(monkeypatch, caps
 
 def test_the_list_holds_functions_only():
     rows = [line.split("\t") for line in (match.HERE / "functions.tsv").read_text().splitlines() if line[0] != "#"]
-    assert len(rows) == 7069 and sum(int(n) + int(more) for _, n, more in rows) == 5520125
+    assert len(rows) == 7067 and sum(int(n) + int(more) for _, n, more in rows) == 5520141
 
 
 HANGS = """
@@ -369,3 +371,42 @@ def test_a_jump_table_behind_the_code_is_no_code():
     assert len(code) == 0x17
     assert [text for _, text in match.tokens(code.replace(b"\x10\x10\x40", b"\x0f\x10\x40"), 0x401000)] == \
         ["mov eax, dword ptr [esp + 4]", "jmp dword ptr [eax*4 + 0x40100f]", "ret ", "ret "]
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_a_decimal_number_that_becomes_an_integer_unasked_is_an_error():
+    """fld and fstp copy pointers too: a club read as a float was rounded to 0x17 on its way to fn_004cf5f0, and the number
+    1, read as the float 1.4e-45, reached fn_006c2050 as 0. Both functions had played whole days."""
+    told = match.run_compiler({
+        "pointer": "int f(int);\nint g(int a) { double v = *(float *)(a + 57); return f(v); }",
+        "asked": "int f(int);\nint g(int a) { double v = *(float *)(a + 57); return f((int)v); }",
+        "narrower": "void g(float *a, double v) { *a = v; }",
+    }, match.FLAGS)
+    assert told["pointer"][0] is None and told["pointer"][1].startswith("line 2: C4244")
+    assert told["asked"][0] and told["narrower"][0]
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_no_stored_source_rounds_a_number_unasked():
+    sources = {p.stem: text for folder in ("src", "plays") for p in (match.HERE / folder).glob("fn_*.cpp")
+               if re.search(r"\b(double|float)\b", text := p.read_text(encoding="utf-8"))}
+    names = sorted(sources)
+    with ThreadPoolExecutor(match.WORKERS) as pool:
+        told = pool.map(lambda n: match.run_compiler({name: sources[name] for name in names[n:n + 32]}, match.FLAGS), range(0, len(names), 32))
+    assert {name: error for part in told for name, (_, error) in part.items() if "C4244" in error} == {}
+
+
+def test_a_new_rule_for_the_compiler_asks_about_every_source_again(monkeypatch):
+    """Objects kept from before the rule about rounding were still served (review, 27 Dec)."""
+    before, name = match.object_file("one"), match.key("one")
+    monkeypatch.setattr(match, "COMPILE_RULES", "another")
+    assert match.object_file("one") != before and match.key("one") == name      # the answers about it stay
+
+
+def test_a_clone_elsewhere_looks_for_the_game_in_its_own_folder(monkeypatch, tmp_path):
+    """On GitHub two tests failed over F:/src/cm0102-decompiled: a file missing in the clone itself is reported as unavailable."""
+    monkeypatch.delenv("CM0102_ROOT", raising=False)
+    assert match.main_folder(tmp_path / "not there") == match.HERE.parent
+    assert match.main_folder(tmp_path) == tmp_path                                    # a worktree uses the game of the main folder
+    monkeypatch.setenv("CM0102_ROOT", str(tmp_path / "given"))
+    assert match.main_folder(tmp_path) == tmp_path / "given"
