@@ -283,6 +283,15 @@ def test_a_place_in_a_buffer_is_set_before_it_is_read():
     assert {stem: places for stem, places in found.items() if places} == NEVER_SET_THERE
 
 
+def test_a_negated_byte_has_a_variable_of_its_own():
+    """Visual C++ 6 makes `a + (s8)-b` into `a - b`: 004cb250 lost the overflow of -128. As an argument the byte is safe."""
+    dropped = re.compile(r"(?<!\()(?<!, )\((?:s8|s16)\)-(?!\d)")
+    assert dropped.search("v12 = v11 + (s8)-v1;") and not dropped.search("fn(v1, (s8)-v2, v3)") and not dropped.search("fn((s8)-v2)")
+    found = [f"{p.stem}: {line.strip()[:80]}" for p in sorted(SRC.parent.glob("*/fn_*.cpp"))
+             for line in p.read_text(encoding="utf-8").split("\n") if dropped.search(line)]
+    assert found == []
+
+
 def test_no_call_through_a_table_takes_a_float():
     """0068ac40 passed a share of points that lay in the place of the best rank: a team was never second there (regional-2002-03-02)."""
     taken = re.compile(r"virtual \w+ call\([^)]*\b(?:float|double)\b")
