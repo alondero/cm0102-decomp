@@ -1576,12 +1576,16 @@ def png_565(raw: bytes, width: int, height: int, pitch: int) -> bytes:
         for (p,) in struct.iter_unpack("<H", raw[y * pitch: y * pitch + width * 2]):
             r, g, b = p >> 11, (p >> 5) & 0x3F, p & 0x1F
             rows += bytes(((r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2)))
+    return png(bytes(rows), width, height)
 
+
+def png(rows: bytes, width: int, height: int, level: int = 6) -> bytes:
+    """`rows`: for each row a zero and its pixels, three bytes each."""
     def chunk(kind: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(bytes(rows), 6)) + chunk(b"IEND", b""))
+            + chunk(b"IDAT", zlib.compress(rows, level)) + chunk(b"IEND", b""))
 
 
 # --- scenarios ------------------------------------------------------------------------------------------------
@@ -1611,6 +1615,7 @@ class Game:
     def commands(self) -> list[dict]: raise NotImplementedError  # steps appended since the last call (`listen`)
     def reply(self, row: dict) -> None: raise NotImplementedError  # the log row of one listened step
     def note(self, row: dict) -> None: ...  # a decision of the screen player, as it is made
+    def keep(self, name: str, frame) -> None: ...  # the picture of a `screen` step, to look at later
 
     def quiet(self) -> tuple[int, int] | None:
         """(clock calls since the game last did something or was given input, how many of them are rest), None when
@@ -2043,6 +2048,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             whole_page("screen")
             frame = game.frame()
             extra = {"screen": None if frame is None else hashlib.sha256(frame.tobytes()).hexdigest()}
+            if frame is not None:
+                game.keep(step["screen"], frame)
         elif "until_date_not" in step:
             avoid, timeout = step["until_date_not"]
             wait_while(lambda: game.date() in avoid, timeout)
@@ -2514,6 +2521,12 @@ class LiveGame(Game):
         path = self.shots / f"{self.tag}-{name}.png"
         path.write_bytes(png)
         return {"shot": str(path)}
+
+    def keep(self, name: str, frame) -> None:
+        height, width = frame.shape[:2]
+        self.shots.mkdir(parents=True, exist_ok=True)
+        rows = b"".join(b"\0" + row.tobytes() for row in frame)
+        (self.shots / f"{self.tag}-{name}.png").write_bytes(png(rows, width, height, level=1))
 
     def frame(self):
         from . import rig_play

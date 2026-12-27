@@ -770,6 +770,10 @@ def test_every_scenario_freezes_the_clock_near_its_start():
         if not isinstance(steps, list):                    # holiday-slices.json is a plan over another route
             continue
         clocks = [step["clock"] for step in steps[:20] if "clock" in step]
+        if not {"click", "key", "next_page", "play"} & {name for step in steps for name in step}:
+            # it plays by itself from set-up files: a clock set at the first draw is the same in every run
+            assert any(isinstance(clock, dict) and clock.get("on_draw") for clock in clocks), route.name
+            continue
         assert any(isinstance(clock, dict) and "at_ms" in clock and "per_ms" not in clock for clock in clocks), route.name
 
 

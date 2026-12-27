@@ -851,9 +851,10 @@ class FakeGame(rig.Game):
     def __init__(self, loads_after=2, draws_per_click=100, swallow=1):
         self.clicks, self.keys, self.rates, self.time = [], [], [], 0.0
         self.loads_after, self.draws_per_click, self.swallow = loads_after, draws_per_click, swallow
-        self.count, self.running = 0, True
+        self.count, self.running, self.kept = 0, True, []
 
     def alive(self): return self.running
+    def keep(self, name, frame): self.kept.append((name, frame))
     def key(self, vk): self.keys.append(vk)
     def shot(self, name): return {"shot": name}
     def date(self): return "c200d107" if len(self.clicks) >= self.loads_after else "0000d107"
@@ -4818,10 +4819,19 @@ def test_a_picture_is_kept_when_the_game_is_done_drawing():
     game.frame = lambda: pages.frame_of(1 if game.phases else 0)
     log = steps_run(game, [LOADED, {"click": [1, 2]}, {"screen": "page"}])
     assert log[-1]["screen"] == hashlib.sha256(pages.frame_of(0).tobytes()).hexdigest()
+    assert [(name, frame.tobytes()) for name, frame in game.kept] == [("page", pages.frame_of(0).tobytes())]
     game = PollingGame([(10_000, "animate")])
     game.frame = lambda: pages.frame_of(0)
     with pytest.raises(rig.RigError, match="screen.*not at rest"):
         steps_run(game, [LOADED, {"click": [1, 2]}, {"screen": "page"}])
+
+
+def test_a_compared_picture_is_kept_as_a_file(tmp_path):
+    """A hash alone does not say what was different (autumn-in-charge, page-19 of 27 December)."""
+    game = rig.LiveGame(None, None, tmp_path / "shots", "hybrid")
+    game.keep("page-19", PagedGame().frame_of(1))
+    with pytest.importorskip("PIL.Image").open(tmp_path / "shots" / "hybrid-page-19.png") as picture:
+        assert picture.convert("RGB").tobytes() == PagedGame().frame_of(1).tobytes()
 
 
 @pytest.mark.parametrize("area", [["title"], {"a": 1}, 3])
