@@ -461,6 +461,14 @@ when there is none, so these scenarios first play some weeks.
 TrueType fonts to offer, then changes the font, the currency and how wages are shown. `tournament-invitation.json` accepts and
 refuses an invitation to a friendly tournament; `world-appeal.json` appeals against bans.
 
+`negotiated-bid.json` puts players on the list and answers the first bid with a higher price that every club hears of.
+`national-squad.json` goes on from `national-vote.json` until the manager of England has to name a squad for the World
+Cup; after an offer made with `news`, "Continue Game" stays without effect until the game has been saved once.
+`name-search.json` finds a player by name. `news-divisions.json`, `news-rules.json` and `news-spain.json` show news of
+divisions, awards and the Spanish Second Division B, which exists only with `DATABASE=NORMAL` or larger. `news` replaces
+messages that are there: at most as many at a time as the newest one's number. A message that the game would never write
+(a stage a competition does not have) stops it, the original too.
+
 The game shows a page "No Memory" and waits for ever when Windows has 2.00 to 2.05 GB of memory left to give: it adds the
 free RAM, of which Windows tells it 2 GB at most, and the free page file in 32 bits, and that sum is then about 0. The run
 ends with "the run's time ran out", which looks like a fault of the C++. `play.py` starts a run only when 5 GB are left,
