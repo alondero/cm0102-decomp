@@ -89,3 +89,25 @@ def test_a_length_less_one_is_compared_with_its_sign():
     wrong = {p.name for folder in (SRC, SRC.parent / "plays") for p in folder.glob("fn_*.cpp")
              if re.search(r"(?<!\(s32\))(?<!\(s32\)\()\bstrlen\([^;{}]*\) - 1\)+(?:;| \{)", p.read_text(encoding="utf-8"))}
     assert wrong == set()
+
+
+def written_only(source: str) -> list[str]:
+    """Buffers that get a field of one or two bytes and that nothing reads: the game writes it into a record that stands under another name"""
+    body = source[source.find("\n{\n"):]
+    found = []
+    for name in dict.fromkeys(re.findall(r"^ +u8 (\w+)\[\d+\];$", body, re.M)):
+        uses = [line.strip() for line in body.split("\n") if re.search(rf"\b{name}\b", line)][1:]
+        write = re.compile(rf"\*\(([su]\d+) \*\)\(*(?:\(u8 \*\)&)?{name}(?: \+ \d+)?\)* = (?!.*\b{name}\b)")
+        writes = [write.match(line) for line in uses]
+        if uses and all(writes) and any(m[1] in ("s8", "u8", "s16", "u16") for m in writes):
+            found.append(name)
+    return found
+
+
+def test_no_field_is_written_beside_its_record():
+    """005ab510 put two fields of a record into a buffer of their own; world-start then read them from the list and stopped with a fault."""
+    apart = "\n{\n    u8 record[15];\n    u8 other[15];\n    *(s32 *)record = a1;\n    *(s8 *)(other + 4) = 1;\n    fn_0068d0d0((u32)record, 15);\n}\n"
+    assert written_only(apart) == ["other"]
+    assert written_only(apart.replace("other + 4", "record + 4")) == []
+    assert written_only(apart.replace("s8 *)(other + 4) = 1", "s32 *)(other + 4) = self")) == []        # the compiler parks a pointer
+    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := written_only(p.read_text(encoding="utf-8")))} == {}
