@@ -425,8 +425,8 @@ each, `auto_setup.cfg` starts a game. The words, one `NAME=VALUE` a line, in cap
 | --- | --- |
 | `DATABASE` | `MINIMUM`, `NORMAL`, `MAXIMUM` |
 | `MATCH_STATS` | `SMALL`, `NORMAL`, `LARGE` |
-| `BACKGROUND_LEAGUES` | a nation, `ALL`, `EUROPE`, `SCANDINAVIA`, `EASTERN_EUROPE`, `ASIA`, `AMERICAS` |
-| `FOREGROUND_LEAGUES` | a nation; put it after the background ones, which would turn it back |
+| `BACKGROUND_LEAGUES` | a word that holds a nation's three-letter code (`WALES`, `ENGLAND`, but `ESP` for Spain), `ALL`, `EUROPE`, `SCANDINAVIA`, `EASTERN_EUROPE`, `ASIA`, `AMERICAS` |
+| `FOREGROUND_LEAGUES` | the same; put it after the background ones, which would turn it back |
 | `ENABLE_MATCH_ENGINE`, `ENABLE_COMPUTER_BIDS`, `ON_HOLIDAY` | `YES`, `NO` |
 
 With `ON_HOLIDAY=YES` the game plays by itself. The clock has to follow the draws from the second draw on: the loading

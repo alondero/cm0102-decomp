@@ -209,6 +209,80 @@ def test_a_buffer_is_filled_before_it_is_read():
     assert {stem: names for stem, names in found.items() if names} == {}
 
 
+WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "s64": 8, "u64": 8, "double": 8}
+CAST = re.compile(r"(?:\((?:u32|s32|(?:u8|s8|s16|u16|s32|u32|float|double|s64) \*)\)|&)$")
+ACCESS = re.compile(r"\*\((\w+) \*\)$")
+
+
+def uses_of(name, line):
+    """(`read`, `write`, `given` or `some`, first byte, end) of each use of a buffer; `given`: its address leaves, `some`: an index picks the place"""
+    for m in re.finditer(rf"\b{name}\b", line):
+        a, b, at = m.start(), m.end(), 0
+        while True:
+            before = line[:a]
+            if before.endswith("(") and (plus := re.match(r" \+ (\d+)\)", line[b:])):
+                at, a, b = at + int(plus[1]), a - 1, b + plus.end()
+            elif before.endswith("(") and line[b:b + 1] == ")" and not re.search(r"\w\($", before):
+                a, b = a - 1, b + 1
+            elif cast := re.search(r"\*\(u8 \(\*\)\[\d+\]\)$", before) or not ACCESS.search(before) and CAST.search(before):
+                a = cast.start()
+            else:
+                break
+        access = ACCESS.search(before)
+        indexed = re.search(r"\*\(\w+ \*\)\($", before)
+        if access and access[1] in WIDTH:
+            store = not line[:access.start()].strip() and line[b:].startswith(" = ")
+            address = re.search(r"&\(?$", line[:access.start()])
+            yield "given" if address else "write" if store else "read", at, at + WIDTH[access[1]]
+        elif indexed and line[b:].startswith(" + "):
+            end, depth = b, 1
+            while end < len(line) and depth:
+                depth += (line[end] == "(") - (line[end] == ")")
+                end += 1
+            yield "given" if not line[:indexed.start()].strip() and line[end:].startswith(" = ") else "some", at, 0
+        else:
+            yield "given", at, 0
+
+
+def read_unset(source):
+    """Fixed places of local buffers that are read although no line before writes there or hands the buffer over"""
+    lines, found = source.split("\n"), set()
+    for n, line in enumerate(lines):
+        if declared := re.match(r" *u8 (\w+)\[\d+\];$", line):
+            done = []
+            for later in lines[n + 1:]:
+                for kind, a, b in sorted(uses_of(declared[1], later), key=lambda use: use[0] == "write") if declared[1] in later else ():
+                    if kind == "read" and not any(x < b and a < y for x, y in done):
+                        found.add((declared[1], a))
+                    elif kind in ("write", "given"):
+                        done.append((a, b) if kind == "write" else (0, 1 << 30))
+    return sorted(found)
+
+
+# The original reads these before anything sets them
+NEVER_SET_THERE = {
+    "fn_0044c650": [("local_10002c", 0)],                           # behind its error message
+    "fn_008c2180": [("local_244", 0)],                              # behind its error message
+    "fn_0051cb90": [("local_154", 60), ("local_154", 77)],          # flags of which it clears some bits
+    "fn_005c5f40": [("local_148", 77)],
+    "fn_006dbc50": [("whole_frame", 474)],                          # pinned
+    "fn_0084be20": [("whole_frame", 76), ("whole_frame", 98)],      # pinned
+    "fn_007942c0": [("local_10", 2)],                               # these three have the original's bytes
+    "fn_007cd630": [("local_10", 2)],
+    "fn_007d3be0": [("local_10", 2)],
+}
+
+
+def test_a_place_in_a_buffer_is_set_before_it_is_read():
+    """0077bc80 wrote three of six countries into one buffer and read all six from another: a crash on the page of host bids."""
+    split = "    u8 local_60[31];\n    u8 record_1[298];\n    *(s32 *)(local_60 + 4) = v1;\n    v2 = *(s32 *)((u8 *)&(*(u8 (*)[290])(record_1 + 8)) + 14);\n"
+    assert read_unset(split) == [("record_1", 22)]
+    assert read_unset(split.replace("(u8 *)&(*(u8 (*)[290])(record_1 + 8)) + 14", "local_60 + 4")) == []
+    assert read_unset("    u8 a[8];\n    if (fn(v1, (u32)a) != 0 && *(s32 *)a == 0) {\n") == []
+    found = {p.stem: read_unset(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert {stem: places for stem, places in found.items() if places} == NEVER_SET_THERE
+
+
 def test_no_call_through_a_table_takes_a_float():
     """0068ac40 passed a share of points that lay in the place of the best rank: a team was never second there (regional-2002-03-02)."""
     taken = re.compile(r"virtual \w+ call\([^)]*\b(?:float|double)\b")
