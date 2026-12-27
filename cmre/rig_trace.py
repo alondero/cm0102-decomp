@@ -27,6 +27,7 @@ PACKERS = 4                     # threads that pack frames
 PENDING_FRAMES = 16             # 16 MB each; with more waiting, `write` waits for the oldest
 
 
+LATE_BYTES = 768 << 20          # what `LateWriter` holds: some seconds of the fastest game
 READERS = min(6, os.cpu_count() or 1)   # threads that unpack and compare a compressed log
 
 
@@ -79,6 +80,60 @@ class Recent:
                         del self.results[i]
                 result.set_exception(exc)
         return result.result()
+
+
+class LateWriter:
+    """Writes a plain log in a thread of its own. The game goes round the ring of draws in a second or two, so what
+    copies the ring must not wait for a drive."""
+
+    def __init__(self, out, limit: int = LATE_BYTES):
+        self.out, self.limit = out, limit
+        self.waiting, self.held, self.ending, self.error = collections.deque(), 0, False, None
+        self.changed = threading.Condition()
+        self.thread = threading.Thread(target=self._work, name="rig-late-writer", daemon=True)
+        self.thread.start()
+
+    def _work(self) -> None:
+        while True:
+            with self.changed:
+                self.changed.wait_for(lambda: self.waiting or self.ending)
+                if not self.waiting:
+                    return
+                data = self.waiting[0]
+            try:
+                self.out.write(data)
+            except Exception as error:      # raised again where the rig writes or closes
+                with self.changed:
+                    self.error = error
+                    self.changed.notify_all()
+                return
+            with self.changed:
+                self.waiting.popleft()
+                self.held -= len(data)
+                self.changed.notify_all()
+
+    def write(self, data: bytes) -> None:
+        with self.changed:
+            self.changed.wait_for(lambda: self.error or not self.held or self.held + len(data) <= self.limit)
+            if self.error:
+                raise self.error
+            self.waiting.append(data)
+            self.held += len(data)
+            self.changed.notify_all()
+
+    def flush(self) -> None:
+        """What was written is on its way; `close` waits for it."""
+
+    def close(self) -> None:
+        with self.changed:
+            if self.ending:
+                return
+            self.ending = True
+            self.changed.notify_all()
+        self.thread.join()
+        self.out.close()
+        if self.error:
+            raise self.error
 
 
 class TraceWriter:

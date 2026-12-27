@@ -609,7 +609,7 @@ class RigRunner(hybrid_run.Runner):
         self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
         self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
         self.shim_state = exports["cmre_ddraw_state"]
-        self.trace_out = rig_trace.TraceWriter(trace_path) if compress_trace else trace_path.open("wb")
+        self.trace_out = rig_trace.TraceWriter(trace_path) if compress_trace else rig_trace.LateWriter(trace_path.open("wb"))
         self.drained = self.lost = self.disagree = self.unchecked = 0
         self.disagree_rows: list[int] = []
         self.tails: list[tuple[int, bytes, float]] = []  # first row, the bytes copied, when
