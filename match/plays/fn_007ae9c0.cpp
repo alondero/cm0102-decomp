@@ -59,6 +59,7 @@ u32 T::fn_007ae9c0(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
     s32 v6;
     v6 = *(s32 *)(self + 384);
     if (v6 > -1 && fn_0053e990(*(s32 *)g_00ae23bc + v6 * 110, *(s32 *)(self + 372), *(s32 *)(self + 376), *(s32 *)(self + 380), self + 388) != 0 && *(s32 *)g_00ae23bc + *(s32 *)(self + 384) * 110 != 0) {
+        u8 local_2d4_1[8];
         if (*(s8 *)(self + 10) != 4) {
             {
                 u8 file_name[256];
@@ -88,7 +89,6 @@ u32 T::fn_007ae9c0(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
             *(s8 *)(self + 404) = a2;
             *(s32 *)(self + 405) = -1;
             {
-                u8 local_2d4_1[8];
                 ((T *)(self + 429))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_1, (s16)(fn_0090cfc0(3) + 1)));
             }
         } else if (a3 >= 0 && a3 < g_00ae2378) {
@@ -102,15 +102,14 @@ u32 T::fn_007ae9c0(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
             v3 = ((T *)*(s32 *)(g_00adadfc + a3 * 4))->fn_0048d500((u32)&(*(s32 *)(whole_frame + 20)));
             v2 = self + 438;
             {
-                u8 local_2d4_2[8];
-                ((T *)v2)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)local_2d4_2)->fn_00549ef0(*(s16 *)(v3 + 12), *(s16 *)(v3 + 14)));
-                ((T *)(self + 446))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)local_2d4_2)->fn_00549ef0(*(s16 *)(v3 + *&(*(s32 *)(whole_frame + 20)) * 20 - 8), *(s16 *)(v3 + *&(*(s32 *)(whole_frame + 20)) * 20 - 6)));
+                ((T *)v2)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)local_2d4_1)->fn_00549ef0(*(s16 *)(v3 + 12), *(s16 *)(v3 + 14)));
+                ((T *)(self + 446))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)local_2d4_1)->fn_00549ef0(*(s16 *)(v3 + *&(*(s32 *)(whole_frame + 20)) * 20 - 8), *(s16 *)(v3 + *&(*(s32 *)(whole_frame + 20)) * 20 - 6)));
                 fn_009452ca(v3);
                 v1 = self + 429;
-                ((T *)v1)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_2, (s16)(fn_0090cfc0(3) + 1)));
-                *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)((T *)v2)->fn_0054c8e0((u32)local_2d4_2, 2);
+                ((T *)v1)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_1, (s16)(fn_0090cfc0(3) + 1)));
+                *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)((T *)v2)->fn_0054c8e0((u32)local_2d4_1, 2);
                 if (date_later((u32)(*(u8 (*)[8])(whole_frame + 4)), v1) != 0) {
-                    ((T *)v1)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)v2)->fn_0054c8e0((u32)local_2d4_2, 2));
+                    ((T *)v1)->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)v2)->fn_0054c8e0((u32)local_2d4_1, 2));
                     *(s8 *)(self + 437) = 0;
                     goto L27_l;
                 }
@@ -122,8 +121,7 @@ u32 T::fn_007ae9c0(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
             *(s32 *)(self + 405) = -1;
             *(s32 *)(self + 409) = a4;
             {
-                u8 local_2d4_3[8];
-                ((T *)(self + 429))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_3, (s16)(fn_0090cfc0(3) + 1)));
+                ((T *)(self + 429))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_1, (s16)(fn_0090cfc0(3) + 1)));
             }
         } else {
             if (a5 == 0) {
@@ -143,8 +141,7 @@ u32 T::fn_007ae9c0(s32 a1, s8 a2, s32 a3, s32 a4, s32 a5)
             *(s32 *)(self + 405) = -1;
             *(s32 *)(self + 413) = a5;
             {
-                u8 local_2d4_6[8];
-                ((T *)(self + 429))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_6, 1));
+                ((T *)(self + 429))->fn_00417c10((u32)(*(u8 (*)[8])(whole_frame + 4)), ((T *)(u32)g_00ae2c90)->fn_0054c5b0((u32)local_2d4_1, 1));
             }
             *(s8 *)(self + 437) = 1;
             goto L27_l;

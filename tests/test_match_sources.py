@@ -142,3 +142,75 @@ def test_a_played_match_has_room_for_all_its_bytes():
     found = {p.stem: played_match_places(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
     assert found["fn_00769c70"] and found["fn_005a69b0"]
     assert {stem: sizes for stem, sizes in found.items() if any(size < PLAYED for size in sizes)} == {}
+
+
+# The original compares these values before it rounds them to a float (fst, then fcomp): function and limit
+WIDE = [("fn_00546ab0", "8.0"), ("fn_006f4aa0", "0.65"), ("fn_00849d60", "1.5")]
+
+
+def compared_rounded(source, limit):
+    """Floats that a source compares with a limit in the statement after the one that rounds them"""
+    floats = set(re.findall(r"^ +float (\w+)(?: = .*)?;$", source, re.M))
+    pairs = re.findall(rf"^ *(\w+) = .*;\n *if \((\w+) [<>]=? {re.escape(limit)}\b", source, re.M)
+    return [a for a, b in pairs if a == b and a in floats]
+
+
+def test_a_value_is_compared_with_its_limit_before_it_is_rounded():
+    """13 of 20 is 0.65, but 0.64999998 as a float: the original does not find it below 0.65."""
+    rounded = "    float v1;\n    v1 = (double)a / (double)b;\n    if (v1 < 0.65) {\n"
+    assert compared_rounded(rounded, "0.65") == ["v1"]
+    assert compared_rounded(rounded.replace("float", "double"), "0.65") == []
+    found = {stem: compared_rounded((SRC.parent / f"plays/{stem}.cpp").read_text(encoding="utf-8"), limit) for stem, limit in WIDE}
+    assert {stem: names for stem, names in found.items() if names} == {}
+
+
+# A callee and its argument that it reads, or that it does not write on every way
+READS = {("fn_004ae660", 0), ("fn_004ae8a0", 0), ("fn_009466d0", 1), ("fn_00591840", 1), ("fn_00417c10", 1), ("memcpy", 1),
+         ("fn_005465a0", 3), ("fn_00542100", 2), ("fn_00775610", 2), ("fn_008aa830", 1)}
+
+
+def argument(line, at):
+    """(callee, number of the argument) of the innermost call around a place of a line"""
+    depth = number = 0
+    for i in range(at, -1, -1):
+        if line[i] == ")":
+            depth += 1
+        elif line[i] == "(" and depth:
+            depth -= 1
+        elif line[i] == "(":
+            if called := re.search(r"(\w+)$", line[:i]):
+                return called[1], number
+            number = 0
+        elif line[i] == "," and not depth:
+            number += 1
+    return None
+
+
+def read_unwritten(source):
+    """Local buffers whose first use is a call that reads them, while another buffer of the same stack place was filled before"""
+    lines, found, first = source.split("\n"), [], {}
+    for n, line in enumerate(lines):
+        if declared := re.match(r" *u8 (local_([0-9a-f]+)(?:_\d+)?)\[\d+\];$", line):
+            name, use = declared[1], re.compile(rf"\b{declared[1]}\b")
+            if used := next((k for k in range(n + 1, len(lines)) if use.search(lines[k])), None):
+                first[name] = declared[2], used, argument(lines[used], use.search(lines[used]).start())
+    for name, (place, used, call) in first.items():
+        if call in READS and any(place == other and before < used for other, before, _ in first.values()):
+            found.append(name)
+    return found
+
+
+def test_a_buffer_is_filled_before_it_is_read():
+    """0041b030 wrote its text into one buffer and handed over another: right only while the compiler gives both the same place."""
+    split = "    {\n        u8 local_64[100];\n        fn_0066f4e0((u32)local_64, v1);\n    }\n    {\n        u8 local_64_1[100];\n        ((T *)a3)->fn_004ae660((u32)local_64_1);\n    }\n"
+    assert read_unwritten(split) == ["local_64_1"]
+    assert read_unwritten(split.replace("    }\n    {\n        u8 local_64_1[100];\n", "").replace("local_64_1", "local_64")) == []
+    found = {p.stem: read_unwritten(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
+    assert {stem: names for stem, names in found.items() if names} == {}
+
+
+def test_no_call_through_a_table_takes_a_float():
+    """0068ac40 passed a share of points that lay in the place of the best rank: a team was never second there (regional-2002-03-02)."""
+    taken = re.compile(r"virtual \w+ call\([^)]*\b(?:float|double)\b")
+    assert taken.search("virtual void call(s32, s8, float, s32, s32);")
+    assert [p.stem for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if taken.search(p.read_text(encoding="utf-8"))] == []

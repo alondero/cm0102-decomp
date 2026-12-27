@@ -65,6 +65,7 @@ void T::fn_006f4aa0()
     double v53;
     double v54;
     float v55;
+    double wide;
     u8 v56;
     double v57;
     double v58;
@@ -295,8 +296,9 @@ void T::fn_006f4aa0()
                         v52 = (double)v63 * 0.025 + v52;
                     }
                     if (v60 > 4) {
-                        v59 = (double)v61 / (double)v60;
-                        if (v59 < 0.65) {
+                        wide = (double)v61 / (double)v60;
+                        v59 = wide;
+                        if (wide < 0.65) {
                             v67 = *(s32 *)(self + 414);
                             if (v67 != 0) {
                                 v40 = ((T *)v67)->fn_006c38c0(self);
@@ -316,8 +318,9 @@ void T::fn_006f4aa0()
                     }
                     v56 = *(u8 *)(self + 7);
                     if (v56 > 4) {
-                        v55 = (double)*(u8 *)(self + 8) / (double)v56;
-                        if (v55 < 0.65) {
+                        wide = (double)*(u8 *)(self + 8) / (double)v56;
+                        v55 = wide;
+                        if (wide < 0.65) {
                             v65 = *(s32 *)(self + 414);
                             if (v65 != 0) {
                                 v41 = ((T *)v65)->fn_006c38c0(self);

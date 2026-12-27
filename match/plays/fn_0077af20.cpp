@@ -100,17 +100,14 @@ u32 T::fn_0077af20(s32 a1, s32 a2)
         }
     } else {
         {
-            u8 local_814_1[16];
             {
-                u8 local_7d0_2[50];
-                if (((T *)self)->fn_008aed80((u32)local_7d0_2, 2000, (u32)local_814_1, (u32)&(*(s32 *)(whole_frame + 0)), (u32)&(*(s32 *)(whole_frame + 4))) > 0) {
-                    if (fn_00946fa0((u32)local_7d0_2, (u32)g_00a64994, strlen((s8 *)g_00a64994)) == 0) {
+                if (((T *)self)->fn_008aed80((u32)(*(u8 (*)[50])(whole_frame + 80)), 2000, (u32)(*(u8 (*)[16])(whole_frame + 12)), (u32)&(*(s32 *)(whole_frame + 0)), (u32)&(*(s32 *)(whole_frame + 4))) > 0) {
+                    if (fn_00946fa0((u32)(*(u8 (*)[50])(whole_frame + 80)), (u32)g_00a64994, strlen((s8 *)g_00a64994)) == 0) {
                         v28 = *(s16 *)(self + 0xc3a6a);
                         if (v28 < 9) {
-                            ((T *)self)->fn_008ae140((u32)local_814_1, self + v28 * 50 + 0xc3c60);
+                            ((T *)self)->fn_008ae140((u32)(*(u8 (*)[16])(whole_frame + 12)), self + v28 * 50 + 0xc3c60);
                             {
-                                u8 local_79e_3[1950];
-                                memcpy((s32 *)(self + *(s16 *)(self + 0xc3a6a) * 50 + 0xc3a6c), (s32 *)((u32)local_79e_3 + strlen((s8 *)g_00a64994)), 50);
+                                memcpy((s32 *)(self + *(s16 *)(self + 0xc3a6a) * 50 + 0xc3a6c), (s32 *)((u32)(*(u8 (*)[1950])(whole_frame + 130)) + strlen((s8 *)g_00a64994)), 50);
                             }
                             v24 = *(s16 *)(self + 0xc3a6a);
                             v25 = 0;
@@ -121,7 +118,7 @@ u32 T::fn_0077af20(s32 a1, s32 a2)
                                 }
                                 v26 = v26 + 50;
                             }
-                            if (v25 == v24 && ((T *)self)->fn_008aee00((u32)local_814_1) != 0) {
+                            if (v25 == v24 && ((T *)self)->fn_008aee00((u32)(*(u8 (*)[16])(whole_frame + 12))) != 0) {
                                 *(s16 *)(self + 0xc3a6a) += 1;
                                 do {
                                     v20 = 1;
@@ -133,13 +130,13 @@ u32 T::fn_0077af20(s32 a1, s32 a2)
                                     do {
                                         if (strcmp((s8 *)(v22 - 550), (s8 *)(v22 - 500)) > 0) {
                                             v23 = v22 - 50;
-                                            strcpy((s8 *)local_7d0_2, (s8 *)v23);
+                                            strcpy((s8 *)(*(u8 (*)[50])(whole_frame + 80)), (s8 *)v23);
                                             strcpy((s8 *)v23, (s8 *)v22);
-                                            strcpy((s8 *)v22, (s8 *)(u32)local_7d0_2);
+                                            strcpy((s8 *)v22, (s8 *)(u32)(*(u8 (*)[50])(whole_frame + 80)));
                                             v21 = v22 - 500;
-                                            strcpy((s8 *)local_7d0_2, (s8 *)(v22 - 550));
+                                            strcpy((s8 *)(*(u8 (*)[50])(whole_frame + 80)), (s8 *)(v22 - 550));
                                             strcpy((s8 *)(v22 - 550), (s8 *)v21);
-                                            strcpy((s8 *)v21, (s8 *)(u32)local_7d0_2);
+                                            strcpy((s8 *)v21, (s8 *)(u32)(*(u8 (*)[50])(whole_frame + 80)));
                                             v19 = 1;
                                         }
                                         v22 = v22 + 50;
@@ -151,8 +148,8 @@ u32 T::fn_0077af20(s32 a1, s32 a2)
                             goto L46_l;
                         }
                     }
-                    if (fn_00946fa0((u32)local_7d0_2, (u32)g_00a64980, strlen((s8 *)g_00a64980)) == 0) {
-                        ((T *)self)->fn_008ae140((u32)local_814_1, (u32)(*(u8 (*)[52])(whole_frame + 28)));
+                    if (fn_00946fa0((u32)(*(u8 (*)[50])(whole_frame + 80)), (u32)g_00a64980, strlen((s8 *)g_00a64980)) == 0) {
+                        ((T *)self)->fn_008ae140((u32)(*(u8 (*)[16])(whole_frame + 12)), (u32)(*(u8 (*)[52])(whole_frame + 28)));
                         v17 = *(s16 *)(self + 0xc3a6a);
                         if (v17 > 0) {
                             v16 = 0;
