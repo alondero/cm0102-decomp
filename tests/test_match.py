@@ -401,3 +401,12 @@ def test_a_new_rule_for_the_compiler_asks_about_every_source_again(monkeypatch):
     before, name = match.object_file("one"), match.key("one")
     monkeypatch.setattr(match, "COMPILE_RULES", "another")
     assert match.object_file("one") != before and match.key("one") == name      # the answers about it stay
+
+
+def test_a_clone_elsewhere_looks_for_the_game_in_its_own_folder(monkeypatch, tmp_path):
+    """On GitHub two tests failed over F:/src/cm0102-decompiled: a file missing in the clone itself is reported as unavailable."""
+    monkeypatch.delenv("CM0102_ROOT", raising=False)
+    assert match.main_folder(tmp_path / "not there") == match.HERE.parent
+    assert match.main_folder(tmp_path) == tmp_path                                    # a worktree uses the game of the main folder
+    monkeypatch.setenv("CM0102_ROOT", str(tmp_path / "given"))
+    assert match.main_folder(tmp_path) == tmp_path / "given"

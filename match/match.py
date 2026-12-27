@@ -28,7 +28,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, PARTIAL, CACHE = HERE / "src", HERE / "partial", HERE / ".cache"
-MAIN = Path(os.environ.get("CM0102_ROOT", "F:/src/cm0102-decompiled"))
+
+
+def main_folder(usual: Path = Path("F:/src/cm0102-decompiled")) -> Path:
+    """Where the game and the compiler are: for a worktree the main folder, for a clone elsewhere its own."""
+    given = os.environ.get("CM0102_ROOT")
+    return Path(given) if given else usual if usual.exists() else HERE.parent
+
+
+MAIN = main_folder()
 GAME = MAIN / "CM0102/Game/cm0102.exe"
 GAME_SHA256 = "0c78e7da6d0bcb4603fa179449bbe6d1b6b5e1c627a22c445d14d489bd9bff86"
 COMPILER = MAIN / "tools/msvc6/msvc6.5"
