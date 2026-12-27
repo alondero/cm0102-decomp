@@ -3882,7 +3882,6 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
     result["pins_unmatched"] = [{"va": f"{va:#010x}", "tag": row["tag"], "original_hits": hits[va], "hits": count}
                                 for row, plan in zip(result["runs"], plans) if plan["exe"] is not None
                                 for va, _armed, count in row["pins"] if hits.get(va) and not count]
-    names = namer(None)
     found = find_reference(Path(references), key, scenario_steps) if references is not None else None
     logs = {plan["tag"]: _step_log(out, plan["tag"]) for plan in plans}
     meta = json.loads((found[0].parent / "reference.json").read_text(encoding="utf-8")) if found else {}
@@ -3914,8 +3913,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             result["verdict"] = "unchecked"
         else:
             stored, rows, opening_of = found
-            got = compare(load_trace(stored, rows), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names,
-                          namer(manifest), context=context)
+            names = namer(manifest)         # for both: the build may list functions that the inventory does not
+            got = compare(load_trace(stored, rows), load_trace(out / f"trace-{plans[0]['tag']}.bin"), names, names, context=context)
             got["against"] = plans[0]["tag"]
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,
@@ -3932,8 +3931,8 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
         return any({"click", "right_click", "drag"} & scenario_steps[row["step"]].keys() for row in result["clicks"][which])
     for plan in plans[1:]:
         manifest = json.loads(plan["manifest"].read_text(encoding="utf-8")) if plan["manifest"] else None
-        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin", like=first), names, namer(manifest),
-                      context=context, every_row=plan["exe"] is None)
+        names = namer(manifest)
+        got = compare(first, load_trace(out / f"trace-{plan['tag']}.bin", like=first), names, names, context=context, every_row=plan["exe"] is None)
         got["against"] = plan["tag"]
         result["comparisons"].append(got)
         same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
@@ -3948,6 +3947,7 @@ def parity(base: Path, steps: Path, out: Path, *, hybrid_dir: Path | None = None
             result["reference"] = {"missing": str(reference_path(Path(references), key))}
         else:
             stored, rows, opening_of = found
+            names = namer(None)
             got = compare(load_trace(stored, rows, like=first), first, names, names, context=context, every_row=True)
             same = got["first_difference"] is None and got["draws"][0] == got["draws"][1]
             result["reference"] = {"path": str(stored), "identical": same, **got,

@@ -1,3 +1,4 @@
+#include "never_set.h"
 #include "match.h"
 #include "classes.h"
 void before() {}
@@ -413,6 +414,7 @@ L33_l:;
             *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 44) = 576;
             *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 46) = 576;
         } else {
+            NEVER_SET(*(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 44), 0);
             *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 4) = 1;
             *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 8) = 516;
             *(s16 *)((*(u8 (*)[100])(whole_frame + 4)) + 10) = 516;

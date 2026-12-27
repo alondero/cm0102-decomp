@@ -576,7 +576,8 @@ def test_the_pins_of_the_season_hold_here_too():
         assert len({row["va"] for row in rows}) == len(rows)            # the rig keeps one pin for each instruction
         return {row["va"]: {k: v for k, v in row.items() if k != "why"} for row in rows}
     season, here = values("pins-season.json"), values(play.PINS.name)
-    assert season.items() <= here.items() and set(here) - set(season) == {"0x0041a378", "0x0081e8ef", "0x0084be3b", "0x0084be40"}
+    more = {"0x0041a378", "0x0051cd6e", "0x0076c939", "0x0081e8ef", "0x0084be3b", "0x0084be40"}
+    assert season.items() <= here.items() and set(here) - set(season) == more
 
 
 def test_a_function_with_pins_is_played_once_its_text_sets_each_value():

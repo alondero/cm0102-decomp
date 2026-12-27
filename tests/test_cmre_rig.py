@@ -1918,6 +1918,23 @@ def parity_dirs(tmp_path, monkeypatch):
     return base, built, steps, tmp_path / "out"
 
 
+@pytest.mark.parametrize("originals", [0, 2])
+def test_a_function_only_the_build_lists_has_one_name_in_both_logs(parity_dirs, tmp_path, monkeypatch, originals):
+    """27 Dec: 008f48b0 is in no inventory. Its draws had its own name in the build and its neighbour's in the original."""
+    base, built, steps, _ = parity_dirs
+    (built / "hybrid-manifest.json").write_text(json.dumps({"replaced": [], "gap_entries": {"added": {"0x008f48b0": 952}}}))
+    monkeypatch.setattr(rig.hybrid_run, "attribution_for", lambda manifest: type("A", (), {"where": staticmethod(
+        lambda address: {"fn": "fn_008f48b0" if manifest or address > 0x00DE7000 else "fn_008f41b0"})})())
+    launch = fake_launcher(tmp_path, "rows = [(0x01139F00 if hybrid else 0x008F4A32, *r[1:]) for r in rows]")
+    stored = {}
+    if not originals:
+        rig.parity(base, steps, tmp_path / "ref", originals=2, launcher=launch, references=tmp_path / "references")
+        rig.save_reference(tmp_path / "ref", tmp_path / "references")
+        stored = {"references": tmp_path / "references"}
+    got = rig.parity(base, steps, tmp_path / "h", hybrid_dir=built, originals=originals, launcher=launch, **stored)
+    assert got["verdict"] == "match", got
+
+
 def test_sync_copy_restores_the_base_files_and_places_the_executable(parity_dirs, tmp_path):
     base, built, _, out = parity_dirs
     target = out / "game"
