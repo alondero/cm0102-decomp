@@ -99,6 +99,10 @@
 005e7f60	flag-aebe28
 # exception-only	clears an object up when a C++ exception leaves the function that owns it; the one jump to it stands at 0x955056, in the unwinding code
 004481b0	exception-only
+# european-qualifiers	marks the European qualifiers of a World Cup when their competition ends with its play-offs; the flag at +221 is still 0 for that, and the game goes on to the play-offs only after it has set it (fn_006847c0)
+0091a7e0	european-qualifiers
+# complaint	a player complains about another one after a foul: fn_006f09f0 and fn_006fad40 ask fn_007c1e30 for the player's rating in area 11, which it does not know; it answers 0, and they need more than 1, so they never note a complaint
+00759610	complaint
 # macintosh	reads tactics saved by the Macintosh version of the game
 0043f350	macintosh
 # runtime	Microsoft's C runtime library, which comes with the compiler
