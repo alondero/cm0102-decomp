@@ -16,6 +16,7 @@ import concurrent.futures
 import os
 import struct
 import threading
+import time
 import zlib
 from pathlib import Path
 
@@ -29,6 +30,7 @@ PENDING_FRAMES = 16             # 16 MB each; with more waiting, `write` waits f
 
 LATE_BYTES = 768 << 20          # what `LateWriter` holds: some seconds of the fastest game
 READERS = min(6, os.cpu_count() or 1)   # threads that unpack and compare a compressed log
+MEMORY_TRIES = 40               # to unpack a frame, half a minute apart, on a machine without free memory
 
 
 class TraceError(Exception):
@@ -248,6 +250,14 @@ class TraceRows:
             return f.read(packed)
 
     def _unpack(self, i: int):
+        for _ in range(MEMORY_TRIES - 1):
+            try:
+                return self._unpack_now(i)
+            except MemoryError:
+                time.sleep(30)
+        return self._unpack_now(i)
+
+    def _unpack_now(self, i: int):
         import numpy as np
         _, rows, _, crc = self.frames[i]
         try:

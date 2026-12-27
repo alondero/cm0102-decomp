@@ -281,6 +281,13 @@ def test_a_place_in_a_buffer_is_set_before_it_is_read():
     assert {stem: places for stem, places in found.items() if places} == NEVER_SET_THERE
 
 
+def test_a_source_that_sets_a_leftover_compiles():
+    """Without the header the function is left out of the build, and the game matches with the original instructions."""
+    sources = [p for d in ("plays", "src") for p in (SRC.parent / d).glob("*.cpp")]
+    texts = {p.name: p.read_text(encoding="utf-8") for p in sources}
+    assert [n for n, t in texts.items() if "NEVER_SET(" in t and '#include "never_set.h"' not in t] == []
+
+
 def test_a_negated_byte_has_a_variable_of_its_own():
     """Visual C++ 6 makes `a + (s8)-b` into `a - b`: 004cb250 lost the overflow of -128. As an argument the byte is safe."""
     dropped = re.compile(r"(?<!\()(?<!, )\((?:s8|s16)\)-(?!\d)")

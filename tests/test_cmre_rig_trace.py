@@ -1,6 +1,7 @@
 """Compressed draw logs (cmre/rig_trace.py): the same rows as a plain log, whatever the drain sizes."""
 import struct
 import threading
+import zlib
 
 import numpy as np
 import pytest
@@ -205,6 +206,26 @@ def test_a_log_loaded_beside_one_with_the_same_bytes_is_not_unpacked_again(tmp_p
     damaged(copy, 2)
     with pytest.raises(rig_trace.TraceError, match="frame 2 is damaged"):
         rig.load_trace(copy, like=first)
+
+
+@pytest.mark.parametrize("times", [2, None])
+def test_a_reader_waits_while_the_machine_has_no_memory(tmp_path, monkeypatch, times):
+    """A 50-minute run must not be lost to a machine that is full for a moment; one that stays full is reported."""
+    data, waits, whole = rows(3000), [], zlib.decompressobj
+
+    class Full:
+        def decompress(self, packed):
+            raise MemoryError("Unable to allocate output buffer.")
+
+    write_in_drains(tmp_path / "t.bin", data, [3000])
+    monkeypatch.setattr(rig_trace.time, "sleep", waits.append)
+    monkeypatch.setattr(rig_trace.zlib, "decompressobj", lambda: Full() if times is None or len(waits) < times else whole())
+    if times is None:
+        with pytest.raises(MemoryError):
+            rig_trace.TraceRows(tmp_path / "t.bin")[0]
+        assert len(waits) == rig_trace.MEMORY_TRIES - 1
+    else:
+        assert (rig_trace.TraceRows(tmp_path / "t.bin")[5] == data[5]).all() and len(waits) == times
 
 
 @pytest.mark.parametrize("frames_b", [1000, 999, 5000])

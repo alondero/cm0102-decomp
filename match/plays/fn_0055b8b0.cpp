@@ -1,4 +1,5 @@
 #include "match.h"
+#include "never_set.h"
 #include "classes.h"
 void before() {}
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };

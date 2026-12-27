@@ -1,4 +1,5 @@
 #include "match.h"
+#include "never_set.h"
 #include "classes.h"
 void before() {}
 
@@ -41,6 +42,9 @@ void T::fn_008bf400(s32 a1, s32 a2, s32 a3, s32 a4)
     s32 v6;
     s32 v7;
     Search o_frame_18;
+    NEVER_SET(*(u8 *)((u8 *)&o_frame_18 + 53), 0x80);
+    NEVER_SET(*(u8 *)((u8 *)&o_frame_18 + 61), 0xf9);
+    NEVER_SET(*(u8 *)((u8 *)&o_frame_18 + 79), 0x20);
     *&local_100038 = fn_00540a50(a2, (u32)&local_6c, 1);
     if (*&local_100038 != 0 && *&local_6c != 0) {
         *&local_100038 = 0;
