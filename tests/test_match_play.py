@@ -185,9 +185,16 @@ def test_a_text_that_reads_what_nothing_set_is_not_played(acted, monkeypatch, tm
 def test_a_function_is_not_wrong_where_a_pin_of_its_own_is_missing(acted, monkeypatch, tmp_path):
     """Our text sets the value that the original was seen to find; without the pin, the original of this scenario finds another."""
     monkeypatch.setattr(play, "unpinned", lambda va, scenario: [0x00401004] if va == VAS[1] else [])
-    with pytest.raises(SystemExit, match="fn_00401010.*any.*0x00401004"):
-        acted(lambda group: {"verdict": "hybrid-differs"} if VAS[1] in group else {})
+    with pytest.raises(SystemExit, match="fn_00401010.*any.*hybrid-differs.*draw 7.*0x00401004"):
+        acted(lambda group: {"verdict": "hybrid-differs", "where": "draw 7"} if VAS[1] in group else {})
     assert "wrong" not in (tmp_path / "verdicts.tsv").read_text()
+
+
+def test_a_wrong_function_names_the_others_that_ran_without_a_pin_of_theirs(acted, monkeypatch, tmp_path):
+    """They read what the frames before them leave on the stack, so the fault may be there."""
+    monkeypatch.setattr(play, "unpinned", lambda va, scenario: [0x00401024] if va == VAS[2] else [])
+    acted(lambda group: {"verdict": "hybrid-differs", "where": "draw 7"} if VAS[1] in group else {})
+    assert "draw 7 (doubtful: fn_00401020 ran without its pin)" in (tmp_path / "verdicts.tsv").read_text()
 
 
 def test_steps_or_pins_that_change_during_a_sort_end_it(acted, monkeypatch, tmp_path):
@@ -285,7 +292,7 @@ def folders(monkeypatch, tmp_path):
             for where, word in said.items():
                 play.Verdicts(out / "verdicts.tsv").add({VAS[n]: text}, word, where)
         (out / "hybrid-manifest.json").write_text(json.dumps({"replaced": [
-            {"va": hex(VAS[n]), "source_sha256": play.digest(text)} for n, (text, _) in given.items() if built is None or n in built]}))
+            {"va": hex(VAS[n]), "key": match.key(text)} for n, (text, _) in given.items() if built is None or n in built]}))
         (out / "together.txt").write_text("match")
         return out
     return folder
@@ -335,12 +342,26 @@ def test_answers_of_different_runs_are_kept_together_and_wrong_wins(folders):
 def test_a_longer_run_of_all_together_counts_for_each_that_ran(folders):
     """Function 2 is in the folder and not in the build: the game's own code ran."""
     out = folders("out", {n: ("source", {}) for n in range(3)}, built=(0, 1))
-    row = {"verdict": "match", "reached": {VAS[0], VAS[2]}}
+    row = {"verdict": "match", "played": "season@1", "reached": {VAS[0], VAS[2]}}
     play.learn(out, "season", row | {"verdict": "hybrid-differs"})
     assert not (out / "verdicts.tsv").exists()
     play.learn(out, "season", row)
     said = play.Verdicts(out / "verdicts.tsv")
     assert [said.of(va, "source", "season@1") for va in VAS[:3]] == ["plays", "idle", ""]
+
+
+def test_an_answer_goes_to_the_steps_and_headers_that_were_played(folders, monkeypatch):
+    """Several scenarios are checked at once, and what they said is filed when the last has ended."""
+    out = folders("out", {0: ("source", {})})
+    found = {"verdict": "match", "played": "season@1", "reached": {VAS[0]}}
+    monkeypatch.setattr(play, "dated", lambda scenario: f"{scenario}@2")
+    play.learn(out, "season", found)
+    assert play.Verdicts(out / "verdicts.tsv").of(VAS[0], "source", "season@1") == "plays"
+    assert play.Verdicts(out / "verdicts.tsv").of(VAS[0], "source", "season@2") == ""
+    (out / "verdicts.tsv").unlink()
+    monkeypatch.setattr(match, "key", lambda source: "f" * 64)              # the headers have changed since the build
+    play.learn(out, "season", found)
+    assert not play.Verdicts(out / "verdicts.tsv").said
 
 
 def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monkeypatch, tmp_path):
@@ -367,13 +388,13 @@ def test_two_runs_can_need_the_same_catalogue_of_pins_at_once(monkeypatch, tmp_p
     monkeypatch.setattr(play, "MORE_PINS", tmp_path / "more.json")
     play.PINS.write_text("[]")
     play.MORE_PINS.write_text(json.dumps([{"va": "0x005ce311", "esp_disp": "0x7c", "value": "0", "scenarios": ["year"]}]))
-    replace = Path.replace
+    replace = Path.replace              # `pins_file` renames: that never takes the file from under a reader
 
     def refused(part, path):
         replace(part, path)             # the other one was first
         part.write_text("ours")
-        raise PermissionError(13, "Access is denied")
-    monkeypatch.setattr(Path, "replace", refused)
+        raise FileExistsError(17, "Cannot create a file when that file already exists")
+    monkeypatch.setattr(Path, "rename", refused)
     path = play.pins_file("year")
     assert json.loads(path.read_text()) and [p.name for p in path.parent.iterdir()] == [path.name]
 
@@ -819,10 +840,10 @@ def test_the_check_plays_the_stored_text_itself(folders, monkeypatch, tmp_path):
     (tmp_path / "game").write_bytes(b"")
     monkeypatch.setattr(play, "pins", dict)
     monkeypatch.setattr(play, "build", lambda sources, original: (b"", {
-        "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "source_sha256": play.digest(s)} for va, s in sources.items()]}))
+        "replaced_functions": len(sources), "excluded": {}, "replaced": [{"va": hex(va), "key": match.key(s)} for va, s in sources.items()]}))
     good = {"verdict": "match", "suspect": "", "error": "", "where": "", "reached": {VAS[1]}}
     bad = {name: {"verdict": "run-failed"} for name in ()}
-    monkeypatch.setattr(play, "play", lambda folder, name, seconds: good | bad.get(name, {}))
+    monkeypatch.setattr(play, "play", lambda folder, name, seconds: good | {"played": f"{name}@1"} | bad.get(name, {}))
     assert play.check(tmp_path / "check")
     saved = tmp_path / "check" / "save-game"
     assert {p.read_text() for p in (saved / "src").glob("*.cpp")} == {"one", "two"}

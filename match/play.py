@@ -78,11 +78,9 @@ def pins_file(scenario: str) -> Path:
         part = path.with_suffix(f".{os.getpid()}-{threading.get_ident()}")
         part.write_text(text, encoding="utf-8", newline="\n")
         try:
-            part.replace(path)
-        except PermissionError:         # another run made the same file and has it open
+            part.rename(path)
+        except FileExistsError:         # another run has just made the same file
             part.unlink()
-            if not path.exists():
-                raise
     return path
 
 
@@ -245,7 +243,7 @@ def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
             excluded[f"{va:#010x}"] = f"{type(e).__name__}: {e}"
             continue
         rows.append({"va": f"{va:#010x}", "body_bytes": match.game().functions[va], "source": f"fn_{va:08x}.cpp",
-                     "source_sha256": digest(source), "compiled_va": f"{entry:#010x}",
+                     "source_sha256": digest(source), "key": match.key(source), "compiled_va": f"{entry:#010x}",
                      "compiled_text": [f"{base + len(blob):#010x}", f"{end:#010x}"], "patch_bytes": hybrid.jmp_rel32(va, entry).hex()})
         blob += code + b"\xcc" * (-len(code) % 16)
     blob = blob or bytearray(b"\xcc" * 16)          # a build of nothing plays the original
@@ -648,7 +646,7 @@ def too_early(result: dict) -> bool:
 
 
 def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
-    """Play the build in `folder` and judge it: {verdict, suspect, where (what differed), reached}"""
+    """Play the build in `folder` and judge it: {verdict, played (scenario, with its steps and pins), suspect, where (what differed), reached}"""
     begun, kept = dated(scenario), originals(scenario) if saves(scenario) else None
     if kept and not all((kept / name).exists() for name in ("mask.json", "unset.json")):
         raise SystemExit(f"no save of the original to compare with: py -3.13 match/play.py reference {scenario}")
@@ -669,7 +667,7 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     if shown and verdict == "match":
         verdict, where = screen_verdict(report, shown)
-    return {"verdict": verdict, "suspect": suspect(report), "error": report.get("error") or why_failed(result, report) or how_it_ended(report),
+    return {"verdict": verdict, "played": begun, "suspect": suspect(report), "error": report.get("error") or why_failed(result, report) or how_it_ended(report),
             "reached": compared_calls(report, scenario),
             "where": where}
 
@@ -778,11 +776,14 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
             verdicts.add(ran, "plays", scenario)
             verdicts.add(slept, "idle", scenario)
             rest = []
-        elif len(placed) == 1 and (lacks := unpinned(next(iter(placed)), name)):
-            raise SystemExit(f"fn_{next(iter(placed)):08x} fails alone in {name}, which lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks)}: "
-                             f"add the scenario to them in {MORE_PINS.name} and record it again")
         elif len(placed) == 1:
-            verdicts.add(placed, "wrong", f"{scenario}: {found['verdict']} {found['error']} {found['where']}"[:400])
+            va, why = next(iter(placed)), f"{found['verdict']} {found['error']} {found['where']}"[:300]
+            if lacks := unpinned(va, name):
+                raise SystemExit(f"fn_{va:08x} fails alone in {name}: {why}. The scenario lacks its pins at {', '.join(f'0x{at:08x}' for at in lacks)}: "
+                                 f"add it to them in {MORE_PINS.name}, record it and sort again")
+            if others := sorted(f"fn_{at:08x}" for at in found["reached"] if unpinned(at, name)):       # what they read hangs on the frames before them
+                why += f" (doubtful: {', '.join(others)} ran without its pin)"
+            verdicts.add(placed, "wrong", f"{scenario}: {why}")
             rest = []
         elif named in placed and len(placed) <= GROUP:          # alone it shows whether the fault is its own
             rest = [{named: placed[named]}, {va: s for va, s in placed.items() if va != named}]
@@ -843,12 +844,11 @@ def sort(out: Path, versions: dict[int, list[str]], scenario: str, at_once: int)
 def learn(out: Path, scenario: str, found: dict) -> None:
     """A run of the whole build that matches speaks for each of its functions: those that ran play, the others stay idle there."""
     if found["verdict"] == "match":
-        built = {int(r["va"], 16): r["source_sha256"] for r in json.loads((out / "hybrid-manifest.json").read_text(encoding="utf-8"))["replaced"]}
+        built = {int(r["va"], 16): r["key"] for r in json.loads((out / "hybrid-manifest.json").read_text(encoding="utf-8"))["replaced"]}
         sources = {int(p.stem[3:], 16): p.read_text(encoding="utf-8") for p in (out / "src").glob("fn_*.cpp")}
-        sources, verdicts = {va: s for va, s in sources.items() if built.get(va) == digest(s)}, Verdicts(out / "verdicts.tsv")
-        scenario = dated(scenario)
-        verdicts.add({va: s for va, s in sources.items() if va in found["reached"]}, "plays", scenario)
-        verdicts.add({va: s for va, s in sources.items() if va not in found["reached"]}, "idle", scenario)
+        sources, verdicts = {va: s for va, s in sources.items() if built.get(va) == match.key(s)}, Verdicts(out / "verdicts.tsv")
+        verdicts.add({va: s for va, s in sources.items() if va in found["reached"]}, "plays", found["played"])
+        verdicts.add({va: s for va, s in sources.items() if va not in found["reached"]}, "idle", found["played"])
 
 
 CHECKED = ("play-days", "save-game")
