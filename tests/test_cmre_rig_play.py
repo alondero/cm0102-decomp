@@ -769,7 +769,8 @@ def test_every_scenario_freezes_the_clock_near_its_start():
         steps = json.loads(route.read_text(encoding="utf-8"))
         if not isinstance(steps, list):                    # holiday-slices.json is a plan over another route
             continue
-        clocks = [step["clock"] for step in steps[:20] if "clock" in step]
+        loaded = next((i for i, step in enumerate(steps) if "until_date_not" in step), 0)
+        clocks = [step["clock"] for step in steps[:max(20, loaded + 4)] if "clock" in step]
         if not {"click", "key", "next_page", "play"} & {name for step in steps for name in step}:
             # it plays by itself from set-up files: a clock set at the first draw is the same in every run
             assert any(isinstance(clock, dict) and clock.get("on_draw") for clock in clocks), route.name
