@@ -26,7 +26,7 @@ the original, random number by random number ([ADR 0039](docs/adr/0039-the-game-
 | 59.1% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
 
 So every function of the game has C++, Microsoft's runtime library included, and whatever is not the same bytes has run. It does not follow that it is
-right: a rare branch that no test came to may still differ. 115 functions of `plays` ran only because a test forced a value that the game
+right: a rare branch that no test came to may still differ, and the last such fault was found on that same day. 115 functions of `plays` ran only because a test forced a value that the game
 never has, and 69, nearly all of that library, only because a test called them itself. 50 functions of the library are partly or wholly
 assembly in a C++ file, since C++ has no words for what they do (exceptions, jumps between functions, the control word of the processor).
 
