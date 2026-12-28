@@ -36,6 +36,13 @@ def own_game(monkeypatch):
     same.counted.cache_clear()
 
 
+class Always(dict):
+    """Each call through a pointer clears one argument from the stack and is given one."""
+    def __contains__(self, at): return True
+    def __getitem__(self, at): return 1, 1
+    def get(self, at, other=None): return 1, 1
+
+
 def outcome(monkeypatch, theirs: str, ours: str, head: str = HEAD) -> tuple:
     same.reference.cache_clear()
     same.compared_with.cache_clear()
@@ -84,6 +91,7 @@ def test_what_it_cannot_judge_is_not_checked(monkeypatch):
 
 def test_when_the_time_is_over_only_the_inputs_that_ran_count(monkeypatch):
     clock = iter(range(0, 1000, 25))
+    monkeypatch.setattr(same, "SECONDS", 60)
     monkeypatch.setattr(same.time, "time", lambda: next(clock))
     assert "on 2 of 2 inputs" in outcome(monkeypatch, "return a1;", "return a1;")[1]
 
@@ -482,3 +490,163 @@ def test_a_call_with_a_variable_number_of_arguments_gets_as_many_in_both(monkeyp
                          ("s32 x, y = 0; fn_00401800(a1, (s32)&x); return x + y;", "different")):
         same.reference.cache_clear()
         assert same.compared(0x401000, head + ours + "\n}\n")[0] == answer, ours
+
+
+def test_a_stub_of_a_windows_function_takes_its_arguments_from_the_stack(monkeypatch):
+    """28 Dec: the network functions were `not checked`: after `send` the emulator's stack was off by its four arguments."""
+    monkeypatch.setattr(lift, "thunk", lambda va: "send" if va == 0x401800 else None)
+    monkeypatch.setattr(lift, "import_arguments", lambda: {"send": 2})
+    head = HEAD.replace("s32 fn_00401800(s32, s32);", 'extern "C" s32 __stdcall fn_00401800(s32, s32);')
+    monkeypatch.setattr(same, "original", lambda va: same.linked(va, head + "s32 i, n = 0; for (i = 0; i < 9; i++) n += fn_00401800(a1, i); return n;\n}\n", match.FLAGS))
+    same.reference.cache_clear()
+    assert same.compared(0x401000, head + "s32 i = 0, n = 0; do { n += fn_00401800(a1, i); } while (++i < 9); return n;\n}\n")[0] == "same"
+    assert same.compared(0x401000, head + "s32 i = 0, n = 0; do { n += fn_00401800(a1, i + 1); } while (++i < 9); return n;\n}\n")[0] == "different"
+
+
+@pytest.mark.parametrize("name, theirs, ours, answer", [
+    ("CreateProcessA", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[3] = a2; v[1] = a1;", "same"),
+    ("CreateProcessA", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[1] = a1;", "different"),               # its first number says how long it is
+    ("RegisterClassA", "v[0] = 3; v[1] = a1; v[3] = a2;", "v[0] = 3; v[1] = a1;", "different"),                 # this one has one length
+    ("SetEndOfFile", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[1] = a1;", "same"),                     # a number is no length here
+    ("CreateProcessA", "v[0] = 16; v[1] = a1;", "v[0] = 16; v[1] = a1; v[3] = a2;", "same"),                    # the game leaves it unset
+])
+def test_a_structure_that_windows_gets_counts(monkeypatch, name, theirs, ours, answer):
+    """28 Dec: fn_00951373 left the files out that a program inherits. Only the address of the structure was compared."""
+    monkeypatch.setattr(lift, "import_arguments", lambda: {name: 1})
+    monkeypatch.setattr(same, "imports", lambda: {0x967000: name})
+    monkeypatch.setitem(same.STRUCTURES, ("CreateProcessA", 0), 0)              # one argument is enough here
+    head = '#include "match.h"\nextern "C" __declspec(dllimport) s32 __stdcall NAME(s32 *);\n\ns32 fn_00401000(s32 a1, s32 a2)\n{\n    s32 v[10];\n'.replace("NAME", name)
+    monkeypatch.setitem(match.game().imports, name, 0x967000)
+    same.page.cache_clear()
+    end = " return NAME(v);\n}\n".replace("NAME", name)
+    monkeypatch.setattr(same, "original", lambda va: same.linked(va, head + theirs + end, match.FLAGS))
+    same.reference.cache_clear()
+    same.compared_with.cache_clear()
+    found = same.compared(0x401000, head + ours + end)
+    assert found[0] == answer, found
+
+
+def test_a_first_number_is_a_length_only_for_windows(monkeypatch):
+    """28 Dec: fn_006835c0 hands its record to a function of a table; the club's address in front was made up as 200, and byte 88 of 80 counted."""
+    monkeypatch.setattr(same, "indirect", lambda va: Always())
+    theirs = "s32 v[10]; v[0] = 16; v[3] = a2; (*(void (__stdcall **)(s32 *))a1)(v); return 0;"
+    assert outcome(monkeypatch, theirs, theirs.replace("v[3] = a2;", ""))[0] == "same"
+
+
+def test_a_windows_function_called_by_a_register_is_known(monkeypatch):
+    """28 Dec: `mov ebx, [GetDeviceCaps]` and `call ebx` counted as a call through an unknown pointer, and the whole function as not checked."""
+    import types
+
+    monkeypatch.undo()
+    called = types.SimpleNamespace(address=0x401010, size=2, mnemonic="call", operands=[types.SimpleNamespace(type=1)])
+    known = types.SimpleNamespace(kind="call", target=("import", "GetDeviceCaps"), cleanup="callee", a=[1, 2])
+    monkeypatch.setattr(lift, "variadic", lambda: ())
+    monkeypatch.setattr(lift, "lift", lambda va: types.SimpleNamespace(blocks=[types.SimpleNamespace(insns=[called], effects=[known])]))
+    same.indirect.cache_clear()
+    assert same.indirect(0x401000) == {}
+    same.indirect.cache_clear()
+
+
+@pytest.mark.parametrize("first, found", [
+    ("", "*(s32 *)a1 == 0x1234567"),                                                        # a number that made-up inputs do not hit
+    ("", "fn_00401800(a1, 1) == 4711 && fn_00401800(a1, 2) == -815"),                       # an answer of a call, and then another one
+    ("", "x[0] == y[0] && x[0] && x[1] == y[1] && x[1] && x[2] == y[2] && x[2]"),           # two texts: fn_0094f4e0 was wrong at the third character
+    ("for (i = 0; i < 12; i++) if (*(s32 *)(x + 200 + i * 59) == 0x12345) m++;", "m == 5"),        # fn_007ef340 counts clubs: each is a step closer
+])
+def test_inputs_are_made_for_what_a_function_compares(monkeypatch, first, found):
+    def source(number: int) -> str:
+        calls = f"for (i = 0; i < {number}; i++) n += fn_00401800(i, n);"                    # most of the function
+        return f"s32 i, m = 0, n = 0; u8 *x = (u8 *)a1, *y = (u8 *)a2; {first} if ({found}) {{ {calls} {calls} {calls} }} return n;"
+
+    program = same.linked(0x401000, HEAD + source(7) + "\n}\n", match.FLAGS)
+    monkeypatch.setattr(same, "compared_with", lambda va: ())
+    monkeypatch.setattr(same, "original", lambda va: program)
+    monkeypatch.setattr(same, "branches", lambda va: branches_of(program))
+    same.reference.cache_clear()
+    answer, why = same.compared(0x401000, HEAD + source(7) + "\n}\n")
+    assert answer == "same" and int(why.split("%")[0].split()[-1]) >= 80, why
+    assert same.compared(0x401000, HEAD + source(8) + "\n}\n")[0] == "different"
+
+
+def branches_of(program) -> dict:
+    """Of a made-up original, which stands elsewhere than the game's."""
+    start = program.entry - program.base
+    return same.branches_in(list(match.detail().disasm(program.code[start:start + program.size], program.entry)))
+
+
+def test_the_end_of_the_memory_that_a_run_may_use_is_no_fault(monkeypatch):
+    """28 Dec: fn_005c4680 walks over a list without end, and its draft came one call less far: its own code takes another page."""
+    monkeypatch.setattr(same, "PAGES", 40)
+    code = "s32 n = 0x20000000; {} while (*(s32 *)n != 0x7654321) {{ fn_00401800(1, 2); n += 0x1000; }} return n;"
+    assert outcome(monkeypatch, code.format(""), code.format("*(volatile s32 *)0x30000000;"))[0] == "same"
+
+
+def test_a_constant_of_the_game_is_no_input():
+    low, _ = match.game().sections[1]
+    assert same.fixed(low) and same.fixed(0x401000) and not same.fixed(0x987000) and not same.fixed(0x2A000000)
+
+
+def test_a_null_pointer_from_long_ago_becomes_a_real_one():
+    """28 Dec: the first of 80 calls of fn_007ef340 gave it the memory it wrote to at the end, and later calls gave the same 1."""
+    wishes = same.Wishes.__new__(same.Wishes)
+    wishes.sources, wishes.found, wishes.low = [(("answer", n), 1, 4) for n in range(80)] + [(("memory", 4 * n), 7, 4) for n in range(900)], [], {}
+    wishes.points_low(1)
+    changed = [change for _, change in wishes.found]
+    assert any(set(change) == {("answer", 0)} for change in changed) and len(changed) <= 12
+    assert len(wishes.low) >= 80, "and one input in which all of them are real"
+
+
+def test_made_inputs_do_not_end_the_search_with_any_inputs(monkeypatch):
+    """Review of 28 Dec: inputs made to measure soon reached 80% of a function, and the made-up input that showed the fault was never asked."""
+    rare = " && ".join(f"fn_00401800({n}, 0) == {0x1110 * (n + 1)}" for n in range(5))
+    calls = " ".join(f"fn_00401800(a2, {n});" for n in range(14))
+    source = HEAD + "@ if (" + rare + ") { " + calls + " } return 0;\n}\n"
+    program = same.linked(0x401000, source.replace("@", ""), match.FLAGS)
+    monkeypatch.setattr(same, "compared_with", lambda va: ())
+    monkeypatch.setattr(same, "original", lambda va: program)
+    monkeypatch.setattr(same, "branches", lambda va: branches_of(program))
+    same.reference.cache_clear()
+    seed = next(n for n in range(200, 290) if 0x1000000 < same.World(n).arguments[1] < 0x70000000)
+    wrong = source.replace("@", f"if (a2 == {same.World(seed).arguments[1]}) return 1;")
+    answer, why = same.compared(0x401000, wrong)
+    assert answer == "different" and why.startswith(f"input {seed}: ")
+    assert same.compared(0x401000, source.replace("@", ""))[0] == "same"
+
+
+def test_a_draft_that_runs_far_past_its_data_is_different(monkeypatch):
+    """Review of 28 Dec: our run got twice the memory of the game's, so an overrun of 2,000 pages went unseen."""
+    code = "s32 i, x = 0; for (i = 0; i < {}; i++) x += ((volatile u8 *)0x20000000)[i * 4096]; return 0;"
+    assert outcome(monkeypatch, code.format(1), code.format(same.PAGES + 100))[0] == "different"
+
+
+def test_a_gauge_does_not_change_the_run(monkeypatch):
+    """Review of 28 Dec: it read a number that lies on two pages, of which one was not there yet, and the run ended in a fault."""
+    code = bytes.fromhex("a100000020" "a1fe0f0020" "b807000000" "c3")
+    monkeypatch.setattr(same, "branches", lambda va: {})
+    program = same.Program(same.OURS, code, len(code), same.OURS)
+    ends = [same.run(program, same.World(2), None, {}, 0x401000, wishes=wishes).end for wishes in (None, same.Gauge(0x401000, set(), {}))]
+    assert ends == ["end", "end"]
+
+
+def test_an_answer_names_the_input_that_it_is_about(monkeypatch):
+    """Review of 28 Dec: of an input made from another one it named the last made-up one, and left the changed arguments out."""
+    world = same.with_wishes(same.World(5), {("argument", 1): 0x123, ("answer", 2): 7})
+    assert same.told(world) == "input 5 with answer 2 = 7, argument 1 = 123" and same.told(same.World(6)) == "input 6"
+
+
+def test_an_input_that_needs_a_repair_does_not_wait_for_all_others(monkeypatch):
+    """00562370: its longest way read through a null pointer. The input was kept, but thousands of others stood in front of it (28 Dec)."""
+    many = " ".join(f"n += fn_00401800({k}, n) == {0x1357 * k + 7}; if (n > {k + 60}) n -= fn_00401800(n, {k});" for k in range(1, 40))
+    rows = " ".join(f"if (p[{k}] == {0x2468 * k + 5}) fn_00401800({k}, 1);" for k in range(1, 12))
+    code = f"s32 n = 0; s32 *p; {many} p = (s32 *)(fn_00401800(99, n) & 0xffff0000); {rows} return n;"
+    program = same.linked(0x401000, HEAD + code + "\n}\n", match.FLAGS)
+    monkeypatch.setattr(same, "branches", lambda va: branches_of(program))
+    monkeypatch.setattr(same, "SECONDS", 25)
+    turns = []
+    really = same.wished
+    monkeypatch.setattr(same, "wished", lambda va, world, starts, tried: turns.append(world) or really(va, world, starts, tried))
+    unfair = []
+    judged = same.judged
+    monkeypatch.setattr(same, "judged", lambda va, world, *more: (lambda r: unfair.append(world) or r if r[1].unfair else r)(judged(va, world, *more)))
+    outcome(monkeypatch, code, code)
+    assert unfair and any(world is one for world in turns[:len(unfair) + 20] for one in unfair)

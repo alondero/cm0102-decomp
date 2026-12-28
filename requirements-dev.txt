@@ -7,3 +7,4 @@ pefile==2024.8.26
 numpy==2.4.4
 pycparser==3.0
 mypy==1.18.2
+fonttools==4.60.1

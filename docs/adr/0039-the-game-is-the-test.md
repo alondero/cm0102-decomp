@@ -56,6 +56,41 @@ publication rules, and what is Adam's to decide.
   text formatter played three days with a list on the stack that was too short, and crashed
   later in the season. The emulator compares calls and memory, but on made-up inputs, so
   it sees differences that the game never makes.
+- Since 27 December a build also has to call the same functions as the original (`calls-differ`):
+  fn_00937090 had a branch the wrong way round, so no start program of a font ever ran, and every
+  number, save and picture was the same. The recordings held the calls already: of the open functions
+  in 63 scenarios it was the only one. The rig's list lacks 1,701 functions, which
+  count only where `play.py watch SCENARIO` has played the original with those watched too. The rule sees
+  which functions were called up to the end date, not how often or by whom. 192 functions with the
+  code that the compiler makes for `delete object` do not count, in any scenario: C++ that makes the object has its own copy.
+  Their destructors do count, so a skipped `delete` shows unless its destructor was called another way.
+- Since 28 December a scenario may force a value that the game never has, in the original and in the
+  build alike: the year 2004 at the start of a game, a font of our own (`scripts/own_letters.py`), a second
+  play-off. Code that no player can reach then runs in the real game, with real data around it, and has to go
+  the same way in both. It counts as `plays`; `play.py show` tells apart how many functions ran only so. It says
+  nothing about whether the game ever gets there. The function in which the value is forced has to be
+  `exact`, so that the value goes into the same instruction of both.
+- The same day the last 112 functions got C++: the part of Microsoft's runtime library that is written in assembly or belongs to
+  exceptions. Such a function may use inline assembly, which keeps it from ever being `exact`; it has to play like the others.
+  No play throws a C++ exception or divides by 0, so the scenario `library` calls these functions from our own stand-in library, in the
+  running game and with inputs of our own, some 35,000 answers, and compares the answers with the original's (`cmre/rigshim/library.c`).
+  What ran only so counts as `plays`, and `play.py show` tells it apart. The questions are part of the scenario's name: other questions,
+  new answers. Of 18 of these functions broken on purpose it caught 11 at first; the misses showed which questions were lacking, and of
+  the next 18 it caught 15, and one more since. The independent review then found answers that were read before the call that gives them,
+  the same in both runs and so never a difference. Read in order, they showed a wrong function at once: `fn_00951373` started a program
+  without the open files it should inherit. The emulator had called it `same`, because it compared only the address of a structure that
+  Windows gets. It now compares what stands in it (`same.py`, `structures`).
+  The emulator was then asked about the 355 functions of `plays` that it had never judged or had called different: 147 do the same, 164 it
+  cannot judge, and 44 differ. Each difference was read: only `fn_00951373` was wrong. The others come from inputs the game cannot have,
+  from bits above a narrow argument, or from memory that a called function would have filled.
+- The same day the emulator began to make inputs for what a function compares (`Wishes` in `match/same.py`):
+  it looks up which word of memory or which answer gave the compared number, and gives the number that takes the
+  other way. Both programs get the same input, and the bar stays at 80%. It found `fn_0094f4e0`, a
+  comparison of texts that was wrong from the third character on, which made-up inputs had passed on 52% of its code.
+  It also keeps an input that brings a compared number closer to its constant, so that a loop which has to count to
+  five gets there in steps. Made inputs only add: the made-up ones run until they reach the bar by themselves, or bring
+  nothing new. Asked again about all functions that only `plays`, it found 13 that were wrong where no run had been,
+  and two that rounded a price to a `float` where the game keeps a `double`.
 - `same` rests on `match/same.py`, which decides what counts: the bytes of a result that some
   caller reads (all of it when a function is called through a pointer), the bytes of an argument
   that the callee uses, and nothing that changes when the game's own function runs with other

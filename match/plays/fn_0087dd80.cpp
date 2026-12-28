@@ -418,6 +418,7 @@ extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 struct T {
+    s32 fn_00450a90(s32);
     s8 fn_00418f60(s32, s32);
     s64 fn_0043f460(s32);
     void fn_00450aa0(s32, s32, s32);
@@ -3751,7 +3752,8 @@ void fn_0087dd80(s32 a1, s32 a2)
                     *&(*(s32 *)(whole_frame + 0)) += 1;
                 }
                 if (v8 != 0) {
-                    Money o_frame_0(*(s32 *)(v8 + 4));
+                    Money o_frame_0;
+                    ((T *)(u32)(u8 *)&o_frame_0)->fn_00450a90(*(s32 *)(v8 + 4));
                     ((T *)(u32)(u8 *)&o_frame_0)->fn_00450aa0((u32)(*(u8 (*)[200])(whole_frame + 1084)), 200, 6);
                     v9 = *&(*(s32 *)(whole_frame + 0));
                     if (v9 != v7) {
@@ -3767,7 +3769,8 @@ void fn_0087dd80(s32 a1, s32 a2)
                     ((T *)(u32)(u8 *)&o_frame_0)->fn_005a53c0();
                 }
                 if (v4 != 0) {
-                    Money o_frame_4(*(s32 *)(v4 + 4));
+                    Money o_frame_4;
+                    ((T *)(u32)(u8 *)&o_frame_4)->fn_00450a90(*(s32 *)(v4 + 4));
                     ((T *)(u32)(u8 *)&o_frame_4)->fn_00450aa0((u32)(*(u8 (*)[200])(whole_frame + 1084)), 200, 6);
                     v6 = *&(*(s32 *)(whole_frame + 0));
                     if (v6 != v7) {

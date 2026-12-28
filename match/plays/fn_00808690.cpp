@@ -288,6 +288,7 @@ void fn_0081ae60();
 void fn_0081af00();
 struct T {
     s64 fn_0043f460(s32);
+    s32 fn_00450a90(s32);
     void fn_00450aa0(s32, s32, s32);
     s16 fn_004567f0(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
     void fn_0045cb60(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -2397,8 +2398,8 @@ L464_l:;
                         if (*(s32 *)((*(u8 (*)[24])(whole_frame + 16)) + 4) != 0) {
                             v8 = *(s32 *)(v2 + 82);
                             if (v8 != 0) {
-                                Money o_frame_9c(v8);
-                                v7 = (u32)&o_frame_9c;
+                                Money o_frame_9c;
+                                v7 = ((T *)(u32)(u8 *)&o_frame_9c)->fn_00450a90(v8);
                                 ((T *)v7)->fn_00450aa0((u32)g_00de1f64, 2000, 5);
                                 ((T *)(u32)(u8 *)&o_frame_9c)->fn_005a53c0();
                                 goto L989_l;

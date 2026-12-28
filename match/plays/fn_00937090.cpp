@@ -70,8 +70,8 @@ extern "C" s32 fn_00937090(s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
         fn_0094791c((s32 *)(self + 0x5a), 0x1102);
     }
     *(s32 *)(self + 0x2c) = a5;
-    void (*interpret)(s32, s32, s32) = fn_00937410;
-    if (a5 != 0) {
+    void (*interpret)(s32, s32, s32) = fn_00937410;             // stops at once without a function to call before each instruction
+    if (a5 == 0) {
         interpret = fn_00937500;
     }
     *(u32 *)(self + 0x4e) = (u32)interpret;

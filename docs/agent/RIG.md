@@ -389,6 +389,26 @@ A stack place that nobody sets and that shows in a new scenario goes into `pins-
 where it holds; the C++ sets the same value with `NEVER_SET(place, value);` and includes `never_set.h`. Add a scenario
 to a pin only before it is recorded or when it is recorded again, and never while it runs.
 
+**Forced values.** A row of `pins-more.json` with `"forced": true` puts in a value that the game never has, to run
+code that no player can reach. `into` says where: nothing for the stack (`esp_disp`), a register (`"eax"`), memory
+behind a register (`"[esi]"` with `esp_disp`) or at an address (`"[]"`). Choose an instruction in an `exact` function,
+behind its first one; one instruction holds one pin in both files together. Give each forced value a scenario of its own name (a copy of the steps
+of another one will do), so that the usual scenarios stay as the game is. `py -3.13 match/play.py show` counts apart what
+ran only so. If the original stops at the forced value, the value was impossible for the code behind it: look at why.
+A pin acts before its instruction: a register that the instruction before it pushed is forced too late, and still counts as a hit.
+`"when": ["eax", "0x19"]` puts the value in only while that register holds that number, for a function that many callers use. It is
+patched into the code where at least 5 bytes can move, and costs nothing then; so keep two such pins at least 5 bytes apart. At a
+jump or a call it is a breakpoint, some 50 microseconds each time.
+`scripts/own_letters.py` writes a font of our own into a setup (a copy of a game folder under
+`CM0102/Runtime/rig/setups/`), for the scenarios `own-letters*`; with `--more` the second font, whose letters use the instructions
+that the first leaves out, for `own-letters-more` and `own-letters-wide` (the latter also stretches them).
+**Asking a function directly.** `library.json` has the step `{"partner": {"asks": true}}`: when the game starts the network, the stand-in
+library calls functions of the C library at their addresses (`cmre/rigshim/library.c`), and `own/printed.txt` holds the answers. To ask
+another function, add it to a part there. An answer may hold no address and nothing that the original leaves unset, and no question may
+make the processor fault inside a function, which the rig takes for a crash (an exception that a function raises through Windows is fine).
+Then record again (`reference library`, `watch library`). Use it only for what no scenario reaches: it says nothing about the game.
+What ran is in `run-hybrid.json` of our build; the list of the original's run leaves functions out.
+
 Scenarios of clicked pages keep to two rules. **The clock is frozen**, and runs only around a `{"move": [x, y]}`, which
 rests the mouse on a menu entry so that its submenu opens: with the clock running, `manager-weeks` (26 Dec, dropped)
 repeated twice and parted the third time, because the rest came at another draw. **A manager's files stay in
@@ -421,6 +441,15 @@ manager with a password. `password.json` starts from a save of that game: a wron
 manager resigns, sends abuse, applies for four jobs and retires. Its setup is `setups/two-managers/base`: the usual
 base without `reference-start.sav`, the `game.cfg` of another setup, and as `saves/start.sav` the game saved where
 `managers.json` ends. `play.py` finds the setup of a scenario by the hash in its `expect_start_save`.
+
+`network-host.json` and `network-guest.json` play over a network with no network behind it. A scenario with the step
+`partner` gets a stand-in for `wsock32.dll` (`cmre/rigshim/partner.c`), which opens no socket, so Windows asks nothing about a
+port; the scenario plays the other copy of the game. Its steps (`cmre/rig_partner.py`): `there` (first), `knocks` (connects),
+`says` (datagrams), `sends` (messages, in hex), `replays` (bytes that the original once sent, kept in
+`CM0102/Runtime/rig/partners/` and named with their SHA-256), `leaves`, and `keeps`, which writes what the game sent and printed
+to files that `file` steps compare. The host's bytes from `network-host` are what `network-guest` replays, so record the host
+first. The same library logs what the game prints on a printer of Windows. `squad-confirm.json` takes players out of the
+World Cup squad until 23 are left, and confirms it.
 
 `auto-setup.json` clicks nothing. Its `give` steps put text files into the run's own game folder, which the start page
 reads (`fn_00827110`): `quick_start.cfg` names set-up files (`AUTO_SETUP=wales*.txt`) and makes a quick-start file of

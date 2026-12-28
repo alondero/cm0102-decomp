@@ -306,8 +306,8 @@ s8 T::fn_00782b70(s32 a1, s32 a2, s32 a3, s32 a4)
             v127 = *(s32 *)(self + 5);
             v128 = *(s32 *)(self + 9);
             v129 = *(s32 *)(self + 13);
-            *(s16 *)(local_100098 + 8) = *(s16 *)(self + 17);
-            *(s16 *)(local_100098 + 12) = v131;
+            *(s16 *)(record_5b + 8) = *(s16 *)(self + 17);
+            *(s16 *)(record_5b + 12) = v131;
             Date &o_frame_5b = *new (record_5b) Date;
             if (v130 != 3 && v130 != 4) {
                 if (v129 == v127) {

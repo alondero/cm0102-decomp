@@ -45,7 +45,7 @@ import zlib
 from ctypes import wintypes
 from pathlib import Path
 
-from . import env, hybrid, hybrid_run, rig_manager, rig_saves, rig_trace
+from . import env, hybrid, hybrid_run, rig_manager, rig_partner, rig_saves, rig_trace
 from .capture_record import STATUS_WX86_BREAKPOINT
 
 SCHEMA = "cmre-rig-run/1"
@@ -194,6 +194,12 @@ class Pin:
     value: int
     size: int = 4
     why: str = ""
+    into: str = ""      # a forced value may go elsewhere: "eax", a register; "[esi]", at ESI + `esp_disp`; "[]", at the address `esp_disp`
+    when: tuple[str, int] | tuple[()] = ()      # a forced value may wait: only while this register holds this number
+
+
+PIN_REGISTERS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
+PIN_PLACES = ("", *PIN_REGISTERS, "[]", *(f"[{name}]" for name in PIN_REGISTERS))
 
 
 def pin_setup(manifest: dict | None, pins: list) -> dict:
@@ -250,8 +256,15 @@ def load_pins(path: Path) -> list[Pin]:
     for entry in json.loads(Path(path).read_text(encoding="utf-8")):
         if not str(entry.get("why", "")).strip():
             raise RigError(f"pin {entry}: say why (the reader and the slot it reads unset)")
-        pin = Pin(number(entry, "va"), number(entry, "esp_disp"), number(entry, "value"),
-                  number(entry, "size") if "size" in entry else 4, entry["why"])
+        into = entry.get("into", "")
+        if into not in PIN_PLACES or into in PIN_REGISTERS and "esp_disp" in entry:
+            raise RigError(f"pin {entry}: `into` is a register without a displacement, or one of {PIN_PLACES[8:]} with one")
+        when = entry.get("when", ())
+        if when and not (isinstance(when, list) and len(when) == 2 and when[0] in PIN_REGISTERS):
+            raise RigError(f"pin {entry}: `when` is a register and the number it has to hold")
+        pin = Pin(number(entry, "va"), 0 if into in PIN_REGISTERS else number(entry, "esp_disp"), number(entry, "value"),
+                  number(entry, "size") if "size" in entry else 4, entry["why"], into,
+                  (when[0], number({"when": when[1]}, "when")) if when else ())
         if pin.size not in (1, 2, 4) or any(p.va == pin.va for p in pins):
             raise RigError(f"pin {entry}: size 1, 2 or 4, one pin per instruction")
         pins.append(pin)
@@ -272,6 +285,38 @@ def watch_registers(dr7: int, address: int | None, size: int = 4) -> tuple[int, 
 
 def jmp_rel32(source_va: int, target_va: int) -> bytes:
     return b"\xe9" + struct.pack("<i", target_va - (source_va + 5))
+
+
+def pin_patch(at: int, pin: Pin, displaced: bytes, resume: int) -> tuple[bytes, int, int]:
+    """The code that writes a pin with a condition, its entry, and the address where it counts how often it did.
+
+    It costs a function that runs millions of times next to nothing, where a breakpoint takes some 50 microseconds a call.
+    Registers and flags stay, and nothing is pushed: see `drawlog_stub`, which has one thread at a time too."""
+    eax, flags, count, entry = at, at + 4, at + 8, at + 16
+    number = {name: i for i, name in enumerate(("eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"))}
+    register, wanted = pin.when
+    value = (pin.value & ((1 << 8 * pin.size) - 1)).to_bytes(pin.size, "little")
+    store = {1: b"\xc6", 2: b"\x66\xc7", 4: b"\xc7"}[pin.size]
+    if pin.into == "eax":
+        put = store + b"\x05" + _u32(eax) + value                          # mov [eax's slot], value
+    elif pin.into in PIN_REGISTERS:
+        if pin.size != 4:
+            raise RigError(f"pin {pin.va:#010x}: a register takes a value of 4 bytes here")
+        put = bytes([0xB8 + number[pin.into]]) + value
+    elif pin.into == "[]":
+        put = store + b"\x05" + _u32(pin.esp_disp & 0xFFFFFFFF) + value
+    else:
+        base = number[pin.into.strip("[]") or "esp"]
+        put = (b"\xa1" + _u32(eax) if base == 0 else b"") + store + bytes([0x80 | base]) + (b"\x24" if base == 4 else b"") \
+            + _u32(pin.esp_disp & 0xFFFFFFFF) + value
+    put += b"\xff\x05" + _u32(count)                                       # inc dword ptr [count]
+    code = (b"\xa3" + _u32(eax)                                            # mov [slot], eax
+            + b"\x9f\x0f\x90\xc0" + b"\xa3" + _u32(flags)                 # lahf; seto al; mov [flags], eax
+            + (b"\x81\x3d" + _u32(eax) if register == "eax" else bytes([0x81, 0xF8 | number[register]])) + _u32(wanted)   # cmp
+            + b"\x75" + bytes([len(put)]) + put                            # jne past it
+            + b"\xa1" + _u32(flags) + b"\x04\x7f\x9e"                      # mov eax, [flags]; add al, 0x7f; sahf
+            + b"\xa1" + _u32(eax) + displaced)                             # mov eax, [slot]
+    return bytes(16) + code + jmp_rel32(entry + len(code), resume), entry, count
 
 
 def drawlog_stub(at: int, displaced: bytes, resume: int, drained: int | None = None) -> bytes:
@@ -622,6 +667,7 @@ class RigRunner(hybrid_run.Runner):
         self.trap_saved: dict[int, bytes] = {}
         self.stop_row, self.snapshot_path, self.stop_va, self.stopped = stop_row, snapshot_path, 0, None
         self.desktop, self.standins, self.exports, self.calls_per_ms = desktop, standins, exports, calls_per_ms
+        self.partner_exports: dict[str, int] = {}               # of a run with a partner (cmre/rig_partner.py)
         self.shim_state = exports["cmre_ddraw_state"]
         self.trace_out = rig_trace.TraceWriter(trace_path) if compress_trace else rig_trace.LateWriter(trace_path.open("wb"))
         self.drained = self.lost = self.disagree = self.unchecked = 0
@@ -700,6 +746,7 @@ class RigRunner(hybrid_run.Runner):
         self.hook_saved: dict[int, bytes] = {}
         self.hook_hits = {pin.va: 0 for pin in pins}
         self.pin_saved: dict[int, bytes] = {}
+        self.pin_counts: dict[int, int] = {}           # pins patched in: where their code counts
         self.pin_rearm: dict[int, int] = {}
         self.pin_hits = {pin.va: 0 for pin in pins}
         self.pin_notes: dict[int, str] = {}
@@ -749,6 +796,8 @@ class RigRunner(hybrid_run.Runner):
                 continue
             if owner in self.replaced:
                 self.pin_notes[va] = f"armed in the original body of replaced {where['fn']}"
+            if self.pins[va].when and self.patch_pin(va):
+                continue
             byte = self.read(va, 1)
             if byte is None or not self.write(va, b"\xcc"):
                 raise RigError(f"pin: cannot place a breakpoint at {va:#010x}")
@@ -759,6 +808,8 @@ class RigRunner(hybrid_run.Runner):
         for address, (fn, va, esp_disp) in sorted(self.pin_hooks.items()):
             if va not in self.pins:
                 continue
+            if self.pins[va].into or self.pins[va].when:
+                raise RigError(f"pin {va:#010x} goes into {self.pins[va].into or 'a place on some conditions'}, and recompiled {fn} hands over a place on the stack only")
             if (esp_disp - self.pins[va].esp_disp) & 0xFFFFFFFF:
                 raise RigError(f"pin {va:#010x} is at ESP displacement {self.pins[va].esp_disp:#x} in this run but "
                                f"{fn}'s hook was generated with {esp_disp:#x}: regenerate with the run's catalogue")
@@ -805,21 +856,52 @@ class RigRunner(hybrid_run.Runner):
             raise RigError(f"pin hook at {address:#010x}: cannot set the thread context")
         return hybrid_run.DBG_CONTINUE
 
+    def patch_pin(self, va: int) -> bool:
+        """Lead the pinned instruction through code that tests the condition; False where it cannot be moved."""
+        entry = self.read(va, 24)
+        if entry is None or entry[0] == 0xE9:
+            return False
+        try:
+            displaced, resume, size = plan_hook(entry, va)
+        except RigError:
+            return False
+        if clash := [other for other in (*self.pins, *self.targets, self.capture_va) if other is not None and va < other < resume]:
+            raise RigError(f"pin {va:#010x} moves the instructions up to {resume:#010x}, and another pin or breakpoint is at {clash[0]:#010x}")
+        at = self.code_next
+        code, start, self.pin_counts[va] = pin_patch(at, self.pins[va], displaced, resume)
+        self.place(at, code)
+        if not self.write(va, jmp_rel32(va, start) + b"\x90" * (size - 5)):
+            raise RigError(f"pin: cannot patch {va:#010x}")
+        return True
+
+    def count_patched_pins(self) -> None:
+        for va, at in self.pin_counts.items():
+            if (raw := self.read(at, 4)) is not None:
+                self.pin_hits[va] = struct.unpack("<I", raw)[0]
+
     def on_pin(self, event, address: int) -> int:
         """Write the pinned value into the slot, run the original instruction once, re-arm after it."""
         pin = self.pins[address]
         handle = self.threads.get(event.dwThreadId)
         ctx = self.context(handle) if handle else None
-        if ctx is None or not self.write((ctx.Esp + pin.esp_disp) & 0xFFFFFFFF,
-                                         (pin.value & ((1 << (8 * pin.size)) - 1)).to_bytes(pin.size, "little")):
-            raise RigError(f"pin at {address:#010x}: cannot write the slot")
+        mask = (1 << (8 * pin.size)) - 1
+        due = ctx is None or not pin.when or getattr(ctx, pin.when[0].capitalize()) == pin.when[1]
+        if not due:
+            pass
+        elif ctx is not None and pin.into in PIN_REGISTERS:
+            name = pin.into.capitalize()
+            setattr(ctx, name, getattr(ctx, name) & ~mask & 0xFFFFFFFF | pin.value & mask)
+        else:
+            base = 0 if ctx is None or pin.into == "[]" else getattr(ctx, (pin.into.strip("[]") or "esp").capitalize())
+            if ctx is None or not self.write((base + pin.esp_disp) & 0xFFFFFFFF, (pin.value & mask).to_bytes(pin.size, "little")):
+                raise RigError(f"pin at {address:#010x}: cannot write the slot")
         self.write(address, self.pin_saved[address])
         ctx.Eip = address
         ctx.EFlags |= 0x100  # trap flag: one instruction, then a single step re-arms the pin
         if not self.k.Wow64SetThreadContext(handle, ctypes.byref(ctx)):
             raise RigError(f"pin at {address:#010x}: cannot set the thread context; the pin would stay disarmed")
         self.pin_rearm[event.dwThreadId] = address
-        self.pin_hits[address] += 1
+        self.pin_hits[address] += due
         # While the byte is restored no other thread may run the instruction unpinned: hold them until the re-arm.
         self.pin_suspended = []
         for tid, other in self.threads.items():
@@ -852,6 +934,7 @@ class RigRunner(hybrid_run.Runner):
 
     def finish_detached(self) -> None:
         self.release_pins()
+        self.count_patched_pins()
         super().finish_detached()
         if not self.detach:                  # the game goes no further: the ring's count is now its last
             self.not_stopped = []
@@ -864,7 +947,8 @@ class RigRunner(hybrid_run.Runner):
 
     def pins_report(self) -> list[dict]:
         return [{"va": f"{pin.va:#010x}", "esp_disp": f"{pin.esp_disp:#x}", "value": f"{pin.value:#x}",
-                 "size": pin.size, "why": pin.why, "armed": pin.va in self.pin_saved, "hits": self.pin_hits[pin.va],
+                 "size": pin.size, "why": pin.why, **({"into": pin.into} if pin.into else {}),
+                 **({"when": [pin.when[0], f"{pin.when[1]:#x}"]} if pin.when else {}), "armed": pin.va in self.pin_saved or pin.va in self.pin_counts, "hits": self.pin_hits[pin.va],
                  "hook_hits": self.hook_hits[pin.va], "note": self.pin_notes.get(pin.va, "")}
                 for pin in sorted(self.pins.values(), key=lambda p: p.va)]
 
@@ -1075,6 +1159,8 @@ class RigRunner(hybrid_run.Runner):
                 continue
             ok = self.write_readonly(slots[name], _u32(self.exports[export]))
             self.patched[name] = export if ok else "write failed"
+        if self.partner_exports:
+            rig_partner.take_the_printer(self.write_readonly, slots, self.partner_exports)
 
     def write_clock(self, calls_per_ms: int, at_ms: int | None) -> bool:
         """The clock's fields; the game must be stopped. Its rest is counted anew: a pause it is in can end now."""
@@ -1617,6 +1703,7 @@ class Game:
     def news(self, messages: list[list[int]]) -> None: raise NotImplementedError
     def files_in(self, folder: str) -> None: raise NotImplementedError
     def give(self, name: str, lines: list[str]) -> None: raise NotImplementedError
+    def partner(self, value: dict) -> dict: raise NotImplementedError
     def copy(self, source: str, target: str) -> None: raise NotImplementedError
     def file(self, name: str) -> bytes | None: raise NotImplementedError
     def key(self, vk: int) -> None: raise NotImplementedError
@@ -1685,7 +1772,7 @@ def at_rest(game: Game) -> bool | None:
 STEP_KINDS = frozenset({"wait", "click", "key", "shot", "until_date_not", "until_date_change", "until_draws", "clock",
                         "continue_draws", "continue_stalls", "listen", "end_on_date", "play", "ready",
                         "expect_save", "after_save", "expect_date", "expect_start_save", "next_page", "drag", "right_click", "move", "news",
-                        "files_in", "file", "give", "copy", "switches",
+                        "files_in", "file", "give", "copy", "switches", "partner",
                         "expect_screen", "screen"})
 
 
@@ -1705,6 +1792,8 @@ def check_steps(steps: list[dict]) -> None:
                 problem = "needs a later expect_date step: the file is checked again once the save has loaded"
         if kind == "expect_start_save" and i and not problem:
             problem = "must be the first step: the file is checked before the game can change it"
+        if kind == "partner" and not problem and "there" not in next(step["partner"] for step in steps if "partner" in step):
+            problem = "the first of them must say that a partner is there"
         if kind == "end_on_date" and not problem and any(not {"shot", "expect_screen", "screen"} & s.keys() for s in steps[i + 1:]):
             problem = "ends the draw log, so only shots and screen checks may follow it"
         if problem:
@@ -1768,9 +1857,11 @@ def _step_value_problem(kind: str, value) -> str | None:
         return None if isinstance(value, str) and re.fullmatch(r"\w+", value) else f"needs the name of a folder, not {value!r}"
     if kind == "file":
         return None if isinstance(value, str) and re.fullmatch(r"\w+/[\w ]+\.\w+", value) else f"needs a file FOLDER/NAME.EXT, not {value!r}"
+    if kind == "partner":
+        return rig_partner.check(value)
     if kind == "give":
         ok = isinstance(value, dict) and set(value) == {"name", "lines"} and isinstance(value["name"], str) and re.fullmatch(
-            r"\w+\.(cfg|qst|txt)", value["name"]) and isinstance(value["lines"], list) and all(isinstance(line, str) for line in value["lines"])
+            r"\w+\.(cfg|qst|txt)|~net\.out", value["name"]) and isinstance(value["lines"], list) and all(isinstance(line, str) for line in value["lines"])
         return None if ok else f"needs a text file {{\"name\": NAME.cfg, \"lines\": [..]}}, not {value!r}"
     if kind == "copy":
         ok = isinstance(value, list) and len(value) == 2 and all(isinstance(name, str) and re.fullmatch(r"(\w+/)*\w+\.\w+", name) for name in value)
@@ -1861,6 +1952,7 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
                                              own code then writes and shows news that no played season brings
     {"files_in": folder}                     the manager on the screen keeps his printouts, searches and training in this
                                              new folder of the run's own game
+    {"partner": {..}}                        what the other copy of the game does in a run over a network: cmre/rig_partner.py
     {"give": {name, lines}}                  put a text file (.cfg, .qst, .txt) into the run's own game folder: the start page
                                              reads auto_setup.cfg and quick_start.cfg there
     {"copy": [from, to]}                     copy one of the game's own files to another place in the run's own game folder:
@@ -2049,6 +2141,8 @@ def run_steps(game: Game, steps: list[dict], *, stop_draws: int = 0, sleep=time.
             game.give(**step["give"])
         elif "copy" in step:
             game.copy(*step["copy"])
+        elif "partner" in step:
+            extra = game.partner(step["partner"])
         elif "file" in step:
             text = game.file(step["file"])
             extra = {"screen": None if text is None else hashlib.sha256(text).hexdigest()}
@@ -2467,6 +2561,9 @@ class LiveGame(Game):
     def give(self, name: str, lines: list[str]) -> None:
         (self.game_dir / name).write_text("".join(line + "\n" for line in lines), encoding="latin-1", newline="\r\n")
 
+    def partner(self, value: dict) -> dict:
+        return rig_partner.Partner(self.runner.read, self.runner.write, self.runner.partner_exports).act(value, self.game_dir)
+
     def copy(self, source: str, target: str) -> None:
         (self.game_dir / target).parent.mkdir(exist_ok=True)
         shutil.copyfile(self.game_dir / source, self.game_dir / target)
@@ -2719,6 +2816,9 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
     if built_in_pins:
         pins = None     # the file writes them: the run records their file as its input and applies none
     shim = install_shim(Path(game_dir))
+    partner = rig_partner.install(Path(game_dir), steps)
+    if partner:
+        network = True      # it is our library that the game starts, and no port is opened
     started_in = game_alias(Path(game_dir), alias_root) if alias_root is not None else Path(game_dir)
     try:
         return _run_in(started_in, game_dir, steps, out, tag, digest, shim, manifest=manifest, game_args=game_args,
@@ -2726,7 +2826,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
                        stop_draws=stop_draws, startup=startup, stop_row=stop_row, fixed_heap=fixed_heap,
                        reach=reach, trap=trap, watch=watch, pins=pins, capture_at=capture_at,
                        fixed_environment=fixed_environment, trap_flows=trap_flows, saves=saves, inputs=inputs,
-                       compress_trace=compress_trace, earlier=earlier)
+                       compress_trace=compress_trace, earlier=earlier, partner=partner)
     finally:
         if alias_root is not None:
             release_alias(started_in)
@@ -2735,7 +2835,7 @@ def run(game_dir: Path, steps: list[dict], out: Path, tag: str, *, manifest: dic
 def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag: str, digest: str, shim: dict, *,
             manifest, game_args, virtual_clock, calls_per_ms, network, seconds, stop_draws, startup, stop_row,
             fixed_heap, reach, trap, watch, pins, capture_at, fixed_environment, trap_flows=None, saves=None,
-            inputs=None, compress_trace=False, earlier=None) -> dict:
+            inputs=None, compress_trace=False, earlier=None, partner=None) -> dict:
     exe = Path(started_in) / "cm0102.exe"
     out.mkdir(parents=True, exist_ok=True)
     desktop = Desktop(desktop_name(out, tag))
@@ -2757,6 +2857,7 @@ def _run_in(started_in: Path, game_dir: Path, steps: list[dict], out: Path, tag:
                        snapshot_path=out / f"snap-{tag}.bin" if stop_row is not None else None,
                        environment=game_environment(Path(os.path.abspath(exe.parent))) if fixed_environment
                        else None)
+    runner.partner_exports = partner or {}
     runner.setup_pins(pins or [], **pin_setup(manifest, pins or []))
     if capture_at is not None:
         if reach:
@@ -3373,6 +3474,8 @@ def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, .
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
              "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
+    if asked := rig_partner.questions(Path(steps)):
+        parts["asked"] = asked.decode()
     if seed != DEFAULT_SEED:          # seed 1 keeps the keys of the references stored before there was a choice
         parts["seed"] = seed
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
@@ -3383,7 +3486,7 @@ def run_inputs(game_dir: Path, steps: Path, pins: Path | None, options: dict, se
     """What one run is given: `reference_key` of its own game copy, less the two files in which a hybrid's copy
     may differ from the original's (the executable and the stand-in DLL), and the run's own options. A save mask
     holds only between runs that record the same."""
-    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll"), seed=seed), "options": options}
+    return {**reference_key(game_dir, steps, pins, skip=("cm0102.exe", "ddraw.dll", rig_partner.LIBRARY), seed=seed), "options": options}
 
 
 def reference_path(root: Path, key: dict) -> Path:

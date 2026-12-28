@@ -23,3 +23,13 @@ def test_only_a_variant_that_the_emulator_tells_apart_counts(monkeypatch):
     assert broken.broken(0x401000, SOURCE) == SOURCE.replace("a1 == 7", "a1 != 7")
     monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], "same")]))
     assert broken.broken(0x401000, SOURCE) is None
+
+
+def test_a_function_that_differs_already_is_not_broken_on_purpose(monkeypatch):
+    """28 Dec: new rules had cleared the stored answers of the emulator, and nothing was left to break. Now each source is asked about."""
+    monkeypatch.setattr(broken.play, "compared", lambda va, texts: (va, [(texts[0], "different")]))
+    assert broken.broken(0x401000, SOURCE) is None
+    key = broken.play.Verdicts.key
+    monkeypatch.setattr(broken.play, "seen", lambda: {key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")): {broken.play.dated("save-game"): "plays"}
+                                                      for p in broken.play.PLAYS.glob("fn_0085e960.cpp")})
+    assert list(broken.candidates("save-game")) == [0x85e960]

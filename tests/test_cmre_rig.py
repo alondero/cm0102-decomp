@@ -643,7 +643,7 @@ def test_a_log_is_not_complete_while_the_game_goes_on_drawing(tmp_path, monkeypa
 def test_a_game_whose_run_ends_stands_still_while_its_last_draws_are_copied():
     runner, _ = _clock_runner(lambda handle, runner: False)
     runner.detach, runner.outcome, runner.start = False, None, time.monotonic()
-    runner.pin_rearm, runner.pin_suspended = {}, []
+    runner.pin_rearm, runner.pin_suspended, runner.pin_counts = {}, [], {}
     runner.finish_detached()
     assert runner.outcome["kind"] == "deadline" and runner.k.suspended == ["h7", "h8"]
     assert runner.not_stopped == []
@@ -664,7 +664,7 @@ def test_a_thread_that_goes_on_at_the_end_of_a_run_is_reported_and_the_log_not_c
             return 0
     runner.k, runner.threads = Kernel(), {7: "h7", 8: "h8", 9: "h9"}
     runner.detach, runner.outcome, runner.start = False, None, time.monotonic()
-    runner.pin_rearm, runner.pin_suspended = {}, []
+    runner.pin_rearm, runner.pin_suspended, runner.pin_counts = {}, [], {}
     runner.finish_detached()
     assert runner.not_stopped == ([] if complete else [8])
     assert _final(runner) is complete
@@ -2389,7 +2389,7 @@ class DrawingChild(rig.RigRunner):
         rig.hybrid_run.Runner.__init__(self, exe, [], None, [], seconds=60, detach=False)
         self.stop_row = self.write_watch = self.clock_pending = self.clock_started = None
         self.watch_active, self.capture_va, self.capture_saved, self.instance = False, 0, None, "child"
-        self.pin_saved, self.pin_rearm, self.pin_suspended = {}, {}, []
+        self.pin_saved, self.pin_rearm, self.pin_suspended, self.pin_counts = {}, {}, [], {}
         self.hook_saved, self.trap_ranges = {}, []
         self.armed = threading.Event()
 
@@ -2613,6 +2613,7 @@ def pin_runner(tmp_path, memory, code_region="original"):
     runner.attribution = type("A", (), {"where": staticmethod(
         lambda va: {"region": code_region, "fn": "fn_005ce2d0", "offset": va - 0x005CE2D0})})()
     memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("8b4c2470"))})
+    runner.code_next = rig.CODE_VA                       # as the constructor does
     runner.setup_pins([rig.Pin(0x005CE830, 0x70, 0x12345678, 4, "test")])
     return runner
 
@@ -2631,6 +2632,133 @@ def test_a_pin_writes_its_value_into_the_slot_then_runs_the_instruction_and_rear
     assert memory[0x005CE830] == 0xCC                       # armed again after the single step
     (row,) = runner.pins_report()
     assert row["hits"] == 1 and row["armed"] and row["va"] == "0x005ce830"
+
+
+@pytest.mark.parametrize("into, disp, where", [("eax", 0, None), ("[esi]", 0x19, 0x00300019), ("[]", 0x00AEBE28, 0x00AEBE28)])
+def test_a_forced_value_goes_into_a_register_or_to_any_address(tmp_path, into, disp, where):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE830, disp, 0x1122, 2, "test", into)])
+    runner.arm_pins()
+    ctx = runner.contexts["h7"]
+    ctx.Esp, ctx.Eip, ctx.Esi, ctx.Eax = 0x001AF2AC, 0x005CE831, 0x00300000, 0xAAAABBBB
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    assert ctx.Eax == (0xAAAABBBB if where else 0xAAAA1122)           # two bytes: the rest of the register stays
+    assert where is None or runner.read(where, 2) == b"\x22\x11"
+    assert runner.pins_report()[0]["into"] == into
+
+
+def test_a_forced_value_needs_a_place_that_the_rig_knows(tmp_path):
+    path = tmp_path / "pins.json"
+    row = {"va": "0x005ce830", "value": "1", "why": "test", "into": "eax"}
+    path.write_text(json.dumps([row]), encoding="utf-8")
+    assert rig.load_pins(path)[0].into == "eax"
+    for bad in ({"into": "eip"}, {"into": "esp"}, {"into": "[eip]", "esp_disp": "0"}, {"into": "[esi]"}, {"into": "eax", "esp_disp": "4"}):
+        path.write_text(json.dumps([row | bad]), encoding="utf-8")
+        with pytest.raises(rig.RigError):
+            rig.load_pins(path)
+
+
+@pytest.mark.parametrize("when, into, disp, start, changed", [
+    (("eax", 25), "[esi]", 0x13, {}, {"at": 0x00300013}), (("eax", 24), "[esi]", 0x13, {}, {}),
+    (("ecx", 7), "eax", 0, {}, {"eax": 0x00000082}), (("ecx", 7), "", 8, {}, {"at": 0x001AF008}),
+    (("ecx", 7), "[]", 0x00300020, {}, {"at": 0x00300020}), (("ecx", 7), "[eax]", 0, {"eax": 0x00300040}, {"at": 0x00300040}),
+    (("ecx", 8), "eax", 0, {}, {})])
+def test_a_conditional_value_is_patched_in_and_disturbs_nothing_else(when, into, disp, start, changed):
+    """A breakpoint at every call of a function that runs millions of times made a run of 90 seconds take an hour."""
+    at, displaced = rig.CODE_VA, bytes.fromhex("c1e902" "8bd1")                  # shr ecx, 2; mov edx, ecx
+    pin = rig.Pin(0x005CE830, disp, 0x82, 2 if into != "eax" else 4, "test", into, when)
+    code, entry, count = rig.pin_patch(at, pin, displaced, 0x005CE835)
+    mu = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+    for base, size in ((rig.CODE_VA & ~0xFFF, 0x2000), (0x005CE000, 0x1000), (0x001AF000, 0x1000), (0x00300000, 0x1000)):
+        mu.mem_map(base, size)
+    mu.mem_write(at, code)
+    mu.mem_write(0x001AF000 - 0, b"\xEE" * 0x1000)
+    regs = {"eax": 25, "ecx": 7, "edx": 1, "ebx": 2, "esi": 0x00300000, "edi": 3, "ebp": 4, "esp": 0x001AF000 + 0} | start
+    for name, value in regs.items():
+        mu.reg_write(getattr(x, f"UC_X86_REG_{name.upper()}"), value)
+    flags = 0x8D5 | 2                                                            # OF, SF, ZF, AF, PF, CF
+    mu.reg_write(x.UC_X86_REG_EFLAGS, flags)
+    seen = []
+    mu.hook_add(unicorn.UC_HOOK_CODE, lambda mu, a, n, _: a == entry + code[entry - at:].index(displaced) and seen.append(mu.reg_read(x.UC_X86_REG_EFLAGS)))
+    mu.emu_start(entry, 0x005CE835)
+    after = {name: mu.reg_read(getattr(x, f"UC_X86_REG_{name.upper()}")) for name in regs}
+    assert seen and seen[0] & 0x8D5 == 0x8D5                                     # the flags reach the moved instructions
+    assert after == regs | {"ecx": 1, "edx": 1} | {k: v for k, v in changed.items() if k != "at"}
+    if "at" in changed:
+        assert bytes(mu.mem_read(changed["at"], 4)) == b"\x82\x00" + (b"\xEE" * 2 if changed["at"] < 0x00200000 else b"\0" * 2)
+    assert int.from_bytes(mu.mem_read(count, 4), "little") == bool(changed)
+
+
+def test_the_rig_patches_a_conditional_value_in_where_the_instructions_can_move(tmp_path, monkeypatch):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("8b4c24708bd18bc1") + b"\x90" * 16)})
+    runner.setup_pins([rig.Pin(0x005CE830, 0x13, 0x82, 2, "test", "[esi]", ("eax", 25))])
+    runner.code_next = rig.CODE_VA
+    runner.arm_pins()
+    assert memory[0x005CE830] == 0xE9 and memory[0x005CE835] == 0x90 and not runner.pin_saved
+    (row,) = runner.pins_report()
+    assert row["armed"] and row["hits"] == 0
+    count = runner.pin_counts[0x005CE830]
+    assert runner.write(count, (3).to_bytes(4, "little"))
+    runner.count_patched_pins()
+    assert runner.pins_report()[0]["hits"] == 3
+    runner.setup_pins([rig.Pin(0x005CE830, 0x13, 0x82, 2, "test", "[esi]", ("eax", 25)), rig.Pin(0x005CE834, 0, 1, 4, "test")])
+    memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("8b4c24708bd18bc1") + b"\x90" * 16)})
+    with pytest.raises(rig.RigError, match="another pin"):
+        runner.arm_pins()
+
+
+def test_a_forced_value_can_wait_for_what_a_register_holds(tmp_path):
+    """One small function copies the entries of every list; only those of one length are the kind to change."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    memory.update({0x005CE830 + i: b for i, b in enumerate(bytes.fromhex("0f848e040000"))})        # a jump cannot be moved
+    runner.setup_pins([rig.Pin(0x005CE830, 0x13, 0x82, 2, "test", "[esi]", ("eax", 25))])
+    runner.arm_pins()
+    ctx = runner.contexts["h7"]
+    ctx.Esi, ctx.Eax, ctx.Eip = 0x00300000, 24, 0x005CE831
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    assert 0x00300013 not in memory and runner.pins_report()[0]["hits"] == 0
+    assert ctx.Eip == 0x005CE830 and memory[0x005CE830] == 0x0F                # the instruction runs as ever
+    assert runner.on_exception(_Event(7, 0x4000001E, 0x005CE834)) == rig.hybrid_run.DBG_CONTINUE
+    ctx.Eax, ctx.Eip = 25, 0x005CE831
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    (row,) = runner.pins_report()
+    assert runner.read(0x00300013, 2) == b"\x82\x00" and row["hits"] == 1 and row["when"] == ["eax", "0x19"]
+
+
+def test_a_condition_names_one_register(tmp_path):
+    path = tmp_path / "pins.json"
+    row = {"va": "0x005ce830", "value": "1", "why": "test", "into": "[esi]", "esp_disp": "0"}
+    path.write_text(json.dumps([row | {"when": ["eax", "0x19"]}]), encoding="utf-8")
+    assert rig.load_pins(path)[0].when == ("eax", 25)
+    for bad in (["eip", "1"], ["eax"], "eax", ["[esi]", "1"]):
+        path.write_text(json.dumps([row | {"when": bad}]), encoding="utf-8")
+        with pytest.raises(rig.RigError):
+            rig.load_pins(path)
+
+
+def test_recompiled_code_cannot_take_a_condition(tmp_path):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.setup_pins([rig.Pin(0x005CE830, 0, 1, 4, "test", "", ("eax", 1))])
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0)}, 0xC3
+    with pytest.raises(rig.RigError, match="stack"):
+        runner.arm_pins()
+
+
+def test_recompiled_code_cannot_take_a_forced_register(tmp_path):
+    """Its hook hands over the address of a stack place and nothing else."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.setup_pins([rig.Pin(0x005CE830, 0, 1, 4, "test", "eax")])
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0)}, 0xC3
+    with pytest.raises(rig.RigError, match="stack"):
+        runner.arm_pins()
 
 
 def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):

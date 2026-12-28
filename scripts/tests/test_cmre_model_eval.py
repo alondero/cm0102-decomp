@@ -370,7 +370,7 @@ def _answer(job, handle):
 
 
 def _run(root, run_dir, models, behave, caps, started=None, peaks=None, tasks=None, gate=None, jobs=6,
-         real_sleep=False, suite=None):
+         real_sleep=False, suite=None, executor=None):
     import time
     now = [0.0]
     handles = []
@@ -397,8 +397,36 @@ def _run(root, run_dir, models, behave, caps, started=None, peaks=None, tasks=No
     gate = gate or (lambda r, fn, src: {'pass': True, 'summary': f'{fn} pass'})
     ev.run(run_dir, models, tasks or _tasks(), root=root, launcher=Launcher(), brief=lambda fn: BRIEF, gate=gate,
            clock=lambda: now[0], sleep=sleep, poll=1, caps=caps, log=lambda *a: None, jobs=jobs,
-           suite=suite or ev.SUITE)
+           suite=suite or ev.SUITE, executor=executor)
     return {(r['model'], r['task']): r for r in ev.load_results(run_dir)}
+
+
+class SlowGrader:
+    """An executor whose results are ready only when they have been asked for a few times."""
+
+    def submit(self, work, *args):
+        result = work(*args)
+
+        class Later:
+            asked = 0
+
+            def done(self):
+                self.asked += 1
+                return self.asked > 5
+
+            def result(self):
+                return result
+        return Later()
+
+
+def test_a_model_at_its_limit_starts_nothing_while_that_is_being_graded(root, tmp_path):
+    def behave(job, handle):
+        handle.limit = ('429 usage limit', 60)
+        return 1
+
+    started = []
+    results = _run(root, tmp_path / 'run', ['lim/x'], behave, {'lim': 1}, started, executor=SlowGrader())
+    assert started == ['lim/x'] and [r['status'] for r in results.values()] == ['limited']
 
 
 def test_a_run_grades_every_cell_with_caps_one_cell_per_function_and_resume(root, tmp_path):

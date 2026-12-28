@@ -66,6 +66,7 @@ void T::fn_0085e960(s32 a1, s32 a2)
     u8 local_100020[8];
     s32 local_30;
     float v1;
+    double price;
     s32 v2;
     float v3;
     s8 v4;
@@ -449,33 +450,34 @@ void T::fn_0085e960(s32 a1, s32 a2)
         } else {
             v21 = -1;
         }
+        price = v1;
         if ((s8)v26 == 0) {
-            if (v1 != -1.0) {
+            if (price != -1.0) {
                 v24 = *(s32 *)(v10 + 83);
                 if (v24 != 0) {
                     v23 = *(s32 *)v24;
                     if (v23 == g_009cf484) {
                         v20 = (double)(v4 * v4);
-                        if (v1 < v20) {
-                            v1 = v20;
+                        if (price < v20) {
+                            price = v20;
                         }
-                        if (v1 > 1000.0) {
-                            v1 = (v1 - 1000.0) * 0.5 + 1000.0;
+                        if (price > 1000.0) {
+                            price = (price - 1000.0) * 0.5 + 1000.0;
                         }
-                        if (v1 > 2500.0) {
-                            v1 = (v1 - 2500.0) * 0.5 + 2500.0;
+                        if (price > 2500.0) {
+                            price = (price - 2500.0) * 0.5 + 2500.0;
                         }
                     } else {
                         if (v23 == g_009cf45c) {
                             v19 = (double)(v4 * v4 * 5);
-                            if (v1 < v19) {
-                                v1 = v19;
+                            if (price < v19) {
+                                price = v19;
                             }
                             v25 = *(s32 *)(v10 + 115);
                             if (v25 >= 0x3a98) {
                                 if (v25 < 0x6b6c) {
-                                    if (v1 > 2500.0) {
-                                        v1 = (v1 - 2500.0) * 0.25 + 2500.0;
+                                    if (price > 2500.0) {
+                                        price = (price - 2500.0) * 0.25 + 2500.0;
                                         goto L204_l;
                                     }
                                     goto L204_l;
@@ -485,8 +487,8 @@ void T::fn_0085e960(s32 a1, s32 a2)
                         } else {
                             if (v23 == g_009cf2ac) {
                                 v18 = (double)(v4 * v4 * 10);
-                                if (v1 < v18) {
-                                    v1 = v18;
+                                if (price < v18) {
+                                    price = v18;
                                     goto L146_l;
                                 }
                                 goto L146_l;
@@ -498,11 +500,11 @@ void T::fn_0085e960(s32 a1, s32 a2)
                                             if (v23 != g_009cf244 && v23 != g_009cf434) {
                                                 if (v23 != g_009cf36c && v23 != g_009cf2e4 && v23 != g_009cf360 && v23 != g_009cf488 && v23 != g_009cf4f8) {
                                                     v17 = (double)(v4 * v4 * 10);
-                                                    if (v1 < v17) {
-                                                        v1 = v17;
+                                                    if (price < v17) {
+                                                        price = v17;
                                                     }
-                                                    if (v1 > 25000.0) {
-                                                        v1 = (v1 - 25000.0) * 0.25 + 25000.0;
+                                                    if (price > 25000.0) {
+                                                        price = (price - 25000.0) * 0.25 + 25000.0;
                                                         goto L204_l;
                                                     }
                                                     goto L204_l;
@@ -510,94 +512,94 @@ void T::fn_0085e960(s32 a1, s32 a2)
                                                 goto L204_l;
                                             }
                                             v16 = (double)(v4 * v4 * 5);
-                                            if (v1 < v16) {
-                                                v1 = v16;
+                                            if (price < v16) {
+                                                price = v16;
                                             }
                                             if (*(s8 *)(v10 + 100) != 1) {
-                                                if (v1 > 250.0) {
-                                                    v1 = (v1 - 250.0) * 0.15 + 250.0;
+                                                if (price > 250.0) {
+                                                    price = (price - 250.0) * 0.15 + 250.0;
                                                     goto L204_l;
                                                 }
                                                 goto L204_l;
                                             }
-                                            if (v1 > 500.0) {
-                                                v1 = (v1 - 500.0) * 0.15 + 500.0;
+                                            if (price > 500.0) {
+                                                price = (price - 500.0) * 0.15 + 500.0;
                                                 goto L204_l;
                                             }
                                             goto L204_l;
                                         }
                                         v15 = (double)(v4 * v4 * 5);
-                                        if (v1 < v15) {
-                                            v1 = v15;
+                                        if (price < v15) {
+                                            price = v15;
                                         }
                                         if (*(s8 *)(v10 + 100) != 1) {
-                                            if (v1 > 250.0) {
-                                                v1 = (v1 - 250.0) * 0.1 + 250.0;
+                                            if (price > 250.0) {
+                                                price = (price - 250.0) * 0.1 + 250.0;
                                                 goto L204_l;
                                             }
                                             goto L204_l;
                                         }
-                                        if (v1 > 350.0) {
-                                            v1 = (v1 - 350.0) * 0.1 + 350.0;
+                                        if (price > 350.0) {
+                                            price = (price - 350.0) * 0.1 + 350.0;
                                             goto L204_l;
                                         }
                                         goto L204_l;
                                     }
                                     v14 = (double)(v4 * v4 * 5);
-                                    if (v1 < v14) {
-                                        v1 = v14;
+                                    if (price < v14) {
+                                        price = v14;
                                     }
                                     if (*(s8 *)(v10 + 100) != 1) {
-                                        if (v1 > 125.0) {
-                                            v1 = (v1 - 125.0) * 0.15 + 125.0;
+                                        if (price > 125.0) {
+                                            price = (price - 125.0) * 0.15 + 125.0;
                                             goto L204_l;
                                         }
                                         goto L204_l;
                                     }
-                                    if (v1 > 200.0) {
-                                        v1 = (v1 - 200.0) * 0.15 + 200.0;
+                                    if (price > 200.0) {
+                                        price = (price - 200.0) * 0.15 + 200.0;
                                         goto L204_l;
                                     }
                                     goto L204_l;
                                 }
                                 v13 = (double)(v4 * v4 * 4);
-                                if (v1 < v13) {
-                                    v1 = v13;
+                                if (price < v13) {
+                                    price = v13;
                                 }
                                 if (*(s8 *)(v10 + 100) != 1) {
-                                    if (v1 > 250.0) {
-                                        v1 = (v1 - 250.0) * 0.25 + 250.0;
+                                    if (price > 250.0) {
+                                        price = (price - 250.0) * 0.25 + 250.0;
                                         goto L204_l;
                                     }
                                     goto L204_l;
                                 }
                             } else {
                                 v12 = (double)(v4 * v4 * 10);
-                                if (v1 < v12) {
-                                    v1 = v12;
+                                if (price < v12) {
+                                    price = v12;
                                 }
-                                if (v1 > 20000.0) {
-                                    v1 = (v1 - 20000.0) * 0.25 + 20000.0;
+                                if (price > 20000.0) {
+                                    price = (price - 20000.0) * 0.25 + 20000.0;
                                     goto L204_l;
                                 }
                                 goto L204_l;
                             }
                         }
-                        if (v1 > 500.0) {
-                            v1 = (v1 - 500.0) * 0.25 + 500.0;
+                        if (price > 500.0) {
+                            price = (price - 500.0) * 0.25 + 500.0;
                             goto L204_l;
                         }
                         goto L204_l;
                     L146_l:;
                         ;
-                        if (v1 > 10000.0) {
-                            v1 = (v1 - 10000.0) * 0.25 + 10000.0;
+                        if (price > 10000.0) {
+                            price = (price - 10000.0) * 0.25 + 10000.0;
                         }
                     }
                 } else {
                     v3 = (double)(v4 * v4 * 10);
-                    if (v1 < v3) {
-                        v1 = v3;
+                    if (price < v3) {
+                        price = v3;
                     }
                 }
             }
@@ -618,6 +620,6 @@ void T::fn_0085e960(s32 a1, s32 a2)
             *(s32 *)(self + 24) = v21;
             *(s32 *)(self + 33) = 0;
         }
-        *(s32 *)(self + 12) = (s32)v1;
+        *(s32 *)(self + 12) = (s32)price;
     }
 }

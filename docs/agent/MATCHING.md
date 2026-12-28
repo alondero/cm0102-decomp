@@ -17,7 +17,7 @@ A function is done when its C++ plays like the original inside the game, or comp
     py -3.13 match/play.py check                                      all of match/plays plays three days and saves (two minutes)
     py -3.13 match/broken.py                                          functions broken on purpose: how many does playing catch?
     py -3.13 match/play.py store OUT                                  take the result over into match/plays
-    py -3.13 match/play.py show                                       how much of the game is at which level; what nothing reaches, by reason (match/plays/unreached.tsv)
+    py -3.13 match/play.py show                                       how much of the game is at which level, and what ran only by force
     py -3.13 match/play.py check OUT SCENARIO --seconds N             all of match/plays plays that scenario; `store OUT/SCENARIO` then takes over what ran
 
 A build puts every draft into a new section of a copy of the game and turns the first five bytes of the old function into a

@@ -1,0 +1,32 @@
+LIBRARY WSOCK32
+EXPORTS
+    accept = my_accept@12 @1
+    bind = my_bind@12 @2
+    closesocket = my_close@4 @3
+    connect = my_connect@12 @4
+    htons = my_htons@4 @9
+    ioctlsocket = my_ioctl@12 @12
+    listen = my_listen@8 @13
+    recv = my_recv@16 @16
+    recvfrom = my_recvfrom@24 @17
+    send = my_send@16 @19
+    sendto = my_sendto@24 @20
+    setsockopt = my_option@20 @21
+    socket = my_socket@12 @23
+    gethostbyaddr = my_hostbyaddr@12 @51
+    gethostname = my_hostname@8 @57
+    WSAGetLastError = my_error@0 @111
+    WSAStartup = my_startup@8 @115
+    WSACleanup = my_cleanup@0 @116
+    as_PrintDlgA = as_PrintDlgA@4
+    as_StartDocA = as_StartDocA@8
+    as_StartPage = as_StartPage@4
+    as_EndPage = as_EndPage@4
+    as_EndDoc = as_EndDoc@4
+    as_CreateFontA = as_CreateFontA@56
+    as_GetTextMetricsA = as_GetTextMetricsA@8
+    as_SelectObject = as_SelectObject@8
+    as_DeleteObject = as_DeleteObject@4
+    as_TextOutA = as_TextOutA@20
+    as_GetDeviceCaps = as_GetDeviceCaps@8
+    cmre_partner_state DATA

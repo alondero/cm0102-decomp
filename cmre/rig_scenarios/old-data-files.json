@@ -1,0 +1,11 @@
+[
+ {"expect_start_save": {"name": "old-data.sav", "sha256": "efbd92e5b32d86ea9031aba1832bcf4a7f2296ccea9e01134d126ed869341cc8"}},
+ {"give": {"name": "quick_start.cfg", "lines": ["AUTO_SETUP=england*.txt"]}},
+ {"give": {"name": "england.txt", "lines": ["DATABASE=NORMAL", "MATCH_STATS=LARGE", "BACKGROUND_LEAGUES=SCOTLAND", "FOREGROUND_LEAGUES=ENGLAND", "LANGUAGE=ENGLISH", "ENABLE_MATCH_ENGINE=YES", "ENABLE_COMPUTER_BIDS=YES", "ON_HOLIDAY=YES"]}},
+ {"give": {"name": "auto_setup.cfg", "lines": ["DATABASE=NORMAL", "MATCH_STATS=LARGE", "BACKGROUND_LEAGUES=SCOTLAND", "FOREGROUND_LEAGUES=ENGLAND", "ENABLE_MATCH_ENGINE=YES", "ENABLE_COMPUTER_BIDS=YES", "ON_HOLIDAY=YES"]}},
+ {"clock": 437},
+ {"until_draws": [2, 300]},
+ {"clock": {"at_ms": 3600000, "per_ms": 40, "on_draw": true}},
+ {"end_on_date": ["2001-08-10", 20000]},
+ {"shot": "end"}
+]

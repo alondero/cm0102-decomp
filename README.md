@@ -18,15 +18,17 @@ the documented MinGW/Ghidra dependencies.
 ## Progress and contributing
 
 This is an AI-assisted behavioral decompilation. New C++ is put into a copy of the game, which is then played and compared with
-the original, random number by random number ([ADR 0039](docs/adr/0039-the-game-is-the-test.md)). On 27 December 2026:
+the original, random number by random number ([ADR 0039](docs/adr/0039-the-game-is-the-test.md)). On 28 December 2026:
 
 | Part of the game's code | What is known of the C++ |
 | --- | --- |
 | 40.9% | `exact`: it compiles to the original's bytes ([`match/src`](match/src)) |
-| 57.2% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
-| 0.7% | `same`: it has not run in the game, and does the same in an emulator |
-| 0.9% | `idle`: nothing has checked it |
-| 0.3% | no C++: Microsoft's runtime library, which comes with the compiler |
+| 59.1% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
+
+So every function of the game has C++, Microsoft's runtime library included, and whatever is not the same bytes has run. It does not follow that it is
+right: a rare branch that no test came to may still differ, and the last such fault was found on that same day. 115 functions of `plays` ran only because a test forced a value that the game
+never has, and 69, nearly all of that library, only because a test called them itself. 50 functions of the library are partly or wholly
+assembly in a C++ file, since C++ has no words for what they do (exceptions, jumps between functions, the control word of the processor).
 
 `py -3.13 match/play.py show` prints the current numbers. It needs your own copy of the game
 ([how it works](docs/agent/MATCHING.md)). The [progress atlas](https://alondero.github.io/cm0102-decomp/) and

@@ -10,6 +10,7 @@
     play.py reference SCENARIO              play the original twice and keep its random numbers, and its save if the scenario saves
     play.py check [OUT [SCENARIO]]          everything stored in match/plays, in one build: plays three days and saves the game, or that scenario
     play.py store OUT                       take the result over into match/plays, with what each source was seen to do
+    play.py watch SCENARIO                  play the original once more and note all functions it calls, those too that the rig's list lacks
     play.py show                            how much of the game is exact, plays, does the same in the emulator, or is idle
 
 An exact source compiles to the bytes the game has anyway, so its original bytes stay. Every other source goes into a new
@@ -43,9 +44,10 @@ import match
 import same
 
 sys.path.insert(0, str(match.HERE.parent))
-from cmre import env, hybrid, inventory  # noqa: E402
+from cmre import env, hybrid, inventory, rig_partner  # noqa: E402
 
-PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
+SCENARIOS = match.HERE.parent / "cmre/rig_scenarios"
+PINS = SCENARIOS / "pins-play.json"
 MORE_PINS = PINS.with_name("pins-more.json")        # pins for the scenarios they name; the runs of the others stay valid
 JUMP = 5
 GROUP = 6           # functions in the first groups; about one in seven drafts that ran was wrong
@@ -66,9 +68,14 @@ def more_pins() -> list[dict]:
     return json.loads(MORE_PINS.read_text(encoding="utf-8")) if MORE_PINS.exists() else []
 
 
+def forced() -> set[str]:
+    """The scenarios that force a value which the game never has, in the original and in the build alike, to reach what no player can."""
+    return {scenario for pin in more_pins() if pin.get("forced") for scenario in pin["scenarios"]}
+
+
 def pins_file(scenario: str) -> Path:
     """The catalogue of pins for the runs of a scenario."""
-    more = [{k: v for k, v in pin.items() if k != "scenarios"} for pin in more_pins() if scenario in pin["scenarios"]]
+    more = [{k: v for k, v in pin.items() if k not in ("scenarios", "forced")} for pin in more_pins() if scenario in pin["scenarios"]]
     if not more:
         return PINS
     text = json.dumps(json.loads(PINS.read_text(encoding="utf-8")) + more, indent=1) + "\n"
@@ -93,7 +100,7 @@ def unpinned(va: int, scenario: str) -> list[int]:
 def places(va: int) -> Counter:
     """value -> in how many places of the stack the pins of this function put it"""
     size, rows = match.game().functions[va], json.loads(PINS.read_text(encoding="utf-8")) + more_pins()
-    return Counter(value for _, value in {(int(p["esp_disp"], 16), int(p["value"], 0)) for p in rows if va <= int(p["va"], 16) < va + size})
+    return Counter(value for _, value in {(int(p.get("esp_disp", "0"), 16), int(p["value"], 0)) for p in rows if va <= int(p["va"], 16) < va + size})
 
 
 @functools.cache
@@ -196,7 +203,46 @@ def compared_calls(report: dict, scenario: str) -> set[int]:
     rows, end = (report.get("reach") or {}).get("reached", []), last_day(scenario)
     if end is not None:
         rows = [r for r in rows if "date" in r and int.from_bytes(bytes.fromhex(r["date"] or "00"), "little") < end]
-    return {int(r["fn"][3:], 16) for r in rows}
+    return {int(r["fn"][3:], 16) for r in rows} - not_functions() - deleting()
+
+
+def other_calls(report: dict, scenario: str) -> str:
+    """The functions that only the build called, or only the original. Where the two recordings of the original disagree on a call it says
+    nothing, and neither about the functions that the rig's own list lacks, unless `watch` has played the original with all of them."""
+    kept = originals(scenario)
+    names = ("run-original-1.json", "run-original-2.json", "run-watched.json")
+    recorded = {name: json.loads((kept / name).read_text(encoding="utf-8")) for name in names if (kept / name).exists()}
+    if not any(run.get("reach") for run in recorded.values()):
+        print(f"{scenario}: its recording names no calls, so they are not compared", flush=True)
+        return ""
+    ours, theirs = compared_calls(report, scenario), {name: compared_calls(run, scenario) for name, run in recorded.items()}
+    lacking, watched = {int(va, 16) for va in unlisted()}, theirs.pop("run-watched.json", None)
+    always, ever = set.intersection(*theirs.values()), set.union(*theirs.values())
+    if watched is None:
+        ever |= lacking
+    else:
+        always, ever = always | watched & lacking, ever | watched
+    rows = {"only the original calls": always - ours, "only the build calls": ours - ever}
+    return "; ".join(f"{who} " + ", ".join(f"fn_{va:08x}" for va in sorted(vas)[:8]) + (f" and {len(vas) - 8} more" if len(vas) > 8 else "")
+                     for who, vas in rows.items() if vas)
+
+
+def watch(scenario: str) -> None:
+    """Play the original once more in a build of nothing, which watches every function, and keep what it called."""
+    kept = originals(scenario)
+    if not (kept / "run-original-1.json").exists():
+        raise SystemExit(f"no recording of the original: py -3.13 match/play.py reference {scenario}")
+    out = kept.with_name(f"{kept.name}-watched")
+    out.mkdir(exist_ok=True)
+    write(out, {}, env.TARGET.read_bytes())
+    found = play(out, scenario)
+    if found["verdict"] != "match":
+        raise SystemExit(f"the original does not repeat itself in {scenario}: {found['verdict']} {found['where']} {found['error']}")
+    done = kept / "run-watched.json.new"
+    shutil.copyfile(out / f"run-{scenario}/run-hybrid.json", done)
+    done.replace(kept / "run-watched.json")
+    remove(out)
+    print(f"{scenario}: the original called {len(found['reached'])} functions")
 
 
 @functools.cache
@@ -214,7 +260,7 @@ def named(scenario: str, more: bytes = b"") -> str:
     """The scenario and its steps and pins: a run of the original holds for these."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
     return f"{scenario}@{hashlib.sha256(steps.read_bytes() + pins_file(scenario).read_bytes() + (SAVE_RULES if saves(scenario) else b'')
-                                        + (SCREEN_RULES if screens(scenario) else b'')
+                                        + (SCREEN_RULES if screens(scenario) else b'') + rig_partner.questions(steps)
                                         + more).hexdigest()[:6]}"
 
 
@@ -222,6 +268,26 @@ def unlisted() -> dict[str, int]:
     """The functions that the rig's own list of entries lacks, and their sizes: it watches them only when a build names them."""
     known = inventory.load().functions
     return {f"{va:#010x}": n for va, n in match.game().functions.items() if va not in known}
+
+
+def not_functions() -> set[int]:
+    """What the rig's own list has and ours has not: places inside a function, where a build never comes by, and cleanup code of exceptions."""
+    return set(inventory.load().functions) - set(match.game().functions)
+
+
+FREE = 0x00944C94          # operator delete
+
+
+def deletes(code: bytes, va: int) -> bool:
+    """Whether this is what the compiler makes itself for `delete object`: call the destructor, then free the memory if bit 0 is set."""
+    shape = re.fullmatch(rb"\x56\x8b\xf1\xe8.{4}\xf6\x44\x24\x08\x01\x74\x09\x56\xe8(.{4})\x83\xc4\x04\x8b\xc6\x5e\xc2\x04\x00", code, re.S)
+    return bool(shape) and (va + 21 + int.from_bytes(shape[1], "little", signed=True)) & 0xFFFFFFFF == FREE
+
+
+@functools.cache
+def deleting() -> set[int]:
+    """The game's functions of that kind. An object that our C++ makes has the compiler's own copy; its destructor is compared like any other."""
+    return {va for va, size in match.game().functions.items() if size == 30 and deletes(match.game().read(va, size), va)}
 
 
 def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
@@ -667,6 +733,8 @@ def play(folder: Path, scenario: str, seconds: int = 0) -> dict:
     verdict, where = save_verdict(result, kept) if kept and result["verdict"] == "match" else (result["verdict"], place_of(result.get("reference") or {}))
     if shown and verdict == "match":
         verdict, where = screen_verdict(report, shown)
+    if verdict == "match" and (other := other_calls(report, scenario)):
+        verdict, where = "calls-differ", other
     return {"verdict": verdict, "played": begun, "suspect": suspect(report), "error": report.get("error") or why_failed(result, report) or how_it_ended(report),
             "reached": compared_calls(report, scenario),
             "where": where}
@@ -935,6 +1003,31 @@ def levels() -> dict[int, str]:
 
 
 
+def asking() -> set[str]:
+    """The scenarios in which our stand-in library calls functions of the game itself, with inputs of its own (cmre/rigshim/library.c)."""
+    return {path.stem for path in SCENARIOS.glob("*.json") if '"asks"' in path.read_text(encoding="utf-8")}
+
+
+def only_asked() -> set[int]:
+    """The functions that played nowhere else than where our library called them."""
+    return only_in(asking())
+
+
+def only_forced() -> set[int]:
+    """The functions that played in no other scenarios than those that force a value."""
+    return only_in(forced() | asking()) - only_asked()
+
+
+def only_in(scenarios: set[str]) -> set[int]:
+    known, present, found = seen(), answers(), set()
+    for path in PLAYS.glob("fn_*.cpp"):
+        va = int(path.stem[3:], 16)
+        where = {name for name, word in known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {}).items() if word == "plays" and name in present}
+        if where and {name.split("@")[0] for name in where} <= scenarios:
+            found.add(va)
+    return found
+
+
 def unreached() -> dict[int, str]:
     """The functions that no scenario can bring to run, each with its reason. A line `# KEY<tab>REASON` comes before those that use it."""
     reasons, named = {}, {}
@@ -957,6 +1050,10 @@ def show() -> None:
     stored = {int(p.stem[3:], 16): before.get(Verdicts.key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")), {}) for p in PLAYS.glob("fn_*.cpp")}
     earlier = [va for va, said in stored.items() if known.get(va) in ("same", "idle") and any(w == "plays" and "@" in where for where, w in said.items())]
     print(f"{len(earlier)} functions, {size(earlier):,} bytes played under earlier steps or rules, and have to play again")
+    special = only_forced()
+    print(f"{len(special)} functions, {size(special):,} bytes of `plays` ran only where a scenario forces a value that the game never has")
+    special = only_asked()
+    print(f"{len(special)} functions, {size(special):,} bytes of `plays` ran only because the trial of the library called them")
     named = unreached()
     for reason in dict.fromkeys(named.values()):
         vas = [va for va in named if named[va] == reason]
@@ -977,7 +1074,7 @@ def write(folder: Path, sources: dict[int, str], original: bytes) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "check", "store", "show"))
+    parser.add_argument("what", choices=("draft", "sort", "build", "run", "reference", "watch", "check", "store", "show"))
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("scenario", nargs="?")
     parser.add_argument("--drafts", type=Path, action="append", help="a folder of sources; the first folder is tried first")
@@ -994,6 +1091,8 @@ def main() -> None:
     a.scenario = a.scenario or "play-days"
     if a.what == "reference":
         return reference(str(a.out or a.scenario), a.seconds, a.work)
+    if a.what == "watch":
+        return watch(str(a.out or a.scenario))
     if a.out is None:
         parser.error("which folder?")
     if a.what == "store":

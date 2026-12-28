@@ -822,6 +822,7 @@ def run(run_dir, models, tasks, *, repeats=1, jobs=6, caps=None, redo=False, roo
     (run_dir / 'run.json').write_text(json.dumps({'models': list(models), 'tasks': [t['id'] for t in tasks],
                                                   'repeats': repeats, 'caps': caps}, indent=1), encoding='utf-8')
     running, grading, paused = [], [], {}
+    at_limit = []      # cells being graded whose worker met a usage limit: their model waits for the grade
     log(f'{len(queue)} cells to run')
 
     def finish(cell, result):
@@ -838,6 +839,8 @@ def run(run_dir, models, tasks, *, repeats=1, jobs=6, caps=None, redo=False, roo
             cell, future = item
             if future.done():
                 grading.remove(item)
+                if cell in at_limit:
+                    at_limit.remove(cell)
                 try:
                     finish(cell, future.result())
                 except Exception as exc:   # a grader crash is a harness error: retried later
@@ -859,6 +862,8 @@ def run(run_dir, models, tasks, *, repeats=1, jobs=6, caps=None, redo=False, roo
                 handle.kill()
             running.remove(item)
             killed = code is None
+            if handle.limit_error():
+                at_limit.append(cell)
             grading.append((cell, executor.submit(collect, job, handle, started, now, killed and timed_out, root,
                                                   ctx, gate, code, killed and not timed_out and stalled)))
         busy = [c for c, *_ in running] + [c for c, _ in grading]
@@ -867,6 +872,8 @@ def run(run_dir, models, tasks, *, repeats=1, jobs=6, caps=None, redo=False, roo
                 break
             if paused.get(cell['model']):
                 queue.remove(cell)
+                continue
+            if any(c['model'] == cell['model'] for c in at_limit):
                 continue
             if any(c['task']['fn'] == cell['task']['fn'] for c in busy):
                 continue

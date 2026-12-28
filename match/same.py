@@ -5,9 +5,13 @@
 A called function does not run: both get the same made-up answer, and in half of the inputs memory changes at each call. What is compared:
 the calls in their order with their arguments, what is in memory at each call and at the end, and the result. The game's function runs
 twice, with other leftovers in registers and on the stack: what they change is left to chance and does not count. The answer is `different`,
-`same` on so many inputs with the part of the function they reach, or `not checked`; `same` is no proof."""
+`same` on so many inputs with the part of the function they reach, or `not checked`; `same` is no proof.
+
+Where made-up inputs do not reach enough, inputs are made for a comparison: whatever gave the function the number it compares, a word of
+memory or the answer of a call, gives it the number that takes the other way (`Wishes`). Both programs get the same input then too."""
 from __future__ import annotations
 
+import copy
 import functools
 import hashlib
 import random
@@ -31,10 +35,12 @@ CONTROL = 0x27F                                                 # numbers of 53 
 UNORDERED = 0x4500                                              # what a comparison with `not a number` leaves in the status word
 NORETURN = importer.NORETURN
 STEPS, CALLS, PAGES = 60_000, 300, 1500                         # what one run may take
-SECONDS = 60                    # for one source; what has run until then counts
+SECONDS = 900                   # for one source that keeps short of the bar; what has run until then counts
 ENOUGH = 80                     # per cent of the function that the inputs are to reach: below it more of them run
 MOST, IDLE = 1500, 300          # so many at the most, and no more after so many that reach nothing new
 SMALL = (0, 0, 1, 2, 7, 65, 300, 2001)
+STRUCTURES = {("RegisterClassA", 0): 40, ("bind", 1): 16, ("connect", 1): 16, ("sendto", 4): 16,         # (function of Windows, argument): bytes
+              ("CreateProcessA", 8): 0, ("PrintDlgA", 0): 0, ("StartDocA", 1): 0, ("GetVersionExA", 0): 0}      # 0: its first number says it
 FILL = 0x05                                                     # every byte of the stack that nobody has written
 WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "void": 0}
 X87 = range(0xD8, 0xE0)
@@ -174,12 +180,13 @@ def indirect(va: int) -> dict[int, tuple[int, int]]:
             calls = [i for i in block.insns if i.mnemonic == "call" and i.operands[0].type == 2 and i.operands[0].imm == target]
             effects = [e for e in block.effects if e.kind == "call" and e.target == ("fn", target)]
             out |= {i.address + i.size: (0, len(e.a)) for i, e in zip(calls, effects) if len(calls) == len(effects)}
-        calls = [i for i in block.insns if i.mnemonic == "call" and i.operands[0].type != 2 and not (
-            i.operands[0].type == 3 and not i.operands[0].mem.base and not i.operands[0].mem.index and i.operands[0].mem.disp in imports())]
-        effects = [e for e in block.effects if e.kind == "call" and e.target[0] in ("pointer", "virtual")]
+        calls = [i for i in block.insns if i.mnemonic == "call" and i.operands[0].type != 2]
+        effects = [e for e in block.effects if e.kind == "call" and e.target[0] in ("pointer", "virtual", "import")]
         if len(calls) != len(effects):
             raise NotChecked("calls through a pointer")
         for i, e in zip(calls, effects):
+            if e.target[0] == "import":             # called directly or by a register that holds its address: `run` knows it by that
+                continue
             out[i.address + i.size] = (len(e.a) if e.cleanup == "callee" else 0, len(e.a))
     return out
 
@@ -266,12 +273,20 @@ class World:
         self.arguments = [value(rng, self.near) for _ in range(24)]
         self.known: list[int] = []          # addresses the game's function reads: these change at a call
         self.left = 0                       # which leftovers stand where nothing is defined
+        self.told: dict[tuple, int] = {}    # the same and the arguments, to say which input it is
+        self.closer = False                 # it brought a number closer to what a branch compares it with
+        self.wished: dict[tuple, int] = {}  # input -> what it is instead: ("memory", address) a byte, ("answer", call), ("filled", call, argument, byte)
 
     def leftover(self, v: int, width: int = 0) -> int:
         """`v` in a register of which only `width` bytes were set: every other bit is the opposite the second time."""
         return v ^ 0xFFFFFFFF >> 8 * width << 8 * width if self.left else v
 
+    def bytes_in(self, start: int) -> list[tuple[int, int]]:
+        return [(key[1], v) for key, v in self.wished.items() if key[0] == "memory" and start <= key[1] < start + PAGE]
+
     def answer(self, call: int) -> int:
+        if ("answer", call) in self.wished:
+            return self.wished["answer", call]
         return value(random.Random(f"{self.seed} answer {call}"), self.near)
 
     def number(self, call: int) -> float:
@@ -320,7 +335,8 @@ def one_place(x, y) -> bool:
     return "variable" in (x, y) and any(isinstance(v, tuple) and v[0] == "argument" for v in (x, y))
 
 
-def run(program: Program, world: World, pops: list | None, behind: dict[int, tuple[int, int]], theirs: int = 0, steps: int = STEPS) -> Trace:
+def run(program: Program, world: World, pops: list | None, behind: dict[int, tuple[int, int]], theirs: int = 0, steps: int = STEPS,
+        wishes: Wishes | Gauge | None = None) -> Trace:
     """`pops`: of the calls through a pointer, where the game's run says it."""
     import unicorn as U
     from unicorn import x86_const as X
@@ -358,14 +374,18 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
             out.number = bytes(uc.mem_read(NUMBER, 8))
         return out
 
+    most = PAGES + len(mapped) + 8 * (steps > STEPS)            # our own code and data are no part of what a run uses, but for a few pages
+
     def missing(uc, access, address, size, _, __) -> bool:
         for p in {address // PAGE, (address + size - 1 & 0xFFFFFFFF) // PAGE}:
             if p not in mapped:
-                if len(mapped) > PAGES or p >= 0xFFFFF or STACK - PAGE <= p * PAGE < STACK:
+                if len(mapped) > most or p >= 0xFFFFF or STACK - PAGE <= p * PAGE < STACK:
                     return False
                 mapped.add(p)
                 uc.mem_map(p * PAGE, PAGE, U.UC_PROT_READ | U.UC_PROT_WRITE)
                 uc.mem_write(p * PAGE, page(world.seed, p, world.image, world.near))
+                for at, byte in world.bytes_in(p * PAGE):
+                    uc.mem_write(at, bytes([byte]))
         return True
 
     def wrote(uc, access, address, size, v, _) -> None:
@@ -390,8 +410,12 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
     def read(uc, access, address, size, v, _) -> None:
         if not STACK <= address < STACK + DEEP and address >= 16 and address // PAGE != SPARE // PAGE:
             out.read.update(range(address, address + size))
+            if wishes and size <= 4 and not fixed(address) and ({address // PAGE, (address + size - 1) // PAGE} <= mapped or missing(uc, access, address, size, v, _)):
+                wishes.given(("memory", address), int.from_bytes(uc.mem_read(address, size), "little"), size)
         elif address < 16 and uc.mem_read(uc.reg_read(X.UC_X86_REG_EIP), 1)[0] != 0x64:            # without the prefix for fs
             out.unfair = True
+            if wishes:
+                wishes.points_low(address)
 
     def block(uc, address, size, _) -> None:
         if address // PAGE == SPARE // PAGE:
@@ -417,14 +441,19 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
                 if random.Random(f"{world.seed} stores {call} {k}").random() < .5:
                     bytes_stored = bytes_stored & always
                 for part in sorted({b & ~3 for b in bytes_stored}):
-                    number = struct.pack("<I", random.Random(f"{world.seed} filled {call} {k} {part}").choice(SMALL))
+                    number = struct.pack("<I", world.wished.get(("filled", call, k, part), random.Random(f"{world.seed} filled {call} {k} {part}").choice(SMALL)))
+                    if wishes:
+                        wishes.given(("filled", call, k, part), int.from_bytes(number, "little"), 4)
                     for b in range(4):
                         if part + b in bytes_stored and at + part + b < end:
                             uc.mem_write(at + part + b, number[b:b + 1])
                 return
             now = uc.mem_read(at, 4)
             if unset := next((n for n in range(4) if now[n] != fill[0]), 4):
-                uc.mem_write(at, struct.pack("<I", random.Random(f"{world.seed} filled {call} {k}").choice(SMALL))[:unset])
+                number = world.wished.get(("filled", call, k, 0), random.Random(f"{world.seed} filled {call} {k}").choice(SMALL))
+                uc.mem_write(at, struct.pack("<I", number)[:unset])
+                if wishes:
+                    wishes.given(("filled", call, k, 0), number, 4)
 
     def made(at: int, call: int) -> None:
         """The date a function has made in a local variable: day, year, leap year."""
@@ -432,10 +461,19 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
             rng = random.Random(f"{world.seed} date {call}")
             uc.mem_write(at, struct.pack("<hhi", rng.randrange(366), rng.randrange(2000, 2005), rng.randrange(2)))
 
-    def locals_read(at: int, words: tuple, registers: list, signature) -> dict:
+    def structures(name: str | None, given: list) -> dict[int, range]:
+        """The structures in local variables that a function of Windows gets: (argument) -> its bytes."""
+        found = {}
+        for k, start in enumerate(given):
+            if (name, k) in STRUCTURES and STACK + PAGE <= start < end - 4:
+                length = STRUCTURES[name, k] or struct.unpack("<I", uc.mem_read(start, 4))[0]
+                found[k] = range(length if length <= 256 else 4)
+        return found
+
+    def locals_read(at: int, words: tuple, registers: list, signature, name: str | None = None) -> dict:
         """What the called function reads of local variables: (argument, byte) -> value. An address in it is another one in a draft."""
         found = {}
-        for k, bytes_read in (looks(at).items() if signature else ()):
+        for k, bytes_read in (looks(at) if signature else structures(name, words)).items():
             start = words[k] if k >= 0 else registers[0] if signature.ecx else 0
             if not STACK + PAGE <= start < end:
                 continue
@@ -459,6 +497,10 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
                 held.append(uc.reg_read(X.UC_X86_REG_EFLAGS))
         elif held:
             uc.reg_write(X.UC_X86_REG_EFLAGS, held.pop())
+    if wishes:
+        wishes.watch(uc, missing)
+        for n, word in enumerate(world.arguments):
+            wishes.given(("argument", n), word, 4)
     for first, behind_it in program.held_flags:
         for place in (first, behind_it):
             uc.hook_add(U.UC_HOOK_CODE, flags, first, place, place)
@@ -492,6 +534,8 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
         number = len(out.pops)
         if at in match.game().functions and signature:
             count, taken = counted(at), signature.pops
+            if (behind_it := lift.import_arguments().get(lift.thunk(at) or "")) is not None:     # a jump to a function of Windows, which clears the stack
+                count, taken = [4] * behind_it, behind_it
             if pops is None:
                 known = set_in(theirs).get(back, {})
                 count = [min(n, known.get(k, 4)) for k, n in enumerate(count)]
@@ -518,7 +562,7 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
                 taken, given = behind[back]
             out.pops += [] if name else [(taken, given)]
             count, registers = [4] * (taken if name else given), []
-        out.calls.append((name or at, (words, count, registers), out.written, locals_read(at, words, registers, signature), frozenset(touched)))
+        out.calls.append((name or at, (words, count, registers), out.written, locals_read(at, words if signature else words[:len(count)], registers, signature, name), frozenset(touched)))
         out.places.append(back)
         out.written = {}
         touched.clear()
@@ -539,6 +583,8 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
             filled(start, k, len(out.calls), stores_there.get(place), always.get(place, set()))
         width = WIDTH.get(signature.ret, 4) if signature and at in match.game().functions else 4
         uc.reg_write(X.UC_X86_REG_EAX, world.leftover(world.answer(len(out.calls)), width))
+        if wishes and width:
+            wishes.given(("answer", len(out.calls)), world.answer(len(out.calls)), width)
         if at in lift.eh.RETURN_DATE:                                       # it gives back the place it was given for the date
             uc.reg_write(X.UC_X86_REG_EAX, words[0])
             made(words[0], len(out.calls))
@@ -555,6 +601,210 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
         at = back
         if at == HOME:
             return ended()
+
+
+# --- inputs made for a comparison ----------------------------------------------------------------------------------------
+
+class Gauge:
+    """How close the numbers of one run came to the constants that decide over ways nothing has gone. A count of clubs that has to be 2 gets
+    there club by club, and the first one reaches no new code."""
+
+    FAR = 64
+
+    def __init__(self, va: int, starts: set[int], best: dict[int, int]):
+        self.places = {at: row for at, row in branches(va).items() if not set(row[2]) <= starts and row[0].mnemonic == "cmp" and row[0].operands[1].type == 2}
+        self.best, self.closer = best, False
+
+    def given(self, key: tuple, number: int, size: int) -> None:
+        pass
+
+    def points_low(self, address: int) -> None:
+        pass
+
+    def watch(self, uc, missing) -> None:
+        import unicorn as U
+        for at in self.places:
+            uc.hook_add(U.UC_HOOK_CODE, self.compares, None, at, at)
+
+    def compares(self, uc, address: int, size: int, _) -> None:
+        import unicorn as U
+        i = self.places[address][0]
+        op, mask = i.operands[0], (1 << 8 * i.operands[0].size) - 1
+        try:
+            number = int.from_bytes(uc.mem_read(place(uc, i, op.mem), op.size), "little") if op.type == 3 else register(uc, i, op.reg)
+        except U.UcError:                       # nobody has read there yet
+            return
+        off = min(number - i.operands[1].imm & mask, i.operands[1].imm - number & mask)
+        if off < self.best.get(address, self.FAR):
+            self.best[address], self.closer = off, True
+
+
+class Wishes:
+    """What the game's function compared in one run on a way it has not gone on from, and which inputs would send it there."""
+
+    RECENT, TRIES, TIMES = 400, 200, 60     # so many of the last inputs may have given the number; so many inputs are made for one branch; a loop counts so often
+
+    def __init__(self, va: int, starts: set[int], everywhere: bool = False):
+        self.sources: list[tuple[tuple, int, int]] = []         # (input, its number, bytes), the latest last
+        self.found: list[tuple[int, dict]] = []                 # (address of the branch, what is to be instead)
+        self.low: dict = {}                                     # what makes every null pointer that it read through a real one
+        self.places = {at: row for at, row in branches(va).items() if everywhere or not set(row[2]) <= starts}
+        self.settled = {at for at, row in self.places.items() if set(row[2]) <= starts}
+        self.times: dict[int, int] = {}
+
+    def given(self, key: tuple, number: int, size: int) -> None:
+        self.sources.append((key, number & (1 << 8 * size) - 1, size))
+
+    def watch(self, uc, missing) -> None:
+        import unicorn as U
+        self.missing = missing
+        for at in self.places:
+            uc.hook_add(U.UC_HOOK_CODE, self.compares, None, at, at)
+
+    def compares(self, uc, address: int, size: int, _) -> None:
+        import unicorn as U
+        if address in self.settled:
+            self.times[address] = self.times.get(address, 0) + 1
+            if self.times[address] > self.TIMES:
+                return
+        i, cases, _ = self.places[address]
+        numbers = []
+        for op in i.operands:
+            if op.type == 3:
+                at = place(uc, i, op.mem)
+                try:
+                    number = int.from_bytes(uc.mem_read(at, op.size), "little")
+                except U.UcError:               # nobody has read there yet
+                    if not self.missing(uc, 0, at, op.size, 0, 0):
+                        return
+                    number = int.from_bytes(uc.mem_read(at, op.size), "little")
+                if at >= 16 and not STACK <= at < STACK + DEEP and not fixed(at):
+                    self.given(("memory", at), number, op.size)
+            else:
+                number = op.imm if op.type == 2 else register(uc, i, op.reg)
+            numbers.append(number)
+        width = 8 * i.operands[0].size
+        a, b = numbers[0], numbers[1] if len(numbers) > 1 else {"dec": 1, "inc": -1, "neg": 0}.get(i.mnemonic, 0)
+        one = len(i.operands) > 1 and i.op_str.split(", ")[0] == i.op_str.split(", ")[1]
+        if i.mnemonic in ("test", "and", "or", "xor"):
+            left = [0, 1, -1] if one else [a ^ b, a | b, a & ~b, *(a ^ 1 << n for n in range(width) if b >> n & 1)]
+            right = []
+        else:
+            b = -b if i.mnemonic in ("add",) else b
+            left, right = [b, b + 1, b - 1, *range(cases)], [a, a + 1, a - 1] if len(numbers) > 1 and i.operands[1].type != 2 else []
+        for now, wanted in ((a, left), (b, right)):
+            exact, near = self.origins(now, width)
+            for v in dict.fromkeys(wanted):
+                each = [self.instead(origin, v - now) for origin in exact + near]
+                together: dict = {}                     # a text that is compared with another one: both have to change
+                for change in each[:len(exact)]:
+                    together = change | together
+                self.found += [(address, change) for change in [*each, *([together] if len(exact) > 1 else [])] if change]
+
+    def points_low(self, address: int) -> None:
+        """It reads through a null pointer or one next to it, and the run counts for nothing: what gave the pointer gives a real one."""
+        exact, near = self.origins(address, 32, most=99)
+        early = [source for source in self.sources if source[0][0] != "memory" and source[1] == address and source not in exact]
+        changes = [self.instead(origin, 0x2A000000 + 0x10000 * (len(self.low) + n)) for n, origin in enumerate(exact + near + early) if origin[2] == 4]
+        self.found += [(0, change) for change in (changes if len(changes) <= 10 else changes[:6] + changes[-4:])]
+        for change in changes:
+            self.low = change | self.low
+
+    @staticmethod
+    def instead(origin: tuple, by: int) -> dict:
+        key, number, size = origin
+        new = number + by & (1 << 8 * size) - 1                         # as far from it as the input was
+        if new == number:
+            return {}
+        return {("memory", key[1] + n): new >> 8 * n & 255 for n in range(size)} if key[0] == "memory" else {key: new}
+
+    def origins(self, number: int, width: int, most: int = 6) -> tuple[list, list]:
+        """The inputs that may have given it: the same number first, then one that is a little off, as behind `sub eax, 3`."""
+        mask = (1 << width) - 1
+        same, near = {}, {}
+        for key, v, size in reversed(self.sources[-self.RECENT:]):
+            signed = v - (1 << 8 * size) if v >> 8 * size - 1 & 1 else v
+            if v & mask == number & mask or signed & mask == number & mask:
+                same.setdefault(key, (key, v, size))
+            elif key[0] == "memory" and width < 8 * size and (parts := [n for n in range(1, size) if v >> 8 * n & mask == number & mask]):
+                part = ("memory", key[1] + parts[0])                                    # `ah` of a word that was read whole
+                same.setdefault(part, (part, number & mask, width // 8))
+            elif 0 < abs(v - number) <= 0x100:
+                near.setdefault(key, (key, v, size))
+        return list(same.values())[:most], list(near.values())[:2]
+
+
+def fixed(address: int) -> bool:
+    """The game's code and constants are what they are."""
+    return any(low <= address < low + len(data) for low, data in match.game().sections[:2]) or address in imports()
+
+
+def register(uc, i, r: int) -> int:
+    from unicorn import x86_const as X
+    return uc.reg_read(getattr(X, "UC_X86_REG_" + i.reg_name(r).upper()))
+
+
+def place(uc, i, mem) -> int:
+    return (register(uc, i, mem.base) if mem.base else 0) + (register(uc, i, mem.index) * mem.scale if mem.index else 0) + mem.disp & 0xFFFFFFFF
+
+
+@functools.lru_cache(64)
+def branches(va: int) -> dict[int, tuple]:
+    return branches_in(list(match.detail().disasm(match.game().read(va, match.game().functions[va]), va)))
+
+
+def branches_in(code: list) -> dict[int, tuple]:
+    """Address of what sets the flags for a branch -> (that instruction, how many cases a table behind it has, where the branch leads)."""
+    out: dict[int, tuple] = {}
+    for n, i in enumerate(code):
+        if i.mnemonic[0] != "j" or i.mnemonic == "jmp" or i.operands[0].type != 2:
+            continue
+        for k in range(n - 1, max(-1, n - 6), -1):
+            before = code[k]
+            if before.mnemonic in ("cmp", "test", "sub", "add", "and", "or", "xor", "dec", "inc", "neg"):
+                table = i.mnemonic in ("ja", "jbe") and before.mnemonic == "cmp" and before.operands[1].type == 2 and any(
+                    x.mnemonic == "jmp" and x.operands[0].type != 2 for x in code[n + 1:n + 6])
+                leads = [i.operands[0].imm, i.address + i.size, *([0] if table else [])]         # 0: nobody knows whether all cases were reached
+                old = out.get(before.address)
+                out[before.address] = (before, before.operands[1].imm + 1 if table else 0, leads + (old[2] if old else []))
+                break
+            if FLAGS in before.regs_access()[1] or before.mnemonic == "call":
+                break
+    return out
+
+
+def wished(va: int, world: World, starts: set[int], tried: dict[int, set]) -> list[World]:
+    """The inputs like `world` that may take a way from a branch which leads to a start of code that nothing has reached."""
+    wishes = Wishes(va, starts, world.closer)
+    if not wishes.places:
+        return []
+    run(original(va), world, None, indirect(va), va, wishes=wishes)
+    for _ in range(5):                              # behind a null pointer that is now a real one it may meet the next
+        again = Wishes(va, starts)
+        again.places = {}
+        if wishes.low:
+            run(original(va), with_wishes(world, wishes.low), None, indirect(va), va, wishes=again)
+        if not again.low:
+            break
+        wishes.low |= again.low
+    out = []
+    for at, change in [(0, wishes.low), *wishes.found] if wishes.low else wishes.found:
+        done, name = tried.setdefault((at, at in wishes.settled), set()), (world.seed, frozenset(world.wished.items()), frozenset(change.items()))
+        if name in done or len(done) >= Wishes.TRIES * (1 + len(world.wished)):
+            continue
+        done.add(name)
+        out.append(with_wishes(world, change))
+    return out
+
+
+def with_wishes(world: World, change: dict) -> World:
+    other = copy.copy(world)
+    other.closer = False
+    other.wished = {**world.wished, **{key: v for key, v in change.items() if key[0] != "argument"}}
+    other.arguments = [change.get(("argument", n), v) for n, v in enumerate(world.arguments)]
+    other.told = {**world.told, **change}
+    other.known = []
+    return other
 
 
 # --- the comparison ------------------------------------------------------------------------------------------------------
@@ -953,8 +1203,13 @@ def stores(a: dict, b: dict, again: dict, theirs: frozenset, ours: frozenset) ->
 @functools.lru_cache(300)
 def reference(va: int, seed: int) -> tuple[World, Trace, Trace]:
     """What the game's function does with these inputs, and what with other leftovers."""
-    world, behind = World(seed, compared_with(va)), indirect(va)
-    trace = run(original(va), world, None, behind, va)
+    return judged(va, World(seed, compared_with(va)))
+
+
+def judged(va: int, world: World, trace: Trace | None = None) -> tuple[World, Trace, Trace]:
+    """What the game's function does with these inputs (its first run, when that is known), and what with other leftovers."""
+    behind = indirect(va)
+    trace = trace or run(original(va), world, None, behind, va)
     if world.changing and trace.calls:
         data = match.game().sections[2]                 # code, jump tables and constants stay what they are
         world.known = [at for at in sorted(trace.read) if not match.game().low <= at < data[0]][:4000]
@@ -975,33 +1230,73 @@ def compared(va: int, source: str, inputs: int = 60, flags=match.FLAGS) -> tuple
     try:
         theirs, ours = original(va), linked(va, source, flags)
         result = max(0, lift.needed().get(va, 4))
-        reached, ended, some, new, fair = set(), 0, 0, 0, 0
-        for seed in range(max(inputs, MOST)):
-            late = time.time() - begun > SECONDS
-            if late or fair >= inputs and (seed - new > IDLE or 100 * covered(reached) >= ENOUGH * theirs.size):
+        reached, ended, some, new, fair, seed, made, turn = set(), 0, 0, 0, 0, 0, 0, 0
+        tried: dict[int, set] = {}
+        good: list[World] = []                                          # inputs that reached something new: others are made from them
+        waiting: list[World] = []
+        poor: list[World] = []                                          # inputs that count for nothing, but came further than others
+        low: set = set()
+        best: dict[int, int] = {}                                       # branch -> how close its number came to the constant
+        spare: list[World] = []                                         # and the others, when there are none left
+        plain: set = set()                                              # what the made-up inputs reach: the made ones do not end their turn
+        while time.time() - begun <= SECONDS:
+            asked = seed >= max(inputs, MOST) or fair >= inputs and (100 * covered(plain) >= ENOUGH * theirs.size or seed - new > IDLE)
+            enough = 100 * covered(reached) >= ENOUGH * theirs.size or not (waiting or good or poor or spare)
+            if asked and enough:
                 break
-            world, a, again = reference(va, seed)
+            if fair >= inputs and not enough and (good or poor or not waiting):           # what is made from the latest progress goes first
+                waiting += wished(va, (good or poor or spare).pop(), {at for at, _ in reached}, tried)[::-1]
+            turn += 1
+            if fair >= inputs and waiting and not enough and (turn % 4 or asked):               # each fourth input is still any
+                gauge = Gauge(va, {at for at, _ in reached}, best)
+                world = waiting.pop(-1 if made % 3 else 0)
+                first = run(original(va), world, None, indirect(va), va, wishes=gauge)
+                world.closer = gauge.closer
+                made += 1
+                if first.end == "limit" and not world.closer and not set(first.blocks) - reached:
+                    continue                                        # caught in a loop, which takes seconds, and nothing new
+                world, a, again = judged(va, world, first)
+            elif not asked:
+                world, a, again = reference(va, seed)
+                seed += 1
+            else:
+                continue
             if a.unfair:
+                further = set(a.blocks) - reached - low
+                if fair < inputs or further:
+                    low |= set(a.blocks)
+                    (good if further and world.wished else poor).append(world)
                 continue
             fair += 1
-            b = run(ours, world, a.pops, {}, va, 4 * STEPS)
+            b = run(ours, world, a.pops, {}, va, STEPS if a.end == "limit" and world.told else 4 * STEPS)
             if why := difference(a, b, result, again):
-                return "different", f"input {seed}: {why}"
+                return "different", f"{told(world)}: {why}"
             far = common(a, again)                                      # what lies behind that has not been compared
-            if found := {x for x, n in a.blocks.items() if n < far and again.blocks.get(x, far) < far} - reached:
+            found = {x for x, n in a.blocks.items() if n < far and again.blocks.get(x, far) < far}
+            if not world.told and found - plain:
+                plain |= found
+                new = seed
+            if found - reached:
                 reached |= found
                 new = seed
+                good.insert(0 if a.end == "limit" else len(good), world)      # what is made from a run in an endless loop ends there too
+            elif world.closer:
+                good.append(world)
+            elif not world.wished:
+                spare.append(world)
             ended += a.end == "end" and b.end == "end"
             some += min(len(a.calls), len(b.calls)) > 0 or a.end == "end" and b.end == "end"
-        else:
-            seed += 1
         if not some:
             raise NotChecked("no run gets as far as a call or the end")
-        return "same", f"on {some} of {seed} inputs, {ended} to the end, {100 * covered(reached) // theirs.size}% of the function"
+        return "same", f"on {some} of {seed + made} inputs, {ended} to the end, {100 * covered(reached) // theirs.size}% of the function"
     except NotChecked as e:
         return "not checked", str(e)
     except (lift.Unsupported, struct.error, IndexError, KeyError) as e:
         return "not checked", f"{type(e).__name__} {e}"
+
+
+def told(world: World) -> str:
+    return f"input {world.seed}" + " with " * bool(world.told) + ", ".join(f"{' '.join(f'{x:x}' if isinstance(x, int) else x for x in key)} = {v:x}" for key, v in sorted(world.told.items(), key=str))
 
 
 @functools.cache

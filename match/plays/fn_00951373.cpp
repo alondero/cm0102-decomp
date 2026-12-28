@@ -1,4 +1,5 @@
 #include "match.h"
+/* Starts a program with the open files of this one, waits for it if asked to, and gives back how it ended or its handle. */
 
 extern "C" __declspec(dllimport) s32 __stdcall CreateProcessA(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" __declspec(dllimport) void __stdcall WaitForSingleObject(s32, s32);
@@ -92,6 +93,7 @@ L6_l:;
     v17 = v8 * 5 + 4;
     *(s16 *)((*(u8 (*)[52])(whole_frame + 4)) + 50) = v17;
     v5 = fn_00945501(v17, 1);
+    *(s32 *)((*(u8 (*)[52])(whole_frame + 4)) + 48 + 4) = v5;     /* the files that the program inherits */
     *(s32 *)v5 = v8;
     v12 = 0;
     v14 = v5 + 4;

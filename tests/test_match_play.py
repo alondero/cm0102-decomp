@@ -333,6 +333,41 @@ def test_the_named_functions_are_known_and_nothing_shows_that_they_run():
     assert [f"{va:08x}" for va in named if known.get(va) in ("exact", "plays")] == []
 
 
+def test_what_plays_only_where_a_value_is_forced_is_named_apart(folders, monkeypatch, capsys):
+    """Letters are drawn without fitting: with the flag forced, 22 functions ran for the first time. That is no route of a player."""
+    monkeypatch.setattr(play, "answers", lambda: {"days@1", "forced@1"})
+    monkeypatch.setattr(play, "more_pins", lambda: [{"va": "0x00401000", "value": "3", "forced": True, "scenarios": ["forced"]},
+                                                    {"va": "0x00401004", "value": "0", "scenarios": ["days"]}])
+    play.store(folders("out", {1: ("one", {"days@1": "plays", "forced@1": "plays"}), 2: ("two", {"days@1": "idle", "forced@1": "plays"})}))
+    assert play.only_forced() == {VAS[2]}
+    play.show()
+    assert "1 functions, 16 bytes of `plays` ran only where a scenario forces a value" in capsys.readouterr().out
+
+
+def test_what_ran_only_because_the_trial_of_the_library_called_it_is_named_apart(folders, monkeypatch, capsys, tmp_path):
+    (tmp_path / "scenarios").mkdir()
+    (tmp_path / "scenarios/library.json").write_text('[{"partner": {"there": true}}, {"partner": {"asks": true}}]')
+    (tmp_path / "scenarios/forced.json").write_text('[{"partner": {"there": true}}]')
+    monkeypatch.setattr(play, "SCENARIOS", tmp_path / "scenarios")
+    monkeypatch.setattr(play, "answers", lambda: {"forced@1", "library@1"})
+    monkeypatch.setattr(play, "more_pins", lambda: [{"va": "0x00401000", "value": "3", "forced": True, "scenarios": ["forced"]}])
+    play.store(folders("out", {1: ("one", {"forced@1": "plays", "library@1": "plays"}), 2: ("two", {"forced@1": "idle", "library@1": "plays"}),
+                          3: ("three", {"forced@1": "plays", "library@1": "idle"})}))
+    assert play.only_forced() == {VAS[1], VAS[3]} and play.only_asked() == {VAS[2]}
+    play.show()
+    said = capsys.readouterr().out
+    assert "2 functions, 32 bytes of `plays` ran only where a scenario forces a value" in said
+    assert "1 functions, 16 bytes of `plays` ran only because the trial of the library called them" in said
+
+
+@pytest.mark.skipif(not match.GAME.exists(), reason="the game is not here")
+def test_a_value_is_forced_only_where_the_original_code_runs():
+    """In a function that our C++ replaces, the value would come in the original and not in the build."""
+    rows = [pin for pin in play.more_pins() if pin.get("forced")]
+    assert rows and all(set(play.pins_of(json.dumps([pin]))) <= {va for va, level in play.levels().items() if level == "exact"} for pin in rows)
+    assert all(pin.get("forced") for pin in play.more_pins() if pin.get("into"))
+
+
 def test_answers_of_different_runs_are_kept_together_and_wrong_wins(folders):
     play.store(folders("first", {1: ("one", {"season@1": "plays"}), 2: ("two", {"days@1": "plays"})}))
     play.store(folders("second", {1: ("one", {"days@1": "idle"}), 2: ("two", {"season: crash": "wrong"})}))
@@ -379,6 +414,21 @@ def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monke
     pins.write_text("2")
     names.append(play.dated("days"))
     assert len(set(names)) == 3 and all(n.startswith("days@") for n in names)
+
+
+def test_an_answer_of_the_library_holds_for_the_questions_it_was_asked(monkeypatch, tmp_path):
+    (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
+    steps, pins = tmp_path / "cmre/rig_scenarios/days.json", tmp_path / "pins.json"
+    pins.write_text("1")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", pins)
+    for asks in (True, False):
+        steps.write_text(json.dumps([{"partner": {"there": True}}, *([{"partner": {"asks": True}}] if asks else [])]))
+        names = []
+        for digest in ("one", "two"):
+            monkeypatch.setattr(play.rig_partner, "digest", lambda digest=digest: digest)
+            names.append(play.dated("days"))
+        assert (names[0] != names[1]) == asks
 
 
 def test_two_runs_can_need_the_same_catalogue_of_pins_at_once(monkeypatch, tmp_path):
@@ -610,6 +660,8 @@ def rig(monkeypatch, tmp_path, error: str, free: int = 1 << 40):
     monkeypatch.setattr(play.subprocess, "run", ran)
     monkeypatch.setattr(play, "wait_for_memory", lambda _: None)
     monkeypatch.setattr(play.shutil, "disk_usage", lambda _: type("Usage", (), {"free": free}))
+    monkeypatch.setattr(play, "not_functions", set)        # the real ones read the game, which is not everywhere
+    monkeypatch.setattr(play, "deleting", set)
     return play.play(tmp_path, "play-days")
 
 
@@ -703,6 +755,8 @@ def answered(monkeypatch, tmp_path):
     monkeypatch.setattr(play.env, "ROOT", tmp_path)
     monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
     monkeypatch.setattr(play, "ROOM", 0)
+    monkeypatch.setattr(play, "not_functions", set)        # the real ones read the game, which is not everywhere
+    monkeypatch.setattr(play, "deleting", set)
 
     def ask(result: dict, steps: list, kept: bool = True):
         (tmp_path / "cmre/rig_scenarios/any.json").write_text(json.dumps(steps))
@@ -1025,6 +1079,104 @@ def test_a_function_first_called_after_the_last_compared_day_has_not_played(ende
     assert ended(until, "", "d300d107", "d400d107", "0000d207") == {1, 2}
     assert ended(until, "d300d107", None) == {1}                        # a report without dates says nothing
     assert ended([{"wait": 1}], "d400d107", None) == {1, 2}             # here every number is compared
+
+
+@pytest.fixture
+def called(answered, monkeypatch):
+    """What `play` says of a build that calls `ours` where the original calls `theirs`; `watched` is the original with every function watched."""
+    answered({"verdict": "match", "runs": []}, [])
+    monkeypatch.setattr(play, "unlisted", lambda: {"0x00000009": 16})
+    monkeypatch.setattr(play, "not_functions", lambda: {8})
+    monkeypatch.setattr(play, "deleting", lambda: {7})
+
+    def report(calls) -> dict:
+        return {"outcome": {}, "reach": {"reached": [{"fn": f"fn_{n:08x}", "date": date} for n, date in calls.items()]}}
+
+    def ask(ours: dict, theirs: dict, watched: dict | None = None, verdict: str = "match", steps=(), again: dict | None = None) -> tuple[str, str]:
+        (play.env.ROOT / "cmre/rig_scenarios/any.json").write_text(json.dumps(list(steps)))
+        kept = play.originals("any")
+        kept.mkdir(parents=True, exist_ok=True)
+        (kept / "run-original-1.json").write_text(json.dumps(report(theirs)))
+        (kept / "run-original-2.json").write_text(json.dumps(report(theirs if again is None else again)))
+        if watched is not None:
+            (kept / "run-watched.json").write_text(json.dumps(report(watched)))
+        monkeypatch.setattr(play, "run_rig", lambda *_: ({"verdict": verdict, "runs": [], "reference": {}}, report(ours), ""))
+        said = play.play(play.env.ROOT / "out", "any")
+        return said["verdict"], said["where"]
+    return ask
+
+
+def test_a_build_that_calls_other_functions_than_the_original_does_not_match(called):
+    """27 Dec: fn_00937090 had a branch the wrong way round, so no start program of a font ran; every number and picture was the same."""
+    day = "d300d107"
+    assert called({1: day, 2: day}, {1: day, 2: day}) == ("match", "")
+    assert called({1: day, 3: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002; only the build calls fn_00000003")
+    assert called({1: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002")
+    assert called({1: day}, {1: day, 2: day}, verdict="hybrid-differs")[0] == "hybrid-differs"        # the first difference is the news
+
+
+def test_a_call_that_the_original_makes_only_sometimes_says_nothing(called):
+    """national-squad: the second recording of the original calls fn_0084cb70 and the first does not."""
+    day = "d300d107"
+    for ours in ({1: day}, {1: day, 2: day}):
+        assert called(ours, {1: day}, again={1: day, 2: day}) == ("match", "")
+        assert called(ours, {1: day, 2: day}, again={1: day}) == ("match", "")
+    assert called({1: day, 3: day}, {1: day}, again={1: day, 2: day}) == ("calls-differ", "only the build calls fn_00000003")
+    assert called({}, {1: day}, again={1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000001")
+
+
+def test_an_address_inside_a_function_is_no_call(called):
+    """loan-talks: the rig's list has 0x5b3270, a place inside fn_005b31b0. The original comes by there, a build has that function elsewhere."""
+    assert called({1: "d300d107"}, {1: "d300d107", 8: "d300d107"}) == ("match", "")
+
+
+def test_the_compilers_own_way_to_delete_an_object_is_no_call(called):
+    """player-options: an object that our C++ makes has the compiler's own copy of fn_005230c0, which calls the destructor and frees the memory."""
+    assert called({1: "d300d107"}, {1: "d300d107", 7: "d300d107"}) == ("match", "")
+
+
+def stub_at(va: int, destructor: int = 0x600000) -> bytes:
+    """What the compiler makes for `delete object`, at an invented address and with an invented destructor."""
+    def call(at: int, to: int) -> bytes:
+        return b"\xe8" + (to - at - 5).to_bytes(4, "little", signed=True)
+    return b"\x56\x8b\xf1" + call(va + 3, destructor) + b"\xf6\x44\x24\x08\x01\x74\x09\x56" + call(va + 16, play.FREE) + b"\x83\xc4\x04\x8b\xc6\x5e\xc2\x04\x00"
+
+
+def test_what_deletes_an_object_is_known_by_its_code():
+    stub = stub_at(0x500000)
+    assert play.deletes(stub, 0x500000) and len(stub) == 30
+    assert not play.deletes(stub, 0x500010)                        # frees with another function
+    assert not play.deletes(stub.replace(b"\x74", b"\x75"), 0x500000)
+    assert not play.deletes(stub + b"\x90", 0x500000)
+
+
+def test_only_the_functions_that_delete_an_object_are_left_out(monkeypatch):
+    stub = stub_at(0x500000)
+
+    class Game:
+        functions = {0x500000: 30, 0x501000: 30, 0x502000: 29}
+
+        def read(self, va, size):
+            return stub[:size]                 # the same bytes elsewhere call another function than the one that frees
+    monkeypatch.setattr(play.match, "game", Game)
+    play.deleting.cache_clear()
+    try:
+        assert play.deleting() == {0x500000}
+    finally:
+        play.deleting.cache_clear()
+
+
+def test_calls_after_the_last_compared_day_are_not_compared(called):
+    until = [{"end_on_date": ["2001-08-01", 60]}]
+    assert called({1: "d300d107", 2: "d400d107"}, {1: "d300d107", 3: "d400d107"}, steps=until) == ("match", "")
+
+
+def test_a_function_that_the_original_was_not_watched_for_says_nothing_until_it_is(called):
+    """The rig's own list lacks 1,701 functions: a build names them, a recording of the original does not."""
+    day = "d300d107"
+    assert called({1: day, 9: day}, {1: day}) == ("match", "")
+    assert called({1: day, 9: day}, {1: day}, watched={1: day}) == ("calls-differ", "only the build calls fn_00000009")
+    assert called({1: day}, {1: day}, watched={1: day, 9: day}) == ("calls-differ", "only the original calls fn_00000009")
 
 
 def test_an_answer_of_a_run_with_a_last_day_holds_for_the_rule_of_that_day(answered, monkeypatch):

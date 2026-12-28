@@ -407,7 +407,7 @@ void T::fn_0077bc80(s32 a1, s32 a2, s32 a3, s32 a4)
 
 
 
-    u8 local_100210[31];
+    u8 local_100210[32];
     s32 local_1001d0;
     s32 local_1001c8;
     s32 local_1001c0;

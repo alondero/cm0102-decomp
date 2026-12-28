@@ -1,7 +1,8 @@
 #include "match.h"
 #include "classes.h"
 void before() {}
-struct Held4x8x10t1a { u8 gap[0x4]; Date date; Date date_8; Date date_10; u8 rest[0x2]; Held4x8x10t1a() {} ~Held4x8x10t1a() {} };
+struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
+struct Held8x10t1a { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x2]; Held8x10t1a() {} ~Held8x10t1a() {} };
 
 extern "C" u8 g_009870e0[];
 extern "C" u8 g_0098806c[];
@@ -86,7 +87,6 @@ struct T {
 u8 fn_007a3a10(s32 a1, s32 a2, s32 a3, s32 a4)
 {
     u8 whole_frame[720];
-    u8 o_frame_8_2_3_plain[26];
     s32 local_100058;
     u8 local_100050[8];
     s32 local_100048;
@@ -313,7 +313,7 @@ u8 fn_007a3a10(s32 a1, s32 a2, s32 a3, s32 a4)
                         v99 = *&(*(s32 *)(whole_frame + 8));
                         if ((s16)v99 >= 1 && (s16)v99 <= 31 && (s16)v98 >= 0 && (s16)v98 <= 11 && v95 <= 2010 && v95 >= g_00ae2c92) {
                             if (g_00ae28f0 != 0) {
-                                Held4x8x10t1a o_frame_8;
+                                Held4t14 o_frame_8;
                                 *(s8 *)&o_frame_8 = -1;
                                 ;
                                 ;
@@ -392,7 +392,7 @@ u8 fn_007a3a10(s32 a1, s32 a2, s32 a3, s32 a4)
                             v86 = *&(*(s32 *)(whole_frame + 8));
                             if ((s16)v86 >= 1 && (s16)v86 <= 31 && (s16)v85 >= 0 && (s16)v85 <= 11 && v82 <= 2010 && v82 >= g_00ae2c92) {
                                 if (g_00ae28f0 != 0) {
-                                    Held4x8x10t1a o_frame_8_2;
+                                    Held4t14 o_frame_8_2;
                                     *(s8 *)&o_frame_8_2 = -1;
                                     ;
                                     ;
@@ -471,7 +471,7 @@ u8 fn_007a3a10(s32 a1, s32 a2, s32 a3, s32 a4)
                             v73 = *&(*(s32 *)(whole_frame + 8));
                             if ((s16)v73 >= 1 && (s16)v73 <= 31 && (s16)v72 >= 0 && (s16)v72 <= 11 && v69 <= 2010 && v69 >= g_00ae2c92) {
                                 if (g_00ae28f0 != 0) {
-                                    Held4x8x10t1a o_frame_8_2_3;
+                                    Held4t14 o_frame_8_2_3;
                                     *(s8 *)&o_frame_8_2_3 = -1;
                                     ;
                                     ;
@@ -648,6 +648,7 @@ u8 fn_007a3a10(s32 a1, s32 a2, s32 a3, s32 a4)
                             v44 = *&(*(s32 *)(whole_frame + 8));
                             if ((s16)v44 >= 1 && (s16)v44 <= 31 && (s16)v43 >= 0 && (s16)v43 <= 11 && v40 >= 1980 && v40 <= 2010) {
                                 if (a4 == 0 && g_00b7434c != 0) {
+                                    Held8x10t1a o_frame_8_2_3_plain;
                                     *(s8 *)((u8 *)&o_frame_8_2_3_plain + 25) = 1;
                                     ((T *)(u32)((u8 *)&o_frame_8_2_3_plain + 8))->fn_00417c10((u32)g_00ae2c90);
                                     Date o_frame_3c(*&(*(s32 *)(whole_frame + 8)), *&(*(s32 *)(whole_frame + 4)), *&(*(s32 *)(whole_frame + 0)), -1);

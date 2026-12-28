@@ -25,7 +25,6 @@ struct T {
     Date fn_0054cab0(s32);
     u8 fn_005a69b0(s32, s8, s8);
     void fn_005acbe0(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_0068d040();
     s32 fn_0068d1b0();
     s32 fn_0068d1d0();
     void fn_00729600(s32, s32);
@@ -42,7 +41,6 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
     u8 v2;
     s32 v3;
     s32 v4;
-    s32 v5;
     s32 v6;
     s8 v7;
     s32 v8;
@@ -54,7 +52,6 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
     s16 v14;
     s16 v15;
     s32 v16;
-    s32 v17;
     s32 v18;
     u8 v19;
     s32 v20;
@@ -207,9 +204,7 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
                         }
                     }
                     if (a2 != 1 || *(s8 *)(a1 + 93) + *(s8 *)(a1 + 90) <= fn_0090cfc0(50)) {
-                        v17 = (u32)(u8 *)&o_frame_0;
                         if (fn_0090cfc0(100) == 0) {
-                            v5 = (u32)(u8 *)&o_frame_0;
                             goto L110_l;
                         }
                         goto L90_l;
@@ -359,17 +354,13 @@ u8 T::fn_005a69b0(s32 a1, s8 a2, s8 a3)
             goto L132_l;
         L89_l:;
             ;
-            v17 = (u32)(u8 *)&o_frame_0;
         L90_l:;
             ;
-            ((T *)v17)->fn_0068d040();
             goto L126_l;
         L109_l:;
             ;
-            v5 = (u32)(u8 *)&o_frame_0;
         L110_l:;
             ;
-            ((T *)v5)->fn_0068d040();
             v1 = 1;
             return v1;
         L111_l:;
