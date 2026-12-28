@@ -610,6 +610,8 @@ def rig(monkeypatch, tmp_path, error: str, free: int = 1 << 40):
     monkeypatch.setattr(play.subprocess, "run", ran)
     monkeypatch.setattr(play, "wait_for_memory", lambda _: None)
     monkeypatch.setattr(play.shutil, "disk_usage", lambda _: type("Usage", (), {"free": free}))
+    monkeypatch.setattr(play, "not_functions", set)        # the real ones read the game, which is not everywhere
+    monkeypatch.setattr(play, "deleting", set)
     return play.play(tmp_path, "play-days")
 
 
@@ -703,6 +705,8 @@ def answered(monkeypatch, tmp_path):
     monkeypatch.setattr(play.env, "ROOT", tmp_path)
     monkeypatch.setattr(play, "PINS", tmp_path / "pins.json")
     monkeypatch.setattr(play, "ROOM", 0)
+    monkeypatch.setattr(play, "not_functions", set)        # the real ones read the game, which is not everywhere
+    monkeypatch.setattr(play, "deleting", set)
 
     def ask(result: dict, steps: list, kept: bool = True):
         (tmp_path / "cmre/rig_scenarios/any.json").write_text(json.dumps(steps))
