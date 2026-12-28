@@ -1,62 +1,18 @@
-# hinting	the fitting of letters to the pixel grid: fn_005b1a00 and fn_005b1ba0 always ask for letters without it
-00933b20	hinting
-00933da0	hinting
-00933e50	hinting
-00933fa0	hinting
-009340d0	hinting
-009342c0	hinting
-00934380	hinting
-009345e0	hinting
-009347a0	hinting
-009349a0	hinting
-00934b60	hinting
-00934e00	hinting
-00935080	hinting
-00935140	hinting
-00935cb0	hinting
-00936060	hinting
-009362b0	hinting
-009365d0	hinting
-00936930	hinting
-0093b370	hinting
-0093ba30	hinting
-0093c680	hinting
-0093e5b0	hinting
-00941ba0	hinting
-00941f10	hinting
-009422d0	hinting
-009446a0	hinting
-# letter-programs	instructions of TrueType letters, which run with that fitting only; the start programs of the game's fonts and of 20 fonts of Windows use none of them
+# letter-programs	instructions of TrueType letters, which the start programs of the game's fonts and of 20 fonts of Windows do not use, nor the font of our own (scripts/own_letters.py)
 00936ff0	letter-programs
 00937360	letter-programs
-00937fd0	letter-programs
 009380f0	letter-programs
 00938280	letter-programs
 009384f0	letter-programs
 00938a10	letter-programs
-00938d40	letter-programs
-00938e20	letter-programs
 00939360	letter-programs
-00939540	letter-programs
-00939670	letter-programs
 009398e0	letter-programs
-009399a0	letter-programs
 00939a00	letter-programs
 00939de0	letter-programs
-0093a240	letter-programs
-0093a400	letter-programs
 0093a600	letter-programs
-0093a7e0	letter-programs
-0093a960	letter-programs
 0093adf0	letter-programs
 0093ae60	letter-programs
 0093b0a0	letter-programs
-00944760	letter-programs
-009447e0	letter-programs
-# bold	bold letters: no caller of fn_005b0d80 and fn_005b18a0 asks for them
-0093d870	bold
-# flag-100	runs for flag 0x100 of fn_0093e8c0; the only caller, fn_005b1ba0, passes 2
-0093fb70	flag-100
 # network	play over a network: it opens a port and waits for a second copy of the game
 00562370	network
 005680f0	network
@@ -85,26 +41,14 @@
 008f8450	old-dialogue
 # printer	prints on a printer of Windows; the runs print to a file
 0084c830	printer
-# old-results	match results of 1998 to 2001, entered when a new game starts in 2003 (fn_0057ce10) or 2004 (fn_009202b0, fn_00918200) or later; a new game starts in 2001
-00582ef0	old-results
-0091db60	old-results
-00922350	old-results
 # season-1999	the play-off of the Scottish First Division for the season of 1999 (fn_007edfc0); a new game starts in 2001
 007ef340	season-1999
 # regional-awards	the clubs of the German Regional leagues for the awards of a year; fn_005dfd70 asks for the First and the Second Division
 005ddff0	regional-awards
-# positions	keeps where the players stand at each event of a match, if the byte at +3 of the record of the match is set; fn_006d5bf0 clears it and nothing sets it
-006d1770	positions
-# flag-aebe28	draws again below a drawn page if g_00aebe28 is set; the program reads it in one place and never writes it
-005e7f60	flag-aebe28
 # exception-only	clears an object up when a C++ exception leaves the function that owns it; the one jump to it stands at 0x955056, in the unwinding code
 004481b0	exception-only
-# european-qualifiers	marks the European qualifiers of a World Cup when their competition ends with its play-offs; the flag at +221 is still 0 for that, and the game goes on to the play-offs only after it has set it (fn_006847c0)
-0091a7e0	european-qualifiers
 # complaint	a player complains about another one after a foul: fn_006f09f0 and fn_006fad40 ask fn_007c1e30 for the player's rating in area 11, which it does not know; it answers 0, and they need more than 1, so they never note a complaint
 00759610	complaint
-# macintosh	reads tactics saved by the Macintosh version of the game
-0043f350	macintosh
 # runtime	Microsoft's C runtime library, which comes with the compiler
 00944c10	runtime
 00944c16	runtime

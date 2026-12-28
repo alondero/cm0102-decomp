@@ -1,8 +1,12 @@
 """What goes to git as match/src is C++ and nothing else: no comments, byte tables, texts of the game or assembly."""
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
+import match  # noqa: E402
 
 SRC = Path(__file__).resolve().parents[1] / "match/src"
 PLAIN = re.compile(r"^#(?:pragma pack\((?:push, ?\d+|pop|\d+|)\)$|define (?!.*#))", re.M)     # `##` could join the parts of a refused word
@@ -357,3 +361,16 @@ def test_a_slot_that_is_read_is_not_set_in_one_branch_only():
     right = {"fn_0089f710"}
     wrong = {path.stem: found for path in sorted((SRC.parent / "plays").glob("fn_*.cpp")) if (found := set_in_one_branch(path.read_text(encoding="utf-8")))}
     assert {name: found for name, found in wrong.items() if name not in right} == {}
+
+
+@pytest.mark.skipif(not match.GAME.exists(), reason="the game is not here")
+def test_a_constructor_that_the_original_calls_is_called():
+    """fn_00450a90 sets an amount of money. `Money o(v)` does the same inline, and the check of calls then finds the original's call missing."""
+    game, at, missing = match.game(), 0x00450A90, []
+    for path in sorted((SRC.parent / "plays").glob("fn_*.cpp")):
+        va = int(path.stem[3:], 16)
+        code = game.read(va, game.functions[va])
+        calls = [i for i in range(len(code) - 4) if code[i] == 0xE8 and (va + i + 5 + int.from_bytes(code[i + 1:i + 5], "little")) & 0xFFFFFFFF == at]
+        if len(calls) != path.read_text(encoding="utf-8").count("->fn_00450a90("):
+            missing.append(path.stem)
+    assert missing == []

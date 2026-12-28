@@ -196,6 +196,7 @@ extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 void fn_00487720();
 struct T {
+    s32 fn_00450a90(s32);
     void fn_00450aa0(s32, s32, s32);
     void fn_004567a0(s32, s32);
     void fn_0045cb60(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -1588,7 +1589,8 @@ L397_l:;
                                             v34 = *(s32 *)(v5 + 82);
                                             if (v34 != 0) {
                                                 {
-                                                Money o_frame_28(v34);
+                                                Money o_frame_28;
+                                                ((T *)(u32)(u8 *)&o_frame_28)->fn_00450a90(v34);
                                                 v33 = (u32)&o_frame_28;
                                                 ((T *)v33)->fn_00450aa0((u32)g_00de1f64, 2000, 5);
                                                 ((T *)(u32)(u8 *)&o_frame_28)->fn_005a53c0();
@@ -1820,7 +1822,8 @@ L397_l:;
                         v8 = *(s32 *)(v5 + 82);
                         if (v8 != 0) {
                             {
-                            Money o_frame_24(v8);
+                            Money o_frame_24;
+                            ((T *)(u32)(u8 *)&o_frame_24)->fn_00450a90(v8);
                             v7 = (u32)&o_frame_24;
                             ((T *)v7)->fn_00450aa0((u32)g_00de1f64, 2000, 5);
                             ((T *)(u32)(u8 *)&o_frame_24)->fn_005a53c0();

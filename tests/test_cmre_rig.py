@@ -2633,6 +2633,42 @@ def test_a_pin_writes_its_value_into_the_slot_then_runs_the_instruction_and_rear
     assert row["hits"] == 1 and row["armed"] and row["va"] == "0x005ce830"
 
 
+@pytest.mark.parametrize("into, disp, where", [("eax", 0, None), ("[esi]", 0x19, 0x00300019), ("[]", 0x00AEBE28, 0x00AEBE28)])
+def test_a_forced_value_goes_into_a_register_or_to_any_address(tmp_path, into, disp, where):
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.setup_pins([rig.Pin(0x005CE830, disp, 0x1122, 2, "test", into)])
+    runner.arm_pins()
+    ctx = runner.contexts["h7"]
+    ctx.Esp, ctx.Eip, ctx.Esi, ctx.Eax = 0x001AF2AC, 0x005CE831, 0x00300000, 0xAAAABBBB
+    assert runner.on_exception(_Event(7, 0x4000001F, 0x005CE830)) == rig.hybrid_run.DBG_CONTINUE
+    assert ctx.Eax == (0xAAAABBBB if where else 0xAAAA1122)           # two bytes: the rest of the register stays
+    assert where is None or runner.read(where, 2) == b"\x22\x11"
+    assert runner.pins_report()[0]["into"] == into
+
+
+def test_a_forced_value_needs_a_place_that_the_rig_knows(tmp_path):
+    path = tmp_path / "pins.json"
+    row = {"va": "0x005ce830", "value": "1", "why": "test", "into": "eax"}
+    path.write_text(json.dumps([row]), encoding="utf-8")
+    assert rig.load_pins(path)[0].into == "eax"
+    for bad in ({"into": "eip"}, {"into": "esp"}, {"into": "[eip]", "esp_disp": "0"}, {"into": "[esi]"}, {"into": "eax", "esp_disp": "4"}):
+        path.write_text(json.dumps([row | bad]), encoding="utf-8")
+        with pytest.raises(rig.RigError):
+            rig.load_pins(path)
+
+
+def test_recompiled_code_cannot_take_a_forced_register(tmp_path):
+    """Its hook hands over the address of a stack place and nothing else."""
+    memory = {}
+    runner = pin_runner(tmp_path, memory)
+    runner.replaced = runner.recompiled = {0x005CE2D0}
+    runner.setup_pins([rig.Pin(0x005CE830, 0, 1, 4, "test", "eax")])
+    runner.pin_hooks, memory[HOOK] = {HOOK: ("fn_005ce2d0", 0x005CE830, 0)}, 0xC3
+    with pytest.raises(rig.RigError, match="stack"):
+        runner.arm_pins()
+
+
 def test_a_pin_inside_rebuilt_code_is_reported_not_armed(tmp_path):
     memory = {}
     runner = pin_runner(tmp_path, memory, code_region="recovered-c")

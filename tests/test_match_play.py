@@ -333,6 +333,25 @@ def test_the_named_functions_are_known_and_nothing_shows_that_they_run():
     assert [f"{va:08x}" for va in named if known.get(va) in ("exact", "plays")] == []
 
 
+def test_what_plays_only_where_a_value_is_forced_is_named_apart(folders, monkeypatch, capsys):
+    """Letters are drawn without fitting: with the flag forced, 22 functions ran for the first time. That is no route of a player."""
+    monkeypatch.setattr(play, "answers", lambda: {"days@1", "forced@1"})
+    monkeypatch.setattr(play, "more_pins", lambda: [{"va": "0x00401000", "value": "3", "forced": True, "scenarios": ["forced"]},
+                                                    {"va": "0x00401004", "value": "0", "scenarios": ["days"]}])
+    play.store(folders("out", {1: ("one", {"days@1": "plays", "forced@1": "plays"}), 2: ("two", {"days@1": "idle", "forced@1": "plays"})}))
+    assert play.only_forced() == {VAS[2]}
+    play.show()
+    assert "1 functions, 16 bytes of `plays` ran only where a scenario forces a value" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(not match.GAME.exists(), reason="the game is not here")
+def test_a_value_is_forced_only_where_the_original_code_runs():
+    """In a function that our C++ replaces, the value would come in the original and not in the build."""
+    rows = [pin for pin in play.more_pins() if pin.get("forced")]
+    assert rows and all(set(play.pins_of(json.dumps([pin]))) <= {va for va, level in play.levels().items() if level == "exact"} for pin in rows)
+    assert all(pin.get("forced") for pin in play.more_pins() if pin.get("into"))
+
+
 def test_answers_of_different_runs_are_kept_together_and_wrong_wins(folders):
     play.store(folders("first", {1: ("one", {"season@1": "plays"}), 2: ("two", {"days@1": "plays"})}))
     play.store(folders("second", {1: ("one", {"days@1": "idle"}), 2: ("two", {"season: crash": "wrong"})}))

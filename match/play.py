@@ -67,9 +67,14 @@ def more_pins() -> list[dict]:
     return json.loads(MORE_PINS.read_text(encoding="utf-8")) if MORE_PINS.exists() else []
 
 
+def forced() -> set[str]:
+    """The scenarios that force a value which the game never has, in the original and in the build alike, to reach what no player can."""
+    return {scenario for pin in more_pins() if pin.get("forced") for scenario in pin["scenarios"]}
+
+
 def pins_file(scenario: str) -> Path:
     """The catalogue of pins for the runs of a scenario."""
-    more = [{k: v for k, v in pin.items() if k != "scenarios"} for pin in more_pins() if scenario in pin["scenarios"]]
+    more = [{k: v for k, v in pin.items() if k not in ("scenarios", "forced")} for pin in more_pins() if scenario in pin["scenarios"]]
     if not more:
         return PINS
     text = json.dumps(json.loads(PINS.read_text(encoding="utf-8")) + more, indent=1) + "\n"
@@ -94,7 +99,7 @@ def unpinned(va: int, scenario: str) -> list[int]:
 def places(va: int) -> Counter:
     """value -> in how many places of the stack the pins of this function put it"""
     size, rows = match.game().functions[va], json.loads(PINS.read_text(encoding="utf-8")) + more_pins()
-    return Counter(value for _, value in {(int(p["esp_disp"], 16), int(p["value"], 0)) for p in rows if va <= int(p["va"], 16) < va + size})
+    return Counter(value for _, value in {(int(p.get("esp_disp", "0"), 16), int(p["value"], 0)) for p in rows if va <= int(p["va"], 16) < va + size})
 
 
 @functools.cache
@@ -997,6 +1002,17 @@ def levels() -> dict[int, str]:
 
 
 
+def only_forced() -> set[int]:
+    """The functions that played in no other scenarios than those that force a value."""
+    known, present, found = seen(), answers(), set()
+    for path in PLAYS.glob("fn_*.cpp"):
+        va = int(path.stem[3:], 16)
+        where = {name for name, word in known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {}).items() if word == "plays" and name in present}
+        if where and {name.split("@")[0] for name in where} <= forced():
+            found.add(va)
+    return found
+
+
 def unreached() -> dict[int, str]:
     """The functions that no scenario can bring to run, each with its reason. A line `# KEY<tab>REASON` comes before those that use it."""
     reasons, named = {}, {}
@@ -1019,6 +1035,8 @@ def show() -> None:
     stored = {int(p.stem[3:], 16): before.get(Verdicts.key(int(p.stem[3:], 16), p.read_text(encoding="utf-8")), {}) for p in PLAYS.glob("fn_*.cpp")}
     earlier = [va for va, said in stored.items() if known.get(va) in ("same", "idle") and any(w == "plays" and "@" in where for where, w in said.items())]
     print(f"{len(earlier)} functions, {size(earlier):,} bytes played under earlier steps or rules, and have to play again")
+    special = only_forced()
+    print(f"{len(special)} functions, {size(special):,} bytes of `plays` ran only where a scenario forces a value that the game never has")
     named = unreached()
     for reason in dict.fromkeys(named.values()):
         vas = [va for va in named if named[va] == reason]

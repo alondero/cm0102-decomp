@@ -194,6 +194,11 @@ class Pin:
     value: int
     size: int = 4
     why: str = ""
+    into: str = ""      # a forced value may go elsewhere: "eax", a register; "[esi]", at ESI + `esp_disp`; "[]", at the address `esp_disp`
+
+
+PIN_REGISTERS = ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp")
+PIN_PLACES = ("", *PIN_REGISTERS, "[]", *(f"[{name}]" for name in PIN_REGISTERS))
 
 
 def pin_setup(manifest: dict | None, pins: list) -> dict:
@@ -250,8 +255,11 @@ def load_pins(path: Path) -> list[Pin]:
     for entry in json.loads(Path(path).read_text(encoding="utf-8")):
         if not str(entry.get("why", "")).strip():
             raise RigError(f"pin {entry}: say why (the reader and the slot it reads unset)")
-        pin = Pin(number(entry, "va"), number(entry, "esp_disp"), number(entry, "value"),
-                  number(entry, "size") if "size" in entry else 4, entry["why"])
+        into = entry.get("into", "")
+        if into not in PIN_PLACES or into in PIN_REGISTERS and "esp_disp" in entry:
+            raise RigError(f"pin {entry}: `into` is a register without a displacement, or one of {PIN_PLACES[8:]} with one")
+        pin = Pin(number(entry, "va"), 0 if into in PIN_REGISTERS else number(entry, "esp_disp"), number(entry, "value"),
+                  number(entry, "size") if "size" in entry else 4, entry["why"], into)
         if pin.size not in (1, 2, 4) or any(p.va == pin.va for p in pins):
             raise RigError(f"pin {entry}: size 1, 2 or 4, one pin per instruction")
         pins.append(pin)
@@ -759,6 +767,8 @@ class RigRunner(hybrid_run.Runner):
         for address, (fn, va, esp_disp) in sorted(self.pin_hooks.items()):
             if va not in self.pins:
                 continue
+            if self.pins[va].into:
+                raise RigError(f"pin {va:#010x} goes into {self.pins[va].into}, and recompiled {fn} hands over a place on the stack only")
             if (esp_disp - self.pins[va].esp_disp) & 0xFFFFFFFF:
                 raise RigError(f"pin {va:#010x} is at ESP displacement {self.pins[va].esp_disp:#x} in this run but "
                                f"{fn}'s hook was generated with {esp_disp:#x}: regenerate with the run's catalogue")
@@ -810,9 +820,14 @@ class RigRunner(hybrid_run.Runner):
         pin = self.pins[address]
         handle = self.threads.get(event.dwThreadId)
         ctx = self.context(handle) if handle else None
-        if ctx is None or not self.write((ctx.Esp + pin.esp_disp) & 0xFFFFFFFF,
-                                         (pin.value & ((1 << (8 * pin.size)) - 1)).to_bytes(pin.size, "little")):
-            raise RigError(f"pin at {address:#010x}: cannot write the slot")
+        mask = (1 << (8 * pin.size)) - 1
+        if ctx is not None and pin.into in PIN_REGISTERS:
+            name = pin.into.capitalize()
+            setattr(ctx, name, getattr(ctx, name) & ~mask & 0xFFFFFFFF | pin.value & mask)
+        else:
+            base = 0 if ctx is None or pin.into == "[]" else getattr(ctx, (pin.into.strip("[]") or "esp").capitalize())
+            if ctx is None or not self.write((base + pin.esp_disp) & 0xFFFFFFFF, (pin.value & mask).to_bytes(pin.size, "little")):
+                raise RigError(f"pin at {address:#010x}: cannot write the slot")
         self.write(address, self.pin_saved[address])
         ctx.Eip = address
         ctx.EFlags |= 0x100  # trap flag: one instruction, then a single step re-arms the pin
@@ -864,7 +879,7 @@ class RigRunner(hybrid_run.Runner):
 
     def pins_report(self) -> list[dict]:
         return [{"va": f"{pin.va:#010x}", "esp_disp": f"{pin.esp_disp:#x}", "value": f"{pin.value:#x}",
-                 "size": pin.size, "why": pin.why, "armed": pin.va in self.pin_saved, "hits": self.pin_hits[pin.va],
+                 "size": pin.size, "why": pin.why, **({"into": pin.into} if pin.into else {}), "armed": pin.va in self.pin_saved, "hits": self.pin_hits[pin.va],
                  "hook_hits": self.hook_hits[pin.va], "note": self.pin_notes.get(pin.va, "")}
                 for pin in sorted(self.pins.values(), key=lambda p: p.va)]
 
