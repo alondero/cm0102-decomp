@@ -321,3 +321,39 @@ def test_no_call_through_a_table_takes_a_float():
     taken = re.compile(r"virtual \w+ call\([^)]*\b(?:float|double)\b")
     assert taken.search("virtual void call(s32, s8, float, s32, s32);")
     assert [p.stem for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if taken.search(p.read_text(encoding="utf-8"))] == []
+
+
+def set_in_one_branch(text: str) -> list[str]:
+    """The slots `o_frame_N_plain` that a line reads though every write before it stands in a block that has ended by then, and
+    another such block has the slot as an object `o_frame_N`, which the read does not see. fn_004deac0 kept a sum of money in the slot in
+    both branches of an `if`, once in the object and once in the slot."""
+    found, blocks, count, writes, objects = [], [0], 0, {}, set()
+    for line in text.splitlines():
+        objects.update(re.findall(r"^\s*\w+ (o_\w+)(?:\(.*\))?;$", line))
+        for name in re.findall(r"\b\w+_plain\b", line):
+            if re.match(r"\s*u(8|32) \w+_plain\[", line):
+                continue
+            read = re.search(rf"[=(,<>|&-] ?(\(\w+\))?\*\(\w+ \*\)(&|\(\(u8 \*\)&){name}\b(?!.* = )", line)
+            twin = name.removesuffix("_plain")
+            if read and twin in objects and not writes.get(name, set()) & set(blocks):
+                found.append(f"{name}: {line.strip()[:80]}")
+            elif not read:
+                writes.setdefault(name, set()).add(blocks[-1])
+        for c in re.sub(r'"[^"]*"|\'[^\']*\'|//.*', "", line):
+            if c == "{":
+                count += 1
+                blocks.append(count)
+            elif c == "}" and len(blocks) > 1:
+                blocks.pop()
+    return found
+
+
+def test_a_slot_that_is_read_is_not_set_in_one_branch_only():
+    one = "void f() {\n if (a) {\n Money o_frame_8(v);\n } else {\n *(s32 *)&o_frame_8_plain = w;\n }\n v14 = *(s32 *)&o_frame_8_plain;\n}"
+    assert set_in_one_branch(one) == ["o_frame_8_plain: v14 = *(s32 *)&o_frame_8_plain;"]
+    assert set_in_one_branch(one.replace("Money o_frame_8(v)", "*(s32 *)&o_frame_8_plain = v")) == []
+    assert set_in_one_branch(one.replace(" if (a)", " *(s32 *)&o_frame_8_plain = 0;\n if (a)")) == []
+    # Read beside the game's own code: it reads the same four numbers of a rectangle there, which it copies for a chosen row only.
+    right = {"fn_0089f710"}
+    wrong = {path.stem: found for path in sorted((SRC.parent / "plays").glob("fn_*.cpp")) if (found := set_in_one_branch(path.read_text(encoding="utf-8")))}
+    assert {name: found for name, found in wrong.items() if name not in right} == {}

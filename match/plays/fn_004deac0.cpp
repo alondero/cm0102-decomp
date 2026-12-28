@@ -522,7 +522,7 @@ void fn_004deac0()
                 } else {
                     v21 = 5;
                 }
-                Money o_frame_8(v21);
+                *(s32 *)&o_frame_8_plain = v21;
                 if (*(s32 *)&o_frame_0 <= v21) {
                     v20 = ((T *)(u32)g_00b74450)->fn_00804100(v19, 3, *&(*(s32 *)(whole_frame + 0)), 48, g_00aebe04, 44, 3, g_00ae3184, (u32)g_0098ba0c);
                 } else {
