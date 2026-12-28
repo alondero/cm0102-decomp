@@ -36,6 +36,13 @@ def own_game(monkeypatch):
     same.counted.cache_clear()
 
 
+class Always(dict):
+    """Each call through a pointer clears one argument from the stack and is given one."""
+    def __contains__(self, at): return True
+    def __getitem__(self, at): return 1, 1
+    def get(self, at, other=None): return 1, 1
+
+
 def outcome(monkeypatch, theirs: str, ours: str, head: str = HEAD) -> tuple:
     same.reference.cache_clear()
     same.compared_with.cache_clear()
@@ -515,6 +522,13 @@ def test_a_structure_that_windows_gets_counts(monkeypatch, name, theirs, ours, a
     same.compared_with.cache_clear()
     found = same.compared(0x401000, head + ours + end)
     assert found[0] == answer, found
+
+
+def test_a_first_number_is_a_length_only_for_windows(monkeypatch):
+    """28 Dec: fn_006835c0 hands its record to a function of a table; the club's address in front was made up as 200, and byte 88 of 80 counted."""
+    monkeypatch.setattr(same, "indirect", lambda va: Always())
+    theirs = "s32 v[10]; v[0] = 16; v[3] = a2; (*(void (__stdcall **)(s32 *))a1)(v); return 0;"
+    assert outcome(monkeypatch, theirs, theirs.replace("v[3] = a2;", ""))[0] == "same"
 
 
 def test_a_windows_function_called_by_a_register_is_known(monkeypatch):

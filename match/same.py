@@ -461,9 +461,9 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
             uc.mem_write(at, struct.pack("<hhi", rng.randrange(366), rng.randrange(2000, 2005), rng.randrange(2)))
 
     def structures(name: str | None, given: list) -> dict[int, range]:
-        """The structures in local variables that Windows or an unknown function gets: by name, or their first number says how long they are."""
+        """The structures in local variables that a function of Windows gets: of a known length, or their first number says how long they are."""
         found = {}
-        for k, start in enumerate(given):
+        for k, start in enumerate(given if name else ()):
             if STACK + PAGE <= start < end - 4:
                 length = STRUCTURES.get((name, k)) or struct.unpack("<I", uc.mem_read(start, 4))[0]
                 if (name, k) in STRUCTURES or 8 < length <= 256 and length % 4 == 0:
