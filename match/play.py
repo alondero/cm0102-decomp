@@ -201,16 +201,22 @@ def compared_calls(report: dict, scenario: str) -> set[int]:
 
 
 def other_calls(report: dict, scenario: str) -> str:
-    """The functions that only the build called, or only the original. A recording of the original says nothing about the functions that
-    the rig's own list lacks, unless `watch` has played it with all of them."""
+    """The functions that only the build called, or only the original. Where the two recordings of the original disagree on a call it says
+    nothing, and neither about the functions that the rig's own list lacks, unless `watch` has played the original with all of them."""
     kept = originals(scenario)
-    recorded = {name: json.loads((kept / name).read_text(encoding="utf-8")) for name in ("run-original-1.json", "run-watched.json") if (kept / name).exists()}
+    names = ("run-original-1.json", "run-original-2.json", "run-watched.json")
+    recorded = {name: json.loads((kept / name).read_text(encoding="utf-8")) for name in names if (kept / name).exists()}
     if not any(run.get("reach") for run in recorded.values()):
         print(f"{scenario}: its recording names no calls, so they are not compared", flush=True)
         return ""
-    ours, theirs = compared_calls(report, scenario), set().union(*(compared_calls(run, scenario) for run in recorded.values()))
-    unknown = set() if "run-watched.json" in recorded else {int(va, 16) for va in unlisted()}
-    rows = {"only the original calls": theirs - ours, "only the build calls": ours - theirs - unknown}
+    ours, theirs = compared_calls(report, scenario), {name: compared_calls(run, scenario) for name, run in recorded.items()}
+    lacking, watched = {int(va, 16) for va in unlisted()}, theirs.pop("run-watched.json", None)
+    always, ever = set.intersection(*theirs.values()), set.union(*theirs.values())
+    if watched is None:
+        ever |= lacking
+    else:
+        always, ever = always | watched & lacking, ever | watched
+    rows = {"only the original calls": always - ours, "only the build calls": ours - ever}
     return "; ".join(f"{who} " + ", ".join(f"fn_{va:08x}" for va in sorted(vas)[:8]) + (f" and {len(vas) - 8} more" if len(vas) > 8 else "")
                      for who, vas in rows.items() if vas)
 
@@ -259,7 +265,7 @@ def unlisted() -> dict[str, int]:
 
 
 def not_functions() -> set[int]:
-    """The places inside a function that the rig's own list takes for functions. A build has the function elsewhere and never comes by."""
+    """What the rig's own list has and ours has not: places inside a function, where a build never comes by, and cleanup code of exceptions."""
     return set(inventory.load().functions) - set(match.game().functions)
 
 

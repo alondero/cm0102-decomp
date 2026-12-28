@@ -59,8 +59,9 @@ publication rules, and what is Adam's to decide.
 - Since 27 December a build also has to call the same functions as the original (`calls-differ`):
   fn_00937090 had a branch the wrong way round, so no start program of a font ever ran, and every
   number, save and picture was the same. The recordings held the calls already: of the open functions
-  in 63 scenarios it was the only one. The rig's list lacks 1,701 functions; `play.py watch SCENARIO`
-  plays the original once with those watched too.
+  in 63 scenarios it was the only one. The rig's list lacks 1,701 functions, which
+  count only where `play.py watch SCENARIO` has played the original with those watched too. The rule sees
+  which functions were called up to the end date, not how often or by whom.
 - `same` rests on `match/same.py`, which decides what counts: the bytes of a result that some
   caller reads (all of it when a function is called through a pointer), the bytes of an argument
   that the callee uses, and nothing that changes when the game's own function runs with other

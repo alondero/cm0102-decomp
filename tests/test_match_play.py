@@ -1037,11 +1037,12 @@ def called(answered, monkeypatch):
     def report(calls) -> dict:
         return {"outcome": {}, "reach": {"reached": [{"fn": f"fn_{n:08x}", "date": date} for n, date in calls.items()]}}
 
-    def ask(ours: dict, theirs: dict, watched: dict | None = None, verdict: str = "match", steps=()) -> tuple[str, str]:
+    def ask(ours: dict, theirs: dict, watched: dict | None = None, verdict: str = "match", steps=(), again: dict | None = None) -> tuple[str, str]:
         (play.env.ROOT / "cmre/rig_scenarios/any.json").write_text(json.dumps(list(steps)))
         kept = play.originals("any")
         kept.mkdir(parents=True, exist_ok=True)
         (kept / "run-original-1.json").write_text(json.dumps(report(theirs)))
+        (kept / "run-original-2.json").write_text(json.dumps(report(theirs if again is None else again)))
         if watched is not None:
             (kept / "run-watched.json").write_text(json.dumps(report(watched)))
         monkeypatch.setattr(play, "run_rig", lambda *_: ({"verdict": verdict, "runs": [], "reference": {}}, report(ours), ""))
@@ -1057,6 +1058,16 @@ def test_a_build_that_calls_other_functions_than_the_original_does_not_match(cal
     assert called({1: day, 3: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002; only the build calls fn_00000003")
     assert called({1: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002")
     assert called({1: day}, {1: day, 2: day}, verdict="hybrid-differs")[0] == "hybrid-differs"        # the first difference is the news
+
+
+def test_a_call_that_the_original_makes_only_sometimes_says_nothing(called):
+    """national-squad: the second recording of the original calls fn_0084cb70 and the first does not."""
+    day = "d300d107"
+    for ours in ({1: day}, {1: day, 2: day}):
+        assert called(ours, {1: day}, again={1: day, 2: day}) == ("match", "")
+        assert called(ours, {1: day, 2: day}, again={1: day}) == ("match", "")
+    assert called({1: day, 3: day}, {1: day}, again={1: day, 2: day}) == ("calls-differ", "only the build calls fn_00000003")
+    assert called({}, {1: day}, again={1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000001")
 
 
 def test_an_address_inside_a_function_is_no_call(called):
