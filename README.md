@@ -23,13 +23,13 @@ the original, random number by random number ([ADR 0039](docs/adr/0039-the-game-
 | Part of the game's code | What is known of the C++ |
 | --- | --- |
 | 40.9% | `exact`: it compiles to the original's bytes ([`match/src`](match/src)) |
-| 58.1% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
-| 0.7% | `same`: it has not run in the game, and does the same in an emulator |
+| 58.7% | `plays`: it ran in the game with no difference seen, which is not proof that it is correct ([`match/plays`](match/plays)) |
+| 0.1% | `same`: it has not run in the game, and does the same in an emulator |
 | 0.3% | no C++: Microsoft's runtime library, which comes with the compiler |
 
 No C++ is left that nothing has checked. Every function in the last two rows is one that we found no way to reach in the game, or
 belongs to that runtime library; [`match/plays/unreached.tsv`](match/plays/unreached.tsv) names each with the reason.
-49 functions of `plays` ran only because a test forced a value that the game never has.
+87 functions of `plays` ran only because a test forced a value that the game never has.
 
 `py -3.13 match/play.py show` prints the current numbers. It needs your own copy of the game
 ([how it works](docs/agent/MATCHING.md)). The [progress atlas](https://alondero.github.io/cm0102-decomp/) and

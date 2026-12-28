@@ -1,0 +1,466 @@
+[
+ {
+  "expect_start_save": {
+   "name": "start.sav",
+   "sha256": "7c519ddf41611d38b0239ff9558c9c7912851b394b20f366a7a6f6b3fe2f3aa2"
+  }
+ },
+ {
+  "partner": {
+   "there": true
+  }
+ },
+ {
+  "give": {
+   "name": "~net.out",
+   "lines": [
+    "",
+    "Windows IP Configuration",
+    "",
+    "Ethernet adapter Local Area Connection:",
+    "",
+    "        Connection-specific DNS Suffix  . : own.example",
+    "        IP Address. . . . . . . . . . . . : 10.0.0.1",
+    "        Subnet Mask . . . . . . . . . . . : 255.255.255.0",
+    "        Default Gateway . . . . . . . . . : 10.0.0.254",
+    ""
+   ]
+  }
+ },
+ {
+  "clock": 437
+ },
+ {
+  "wait": 60
+ },
+ {
+  "clock": {
+   "at_ms": 3600000
+  }
+ },
+ {
+  "screen": "page-0"
+ },
+ {
+  "shot": "p00"
+ },
+ {
+  "click": [
+   277,
+   307
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-1"
+ },
+ {
+  "shot": "p01"
+ },
+ {
+  "click": [
+   277,
+   242
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-2"
+ },
+ {
+  "shot": "p02"
+ },
+ {
+  "click": [
+   500,
+   330
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-3"
+ },
+ {
+  "shot": "p03"
+ },
+ {
+  "key": 79
+ },
+ {
+  "key": 87
+ },
+ {
+  "key": 78
+ },
+ {
+  "wait": 1
+ },
+ {
+  "key": 13
+ },
+ {
+  "wait": 1
+ },
+ {
+  "screen": "page-4"
+ },
+ {
+  "shot": "p04"
+ },
+ {
+  "click": [
+   704,
+   573
+  ]
+ },
+ {
+  "wait": 4
+ },
+ {
+  "screen": "page-5"
+ },
+ {
+  "shot": "p05"
+ },
+ {
+  "click": [
+   445,
+   257
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-6"
+ },
+ {
+  "shot": "p06"
+ },
+ {
+  "click": [
+   704,
+   573
+  ]
+ },
+ {
+  "wait": 30
+ },
+ {
+  "screen": "page-7"
+ },
+ {
+  "shot": "p07"
+ },
+ {
+  "click": [
+   398,
+   330
+  ]
+ },
+ {
+  "wait": 30
+ },
+ {
+  "screen": "page-8"
+ },
+ {
+  "shot": "p08"
+ },
+ {
+  "partner": {
+   "says": [
+    "CM3 LIST SERVER REQ\u0000"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-9"
+ },
+ {
+  "shot": "p09"
+ },
+ {
+  "partner": {
+   "knocks": true
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0500"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0502"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0501"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0503"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-10"
+ },
+ {
+  "shot": "p10"
+ },
+ {
+  "click": [
+   250,
+   190
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-11"
+ },
+ {
+  "shot": "p11"
+ },
+ {
+  "click": [
+   704,
+   573
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-12"
+ },
+ {
+  "shot": "p12"
+ },
+ {
+  "partner": {
+   "replays": {
+    "name": "guest-click.bin",
+    "sha256": "f1ba1186cf4f7993546b94ceea79e3c50e50087b612944696971fbe2154b33df"
+   }
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-13"
+ },
+ {
+  "shot": "p13"
+ },
+ {
+  "click": [
+   45,
+   165
+  ]
+ },
+ {
+  "wait": 3
+ },
+ {
+  "screen": "page-14"
+ },
+ {
+  "shot": "p14"
+ },
+ {
+  "click": [
+   450,
+   525
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-15"
+ },
+ {
+  "shot": "p15"
+ },
+ {
+  "key": 72
+ },
+ {
+  "key": 69
+ },
+ {
+  "key": 76
+ },
+ {
+  "key": 76
+ },
+ {
+  "key": 79
+ },
+ {
+  "wait": 1
+ },
+ {
+  "key": 13
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-16"
+ },
+ {
+  "shot": "p16"
+ },
+ {
+  "click": [
+   450,
+   525
+  ]
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-17"
+ },
+ {
+  "shot": "p17"
+ },
+ {
+  "key": 65
+ },
+ {
+  "key": 71
+ },
+ {
+  "key": 65
+ },
+ {
+  "key": 73
+ },
+ {
+  "key": 78
+ },
+ {
+  "wait": 1
+ },
+ {
+  "key": 13
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-18"
+ },
+ {
+  "shot": "p18"
+ },
+ {
+  "partner": {
+   "sends": [
+    "0500"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0502"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0501"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "sends": [
+    "0503"
+   ]
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "partner": {
+   "keeps": "own"
+  }
+ },
+ {
+  "file": "own/sent.bin"
+ },
+ {
+  "file": "own/said.bin"
+ },
+ {
+  "file": "own/printed.txt"
+ },
+ {
+  "partner": {
+   "leaves": true
+  }
+ },
+ {
+  "wait": 2
+ },
+ {
+  "screen": "page-19"
+ },
+ {
+  "shot": "p19"
+ }
+]

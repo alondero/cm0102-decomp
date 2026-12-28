@@ -1,48 +1,5 @@
-# letter-programs	instructions of TrueType letters, which the start programs of the game's fonts and of 20 fonts of Windows do not use, nor the font of our own (scripts/own_letters.py)
-00936ff0	letter-programs
-00937360	letter-programs
-009380f0	letter-programs
-00938280	letter-programs
-009384f0	letter-programs
-00938a10	letter-programs
-00939360	letter-programs
-009398e0	letter-programs
-00939a00	letter-programs
-00939de0	letter-programs
-0093a600	letter-programs
-0093adf0	letter-programs
-0093ae60	letter-programs
-0093b0a0	letter-programs
-# network	play over a network: it opens a port and waits for a second copy of the game
-00562370	network
-005680f0	network
-00568560	network
-007654d0	network
-007657c0	network
-0077a610	network
-0077a9f0	network
-0077ac30	network
-0077af20	network
-007fdc00	network
-0081ef70	network
-00823660	network
-008388e0	network
-008ae370	network
-008ae640	network
-008ae8d0	network
-008aea80	network
-008aee20	network
-008af290	network
-# old-dialogue	answers rows 7, 8, 25 and 26 of the page of a person; fn_00870700 and fn_00876520, which make its rows, have none of them
-008f8450	old-dialogue
-# printer	prints on a printer of Windows; the runs print to a file
-0084c830	printer
-# regional-awards	the clubs of the German Regional leagues for the awards of a year; fn_005dfd70 asks for the First and the Second Division
-005ddff0	regional-awards
 # exception-only	clears an object up when a C++ exception leaves the function that owns it; the one jump to it stands at 0x955056, in the unwinding code
 004481b0	exception-only
-# complaint	a player complains about another one after a foul: fn_006f09f0 and fn_006fad40 ask fn_007c1e30 for the player's rating in area 11, which it does not know; it answers 0, and they need more than 1, so they never note a complaint
-00759610	complaint
 # runtime	Microsoft's C runtime library, which comes with the compiler
 00944c10	runtime
 00944c16	runtime
@@ -99,7 +56,6 @@
 00946419	runtime
 00946540	runtime
 00946fa0	runtime
-0094700c	runtime
 00947120	runtime
 0094791c	runtime
 00947998	runtime
