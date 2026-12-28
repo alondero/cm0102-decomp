@@ -97,7 +97,7 @@ def written_only(source: str) -> list[str]:
     found = []
     for name in dict.fromkeys(re.findall(r"^ +u8 (\w+)\[\d+\];$", body, re.M)):
         uses = [line.strip() for line in body.split("\n") if re.search(rf"\b{name}\b", line)][1:]
-        write = re.compile(rf"\*\(([su]\d+) \*\)\(*(?:\(u8 \*\)&)?{name}(?: \+ \d+)?\)* = (?!.*\b{name}\b)")
+        write = re.compile(rf"(?:\*&\()?\*\(([su]\d+) \*\)\(*(?:\(u8 \*\)&)?{name}(?: \+ \d+)?\)* = (?!.*\b{name}\b)")
         writes = [write.match(line) for line in uses]
         if uses and all(writes) and any(m[1] in ("s8", "u8", "s16", "u16") for m in writes):
             found.append(name)
@@ -110,7 +110,26 @@ def test_no_field_is_written_beside_its_record():
     assert written_only(apart) == ["other"]
     assert written_only(apart.replace("other + 4", "record + 4")) == []
     assert written_only(apart.replace("s8 *)(other + 4) = 1", "s32 *)(other + 4) = self")) == []        # the compiler parks a pointer
+    # 00742de0 looked for a key whose date alone was the key: the manager's answer to a player was lost (manager-season)
+    assert written_only(apart.replace("*(s8 *)(other + 4) = 1", "*&(*(s16 *)(other + 4)) = 1")) == ["other"]
     assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := written_only(p.read_text(encoding="utf-8")))} == {}
+
+
+WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "double": 8}
+
+
+def past_the_end(source: str) -> list[tuple[str, int]]:
+    """Fixed places of local buffers that end behind the buffer: only a lucky order of the locals makes these work"""
+    sizes = dict(re.findall(r"^ +u8 (\w+)\[(\d+)\];$", source, re.M))
+    found = re.findall(r"\*\((\w+) \*\)\((\w+) \+ (\d+)\)", source)
+    return sorted({(name, int(at)) for kind, name, at in found if name in sizes and int(at) + WIDTH.get(kind, 1) > int(sizes[name])})
+
+
+def test_no_place_lies_past_the_end_of_its_buffer():
+    """004a1c50 gave a message to a list from a buffer of 8 bytes; the other 616 stood in the next one."""
+    assert past_the_end("    u8 frame[8];\n    *(s32 *)(frame + 7) = v1;\n") == [("frame", 7)]
+    assert past_the_end("    u8 frame[8];\n    *(s32 *)(frame + 4) = v1;\n") == []
+    assert {p.stem: places for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (places := past_the_end(p.read_text(encoding="utf-8")))} == {}
 
 
 PLAYED = 0xd7a          # the bytes fn_00729600 reads into the place it is given: one played match

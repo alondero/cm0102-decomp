@@ -31,9 +31,11 @@ struct T {
     void fn_00802d00(s32, s32);
 };
 
+inline void *operator new(unsigned int, void *place) { return place; }
+
 s32 fn_00742de0(s32 a1)
 {
-    u8 whole_frame[256];
+    u8 whole_frame[23];
 
 
 
@@ -122,22 +124,22 @@ s32 fn_00742de0(s32 a1)
                         v19 = *(s32 *)&o_frame_18;
                         v20 = *(s32 *)g_00ae23b4 + v11 * 581;
                         v17 = g_00b6b7c8;
-                        Date o_frame_0;
+                        Date &o_frame_0 = *new (whole_frame) Date;
                         if (v21 != 0) {
-                            *&(*(s32 *)(whole_frame + 4)) = *(s32 *)v21;
-                        } else {
-                            *&(*(s32 *)(whole_frame + 4)) = -1;
-                        }
-                        if (v20 != 0) {
-                            *&(*(s32 *)(whole_frame + 8)) = *(s32 *)v20;
+                            *&(*(s32 *)(whole_frame + 8)) = *(s32 *)v21;
                         } else {
                             *&(*(s32 *)(whole_frame + 8)) = -1;
                         }
-                        *&(*(s32 *)(whole_frame + 15)) = v19;
-                        *&(*(s16 *)(whole_frame + 13)) = (s8)v10;
+                        if (v20 != 0) {
+                            *&(*(s32 *)(whole_frame + 12)) = *(s32 *)v20;
+                        } else {
+                            *&(*(s32 *)(whole_frame + 12)) = -1;
+                        }
+                        *&(*(s32 *)(whole_frame + 19)) = v19;
+                        *&(*(s16 *)(whole_frame + 17)) = (s8)v10;
                         v16 = *(s32 *)(v17 + 8);
                         v18 = *(s32 *)v17;
-                        *&(*(s8 *)(whole_frame + 12)) = 0;
+                        *&(*(s8 *)(whole_frame + 16)) = 0;
                         v15 = fn_00946464((u32)(u8 *)&o_frame_0, v18, v16, 23, (u32)fn_00757ee0);
                         if (v15 != 0) {
                             *(s8 *)(v15 + 16) = v6;

@@ -1,4 +1,5 @@
 #include "match.h"
+#include "never_set.h"
 
 extern "C" u8 g_00ae2364[];
 extern "C" u8 g_00ae23bc[];
@@ -37,6 +38,7 @@ void T::fn_0062c080(s32 a1, s32 a2)
     s8 v15;
     s8 v16;
     s32 v17;
+    NEVER_SET(v9, 0);
     v1 = 2;
     v7 = a2 + 448;
     do {
