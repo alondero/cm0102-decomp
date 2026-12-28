@@ -3474,6 +3474,8 @@ def reference_key(base: Path, steps: Path, pins: Path | None, skip: tuple[str, .
              "pins": env.digest(Path(pins)) if pins is not None else None, "shim": shim_digest(),
              "controls": RIG_CONTROLS, "path_length": len(str(ALIAS_ROOT)) + 1 + ALIAS_NAME_LENGTH,
              "windows": windows_folder(), "discs": sorted(disc["label"] for disc in mounted_discs())}
+    if asked := rig_partner.questions(Path(steps)):
+        parts["asked"] = asked.decode()
     if seed != DEFAULT_SEED:          # seed 1 keeps the keys of the references stored before there was a choice
         parts["seed"] = seed
     key = hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]

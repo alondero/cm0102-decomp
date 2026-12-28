@@ -70,6 +70,13 @@ publication rules, and what is Adam's to decide.
   the same way in both. It counts as `plays`; `play.py show` tells apart how many functions ran only so. It says
   nothing about whether the game ever gets there. The function in which the value is forced has to be
   `exact`, so that the value goes into the same instruction of both.
+- The same day the last 112 functions got C++: the part of Microsoft's runtime library that is written in assembly or belongs to
+  exceptions. Such a function may use inline assembly, which keeps it from ever being `exact`; it has to play like the others.
+  No play throws a C++ exception or divides by 0, so the scenario `library` calls these functions from our own stand-in library, in the
+  running game and with inputs of our own, some 35,000 answers, and compares the answers with the original's (`cmre/rigshim/library.c`).
+  What ran only so counts as `plays`, and `play.py show` tells it apart. The questions are part of the scenario's name: other questions,
+  new answers. Of 18 of these functions broken on purpose it caught 11 at first; the misses showed which questions were lacking, and of
+  the next 18 it caught 15, of which one more since. What it still missed changes nothing that a caller sees, or next to nothing.
 - The same day the emulator began to make inputs for what a function compares (`Wishes` in `match/same.py`):
   it looks up which word of memory or which answer gave the compared number, and gives the number that takes the
   other way. Both programs get the same input, and the bar stays at 80%. It found `fn_0094f4e0`, a

@@ -9,11 +9,14 @@ say what the other copy does. The steps:
     {"partner": {"replays": {"name": "host.bin", "sha256": ".."}}}   bytes that a game sent in another run (`FOLDER`)
     {"partner": {"says": ["CM3 .."]}}   datagrams, each as latin-1 text, from 10.0.0.2 and the next addresses
     {"partner": {"leaves": true}}       it closes the connection
+    {"partner": {"asks": true}}         when the game starts the network, rigshim/library.c calls the functions of the C library in it with
+                                        inputs that no play gives them; their answers go to printed.txt
     {"partner": {"keeps": "own"}}       writes own/sent.bin, own/said.bin and own/printed.txt into the run's folder, for `file` steps
 """
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
 import struct
@@ -26,13 +29,13 @@ SOURCE = Path(__file__).resolve().parent / "rigshim"
 BASE = 0x3C000000
 LIBRARY = "wsock32.dll"
 FOLDER = env.ROOT / "CM0102/Runtime/rig/partners"          # what games sent holds game text: it stays local
-STATE = struct.Struct("<20I")
+STATE = struct.Struct("<21I")
 (MAGIC, CALLERS, ACCEPTED, GONE, IN_COUNT, IN_TAKEN, OUT_COUNT, DATAGRAMS, DATAGRAMS_TAKEN, OUT_DATAGRAMS, PAGES, ERROR, SOCKETS,
- CONNECTED, PRINT_COUNT, IN, OUT, DATAGRAM, OUT_DATAGRAM, PRINT) = range(20)
+ CONNECTED, PRINT_COUNT, IN, OUT, DATAGRAM, OUT_DATAGRAM, PRINT, ASKS) = range(21)
 TCP_BYTES, DATAGRAM_COUNT, DATAGRAM_BYTES = 0x400000, 64, 256
 PRINTER = ("PrintDlgA", "StartDocA", "StartPage", "EndPage", "EndDoc", "CreateFontA", "GetTextMetricsA", "SelectObject", "DeleteObject",
            "TextOutA", "GetDeviceCaps")
-ACTS = {"there": bool, "knocks": bool, "sends": list, "replays": dict, "says": list, "leaves": bool, "keeps": str}
+ACTS = {"there": bool, "knocks": bool, "sends": list, "replays": dict, "says": list, "leaves": bool, "keeps": str, "asks": bool}
 
 
 class PartnerError(Exception):
@@ -61,9 +64,15 @@ def wanted(steps: list[dict]) -> bool:
     return any("partner" in step for step in steps)
 
 
+def questions(steps: Path) -> bytes:
+    """What the functions of the C library are asked in a scenario that asks them: its answers hold for these."""
+    asked = any("asks" in step.get("partner", ()) for step in json.loads(steps.read_text(encoding="utf-8")))
+    return digest().encode() if asked else b""
+
+
 def digest() -> str:
     h = hashlib.sha256()
-    for name in ("partner.c", "partner.def"):
+    for name in ("partner.c", "library.c", "partner.def"):
         h.update(name.encode() + b"\0" + (SOURCE / name).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
@@ -71,7 +80,7 @@ def digest() -> str:
 def build(out: Path) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     obj, dll = out / "partner.o", out / LIBRARY
-    for args in ([env.tool("gcc"), "-m32", "-c", "-O1", "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-builtin",
+    for args in ([env.tool("gcc"), "-m32", "-c", "-O1", "-std=gnu11", "-fno-strict-aliasing", "-Wall", "-Wextra", "-Werror", "-ffreestanding", "-fno-builtin",
                   "-fno-asynchronous-unwind-tables", "-fno-ident", str(SOURCE / "partner.c"), "-o", str(obj)],
                  [env.tool("ld"), "-mi386pe", "--dll", "--no-insert-timestamp", "--disable-dynamicbase", "--image-base", hex(BASE),
                   "--entry", "_DllMain@12", "-o", str(dll), str(obj), str(SOURCE / "partner.def")]):
@@ -167,6 +176,8 @@ class Partner:
         elif what == "says":
             for computer, text in enumerate(how):
                 self.say(text.encode("latin-1"), computer)
+        elif what == "asks":
+            self.put(ASKS, 1)
         elif what == "leaves":
             self.put(GONE, 1)
         elif what == "keeps":

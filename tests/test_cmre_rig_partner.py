@@ -1,4 +1,5 @@
 """The other copy of the game in a run over a network: rigshim/partner.c and cmre/rig_partner.py. Nothing here opens a port."""
+import json
 import shutil
 import struct
 
@@ -51,6 +52,18 @@ def game(library):
 
 
 NOTHING = 0xFFFFFFFF
+
+
+def test_the_library_is_asked_only_in_a_scenario_that_says_so(game, tmp_path):
+    data = HEAP + 0x1000
+    assert game.partner.state()[rig_partner.ASKS] == 0 and game("WSAStartup", 0x101, data) == 0         # there is no game here to ask
+    assert game.partner.records()["printed.txt"] == b""
+    game.partner.act({"asks": True}, tmp_path)
+    assert game.partner.state()[rig_partner.ASKS] == 1
+    for asks in (True, False):
+        steps = tmp_path / "steps.json"
+        steps.write_text(json.dumps([{"partner": {"there": True}}, {"wait": 1}, *([{"partner": {"asks": True}}] if asks else [])]))
+        assert bool(rig_partner.questions(steps)) == asks
 
 
 def test_nobody_is_there_until_the_partner_knocks(game):

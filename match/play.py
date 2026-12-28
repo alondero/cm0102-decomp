@@ -44,9 +44,10 @@ import match
 import same
 
 sys.path.insert(0, str(match.HERE.parent))
-from cmre import env, hybrid, inventory  # noqa: E402
+from cmre import env, hybrid, inventory, rig_partner  # noqa: E402
 
-PINS = match.HERE.parent / "cmre/rig_scenarios/pins-play.json"
+SCENARIOS = match.HERE.parent / "cmre/rig_scenarios"
+PINS = SCENARIOS / "pins-play.json"
 MORE_PINS = PINS.with_name("pins-more.json")        # pins for the scenarios they name; the runs of the others stay valid
 JUMP = 5
 GROUP = 6           # functions in the first groups; about one in seven drafts that ran was wrong
@@ -259,7 +260,7 @@ def named(scenario: str, more: bytes = b"") -> str:
     """The scenario and its steps and pins: a run of the original holds for these."""
     steps = env.ROOT / f"cmre/rig_scenarios/{scenario}.json"
     return f"{scenario}@{hashlib.sha256(steps.read_bytes() + pins_file(scenario).read_bytes() + (SAVE_RULES if saves(scenario) else b'')
-                                        + (SCREEN_RULES if screens(scenario) else b'')
+                                        + (SCREEN_RULES if screens(scenario) else b'') + rig_partner.questions(steps)
                                         + more).hexdigest()[:6]}"
 
 
@@ -1002,13 +1003,27 @@ def levels() -> dict[int, str]:
 
 
 
+def asking() -> set[str]:
+    """The scenarios in which our stand-in library calls functions of the game itself, with inputs of its own (cmre/rigshim/library.c)."""
+    return {path.stem for path in SCENARIOS.glob("*.json") if '"asks"' in path.read_text(encoding="utf-8")}
+
+
+def only_asked() -> set[int]:
+    """The functions that played nowhere else than where our library called them."""
+    return only_in(asking())
+
+
 def only_forced() -> set[int]:
     """The functions that played in no other scenarios than those that force a value."""
+    return only_in(forced()) - only_asked()
+
+
+def only_in(scenarios: set[str]) -> set[int]:
     known, present, found = seen(), answers(), set()
     for path in PLAYS.glob("fn_*.cpp"):
         va = int(path.stem[3:], 16)
         where = {name for name, word in known.get(Verdicts.key(va, path.read_text(encoding="utf-8")), {}).items() if word == "plays" and name in present}
-        if where and {name.split("@")[0] for name in where} <= forced():
+        if where and {name.split("@")[0] for name in where} <= scenarios:
             found.add(va)
     return found
 
@@ -1037,6 +1052,8 @@ def show() -> None:
     print(f"{len(earlier)} functions, {size(earlier):,} bytes played under earlier steps or rules, and have to play again")
     special = only_forced()
     print(f"{len(special)} functions, {size(special):,} bytes of `plays` ran only where a scenario forces a value that the game never has")
+    special = only_asked()
+    print(f"{len(special)} functions, {size(special):,} bytes of `plays` ran only because the trial of the library called them")
     named = unreached()
     for reason in dict.fromkeys(named.values()):
         vas = [va for va in named if named[va] == reason]

@@ -17,7 +17,7 @@ typedef unsigned char u8;
 #define TCP_BYTES 0x400000u
 #define DATAGRAMS 64u
 #define DATAGRAM_BYTES 256u
-#define PRINT_BYTES 0x100000u
+#define PRINT_BYTES 0x400000u
 
 /* Read and written by the rig through the export table. Keep the field order: cmre/rig.py mirrors it. The rig puts the
    bytes in place first and the count last. */
@@ -36,10 +36,11 @@ struct state {
     u32 connected;          /* sockets the game connected itself */
     u32 print_count;        /* bytes in the log of the printer */
     u8 *in, *out, *datagram, *out_datagram, *print;
+    u32 asks;               /* 1: ask the functions of the C library too (library.c), when the game starts the network */
 };
 static u8 print[PRINT_BYTES], in[TCP_BYTES], out[TCP_BYTES], datagram[DATAGRAMS * DATAGRAM_BYTES], out_datagram[DATAGRAMS * DATAGRAM_BYTES];
 OUT struct state cmre_partner_state = { 0x54504d43u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
-                                        0u, in, out, datagram, out_datagram, print };
+                                        0u, in, out, datagram, out_datagram, print, 0u };
 #define S cmre_partner_state
 
 static void copy(u8 *to, const u8 *from, u32 n) { while (n--) *to++ = *from++; }
@@ -58,8 +59,14 @@ static void partner_address(u8 *address, u32 *length, u32 computer)
         *length = 16;
 }
 
+static void ask_the_library(void);
+
 OUT u32 STD my_startup(u32 version, u8 *data)
 {
+    if (S.asks == 1) {
+        S.asks = 2;
+        ask_the_library();
+    }
     zero(data, 400);                /* WSADATA */
     *(u16 *)data = (u16)version;
     *(u16 *)(data + 2) = (u16)version;
@@ -223,5 +230,7 @@ OUT u32 STD as_GetDeviceCaps(u32 dc, u32 which)
     (void)dc;
     return which == 8 ? 2400 : which == 10 ? 80 * LINE_HEIGHT : which == 112 ? 60 : which == 113 ? 50 : 0;
 }
+
+#include "library.c"
 
 OUT u32 STD DllMain(void *instance, u32 reason, void *reserved) { (void)instance; (void)reason; (void)reserved; return 1; }

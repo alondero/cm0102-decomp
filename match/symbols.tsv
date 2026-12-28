@@ -11,3 +11,5 @@
 00945ff0	__CIpow
 00947998	__setjmp3
 0094627a	_atexit
+0094bf5c	__except_handler3
+00945610	__alloca_probe

@@ -402,6 +402,11 @@ jump or a call it is a breakpoint, some 50 microseconds each time.
 `scripts/own_letters.py` writes a font of our own into a setup (a copy of a game folder under
 `CM0102/Runtime/rig/setups/`), for the scenarios `own-letters*`; with `--more` the second font, whose letters use the instructions
 that the first leaves out, for `own-letters-more` and `own-letters-wide` (the latter also stretches them).
+**Asking a function directly.** `library.json` has the step `{"partner": {"asks": true}}`: when the game starts the network, the stand-in
+library calls functions of the C library at their addresses (`cmre/rigshim/library.c`), and `own/printed.txt` holds the answers. To ask
+another function, add it to a part there. An answer may hold no address and nothing that the original leaves unset, and no question may
+make the processor fault inside a function, which the rig takes for a crash (an exception that a function raises through Windows is fine).
+Then record again (`reference library`, `watch library`). Use it only for what no scenario reaches: it says nothing about the game.
 What ran is in `run-hybrid.json` of our build; the list of the original's run leaves functions out.
 
 Scenarios of clicked pages keep to two rules. **The clock is frozen**, and runs only around a `{"move": [x, y]}`, which

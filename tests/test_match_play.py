@@ -344,6 +344,21 @@ def test_what_plays_only_where_a_value_is_forced_is_named_apart(folders, monkeyp
     assert "1 functions, 16 bytes of `plays` ran only where a scenario forces a value" in capsys.readouterr().out
 
 
+def test_what_ran_only_because_the_trial_of_the_library_called_it_is_named_apart(folders, monkeypatch, capsys, tmp_path):
+    (tmp_path / "scenarios").mkdir()
+    (tmp_path / "scenarios/library.json").write_text('[{"partner": {"there": true}}, {"partner": {"asks": true}}]')
+    (tmp_path / "scenarios/forced.json").write_text('[{"partner": {"there": true}}]')
+    monkeypatch.setattr(play, "SCENARIOS", tmp_path / "scenarios")
+    monkeypatch.setattr(play, "answers", lambda: {"forced@1", "library@1"})
+    monkeypatch.setattr(play, "more_pins", lambda: [{"va": "0x00401000", "value": "3", "forced": True, "scenarios": ["forced", "library"]}])
+    play.store(folders("out", {1: ("one", {"forced@1": "plays", "library@1": "plays"}), 2: ("two", {"forced@1": "idle", "library@1": "plays"})}))
+    assert play.only_forced() == {VAS[1]} and play.only_asked() == {VAS[2]}
+    play.show()
+    said = capsys.readouterr().out
+    assert "1 functions, 16 bytes of `plays` ran only where a scenario forces a value" in said
+    assert "1 functions, 16 bytes of `plays` ran only because the trial of the library called them" in said
+
+
 @pytest.mark.skipif(not match.GAME.exists(), reason="the game is not here")
 def test_a_value_is_forced_only_where_the_original_code_runs():
     """In a function that our C++ replaces, the value would come in the original and not in the build."""
@@ -398,6 +413,21 @@ def test_an_answer_holds_for_the_headers_and_the_scenario_it_was_given_for(monke
     pins.write_text("2")
     names.append(play.dated("days"))
     assert len(set(names)) == 3 and all(n.startswith("days@") for n in names)
+
+
+def test_an_answer_of_the_library_holds_for_the_questions_it_was_asked(monkeypatch, tmp_path):
+    (tmp_path / "cmre/rig_scenarios").mkdir(parents=True)
+    steps, pins = tmp_path / "cmre/rig_scenarios/days.json", tmp_path / "pins.json"
+    pins.write_text("1")
+    monkeypatch.setattr(play.env, "ROOT", tmp_path)
+    monkeypatch.setattr(play, "PINS", pins)
+    for asks in (True, False):
+        steps.write_text(json.dumps([{"partner": {"there": True}}, *([{"partner": {"asks": True}}] if asks else [])]))
+        names = []
+        for digest in ("one", "two"):
+            monkeypatch.setattr(play.rig_partner, "digest", lambda digest=digest: digest)
+            names.append(play.dated("days"))
+        assert (names[0] != names[1]) == asks
 
 
 def test_two_runs_can_need_the_same_catalogue_of_pins_at_once(monkeypatch, tmp_path):
