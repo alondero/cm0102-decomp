@@ -389,6 +389,15 @@ A stack place that nobody sets and that shows in a new scenario goes into `pins-
 where it holds; the C++ sets the same value with `NEVER_SET(place, value);` and includes `never_set.h`. Add a scenario
 to a pin only before it is recorded or when it is recorded again, and never while it runs.
 
+**Forced values.** A row of `pins-more.json` with `"forced": true` puts in a value that the game never has, to run
+code that no player can reach. `into` says where: nothing for the stack (`esp_disp`), a register (`"eax"`), memory
+behind a register (`"[esi]"` with `esp_disp`) or at an address (`"[]"`). Choose an instruction in an `exact` function,
+behind its first one; one instruction holds one pin in both files together. Give each forced value a scenario of its own name (a copy of the steps
+of another one will do), so that the usual scenarios stay as the game is. `py -3.13 match/play.py show` counts apart what
+ran only so. If the original stops at the forced value, the value was impossible for the code behind it: look at why.
+`scripts/own_letters.py` writes a font of our own into a setup (a copy of a game folder under
+`CM0102/Runtime/rig/setups/`), for the scenarios `own-letters*`.
+
 Scenarios of clicked pages keep to two rules. **The clock is frozen**, and runs only around a `{"move": [x, y]}`, which
 rests the mouse on a menu entry so that its submenu opens: with the clock running, `manager-weeks` (26 Dec, dropped)
 repeated twice and parted the third time, because the rest came at another draw. **A manager's files stay in

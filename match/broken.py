@@ -15,6 +15,7 @@ from pathlib import Path
 
 import match
 import play
+import same
 
 CHANGES = ((r"(?<=\w) < (?=[\w(*])", " <= "), (r" == ", " != "), (r"(?<=[\w)]) \+ (?=\w)", " - "), (r" != ", " == "))
 TRIES = 4
@@ -29,7 +30,10 @@ def variants(source: str, seed: int) -> list[str]:
 
 
 def broken(va: int, source: str) -> str | None:
-    """The first variant in which the emulator sees a difference."""
+    """The first variant in which the emulator sees a difference, if it sees none in the source as it is."""
+    same.SECONDS = 60                       # it runs in a process of its own; what keeps short of the bar until then is no sample
+    if play.compared(va, [source])[1][0][1] != "same":
+        return None
     return next((v for v in variants(source, va)[:TRIES] if play.compared(va, [v])[1][0][1] == "different"), None)
 
 
@@ -38,7 +42,7 @@ def candidates(scenario: str) -> dict[int, str]:
     for path in sorted(play.PLAYS.glob("fn_*.cpp")):
         va, source = int(path.stem[3:], 16), path.read_text(encoding="utf-8")
         said = known.get(play.Verdicts.key(va, source), {})
-        if said.get(play.dated(scenario)) == "plays" and said.get(play.emulator()) == "same":
+        if said.get(play.dated(scenario)) == "plays":
             found[va] = source
     return found
 
@@ -55,7 +59,7 @@ def main() -> None:
         made = {va: text for va, text in zip(picked, pool.map(broken, picked, [usable[va] for va in picked])) if text}
     made = dict(list(made.items())[:a.many])
     if not made:
-        raise SystemExit(f"nothing to break: {len(usable)} stored functions ran in {a.scenario} and do the same in the emulator")
+        raise SystemExit(f"nothing to break: {len(usable)} stored functions ran in {a.scenario}, and of {len(picked)} none does the same in the emulator")
     a.out.mkdir(parents=True, exist_ok=True)
 
     def played(numbered) -> tuple[int, dict]:

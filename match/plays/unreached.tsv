@@ -33,16 +33,10 @@
 008aea80	network
 008aee20	network
 008af290	network
-# old-database	reads the data files of an older version of the game
-0054dc90	old-database
-0054e9a0	old-database
-0054ffd0	old-database
 # old-dialogue	answers rows 7, 8, 25 and 26 of the page of a person; fn_00870700 and fn_00876520, which make its rows, have none of them
 008f8450	old-dialogue
 # printer	prints on a printer of Windows; the runs print to a file
 0084c830	printer
-# season-1999	the play-off of the Scottish First Division for the season of 1999 (fn_007edfc0); a new game starts in 2001
-007ef340	season-1999
 # regional-awards	the clubs of the German Regional leagues for the awards of a year; fn_005dfd70 asks for the First and the Second Division
 005ddff0	regional-awards
 # exception-only	clears an object up when a C++ exception leaves the function that owns it; the one jump to it stands at 0x955056, in the unwinding code

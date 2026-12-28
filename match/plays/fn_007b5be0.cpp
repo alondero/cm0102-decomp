@@ -27,7 +27,7 @@ extern "C" u8 g_00ae2c90[], g_00a701b0[], g_00ae24d0[], g_009870e8[], g_009870e0
 extern "C" s32 g_00ae23bc, g_00ae2364, g_00ae2a60, g_00b74448, g_00b67a34;
 extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
 extern "C" s32 fn_00944c9f(s32, s32, ...);
-s32 fn_0090d130(s32, s32, s32);
+s32 fn_0090d130();
 void fn_005e8290(s32, s32, s32);
 s32 fn_0053e990(s32, s32, s32, s32, s32);
 s16 fn_005407e0(s32, s32, s32);
@@ -50,7 +50,7 @@ s32 T::fn_007b5be0(s32 played, s32 sheet, s32 reports)
     if (played == 0 || sheet == 0) {
         char name[256], ending[256];
         fn_00944cff((s32)g_00a701b0, 0, 0, (s32)name, (s32)ending);
-        fn_00944c9f((s32)g_00ae24d0, (s32)g_009870e8, fn_0090d130((s32)name, (s32)ending, 0xef1));
+        fn_00944c9f((s32)g_00ae24d0, (s32)g_009870e8, fn_0090d130(), (s32)name, (s32)ending, 0xef1);
         fn_005e8290((s32)g_009870e0, (s32)g_00ae24d0, 0);
         g_00b67a34 = 0;
         return 0;

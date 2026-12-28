@@ -253,6 +253,9 @@ def uses_of(name, line):
                 break
         access = ACCESS.search(before)
         indexed = re.search(r"\*\(\w+ \*\)\($", before)
+        if re.search(r"\bnew $", before) and line[b:].startswith(" Date"):
+            yield "write", at, at + 8                                       # a Date sets its own eight bytes, not what stands behind it
+            continue
         if access and access[1] in WIDTH:
             store = not line[:access.start()].strip() and line[b:].startswith(" = ")
             address = re.search(r"&\(?$", line[:access.start()])
@@ -299,6 +302,10 @@ def test_a_place_in_a_buffer_is_set_before_it_is_read():
     split = "    u8 local_60[31];\n    u8 record_1[298];\n    *(s32 *)(local_60 + 4) = v1;\n    v2 = *(s32 *)((u8 *)&(*(u8 (*)[290])(record_1 + 8)) + 14);\n"
     assert read_unset(split) == [("record_1", 22)]
     assert read_unset(split.replace("(u8 *)&(*(u8 (*)[290])(record_1 + 8)) + 14", "local_60 + 4")) == []
+    # 00782b70 kept two half-words of a date in one buffer and read them behind the Date in another: news of an old data file went astray
+    made = "    u8 record_5b[20];\n    Date &d = *new (record_5b) Date;\n    v1 = *(s32 *)&(*(u8 (*)[12])(record_5b + 8));\n"
+    assert read_unset(made) == [("record_5b", 8)]
+    assert read_unset(made.replace("    v1", "    *(s16 *)(record_5b + 8) = v2;\n    v1")) == []
     assert read_unset("    u8 a[8];\n    if (fn(v1, (u32)a) != 0 && *(s32 *)a == 0) {\n") == []
     found = {p.stem: read_unset(p.read_text(encoding="utf-8")) for p in sorted(SRC.parent.glob("*/fn_*.cpp"))}
     assert {stem: places for stem, places in found.items() if places} == NEVER_SET_THERE
@@ -374,3 +381,71 @@ def test_a_constructor_that_the_original_calls_is_called():
         if len(calls) != path.read_text(encoding="utf-8").count("->fn_00450a90("):
             missing.append(path.stem)
     assert missing == []
+
+
+def destroyed_twice(source: str) -> list[str]:
+    """Objects whose destructor (`List`: 0068d040, `Text`: 004ae630) is called by name, although the compiler calls it at the end of their block"""
+    found = []
+    for kind, name in re.findall(r"^ +(List|Text) (o_\w+)[;(]", source, re.M):
+        names = {name} | {a for a, b in re.findall(r"\b(v\d+) = [^;=]*\b(o_\w+)\)*;", source) if b == name}
+        gone = {"List": "0068d040", "Text": "004ae630"}[kind]
+        found += [name for a in sorted(names) if re.search(rf"\b{a}\)*->fn_{gone}\(\);", source)]
+    return found
+
+
+def test_an_object_is_destroyed_once():
+    """00468c10 and 005a69b0 called the destructor of their list and left the block, which called it again (28 Dec, found by the emulator)."""
+    twice = "    List o_frame_30;\n    v18 = (u32)(u8 *)&o_frame_30;\n    ((T *)v18)->fn_0068d040();\n"
+    assert destroyed_twice(twice) == ["o_frame_30"]
+    assert destroyed_twice(twice.replace("    ((T *)v18)->fn_0068d040();\n", "")) == []
+    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := destroyed_twice(p.read_text(encoding="utf-8")))} == {}
+
+
+def test_an_error_report_gets_all_its_arguments():
+    """fn_0090d130 takes nothing. 00931690 gave it the file name, type and line that belong to the report around it (28 Dec, found by the emulator)."""
+    wrong = {p.stem for p in SRC.parent.glob("*/fn_*.cpp") if re.search(r"^ +.*\bfn_0090d130\([^)]", p.read_text(encoding="utf-8"), re.M)}
+    assert wrong == set()
+
+
+def signed_for_a_word(source: str) -> list[str]:
+    """Half-words and bytes that go into a message (00785790 stores all four bytes) with a sign, where the form `*(s16 *)(s32 *)` says that
+    the game takes a whole word and clears its upper part"""
+    return [line.strip() for line in source.split("\n") if re.search(r"fn_00785790\(\w+, \*\(s(8|16) \*\)\(s32 \*\)", line)]
+
+
+def test_a_cleared_upper_half_stays_clear():
+    """0051ebe0 and 00685640 put two half-words of a match into a message with `and eax, 0xffff`; ours carried the sign (28 Dec, found by the emulator)."""
+    call = "    fn_00785790(5, *(s16 *)(s32 *)(local_33c + 42));\n"
+    assert signed_for_a_word(call) == ["fn_00785790(5, *(s16 *)(s32 *)(local_33c + 42));"]
+    assert signed_for_a_word(call.replace("*(s16 *)(s32 *)", "*(u16 *)")) == []
+    assert {p.stem: lines for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (lines := signed_for_a_word(p.read_text(encoding="utf-8")))} == {}
+
+
+def reports_into_the_next_case(source: str) -> list[str]:
+    """Error reports whose text is made and that go on into the next case of a `switch`: the game shows each (005e8290) before it goes on"""
+    return re.findall(r"\bfn_00944c9f\(\(\w+\)g_00ae24d0,[^\n]* (\w+)\);\n(?:[ }]*\n)*? *(?:case \d+|default):", source)
+
+
+def test_an_error_report_is_shown():
+    """The last case of two `switch`es in 0069ebc0 went on into `default` instead (28 Dec, found by the emulator)."""
+    report = "    fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), a, b, 0x34c2);\n    }\n    }\ndefault:\n    if (x != 0) {\n"
+    assert reports_into_the_next_case(report) == ["0x34c2"]
+    assert reports_into_the_next_case(report.replace("default:", "    break;\ndefault:")) == []
+    assert {p.stem: lines for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (lines := reports_into_the_next_case(p.read_text(encoding="utf-8")))} == {}
+
+
+def test_two_dates_of_one_object_do_not_overlap():
+    """In 007a3a10 one class stood for objects of four places: dates at 4, 8 and 10, eight bytes each (28 Dec, found by the emulator)."""
+    def overlapping(source: str) -> list[str]:
+        at = lambda name: [int(n, 16) for n in name.partition("t")[0].split("x")]
+        return [name for name in re.findall(r"\bstruct Held([0-9a-fx]+(?:t[0-9a-f]+)?) \{", source) if any(b - a < 8 for a, b in zip(at(name), at(name)[1:]))]
+    assert overlapping("struct Held4x8x10t1a {") == ["4x8x10t1a"] and overlapping("struct Held8x10t1c {") == []
+    assert {p.stem: names for p in sorted(SRC.parent.glob("*/fn_*.cpp")) if (names := overlapping(p.read_text(encoding="utf-8")))} == {}
+
+
+def test_a_number_that_stays_in_a_register_is_not_rounded_to_a_float():
+    """0085e960 cuts a price to a whole number and 00864550 multiplies one; the game keeps both as doubles where ours had floats (28 Dec)."""
+    price = (SRC.parent / "plays" / "fn_0085e960.cpp").read_text(encoding="utf-8")
+    points = (SRC.parent / "plays" / "fn_00864550.cpp").read_text(encoding="utf-8")
+    assert "    float v1;\n    double price;\n" in price and "price = (price - 250.0) * 0.15 + 250.0;" in price and "= (s32)price;" in price
+    assert not re.search(r"\n    float v44;", points) and "\n    double v44;" in points

@@ -105,7 +105,7 @@ float T::fn_007c1e30(s32 a1, s8 a2, s8 a3, float a4)
         v15 = *(u8 *)v16;
         if (v15 < 5) {
             left_there = *(s16 *)(v16 + 14);
-            average_5 = ((float)(-v15 + 5) + (double)*(s16 *)(v16 + 14)) / 5.0f;
+            average_5 = ((float)(-v15 + 5) + (double)*(s16 *)(v16 + 14)) * 0.2f;
         } else {
             left_there = v15;
             average_5 = (float)*(s16 *)(v16 + 14) / (float)v15;

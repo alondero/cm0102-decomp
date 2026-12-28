@@ -64,6 +64,20 @@ publication rules, and what is Adam's to decide.
   which functions were called up to the end date, not how often or by whom. 192 functions with the
   code that the compiler makes for `delete object` do not count, in any scenario: C++ that makes the object has its own copy.
   Their destructors do count, so a skipped `delete` shows unless its destructor was called another way.
+- Since 28 December a scenario may force a value that the game never has, in the original and in the
+  build alike: the year 2004 at the start of a game, a font of our own (`scripts/own_letters.py`), a second
+  play-off. Code that no player can reach then runs in the real game, with real data around it, and has to go
+  the same way in both. It counts as `plays`; `play.py show` tells apart how many functions ran only so. It says
+  nothing about whether the game ever gets there. The function in which the value is forced has to be
+  `exact`, so that the value goes into the same instruction of both.
+- The same day the emulator began to make inputs for what a function compares (`Wishes` in `match/same.py`):
+  it looks up which word of memory or which answer gave the compared number, and gives the number that takes the
+  other way. Both programs get the same input, and the bar stays at 80%. It found `fn_0094f4e0`, a
+  comparison of texts that was wrong from the third character on, which made-up inputs had passed on 52% of its code.
+  It also keeps an input that brings a compared number closer to its constant, so that a loop which has to count to
+  five gets there in steps. Made inputs only add: the made-up ones run until they reach the bar by themselves, or bring
+  nothing new. Asked again about all functions that only `plays`, it found 13 that were wrong where no run had been,
+  and two that rounded a price to a `float` where the game keeps a `double`.
 - `same` rests on `match/same.py`, which decides what counts: the bytes of a result that some
   caller reads (all of it when a function is called through a pointer), the bytes of an argument
   that the callee uses, and nothing that changes when the game's own function runs with other

@@ -20,7 +20,7 @@ extern "C" Line *fn_00944e46(s32);
 extern "C" Line *fn_00945667(Line *, s32);
 extern "C" void fn_00944cff(s32, s32, s32, s32, s32);
 extern "C" s32 fn_00944c9f(s32, s32, ...);
-s32 fn_0090d130(s32, s32, s32);
+s32 fn_0090d130();
 void fn_005e8290(s32, s32, s32);
 
 void T::fn_00931690(s32 played, s32 competition, s32 club)
@@ -45,7 +45,7 @@ void T::fn_00931690(s32 played, s32 competition, s32 club)
             list = list == 0 ? fn_00944e46(room * sizeof(Line)) : fn_00945667(list, room * sizeof(Line));
             if (list == 0) {
                 fn_00944cff((s32)g_00ad6a38, 0, 0, (s32)name, (s32)ending);
-                fn_00944c9f((s32)g_00ae24d0, (s32)g_009870e8, fn_0090d130((s32)name, (s32)ending, 0x113));
+                fn_00944c9f((s32)g_00ae24d0, (s32)g_009870e8, fn_0090d130(), (s32)name, (s32)ending, 0x113);
                 fn_005e8290((s32)g_009870e0, (s32)g_00ae24d0, 0);
                 g_00b67a34 = 0;
                 return;
