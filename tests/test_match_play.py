@@ -1032,6 +1032,7 @@ def called(answered, monkeypatch):
     """What `play` says of a build that calls `ours` where the original calls `theirs`; `watched` is the original with every function watched."""
     answered({"verdict": "match", "runs": []}, [])
     monkeypatch.setattr(play, "unlisted", lambda: {"0x00000009": 16})
+    monkeypatch.setattr(play, "not_functions", lambda: {8})
 
     def report(calls) -> dict:
         return {"outcome": {}, "reach": {"reached": [{"fn": f"fn_{n:08x}", "date": date} for n, date in calls.items()]}}
@@ -1056,6 +1057,11 @@ def test_a_build_that_calls_other_functions_than_the_original_does_not_match(cal
     assert called({1: day, 3: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002; only the build calls fn_00000003")
     assert called({1: day}, {1: day, 2: day}) == ("calls-differ", "only the original calls fn_00000002")
     assert called({1: day}, {1: day, 2: day}, verdict="hybrid-differs")[0] == "hybrid-differs"        # the first difference is the news
+
+
+def test_an_address_inside_a_function_is_no_call(called):
+    """loan-talks: the rig's list has 0x5b3270, a place inside fn_005b31b0. The original comes by there, a build has that function elsewhere."""
+    assert called({1: "d300d107"}, {1: "d300d107", 8: "d300d107"}) == ("match", "")
 
 
 def test_calls_after_the_last_compared_day_are_not_compared(called):

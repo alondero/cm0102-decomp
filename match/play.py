@@ -197,7 +197,7 @@ def compared_calls(report: dict, scenario: str) -> set[int]:
     rows, end = (report.get("reach") or {}).get("reached", []), last_day(scenario)
     if end is not None:
         rows = [r for r in rows if "date" in r and int.from_bytes(bytes.fromhex(r["date"] or "00"), "little") < end]
-    return {int(r["fn"][3:], 16) for r in rows}
+    return {int(r["fn"][3:], 16) for r in rows} - not_functions()
 
 
 def other_calls(report: dict, scenario: str) -> str:
@@ -256,6 +256,11 @@ def unlisted() -> dict[str, int]:
     """The functions that the rig's own list of entries lacks, and their sizes: it watches them only when a build names them."""
     known = inventory.load().functions
     return {f"{va:#010x}": n for va, n in match.game().functions.items() if va not in known}
+
+
+def not_functions() -> set[int]:
+    """The places inside a function that the rig's own list takes for functions. A build has the function elsewhere and never comes by."""
+    return set(inventory.load().functions) - set(match.game().functions)
 
 
 def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
