@@ -507,12 +507,14 @@ def test_a_stub_of_a_windows_function_takes_its_arguments_from_the_stack(monkeyp
     ("CreateProcessA", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[3] = a2; v[1] = a1;", "same"),
     ("CreateProcessA", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[1] = a1;", "different"),               # its first number says how long it is
     ("RegisterClassA", "v[0] = 3; v[1] = a1; v[3] = a2;", "v[0] = 3; v[1] = a1;", "different"),                 # this one has one length
+    ("SetEndOfFile", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[1] = a1;", "same"),                     # a number is no length here
     ("CreateProcessA", "v[0] = 16; v[1] = a1;", "v[0] = 16; v[1] = a1; v[3] = a2;", "same"),                    # the game leaves it unset
 ])
 def test_a_structure_that_windows_gets_counts(monkeypatch, name, theirs, ours, answer):
     """28 Dec: fn_00951373 left the files out that a program inherits. Only the address of the structure was compared."""
     monkeypatch.setattr(lift, "import_arguments", lambda: {name: 1})
     monkeypatch.setattr(same, "imports", lambda: {0x967000: name})
+    monkeypatch.setitem(same.STRUCTURES, ("CreateProcessA", 0), 0)              # one argument is enough here
     head = '#include "match.h"\nextern "C" __declspec(dllimport) s32 __stdcall NAME(s32 *);\n\ns32 fn_00401000(s32 a1, s32 a2)\n{\n    s32 v[10];\n'.replace("NAME", name)
     monkeypatch.setitem(match.game().imports, name, 0x967000)
     same.page.cache_clear()

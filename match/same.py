@@ -39,7 +39,8 @@ SECONDS = 900                   # for one source that keeps short of the bar; wh
 ENOUGH = 80                     # per cent of the function that the inputs are to reach: below it more of them run
 MOST, IDLE = 1500, 300          # so many at the most, and no more after so many that reach nothing new
 SMALL = (0, 0, 1, 2, 7, 65, 300, 2001)
-STRUCTURES = {("RegisterClassA", 0): 40, ("bind", 1): 16, ("connect", 1): 16, ("sendto", 4): 16}     # (function of Windows, argument): bytes
+STRUCTURES = {("RegisterClassA", 0): 40, ("bind", 1): 16, ("connect", 1): 16, ("sendto", 4): 16,         # (function of Windows, argument): bytes
+              ("CreateProcessA", 8): 0, ("PrintDlgA", 0): 0, ("StartDocA", 1): 0, ("GetVersionExA", 0): 0}      # 0: its first number says it
 FILL = 0x05                                                     # every byte of the stack that nobody has written
 WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "void": 0}
 X87 = range(0xD8, 0xE0)
@@ -461,13 +462,12 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
             uc.mem_write(at, struct.pack("<hhi", rng.randrange(366), rng.randrange(2000, 2005), rng.randrange(2)))
 
     def structures(name: str | None, given: list) -> dict[int, range]:
-        """The structures in local variables that a function of Windows gets: of a known length, or their first number says how long they are."""
+        """The structures in local variables that a function of Windows gets: (argument) -> its bytes."""
         found = {}
-        for k, start in enumerate(given if name else ()):
-            if STACK + PAGE <= start < end - 4:
-                length = STRUCTURES.get((name, k)) or struct.unpack("<I", uc.mem_read(start, 4))[0]
-                if (name, k) in STRUCTURES or 8 < length <= 256 and length % 4 == 0:
-                    found[k] = range(length)
+        for k, start in enumerate(given):
+            if (name, k) in STRUCTURES and STACK + PAGE <= start < end - 4:
+                length = STRUCTURES[name, k] or struct.unpack("<I", uc.mem_read(start, 4))[0]
+                found[k] = range(length if length <= 256 else 4)
         return found
 
     def locals_read(at: int, words: tuple, registers: list, signature, name: str | None = None) -> dict:

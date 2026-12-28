@@ -80,6 +80,9 @@ publication rules, and what is Adam's to decide.
   the same in both runs and so never a difference. Read in order, they showed a wrong function at once: `fn_00951373` started a program
   without the open files it should inherit. The emulator had called it `same`, because it compared only the address of a structure that
   Windows gets. It now compares what stands in it (`same.py`, `structures`).
+  The emulator was then asked about the 355 functions of `plays` that it had never judged or had called different: 147 do the same, 164 it
+  cannot judge, and 44 differ. Each difference was read: only `fn_00951373` was wrong. The others come from inputs the game cannot have,
+  from bits above a narrow argument, or from memory that a called function would have filled.
 - The same day the emulator began to make inputs for what a function compares (`Wishes` in `match/same.py`):
   it looks up which word of memory or which answer gave the compared number, and gives the number that takes the
   other way. Both programs get the same input, and the bar stays at 80%. It found `fn_0094f4e0`, a
