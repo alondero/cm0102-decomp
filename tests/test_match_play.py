@@ -1033,6 +1033,7 @@ def called(answered, monkeypatch):
     answered({"verdict": "match", "runs": []}, [])
     monkeypatch.setattr(play, "unlisted", lambda: {"0x00000009": 16})
     monkeypatch.setattr(play, "not_functions", lambda: {8})
+    monkeypatch.setattr(play, "deleting", lambda: {7})
 
     def report(calls) -> dict:
         return {"outcome": {}, "reach": {"reached": [{"fn": f"fn_{n:08x}", "date": date} for n, date in calls.items()]}}
@@ -1073,6 +1074,42 @@ def test_a_call_that_the_original_makes_only_sometimes_says_nothing(called):
 def test_an_address_inside_a_function_is_no_call(called):
     """loan-talks: the rig's list has 0x5b3270, a place inside fn_005b31b0. The original comes by there, a build has that function elsewhere."""
     assert called({1: "d300d107"}, {1: "d300d107", 8: "d300d107"}) == ("match", "")
+
+
+def test_the_compilers_own_way_to_delete_an_object_is_no_call(called):
+    """player-options: an object that our C++ makes has the compiler's own copy of fn_005230c0, which calls the destructor and frees the memory."""
+    assert called({1: "d300d107"}, {1: "d300d107", 7: "d300d107"}) == ("match", "")
+
+
+def stub_at(va: int, destructor: int = 0x600000) -> bytes:
+    """What the compiler makes for `delete object`, at an invented address and with an invented destructor."""
+    def call(at: int, to: int) -> bytes:
+        return b"\xe8" + (to - at - 5).to_bytes(4, "little", signed=True)
+    return b"\x56\x8b\xf1" + call(va + 3, destructor) + b"\xf6\x44\x24\x08\x01\x74\x09\x56" + call(va + 16, play.FREE) + b"\x83\xc4\x04\x8b\xc6\x5e\xc2\x04\x00"
+
+
+def test_what_deletes_an_object_is_known_by_its_code():
+    stub = stub_at(0x500000)
+    assert play.deletes(stub, 0x500000) and len(stub) == 30
+    assert not play.deletes(stub, 0x500010)                        # frees with another function
+    assert not play.deletes(stub.replace(b"\x74", b"\x75"), 0x500000)
+    assert not play.deletes(stub + b"\x90", 0x500000)
+
+
+def test_only_the_functions_that_delete_an_object_are_left_out(monkeypatch):
+    stub = stub_at(0x500000)
+
+    class Game:
+        functions = {0x500000: 30, 0x501000: 30, 0x502000: 29}
+
+        def read(self, va, size):
+            return stub[:size]                 # the same bytes elsewhere call another function than the one that frees
+    monkeypatch.setattr(play.match, "game", Game)
+    play.deleting.cache_clear()
+    try:
+        assert play.deleting() == {0x500000}
+    finally:
+        play.deleting.cache_clear()
 
 
 def test_calls_after_the_last_compared_day_are_not_compared(called):

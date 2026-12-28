@@ -24,8 +24,9 @@ Pick by what changed, and report the command with its result.
 
 ## What a pass means
 
-The functions that ran changed no random number and no part of the save that is compared. That is less than "correct": of six functions
-broken on purpose, `match/broken.py` saw three caught. Say "plays", name the scenario, and count `idle` functions as unchecked.
+The functions that ran changed no random number and no part of the save that is compared. That is less than "correct": of 24 functions
+broken on purpose, `match/broken.py 24` saw 9 caught by `save-game` on 28 December 2026. The sample changes with the stored results, so
+compare rates of large samples only. Say "plays", name the scenario, and count `idle` functions as unchecked.
 
 ## Without the game
 

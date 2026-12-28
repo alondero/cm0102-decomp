@@ -197,7 +197,7 @@ def compared_calls(report: dict, scenario: str) -> set[int]:
     rows, end = (report.get("reach") or {}).get("reached", []), last_day(scenario)
     if end is not None:
         rows = [r for r in rows if "date" in r and int.from_bytes(bytes.fromhex(r["date"] or "00"), "little") < end]
-    return {int(r["fn"][3:], 16) for r in rows} - not_functions()
+    return {int(r["fn"][3:], 16) for r in rows} - not_functions() - deleting()
 
 
 def other_calls(report: dict, scenario: str) -> str:
@@ -267,6 +267,21 @@ def unlisted() -> dict[str, int]:
 def not_functions() -> set[int]:
     """What the rig's own list has and ours has not: places inside a function, where a build never comes by, and cleanup code of exceptions."""
     return set(inventory.load().functions) - set(match.game().functions)
+
+
+FREE = 0x00944C94          # operator delete
+
+
+def deletes(code: bytes, va: int) -> bool:
+    """Whether this is what the compiler makes itself for `delete object`: call the destructor, then free the memory if bit 0 is set."""
+    shape = re.fullmatch(rb"\x56\x8b\xf1\xe8.{4}\xf6\x44\x24\x08\x01\x74\x09\x56\xe8(.{4})\x83\xc4\x04\x8b\xc6\x5e\xc2\x04\x00", code, re.S)
+    return bool(shape) and (va + 21 + int.from_bytes(shape[1], "little", signed=True)) & 0xFFFFFFFF == FREE
+
+
+@functools.cache
+def deleting() -> set[int]:
+    """The game's functions of that kind. An object that our C++ makes has the compiler's own copy; its destructor is compared like any other."""
+    return {va for va, size in match.game().functions.items() if size == 30 and deletes(match.game().read(va, size), va)}
 
 
 def build(sources: dict[int, str], original: bytes) -> tuple[bytes, dict]:
