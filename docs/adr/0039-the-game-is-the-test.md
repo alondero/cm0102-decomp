@@ -76,7 +76,10 @@ publication rules, and what is Adam's to decide.
   running game and with inputs of our own, some 35,000 answers, and compares the answers with the original's (`cmre/rigshim/library.c`).
   What ran only so counts as `plays`, and `play.py show` tells it apart. The questions are part of the scenario's name: other questions,
   new answers. Of 18 of these functions broken on purpose it caught 11 at first; the misses showed which questions were lacking, and of
-  the next 18 it caught 15, of which one more since. What it still missed changes nothing that a caller sees, or next to nothing.
+  the next 18 it caught 15, and one more since. The independent review then found answers that were read before the call that gives them,
+  the same in both runs and so never a difference. Read in order, they showed a wrong function at once: `fn_00951373` started a program
+  without the open files it should inherit. The emulator had called it `same`, because it compared only the address of a structure that
+  Windows gets. It now compares what stands in it (`same.py`, `structures`).
 - The same day the emulator began to make inputs for what a function compares (`Wishes` in `match/same.py`):
   it looks up which word of memory or which answer gave the compared number, and gives the number that takes the
   other way. Both programs get the same input, and the bar stays at 80%. It found `fn_0094f4e0`, a

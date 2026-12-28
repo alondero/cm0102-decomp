@@ -350,12 +350,13 @@ def test_what_ran_only_because_the_trial_of_the_library_called_it_is_named_apart
     (tmp_path / "scenarios/forced.json").write_text('[{"partner": {"there": true}}]')
     monkeypatch.setattr(play, "SCENARIOS", tmp_path / "scenarios")
     monkeypatch.setattr(play, "answers", lambda: {"forced@1", "library@1"})
-    monkeypatch.setattr(play, "more_pins", lambda: [{"va": "0x00401000", "value": "3", "forced": True, "scenarios": ["forced", "library"]}])
-    play.store(folders("out", {1: ("one", {"forced@1": "plays", "library@1": "plays"}), 2: ("two", {"forced@1": "idle", "library@1": "plays"})}))
-    assert play.only_forced() == {VAS[1]} and play.only_asked() == {VAS[2]}
+    monkeypatch.setattr(play, "more_pins", lambda: [{"va": "0x00401000", "value": "3", "forced": True, "scenarios": ["forced"]}])
+    play.store(folders("out", {1: ("one", {"forced@1": "plays", "library@1": "plays"}), 2: ("two", {"forced@1": "idle", "library@1": "plays"}),
+                          3: ("three", {"forced@1": "plays", "library@1": "idle"})}))
+    assert play.only_forced() == {VAS[1], VAS[3]} and play.only_asked() == {VAS[2]}
     play.show()
     said = capsys.readouterr().out
-    assert "1 functions, 16 bytes of `plays` ran only where a scenario forces a value" in said
+    assert "2 functions, 32 bytes of `plays` ran only where a scenario forces a value" in said
     assert "1 functions, 16 bytes of `plays` ran only because the trial of the library called them" in said
 
 

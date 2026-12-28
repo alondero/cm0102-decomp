@@ -39,6 +39,7 @@ SECONDS = 900                   # for one source that keeps short of the bar; wh
 ENOUGH = 80                     # per cent of the function that the inputs are to reach: below it more of them run
 MOST, IDLE = 1500, 300          # so many at the most, and no more after so many that reach nothing new
 SMALL = (0, 0, 1, 2, 7, 65, 300, 2001)
+STRUCTURES = {("RegisterClassA", 0): 40, ("bind", 1): 16, ("connect", 1): 16, ("sendto", 4): 16}     # (function of Windows, argument): bytes
 FILL = 0x05                                                     # every byte of the stack that nobody has written
 WIDTH = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "void": 0}
 X87 = range(0xD8, 0xE0)
@@ -459,10 +460,20 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
             rng = random.Random(f"{world.seed} date {call}")
             uc.mem_write(at, struct.pack("<hhi", rng.randrange(366), rng.randrange(2000, 2005), rng.randrange(2)))
 
-    def locals_read(at: int, words: tuple, registers: list, signature) -> dict:
+    def structures(name: str | None, given: list) -> dict[int, range]:
+        """The structures in local variables that Windows or an unknown function gets: by name, or their first number says how long they are."""
+        found = {}
+        for k, start in enumerate(given):
+            if STACK + PAGE <= start < end - 4:
+                length = STRUCTURES.get((name, k)) or struct.unpack("<I", uc.mem_read(start, 4))[0]
+                if (name, k) in STRUCTURES or 8 < length <= 256 and length % 4 == 0:
+                    found[k] = range(length)
+        return found
+
+    def locals_read(at: int, words: tuple, registers: list, signature, name: str | None = None) -> dict:
         """What the called function reads of local variables: (argument, byte) -> value. An address in it is another one in a draft."""
         found = {}
-        for k, bytes_read in (looks(at).items() if signature else ()):
+        for k, bytes_read in (looks(at) if signature else structures(name, words)).items():
             start = words[k] if k >= 0 else registers[0] if signature.ecx else 0
             if not STACK + PAGE <= start < end:
                 continue
@@ -551,7 +562,7 @@ def run(program: Program, world: World, pops: list | None, behind: dict[int, tup
                 taken, given = behind[back]
             out.pops += [] if name else [(taken, given)]
             count, registers = [4] * (taken if name else given), []
-        out.calls.append((name or at, (words, count, registers), out.written, locals_read(at, words, registers, signature), frozenset(touched)))
+        out.calls.append((name or at, (words, count, registers), out.written, locals_read(at, words if signature else words[:len(count)], registers, signature, name), frozenset(touched)))
         out.places.append(back)
         out.written = {}
         touched.clear()

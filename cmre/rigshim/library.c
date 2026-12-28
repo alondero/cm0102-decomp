@@ -22,6 +22,9 @@ typedef signed char s8;
 typedef unsigned long long u64;
 typedef long long s64;
 
+/* The numbers in the order they are written: a call first, and then what it changed. C itself leaves the order open. */
+#define note_numbers(what, a, b) do { u32 first_ = (u32)(a), second_ = (u32)(b); (note_numbers)(what, first_, second_); } while (0)
+
 static u8 text[2048], other[2048];
 
 static u32 length_of(const void *s) { const u8 *p = s; while (*p) p++; return (u32)(p - (const u8 *)s); }
@@ -794,7 +797,17 @@ static STD u32 no_process(const char *name, const char *line, void *a, void *b, 
     (void)a; (void)b; (void)folder;
     say("process ", name); say("line ", line); note_numbers("flags ", inherit, flags);
     note_numbers("start ", *(const u32 *)start, *(const u16 *)(start + 50) > 4);
-    if (variables) { u32 n = 0; while (variables[n] || variables[n + 1]) n++; note_numbers("variables ", n > 8, 0); }
+    for (; variables && *variables; variables += length_of(variables) + 1) {
+        if (*variables != '=') say("variable ", variables);
+        else note("variable ", (const u8 *)variables, 3);       /* the folder of a drive: the run's own */
+    }
+    { const u8 *block = *(u8 *const *)(start + 52);     /* the files that the program inherits */
+      u32 i, n = *(const u32 *)block;
+      note_numbers("files ", n, *(const u16 *)(start + 50));
+      for (i = 0; i < n; i++) {
+          u32 handle = WORD(block + 4 + n + 4 * i);
+          note_numbers("inherits ", block[4 + i], handle == ERROR ? 2 : handle == WORD(WORD(0xde42e0 + 4 * (i >> 5)) + 8 * (i & 31)));
+      } }
     made_process[0] = ERROR; made_process[1] = 0xfffffffeu;     /* this process and this thread: closing them does nothing */
     made_process[2] = 1; made_process[3] = 1;
     return line[0] != 'x';
@@ -871,7 +884,6 @@ static void rest(void)
             note_numbers("path ", p ? (u32)(p - paths[i]) : ERROR, 0); say("part ", page);
         }
     }
-    note_numbers("run ", CDECL(0x94dbe1, u32)(1, "zz-no-such-program", arguments, 0), WORD(0xde2f8c));
     old = WORD(slot);
     { typedef u32 STD find(u32, const char *);
       typedef u32 STD change(u32, u32, u32, u32 *);
@@ -879,6 +891,8 @@ static void rest(void)
       change *protect_page = (change *)((find *)WORD(0x9670b8))(kernel, "VirtualProtect");
       if (!protect_page || !protect_page(slot, 4, 4, &protect)) { note_numbers("no stand-in ", 0, 0); return; }
       WORD(slot) = (u32)no_process;
+      WORD(0xde2f8c) = 0;
+      note_numbers("run ", CDECL(0x94dbe1, u32)(1, "zz-no-such-program", arguments, 0), WORD(0xde2f8c));
       for (i = 0; i < 6; i++) {
         static const u32 modes[] = { 1, 4, 3, 5, 0xffffffffu, 1 };
         note_numbers("run ", CDECL(0x94de8d, u32)(modes[i], "own.exe", i == 5 ? last : arguments, i & 1 ? variables : 0), 0);

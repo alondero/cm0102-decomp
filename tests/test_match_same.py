@@ -496,6 +496,27 @@ def test_a_stub_of_a_windows_function_takes_its_arguments_from_the_stack(monkeyp
     assert same.compared(0x401000, head + "s32 i = 0, n = 0; do { n += fn_00401800(a1, i + 1); } while (++i < 9); return n;\n}\n")[0] == "different"
 
 
+@pytest.mark.parametrize("name, theirs, ours, answer", [
+    ("CreateProcessA", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[3] = a2; v[1] = a1;", "same"),
+    ("CreateProcessA", "v[0] = 16; v[1] = a1; v[3] = a2;", "v[0] = 16; v[1] = a1;", "different"),               # its first number says how long it is
+    ("RegisterClassA", "v[0] = 3; v[1] = a1; v[3] = a2;", "v[0] = 3; v[1] = a1;", "different"),                 # this one has one length
+    ("CreateProcessA", "v[0] = 16; v[1] = a1;", "v[0] = 16; v[1] = a1; v[3] = a2;", "same"),                    # the game leaves it unset
+])
+def test_a_structure_that_windows_gets_counts(monkeypatch, name, theirs, ours, answer):
+    """28 Dec: fn_00951373 left the files out that a program inherits. Only the address of the structure was compared."""
+    monkeypatch.setattr(lift, "import_arguments", lambda: {name: 1})
+    monkeypatch.setattr(same, "imports", lambda: {0x967000: name})
+    head = '#include "match.h"\nextern "C" __declspec(dllimport) s32 __stdcall NAME(s32 *);\n\ns32 fn_00401000(s32 a1, s32 a2)\n{\n    s32 v[10];\n'.replace("NAME", name)
+    monkeypatch.setitem(match.game().imports, name, 0x967000)
+    same.page.cache_clear()
+    end = " return NAME(v);\n}\n".replace("NAME", name)
+    monkeypatch.setattr(same, "original", lambda va: same.linked(va, head + theirs + end, match.FLAGS))
+    same.reference.cache_clear()
+    same.compared_with.cache_clear()
+    found = same.compared(0x401000, head + ours + end)
+    assert found[0] == answer, found
+
+
 def test_a_windows_function_called_by_a_register_is_known(monkeypatch):
     """28 Dec: `mov ebx, [GetDeviceCaps]` and `call ebx` counted as a call through an unknown pointer, and the whole function as not checked."""
     import types

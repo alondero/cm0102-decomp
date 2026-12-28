@@ -1015,7 +1015,7 @@ def only_asked() -> set[int]:
 
 def only_forced() -> set[int]:
     """The functions that played in no other scenarios than those that force a value."""
-    return only_in(forced()) - only_asked()
+    return only_in(forced() | asking()) - only_asked()
 
 
 def only_in(scenarios: set[str]) -> set[int]:
